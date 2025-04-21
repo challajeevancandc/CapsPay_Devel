@@ -89,4 +89,20 @@ public class VacationAccrual implements Serializable {
 
     @Transient
 	private String updateUser;
+
+	@Column(name = "Is_Override")
+	private Integer isOverride;
+
+	@Column(name = "Band1_Override_Accrual_Rate")
+	private Double band1OverrideAccrualRate;
+
+	@Column(name = "Band2_Override_Accrual_Rate")
+	private Double band2OverrideAccrualRate;
+
+	@Column(name = "Band3_Override_Accrual_Rate")
+	private Double band3OverrideAccrualRate;
+
+	@Column(name = "Band4_Override_Accrual_Rate")
+	private Double band4OverrideAccrualRate;
+
 }

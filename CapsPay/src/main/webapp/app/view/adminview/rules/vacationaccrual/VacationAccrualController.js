@@ -160,6 +160,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         const band2 = me.lookupReference('Band2Form').getValues();
         const band3 = me.lookupReference('Band3Form').getValues();
         const band4 = me.lookupReference('Band4Form').getValues();
+        const isOverride = me.lookupReference('isOverride').getValue();
         if (accrualModel != undefined) {
             accrualModel.clientId = clientCmb.getValue();
             accrualModel.waitPeriod = waitPeriod == null || waitPeriod == '' || waitPeriod == undefined ? 0 : parseInt(waitPeriod);
@@ -181,6 +182,11 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
             accrualModel.band3AccrualRate = band3.band3AccrualHours / 2080;
             accrualModel.band4AccrualRate = band4.band4AccrualHours / 2080;
             accrualModel.isActive = isActive ? 1 : 0;
+            accrualModel.band1OverrideRate=(isNaN(band1.band1OverrideRate) || band1.band1OverrideRate == '') ? 0 : parseInt(band1.band1OverrideRate);
+            accrualModel.band2OverrideRate=(isNaN(band2.band2OverrideRate) || band2.band2OverrideRate == '') ? 0 : parseInt(band2.band2OverrideRate);
+            accrualModel.band3OverrideRate=(isNaN(band3.band3OverrideRate) || band3.band3OverrideRate == '') ? 0 : parseInt(band3.band3OverrideRate);
+            accrualModel.band4OverrideRate=(isNaN(band4.band4OverrideRate) || band4.band4OverrideRate == '') ? 0 : parseInt(band4.band4OverrideRate);
+            accrualModel.isOverride = isOverride ? 1 : 0;
             if (band1.vacationAccrualId) {
                 accrualModel.updatedBy = Helper.getLoginUserId();
             }

@@ -1,5 +1,6 @@
 package com.capspay.dto.rules;
 
+import javax.persistence.Column;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
@@ -23,5 +24,10 @@ public class VacationAccrualDto {
     private String isExcludeFromCalculation;
     private String isFrontLoaded;
     private Double frontLoadHours;
+    private Integer isOverride;
+    private Double band1OverrideAccrualRate;
+    private Double band2OverrideAccrualRate;
+    private Double band3OverrideAccrualRate;
+    private Double band4OverrideAccrualRate;
 
 }

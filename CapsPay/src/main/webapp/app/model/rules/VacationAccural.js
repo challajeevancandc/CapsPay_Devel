@@ -81,6 +81,21 @@ Ext.define('CapsPay.model.rules.VacationAccrual', {
     },{
             name : 'updateUser',
             type : 'string'
-        }
+    },{
+        name :'band1OverrideAccrualRate',
+        type : 'float'
+    },{
+        name :'band2OverrideAccrualRate',
+        type : 'float'
+    },{
+        name :'band3OverrideAccrualRate',
+        type : 'float'
+    },{
+        name :'band4OverrideAccrualRate',
+        type : 'float'
+    },{
+        name :'isOverride',
+        type : 'int'
+    }
     ]
 });

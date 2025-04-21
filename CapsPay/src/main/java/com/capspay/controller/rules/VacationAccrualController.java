@@ -8,6 +8,7 @@ import com.capspay.dto.rules.VacationAccrualDto;
 import com.capspay.model.rules.VacationAccrual;
 import com.capspay.model.rules.VacationAccrualEmployee;
 import com.capspay.service.rules.VacationAccrualService;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,8 +33,7 @@ public class VacationAccrualController extends ErrorHandlingController {
 		try {
 			accrual= vacationAccrualService.saveVacationAccrual(vacationAccrual);
 		} catch (Exception e) {
-			commonDao.saveAPILog("saveVacationAccrual", "In Exception Block", e.getMessage()+accrual.getVacationAccrualId(), vacationAccrual.getUpdatedBy()+"");
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog("saveVacationAccrual", "In Exception Block", accrual.getVacationAccrualId()+""+ ExceptionUtils.getStackTrace(e), vacationAccrual.getUpdatedBy()+"");
 			throw e;
 		}
 		return accrual;
