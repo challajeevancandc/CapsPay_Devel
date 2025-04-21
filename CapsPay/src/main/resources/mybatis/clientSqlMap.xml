@@ -437,28 +437,89 @@
 	</select>
 
 	<select id="getAllClients" parameterType="java.util.Map" resultType="java.util.Map">
-		SELECT
-			cl.client_id AS clientId,
-			cl.client_name AS clientName,
-			cl.Am_Customer_Num AS clientNumber,
-			cl.time_card_sow AS timeCardSow,
-			cc.Coordinator_User_Id AS userId,
-			sec.Office_Id AS officeId,
-			cl.client_parent_id AS parentClientId,
-			pcl.Client_Name AS parentClientName,
-			pcl.Am_Customer_Num AS parentClientNumber
-		From CapsPay.cl_client cl With (nolock)
-			Left Join CapsPay.Cl_Client pcl With (NoLock) ON cl.Client_parent_id = pcl.client_id and pcl.is_Deleted=0 AND pcl.Is_active=1
-			LEFT JOIN Capspay.Cl_Client_Coordinators cc WITH (NOLOCK) ON cc.Client_Id = cl.Client_Id
+	DECLARE
+	@P_Eor_Id                TINYINT       = #{eorId},
+    @P_Is_Parent_Client_Only BIT           = #{isParentClientOnly},
+    @P_Client_id             INT           = #{clientId},
+    @P_Parent_Client_id      INT           = #{parentClientId},
+    @P_Search_String         VARCHAR(1000) = #{searchString};
+
+SET @P_Is_Parent_Client_Only = ISNULL(@P_Is_Parent_Client_Only, 0);
+
+SET @P_Search_String = ISNULL(@P_Search_String, '');
+
+
+		WITH clientDetails
+				 AS (   SELECT  DISTINCT
+							cl.Client_Id        AS clientId,
+							cl.Client_Name      AS clientName,
+							cl.Am_Customer_Num  AS clientNumber,
+							cl.Time_Card_Sow    AS timeCardSow,
+							cl.Client_Parent_Id AS parentClientId,
+							pcl.Client_Name     AS parentClientName,
+							pcl.Am_Customer_Num AS parentClientNumber
+						FROM
+							CapsPay.Cl_Client cl WITH (NOLOCK)
+			LEFT JOIN
+			CapsPay.Cl_Client pcl WITH (NOLOCK)
+		ON cl.Client_Parent_Id = pcl.Client_Id
+			AND pcl.Is_Deleted = 0
+			AND pcl.Is_Active = 1
+		WHERE
+			(@P_Eor_Id  IS NULL OR cl.Eor_Id = @P_Eor_Id)
+		  AND
+			(
+			@P_Is_Parent_Client_Only = 0
+		   OR cl.Client_Parent_Id IS NOT NULL
+			)
+		  AND
+			(
+			@P_Client_id IS NULL
+		   OR cl.Client_Id = @P_Client_id
+			)
+		  AND
+			(
+			@P_Parent_Client_id IS NULL
+		   OR cl.Client_Parent_Id = @P_Parent_Client_id
+			)
+		  AND
+			(
+			@P_Search_String = ''
+		   OR cl.Client_Name LIKE @P_Search_String + '%'
+		   OR cl.Am_Customer_Num LIKE @P_Search_String + '%'
+			)
+			),
+			coordinatorOffice
+			AS (   SELECT  DISTINCT
+			cc.Client_Id           clientId,
+			cc.Coordinator_User_Id AS securityUserId,
+			sec.Office_Id          officeId
+		FROM
+			clientDetails                  cd
+			JOIN
+			CapsPay.Cl_Client_Coordinators cc WITH (NOLOCK)
+		ON cc.Client_Id = cd.clientId
 			AND cc.Is_Deleted = 0
 			AND cc.Coordinator_Type = 'M'
-			LEFT JOIN capspay.sys_security_user sec WITH (NOLOCK)  on sec.Security_User_Id=cc.Coordinator_User_Id
-		WHERE cl.Eor_id = #{eorId}
-		AND (#{isParentClientOnly} = 0 OR cl.Client_Parent_Id IS NOT NULL)
-		AND (#{clientId} IS NULL OR cl.Client_Id = #{clientId})
-		AND (#{parentClientId} IS NULL OR cl.Client_Parent_id = #{parentClientId})
-		AND (#{searchString} != '' OR cl.Client_Name like #{searchString} + '%' OR cl.Am_Customer_Num like #{searchString} + '%')
-		ORDER BY
-			cl.client_id DESC;
+			JOIN
+			CapsPay.Sys_Security_User      sec WITH (NOLOCK)
+		ON sec.Security_User_Id = cc.Coordinator_User_Id
+			AND sec.Is_Deleted = 0
+			AND sec.Is_Active = 1)
+		SELECT  DISTINCT
+			cd.clientId,
+			cd.clientName,
+			cd.clientNumber,
+			cd.timeCardSow,
+			cd.parentClientId,
+			cd.parentClientName,
+			cd.parentClientNumber,
+			coof.securityUserId,
+			coof.officeId
+		FROM
+			clientDetails     cd
+				LEFT JOIN
+			coordinatorOffice coof
+			ON cd.clientId = coof.clientId;
 	</select>
 </mapper>

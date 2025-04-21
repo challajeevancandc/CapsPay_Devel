@@ -6224,7 +6224,7 @@ public class ExternalController extends ErrorHandlingController {
         return contractResponse;
     }
 
-   
+
 
     @PostMapping(value = "/externalController/getClientDetails", headers = "Accept=application/json")
     public Map<String, Object> getAllClients(@RequestBody Map<String, Object> requestParams) {
@@ -6237,7 +6237,7 @@ public class ExternalController extends ErrorHandlingController {
             String source = null,searchString = null;
             Integer updateUser = null,eorId = null,clientId = null,isParentClientOnly = null,parentClientId = null;
             try {
-                eorId = Integer.valueOf(requestParams.get(ClientParams.eorId.toString()).toString());
+                eorId = CommonUtil.handleNull(requestParams.get(ClientParams.eorId.toString()),Integer.class);
                 clientId = CommonUtil.handleNull(requestParams.get(ClientParams.clientId.toString()),Integer.class);
                 isParentClientOnly = CommonUtil.handleNull(requestParams.get(ClientParams.isParentClientOnly.toString()),Integer.class);
                 parentClientId = CommonUtil.handleNull(requestParams.get(ClientParams.parentClientId.toString()),Integer.class);
@@ -6247,7 +6247,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(eorId) == 0  || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()){
+            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()){
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
