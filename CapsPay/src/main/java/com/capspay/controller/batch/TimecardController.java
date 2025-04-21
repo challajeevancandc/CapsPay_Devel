@@ -613,7 +613,7 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> deleteTimecards");
 		try {
 			timecardHeaderIds = escapeHtml(timecardHeaderIds);
-			return timecardService.deleteTimecards(updateUser, timecardHeaderIds, isOverriden, null);
+			return timecardService.deleteTimecards(updateUser, timecardHeaderIds, isOverriden, ApplicationConstants.EMPTY_SOURCE);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;

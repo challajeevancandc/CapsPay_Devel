@@ -1,5 +1,7 @@
 package com.capspay.utils;
 
+import org.apache.commons.lang3.StringUtils;
+
 import java.math.BigDecimal;
 import java.nio.charset.Charset;
 
@@ -31,6 +33,8 @@ public class ApplicationConstants {
 	public static final String PERCENT = "%";
 	public static final String NULL = "null";
 	public static final String UNDER_SCORE = "_";
+
+	public static final String EMPTY_SOURCE = StringUtils.EMPTY;
 	
 	public static final String CONCURRENCY_ERROR = "Some other user modified the data, Please refresh and save again.";
 	public static final String CANNOT_DELETE_OCCUPATION_MSG = "This Schedule Occupation is in use and cannot be deleted";
