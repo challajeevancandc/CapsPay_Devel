@@ -2003,4 +2003,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		return projectDao.getAllProjects(clientId,prodCo,prodNumber);
 	}
 
+	public List<Map<String, Object>> getProjectDetailsByParams(Integer clientId, Integer projectId, String searchString) throws Exception{
+		logger.info("ProjectServiceImpl --> getProjectDetailsByParams - Entered for client id : "+clientId+", project id : "+projectId + ", search string : "+searchString);
+		List<Map<String, Object>> projectDetails = new ArrayList<Map<String, Object>>();
+		projectDetails = projectDao.getProjectDetailsByParams(clientId,projectId,searchString);
+		return projectDetails;
+	}
 }

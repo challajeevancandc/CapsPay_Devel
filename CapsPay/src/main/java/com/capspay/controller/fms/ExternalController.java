@@ -176,6 +176,7 @@ import com.capspay.utils.ParamsEnum.GetContractUnionScheduleOccupationListBySche
 import com.capspay.utils.ParamsEnum.GetContractByProjectId;
 import com.capspay.utils.ParamsEnum.GetEorIdByClientId;
 import com.capspay.utils.ParamsEnum.PaymentTypeParams;
+import com.capspay.utils.ParamsEnum.GetProjectDetailsByParams;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -6472,6 +6473,66 @@ public class ExternalController extends ErrorHandlingController {
             commonDao.saveAPILog("getAllPaymentTypes", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
             responseParams.put("isSuccess", 0);
             responseParams.put("message", e.getMessage() == null ? "No Payment Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return responseParams;
+    }
+
+    @RequestMapping(value = "/externalController/getProjectDetailsByParams", method = RequestMethod.POST, headers = "Accept=application/json")
+    public Map<String, Object> getProjectDetailsByParams(@RequestBody Map<String, Object> params) throws Exception {
+        Map<String, Object> responseParams = new LinkedHashMap<String, Object>();
+        try {
+            GetProjectDetailsByParams[] valEnums = GetProjectDetailsByParams.values();
+            validateInputParams(params, valEnums);
+            Integer clientId;
+            Integer projectId;
+            String searchString;
+            String source;
+            Integer userId;
+            try {
+                clientId = params.get(GetProjectDetailsByParams.clientId.toString()) == null ? null
+                        : (Integer) params.get(GetProjectDetailsByParams.clientId.toString());
+
+                projectId = params.get(GetProjectDetailsByParams.projectId.toString()) == null ? null
+                        : (Integer) params.get(GetProjectDetailsByParams.projectId.toString());
+
+                userId = (Integer) params.get(GetProjectDetailsByParams.userId.toString());
+                source = params.get(GetProjectDetailsByParams.source.toString()).toString();
+
+                searchString = params.get(GetProjectDetailsByParams.searchString.toString()) == null ? null
+                        : params.get(GetProjectDetailsByParams.searchString.toString()).toString();
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(clientId) == 0
+                    && CommonUtil.nullCheck(projectId) == 0
+                    && "".equals(CommonUtil.nullCheck(searchString))) {
+                throw CommonUtil.invalidParams;
+            }
+
+            if (CommonUtil.nullCheck(userId) == 0 || "".equals(CommonUtil.nullCheck(source))) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+            if (userService.isExternalUser(userId, null, null) != 0) {
+                throw new Exception("Invalid User");
+            }
+            List<Map<String, Object>> responses = projectService.getProjectDetailsByParams(clientId, projectId, searchString);
+
+            if (responses == null || responses.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "Project details not found for this combination.");
+                responseParams.put("projectDetails", null);
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Project details retrieved successfully");
+                responseParams.put("projectDetails", responses);
+            }
+        } catch (Exception e) {
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "Project details not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            responseParams.put("projectDetails", null);
         }
         return responseParams;
     }

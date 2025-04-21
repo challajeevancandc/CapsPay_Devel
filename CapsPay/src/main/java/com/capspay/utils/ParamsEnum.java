@@ -149,4 +149,8 @@ public enum ParamsEnum {
 	public enum DeductionParams{
 		deduction, userId, source;
 	}
+
+	public enum GetProjectDetailsByParams {
+		clientId, projectId,searchString, userId, source;
+	}
 }
