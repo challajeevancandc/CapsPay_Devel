@@ -328,24 +328,14 @@ public class ClientDaoImpl implements ClientDao {
 		return sessionTemplate.selectList("clientSqlMap.getClientDetailsList");
 	}
 
-	public List<Map<String, Object>> getAllClients(Integer eorId, Integer clientId, Integer isParentOnly, Integer parentClientId,String searchString) throws Exception {
+	public List<Map<String, Object>> getAllClients(Integer eorId, Integer clientId, Integer isParentClientOnly, Integer parentClientId,String searchString) throws Exception {
 		logger.info("ClientDaoImpl -> getAllClients eorId: "+eorId);
-		StringBuilder whereClause = new StringBuilder();
-		if (eorId != null) {
-			whereClause.append(" AND cl.eor_id = ").append(eorId);
-		}
-		if (clientId != null) {
-			whereClause.append(" AND cl.client_id = ").append(clientId);
-		}
-		if (isParentOnly != null && isParentOnly.compareTo(1) == 0){
-			whereClause.append(" AND cl.Client_Parent_Id is not null");
-		}
-		if (parentClientId != null) {
-			whereClause.append(" AND cl.Client_Parent_Id = ").append(parentClientId);
-		}
-		if (searchString != null && !searchString.isEmpty()) {
-			whereClause.append(" AND (cl.client_name LIKE '%").append(searchString).append("' OR cl.Am_Customer_Num LIKE '%").append(searchString).append("')");
-		}
-		return sessionTemplate.selectList("clientSqlMap.getAllClients", whereClause.toString());
+		Map<String,Object> params = new HashMap<>();
+        params.put("eorId", eorId);
+		params.put("isParentClientOnly", isParentClientOnly);
+		params.put("clientId", clientId);
+		params.put("parentClientId", parentClientId);
+		params.put("searchString", searchString);
+		return sessionTemplate.selectList("clientSqlMap.getAllClients", params);
 	}
 }

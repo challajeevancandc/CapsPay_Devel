@@ -130,7 +130,7 @@ public enum ParamsEnum {
 		ssn,eorId,employeeTypeId, userId, source;
  	}
 	public enum ClientParams{
-		eorId,isParentOnly,parentClientId,clientId,searchString, userId, source;
+		eorId,isParentClientOnly,parentClientId,clientId,searchString, userId, source;
 	}
 
 	public enum UserParams{

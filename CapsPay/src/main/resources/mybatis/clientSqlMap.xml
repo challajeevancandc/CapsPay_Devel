@@ -436,7 +436,7 @@
 		WHERE cl.Is_Deleted=0
 	</select>
 
-	<select id="getAllClients" parameterType="java.lang.String" resultType="java.util.Map">
+	<select id="getAllClients" parameterType="java.util.Map" resultType="java.util.Map">
 		SELECT
 			cl.client_id AS clientId,
 			cl.client_name AS clientName,
@@ -444,22 +444,20 @@
 			cl.time_card_sow AS timeCardSow,
 			cc.Coordinator_User_Id AS userId,
 			sec.Office_Id AS officeId,
-			cl.client_parent_id AS clientParentId,
+			cl.client_parent_id AS parentClientId,
 			pcl.Client_Name AS parentClientName,
 			pcl.Am_Customer_Num AS parentClientNumber
-		FROM
-			Capspay.cl_client cl WITH (NOLOCK)
-LEFT JOIN
-    Capspay.Cl_Client_Coordinators cc WITH (NOLOCK)
-		ON cc.Client_Id = cl.Client_Id
+		From CapsPay.cl_client cl With (nolock)
+			Left Join CapsPay.Cl_Client pcl With (NoLock) ON cl.Client_parent_id = pcl.client_id and pcl.is_Deleted=0 AND pcl.Is_active=1
+			LEFT JOIN Capspay.Cl_Client_Coordinators cc WITH (NOLOCK) ON cc.Client_Id = cl.Client_Id
 			AND cc.Is_Deleted = 0
 			AND cc.Coordinator_Type = 'M'
-			LEFT JOIN
-			capspay.sys_security_user sec WITH (NOLOCK)
-		ON sec.Security_User_Id = cc.Coordinator_User_Id
-			LEFT JOIN CapsPay.Cl_Client pcl WITH (NOLOCK)  ON pcl.Client_Id = cl.Client_Parent_Id AND pcl.Is_Deleted=0
-		WHERE
-			cl.Is_Deleted=0 ${whereClause}
+			LEFT JOIN capspay.sys_security_user sec WITH (NOLOCK)  on sec.Security_User_Id=cc.Coordinator_User_Id
+		WHERE cl.Eor_id = #{eorId}
+		AND (#{isParentClientOnly} = 0 OR cl.Client_Parent_Id IS NOT NULL)
+		AND (#{clientId} IS NULL OR cl.Client_Id = #{clientId})
+		AND (#{parentClientId} IS NULL OR cl.Client_Parent_id = #{parentClientId})
+		AND (#{searchString} != '' OR cl.Client_Name like #{searchString} + '%' OR cl.Am_Customer_Num like #{searchString} + '%')
 		ORDER BY
 			cl.client_id DESC;
 	</select>
