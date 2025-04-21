@@ -152,4 +152,8 @@ public enum ParamsEnum {
 	public enum CostCodeParams{
 		projectIds,costCode,eorId, userId, source;
 	}
+
+	public enum GetProjectDetailsByParams {
+		clientId, projectId,searchString, userId, source;
+	}
 }

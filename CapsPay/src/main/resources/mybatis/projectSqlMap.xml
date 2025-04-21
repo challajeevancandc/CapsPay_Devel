@@ -530,5 +530,30 @@
 		where cl.eor_id=#{eorId})
 	</select>
 
+	<select id="getProjectDetailsByParams" parameterType="java.util.Map" resultType="java.util.Map">
+		DECLARE @Client_Id int =#{clientId},
+				@Project_Id int = #{projectId},
+				@Search_String varchar(1000) = #{searchString}
+
+		SET @Search_String = ISNULL(@Search_String, '')
+
+		SELECT
+			proj.Proj_Name AS projectName,
+			proj.Project_Id AS projectId,
+			proj.Job_Number AS jobNumber,
+			ISNULL(proj.Report_Group_Id, cl.Report_Group_Id) AS reportGroupId
+		FROM
+			 CapsPay.Cl_Project proj WITH(NOLOCK)
+    	JOIN CapsPay.Cl_Client cl WITH(NOLOCK)
+    	                        ON  proj.Client_Id = cl.Client_Id
+    	                            and cl.Is_Deleted= 0
+    	                            and cl.Is_Active = 1
+		WHERE proj.Is_Deleted = 0
+		  AND proj.Is_Active = 1
+		  AND (@Client_Id IS NULL or cl.Client_Id = @Client_Id)
+		  AND (@Project_Id IS NULL or proj.Project_Id = @Project_Id)
+		  AND (@Search_String ='' or proj.proj_name LIKE  @Search_String + '%' or proj.job_number LIKE @Search_String + '%' )
+	</select>
+
 </mapper>
 

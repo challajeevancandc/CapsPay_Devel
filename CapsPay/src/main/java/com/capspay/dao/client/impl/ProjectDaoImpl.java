@@ -570,4 +570,13 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.selectList("projectSqlMap.getCostCodeDetailsByEOR", eorId);
 	}
 
+	public List<Map<String, Object>> getProjectDetailsByParams(Integer clientId, Integer projectId, String searchString) throws Exception{
+		logger.info("projectDaoImpl -> getProjectDetailsByParams clientId : "+clientId+" projectId : "+projectId+" searchString : "+searchString);
+		Map<String, Object> param = new LinkedHashMap<>();
+		param.put("clientId", clientId);
+		param.put("projectId", projectId);
+		param.put("searchString", searchString);
+		return sessionTemplate.selectList("projectSqlMap.getProjectDetailsByParams", param);
+	}
+
 }
