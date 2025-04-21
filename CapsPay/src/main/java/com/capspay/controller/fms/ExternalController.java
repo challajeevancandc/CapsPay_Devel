@@ -3509,7 +3509,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Timecards cannot be deleted as the batch is not in Open or Unclaimed status");
             } else {
                 TimecardDto response = new TimecardDto();
-                response = timecardService.deleteTimecards(updateUser, timecards.toString(), 0);
+                response = timecardService.deleteTimecards(updateUser, timecards.toString(), 0, source);
 
                 deleteTimecardResponse.setIsSuccess(
                         "deleted".equalsIgnoreCase(CommonUtil.nullCheck(response.getErrorMessage())) ? 0 : 1);

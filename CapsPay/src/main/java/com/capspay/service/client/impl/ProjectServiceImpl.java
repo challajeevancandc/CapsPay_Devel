@@ -72,6 +72,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 @Service(value = "projectService")
@@ -1801,12 +1802,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			result = mapper.writeValueAsString(responseListVo);
 			throw new Exception(result);
 		}
+		if (!CapsPayOneSource.equalsIgnoreCase(projectDto.getSource())) {
+			if (projectId != null && projectId > 0) {
+				String action = isNewProject == 0 ? "Update" : "Add";
+				ProjectEventDto projectEventDto = new ProjectEventDto(projectId);
+				projectEventProducerFPSProxy.sendEvent(projectEventDto, ActionType.resolve(action));
 
-		if (projectId != null && projectId > 0) {
-			String action = isNewProject == 0 ? "Update" : "Add";
-			ProjectEventDto projectEventDto = new ProjectEventDto(projectId);
-			projectEventProducerFPSProxy.sendEvent(projectEventDto, ActionType.resolve(action));
-
+			}
 		}
 
 		if (responseListVo1 != null && !responseListVo1.isEmpty()) {
@@ -1818,9 +1820,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					action = "Delete";
 				}
 				Integer projectLocationId = response.getProjectLocationId();
-				if (projectLocationId != null && projectLocationId > 0) {
-					ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationId);
-					projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
+				if (!CapsPayOneSource.equalsIgnoreCase(projectDto.getSource())) {
+					if (projectLocationId != null && projectLocationId > 0) {
+						ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationId);
+						projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
+					}
 				}
 			}
 		}

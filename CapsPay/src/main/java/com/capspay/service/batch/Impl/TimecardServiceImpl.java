@@ -8,6 +8,7 @@ import static com.capspay.utils.ApplicationConstants.Valid_Name_Pattern;
 import static com.capspay.utils.ApplicationConstants.Filename_Empty;
 import static com.capspay.utils.ApplicationConstants.Validated_Filename_Empty;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
+import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
 import static com.capspay.utils.HtgConstants.HTG;
 
 import java.io.File;
@@ -497,7 +498,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public TimecardDto deleteTimecards(Integer updateUser, String timecardHeaderIds, Integer isOverriden) throws Exception {
+	public TimecardDto deleteTimecards(Integer updateUser, String timecardHeaderIds, Integer isOverriden, String source) throws Exception {
 		logger.info("TimecardServiceImpl -> deleteTimecards");
 		TimecardDto timecardDto = new TimecardDto();
 		Integer isDeleted = 0;
@@ -510,9 +511,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		List<Long> timCardIdList = Arrays.stream(timecardHeaderIds.split(","))
 				.map(s -> Long.parseLong(s.replaceAll("'", "").trim()))
 				.collect(Collectors.toList());
-		for (Long timeCard : timCardIdList) {
-			TimecardEventDto timecardEventDto = new TimecardEventDto(timeCard);
-			timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.DELETE);
+		if (!CapsPayOneSource.equalsIgnoreCase(source)) {
+			for (Long timeCard : timCardIdList) {
+				TimecardEventDto timecardEventDto = new TimecardEventDto(timeCard);
+				timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.DELETE);
+			}
 		}
 		return timecardDto;
 	}
