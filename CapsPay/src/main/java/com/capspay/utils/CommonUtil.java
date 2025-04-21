@@ -411,4 +411,21 @@ public class CommonUtil {
 			return "";
 		}
 	}
+
+
+	// Safe method with type checking and casting
+	public static <T> T handleNull(Object value, Class<T> clazz) {
+		if (value == null) {
+			return null;  // If value is null, return null
+		}
+
+		if (clazz.isInstance(value)) {
+			return clazz.cast(value);  // Safely cast to the desired type
+		} else {
+			throw new IllegalArgumentException("Expected value of type " + clazz.getName() + " but got " + value.getClass().getName());
+		}
+	}
+
+
+
 }

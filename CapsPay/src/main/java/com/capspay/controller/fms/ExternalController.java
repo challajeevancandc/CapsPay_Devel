@@ -5988,16 +5988,20 @@ public class ExternalController extends ErrorHandlingController {
             //validate the input params
             ClientParams[] validParams = ClientParams.values();
             validateInputParams(requestParams, validParams);
-            String source = null;
-            Integer updateUser = null,eorId = null;
+            String source = null,searchString = null;
+            Integer updateUser = null,eorId = null,clientId = null,isParentClientOnly = null,parentClientId = null;
             try {
                 eorId = Integer.valueOf(requestParams.get(ClientParams.eorId.toString()).toString());
+                clientId = CommonUtil.handleNull(requestParams.get(ClientParams.clientId.toString()),Integer.class);
+                isParentClientOnly = CommonUtil.handleNull(requestParams.get(ClientParams.isParentClientOnly.toString()),Integer.class);
+                parentClientId = CommonUtil.handleNull(requestParams.get(ClientParams.parentClientId.toString()),Integer.class);
+                searchString = CommonUtil.handleNull(requestParams.get(ClientParams.searchString.toString()),String.class);
                 source = requestParams.get(ClientParams.source.toString()).toString();
                 updateUser = Integer.valueOf(requestParams.get(ClientParams.userId.toString()).toString());
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if ((CommonUtil.nullCheck(eorId) == 0  || CommonUtil.nullCheck(updateUser) == 0 || (source == null || source.isEmpty()))) {
+            if (CommonUtil.nullCheck(eorId) == 0  || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()){
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -6008,27 +6012,22 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid User");
             }
             //get All payment types
-            List<Map<String, Object>> responseList = clientService.getAllClients(eorId);
+            List<Map<String, Object>> responseList = clientService.getAllClients(eorId,clientId,isParentClientOnly,parentClientId,searchString);
             if (responseList == null || responseList.isEmpty()) {
                 responseParams.put("isSuccess", 0);
                 responseParams.put("message", "No Clients found");
-                responseParams.put("clientList", null);
             } else {
                 responseParams.put("isSuccess", 1);
                 responseParams.put("message", "Clients retrieved successfully");
                 responseParams.put("clientList", responseList);
             }
         } catch (Exception e) {
-            commonDao.saveAPILog("getAllClients", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
-            Map<String, Object> response = new HashMap<>();
-            response.put("isSuccess", 0);
-            response.put("message", e.getMessage() == null ? "No Clients found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-            responseParams.put("clientList", null);
-            return response;
+            commonDao.saveAPILog("getAllClients", "Exception", ExceptionUtils.getStackTrace(e), null);
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "No Clients found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return responseParams;
     }
-
 
     @RequestMapping(value = "/externalController/getContractListByProjectId", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody Map<String, Object> getContractListByProjectId(@RequestBody Map<String, Object> contractParams) throws Exception {

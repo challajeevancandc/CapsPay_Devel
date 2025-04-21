@@ -127,7 +127,7 @@ public enum ParamsEnum {
 		ssn,eorId,employeeTypeId, userId, source;
  	}
 	public enum ClientParams{
-		eorId, userId, source;
+		eorId,isParentClientOnly,parentClientId,clientId,searchString, userId, source;
 	}
 
 	public enum PaymentTypeParams{
