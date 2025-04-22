@@ -1808,10 +1808,10 @@ public class HtgServiceImpl implements HtgService
 							&& tcd.getNdbTimeIn().compareTo(tcd.getTimeIn()) < 0 
 							&& (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) == 0 || tcd.getNdbTimeIn().compareTo(tcd.getSagMakeUpWardToIn()) < 0))) {
 
-						if (tcd.getNdbTimeIn().compareTo(tcd.getTimeIn()) < 0 || tcd.getNdbTimeOut().compareTo(tcd.getTimeOut()) > 0) {
+						if ( (tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 && tcd.getNdbTimeIn().compareTo(tcd.getTimeIn()) < 0 ) || (tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 && tcd.getNdbTimeOut().compareTo(tcd.getTimeOut()) > 0)) {
 							// If NDB occurs before TimeIn or after TimeOut, ignore NDB
 							tch.setIsSucces(1);
-							tch.getMessageList().add(new MessageDto(0, "NDB is outside of the work schedule and has been ignored on " + sdfShort.format(gDate)));
+							tch.getMessageList().add(new MessageDto(0, "NDB out/in time should be after the Time in and therefore ignoring the NDB on " + sdfShort.format(gDate)));
 						}
 						else {
 							if (tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) == 0
