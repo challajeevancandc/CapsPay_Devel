@@ -53,7 +53,7 @@ AS
                              tcg.work_end_date,
                              tcg.location_id,
                              tcg.geocode,
-                             ISNULL(tcg.exempt_hours, tcg.actual_work_hours) AS actual_work_hours,
+                             tcg.actual_work_hours,
                              tcg.g_hours AS pay_units,
                              tcg.g_gross AS pay_amount,
                              tcg.is_taxable,
