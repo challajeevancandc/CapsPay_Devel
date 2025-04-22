@@ -3,6 +3,28 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="projectLocationSqlMap">
+
+	<select id="getById" parameterType="java.lang.Long" resultType="com.capspay.model.projects.ProjectLocation">
+		SELECT Project_Location_Id   AS projectLocationId,
+			   Location_Id           AS locationId,
+			   Project_Id            AS projectId,
+			   Addr_Line_1           AS address1,
+			   City                  AS city,
+			   State                 AS state,
+			   Zip                   AS zip,
+			   Country               AS country,
+			   Geocode               AS geocode,
+			   Municipality_Code     AS municipalityCode,
+			   School_District_Code  AS schoolDistrictCode,
+			   Transit_District_Code AS transitDistrictCode,
+			   Is_Deleted            AS deleted,
+			   Update_Count          AS updateCount,
+			   Updated_On            AS updateDatetime,
+			   Updated_By            AS updateUser,
+			   Source                AS source
+		FROM Capspay.Cl_Project_Location WITH (NOLOCK)
+		WHERE Project_Location_Id = #{id};
+	</select>
     
     <select id="getProjectLocationList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
   
