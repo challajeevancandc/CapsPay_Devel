@@ -466,7 +466,7 @@ SET @P_Search_String = ISNULL(@P_Search_String, '');
 			AND pcl.Is_Deleted = 0
 			AND pcl.Is_Active = 1
 		WHERE
-			(@P_Eor_Id  IS NULL OR cl.Eor_Id = @P_Eor_Id)
+			cl.Eor_Id = @P_Eor_Id
 		  AND
 			(
 			@P_Is_Parent_Client_Only = 0
@@ -483,11 +483,17 @@ SET @P_Search_String = ISNULL(@P_Search_String, '');
 		   OR cl.Client_Parent_Id = @P_Parent_Client_id
 			)
 		  AND
-			(
-			@P_Search_String = ''
+			((
+			@P_Is_Parent_Client_Only=0 AND (@P_Search_String = ''
 		   OR cl.Client_Name LIKE @P_Search_String + '%'
-		   OR cl.Am_Customer_Num LIKE @P_Search_String + '%'
+		   OR cl.Am_Customer_Num LIKE @P_Search_String + '%')
 			)
+		   OR
+			(
+			@P_Is_Parent_Client_Only=1 AND (@P_Search_String = ''
+		   OR pcl.Client_Name LIKE @P_Search_String + '%'
+		   OR pcl.Am_Customer_Num LIKE @P_Search_String + '%')
+			))
 			),
 			coordinatorOffice
 			AS (   SELECT  DISTINCT
