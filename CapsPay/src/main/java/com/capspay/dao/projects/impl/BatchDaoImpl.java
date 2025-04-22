@@ -75,7 +75,7 @@ public class BatchDaoImpl implements BatchDao {
 
 	@Override
 	public Batch findById(Long id) {
-		return entityManager.find(Batch.class, id);
+		return sessionTemplate.selectOne("batchHeaderComboSqlMap.getById", id);
 	}
 
 	@Override
