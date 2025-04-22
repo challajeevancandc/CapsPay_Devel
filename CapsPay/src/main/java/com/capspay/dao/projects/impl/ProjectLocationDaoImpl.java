@@ -35,7 +35,7 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 	
 	@Override
 	public ProjectLocation findById(Integer id) {
-		return entityManager.find(ProjectLocation.class, id);
+		return sessionTemplate.selectOne("projectLocationSqlMap.getById", id);
 	}
 
 	@Override
