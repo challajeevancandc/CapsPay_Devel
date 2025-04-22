@@ -395,21 +395,23 @@ AS
                     expenseQuantity           DECIMAL(13, 4) NULL,
                     expenseRate               DECIMAL(16, 6) NULL,
                     tk1value                  VARCHAR(15),
-                    expenseProjectLocationId  INT
+                    expenseProjectLocationId  INT,
+					rentalDays                VARCHAR(MAX) NULL
                 );
 
-            INSERT INTO #timecard_expenses
+            INSERT INTO #timecard_expenses 
                 (
                     sourceTable,
                     eorEmployeeId,
                     timecardHeaderId,
                     timecardExpenseDefId,
                     timecardExpenseTrackingId,
-                    expenseDate,
+					expenseDate,
                     expenseQuantity,
                     expenseRate,
                     tk1value,
-                    expenseProjectLocationId
+                    expenseProjectLocationId,
+					rentalDays
                 )
                         SELECT
                             'Timecard Expenses' AS sourceTable,
@@ -417,11 +419,35 @@ AS
                             timecardHeaderId,
                             timecardExpenseDefId,
                             timecardExpenseTrackingId,
-                            expenseDate,
-                            expenseQuantity,
+                            COALESCE(
+       							(SELECT MAX(rentalDays) 
+        						FROM OPENJSON(rental)
+            						WITH
+            						(
+                						rentalDays VARCHAR(20) '$'
+            						)),
+       							expenseDate
+   							 ) AS expenseDate,
+                            COALESCE(
+       							(SELECT COUNT(rentalDays) 
+        						FROM OPENJSON(rental)
+            						WITH
+            						(
+                						rentalDays VARCHAR(20) '$'
+            						)),
+       							expenseQuantity
+   							 ) AS expenseQuantity,
                             expenseRate,
                             tk1value,
-                            expenseProjectLocationId
+                            expenseProjectLocationId,
+							(
+								SELECT '[' + STRING_AGG('"' + rentalDays + '"', ',') + ']'
+								FROM OPENJSON(rental)
+									WITH
+									(
+										rentalDays VARCHAR(MAX) '$'
+									)
+							) AS rentalDays
                         FROM
                             OPENJSON(@json, '$.tcPayrollInput')
                                 WITH
@@ -452,7 +478,8 @@ AS
                                         expenseQuantity DECIMAL(13, 4) '$.expenseQuantity',
                                         expenseRate DECIMAL(16, 6) '$.expenseRate',
                                         tk1value VARCHAR(20) '$.expenseTK1',
-                                        expenseProjectLocationId INT '$.projectLocationId'
+                                        expenseProjectLocationId INT '$.projectLocationId',
+										rental NVARCHAR(MAX) '$.rentalDays' AS JSON
                                     );
 
             DECLARE @projectId INT =
@@ -3468,6 +3495,20 @@ AS
                 END;
 
             --------------------------------------------updating timecard expenses-----------------------------------------------------------------------------------  
+			
+			UPDATE
+   				tc 
+			SET
+   				isValidationFailed = 1,
+   				tc.expenseMsgs = CONCAT(tc.expenseMsgs, ' | ', 'Invalid Rental Days')
+			FROM
+   				#timecard_expenses tc
+			JOIN
+   				CapsPay.As_Expense_Definition ed ON tc.timecardExpenseDefId = ed.Expense_Definition_Id
+					AND ed.Is_Deleted = 0
+			WHERE
+   				tc.timecardExpenseDefId = 7
+   				AND ISNULL(tc.rentalDays, '') = '';
 
             UPDATE
                 tc

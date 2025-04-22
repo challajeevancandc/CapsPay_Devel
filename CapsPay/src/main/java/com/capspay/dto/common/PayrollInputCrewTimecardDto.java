@@ -637,6 +637,7 @@ public class PayrollInputCrewTimecardDto {
         private Integer projectLocationId;
         private String projectLocationName;
         private BigDecimal expenseTotal;
+        private List<String> rentalDays;
 
         public ReimbursementDto() {
         }
@@ -727,6 +728,14 @@ public class PayrollInputCrewTimecardDto {
 
         public void setExpenseTotal(BigDecimal expenseTotal) {
             this.expenseTotal = expenseTotal;
+        }
+
+        public List<String> getRentalDays() {
+            return rentalDays;
+        }
+
+        public void setRentalDays(List<String> rentalDays) {
+            this.rentalDays = rentalDays;
         }
     }
 

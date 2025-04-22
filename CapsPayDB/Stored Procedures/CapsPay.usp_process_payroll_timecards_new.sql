@@ -571,10 +571,10 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
 			expenseTrackingId VARCHAR(200) NULL,
 			eorEmployeeId INT,
 			expenseQuantity DECIMAL(13, 4) NULL,
-			isdeleted BIT  NULL
-                DEFAULT ((0)),
-				expenseProjectLocationId INT,
-				expenselocationId INT
+			isdeleted BIT  NULL DEFAULT ((0)),
+			expenseProjectLocationId INT,
+			expenselocationId INT,
+			rentalDays VARCHAR(MAX) NULL
         );
 
         INSERT INTO #timecard_expenses_details
@@ -591,21 +591,46 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
 			expenseQuantity,
 			isdeleted,
 			expenseProjectLocationId,
-			expenselocationId
+			expenselocationId,
+			rentalDays
         )
         SELECT timecardExpenseId,
 			   timecardHeaderId,
                expenseAcct,
-               expenseDate,
+               COALESCE(
+       				(SELECT MAX(rentalDays) 
+        			 FROM OPENJSON(rental)
+            				WITH
+            				(
+                				rentalDays VARCHAR(20) '$'
+            				)),
+       				expenseDate
+   			   ) AS expenseDate,
                expenseId,
                expenseName,
                expenseRate,
 			   expenseTrackingId,
 			   eorEmployeeId,
-			   expenseQuantity,
+			   COALESCE(
+       				(SELECT COUNT(rentalDays) 
+        			 FROM OPENJSON(rental)
+            				WITH
+            				(
+                				rentalDays VARCHAR(20) '$'
+            				)),
+       				expenseQuantity
+   			   ) AS expenseQuantity,
 			   isdeleted,
 			   expenseProjectLocationId,
-			   NULL AS expenselocationId
+			   NULL AS expenselocationId,
+			   (
+					SELECT '[' + STRING_AGG('"' + rentalDays + '"', ',') + ']'
+					FROM OPENJSON(rental)
+							WITH
+							(
+								rentalDays VARCHAR(MAX) '$'
+							)
+			   ) AS rentalDays
         FROM
             OPENJSON(@json, '$.tcPayrollInput')
             WITH
@@ -632,7 +657,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                 expenseAcct VARCHAR(20) '$.expenseTK1',
 				expenseQuantity DECIMAL(13, 4) '$.expenseQuantity',
 				isdeleted VARCHAR(3) '$.isDeleted',
-				expenseProjectLocationId INT '$.projectLocationId'
+				expenseProjectLocationId INT '$.projectLocationId',
+				rental NVARCHAR(MAX) '$.rentalDays' AS JSON
             )
             CROSS APPLY
             OPENJSON(employee)
@@ -3774,8 +3800,8 @@ JOIN CapsPay.Em_Project_Employee proj_emp
             timecardHeaderId BIGINT,
 			expenseTrackingId VARCHAR(200) NULL,
 			expenseQuantity DECIMAL(13, 4) NULL,
-			isdeleted BIT  NULL
-                DEFAULT ((0))
+			isdeleted BIT  NULL DEFAULT ((0)),
+			rentalDays VARCHAR(MAX) NULL
         )
 		INSERT INTO #earnings
 		(
@@ -3791,7 +3817,8 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 		    timecardHeaderId,
 		    expenseTrackingId,
 		    expenseQuantity,
-		    isdeleted
+		    isdeleted,
+			rentalDays
 		)
         SELECT DISTINCT
                tce.timecardExpenseId,
@@ -3806,7 +3833,8 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 			   mtc.timecardHeaderId,
 			   tce.expenseTrackingId,
 			   tce.expenseQuantity,
-			   tce.isdeleted
+			   tce.isdeleted,
+			   tce.rentalDays
         FROM #maxdatebytc mtc
             JOIN #timecard_expenses_details tce
                 ON  mtc.eorEmployeeId =tce.eorEmployeeId
@@ -3866,7 +3894,8 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                 Pay_Type_Id,
                 is_worked_hours,
                 project_employee_expense_id,
-				Expense_Tracking_Id
+				Expense_Tracking_Id,
+				Rental_Days
             )
             SELECT a.expenseDefinitionId Expense_Definition_Id,
                    a.timecardHeaderId AS Timecard_Header_Id,
@@ -3917,7 +3946,9 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                    NULL AS Pay_Type_Id,
                    0 AS is_worked_hours,
                    NULL AS project_employee_expense_id,
-				   a.expenseTrackingId
+				   a.expenseTrackingId,
+				   a.rentalDays
+
             FROM
             (
                 SELECT DISTINCT
@@ -3933,7 +3964,8 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 					   tc.timecardHeaderId,
 					   tc.occupationId,
 					   tc.isexpense,
-					   e.expenseTrackingId
+					   e.expenseTrackingId,
+					   e.rentalDays
                 FROM #earnings e
                     JOIN CapsPay.As_Expense_Definition expdef
                         ON e.expenseId = expdef.Expense_Definition_Id
@@ -3957,7 +3989,8 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                 tce.Updated_On = GETDATE(),
                 tce.Updated_By = @P_User_Id,
                 tce.Project_Location_Id = a.projectLocationID,
-				tce.Expense_Amount = ROUND((ISNULL(a.expenseRate,0.00)*ISNULL(a.expenseQuantity,0.00)),2)
+				tce.Expense_Amount = ROUND((ISNULL(a.expenseRate,0.00)*ISNULL(a.expenseQuantity,0.00)),2),
+				tce.Rental_Days = a.rentalDays
             FROM #earnings a
                 JOIN CapsPay.Tc_Expense tce
                       ON  tce.Timecard_Expense_Id = a.timecardExpenseId
@@ -4201,8 +4234,8 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 			expenseTrackingId VARCHAR(300) NULL,
 			expenseQuantity DECIMAL(13, 4) NULL,
 			hireLocationId smallint NULL,
-			expenseProjectLocationId INT
-
+			expenseProjectLocationId INT,
+			rentalDays VARCHAR(MAX) NULL
 
         );
 
@@ -4408,7 +4441,8 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 			   timecardExpenseId,
 			   expenseTrackingId,
 			   expenseQuantity,
-			   expenseProjectLocationId
+			   expenseProjectLocationId,
+			   rentalDays
 			   
         )
         SELECT DISTINCT
@@ -4464,7 +4498,8 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 			   tce.timecardExpenseId,
 			   tce.expenseTrackingId,
 			   tce.expenseQuantity,
-			   final.expenseProjectLocationId
+			   final.expenseProjectLocationId,
+			   tce.rentalDays
 			      FROM #earnings tce
             JOIN #tmp_final_result final
               ON final.timecardHeaderId= tce.timecardHeaderId
@@ -4552,7 +4587,8 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 			       defaultMsgs,
 			       expenseQuantity,
 			       hireLocationId,
-			       source
+			       source,
+				   rentalDays
 			FROM #tmp_final_result
 			ORDER BY sourceTable ASC;
 		END TRY
