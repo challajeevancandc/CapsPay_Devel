@@ -1607,7 +1607,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				BigDecimal zero = BigDecimal.ZERO;
 
 				boolean isMissingCallOrNdbTimes =
-						crewTimecardDay.getCrewCallTime() == null || crewTimecardDay.getCrewCallTime().compareTo(zero) <= 0 ||
+						(crewTimecardDay.getCrewCallTime() == null || crewTimecardDay.getCrewCallTime().compareTo(zero) <= 0) &&
 								(crewTimecardDay.getNdbTimeIn() == null || crewTimecardDay.getNdbTimeIn().compareTo(zero) <= 0) ||
 								(crewTimecardDay.getNdbTimeOut() == null || crewTimecardDay.getNdbTimeOut().compareTo(zero) <= 0);
 
