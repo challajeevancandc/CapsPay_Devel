@@ -1598,20 +1598,39 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 					}
 			}
-		if (!"CapsPayOne".equalsIgnoreCase(tch.getSource()) && "CREW".equalsIgnoreCase(tch.getTimecardType()) && timecardDayList != null && !timecardDayList.isEmpty()) {
+		if (!"CapsPayOne".equalsIgnoreCase(tch.getSource()) && timecardDayList != null && !timecardDayList.isEmpty()) {
 			for (CrewTimecardDayDto crewTimecardDay : timecardDayList) {
 				// Check if 'IsNdb' is set to 1 and CrewCallTime is missing or invalid
-				if (crewTimecardDay.getIsNdb() != null && crewTimecardDay.getIsNdb().compareTo(1) == 0 &&
-						(crewTimecardDay.getCrewCallTime() == null || crewTimecardDay.getCrewCallTime().compareTo(BigDecimal.ZERO) <= 0)
-						&& ((crewTimecardDay.getNdbTimeIn() == null || crewTimecardDay.getNdbTimeIn().compareTo(BigDecimal.ZERO) <= 0) ||
-							(crewTimecardDay.getNdbTimeOut() == null || crewTimecardDay.getNdbTimeOut().compareTo(BigDecimal.ZERO) <= 0))) {
-					// Reset NDB values
-					crewTimecardDay.setIsNdb(0);
-					crewTimecardDay.setNdbTimeIn(BigDecimal.ZERO);
-					crewTimecardDay.setNdbTimeOut(BigDecimal.ZERO);
-					// Add a message to the list
-					tch.getMessageList().add(new MessageDto(0, "NDB is not being considered because crew call time or NDB in/out time is missing or invalid for the day " + crewTimecardDay.getGridDate()));
+				boolean isCrewTimecard = "CREW".equalsIgnoreCase(tch.getTimecardType());
+				boolean isNdbSet = crewTimecardDay.getIsNdb() != null && crewTimecardDay.getIsNdb().compareTo(1) == 0;
+
+				BigDecimal zero = BigDecimal.ZERO;
+
+				boolean isMissingCallOrNdbTimes =
+						crewTimecardDay.getCrewCallTime() == null || crewTimecardDay.getCrewCallTime().compareTo(zero) <= 0 ||
+								(crewTimecardDay.getNdbTimeIn() == null || crewTimecardDay.getNdbTimeIn().compareTo(zero) <= 0) ||
+								(crewTimecardDay.getNdbTimeOut() == null || crewTimecardDay.getNdbTimeOut().compareTo(zero) <= 0);
+
+				if (isCrewTimecard && isNdbSet && isMissingCallOrNdbTimes) {
+					resetNdbFields(crewTimecardDay);
+					tch.getMessageList().add(new MessageDto(0,
+							"NDB is not being considered because crew call time or NDB in/out time is missing or invalid for the day " +
+									crewTimecardDay.getGridDate()));
 				}
+
+				boolean isNdbTimeInBeforeTimeIn = crewTimecardDay.getNdbTimeIn().compareTo(zero) > 0 &&
+						crewTimecardDay.getNdbTimeIn().compareTo(crewTimecardDay.getTimeIn()) < 0;
+
+				boolean isNdbTimeOutAfterTimeOut = crewTimecardDay.getNdbTimeIn().compareTo(zero) > 0 &&
+						crewTimecardDay.getNdbTimeOut().compareTo(crewTimecardDay.getTimeOut()) > 0;
+
+				if (isNdbSet && (isNdbTimeInBeforeTimeIn || isNdbTimeOutAfterTimeOut)) {
+					resetNdbFields(crewTimecardDay);
+					tch.getMessageList().add(new MessageDto(0,
+							"NDB out/in time should be after the Time in and therefore ignoring the NDB on " +
+									crewTimecardDay.getGridDate()));
+				}
+
 			}
 		}
 		if (crewTimeCardHtgDetails.getIsExemptIndicator() == 1 && "CREW2".equalsIgnoreCase(tch.getTimecardType()) && "W".equalsIgnoreCase(tch.getRateUnit())) {
@@ -1725,6 +1744,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardComputeService.processNonExemptTimecard(tch, crewTimeCardHtgDetails);
 		}
 		return crewTimeCardHtgDetails;
+	}
+
+	private void resetNdbFields(CrewTimecardDayDto crewTimecardDay) {
+		crewTimecardDay.setIsNdb(0);
+		crewTimecardDay.setNdbTimeIn(BigDecimal.ZERO);
+		crewTimecardDay.setNdbTimeOut(BigDecimal.ZERO);
 	}
 
 	@Override
