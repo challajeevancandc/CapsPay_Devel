@@ -41,8 +41,7 @@ AS
                     tch.Rate_Units,
                     tcg.Union_Local_Id,
                     tcg.Work_State
-            INTO
-                    #tmp_keys
+            INTO    #tmp_keys
             FROM
                     CapsPay.Tc_Timecard_Header tch
                 JOIN
@@ -118,8 +117,7 @@ AS
                         ELSE
                             0
                     END                                                                        IsExempt
-            INTO
-                    #tmp_keys_exempt
+            INTO    #tmp_keys_exempt
             FROM
                     CapsPay.Tc_Timecard_Header     tch
                 JOIN
@@ -216,8 +214,7 @@ AS
                         ELSE
                             0
                     END                                                                        AS IsExempt
-            INTO
-                    #tmp_keys_Overtime_non
+            INTO    #tmp_keys_Overtime_non
             FROM
                     CapsPay.Tc_Timecard_Header     tch
                 JOIN
@@ -296,9 +293,8 @@ AS
                    tmp.G_Gross,
                    tmp.Pay_Rate,
                    tmp.source,
-				   tmp.Pay_Type_Id
-            INTO
-                   #tmp_nondisc_gross1
+                   tmp.Pay_Type_Id
+            INTO   #tmp_nondisc_gross1
             FROM
                    (
                        SELECT  DISTINCT
@@ -307,7 +303,7 @@ AS
                                tcg.G_Gross,
                                tcg.Pay_Rate,
                                'gross' AS source,
-							   tcg.Pay_Type_Id
+                               tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -331,7 +327,7 @@ AS
                                tcg.Expense_Amount,
                                tcg.Expense_Rate,
                                'expense' AS source,
-							   tcg.Pay_Type_Id
+                               tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -355,7 +351,7 @@ AS
                                tcg.Other_Pay_Total_Gross,
                                tcg.Other_Pay_Rate,
                                'otherpay' AS source,
-							   tcg.Pay_Type_Id
+                               tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -385,9 +381,8 @@ AS
                    tmp.G_Gross,
                    tmp.Pay_Rate,
                    tmp.source,
-				   tmp.Pay_Type_Id
-            INTO
-                   #tmp_nondisc_gross2
+                   tmp.Pay_Type_Id
+            INTO   #tmp_nondisc_gross2
             FROM
                    (
                        SELECT  DISTINCT
@@ -396,7 +391,7 @@ AS
                                tcg.G_Gross,
                                tcg.Pay_Rate,
                                'gross' AS source,
-							   tcg.Pay_Type_Id
+                               tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -420,7 +415,7 @@ AS
                                tcg.Expense_Amount,
                                tcg.Expense_Rate,
                                'expense' AS source,
-							   tcg.Pay_Type_Id
+                               tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -444,7 +439,7 @@ AS
                                tcg.Other_Pay_Total_Gross,
                                tcg.Other_Pay_Rate,
                                'otherpay' AS source,
-							   tcg.Pay_Type_Id
+                               tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -473,9 +468,8 @@ AS
                    tmp.G_Gross,
                    tmp.Pay_Rate,
                    tmp.source,
-				   tmp.Pay_Type_Id
-            INTO
-                   #tmp_nondisc_gross3
+                   tmp.Pay_Type_Id
+            INTO   #tmp_nondisc_gross3
             FROM
                    (
                        SELECT  DISTINCT
@@ -484,7 +478,7 @@ AS
                                tcg.G_Gross,
                                tcg.Pay_Rate,
                                'gross' AS source,
-							   tcg.Pay_Type_Id
+                               tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -508,7 +502,7 @@ AS
                                tcg.Expense_Amount,
                                tcg.Expense_Rate,
                                'expense' AS source,
-							   tcg.Pay_Type_Id
+                               tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -532,7 +526,7 @@ AS
                                tcg.Other_Pay_Total_Gross,
                                tcg.Other_Pay_Rate,
                                'otherpay' AS source,
-							   tcg.Pay_Type_Id
+                               tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -556,68 +550,65 @@ AS
 
             DROP TABLE IF EXISTS #tmp_nondisc_gross;
             SELECT
-                a.Timecard_Header_Id,
-                a.Work_Start_Date,
-                a.G_Gross,
-                a.Pay_Rate,
-                a.source,
-				a.Pay_Type_Id
-            INTO
-                #tmp_nondisc_gross
+                 a.Timecard_Header_Id,
+                 a.Work_Start_Date,
+                 a.G_Gross,
+                 a.Pay_Rate,
+                 a.source,
+                 a.Pay_Type_Id
+            INTO #tmp_nondisc_gross
             FROM
-                (
-                    SELECT
-                        Timecard_Header_Id,
-                        Work_Start_Date,
-                        G_Gross,
-                        Pay_Rate,
-                        source,
-						Pay_Type_Id
-                    FROM
-                        #tmp_nondisc_gross1
-                    UNION
-                    SELECT
-                        Timecard_Header_Id,
-                        Work_Start_Date,
-                        G_Gross,
-                        Pay_Rate,
-                        source,
-						Pay_Type_Id
-                    FROM
-                        #tmp_nondisc_gross2
-                    UNION
-                    SELECT
-                        Timecard_Header_Id,
-                        Work_Start_Date,
-                        G_Gross,
-                        Pay_Rate,
-                        source,
-						Pay_Type_Id
-                    FROM
-                        #tmp_nondisc_gross3
-                ) AS a;
+                 (
+                     SELECT
+                         Timecard_Header_Id,
+                         Work_Start_Date,
+                         G_Gross,
+                         Pay_Rate,
+                         source,
+                         Pay_Type_Id
+                     FROM
+                         #tmp_nondisc_gross1
+                     UNION
+                     SELECT
+                         Timecard_Header_Id,
+                         Work_Start_Date,
+                         G_Gross,
+                         Pay_Rate,
+                         source,
+                         Pay_Type_Id
+                     FROM
+                         #tmp_nondisc_gross2
+                     UNION
+                     SELECT
+                         Timecard_Header_Id,
+                         Work_Start_Date,
+                         G_Gross,
+                         Pay_Rate,
+                         source,
+                         Pay_Type_Id
+                     FROM
+                         #tmp_nondisc_gross3
+                 ) AS a;
 
             DROP TABLE IF EXISTS #tmp_total_nondisc_gross;
             SELECT
-                Timecard_Header_Id,
-                SUM(G_Gross) AS nondiscgross
-            INTO
-                #tmp_total_nondisc_gross
+                 Timecard_Header_Id,
+                 SUM(G_Gross) AS nondiscgross
+            INTO #tmp_total_nondisc_gross
             FROM
-                #tmp_nondisc_gross
+                 #tmp_nondisc_gross
             GROUP BY
-                Timecard_Header_Id;
+                 Timecard_Header_Id;
 
             DROP TABLE IF EXISTS #tmp_total_work_hours;
             SELECT
-                Timecard_Header_Id,
-                SUM(work_hours) AS total_work_hours
-            INTO
-                #tmp_total_work_hours
+                 Timecard_Header_Id,
+                 SUM(work_hours) AS total_work_hours
+            INTO #tmp_total_work_hours
             FROM
-                #tmp_keys
+                 #tmp_keys
             GROUP BY
-                Timecard_Header_Id;
+                 Timecard_Header_Id;
 
             -- Checking wages for  non-exempt employee  
 
@@ -625,22 +616,20 @@ AS
             SELECT DISTINCT
                    Timecard_Header_Id,
                    Pay_Rate
-            INTO
-                   #tmp_distinct_records
+            INTO   #tmp_distinct_records
             FROM
                    #tmp_nondisc_gross2;
 
 
             DROP TABLE IF EXISTS #tmp_total_Pay_Rate;
             SELECT
-                Timecard_Header_Id,
-                SUM(Pay_Rate) AS Pay_Rate
-            INTO
-                #tmp_total_Pay_Rate
+                 Timecard_Header_Id,
+                 SUM(Pay_Rate) AS Pay_Rate
+            INTO #tmp_total_Pay_Rate
             FROM
-                #tmp_distinct_records
+                 #tmp_distinct_records
             GROUP BY
-                Timecard_Header_Id;
+                 Timecard_Header_Id;
 
             -- non-exempt employee  
             -- Overtime rate will change when a non-exempt employee is paid non discretionary payment in addition to their wages  
@@ -661,14 +650,16 @@ AS
                             tch.Work_Start_Date,
                             IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, twh.total_work_hours) AS g_hours,
                             tmpkey.Rate_Units,
-							CASE
-								WHEN guar_hour.Rate_Units IN ( 'D', 'W' ) THEN
-									(guar_hour.Pay_Rate/guar_hour.Guarantee_Hours )+ (tcg.nondiscgross / twh.total_work_hours)
-							ELSE
-								guar_hour.Pay_Rate + (tcg.nondiscgross / twh.total_work_hours)
-							END																			 AS new_payrate
-                    INTO
-                            #tmp_final
+                            CASE
+                                WHEN guar_hour.Rate_Units IN (
+                                                                 'D', 'W'
+                                                             )
+                                    THEN
+                            (guar_hour.Pay_Rate / guar_hour.Guarantee_Hours) + (tcg.nondiscgross / twh.total_work_hours)
+                                ELSE
+                                    guar_hour.Pay_Rate + (tcg.nondiscgross / twh.total_work_hours)
+                            END                                                                           AS new_payrate
+                    INTO    #tmp_final
                     FROM
                             #tmp_total_nondisc_gross  tcg
                         JOIN
@@ -681,7 +672,7 @@ AS
                         JOIN
                             #tmp_keys                 guar_hour
                                 ON guar_hour.Timecard_Header_Id = tcg.Timecard_Header_Id
-								   AND guar_hour.G_Date  = tch.Work_Start_Date
+                                   AND guar_hour.G_Date = tch.Work_Start_Date
                         JOIN
                             #tmp_total_work_hours     twh
                                 ON twh.Timecard_Header_Id = tcg.Timecard_Header_Id;
@@ -704,7 +695,7 @@ AS
                         JOIN
                             #tmp_final                final
                                 ON final.Timecard_Header_Id = tcg.Timecard_Header_Id
-								   AND final.Work_Start_Date  = tcg.Work_Start_Date
+                                   AND final.Work_Start_Date = tcg.Work_Start_Date
                         JOIN
                             #tmp_keys_exempt          keys
                                 ON keys.Timecard_Header_Id = tcd.Timecard_Header_Id
@@ -749,14 +740,16 @@ AS
                             tch.Work_Start_Date,
                             IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, twh.total_work_hours) AS g_hours,
                             tmpkey.Rate_Units,
-							CASE
-								WHEN guar_hour.Rate_Units IN ( 'D', 'W' ) THEN
-									(guar_hour.Pay_Rate/guar_hour.Guarantee_Hours )+ (tcg.nondiscgross / twh.total_work_hours)
-							ELSE
-								guar_hour.Pay_Rate + (tcg.nondiscgross / twh.total_work_hours)
-							END																			 AS new_payrate
-                    INTO
-                            #tmp_final1
+                            CASE
+                                WHEN guar_hour.Rate_Units IN (
+                                                                 'D', 'W'
+                                                             )
+                                    THEN
+                            (guar_hour.Pay_Rate / guar_hour.Guarantee_Hours) + (tcg.nondiscgross / twh.total_work_hours)
+                                ELSE
+                                    guar_hour.Pay_Rate + (tcg.nondiscgross / twh.total_work_hours)
+                            END                                                                           AS new_payrate
+                    INTO    #tmp_final1
                     FROM
                             #tmp_total_nondisc_gross  tcg
                         JOIN
@@ -769,7 +762,7 @@ AS
                         JOIN
                             #tmp_keys                 guar_hour
                                 ON guar_hour.Timecard_Header_Id = tcg.Timecard_Header_Id
-								   AND guar_hour.G_Date  = tch.Work_Start_Date
+                                   AND guar_hour.G_Date = tch.Work_Start_Date
                         JOIN
                             #tmp_total_work_hours     twh
                                 ON twh.Timecard_Header_Id = tcg.Timecard_Header_Id;
@@ -792,7 +785,7 @@ AS
                         JOIN
                             #tmp_final1               final
                                 ON final.Timecard_Header_Id = tcg.Timecard_Header_Id
-								   AND final.Work_Start_Date  = tcg.Work_Start_Date
+                                   AND final.Work_Start_Date = tcg.Work_Start_Date
                         JOIN
                             #tmp_keys_Overtime_non    keys
                                 ON keys.Timecard_Header_Id = tcd.Timecard_Header_Id
