@@ -15,6 +15,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         me.fetchVacationAccrual(clientCmb.getValue());
         me.lookupReference('btnAddToEmployee').setDisabled(true);
         me.lookupReference('btnClear').setDisabled(true);
+        me.lookupReference('Band1Form').items.items[6].setDisabled(true);
+        me.lookupReference('Band2Form').items.items[6].setDisabled(true);
+        me.lookupReference('Band3Form').items.items[6].setDisabled(true);
+        me.lookupReference('Band4Form').items.items[6].setDisabled(true);
           var emoplyeeDetailsStore = me.getStore('vacationAccrualFormStore');
           emoplyeeDetailsStore.getProxy().setExtraParams({
               clientId: clientCmb.getValue()
@@ -182,10 +186,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
             accrualModel.band3AccrualRate = band3.band3AccrualHours / 2080;
             accrualModel.band4AccrualRate = band4.band4AccrualHours / 2080;
             accrualModel.isActive = isActive ? 1 : 0;
-            accrualModel.band1OverrideRate=(isNaN(band1.band1OverrideRate) || band1.band1OverrideRate == '') ? 0 : parseInt(band1.band1OverrideRate);
-            accrualModel.band2OverrideRate=(isNaN(band2.band2OverrideRate) || band2.band2OverrideRate == '') ? 0 : parseInt(band2.band2OverrideRate);
-            accrualModel.band3OverrideRate=(isNaN(band3.band3OverrideRate) || band3.band3OverrideRate == '') ? 0 : parseInt(band3.band3OverrideRate);
-            accrualModel.band4OverrideRate=(isNaN(band4.band4OverrideRate) || band4.band4OverrideRate == '') ? 0 : parseInt(band4.band4OverrideRate);
+            accrualModel.band1OverrideAccrualRate=(isNaN(band1.band1OverrideAccrualRate) || band1.band1OverrideAccrualRate == '') ? 0 : parseInt(band1.band1OverrideAccrualRate);
+            accrualModel.band2OverrideAccrualRate=(isNaN(band2.band2OverrideAccrualRate) || band2.band2OverrideAccrualRate == '') ? 0 : parseInt(band2.band2OverrideAccrualRate);
+            accrualModel.band3OverrideAccrualRate=(isNaN(band3.band3OverrideAccrualRate) || band3.band3OverrideAccrualRate == '') ? 0 : parseInt(band3.band3OverrideAccrualRate);
+            accrualModel.band4OverrideAccrualRate=(isNaN(band4.band4OverrideAccrualRate) || band4.band4OverrideAccrualRate == '') ? 0 : parseInt(band4.band4OverrideAccrualRate);
             accrualModel.isOverride = isOverride ? 1 : 0;
             if (band1.vacationAccrualId) {
                 accrualModel.updatedBy = Helper.getLoginUserId();
@@ -498,5 +502,60 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
     onFrontLoadHoursChange: function (field, newValue, oldValue) {
         var me = this;
         me.lookupReference('btnAddToEmployee').enable();
+    },
+
+    onOverrideChange: function (checkbox, newValue, oldValue) {
+        var me = this;
+        if (newValue) {
+            me.lookupReference('Band1Form').items.items[1].setDisabled(true);
+            me.lookupReference('Band1Form').items.items[2].setDisabled(true);
+            me.lookupReference('Band1Form').items.items[3].setDisabled(true);
+            me.lookupReference('Band1Form').items.items[4].setDisabled(true);
+            me.lookupReference('Band1Form').items.items[6].setDisabled(false);
+            me.lookupReference('Band2Form').items.items[1].setDisabled(true);
+            me.lookupReference('Band2Form').items.items[2].setDisabled(true);
+            me.lookupReference('Band2Form').items.items[3].setDisabled(true);
+            me.lookupReference('Band2Form').items.items[4].setDisabled(true);
+            me.lookupReference('Band2Form').items.items[6].setDisabled(false);
+            me.lookupReference('Band3Form').items.items[1].setDisabled(true);
+            me.lookupReference('Band3Form').items.items[2].setDisabled(true);
+            me.lookupReference('Band3Form').items.items[3].setDisabled(true);
+            me.lookupReference('Band3Form').items.items[4].setDisabled(true);
+            me.lookupReference('Band3Form').items.items[6].setDisabled(false);
+            me.lookupReference('Band4Form').items.items[1].setDisabled(true);
+            me.lookupReference('Band4Form').items.items[2].setDisabled(true);
+            me.lookupReference('Band4Form').items.items[3].setDisabled(true);
+            me.lookupReference('Band4Form').items.items[4].setDisabled(true);
+            me.lookupReference('Band4Form').items.items[6].setDisabled(false);
+            me.lookupReference('Band1Form').items.items[3].setValue(0);
+            me.lookupReference('Band1Form').items.items[5].setValue(0.00);
+            me.lookupReference('Band2Form').items.items[3].setValue(0);
+            me.lookupReference('Band2Form').items.items[5].setValue(0.00);
+            me.lookupReference('Band3Form').items.items[3].setValue(0);
+            me.lookupReference('Band3Form').items.items[5].setValue(0.00);
+            me.lookupReference('Band4Form').items.items[3].setValue(0);
+            me.lookupReference('Band4Form').items.items[5].setValue(0.00);
+        } else {
+            me.lookupReference('Band1Form').items.items[1].setDisabled(false);
+            me.lookupReference('Band1Form').items.items[2].setDisabled(false);
+            me.lookupReference('Band1Form').items.items[3].setDisabled(false);
+            me.lookupReference('Band1Form').items.items[4].setDisabled(false);
+            me.lookupReference('Band1Form').items.items[6].setDisabled(true);
+            me.lookupReference('Band2Form').items.items[1].setDisabled(false);
+            me.lookupReference('Band2Form').items.items[2].setDisabled(false);
+            me.lookupReference('Band2Form').items.items[3].setDisabled(false);
+            me.lookupReference('Band2Form').items.items[4].setDisabled(false);
+            me.lookupReference('Band2Form').items.items[6].setDisabled(true);
+            me.lookupReference('Band3Form').items.items[1].setDisabled(false);
+            me.lookupReference('Band3Form').items.items[2].setDisabled(false);
+            me.lookupReference('Band3Form').items.items[3].setDisabled(false);
+            me.lookupReference('Band3Form').items.items[4].setDisabled(false);
+            me.lookupReference('Band3Form').items.items[6].setDisabled(true);
+            me.lookupReference('Band4Form').items.items[1].setDisabled(false);
+            me.lookupReference('Band4Form').items.items[2].setDisabled(false);
+            me.lookupReference('Band4Form').items.items[3].setDisabled(false);
+            me.lookupReference('Band4Form').items.items[4].setDisabled(false);
+            me.lookupReference('Band4Form').items.items[6].setDisabled(true);
+        }
     }
 });

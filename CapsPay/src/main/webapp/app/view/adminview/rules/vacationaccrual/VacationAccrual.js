@@ -105,11 +105,14 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         margin: '0 0 0 29',
                         labelAlign: 'right',
                         fieldLabel: 'Override',
-                        checked: true,
+                        checked: false,
                         name: 'isOverride',
                         inputValue: 1,
                         uncheckedValue: 0,
-                        reference: 'isOverride'
+                        reference: 'isOverride',
+                        listeners : {
+                            change : 'onOverrideChange'
+                        }
                     }]
                 }, {
                     columnWidth: 1.76,
