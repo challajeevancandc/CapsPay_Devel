@@ -14,143 +14,26 @@ AS
         DROP TABLE IF EXISTS #tmp;
         SELECT
                 tch.Timecard_Header_Id,
-                tcg.Timecard_Gross_Id,
-                tcg.G_Hours,
+              
                 tcg.Pay_Type,
-                IIF(tcg.Sick_Time_Hours=0.00,tcg.G_Hours,tcg.Sick_Time_Hours) as Sick_Time_Hours,
-                CASE
-                    WHEN
-                        (
-                            (
-                                sched_occ.Description LIKE '%exempt%'
-                                AND sched_occ.Description NOT LIKE '%non-exempt%'
-                            )
-                            OR  cl.Eor_Id = 3
-                        )
-                        THEN
-                        1
-                    ELSE
-                        0
-                END                       IsExempt,
-                tcg.Work_Start_Date,
-                tcg.Work_End_Date,
-                tch.Eor_Employee_Id,
-                cl.Eor_Id,
-                0                         AS IsCalculated,
-                CONVERT(DECIMAL(9, 2), 0) AS SickTimeHours
+                IIF(ISNULL(tcg.Exempt_Hours,0.00)=0.00,tcg.G_Hours,tcg.Exempt_Hours) as Units
+      
         INTO    #tmp
         FROM
-                CapsPay.Pr_Invoice_Group              ig
-            JOIN
-                CapsPay.Ps_Pay_Sheet                  ps
-                    ON ps.Invoice_Group_Id              = ig.Invoice_Group_Id
-                       AND  ps.Is_Deleted               = 0
+                CapsPay.Ps_Pay_Sheet                  ps       
             JOIN
                 CapsPay.Tc_Timecard_Header            tch
                     ON tch.Pay_Sheet_Id                 = ps.Pay_Sheet_Id
                        AND  tch.Is_Deleted              = 0
             INNER JOIN
-                CapsPay.Tc_Timecard_Day               tcd
-                    ON tcd.Timecard_Header_Id           = tch.Timecard_Header_Id
-                       AND  tcd.Is_Deleted              = 0
-            INNER JOIN
                 CapsPay.vw_Tc_Timecard_Gross          tcg
                     ON tcg.Timecard_Header_Id           = tch.Timecard_Header_Id
                        AND  tcg.Is_Deleted              = 0
-                       AND  tcg.Timecard_Day_Id         = tcd.Timecard_Day_Id
-            INNER JOIN
-                CapsPay.Cl_Client                     cl
-                    ON cl.Client_Id                     = ig.Client_Id
-                       AND  cl.Is_Deleted               = 0
-            INNER JOIN
-                CapsPay.Hg_Schedule_Occupation        sched_occ
-                    ON sched_occ.Schedule_Occupation_Id = ISNULL(tcg.Schedule_Occupation_Id, tcd.Schedule_Occupation_Id)
-            LEFT JOIN
-                CapsPay.Tc_Timecard_Header_Adjustment tcha
-                    ON tcha.Timecard_Header_Id          = tch.Timecard_Header_Id
-                       AND  tcha.Is_Deleted             = 0
         WHERE
-                ig.Is_Deleted                      = 0
-                AND ig.Invoice_Group_Id                =@P_Invoice_Group_Id
+                ps.Is_Deleted                      = 0
+                AND ps.Invoice_Group_Id                =@P_Invoice_Group_Id
 
-        SELECT
-                Eor_Employee_Id,
-                Work_Start_Date
-        INTO    #tmp_emp_greater_1_pay
-        FROM
-                #tmp
-        WHERE
-                (
-                    IsExempt = 1
-                    OR  Eor_Id = 3
-                )
-        GROUP BY
-                Eor_Employee_Id,
-                Work_Start_Date
-        HAVING
-                SUM(G_Hours) > 1;
-
-        UPDATE
-            #tmp
-        SET
-            Sick_Time_Hours = G_Hours,
-            IsCalculated = 1
-        WHERE
-            IsExempt   = 0
-            AND Eor_Id != 3;
-
-        UPDATE
-                #tmp
-        SET
-                Sick_Time_Hours = G_Hours,
-                IsCalculated = 1
-        FROM
-                #tmp
-            JOIN
-                #tmp_emp_greater_1_pay
-                    ON #tmp_emp_greater_1_pay.Eor_Employee_Id      = #tmp.Eor_Employee_Id
-                       AND  #tmp_emp_greater_1_pay.Work_Start_Date = #tmp.Work_Start_Date
-        WHERE
-                (
-                    IsExempt     = 1
-                    OR  Eor_Id   = 3
-                )
-                AND IsCalculated = 0;
-
-        UPDATE
-            #tmp
-        SET
-            Sick_Time_Hours = G_Hours * 8
-                              * IIF(Work_Start_Date != Work_End_Date,
-                                    DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1,
-                                    1),
-            IsCalculated = 1
-        FROM
-            #tmp
-        WHERE
-            (
-                IsExempt     = 1
-                OR  Eor_Id   = 3
-            )
-            AND IsCalculated = 0
-             AND G_Hours <= 1  and G_Hours >=-1;
-			/*			DROP TABLE IF EXISTS #tmp_emp_greater_1_pay_range
-			  SELECT *
-				INTO #tmp_emp_greater_1_pay_range
-				FROM #tmp t
-				WHERE (t.IsExempt=1 OR t.Eor_Id=3)
-				AND t.Work_Start_Date=t.Work_End_Date
-				AND EXISTS(SELECT 1
-				FROM #tmp i
-				WHERE t.Eor_Employee_Id=i.Eor_Employee_Id
-				AND t.Timecard_Gross_Id!=i.Timecard_Gross_Id
-				AND ((t.Work_Start_Date BETWEEN i.Work_Start_Date AND i.Work_End_Date)
-				OR (t.Work_End_Date BETWEEN i.Work_Start_Date AND i.Work_End_Date))
-				AND i.G_Hours>0
-				)
-				AND t.G_Hours>0
-				*/
-
+        
         DROP TABLE IF EXISTS #workedHours;
         SELECT
                 ps.Eor_Employee_Id,
@@ -159,13 +42,13 @@ AS
                 SUM(   CASE
                            WHEN tcg.Pay_Type = '383'
                                THEN
-                               tcg.Sick_Time_Hours
+                               tcg.Units
                            ELSE
                                0
                        END
                    )                                              AS vacctaken,
-               sum(tcg.Sick_Time_Hours)               AS vaccqulifedhoursforaccural,
-                CONVERT(DECIMAL(18, 6), SUM(tcg.Sick_Time_Hours)) AS workedHours
+               sum(tcg.Units)               AS vaccqulifedhoursforaccural,
+                CONVERT(DECIMAL(18, 6), SUM(tcg.Units)) AS workedHours
         INTO    #workedHours
         FROM
                 CapsPay.Pr_Invoice_Group   ig
@@ -332,3 +215,4 @@ AS
 					   WHERE vacemp.Is_Exclude_From_Calculation=0;
 
     END;
+	GO
