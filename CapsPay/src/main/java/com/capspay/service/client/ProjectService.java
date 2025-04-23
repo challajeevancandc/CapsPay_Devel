@@ -54,7 +54,7 @@ public interface ProjectService {
 
 	List<Map<String, Object>> getCostCodes(Integer projectId,String costCode,String description) throws Exception;
 
-	List<Map<String, Object>> getCostCodesByEOR(Integer eorId) throws Exception;
+	List<Map<String, Object>> getCostCodesByEOR(Integer eorId,String costCode,String description) throws Exception;
 
 	List<Map<String, Object>> getProjectDetailsByParams(Integer clientId, Integer projectId, String searchString) throws Exception;
 }
