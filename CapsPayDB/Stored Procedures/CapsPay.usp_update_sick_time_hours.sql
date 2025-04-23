@@ -133,16 +133,51 @@ AS
 				)
 				AND t.G_Hours>0
 
-			  UPDATE tcg
-                SET    tcg.Sick_Time_Hours = i.G_Hours
-				FROM   CapsPay.tc_timecard_gross tcg
-					   JOIN #tmp_emp_greater_1_pay_range i ON i.Timecard_Gross_Id = tcg.Timecard_Gross_Id
-                WHERE  ISNULL(tcg.sick_time_hours,0.00) != ISNULL(i.G_Hours,0.00)
-				AND i.isSickTimeCalc=1
+        DROP TABLE IF EXISTS #paidmorethanoneunit;
 
-			  UPDATE tcg
-                SET    tcg.Exempt_Hours = NULL
-				FROM   CapsPay.tc_timecard_gross tcg
-					   JOIN #tmp_emp_greater_1_pay_range i ON i.Timecard_Gross_Id = tcg.Timecard_Gross_Id
-                WHERE  tcg.Exempt_Hours IS NOT NULL
+        SELECT
+             Eor_Employee_Id,
+             Work_Start_Date
+        INTO #paidmorethanoneunit
+        FROM
+             #tmp_emp_greater_1_pay_range
+        GROUP BY
+             Eor_Employee_Id,
+             Work_Start_Date
+        HAVING
+             SUM(Actual_Work_Hours) > 1;
+
+
+        UPDATE
+                tcg
+        SET
+                tcg.Sick_Time_Hours = i.G_Hours
+        FROM
+                CapsPay.Tc_Timecard_Gross    tcg
+            JOIN
+                #tmp_emp_greater_1_pay_range i
+                    ON i.Timecard_Gross_Id = tcg.Timecard_Gross_Id
+            JOIN
+                #paidmorethanoneunit         pmu
+                    ON pmu.Eor_Employee_Id = i.Eor_Employee_Id
+                       AND pmu.Work_Start_Date = i.Work_Start_Date
+        WHERE
+                ISNULL(tcg.Sick_Time_Hours, 0.00) != ISNULL(i.G_Hours, 0.00)
+                AND i.isSickTimeCalc = 1;
+
+        UPDATE
+                tcg
+        SET
+                tcg.Exempt_Hours = NULL
+        FROM
+                CapsPay.Tc_Timecard_Gross    tcg
+            JOIN
+                #tmp_emp_greater_1_pay_range i
+                    ON i.Timecard_Gross_Id = tcg.Timecard_Gross_Id
+            JOIN
+                #paidmorethanoneunit         pmu
+                    ON pmu.Eor_Employee_Id = i.Eor_Employee_Id
+                       AND pmu.Work_Start_Date = i.Work_Start_Date
+        WHERE
+                tcg.Exempt_Hours IS NOT NULL;
   END;
