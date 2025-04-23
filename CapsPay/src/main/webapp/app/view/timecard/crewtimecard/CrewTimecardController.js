@@ -2776,14 +2776,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			}
 			// load header detail
-			try{
-				me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
-			}catch(err){
-			console.log('Error in loading timecardHeaderPanel'+err.message);
-				setTimeout(function() {
-					me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
-				}, 2000);
-			}
+			me.loadHeaderDetailData(timecardHeaderRecord);
+			
 			var lastNameTextField = me.lookupReference('lastNameTextField');
 			var firstNameTextField = me.lookupReference('firstNameTextField');
 			if(Helper.isClientUser()){				
@@ -7965,5 +7959,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}
 		}
+	},
+	loadTimecardHeaderRecord : function(timecardHeaderRecord) {
+		var i =1;
+		try {
+			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
+		} catch (err) {
+			console.log('Error in loading timecardHeaderPanel' + err.message);
+			i=i+1;
+			if(i<5){
+			setTimeout(function () {
+				me.loadTimecardHeaderRecord(timecardHeaderRecord);
+			}, 2000);
+		}}
 	}
 });	
