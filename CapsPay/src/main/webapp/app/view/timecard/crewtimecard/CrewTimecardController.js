@@ -2776,7 +2776,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			}
 			// load header detail
-			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
+			try{
+				me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
+			}catch(err){
+			console.log('Error in loading timecardHeaderPanel'+err.message);
+				setTimeout(function() {
+					me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
+				}, 2000);
+			}
 			var lastNameTextField = me.lookupReference('lastNameTextField');
 			var firstNameTextField = me.lookupReference('firstNameTextField');
 			if(Helper.isClientUser()){				
