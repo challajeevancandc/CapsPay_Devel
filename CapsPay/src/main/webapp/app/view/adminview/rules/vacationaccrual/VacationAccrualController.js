@@ -107,6 +107,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
                             me.lookupReference('waitPeriod').setValue(record.waitPeriod);
                             me.lookupReference('updateUser').setValue(record.updateUser);
                             me.lookupReference('updateDatetime').setValue(Ext.util.Format.date(new Date(record.updateDatetime), Helper.getDefaultDateTimeFormat()));
+                            me.lookupReference('isOverride').setValue(record.isOverride == 1 ? true : false);
                             Ext.apply(accrualModel1.data, record);
                             me.lookupReference('Band1Form').loadRecord(accrualModel1);
                             me.lookupReference('Band2Form').loadRecord(accrualModel1);
@@ -507,55 +508,36 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
     onOverrideChange: function (checkbox, newValue, oldValue) {
         var me = this;
         if (newValue) {
-            me.lookupReference('Band1Form').items.items[1].setDisabled(true);
-            me.lookupReference('Band1Form').items.items[2].setDisabled(true);
             me.lookupReference('Band1Form').items.items[3].setDisabled(true);
-            me.lookupReference('Band1Form').items.items[4].setDisabled(true);
-            me.lookupReference('Band1Form').items.items[6].setDisabled(false);
-            me.lookupReference('Band2Form').items.items[1].setDisabled(true);
-            me.lookupReference('Band2Form').items.items[2].setDisabled(true);
             me.lookupReference('Band2Form').items.items[3].setDisabled(true);
-            me.lookupReference('Band2Form').items.items[4].setDisabled(true);
-            me.lookupReference('Band2Form').items.items[6].setDisabled(false);
-            me.lookupReference('Band3Form').items.items[1].setDisabled(true);
-            me.lookupReference('Band3Form').items.items[2].setDisabled(true);
             me.lookupReference('Band3Form').items.items[3].setDisabled(true);
-            me.lookupReference('Band3Form').items.items[4].setDisabled(true);
-            me.lookupReference('Band3Form').items.items[6].setDisabled(false);
-            me.lookupReference('Band4Form').items.items[1].setDisabled(true);
-            me.lookupReference('Band4Form').items.items[2].setDisabled(true);
             me.lookupReference('Band4Form').items.items[3].setDisabled(true);
-            me.lookupReference('Band4Form').items.items[4].setDisabled(true);
-            me.lookupReference('Band4Form').items.items[6].setDisabled(false);
-            me.lookupReference('Band1Form').items.items[3].setValue(0);
+            me.lookupReference('Band1Form').items.items[3].setValue(0.00);
+            me.lookupReference('Band2Form').items.items[3].setValue(0.00);
+            me.lookupReference('Band3Form').items.items[3].setValue(0.00);
+            me.lookupReference('Band4Form').items.items[3].setValue(0.00);
             me.lookupReference('Band1Form').items.items[5].setValue(0.00);
-            me.lookupReference('Band2Form').items.items[3].setValue(0);
             me.lookupReference('Band2Form').items.items[5].setValue(0.00);
-            me.lookupReference('Band3Form').items.items[3].setValue(0);
             me.lookupReference('Band3Form').items.items[5].setValue(0.00);
-            me.lookupReference('Band4Form').items.items[3].setValue(0);
             me.lookupReference('Band4Form').items.items[5].setValue(0.00);
+            me.lookupReference('Band1Form').items.items[6].setDisabled(false);
+            me.lookupReference('Band2Form').items.items[6].setDisabled(false);
+            me.lookupReference('Band3Form').items.items[6].setDisabled(false);
+            me.lookupReference('Band4Form').items.items[6].setDisabled(false);
+
         } else {
-            me.lookupReference('Band1Form').items.items[1].setDisabled(false);
-            me.lookupReference('Band1Form').items.items[2].setDisabled(false);
             me.lookupReference('Band1Form').items.items[3].setDisabled(false);
-            me.lookupReference('Band1Form').items.items[4].setDisabled(false);
-            me.lookupReference('Band1Form').items.items[6].setDisabled(true);
-            me.lookupReference('Band2Form').items.items[1].setDisabled(false);
-            me.lookupReference('Band2Form').items.items[2].setDisabled(false);
             me.lookupReference('Band2Form').items.items[3].setDisabled(false);
-            me.lookupReference('Band2Form').items.items[4].setDisabled(false);
-            me.lookupReference('Band2Form').items.items[6].setDisabled(true);
-            me.lookupReference('Band3Form').items.items[1].setDisabled(false);
-            me.lookupReference('Band3Form').items.items[2].setDisabled(false);
             me.lookupReference('Band3Form').items.items[3].setDisabled(false);
-            me.lookupReference('Band3Form').items.items[4].setDisabled(false);
-            me.lookupReference('Band3Form').items.items[6].setDisabled(true);
-            me.lookupReference('Band4Form').items.items[1].setDisabled(false);
-            me.lookupReference('Band4Form').items.items[2].setDisabled(false);
             me.lookupReference('Band4Form').items.items[3].setDisabled(false);
-            me.lookupReference('Band4Form').items.items[4].setDisabled(false);
+            me.lookupReference('Band1Form').items.items[6].setDisabled(true);
+            me.lookupReference('Band2Form').items.items[6].setDisabled(true);
+            me.lookupReference('Band3Form').items.items[6].setDisabled(true);
             me.lookupReference('Band4Form').items.items[6].setDisabled(true);
+            me.lookupReference('Band1Form').items.items[6].setValue(0.00);
+            me.lookupReference('Band2Form').items.items[6].setValue(0.00);
+            me.lookupReference('Band3Form').items.items[6].setValue(0.00);
+            me.lookupReference('Band4Form').items.items[6].setValue(0.00);
         }
     }
 });

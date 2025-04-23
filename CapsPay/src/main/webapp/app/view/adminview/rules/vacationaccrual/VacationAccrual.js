@@ -258,15 +258,15 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                 width: 75,
                                 xtype: 'customnumberfield',
                                 name: 'band1OverrideAccrualRate',
-                                allowDecimals: false,
-                                allowExponential: false,
+                                //allowDecimals: false,
+                                //allowExponential: false,
                                 value: '0',
                                 minValue: 0, // prevents negative numbers
                                 allowNegative: false,
                                 hideTrigger: true,
                                 referene: 'band1OverrideAccrualRate',
                                 maxValue: 9999,
-                                decimalPrecision: 0
+                                decimalPrecision: 6
                             }]
                         },
                         {
@@ -350,15 +350,15 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                     width: 75,
                                     xtype: 'customnumberfield',
                                     name: 'band2OverrideAccrualRate',
-                                    allowDecimals: false,
-                                    allowExponential: false,
+                                    //allowDecimals: false,
+                                    //allowExponential: false,
                                     value: '0',
                                     minValue: 0, // prevents negative numbers
                                     allowNegative: false,
                                     hideTrigger: true,
                                     referene: 'band2OverrideAccrualRate',
                                     maxValue: 9999,
-                                    decimalPrecision: 0
+                                    decimalPrecision: 6
                                 }]
                         },
                         {
@@ -442,15 +442,15 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                     width: 75,
                                     xtype: 'customnumberfield',
                                     name: 'band3OverrideAccrualRate',
-                                    allowDecimals: false,
-                                    allowExponential: false,
+                                    //allowDecimals: false,
+                                    //allowExponential: false,
                                     value: '0',
                                     minValue: 0, // prevents negative numbers
                                     allowNegative: false,
                                     hideTrigger: true,
                                     referene: 'band3OverrideAccrualRate',
                                     maxValue: 9999,
-                                    decimalPrecision: 0
+                                    decimalPrecision: 6
                                 }]
                         }, {
                             xtype: 'form',
@@ -534,15 +534,15 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                     width: 75,
                                     xtype: 'customnumberfield',
                                     name: 'band4OverrideAccrualRate',
-                                    allowDecimals: false,
-                                    allowExponential: false,
+                                    //allowDecimals: false,
+                                    //allowExponential: false,
                                     value: '0',
                                     minValue: 0, // prevents negative numbers
                                     allowNegative: false,
                                     hideTrigger: true,
                                     referene: 'band4OverrideAccrualRate',
                                     maxValue: 9999,
-                                    decimalPrecision: 0
+                                    decimalPrecision: 6
                                 }]
                         },{
                             columnWidth: 1.76,
