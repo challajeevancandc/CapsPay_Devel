@@ -294,4 +294,8 @@
 	<select id="getContractUnionScheduleOccupationListByScheduleId" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto">
 		EXEC CapsPay.usp_get_Contract_Union_Schedule_Occupation_By_ScheduleId #{contractUnionScheduleId}, #{occupationCode}
 	</select>
+
+	<select id="getOccupationListByParams" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC CapsPay.usp_get_occupation_list_by_params #{searchString}, #{eorId}, #{projectId}
+	</select>
 </mapper>

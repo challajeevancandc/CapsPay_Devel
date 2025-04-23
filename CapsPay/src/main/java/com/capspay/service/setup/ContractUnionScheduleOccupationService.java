@@ -1,6 +1,7 @@
 package com.capspay.service.setup;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
@@ -21,5 +22,7 @@ public interface ContractUnionScheduleOccupationService {
 	String deleteContractUnionScheduleOccupation(List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationDto) throws Exception;
 
 	List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationListByScheduleId(Integer contractUnionScheduleId, String occupationCode) throws Exception;
+
+	List<Map<String,Object>> getOccupationListByParams(Integer eorId, Integer projectId, String searchString) throws Exception;
 
 }
