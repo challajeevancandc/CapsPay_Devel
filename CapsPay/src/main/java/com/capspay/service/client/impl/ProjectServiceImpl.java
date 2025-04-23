@@ -2007,9 +2007,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		return projectDao.getAllProjects(clientId,prodCo,prodNumber);
 	}
 
-	public List<Map<String, Object>> getCostCodes(List projectIds,String costCode) throws Exception {
-		logger.info("ProjectServiceImpl --> getCostCodes - Entered for project id : "+projectIds);
-		return projectDao.getCostCodes(projectIds,costCode);
+	public List<Map<String, Object>> getCostCodes(Integer projectId,String costCode,String description) throws Exception {
+		logger.info("ProjectServiceImpl --> getCostCodes - Entered for project id : "+projectId);
+		return projectDao.getCostCodes(projectId,costCode,description);
 	}
 
 	public List<Map<String, Object>> getCostCodesByEOR(Integer eorId) throws Exception {
