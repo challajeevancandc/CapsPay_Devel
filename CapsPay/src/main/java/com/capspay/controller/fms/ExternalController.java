@@ -5945,8 +5945,8 @@ public class ExternalController extends ErrorHandlingController {
             //validate the input params
             PaymentTypeParams[] validParams = PaymentTypeParams.values();
             validateInputParams(requestParams, validParams);
-            String paymentTypeCode = requestParams.get(PaymentTypeParams.paymentTypeCode.toString()) == null ? null : requestParams.get(PaymentTypeParams.paymentTypeCode.toString()).toString();
-            String paymentTypeDescription = requestParams.get(PaymentTypeParams.paymentTypeDescription.toString()) == null ? null : requestParams.get(PaymentTypeParams.paymentTypeDescription.toString()).toString();
+            String paymentTypeCode = CommonUtil.handleNull(requestParams.get(PaymentTypeParams.paymentTypeCode.toString()),String.class);
+            String paymentTypeDescription = CommonUtil.handleNull(requestParams.get(PaymentTypeParams.paymentTypeDescription.toString()),String.class);
             String source = null;
             Integer updateUser = null;
             try {
@@ -5955,7 +5955,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(updateUser) == 0 || (source == null || source.isEmpty())) {
+            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -5970,7 +5970,6 @@ public class ExternalController extends ErrorHandlingController {
             if (responseList == null || responseList.isEmpty()) {
                 responseParams.put("isSuccess", 0);
                 responseParams.put("message", "No Payment Types found");
-                responseParams.put("paymentTypes", null);
             } else {
                 responseParams.put("isSuccess", 1);
                 responseParams.put("message", "Payment Types retrieved successfully");
@@ -5978,11 +5977,8 @@ public class ExternalController extends ErrorHandlingController {
             }
         } catch (Exception e) {
             commonDao.saveAPILog("getAllPaymentTypes", "Invalid Input Parameters", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
-            Map<String, Object> response = new HashMap<>();
-            response.put("isSuccess", 0);
-            response.put("message", e.getMessage() == null ? "No Payment Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-            responseParams.put("paymentTypes", null);
-            return response;
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "No Payment Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return responseParams;
     }
