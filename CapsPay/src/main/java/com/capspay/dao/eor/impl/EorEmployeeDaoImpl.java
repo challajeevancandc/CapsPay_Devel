@@ -5,6 +5,7 @@ import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.common.ExternalRequestDto;
+import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.eor.*;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.*;
@@ -981,4 +982,19 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 			return list.get(0);
 		}
 	}
+
+	@Override
+	public List<Map<String, Object>> getEmployeeDataByParams(Integer eorId, String ssn, String lastFourSsn, Integer clientId, String lastName, Integer clientAlternateId) throws Exception{
+		logger.info("EorEmployeeDaoImpl -> getEmployeeDataByParams");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("ssn", ssn);
+		params.put("lastFourSsn", lastFourSsn);
+		params.put("clientId", clientId);
+		params.put("lastName", lastName);
+		params.put("clientAlternateId", clientAlternateId);
+		List<Map<String, Object>> result = rptSessionTemplate.selectList("eorEmployeeSqlMap.getEmployeeDataByParams", params);
+		return result;
+	}
+
 }

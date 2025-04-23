@@ -1459,4 +1459,8 @@
 			t1.client_hire_date ASC,
 			t1.rehire_date ASC;
 	</select>
+
+	<select id="getEmployeeDataByParams" parameterType="java.util.Map" resultType="java.util.Map">
+			EXEC CapsPay.usp_get_employee_data #{eorId}, #{ssn}, #{lastName}, #{lastFourSsn}, #{clientAlternateId}, #{clientId}
+	</select>
 </mapper>
