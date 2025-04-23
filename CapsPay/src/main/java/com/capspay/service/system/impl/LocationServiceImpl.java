@@ -262,6 +262,13 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 		}
 	}
 
+	@Override
+	public List<Map<String, Object>> getlocationlistByParams(String searchString, Integer eorId) throws Exception {
+		List<Map<String, Object>> result = new ArrayList<>();
+		result = locationDao.getlocationlistByParams(searchString, eorId);
+		return result;
+	}
+
 	public void setLocationDao(LocationDao locationDao) {
 		this.locationDao = locationDao;
 	}

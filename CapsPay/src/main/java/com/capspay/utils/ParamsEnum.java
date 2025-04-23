@@ -160,4 +160,8 @@ public enum ParamsEnum {
 	public enum GetEmployeeDataByParams {
 		eorId, ssn, lastFourSsn, clientId, lastName, clientAlternateId, userId, source;
 	}
+
+	public enum GetlocationlistByParams {
+		eorId, searchString, userId, source;
+	}
 }
