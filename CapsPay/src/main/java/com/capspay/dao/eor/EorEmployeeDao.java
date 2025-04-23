@@ -225,4 +225,6 @@ public interface EorEmployeeDao {
 	Map<String, Object> getClientEmployeeDetails(String ssn, Integer clientId, Integer eorEmployeeId);
 
 	List<Map<String, Object>> getEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId);
+
+	List<Map<String, Object>> getEmployeeDataByParams(Integer eorId, String ssn, String lastFourSsn, Integer clientId, String lastName, Integer clientAlternateId) throws Exception;
 }

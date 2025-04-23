@@ -186,6 +186,7 @@ import com.capspay.utils.ParamsEnum.GetContractByProjectId;
 import com.capspay.utils.ParamsEnum.GetEorIdByClientId;
 import com.capspay.utils.ParamsEnum.getEmployeeDeductionByEorEmployeeId;
 import com.capspay.utils.ParamsEnum.GetProjectDetailsByParams;
+import com.capspay.utils.ParamsEnum.GetEmployeeDataByParams;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -6717,6 +6718,79 @@ public class ExternalController extends ErrorHandlingController {
             responseParams.put("isSuccess", 0);
             responseParams.put("message", e.getMessage() == null ? "Project details not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
             responseParams.put("projectDetails", null);
+        }
+        return responseParams;
+    }
+
+    @PostMapping(value = "/externalController/getEmployeeDataByParams", headers = "Accept=application/json")
+    public Map<String, Object> getEmployeeDataByParams(@RequestBody Map<String, Object> requestParams) {
+        logger.info("getAllClients started" + requestParams);
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            GetEmployeeDataByParams[] validParams = GetEmployeeDataByParams.values();
+            validateInputParams(requestParams, validParams);
+            String source = null,
+                    ssn = null,
+                    lastName = null,
+                    lastFourSsn;
+            Integer userId = null,
+                    eorId = null,
+                    clientId = null,
+                    clientAlternateId = null;
+            try {
+                eorId = CommonUtil.handleNull(requestParams.get(GetEmployeeDataByParams.eorId.toString()),Integer.class);
+                clientId = CommonUtil.handleNull(requestParams.get(GetEmployeeDataByParams.clientId.toString()),Integer.class);
+                clientAlternateId = CommonUtil.handleNull(requestParams.get(GetEmployeeDataByParams.clientAlternateId.toString()),Integer.class);
+                userId = CommonUtil.handleNull(requestParams.get(GetEmployeeDataByParams.userId.toString()),Integer.class);
+                source = CommonUtil.handleNull(requestParams.get(GetEmployeeDataByParams.source.toString()),String.class);
+                ssn = CommonUtil.handleNull(requestParams.get(GetEmployeeDataByParams.ssn.toString()),String.class);
+                lastFourSsn = CommonUtil.handleNull(requestParams.get(GetEmployeeDataByParams.lastFourSsn.toString()),String.class);
+                lastName = CommonUtil.handleNull(requestParams.get(GetEmployeeDataByParams.lastName.toString()),String.class);
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(userId) == 0 || CommonUtil.nullCheck(source).isEmpty() || CommonUtil.nullCheck(eorId) == 0){
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(userId, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+            if (CommonUtil.nullCheck(ssn).isEmpty() && CommonUtil.nullCheck(lastFourSsn).isEmpty() && CommonUtil.nullCheck(lastName).isEmpty() && CommonUtil.nullCheck(clientAlternateId) == 0
+                    && CommonUtil.nullCheck(clientId) == 0) {
+                throw CommonUtil.invalidParams;
+            }
+            if((CommonUtil.nullCheck(clientId) != 0 && CommonUtil.nullCheck(clientAlternateId) == 0)
+                    ||(CommonUtil.nullCheck(clientId) == 0 && CommonUtil.nullCheck(clientAlternateId) != 0)){
+                throw CommonUtil.invalidParams;
+            }
+
+            if((!CommonUtil.nullCheck(lastName).isEmpty() && CommonUtil.nullCheck(lastFourSsn).isEmpty())
+                    ||(CommonUtil.nullCheck(lastName).isEmpty() && !CommonUtil.nullCheck(lastFourSsn).isEmpty())){
+                throw CommonUtil.invalidParams;
+            }
+
+
+            List<Map<String, Object>> responseList = eorEmployeeService.getEmployeeDataByParams(eorId, ssn, lastFourSsn, clientId, lastName, clientAlternateId);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Employee Data found for this combination");
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Employee Data retrieved successfully");
+                responseParams.put("employeeList", responseList);
+            }
+        } catch (Exception e) {
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "No Employee Data found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+
+            if(e.getMessage().toLowerCase().contains("exception")){
+                commonDao.saveAPILog("getEmployeeDataByParams", "Exception", e.getMessage(), null);
+            }
         }
         return responseParams;
     }
