@@ -187,10 +187,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
             accrualModel.band3AccrualRate = band3.band3AccrualHours / 2080;
             accrualModel.band4AccrualRate = band4.band4AccrualHours / 2080;
             accrualModel.isActive = isActive ? 1 : 0;
-            accrualModel.band1OverrideAccrualRate=(isNaN(band1.band1OverrideAccrualRate) || band1.band1OverrideAccrualRate == '') ? 0 : parseInt(band1.band1OverrideAccrualRate);
-            accrualModel.band2OverrideAccrualRate=(isNaN(band2.band2OverrideAccrualRate) || band2.band2OverrideAccrualRate == '') ? 0 : parseInt(band2.band2OverrideAccrualRate);
-            accrualModel.band3OverrideAccrualRate=(isNaN(band3.band3OverrideAccrualRate) || band3.band3OverrideAccrualRate == '') ? 0 : parseInt(band3.band3OverrideAccrualRate);
-            accrualModel.band4OverrideAccrualRate=(isNaN(band4.band4OverrideAccrualRate) || band4.band4OverrideAccrualRate == '') ? 0 : parseInt(band4.band4OverrideAccrualRate);
+            accrualModel.band1OverrideAccrualRate=(isNaN(band1.band1OverrideAccrualRate) || band1.band1OverrideAccrualRate == '') ? 0.00 : parseFloat(band1.band1OverrideAccrualRate);
+            accrualModel.band2OverrideAccrualRate=(isNaN(band2.band2OverrideAccrualRate) || band2.band2OverrideAccrualRate == '') ? 0.00 : parseFloat(band2.band2OverrideAccrualRate);
+            accrualModel.band3OverrideAccrualRate=(isNaN(band3.band3OverrideAccrualRate) || band3.band3OverrideAccrualRate == '') ? 0.00 : parseFloat(band3.band3OverrideAccrualRate);
+            accrualModel.band4OverrideAccrualRate=(isNaN(band4.band4OverrideAccrualRate) || band4.band4OverrideAccrualRate == '') ? 0.00 : parseFloat(band4.band4OverrideAccrualRate);
             accrualModel.isOverride = isOverride ? 1 : 0;
             if (band1.vacationAccrualId) {
                 accrualModel.updatedBy = Helper.getLoginUserId();
