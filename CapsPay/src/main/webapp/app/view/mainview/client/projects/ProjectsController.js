@@ -67,6 +67,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				startDate.setVisible(false); // Hide the column
 				estimatedWrapDate.setVisible(false); // Hide the column
 			}
+			me.lookupReference('source').hide();
 		} else {
 			me.lookupReference('cmbGarnishmentWorkWeek').show();
 			me.lookupReference('txtCreditTerms').show();
@@ -1125,7 +1126,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				if (selectedRecord.get('source') == 'CapsPayOne') {
 					selectedRecord.set('source', 'FPS');
 				} else if (selectedRecord.get('source') == 'CapsPay-Ext'){
-					selectedRecord.set('source', 'Ext');
+					selectedRecord.set('source', 'EXT');
 				} else if (selectedRecord.get('source') == 'CapsPay-Int'){
 					selectedRecord.set('source', 'CAPS');
 				} else if (selectedRecord.get('source') == 'ETC'){
@@ -1140,8 +1141,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			var value = sourceField.getValue();
 
 			if (sourceField.inputEl) {
-				if (value !== 'CAPS') {
+				if (value != 'CAPS') {
 					sourceField.inputEl.setStyle('color', 'brown');
+				} else {
+					sourceField.inputEl.setStyle('color', 'black');
 				}
 			}
 			if (selectedRecord.get('isActive') == 'Active') {
