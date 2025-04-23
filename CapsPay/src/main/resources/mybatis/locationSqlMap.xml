@@ -70,6 +70,10 @@
 	<select id="getAllLocationsByParams" parameterType="java.util.Map" resultType="java.util.Map">
 		EXEC CapsPay.usp_locations_by_params #{startIndex}, #{rowCount}, #{filter}
 	</select>
+
+	<select id="getlocationlistByParams" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC CapsPay.usp_get_location_list_By_Params #{searchString}, #{eorId}
+	</select>
     
     
 </mapper>

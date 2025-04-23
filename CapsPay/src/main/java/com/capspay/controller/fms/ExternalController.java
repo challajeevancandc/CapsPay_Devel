@@ -178,6 +178,7 @@ import com.capspay.utils.ParamsEnum.GetEorIdByClientId;
 import com.capspay.utils.ParamsEnum.PaymentTypeParams;
 import com.capspay.utils.ParamsEnum.GetProjectDetailsByParams;
 import com.capspay.utils.ParamsEnum.GetEmployeeDataByParams;
+import com.capspay.utils.ParamsEnum.GetlocationlistByParams;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -6608,5 +6609,44 @@ public class ExternalController extends ErrorHandlingController {
             }
         }
         return responseParams;
+    }
+
+    @RequestMapping(value = "/externalController/getlocationlistByParams", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getlocationlistByParams(@RequestBody Map<String, Object> locationParams) throws Exception {
+        Map<String, Object> locationResponse = new HashMap<String, Object>();
+        List<Map<String, Object>> resultLocations = new ArrayList<Map<String, Object>>();
+        GetlocationlistByParams[] valEnums = GetlocationlistByParams.values();
+        String searchString = null, source = null;
+        Integer eorId = null, userId = null;
+
+        try {
+            validateInputParams(locationParams, valEnums);
+
+            try {
+                eorId = CommonUtil.handleNull(locationParams.get(GetlocationlistByParams.eorId.toString()),Integer.class);
+                userId = CommonUtil.handleNull(locationParams.get(GetlocationlistByParams.userId.toString()),Integer.class);
+                source = CommonUtil.handleNull(locationParams.get(GetlocationlistByParams.source.toString()),String.class);
+                searchString = CommonUtil.handleNull(locationParams.get(GetlocationlistByParams.searchString.toString()),String.class);
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+            if ((CommonUtil.nullCheck(eorId) == 0 && CommonUtil.nullCheck(searchString).isEmpty()) || CommonUtil.nullCheck(userId) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            resultLocations = locationService.getlocationlistByParams(searchString, eorId);
+
+            if (resultLocations.isEmpty()) {
+                throw new Exception("No Location found for this combination");
+            }
+
+            locationResponse.put("isSuccess", 1);
+            locationResponse.put("Locations", resultLocations);
+            locationResponse.put("message", "Location list retrieved successfully ");
+        } catch (Exception e) {
+            locationResponse.put("isSuccess", 0);
+            locationResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return locationResponse;
     }
 }
