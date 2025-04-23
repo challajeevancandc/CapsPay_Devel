@@ -35,6 +35,9 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	private SqlSessionTemplate sessionTemplate;
 
 	@Autowired
+	private SqlSessionTemplate externalRSessionTemplate;
+
+	@Autowired
 	CommonDao commonDao;
 
 	@Override
@@ -165,6 +168,16 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 		params.put("occupationCode", occupationCode);
 		contractUnionScheduleOccupationComboList = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleOccupationListByScheduleId", params);
 		return contractUnionScheduleOccupationComboList;
+	}
+
+	public List<Map<String,Object>> getOccupationListByParams(Integer eorId, Integer projectId, String searchString) throws Exception{
+		List<Map<String,Object>> occupationList = new ArrayList<Map<String,Object>>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("projectId", projectId);
+		params.put("searchString", searchString);
+		occupationList = externalRSessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getOccupationListByParams", params);
+		return occupationList;
 	}
 
 }

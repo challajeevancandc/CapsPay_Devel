@@ -161,4 +161,9 @@ public enum ParamsEnum {
 	public enum GetlocationlistByParams {
 		eorId, searchString, userId, source;
 	}
+
+
+	public enum GetOccupationListByParams{
+		eorId, projectId, searchString, userId, source;
+	}
 }

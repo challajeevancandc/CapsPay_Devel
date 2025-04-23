@@ -2,6 +2,7 @@ package com.capspay.service.setup.impl;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
@@ -153,6 +154,14 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
+	}
+
+	@Override
+	public List<Map<String,Object>> getOccupationListByParams(Integer eorId, Integer projectId, String searchString) throws Exception {
+
+		List<Map<String, Object>> occupationList = contractUnionScheduleOccupationDao.getOccupationListByParams(eorId, projectId, searchString);
+		return occupationList;
+
 	}
 
 	public void setContractUnionScheduleOccupationDao(ContractUnionScheduleOccupationDao contractUnionScheduleOccupationDao) {
