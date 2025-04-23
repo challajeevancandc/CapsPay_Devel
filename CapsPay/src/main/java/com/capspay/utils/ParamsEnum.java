@@ -164,6 +164,7 @@ public enum ParamsEnum {
 
 	public enum GetlocationlistByParams {
 		eorId, searchString, userId, source;
+	}
 
 	public enum CostCodeWithoutProjectParams{
 		eorId,costCode,costCodeDescription,userId, source;

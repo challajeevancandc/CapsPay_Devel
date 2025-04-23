@@ -4,7 +4,7 @@
 
 <mapper namespace="projectLocationSqlMap">
 
-	<select id="getById" parameterType="java.lang.Long" resultType="com.capspay.model.projects.ProjectLocation">
+	<select id="getById" parameterType="java.lang.Integer" resultType="com.capspay.model.projects.ProjectLocation">
 		SELECT Project_Location_Id   AS projectLocationId,
 			   Location_Id           AS locationId,
 			   Project_Id            AS projectId,
