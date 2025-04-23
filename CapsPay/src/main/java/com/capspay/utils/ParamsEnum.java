@@ -161,7 +161,12 @@ public enum ParamsEnum {
 		eorId, ssn, lastFourSsn, clientId, lastName, clientAlternateId, userId, source;
 	}
 
+
 	public enum GetlocationlistByParams {
 		eorId, searchString, userId, source;
+
+	public enum CostCodeWithoutProjectParams{
+		eorId,costCode,costCodeDescription,userId, source;
+
 	}
 }
