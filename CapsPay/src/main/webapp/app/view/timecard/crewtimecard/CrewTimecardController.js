@@ -33,7 +33,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	retainTimesForNextTimecard : 0,
 	inputNextTimecard : 0,
 	isClientProdJobNumSetupExists : 0,
-
+	retryCount:0,
+	
 	onCrewTimeCardRender : function(field) {
 		var me = this;
 		if (me.crewTimecardData == null) {
@@ -7961,13 +7962,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 	},
 	loadTimecardHeaderRecord : function(timecardHeaderRecord) {
-		var i =1;
+		var me=this;
+		
 		try {
 			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
 		} catch (err) {
 			console.log('Error in loading timecardHeaderPanel' + err.message);
-			i=i+1;
-			if(i<5){
+			retryCount=retryCount+1;
+			if(retryCount<5){
 			setTimeout(function () {
 				me.loadTimecardHeaderRecord(timecardHeaderRecord);
 			}, 2000);
