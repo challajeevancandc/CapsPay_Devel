@@ -26,7 +26,8 @@ CREATE TABLE [CapsPay].[Em_Project_Employee]
 [Is_Pay_To_Agent] [bit] NULL,
 [Agent_Id] [int] NULL,
 [Agent_Num] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Is_Draft] [bit] NULL CONSTRAINT [DF_Em_Project_Employee_Is_Draft] DEFAULT(0)
+[Is_Draft] [bit] NULL CONSTRAINT [DF_Em_Project_Employee_Is_Draft] DEFAULT(0),
+Temp_Id [int]
 
 CONSTRAINT [PK_Em_Project_Employee] PRIMARY KEY CLUSTERED
 (
@@ -77,7 +78,9 @@ AS
         Is_Pay_To_Agent,
         Agent_Id,
         Agent_Num,
-        Is_Draft
+        Is_Draft,
+        Temp_Id
+
     )
     SELECT dd.Project_Employee_Id,
            dd.Project_Id,
@@ -105,7 +108,8 @@ AS
            dd.Is_Pay_To_Agent,
            dd.Agent_Id,
            dd.Agent_Num,
-           dd.Is_Draft
+           dd.Is_Draft,
+           Temp_Id
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Project_Employee_Id = dd.Project_Employee_Id
@@ -136,6 +140,7 @@ AS
               OR ISNULL(id.Agent_Id, 0) != ISNULL(dd.Agent_Id, 0)
               OR ISNULL(id.Agent_Num, '') != ISNULL(dd.Agent_Num, '')
               OR ISNULL(id.Is_Draft, 0) != ISNULL(dd.Is_Draft, 0)
+              OR ISNULL(id.Temp_Id, 0) != ISNULL(dd.Temp_Id, 0)
           );
 END;
 
