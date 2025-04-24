@@ -22,7 +22,7 @@ CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARC
 												  @P_Is_Gtn					BIT,
 												  @P_ReportId				INT
 AS
-  		BEGIN
+		BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -55,6 +55,8 @@ AS
                                                                         AND invg.is_deleted = 0
                             WHERE pb.Is_Deleted = 0 AND inv.invoice_group_id = isnull(@P_Invoice_Group_Id_From, 0));
 
+				--	select 		@V_Batch_Count
+
       IF @P_Aggregate_By IS NULL
         SET @P_Aggregate_By = (CASE
                                  WHEN @V_Batch_Count > 1 THEN
@@ -62,6 +64,8 @@ AS
                                  ELSE
                                    'Timecard'
                                END);
+--select @P_Aggregate_By
+
 
       --IF @P_Aggregate_By IS NULL
       --  SET @P_Aggregate_By = 'Timecard';
@@ -399,6 +403,8 @@ AS
                                 CAST(Tch.timecard_header_id AS VARCHAR)
                             END AS Aggregate_by,
                             tc_type.timecard_type
+					
+							
             FROM            Capspay.Pr_Invoice_Group ig
             INNER JOIN      Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                       AND inv.is_deleted = 0
@@ -2814,7 +2820,10 @@ AS
 				 w4_fed.Other_Income,
 				 w4_fed.Deductions,
 				 w4_fed.Is_Current_W4_Federal,
-				 clientEmp.Client_Employee_Alternate_Id
+				 clientEmp.Client_Employee_Alternate_Id,
+			   pb.Due_Date as Check_Print_Date,
+				 @V_Batch_Count as Batch_Count
+
       INTO       #tmp_results
      FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
@@ -2881,6 +2890,8 @@ AS
       LEFT JOIN  #beatx ON #beakeys.timecard_header_id = #beatx.timecard_header_id
       LEFT JOIN  #state_withholding ON Eor_emp_addr.eor_employee_id = #state_Withholding.eor_employee_id
                                        AND #beakeys.as_of_date = #state_Withholding.as_of_date
+
+
 
       SELECT eor_name,
              logo_path,
@@ -2998,7 +3009,9 @@ AS
 			 Other_Income,
 			 Deductions,
 			 Is_Current_W4_Federal,
-			 Client_Employee_Alternate_Id
+			 Client_Employee_Alternate_Id,
+			 Check_Print_Date,
+			 Batch_Count
       INTO   #tmp_pre_results
    FROM   #tmp_results
 	  DROP TABLE IF EXISTS #tmp_errors
@@ -3194,7 +3207,10 @@ AS
 			 Other_Income,
 			 Deductions,
 			 Is_Current_W4_Federal,
-			 Client_Employee_Alternate_Id
+			 Client_Employee_Alternate_Id,
+			 Check_Print_Date,
+			 Batch_Count
+
      FROM   #tmp_pre_results
       GROUP  BY
         eor_name,
@@ -3302,8 +3318,10 @@ AS
 		Other_Income,
 		Deductions,
 		Is_Current_W4_Federal,
-		Client_Employee_Alternate_Id
-      ORDER  BY
+		Client_Employee_Alternate_Id,
+		Check_Print_Date,
+		Batch_Count
+      ORDER  By
         sort_by_aggregate,
         employee_name,
         ssn,
