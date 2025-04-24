@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.818181818181823"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="169"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -210,6 +210,8 @@ $P{pIsGtnProcess},$P{pIsGTN}
 	<field name="client_prod_job_num_id" class="java.lang.String"/>
 	<field name="Params" class="java.lang.String"/>
 	<field name="Client_Employee_Alternate_Id" class="java.lang.String"/>
+	<field name="Check_Print_Date" class="java.util.Date"/>
+	<field name="Batch_Count" class="java.lang.Integer"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA["<b>" + $F{Client_Name} + "</br>" +
 "</b>"]]></variableExpression>
@@ -518,7 +520,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{prod_job_num} + " : " + $F{prod_job_desc}]]></textFieldExpression>
 				</textField>
 			</band>
-			<band height="15">
+			<band height="36">
 				<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ?     ($F{invoice_num} == null || $F{invoice_num}.compareTo("") == 0) ? new Boolean(false) : new Boolean(true)     :     new Boolean(false)]]></printWhenExpression>
 				<textField isBlankWhenNull="true">
 					<reportElement uuid="a7431302-b408-4e2d-ac96-f95593956e62" x="219" y="1" width="55" height="12">
@@ -598,6 +600,32 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</textElement>
 					<textFieldExpression><![CDATA[$F{pay_date}]]></textFieldExpression>
 				</textField>
+				<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
+					<reportElement uuid="1e30b063-400f-479c-897e-c5f90a79a4a9" x="600" y="13" width="148" height="13">
+						<printWhenExpression><![CDATA[$P{peor}== 3 && $F{Batch_Count}==1]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="7"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{Check_Print_Date}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="0f1d9e1b-1aef-447b-9358-1f9e0ad969db" key="staticText-37" mode="Opaque" x="165" y="13" width="431" height="13" backcolor="#FFFF99">
+						<printWhenExpression><![CDATA[($P{peor}== 3 && $F{Batch_Count}==1)]]></printWhenExpression>
+					</reportElement>
+					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+						<pen lineWidth="0.25" lineColor="#999900"/>
+						<topPen lineWidth="0.25" lineColor="#999900"/>
+						<leftPen lineWidth="0.25" lineColor="#999900"/>
+						<bottomPen lineWidth="0.25" lineColor="#999900"/>
+						<rightPen lineWidth="0.25" lineColor="#999900"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="7"/>
+						<paragraph rightIndent="2"/>
+					</textElement>
+					<text><![CDATA[“Check Print Date:” <Due Date from Batch> “Direct deposit usually posted to the employee’s account on the next business day”]]></text>
+				</staticText>
 			</band>
 			<band height="14">
 				<printWhenExpression><![CDATA[$F{batch_notes}.compareTo(new String("")) != 0;]]></printWhenExpression>
