@@ -10,6 +10,7 @@ import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.client.ClientCoordinatorDto;
+import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.*;
@@ -211,6 +212,13 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				batchDto.setIsAllowWalkingMeals(0);
 				batchDto.setIsInternalUse(1);
 				batchDto.setPayrollSourceId(10);
+				List<ArrivalMethodDto> arrivalMethodDtoList = batchService.getArrivalMethodComboList();
+				if (arrivalMethodDtoList != null && !arrivalMethodDtoList.isEmpty()) {
+					Integer arrivalMethodId = arrivalMethodDtoList.stream()
+							.filter(arrivalMethodDto -> arrivalMethodDto.getArrivalMethod().equalsIgnoreCase("AUTOMATION INGESTION"))
+							.map(ArrivalMethodDto::getArrivalMethodId).findFirst().orElse(null);
+					batchDto.setArrivalMethodId(arrivalMethodId);
+				}
 				batchDto.setPayrollInputId(payrollInputId);
 				batchDto.setLiveChecksOnly(0);
 				batchDto.setBatchStatus(ApplicationConstants.STATUS_OPEN);
