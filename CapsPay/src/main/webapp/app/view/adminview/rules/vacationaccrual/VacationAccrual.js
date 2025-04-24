@@ -470,7 +470,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                             columnWidth: 1.76,
                             xtype: 'container',
                             margin: '5 0 0 35',
-                            maxWidth: 200,
+                            maxWidth: 530,
                             layout: {
                                 type: 'vbox',
                                 align: 'stretch',
@@ -489,6 +489,12 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                     margin: '0 0 0 10',
                                     reference: 'btnSave',
                                     handler: 'onSaveBtnClick'
+                                },{
+                                    xtype: 'button',
+                                    text: 'Delete',
+                                    margin: '0 0 0 10',
+                                    reference: 'btnDelete',
+                                    handler: 'onDeleteBtnClick'
                                 },{
                                     xtype: 'button',
                                     text: 'Refresh',
