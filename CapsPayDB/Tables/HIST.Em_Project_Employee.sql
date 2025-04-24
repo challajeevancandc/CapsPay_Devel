@@ -30,6 +30,7 @@ CREATE TABLE [HIST].[Em_Project_Employee](
 	[Agent_Id] [int] NULL,
 	[Agent_Num] [varchar](10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 	[Is_Draft] [bit] NULL,
-	[Record_Inserted_Date] [datetime] NOT NULL CONSTRAINT [DF_Em_Project_Employee_Record_Inserted_Date]  DEFAULT (getdate())
+	[Record_Inserted_Date] [datetime] NOT NULL CONSTRAINT [DF_Em_Project_Employee_Record_Inserted_Date]  DEFAULT (getdate()),
+	[Temp_Id] [int]
 ) ON [PRIMARY]
 GO
