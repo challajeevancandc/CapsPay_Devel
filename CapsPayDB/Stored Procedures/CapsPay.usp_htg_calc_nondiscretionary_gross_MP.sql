@@ -36,7 +36,10 @@ AS
                     SUM(tcg.G_Hours)                                                           AS work_hours,
                     tch.Rate_Units,
                     tcg.Union_Local_Id,
-                    tcg.Work_State
+                    tcg.Work_State,
+					tcg.G_Calc_Pay_Rate															AS Calc_Pay_Rate,
+					pb.Batch_Type																AS BatchType,
+					tch.Timecard_Type_Id														AS Timecard_TypeId
             INTO    #tmp_keys
             FROM
                     CapsPay.Tc_Timecard_Header tch
@@ -83,7 +86,10 @@ AS
                     IIF(tcd.G_Guarantee_Hours > 0, tcd.G_Guarantee_Hours, tch.Guarantee_Hours),
                     tch.Rate_Units,
                     tcg.Union_Local_Id,
-                    tcg.Work_State
+                    tcg.Work_State,
+					tcg.G_Calc_Pay_Rate,
+					pb.Batch_Type,		
+					tch.Timecard_Type_Id
             ORDER BY
                     1;
 
@@ -184,6 +190,9 @@ AS
                     tch.Work_Start_Date,
                     IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, twh.total_work_hours) AS g_hours,
                     Rate_Units,
+					CASE  WHEN Timecard_TypeId  = 1 
+							THEN Calc_Pay_Rate +(tcg.nondiscgross / twh.total_work_hours)
+							ELSE 
                     CASE
                         WHEN Rate_Units IN (
                                                'D', 'W'
@@ -192,7 +201,8 @@ AS
                     (tmpkey.Pay_Rate / tmpkey.Guarantee_Hours) + (tcg.nondiscgross / twh.total_work_hours)
                         ELSE
                             tmpkey.Pay_Rate + (tcg.nondiscgross / twh.total_work_hours)
-                    END                                                                           AS new_payrate
+                    END                                                                           
+					END																			AS new_payrate
             INTO    #tmp_final
             FROM
                     #tmp_total_nondisc_gross  tcg

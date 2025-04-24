@@ -55,7 +55,10 @@ AS
                             1
                         ELSE
                             0
-                    END                                                                        IsExempt
+                    END																			AS IsExempt,
+					tcg.G_Calc_Pay_Rate															AS Calc_Pay_Rate,
+					pb.Batch_Type																AS BatchType,
+					tch.Timecard_Type_Id														AS Timecard_TypeId
             INTO
                     #tmp_keys_Detail
             FROM
@@ -113,7 +116,10 @@ AS
                 Rate_Units,
                 Union_Local_Id,
                 Work_State,
-                IsExempt
+                IsExempt,
+				Calc_Pay_Rate,
+				BatchType,
+				Timecard_TypeId
             INTO
                 #tmp_keys
             FROM
@@ -129,7 +135,10 @@ AS
                 Rate_Units,
                 Union_Local_Id,
                 Work_State,
-                IsExempt;
+                IsExempt,
+				Calc_Pay_Rate,
+				BatchType,
+				Timecard_TypeId;
 
             -- Temp key gross
 
@@ -251,6 +260,9 @@ AS
                     tch.Work_Start_Date,
                     IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, twh.total_work_hours) AS g_hours,
                     tmpkey.Rate_Units,
+					CASE  WHEN Timecard_TypeId  = 1 
+							THEN Calc_Pay_Rate +(tcg.nondiscgross / twh.total_work_hours)
+						ELSE
                     CASE
                         WHEN tmpkey.Rate_Units IN (
                                                       'D', 'W'
@@ -259,7 +271,8 @@ AS
                     (tmpkey.Pay_Rate / tmpkey.Guarantee_Hours) + (tcg.nondiscgross / twh.total_work_hours)
                         ELSE
                             tmpkey.Pay_Rate + (tcg.nondiscgross / twh.total_work_hours)
-                    END                                                                           AS new_payrate
+                    END                                                                           
+					END																			 AS new_payrate
             INTO
                     #tmp_final
             FROM
@@ -331,3 +344,5 @@ AS
             RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
         END CATCH;
     END;
+
+
