@@ -92,12 +92,12 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 						    var parsedDate = null;
 						
 						    // Try parsing in known formats
-						    parsedDate = Ext.Date.parse(rawDate, 'd/m/Y');
-						    if (!parsedDate) parsedDate = Ext.Date.parse(rawDate, 'Y/m/d');
-						    if (!parsedDate) parsedDate = Ext.Date.parse(rawDate, 'm-d-Y');
-						    if (!parsedDate) parsedDate = Ext.Date.parse(rawDate, 'd-m-Y');
-						
-						    if (parsedDate) {
+							parsedDate = Ext.Date.parse(rawDate, 'm-d-y');
+							if (!parsedDate) parsedDate = Ext.Date.parse(rawDate, 'm-d-Y');
+							if (!parsedDate) parsedDate = Ext.Date.parse(rawDate, 'd/m/Y');
+							if (!parsedDate) parsedDate = Ext.Date.parse(rawDate, 'Y/m/d');
+							if (!parsedDate) parsedDate = Ext.Date.parse(rawDate, 'd-m-Y');
+							if (parsedDate) {
 								var formatted = Ext.Date.format(parsedDate, 'm-d-y');
 						        normalizedRentalDates.push(formatted);
 						    }
@@ -117,13 +117,13 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 						    }
 						}
 
-						if (rentalDates.length > 0) {
+						if (normalizedRentalDates.length > 0) {
 							var otherDateField = me.lookupReference('otherDateField');
 							var saturdayRentalDates = [];
 							var parsedDates = [];
 
 							// Parse all rentalDates and look for Saturdays
-							rentalDates.forEach(function(dateStr) {
+							normalizedRentalDates.forEach(function(dateStr) {
 								var parsed = Ext.Date.parse(dateStr, 'm-d-y');
 								if (parsed) {
 									parsedDates.push({ original: dateStr, parsed: parsed });
@@ -156,7 +156,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 
 									for (var j = 0; j < allCheckBoxes.length; j++) {
 										var cb = allCheckBoxes[j];
-										if (rentalDates.indexOf(cb.getFieldLabel()) !== -1) {
+										if (normalizedRentalDates.indexOf(cb.getFieldLabel()) !== -1) {
 											cb.setValue(true);
 											selectedCount++;
 										}
