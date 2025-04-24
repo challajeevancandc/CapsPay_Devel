@@ -693,10 +693,10 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
             DECLARE expense_cursor CURSOR FOR
                 SELECT
                     id,
-                    timecardExpenseDefId,
+                    expenseId,
                     rentalDays
                 FROM
-                    #timecard_expenses;
+                    #timecard_expenses_details;
 
             -- Declare variables to hold cursor values
             DECLARE
@@ -742,7 +742,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
 
                             -- Update the record
                             UPDATE
-                                #timecard_expenses
+                                #timecard_expenses_details
                             SET
                                 expenseQuantity = @expenseQuantity,
                                 expenseDate = @expenseDate
@@ -753,7 +753,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                         BEGIN
                             -- Set rentalDays to NULL if timecardExpenseDefId is not 7
                             UPDATE
-                                #timecard_expenses
+                                #timecard_expenses_details
                             SET
                                 rentalDays = NULL
                             WHERE
