@@ -23,13 +23,13 @@ public class DataSyncProducer {
     @Async
     public void sendMessage(String key, String value, String topic) throws Exception {
         logger.info("Sending message to topic {} with key {} and value {}", topic, key, value);
-        exponentialBackoffRetry.retry(() -> {
+        /*exponentialBackoffRetry.retry(() -> {
             try {
                 return kafkaTemplate.send(topic, key, value).get();
             } catch (InterruptedException | ExecutionException e) {
                 throw new RuntimeException(e);
             }
-        });
+        });*/
         logger.info("Finished Sending message to topic {} with key {} and value {}", topic, key, value);
     }
 
