@@ -668,6 +668,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         reference: 'isFrontLoaded',
                         handler: 'onIsFrontLoadChange',
                         defaultValue: 0,
+                        hidden: true
                     },{
                         xtype: 'numberfield',
                         fieldLabel: 'Front Load Hours',
@@ -691,7 +692,8 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                     field.fireEvent('change', field, field.getValue());
                                 }
                             }
-                        }
+                        },
+                        hidden: true
                     }, {
                         xtype: 'hiddenfield',
                         name: 'vacationAccrualEmployeeId',
