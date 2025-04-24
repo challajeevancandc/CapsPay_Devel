@@ -61,7 +61,8 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 		try {
 			Map<Integer, LocationDto> locationMap = new LinkedHashMap<>();
 			List<LocationDto> locationDtos = new ArrayList<LocationDto>();
-			if(redisService.isRedisConnected()) {
+			//if(redisService.isRedisConnected()) {
+			if(false){
 				try {
 					locationMap = redisService.getCachedEntity("locations", LocationDto.class);
 				}catch(Exception e){
