@@ -1743,7 +1743,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var crewTimecardDetail = Ext.decode(operation._response.responseText);
 				if (crewTimecardDetail != undefined) {
 					me.crewTimecardData = crewTimecardDetail;
-					me.loadTimecardWorkLocation(crewTimecardDetail.projectId);
+					//me.loadTimecardWorkLocation(crewTimecardDetail.projectId);
 					// load crew timecard
 					me.loadTimecard(crewTimecardDetail, request);
 					if(crewTimecardDetail.payrollSourceId == 10 && crewTimecardDetail.isCalcError == 1){
@@ -7961,6 +7961,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 		}
 	},
+
 	loadTimecardHeaderRecord : function(timecardHeaderRecord) {
 		var me=this;
 		
@@ -7968,11 +7969,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
 		} catch (err) {
 			console.log('Error in loading timecardHeaderPanel' + err.message);
-			retryCount=retryCount+1;
-			if(retryCount<5){
-			setTimeout(function () {
-				me.loadTimecardHeaderRecord(timecardHeaderRecord);
-			}, 2000);
-		}}
+			me.retryCount = me.retryCount || 0;
+			me.retryCount++;
+ 			if(me.retryCount<5){
+			Ext.defer(me.loadTimecardHeaderRecord, 1000, me, [timecardHeaderRecord]);
+			} else {
+    			console.log("Error, Failed to load timecard header after multiple attempts.");
+    		me.retryCount = 0;
+			}
+		}
 	}
+	
 });	
