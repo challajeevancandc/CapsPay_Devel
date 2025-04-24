@@ -1,0 +1,35 @@
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+ALTER VIEW [capspay].[sb_vw_cost_code_export_cpas]
+	--WITH schemabinding
+AS
+SELECT pr.[client_id] AS [idclient]
+	,cl.[cost_group_id] AS [cl_cost_group_id]
+	,cl.[eor_id] AS [cl_eor_id]
+	,pr.[cost_group_id] AS [pr_cost_group_id]
+	,cg.[eor_id] AS [cg_eor_id]
+	,cgd.[cost_code_id] AS [cgd_cost_code_id]
+	,cgd.[cat_type_id] AS [cgd_cat_type_id]
+	,COUNT_BIG(*) AS [count]
+FROM capspay.[cl_client] cl
+INNER JOIN capspay.[cl_project] pr ON cl.[client_id] = pr.[client_id]
+	AND cl.[is_deleted] = 0
+	AND pr.[is_deleted] = 0
+INNER JOIN capspay.cc_cost_group cg ON cg.[cost_group_id] = COALESCE(pr.[cost_group_id], cl.[cost_group_id])
+	AND cg.[eor_id] = cl.[eor_id]
+INNER JOIN capspay.[cc_cost_group_detail] cgd ON cg.[cost_group_id] = cgd.[cost_group_id]
+	AND cgd.[cost_group_id] = COALESCE(pr.[cost_group_id], cl.[cost_group_id])
+	AND cg.[is_deleted] = 0
+	AND cgd.[is_deleted] = 0
+GROUP BY pr.[client_id]
+	,cl.[cost_group_id]
+	,cl.[eor_id]
+	,pr.[cost_group_id]
+	,cg.[eor_id]
+	,cgd.[cost_code_id]
+	,cgd.[cat_type_id];
+GO
