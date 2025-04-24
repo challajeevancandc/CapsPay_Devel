@@ -655,4 +655,11 @@
 			  AND fi.File_Type = 'Batch_Upload'
 			  AND fi.Is_Deleted = 0;
 	</select>
+
+	<select id="getArrivalMethodComboList" resultType="com.capspay.dto.combo.ArrivalMethodDto">
+		SELECT Arrival_Method_Id AS arrivalMethodId,
+			   Arrival_Method AS arrivalMethod
+		FROM   CapsPay.Arrival_Method WITH (NOLOCK)
+		WHERE  Is_Active = 1 AND Is_Deleted = 0;
+	</select>
 </mapper>

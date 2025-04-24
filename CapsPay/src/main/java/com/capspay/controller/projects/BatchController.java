@@ -10,6 +10,7 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.BatchEventDto;
+import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
@@ -401,5 +402,19 @@ public class BatchController extends ErrorHandlingController  {
 		List<Map<String, Object>> result = new ArrayList<>();
 		result = batchService.getFilesUploadedToFMS(batchId);
 		return result;
+	}
+
+	@RequestMapping(value = "/batchController/getArrivalMethodComboList", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<ArrivalMethodDto> getArrivalMethodComboList() throws Exception {
+		logger.info("BatchController -> getArrivalMethodComboList");
+		List<ArrivalMethodDto> arrivalMethodDtoList = new ArrayList<ArrivalMethodDto>();
+		try {
+			arrivalMethodDtoList = this.batchService.getArrivalMethodComboList();
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+		return arrivalMethodDtoList;
 	}
 }
