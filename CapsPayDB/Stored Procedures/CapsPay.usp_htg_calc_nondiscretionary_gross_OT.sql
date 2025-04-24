@@ -260,7 +260,7 @@ AS
                     tch.Work_Start_Date,
                     IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, twh.total_work_hours) AS g_hours,
                     tmpkey.Rate_Units,
-					CASE  WHEN BatchType = 'Extras'  AND Timecard_TypeId  = 1 
+					CASE  WHEN Timecard_TypeId  = 1 
 							THEN Calc_Pay_Rate +(tcg.nondiscgross / twh.total_work_hours)
 						ELSE
                     CASE
