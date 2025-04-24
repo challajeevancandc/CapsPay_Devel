@@ -5969,6 +5969,9 @@ public class ExternalController extends ErrorHandlingController {
             if (userService.isExternalUser(updateUser, null, null) == 1) {
                 throw new Exception("Invalid User");
             }
+            if(CommonUtil.nullCheck(paymentTypeCode).isEmpty() && CommonUtil.nullCheck(paymentTypeDescription).isEmpty()) {
+                throw CommonUtil.invalidParams;
+            }
             //get All payment types
             List<Map<String, Object>> responseList = paymentTypeService.getPaymentTypes(paymentTypeCode,paymentTypeDescription);
             if (responseList == null || responseList.isEmpty()) {

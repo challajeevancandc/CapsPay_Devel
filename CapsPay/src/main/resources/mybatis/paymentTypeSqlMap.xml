@@ -133,66 +133,7 @@
                         payType.description AS paymentTypeDescription
         FROM CapsPay.Pr_Pay_Type payType WITH (NOLOCK)
         WHERE
-
-            (
-                    EXISTS
-                        (
-                            SELECT
-                                1
-                            FROM
-                                CapsPay.Tc_Timecard_Gross  tcg WITH(NOLOCK)
-                            JOIN
-                            CapsPay.Tc_Timecard_Header tch WITH(NOLOCK)
-                            ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                            AND tch.Is_Deleted = 0
-                            WHERE
-                                    tcg.Pay_Type_Id = payType.Pay_Type_Id
-                                AND tcg.Is_Deleted = 0
-                        )
-                    OR EXISTS
-                        (
-                            SELECT
-                                1
-                            FROM
-                                CapsPay.Tc_Expense         tce WITH(NOLOCK)
-                            JOIN
-                            CapsPay.Tc_Timecard_Header tch WITH(NOLOCK)
-                            ON tch.Timecard_Header_Id = tce.Timecard_Header_Id
-                            AND tch.Is_Deleted = 0
-                            WHERE
-                                    tce.Pay_Type_Id = payType.Pay_Type_Id
-                                AND tce.Is_Deleted = 0
-                        )
-                    OR EXISTS
-                        (
-                            SELECT
-                                1
-                            FROM
-                                CapsPay.Tc_Other_Pay  tcop WITH(NOLOCK)
-                            JOIN
-                            CapsPay.Tc_Timecard_Header tch WITH(NOLOCK)
-                            ON tch.Timecard_Header_Id = tcop.Timecard_Header_Id
-                            AND tch.Is_Deleted = 0
-                            WHERE
-                                    tcop.Pay_Type_Id = payType.Pay_Type_Id
-                                AND tcop.Is_Deleted = 0
-                        )
-                    OR EXISTS
-                        (
-                            SELECT
-                                1
-                            FROM
-                                CapsPay.Pa_Batch_Gross_Defaults pbd WITH(NOLOCK)
-                            JOIN
-                            CapsPay.Pa_Batch                tch WITH(NOLOCK)
-                            ON tch.Batch_Id = pbd.Batch_Id
-                            AND tch.Is_Deleted = 0
-                            WHERE
-                                    pbd.Payment_Type_Id = payType.Pay_Type_Id
-                                AND pbd.Is_Deleted = 0
-                        )
-                ) AND payType.is_deleted = 0
-          AND (#{paymentType} IS NULL OR payType.Pay_Type like concat (#{paymentType},'%'))
+          (#{paymentType} IS NULL OR payType.Pay_Type like concat (#{paymentType},'%'))
           AND (#{description} IS NULL OR payType.description like concat (#{description},'%'))
         ORDER BY payType.pay_type;
     </select>
