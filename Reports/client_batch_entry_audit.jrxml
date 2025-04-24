@@ -615,7 +615,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 						<font fontName="Arial" size="7"/>
 						<paragraph rightIndent="2"/>
 					</textElement>
-					<text><![CDATA[“Check Print Date:” <Due Date from Batch> “Direct deposit usually posted to the employee’s account on the next business day”:]]></text>
+					<text><![CDATA[“Check Print Date:” <Due Date from Batch> “Direct deposit usually posted to the employee’s account on the next business day”]]></text>
 				</staticText>
 				<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
 					<reportElement uuid="d02a05c1-059e-45ed-af37-eb1575ee9dbd" x="600" y="13" width="55" height="13">
