@@ -150,7 +150,7 @@ public enum ParamsEnum {
 	}
 
 	public enum CostCodeParams{
-		projectId,costCode,costCodeDescription,eorId, userId, source;
+		projectId,costCode,costCodeDescription, userId, source;
 	}
 
 	public enum GetProjectDetailsByParams {

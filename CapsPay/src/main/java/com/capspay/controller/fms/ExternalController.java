@@ -6641,6 +6641,9 @@ public class ExternalController extends ErrorHandlingController {
             if (userService.isExternalUser(updateUser, null, null) == 1) {
                 throw new Exception("Invalid User");
             }
+            if(CommonUtil.nullCheck(projectId)!=0 && (CommonUtil.nullCheck(costCode).isEmpty() && CommonUtil.nullCheck(costCodeDescription).isEmpty())){
+                throw new Exception("Invalid request parameters");
+            }
             //get All cost codes
             List<Map<String, Object>> responseList=projectService.getCostCodes(projectId,costCode,costCodeDescription);
             if (responseList == null || responseList.isEmpty()) {
