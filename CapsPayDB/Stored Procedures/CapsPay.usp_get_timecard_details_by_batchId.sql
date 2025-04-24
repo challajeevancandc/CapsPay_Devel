@@ -127,10 +127,10 @@ BEGIN
             INNER JOIN CapsPay.Su_Location loc_tch
                 ON loc_tch.Location_Id = tch.Location_Id
                    AND loc_tch.Is_Deleted = 0
-            INNER JOIN CapsPay.Eo_Eor_Employee emp
+            LEFT JOIN CapsPay.Eo_Eor_Employee emp
                 ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
                    AND emp.Is_Deleted = 0
-            INNER JOIN CapsPay.Aa_Employee_Type emp_type
+            LEFT JOIN CapsPay.Aa_Employee_Type emp_type
                 ON emp_type.Employee_Type_Id = emp.Employee_Type_Id
                    AND emp_type.Is_Deleted = 0
             INNER JOIN CapsPay.Em_Occupation occ_header
