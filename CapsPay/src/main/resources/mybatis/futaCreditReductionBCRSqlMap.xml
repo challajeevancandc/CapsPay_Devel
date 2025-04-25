@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="futaCreditReductionBCRSqlMap">
+    
+    <select id="getFutaCreditReductionBCRBillingList" resultType="com.capspay.dto.setup.FutaCreditReductionBCRDto">
+		SELECT
+				pfcrb.Futa_Credit_Reduction_BCR_Billing_Id AS futaCreditReductionBCRBillingId,
+				pfcrb.State                                AS state,
+				pfcrb.Year                                 AS year,
+				pfcrb.Rate                                 AS rate,
+				pfcrb.Effective_Date                       AS effectiveDate,
+				pfcrb.Is_Deleted                           AS deleted,
+				pfcrb.Update_Count                         AS updateCount,
+				ISNULL(pfcrb.Updated_On, pfcrb.Created_On) AS updateDatetime,
+				ISNULL(pfcrb.Updated_By, pfcrb.Created_By) AS updateUser,
+				su.User_Id                                 AS userId
+		FROM
+				CapsPay.Pr_Futa_Credit_Reduction_BCR_Billing pfcrb
+			LEFT OUTER JOIN
+				capspay.sys_security_user                    su WITH (NOLOCK)
+				ON su.security_user_id = COALESCE(pfcrb.Updated_By, pfcrb.Created_By)
+					AND su.is_deleted = 0
+		WHERE
+				pfcrb.Is_Deleted = 0
+		ORDER BY
+				pfcrb.State,
+				pfcrb.Year,
+				pfcrb.Effective_Date,
+				ISNULL(pfcrb.Updated_On, pfcrb.Created_On);
+    </select>
+</mapper>

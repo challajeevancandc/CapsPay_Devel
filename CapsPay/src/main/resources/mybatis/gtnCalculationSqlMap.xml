@@ -887,4 +887,7 @@
 		      and is_deleted = 0);
 	</select>
 
+	<select id="getBillingFcrBCRList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnFcrBCRData">
+		EXEC CapsPay.usp_gtn_get_billing_fcr_bcr_state_rates #{invoiceGroupId}, #{payDate};
+	</select>
 </mapper>

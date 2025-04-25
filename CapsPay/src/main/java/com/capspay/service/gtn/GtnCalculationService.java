@@ -168,4 +168,6 @@ public interface GtnCalculationService {
 
 	List<HomePlanContractPaidEmployeesDto> getHomePlanContractPaidEmployeesByInvoiceGroupId(String invoiceGroupIds) throws Exception;
 	boolean isCustomException(Long invoiceGroupId) throws Exception;
+
+	List<GtnFcrBCRData> getBillingFcrBCRList(Long invoiceGroupId, String payDate);
 }

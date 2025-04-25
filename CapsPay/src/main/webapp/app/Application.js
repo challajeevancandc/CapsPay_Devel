@@ -186,6 +186,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.adminview.setup.deductionlimits.DeductionLimit',
               'CapsPay.view.adminview.setup.categorytype.CategoryType',
               'CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction',
+		      'CapsPay.view.adminview.setup.futacreditreductionbcr.FutaCreditReductionBCR',
               'CapsPay.view.adminview.setup.overheadtype.OverHeadType',
               'CapsPay.view.adminview.setup.benefitgroup.BenefitGroup',
               'CapsPay.view.adminview.setup.paymenttype.PaymentType',
