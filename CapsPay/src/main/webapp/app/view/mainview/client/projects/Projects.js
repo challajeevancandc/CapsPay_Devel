@@ -622,6 +622,12 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			dataIndex : 'isPaySheetPerTimecard',
 			minWidth : 100,
 			hidden : true
+		},
+		{
+			text : 'Source',
+			dataIndex : 'source',
+			minWidth : 100,
+			hidden : true
 		}
 		],
 		bind : {
