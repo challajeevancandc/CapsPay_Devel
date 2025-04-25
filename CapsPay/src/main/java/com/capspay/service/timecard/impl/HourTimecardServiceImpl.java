@@ -231,7 +231,17 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if (hourTimecardDto.getTimecardTypeId() == null) {
 			hourTimecardDto.setTimecardTypeId(5); // Hour card
 		}
-
+		if(hourTimecardDto !=null && hourTimecardDto.getHourTimecardGrossList() != null && !hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
+			for (HourTimecardGrossDto hourTimecardGrossDto : hourTimecardDto.getHourTimecardGrossList()) {
+				if(hourTimecardGrossDto!=null) {
+					if (CommonUtil.nullCheck(hourTimecardGrossDto.getIsExpense()) == 1 || CommonUtil.nullCheck(hourTimecardGrossDto.getIsMisc()) == 1 || CommonUtil.nullCheck(hourTimecardGrossDto.getIsHoliday()) == 1 || CommonUtil.nullCheck(hourTimecardGrossDto.getIsVacation()) == 1) {
+						hourTimecardGrossDto.setActualWorkHours(BigDecimal.ZERO);
+					} else {
+						hourTimecardGrossDto.setActualWorkHours(CommonUtil.nullCheck(hourTimecardGrossDto.getPayUnits()));
+					}
+				}
+			}
+		}
 		int timecardTypeId = hourTimecardDto.getTimecardTypeId();
 		TimecardHeader timecardHeader = new TimecardHeader();
 		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
