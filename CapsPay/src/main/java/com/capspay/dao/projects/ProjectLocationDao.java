@@ -48,4 +48,6 @@ public interface ProjectLocationDao {
 	
 	void deleteProjectLocationDetails(Integer projectLocationId, Integer deleted, Integer userId);
 
+	List<Map<String,Object>> getProjectLocationsByParams(Integer projectId,String locationCode,String zipCode);
+
 }

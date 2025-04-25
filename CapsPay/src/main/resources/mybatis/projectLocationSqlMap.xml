@@ -415,5 +415,32 @@
 		    Updated_By = #{userId}
 		where Project_Location_Id=#{projectLocationId}
     </update>
+
+	<select id="getProjectLocationsByParams" parameterType="java.util.Map" resultType="java.util.Map">
+
+	DECLARE
+	@P_Project_Id INT=#{projectId},
+    @P_Location_Code VARCHAR(50)=#{locationCode},
+    @P_Zip_Code VARCHAR(50)=#{zipCode}
+
+  IF @P_Project_Id IS NULL
+        RETURN;
+
+	SELECT DISTINCT
+		proj_loc.Project_Location_Id AS projectLocationId,
+		loc.Loc_Code AS locationCode,
+		COALESCE(proj_loc.Zip, loc.Zip) AS zipCode
+	FROM CapsPay.Cl_Project_Location proj_loc WITH (NOLOCK)
+    INNER JOIN CapsPay.Su_Location loc WITH (NOLOCK)
+	ON proj_loc.Location_Id = loc.Location_Id
+		AND loc.Is_Deleted = 0
+	WHERE proj_loc.Is_Deleted = 0
+	  AND proj_loc.Project_Id = @P_Project_Id
+	  AND
+		( loc.Loc_Code like  @P_Location_Code + '%' OR @P_Location_Code IS NULL )
+	  AND
+		(proj_loc.zip like  @P_Zip_Code + '%' OR @P_Zip_Code IS NULL)
+	ORDER BY locationCode;
+	</select>
 	
 </mapper>

@@ -9,6 +9,7 @@ import com.capspay.dto.projects.ProjectLocationDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.symmetry.ste.STEException;
+import java.util.Map;
 
 public interface ProjectLocationService {
 	
@@ -35,4 +36,6 @@ public interface ProjectLocationService {
 	List<ProjectLocationResponse> saveOrUpdateProjectLocations(ProjectLocationDataDto projectLocationDtoList) throws Exception;
 
 	void addAllLocationAsProjectLocation (Integer projectId, Integer updateUser, String source) throws Exception;
+
+	List<Map<String,Object>> getProjectLocationsByParams(Integer projectId, String locationCode, String zipCode) throws Exception;
 }

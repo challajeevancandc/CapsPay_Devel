@@ -190,6 +190,7 @@ import com.capspay.utils.ParamsEnum.GetEmployeeDataByParams;
 import com.capspay.utils.ParamsEnum.GetlocationlistByParams;
 import com.capspay.utils.ParamsEnum.CostCodeWithoutProjectParams;
 import com.capspay.utils.ParamsEnum.GetOccupationListByParams;
+import com.capspay.utils.ParamsEnum.ProjectLocationParams;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -6925,5 +6926,52 @@ public class ExternalController extends ErrorHandlingController {
             occupationResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return occupationResponse;
+    }
+
+    @PostMapping(value = "/externalController/getProjectLocationsByParams", headers = "Accept=application/json")
+    public Map<String, Object> getProjectLocationsByParams(@RequestBody Map<String,Object> requestParams) {
+        logger.info("getProjectLocationsByParams started" + requestParams);
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            ProjectLocationParams[] validParams = ProjectLocationParams.values();
+            validateInputParams(requestParams, validParams);
+            String source = null,locationCode = null,zipCode = null;
+            Integer updateUser = null,projectId = null;
+            try {
+                projectId=Integer.valueOf(requestParams.get(ProjectLocationParams.projectId.toString()).toString());
+                locationCode=CommonUtil.handleNull(requestParams.get(ProjectLocationParams.locationCode.toString()),String.class);
+                zipCode=CommonUtil.handleNull(requestParams.get(ProjectLocationParams.zipCode.toString()),String.class);
+                source = requestParams.get(ProjectLocationParams.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(ProjectLocationParams.userId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+            //get All cost codes
+            List<Map<String, Object>> responseList=projectLocationService.getProjectLocationsByParams(projectId,locationCode,zipCode);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Project Locations found");
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Project Locations retrieved successfully");
+                responseParams.put("projectLocations", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getProjectLocationsByParams", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "No Project Locations found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return responseParams;
     }
 }

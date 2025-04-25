@@ -173,4 +173,8 @@ public enum ParamsEnum {
 	public enum GetOccupationListByParams{
 		eorId, projectId, searchString, userId, source;
 	}
+
+	public enum ProjectLocationParams{
+		projectId, locationCode, zipCode,userId, source;
+	}
 }

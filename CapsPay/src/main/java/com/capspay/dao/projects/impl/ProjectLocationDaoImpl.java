@@ -200,4 +200,14 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 			params.put("userId",userId);
 			sessionTemplate.update("projectLocationSqlMap.deleteProjectLocationDetails", params);
 		}
+
+	@Override
+	public List<Map<String,Object>> getProjectLocationsByParams(Integer projectId,String locationCode,String zipCode) {
+		logger.info("ProjectLocationDaoImpl -> getProjectLocationList projectId: "+projectId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("locationCode", locationCode);
+		params.put("zipCode", zipCode);
+		return externalRSessionTemplate.selectList("projectLocationSqlMap.getProjectLocationsByParams", params);
+	}
 }
