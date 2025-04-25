@@ -248,8 +248,11 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.util.HtmlUtils;
 
 import static com.capspay.utils.ApplicationConstants.*;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 
 @RestController
+@Api(tags = "External Integrations", description = "External API's for FPS , FMS and OTHER Integrations")
 public class ExternalController extends ErrorHandlingController {
     
     private static final Logger logger = LoggerFactory.getLogger(ExternalController.class);
@@ -2704,7 +2707,7 @@ public class ExternalController extends ErrorHandlingController {
         }
         return response;
     }
-
+    @ApiOperation(value = "Save or Update Batch details", notes = "Save or Update Batch details")
     @RequestMapping(value = "/fmsController/saveOrUpdateBatch", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     BatchResponse saveOrUpdateBatch(@RequestBody BatchDto batchDto) throws Exception {

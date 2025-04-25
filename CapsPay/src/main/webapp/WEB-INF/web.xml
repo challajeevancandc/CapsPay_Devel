@@ -55,7 +55,9 @@
 		<servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
 		<init-param>
 			<param-name>contextConfigLocation</param-name>
-			<param-value>/WEB-INF/spring/springContext.xml
+			<param-value>/WEB-INF/spring/springContext.xml<!--, /WEB-INF/spring/aws-common-context.xml,
+				/WEB-INF/spring/aws-reports-context.xml, /WEB-INF/spring/aws-invoice-context.xml, /WEB-INF/spring/aws-gtn-context.xml,
+				WEB-INF/spring/aws-checkprint-context.xml, /WEB-INF/spring/aws-submitreport-context.xml-->
 			
 			</param-value>
 		</init-param>
@@ -65,6 +67,16 @@
 	<servlet-mapping>
 		<servlet-name>capsServlet</servlet-name>
 		<url-pattern>/</url-pattern>
+	</servlet-mapping>
+
+	<servlet>
+		<servlet-name>swagger-ui</servlet-name>
+		<servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+	</servlet>
+
+	<servlet-mapping>
+		<servlet-name>swagger-ui</servlet-name>
+		<url-pattern>/swagger-ui/*</url-pattern> <!-- Maps Swagger UI path -->
 	</servlet-mapping>
 
 	<welcome-file-list>
