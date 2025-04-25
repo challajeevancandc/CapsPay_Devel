@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			reference : 'txtJobNumber',
 			name : 'jobNumber'
 		},{
-			fieldLabel: 'Created by',
+			fieldLabel: 'Created by:',
 			xtype : 'displayfield',
 			labelWidth : 80,
 			maxWidth : 30,
