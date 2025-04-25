@@ -15,6 +15,8 @@ import java.io.File;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.net.URLEncoder;
+import java.sql.Clob;
+import java.sql.SQLException;
 import java.text.ParseException;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -1656,6 +1658,35 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 						reimbursement.setExpenseTK1(expense.get("expenseTK1") == null || String.valueOf(expense.get("expenseTK1")).isEmpty() ? null : expense.get("expenseTK1").toString());
 						reimbursement.setProjectLocationId(expense.get("projectLocationId") == null ? null :Integer.parseInt(expense.get("projectLocationId").toString()));
 						reimbursement.setProjectLocationName(expense.get("projectLocationName") == null ? null : expense.get("projectLocationName").toString());
+						Object rental = expense.get("rentalDays");
+						List<String> rentalDays = null;
+
+						if (rental != null) {
+							if (rental instanceof Clob) {
+								Clob rentalClob = (Clob) rental;
+								try{
+									// Convert CLOB to List<String>
+									rentalDays = convertClobToList(rentalClob);
+								} catch (SQLException e) {
+									logger.error("Error converting CLOB to List<String>: " + e.getMessage());
+								}
+							} else {
+								// Convert rental to string
+								rentalDays = new ArrayList<>();
+								String rentalString = rental.toString();
+
+								rentalString = rentalString.replace("[", "").replace("]", "").replace("\"", "");
+
+								// Assuming the CLOB contains a comma-separated list of rental days
+								String[] rentalDaysArray = rentalString.split(",");
+								for (String day : rentalDaysArray) {
+									rentalDays.add(day.trim());
+								}
+							}
+						}
+
+						reimbursement.setRentalDays(rentalDays);
+
 						reimbursements.add(reimbursement);
 					});
 					timecard.setReimbursements(reimbursements);
@@ -1678,6 +1709,19 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		}
 		return results.get() == null ? "" : results.get();
 	}
+	public List<String> convertClobToList(Clob clob) throws SQLException {
+		List<String> list = new ArrayList<>();
+		String clobString = clob.getSubString(1, (int) clob.length());
+		clobString = clobString.replace("[", "").replace("]", "").replace("\"", "");
+
+		// Assuming the CLOB contains a comma-separated list of rental days
+		String[] stringArray = clobString.split(",");
+		for (String string : stringArray) {
+			list.add(string.trim());
+		}
+		return list;
+	}
+
 	@Override
 	public void isFileUploaded(Long batchId) throws Exception {
 		Integer isExists = timecardDao.isFileUploaded(batchId);

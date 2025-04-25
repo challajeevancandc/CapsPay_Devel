@@ -168,7 +168,8 @@ BEGIN
                tce.Tk1_Val AS expenseTK1,
                tce.Project_Location_Id AS projectLocationId,
                loc.Loc_Name AS projectLocationName,
-			   tce.Expense_Amount AS expenseTotal
+			   tce.Expense_Amount AS expenseTotal,
+			   tce.Rental_Days AS rentalDays
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.Tc_Expense tce
                 ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
