@@ -82,7 +82,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 			List<GtnFcrBCRData> billingFcrBCRList = gtnCalculationService.getBillingFcrBCRList(invoiceGroupId, payDate);
 			// Load Taxable gross list
 			List<TaxableGrossDto> grossList = gtnCalculationService.getTaxableGrossList(invoiceGroupId, type);
-			
+			//Retrieve check per timecard details
+			Integer checkPerTimecard = null;
+			if(grossList!=null && !grossList.isEmpty()) {
+				checkPerTimecard = grossList.get(0).getIsPaySheetPerTimecard();
+			}
 			if (grossList != null && !grossList.isEmpty()) {
 				
 				Iterator<TaxableGrossDto> listIteror = grossList.iterator();
@@ -208,12 +212,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							prevTimecardHeaderId = grossRow.getTimecardHeaderId();
 							
 							resetData(gtnData);
-							
-							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()
-									&& prevPayPeriod == grossRow.getPayPeriod()
-									&& prevWorkPeriod == grossRow.getWorkPeriod()
-									&& (prevTimecardHeaderId == grossRow.getTimecardHeaderId()
-											|| gtnData.getNumberOfInvoicesInInvoiceGroup() <= 1)) {
+							while ((checkPerTimecard != null && checkPerTimecard.compareTo(1) == 0)
+									? (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()
+									&& (prevTimecardHeaderId.compareTo(grossRow.getTimecardHeaderId()) == 0) && prevPayPeriod == grossRow.getPayPeriod())
+									: (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()
+									&& ((prevTimecardHeaderId.compareTo(grossRow.getTimecardHeaderId()) == 0) || gtnData.getNumberOfInvoicesInInvoiceGroup() <= 1)
+									&& prevPayPeriod == grossRow.getPayPeriod())) {
 								
 								gtnData.setWcCode(grossRow.getWcCode());
 								if(grossRow.getIsSupplementalPay() == 0) {
@@ -348,14 +352,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							prevTimecardHeaderId = grossRow.getTimecardHeaderId();
 							
 							resetData(gtnData);
-							
-							
-							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() 
-									&& prevWorkPeriod == grossRow.getWorkPeriod() 																//Perform Calculations on a "Period" basis, e.g. Weekly, Monthly, etc. 
-									&& (prevTimecardHeaderId == grossRow.getTimecardHeaderId() 													//Break on TCH if 1 Invoice per Batch
-									|| gtnData.getNumberOfInvoicesInInvoiceGroup() <= 1) 			
-									&& prevPayPeriod == grossRow.getPayPeriod()) {
-								
+
+							while ((checkPerTimecard != null && checkPerTimecard.compareTo(1) == 0)
+									? (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()
+									&& (prevTimecardHeaderId.compareTo(grossRow.getTimecardHeaderId()) == 0) && prevPayPeriod == grossRow.getPayPeriod())
+									: (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod() //Perform Calculations on a "Period" basis, e.g. Weekly, Monthly, etc.
+									&& ((prevTimecardHeaderId.compareTo(grossRow.getTimecardHeaderId()) == 0) || gtnData.getNumberOfInvoicesInInvoiceGroup() <= 1) //Break on TCH if 1 Invoice per Batch
+									&& prevPayPeriod == grossRow.getPayPeriod())) {
+
 								gtnData.setPayPeriod(grossRow.getPayPeriod());
 								gtnData.setPayMonth(grossRow.getPayMonth());
 								gtnData.setPayQuarter(grossRow.getPayQuarter());
