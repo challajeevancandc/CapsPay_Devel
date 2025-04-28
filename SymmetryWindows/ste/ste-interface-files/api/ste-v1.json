@@ -1419,7 +1419,10 @@
 		},
 		"locationCodeType": {
 			"type": "string",
-			"pattern": "^([0-9]{2}\\-[0-9]{3}\\-[0-9]{1,36})$"
+			"anyOf": [ 
+				{"pattern": "^([0-9]{2}\\-[0-9]{3}\\-[0-9]{1,36})$"},
+				{"pattern": "^(STATE:)[0-9]{2}"}
+			]	
 		},
 		"locationCodeFullType": {
 			"type": "string",
@@ -1763,7 +1766,7 @@
 								"type": "number"
 							},
 							"locationCode": {
-								"$ref": "#/definitions/locationCodeType"
+								"$ref": "#/definitions/locationCodeType" 
 							},
 							"mtdWages": {
 								"type": "number"
