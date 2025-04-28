@@ -97,6 +97,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 							if (!parsedDate) parsedDate = Ext.Date.parse(rawDate, 'd/m/Y');
 							if (!parsedDate) parsedDate = Ext.Date.parse(rawDate, 'Y/m/d');
 							if (!parsedDate) parsedDate = Ext.Date.parse(rawDate, 'd-m-Y');
+							if (!parsedDate) parsedDate = Ext.Date.parse(rawDate, 'Y-m-d');
 							if (parsedDate) {
 								var formatted = Ext.Date.format(parsedDate, 'm-d-y');
 						        normalizedRentalDates.push(formatted);
