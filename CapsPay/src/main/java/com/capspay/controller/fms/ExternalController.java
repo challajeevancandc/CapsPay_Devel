@@ -6440,15 +6440,15 @@ public class ExternalController extends ErrorHandlingController {
         Map<String, Object> responseParams = new LinkedHashMap<>();
         try {
             //validate the input params
-            ParamsEnum.PaymentTypeParams[] validParams = ParamsEnum.PaymentTypeParams.values();
+            PaymentTypeParams[] validParams = PaymentTypeParams.values();
             validateInputParams(requestParams, validParams);
-            String paymentTypeCode = requestParams.get(ParamsEnum.PaymentTypeParams.paymentTypeCode.toString()) == null ? null : requestParams.get(ParamsEnum.PaymentTypeParams.paymentTypeCode.toString()).toString();
-            String paymentTypeDescription = requestParams.get(ParamsEnum.PaymentTypeParams.paymentTypeDescription.toString()) == null ? null : requestParams.get(ParamsEnum.PaymentTypeParams.paymentTypeDescription.toString()).toString();
+            String paymentTypeCode = CommonUtil.handleNull(requestParams.get(PaymentTypeParams.paymentTypeCode.toString()),String.class);
+            String paymentTypeDescription = CommonUtil.handleNull(requestParams.get(PaymentTypeParams.paymentTypeDescription.toString()),String.class);
             String source = null;
             Integer updateUser = null;
             try {
-                source = requestParams.get(ParamsEnum.PaymentTypeParams.source.toString()).toString();
-                updateUser = Integer.valueOf(requestParams.get(ParamsEnum.PaymentTypeParams.userId.toString()).toString());
+                source = requestParams.get(PaymentTypeParams.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(PaymentTypeParams.userId.toString()).toString());
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
@@ -6461,6 +6461,9 @@ public class ExternalController extends ErrorHandlingController {
 
             if (userService.isExternalUser(updateUser, null, null) == 1) {
                 throw new Exception("Invalid User");
+            }
+            if(CommonUtil.nullCheck(paymentTypeCode).isEmpty() && CommonUtil.nullCheck(paymentTypeDescription).isEmpty()) {
+                throw CommonUtil.invalidParams;
             }
             //get All payment types
             List<Map<String, Object>> responseList = paymentTypeService.getPaymentTypes(paymentTypeCode,paymentTypeDescription);
@@ -6479,7 +6482,6 @@ public class ExternalController extends ErrorHandlingController {
         }
         return responseParams;
     }
-
     @RequestMapping(value = "/externalController/getProjectDetailsByParams", method = RequestMethod.POST, headers = "Accept=application/json")
     public Map<String, Object> getProjectDetailsByParams(@RequestBody Map<String, Object> params) throws Exception {
         Map<String, Object> responseParams = new LinkedHashMap<String, Object>();
