@@ -175,4 +175,7 @@ public enum ParamsEnum {
 		projectId,costCode,costCodeDescription, userId, source;
 	}
 
+	public enum GetOccupationListByClientParentId{
+		clientParentId, clientId, projectId, searchString, userId, source;
+	}
 }

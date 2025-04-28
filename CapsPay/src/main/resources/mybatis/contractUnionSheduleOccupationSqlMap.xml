@@ -298,4 +298,9 @@
 	<select id="getOccupationListByParams" parameterType="java.util.Map" resultType="java.util.Map">
 		EXEC CapsPay.usp_get_occupation_list_by_params #{searchString}, #{eorId}, #{projectId}
 	</select>
+
+	<select id="getOccupationListByClientParentId" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC CapsPay.usp_get_occupation_list_by_client_parent_Id #{searchString}, #{clientParentId}, #{clientId}, #{projectId}
+	</select>
+
 </mapper>
