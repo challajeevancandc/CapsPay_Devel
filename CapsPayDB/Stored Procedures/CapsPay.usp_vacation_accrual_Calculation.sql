@@ -159,7 +159,8 @@ AS
                                            END
                        ) AS MaxAccrualHours,
                 vaccacc.Wait_Period,
-                b.Hire_Date
+                b.Hire_Date,
+                vaccacc.Is_Override
 				
         INTO    #vaccdetails
         FROM
