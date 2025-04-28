@@ -298,6 +298,7 @@ AS
                                   fee_type.is_calc_on_taxes AS isCalculatedOnTaxes,
                                   fee_type.is_calc_on_invoice_total AS isCalculatedOnInvoiceTotal,
                                   fee_type.[status] AS feeTypeStatus,
+
                                   SUM(CASE
                                         WHEN cl_fee.is_default = 1 THEN
                                           fee_type.not_before_client_total_gross
@@ -334,30 +335,30 @@ AS
                                     ELSE
                                       cl_fee.cap_person_invoice_amt
                                   END AS capPersonInvoiceAmount,
-                                  SUM(CASE
+                                  CASE
                                         WHEN cl_fee.is_default = 1 THEN
                                           fee_type.min_person_period_invoice_amt
                                         ELSE
                                           cl_fee.min_person_period_invoice_amt
-                                      END) AS minimumPersonPeriodInvoiceAmount,
-                                  SUM(CASE
+                                      END AS minimumPersonPeriodInvoiceAmount,
+                                  CASE
                                         WHEN cl_fee.is_default = 1 THEN
                                           fee_type.cap_person_period_invoice_amt
                                         ELSE
                                           cl_fee.cap_person_period_invoice_amt
-                                      END) AS capPersonPeriodInvoiceAmount,
-                                  SUM(CASE
+                                      END AS capPersonPeriodInvoiceAmount,
+                                  CASE
                                         WHEN cl_fee.is_default = 1 THEN
                                           fee_type.min_person_day_invoice_amt
                                         ELSE
                                           cl_fee.min_person_day_invoice_amt
-                                      END) AS minimumPersonDayInvoiceAmount,
-                                  SUM(CASE
+                                      END AS minimumPersonDayInvoiceAmount,
+                                  CASE
                                         WHEN cl_fee.is_default = 1 THEN
                                           fee_type.cap_person_day_invoice_amt
                                         ELSE
                                           cl_fee.cap_person_day_invoice_amt
-                                      END) AS capPersonDayInvoiceAmount,
+                                      END AS capPersonDayInvoiceAmount,
                                   SUM(tcg.actual_work_hours) AS sumFeesableHours,
                                   SUM(tcg.pay_amount) AS sumFeesableAmount,
                                   ig.project_id AS projectId
@@ -570,7 +571,31 @@ AS
                       ELSE
                         cl_fee.cap_person_invoice_amt
                     END,
-                    ig.project_id
+                    ig.project_id,
+					CASE
+                                        WHEN cl_fee.is_default = 1 THEN
+                                          fee_type.min_person_period_invoice_amt
+                                        ELSE
+                                          cl_fee.min_person_period_invoice_amt
+                                      END,
+                                  CASE
+                                        WHEN cl_fee.is_default = 1 THEN
+                                          fee_type.cap_person_period_invoice_amt
+                                        ELSE
+                                          cl_fee.cap_person_period_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN cl_fee.is_default = 1 THEN
+                                          fee_type.min_person_day_invoice_amt
+                                        ELSE
+                                          cl_fee.min_person_day_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN cl_fee.is_default = 1 THEN
+                                          fee_type.cap_person_day_invoice_amt
+                                        ELSE
+                                          cl_fee.cap_person_day_invoice_amt
+                                      END 
                   UNION ALL
                   ----
                   ---- Client Level
@@ -674,54 +699,56 @@ AS
                                     ELSE
                                       cl_fee.not_before_client_payroll_weeks
                                   END AS notBeforeClientPayrollWeeks,
-                                  SUM(CASE
+
+
+                                  CASE
                                         WHEN cl_fee.is_default = 1 THEN
                                           fee_type.min_invoice_amt
                                         ELSE
                                           cl_fee.min_invoice_amt
-                                      END) AS minimumInvoiceAmount,
-                                  SUM(CASE
+                                      END AS minimumInvoiceAmount,
+                                  CASE
                                         WHEN cl_fee.is_default = 1 THEN
                                           fee_type.cap_total_invoice_amt
                                         ELSE
                                           cl_fee.cap_total_invoice_amt
-                                      END) AS capTotalInvoiceAmount,
-                                  SUM(CASE
+                                      END AS capTotalInvoiceAmount,
+                                  CASE
                                         WHEN cl_fee.is_default = 1 THEN
                                           fee_type.min_person_invoice_amt
                                         ELSE
                                           cl_fee.min_person_invoice_amt
-                                      END) AS minimumPersonInvoiceAmount,
-                                  SUM(CASE
+                                      END AS minimumPersonInvoiceAmount,
+                                  CASE
                                         WHEN cl_fee.is_default = 1 THEN
                                           fee_type.cap_person_invoice_amt
                                         ELSE
                                           cl_fee.cap_person_invoice_amt
-                                      END) AS capPersonInvoiceAmount,
-                                  SUM(CASE
+                                      END AS capPersonInvoiceAmount,
+                                  CASE
                                         WHEN cl_fee.is_default = 1 THEN
                                           fee_type.min_person_period_invoice_amt
                                         ELSE
                                           cl_fee.min_person_period_invoice_amt
-                                      END) AS minimumPersonPeriodInvoiceAmount,
-                                  SUM(CASE
+                                      END AS minimumPersonPeriodInvoiceAmount,
+                                  CASE
                                         WHEN cl_fee.is_default = 1 THEN
                                           fee_type.cap_person_period_invoice_amt
                                         ELSE
                                           cl_fee.cap_person_period_invoice_amt
-                                      END) AS capPersonPeriodInvoiceAmount,
-                                  SUM(CASE
+                                      END AS capPersonPeriodInvoiceAmount,
+                                  CASE
                                         WHEN cl_fee.is_default = 1 THEN
                                           fee_type.min_person_day_invoice_amt
                                         ELSE
                                           cl_fee.min_person_day_invoice_amt
-                                      END) AS minimumPersonDayInvoiceAmount,
-                                  SUM(CASE
+                                      END AS minimumPersonDayInvoiceAmount,
+                                  CASE
                                         WHEN cl_fee.is_default = 1 THEN
                                           fee_type.cap_person_day_invoice_amt
                                         ELSE
                                           cl_fee.cap_person_day_invoice_amt
-                                      END) AS capPersonDayInvoiceAmount,
+                                      END AS capPersonDayInvoiceAmount,
                                   SUM(actual_work_hours) AS sumFeesableHours,
                                   SUM(tcg.pay_amount) AS sumFeesableAmount,
                                   ig.project_id AS projectId
@@ -907,7 +934,61 @@ AS
                       ELSE
                         cl_fee.not_before_client_payroll_weeks
                     END,
-                    ig.project_id
+                    ig.project_id,
+					
+                                  CASE
+                                        WHEN cl_fee.is_default = 1 THEN
+                                          fee_type.min_invoice_amt
+                                        ELSE
+                                          cl_fee.min_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN cl_fee.is_default = 1 THEN
+                                          fee_type.cap_total_invoice_amt
+                                        ELSE
+                                          cl_fee.cap_total_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN cl_fee.is_default = 1 THEN
+                                          fee_type.min_person_invoice_amt
+                                        ELSE
+                                          cl_fee.min_person_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN cl_fee.is_default = 1 THEN
+                                          fee_type.cap_person_invoice_amt
+                                        ELSE
+                                          cl_fee.cap_person_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN cl_fee.is_default = 1 THEN
+                                          fee_type.min_person_period_invoice_amt
+                                        ELSE
+                                          cl_fee.min_person_period_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN cl_fee.is_default = 1 THEN
+                                          fee_type.cap_person_period_invoice_amt
+                                        ELSE
+                                          cl_fee.cap_person_period_invoice_amt
+                                      END,
+                                  CASE
+                                        WHEN cl_fee.is_default = 1 THEN
+                                          fee_type.min_person_day_invoice_amt
+                                        ELSE
+                                          cl_fee.min_person_day_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN cl_fee.is_default = 1 THEN
+                                          fee_type.cap_person_day_invoice_amt
+                                        ELSE
+                                          cl_fee.cap_person_day_invoice_amt
+                                      END 
+
+
+
+
+
                   UNION ALL
                   ----
                   ---- Batch Level
@@ -1001,54 +1082,54 @@ AS
                                   fee_type.[status] AS feeTypeStatus,
                                   fee_type.not_before_client_total_gross AS notBeforeClientTotalGross,
                                   fee_type.not_before_client_payroll_weeks AS notBeforeClientPayrollWeeks,
-                                  SUM(CASE
+                                  CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.min_invoice_amt
                                         ELSE
                                           pb_fee.min_invoice_amt
-                                      END) AS minimumInvoiceAmount,
-                                  SUM(CASE
+                                      END AS minimumInvoiceAmount,
+                                  CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.cap_total_invoice_amt
                                         ELSE
                                           pb_fee.cap_total_invoice_amt
-                                      END) AS capTotalInvoiceAmount,
-                                  SUM(CASE
+                                      END AS capTotalInvoiceAmount,
+                                  CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.min_person_invoice_amt
                                         ELSE
                                           pb_fee.min_person_invoice_amt
-                                      END) AS minimumPersonInvoiceAmount,
-                                  SUM(CASE
+                                      END AS minimumPersonInvoiceAmount,
+                                  CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.cap_person_invoice_amt
                                         ELSE
                                           pb_fee.cap_person_invoice_amt
-                                      END) AS capPersonInvoiceAmount,
-                                  SUM(CASE
+                                      END AS capPersonInvoiceAmount,
+                                 CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.min_person_period_invoice_amt
                                         ELSE
                                           pb_fee.min_person_period_invoice_amt
-                                      END) AS minimumPersonPeriodInvoiceAmount,
-                                  SUM(CASE
+                                      END AS minimumPersonPeriodInvoiceAmount,
+                                 CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.cap_person_period_invoice_amt
                                         ELSE
                                           pb_fee.cap_person_period_invoice_amt
-                                      END) AS capPersonPeriodInvoiceAmount,
-                                  SUM(CASE
+                                      END AS capPersonPeriodInvoiceAmount,
+                                  CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.min_person_day_invoice_amt
                                         ELSE
                                           pb_fee.min_person_day_invoice_amt
-                                      END) AS minimumPersonDayInvoiceAmount,
-                                  SUM(CASE
+                                      END AS minimumPersonDayInvoiceAmount,
+                                  CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.cap_person_day_invoice_amt
                                         ELSE
                                           pb_fee.cap_person_day_invoice_amt
-                                      END) AS capPersonDayInvoiceAmount,
+                                      END AS capPersonDayInvoiceAmount,
                                   SUM(actual_work_hours) AS sumFeesableHours,
                                   SUM(tcg.pay_amount) AS sumFeesableAmount,
                                   ig.project_id AS projectId
@@ -1233,7 +1314,55 @@ AS
                     fee_type.[status],
                     fee_type.not_before_client_total_gross,
                     fee_type.not_before_client_payroll_weeks,
-                    ig.project_id
+                    ig.project_id,
+					  CASE
+                                        WHEN pb_fee.is_default = 1 THEN
+                                          fee_type.min_invoice_amt
+                                        ELSE
+                                          pb_fee.min_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN pb_fee.is_default = 1 THEN
+                                          fee_type.cap_total_invoice_amt
+                                        ELSE
+                                          pb_fee.cap_total_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN pb_fee.is_default = 1 THEN
+                                          fee_type.min_person_invoice_amt
+                                        ELSE
+                                          pb_fee.min_person_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN pb_fee.is_default = 1 THEN
+                                          fee_type.cap_person_invoice_amt
+                                        ELSE
+                                          pb_fee.cap_person_invoice_amt
+                                      END ,
+                                 CASE
+                                        WHEN pb_fee.is_default = 1 THEN
+                                          fee_type.min_person_period_invoice_amt
+                                        ELSE
+                                          pb_fee.min_person_period_invoice_amt
+                                      END ,
+                                 CASE
+                                        WHEN pb_fee.is_default = 1 THEN
+                                          fee_type.cap_person_period_invoice_amt
+                                        ELSE
+                                          pb_fee.cap_person_period_invoice_amt
+                                      END,
+                                  CASE
+                                        WHEN pb_fee.is_default = 1 THEN
+                                          fee_type.min_person_day_invoice_amt
+                                        ELSE
+                                          pb_fee.min_person_day_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN pb_fee.is_default = 1 THEN
+                                          fee_type.cap_person_day_invoice_amt
+                                        ELSE
+                                          pb_fee.cap_person_day_invoice_amt
+                                      END 
                   UNION ALL
                   ----
                   ---- Batch Level
@@ -1327,54 +1456,56 @@ AS
                                   fee_type.status AS feeTypeStatus,
                                   fee_type.not_before_client_total_gross AS notBeforeClientTotalGross,
                                   fee_type.not_before_client_payroll_weeks AS notBeforeClientPayrollWeeks,
-                                  SUM(CASE
+
+                                 CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.min_invoice_amt
                                         ELSE
                                           pb_fee.min_invoice_amt
-                                      END) AS minimumInvoiceAmount,
-                                  SUM(CASE
+                                      END AS minimumInvoiceAmount,
+                                  CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.cap_total_invoice_amt
                                         ELSE
                                           pb_fee.cap_total_invoice_amt
-                                      END) AS capTotalInvoiceAmount,
-                                  SUM(CASE
+                                      END AS capTotalInvoiceAmount,
+                                  CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.min_person_invoice_amt
                                         ELSE
                                           pb_fee.min_person_invoice_amt
-                                      END) AS minimumPersonInvoiceAmount,
-                                  SUM(CASE
+                                      END AS minimumPersonInvoiceAmount,
+                                  CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.cap_person_invoice_amt
                                         ELSE
                                           pb_fee.cap_person_invoice_amt
-                                      END) AS capPersonInvoiceAmount,
-                                  SUM(CASE
+                                      END AS capPersonInvoiceAmount,
+                                  CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.min_person_period_invoice_amt
                                         ELSE
                                           pb_fee.min_person_period_invoice_amt
-                                      END) AS minimumPersonPeriodInvoiceAmount,
-                                  SUM(CASE
+                                      END AS minimumPersonPeriodInvoiceAmount,
+                                  CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.cap_person_period_invoice_amt
                                         ELSE
                                           pb_fee.cap_person_period_invoice_amt
-                                      END) AS capPersonPeriodInvoiceAmount,
-                                  SUM(CASE
+                                      END AS capPersonPeriodInvoiceAmount,
+                                  CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.min_person_day_invoice_amt
                                         ELSE
                                           pb_fee.min_person_day_invoice_amt
-                                      END) AS minimumPersonDayInvoiceAmount,
-                                  SUM(CASE
+                                      END AS minimumPersonDayInvoiceAmount,
+                                  CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.cap_person_day_invoice_amt
                                         ELSE
                                           pb_fee.cap_person_day_invoice_amt
-                                      END) AS capPersonDayInvoiceAmount,
+                                      END AS capPersonDayInvoiceAmount,
+
                                   SUM(actual_work_hours) AS sumFeesableHours,
                                   SUM(tcg.pay_amount) AS sumFeesableAmount,
                                   ig.project_id AS projectId
@@ -1551,7 +1682,55 @@ AS
                     fee_type.[status],
                     fee_type.not_before_client_total_gross,
                     fee_type.not_before_client_payroll_weeks,
-                    ig.project_id) result
+                    ig.project_id,
+					 CASE
+                                        WHEN pb_fee.is_default = 1 THEN
+                                          fee_type.min_invoice_amt
+                                        ELSE
+                                          pb_fee.min_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN pb_fee.is_default = 1 THEN
+                                          fee_type.cap_total_invoice_amt
+                                        ELSE
+                                          pb_fee.cap_total_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN pb_fee.is_default = 1 THEN
+                                          fee_type.min_person_invoice_amt
+                                        ELSE
+                                          pb_fee.min_person_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN pb_fee.is_default = 1 THEN
+                                          fee_type.cap_person_invoice_amt
+                                        ELSE
+                                          pb_fee.cap_person_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN pb_fee.is_default = 1 THEN
+                                          fee_type.min_person_period_invoice_amt
+                                        ELSE
+                                          pb_fee.min_person_period_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN pb_fee.is_default = 1 THEN
+                                          fee_type.cap_person_period_invoice_amt
+                                        ELSE
+                                          pb_fee.cap_person_period_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN pb_fee.is_default = 1 THEN
+                                          fee_type.min_person_day_invoice_amt
+                                        ELSE
+                                          pb_fee.min_person_day_invoice_amt
+                                      END ,
+                                  CASE
+                                        WHEN pb_fee.is_default = 1 THEN
+                                          fee_type.cap_person_day_invoice_amt
+                                        ELSE
+                                          pb_fee.cap_person_day_invoice_amt
+                                      END ) result
 
           INSERT INTO #tpaperlessemp
           SELECT DISTINCT
