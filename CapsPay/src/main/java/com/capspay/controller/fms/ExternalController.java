@@ -3412,6 +3412,10 @@ public class ExternalController extends ErrorHandlingController {
                 if (!CommonUtil.nullCheck(batchStatus).isEmpty() || !batchStatus.equalsIgnoreCase("Approved")) {
 
                     errorList = timecardService.approveBatch(batchList.get(i), updateUser);
+                    if (CollectionUtils.isEmpty(errorList)) {
+                        BatchEventDto batchEventDto = new BatchEventDto(batchList.get(i));
+                        batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
+                    }
                     for (int j = 0; j < errorList.size(); j++) {
                         errorCount = errorCount + 1;
                         results.put(batchList.get(i), "Error:" + errorList.get(j).getError_message());
@@ -3688,6 +3692,8 @@ public class ExternalController extends ErrorHandlingController {
                 for (int i = 0; i < batchList.size(); i++) {
                     int batchId = batchList.get(i);
                     timecardService.updateBatch((long) batchId, updateUser, "Invoiced", 0, 1, 1, 0, "ReOpen", "reopen batch from external api");
+                    BatchEventDto batchEventDto = new BatchEventDto((long) batchId);
+                    batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
                 }
 
             } catch (Exception e) {

@@ -533,6 +533,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		logger.info("TimecardServiceImpl -> saveOrUpdateProjectEmployeeDetails");
 		try {
 			timecardDao.updateTchOccupation(occupationId, updateUser, timecardHeaderId);
+			timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(timecardHeaderId), ActionType.UPDATE);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -806,6 +807,13 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public void changeLocation(String timecardHeaderIds, Integer targetLocationId, Integer targetProjectLocationId, String targetWorkState, Integer updateUser) throws Exception {
 		logger.info("TimecardServiceImpl -> changeLocation");
 		timecardDao.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, targetWorkState, updateUser);
+		if(StringUtils.isNotEmpty(timecardHeaderIds)){
+            for (String timecardHeaderId : timecardHeaderIds.split(",")) {
+				long headerId = Long.parseLong(timecardHeaderId);
+				timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(headerId), ActionType.UPDATE);
+            }
+        }
+
 	}
 
 	@Override
@@ -1773,6 +1781,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecardHeader.setPaidGross(new BigDecimal(0));
 			}
 			timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+			Optional.ofNullable(timecardHeaderDto)
+					.map(TimecardPaidGrossHeaderDto::getTimecardHeaderId)
+					.ifPresent(timecardHeaderId -> timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(timecardHeaderId), ActionType.UPDATE))
+			;
 		//}
 	}
 
