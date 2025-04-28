@@ -1,5 +1,3 @@
-SET QUOTED_IDENTIFIER ON;
-GO
 SET ANSI_NULLS ON;
 GO
 
@@ -12,7 +10,7 @@ AS
         IF ISNULL(@P_Timecard_Header_Id, 0) = 0
             RETURN;
 
-        SELECT  emded.Description,
+        SELECT  ISNULL(tc_ded.Amount_Calculated_On,0) gGross,
                 ISNULL(tc_ded.Amount,0) AS deductionAmount,
 				emded.Calc_By AS calcBy,
 				ISNULL(emded.Calc_Rate,0) AS calcRate

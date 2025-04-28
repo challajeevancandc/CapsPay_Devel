@@ -362,11 +362,11 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
 	@Override
-	public Map<String, Object>  get401KDeductionDetails (Long timecardHeaderId) throws Exception {
-		Map<String, Object> ded401KDetails=new HashMap<>();
+	public List<Map<String, Object>>  get401KDeductionDetails (Long timecardHeaderId) throws Exception {
+		List<Map<String, Object>> ded401KDetails=new ArrayList<>();
 		try {
-			ded401KDetails = sessionTemplate.selectOne("crewTimecardSqlMap.get401KDeductionDetails", timecardHeaderId);
-			return ded401KDetails != null ? ded401KDetails : null;
+			ded401KDetails = sessionTemplate.selectList("crewTimecardSqlMap.get401KDeductionDetails", timecardHeaderId);
+			return ded401KDetails;
 		} catch (Exception e) {
 			throw e;
 		}
