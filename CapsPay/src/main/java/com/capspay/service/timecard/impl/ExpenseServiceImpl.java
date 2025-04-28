@@ -2,12 +2,16 @@ package com.capspay.service.timecard.impl;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
+import com.capspay.dao.common.CommonDao;
+import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -47,6 +51,9 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Autowired
 	CrewTimecardDao crewTimecardDao;
+
+	@Autowired
+	CommonDao commonDao;
 	
 	@Override
 	public List<ExpenseDto> getTimecardExpenseList(Long timecardHeaderId, Integer isOtherExpenseOnly) throws Exception {
@@ -171,8 +178,22 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			if(expense.getRentalDays()!=null && !expense.getRentalDays().isEmpty()){
 				List<String> dates = Arrays.asList(expense.getRentalDays().split(","));
+				List<String> formattedDates = new ArrayList<>();
+				SimpleDateFormat inputFormat = new SimpleDateFormat("MM-dd-yy");
+				SimpleDateFormat outputFormat = new SimpleDateFormat("yyyy-MM-dd");
+				for (String date : dates) {
+					if (!CommonUtil.nullCheck(date).isEmpty()) {
+						try {
+							String formattedDate = outputFormat.format(inputFormat.parse(date.trim()));
+							formattedDates.add(formattedDate);
+						} catch (Exception e) {
+							commonDao.saveAPILog("saveOrUpdateExpense", "Parsing rental dates", "Error in parsing date: "+date +ExceptionUtils.getStackTrace(e), CommonUtil.nullCheck(expense.getUpdateUser()).toString());
+							throw e;
+						}
+					}
+				}
 				ObjectMapper mapper = new ObjectMapper();
-				expense.setRentalDays(mapper.writeValueAsString(dates));
+				expense.setRentalDays(mapper.writeValueAsString(formattedDates));
 			}
 			expense = expenseDao.saveOrUpdateExpense(expense);
 			BeanUtils.copyProperties(expense, expenseDto);
