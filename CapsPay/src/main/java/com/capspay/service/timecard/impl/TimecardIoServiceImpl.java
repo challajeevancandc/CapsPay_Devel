@@ -7,6 +7,7 @@ import static com.capspay.utils.HtgConstants.HTG;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -858,6 +860,11 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				}
 				if (expense.getPayTypeId() == null || expense.getProjectLocationId() == 0) {
 					expense.setPayTypeId(null);
+				}
+				if(expense.getRentalDays()!=null && !expense.getRentalDays().isEmpty()){
+					List<String> dates = Arrays.asList(expense.getRentalDays().split(","));
+					ObjectMapper mapper = new ObjectMapper();
+					expense.setRentalDays(mapper.writeValueAsString(dates));
 				}
 				expense = expenseDao.saveOrUpdateExpense(expense);
 				expenseDto.setTimecardExpenseId(expense.getTimecardExpenseId());

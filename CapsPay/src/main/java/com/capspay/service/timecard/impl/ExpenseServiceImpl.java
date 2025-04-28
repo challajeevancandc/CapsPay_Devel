@@ -169,7 +169,11 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (expense.getTimecardHeaderId() == null || expense.getTimecardHeaderId() == 0) {
 				expense.setTimecardHeaderId(null);
 			}
-
+			if(expense.getRentalDays()!=null && !expense.getRentalDays().isEmpty()){
+				List<String> dates = Arrays.asList(expense.getRentalDays().split(","));
+				ObjectMapper mapper = new ObjectMapper();
+				expense.setRentalDays(mapper.writeValueAsString(dates));
+			}
 			expense = expenseDao.saveOrUpdateExpense(expense);
 			BeanUtils.copyProperties(expense, expenseDto);
 			return expenseDto;
