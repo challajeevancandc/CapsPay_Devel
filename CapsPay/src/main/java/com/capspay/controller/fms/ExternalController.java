@@ -191,6 +191,7 @@ import com.capspay.utils.ParamsEnum.GetlocationlistByParams;
 import com.capspay.utils.ParamsEnum.CostCodeWithoutProjectParams;
 import com.capspay.utils.ParamsEnum.GetOccupationListByParams;
 import com.capspay.utils.ParamsEnum.ProjectLocationParams;
+import com.capspay.utils.ParamsEnum.GetOccupationListByClientParentId;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -6976,5 +6977,50 @@ public class ExternalController extends ErrorHandlingController {
             responseParams.put("message", e.getMessage() == null ? "No Project Locations found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return responseParams;
+    }
+
+    @RequestMapping(value = "/externalController/getOccupationListByClientParentId", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getOccupationListByClientParentId(@RequestBody Map<String, Object> contractParams) throws Exception {
+        Map<String, Object> occupationResponse = new HashMap<String, Object>();
+        List<Map<String, Object>> resultOccupation = new ArrayList<Map<String, Object>>();
+        GetOccupationListByClientParentId[] valEnums = GetOccupationListByClientParentId.values();
+        String searchString = null,
+                source = null;
+        Integer clientParentId = null,
+                clientId = null,
+                userId = null,
+                projectId = null;
+
+        try {
+            validateInputParams(contractParams, valEnums);
+
+            try {
+                clientParentId = CommonUtil.handleNull(contractParams.get(GetOccupationListByClientParentId.clientParentId.toString()),Integer.class);
+                clientId = CommonUtil.handleNull(contractParams.get(GetOccupationListByClientParentId.clientId.toString()),Integer.class);
+                userId = CommonUtil.handleNull(contractParams.get(GetOccupationListByClientParentId.userId.toString()),Integer.class);
+                projectId = CommonUtil.handleNull(contractParams.get(GetOccupationListByClientParentId.projectId.toString()),Integer.class);
+                source = CommonUtil.handleNull(contractParams.get(GetOccupationListByClientParentId.source.toString()),String.class);
+                searchString = CommonUtil.handleNull(contractParams.get(GetOccupationListByClientParentId.searchString.toString()),String.class);
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+            if (CommonUtil.nullCheck(clientParentId) == 0 || CommonUtil.nullCheck(userId) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            resultOccupation = contractUnionScheduleOccupationService.getOccupationListByClientParentId(clientParentId, clientId, projectId, searchString);
+
+            if (resultOccupation.isEmpty()) {
+                throw new Exception("No Occupation found for this combination");
+            }
+
+            occupationResponse.put("isSuccess", 1);
+            occupationResponse.put("occupationList", resultOccupation);
+            occupationResponse.put("message", "Occupation list retrieved successfully ");
+        } catch (Exception e) {
+            occupationResponse.put("isSuccess", 0);
+            occupationResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return occupationResponse;
     }
 }
