@@ -259,5 +259,8 @@ Ext.define('CapsPay.model.project.Batches', {
 	}, {
 		name : 'invoiceNum',
 		type : 'int'
+	}, {
+		name : 'source',
+		type: 'string'
 	}]
 });

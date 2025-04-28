@@ -1,4 +1,4 @@
-/**
+	/**
  * Main's project - Batches view
  * 
  * @author svangara
@@ -130,6 +130,11 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			dataIndex : 'batchDescription',
 			minWidth : 200,
 			filterField : true
+		},{
+			text : 'Payroll Source',
+			dataIndex : 'payrollSource',
+			minWidth : 100,
+			filterField : true
 		}, {
 			text : 'Batch Status',
 			dataIndex : 'batchStatus',
@@ -185,12 +190,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			dataIndex : 'officeInvoiceId',
 			minWidth : 80,
 			hidden : true
-		}, {
-			text : 'Payroll Source',
-			dataIndex : 'payrollSource',
-			minWidth : 100,
-			hidden : true
-		}, {
+		},  {
 			text : 'Waive Mp',
 			dataIndex : 'isWaiveMp',
 			minWidth : 100,

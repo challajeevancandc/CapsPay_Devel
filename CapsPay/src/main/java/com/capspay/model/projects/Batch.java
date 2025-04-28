@@ -214,6 +214,9 @@ public class Batch implements Serializable {
 	@Column(name = "Is_Pay_Sheet_Per_Timecard")
 	private Integer isPaySheetPerTimecard;
 
+	@Column(name = "Arrival_Method_Id")
+	private Integer arrivalMethodId;
+
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -727,4 +730,11 @@ public class Batch implements Serializable {
 		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
 	}
 
+	public Integer getArrivalMethodId() {
+		return arrivalMethodId;
+	}
+
+	public void setArrivalMethodId(Integer arrivalMethodId) {
+		this.arrivalMethodId = arrivalMethodId;
+	}
 }

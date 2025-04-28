@@ -279,6 +279,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('notesColumn').hide();
 			me.lookupReference('dueDateColumn').hide();
 			me.lookupReference('payrollSourceCmb').hide();
+			me.lookupReference('arrivalMethodCmb').hide();
 			var batchStatusListStore = me.getStore('batchStatusList');
 			batchStatusListStore.remove(batchStatusListStore.getById('Submitted-ING'));
 			batchStatusListStore.remove(batchStatusListStore.getById('In Progress-ING'));
@@ -1001,9 +1002,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			if (selectedRecord.get('batchStatus') != null && selectedRecord.get('batchStatus') != 'Open') {
 				me.lookupReference('BatchTypeCmb').disable();
 				me.lookupReference('payrollSourceCmb').disable();
+				me.lookupReference('arrivalMethodCmb').disable();
 			} else {
 				me.lookupReference('BatchTypeCmb').enable();
 				me.lookupReference('payrollSourceCmb').enable();
+				me.lookupReference('arrivalMethodCmb').enable();
 			}
 			if (selectedRecord.get('batchStatus') == 'Completed' ||
 				selectedRecord.get('batchStatus') == 'Submitted' ||
@@ -1013,6 +1016,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				selectedRecord.get('batchStatus') == 'Error-ING' ||
 				selectedRecord.get('batchStatus') == 'Completed-ING' ) {
 				me.lookupReference('payrollSourceCmb').enable();
+				me.lookupReference('arrivalMethodCmb').enable();
 			}
 
 			if ((!Ext.isEmpty(selectedRecord.get('batchStatus'))
@@ -1309,6 +1313,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.submittedDate = me.lookupReference('txtSubmittedDate').getValue();
 		formValues.arrivalDate = me.lookupReference('txtArrivalDate').getValue();
 		formValues.payrollSourceId = me.lookupReference('payrollSourceCmb').getValue();
+		formValues.arrivalMethodId = me.lookupReference('arrivalMethodCmb').getValue();
 		formValues.isDoNotDisplayChecks = me.lookupReference('isDoNotDisplayChecks').getValue() == true ? 1 : 0;
 		formValues.eCAD = batchesForm1.eCAD;
 		formValues.liveChecksOnly = batchesForm1.liveChecksOnly;
@@ -1378,6 +1383,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var processingOfficeCmb = me.lookupReference('processingOfficeCmb');
 		var txtArrivalDate = me.lookupReference('txtArrivalDate');
 		var payrollSourceCmb = me.lookupReference('payrollSourceCmb');
+		var arrivaMethodCmb = me.lookupReference('arrivalMethodCmb');
 		var txtArrivalTime = me.lookupReference('txtArrivalTime');
 		var timestamp = new Date(new Date());
 		if (!Helper.isClientUser()) {
@@ -1448,6 +1454,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			if (Ext.isEmpty(payrollSourceCmb.getValue())) {
 				Helper.showMessage('Error', 'You must select a payroll source', null, Ext.MessageBox.ERROR);
 				payrollSourceCmb.focus();
+				return false;
+			}
+			if (Ext.isEmpty(arrivaMethodCmb.getValue())) {
+				Helper.showMessage('Error', 'You must select a arrival Method', null, Ext.MessageBox.ERROR);
+				arrivaMethodCmb.focus();
 				return false;
 			}
 		}
