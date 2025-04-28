@@ -132,6 +132,7 @@
 	{'text':"Deduction Limits",'leaf':true,'iconCls':"table-icon",'xtype':'setup-deductionlimit',securableName : "PrDeductionLimit", categoryName : 'setup-category'},
 	{'text':"Payment Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-paymenttype',securableName : "PrPayType", categoryName : 'setup-category'},
 	{'text':"FUTA Credit Reduction",'leaf':true,'iconCls':"table-icon",'xtype':'setup-futacreditreduction',securableName : "PrFutaCreditReductionBilling", categoryName : 'setup-category'},
+	{'text':"FUTA Credit Reduction BCR",'leaf':true,'iconCls':"table-icon",'xtype':'setup-futacreditreductionbcr',securableName : "PrFutaCreditReductionBcrBilling", categoryName : 'setup-category'},
 	{'text':"Overhead Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-overheadtype',isEorHeaderDependent : true,securableName : "CcOverheadType", categoryName : 'setup-category'},
 	{'text':"Benefit Group",'leaf':true,'iconCls':"table-icon",'xtype':'setup-benefitgroup',securableName : "CcBenefitGroup", categoryName : 'setup-category'},
 	{'text':"Category Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-categorytype',isEorHeaderDependent : true,securableName : "CcCatType", categoryName : 'setup-category'},

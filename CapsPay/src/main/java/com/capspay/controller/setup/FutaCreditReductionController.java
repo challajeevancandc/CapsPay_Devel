@@ -3,6 +3,8 @@ package com.capspay.controller.setup;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.capspay.dto.setup.FutaCreditReductionBCRDto;
+import com.capspay.model.setup.FutaCreditReductionBCRBilling;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -69,6 +71,38 @@ public class FutaCreditReductionController extends ErrorHandlingController {
 	public void setFutaCreditReductionService(
 			FutaCreditReductionService futaCreditReductionService) {
 		this.futaCreditReductionService = futaCreditReductionService;
+	}
+
+	@RequestMapping(value = "/futaCreditReductionController/getFutaCreditReductionBCRList", method = RequestMethod.GET,headers = "Accept=application/json")
+	@ResponseBody
+	public List<FutaCreditReductionBCRDto> getFutaCreditReductionBCRBillingList() throws Exception {
+		logger.info("FutaCreditReductionController -> getFutaCreditReductionBCRBillingList");
+		try {
+			return futaCreditReductionService.getFutaCreditReductionBCRBillingList();
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	@RequestMapping(value = "/futaCreditReductionController/saveOrUpdateFutaCreditReductionBCR", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	FutaCreditReductionBCRDto saveOrUpdateFutaCreditReductionBCR (@RequestBody FutaCreditReductionBCRDto futaCreditReductionBCRDto) throws Exception {
+		logger.info("FutaCreditReductionController -> saveOrUpdateFutaCreditReductionBCR");
+		try {
+			futaCreditReductionBCRDto = encodeClass(FutaCreditReductionBCRDto.class, futaCreditReductionBCRDto);
+			futaCreditReductionBCRDto = this.futaCreditReductionService.saveOrUpdateFutaCreditReductionBCR(futaCreditReductionBCRDto);
+			if (futaCreditReductionBCRDto.getUpdateCount() == -1) {
+				futaCreditReductionBCRDto.setMessage("State, Year and Effective Date cannot be the same as an existing record");
+			} else if (futaCreditReductionBCRDto.getUpdateCount() == -2) {
+				futaCreditReductionBCRDto.setMessage("Can not delete-FutaCreditReductionBilling.");
+			} else if (futaCreditReductionBCRDto.getUpdateCount() == -3) {
+				futaCreditReductionBCRDto.setMessage("Someone updated the record, Please refresh before doing anything.");
+			} else {
+				futaCreditReductionBCRDto.setMessage(ApplicationConstants.EMPTY_STRING);
+			}
+			return futaCreditReductionBCRDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 }

@@ -408,7 +408,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						gtnData.setAdditionalFuta(BigDecimal.ZERO);
 						gtnData.setFutaSubjectWages(BigDecimal.ZERO);
 						gtnData.setAdditionalSutaWages(BigDecimal.ZERO);
-						
+						gtnData.setAdditionalBCRSutaWages(BigDecimal.ZERO);
 						gtnData.setSutaRates(eorSutaRates);
 						gtnData.setIsForceSuiOnRes(grossRow.getIsForceSuiOnRes());
 						

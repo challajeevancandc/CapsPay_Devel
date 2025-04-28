@@ -1015,6 +1015,9 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 					if (billingTax.getTaxId().endsWith("-000-0000-ER_FUTA-SUP")) {
 						tax.setWorkState(GtnServiceHelper.getStateByCode(billingTax.getTaxId().substring(0, 2)));
 						tax.setTaxType("00-000-0000-ER_FUTA-SUP");
+					} else if (billingTax.getTaxId().endsWith("-000-0000-ER_FUTA-SUP-BCR")) {
+						tax.setWorkState(GtnServiceHelper.getStateByCode(billingTax.getTaxId().substring(0, 2)));
+						tax.setTaxType("00-000-0000-ER_FUTA-SUP-BCR");
 					} else {
 						tax.setTaxType(billingTax.getTaxId());
 						tax.setWorkState(GtnServiceHelper.getStateByCode(billingTax.getTaxGeoCode().substring(0, 2)));
@@ -1498,5 +1501,11 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	public boolean isCustomException(Long invoiceGroupId) throws Exception {
 		logger.info("isCustomException - Started"+" invoiceGroupId : " + invoiceGroupId);
 		return gtnCalculationDao.isCustomException(invoiceGroupId);
+	}
+
+	@Override
+	public List<GtnFcrBCRData> getBillingFcrBCRList(Long invoiceGroupId, String payDate) {
+		logger.info("getBillingFcrBCRList - Started");
+		return gtnCalculationDao.getBillingFcrBCRList(invoiceGroupId, payDate);
 	}
 }
