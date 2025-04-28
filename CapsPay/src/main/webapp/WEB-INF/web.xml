@@ -69,14 +69,10 @@
 		<url-pattern>/</url-pattern>
 	</servlet-mapping>
 
-	<servlet>
-		<servlet-name>swagger-ui</servlet-name>
-		<servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
-	</servlet>
-
+	<!-- Mapping Swagger UI to /api-docs -->
 	<servlet-mapping>
-		<servlet-name>swagger-ui</servlet-name>
-		<url-pattern>/swagger-ui/*</url-pattern> <!-- Maps Swagger UI path -->
+		<servlet-name>capsServlet</servlet-name>
+		<url-pattern>/api-docs/*</url-pattern> <!-- Custom path for Swagger UI -->
 	</servlet-mapping>
 
 	<welcome-file-list>

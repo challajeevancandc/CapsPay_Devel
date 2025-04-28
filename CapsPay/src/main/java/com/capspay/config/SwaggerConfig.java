@@ -20,8 +20,8 @@ public class SwaggerConfig {
                 .apis(RequestHandlerSelectors.basePackage("com.capspay.controller.fms")) // adjust package
                 .paths(PathSelectors.any())
                 .build();/*
-                .apiInfo(new ApiInfoBuilder().title("Your API Title")
-                        .description("Your API Description")
+                .apiInfo(new ApiInfoBuilder().title("ExternalController API")
+                        .description("Integration API for External Sources")
                         .version("1.0.0")
                         .build());*/
     }
