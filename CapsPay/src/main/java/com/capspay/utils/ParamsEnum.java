@@ -170,4 +170,9 @@ public enum ParamsEnum {
 	public enum CostCodeWithoutProjectParams{
 		eorId,costCode,costCodeDescription,userId, source;
 	}
+
+	public enum CostCodeParams{
+		projectId,costCode,costCodeDescription, userId, source;
+	}
+
 }

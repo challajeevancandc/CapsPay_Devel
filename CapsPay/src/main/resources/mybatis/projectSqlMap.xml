@@ -525,5 +525,32 @@
 			costCode
 	</select>
 
+	<select id="getCostCodeDetails" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT DISTINCT
+			ISNULL(cc.Tk1_Val, '') AS costCode,
+			ISNULL(cgd.Description, '') AS description,
+			cgd.cost_code_Id AS costCodeId
+		FROM CapsPay.Cl_Project proj with(nolock)
+	INNER JOIN CapsPay.Cl_Client cl with(nolock)
+		ON cl.Client_Id = proj.Client_Id
+			AND cl.Is_Deleted = 0
+			INNER JOIN CapsPay.Cc_Cost_Group cg with(nolock)
+		ON cg.Cost_Group_Id = ISNULL(proj.Cost_Group_Id, cl.Cost_Group_Id)
+			AND cg.Is_Deleted = 0
+			INNER JOIN CapsPay.Cc_Cost_Group_Detail cgd with(nolock)
+		ON cgd.Cost_Group_Id = cg.Cost_Group_Id
+			AND cgd.Is_Deleted = 0
+			INNER JOIN CapsPay.Cc_Cost_Code cc with(nolock)
+		ON cc.Cost_Code_Id = cgd.Cost_Code_Id
+			AND cc.Is_Deleted = 0
+		WHERE proj.Is_Deleted = 0
+		  AND
+			proj.Project_Id = #{projectId}
+		  AND (#{costCode} IS NULL OR cc.Tk1_Val = #{costCode})
+		  AND (#{description} IS NULL OR cgd.Description =#{description})
+		ORDER BY
+			costCode
+	</select>
+
 </mapper>
 

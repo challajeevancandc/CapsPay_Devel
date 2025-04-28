@@ -181,6 +181,7 @@ import com.capspay.utils.ParamsEnum.GetEmployeeDataByParams;
 import com.capspay.utils.ParamsEnum.GetlocationlistByParams;
 import com.capspay.utils.ParamsEnum.GetOccupationListByParams;
 import com.capspay.utils.ParamsEnum.CostCodeWithoutProjectParams;
+import com.capspay.utils.ParamsEnum.CostCodeParams;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -6745,4 +6746,56 @@ public class ExternalController extends ErrorHandlingController {
         }
         return responseParams;
     }
+
+
+    @PostMapping(value = "/externalController/getCostCodesByParams", headers = "Accept=application/json")
+    public Map<String, Object> getCostCodesByParams(@RequestBody Map<String,Object> requestParams) {
+        logger.info("getCostCodesByParams started" + requestParams);
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            CostCodeParams[] validParams = CostCodeParams.values();
+            validateInputParams(requestParams, validParams);
+            String source = null, costCode = null,costCodeDescription = null;
+            Integer updateUser = null,projectId = null;
+            try {
+                projectId=Integer.valueOf(requestParams.get(CostCodeParams.projectId.toString()).toString());
+                costCode=CommonUtil.handleNull(requestParams.get(CostCodeParams.costCode.toString()),String.class);
+                costCodeDescription=CommonUtil.handleNull(requestParams.get(CostCodeParams.costCodeDescription.toString()),String.class);
+                source = requestParams.get(CostCodeParams.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(CostCodeParams.userId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(projectId)==0 || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+            if(CommonUtil.nullCheck(projectId)!=0 && (CommonUtil.nullCheck(costCode).isEmpty() && CommonUtil.nullCheck(costCodeDescription).isEmpty())){
+                throw new Exception("Invalid request parameters");
+            }
+            //get All cost codes
+            List<Map<String, Object>> responseList=projectService.getCostCodes(projectId,costCode,costCodeDescription);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Cost Codes found");
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Cost Codes retrieved successfully");
+                responseParams.put("costCodes", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getCostCodes", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "No Cost Codes found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return responseParams;
+    }
+
 }
