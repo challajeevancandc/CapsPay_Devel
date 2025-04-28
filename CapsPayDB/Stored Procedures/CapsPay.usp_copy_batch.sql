@@ -24,6 +24,7 @@ AS
       DECLARE @V_Copy_To_Diff_Client BIT;
       DECLARE @V_Is_Allow_Employee_Punches BIT;
       DECLARE @V_Is_Extras_Batch BIT;
+	  DECLARE @V_Old_Batch_Source VARCHAR(20);
 
       BEGIN TRY
           IF @P_New_Batch_Id IS NULL
@@ -49,7 +50,8 @@ AS
           @V_New_Client_Id = Proj_new.client_id,
           @V_Copy_To_Diff_Project = IIF(Pb_old.project_id != Pb_new.project_id, 1, 0),
           @V_Copy_To_Diff_Client = IIF(Proj.client_id != Proj_new.client_id, 1, 0),
-          @V_Batch_Status = Pb_new.batch_status
+          @V_Batch_Status = Pb_new.batch_status,
+		  @V_Old_Batch_Source  = pb_old.source
           FROM       Capspay.Pa_Batch pb_old
           INNER JOIN Capspay.Pa_Batch pb_new ON Pb_old.batch_id = @P_Old_Batch_Id
                                                 AND Pb_new.batch_id = @P_New_Batch_Id
@@ -1535,7 +1537,10 @@ From batchdefaults
                           Tcg.tk8_val,
                           Tcg.tk9_val,
                           Tcg.tk10_val,
-                          Tcg.pay_type_code,
+						  CASE 
+							WHEN @V_Old_Batch_Source = 'VENUE' AND pt.Description != Tcg.pay_type_code THEN pt.Description
+								ELSE Tcg.pay_type_code 
+						  END AS pay_type_code,
                           Tcg.pay_type,
                           Tcg.g_mp1units,
                           Tcg.g_mp2units,
@@ -1544,13 +1549,13 @@ From batchdefaults
                           g_mult,
                           g_hours,
                           ROUND(g_gross, 2) AS g_gross,
-                          is_actual_work,
+                          ISNULL(is_actual_work,0),
                           is_pensionable,
-                          is_compable,
+                          tcg.Is_Compable,
                           is_billable,
                           is_holidayable,
                           is_vacationable,
-                          is_taxable,
+                          tcg.is_taxable,
                           Tcg.g_pension_hours,
                           is_from_calc,
                           Tcg.schedule_occupation_id,
@@ -1563,8 +1568,8 @@ From batchdefaults
                           Tcg.temp_id,
                           hourly_scale_rate,
                           benefit_hourly_scale_rate,
-                          pay_type_id,
-                          scale,
+                          tcg.pay_type_id,
+                          tcg.scale,
                           job_gl,
                           proj_gl,
                           work_div,
@@ -1574,20 +1579,24 @@ From batchdefaults
                           sick_time_hours,
                           is_override_pay_amount,
                           work_state,
-                          actual_work_hours,
-                          sort_order,
-                          is_multiple,
-                          is_usage,
-                          exp_mask,
-                          exp_mask_corp,
-                          is_commissionable,
-                          is_expense,
-                          is_feesable,
-                          is_misc,
-                          is_other_pay,
-                          is_supplemental_pay,
-                          rev_mask,
-                          rev_mask_corp,
+						  CASE 
+							WHEN (pt.Is_Expense = 1 OR pt.Is_Misc = 1 OR pt.Is_Holiday = 1 OR pt.Is_Vacation = 1)
+								THEN 0.00
+							ELSE tcg.g_hours
+						  END AS actual_work_hours,
+                          tcg.sort_order,
+                          tcg.is_multiple,
+                          tcg.is_usage,
+                          tcg.exp_mask,
+                          tcg.exp_mask_corp,
+                          tcg.is_commissionable,
+                          tcg.is_expense,
+                          tcg.is_feesable,
+                          tcg.is_misc,
+                          tcg.is_other_pay,
+                          tcg.is_supplemental_pay,
+                          tcg.rev_mask,
+                          tcg.rev_mask_corp,
                           CASE
                             WHEN Tcg.client_prod_job_num_id = 0 THEN
                               NULL
@@ -1641,6 +1650,7 @@ From batchdefaults
                                                                       AND Proj_loc_new.is_deleted = 0
 		  INNER JOIN CapsPay.Ax_Union_Local ax ON ax.Union_Local_Id = Tcg.Union_Local_Id	
 													AND ax.Is_Deleted=0
+		  INNER JOIN CapsPay.Pr_Pay_Type  pt ON pt.Pay_Type_Id  = Tcg.Pay_Type_Id AND pt.Is_Deleted =0
           WHERE           Tcg.is_deleted = 0
                           AND @V_Is_Allow_Employee_Punches = 0
           ORDER           BY
