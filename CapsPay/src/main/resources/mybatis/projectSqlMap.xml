@@ -491,5 +491,39 @@
 		  AND (@Search_String ='' or proj.proj_name LIKE  @Search_String + '%' or proj.job_number LIKE @Search_String + '%' )
 	</select>
 
+	<select id="getCostCodeDetailsByEOR" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT DISTINCT
+			ISNULL(cc.Tk1_Val, '') AS costCode,
+			ISNULL(cgd.Description, '') AS description
+		FROM CapsPay.Cl_Project proj with(nolock)
+	INNER JOIN CapsPay.Cl_Client cl with(nolock)
+		ON cl.Client_Id = proj.Client_Id
+			AND cl.Is_Deleted = 0
+			INNER JOIN CapsPay.Cc_Cost_Group cg with(nolock)
+		ON cg.Cost_Group_Id = ISNULL(proj.Cost_Group_Id, cl.Cost_Group_Id)
+			AND cg.Is_Deleted = 0
+			INNER JOIN CapsPay.Cc_Cost_Group_Detail cgd with(nolock)
+		ON cgd.Cost_Group_Id = cg.Cost_Group_Id
+			AND cgd.Is_Deleted = 0
+			INNER JOIN CapsPay.Cc_Cost_Code cc with(nolock)
+		ON cc.Cost_Code_Id = cgd.Cost_Code_Id
+			AND cc.Is_Deleted = 0
+		WHERE proj.Is_Deleted = 0
+		  AND (#{eorId} IS NULL OR cl.Eor_Id = #{eorId})
+		  and (#{costCode} IS NULL OR cc.Tk1_Val like  #{costCode} + '%')
+		  and (#{description} IS NULL OR cgd.Description like #{description} + '%')
+		  AND
+			(EXISTS
+			(SELECT 1
+			from CapsPay.cl_project proj with(nolock)
+			where proj.cost_group_id=cgd.Cost_Group_Id)
+		   OR EXISTS
+			(SELECT 1
+			from CapsPay.cl_client cl with(nolock)
+			where cl.cost_group_id=cgd.Cost_Group_Id))
+		ORDER BY
+			costCode
+	</select>
+
 </mapper>
 

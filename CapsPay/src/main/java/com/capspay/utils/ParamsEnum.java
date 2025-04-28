@@ -166,4 +166,8 @@ public enum ParamsEnum {
 	public enum GetOccupationListByParams{
 		eorId, projectId, searchString, userId, source;
 	}
+
+	public enum CostCodeWithoutProjectParams{
+		eorId,costCode,costCodeDescription,userId, source;
+	}
 }
