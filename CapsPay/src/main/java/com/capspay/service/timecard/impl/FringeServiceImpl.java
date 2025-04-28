@@ -2315,6 +2315,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					updateTimecardHeaderErrorFlag(timecardHeaderId, true);
 				}
 				fringeDao.saveIdleDayFringes(timecardHeaderId, userId);
+			}else {
+				result =2;
 			}
 		} catch (Exception e) {
 			result = -1;

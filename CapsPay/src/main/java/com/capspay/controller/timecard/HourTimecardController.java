@@ -213,6 +213,8 @@ public class HourTimecardController extends ErrorHandlingController {
 						hourTimecardDto.setFringeStatus("fringeError");
 					} else if (result == 0) {
 						hourTimecardDto.setFringeStatus("fringeWarnings");
+					} else if (result == 2){
+						hourTimecardDto.setFringeStatus("fringeSuccess");
 					}
 				} else {
 					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, true);
@@ -220,6 +222,8 @@ public class HourTimecardController extends ErrorHandlingController {
 						hourTimecardDto.setFringeStatus("fringeError");
 					} else if (result == 0) {
 						hourTimecardDto.setFringeStatus("fringeWarnings");
+					} else if (result == 2){
+						hourTimecardDto.setFringeStatus("fringeSuccess");
 					}
 				}
 				
@@ -240,6 +244,7 @@ public class HourTimecardController extends ErrorHandlingController {
 						hourTimecardDto.setFringeStatus("fringeError");
 					} else {
 						hourTimecardDto.setFringeStatus(result == 0 ? "fringeWarnings" : hourTimecardDto.getFringeStatus());
+						hourTimecardDto.setFringeStatus(result == 2 ? "fringeSuccess" : hourTimecardDto.getFringeStatus());
 						timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
 					}
 				}

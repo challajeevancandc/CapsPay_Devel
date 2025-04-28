@@ -3,6 +3,7 @@ package com.capspay.service.gtn.impl;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -106,6 +107,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 					deductionDto.setDeductionTypes(gtnDeductionDto.getDeductionType());
 					deductionDto.setInvoiceGroupId(invoiceGroupId);
 					deductionDto.setPayDate(payDate);
+					deductionDto.setUpdateUser(updateUser);
 					
 					while (gtnDeductionDto != null && gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId) 
 							&& gtnDeductionDto.getTimecardHeaderId().equals(previousTimecardHeaderId) 
@@ -507,9 +509,12 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
 						//Already at Period Limit
 						invoiceMessage.setSeverity(ApplicationConstants.WARNING);
-						invoiceMessage.setMessage("Employee - " + deductionDto.getSsn() + ApplicationConstants.HYPHEN + deductionDto.getLastName() + ApplicationConstants.STR_COMMA_SPACE + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " Already Capped for Work Period");
-						invoiceMessage.setCreatedUser(deductionDto.getUpdateUser()); 
+						invoiceMessage.setMessage("Employee - " + deductionDto.getSsn().substring(deductionDto.getSsn().length()-4) + ApplicationConstants.HYPHEN + deductionDto.getLastName() + ApplicationConstants.STR_COMMA_SPACE + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " Already Capped for Work Period");
+						invoiceMessage.setCreatedUser(deductionDto.getUpdateUser());
 						invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
+						invoiceMessage.setDeleted(0);
+						invoiceMessage.setMessageType("GTN Deductions");
+						invoiceMessage.setCreatedDatetime(new Date());
 						if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
 							invoiceMessage.setInvoiceGroupId(null);
 						}
@@ -522,8 +527,11 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 					// Adjust Deduction for Period Limit
 					deductionDto.setCalculatedDeduction(deductionDto.getCapWorkPeriodAmount());
 					invoiceMessage.setSeverity(ApplicationConstants.WARNING);
-					invoiceMessage.setMessage("Employee - " + deductionDto.getSsn() + ApplicationConstants.HYPHEN + deductionDto.getLastName() + ApplicationConstants.STR_COMMA_SPACE + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " Capped for Work Period");
-					invoiceMessage.setCreatedUser(deductionDto.getUpdateUser()); 
+					invoiceMessage.setMessage("Employee - " + deductionDto.getSsn().substring(deductionDto.getSsn().length()-4) + ApplicationConstants.HYPHEN + deductionDto.getLastName() + ApplicationConstants.STR_COMMA_SPACE + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " Capped for Work Period");
+					invoiceMessage.setCreatedUser(deductionDto.getUpdateUser());
+					invoiceMessage.setDeleted(0);
+					invoiceMessage.setMessageType("GTN Deductions");
+					invoiceMessage.setCreatedDatetime(new Date());
 					invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
 					if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
 						invoiceMessage.setInvoiceGroupId(null);
