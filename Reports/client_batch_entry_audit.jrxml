@@ -601,7 +601,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{pay_date}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="dcc4f417-1546-48f5-b32e-4f2c957b91d8" key="staticText-37" mode="Opaque" x="165" y="13" width="431" height="13" backcolor="#FFFF99">
+					<reportElement uuid="dcc4f417-1546-48f5-b32e-4f2c957b91d8" key="staticText-37" mode="Opaque" x="165" y="13" width="65" height="13" backcolor="#FFFF99">
 						<printWhenExpression><![CDATA[($P{peor}== 3 && $F{Batch_Count}==1)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
@@ -618,7 +618,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Check Print Date:]]></text>
 				</staticText>
 				<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
-					<reportElement uuid="d02a05c1-059e-45ed-af37-eb1575ee9dbd" x="600" y="13" width="55" height="13">
+					<reportElement uuid="d02a05c1-059e-45ed-af37-eb1575ee9dbd" x="234" y="13" width="78" height="13">
 						<printWhenExpression><![CDATA[$P{peor}== 3 && $F{Batch_Count}==1]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
