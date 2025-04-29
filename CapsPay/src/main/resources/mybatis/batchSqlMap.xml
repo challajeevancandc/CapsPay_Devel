@@ -658,6 +658,7 @@
 		WHERE
 				fi.Batch_Id = #{batchId}
 			  AND fi.File_Type = 'Batch_Upload'
+		      AND ISNULL(fi.File_Reference_Id,'') != ''
 			  AND fi.Is_Deleted = 0;
 	</select>
 
