@@ -20,9 +20,9 @@ public class SwaggerConfig {
                 .apis(RequestHandlerSelectors.basePackage("com.capspay.controller.fms")) // external controller
                 .apis(RequestHandlerSelectors.basePackage("com.capspay.controller.etc")) // etc controller
                 .paths(PathSelectors.any())
-                .build()
-                .pathMapping("/api-docs"); // Custom path for Swagger UI
-                /*.apiInfo(new ApiInfoBuilder().title("ExternalController API")
+                .build();
+                /*.pathMapping("/api-docs"); // Custom path for Swagger UI
+                .apiInfo(new ApiInfoBuilder().title("ExternalController API")
                         .description("Integration API for External Sources")
                         .version("1.0.0")
                         .build());*/
