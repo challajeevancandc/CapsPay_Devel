@@ -97,7 +97,8 @@ AS
 				isBatchDefault 					BIT            NULL,
 				timecardStatus					VARCHAR(100)   NULL,
 				corpName                        VARCHAR(50)   NULL,
-				eorStatus                       VARCHAR (20)   NULL
+				eorStatus                       VARCHAR (20)   NULL,
+				timecardPayrollSource 			VARCHAR (150)   NULL
             );
 
         --scale rate check for schedule occupation based on effective date
@@ -490,7 +491,8 @@ AS
                                     'SSN Mismatch'
                                 ELSE
                                     ''
-                            END    
+                            END    ,
+							tch.Payroll_Soruce AS timecardPayrollSource
                     --INTO            #tc_list
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
@@ -807,7 +809,8 @@ AS
                                     'SSN Mismatch'
                                 ELSE
                                     ''
-                            END  
+                            END  ,
+							tch.Payroll_Source AS timecardPayrollSource
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
                         LEFT JOIN
@@ -1001,7 +1004,8 @@ AS
 						0 			AS isBatchDefault,
 						''          AS status,
 						''          AS corpName,
-						''          AS eorStatus
+						''          AS eorStatus,
+						timecardPayrollSource  		AS timecardPayrollSource
                     FROM
                         #tc_list;
 

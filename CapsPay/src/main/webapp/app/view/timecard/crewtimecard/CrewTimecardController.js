@@ -1775,6 +1775,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('employeeTypeField').setValue(selectedRecord.get('employeeType'));
 			me.lookupReference('addressField').setValue(selectedRecord.get('fullAddress'));
 			me.lookupReference('corporationNameField').setValue(selectedRecord.get('corporationName'));
+			me.lookupReference('timecardPayrollSource').setValue(selectedRecord.get('timecardPayrollSource'));
 			if (me.crewTimecardData == null || me.retainTimesForNextTimecard == 1 || me.inputNextTimecard == 1) {
 				me.retainTimesForNextTimecard = 0;
 				me.inputNextTimecard = 0;
@@ -3040,6 +3041,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if(!Helper.isClientUser()){
 				me.lookupReference('w4InfoButton').show();
 			}
+
 			Ext.MessageBox.hide();
 		} catch (e) {
 			//me.retainColumns = false;
@@ -5220,8 +5222,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			crewTimecardData.textId = me.lookupReference('textIdReference').getValue();
 			if (Helper.isInternalUser()) {
 				crewTimecardData.isDeductionCalculated = 1;
+				crewTimecardData.timecardPayrollSource = "CAPS"
 			} else {
 				crewTimecardData.isDeductionCalculated = 0;
+				crewTimecardData.timecardPayrollSource = "EXT"
 			}
 			crewTimecardData.isForceNoFringeCalc = Helper.getCurrentClientData().isForceNoFringeCalc;
 			
@@ -7954,6 +7958,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			// If neither condition is met, hide the element
 			else {
 				me.lookupReference('fpsProjectInfo').hide();
+			}
+			var payrollSourceField = me.lookupReference('timecardPayrollSource');
+			var value = payrollSourceField.getValue();
+
+			if (payrollSourceField.inputEl) {
+				if (value != 'CAPS') {
+					payrollSourceField.inputEl.setStyle('color', 'brown');
+				} else {
+					payrollSourceField.inputEl.setStyle('color', 'black');
+				}
 			}
 		}
 

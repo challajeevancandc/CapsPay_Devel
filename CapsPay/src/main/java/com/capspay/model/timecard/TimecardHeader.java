@@ -240,6 +240,9 @@ public class TimecardHeader implements Serializable {
 	@Column(name = "First_Name")
 	private String firstName;
 
+	@Column(name = "Payroll_Source")
+	private String payrollSource;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -828,5 +831,13 @@ public class TimecardHeader implements Serializable {
 
 	public void setFirstName(String firstName) {
 		this.firstName = firstName;
+	}
+
+	public String getPayrollSource() {
+		return payrollSource;
+	}
+
+	public void setPayrollSource(String payrollSource) {
+		this.payrollSource = payrollSource;
 	}
 }
