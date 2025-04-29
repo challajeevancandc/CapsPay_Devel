@@ -566,12 +566,11 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.selectList("projectSqlMap.getCostCodeDetails", param);
 	}
 
-	public List<Map<String, Object>> getCostCodesByEOR(Integer eorId,String costCode,String description) throws Exception {
+	public List<Map<String, Object>> getCostCodesByEOR(Integer eorId,String searchString) throws Exception {
 		logger.info("projectDaoImpl -> getCostCodesByEOR eorId : "+eorId);
 		Map<String, Object> param = new LinkedHashMap<>();
 		param.put("eorId", eorId);
-		param.put("costCode", costCode);
-		param.put("description", description);
+		param.put("searchString", searchString);
 		return sessionTemplate.selectList("projectSqlMap.getCostCodeDetailsByEOR", param);
 	}
 

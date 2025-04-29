@@ -6850,12 +6850,11 @@ public class ExternalController extends ErrorHandlingController {
             //validate the input params
             CostCodeWithoutProjectParams[] validParams = CostCodeWithoutProjectParams.values();
             validateInputParams(requestParams, validParams);
-            String source = null, costCode = null,costCodeDescription = null;
+            String source = null, searchString = null;
             Integer updateUser = null,eorId = null;
             try {
                 eorId=CommonUtil.handleNull(requestParams.get(CostCodeWithoutProjectParams.eorId.toString()),Integer.class);
-                costCode=CommonUtil.handleNull(requestParams.get(CostCodeWithoutProjectParams.costCode.toString()),String.class);
-                costCodeDescription=CommonUtil.handleNull(requestParams.get(CostCodeWithoutProjectParams.costCodeDescription.toString()),String.class);
+                searchString=CommonUtil.handleNull(requestParams.get(CostCodeWithoutProjectParams.searchString.toString()),String.class);
                 source = requestParams.get(CostCodeWithoutProjectParams.source.toString()).toString();
                 updateUser = Integer.valueOf(requestParams.get(CostCodeWithoutProjectParams.userId.toString()).toString());
             } catch (Exception e) {
@@ -6872,7 +6871,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid User");
             }
             //get All cost codes
-            List<Map<String, Object>> responseList=projectService.getCostCodesByEOR(eorId,costCode,costCodeDescription);
+            List<Map<String, Object>> responseList=projectService.getCostCodesByEOR(eorId,searchString);
             if (responseList == null || responseList.isEmpty()) {
                 responseParams.put("isSuccess", 0);
                 responseParams.put("message", "No Cost Codes found");

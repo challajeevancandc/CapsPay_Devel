@@ -512,8 +512,7 @@
 			AND cc.Is_Deleted = 0
 		WHERE proj.Is_Deleted = 0
 		  AND (#{eorId} IS NULL OR cl.Eor_Id = #{eorId})
-		  and (#{costCode} IS NULL OR cc.Tk1_Val like  #{costCode} + '%')
-		  and (#{description} IS NULL OR cgd.Description like #{description} + '%')
+		  and (#{searchString} IS NULL OR cc.Tk1_Val like  #{searchString} + '%' OR cgd.Description like #{searchString} + '%')
 		  AND
 			(EXISTS
 			(SELECT 1
