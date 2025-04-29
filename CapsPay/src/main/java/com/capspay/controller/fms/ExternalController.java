@@ -6698,6 +6698,9 @@ public class ExternalController extends ErrorHandlingController {
                     && "".equals(CommonUtil.nullCheck(searchString))) {
                 throw CommonUtil.invalidParams;
             }
+            if (!"".equals(CommonUtil.nullCheck(searchString)) && CommonUtil.nullCheck(clientId) == 0) {
+                throw CommonUtil.invalidParams;
+            }
 
             if (CommonUtil.nullCheck(userId) == 0 || "".equals(CommonUtil.nullCheck(source))) {
                 throw CommonUtil.invalidParams;
