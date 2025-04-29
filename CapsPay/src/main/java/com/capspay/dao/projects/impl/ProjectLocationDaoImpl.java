@@ -202,12 +202,11 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 		}
 
 	@Override
-	public List<Map<String,Object>> getProjectLocationsByParams(Integer projectId,String locationCode,String zipCode) {
+	public List<Map<String,Object>> getProjectLocationsByParams(Integer projectId,String searchString) {
 		logger.info("ProjectLocationDaoImpl -> getProjectLocationList projectId: "+projectId);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", projectId);
-		params.put("locationCode", locationCode);
-		params.put("zipCode", zipCode);
+		params.put("searchString", searchString);
 		return externalRSessionTemplate.selectList("projectLocationSqlMap.getProjectLocationsByParams", params);
 	}
 }

@@ -6943,12 +6943,11 @@ public class ExternalController extends ErrorHandlingController {
             //validate the input params
             ProjectLocationParams[] validParams = ProjectLocationParams.values();
             validateInputParams(requestParams, validParams);
-            String source = null,locationCode = null,zipCode = null;
+            String source = null,searchString = null;
             Integer updateUser = null,projectId = null;
             try {
                 projectId=Integer.valueOf(requestParams.get(ProjectLocationParams.projectId.toString()).toString());
-                locationCode=CommonUtil.handleNull(requestParams.get(ProjectLocationParams.locationCode.toString()),String.class);
-                zipCode=CommonUtil.handleNull(requestParams.get(ProjectLocationParams.zipCode.toString()),String.class);
+                searchString=CommonUtil.handleNull(requestParams.get(ProjectLocationParams.searchString.toString()),String.class);
                 source = requestParams.get(ProjectLocationParams.source.toString()).toString();
                 updateUser = Integer.valueOf(requestParams.get(ProjectLocationParams.userId.toString()).toString());
             } catch (Exception e) {
@@ -6964,8 +6963,8 @@ public class ExternalController extends ErrorHandlingController {
             if (userService.isExternalUser(updateUser, null, null) == 1) {
                 throw new Exception("Invalid User");
             }
-            //get All cost codes
-            List<Map<String, Object>> responseList=projectLocationService.getProjectLocationsByParams(projectId,locationCode,zipCode);
+            //get All Project Locations
+            List<Map<String, Object>> responseList=projectLocationService.getProjectLocationsByParams(projectId,searchString);
             if (responseList == null || responseList.isEmpty()) {
                 responseParams.put("isSuccess", 0);
                 responseParams.put("message", "No Project Locations found");

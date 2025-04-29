@@ -175,7 +175,7 @@ public enum ParamsEnum {
 	}
 
 	public enum ProjectLocationParams{
-		projectId, locationCode, zipCode,userId, source;
+		projectId,searchString,userId, source;
 	}
 
 	public enum GetOccupationListByClientParentId{

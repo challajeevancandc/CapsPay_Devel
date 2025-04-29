@@ -540,8 +540,8 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 
 	@Override
-	public List<Map<String,Object>> getProjectLocationsByParams(Integer projectId, String locationCode, String zipCode) throws Exception {
-		logger.info("ProjectLocationServiceImpl -> getProjectLocationsByParams projectId : "+projectId+" locationCode : "+locationCode+" zipCode : "+zipCode);
-		 return projectLocationDao.getProjectLocationsByParams(projectId, locationCode, zipCode);
+	public List<Map<String,Object>> getProjectLocationsByParams(Integer projectId, String searchString) throws Exception {
+		logger.info("ProjectLocationServiceImpl -> getProjectLocationsByParams projectId: "+projectId+" searchString: "+searchString);
+		 return projectLocationDao.getProjectLocationsByParams(projectId, searchString);
 	}
 }
