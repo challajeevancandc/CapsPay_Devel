@@ -214,6 +214,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -1496,6 +1497,8 @@ public class ExternalController extends ErrorHandlingController {
             //System.out.println(inputJson.getPayrollInputStr().length());
             //mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
             PayrollInputDto payrollInput = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
+            JSONObject jsonObj = new JSONObject(input.getPayrollInputStr());
+            Long batchId=Long.parseLong(jsonObj.getString("capspayTrackingId"));
 
             switch (inputJson.getPayrollInputType()) {
                 case 1:
@@ -1512,6 +1515,8 @@ public class ExternalController extends ErrorHandlingController {
                 default:
                     break;
             }
+            BatchEventDto batchEventDto = new BatchEventDto(batchId);
+            batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
         } catch (Exception e) {
             if(input!=null && input.getPayrollInputType()!=null) {
                 if (input.getPayrollInputType().equals(1)) {
@@ -1537,8 +1542,11 @@ public class ExternalController extends ErrorHandlingController {
             input = encodeClass(AutomationInput.class, inputJson);
             logger.info(inputJson.getPayrollInputStr());
             logger.info(inputJson.getPayrollInputStr().length() + "");
+            JSONObject jsonObj = new JSONObject(input.getPayrollInputStr());
+            Long batchId=Long.parseLong(jsonObj.getString("capspayTrackingId"));
             payrollInputId = automationTimecardService.updateReviewedPayload(input);
-
+            BatchEventDto batchEventDto = new BatchEventDto(batchId);
+            batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
         } catch (Exception e) {
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
             commonDao.saveAPILog(methodName,"processReviewTimecards", "Exception in Class : " + ExceptionUtils.getStackTrace(e), CommonUtil.nullCheck(input.getIpcpUser()).toString());
@@ -3351,6 +3359,10 @@ public class ExternalController extends ErrorHandlingController {
                     TimecardEventDto timecardEventDto = new TimecardEventDto(timecardHeaderIds.get(i));
                     timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
                 }
+                BatchEventDto sourceBatchEventDto = new BatchEventDto(sourceBatchId);
+                batchEventProducerFPSProxy.sendEvent(sourceBatchEventDto, ActionType.UPDATE);
+                BatchEventDto targetBatchEventDto = new BatchEventDto(targetBatchId);
+                batchEventProducerFPSProxy.sendEvent(targetBatchEventDto, ActionType.UPDATE);
             }
         }
         return moveTimecardResponseDto;
@@ -3399,6 +3411,10 @@ public class ExternalController extends ErrorHandlingController {
                 if (!CommonUtil.nullCheck(batchStatus).isEmpty() || !batchStatus.equalsIgnoreCase("Approved")) {
 
                     errorList = timecardService.approveBatch(batchList.get(i), updateUser);
+                    if (CollectionUtils.isEmpty(errorList)) {
+                        BatchEventDto batchEventDto = new BatchEventDto(batchList.get(i));
+                        batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
+                    }
                     for (int j = 0; j < errorList.size(); j++) {
                         errorCount = errorCount + 1;
                         results.put(batchList.get(i), "Error:" + errorList.get(j).getError_message());
@@ -3675,6 +3691,8 @@ public class ExternalController extends ErrorHandlingController {
                 for (int i = 0; i < batchList.size(); i++) {
                     int batchId = batchList.get(i);
                     timecardService.updateBatch((long) batchId, updateUser, "Invoiced", 0, 1, 1, 0, "ReOpen", "reopen batch from external api");
+                    BatchEventDto batchEventDto = new BatchEventDto((long) batchId);
+                    batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
                 }
 
             } catch (Exception e) {

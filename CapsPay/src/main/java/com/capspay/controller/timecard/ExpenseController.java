@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.TimecardEventProducerFPSProxy;
+import com.capspay.dto.batch.TimecardEventDto;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +29,9 @@ public class ExpenseController extends ErrorHandlingController  {
 
 	@Autowired
 	ExpenseService expenseService;
+
+	@Autowired
+	TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
 
 	@RequestMapping(value = "/expenseController/getTimecardExpenseList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -65,6 +71,8 @@ public class ExpenseController extends ErrorHandlingController  {
 			}
 			expenseDto = expenseService.saveOrUpdateExpense(expenseDto);
 			expenseDto = expenseService.updateTimecardHeaderExpenseTotals(expenseDto);
+			TimecardEventDto timecardEventDto = new TimecardEventDto(expenseDto.getTimecardHeaderId());
+			timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
 			return expenseDto;
 		} catch (Exception e) {
 			throw e;
