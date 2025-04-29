@@ -1,10 +1,13 @@
 package com.capspay.quartz.schedule;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.common.CustomMultipartFile;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.AutomationPayrollInputDto;
@@ -93,6 +96,9 @@ public class ReviewFilesUploadService {
 
 	@Autowired
 	private HttpServletRequest request;
+
+	@Autowired
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 
 	void sendErrorEmail(String subject, String message) {
 		final String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
@@ -268,6 +274,7 @@ public class ReviewFilesUploadService {
 					sendErrorEmail(subject, msg.toString());
 					msg.setLength(0);
 				}
+				batchEventProducerFPSProxy.sendEvent(new BatchEventDto(batchId), ActionType.UPDATE);
 			}
 			try {
 				//code to upload files to FMS
