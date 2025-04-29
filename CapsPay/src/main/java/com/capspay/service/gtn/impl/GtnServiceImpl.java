@@ -12,6 +12,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.utils.CommonUtil;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -106,6 +109,9 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
@@ -267,6 +273,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				
 				batchDao.saveOrUpdateBatch(pb);
 			}
+			batchEventProducerFPSProxy.sendEvent(new BatchEventDto(batchId), ActionType.UPDATE);
 		}
 		logger.info("createInvoiceGroupForConsolidatedBatches - Completed");
 		return batchInfo;

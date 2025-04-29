@@ -1,5 +1,7 @@
 package com.capspay.service.timecard.impl;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ProjectDao;
@@ -9,6 +11,7 @@ import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.projects.BatchDto;
@@ -124,6 +127,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 	
 	final String inputType="payrollInputType";
 	final String sourceType="source";
@@ -225,6 +231,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				batchDto.setErrorMessage("");
 				batchDto.setBatchDescription("Batch Created by Automation process with default values.");
 				batchDto=batchService.saveOrUpdateBatch(batchDto);
+				batchEventProducerFPSProxy.sendEvent(new BatchEventDto(batchDto.getBatchId()), ActionType.CREATE);
 				
 				if(batchDto.getBatchId()!=null) {
 					url = timecardService.getPreSignedURLByFileID(packageTrackingId);	
