@@ -1,5 +1,7 @@
 package com.capspay.service.venueInterface.impl;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.projects.impl.ProjectLocationDaoImpl;
@@ -7,6 +9,7 @@ import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.venueInterface.VenueInterfaceBatchDao;
 import com.capspay.dao.venueInterface.VenueInterfaceEmployeeDao;
 import com.capspay.dao.venueInterface.VenueInterfaceTimecardDao;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.combo.ProjectLocationComboDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
@@ -89,6 +92,9 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 
     @Autowired
     private CommonDao commonDao;
+
+    @Autowired
+    BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 
     @Override
     public void updateBatchStatus(VenueInterfaceBatchDto batch) throws Exception {
@@ -275,6 +281,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
         batchDto.setIsInternalUse(1);
         batchDto.setIsPaySheetPerTimecard(job.getProjectRow().getIsPaySheetPerTimecard());
         batchDto = batchService.saveOrUpdateBatch(batchDto);
+        batchEventProducerFPSProxy.sendEvent(new BatchEventDto(batchDto.getBatchId()), ActionType.CREATE);
         job.getVenueBatch().setBatchId(batchDto.getBatchId());
         commonDao.saveAPILog("processVenueTimecards","Batch Created","Batch Created for Batch Id : "+batchDto.getBatchId(),job.getVenueBatch().getUpdateUser()+"");
         TrackingKeySetDto trakingKeysDto = venueInterfaceTimecardDao.getTrackingKeySetByProject(job.getProjectRow().getProjectId());

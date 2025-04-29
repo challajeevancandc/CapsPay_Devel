@@ -1,8 +1,11 @@
 package com.capspay.controller.venueInterface;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
@@ -70,7 +73,9 @@ public class VenueInterfaceController extends ErrorHandlingController {
 	@Autowired
 	private PayrollInputDao payrollInputDao;
 
-	
+	@Autowired
+	private BatchEventProducerFPSProxy batchEventProducerFPSProxy;
+
 	@SuppressWarnings("unused")
 	@RequestMapping(value = "/venueInterfaceController/venueInterfaceProcess", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
@@ -145,6 +150,8 @@ public class VenueInterfaceController extends ErrorHandlingController {
 
 			//here delete code
 			venueInterfaceTimecardService.deleteTimecards(venueInterfaceBatchDto.getUpdateUser(), interfaceBatchId);
+			BatchEventDto batchEventDto = new BatchEventDto(interfaceBatchId);
+			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.DELETE);
 
 			venueInterfaceBatchDto.setBatchId(null);
 			venueInterfaceBatchDto.setMessage(null);
