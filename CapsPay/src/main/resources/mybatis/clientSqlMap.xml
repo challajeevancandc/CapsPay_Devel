@@ -437,16 +437,13 @@
 	</select>
 
 	<select id="getAllClients" parameterType="java.util.Map" resultType="java.util.Map">
-	DECLARE
-	@P_Eor_Id                TINYINT       = #{eorId},
-    @P_Is_Parent_Client_Only BIT           = #{isParentClientOnly},
-    @P_Client_id             INT           = #{clientId},
-    @P_Parent_Client_id      INT           = #{parentClientId},
-    @P_Search_String         VARCHAR(1000) = #{searchString};
+		DECLARE
+		@P_Eor_Id                TINYINT       = #{eorId},
+		@P_Client_id             INT           = #{clientId},
+		@P_Parent_Client_id      INT           =#{parentClientId},
+		@P_Search_String         VARCHAR(1000) = #{searchString};
 
-SET @P_Is_Parent_Client_Only = ISNULL(@P_Is_Parent_Client_Only, 0);
-
-SET @P_Search_String = ISNULL(@P_Search_String, '');
+		SET @P_Search_String = ISNULL(@P_Search_String, '');
 
 
 		WITH clientDetails
@@ -467,11 +464,7 @@ SET @P_Search_String = ISNULL(@P_Search_String, '');
 			AND pcl.Is_Active = 1
 		WHERE
 			cl.Eor_Id = @P_Eor_Id
-		  AND
-			(
-			@P_Is_Parent_Client_Only = 0
-		   OR cl.Client_Parent_Id IS NOT NULL
-			)
+
 		  AND
 			(
 			@P_Client_id IS NULL
@@ -483,17 +476,11 @@ SET @P_Search_String = ISNULL(@P_Search_String, '');
 		   OR cl.Client_Parent_Id = @P_Parent_Client_id
 			)
 		  AND
-			((
-			@P_Is_Parent_Client_Only=0 AND (@P_Search_String = ''
+			(
+			(@P_Search_String = ''
 		   OR cl.Client_Name LIKE @P_Search_String + '%'
 		   OR cl.Am_Customer_Num LIKE @P_Search_String + '%')
 			)
-		   OR
-			(
-			@P_Is_Parent_Client_Only=1 AND (@P_Search_String = ''
-		   OR pcl.Client_Name LIKE @P_Search_String + '%'
-		   OR pcl.Am_Customer_Num LIKE @P_Search_String + '%')
-			))
 			),
 			coordinatorOffice
 			AS (   SELECT  DISTINCT

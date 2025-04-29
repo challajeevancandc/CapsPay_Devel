@@ -6243,11 +6243,10 @@ public class ExternalController extends ErrorHandlingController {
             ClientParams[] validParams = ClientParams.values();
             validateInputParams(requestParams, validParams);
             String source = null,searchString = null;
-            Integer updateUser = null,eorId = null,clientId = null,isParentClientOnly = null,parentClientId = null;
+            Integer updateUser = null,eorId = null,clientId = null,parentClientId = null;
             try {
                 eorId = Integer.valueOf(requestParams.get(ClientParams.eorId.toString()).toString());
                 clientId = CommonUtil.handleNull(requestParams.get(ClientParams.clientId.toString()),Integer.class);
-                isParentClientOnly = CommonUtil.handleNull(requestParams.get(ClientParams.isParentClientOnly.toString()),Integer.class);
                 parentClientId = CommonUtil.handleNull(requestParams.get(ClientParams.parentClientId.toString()),Integer.class);
                 searchString = CommonUtil.handleNull(requestParams.get(ClientParams.searchString.toString()),String.class);
                 source = requestParams.get(ClientParams.source.toString()).toString();
@@ -6265,8 +6264,8 @@ public class ExternalController extends ErrorHandlingController {
             if (userService.isExternalUser(updateUser, null, null) == 1) {
                 throw new Exception("Invalid User");
             }
-            //get All payment types
-            List<Map<String, Object>> responseList = clientService.getAllClients(eorId,clientId,isParentClientOnly,parentClientId,searchString);
+            //get Client details
+            List<Map<String, Object>> responseList = clientService.getAllClients(eorId,clientId,parentClientId,searchString);
             if (responseList == null || responseList.isEmpty()) {
                 responseParams.put("isSuccess", 0);
                 responseParams.put("message", "No Clients found");
