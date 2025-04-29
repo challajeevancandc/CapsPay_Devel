@@ -123,8 +123,7 @@ AS
         WHEN b.band = 2 AND vaccacc.Is_Override = 1 THEN vaccacc.Band2_Override_Accrual_Rate
         WHEN b.band = 3 AND vaccacc.Is_Override = 1 THEN vaccacc.Band3_Override_Accrual_Rate
         WHEN b.band = 4 AND vaccacc.Is_Override = 1 THEN vaccacc.Band4_Override_Accrual_Rate
-    END,
- ,0.0) 
+    END,0.0) 
               )AS AccrualRate,                               
 			  
                 CONVERT(   DECIMAL(18, 6), CASE
