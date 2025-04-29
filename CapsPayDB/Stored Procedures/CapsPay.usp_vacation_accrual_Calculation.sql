@@ -113,8 +113,8 @@ AS
                 b.Client_Id,
                 b.Eor_Employee_Id,
                 b.band,
-              CONVERT(DECIMAL(18, 6), 
-           CASE 
+               CONVERT(DECIMAL(18, 6), 
+        ISNULL(CASE 
         WHEN b.band = 1 AND vaccacc.Is_Override = 0 THEN vaccacc.Band1_Accrual_Rate
         WHEN b.band = 2 AND vaccacc.Is_Override = 0 THEN vaccacc.Band2_Accrual_Rate
         WHEN b.band = 3 AND vaccacc.Is_Override = 0 THEN vaccacc.Band3_Accrual_Rate
@@ -123,8 +123,9 @@ AS
         WHEN b.band = 2 AND vaccacc.Is_Override = 1 THEN vaccacc.Band2_Override_Accrual_Rate
         WHEN b.band = 3 AND vaccacc.Is_Override = 1 THEN vaccacc.Band3_Override_Accrual_Rate
         WHEN b.band = 4 AND vaccacc.Is_Override = 1 THEN vaccacc.Band4_Override_Accrual_Rate
-    END
-) AS AccrualRate,                               
+    END,
+ ,0.0) 
+              )AS AccrualRate,                               
 			  
                 CONVERT(   DECIMAL(18, 6), CASE
                                                WHEN b.band = 1
@@ -142,8 +143,7 @@ AS
                                            END
                        ) AS MaxAccrualHours,
                 vaccacc.Wait_Period,
-                b.Hire_Date
-				
+                b.Hire_Date				
         INTO    #vaccdetails
         FROM
                 #band                    b
