@@ -17,10 +17,12 @@ public class SwaggerConfig {
     public Docket api() {
         return new Docket(DocumentationType.SWAGGER_2) // OAS_30 means OpenAPI 3.0
                 .select()
-                .apis(RequestHandlerSelectors.basePackage("com.capspay.controller.fms")) // adjust package
+                .apis(RequestHandlerSelectors.basePackage("com.capspay.controller.fms")) // external controller
+                .apis(RequestHandlerSelectors.basePackage("com.capspay.controller.etc")) // etc controller
                 .paths(PathSelectors.any())
-                .build();/*
-                .apiInfo(new ApiInfoBuilder().title("ExternalController API")
+                .build()
+                .pathMapping("/api-docs"); // Custom path for Swagger UI
+                /*.apiInfo(new ApiInfoBuilder().title("ExternalController API")
                         .description("Integration API for External Sources")
                         .version("1.0.0")
                         .build());*/

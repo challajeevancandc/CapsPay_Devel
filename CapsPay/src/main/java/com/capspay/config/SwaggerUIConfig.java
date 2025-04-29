@@ -13,5 +13,7 @@ public class SwaggerUIConfig implements WebMvcConfigurer {
         // Map the Swagger UI static resources
         registry.addResourceHandler("/api-docs/**")
                 .addResourceLocations("classpath:/META-INF/resources/webjars/springfox-swagger-ui/2.9.2/");
+        registry.addResourceHandler("/api-docs/v2/api-docs/**")
+                .addResourceLocations("classpath:/META-INF/resources/webjars/springfox-swagger-ui/2.9.2/");
     }
 }
