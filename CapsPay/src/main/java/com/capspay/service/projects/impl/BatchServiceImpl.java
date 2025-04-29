@@ -9,7 +9,6 @@ import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.BatchDao;
-import com.capspay.dao.security.RedisDAO;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
@@ -139,9 +138,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Autowired
 	private HourTimecardDao hourTimecardDao;
-
-	@Autowired
-    RedisDAO redisDAO;
 
 	@Autowired
 	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
