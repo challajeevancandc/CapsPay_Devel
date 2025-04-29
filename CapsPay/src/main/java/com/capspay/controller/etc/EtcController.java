@@ -82,8 +82,11 @@ import com.capspay.service.timecard.TimecardIoService;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.symmetry.ste.STEException;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 
 @RestController
+@Api(tags = "ETC Controller", description = "The APIs are utilized for integrating with the ETC system.")
 public class EtcController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(EtcController.class);
@@ -527,7 +530,7 @@ public class EtcController extends ErrorHandlingController {
 		File report = submitReportService.pointZeroReport(Integer.parseInt(etcTimecardDto.getBatchId()), response);
 		return getBytesFromFile(report);
 	}
-
+	@ApiOperation(value = "Compute Timecards", notes = "This API will compute the timecards and return the computed timecard details.")
 	@RequestMapping(value = "/etcController/computeTimeCard", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	CrewTimecardHeaderDto computeTimeCard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {

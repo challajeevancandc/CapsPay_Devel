@@ -51,7 +51,7 @@ Ext.define('CapsPay.view.header.Header', {
 		listeners: {
 			click: function() {
 				// Open the Swagger URL when the button is clicked
-				window.open('/swagger-ui.html', '_blank'); // Only the relative path
+				window.open('/CapsPay/swagger-ui.html', '_blank'); // Only the relative path
 			}
 		}
 	},{
