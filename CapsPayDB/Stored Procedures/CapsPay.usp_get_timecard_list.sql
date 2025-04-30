@@ -492,7 +492,7 @@ AS
                                 ELSE
                                     ''
                             END    ,
-							tch.Payroll_Soruce AS timecardPayrollSource
+							tch.Payroll_Source AS timecardPayrollSource
                     --INTO            #tc_list
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
