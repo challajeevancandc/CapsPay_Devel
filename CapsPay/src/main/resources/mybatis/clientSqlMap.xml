@@ -515,4 +515,21 @@
 			coordinatorOffice coof
 			ON cd.clientId = coof.clientId;
 	</select>
+
+	<select id="getParentClients" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT DISTINCT
+			pcl.Client_Id AS clientId,
+			pcl.Client_Name      AS clientName,
+			pcl.Am_Customer_Num  AS clientNumber
+		FROM
+			CapsPay.Cl_Client cl WITH (NOLOCK)
+	   left join CapsPay.cl_client pcl with (nolock) on cl.Client_Parent_Id=pcl.Client_Id
+		WHERE
+			cl.Is_Deleted = 0
+		  AND cl.Is_Active = 1
+		  AND cl.Eor_Id = #{eorId}
+		  AND ISNULL(cl.Client_Parent_Id, '') != ''
+		  AND (#{searchString} IS NULL OR pcl.Client_Name LIKE #{searchString} + '%' OR pcl.Am_Customer_Num LIKE #{searchString} + '%')
+		order by clientId
+	</select>
 </mapper>
