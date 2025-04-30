@@ -118,7 +118,7 @@ public class BatchDto implements Serializable {
 	private String lastEarnedDate;
 	private String fileName;
 	private String fileFormat;
-	private String workSheetDate;
+	private String workSheetName;
 	private String checkPrintDate;
 	private String email;
 	private String batchErrors;
@@ -901,12 +901,12 @@ public class BatchDto implements Serializable {
 		this.fileFormat = fileFormat;
 	}
 
-	public String getWorkSheetDate() {
-		return workSheetDate;
+	public String getWorkSheetName() {
+		return workSheetName;
 	}
 
-	public void setWorkSheetDate(String workSheetDate) {
-		this.workSheetDate = workSheetDate;
+	public void setWorkSheetName(String workSheetName) {
+		this.workSheetName = workSheetName;
 	}
 
 	public String getCheckPrintDate() {
