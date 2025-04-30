@@ -69,7 +69,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				}
 			}
 		}
-		if (isMainServer && request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
+		if (isMainServer && request.getRequestURL() != null && (request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
+		        || request.getRequestURL().toString().matches("(.*)CapsPay/(.*)swagger-ui/(.*)"))
 				&& !request.getRequestURL().toString().contains("/loginController/")
 				&& !request.getRequestURL().toString().contains("/logout")
 				&& !request.getRequestURL().toString().contains("/login")
