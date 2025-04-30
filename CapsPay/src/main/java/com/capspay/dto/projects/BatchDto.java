@@ -114,6 +114,16 @@ public class BatchDto implements Serializable {
 	private Integer invoiceNum;
 
 	private Integer arrivalMethodId;
+	private String firstEarnedDate;
+	private String lastEarnedDate;
+	private String fileName;
+	private String fileFormat;
+	private String workSheetDate;
+	private String checkPrintDate;
+	private String email;
+	private String batchErrors;
+	private String batchWarning;
+	private String batchNotes;
 
 	public Long getBatchId() {
 		return batchId;
@@ -857,5 +867,85 @@ public class BatchDto implements Serializable {
 
 	public void setArrivalMethodId(Integer arrivalMethodId) {
 		this.arrivalMethodId = arrivalMethodId;
+	}
+
+	public String getFirstEarnedDate() {
+		return firstEarnedDate;
+	}
+
+	public void setFirstEarnedDate(String firstEarnedDate) {
+		this.firstEarnedDate = firstEarnedDate;
+	}
+
+	public String getLastEarnedDate() {
+		return lastEarnedDate;
+	}
+
+	public void setLastEarnedDate(String lastEarnedDate) {
+		this.lastEarnedDate = lastEarnedDate;
+	}
+
+	public String getFileName() {
+		return fileName;
+	}
+
+	public void setFileName(String fileName) {
+		this.fileName = fileName;
+	}
+
+	public String getFileFormat() {
+		return fileFormat;
+	}
+
+	public void setFileFormat(String fileFormat) {
+		this.fileFormat = fileFormat;
+	}
+
+	public String getWorkSheetDate() {
+		return workSheetDate;
+	}
+
+	public void setWorkSheetDate(String workSheetDate) {
+		this.workSheetDate = workSheetDate;
+	}
+
+	public String getCheckPrintDate() {
+		return checkPrintDate;
+	}
+
+	public void setCheckPrintDate(String checkPrintDate) {
+		this.checkPrintDate = checkPrintDate;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+	public String getBatchErrors() {
+		return batchErrors;
+	}
+
+	public void setBatchErrors(String batchErrors) {
+		this.batchErrors = batchErrors;
+	}
+
+	public String getBatchWarning() {
+		return batchWarning;
+	}
+
+	public void setBatchWarning(String batchWarning) {
+		this.batchWarning = batchWarning;
+	}
+
+	public String getBatchNotes() {
+		return batchNotes;
+	}
+
+	public void setBatchNotes(String batchNotes) {
+		this.batchNotes = batchNotes;
 	}
 }
