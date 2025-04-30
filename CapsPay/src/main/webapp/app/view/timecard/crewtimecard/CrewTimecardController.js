@@ -1750,6 +1750,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('employeeDetailPanel').show();
 					}
 					me.lookupReference('textIdReference').setValue(crewTimecardDetail.textId);
+					me.updatePayrollSourceColor();
 					me.updateFPSProjectInfo();
 					me.isClientProdJobNumSetupExists = crewTimecardDetail.isClientProdJobNumSetupExists;
 				}
@@ -1899,7 +1900,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		// load header detail
 		me.loadDependentCombo(crewTimecardData, request);
 		me.updateFPSProjectInfo();
-
+		me.updatePayrollSourceColor();
 	},
 
 	loadGridJobTitles : function(locationId, unionId, projectEmployeeId, records) {
@@ -2761,6 +2762,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if(Helper.isClientUser()){				
 				me.lookupReference('agentNameField').hide();
 				me.lookupReference('agentAddressField').hide();
+				me.lookupReference('timecardPayrollSource').hide();
 			}
 			if (me.isExternalUser == 1) {
 				if (me.getStore('eorEmpolyeeExternalSearchList').count() == 0) {
@@ -7942,6 +7944,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 	},
 
+	updatePayrollSourceColor : function () {
+		var me=this;
+		var payrollSourceField = me.lookupReference('timecardPayrollSource');
+		var value = payrollSourceField.getValue();
+
+		if (payrollSourceField.inputEl) {
+			if (value != 'CAPS') {
+				payrollSourceField.inputEl.setStyle('color', 'brown');
+			} else {
+				payrollSourceField.inputEl.setStyle('color', 'black');
+			}
+		}
+	},
+
 	updateFPSProjectInfo: function () {
 		var me=this;
 		var crewData = me.crewTimecardData; // Simplify repeated access to crewTimecardData
@@ -7958,16 +7974,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			// If neither condition is met, hide the element
 			else {
 				me.lookupReference('fpsProjectInfo').hide();
-			}
-			var payrollSourceField = me.lookupReference('timecardPayrollSource');
-			var value = payrollSourceField.getValue();
-
-			if (payrollSourceField.inputEl) {
-				if (value != 'CAPS') {
-					payrollSourceField.inputEl.setStyle('color', 'brown');
-				} else {
-					payrollSourceField.inputEl.setStyle('color', 'black');
-				}
 			}
 		}
 
