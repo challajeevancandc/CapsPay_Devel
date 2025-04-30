@@ -70,12 +70,46 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			}
 		}
 		if (isMainServer && request.getRequestURL() != null && (request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
-		        || request.getRequestURL().toString().matches("(.*)CapsPay/(.*)swagger-ui/(.*)"))
+				|| request.getRequestURL().toString().matches("(.*)CapsPay/(.*)swagger-ui.html(.*)")
+				|| request.getRequestURL().toString().matches("(.*)CapsPay/(.*)swagger-ui/(.*)")
+				|| request.getRequestURL().toString().matches("(.*)CapsPay/(.*)swagger-resources/(.*)")
+				|| request.getRequestURL().toString().matches("(.*)CapsPay/(.*)webjars/(.*)")
+				|| request.getRequestURL().toString().matches("(.*)CapsPay/(.*)v2/api-docs(.*)"))
 				&& !request.getRequestURL().toString().contains("/loginController/")
 				&& !request.getRequestURL().toString().contains("/logout")
 				&& !request.getRequestURL().toString().contains("/login")
 				&& !request.getRequestURL().toString().contains("/auth")) {
 			boolean isSecured = false;
+
+			if (isSwaggerRequest(request)) {
+				String sessionToken = (String) request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
+				if (sessionToken == null) {
+					response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
+					return false;
+				}
+
+				// Token expiration logic for Swagger requests
+				Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
+				if (tokenTime != null) {
+					Long currentTime = new Date().getTime();
+					Long timeLogin = (currentTime - tokenTime) / (1000 * 60); // Minutes
+
+					// Token expiry threshold of 60 minutes
+					if (timeLogin > 60) {
+						request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
+						request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
+						response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+						return false;
+					} else {
+						// Update session token time if still valid
+						request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
+						return true;  // Token is still valid
+					}
+				} else {
+					response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+					return false;
+				}
+			}
 
 			//Validating ETC and Venue interface API's
 			Boolean apiAuthStatus = this.validateAPIFromEtcVenue(request, response);
@@ -93,7 +127,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			if(sessionToken == null ) {
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
-			} 
+			}
 			/**Authorization changes start here**/
 			String shortURL = request.getRequestURL().toString().split("CapsPay/")[1];
 			if(shortURL.contains("?")) {
@@ -101,9 +135,9 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			}
 			boolean timecardGetSkip = this.skipGetMethodFromTimecard(shortURL);
 
-			UserDto userDto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO); 
+			UserDto userDto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
 
-			if(!commonURLs.contains(shortURL) && !userDto.isAdmin() 
+			if(!commonURLs.contains(shortURL) && !userDto.isAdmin()
 					&& !shortURL.toLowerCase().contains("combo")
 					&& !shortURL.toLowerCase().contains("commoncontroller")
 					&& !shortURL.contains("noteController")
@@ -113,13 +147,13 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 					return false;
 				}else {
-					if((request.getParameterMap().containsKey("isExternalUser") || request.getParameterMap().containsKey("clientUser")) && 
+					if((request.getParameterMap().containsKey("isExternalUser") || request.getParameterMap().containsKey("clientUser")) &&
 							(request.getParameterMap().containsKey("clientId") || request.getParameterMap().containsKey("projectId")) ) {
-						
-						int isExternalUser = request.getParameterMap().containsKey("isExternalUser") && StringUtils.isNotBlank(request.getParameter("isExternalUser")) 
+
+						int isExternalUser = request.getParameterMap().containsKey("isExternalUser") && StringUtils.isNotBlank(request.getParameter("isExternalUser"))
 								? Integer.parseInt(request.getParameter("isExternalUser")) : (
 										request.getParameterMap().containsKey("clientUser") && StringUtils.isNotBlank(request.getParameter("clientUser"))
-										? Integer.parseInt(request.getParameter("clientUser")) : 0); 
+										? Integer.parseInt(request.getParameter("clientUser")) : 0);
 						if(isExternalUser==1 && StringUtils.isNotBlank(request.getParameter("projectId")) && userDto.getProjectId()>0
 								&& Integer.parseInt(request.getParameter("projectId"))!=userDto.getProjectId()) {
 							return false;
@@ -129,16 +163,16 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					}
 				}
 			}else {
-				if(!commonURLs.contains(shortURL) && !userDto.isAdmin() 
+				if(!commonURLs.contains(shortURL) && !userDto.isAdmin()
 					&& shortURL.toLowerCase().contains("combo")) {
 					if(request.getParameterMap().containsKey("eorId")) {
-						
+
 						int eorId = StringUtils.isNotBlank(request.getParameter("eorId")) ? Integer.parseInt(request.getParameter("eorId")) : 0;
-						int isExternalUser = request.getParameterMap().containsKey("isExternalUser") && StringUtils.isNotBlank(request.getParameter("isExternalUser")) 
+						int isExternalUser = request.getParameterMap().containsKey("isExternalUser") && StringUtils.isNotBlank(request.getParameter("isExternalUser"))
 								? Integer.parseInt(request.getParameter("isExternalUser")) : (
 										request.getParameterMap().containsKey("clientUser") && StringUtils.isNotBlank(request.getParameter("clientUser"))
-										? Integer.parseInt(request.getParameter("clientUser")) : 0); 
-									
+										? Integer.parseInt(request.getParameter("clientUser")) : 0);
+
 						if (isExternalUser==1 && eorId>0 && userDto.getEorId()>0 && eorId != userDto.getEorId()) {
 							return false;
 						}else if(eorId>0 && userDto.getEorId()>0 && eorId != userDto.getEorId()) {
@@ -337,17 +371,12 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				|| request.getRequestURL().toString().contains("/externalController/")
 		        || request.getRequestURL().toString().contains("/testController/")
 				|| request.getRequestURL().toString().contains("/kafkaController/")
-				|| request.getRequestURL().toString().contains("/redisController/")
-				|| request.getRequestURL().toString().contains("/api-docs")
-				|| request.getRequestURI().toString().contains("/swagger-ui")) {
+				|| request.getRequestURL().toString().contains("/redisController/")) {
 
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 			String serverEnvironment = resource.getString("serverEnvironment");
 
-			if ("PROD".equals(serverEnvironment) &&
-					(request.getRequestURL().toString().contains("/testController/")
-					|| request.getRequestURL().toString().contains("/api-docs")
-					|| request.getRequestURI().toString().contains("/swagger-ui"))) {
+			if ("PROD".equals(serverEnvironment) && request.getRequestURL().toString().contains("/testController/")) {
 				return false;
 			}
 			String authHeader = request.getHeader("Authorization");
@@ -384,7 +413,12 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		return null;
 	}
 
-
+	private boolean isSwaggerRequest(HttpServletRequest request) {
+		String url = request.getRequestURL().toString();
+		return url.contains("swagger-ui.html") || url.contains("/swagger-ui/") ||
+				url.contains("/swagger-resources") || url.contains("/v2/api-docs") ||
+				url.contains("/webjars/");
+	}
 
 	private static List<String> commonURLs = new ArrayList<String>(){
 		/**

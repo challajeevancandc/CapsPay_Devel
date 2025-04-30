@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.header.Header', {
 		xtype: 'button',
 		scale: 'medium',
 		tabIndex: -1,
-		text: 'API-Doc',  // Replacing iconCls with the word 'Swagger'
+		text: 'api-doc',  // Replacing iconCls with the word 'Swagger'
 		tooltip: 'Click to see Swagger documentation',
 		listeners: {
 			click: function() {
@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.header.Header', {
 		xtype : 'button',
 		scale : 'medium',
 		// type: 'logout',
-		tabIndex: -1,
+		tabIndex: -2,
 		iconCls : 'x-fa fa-question-circle',
 		tooltip : 'Click to see user guide',
 		listeners : {
@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.header.Header', {
 		xtype : 'button',
 		scale : 'medium',
 		// type: 'logout',
-		tabIndex: -2,
+		tabIndex: -3,
 		iconCls : 'x-fa fa-sign-out',
 		tooltip : 'Click to log off',
 		listeners : {
