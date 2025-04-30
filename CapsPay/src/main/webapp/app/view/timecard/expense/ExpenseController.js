@@ -434,12 +434,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		formFieldValues.timecardHeaderId = me.timecardHeaderId;
 		formFieldValues.batchId = Helper.getBatchId();
 		formFieldValues.projectId = Helper.getProjectId();
-		for(var i= 0; i< me.workDates.length;i++){
-			var a = me.lookupReference('date'+i+'Name').getValue();
-			if (a) {
-				formFieldValues.workDates.push(me.lookupReference('date'+i+'Name').getFieldLabel());
-			}
-		}
 		if (me.isOneDaySag != 1) {
 			formFieldValues.eorEmployeeId = me.crewTimecardController.crewTimecardData.eorEmployeeId;
 		} else {
@@ -528,11 +522,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		if (formFieldValues.updateCount == undefined || formFieldValues.updateCount == "") {
 			formFieldValues.updateCount = 0;
 		}
-		var expenseDays = '';
-        for(var i= 0; i< formFieldValues.workDates.length;i++){
-	       expenseDays += formFieldValues.workDates[i] + ',';
-        }
-		formFieldValues.rentalDays=expenseDays;
 		if (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != 0) { // update the record
 			me.showProgressWindow('Updating, please wait...', 'Updating...');
 			me.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues);
@@ -1018,49 +1007,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					}
 				}			
 			});
-	},
-
-	onDate2Change : function() {
-		var me = this;
-		var date2Name = me.lookupReference('date2Name').getValue();
-		if (date2Name) {
-			me.formFieldValues.workDates.push(me.lookupReference('date2Name').getFieldLabel());
-		}
-	},
-	onDate3Change : function() {
-		var me = this;
-		var date3Name = me.lookupReference('date3Name').getValue();
-		if (date3Name) {
-			me.formFieldValues.workDates.push(me.lookupReference('date3Name').getFieldLabel());
-		}
-	},
-	onDate4Change : function() {
-		var me = this;
-		var date4Name = me.lookupReference('date4Name').getValue();
-		if (date4Name) {
-			me.formFieldValues.workDates.push(me.lookupReference('date4Name').getFieldLabel());
-		}
-	},
-	onDate5Change : function() {
-		var me = this;
-		var date5Name = me.lookupReference('date5Name').getValue();
-		if (date5Name) {
-			me.formFieldValues.workDates.push(me.lookupReference('date5Name').getFieldLabel());
-		}
-	},
-	onDate6Change : function() {
-		var me = this;
-		var date6Name = me.lookupReference('date6Name').getValue();
-		if (date6Name) {
-			me.formFieldValues.workDates.push(me.lookupReference('date6Name').getFieldLabel());
-		}
-	},
-	onDate7Change : function() {
-		var me = this;
-		var date7Name = me.lookupReference('date7Name').getValue();
-		if (date7Name) {
-			me.formFieldValues.workDates.push(me.lookupReference('date7Name').getFieldLabel());
-		}
 	},
 	loadWorkDates: function(expenseCode) {
 		var me = this;
