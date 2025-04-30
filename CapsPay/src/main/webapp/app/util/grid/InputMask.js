@@ -37,6 +37,10 @@ Ext.define('CapsPay.util.grid.InputMask', {
             }, 5); // Adjust the delay if needed
             me.onInput(false);
         } else if (key == 'v' && event.event.ctrlKey) {
+            Ext.defer(function () {
+                me.getCmp().inputEl.focus(); // Make sure the field is focused
+                me.getCmp().inputEl.dom.setSelectionRange(cursorPosition1, cursorPosition1);
+            }, 5); // Adjust the delay if needed
             me.onInput(false);
         }
     },

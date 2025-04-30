@@ -328,7 +328,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var me=this;
 		setTimeout(function() {
 			me.clearSsn();
-		}, 3000);
+		}, 2000);
 	},
 
 	clearSsn:function(){
