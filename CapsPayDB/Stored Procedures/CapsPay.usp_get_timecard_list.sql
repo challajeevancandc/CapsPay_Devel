@@ -1005,7 +1005,7 @@ AS
 						''          AS status,
 						''          AS corpName,
 						''          AS eorStatus,
-						timecardPayrollSource  		AS timecardPayrollSource
+						''  		AS timecardPayrollSource
                     FROM
                         #tc_list;
 
