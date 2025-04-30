@@ -24,7 +24,12 @@ CREATE TABLE [CapsPay].[Vacation_Accrual]
 [Updated_By] [INT] NULL CONSTRAINT [DF_Vacation_Accrual_Updated_By] DEFAULT ((0)),
 [Update_Count] [INT] NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+Is_Override BIT  NOT NULL CONSTRAINT [DF_Vacation_Accrual_Is_Override] DEFAULT ((0)),
+Band1_Override_Accrual_Rate DECIMAL(18,6),
+Band2_Override_Accrual_Rate DECIMAL(18,6),
+Band3_Override_Accrual_Rate DECIMAL(18,6),
+Band4_Override_Accrual_Rate DECIMAL(18,6)
  CONSTRAINT [PK_Vacation_Accrual] PRIMARY KEY CLUSTERED 
 (
 	[Vacation_Accrual_Id] ASC
