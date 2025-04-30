@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.capspay.dao.timecard.CrewTimecardDao;
+import com.capspay.model.timecard.TimecardDay;
 import com.capspay.utils.CommonUtil;
 
 import com.capspay.dao.common.CommonDao;
@@ -1593,7 +1594,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		
 		if ((fringeDetails.getMultiplierCode().equalsIgnoreCase("STNGHWG")) 
 		  || (fringeDetails.getMultiplierCode().equalsIgnoreCase("1XNGHWG"))) {
-
+			TimecardDay timecardDay=commonDao.getEntityById(TimecardDay.class,fringeDetails.getTimecardDayId());
+			BigDecimal totalWorkedHours =BigDecimal.ZERO;
+			totalWorkedHours= totalWorkedHours.add(timecardDay.getTimeOut().subtract(timecardDay.getTimeIn().add(timecardDay.getMeal1TimeIn().subtract(timecardDay.getMeal1TimeOut()))));
 			BigDecimal maxHours = fringeDetails.getPensionHours();			//	<<<============= Pension Hours
 			
 			if (additionalHours.compareTo(BigDecimal.ZERO) > 0) {
@@ -1601,7 +1604,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				maxHours = additionalHours;	
 
 			}
-
+			maxHours = totalWorkedHours;
 			if (fringeDetails.getMaximumUnitsDaily().compareTo(BigDecimal.ZERO) > 0) {
 				
 				if (maxHours.compareTo(fringeDetails.getMaximumUnitsDaily()) > 0) {
