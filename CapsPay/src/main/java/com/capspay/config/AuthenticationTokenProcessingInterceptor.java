@@ -337,13 +337,16 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		        || request.getRequestURL().toString().contains("/testController/")
 				|| request.getRequestURL().toString().contains("/kafkaController/")
 				|| request.getRequestURL().toString().contains("/redisController/")
-				|| request.getRequestURI().startsWith("/api-docs")
-				|| request.getRequestURI().startsWith("/swagger-ui")) {
+				|| request.getRequestURL().toString().contains("/api-docs")
+				|| request.getRequestURI().toString().contains("/swagger-ui")) {
 
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 			String serverEnvironment = resource.getString("serverEnvironment");
 
-			if ("PROD".equals(serverEnvironment) && request.getRequestURL().toString().contains("/testController/")) {
+			if ("PROD".equals(serverEnvironment) &&
+					(request.getRequestURL().toString().contains("/testController/")
+					|| request.getRequestURL().toString().contains("/api-docs")
+					|| request.getRequestURI().toString().contains("/swagger-ui"))) {
 				return false;
 			}
 			String authHeader = request.getHeader("Authorization");
