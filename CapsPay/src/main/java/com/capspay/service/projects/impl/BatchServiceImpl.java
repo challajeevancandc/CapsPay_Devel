@@ -566,7 +566,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		if(batchDto.getErrorMessage()!=null && batchDto.getErrorMessage().isEmpty()) {
 			batchDto.setLiveChecksOnly(0);
 			batchDto.setBatchStatus(ApplicationConstants.STATUS_OPEN);
+			boolean isUpdate = batchDto.getBatchId() != null && batchDto.getBatchId() > 0l;
 			batchDto=saveOrUpdateBatch(batchDto);
+			batchEventProducerFPSProxy.sendEvent(new BatchEventDto(batchDto.getBatchId()), isUpdate? ActionType.UPDATE : ActionType.CREATE);
 		}else {
 			throw new Exception("Error while creating Automation batch");
 		}		
