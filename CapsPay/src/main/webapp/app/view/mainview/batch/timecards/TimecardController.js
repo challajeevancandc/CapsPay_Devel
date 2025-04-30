@@ -2049,6 +2049,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			var matchBtn = Ext.ComponentQuery.query('button[text="Match"]', me.getView())[0];
 			if (Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord() != null) {
 				var batchStatus = Helper.getCurrentBatchData().batchStatus; // to get Batch Status
+				var timecardPayrollSource = Helper.getCurrentBatchData().get('timecardPayrollSource');
 				var batchType = Helper.getCurrentBatchData().batchType;
 				me.lookupReference('lastName').setReadOnly(true);
 				me.lookupReference('firstName').setReadOnly(true);
@@ -2895,8 +2896,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + (timecardDetail.isEtcBatch == 1 ? " from ETC" : "") + titleStatus + "</span><span style='color:#000000;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;"
 				+ (isHasOutstandingBalance ? "CLIENT HAS OUTSTANDING BALANCE, PLEASE CONTACT SUPERVISOR." : "") + "</b>");
 			}else{
+				var source = timecardDetail.timecardPayrollSource;
+				var style = (source && source !== 'CAPS') ? "color:#A52A2A;" : "color:#000000;"; // Brown if not 'Caps', Black if 'Caps'
+				var displayText = source != null
+					? 'Payroll Source: </span><span style="' + style + '" class="bw-grid-adjustment-cp">&nbsp;&nbsp;&nbsp;' + source + '</span>'
+					: '';
 				me.lookupReference('titleInfo').setText(
 					timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + (timecardDetail.isEtcBatch == 1 ? " from ETC" : "") + titleStatus + "</span><span style='color:#000000;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;"
+					+  displayText
 					+ (isHasOutstandingBalance ? "CLIENT HAS OUTSTANDING BALANCE, PLEASE CONTACT SUPERVISOR." : "") + "</b>");
 			}
 		}

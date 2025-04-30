@@ -307,6 +307,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecardDto.setInvoiceGroupId(timecardHeaderDetailsDto.getInvoiceGroupId());
 				timecardDto.setIsPensionAdjustment(timecardHeaderDetailsDto.getIsPensionAdjustment());
 				timecardDto.setPayrollSourceId(timecardHeaderDetailsDto.getPayrollSourceId());
+				timecardDto.setTimecardPayrollSource(timecardHeaderDetailsDto.getPayrollSource());
 			}
 			// To get Batch totals
 			timecardHeaderDetailsDto = timecardDao.getBatchTotals(batchId);
