@@ -98,7 +98,22 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         inputValue: 1,
                         uncheckedValue: 0,
                         reference: 'isActive'
-                    },]
+                    },{
+                        xtype: 'checkbox',
+                        labelWidth: 60,
+                        width: '340',
+                        margin: '0 0 0 29',
+                        labelAlign: 'right',
+                        fieldLabel: 'Override',
+                        checked: false,
+                        name: 'isOverride',
+                        inputValue: 1,
+                        uncheckedValue: 0,
+                        reference: 'isOverride',
+                        listeners : {
+                            change : 'onOverrideChange'
+                        }
+                    }]
                 }, {
                     columnWidth: 1.76,
                     xtype: 'container',
@@ -151,6 +166,13 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                 labelWidth: 100,
                                 xtype: 'label',
                                 html: 'Accrual Rate',
+                                flex: 1
+                            },{
+                                margin: '0 -4 0 10',
+                                width: 75,
+                                labelWidth: 100,
+                                xtype: 'label',
+                                html: 'Override Accrual Rate',
                                 flex: 1
                             }]
                     },
@@ -231,6 +253,20 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                 referene: 'band1AccrualRate',
                                 decimalPrecision: 6,
                                 defaultValue: 0.000000
+                            },{
+                                margin: '0 0 0 10',
+                                width: 75,
+                                xtype: 'customnumberfield',
+                                name: 'band1OverrideAccrualRate',
+                                //allowDecimals: false,
+                                //allowExponential: false,
+                                value: '0',
+                                minValue: 0, // prevents negative numbers
+                                allowNegative: false,
+                                hideTrigger: true,
+                                referene: 'band1OverrideAccrualRate',
+                                maxValue: 9999,
+                                decimalPrecision: 6
                             }]
                         },
                         {
@@ -308,6 +344,20 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                     value: 0,
                                     minValue: 0, // prevents negative numbers
                                     allowNegative: false,
+                                    decimalPrecision: 6
+                                },{
+                                    margin: '0 0 0 10',
+                                    width: 75,
+                                    xtype: 'customnumberfield',
+                                    name: 'band2OverrideAccrualRate',
+                                    //allowDecimals: false,
+                                    //allowExponential: false,
+                                    value: '0',
+                                    minValue: 0, // prevents negative numbers
+                                    allowNegative: false,
+                                    hideTrigger: true,
+                                    referene: 'band2OverrideAccrualRate',
+                                    maxValue: 9999,
                                     decimalPrecision: 6
                                 }]
                         },
@@ -387,6 +437,20 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                     referene: 'band3AccrualRate',
                                     decimalPrecision: 6,
                                     allowNegative: false
+                                },{
+                                    margin: '0 0 0 10',
+                                    width: 75,
+                                    xtype: 'customnumberfield',
+                                    name: 'band3OverrideAccrualRate',
+                                    //allowDecimals: false,
+                                    //allowExponential: false,
+                                    value: '0',
+                                    minValue: 0, // prevents negative numbers
+                                    allowNegative: false,
+                                    hideTrigger: true,
+                                    referene: 'band3OverrideAccrualRate',
+                                    maxValue: 9999,
+                                    decimalPrecision: 6
                                 }]
                         }, {
                             xtype: 'form',
@@ -465,6 +529,20 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                     allowExponential: false,
                                     value: 0,
                                     minValue: 0
+                                },{
+                                    margin: '0 0 0 10',
+                                    width: 75,
+                                    xtype: 'customnumberfield',
+                                    name: 'band4OverrideAccrualRate',
+                                    //allowDecimals: false,
+                                    //allowExponential: false,
+                                    value: '0',
+                                    minValue: 0, // prevents negative numbers
+                                    allowNegative: false,
+                                    hideTrigger: true,
+                                    referene: 'band4OverrideAccrualRate',
+                                    maxValue: 9999,
+                                    decimalPrecision: 6
                                 }]
                         },{
                             columnWidth: 1.76,
@@ -553,14 +631,14 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
             layout: 'vbox',
             width: 2,
             height: 250,
-            margin: '6 0 0 0',
+            margin: '6 0 0 20',
             style: 'background-color: #2488AF;'
 
         },{
             columnWidth: 0.5,
             xtype: 'container',
 
-            items: [, {
+            items: [{
                 xtype: 'form',
                 width: 520,
                 // frame: true,
