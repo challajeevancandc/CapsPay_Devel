@@ -129,7 +129,8 @@
 	                     1
 	                   ELSE
 	                     0
-	                 END) AS isPensionAdjustment
+	                 END) AS isPensionAdjustment,
+					ps.Payroll_Source AS payrollSource
 			FROM    CapsPay.pa_batch t1 WITH (NOLOCK) 
 			        LEFT OUTER JOIN CapsPay.pr_invoice inv WITH (NOLOCK)  ON t1.invoice_id = inv.invoice_id
 			                                                              AND inv.is_deleted = 0
@@ -140,7 +141,8 @@
 					LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_from WITH (NOLOCK) ON tch.timecard_header_adjusted_from_id = tch_from.timecard_header_id
 					                                                      AND tch_from.is_deleted = 0
 					LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_to WITH (NOLOCK) ON tch.timecard_header_id = tch_to.Timecard_Header_Adjusted_From_Id
-					                                                      AND tch_to.is_deleted = 0			                                                              
+					                                                      AND tch_to.is_deleted = 0
+					LEFT OUTER JOIN CapsPay.Payroll_Source ps ON ps.Payroll_Source_Id = t1.Payroll_Soruce_Id
 			WHERE   t1.batch_id = #{batchId}
 			        AND t1.is_deleted = 0
 			ORDER BY batchAdjustedFrom DESC, 
