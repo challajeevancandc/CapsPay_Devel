@@ -176,10 +176,10 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (expense.getTimecardHeaderId() == null || expense.getTimecardHeaderId() == 0) {
 				expense.setTimecardHeaderId(null);
 			}
-			if(expense.getRentalDays()!=null && !expense.getRentalDays().isEmpty()){
+			if (expense.getRentalDays()!=null && !expense.getRentalDays().isEmpty() && CommonUtil.nullCheck(expense.getDeleted()) == 0) {
 				List<String> dates = Arrays.asList(expense.getRentalDays().split(","));
 				List<String> formattedDates = new ArrayList<>();
-				SimpleDateFormat inputFormat = new SimpleDateFormat("MM-dd-yy");
+				SimpleDateFormat inputFormat = new SimpleDateFormat("MM/dd/yy");
 				SimpleDateFormat outputFormat = new SimpleDateFormat("yyyy-MM-dd");
 				for (String date : dates) {
 					if (!CommonUtil.nullCheck(date).isEmpty()) {
