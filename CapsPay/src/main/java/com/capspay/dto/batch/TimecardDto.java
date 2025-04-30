@@ -88,6 +88,8 @@ public class TimecardDto implements Serializable {
 
 	private String eorStatus;
 
+	private String timecardPayrollSource;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -668,5 +670,13 @@ public class TimecardDto implements Serializable {
 
 	public void setEorStatus(String eorStatus) {
 		this.eorStatus = eorStatus;
+	}
+
+	public String getTimecardPayrollSource() {
+		return timecardPayrollSource;
+	}
+
+	public void setTimecardPayrollSource(String timecardPayrollSource) {
+		this.timecardPayrollSource = timecardPayrollSource;
 	}
 }

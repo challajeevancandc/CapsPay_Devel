@@ -3063,6 +3063,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if(!Helper.isClientUser()){
 				me.lookupReference('w4InfoButton').show();
 			}
+
 			Ext.MessageBox.hide();
 		} catch (e) {
 			//me.retainColumns = false;
@@ -5244,8 +5245,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			crewTimecardData.textId = me.lookupReference('textIdReference').getValue();
 			if (Helper.isInternalUser()) {
 				crewTimecardData.isDeductionCalculated = 1;
+				crewTimecardData.timecardPayrollSource = "CAPS"
 			} else {
 				crewTimecardData.isDeductionCalculated = 0;
+				crewTimecardData.timecardPayrollSource = "EXT"
 			}
 			crewTimecardData.isForceNoFringeCalc = Helper.getCurrentClientData().isForceNoFringeCalc;
 			
