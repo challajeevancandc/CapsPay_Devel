@@ -242,7 +242,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				me.lookupReference('expenseLocationField').hide();
 			}
 			if (Helper.getEorId() != null && Helper.getEorId() == 1 && Helper.getTimecardType() != null && Helper.getTimecardType() == 'CREW' && record.getData().expenseCode == 'KITN') {
-				me.loadWorkDates();
+				me.loadWorkDates(record.getData().expenseCode);
 			}
 		}
 	},
