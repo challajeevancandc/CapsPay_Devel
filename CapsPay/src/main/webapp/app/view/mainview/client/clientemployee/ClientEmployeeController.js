@@ -224,7 +224,11 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		}else if(match==null && /^\d/.test(myString.at(0))){
 			me.originalSsn=myString.at(0)+me.originalSsn.slice(1);
 			me.isregexFlag=true;
-		}else{
+		}else if (match==null && myString=="" && field.rawValue.length==0){
+			me.originalSsn="";
+			me.isregexFlag=false;
+		}
+		else{
 			me.isregexFlag=false;
 		}
 		if (field.rawValue.length == 3 || field.rawValue.length == 6) {
@@ -344,5 +348,5 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 				amEmployeeNumber.reset();
 				amEmployeeNumber.setValue('');
 			}
-	},
+	}
 });
