@@ -43,10 +43,23 @@ Ext.define('CapsPay.view.header.Header', {
 		itemId : 'loggedInUserDisplayLbl',
 		text : 'userName'
 	}, {
+		xtype: 'button',
+		scale: 'medium',
+		tabIndex: -1,
+		text: 'api-doc',  // Replacing iconCls with the word 'Swagger'
+		tooltip: 'Click to see Swagger documentation',
+		hidden: (serverEnv === 'PROD'),
+		listeners: {
+			click: function() {
+				// Open the Swagger URL when the button is clicked
+				window.open('/CapsPay/swagger-ui.html', '_blank'); // Only the relative path
+			}
+		}
+	}, {
 		xtype : 'button',
 		scale : 'medium',
 		// type: 'logout',
-		tabIndex: -1,
+		tabIndex: -2,
 		iconCls : 'x-fa fa-question-circle',
 		tooltip : 'Click to see user guide',
 		listeners : {
@@ -56,7 +69,7 @@ Ext.define('CapsPay.view.header.Header', {
 		xtype : 'button',
 		scale : 'medium',
 		// type: 'logout',
-		tabIndex: -2,
+		tabIndex: -3,
 		iconCls : 'x-fa fa-sign-out',
 		tooltip : 'Click to log off',
 		listeners : {

@@ -66,10 +66,10 @@
 		<url-pattern>/</url-pattern>
 	</servlet-mapping>
 
-	<!-- Mapping Swagger UI to /api-docs -->
+	<!-- Mapping Swagger UI -->
 	<servlet-mapping>
 		<servlet-name>capsServlet</servlet-name>
-		<url-pattern>/api-docs/*</url-pattern> <!-- Custom path for Swagger UI -->
+		<url-pattern>/swagger-ui/*</url-pattern> <!-- Custom path for Swagger UI -->
 	</servlet-mapping>
 
 	<welcome-file-list>
