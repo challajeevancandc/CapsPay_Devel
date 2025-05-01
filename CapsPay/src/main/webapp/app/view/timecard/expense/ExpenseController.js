@@ -241,7 +241,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			} else {
 				me.lookupReference('expenseLocationField').hide();
 			}
-			me.loadWorkDates(record.getData().expenseCode);
+			if (Helper.getEorId() != null && Helper.getEorId() == 1 && Helper.getTimecardType() != null && Helper.getTimecardType() == 'CREW') {
+				me.loadWorkDates(record.getData().expenseCode);
+			}
 		}
 	},
 
