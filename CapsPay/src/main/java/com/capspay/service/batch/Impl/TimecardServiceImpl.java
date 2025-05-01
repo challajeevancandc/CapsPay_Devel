@@ -18,6 +18,7 @@ import java.net.URLEncoder;
 import java.sql.Clob;
 import java.sql.SQLException;
 import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
@@ -1502,9 +1503,13 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		String batchStatus;
 		Long batch;
 		Integer isCalcError;
+		String updatedOn;
+		String updatedBy;
+		String finalUpdatedOn;
 		ObjectMapper mapper = new ObjectMapper();
 		Map<String, Object> result = new HashMap<String, Object>();
 		AtomicReference<String> results = new AtomicReference<>();
+		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 
 		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
 		try {
@@ -1517,7 +1522,13 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			List<Map<String, Object>> finalTcDetails = tcDetails;
 			batch =	 Long.parseLong(finalTcDetails.get(0).get("batchId").toString());
 			batchStatus =  finalTcDetails.get(0).get("batchStatus").toString();
+			updatedOn = finalTcDetails.get(0).get("updatedOn") == null ? null : finalTcDetails.get(0).get("updatedOn").toString();
+			updatedBy = finalTcDetails.get(0).get("updatedBy") == null ? null : finalTcDetails.get(0).get("updatedBy").toString();
+			if(updatedOn != null) {
+				updatedOn = formatter.format(formatter.parse(updatedOn));
+			}
 			isCalcError = (Boolean) finalTcDetails.get(0).get("isCalcError") ? 1 :0;
+			finalUpdatedOn = updatedOn;
 			distTcHeaderIds.stream().forEach(tcHeaderId -> {
 				List<Map<String, Object>> headerWise = new ArrayList<Map<String, Object>>();
 				headerWise = finalTcDetails.stream().filter(o -> o.get("timecardHeaderId").equals(tcHeaderId)).collect(Collectors.toList());
@@ -1704,6 +1715,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				result.put("batchId", batch);
 				result.put("batchStatus", batchStatus);
 				result.put("isCalcError", isCalcError);
+				result.put("updatedOn", finalUpdatedOn);
+				result.put("updatedBy", updatedBy);
 				result.put("timecards", timecards);
 
 				try {
