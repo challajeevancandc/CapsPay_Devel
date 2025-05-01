@@ -1859,8 +1859,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				String uniqueFilename = ReportUtil.getUniqueFilename(inputFilename);
 				ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
-				if (clientDiskReport.isDiskExport() == true || clientDiskReport.getReportCode().startsWith("TJ_COST_CODE_EXPORT")) {
-					uniqueFilename = invoiceNumber.toString();
+				if (clientDiskReport != null && (clientDiskReport.isDiskExport() == true || clientDiskReport.getReportCode().startsWith("TJ_COST_CODE_EXPORT"))) {
+					if (invoiceNumber != null && invoiceNumber > 0) {
+						uniqueFilename = invoiceNumber.toString();
+					} else {
+						uniqueFilename = job.getInvoiceList();
+						invoiceNumber = Long.parseLong(uniqueFilename);
+					}
 					if(clientDiskReport.getReportCode().contains("TELEMAX") && uniqueFilename != null && uniqueFilename.length() > 6) {
 						uniqueFilename = "A"+uniqueFilename.substring(uniqueFilename.length()-6);
 						logger.info("Unique file name for TELEMAX : "+uniqueFilename);
