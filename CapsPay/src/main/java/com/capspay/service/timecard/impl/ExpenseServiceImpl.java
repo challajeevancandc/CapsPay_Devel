@@ -3,6 +3,8 @@ package com.capspay.service.timecard.impl;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -179,16 +181,24 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (expense.getRentalDays()!=null && !expense.getRentalDays().isEmpty() && CommonUtil.nullCheck(expense.getDeleted()) == 0) {
 				List<String> dates = Arrays.asList(expense.getRentalDays().split(","));
 				List<String> formattedDates = new ArrayList<>();
-				SimpleDateFormat inputFormat = new SimpleDateFormat("MM/dd/yy");
-				SimpleDateFormat outputFormat = new SimpleDateFormat("yyyy-MM-dd");
-				for (String date : dates) {
-					if (!CommonUtil.nullCheck(date).isEmpty()) {
-						try {
-							String formattedDate = outputFormat.format(inputFormat.parse(date.trim()));
-							formattedDates.add(formattedDate);
-						} catch (Exception e) {
-							commonDao.saveAPILog("saveOrUpdateExpense", "Parsing rental dates", "Error in parsing date: "+date +ExceptionUtils.getStackTrace(e), CommonUtil.nullCheck(expense.getUpdateUser()).toString());
-							throw e;
+				DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+				// List of possible input formats
+				DateTimeFormatter[] inputFormats = new DateTimeFormatter[] {
+						DateTimeFormatter.ofPattern("MM/dd/yy"),
+						DateTimeFormatter.ofPattern("MM/dd/yyyy"),
+						DateTimeFormatter.ofPattern("yyyy-MM-dd"),
+						DateTimeFormatter.ofPattern("dd-MM-yyyy")
+				};
+				for (String dateStr : dates) {
+					if (!CommonUtil.nullCheck(dateStr).isEmpty()) {
+						for (DateTimeFormatter inputFormatter : inputFormats) {
+							try {
+								LocalDate date = LocalDate.parse(dateStr.trim(), inputFormatter);
+								formattedDates.add(date.format(outputFormatter));
+								break;
+							} catch (Exception ignored) {
+								// Try next format
+							}
 						}
 					}
 				}
