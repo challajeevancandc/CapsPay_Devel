@@ -121,9 +121,7 @@ public class BatchDto implements Serializable {
 	private String workSheetName;
 	private String checkPrintDate;
 	private String email;
-	private String batchErrors;
-	private String batchWarning;
-	private String batchNotes;
+	private String fileReferenceId;
 
 	public Long getBatchId() {
 		return batchId;
@@ -925,27 +923,11 @@ public class BatchDto implements Serializable {
 		this.email = email;
 	}
 
-	public String getBatchErrors() {
-		return batchErrors;
+	public String getFileReferenceId() {
+		return fileReferenceId;
 	}
 
-	public void setBatchErrors(String batchErrors) {
-		this.batchErrors = batchErrors;
-	}
-
-	public String getBatchWarning() {
-		return batchWarning;
-	}
-
-	public void setBatchWarning(String batchWarning) {
-		this.batchWarning = batchWarning;
-	}
-
-	public String getBatchNotes() {
-		return batchNotes;
-	}
-
-	public void setBatchNotes(String batchNotes) {
-		this.batchNotes = batchNotes;
+	public void setFileReferenceId(String fileReferenceId) {
+		this.fileReferenceId = fileReferenceId;
 	}
 }
