@@ -2,13 +2,13 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Client Batch Entry Audit Alternate Id" pageWidth="792" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="b18924f0-c6cd-4ea7-a73f-c1ad2b5e0a2a">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="1.818181818181823"/>
+	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
-	<parameter name="pClient_from" class="java.lang.String">
+	<parameter name="pClient_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Client Code]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -18,11 +18,11 @@
 	<parameter name="pCPJob_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoiceGroup_from" class="java.lang.String">
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoiceGroup_to" class="java.lang.String">
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -34,11 +34,11 @@
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_from" class="java.lang.String">
+	<parameter name="pBatch_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_to" class="java.lang.String">
+	<parameter name="pBatch_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -370,6 +370,10 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		<variableExpression><![CDATA[$F{tx_type}.compareTo(2) == 0 ? Integer.valueOf($V{dedlineIndex}.intValue() + 1) : Integer.valueOf($V{dedlineIndex}.intValue() + 0)]]></variableExpression>
 		<initialValueExpression><![CDATA[]]></initialValueExpression>
 	</variable>
+	<variable name="Chkprnt" class="java.util.Date">
+		<variableExpression><![CDATA[$F{Check_Print_Date}]]></variableExpression>
+		<initialValueExpression><![CDATA[$F{Check_Print_Date}]]></initialValueExpression>
+	</variable>
 	<group name="aggregate_by" isStartNewPage="true" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0 || $F{aggregate_by_header}.compareTo("Batch") == 0 ?
     $F{Proj_Name} + $F{batches}
@@ -600,17 +604,17 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</textElement>
 					<textFieldExpression><![CDATA[$F{pay_date}]]></textFieldExpression>
 				</textField>
-				<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
-					<reportElement uuid="1e30b063-400f-479c-897e-c5f90a79a4a9" x="600" y="13" width="148" height="13">
+				<textField pattern="" isBlankWhenNull="false">
+					<reportElement uuid="1e30b063-400f-479c-897e-c5f90a79a4a9" x="234" y="14" width="490" height="12">
 						<printWhenExpression><![CDATA[$P{peor}== 3 && $F{Batch_Count}==1]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$F{Check_Print_Date}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($V{Chkprnt})+" " + "“Direct deposit usually posted to the employee’s account on the next business day”"]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="0f1d9e1b-1aef-447b-9358-1f9e0ad969db" key="staticText-37" mode="Opaque" x="165" y="13" width="431" height="13" backcolor="#FFFF99">
+					<reportElement uuid="0f1d9e1b-1aef-447b-9358-1f9e0ad969db" key="staticText-37" mode="Opaque" x="165" y="13" width="65" height="13" backcolor="#FFFF99">
 						<printWhenExpression><![CDATA[($P{peor}== 3 && $F{Batch_Count}==1)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
@@ -624,7 +628,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 						<font fontName="Arial" size="7"/>
 						<paragraph rightIndent="2"/>
 					</textElement>
-					<text><![CDATA[“Check Print Date:” <Due Date from Batch> “Direct deposit usually posted to the employee’s account on the next business day”]]></text>
+					<text><![CDATA[Check Print Date:]]></text>
 				</staticText>
 			</band>
 			<band height="14">
