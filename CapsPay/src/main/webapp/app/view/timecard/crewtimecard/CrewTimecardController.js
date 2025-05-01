@@ -1749,7 +1749,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('employeeDetailPanel').show();
 					}
 					me.lookupReference('textIdReference').setValue(crewTimecardDetail.textId);
-					me.updatePayrollSourceColor();
+					me.updatePayrollSourceColor(crewTimecardDetail.timecardPayrollSource);
 					me.isClientProdJobNumSetupExists = crewTimecardDetail.isClientProdJobNumSetupExists;
 
 				}
@@ -1909,7 +1909,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		me.lookupReference('workLocationCombo').focus(false, 10);
 		// load header detail
 		me.loadDependentCombo(crewTimecardData, request);
-		me.updatePayrollSourceColor();
+		me.updatePayrollSourceColor(crewTimecardData.timecardPayrollSource);
 	},
 
 	loadGridJobTitles : function(locationId, unionId, projectEmployeeId) {
@@ -7965,13 +7965,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			Helper.showMessage('No Employee', 'No EOR Employee found with this SSN ' + me.lookupReference('ssnField').getValue() + '.', null, Ext.MessageBox.ERROR);
 		}
 	},
-	updatePayrollSourceColor : function () {
-		var me=this;
-		var payrollSourceField = me.lookupReference('timecardPayrollSource');
-		var value = payrollSourceField.getValue();
 
+	updatePayrollSourceColor : function (timecardPayrollSource) {
+		var me= this;
+		var payrollSourceField = me.lookupReference('timecardPayrollSource');
+		var value = timecardPayrollSource;
 		if (payrollSourceField.inputEl) {
-			if (value != 'CAPS') {
+			if (value != undefined && value != 'CAPS') {
 				payrollSourceField.inputEl.setStyle('color', 'brown');
 			} else {
 				payrollSourceField.inputEl.setStyle('color', 'black');
