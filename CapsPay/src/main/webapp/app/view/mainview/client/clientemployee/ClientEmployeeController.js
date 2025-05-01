@@ -351,5 +351,51 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 				amEmployeeNumber.reset();
 				amEmployeeNumber.setValue('');
 			}
-	}
+	},
+
+	onDeleteBtnClick: function(btn){
+		var me = this;
+		me.currentForm = me.lookupReference('clientEmployeeForm');
+		me.currentGrid = me.lookupReference('clientEmployeeGrid');
+		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		selectedRecord.deleted=1;
+		try {Ext.Msg.show({
+			title : 'Delete Record',
+			message : 'Are you sure you want to delete this row?',
+			buttons : Ext.Msg.YESNO,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					Helper.showProgressWin('Updating, please wait...');
+					me.deleteRecords(selectedRecord);
+				}else{
+					return;
+				}
+			}
+		});
+		} catch (ex) {
+			Ext.MessageBox.hide();
+			Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+		}
+	},
+	deleteRecords :  function(formFieldValues) {
+		var me = this;
+		Ext.Ajax.setTimeout(600000);
+		Ext.Ajax.request({
+			url : 'clientEmployeeController/saveOrUpdateClientEmployee',//service
+			timeout : 600000, // 120 seconds
+			method : 'POST',
+			jsonData : formFieldValues,
+			success : function(response) {
+				Ext.Msg.alert('Success', "Record Deleted Successfully");
+				me.onRefreshBtnClick();
+			},
+			failure : function(response) {
+				Ext.MessageBox.hide();
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
 });
