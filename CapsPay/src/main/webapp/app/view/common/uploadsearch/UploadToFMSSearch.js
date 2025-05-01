@@ -76,11 +76,17 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadToFMSSearch', {
 		autoScroll: true,
 		store: Ext.create('CapsPay.view.common.uploadsearch.FilesUploadedToFMSStore'),
 		columns: [{
+			xtype: 'rownumberer',
+			text: 'S.No',
+			width: 50,
+			align: 'center'
+		},{
 			text: 'File Name',
-			width: 750,
-			dataIndex: 'fileName'
+			width: 700,
+			dataIndex: 'fileName',
+			hidden: false
 		}, {
-			text: 'fileReferenceId',
+			text: 'File Reference Id',
 			width: 350,
 			dataIndex: 'fileReferenceId',
 			hidden: true
