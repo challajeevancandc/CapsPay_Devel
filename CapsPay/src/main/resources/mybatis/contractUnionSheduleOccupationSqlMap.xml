@@ -303,4 +303,7 @@
 		EXEC CapsPay.usp_get_occupation_list_by_client_parent_Id #{searchString}, #{clientParentId}, #{clientId}, #{projectId}
 	</select>
 
+	<select id="getContractUnionScheduleOccupationListByPrams" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC CapsPay.usp_get_contract_union_schedule_occupation_list_by_params #{scheduleOccupationId}, #{projectId}
+	</select>
 </mapper>

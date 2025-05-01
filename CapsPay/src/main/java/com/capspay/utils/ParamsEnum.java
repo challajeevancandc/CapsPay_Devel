@@ -185,4 +185,8 @@ public enum ParamsEnum {
 	public enum ParentClientParams{
 		eorId,searchString, userId, source;
 	}
+
+	public enum GetContractUnionScheduleOccupationListByPrams{
+		scheduleOccupationId, projectId, userId, source;
+	}
 }

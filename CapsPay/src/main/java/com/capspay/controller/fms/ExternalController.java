@@ -193,6 +193,7 @@ import com.capspay.utils.ParamsEnum.GetOccupationListByParams;
 import com.capspay.utils.ParamsEnum.ProjectLocationParams;
 import com.capspay.utils.ParamsEnum.GetOccupationListByClientParentId;
 import com.capspay.utils.ParamsEnum.ParentClientParams;
+import com.capspay.utils.ParamsEnum.GetContractUnionScheduleOccupationListByPrams;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -7086,5 +7087,72 @@ public class ExternalController extends ErrorHandlingController {
             responseParams.put("message", e.getMessage() == null ? "No Clients found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return responseParams;
+    }
+
+    @RequestMapping(value = "/externalController/getContractUnionScheduleOccupationListByPrams", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getContractUnionScheduleOccupationListByPrams(@RequestBody Map<String, Object> contractParams) throws Exception {
+        Map<String, Object> response = new HashMap<String, Object>();
+        List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
+        Map<String, Object> contract = new HashMap<String, Object>();
+        Map<String, Object> union = new HashMap<String, Object>();
+        Map<String, Object> schedule = new HashMap<String, Object>();
+        Map<String, Object> occupation = new HashMap<String, Object>();
+        GetContractUnionScheduleOccupationListByPrams[] valEnums = GetContractUnionScheduleOccupationListByPrams.values();
+        String source = null;
+        Integer scheduleOccupationId = null,
+                userId = null,
+                projectId = null;
+
+        try {
+            validateInputParams(contractParams, valEnums);
+
+            try {
+                scheduleOccupationId = CommonUtil.handleNull(contractParams.get(GetContractUnionScheduleOccupationListByPrams.scheduleOccupationId.toString()), Integer.class);
+                userId = CommonUtil.handleNull(contractParams.get(GetContractUnionScheduleOccupationListByPrams.userId.toString()), Integer.class);
+                projectId = CommonUtil.handleNull(contractParams.get(GetContractUnionScheduleOccupationListByPrams.projectId.toString()), Integer.class);
+                source = CommonUtil.handleNull(contractParams.get(GetContractUnionScheduleOccupationListByPrams.source.toString()), String.class);
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+            if (CommonUtil.nullCheck(scheduleOccupationId) == 0 || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(userId) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            result = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByPrams(scheduleOccupationId, projectId);
+
+            if (result.isEmpty()) {
+                throw new Exception("No detail found for this combination");
+            }
+
+            Map<String, Object> map = result.get(0);
+
+            contract.put("contractId", map.get("contractId"));
+            contract.put("contractName", map.get("contractName"));
+            contract.put("contractDescription", map.get("contractDescription"));
+
+            union.put("contractUnionId", map.get("contractUnionId"));
+            union.put("unionId", map.get("unionId"));
+            union.put("unionDescription", map.get("unionDescription"));
+
+            schedule.put("scheduleId", map.get("scheduleId"));
+            schedule.put("scheduleCode", map.get("scheduleCode"));
+            schedule.put("scheduleDescription", map.get("scheduleDescription"));
+
+            occupation.put("occupationId", map.get("occupationId"));
+            occupation.put("occupationCode", map.get("occupationCode"));
+            occupation.put("occupationDescription", map.get("occupationDescription"));
+
+            response.put("isSuccess", 1);
+            response.put("contract", contract);
+            response.put("union", union);
+            response.put("schedule", schedule);
+            response.put("occupation", occupation);
+            response.put("message", "Detail retrieved successfully ");
+
+        } catch (Exception e) {
+            response.put("isSuccess", 0);
+            response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return response;
     }
 }
