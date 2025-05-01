@@ -99,7 +99,15 @@ BEGIN
                tch.Is_Cfwt_Exempt AS isCfwtExempt,
                tcd.G_Travel_Hours AS travelHours,
                ISNULL(tch.Is_Calc_Error,0) AS isCalcError,
-			   ISNULL(tcd.G_Is_Holiday,0) AS  isHoliday
+			   ISNULL(tcd.G_Is_Holiday,0) AS  isHoliday,
+               tcd.G_Is_On_Prod AS isOnProd,
+			   CONCAT(
+                                  IIF(ISNULL(usr.Last_Name, '') = '',
+                                      '',
+                                      IIF(ISNULL(usr.First_Name, '') = '', usr.Last_Name, CONCAT(usr.Last_Name, ' , '))),
+                                  ISNULL(usr.First_Name, '')
+                     ) AS updatedBy,
+			  tch.Updated_On AS updatedOn
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.Pa_Batch pb
                 ON pb.Batch_Id = tch.Batch_Id
@@ -151,6 +159,8 @@ BEGIN
             LEFT JOIN CapsPay.Su_Text stxt
                 ON stxt.Parent_Key = tch.Timecard_Header_Id
                    AND stxt.Is_Deleted = 0
+			LEFT OUTER JOIN Capspay.Sys_Security_User usr
+				ON tch.Updated_By = usr.security_user_id
         WHERE tch.Is_Deleted = 0
               AND
               (

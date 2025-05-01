@@ -145,6 +145,44 @@
 		 WHERE rowNumber  = 1
 		 ORDER BY [workStatusData].WorkStatusOrder,[workStatusData].workStatusDescription
     </select>
+
+	<select id="getWorkStatusByProjectIdAndUnionIdAndWorkStatus" parameterType="java.util.Map" resultType="com.capspay.dto.combo.TCWorkStatusComboDto">
+		WITH [workStatusData]
+		AS (
+		SELECT DISTINCT
+		t1.work_status_desc AS workStatusDescription,
+		t1.work_status AS workStatus,
+		t1.work_status_id AS workStatusId,
+		t1.Work_Status_Order AS WorkStatusOrder,
+		t1.Is_Show_Pension_Gross AS isShowPensionGross,
+		t1.Is_Show_Pension_Units AS isShowPensionUnits,
+		t1.Is_Disallow_InOut_Times AS isDisallowInOutTimes,
+		t1.Updated_On AS updatedOn,
+		ROW_NUMBER() OVER (
+		PARTITION BY t1.work_status_desc ORDER BY t1.union_local_id DESC
+		) AS rowNumber
+		FROM capspay.su_work_status t1 WITH (NOLOCK)
+		LEFT JOIN capspay.hg_contract_type ct  WITH (NOLOCK) ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+		LEFT OUTER JOIN capspay.ax_union_local ul  WITH (NOLOCK) on t1.union_local_id = ul.union_local_id AND ul.is_deleted = 0
+		INNER JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.contract_type_id = ct.contract_type_id
+		WHERE t1.is_deleted = 0
+		AND  proj.is_deleted = 0
+		AND proj.project_id = #{projectId}
+		AND (COALESCE(ul.UNION_ID, '0') = #{unionId}
+		OR (COALESCE(ul.UNION_ID, '0') !=  #{unionId} AND COALESCE(ul.UNION_ID, '0') = '0'))
+		AND t1.Work_Status_Desc = #{workStatus}
+		<if test="isInternalUser == 1">
+			AND t1.is_Hide_From_Internal_Users = 0
+		</if>
+		<if test="isInternalUser == 0">
+			AND t1.is_Hide_From_External_Users = 0
+		</if>
+		)
+		SELECT *
+		FROM [workStatusData]
+		WHERE rowNumber  = 1
+		ORDER BY [workStatusData].updatedOn DESC
+	</select>
     
      <select id="getWorkStatusComboListWithNoUnion" parameterType="java.util.Map" resultType="com.capspay.dto.combo.TCWorkStatusComboDto">
 		SELECT DISTINCT
@@ -166,6 +204,30 @@
 		        </if>
 		ORDER BY t1.Work_Status_Desc;
     </select>
+
+	<select id="getWorkStatusWithNoUnionByProjectIdAndWorkStatus" parameterType="java.util.Map" resultType="com.capspay.dto.combo.TCWorkStatusComboDto">
+		SELECT DISTINCT
+		t1.Work_Status_Desc AS workStatusDescription ,
+		t1.Work_Status AS workStatus ,
+		t1.Work_Status_Id AS workStatusId ,
+		ct.Contract_Type
+		FROM    CapsPay.Su_Work_Status t1 WITH (NOLOCK)
+		LEFT JOIN CapsPay.Hg_Contract_Type ct  WITH (NOLOCK) ON t1.Contract_Type_Id = ct.Contract_Type_Id AND ct.Is_Deleted = 0
+		INNER JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.contract_type_id = ct.contract_type_id
+		WHERE   t1.Is_Deleted = 0
+		AND ct.Is_Deleted = 0
+		AND proj.is_deleted = 0
+		AND proj.project_id = #{projectId}
+		AND ISNULL(t1.union_local_id, 0) = 0
+		AND t1.Work_Status_Desc = #{workStatus}
+		<if test="isInternalUser == 1">
+			AND t1.is_Hide_From_Internal_Users = 0
+		</if>
+		<if test="isInternalUser == 0">
+			AND t1.is_Hide_From_External_Users = 0
+		</if>
+		ORDER BY t1.Updated_On DESC;
+	</select>
     
 </mapper>
 

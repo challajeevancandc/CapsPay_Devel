@@ -14,4 +14,6 @@ public interface WorkZoneDao {
 	List<WorkZoneDto> getWorkZoneComboList(String contractType, Integer unionLocalId);
 
 	List<WorkZoneDto> getWorkZoneComboListByUnionId(String contractType, String unionId);
+
+	List<WorkZoneDto> getWorkZoneByProjectIdAndUnionIdAndWorkZone(Integer projectId, String unionId, String workZone);
 }

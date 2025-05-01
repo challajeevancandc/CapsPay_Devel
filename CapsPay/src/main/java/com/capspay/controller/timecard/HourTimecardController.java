@@ -141,7 +141,7 @@ public class HourTimecardController extends ErrorHandlingController {
 			}
 			
 			if (hourTimecardDto.getIsOverride() == 1) {
-				timecardService.deleteTimecards(hourTimecardDto.getUpdateUser(), hourTimecardDto.getTimecardHeaderOverridenFromId().toString(), hourTimecardDto.getIsOverride());
+				timecardService.deleteTimecards(hourTimecardDto.getUpdateUser(), hourTimecardDto.getTimecardHeaderOverridenFromId().toString(), hourTimecardDto.getIsOverride(), ApplicationConstants.EMPTY_SOURCE);
 			}
 			//set latest occupation to Timecard Header on gross delete
 			// #6580 Changes

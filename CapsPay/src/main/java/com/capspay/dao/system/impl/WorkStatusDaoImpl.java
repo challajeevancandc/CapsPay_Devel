@@ -107,6 +107,21 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 		return workStatusComboDtoList;
 	}
 
+	@Override
+	public List<TCWorkStatusComboDto> getWorkStatusByProjectIdAndUnionIdAndWorkStatus(Integer projectId, String unionId, Integer isInternalUser, String workStatus) {
+		logger.info("WorkStatusDaoImpl -> getWorkStatusByUnionIdAndProjectId");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("unionId", unionId);
+		params.put("workStatus", workStatus);
+		params.put("isInternalUser", isInternalUser);
+		List<TCWorkStatusComboDto> workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusByProjectIdAndUnionIdAndWorkStatus", params);
+		if(workStatusComboDtoList == null && !unionId.isEmpty()) {
+			workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusWithNoUnionByProjectIdAndWorkStatus", params);
+		}
+		return workStatusComboDtoList;
+	}
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
