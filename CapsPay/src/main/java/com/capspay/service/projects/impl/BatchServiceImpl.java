@@ -335,6 +335,24 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (batchDto.getArrivalMethodId() == null || batchDto.getArrivalMethodId() == 0) {
 					batchDto.setArrivalMethodId(null);
 				}
+				Integer isExternalUser = userService.isExternalUser(batchDto.getUpdateUser(),batchDto.getClientId(), batchDto.getProjectId());
+				if (isExternalUser == 1) {
+					List<PayrollSourceDto> payrollSourceDtoList = this.getPayrollSourceComboList();
+					if (payrollSourceDtoList != null && !payrollSourceDtoList.isEmpty()) {
+						Integer payrollSourceId = payrollSourceDtoList.stream()
+								.filter(payrollSourceDto -> payrollSourceDto.getPayrollSource().equalsIgnoreCase("CAPS EXTERNAL"))
+								.map(PayrollSourceDto::getPayrollSourceId).findFirst().orElse(null);
+						batchDto.setPayrollSourceId(payrollSourceId);
+					}
+					List<ArrivalMethodDto> arrivalMethodDtoList = this.batchDao.getArrivalMethodComboList();
+					if (arrivalMethodDtoList != null && !arrivalMethodDtoList.isEmpty()) {
+						Integer arrivalMethodId = arrivalMethodDtoList.stream()
+								.filter(arrivalMethodDto -> arrivalMethodDto.getArrivalMethod().equalsIgnoreCase("CAPS EXTERNAL"))
+								.map(ArrivalMethodDto::getArrivalMethodId).findFirst().orElse(null);
+						batchDto.setArrivalMethodId(arrivalMethodId);
+					}
+				}
+
 				BeanUtils.copyProperties(batchDto, batch);
 				
 				if (batch.getBatchId() == null || batch.getBatchId() <= 0) {
