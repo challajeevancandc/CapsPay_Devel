@@ -1129,7 +1129,8 @@ AS
                     t.source,
                     t.isPaySheetPerTimecard,
 					t.tenantId                                                                     AS tenantId,
-					@isCPJNAvailable AS isClientProdJobNumSetupExists 
+					@isCPJNAvailable AS isClientProdJobNumSetupExists,
+                    t.timecardPayrollSource AS timecardPayrollSource 
             FROM
                     #timecard_details               t
                 INNER JOIN
