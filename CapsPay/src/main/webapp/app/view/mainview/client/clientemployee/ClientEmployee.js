@@ -32,9 +32,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 		enablePaging : {
 			storeName : '{clientEmployeeList}'
 		},
-		viewConfig : {
-			enableTextSelection:true
-		},
 		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 50
