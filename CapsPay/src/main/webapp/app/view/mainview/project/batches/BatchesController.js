@@ -864,6 +864,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('txtArrivalDate').enable();
 		me.lookupReference('txtArrivalTime').enable();
 		me.lookupReference('payrollSourceCmb').enable();
+		me.lookupReference('arrivalMethodCmb').enable();
 		if ((Helper.getLoginData() != null) && (Helper.getLoginData().officeId > 0)) {
 			me.lookupReference('processingOfficeCmb').setValue(Helper.getLoginData().officeId);
 			me.lookupReference('officeInvoiceCmb').setValue(Helper.getLoginData().officeId);
