@@ -351,6 +351,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 				amEmployeeNumber.reset();
 				amEmployeeNumber.setValue('');
 			}
+			me.pastedData='';
 	},
 
 	onDeleteBtnClick: function(btn){
