@@ -604,8 +604,9 @@ public class ExternalController extends ErrorHandlingController {
                 Map<Integer, List<EorEmployeeDirectDepositDto>> ddMap = new HashMap<>();
                 empTypeIds.forEach ( id->{
                     List<EorEmployeeDirectDepositDto> ddLst = new ArrayList<>();
-                    mainDDlist.forEach(a->{if(a.getEmployeeTypeId().equals(id)){ ddLst.add(a);}});
+                    mainDDlist.forEach(a->{if(a.getEmployeeTypeId().equals(id)){ ddLst.add(a);
                     ddMap.put(id, ddLst);
+                    }});                   
                 }
                 );
 
