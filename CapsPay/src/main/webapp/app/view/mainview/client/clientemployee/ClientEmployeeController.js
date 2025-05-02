@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		formFieldValues.clientId = clientHeaderCmb.getValue();
 		formFieldValues.userId = Helper.getLoginData().userId;
 		if (me.clientEmployeeValid()) {
-			formFieldValues.sscn = me.encryptData(me.originalSsn);
+			formFieldValues.sscn = me.encryptData(me.pastedData!=null && me.pastedData.length==9?me.pastedData: me.originalSsn);
 			formFieldValues.ssn='';
 			if(formFieldValues.amEmployeeNumber!=null && formFieldValues.amEmployeeNumber!=''){
 				formFieldValues.amEmployeeNumber=me.encryptData(me.originalAmEmployeeNumber);
