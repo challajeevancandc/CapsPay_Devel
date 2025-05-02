@@ -1115,12 +1115,12 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		// Add Other Date field
 		checkboxes.push({
 			xtype: 'datefield',
-			fieldLabel: 'Other Date',
+			fieldLabel: 'Other Weekending Date',
 			reference: 'otherDateField',
 			format: 'Y-m-d',
-			width: 175,
-			labelWidth: 70,
-			margin: '3 0 5 40',
+			width: 230,
+			labelWidth: 130,
+			margin: '3 0 5 30',
 			allowBlank: true,
 			name: 'otherDate',
 			hidden: true,
@@ -1130,18 +1130,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			disabledDates: disabledPatterns,
 			listeners: {
 				change: 'onOtherDateFieldChange'
-				// blur: function (field) {
-				// 	// Custom tooltip on blur, only if invalid
-				// 	if (!field.isValid() && !field.getValue()) {
-				// 		Ext.create('Ext.tip.ToolTip', {
-				// 			target: field.getEl(),
-				// 			html: 'Please a valid Saturday within ±6 months.',
-				// 			autoHide: true,
-				// 			dismissDelay: 4000,
-				// 			anchor: 'top'
-				// 		});
-				// 	}
-				// }
 			}
 		});
 		return checkboxes;
@@ -1159,7 +1147,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			// Clear Other Date field and checkboxes
 			if (otherDateField) {
 				otherDateField.setValue(null);
-				otherDateField.enable();
 			}
 			if (otherDatesFieldSet) {
 				otherDatesFieldSet.removeAll();
@@ -1196,7 +1183,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 
 		if (selectedCount > 0) {
-			otherDateField.disable();
 			quantityField.setValue(selectedCount);
 			quantityField.setReadOnly(true);
 			if (rateField) {
@@ -1204,7 +1190,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				amtField.setValue(total);
 			}
 		} else {
-			otherDateField.enable();
 			quantityField.setValue(null);
 			quantityField.setReadOnly(false);
 			if (rateField) {
@@ -1237,9 +1222,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		var startOfWeek = Ext.Date.parse(me.startOfWeek, 'Y-m-d');
 		var minDate = Ext.Date.add(startOfWeek, Ext.Date.DAY, -180);
 		var maxDate = Ext.Date.add(startOfWeek, Ext.Date.DAY, 180);
-		var tooltipText = 'Please select a Saturday within ±6 months range.';
-		//'❗Please select a Saturday between ' + Ext.Date.format(minDate, 'Y-m-d') + ' and ' + Ext.Date.format(maxDate, 'Y-m-d'),
-
+		var tooltipText;
 		// Invalid date case: not in range or not Saturday
 		if (newDate < minDate || newDate > maxDate || newDate.getDay() !== 6) {
 			// Destroy any existing tooltip before creating new
@@ -1247,6 +1230,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				me.invalidDateTooltip.destroy();
 				me.invalidDateTooltip = null;
 			}
+			tooltipText = 'Please select a Saturday within 6 months range.';
 			// Show tooltip on hover
 			me.invalidDateTooltip = Ext.create('Ext.tip.ToolTip', {
 				target: datefield.getEl(),
@@ -1256,6 +1240,25 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				autoHide: true
 			});
 			return;
+		} else if (startOfWeek) {
+			var isSaturday = newDate.getDay() === 6;
+			var isInSameWeek = newDate >= startOfWeek && newDate <= Ext.Date.add(startOfWeek, Ext.Date.DAY, 6);
+			if (isSaturday && isInSameWeek) {
+				if (me.invalidDateTooltip) {
+					me.invalidDateTooltip.destroy();
+					me.invalidDateTooltip = null;
+				}
+				tooltipText = 'Other weekending date cannot be a Saturday in the current week.';
+				// Show tooltip on hover
+				me.invalidDateTooltip = Ext.create('Ext.tip.ToolTip', {
+					target: datefield.getEl(),
+					html: tooltipText,
+					anchor: 'top',
+					dismissDelay: 5000,
+					autoHide: true
+				});
+				return;
+			}
 		} else {
 			// Valid date: remove any existing tooltip
 			if (me.invalidDateTooltip) {
