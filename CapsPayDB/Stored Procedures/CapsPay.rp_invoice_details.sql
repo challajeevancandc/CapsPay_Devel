@@ -473,11 +473,12 @@ BEGIN
                  AND batch.is_deleted = 0
       GROUP      BY
         batch.invoice_id,
-		sheet.Invoice_Group_Id,
+	    	sheet.Invoice_Group_Id,
         feeType.description,
         isnull(fees.work_state, ''),
         feeType.rate_type,
-        iif(clientfee.rate != 0, isnull(clientfee.rate, feeType.rate), feeType.rate)
+        iif(clientfee.rate != 0, isnull(clientfee.rate, feeType.rate), feeType.rate),
+        feeType.min_person_invoice_amt
 
       INSERT INTO #tmptx
                   (idinvoice,
