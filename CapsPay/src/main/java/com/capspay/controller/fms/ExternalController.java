@@ -205,17 +205,7 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
@@ -7158,5 +7148,59 @@ public class ExternalController extends ErrorHandlingController {
             response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return response;
+    }
+
+    @RequestMapping(value = "/externalController/saveOrUpdateDirectDepositMultipleProfiles", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody
+    String saveOrUpdateDirectDepositMultipleProfiles(@RequestBody ExternalDirectDepositDto externalDirectDepositDto) throws Exception {
+        String methodName = new Throwable().getStackTrace()[0].getMethodName();
+        StringJoiner multiResponse = new StringJoiner(",");
+        String finalResponse = "";
+        List<EorEmployeeDirectDepositDto> mpDDDto = externalDirectDepositDto.getDirectDeposits();
+        Integer updatedUser = mpDDDto.get(0).getUpdateUser();
+        logger.info("ExternalController -> saveOrUpdateEorEmployeeDirectDeposit");
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            logger.info("FMS DDMP Payload   FMS DDMP Payload  FMS DDMP Payload \n" + mapper.writeValueAsString(externalDirectDepositDto));
+            //capture payload into payrollInput
+            PayrollInput payrollInput = new PayrollInput();
+            payrollInput.setPayrollInput(mapper.writeValueAsString(externalDirectDepositDto));
+            payrollInput.setPayrollInputSource(externalDirectDepositDto.getDirectDeposits().get(0).getUserId());
+            payrollInput.setPayrollInputType("DDMP");
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(0);
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updatedUser);
+
+            Set<Integer> empTypeIds = new HashSet<>();
+
+            mpDDDto.forEach(mpDD -> empTypeIds.add(mpDD.getEmployeeTypeId()));
+
+            Map<Integer, List<EorEmployeeDirectDepositDto>> ddMap = new HashMap<>();
+
+            empTypeIds.forEach ( id->{
+                        List<EorEmployeeDirectDepositDto> ddLst = new ArrayList<>();
+                        mpDDDto.forEach(mpDD->{if(mpDD.getEmployeeTypeId().equals(id)){ ddLst.add(mpDD);
+                            ddMap.put(id, ddLst);
+                        }});
+                    }
+            );
+            for (Map.Entry<Integer, List<EorEmployeeDirectDepositDto>> dd : ddMap.entrySet()) {
+                List<EorEmployeeDirectDepositDto> singleEmpTypeDD=dd.getValue();
+                String ssnStr = singleEmpTypeDD.get(0).getSsn();
+                Integer empTypeId = singleEmpTypeDD.get(0).getEmployeeTypeId();
+                ExternalDirectDepositDto extDD=new ExternalDirectDepositDto();
+                String response= "Employee with SSN ( " + ssnStr.replace(ssnStr.substring(0, 5), "XXX-XX-")+") and employeeType ("+empTypeId+") - ";
+                extDD.setIsDirectDepositActive(externalDirectDepositDto.getIsDirectDepositActive());
+                extDD.setDirectDeposits(singleEmpTypeDD);
+                response += saveOrUpdateEorEmployeeDirectDeposit(extDD);
+                multiResponse.add(response);
+            }
+            finalResponse = multiResponse.toString();
+            return finalResponse;
+        }
+        catch(Exception e){
+            commonDao.saveAPILog(methodName,"Exception", "Exception in mpDD : "+ExceptionUtils.getStackTrace(e),updatedUser+"");
+            throw e;
+        }
     }
 }
