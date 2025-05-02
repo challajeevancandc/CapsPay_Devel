@@ -429,5 +429,15 @@
 	  AND (#{searchString} IS NULL OR loc.Loc_Code like  #{searchString} + '%' OR proj_loc.zip like  #{searchString} + '%' )
 	ORDER BY locationCode;
 	</select>
+
+	<select id="isProjectLocationAvaliable" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT 1
+		FROM CapsPay.Cl_Project_Location proj_loc WITH (NOLOCK)
+		JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
+			ON proj.project_Id = proj_loc.project_Id AND proj.Is_Deleted = 0
+		WHERE proj_loc.Is_Deleted = 0
+		  AND proj.Project_Id = #{projectId}
+		  AND proj_loc.Project_Location_Id = #{projectLocationId}
+	</select>
 	
 </mapper>

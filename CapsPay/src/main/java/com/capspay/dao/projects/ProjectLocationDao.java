@@ -50,4 +50,5 @@ public interface ProjectLocationDao {
 
 	List<Map<String,Object>> getProjectLocationsByParams(Integer projectId,String searchString);
 
+	Integer isProjectLocationAvaliable (Integer projectId, Integer projectlocationId);
 }
