@@ -4765,12 +4765,12 @@ public class ExternalController extends ErrorHandlingController {
                 responseParams.put("timecardDetails", null);
             } else {
                 responseParams.put("isSuccess", 1);
-                responseParams.put("message", "Batch details retrieved successfully");
+                responseParams.put("message", "Timecard details retrieved successfully");
                 responseParams.put("timecardDetails", responses);
             }
         } catch (Exception e) {
             responseParams.put("isSuccess", 0);
-            responseParams.put("message", e.getMessage() == null ? "Batch details not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            responseParams.put("message", e.getMessage() == null ? "Timecard details not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
             responseParams.put("timecardDetails", null);
         }
         return responseParams;
