@@ -2528,6 +2528,10 @@ public class ExternalController extends ErrorHandlingController {
                         if (!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
                             throw new Exception(projectCoordinatorValidations);
                         }
+                    }else{
+                        if (CommonUtil.nullCheck(projectLocationDao.isProjectLocationAvaliable(pld.getProjectId(), pld.getProjectLocationId())) == 0) {
+                            throw new Exception("Invalid Project Location");
+                        }
                     }
                     if (CommonUtil.nullCheck(pld.getProjectLocationId()) == 0) {
                         Map<String, String> result = projectLocationDao.getProjectLocationId(pld.getProjectId(), pld.getZip(), pld.getLocationId());

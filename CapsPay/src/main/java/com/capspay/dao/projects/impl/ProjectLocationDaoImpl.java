@@ -200,4 +200,19 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 			params.put("userId",userId);
 			sessionTemplate.update("projectLocationSqlMap.deleteProjectLocationDetails", params);
 		}
+
+	@Override
+	public Integer isProjectLocationAvaliable (Integer projectId, Integer projectlocationId){
+		logger.info("ProjectLocationDaoImpl -> isProjectLocationAvaliable");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("projectLocationId", projectlocationId);
+		Integer isProjectLocationAvaliable;
+		isProjectLocationAvaliable = sessionTemplate.selectOne("projectLocationSqlMap.isProjectLocationAvaliable", params);
+		if(isProjectLocationAvaliable == null) {
+			return 0;
+		} else {
+			return isProjectLocationAvaliable;
+		}
+	}
 }
