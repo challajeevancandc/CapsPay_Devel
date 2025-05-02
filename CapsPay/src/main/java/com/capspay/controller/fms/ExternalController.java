@@ -567,14 +567,12 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDirectDeposit", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     String saveOrUpdateEorEmployeeDirectDeposit(@RequestBody ExternalDirectDepositDto externalDirectDepositDto) throws Exception {
-        logger.info("ExternalController -> saveOrUpdateEorEmployeeDirectDeposit");
+
+        PayrollInput payrollInput = new PayrollInput();
+        List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto = externalDirectDepositDto.getDirectDeposits();
         try {
             ObjectMapper mapper = new ObjectMapper();
-            logger.info("FMS DD Payload   FMS DD Payload  FMS DD Payload \n" + mapper.writeValueAsString(externalDirectDepositDto));
-            List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto = externalDirectDepositDto.getDirectDeposits();
-
             //capture payload into payrollInput
-            PayrollInput payrollInput = new PayrollInput();
             payrollInput.setPayrollInput(mapper.writeValueAsString(externalDirectDepositDto));
             payrollInput.setPayrollInputSource(externalDirectDepositDto.getDirectDeposits().get(0).getUserId());
             payrollInput.setPayrollInputType("DD");
@@ -692,8 +690,14 @@ public class ExternalController extends ErrorHandlingController {
                     errorMessage = "Direct Deposit information updated successfully";
                 }
             }
+            payrollInput.setIsProcessed(1);
+            payrollInput.setPayrollInputSent(errorMessage);
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
             return errorMessage;
         } catch (Exception e) {
+            payrollInput.setIsErrored(1);
+            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
             throw e;
         }
     }
@@ -7158,23 +7162,9 @@ public class ExternalController extends ErrorHandlingController {
         String finalResponse = "";
         List<EorEmployeeDirectDepositDto> mpDDDto = externalDirectDepositDto.getDirectDeposits();
         Integer updatedUser = mpDDDto.get(0).getUpdateUser();
-        logger.info("ExternalController -> saveOrUpdateEorEmployeeDirectDeposit");
         try {
-            ObjectMapper mapper = new ObjectMapper();
-            logger.info("FMS DDMP Payload   FMS DDMP Payload  FMS DDMP Payload \n" + mapper.writeValueAsString(externalDirectDepositDto));
-            //capture payload into payrollInput
-            PayrollInput payrollInput = new PayrollInput();
-            payrollInput.setPayrollInput(mapper.writeValueAsString(externalDirectDepositDto));
-            payrollInput.setPayrollInputSource(externalDirectDepositDto.getDirectDeposits().get(0).getUserId());
-            payrollInput.setPayrollInputType("DDMP");
-            payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(0);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updatedUser);
-
             Set<Integer> empTypeIds = new HashSet<>();
-
             mpDDDto.forEach(mpDD -> empTypeIds.add(mpDD.getEmployeeTypeId()));
-
             Map<Integer, List<EorEmployeeDirectDepositDto>> ddMap = new HashMap<>();
 
             empTypeIds.forEach ( id->{
@@ -7186,13 +7176,11 @@ public class ExternalController extends ErrorHandlingController {
             );
             for (Map.Entry<Integer, List<EorEmployeeDirectDepositDto>> dd : ddMap.entrySet()) {
                 List<EorEmployeeDirectDepositDto> singleEmpTypeDD=dd.getValue();
-                String ssnStr = singleEmpTypeDD.get(0).getSsn();
-                Integer empTypeId = singleEmpTypeDD.get(0).getEmployeeTypeId();
                 ExternalDirectDepositDto extDD=new ExternalDirectDepositDto();
-                String response= "Employee with SSN ( " + ssnStr.replace(ssnStr.substring(0, 5), "XXX-XX-")+") and employeeType ("+empTypeId+") - ";
+                String response= "Employee with SSN (" + singleEmpTypeDD.get(0).getSsn().replace(singleEmpTypeDD.get(0).getSsn().substring(0, 5), "XXX-XX-")+") and employeeType ("+singleEmpTypeDD.get(0).getEmployeeTypeId()+") - ";
                 extDD.setIsDirectDepositActive(externalDirectDepositDto.getIsDirectDepositActive());
                 extDD.setDirectDeposits(singleEmpTypeDD);
-                response += saveOrUpdateEorEmployeeDirectDeposit(extDD);
+                response += this.saveOrUpdateEorEmployeeDirectDeposit(extDD);
                 multiResponse.add(response);
             }
             finalResponse = multiResponse.toString();
