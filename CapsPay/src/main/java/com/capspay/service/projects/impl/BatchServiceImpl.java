@@ -336,7 +336,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batchDto.setArrivalMethodId(null);
 				}
 				Integer isExternalUser = userService.isExternalUser(batchDto.getUpdateUser(),batchDto.getClientId(), batchDto.getProjectId());
-				if (isExternalUser == 1) {
+				if (isExternalUser == 1 && !"CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
 					List<PayrollSourceDto> payrollSourceDtoList = this.getPayrollSourceComboList();
 					if (payrollSourceDtoList != null && !payrollSourceDtoList.isEmpty()) {
 						Integer payrollSourceId = payrollSourceDtoList.stream()
