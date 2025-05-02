@@ -73,8 +73,20 @@ definitions:
       studioS3BucketURL:
         type: string
         description: URL to View and download the original file
+      errors:
+        type: array
+        items:
+          type: string
+        description: Consolidate all the Errors for the Timecard
+      warnings:
+        type: array
+        items:
+          type: string
+        description: Consolidate all the Warnings for the Timecard
       notes:
-        type: string
+        type: array
+        items:
+          type: string
       employeeType:
         type: string
         description: Get the Employee Type based on Employee Id search, If the EE doesn’t exists, default to W2 or Loan Out or NULL
