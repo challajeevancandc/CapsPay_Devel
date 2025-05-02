@@ -1,0 +1,52 @@
+/*
+SELECT sr.Rule_Id,
+       sr.Rule_Name,
+       COUNT(DISTINCT sickzip.zip_from)
+FROM CapsPay.Sick_Time_Accrual_Rule sr
+    JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping sickzip
+        ON sickzip.sick_rule_id = sr.Rule_Id
+           AND sickzip.is_deleted = 0
+WHERE sickzip.State = 'il'
+      AND sr.Is_Deleted = 0
+GROUP BY sr.Rule_Id,
+         sr.Rule_Name;
+
+
+
+SELECT *
+FROM CapsPay.Sick_Time_Accrual_Rule
+WHERE State = 'IL';
+*/
+
+
+INSERT INTO CapsPay.Sick_Time_City_Zip_Code_Mapping
+(
+    State,
+    City,
+    County,
+    zip_from,
+    zip_to,
+    effective_date,
+    is_deleted,
+    updated_on,
+    updated_by,
+    update_count,
+    sick_rule_id
+)
+SELECT sickzip.State,
+       sickzip.City,
+       sickzip.County,
+       sickzip.zip_from,
+       sickzip.zip_to,
+       sickzip.effective_date,
+       0,
+       GETDATE(),
+       53042,
+       0,
+       52
+FROM CapsPay.Sick_Time_Accrual_Rule sr
+    JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping sickzip
+        ON sickzip.sick_rule_id = sr.Rule_Id
+           AND sickzip.is_deleted = 0
+WHERE sr.Rule_Name = 'IL CHICAGO PAID SICK LEAVE'
+      AND sr.Is_Deleted = 0;

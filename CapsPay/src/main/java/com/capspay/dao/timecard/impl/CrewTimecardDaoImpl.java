@@ -353,12 +353,12 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
     @Override
-	public void calculateNonDiscretionaryGross(Long timecardHeaderId,Integer updatedUser) {
+	public void calculateNonDiscretionaryGrossMP(Long timecardHeaderId,Integer updatedUser) {
 		logger.info("CrewTimecardDaoImpl -> calculateNonDiscretionaryGross");
 		Map<String, Object> params  = new HashMap<>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("updatedUser", updatedUser);
-		sessionTemplate.update("crewTimecardSqlMap.calculateNonDiscretionaryGross", params);
+		sessionTemplate.update("crewTimecardSqlMap.calculateNonDiscretionaryGrossMP", params);
 	}
 
 	@Override
@@ -384,13 +384,31 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getIgnorePremiumOt", batchId);
 	}
 
-	public Map<String, Object> getMinCallHours(Integer contractId,Integer unionLocalId,Integer scheduleId,String occCode){
+	public Map<String, Object> getMinCallHours(Integer contractId,Integer unionLocalId,Integer scheduleId,String occCode, String workStartDate) throws Exception {
 		logger.info("CrewTimecardDaoImpl -> getMinCallHours contractId: "+contractId+" unionLocalId: "+unionLocalId+" scheduleId: "+scheduleId+" occCode: "+occCode);
 		Map<String, Object> params = new HashMap<>();
+		List<Map<String, Object>> minCallHoursList = new ArrayList<>();
+		Map<String, Object> minCallHours = new HashMap<>();
 		params.put("contractId", contractId);
 		params.put("unionLocalId", unionLocalId);
 		params.put("scheduleId", scheduleId);
 		params.put("occCode", occCode);
-		return sessionTemplate.selectOne("crewTimecardSqlMap.getMinCallHours", params);
+		params.put("workStartDate", workStartDate);
+		minCallHoursList = sessionTemplate.selectList("crewTimecardSqlMap.getMinCallHours", params);
+		if(minCallHoursList != null && minCallHoursList.size() > 1) {
+			throw new Exception("More than one min call hour setup found.");
+		}else if(minCallHoursList != null && minCallHoursList.size() != 0) {
+			minCallHours = minCallHoursList.get(0);
+		}
+		return minCallHours;
+	}
+
+	@Override
+	public void calculateNonDiscretionaryGrossOT(Long timecardHeaderId,Integer updatedUser) {
+		logger.info("CrewTimecardDaoImpl -> calculateNonDiscretionaryGrossOT timecardHeaderId: "+timecardHeaderId+" updatedUser: "+updatedUser);
+		Map<String, Object> params  = new HashMap<>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("updatedUser", updatedUser);
+		sessionTemplate.update("crewTimecardSqlMap.calculateNonDiscretionaryGrossOT", params);
 	}
 }

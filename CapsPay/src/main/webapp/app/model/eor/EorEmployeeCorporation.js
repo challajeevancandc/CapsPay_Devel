@@ -35,6 +35,12 @@ Ext.define('CapsPay.model.eor.EorEmployeeCorporation', {
 		name : 'zip',
 		type : 'string'
 	}, {
+		name : 'phone1',
+		type : 'string'
+	}, {
+		name : 'phone2',
+		type : 'string'
+	}, {
 		name : 'country',
 		type : 'string'
 	}, {

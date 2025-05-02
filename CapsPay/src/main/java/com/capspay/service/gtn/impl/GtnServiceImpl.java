@@ -12,9 +12,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.utils.CommonUtil;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -105,6 +109,9 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
@@ -266,6 +273,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				
 				batchDao.saveOrUpdateBatch(pb);
 			}
+			batchEventProducerFPSProxy.sendEvent(new BatchEventDto(batchId), ActionType.UPDATE);
 		}
 		logger.info("createInvoiceGroupForConsolidatedBatches - Completed");
 		return batchInfo;
@@ -432,7 +440,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			commonDao.saveAPILog(methodName, "GTN", "createPaySheetsW4StateByInvoiceGroup", updateUser.toString());
 			preInvoiceAuditDao.createPaySheetsW4StateByInvoiceGroup(invoiceGroupId, updateUser, payDate);
 		}catch(Exception e){
-			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+ExceptionUtils.getStackTrace(e), null);
 			
 		}
 		
@@ -618,7 +626,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			commonDao.saveAPILog(methodName, "GTN", "reIssueChecks", updateUser.toString());
 			return gtnCalculationDao.reIssueChecks(invoiceGroupId, payDate, updateUser);
 		}catch(Exception e) {
-			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), updateUser.toString());
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+ExceptionUtils.getStackTrace(e), updateUser.toString());
 			throw e;
 		}
 		

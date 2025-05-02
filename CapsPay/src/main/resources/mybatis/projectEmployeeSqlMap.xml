@@ -5,7 +5,7 @@
 <mapper namespace="projectEmployeeSqlMap">
     
     <select id="getProjectEmployeeList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeDto">
-	    EXEC Capspay.usp_get_proj_employee_list #{projectId}, #{filter}, #{orderCols}, #{startIndex}, #{pageSize};
+	    EXEC Capspay.usp_get_proj_employee_list #{projectId}, #{filter}, #{orderCols}, #{startIndex}, #{pageSize}, #{isShowAllEmployees};
     </select>
     
     <select id="getProjectEmployeeOccupationList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeOccupationDto">

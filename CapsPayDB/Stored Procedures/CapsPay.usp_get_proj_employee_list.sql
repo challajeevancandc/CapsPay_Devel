@@ -10,7 +10,8 @@ CREATE PROCEDURE [CapsPay].[usp_get_proj_employee_list] (
                                                          @P_Filter     VARCHAR(250),
                                                          @P_Order_By   VARCHAR(100),
                                                          @P_Offset     INT,
-                                                         @P_Pagelimit  INT)
+                                                         @P_Pagelimit  INT,
+														 @P_isShowAllEmployees BIT)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -33,6 +34,7 @@ AS
                    WHERE      Proj_emp.project_id = @P_Project_Id
                               AND Occ.is_deleted = 0
                               AND Proj_emp.is_deleted = 0
+							  and (@P_isShowAllEmployees=1 or (@P_isShowAllEmployees=0 and proj_emp.is_active=1))
                    GROUP      BY
                     Occ.project_employee_id),
                Occ(occupation_id, effective_date, occ_code, schedule_occupation_id, pay_rate, rate_units, hourly_pay_rate, hourly_ot_rate, is_pay_premium_ot, ot_premium_based_on, min_call_hrs,
@@ -112,7 +114,8 @@ AS
                    INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
                                                            AND occ.is_deleted = 0
                    WHERE      proj_emp.project_id = @P_Project_Id
-                              AND tch.is_deleted = 0)
+                              AND tch.is_deleted = 0
+							  and (@P_isShowAllEmployees=1 or (@P_isShowAllEmployees=0 and proj_emp.is_active=1)))
           --Results Loading
           SELECT          Proj_emp.project_employee_id AS projectEmployeeId,
                           Cl_emp.last_name AS lastName,
@@ -232,6 +235,7 @@ AS
 		AND corp.Is_Deleted=0
           WHERE           Proj_emp.is_deleted = 0
                           AND Proj_emp.project_id = @P_Project_Id
+						  and (@P_isShowAllEmployees=1 or (@P_isShowAllEmployees=0 and proj_emp.is_active=1))
 
           SELECT TOP 0 *
           INTO   #tmp_results

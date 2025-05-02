@@ -16,6 +16,8 @@ import javax.persistence.PersistenceContext;
 
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.apache.ibatis.reflection.ExceptionUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -233,7 +235,7 @@ public class TimecardDaoImpl implements TimecardDao {
 			return timecardHeader1;
 		}
 		catch(Exception e) {
-			 commonDao.saveAPILog(methodName, "TIMECARD", "Exception Message : "+e.getStackTrace(), timecardHeader.getUpdateUser().toString());
+			 commonDao.saveAPILog(methodName, "TIMECARD", "Exception Message : "+ ExceptionUtils.getStackTrace(e), timecardHeader.getUpdateUser().toString());
 			 throw e;
 		}
 	}
@@ -635,10 +637,9 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
-	public List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId,Integer outputId) {
+	public List<Map<String, Object>> getTimcardDetails( Long timecardHeaderId,Integer outputId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
-		params.put("batchId", batchId);
 		params.put("timecardHeaderId",timecardHeaderId);
 		params.put("outputId",outputId);
 		tcDetails = sessionTemplate.selectList("timecardSqlMap.getTimcardDetails", params);
@@ -663,11 +664,10 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public List<Map<String, Object>> getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId,Integer outputId) {
+	public List<Map<String, Object>> getTimecardDetailsByBatchId(Long timecardHeaderId,Integer outputId) {
 		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("timecardHeaderId",timecardHeaderId);
-		param.put("batchId",batchId);
 		param.put("outputId",outputId);
 		tcDetails = externalRSessionTemplate.selectList("timecardSqlMap.getTimecardDetailsByBatchId", param);
 		return tcDetails;

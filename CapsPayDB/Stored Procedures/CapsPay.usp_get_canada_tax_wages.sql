@@ -99,7 +99,7 @@ BEGIN
           AND ps.Invoice_Group_Id = @P_Invoice_Group_Id
           AND tcg.Is_Taxable = 1
           AND cti.Country = 'CA'
-          AND COALESCE(tcg.Is_Cfwt_Exempt, tch.Is_Cfwt_Exempt, 0) = 0
+          AND COALESCE(IIF(tch.timecard_type_id = 5, tcg.Is_Cfwt_Exempt, null), tch.Is_Cfwt_Exempt, 0) = 0
           AND ISNULL(ps.Employee_Type_Id, 0) != 2;
 
     INSERT INTO #tmp_results

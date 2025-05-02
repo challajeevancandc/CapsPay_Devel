@@ -32,7 +32,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	retainColumns: false,
 	retainTimesForNextTimecard : 0,
 	inputNextTimecard : 0,
-
+	isClientProdJobNumSetupExists : 0,
+	retryCount:0,
+	
 	onCrewTimeCardRender : function(field) {
 		var me = this;
 		if (me.crewTimecardData == null) {
@@ -1741,13 +1743,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var crewTimecardDetail = Ext.decode(operation._response.responseText);
 				if (crewTimecardDetail != undefined) {
 					me.crewTimecardData = crewTimecardDetail;
-					me.loadTimecardWorkLocation(crewTimecardDetail.projectId);
+					//me.loadTimecardWorkLocation(crewTimecardDetail.projectId);
 					// load crew timecard
 					me.loadTimecard(crewTimecardDetail, request);
 					if(crewTimecardDetail.payrollSourceId == 10 && crewTimecardDetail.isCalcError == 1){
 						me.lookupReference('employeeDetailPanel').show();
 					}
 					me.lookupReference('textIdReference').setValue(crewTimecardDetail.textId);
+
+					me.isClientProdJobNumSetupExists = crewTimecardDetail.isClientProdJobNumSetupExists;
+
 				}
 			}
 		});
@@ -1838,6 +1843,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							me.crewTimecardData = crewTimecardData;
 							// load crew timecard
 							me.loadTimecard(crewTimecardData, 'Read');
+							me.isClientProdJobNumSetupExists = crewTimecardData.isClientProdJobNumSetupExists;
 						}
 					}
 				});
@@ -1883,6 +1889,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.crewTimecardData = crewTimecardData;
 						// load crew timecard
 						me.loadTimecard(crewTimecardData, 'Read');
+						me.isClientProdJobNumSetupExists = crewTimecardData.isClientProdJobNumSetupExists;
 					}
 
 				}
@@ -2139,7 +2146,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				//me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
 				me.checkBatchDefaultsForRetainTC();
 			} else {
-				// set default work status as 'HOL' if holidayColumn is checked					
+				// set default work status as 'HOL' if holidayColumn is checked
+				for(var i=0; i<crewTimecardData.timecardDayList.length; i++) {
+					var record = crewTimecardData.timecardDayList[i];
+					if (record.jobTitle==null || record.jobTitle=='') {
+						record.scaleOtRate = '';
+					}
+				}
 				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);					
 			}
 		
@@ -2764,7 +2777,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			}
 			// load header detail
-			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
+			me.loadTimecardHeaderRecord(timecardHeaderRecord);
+			
 			var lastNameTextField = me.lookupReference('lastNameTextField');
 			var firstNameTextField = me.lookupReference('firstNameTextField');
 			if(Helper.isClientUser()){				
@@ -5838,11 +5852,27 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	onReimbursementsBtnClick : function(btn) {
 		var me = this;
+		var timecardDayDataList = [];
+		var workedDates = [];
 		try {
 			var expenseView = null;
 			expenseView = Ext.create('CapsPay.view.timecard.expense.Expense');
 			var expenseViewController = expenseView.getController();
 			expenseViewController.crewTimecardController = me;
+			expenseViewController.isClientProdJobNumSetupExists = me.isClientProdJobNumSetupExists;
+			var timecardDayDataList = me.getStore('timecardDayList');
+			for (var i = 0; i < timecardDayDataList.getCount(); i++ ) {
+				var timecardDayRecord = timecardDayDataList.getAt(i);
+				if ((timecardDayRecord.get('workStatusDescription')  && timecardDayRecord.get('workStatusDescription').length > 0)
+					|| (timecardDayRecord.get('timeOut') != null && timecardDayRecord.get('timeOut') != "" && me.getFloatValue(timecardDayRecord.get('timeOut')) != 0)) {
+					var gridDate =  Ext.Date.parse(timecardDayRecord.get('gridDate'), 'Y-m-d');
+					var workDate = Ext.Date.format(gridDate, 'm/d/y');
+					workedDates.push(workDate);
+				}
+			}
+			expenseViewController.workDates = workedDates;
+			expenseViewController.startOfWeek = me.crewTimecardData.startOfWeek;
+			expenseView.show();
 			expenseViewController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
 			expenseViewController.contractId = me.crewTimecardData.contractId;
 			// expenseViewController.employeeGross = me.crewTimecardData.totalEmployeeGross
@@ -6288,6 +6318,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						Ext.apply(me.crewTimecardData, timecardHeaderData);
 						// load crew timecard
 						me.loadHeaderDetail(me.crewTimecardData, 'Read');
+						me.isClientProdJobNumSetupExists  = crewTimecardData.isClientProdJobNumSetupExists;
 					}
 
 				}
@@ -7931,5 +7962,35 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		} else {
 			Helper.showMessage('No Employee', 'No EOR Employee found with this SSN ' + me.lookupReference('ssnField').getValue() + '.', null, Ext.MessageBox.ERROR);
 		}
+	},
+	onDayJobTitleSelect : function(combo, record) {
+		var me = this
+		var grid = me.lookupReference('crewTimecardGrid').getSelectionModel().getSelection();
+		if (grid.length > 0) {
+			for (var i = 0; i < grid.length; i++) {
+				if (record == null || record == '' || (combo.getSelectedRecord()!=null && grid[i].data.jobTitle != combo.getSelectedRecord().data.jobTitle )) {
+					grid[i].set('scaleOtRate', "");
+				}
+			}
+		}
+	},
+
+	loadTimecardHeaderRecord : function(timecardHeaderRecord) {
+		var me=this;
+		
+		try {
+			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
+		} catch (err) {
+			console.log('Error in loading timecardHeaderPanel' + err.message);
+			me.retryCount = me.retryCount || 0;
+			me.retryCount++;
+ 			if(me.retryCount<5){
+			Ext.defer(me.loadTimecardHeaderRecord, 1000, me, [timecardHeaderRecord]);
+			} else {
+    			console.log("Error, Failed to load timecard header after multiple attempts.");
+    		me.retryCount = 0;
+			}
+		}
 	}
+	
 });	

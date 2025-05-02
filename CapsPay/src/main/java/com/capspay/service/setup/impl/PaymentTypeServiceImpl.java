@@ -3,6 +3,7 @@ package com.capspay.service.setup.impl;
 import java.util.Date;
 import java.util.List;
 
+import java.util.Map;
 import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -138,6 +139,11 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 		
 		return filterParams;
+	}
+
+	public List<Map<String, Object>> getPaymentTypes(String paymentType) throws Exception {
+		logger.info("PaymentTypeServiceImpl -> getPaymentTypes paymentType: " + paymentType);
+		return paymentTypeDao.getPaymentTypes(paymentType);
 	}
 	
 	public void setPaymentTypeDao(PaymentTypeDao paymentTypeDao) {

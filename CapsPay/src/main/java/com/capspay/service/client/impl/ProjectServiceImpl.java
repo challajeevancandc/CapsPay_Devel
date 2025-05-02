@@ -1,5 +1,8 @@
 package com.capspay.service.client.impl;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.ProjectEventProducerFPSProxy;
+import com.capspay.Kafka.service.ProjectLocationEventProducerFPSProxy;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
@@ -18,9 +21,7 @@ import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectLocationResponse;
 import com.capspay.dto.common.ProjectResponse;
 import com.capspay.dto.common.ProjectSettingResponseDto;
-import com.capspay.dto.projects.LocationDto;
-import com.capspay.dto.projects.ProjectLocationDataDto;
-import com.capspay.dto.projects.ProjectLocationDto;
+import com.capspay.dto.projects.*;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.client.Client;
@@ -48,7 +49,6 @@ import com.capspay.upload.studioplus.vo.RemoveMemberToOrgResponse;
 import com.capspay.utils.*;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ibm.icu.util.Calendar;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -69,10 +69,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 @Service(value = "projectService")
@@ -137,6 +137,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 	@Autowired
 	ProjectLocationDao projectLocationDao;
+
+	@Autowired
+	ProjectLocationEventProducerFPSProxy projectLocationEventProducerFPSProxy;
+
+	@Autowired
+	ProjectEventProducerFPSProxy projectEventProducerFPSProxy;
 
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId, Integer isClientUser, String projectName) throws Exception {
@@ -323,6 +329,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if(CommonUtil.nullCheck(projectDto.getTenantId())==0){
 				projectDto.setTenantId(null);
 			}
+			if("".equals(projectDto.getEstimatedWrapDate())){
+				projectDto.setEstimatedWrapDate(null);
+			}
+			if("".equals(projectDto.getStartDate())){
+				projectDto.setStartDate(null);
+			}
 			projectDto.setProjectName(CommonUtil.nullCheck(projectDto.getProjectName()).trim());
 			// Checks for dulpicate projects
 			boolean duplicateProjectName = false;
@@ -487,17 +499,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							projectDto.setProjectLocationId1(projectLocationDto.getProjectLocationId());
 							projectDto.setProjectLocationUpdateCount1(projectLocationDto.getUpdateCount());
 							//ProjectLocation 1 Notification
-							Map<String, Object> input = new HashMap<String, Object>();
-							input.put("Project_location_id", projectLocationDto.getProjectLocationId());
-							input.put("action", update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add");
-							input.put("userId", projectLocationDto.getUpdateUser());
-							CompletableFuture.runAsync(() -> {
-								try {
-									payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-								} catch (Exception e) {
-									logger.error("Notifications exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-								}
-							});
+							String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
+							ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationDto.getProjectLocationId());
+							projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
 						}
 					}
 				}
@@ -535,17 +539,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							projectDto.setProjectLocationId2(projectLocationDto.getProjectLocationId());
 							projectDto.setProjectLocationUpdateCount2(projectLocationDto.getUpdateCount());
 							//ProjectLocation 2 Notification
-							Map<String, Object> input = new HashMap<String, Object>();
-							input.put("Project_location_id", projectLocationDto.getProjectLocationId());
-							input.put("action", update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add");
-							input.put("userId", projectLocationDto.getUpdateUser());
-							CompletableFuture.runAsync(() -> {
-								try {
-									payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-								} catch (Exception e) {
-									logger.error("Notifications exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-								}
-							});
+							String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
+							ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationDto.getProjectLocationId());
+							projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
 						}
 					}
 				}
@@ -584,17 +580,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							projectDto.setProjectLocationId3(projectLocationDto.getProjectLocationId());
 							projectDto.setProjectLocationUpdateCount3(projectLocationDto.getUpdateCount());
 							//ProjectLocation 3 Notification
-							Map<String, Object> input = new HashMap<String, Object>();
-							input.put("Project_location_id", projectLocationDto.getProjectLocationId());
-							input.put("action", update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add");
-							input.put("userId", projectLocationDto.getUpdateUser());
-							CompletableFuture.runAsync(() -> {
-								try {
-									payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-								} catch (Exception e) {
-									logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-								}
-							});
+							String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
+							ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationDto.getProjectLocationId());
+							projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
 						}
 					}
 				}
@@ -633,17 +621,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							projectDto.setProjectLocationId4(projectLocationDto.getProjectLocationId());
 							projectDto.setProjectLocationUpdateCount4(projectLocationDto.getUpdateCount());
 							//ProjectLocation 4 Notification
-							Map<String, Object> input = new HashMap<String, Object>();
-							input.put("Project_location_id", projectLocationDto.getProjectLocationId());
-							input.put("action", update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add");
-							input.put("userId", projectLocationDto.getUpdateUser());
-							CompletableFuture.runAsync(() -> {
-								try {
-									payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-								} catch (Exception e) {
-									logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-								}
-							});
+							String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
+							ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationDto.getProjectLocationId());
+							projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
 						}
 					}
 				}
@@ -1822,46 +1802,31 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			result = mapper.writeValueAsString(responseListVo);
 			throw new Exception(result);
 		}
+		if (!CapsPayOneSource.equalsIgnoreCase(projectDto.getSource())) {
+			if (projectId != null && projectId > 0) {
+				String action = isNewProject == 0 ? "Update" : "Add";
+				ProjectEventDto projectEventDto = new ProjectEventDto(projectId);
+				projectEventProducerFPSProxy.sendEvent(projectEventDto, ActionType.resolve(action));
 
-		if (projectId != null && projectId > 0) {
-			Map<String, Object> input = new HashMap<String, Object>();
-			input.put("project_id", projectId);
-			input.put("action", isNewProject == 0 ? "Update" : "Add");
-			input.put("userId", projectDto.getUpdateUser());
-			input.put("externalReferenceId", tenantId);
-			CompletableFuture.runAsync(() -> {
-				try {
-					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-				} catch (Exception e) {
-					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-				}
-			});
+			}
 		}
 
 		if (responseListVo1 != null && !responseListVo1.isEmpty()) {
-			final List<ProjectLocationResponse> responses = responseListVo1;
-			CompletableFuture.runAsync(() -> {
-				for (ProjectLocationResponse response : responses) {
-					String action = "Add";
-					if (response.getMessage().contains("Updated")) {
-						action = "Update";
-					} else if (response.getMessage().contains("Deleted")) {
-						action = "Delete";
-					}
-					Integer projectLocationId = response.getProjectLocationId();
+            for (ProjectLocationResponse response : responseListVo1) {
+				String action = "Add";
+				if (response.getMessage().contains("Updated")) {
+					action = "Update";
+				} else if (response.getMessage().contains("Deleted")) {
+					action = "Delete";
+				}
+				Integer projectLocationId = response.getProjectLocationId();
+				if (!CapsPayOneSource.equalsIgnoreCase(projectDto.getSource())) {
 					if (projectLocationId != null && projectLocationId > 0) {
-						Map<String, Object> input = new HashMap<String, Object>();
-						input.put("Project_location_id", projectLocationId);
-						input.put("action", action);
-						input.put("userId", projectDto.getUpdateUser());
-						try {
-							payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-						} catch (Exception e) {
-							logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-						}
+						ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationId);
+						projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
 					}
 				}
-			});
+			}
 		}
 
 		result = mapper.writeValueAsString(responseListVo);
@@ -2035,6 +2000,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	@Override
 	public List<Map<String,Object>> getProjectDetailsList() throws Exception {
 		return projectDao.getProjectDetailsList();
+	}
+
+	public List<Map<String, Object>> getAllProjects(Integer clientId,String prodCo,String prodNumber) throws Exception{
+		logger.info("ProjectServiceImpl --> getAllProjects - Entered for client id : "+clientId);
+		return projectDao.getAllProjects(clientId,prodCo,prodNumber);
 	}
 
 }

@@ -54,7 +54,8 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 		try {
 			Map<Integer, UnionDto> unionMap = new LinkedHashMap<>();
 			List<UnionDto> unionDtos = new ArrayList<UnionDto>();
-            if(redisService.isRedisConnected()) {
+           // if(redisService.isRedisConnected()) {
+			if(false){
 				unionMap = redisService.getCachedEntity("unions", UnionDto.class);
 				if (unionMap != null && !unionMap.isEmpty()) {
 					unionDtos = unionMap.values().stream().collect(Collectors.toList());

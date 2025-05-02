@@ -49,4 +49,6 @@ public interface ProjectService {
 	ProjectDto setProjectDefaultValues(ProjectDto projectDto) throws Exception;
 
 	List<Map<String, Object>> getProjectDetailsList() throws Exception;
+
+	List<Map<String, Object>> getAllProjects(Integer clientId,String prodCo,String prodNumber) throws Exception;
 }

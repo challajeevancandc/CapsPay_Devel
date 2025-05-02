@@ -22,6 +22,7 @@ public class PayrollInputCrewTimecardDto {
     private String projectLocationName;
     private Integer hireLocationId;
     private String hireLocationName;
+    private String hireLocationCode;
     private String rateUnit;
     private Integer guaranteeDays = 0;
 
@@ -138,9 +139,6 @@ public class PayrollInputCrewTimecardDto {
         String occCode;
         String occDesc;
 
-        String dayOccDesc;
-        String dayOccCode;
-
         public OccupationDto() {
         }
 
@@ -158,22 +156,6 @@ public class PayrollInputCrewTimecardDto {
 
         public void setOccDesc(String occDesc) {
             this.occDesc = occDesc;
-        }
-
-        public String getDayOccDesc() {
-            return dayOccDesc;
-        }
-
-        public void setDayOccDesc(String dayOccDesc) {
-            this.dayOccDesc = dayOccDesc;
-        }
-
-        public String getDayOccCode() {
-            return dayOccCode;
-        }
-
-        public void setDayOccCode(String dayOccCode) {
-            this.dayOccCode = dayOccCode;
         }
     }
 
@@ -267,7 +249,9 @@ public class PayrollInputCrewTimecardDto {
         private Integer projectLocationId;
         private String projectLocationName;
         private String workStatus;
+        private Integer workStatusId;
         private String workZone;
+        private Integer workZoneId;
         private BigDecimal unPaidTravelHoursTo = BigDecimal.ZERO; // Hotel to Set
         private BigDecimal unPaidTravelHoursFrom = BigDecimal.ZERO; // Set to Hotel
         private BigDecimal travelHours = BigDecimal.ZERO; // Drive Time
@@ -279,6 +263,9 @@ public class PayrollInputCrewTimecardDto {
         private int isApplyWrapPeriod = 0; //Wrap Grace
         private int isWalkingMeal1 = 0; // Walking
         private int isWalkingMeal2 = 0;
+
+        private Integer isHoliday=0;
+        private Integer onProd = 0;
 
         public TimecardDetailsDto() {
         }
@@ -492,12 +479,28 @@ public class PayrollInputCrewTimecardDto {
             this.workStatus = workStatus;
         }
 
+        public Integer getWorkStatusId() {
+            return workStatusId;
+        }
+
+        public void setWorkStatusId(Integer workStatusId) {
+            this.workStatusId = workStatusId;
+        }
+
         public String getWorkZone() {
             return workZone;
         }
 
         public void setWorkZone(String workZone) {
             this.workZone = workZone;
+        }
+
+        public Integer getWorkZoneId() {
+            return workZoneId;
+        }
+
+        public void setWorkZoneId(Integer workZoneId) {
+            this.workZoneId = workZoneId;
         }
 
         public BigDecimal getUnPaidTravelHoursTo() {
@@ -603,6 +606,22 @@ public class PayrollInputCrewTimecardDto {
         public void setIsWalkingMeal2(int isWalkingMeal2) {
             this.isWalkingMeal2 = isWalkingMeal2;
         }
+
+        public Integer getIsHoliday() {
+            return isHoliday;
+        }
+
+        public void setIsHoliday(Integer isHoliday) {
+            this.isHoliday = isHoliday;
+        }
+
+        public Integer getOnProd() {
+            return onProd;
+        }
+
+        public void setOnProd(Integer onProd) {
+            this.onProd = onProd;
+        }
     }
 
 
@@ -617,7 +636,8 @@ public class PayrollInputCrewTimecardDto {
         private BigDecimal expenseQuantity;
         private Integer projectLocationId;
         private String projectLocationName;
-
+        private BigDecimal expenseTotal;
+        private List<String> rentalDays;
         public ReimbursementDto() {
         }
 
@@ -699,6 +719,22 @@ public class PayrollInputCrewTimecardDto {
 
         public void setProjectLocationName(String projectLocationName) {
             this.projectLocationName = projectLocationName;
+        }
+
+        public BigDecimal getExpenseTotal() {
+            return expenseTotal;
+        }
+
+        public void setExpenseTotal(BigDecimal expenseTotal) {
+            this.expenseTotal = expenseTotal;
+        }
+
+        public List<String> getRentalDays() {
+            return rentalDays;
+        }
+
+        public void setRentalDays(List<String> rentalDays) {
+            this.rentalDays = rentalDays;
         }
     }
 
@@ -869,5 +905,13 @@ public class PayrollInputCrewTimecardDto {
 
     public void setHireLocationName(String hireLocationName) {
         this.hireLocationName = hireLocationName;
+    }
+
+    public String getHireLocationCode() {
+        return hireLocationCode;
+    }
+
+    public void setHireLocationCode(String hireLocationCode) {
+        this.hireLocationCode = hireLocationCode;
     }
 }

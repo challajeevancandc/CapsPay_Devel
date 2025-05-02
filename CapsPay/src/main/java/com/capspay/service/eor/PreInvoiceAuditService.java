@@ -65,4 +65,6 @@ public interface PreInvoiceAuditService {
 	InvoiceGroup saveOrUpdateInvoiceGroup(InvoiceGroup invoiceGroup) throws Exception;
 
     List<InvoiceGroupStatusDto> checkForFinalizeAndApprovalStatus(List<PreInvoiceAuditDto> invoiceGroupList);
+
+	List<InvoiceGroupStatusDto> checkForPrintCheckStatus(String invoiceGroupIds) throws Exception;
 }

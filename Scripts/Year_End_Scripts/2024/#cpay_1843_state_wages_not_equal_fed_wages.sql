@@ -602,6 +602,11 @@ INSERT INTO #401ks125
                            AND dt.Is_Deleted = 0
                            AND dt.Description LIKE '%401%'
                            AND dt.Description NOT LIKE '%LOAN%'
+                INNER JOIN
+                    CapsPay.Pr_Deduction_Class    dcla
+                        ON dt.Deduction_Class_Id = dcla.Deduction_Class_Id
+                           AND dcla.Is_Deleted = 0
+                           AND ISNULL(dcla.Symmetry_Tax_Id, 0) > 0
             GROUP BY
                     t.Timecard_Header_Id,
                     t.Pay_Sheet_Id;
@@ -1526,7 +1531,7 @@ AS (   SELECT  DISTINCT
                              END
                             ), 0
                         )
-               ) - ISNULL(s.stagewages, 0) AS amount_calculated_on
+               ) - ISNULL(s.stagewages, 0)                                    AS amount_calculated_on
        FROM
                #employees                    e
            JOIN
@@ -1981,9 +1986,13 @@ SELECT
 FROM
     #employees e
 WHERE
-    stateFedWageMatch = 0
+    (
+        e.fedWageMatch = 0
+        OR e.stateFedWageMatch = 0
+    )
 ORDER BY
     e.Pay_Sheet_Id;
---AND CASE WHEN EXISTS(SELECT 1 FROM #gross g WHERE g.pay_sheet_id=e.pay_sheet_id AND g.is_foreign_work_location=1) THEN 1 ELSE 0 END=0
+
+
 
 

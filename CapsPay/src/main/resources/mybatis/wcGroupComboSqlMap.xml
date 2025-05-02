@@ -45,7 +45,7 @@
 		        t1.update_count AS updateCount,
 		        COALESCE(t1.updated_by, 0) AS updateUser
 		 FROM   capspay.cf_wc_group t1
-		 WHERE  is_deleted = 0
+		 WHERE  is_deleted = 0 and t1.is_active = 1
 		 ORDER BY 
 		 		t1.wc_group;
     </select>

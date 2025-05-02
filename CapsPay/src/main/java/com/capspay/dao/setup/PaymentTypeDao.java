@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.setup.PaymentTypeDto;
 import com.capspay.model.setup.PaymentType;
+import java.util.Map;
 
 public interface PaymentTypeDao {
 
@@ -14,4 +15,6 @@ public interface PaymentTypeDao {
 	PaymentType saveOrUpdatePaymentType(PaymentType paymentType);
 
 	Integer isPaymentTypeInUse(Integer payTypeId);
+
+	List<Map<String,Object>> getPaymentTypes(String paymentType) throws Exception;
 }

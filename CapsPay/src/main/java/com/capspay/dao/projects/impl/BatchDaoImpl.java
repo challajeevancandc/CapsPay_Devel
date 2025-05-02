@@ -74,6 +74,11 @@ public class BatchDaoImpl implements BatchDao {
 	CommonDao commonDao;
 
 	@Override
+	public Batch findById(Long id) {
+		return sessionTemplate.selectOne("batchSqlMap.getById", id);
+	}
+
+	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) {
 		logger.info("BatchDaoImpl -> getBatchHeaderComboList");
 		List<BatchHeaderComboDto> batchHeaderComboDtoList = new ArrayList<BatchHeaderComboDto>();
@@ -494,10 +499,9 @@ public class BatchDaoImpl implements BatchDao {
 	}
 
 	@Override
-	public List<Map<String, Object>> getBatchDetailsByBatchId(Long batchId,Long projectId, int outputId) {
+	public List<Map<String, Object>> getBatchDetailsByBatchId(Long batchId, int outputId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
-		params.put("projectId", projectId);
 		params.put("outputId",	outputId);
 		return externalRSessionTemplate.selectList("batchSqlMap.getBatchDetailsByBatchId", params);
 	

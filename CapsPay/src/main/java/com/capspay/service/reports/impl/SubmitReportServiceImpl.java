@@ -46,6 +46,8 @@ import javax.naming.InitialContext;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 
+import com.capspay.model.client.Client;
+import com.capspay.model.client.Project;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
@@ -280,9 +282,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			while (true) {
 				ReportComboDto clientDiskReport = null;
 				ReportComboDto childReport = (ReportComboDto) this.submitReportDao.getChildReportById(reportId);
+				String invoiceNumber = parameters.get("pInvoice_from");
 				if (childReport != null) {
 					if (childReport.getIsGenericDiskExport() == 1) {
-						String invoiceNumber = parameters.get("pInvoice_from");
 						String eorId = parameters.get("peor");
 						if (invoiceNumber != null) {
 							clientDiskReport = this.submitReportDao.getClientDiskReport(invoiceNumber, eorId);
@@ -295,8 +297,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						reports.add(clientDiskReport);
 						reportId = clientDiskReport.getReportId();
 					} else {
-						childReport.setChild(true);
-						reports.add(childReport);
+						if(!"Cost code Export Luancher".equalsIgnoreCase(childReport.getReportName()) && !"".equalsIgnoreCase(CommonUtil.nullCheck(invoiceNumber)) && !"TJ_COST_CODE_EXPORT_LAUNCHER".equalsIgnoreCase(childReport.getReportCode())) {
+							childReport.setChild(true);
+							reports.add(childReport);
+
+						}
 						reportId = childReport.getReportId();
 					}
 				} else {
@@ -1806,7 +1811,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public File displayReport(String reportName, Integer userId,Long invoiceNumber ,String requestFrom,Long eorId,HttpServletResponse response,String rptExt) {
+	public File displayReport(String reportName, Integer userId,Long invoiceNumber ,String requestFrom,Long eorId,HttpServletResponse response,String rptExt, PrintJobDto job,boolean fromPayroll) {
 		logger.info("SubmitReportServiceImpl -> displayReport" + reportName);
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
@@ -1838,10 +1843,47 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
 				}
 			} else {
+				Integer reportGroupId = null;
+				String clientDiskFromat = null;
+				List<Integer> reportGroupIdList = gtnCalculationService.getReportGroupByInvoiceGroupId(job.getInvoiceGroupId());
+				if (reportGroupIdList != null && !reportGroupIdList.isEmpty()) {
+					if (reportGroupIdList.size() == 1) {
+						reportGroupId = reportGroupIdList.get(0);
+					}
+				}
+				List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(job.getProjectId(), reportGroupId);
+				for (ReportGroupAutomationDetailDto report : automationDetail) {
+					if (StringUtils.isNotBlank(report.getDiskFormat())) {
+						clientDiskFromat = report.getDiskFormat();
+					}
+				}
+				String uniqueFilename = ReportUtil.getUniqueFilename(inputFilename);
+				ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
+				if (clientDiskReport != null && (clientDiskReport.isDiskExport() == true || clientDiskReport.getReportCode().startsWith("TJ_COST_CODE_EXPORT"))) {
+					if (invoiceNumber != null && invoiceNumber > 0) {
+						uniqueFilename = invoiceNumber.toString();
+					} else {
+						uniqueFilename = job.getInvoiceList();
+						invoiceNumber = Long.parseLong(uniqueFilename);
+					}
+					if(clientDiskReport.getReportCode().contains("TELEMAX") && uniqueFilename != null && uniqueFilename.length() > 6) {
+						uniqueFilename = "A"+uniqueFilename.substring(uniqueFilename.length()-6);
+						logger.info("Unique file name for TELEMAX : "+uniqueFilename);
+					}
+				}
 				String contentDisposition = "attachment";
 				if (requestFrom != null && "btnExportPayrollUploads".equalsIgnoreCase(requestFrom)) {
-					resultFile = new File(environment.getProperty("MOUNT_PATH")+ (eorId!=null && eorId.compareTo(1l)==0? "caps":"pai") +"/CLIENTDISK", invoiceNumber+"."+rptExt);
-					auditRow.setFileExt(rptExt);
+					if (fromPayroll) {
+						if (clientDiskReport.getReportCode().contains("TELEMAX")) {
+							resultFile = new File(environment.getProperty("MOUNT_PATH") + (eorId != null && eorId.compareTo(1l) == 0 ? "caps" : "pai") + "/CLIENTDISK", uniqueFilename + "." + rptExt);
+						} else {
+							resultFile = new File(environment.getProperty("MOUNT_PATH") + (eorId != null && eorId.compareTo(1l) == 0 ? "caps" : "pai") + "/CLIENTDISK", invoiceNumber + "." + rptExt);
+							auditRow.setFileExt(rptExt);
+						}
+					} else {
+						resultFile = new File(environment.getProperty("MOUNT_PATH") + (eorId != null && eorId.compareTo(1l) == 0 ? "caps" : "pai") + "/CLIENTDISK", invoiceNumber + "." + rptExt);
+						auditRow.setFileExt(rptExt);
+					}
 				}else{
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), inputFilename+ ".pdf");
 				}
@@ -1861,13 +1903,17 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 					response.setHeader("Content-Disposition", contentDisposition + "; filename=\"" + auditRow.getFileName() + ApplicationConstants.STR_PERIOD + fileExt + "\"");
 				} else {
-					// File not found
-					response.setContentType("application/text");
-					response.setHeader("Content-Disposition", "inline; filename=\"error.pdf\"");
-					resultFile=new File("InvalidFile");
-					ReportEvent reportError = new ReportEvent("'" + inputFilename + "' Invalid FileName/Path", new DateTime(), new DateTime());
-					reportEvents.add(reportError);
-						}
+					if (fromPayroll) {
+						this.uploadFiletoClientdisk(job);
+					} else {
+						// File not found
+						response.setContentType("application/text");
+						response.setHeader("Content-Disposition", "inline; filename=\"error.pdf\"");
+						resultFile = new File("InvalidFile");
+						ReportEvent reportError = new ReportEvent("'" + inputFilename + "' Invalid FileName/Path", new DateTime(), new DateTime());
+						reportEvents.add(reportError);
+					}
+				}
 			}
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -2593,25 +2639,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						try {
 							// Client disk export 
 							if (StringUtils.isNotBlank(clientDiskFromat) && invoiceGroup.getIsFinalized() == 1 && invoiceGroup.getIsCheckNumbersAssigned() == 1) {
-								List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(invoiceGroup.getInvoiceGroupId());
-								ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
-								if(clientDiskReport != null){
-									commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report with Format : "+clientDiskReport.getReportFormats() , clientDiskReport.getUserId());
-									File eorExportDir = new File(exportDirectory);
-									File baseDir;
-									baseDir = new File(eorExportDir,clientDiskReport.getExportDirectory());
-									clientDiskReport.setDiskExport(true);
-									for (String invoiceNumber : invoiceList) {
-										parameters.put("pInvoice_from", invoiceNumber);
-										parameters.put("pInvoice_to", invoiceNumber);
-										parameters.put("reportFormat", clientDiskReport.getReportFormats());
-										parameters.put("pRptFmt", clientDiskReport.getReportFormats());
-										commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Entered into buildStoredProcedureReport : "+invoiceGroupId , preInvoiceAudit.getUserId());
-										buildStoredProcedureReport(parameters, clientDiskReport, baseDir, exportDirectory, true);
-									}
-								}else{
-									commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report not found for Client Disk Fromat : "+clientDiskFromat,preInvoiceAudit.getUserId());
-								}
+								this.buildExportClientDiskReport(invoiceGroup.getInvoiceGroupId(), clientDiskFromat,invoiceGroup.getEorId().longValue(),  preInvoiceAudit.getUserId());
 							}
 						} catch (Exception e) {
 							commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Exception Occurred : "+"for this invoice group Id"+invoiceGroupId +ExceptionUtils.getStackTrace(e), preInvoiceAudit.getUserId());
@@ -2629,7 +2657,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		return preInvoiceAudit;
 	}
-	
+
+
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
 	public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {
@@ -3705,7 +3734,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 
 			if (map != null && !map.isEmpty()) {
-				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), job.getInvoiceNumber(), job.getRequestFrom(), job.getEorId(), response, rptExt);
+				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), job.getInvoiceNumber(), job.getRequestFrom(), job.getEorId(), response, rptExt, job, true);
 				if("InvalidFile".equals(reportFile.getName())){
 					invalidInvoices.add(job.getInvoiceNumber());
 					continue;
@@ -3759,7 +3788,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						} else {
 
 							if ("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
-								File file=new File(dir.getCanonicalPath() + File.separator + invoice + "."+rptExt);
+                                File file = null;
+                                if (reportFile.getName().contains("A")) {
+                                    String fileName = reportFile.getName();
+                                    String nameWithoutExtension  =  fileName.contains(".")
+                                            ? fileName.substring(0, fileName.lastIndexOf('.'))
+                                            : fileName;
+                                     file = new File(dir.getCanonicalPath() + File.separator + nameWithoutExtension + "." + rptExt);
+                                } else {
+                                     file = new File(dir.getCanonicalPath() + File.separator + invoice + "." + rptExt);
+                                }
 								if(reportFile.exists()){
 									Files.copy(reportFile.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
 								}else{
@@ -3820,8 +3858,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 
 			if (map != null && !map.isEmpty()) {
-
-				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), job.getInvoiceNumber(), job.getRequestFrom(), job.getEorId(), response, rptExt);
+				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), job.getInvoiceNumber(), job.getRequestFrom(), job.getEorId(), response, rptExt, job, true);
 				if("InvalidFile".equals(reportFile.getName())){
 					invalidInvoices.add(job.getInvoiceNumber());
 					continue;
@@ -3840,7 +3877,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						clientBatchEntryAuditReportFile = new File(clientBatchEntry);
 						batchAuditReportFile = new File(batchAudit);
 					}
-
 				}
 
 				logger.info("Report file name :::::::::::   " + reportFile.getName());
@@ -3855,7 +3891,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						message.append("\n\t ").append(attachementDto.getFileName());
 					} else {
 						if ("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
-							attachementDto.setFileName(invoiceList.get(0) + "."+rptExt);
+                            if (reportFile.getName().contains("A")) {
+                                String fileName = reportFile.getName();
+                                String nameWithoutExtension  =  fileName.contains(".")
+                                        ? fileName.substring(0, fileName.lastIndexOf('.'))
+                                        : fileName;
+                                attachementDto.setFileName(nameWithoutExtension + "." + rptExt);
+                            } else {
+                                attachementDto.setFileName(invoiceList.get(0) + "." + rptExt);
+                            }
 						} else {
 							attachementDto.setFileName(invoiceList.get(0) + ".pdf");
 						}
@@ -3890,6 +3934,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			throw new Exception("The report for the following invoices is not available in the ClientDisk folder Please regenerate:\n " +invalidInvoices.stream().map(String::valueOf).collect(Collectors.joining("\n")));
 		}
 	}
+
 	
 	Map<String,String> buildSagXmlFile(Map<String, String> paramsCopy, ReportComboDto report, File baseDir, String eorExportDir, boolean useOutPath) throws Exception {
 		logger.info("SubmitReportServiceImpl -> buildSagXmlFile");
@@ -4180,9 +4225,36 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				if (printJobDto.getRequestFrom() != null && "btnExportPayrollUploads".equalsIgnoreCase(printJobDto.getRequestFrom())) {
 					String rptExt = "";
 					rptExt = isDiskFormatAvailable(printJobDto.getClientId(),printJobDto.getProjectId());
-					resultFile = new File(environment.getProperty("MOUNT_PATH") + (printJobDto.getEorId() ==1? "caps":"pai")+"/CLIENTDISK", printJobDto.getInvoiceNumber() + "."+rptExt);
-					if(!resultFile.exists()){
-						invalidInvoices.add(printJobDto.getInvoiceNumber());
+					Integer reportGroupId = null;
+					String clientDiskFromat = null;
+					List<Integer> reportGroupIdList = gtnCalculationService.getReportGroupByInvoiceGroupId(printJobDto.getInvoiceGroupId());
+					if (reportGroupIdList != null && !reportGroupIdList.isEmpty()) {
+						if (reportGroupIdList.size() == 1) {
+							reportGroupId = reportGroupIdList.get(0);
+						}
+					}
+					List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(printJobDto.getProjectId(), reportGroupId);
+					for (ReportGroupAutomationDetailDto report : automationDetail) {
+						if (StringUtils.isNotBlank(report.getDiskFormat())) {
+							clientDiskFromat = report.getDiskFormat();
+						}
+					}
+					String uniqueFilename = ReportUtil.getUniqueFilename(reportName);
+					ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
+					if (clientDiskReport.isDiskExport() == true || clientDiskReport.getReportCode().startsWith("TJ_COST_CODE_EXPORT")) {
+						uniqueFilename = printJobDto.getInvoiceNumber().toString();
+						if(clientDiskReport.getReportCode().contains("TELEMAX") && uniqueFilename != null && uniqueFilename.length() > 6) {
+							uniqueFilename = "A"+uniqueFilename.substring(uniqueFilename.length()-6);
+							logger.info("Unique file name for TELEMAX : "+uniqueFilename);
+						}
+					}
+					if (clientDiskReport.getReportCode().contains("TELEMAX")) {
+						resultFile = new File(environment.getProperty("MOUNT_PATH") + (printJobDto.getEorId() == 1 ? "caps" : "pai") + "/CLIENTDISK", uniqueFilename + "." + rptExt);
+					} else {
+						resultFile = new File(environment.getProperty("MOUNT_PATH") + (printJobDto.getEorId() == 1 ? "caps" : "pai") + "/CLIENTDISK", printJobDto.getInvoiceNumber() + "." + rptExt);
+					}
+					if(!resultFile.exists()) {
+						this.uploadFiletoClientdisk(printJobDto);
 					}
 				} else {
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportName + ".pdf");
@@ -4373,7 +4445,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return submitReportDao.getCheckNumbersBasedOnParams(sscn,startDate,endDate);
 	}
 
-	public String  isDiskFormatAvailable(final Integer clientId,final Integer projectId){
+	public String  isDiskFormatAvailable(final Integer clientId,final Integer projectId) throws Exception {
 		 Map<String, Object> result = new HashMap<>();
 		 String fileExt = "";
 				 result=submitReportDao.isDiskFormatAvailable(clientId,projectId);
@@ -4388,5 +4460,57 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			 fileExt = result.get("rptFormat").toString();
 		 }
 		return fileExt;
+	}
+
+	void uploadFiletoClientdisk(PrintJobDto job) throws Exception {
+		Integer reportGroupId = null;
+		String clientDiskFromat= null;
+		PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
+		preInvoiceAudit.setUserId(job.getUserId()+"");
+		List<Integer> reportGroupIdList = gtnCalculationService.getReportGroupByInvoiceGroupId(job.getInvoiceGroupId());
+		if (reportGroupIdList != null && !reportGroupIdList.isEmpty()) {
+			if (reportGroupIdList.size() == 1) {
+				reportGroupId = reportGroupIdList.get(0);
+			}
+		}
+		List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(job.getProjectId(), reportGroupId);
+		for (ReportGroupAutomationDetailDto report : automationDetail) {
+			if (StringUtils.isNotBlank(report.getDiskFormat())) {
+				clientDiskFromat = report.getDiskFormat();
+			}
+		}
+		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(job.getInvoiceGroupId());
+		this.buildExportClientDiskReport(invoiceGroup.getInvoiceGroupId(), clientDiskFromat, job.getEorId(), job.getUserId()+"");
+	}
+
+	@Override
+	public void buildExportClientDiskReport(Long invoiceGroupId, String clientDiskFromat, Long eorId,String userId) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(invoiceGroupId);
+		Map<String, String> parameters = new HashMap<String, String>();
+		String exportDirectory = null;
+		ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
+		if (clientDiskReport != null) {
+			commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report with Format : "+clientDiskReport.getReportFormats() , clientDiskReport.getUserId());
+			exportDirectory = eorDao.getExportDirectoryForEor(Math.toIntExact(eorId));
+			File eorExportDir = new File(exportDirectory);
+			File baseDir;
+			baseDir = new File(eorExportDir,clientDiskReport.getExportDirectory());
+			clientDiskReport.setDiskExport(true);
+			for (String invoiceNumber : invoiceList) {
+				parameters.put("pInvoice_from", invoiceNumber);
+				parameters.put("pInvoiceGroup_from", invoiceNumber);
+				parameters.put("peor", eorId + EMPTY_STRING);
+				parameters.put("pInvoice_to", invoiceNumber);
+				parameters.put("reportFormat", clientDiskReport.getReportFormats());
+				parameters.put("userViewable" , "0");
+				parameters.put("pRptFmt", clientDiskReport.getReportFormats());
+				parameters.put("fileExt", "pdf");
+				commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Entered into buildStoredProcedureReport : "+invoiceGroupId , userId);
+				buildStoredProcedureReport(parameters, clientDiskReport, baseDir, exportDirectory, true);
+			}
+		} else {
+			commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report not found for Client Disk Fromat : "+clientDiskFromat, userId);
+		}
 	}
 }

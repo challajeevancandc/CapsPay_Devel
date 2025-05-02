@@ -34,6 +34,16 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
 		name : 'updateCount'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'Estimated Wrap Date',
+		hidden : true,
+		name : 'estimatedWrapDate'
+	},{
+		xtype : 'customtextfield',
+		fieldLabel : 'Start Date',
+		hidden : true,
+		name : 'startDate'
 	},
 	/* end */
 	{
@@ -65,8 +75,18 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			vtype : 'jobNumber',
 			reference : 'txtJobNumber',
 			name : 'jobNumber'
-		}]
 		},{
+			fieldLabel: 'Created by:',
+			xtype : 'displayfield',
+			labelWidth : 80,
+			maxWidth : 30,
+			width : '10%',
+			margin : '0 0 0 10',
+			vertical: true,
+			name : 'source',
+			reference : 'source'
+		}]
+	},{
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		maxWidth : '100%',
@@ -1254,11 +1274,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				xtype : 'displayfield',
 				name : 'tenantId',
 				reference : 'tenantId',
-				hidden : true
-			}, {
-				xtype : 'displayfield',
-				name : 'source',
-				reference : 'source',
 				hidden : true
 			}]
 		}]

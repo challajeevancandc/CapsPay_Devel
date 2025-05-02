@@ -1,5 +1,8 @@
 package com.capspay.controller.gtn;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
@@ -27,7 +30,6 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -38,6 +40,7 @@ import javax.servlet.http.HttpSession;
 
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.poi.util.IOUtils;
@@ -174,6 +177,9 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 	
 	
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -186,7 +192,7 @@ public class GtnController  extends ErrorHandlingController {
 		//Delete invoiceGroupDetails Total
 		gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getUpdateUser());
 
-		/*List<PreInvoiceAuditDto> invoiceGroupList = new ArrayList<>();
+		List<PreInvoiceAuditDto> invoiceGroupList = new ArrayList<>();
 		invoiceGroupList.add(invoiceGroupDto);
 		List<InvoiceGroupStatusDto> invoiceStatuses = preInvoiceAuditService.checkForFinalizeAndApprovalStatus(invoiceGroupList);
 		List<InvoiceGroupStatusDto> savedInvoiceGroups =
@@ -195,7 +201,7 @@ public class GtnController  extends ErrorHandlingController {
 						.collect(Collectors.toList());
 		if (!savedInvoiceGroups.isEmpty()) {
 			throw new Exception("The Invoice GroupId "+ savedInvoiceGroups.get(0).getInvoiceGroupId() +" is Already Finalized. Please select another Invoice Group.");
-		}*/
+		}
 
 		if (queueStatus != null && queueStatus.equals("true")) {
 				invoiceGroupDto.setStatus("QUEUE");
@@ -454,7 +460,8 @@ public class GtnController  extends ErrorHandlingController {
 		if(reportName != null && !reportName.isEmpty()) {
 			 report = submitReportService.displayReportNew(null, userId, reportName, response);
 		} else {
-			 report = submitReportService.displayReport(null, userId,null,null,null, response, EMPTY_STRING);
+			 PrintJobDto printJobDto = new PrintJobDto();
+			 report = submitReportService.displayReport(null, userId,null,null,null, response, EMPTY_STRING, printJobDto, false);
 		}
 		if(report.getName().contains("InvalidFile")) {
 			throw new Exception("Invalid Report Name");
@@ -476,9 +483,10 @@ public class GtnController  extends ErrorHandlingController {
 		List<PrintJobDto> printJobs2=new ArrayList<PrintJobDto>();
 		List<Integer> checksPrintedInvoiceGroupList =new ArrayList<>();
 		try {
-			for (PrintJobDto prntJbdto : printJobs) {
-				if(CommonUtil.nullCheck(prntJbdto.getIsReprintChecks())!=1)
+			for(PrintJobDto prntJbdto:printJobs) {
+				if(CommonUtil.nullCheck(prntJbdto.getIsReprintChecks()) != 1) {
 					invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
+				}
 			}
 			commonDao.saveAPILog(methodName, step, "Entered in to Check print with invoiceGroups " + StringUtils.join(invoiceGroupIds, ','), printJobs.get(0).getUserId() + "");
 			try {
@@ -752,7 +760,8 @@ public class GtnController  extends ErrorHandlingController {
 			job.setPrintType(PrintType.REPORT);
 			
 			Map<String, Object> map = submitReportService.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),job.getInvoiceRptName());
-				File reportFile = submitReportService.displayReport(map.get("REPORT_NAME").toString(), job.getUserId(),null,null,null, response, EMPTY_STRING);
+			    PrintJobDto printJobDto = new PrintJobDto();
+				File reportFile = submitReportService.displayReport(map.get("REPORT_NAME").toString(), job.getUserId(),null,null,null, response, EMPTY_STRING, printJobDto, false);
 				logger.info("Report file name :::::::::::   " + reportFile.getName());
 
 				if (reportFile != null && reportFile.canRead()) {
@@ -889,6 +898,10 @@ public class GtnController  extends ErrorHandlingController {
 		//	logger.info("Batch already approved skipping approve process");
 		}else {
 			errorList = timecardService.approveBatch(batchId, userId);
+		}
+		if (CollectionUtils.isEmpty(errorList)) {
+			BatchEventDto batchEventDto = new BatchEventDto(batchId);
+			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 		}
 		PreInvoiceAuditDto preInvoice = null;
 		Integer errorCount =0;
@@ -1156,12 +1169,26 @@ public class GtnController  extends ErrorHandlingController {
 
 		List<InvoiceGroupStatusDto> invoiceStatuses = preInvoiceAuditService.checkForFinalizeAndApprovalStatus(invoiceGroupList);
 
-		boolean savedInvoiceGroups =
+		boolean isSentToAccountingInvGrps =
 				invoiceStatuses.stream().
-						anyMatch(invoiceStatus -> invoiceStatus.getIsSentToAccounting() == 1 || invoiceStatus.getIsCheckPrinted() == 1 || invoiceStatus.getIsReadyToPrint() == 1);
+						anyMatch(invoiceStatus -> invoiceStatus.getIsSentToAccounting() == 1);
 
-		if (savedInvoiceGroups) {
+		boolean isCheckPrintedInvGrps =
+				invoiceStatuses.stream().
+						anyMatch(invoiceStatus -> invoiceStatus.getIsCheckPrinted() == 1);
+
+		boolean isReadyToPrintInvGrps =
+				invoiceStatuses.stream().
+						anyMatch(invoiceStatus -> invoiceStatus.getIsReadyToPrint() == 1);
+
+		if (isSentToAccountingInvGrps) {
+			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed to Sent to GL. Please select another Invoice Group.");
+		}
+		if (isCheckPrintedInvGrps) {
 			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed to check print. Please select another Invoice Group.");
+		}
+		if (isReadyToPrintInvGrps) {
+			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed to Ready to print. Please select another Invoice Group.");
 		}
 		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
 		
@@ -1324,5 +1351,37 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
 		return invoiceGroupDto;
+	}
+
+	@RequestMapping(value = "/gtnController/checkPrintCheckStatus", method = RequestMethod.POST, headers = "Accept=application/json")
+	private @ResponseBody List<String> checkPrintCheckStatus(@RequestBody List<PrintJobDto> printJobs) throws Exception {
+		List<Long> invoiceGroupIds = new ArrayList<Long>();
+		List<String> invoiceGroupIdsChk = new ArrayList<String>();
+		List<String> erroredinvGroupNums = new ArrayList<String>();
+		try {
+			for (PrintJobDto prntJbdto : printJobs) {
+				if (CommonUtil.nullCheck(prntJbdto.getIsReprintChecks()) != 1)
+					invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
+				invoiceGroupIdsChk.add(String.valueOf(prntJbdto.getInvoiceGroupId()));
+			}
+			String invoiceGroups = String.join(",", invoiceGroupIdsChk);
+			List<InvoiceGroupStatusDto> invoiceStatuses = preInvoiceAuditService.checkForPrintCheckStatus(invoiceGroups);
+
+			List<InvoiceGroupStatusDto> savedInvoiceGroups =
+					invoiceStatuses.stream().
+							filter(invoiceStatus -> invoiceStatus.getIsCheckPrinted() == 1 || invoiceStatus.getIsFinalized() != 1)
+							.collect(Collectors.toList());
+
+
+			if (savedInvoiceGroups.size() > 0) {
+				erroredinvGroupNums = savedInvoiceGroups.stream().map(savedInvoiceGroup -> savedInvoiceGroup.getInvoiceGroupId().toString()).collect(Collectors.toList());
+				return erroredinvGroupNums;
+			} else {
+				return erroredinvGroupNums;
+			}
+		} catch (Exception e) {
+			commonDao.saveAPILog("checkPrintCheckStatus", "GtnController -> checkPrintCheckStatus", "Exception  " + ExceptionUtils.getStackTrace(e), printJobs.get(0).getUserId() + "");
+			throw e;
+		}
 	}
 }

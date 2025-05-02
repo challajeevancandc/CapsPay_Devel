@@ -2,11 +2,18 @@ package com.capspay.service.timecard.impl;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
+import com.capspay.dao.common.CommonDao;
+import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -46,6 +53,9 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Autowired
 	CrewTimecardDao crewTimecardDao;
+
+	@Autowired
+	CommonDao commonDao;
 	
 	@Override
 	public List<ExpenseDto> getTimecardExpenseList(Long timecardHeaderId, Integer isOtherExpenseOnly) throws Exception {
@@ -167,6 +177,33 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			if (expense.getTimecardHeaderId() == null || expense.getTimecardHeaderId() == 0) {
 				expense.setTimecardHeaderId(null);
+			}
+			if (expense.getRentalDays()!=null && !expense.getRentalDays().isEmpty() && CommonUtil.nullCheck(expense.getDeleted()) == 0) {
+				List<String> dates = Arrays.asList(expense.getRentalDays().split(","));
+				List<String> formattedDates = new ArrayList<>();
+				DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+				// List of possible input formats
+				DateTimeFormatter[] inputFormats = new DateTimeFormatter[] {
+						DateTimeFormatter.ofPattern("MM/dd/yy"),
+						DateTimeFormatter.ofPattern("MM/dd/yyyy"),
+						DateTimeFormatter.ofPattern("yyyy-MM-dd"),
+						DateTimeFormatter.ofPattern("dd-MM-yyyy")
+				};
+				for (String dateStr : dates) {
+					if (!CommonUtil.nullCheck(dateStr).isEmpty()) {
+						for (DateTimeFormatter inputFormatter : inputFormats) {
+							try {
+								LocalDate date = LocalDate.parse(dateStr.trim(), inputFormatter);
+								formattedDates.add(date.format(outputFormatter));
+								break;
+							} catch (Exception ignored) {
+								// Try next format
+							}
+						}
+					}
+				}
+				ObjectMapper mapper = new ObjectMapper();
+				expense.setRentalDays(mapper.writeValueAsString(formattedDates));
 			}
 			expense = expenseDao.saveOrUpdateExpense(expense);
 			BeanUtils.copyProperties(expense, expenseDto);

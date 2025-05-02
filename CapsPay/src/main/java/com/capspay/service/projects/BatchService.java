@@ -70,7 +70,7 @@ public interface BatchService {
 
 	void updatePaidGrossForTimecards(List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos) throws Exception;
 
-	Map<String,Object> getBatchDetailsByBatchId(Long batchId, Long projectId)throws Exception;
+	Map<String,Object> getBatchDetailsByBatchId(Long batchId)throws Exception;
 
 	Integer getIsTimecardsAvailable(Long batchId) throws Exception;
 }

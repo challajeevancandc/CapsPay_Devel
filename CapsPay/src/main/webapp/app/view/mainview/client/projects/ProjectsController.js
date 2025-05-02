@@ -67,6 +67,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				startDate.setVisible(false); // Hide the column
 				estimatedWrapDate.setVisible(false); // Hide the column
 			}
+			me.lookupReference('source').hide();
 		} else {
 			me.lookupReference('cmbGarnishmentWorkWeek').show();
 			me.lookupReference('txtCreditTerms').show();
@@ -286,11 +287,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 		}
 		formFieldValues.tenantId = me.lookupReference('tenantId').getValue();
-		var projectData=me.lookupReference('projectsGrid').getSelectionModel().getSelection();
-		if(projectData!=null && projectData!=undefined && projectData.length>0){
-			formFieldValues.estimatedWrapDate=projectData[0].data.estimatedWrapDate;
-			formFieldValues.startDate=projectData[0].data.startDate;
-		}
 		if(Helper.isClientUser() == 0 && formFieldValues.contractTypeId == 7 && formFieldValues.extrasProjectTypeId == ""){
 			Helper.showMessage('Error', 'Please select Extras Project Type', null, Ext.MessageBox.ERROR);
 			return;
@@ -1126,7 +1122,31 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				me.lookupReference('cmbLocationId4').setReadOnly(false);
 				me.lookupReference('cmbZip4').setReadOnly(false);
 			}
+			if (selectedRecord.get('source') != null && selectedRecord.get('source') != "") {
+				if (selectedRecord.get('source') == 'CapsPayOne') {
+					selectedRecord.set('source', 'FPS');
+				} else if (selectedRecord.get('source') == 'CapsPay-Ext'){
+					selectedRecord.set('source', 'EXT');
+				} else if (selectedRecord.get('source') == 'CapsPay-Int'){
+					selectedRecord.set('source', 'CAPS');
+				} else if (selectedRecord.get('source') == 'ETC'){
+					selectedRecord.set('source', 'ETC');
+				}
+				me.lookupReference('source').setValue(selectedRecord.get('source'));
+			} else if (selectedRecord.get('source') == null || selectedRecord.get('source') == "") {
+				selectedRecord.set('source', '');
+				me.lookupReference('source').setValue(selectedRecord.get('source'));
+			}
+			var sourceField = me.lookupReference('source');
+			var value = sourceField.getValue();
 
+			if (sourceField.inputEl) {
+				if (value != 'CAPS') {
+					sourceField.inputEl.setStyle('color', 'brown');
+				} else {
+					sourceField.inputEl.setStyle('color', 'black');
+				}
+			}
 			if (selectedRecord.get('isActive') == 'Active') {
 				me.lookupReference('isActiveRef').setValue(true);
 			} else {

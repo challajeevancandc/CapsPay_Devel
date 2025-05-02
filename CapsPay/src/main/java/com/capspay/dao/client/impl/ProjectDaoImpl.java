@@ -547,4 +547,13 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.selectOne("projectSqlMap.isFPSProject", projectId);
 	}
 
+	public List<Map<String, Object>> getAllProjects(Integer clientId,String prodCo,String prodNumber) throws Exception {
+		logger.info("projectDaoImpl -> getAllProjects clientId : "+clientId+" prodCo : "+prodCo+" prodNumber : "+prodNumber);
+		Map<String, Object> param = new LinkedHashMap<>();
+		param.put("clientId", clientId);
+		param.put("prodCo", prodCo);
+		param.put("prodNumber", prodNumber);
+		return sessionTemplate.selectList("projectSqlMap.getAllProjects", param);
+	}
+
 }

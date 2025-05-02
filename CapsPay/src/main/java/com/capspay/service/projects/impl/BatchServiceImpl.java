@@ -1,5 +1,7 @@
 package com.capspay.service.projects.impl;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.controller.common.CommonController;
 import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.batch.TimecardDao;
@@ -10,6 +12,7 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
@@ -134,6 +137,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Autowired
 	private HourTimecardDao hourTimecardDao;
+
+	@Autowired
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 	
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
@@ -217,7 +223,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					//new batch row was inserted, now copy details
 					this.batchDao.copyBatch(batchDto.getBatchId(), batchDto.getBatchIdTo(), batchDto.getUpdateUser());
 					// Updating Paid gross calculation for the new batch
-					/*List<TimecardDiffTotalDto> timecardDiffTotalList = this.batchDao.getRoudingGrossDetails(batchDto.getBatchIdTo(), batchDto.getUpdateUser());
+					List<TimecardDiffTotalDto> timecardDiffTotalList = this.batchDao.getRoudingGrossDetails(batchDto.getBatchIdTo(), batchDto.getUpdateUser());
 					if (!timecardDiffTotalList.isEmpty()) {
 						for (TimecardDiffTotalDto objIter : timecardDiffTotalList) {
 							if (objIter.getTotalDiff().compareTo(BigDecimal.ZERO) != 0) {
@@ -233,7 +239,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 								hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
 							}
 						}
-					}*/
+					}
 
 				} else {
 					batchDto.setUpdateCount(-1);
@@ -939,6 +945,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		batch.setIsExcludeWeekends(batchGrossDefaultDetailDto.getIsExcludeWeekends());
 		batch.setIsCombineToOneLine(batchGrossDefaultDetailDto.getIsCombinedToOneLine());
 		batchDao.saveOrUpdateBatch(batch);
+		batchEventProducerFPSProxy.sendEvent(new BatchEventDto(batch.getBatchId()), ActionType.UPDATE);
 		for (BatchGrossDefaultsDto batchGrossDefaultsDto : batchGrossDefaultDetailDto.getBatchGrossDefaults()) {
 			BatchGrossDefaults batchGrossDefaults = new BatchGrossDefaults();
 			BeanUtils.copyProperties(batchGrossDefaultsDto, batchGrossDefaults);
@@ -957,6 +964,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		batch.setIsExcludeWeekends(batchGrossDefaultsDto.get(0).getIsExcludeWeekends());
 		batch.setIsCombineToOneLine(batchGrossDefaultsDto.get(0).getIsCombinedToOneLine());
 		batchDao.saveOrUpdateBatch(batch);
+		batchEventProducerFPSProxy.sendEvent(new BatchEventDto(batch.getBatchId()), ActionType.UPDATE);
 		Integer isbatchHasDefaults = batchDao.isbatchHasDefaults(batchGrossDefaultsDto.get(0).getBatchId());
 
 		for(int i=0;i<batchGrossDefaultsDto.size();i++){
@@ -995,6 +1003,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batch.setIsCombineToOneLine(0);
 					batch.setIsExcludeWeekends(0);
 					batchDao.saveOrUpdateBatch(batch);
+					batchEventProducerFPSProxy.sendEvent(new BatchEventDto(batch.getBatchId()), ActionType.UPDATE);
 					break;
 				}
 			}
@@ -1129,13 +1138,13 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
     }
 
 	@Override
-	public Map<String,Object> getBatchDetailsByBatchId(Long batchId, Long projectId)throws Exception{
+	public Map<String,Object> getBatchDetailsByBatchId(Long batchId)throws Exception{
 
-		List<Map<String, Object>> batchDetailsList = batchDao.getBatchDetailsByBatchId(batchId, projectId, 1);
+		List<Map<String, Object>> batchDetailsList = batchDao.getBatchDetailsByBatchId(batchId, 1);
 		if(batchDetailsList.isEmpty() || batchDetailsList == null)
 			return null;
 
-		List<Map<String, Object>> batchDefaultDetailsList = batchDao.getBatchDetailsByBatchId(batchId, projectId, 2);
+		List<Map<String, Object>> batchDefaultDetailsList = batchDao.getBatchDetailsByBatchId(batchId, 2);
 
 		if(!batchDefaultDetailsList.isEmpty() && batchDefaultDetailsList != null){
 			batchDefaultDetailsList.forEach(map -> {

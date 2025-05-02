@@ -76,6 +76,20 @@ public class WorkZoneDaoImpl implements WorkZoneDao {
 		return workZoneDtoList;
 	}
 
+	@Override
+	public List<WorkZoneDto> getWorkZoneByProjectIdAndUnionIdAndWorkZone(Integer projectId, String unionId, String workZone) {
+		logger.info("WorkZoneServiceImpl -> getWorkZoneComboListByProjectIdAndUnionId");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("unionId", unionId);
+		params.put("workZone", workZone);
+		List<WorkZoneDto> workZoneDto = externalRSessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneByProjectIdAndUnionIdAndWorkZone", params);
+		if(workZoneDto == null && !unionId.isEmpty()) {
+			workZoneDto = externalRSessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneWithNoUnionByProjectIdAndWorkZone", params);
+		}
+		return workZoneDto;
+	}
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : ['CapsPay.model.timecard.TimecardDay', 'CapsPay.model.system.Location', 'CapsPay.model.setup.Union', 'CapsPay.model.system.WorkZone', 'CapsPay.model.system.WorkStatus', 'CapsPay.model.client.ClientProdJobNumber', 'CapsPay.model.system.HireLocation',
-			'CapsPay.model.timecard.TimecardOccupation', 'CapsPay.model.eor.EorEmployeeExternal','CapsPay.model.eor.Agent'],
+			'CapsPay.model.timecard.TimecardOccupation', 'CapsPay.model.eor.EorEmployeeExternal','CapsPay.model.eor.Agent','CapsPay.model.project.ProjectLocationCombo'],
             //'CapsPay.model.setup.Contracts', 
             //'CapsPay.model.setup.ContractUnionScheduleOccupation',
             //'CapsPay.model.setup.ContractUnionSchedule',
@@ -65,7 +65,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 		},
 
 		workLocationComboList : {
-			fields : ['projectLocationId', 'locationId', 'locationCode'],
+			model: 'CapsPay.model.project.ProjectLocationCombo',
+			//fields : ['projectLocationId', 'locationId', 'locationCode'],
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',

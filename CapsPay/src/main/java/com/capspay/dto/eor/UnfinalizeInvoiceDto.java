@@ -13,6 +13,9 @@ public class UnfinalizeInvoiceDto implements Serializable {
 	private Long invoiceGroupId;
 	private Integer userId;
 	private int isExecutivePay;
+	private String batchType;
+
+	private String invoiceGroupStatus;
 
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -36,5 +39,21 @@ public class UnfinalizeInvoiceDto implements Serializable {
 
 	public void setIsExecutivePay(int isExecutivePay) {
 		this.isExecutivePay = isExecutivePay;
+	}
+
+	public String getBatchType() {
+		return batchType;
+	}
+
+	public void setBatchType(String batchType) {
+		this.batchType = batchType;
+	}
+
+	public String getInvoiceGroupStatus() {
+		return invoiceGroupStatus;
+	}
+
+	public void setInvoiceGroupStatus(String invoiceGroupStatus) {
+		this.invoiceGroupStatus = invoiceGroupStatus;
 	}
 }

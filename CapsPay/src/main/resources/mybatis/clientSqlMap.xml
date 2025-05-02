@@ -435,4 +435,21 @@
 		FROM CapsPay.Cl_Client cl WITH (NOLOCK)
 		WHERE cl.Is_Deleted=0
 	</select>
+
+	<select id="getAllProjects" parameterType="java.lang.Integer" resultType="java.util.Map">
+		select cl.client_id AS clientId,
+			   cl.client_name AS clientName,
+			   cl.Am_Customer_Num AS clientNumber,
+			   cl.time_card_sow AS timeCardSow,
+			   cc.Coordinator_User_Id AS userId,
+			   sec.Office_Id AS officeId
+		from Capspay.cl_client cl WITH (NOLOCK)
+				 left join Capspay.Cl_Client_Coordinators cc WITH (NOLOCK)
+						   on cc.Client_Id=cl.Client_Id and cc.Is_Deleted=0
+							   and cc.Coordinator_Type='M'
+				 left join capspay.sys_security_user sec WITH (NOLOCK)
+						   on sec.Security_User_Id=cc.Coordinator_User_Id
+		where eor_Id=#{eorId} and cl.is_deleted=0
+		order by cl.Client_Id desc
+	</select>
 </mapper>

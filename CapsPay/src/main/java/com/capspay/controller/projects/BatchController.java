@@ -1,5 +1,7 @@
 package com.capspay.controller.projects;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.common.CommonController;
 import com.capspay.dao.batch.TimecardDao;
@@ -7,6 +9,7 @@ import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.projects.BatchDao;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
@@ -28,10 +31,7 @@ import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.net.URLEncoder;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -96,6 +96,9 @@ public class BatchController extends ErrorHandlingController  {
 
 	@Autowired
 	BatchDao batchDao;
+
+	@Autowired
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -192,17 +195,10 @@ public class BatchController extends ErrorHandlingController  {
 				action="Delete";
 			}
 			if (batchDto.getUpdateCount() > 0 || "Add".equals(action) ) {
-				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("batchId", batchDto.getBatchId());
-				input.put("action", action);
-				CompletableFuture.runAsync(() -> {
-					try {
-						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-					} catch (Exception e) {
-						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-					}
-				});
+				BatchEventDto batchEventDto = new BatchEventDto(batchDto.getBatchId());
+				batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.resolve(action));
 			}
+
 			return batchDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

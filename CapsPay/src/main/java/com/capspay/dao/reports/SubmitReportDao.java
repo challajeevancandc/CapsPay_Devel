@@ -76,6 +76,6 @@ public interface SubmitReportDao {
 
 	List<Map<String, String>> getCheckNumbersBasedOnParams(String sscn, String startDate, String endDate) throws Exception;
 
-	Map<String, Object> isDiskFormatAvailable(final Integer clientId,final Integer projectId);
+	Map<String, Object> isDiskFormatAvailable(final Integer clientId,final Integer projectId) throws Exception;
 
 }

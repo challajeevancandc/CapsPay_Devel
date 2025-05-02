@@ -77,7 +77,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						me.lookupReference('oneDaySagVoucherForm').enable();
 						var sagTimecardData = records[0].data;
 						me.sagTimecardData = sagTimecardData;
-						if(sagTimecardData.isGarnishmentExists==1){
+						if(sagTimecardData.isGarnishmentExists == 1) {
 							sagTimecardData.taxFrequency='W';
 						}
 						// load crew timecard
@@ -1042,6 +1042,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		try {
 			var expenseView = null;
 			expenseView = Ext.create('CapsPay.view.timecard.expense.Expense');
+			expenseView.show();
 			var expenseViewController = expenseView.getController();
 			expenseViewController.crewTimecardController = me;
 			expenseViewController.timecardHeaderId = me.sagTimecardData.timecardHeaderId;

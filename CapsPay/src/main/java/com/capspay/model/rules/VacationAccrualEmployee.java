@@ -57,7 +57,7 @@ public class VacationAccrualEmployee implements Serializable {
 	@Column(name = "Is_Exclude_From_Calculation")
 	private Integer isExcludeFromCalculation;
 
-/*	@Column(name = "Is_Front_Loaded")
+	@Column(name = "Is_Front_Loaded")
 	private Integer isFrontLoaded;
 
 	@Column(name = "Front_Load_Hours")
@@ -67,5 +67,5 @@ public class VacationAccrualEmployee implements Serializable {
 	private Date updateDatetime;
 
 	@Transient
-	private String updateUser;*/
+	private String updateUser;
 }

@@ -4,7 +4,6 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE CapsPay.usp_get_timecard_details_by_batchId
-    @P_Batch_Id BIGINT,
     @P_Timecard_Header_Id BIGINT,
     @P_Output_Id TINYINT
 AS
@@ -40,6 +39,7 @@ BEGIN
                tch.Tc_Automation_Tracking_Id AS headerItemId,
                hire_loc.Hire_Location_Id AS hireLocationId,
                hire_loc.Hire_Location_Name AS hireLocationName,
+			   hire_loc.Hire_Location_Code AS hireLocationCode,
                CONVERT(DECIMAL(16, 2), tch.Pay_Rate) AS negotiationRate,
                CONVERT(DECIMAL(16, 2), tcd.Pay_Rate) AS dayNegotiationRate,
                tch.Is_Pay_Premium_Ot AS isPayPremiumOt,
@@ -55,8 +55,8 @@ BEGIN
                sched_occ.Occ_Code AS dayOccCode,
                stxt.Comment AS notes,
                tch.Rate_Units AS rateUnit,
-               --tcg.Union_Local_Id AS unionLocalId,
-               --tcg.Union_Id AS unionId,
+               tch.Union_Local_Id AS unionLocalId,
+               un.Union_Id AS unionId,
                un.Description AS unionDescription,
                tcd.G_Guarantee_Hours AS dayGuaranteeHours,
                tcd.G_Is_Apply_Grace_Period_1 AS isApplyGracePeriod1,
@@ -97,7 +97,16 @@ BEGIN
                tcd.G_Work_Zone AS workZone,
                tch.Is_Cfwt_Exempt AS isCfwtExempt,
                tcd.G_Travel_Hours AS travelHours,
-               tch.Is_Calc_Error AS isCalcError
+               ISNULL(tch.Is_Calc_Error,0) AS isCalcError,
+			   ISNULL(tcd.G_Is_Holiday,0) AS  isHoliday,
+               tcd.G_Is_On_Prod AS isOnProd,
+			   CONCAT(
+                                  IIF(ISNULL(usr.Last_Name, '') = '',
+                                      '',
+                                      IIF(ISNULL(usr.First_Name, '') = '', usr.Last_Name, CONCAT(usr.Last_Name, ' , '))),
+                                  ISNULL(usr.First_Name, '')
+                     ) AS updatedBy,
+			  tch.Updated_On AS updatedOn
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.Pa_Batch pb
                 ON pb.Batch_Id = tch.Batch_Id
@@ -149,12 +158,9 @@ BEGIN
             LEFT JOIN CapsPay.Su_Text stxt
                 ON stxt.Parent_Key = tch.Timecard_Header_Id
                    AND stxt.Is_Deleted = 0
+			LEFT OUTER JOIN Capspay.Sys_Security_User usr
+				ON tch.Updated_By = usr.security_user_id
         WHERE tch.Is_Deleted = 0
-              AND
-              (
-                  pb.Batch_Id = @P_Batch_Id
-                  OR @P_Batch_Id IS NULL
-              )
               AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
     END;
     IF @P_Output_Id = 2
@@ -170,7 +176,9 @@ BEGIN
                tce.Expense_Rate AS expenseRate,
                tce.Tk1_Val AS expenseTK1,
                tce.Project_Location_Id AS projectLocationId,
-               loc.Loc_Name AS projectLocationName
+               loc.Loc_Name AS projectLocationName,
+			   tce.Expense_Amount AS expenseTotal,
+			   tce.Rental_Days AS rentalDays
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.Tc_Expense tce
                 ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -185,11 +193,6 @@ BEGIN
                 ON loc.Location_Id = proj_loc.Location_Id
                    AND loc.Is_Deleted = 0
         WHERE tch.Is_Deleted = 0
-              AND
-              (
-                  tch.Batch_Id = @P_Batch_Id
-                  OR @P_Batch_Id IS NULL
-              )
               AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
     END;
 END;

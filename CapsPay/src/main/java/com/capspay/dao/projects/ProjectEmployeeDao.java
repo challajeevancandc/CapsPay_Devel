@@ -13,7 +13,7 @@ import com.capspay.model.projects.ProjectEmployeeOccupation;
 
 public interface ProjectEmployeeDao {
 
-    List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter);
+    List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter, Integer isShowAllEmployees);
 
     List<ProjectEmployeeDto> getProjectEmployeeSearchByLookUp(Integer projectId, Integer clientEmployeeId);
     

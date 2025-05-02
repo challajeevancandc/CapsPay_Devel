@@ -2465,67 +2465,67 @@ WHERE tg.work_state = 'HI'
             tch.timecard_header_id
 
           -- Check for Non Citizen based and working in Canada
-          INSERT INTO @tmp_invalid_timecards
-                      (invoice_group_id,
-                       batch_id,
-                       timecard_header_id,
-                       eor_employee_id,
-                       process_type,
-                       severity,
-                       err_message)
-          SELECT     ig.invoice_group_id,
-                     0,
-                     tch.timecard_header_id,
-                     emp.eor_employee_id,
-                     'GTN',
-                     'E',
-                     ' is a Non US employee based and working in Canada. CAPSPayroll does not process this type of employee/work combination'
-          FROM       Capspay.Pr_Invoice_Group ig
-          INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
-                                             AND cl.is_deleted = 0
-          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
-                                                AND ps.is_deleted = 0
-          INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
-                                               AND inv.is_deleted = 0
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                       AND tch.is_deleted = 0
-                                                       AND tch.timecard_header_adjusted_from_id IS NULL
-          INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
-                                            AND pb.is_deleted = 0
-          INNER JOIN #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-          INNER JOIN Capspay.Cl_Project_Location ploc ON tcg.project_location_id = ploc.project_location_id
-                                                         AND ploc.country = 'CA'
-                                                         AND ploc.is_deleted = 0
-          INNER JOIN Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
-                                                             AND proj_emp.is_deleted = 0
-          INNER JOIN Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
-                                                   AND cl_emp.is_deleted = 0
-          INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
-                                                    AND @V_Ig_Eor = emp.eor_id
-                                                    AND emp.is_deleted = 0
-          INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-                                                             AND emp_m.is_deleted = 0
-                                                             AND (emp_m.citizen_status = 'N'
-                                                                   OR emp_m.citizen_status = 'A') -- Non Citizen or NRAs 
-                                                             AND emp_m.is_deleted = 0
-          INNER JOIN Capspay.Eo_Eor_Employee_Address paddr ON paddr.eor_employee_id = emp.eor_employee_id
-                                                              AND paddr.addr_type = 'P'
-                                                              AND paddr.country = 'CA'
-                                                              AND paddr.is_deleted = 0
-          WHERE      ig.is_deleted = 0
-                     AND ig.invoice_group_id = @P_Invoice_Group_Id
-                     AND paddr.eor_employee_address_id = (SELECT TOP(1) eor_employee_address_id
-                                                          FROM   Capspay.Eo_Eor_Employee_Address t2
-                                                          WHERE  t2.eor_employee_id = emp.eor_employee_id
-                                                                 AND t2.addr_type = 'P'
-                                                                 AND t2.is_deleted = 0
-                                                                 AND CONVERT(DATE, t2.effective_date) <= @V_Pay_Date
-                                                          ORDER  BY
-                                                           t2.effective_date DESC)
-          GROUP      BY
-            emp.eor_employee_id,
-            ig.invoice_group_id,
-            tch.timecard_header_id
+          --INSERT INTO @tmp_invalid_timecards
+          --            (invoice_group_id,
+          --             batch_id,
+          --             timecard_header_id,
+          --             eor_employee_id,
+          --             process_type,
+          --             severity,
+          --             err_message)
+          --SELECT     ig.invoice_group_id,
+          --           0,
+          --           tch.timecard_header_id,
+          --           emp.eor_employee_id,
+          --           'GTN',
+          --           'E',
+          --           ' is a Non US employee based and working in Canada. CAPSPayroll does not process this type of employee/work combination'
+          --FROM       Capspay.Pr_Invoice_Group ig
+          --INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
+          --                                   AND cl.is_deleted = 0
+          --INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
+          --                                      AND ps.is_deleted = 0
+          --INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+          --                                     AND inv.is_deleted = 0
+          --INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+          --                                             AND tch.is_deleted = 0
+          --                                             AND tch.timecard_header_adjusted_from_id IS NULL
+          --INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
+          --                                  AND pb.is_deleted = 0
+          --INNER JOIN #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
+          --INNER JOIN Capspay.Cl_Project_Location ploc ON tcg.project_location_id = ploc.project_location_id
+          --                                               AND ploc.country = 'CA'
+          --                                               AND ploc.is_deleted = 0
+          --INNER JOIN Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
+          --                                                   AND proj_emp.is_deleted = 0
+          --INNER JOIN Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
+          --                                         AND cl_emp.is_deleted = 0
+          --INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
+          --                                          AND @V_Ig_Eor = emp.eor_id
+          --                                          AND emp.is_deleted = 0
+          --INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+          --                                                   AND emp_m.is_deleted = 0
+          --                                                   AND (emp_m.citizen_status = 'N'
+          --                                                         OR emp_m.citizen_status = 'A') -- Non Citizen or NRAs 
+          --                                                   AND emp_m.is_deleted = 0
+          --INNER JOIN Capspay.Eo_Eor_Employee_Address paddr ON paddr.eor_employee_id = emp.eor_employee_id
+          --                                                    AND paddr.addr_type = 'P'
+          --                                                    AND paddr.country = 'CA'
+          --                                                    AND paddr.is_deleted = 0
+          --WHERE      ig.is_deleted = 0
+          --           AND ig.invoice_group_id = @P_Invoice_Group_Id
+          --           AND paddr.eor_employee_address_id = (SELECT TOP(1) eor_employee_address_id
+          --                                                FROM   Capspay.Eo_Eor_Employee_Address t2
+          --                                                WHERE  t2.eor_employee_id = emp.eor_employee_id
+          --                                                       AND t2.addr_type = 'P'
+          --                                                       AND t2.is_deleted = 0
+          --                                                       AND CONVERT(DATE, t2.effective_date) <= @V_Pay_Date
+          --                                                ORDER  BY
+          --                                                 t2.effective_date DESC)
+          --GROUP      BY
+          --  emp.eor_employee_id,
+          --  ig.invoice_group_id,
+          --  tch.timecard_header_id
 
           -- Issue Warnings, if any 
           INSERT INTO @tmp_invalid_timecards

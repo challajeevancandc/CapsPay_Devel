@@ -581,7 +581,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						var result = Ext.decode(response.responseText);
 						var batchId = Helper.getBatchId();
 						if (result.isFinalized == -2) {
-							msg = "Batch " + batchId + " is already Finalized, Cannot be Unconsolidate";
+							msg = "Batch " + batchId + " is already Finalized, Cannot be Unconsolidated";
 							Ext.Msg.show({
 								title : 'Warning',
 								msg : msg,
@@ -1023,12 +1023,14 @@ onSaveAutoClick : function() {
 						Ext.MessageBox.hide();
 						if (ex.Message) {
 							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+							me.onRefreshBtnClick();
 						}
 					}
 				},
 				failure : function(response) {
 					if (response.responseText) {
 						Ext.Msg.alert('Error', response.responseText);
+						me.onRefreshBtnClick();
 					} else {
 						//Ext.Msg.alert('Whoops', 'Something wrong happened!');
 					}

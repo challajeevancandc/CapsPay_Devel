@@ -37,7 +37,7 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 	@Override
 	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId,
 			Integer page, Integer startIndex, Integer pageSize,
-			String sortColumn, String sortDirection, String filter) {
+			String sortColumn, String sortDirection, String filter, Integer isShowAllEmployees) {
 		logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeList");
 
 		if ((sortColumn == null) || (sortColumn.length() < 1)) {
@@ -65,6 +65,7 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 		params.put("pageSize", pageSize);
 		params.put("orderCols", orderCols);
 		params.put("filter", filter);
+		params.put("isShowAllEmployees", isShowAllEmployees);
 		return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeList", params);
 	}
 

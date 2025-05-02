@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 	formReference : 'timecardExpenseForm',
 	layout : 'border',
 	modal : true,
-	autoShow : true,
+	autoShow : false,
 	closable : true,
 	width : 950,
 	height : 550,
@@ -326,6 +326,31 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				readOnly : true,
 				name : 'expenseTaxable'
 			}]
+		}, {
+			xtype: 'container',
+			width: 950,
+			reference: 'workDatesFieldSet',
+			itemId: 'workDatesFieldSet', // Important for lookup
+			layout: 'hbox',
+			defaults: {
+				labelSeparator: '',
+				labelWidth: 50,
+				width: 50
+			},
+			items: [] // Empty initially, will be filled from controller
+		}, {
+			xtype: 'container',
+			width: 950,
+			reference: 'otherDatesFieldSet',
+			itemId: 'otherDatesFieldSet',
+			layout: 'hbox',
+			margin: '10 0 0 0',
+			defaults: {
+				labelSeparator: '',
+				labelWidth: 50,
+				width: 50
+			},
+			items: [] // Populated dynamically when "Other Date" is selected
 		}, {
 			xtype : 'fieldcontainer',
 			// anchor : '100%',

@@ -636,6 +636,8 @@
 		          eor_ln_corp.update_count AS updateCount,
 		          eor_ln_corp.updated_on AS updateDatetime,
 		          eor_ln_corp.updated_by AS updateUser,
+				  ISNULL(eor_ln_corp.phone1, '') AS phone1,
+				  ISNULL(eor_ln_corp.phone2, '') AS phone2,
 		          usr.user_id AS userId,
 		          ISNULL(eor_ln_corp.Is_Same_As_Permanent_Address, 0) AS isSameAsPermanentAddress,
 		          ISNULL(eor_ln_corp.Is_Same_As_Mailing_Address, 0) AS isSameAsMailingAddress

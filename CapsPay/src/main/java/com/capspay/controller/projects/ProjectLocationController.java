@@ -6,7 +6,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.ProjectLocationEventProducerFPSProxy;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dto.projects.ProjectLocationEventDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +35,9 @@ public class ProjectLocationController extends ErrorHandlingController {
 	@Autowired
 	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 
+	@Autowired
+	ProjectLocationEventProducerFPSProxy projectLocationEventProducerFPSProxy;
+
 	@RequestMapping(value = "/projectLocationController/getProjectLocationList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser, boolean isCopyLocations, Integer updateUser) throws Exception {
@@ -53,17 +59,9 @@ public class ProjectLocationController extends ErrorHandlingController {
 		projectLocationDto = this.projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 		Integer projectLocationId = projectLocationDto.getProjectLocationId();
 		if (projectLocationId != null && projectLocationId > 0) {
-			Map<String, Object> input = new HashMap<String, Object>();
-			input.put("Project_location_id", projectLocationId);
-			input.put("action", update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add");
-			input.put("userId", projectLocationDto.getUpdateUser());
-			CompletableFuture.runAsync(() -> {
-				try {
-					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-				} catch (Exception e) {
-					logger.error("Notifications exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				}
-			});
+			String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
+			ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationId);
+			projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
 		}
 		return projectLocationDto;
 	}

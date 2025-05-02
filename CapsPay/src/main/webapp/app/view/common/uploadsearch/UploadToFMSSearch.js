@@ -6,14 +6,17 @@
 
 Ext.define('CapsPay.view.common.uploadsearch.UploadToFMSSearch', {
 	extend : 'Ext.window.Window',
-	requires : ['Ext.toolbar.Paging', 'Ext.grid.Panel','Ext.grid.filters.Filters', 'Ext.grid.column.Action','Ext.window.Window', 'CapsPay.view.common.uploadsearch.UploadSearchController', 'CapsPay.view.common.CustomGrid', 'CapsPay.view.common.uploadsearch.UploadImportStore'],
+	requires : ['Ext.toolbar.Paging', 'Ext.grid.Panel','Ext.grid.filters.Filters',
+		'Ext.grid.column.Action','Ext.window.Window',
+		'CapsPay.view.common.uploadsearch.UploadSearchController',
+		'CapsPay.view.common.CustomGrid',
+		'CapsPay.view.common.uploadsearch.UploadImportStore'],
 	controller : 'uploadsearch-viewctrl',
-	
 	xtype : 'UploadSearchWindow',
 	gridReference : 'UploadSearchGrid',
 	modal : true,
 	autoShow : true,
-	closable : false, 
+	closable : false,
 	width : 770,
 	height : 500,
 	title : 'Import File Screen',
@@ -27,19 +30,18 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadToFMSSearch', {
 		fieldLabel : 'Choose file',
 		labelWidth : 80,
 		margin : '10 0 0 10',
-		//name : 'importFileField[]',
 		width : '90%',
 		allowBlank : true,
 		buttonText : 'Select File...',
 		reference : 'importFileRef',
-        listeners: {
-           change: 'onFileChanges',
-           afterrender: function (cmp) {
-           		cmp.fileInputEl.set({
-                multiple: 'multiple'
-           });
-        }
-      }
+		listeners: {
+			change: 'onFileChanges',
+			afterrender: function (cmp) {
+				cmp.fileInputEl.set({
+					multiple: 'multiple'
+				});
+			}
+		}
 	}, {
 		xtype : 'customgrid',
 		reference : 'uploadSearchGrid',
@@ -52,15 +54,20 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadToFMSSearch', {
 			width : 700,
 			dataIndex : 'fileName'
 		}, {
-	        xtype: 'actioncolumn',
-	        width: 30,
-	        menuDisabled: true,
-	        sortable: false,
-	        items: [{
-	            iconCls: 'x-fa fa-trash',
-	            handler: 'onDecline'
-	        }]
-    	}]
+			xtype: 'actioncolumn',
+			width: 30,
+			menuDisabled: true,
+			sortable: false,
+			items: [{
+				iconCls: 'x-fa fa-trash',
+				handler: 'onDecline'
+			}]
+		}],
+		viewConfig: {
+			stripeRows: true,
+			enableTextSelection: true,
+			markDirty: false
+		}
 	}],
 	bbar : ['->', {
 		xtype : 'button',

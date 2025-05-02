@@ -59,7 +59,7 @@ public class FringeRuleLineDaoImpl implements FringeRuleLineDao {
 	@Override
 	public FringeRuleLineDetail saveOrUpdateFringeRuleLineDetail(FringeRuleLineDetail fringeRuleLineDetail) {
 		logger.info("FringeRuleLineDaoImpl -> saveOrUpdateFringeRuleLineDetail "+fringeRuleLineDetail.getFringeLineDetailId()+" "+fringeRuleLineDetail.getFringeLineId());
-		 entityManager.merge(fringeRuleLineDetail);
+		fringeRuleLineDetail =  entityManager.merge(fringeRuleLineDetail);
 		entityManager.flush();
 		return fringeRuleLineDetail;
 

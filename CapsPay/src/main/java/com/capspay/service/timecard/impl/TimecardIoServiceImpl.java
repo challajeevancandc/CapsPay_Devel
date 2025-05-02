@@ -6,7 +6,10 @@ import static com.capspay.utils.HtgConstants.HTG;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -14,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -858,6 +862,33 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				}
 				if (expense.getPayTypeId() == null || expense.getProjectLocationId() == 0) {
 					expense.setPayTypeId(null);
+				}
+				if(expense.getRentalDays()!=null && !expense.getRentalDays().isEmpty()){
+					List<String> dates = Arrays.asList(expense.getRentalDays().split(","));
+					List<String> formattedDates = new ArrayList<>();
+					DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+					// List of possible input formats
+					DateTimeFormatter[] inputFormats = new DateTimeFormatter[] {
+							DateTimeFormatter.ofPattern("MM/dd/yy"),
+							DateTimeFormatter.ofPattern("MM/dd/yyyy"),
+							DateTimeFormatter.ofPattern("yyyy-MM-dd"),
+							DateTimeFormatter.ofPattern("dd-MM-yyyy")
+					};
+					for (String dateStr : dates) {
+						if (!CommonUtil.nullCheck(dateStr).isEmpty()) {
+							for (DateTimeFormatter inputFormatter : inputFormats) {
+								try {
+									LocalDate date = LocalDate.parse(dateStr.trim(), inputFormatter);
+									formattedDates.add(date.format(outputFormatter));
+									break;
+								} catch (Exception ignored) {
+									// Try next format
+								}
+							}
+						}
+					}
+					ObjectMapper mapper = new ObjectMapper();
+					expense.setRentalDays(mapper.writeValueAsString(formattedDates));
 				}
 				expense = expenseDao.saveOrUpdateExpense(expense);
 				expenseDto.setTimecardExpenseId(expense.getTimecardExpenseId());

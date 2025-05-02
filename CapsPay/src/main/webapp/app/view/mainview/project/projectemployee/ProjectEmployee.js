@@ -463,7 +463,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee', {
 			minWidth : 50,
 			hidden : true,
 			dataIndex : 'isActive',
-			flex : 1,
+			reference: 'isActiveColumn',
+			filterField: true,
+			flex : 1
 		},{
 			text : 'Notes',
 			minWidth : 50,

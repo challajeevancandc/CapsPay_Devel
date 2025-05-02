@@ -14,6 +14,7 @@ import javax.persistence.Query;
 
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.utils.CommonUtil;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.ibatis.session.TransactionIsolationLevel;
 import org.apache.commons.lang3.StringUtils;
 
@@ -210,7 +211,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		params.put("payDate", payDate);
 		sessionTemplate.update("preInvoiceAuditSqlMap.createPaySheetsByInvoiceGroup", params);
 		}catch(Exception e){
-			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), updateUser.toString());
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+ExceptionUtils.getStackTrace(e), updateUser.toString());
 			throw e;
 		}
 		
@@ -228,7 +229,8 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		params.put("payDate", payDate);
 		sessionTemplate.update("preInvoiceAuditSqlMap.createPaySheetsW4StateByInvoiceGroup", params);
 		}catch(Exception e) {
-			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), updateUser.toString());
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+ExceptionUtils.getStackTrace(e), updateUser.toString());
+			throw e;
 		}
 	}
 	
@@ -325,7 +327,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		try {
 		sessionTemplate.update("preInvoiceAuditSqlMap.createRecoupDeduction", params);
 		}catch(Exception e) {
-			commonDao.saveAPILog(methodName, "INVOICE", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			commonDao.saveAPILog(methodName, "INVOICE", "Exception Message : "+ExceptionUtils.getStackTrace(e), updateUser.toString());
 		}
 		
 	}
@@ -338,7 +340,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			commonDao.saveAPILog(methodName, "GTN", "checkFinalizedOrNot",  null);
 			return sessionTemplate.selectOne("preInvoiceAuditSqlMap.checkFinalizedOrNot", invoiceGroupId);		
 		}catch(Exception e) {
-			 commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+			 commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+ExceptionUtils.getStackTrace(e), null);
 			throw e;
 		}
 		
@@ -352,7 +354,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	try {
 		return sessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceDataForReport", invoiceGroupId);
 		}catch(Exception e) {
-			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+ExceptionUtils.getStackTrace(e), null);
 			throw e;
 		}
 	}
@@ -397,7 +399,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		Integer bankId = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getBankIdForOfficeLoc", parameters);
 		return bankId;
 		}catch(Exception e) {
-			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+ExceptionUtils.getStackTrace(e), null);
 			throw e;
 		}
 	}

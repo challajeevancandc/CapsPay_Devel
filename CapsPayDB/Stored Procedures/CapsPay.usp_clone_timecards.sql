@@ -191,6 +191,17 @@ AS
 
 
 
+		  UPDATE empd 
+		  SET    is_Garnishment_Exists=1
+		  FROM   #tmp_employee_details empd
+				 JOIN capspay.Eo_Eor_Employee_Garnishment empgarn on 
+				 empgarn.Eor_Employee_Id=empd.Eor_Employee_Id
+				 AND empgarn.Is_Active = 1
+				 AND empgarn.Effective_Date <= GETDATE()
+                 AND empgarn.Is_Deleted = 0
+
+				  
+
             IF OBJECT_ID('tempdb..#tmp_clone_tc_proj_emp') IS NOT NULL
                 DROP TABLE #tmp_clone_tc_proj_emp;
 
@@ -612,7 +623,7 @@ AS
                             empd.Occupation_Id IS NULL;
 
                 END;
-
+	
             -- TC Header creation
             INSERT INTO CapsPay.Tc_Timecard_Header
                 (
@@ -719,7 +730,7 @@ AS
                                 Tch.Total_Expenses,
                                 Tch.Total_Otherpay,
                                 Tch.Estimated_Gross,
-                                IIF(empd.is_Garnishment_Exists = 1, 'W', Tch.Pay_Freq),
+                                IIF(empd.is_Garnishment_Exists = 1, 'W', ''),
                                 Tch.Voucher_Number,
                                 Tch.Is_New_Commercial,
                                 Tch.Hire_Location_Id,

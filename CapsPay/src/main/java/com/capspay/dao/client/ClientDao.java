@@ -80,4 +80,6 @@ public interface ClientDao {
 	FileDataVO getClientFMSOrgDetailsByClientId(Integer clientId);
 
 	List<Map<String,Object>> getClientDetailsList();
+
+	List<Map<String, Object>> getAllClients(Integer eorId) throws Exception;
 }

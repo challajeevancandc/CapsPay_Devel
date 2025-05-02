@@ -27,7 +27,7 @@ AS
     SET NOCOUNT ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
 
-  BEGIN
+ BEGIN
       --	Development
       SET Nocount ON;
 
@@ -215,11 +215,11 @@ AS
 
       IF @P_Ssn_From IS NOT NULL
         BEGIN
-            SET @V_Print_Params = concat(@V_Print_Params, 'SSN From : ', @P_Ssn_From)
-
+            SET @V_Print_Params = concat(@V_Print_Params, 'SSN From : ', 'xxx-xx-' + SUBSTRING(@P_Ssn_From, 6, 4))
+ 
             IF @P_Ssn_To IS NOT NULL
                AND @P_Ssn_To != @P_Ssn_From
-              SET @V_Print_Params = concat(@V_Print_Params, 'SSN To : ', @P_Ssn_To)
+              SET @V_Print_Params = concat(@V_Print_Params, 'SSN To : ', 'xxx-xx-' + SUBSTRING(@P_Ssn_From, 6, 4))
             ELSE
               SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END

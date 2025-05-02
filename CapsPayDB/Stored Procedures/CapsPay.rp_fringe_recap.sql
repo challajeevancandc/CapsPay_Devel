@@ -709,7 +709,7 @@ AS
         ideor_loan_out_corp
       UNION ALL
       --fee only batches
-      SELECT     clc.client_id AS idclient,
+      SELECT     DISTINCT clc.client_id AS idclient,
                  inv.invoice_id AS idInvoice,
                  batch.batch_id AS idbatch,
                  CASE WHEN @P_Aggregate_By!='CPJN' THEN NULL ELSE ISNULL(cliProd.client_prod_job_num_id, 0) END  AS idclient_prod_job_num,
@@ -1319,14 +1319,26 @@ AS
       --
       --Batch Fees
       --
+	  DROP TABLE IF EXISTS #tmpkeysbatch
       SELECT DISTINCT
-             idbatch
-      --idclient_prod_job_num
+             idbatch,idclient
       INTO   #tmpkeysbatch
       FROM   #tmpkeys;
 
-      SELECT     proj.client_id AS idclient,
-                 batch.invoice_id AS idinvoice,
+	  DROP TABLE IF EXISTS #batchfee;
+
+	  SELECT pb.Batch_Id,CASE WHEN @P_Aggregate_By!='CPJN' THEN NULL ELSE  COALESCE(pb.client_prod_job_num_id, proj.client_prod_job_num_id, 0)END  AS idclient_prod_job_num,
+	  ISNULL(pbbilling.Amount,0) AS billing_amount,pb.Invoice_Id,pbbilling.Fee_Type_Id,t.idclient,proj.Proj_Name
+	  INTO #batchfee
+	  FROM #tmpkeysbatch t
+	  JOIN CapsPay.Pa_Batch pb ON t.idbatch=pb.Batch_Id AND pb.Is_Deleted=0
+	  JOIN CapsPay.Pa_Batch_Billing pbbilling ON pbbilling.Batch_Id = pb.Batch_Id AND pbbilling.Is_Deleted=0
+	  JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+
+	  DROP TABLE IF EXISTS #tmpbatchfees;
+
+      SELECT     batchfee.idclient AS idclient,
+                 batchfee.invoice_id AS idinvoice,
                  @P_Aggregate_By AS aggregate_by,
                  CASE
                    WHEN @P_Aggregate_By = 'Invoice' THEN
@@ -1335,53 +1347,54 @@ AS
                      ISNULL(CONVERT(VARCHAR, cliProd.prod_job_num + ' : '
                                              + cliProd.description), '')
                    WHEN @P_Aggregate_By = 'Project' THEN
-                     proj.proj_name
+                     batchfee.Proj_Name
                    ELSE
                      CONVERT(VARCHAR, inv.invoice_num)
                  END AS aggregate_by_value,
-                 CASE WHEN @P_Aggregate_By!='CPJN' THEN NULL ELSE  ISNULL(cliProd.client_prod_job_num_id, 0)END  AS idclient_prod_job_num,
+				 CASE WHEN @P_Aggregate_By!='CPJN' THEN NULL ELSE  cliProd.Description END  AS clientprodjobnumdesc,
+                 CASE WHEN @P_Aggregate_By!='CPJN' THEN NULL ELSE  COALESCE(batchfee.idclient_prod_job_num, 0)END  AS idclient_prod_job_num,
                  feeType.fee_type AS fee_type,
                  feeType.description AS fee_description,
                  SUM(CASE
                        WHEN ISNULL(OHType.overhead_type, 'OTHER') = 'FICA' THEN
-                         ISNULL(batchfee.amount, 0)
+                         ISNULL(batchfee.billing_amount, 0)
                        ELSE
                          0
                      END) AS tax_FICA,
                  SUM(CASE
                        WHEN ISNULL(OHType.overhead_type, 'OTHER') = 'MED' THEN
-                         ISNULL(batchfee.amount, 0)
+                         ISNULL(batchfee.billing_amount, 0)
                        ELSE
                          0
                      END) AS tax_MEDI,
                  SUM(CASE
                        WHEN ISNULL(OHType.overhead_type, 'OTHER') = 'FUI' THEN
-                         ISNULL(batchfee.amount, 0)
+                         ISNULL(batchfee.billing_amount, 0)
                        ELSE
                          0
                      END) AS tax_FUI,
                  SUM(CASE
                        WHEN ISNULL(OHType.overhead_type, 'OTHER') = 'SUI' THEN
-                         ISNULL(batchfee.amount, 0)
+                         ISNULL(batchfee.billing_amount, 0)
                        ELSE
                          0
                      END) AS tax_SUI,
                  0 AS tax_other,
                  SUM(CASE
                        WHEN ISNULL(OHType.overhead_type, 'OTHER') = 'WC' THEN
-                         ISNULL(batchfee.amount, 0)
+                         ISNULL(batchfee.billing_amount, 0)
                        ELSE
                          0
                      END) AS fee_wcomp,
                  SUM(CASE
                        WHEN ISNULL(OHType.overhead_type, 'OTHER') = 'PW' THEN
-                         ISNULL(batchfee.amount, 0)
+                         ISNULL(batchfee.billing_amount, 0)
                        ELSE
                          0
                      END) AS fee_phw,
                  SUM(CASE
                        WHEN ISNULL(OHType.overhead_type, 'OTHER') = 'VAC' THEN
-                         ISNULL(batchfee.amount, 0)
+                         ISNULL(batchfee.billing_amount, 0)
                        ELSE
                          0
                      END) AS fee_vac,
@@ -1389,36 +1402,30 @@ AS
                  SUM(CASE
                        WHEN NOT(ISNULL(OHType.overhead_type, 'OTHER') IN('FICA', 'MED', 'FUI', 'SUI',
                                                                          'WC', 'PW', 'VAC', 'HAND')) THEN
-                         ISNULL(batchfee.amount, 0)
+                         ISNULL(batchfee.billing_amount, 0)
                        ELSE
                          0
                      END) AS fee_other,
                  SUM(CASE
                        WHEN ISNULL(OHType.overhead_type, 'OTHER') = 'HAND' THEN
-                         ISNULL(batchfee.amount, 0)
+                         ISNULL(batchfee.billing_amount, 0)
                        ELSE
                          0
                      END) AS fee_handling
       INTO       #tmpbatchfees
-      FROM       #tmpkeysbatch
-      INNER JOIN Capspay.Pa_Batch batch ON #tmpkeysbatch.idbatch = batch.batch_id
-                                           AND batch.is_deleted = 0
-      INNER JOIN Capspay.Pr_Invoice inv ON batch.invoice_id = inv.invoice_id
+      FROM       #batchfee batchfee
+      INNER JOIN Capspay.Pr_Invoice inv ON batchfee.invoice_id = inv.invoice_id
                                            AND inv.is_deleted = 0
       INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
                                                      AND inv_grp.is_deleted = 0
-      INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-      INNER JOIN Capspay.Pa_Batch_Billing batchfee ON batch.batch_id = batchfee.batch_id
-                                                      AND batchfee.is_deleted = 0
       INNER JOIN Capspay.Cf_Fee_Type feeType ON batchfee.fee_type_id = feeType.fee_type_id
       INNER JOIN Capspay.Cc_Overhead_Type OHType ON feeType.overhead_type_id = OHType.overhead_type_id
-      LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON CASE WHEN @P_Aggregate_By!='CPJN' THEN 1 ELSE  COALESCE(batch.client_prod_job_num_id, proj.client_prod_job_num_id, 0)end =
-	  CASE WHEN @P_Aggregate_By!='CPJN' THEN 1 ELSE  cliProd.client_prod_job_num_id END 
+      LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON cliProd.Client_Prod_Job_Num_Id = batchfee.idclient_prod_job_num
                                                            AND cliProd.is_deleted = 0
       WHERE      @P_Aggregate_By != 'Employee'
       GROUP      BY
-        proj.client_id,
-        batch.invoice_id,
+        batchfee.idclient,
+        batchfee.Invoice_Id,
         CASE
           WHEN @P_Aggregate_By = 'Invoice' THEN
             CONVERT(VARCHAR, inv.invoice_num)
@@ -1426,14 +1433,15 @@ AS
             ISNULL(CONVERT(VARCHAR, cliProd.prod_job_num + ' : '
                                     + cliProd.description), '')
           WHEN @P_Aggregate_By = 'Project' THEN
-            proj.proj_name
+            batchfee.Proj_Name
           ELSE
             CONVERT(VARCHAR, inv.invoice_num)
         END,
-        CASE WHEN @P_Aggregate_By!='CPJN' THEN NULL ELSE  ISNULL(cliProd.client_prod_job_num_id, 0)END,
+        CASE WHEN @P_Aggregate_By!='CPJN' THEN NULL ELSE  COALESCE(batchfee.idclient_prod_job_num, 0)END,
         feeType.fee_type,
-        feeType.description
-
+        feeType.description,
+		CASE WHEN @P_Aggregate_By!='CPJN' THEN NULL ELSE  cliProd.Description END
+		
       --
       -- Invoice Work Dates
       --
@@ -1656,6 +1664,7 @@ AS
            logo_path           VARCHAR(8000)
         )
 
+		DROP TABLE IF EXISTS #temp_1
 		-----------------------------------------------------------
 			  SELECT billing.idtimecard_header,
                          billing.idclient_prod_job_num,
@@ -1678,6 +1687,7 @@ AS
                    billing.idclient_prod_job_num,
                    billing.idunionlocal
 		-----------------------------------------------------------
+		DROP TABLE IF EXISTS #temp_2
 		SELECT pcGross.idtimecard_header,
                          pcGross.idclient_prod_job_num,
                          pcGross.idunionlocal,
@@ -1696,10 +1706,12 @@ AS
                    pcGross.idunionlocal
                  --pcGross.idScheduleOccupation
          ----------------------------------------------------------
+		 DROP TABLE IF EXISTS #temp_3
 		  SELECT billing.idinvoice,
                          billing.idclient_prod_job_num,
                          billing.aggregate_by,
                          billing.aggregate_by_value,
+						             billing.clientprodjobnumdesc,
                          billing.fee_description,
                          SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_fica, 0))) AS tax_FICA,
                          SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_medi, 0))) AS tax_MEDI,
@@ -1718,7 +1730,9 @@ AS
                    billing.idclient_prod_job_num,
                    billing.fee_description,
                    billing.aggregate_by,
-                   billing.aggregate_by_value
+                   billing.aggregate_by_value,
+				   billing.clientprodjobnumdesc
+				   
 	-------------------------------------------------------------------
       INSERT #tresult
       SELECT     @P_Aggregate_By AS aggregate_by,
@@ -1922,7 +1936,7 @@ AS
         IIF(@P_Aggregate_By = 'CPJN', ISNULL(cliProd.prod_job_num, ''), ''),
         IIF(@P_Aggregate_By = 'CPJN', ISNULL(cliProd.description, ''), ''),
         cli.client_id
-
+		
       INSERT #tresult
       SELECT     billing.aggregate_by AS aggregate_by,
                  billing.aggregate_by_value,
@@ -1967,13 +1981,13 @@ AS
                  NULL AS union_id,
                  CASE
                    WHEN @P_Aggregate_By = 'CPJN' THEN
-                     ISNULL(CONVERT(VARCHAR, cliProd.prod_job_num), '')
+                     ISNULL(CONVERT(VARCHAR, billing.aggregate_by_value), '')
                    ELSE
                      ''
                  END AS prod_job_num,
                  CASE
                    WHEN @P_Aggregate_By = 'CPJN' THEN
-                     ISNULL(CONVERT(VARCHAR, cliProd.description), '')
+                     ISNULL(CONVERT(VARCHAR, billing.clientprodjobnumdesc), '')
                    ELSE
                      ''
                  END AS prod_job_desc,
@@ -2011,9 +2025,6 @@ AS
                                                      AND inv_grp.is_deleted = 0
       INNER JOIN Capspay.Ax_Office office ON inv_grp.invoice_office_id = office.office_id
       INNER JOIN Capspay.Aa_Eor eor ON inv_grp.eor_id = eor.eor_id
-      LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON CASE WHEN @P_Aggregate_By!='CPJN' THEN 1 ELSE  billing.idclient_prod_job_num END = 
-	  CASE WHEN @P_Aggregate_By!='CPJN' THEN 1 ELSE  cliProd.client_prod_job_num_id end
-                                                           AND cliProd.is_deleted = 0
       INNER JOIN #fragg ON inv_grp.client_id = #fragg.idclient
                            AND billing.aggregate_by_value = #fragg.aggregate_by_value
 	  LEFT JOIN #projnames projnames ON projnames.aggregate_by_value = #fragg.aggregate_by_value
@@ -2054,13 +2065,13 @@ AS
         #fragg.invoice_numbers,
         CASE
           WHEN @P_Aggregate_By = 'CPJN' THEN
-            ISNULL(CONVERT(VARCHAR, cliProd.prod_job_num), '')
+            ISNULL(CONVERT(VARCHAR, billing.aggregate_by_value), '')
           ELSE
             ''
         END,
         CASE
           WHEN @P_Aggregate_By = 'CPJN' THEN
-            ISNULL(CONVERT(VARCHAR, cliProd.description), '')
+            ISNULL(CONVERT(VARCHAR, billing.clientprodjobnumdesc), '')
           ELSE
             ''
         END,
@@ -2199,5 +2210,4 @@ DECLARE @ig_totals_sp_call BIT=0;
 
       IF OBJECT_ID('tempdb..#tmp_Client_Prod_Job_Num_Id') IS NOT NULL
         DROP TABLE #tmp_client_prod_job_num_id
-  END 
-
+  END

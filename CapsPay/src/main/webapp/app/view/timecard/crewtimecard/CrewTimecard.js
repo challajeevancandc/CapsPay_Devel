@@ -1920,6 +1920,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						listConfig : {
 							minWidth : 300
 						},
+						listeners: {
+							change: 'onDayJobTitleSelect'
+						},
 						valueField : 'occupationCode',
 						displayField : 'jobTitle',
 						queryMode : 'local'

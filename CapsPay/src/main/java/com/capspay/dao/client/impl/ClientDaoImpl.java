@@ -327,4 +327,9 @@ public class ClientDaoImpl implements ClientDao {
 	public List<Map<String,Object>> getClientDetailsList() {
 		return sessionTemplate.selectList("clientSqlMap.getClientDetailsList");
 	}
+
+	public List<Map<String, Object>> getAllClients(Integer eorId) throws Exception {
+		logger.info("ClientDaoImpl -> getAllClients eorId: "+eorId);
+		return sessionTemplate.selectList("clientSqlMap.getAllProjects", eorId);
+	}
 }

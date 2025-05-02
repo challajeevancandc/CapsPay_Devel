@@ -13,10 +13,13 @@ import java.util.stream.Collectors;
 
 import com.capspay.dao.common.CommonDao;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.poi.ss.formula.functions.T;
-import org.codehaus.jackson.map.ObjectMapper;
-import org.codehaus.jackson.type.TypeReference;
+/*import org.codehaus.jackson.map.ObjectMapper;
+import org.codehaus.jackson.type.TypeReference;*/
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,6 +69,7 @@ public class RedisDAOImpl implements RedisDAO {
 			data = (String)template.opsForValue().get(key);
 		} catch (Exception e) {
 			logger.info("Error while getting value by key -"+key);
+			commonDao.saveAPILog("RedisDAO -> getValueByKey", "getValueByKey", "Error while getting value by key -"+key+"|"+ExceptionUtils.getStackTrace(e),"");
 		} finally {
 			this.closeConnection(template);
 		}
@@ -83,6 +87,7 @@ public class RedisDAOImpl implements RedisDAO {
 			}
 		}catch (Exception e) {
 			logger.info("Failed at hasKey from RedisDao for key - "+key+"|"+e.getMessage());
+			commonDao.saveAPILog("RedisDAO -> hasKey", "hasKey", "Failed at hasKey from RedisDao for key - "+key+"|"+ExceptionUtils.getStackTrace(e),"");
 			throw e;
 		}
 		
@@ -144,6 +149,7 @@ public class RedisDAOImpl implements RedisDAO {
 					});
 		} catch (Exception e) {
 			logger.info("From Redis - Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage()+"|"+e.getLocalizedMessage());
+			commonDao.saveAPILog("RedisDAO -> insertBulkForURL", "insertBulkForURL", "Exception in insertBulkForURL : - " + ExceptionUtils.getStackTrace(e),"");
 		} finally {
 			this.closeConnection(template);
 		}
@@ -245,9 +251,20 @@ public class RedisDAOImpl implements RedisDAO {
 			return new HashMap<>();
 		}
 		Map<Integer, T> result = new HashMap<>();
-		Map<Integer, Object> tempMap = mapper.readValue(json, new TypeReference<Map<Integer, Object>>() {});
+		String correctedJson = json;
 
-		for (Map.Entry<Integer, Object> entry : tempMap.entrySet()) {
+		JsonNode node1 = mapper.readTree(json);
+
+		if (node1.isTextual()) {
+			correctedJson = mapper.readValue(json, String.class);
+		}
+		Map<String, Object> tempMap = mapper.readValue(correctedJson, new TypeReference<Map<String, Object>>() {});
+
+		Map<Integer, Object> finalMap = tempMap.entrySet().stream()
+				.collect(Collectors.toMap(e -> Integer.parseInt(e.getKey()), Map.Entry::getValue));
+
+
+		for (Map.Entry<Integer, Object> entry : finalMap.entrySet()) {
 			T value = mapper.convertValue(entry.getValue(), clazz);
 			result.put(entry.getKey(), value);
 		}

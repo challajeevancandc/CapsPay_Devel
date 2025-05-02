@@ -157,4 +157,14 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 		return contractUnionScheduleOccupationComboList;
 	}
 
+	@Override
+	public List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationListByScheduleId(Integer contractUnionScheduleId, String occupationCode) throws Exception{
+		List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = new ArrayList<ContractUnionScheduleOccupationComboDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("contractUnionScheduleId", contractUnionScheduleId);
+		params.put("occupationCode", occupationCode);
+		contractUnionScheduleOccupationComboList = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleOccupationListByScheduleId", params);
+		return contractUnionScheduleOccupationComboList;
+	}
+
 }

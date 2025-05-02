@@ -3,7 +3,6 @@ GO
 SET ANSI_NULLS ON;
 GO
 CREATE PROCEDURE [CapsPay].[usp_get_crew_timecard_htg_details]
-    @P_Batch_Id BIGINT,
     @P_Timecard_Header_Id BIGINT,
     @P_Output TINYINT
 AS
@@ -14,7 +13,6 @@ BEGIN
         SELECT 1
         FROM CapsPay.Tc_Timecard_Header
         WHERE Timecard_Header_Id = @P_Timecard_Header_Id
-              AND Batch_Id = @P_Batch_Id
               AND Is_Deleted = 0
     )
         RETURN;
@@ -158,9 +156,9 @@ BEGIN
                END AS htgPayCode,
                SUM(G_Hours) AS [hours],
                SUM(G_Gross) AS gross,
-			   SUM(ISNULL(tch.Total_Gross,0.00)) AS laborTotal,
-			   SUM(ISNULL(tch.Total_Expenses,0.00)) AS nonLaborTotal,
-			   SUM(ISNULL(tch.Total_Gross, 0.00)) + SUM(ISNULL(tch.Total_Expenses, 0.00)) AS grandTotal
+			   ISNULL(tch.Total_Gross,0.00) AS laborTotal,
+			   ISNULL(tch.Total_Expenses,0.00) AS nonLaborTotal,
+			   ISNULL(tch.Total_Gross, 0.00) + ISNULL(tch.Total_Expenses, 0.00) AS grandTotal
         FROM CapsPay.Tc_Timecard_Header tch
             LEFT JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
@@ -326,7 +324,10 @@ BEGIN
                      ELSE
                          CONCAT(RTRIM(CAST(CAST(tcg.G_Mult / 100.0 AS DECIMAL(5, 2)) AS CHAR(6))), 'X')
                  END,
-                 sch.Occ_Code
+                 sch.Occ_Code,
+                 ISNULL(tch.Total_Gross,0.00),
+				 ISNULL(tch.Total_Expenses,0.00),
+			     ISNULL(tch.Total_Gross, 0.00) + ISNULL(tch.Total_Expenses, 0.00)
         ORDER BY timecardHeaderId,
                  workStartDate;
 

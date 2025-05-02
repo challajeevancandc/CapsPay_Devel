@@ -21,6 +21,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Loan_Out_Corp]
 [Last_Payroll_Input_Id] [bigint] NULL,
 [Valid_From] [datetime2](7) NULL, -- GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) NULL,-- GENERATED ALWAYS AS ROW END NOT NULL
+[Phone1] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Phone2] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 CONSTRAINT [PK_Eo_Eor_Loan_Out_Corp] PRIMARY KEY CLUSTERED
 (
 	[Eor_Loan_Out_Corp_Id] ASC

@@ -9,6 +9,7 @@ public class OtRuleComboDto implements Serializable {
 	private Integer otRuleId;
 	private String otRuleName;
 	private String description;
+	private Integer isActive;
 	
 	public Integer getOtRuleId() {
 		return otRuleId;
@@ -32,6 +33,14 @@ public class OtRuleComboDto implements Serializable {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public Integer getIsActive() {
+		return isActive;
+	}
+
+	public void setIsActive(Integer isActive) {
+		this.isActive = isActive;
 	}
 
 }

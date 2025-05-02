@@ -314,7 +314,7 @@ public class CommonController extends ErrorHandlingController {
 				}
 			} catch (Exception e) {
 				commonDao.saveAPILog("fmsAuthentication",jobType ,"Error in FMS Authentication  :"+e.getMessage(), null);
-				throw e;
+				return null;
 			}
 			} else {
 			//	commonDao.saveAPILog("fmsAuthentication",jobType ,"in return resultToken - "+resultToken, null);

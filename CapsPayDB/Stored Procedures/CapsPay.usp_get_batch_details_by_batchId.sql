@@ -5,7 +5,6 @@ GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_batch_details_by_batchId]
     @P_Batch_Id BIGINT,
-    @P_Project_Id INT,
     @P_Output_Id TINYINT
 AS
 BEGIN
@@ -39,7 +38,8 @@ BEGIN
                    ELSE
                        ig.Status
                END AS Batchstatus,
-               pb.Is_Deleted AS isDeleted
+               pb.Is_Deleted AS isDeleted,
+               pb.Project_Id as projectId
         FROM CapsPay.Pa_Batch pb
             LEFT OUTER JOIN CapsPay.Pr_Invoice inv
                 ON pb.Invoice_Id = inv.Invoice_Id
@@ -48,7 +48,6 @@ BEGIN
                 ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
                    AND ig.Is_Deleted = 0
         WHERE pb.Batch_Id = @P_Batch_Id
-              AND pb.Project_Id = @P_Project_Id;
     END;
 
     IF (@P_Output_Id = 2)

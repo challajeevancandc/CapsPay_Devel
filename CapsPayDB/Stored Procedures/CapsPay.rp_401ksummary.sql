@@ -23,7 +23,7 @@ AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-    BEGIN
+  BEGIN
         DECLARE @V_Mindate DATE;
         DECLARE @V_Maxdate DATE;
         DECLARE @V_Param_Str VARCHAR(8000);
@@ -1314,7 +1314,8 @@ AS
 
         SELECT   Client_Name,
                  Proj_Name,
-                 CONCAT(CONVERT(VARCHAR(10), period_begin, 101) ,' - ',CONVERT(VARCHAR(10), period_end, 101)) AS period_begin,
+                 CAST(ISNULL( period_begin, '') AS date) AS period_begin, 
+				 CAST(ISNULL( period_end, '') AS date) AS period_end, 
                  due_date,
                  SSN,
                  SSN_masked,

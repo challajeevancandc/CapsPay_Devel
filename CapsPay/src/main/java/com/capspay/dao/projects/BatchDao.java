@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 
 public interface BatchDao {
+
+	Batch findById(Long id);
 	
 	List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId);
 	
@@ -96,7 +98,7 @@ public interface BatchDao {
 	
 	Long isUnclaimedBatchExist(Integer projectId, String projectName);
 
-	List<Map<String, Object>> getBatchDetailsByBatchId(Long batchId,Long projectId, int outputId);
+	List<Map<String, Object>> getBatchDetailsByBatchId(Long batchId, int outputId);
 
 	List<Map<String, Object>>  updateBatchValidation(Long batchId);
 

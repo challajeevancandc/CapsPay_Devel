@@ -37,7 +37,7 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 
     @RequestMapping(value = "/projectEmployeeController/getProjectEmployeeList", method = RequestMethod.GET,headers = "Accept=application/json")
     public @ResponseBody
-    ResponseList<List<ProjectEmployeeDto>> getProjectEmployeeList(@RequestParam Integer projectId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
+    ResponseList<List<ProjectEmployeeDto>> getProjectEmployeeList(@RequestParam Integer projectId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter, Integer isShowAllEmployees) throws Exception {
 		logger.info("projectEmployeeController -> getProjectEmployeeList");
 		sortDirection = escapeHtml(sortDirection);
 		sortColumn = escapeHtml(sortColumn);
@@ -47,7 +47,7 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 		try {
 			List<ProjectEmployeeDto> projectEmployeeList = new ArrayList<ProjectEmployeeDto>();
 			ProjectEmployeeDto projectEmployeeDto = new ProjectEmployeeDto();
-			projectEmployeeList = projectEmployeeService.getProjectEmployeeList(projectId, page, startIndex, pageSize, sortColumn, sortDirection, filter);
+			projectEmployeeList = projectEmployeeService.getProjectEmployeeList(projectId, page, startIndex, pageSize, sortColumn, sortDirection, filter, isShowAllEmployees);
 			projectEmployeeDto = projectEmployeeList.get(projectEmployeeList.size() - 1);
 			projectEmployeeList.remove(projectEmployeeList.size() - 1);
 			totalRecords = projectEmployeeDto.getTotalCount();

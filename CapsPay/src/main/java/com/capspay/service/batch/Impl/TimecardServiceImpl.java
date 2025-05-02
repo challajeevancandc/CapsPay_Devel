@@ -8,25 +8,35 @@ import static com.capspay.utils.ApplicationConstants.Valid_Name_Pattern;
 import static com.capspay.utils.ApplicationConstants.Filename_Empty;
 import static com.capspay.utils.ApplicationConstants.Validated_Filename_Empty;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
+import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
 import static com.capspay.utils.HtgConstants.HTG;
 
 import java.io.File;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.net.URLEncoder;
+import java.sql.Clob;
+import java.sql.SQLException;
 import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.TimecardEventProducerFPSProxy;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.security.RedisDAO;
+import com.capspay.dao.system.WorkStatusDao;
+import com.capspay.dao.system.WorkZoneDao;
 import com.capspay.dao.timecard.FringeDao;
+import com.capspay.dto.batch.*;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.setup.UnionDto;
+import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
@@ -48,6 +58,7 @@ import com.capspay.service.setup.ContractUnionScheduleService;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import org.apache.commons.beanutils.BeanUtils;
 
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
@@ -83,11 +94,6 @@ import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
-import com.capspay.dto.batch.ApproveBatchDto;
-import com.capspay.dto.batch.LookupEmployeeData;
-import com.capspay.dto.batch.OccupationcodeComboDto;
-import com.capspay.dto.batch.TimecardDto;
-import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.client.IpcpResponseDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
@@ -221,7 +227,13 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	HtgDeductionService htgDeductionService;
 
 	@Autowired
-	RedisDAO redisDAO;
+	TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
+
+	@Autowired
+	WorkZoneDao workZoneDao;
+
+	@Autowired
+	WorkStatusDao workStatusDao;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
@@ -230,9 +242,6 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			List<TimecardDto> tcList = new ArrayList<TimecardDto>();
 			StringBuilder filterParams = getFilterParams(filter);
 			tcList = timecardDao.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filterParams.toString());
-
-			/*Map<Integer, UnionDto> unionMap1  = redisDAO.getObjectFromInnerMap("unions", "1024", UnionDto.class);*/
-			Map<Integer, UnionDto> unionMap =  redisDAO.getCachedEntity("unions", UnionDto.class);
 			return tcList;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -492,7 +501,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public TimecardDto deleteTimecards(Integer updateUser, String timecardHeaderIds, Integer isOverriden) throws Exception {
+	public TimecardDto deleteTimecards(Integer updateUser, String timecardHeaderIds, Integer isOverriden, String source) throws Exception {
 		logger.info("TimecardServiceImpl -> deleteTimecards");
 		TimecardDto timecardDto = new TimecardDto();
 		Integer isDeleted = 0;
@@ -505,17 +514,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		List<Long> timCardIdList = Arrays.stream(timecardHeaderIds.split(","))
 				.map(s -> Long.parseLong(s.replaceAll("'", "").trim()))
 				.collect(Collectors.toList());
-		for (Long timeCard : timCardIdList) {
-			Map<String, Object> input = new HashMap<String, Object>();
-			input.put("timecardHeaderId", timeCard);
-			input.put("action", "Delete");
-			CompletableFuture.runAsync(() -> {
-				try {
-					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-				} catch (Exception e) {
-					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-				}
-			});
+		if (!CapsPayOneSource.equalsIgnoreCase(source)) {
+			for (Long timeCard : timCardIdList) {
+				TimecardEventDto timecardEventDto = new TimecardEventDto(timeCard);
+				timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.DELETE);
+			}
 		}
 		return timecardDto;
 	}
@@ -531,6 +534,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		logger.info("TimecardServiceImpl -> saveOrUpdateProjectEmployeeDetails");
 		try {
 			timecardDao.updateTchOccupation(occupationId, updateUser, timecardHeaderId);
+			timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(timecardHeaderId), ActionType.UPDATE);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -804,6 +808,13 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public void changeLocation(String timecardHeaderIds, Integer targetLocationId, Integer targetProjectLocationId, String targetWorkState, Integer updateUser) throws Exception {
 		logger.info("TimecardServiceImpl -> changeLocation");
 		timecardDao.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, targetWorkState, updateUser);
+		if(StringUtils.isNotEmpty(timecardHeaderIds)){
+            for (String timecardHeaderId : timecardHeaderIds.split(",")) {
+				long headerId = Long.parseLong(timecardHeaderId);
+				timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(headerId), ActionType.UPDATE);
+            }
+        }
+
 	}
 
 	@Override
@@ -1360,16 +1371,15 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public String getTimcardDetails(Long batchId, Long timecardHeaderId) throws Exception {
+	public String getTimcardDetails(Long timecardHeaderId) throws Exception {
 		Integer tcOutputId = 1;
 		Integer expenseOutputId = 2;
 		ObjectMapper mapper = new ObjectMapper();
 		Map<String, Object> result = new HashMap<String, Object>();
 		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
 		List<Map<String, Object>> expenseLists = new ArrayList<Map<String, Object>>();
-		List<Map<String, Object>> expenseDetails = new ArrayList<Map<String, Object>>();
-		tcDetails = timecardDao.getTimcardDetails(batchId, timecardHeaderId, tcOutputId);
-		expenseLists = timecardDao.getTimcardDetails(batchId, timecardHeaderId, expenseOutputId);
+		tcDetails = timecardDao.getTimcardDetails(timecardHeaderId, tcOutputId);
+		expenseLists = timecardDao.getTimcardDetails(timecardHeaderId, expenseOutputId);
         if((tcDetails==null || tcDetails.isEmpty()) && (expenseLists==null || expenseLists.isEmpty())) {
 			return null;
 		}
@@ -1486,19 +1496,23 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public String getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId) throws Exception {
+	public String getTimecardDetailsByBatchId(Long timecardHeaderId) throws Exception {
 		Integer tcOutputId = 1;
 		Integer expenseOutputId = 2;
 		String batchStatus;
 		Long batch;
 		Integer isCalcError;
+		String updatedOn;
+		String updatedBy;
+		String finalUpdatedOn;
 		ObjectMapper mapper = new ObjectMapper();
 		Map<String, Object> result = new HashMap<String, Object>();
 		AtomicReference<String> results = new AtomicReference<>();
+		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 
 		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
 		try {
-			tcDetails = timecardDao.getTimecardDetailsByBatchId(batchId, timecardHeaderId, tcOutputId);
+			tcDetails = timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, tcOutputId);
 			if(tcDetails.isEmpty()){
 				throw new Exception("No Tc details avaliable");
 			}
@@ -1507,7 +1521,13 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			List<Map<String, Object>> finalTcDetails = tcDetails;
 			batch =	 Long.parseLong(finalTcDetails.get(0).get("batchId").toString());
 			batchStatus =  finalTcDetails.get(0).get("batchStatus").toString();
+			updatedOn = finalTcDetails.get(0).get("updatedOn") == null ? null : finalTcDetails.get(0).get("updatedOn").toString();
+			updatedBy = finalTcDetails.get(0).get("updatedBy") == null ? null : finalTcDetails.get(0).get("updatedBy").toString();
+			if(updatedOn != null) {
+				updatedOn = formatter.format(formatter.parse(updatedOn));
+			}
 			isCalcError = (Boolean) finalTcDetails.get(0).get("isCalcError") ? 1 :0;
+			finalUpdatedOn = updatedOn;
 			distTcHeaderIds.stream().forEach(tcHeaderId -> {
 				List<Map<String, Object>> headerWise = new ArrayList<Map<String, Object>>();
 				headerWise = finalTcDetails.stream().filter(o -> o.get("timecardHeaderId").equals(tcHeaderId)).collect(Collectors.toList());
@@ -1521,7 +1541,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				PayrollInputCrewTimecardDto.DealMemoDto dealMemo = new PayrollInputCrewTimecardDto.DealMemoDto();
 
 				String negotiationRate = headerWise.get(0).get("negotiationRate") == null ? null : headerWise.get(0).get("negotiationRate").toString();
-				String guaranteedRate = headerWise.get(0).get("guaranteedRate") == null ? null : headerWise.get(0).get("guaranteedRate").toString();
+				String guaranteeHours = headerWise.get(0).get("guaranteeHours") == null ? null : headerWise.get(0).get("guaranteeHours").toString();
 
 				timecard.setTimecardHeaderId(headerWise.get(0).get("timecardHeaderId") == null ? null : Long.parseLong(headerWise.get(0).get("timecardHeaderId").toString()));
 				timecard.setHeaderItemId(headerWise.get(0).get("headerItemId") == null ? null : headerWise.get(0).get("headerItemId").toString());
@@ -1532,9 +1552,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecard.setIsPayPremiumOt(headerWise.get(0).get("isPayPremiumOt") == null ? 0 : Boolean.valueOf(headerWise.get(0).get("isPayPremiumOt").toString()) == true ? 1 : 0);
 				timecard.setProjectLocationId((headerWise.get(0).get("projectLocationId") == null || "0".equals(String.valueOf(headerWise.get(0).get("projectLocationId"))) ) ? null : Integer.parseInt(headerWise.get(0).get("projectLocationId").toString()));
 				timecard.setRateUnit(headerWise.get(0).get("rateUnit") == null ? null : headerWise.get(0).get("rateUnit").toString());
-				timecard.setGuaranteeDays((headerWise.get(0).get("guaranteeDays") == null  || "0".equals(String.valueOf(headerWise.get(0).get("guaranteeDays"))))  ? null : Integer.parseInt(headerWise.get(0).get("guaranteeDays").toString()));
+				timecard.setGuaranteeDays((headerWise.get(0).get("guaranteeDays") == null  || "0".equals(String.valueOf(headerWise.get(0).get("guaranteeDays"))))  ? 0 : Integer.parseInt(headerWise.get(0).get("guaranteeDays").toString()));
 				timecard.setHireLocationId((headerWise.get(0).get("hireLocationId") == null || "0".equals(String.valueOf(headerWise.get(0).get("hireLocationId")))) ? null : Integer.parseInt(headerWise.get(0).get("hireLocationId").toString()));
 				timecard.setProjectLocationName(headerWise.get(0).get("projectLocationName") == null || String.valueOf(headerWise.get(0).get("projectLocationName")).isEmpty() ? null : headerWise.get(0).get("projectLocationName").toString());
+				timecard.setHireLocationCode(headerWise.get(0).get("hireLocationCode") == null || String.valueOf(headerWise.get(0).get("hireLocationCode")).isEmpty() ? null : headerWise.get(0).get("hireLocationCode").toString());
 				timecard.setHireLocationName(headerWise.get(0).get("hireLocationName") == null || String.valueOf(headerWise.get(0).get("hireLocationName")).isEmpty() ? null : headerWise.get(0).get("hireLocationName").toString());
 
 				employee.setEorEmployeeId(headerWise.get(0).get("eorEmployeeId") == null ? null: Integer.parseInt(headerWise.get(0).get("eorEmployeeId").toString()));
@@ -1542,8 +1563,6 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 				occupation.setOccCode(headerWise.get(0).get("occCode") == null ? null : headerWise.get(0).get("occCode").toString());
 				occupation.setOccDesc(headerWise.get(0).get("occDesc") == null ? null : headerWise.get(0).get("occDesc").toString());
-				occupation.setDayOccDesc(headerWise.get(0).get("dayOccDesc") == null ? null : headerWise.get(0).get("dayOccDesc").toString());
-				occupation.setDayOccCode(headerWise.get(0).get("dayOccCode") == null ? null : headerWise.get(0).get("dayOccCode").toString());
 				timecard.setOccupation(occupation);
 
 				union.setUnionId(headerWise.get(0).get("unionId") == null ? null : headerWise.get(0).get("unionId").toString());
@@ -1552,7 +1571,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecard.setUnion(union);
 
 				dealMemo.setNegotiationRate((negotiationRate == null || negotiationRate.equals(BigDecimal.ZERO.setScale(2)+""))? null : new BigDecimal(negotiationRate));
-				dealMemo.setGuaranteeHours((guaranteedRate == null || guaranteedRate.equals(BigDecimal.ZERO.setScale(2)+"")) ? null : new BigDecimal(guaranteedRate));
+				dealMemo.setGuaranteeHours((guaranteeHours == null || guaranteeHours.equals(BigDecimal.ZERO.setScale(2)+"")) ? null : new BigDecimal(guaranteeHours));
 				timecard.setDealMemo(dealMemo);
 
 				headerWise.stream().forEach(detail -> {
@@ -1568,7 +1587,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					String meal2TimeOut = detail.get("meal2TimeOut") == null ? null : detail.get("meal2TimeOut").toString();
 					String unPaidTravelHoursFrom = detail.get("unPaidTravelHoursFrom") == null  ? null : detail.get("unPaidTravelHoursFrom").toString();
 					String unPaidTravelHoursTo = detail.get("unPaidTravelHoursTo") == null ? null : detail.get("unPaidTravelHoursTo").toString();
-					String guaranteeHours = detail.get("guaranteeHours") == null ? null : detail.get("guaranteeHours").toString();
+					String dayGuaranteeHours = detail.get("dayGuaranteeHours") == null ? null : detail.get("dayGuaranteeHours").toString();
 					String negotiationRate1 = detail.get("dayNegotiationRate") == null ? null : detail.get("dayNegotiationRate").toString();
 					String travelHours = detail.get("travelHours") == null ? null : detail.get("travelHours").toString();
 					String ndbIn = detail.get("ndbIn") == null ? null : detail.get("ndbIn").toString();
@@ -1609,27 +1628,43 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					timecardDetails.setNdbIn(ndbIn == null || ndbIn.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(ndbIn));
 					timecardDetails.setNdbOut(ndbOut == null || ndbOut.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(ndbOut));
 					timecardDetails.setIsWalkingMeal2(detail.get("isWalkingMeal2") == null ? 0 : Boolean.valueOf(detail.get("isWalkingMeal2").toString()) == true ? 1 : 0);
-
-					occDay.setOccDesc(detail.get("occDesc") == null ? null : detail.get("occDesc").toString());
-					occDay.setOccCode(detail.get("occCode") == null ? null : detail.get("occCode").toString());
-					occDay.setDayOccDesc(detail.get("dayOccDesc") == null ? null : detail.get("dayOccDesc").toString());
-					occDay.setDayOccCode(detail.get("dayOccCode") == null ? null : detail.get("dayOccCode").toString());
+					timecardDetails.setIsHoliday(detail.get("isHoliday") == null ? 0 : Boolean.parseBoolean(detail.get("isHoliday").toString())  ? 1 : 0);
+					occDay.setOccDesc(detail.get("dayOccDesc") == null ? null : detail.get("dayOccDesc").toString());
+					occDay.setOccCode(detail.get("dayOccCode") == null ? null : detail.get("dayOccCode").toString());
 					timecardDetails.setOccupation(occDay);
 
-					dealDay.setGuaranteeHours(guaranteeHours == null || guaranteeHours.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(guaranteeHours));
+					dealDay.setGuaranteeHours(dayGuaranteeHours == null || dayGuaranteeHours.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(dayGuaranteeHours));
 					dealDay.setNegotiationRate(negotiationRate1 == null || negotiationRate1.equals(BigDecimal.ZERO.setScale(2)+"") ? null :  new BigDecimal(negotiationRate1));
 					timecardDetails.setDealMemo(dealDay);
+					timecardDetails.setOnProd(detail.get("isOnProd") == null ? 0 : Boolean.parseBoolean(detail.get("isOnProd").toString()) ? 1 : 0);
 
+					//additional fields
+					Optional.ofNullable(timecardDetails.getWorkZone())
+							.filter(StringUtils::isNotEmpty)
+							.map(workZone -> workZoneDao.getWorkZoneByProjectIdAndUnionIdAndWorkZone(timecard.getProjectId(), timecard.getUnion().getUnionId(), workZone))
+							.filter(CollectionUtils::isNotEmpty)
+							.map(list -> list.get(0))
+							.map(WorkZoneDto::getWorkZoneId)
+							.ifPresent(timecardDetails::setWorkZoneId);
+
+					Optional.ofNullable(timecardDetails.getWorkStatus())
+							.filter(StringUtils::isNotEmpty)
+							.map(workStatus -> workStatusDao.getWorkStatusByProjectIdAndUnionIdAndWorkStatus(timecard.getProjectId(), timecard.getUnion().getUnionId(), 0, workStatus))
+							.filter(CollectionUtils::isNotEmpty)
+							.map(list -> list.get(0))
+							.map(TCWorkStatusComboDto::getWorkStatusId)
+							.ifPresent(timecardDetails::setWorkStatusId);
 					timecardDetailsList.add(timecardDetails);
 				});
 				timecard.setTimecardDetails(timecardDetailsList);
-				expenseList = timecardDao.getTimecardDetailsByBatchId(batchId, timecardHeaderId, expenseOutputId);
+				expenseList = timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, expenseOutputId);
 				if (!expenseList.isEmpty()) {
 					List<PayrollInputCrewTimecardDto.ReimbursementDto> reimbursements = new ArrayList<>();
 					expenseList.stream().forEach(expense -> {
 						PayrollInputCrewTimecardDto.ReimbursementDto reimbursement = new PayrollInputCrewTimecardDto.ReimbursementDto();
 						String expenseQuantity = expense.get("expenseQuantity") == null ? null : expense.get("expenseQuantity").toString();
 						String expenseRate = expense.get("expenseRate") == null ? null : expense.get("expenseRate").toString();
+						String expenseTotal = expense.get("expenseTotal") == null ? null : expense.get("expenseTotal").toString();
 
 						reimbursement.setTimecardExpenseId(expense.get("timecardExpenseId") == null ? null : Long.parseLong(expense.get("timecardExpenseId").toString()));
 						reimbursement.setExpenseDate(expense.get("expenseDate") == null ? null : expense.get("expenseDate").toString());
@@ -1638,9 +1673,39 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 						reimbursement.setExpenseDefId(expense.get("expenseDefId") == null ? null :Integer.parseInt(expense.get("expenseDefId").toString()));
 						reimbursement.setExpenseQuantity(expenseQuantity == null || expenseQuantity.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseQuantity));
 						reimbursement.setExpenseRate(expenseRate == null || expenseRate.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseRate));
+						reimbursement.setExpenseTotal(expenseTotal == null || expenseTotal.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseTotal));
 						reimbursement.setExpenseTK1(expense.get("expenseTK1") == null || String.valueOf(expense.get("expenseTK1")).isEmpty() ? null : expense.get("expenseTK1").toString());
 						reimbursement.setProjectLocationId(expense.get("projectLocationId") == null ? null :Integer.parseInt(expense.get("projectLocationId").toString()));
 						reimbursement.setProjectLocationName(expense.get("projectLocationName") == null ? null : expense.get("projectLocationName").toString());
+						Object rental = expense.get("rentalDays");
+						List<String> rentalDays = null;
+
+						if (rental != null) {
+							if (rental instanceof Clob) {
+								Clob rentalClob = (Clob) rental;
+								try{
+									// Convert CLOB to List<String>
+									rentalDays = convertClobToList(rentalClob);
+								} catch (SQLException e) {
+									logger.error("Error converting CLOB to List<String>: " + e.getMessage());
+								}
+							} else {
+								// Convert rental to string
+								rentalDays = new ArrayList<>();
+								String rentalString = rental.toString();
+
+								rentalString = rentalString.replace("[", "").replace("]", "").replace("\"", "");
+
+								// Assuming the CLOB contains a comma-separated list of rental days
+								String[] rentalDaysArray = rentalString.split(",");
+								for (String day : rentalDaysArray) {
+									rentalDays.add(day.trim());
+								}
+							}
+						}
+
+						reimbursement.setRentalDays(rentalDays);
+
 						reimbursements.add(reimbursement);
 					});
 					timecard.setReimbursements(reimbursements);
@@ -1649,6 +1714,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				result.put("batchId", batch);
 				result.put("batchStatus", batchStatus);
 				result.put("isCalcError", isCalcError);
+				result.put("updatedOn", finalUpdatedOn);
+				result.put("updatedBy", updatedBy);
 				result.put("timecards", timecards);
 
 				try {
@@ -1663,6 +1730,19 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		}
 		return results.get() == null ? "" : results.get();
 	}
+	public List<String> convertClobToList(Clob clob) throws SQLException {
+		List<String> list = new ArrayList<>();
+		String clobString = clob.getSubString(1, (int) clob.length());
+		clobString = clobString.replace("[", "").replace("]", "").replace("\"", "");
+
+		// Assuming the CLOB contains a comma-separated list of rental days
+		String[] stringArray = clobString.split(",");
+		for (String string : stringArray) {
+			list.add(string.trim());
+		}
+		return list;
+	}
+
 	@Override
 	public void isFileUploaded(Long batchId) throws Exception {
 		Integer isExists = timecardDao.isFileUploaded(batchId);
@@ -1714,6 +1794,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecardHeader.setPaidGross(new BigDecimal(0));
 			}
 			timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+			Optional.ofNullable(timecardHeaderDto)
+					.map(TimecardPaidGrossHeaderDto::getTimecardHeaderId)
+					.ifPresent(timecardHeaderId -> timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(timecardHeaderId), ActionType.UPDATE))
+			;
 		//}
 	}
 
