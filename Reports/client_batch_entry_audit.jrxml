@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="278"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -497,32 +497,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</textElement>
 					<text><![CDATA[Batch:]]></text>
 				</staticText>
-				<staticText>
-					<reportElement uuid="74ccaa7d-a8f0-4fa4-945b-96c1d06a3b49" key="staticText-37" mode="Opaque" x="3" y="0" width="50" height="13" backcolor="#FFFF99">
-						<printWhenExpression><![CDATA[$P{pAggregateBy}.compareTo("Timecard") == 0]]></printWhenExpression>
-					</reportElement>
-					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-						<pen lineWidth="0.25" lineColor="#999900"/>
-						<topPen lineWidth="0.25" lineColor="#999900"/>
-						<leftPen lineWidth="0.25" lineColor="#999900"/>
-						<bottomPen lineWidth="0.25" lineColor="#999900"/>
-						<rightPen lineWidth="0.25" lineColor="#999900"/>
-					</box>
-					<textElement verticalAlignment="Middle">
-						<font fontName="Arial" size="7"/>
-						<paragraph rightIndent="2"/>
-					</textElement>
-					<text><![CDATA[Client Prod:]]></text>
-				</staticText>
-				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-					<reportElement uuid="666d6c97-46ab-4cfa-990a-d2fe6b74e076" mode="Opaque" x="57" y="1" width="108" height="12" backcolor="#FFFF99">
-						<printWhenExpression><![CDATA[$P{pAggregateBy}.compareTo("Timecard") == 0]]></printWhenExpression>
-					</reportElement>
-					<textElement verticalAlignment="Middle">
-						<font fontName="Arial" size="7"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{prod_job_num} + " : " + $F{prod_job_desc}]]></textFieldExpression>
-				</textField>
 			</band>
 			<band height="27">
 				<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ?     ($F{invoice_num} == null || $F{invoice_num}.compareTo("") == 0) ? new Boolean(false) : new Boolean(true)     :     new Boolean(false)]]></printWhenExpression>
@@ -1568,7 +1542,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<font fontName="Arial" size="7" isBold="false" pdfFontName="Helvetica"/>
 					<paragraph leftIndent="2"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{prod_job_num} + " : " + $F{prod_job_desc}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{prod_job_num}== null ? "" : $F{prod_job_num} + " : " + $F{prod_job_desc}==null? "" :$F{prod_job_desc}]]></textFieldExpression>
 			</textField>
 		</band>
 		<band height="10">
