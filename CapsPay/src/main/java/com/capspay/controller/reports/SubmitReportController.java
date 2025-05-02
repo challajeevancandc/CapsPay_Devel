@@ -26,6 +26,7 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
+import org.apache.http.auth.AuthenticationException;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.utils.URIBuilder;
@@ -291,6 +292,10 @@ public class SubmitReportController extends ErrorHandlingController {
 		try {
 			commonDao.saveAPILog(methodName, "getEmployeeCheck", "before Auth call: "+checkNumber,null);
 			AuthResponse authResponse = commonController.fmsAuthentication("CheckStubReport");
+			if(authResponse == null || authResponse.getAccessToken() == null) {
+				commonDao.saveAPILog(methodName,"FMS Authentication", "no auth response found ","");
+				throw new AuthenticationException();
+			}
 			commonDao.saveAPILog(methodName, "getEmployeeCheck", "after Auth call: "+checkNumber,null);
 	            	ResponseData responseData = null;
 	            	Object[] res = null;
