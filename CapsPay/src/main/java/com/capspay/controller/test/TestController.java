@@ -43,6 +43,7 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
+import org.apache.http.auth.AuthenticationException;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -112,6 +113,10 @@ public class TestController extends ErrorHandlingController {
         try {
             // Call to FMS
             AuthResponse authResponse = commonController.fmsAuthentication("getOrganizationDetailsFromFMS");
+            if(authResponse == null || authResponse.getAccessToken() == null) {
+                commonDao.saveAPILog("getOrganizationDetailsFromFMS","FMS Authentication", "no auth response found ","");
+                throw new AuthenticationException();
+            }
             headers.put("Authorization", "Bearer " + authResponse.getAccessToken());
             HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_ORG_LIST, headers);
             HttpEntity responseEntity = httpResponse.getEntity();
