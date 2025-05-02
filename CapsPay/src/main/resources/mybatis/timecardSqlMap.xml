@@ -861,7 +861,7 @@
     </select>
     
     <select id="getTimcardDetails" parameterType = "java.util.Map" resultType = "java.util.Map">
-    	EXEC CapsPay.usp_get_crew_timecard_htg_details #{batchId}, #{timecardHeaderId}, #{outputId};
+    	EXEC CapsPay.usp_get_crew_timecard_htg_details  #{timecardHeaderId}, #{outputId};
     </select>
 
 	<select id="getTimecardCountByTimecardHeaderId" parameterType = "java.util.Map" resultType = "java.lang.Integer">
@@ -953,7 +953,7 @@
 	</select>
 
 	<select id="getTimecardDetailsByBatchId" parameterType = "java.util.Map" resultType = "java.util.Map">
-		EXEC CapsPay.usp_get_timecard_details_by_batchId #{batchId}, #{timecardHeaderId}, #{outputId};
+		EXEC CapsPay.usp_get_timecard_details_by_batchId  #{timecardHeaderId}, #{outputId};
 	</select>
 
 	<select id="isFileUploaded" parameterType = "java.lang.Long" resultType = "java.lang.Integer">

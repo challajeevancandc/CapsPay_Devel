@@ -1371,16 +1371,15 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public String getTimcardDetails(Long batchId, Long timecardHeaderId) throws Exception {
+	public String getTimcardDetails(Long timecardHeaderId) throws Exception {
 		Integer tcOutputId = 1;
 		Integer expenseOutputId = 2;
 		ObjectMapper mapper = new ObjectMapper();
 		Map<String, Object> result = new HashMap<String, Object>();
 		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
 		List<Map<String, Object>> expenseLists = new ArrayList<Map<String, Object>>();
-		List<Map<String, Object>> expenseDetails = new ArrayList<Map<String, Object>>();
-		tcDetails = timecardDao.getTimcardDetails(batchId, timecardHeaderId, tcOutputId);
-		expenseLists = timecardDao.getTimcardDetails(batchId, timecardHeaderId, expenseOutputId);
+		tcDetails = timecardDao.getTimcardDetails(timecardHeaderId, tcOutputId);
+		expenseLists = timecardDao.getTimcardDetails(timecardHeaderId, expenseOutputId);
         if((tcDetails==null || tcDetails.isEmpty()) && (expenseLists==null || expenseLists.isEmpty())) {
 			return null;
 		}
@@ -1497,7 +1496,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public String getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId) throws Exception {
+	public String getTimecardDetailsByBatchId(Long timecardHeaderId) throws Exception {
 		Integer tcOutputId = 1;
 		Integer expenseOutputId = 2;
 		String batchStatus;
@@ -1513,7 +1512,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
 		try {
-			tcDetails = timecardDao.getTimecardDetailsByBatchId(batchId, timecardHeaderId, tcOutputId);
+			tcDetails = timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, tcOutputId);
 			if(tcDetails.isEmpty()){
 				throw new Exception("No Tc details avaliable");
 			}
@@ -1553,7 +1552,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecard.setIsPayPremiumOt(headerWise.get(0).get("isPayPremiumOt") == null ? 0 : Boolean.valueOf(headerWise.get(0).get("isPayPremiumOt").toString()) == true ? 1 : 0);
 				timecard.setProjectLocationId((headerWise.get(0).get("projectLocationId") == null || "0".equals(String.valueOf(headerWise.get(0).get("projectLocationId"))) ) ? null : Integer.parseInt(headerWise.get(0).get("projectLocationId").toString()));
 				timecard.setRateUnit(headerWise.get(0).get("rateUnit") == null ? null : headerWise.get(0).get("rateUnit").toString());
-				timecard.setGuaranteeDays((headerWise.get(0).get("guaranteeDays") == null  || "0".equals(String.valueOf(headerWise.get(0).get("guaranteeDays"))))  ? null : Integer.parseInt(headerWise.get(0).get("guaranteeDays").toString()));
+				timecard.setGuaranteeDays((headerWise.get(0).get("guaranteeDays") == null  || "0".equals(String.valueOf(headerWise.get(0).get("guaranteeDays"))))  ? 0 : Integer.parseInt(headerWise.get(0).get("guaranteeDays").toString()));
 				timecard.setHireLocationId((headerWise.get(0).get("hireLocationId") == null || "0".equals(String.valueOf(headerWise.get(0).get("hireLocationId")))) ? null : Integer.parseInt(headerWise.get(0).get("hireLocationId").toString()));
 				timecard.setProjectLocationName(headerWise.get(0).get("projectLocationName") == null || String.valueOf(headerWise.get(0).get("projectLocationName")).isEmpty() ? null : headerWise.get(0).get("projectLocationName").toString());
 				timecard.setHireLocationCode(headerWise.get(0).get("hireLocationCode") == null || String.valueOf(headerWise.get(0).get("hireLocationCode")).isEmpty() ? null : headerWise.get(0).get("hireLocationCode").toString());
@@ -1658,7 +1657,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					timecardDetailsList.add(timecardDetails);
 				});
 				timecard.setTimecardDetails(timecardDetailsList);
-				expenseList = timecardDao.getTimecardDetailsByBatchId(batchId, timecardHeaderId, expenseOutputId);
+				expenseList = timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, expenseOutputId);
 				if (!expenseList.isEmpty()) {
 					List<PayrollInputCrewTimecardDto.ReimbursementDto> reimbursements = new ArrayList<>();
 					expenseList.stream().forEach(expense -> {

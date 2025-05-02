@@ -4,7 +4,6 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE CapsPay.usp_get_timecard_details_by_batchId
-    @P_Batch_Id BIGINT,
     @P_Timecard_Header_Id BIGINT,
     @P_Output_Id TINYINT
 AS
@@ -162,11 +161,6 @@ BEGIN
 			LEFT OUTER JOIN Capspay.Sys_Security_User usr
 				ON tch.Updated_By = usr.security_user_id
         WHERE tch.Is_Deleted = 0
-              AND
-              (
-                  pb.Batch_Id = @P_Batch_Id
-                  OR @P_Batch_Id IS NULL
-              )
               AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
     END;
     IF @P_Output_Id = 2
@@ -199,11 +193,6 @@ BEGIN
                 ON loc.Location_Id = proj_loc.Location_Id
                    AND loc.Is_Deleted = 0
         WHERE tch.Is_Deleted = 0
-              AND
-              (
-                  tch.Batch_Id = @P_Batch_Id
-                  OR @P_Batch_Id IS NULL
-              )
               AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
     END;
 END;
