@@ -438,7 +438,7 @@ BEGIN
                    rate_type,
                    amount)
       SELECT     batch.invoice_id,
-				 sheet.Invoice_Group_Id AS idinvoicegroup,
+				         sheet.Invoice_Group_Id AS idinvoicegroup,
                  'Handling Fees' AS category_name,
                  5 AS category,
                  3 AS category_order,
@@ -448,7 +448,11 @@ BEGIN
                  SUM(isnull(fees.amount_billed_on, 0)) AS billed_on,
                  iif(clientfee.rate != 0, isnull(clientfee.rate, feeType.rate), feeType.rate) AS actual_rate,
                  feeType.rate_type AS rate_type,
-                 SUM(isnull(fees.amount, 0)) AS amount
+                 IIF(
+                 SUM(ISNULL(fees.amount, 0)) > feeType.min_person_invoice_amt,
+                 SUM(ISNULL(fees.amount, 0)),
+                 feeType.min_person_invoice_amt
+                 ) AS amount
       FROM       Capspay.Pa_Batch batch
       INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                      AND tcHed.is_deleted = 0
