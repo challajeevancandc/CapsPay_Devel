@@ -6,7 +6,8 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @clientid INT
-DECLARE @eoremployeeid INT 
+DECLARE @eoremployeeid INT
+
 
 
 DROP TABLE IF EXISTS #tmp;
@@ -35,8 +36,8 @@ SELECT
         pt.Is_Sicktime_Accrual,
         pt.Is_Sick_Pay,
         IIF(YEAR(tcg.Work_Start_Date) < YEAR(GETDATE()), 1, 0)  AS isPrevious,
-        0                                                       AS maxAccrualPerYear,
-        0                                                       AS balanceCarryOverCap
+		NULL AS lastRehiredDate
+
 INTO    #tmp
 FROM
         CapsPay.Ps_Pay_Sheet        ps
@@ -183,11 +184,11 @@ WHERE
 UPDATE
     t
 SET
-    t.isDeleted = 1
+    t.isDeleted = 1,t.lastRehiredDate=t.lastRehiredDate
 FROM
     #tmp t
 	JOIN (
-SELECT t.Client_Id,t.Eor_Employee_Id,sr.Rule_Id,MAX(t.previous_work_end_date) AS lastRehiredDate,MAX(t.Pay_Date) AS lastPaidDate
+SELECT t.Client_Id,t.Eor_Employee_Id,sr.Rule_Id,MAX(t.previous_work_end_date) AS lastRehiredDate
 FROM
         #tmp                           t
     JOIN
@@ -202,7 +203,7 @@ WHERE
 		GROUP BY t.Client_Id,t.Eor_Employee_Id,sr.Rule_Id) AS rehire ON rehire.Client_Id = t.Client_Id
 		AND rehire.Eor_Employee_Id = t.Eor_Employee_Id AND rehire.Rule_Id = t.Rule_Id
 		WHERE t.Work_Start_Date<=rehire.lastRehiredDate
-		AND t.Pay_Date<=rehire.lastPaidDate
+        		AND t.Pay_Date<=rehire.lastPaidDate
 
 UPDATE
     t
@@ -221,9 +222,7 @@ SET
         t.accrued_hours = CONVERT(
                                      DECIMAL(18, 6),
                                      IIF(t.Is_Sicktime_Accrual = 1, t.accrualqualifiedhours, 0) / sr.Accrual_Min_Hours
-                                 ),
-        t.maxAccrualPerYear = sr.Max_Accrual_Per_Year,
-        t.balanceCarryOverCap = IIF(sr.Is_Balance_Carry_Over = 1, sr.Balance_Carry_Over_Cap, 0)
+                                 )
 FROM
         #tmp                           t
     JOIN
@@ -378,12 +377,5 @@ FROM
                AND sp.Eor_Employee_Id = t.Eor_Employee_Id
                AND sp.rule_id = t.Rule_Id
 WHERE
-       /* t.accruedHours != sp.Total_Sick_Time_Availble
-        AND (t.accruedHours - sp.Total_Sick_Time_Availble) > 0.1
-		AND --sp.Client_Id=14001 AND sp.Eor_Employee_Id=1848147
-		(t.accruedHours+t.pyc)-t.takenHours!=(sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken
-		AND (t.accruedHours+t.pyc)-t.takenHours-(sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken>0.1
-		AND*/ (t.accruedHours+t.pyc)-t.takenHours<(sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken
-		AND ((sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken)-((t.accruedHours+t.pyc)-t.takenHours)>0.1
-		AND t.Rule_Id!=1
-		ORDER BY diff DESC
+        t.accruedHours != sp.Total_Sick_Time_Availble
+        AND (t.accruedHours - sp.Total_Sick_Time_Availble) > 0.1;
