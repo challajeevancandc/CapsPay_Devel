@@ -20,7 +20,7 @@ SELECT
         ps.Pay_Date,
         tcg.Timecard_Gross_Id,
         tcg.Timecard_Day_Id,
-        LAG(tcg.Work_End_Date) OVER (ORDER BY
+        LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id, ps.Eor_Employee_Id ORDER BY
                                          ps.Pay_Date
                                     )                           AS previous_work_end_date,
         tcg.Work_Start_Date                                     AS Work_Start_Date,
@@ -90,34 +90,6 @@ FROM
 WHERE
         t.Work_Start_Date IS NULL
         OR t.Work_End_Date IS NULL;
-
-UPDATE
-        t
-SET
-        t.previous_work_end_date = a.previous_work_end_date
-FROM
-        #tmp t
-    JOIN
-        (
-            SELECT
-                Timecard_Gross_Id,
-                LAG(Work_End_Date) OVER (ORDER BY
-                                             Pay_Date
-                                        ) AS previous_work_end_date
-            FROM
-                #tmp
-            WHERE
-                previous_work_end_date IS NULL
-        )    a
-            ON a.Timecard_Gross_Id = t.Timecard_Gross_Id;
-
-UPDATE
-    t
-SET
-    t.days_gap = DATEDIFF(DAY, ISNULL(previous_work_end_date, Work_Start_Date), Work_Start_Date) + 1
-FROM
-    #tmp t;
-
 
 UPDATE
         t
@@ -219,6 +191,35 @@ JOIN CapsPay.Sick_Time_Accrual_Rule sr ON t.Work_State=sr.State
 WHERE sr.State='CA' AND ISNULL(sr.City,'')!=''
 
 UPDATE
+        t
+SET
+        t.previous_work_end_date = a.previous_work_end_date
+FROM
+        #tmp t
+    JOIN
+        (
+            SELECT
+                Timecard_Gross_Id,
+                LAG(Work_End_Date) OVER (PARTITION BY Client_Id,Eor_Employee_Id,Rule_Id ORDER BY
+                                             Pay_Date
+                                        ) AS previous_work_end_date
+            FROM
+                #tmp
+            WHERE
+                previous_work_end_date IS NULL
+        )    a
+            ON a.Timecard_Gross_Id = t.Timecard_Gross_Id;
+
+UPDATE
+    t
+SET
+    t.days_gap = DATEDIFF(DAY, ISNULL(previous_work_end_date, Work_Start_Date), Work_Start_Date) + 1
+FROM
+    #tmp t;
+
+
+
+UPDATE
     t
 SET
     t.isDeleted = 1
@@ -243,7 +244,7 @@ FROM
                AND sr.Is_Deleted = 0
 WHERE
         sr.Is_Carry_On_Rehire = 1
-        AND days_gap > sr.Rehired_Days
+        AND t.days_gap > sr.Rehired_Days
         AND sr.Is_Deleted = 0
         AND sr.Is_Active = 1
 		GROUP BY t.Client_Id,t.Eor_Employee_Id,sr.Rule_Id) AS rehire ON rehire.Client_Id = t.Client_Id
