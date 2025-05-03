@@ -29,8 +29,6 @@ SELECT
         tcg.G_Hours,
         tcg.Sick_Time_Hours,
         IIF(pt.Is_Sicktime_Accrual = 1, tcg.Sick_Time_Hours, 0) AS accrualqualifiedhours,
-        --CONVERT(DECIMAL(18, 6), IIF(pt.Is_Sicktime_Accrual = 1, tcg.Sick_Time_Hours, 0) / tmp2.Accrual_Min_Hours) AS accrued_hours,
-        0                                                       AS accrued_hours,
         IIF(pt.Is_Sick_Pay = 1, tcg.Sick_Time_Hours, 0)         AS sicktakenhours,
         0                                                       AS isDeleted,
         pt.Is_Sicktime_Accrual,
@@ -171,6 +169,54 @@ WHERE
     )
         AND t.Rule_Id = 0;
 
+INSERT INTO #tmp
+    (
+        Rule_Id,
+		Client_Id,
+        Eor_Employee_Id,
+        Work_State,
+        Zip,
+        Pay_Date,
+		Timecard_Gross_Id,
+        Timecard_Day_Id,
+        previous_work_end_date,
+        Work_Start_Date,
+        Work_End_Date,
+        days_gap,
+        G_Hours,
+        Sick_Time_Hours,
+        accrualqualifiedhours,
+        sicktakenhours,
+        isDeleted,
+        Is_Sicktime_Accrual,
+        Is_Sick_Pay,
+        isPrevious,
+		lastRehiredDate
+    )
+SELECT 1 AS Rule_Id,
+       t.Client_Id,
+       t.Eor_Employee_Id,
+       t.Work_State,
+       t.Zip,
+       t.Pay_Date,
+       t.Timecard_Gross_Id,
+       t.Timecard_Day_Id,
+       t.previous_work_end_date,
+       t.Work_Start_Date,
+       t.Work_End_Date,
+       t.days_gap,
+       t.G_Hours,
+       t.Sick_Time_Hours,
+       t.accrualqualifiedhours,
+       t.sicktakenhours,
+       t.isDeleted,
+       t.Is_Sicktime_Accrual,
+       t.Is_Sick_Pay,
+       t.isPrevious,
+       t.lastRehiredDate
+FROM #tmp t
+JOIN CapsPay.Sick_Time_Accrual_Rule sr ON t.Work_State=sr.State
+WHERE sr.State='CA' AND ISNULL(sr.City,'')!=''
 
 UPDATE
     t
@@ -188,7 +234,7 @@ SET
 FROM
     #tmp t
 	JOIN (
-SELECT t.Client_Id,t.Eor_Employee_Id,sr.Rule_Id,MAX(t.previous_work_end_date) AS lastRehiredDate
+SELECT t.Client_Id,t.Eor_Employee_Id,sr.Rule_Id,MAX(t.previous_work_end_date) AS lastRehiredDate,MAX(t.Pay_Date) AS lastPaidDate
 FROM
         #tmp                           t
     JOIN
@@ -216,23 +262,7 @@ WHERE
                      45, 47
                  );
 
-UPDATE
-        t
-SET
-        t.accrued_hours = CONVERT(
-                                     DECIMAL(18, 6),
-                                     IIF(t.Is_Sicktime_Accrual = 1, t.accrualqualifiedhours, 0) / sr.Accrual_Min_Hours
-                                 )
-FROM
-        #tmp                           t
-    JOIN
-        CapsPay.Sick_Time_Accrual_Rule sr
-            ON sr.Rule_Id = t.Rule_Id
-               AND sr.Is_Deleted = 0
-WHERE
-        sr.Is_Deleted = 0
-        AND sr.Is_Active = 1
-        AND t.isDeleted = 0;
+
 
 DROP TABLE IF EXISTS #tmp_summary;
 SELECT
@@ -324,31 +354,6 @@ WHERE
         sr.Max_Accrual_Per_Year > 0
         AND sr.Max_Accrual_Per_Year < (t.accruedHours + t.pyc);
 
-SELECT
-        t.Client_Id,
-        t.Eor_Employee_Id,
-        t.Rule_Id,
-        t.last_worked_date,
-        sp.Last_Worked_Date,
-        t.last_paid_date,
-        sp.Last_Paid_Date,
-        sp.Last_Run_Date,
-        t.accruedHours,
-        sp.Total_Sick_Time_Availble,
-        t.takenHours,
-        sp.Total_Sick_Time_Taken,
-        t.pyc,
-        sp.prev_year_sick_time_available
-FROM
-        #tmp_summary                             t
-    JOIN
-        CapsPay.Sick_Time_Accrual_Processed_Data sp
-            ON sp.Client_Id = t.Client_Id
-               AND sp.Eor_Employee_Id = t.Eor_Employee_Id
-               AND sp.rule_id = t.Rule_Id
-WHERE
-        t.pyc != sp.prev_year_sick_time_available
-		AND (t.pyc-sp.prev_year_sick_time_available)>0.1;
 		
 
 SELECT
@@ -377,5 +382,12 @@ FROM
                AND sp.Eor_Employee_Id = t.Eor_Employee_Id
                AND sp.rule_id = t.Rule_Id
 WHERE
-        t.accruedHours != sp.Total_Sick_Time_Availble
-        AND (t.accruedHours - sp.Total_Sick_Time_Availble) > 0.1;
+       /* t.accruedHours != sp.Total_Sick_Time_Availble
+        AND (t.accruedHours - sp.Total_Sick_Time_Availble) > 0.1
+		AND --sp.Client_Id=13967 AND sp.Eor_Employee_Id=1412447
+		(t.accruedHours+t.pyc)-t.takenHours!=(sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken
+		AND (t.accruedHours+t.pyc)-t.takenHours-(sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken>0.1
+		AND*/ (t.accruedHours+t.pyc)-t.takenHours<(sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken
+		AND ((sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken)-((t.accruedHours+t.pyc)-t.takenHours)>0.1
+		AND t.Rule_Id=1
+		ORDER BY diff DESC
