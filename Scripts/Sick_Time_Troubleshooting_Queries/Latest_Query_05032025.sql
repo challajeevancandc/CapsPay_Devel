@@ -187,8 +187,10 @@ SELECT 1 AS Rule_Id,
        t.isPrevious,
        t.lastRehiredDate
 FROM #tmp t
-JOIN CapsPay.Sick_Time_Accrual_Rule sr ON t.Work_State=sr.State
-WHERE sr.State='CA' AND ISNULL(sr.City,'')!=''
+WHERE EXISTS(SELECT 1
+FROM CapsPay.Sick_Time_Accrual_Rule sr 
+WHERE t.Work_State=sr.State AND sr.Is_Deleted=0 AND sr.Is_Active=1
+AND sr.State='CA' AND ISNULL(sr.City,'')!='')
 
 UPDATE
         t
