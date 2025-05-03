@@ -357,8 +357,6 @@ WHERE
         sr.Max_Accrual_Per_Year > 0
         AND sr.Max_Accrual_Per_Year < (t.accruedHours + t.pyc);
 
-		
-
 SELECT
         t.Client_Id,
         t.Eor_Employee_Id,
@@ -385,12 +383,8 @@ FROM
                AND sp.Eor_Employee_Id = t.Eor_Employee_Id
                AND sp.rule_id = t.Rule_Id
 WHERE
-       /* t.accruedHours != sp.Total_Sick_Time_Availble
-        AND (t.accruedHours - sp.Total_Sick_Time_Availble) > 0.1
-		AND --sp.Client_Id=13967 AND sp.Eor_Employee_Id=1412447
-		(t.accruedHours+t.pyc)-t.takenHours!=(sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken
-		AND (t.accruedHours+t.pyc)-t.takenHours-(sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken>0.1
-		AND*/ (t.accruedHours+t.pyc)-t.takenHours<(sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken
-		AND ((sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken)-((t.accruedHours+t.pyc)-t.takenHours)>0.1
-		AND t.Rule_Id=1
+       (
+	   ((sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken)-((t.accruedHours+t.pyc)-t.takenHours)<=0.1
+	   and
+       ((sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken)-((t.accruedHours+t.pyc)-t.takenHours)>=-0.1)
 		ORDER BY diff DESC
