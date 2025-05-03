@@ -584,18 +584,16 @@ public class ExternalController extends ErrorHandlingController {
                     throw new Exception(ApplicationConstants.Invalid_Bank_Account_Number);
                 }
             }
-            String errorMessage = "";
+            String message = "";
             String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
             if (CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) == 0) {
-                logger.info("Entering updateIsDirectDepositFlag");
                 eorEmployeeDirectDepositDto.get(0).setIsDirectDeposit(0);
                 eorEmployeeDirectDepositDto.get(0).setUpdateUser(externalDirectDepositDto.getDirectDeposits().get(0).getUpdateUser());
                 eorEmployeeDao.updatingIsDirectDepositFlag(ssn, eorEmployeeDirectDepositDto.get(0).getEmployeeTypeId(), payrollInput.getPayrollInputId(), externalDirectDepositDto.getIsDirectDepositActive(), null, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
-                return errorMessage = ApplicationConstants.Inactivating_DD;
+                return message = ApplicationConstants.Inactivating_DD;
             }
-            //errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
 
-            if (StringUtils.isEmpty(errorMessage)) {
+            if (StringUtils.isEmpty(message)) {
 
                 List<EorEmployeeDirectDepositDto> sortEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
                 for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
@@ -682,18 +680,18 @@ public class ExternalController extends ErrorHandlingController {
 							}
 						}
 
-                        errorMessage = "Direct Deposit information updated successfully";
+                        message = "Direct Deposit information updated successfully";
                     } else {
                         throw new Exception("Fail, Employee with SSN " + ssn.replace(ssn.substring(0, 5), "XXX-XX-") + " not found");
                     }
                 } else {
-                    errorMessage = "Direct Deposit information updated successfully";
+                    message = "Direct Deposit information updated successfully";
                 }
             }
             payrollInput.setIsProcessed(1);
-            payrollInput.setPayrollInputSent(errorMessage);
+            payrollInput.setPayrollInputSent(message);
             payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
-            return errorMessage;
+            return message;
         } catch (Exception e) {
             payrollInput.setIsErrored(1);
             payrollInput.setException(ExceptionUtils.getStackTrace(e));
@@ -7174,21 +7172,32 @@ public class ExternalController extends ErrorHandlingController {
                         }});
                     }
             );
+
             for (Map.Entry<Integer, List<EorEmployeeDirectDepositDto>> dd : ddMap.entrySet()) {
-                List<EorEmployeeDirectDepositDto> singleEmpTypeDD=dd.getValue();
-                ExternalDirectDepositDto extDD=new ExternalDirectDepositDto();
-                String response= "Employee with SSN (" + singleEmpTypeDD.get(0).getSsn().replace(singleEmpTypeDD.get(0).getSsn().substring(0, 5), "XXX-XX-")+") and employeeType ("+singleEmpTypeDD.get(0).getEmployeeTypeId()+") - ";
-                extDD.setIsDirectDepositActive(externalDirectDepositDto.getIsDirectDepositActive());
-                extDD.setDirectDeposits(singleEmpTypeDD);
-                response += this.saveOrUpdateEorEmployeeDirectDeposit(extDD);
-                multiResponse.add(response);
+                try {
+                    List<EorEmployeeDirectDepositDto> singleEmpTypeDD = dd.getValue();
+                    ExternalDirectDepositDto extDD = new ExternalDirectDepositDto();
+                    String response = "Employee with SSN (" + singleEmpTypeDD.get(0).getSsn().replace(singleEmpTypeDD.get(0).getSsn().substring(0, 5), "XXX-XX-") + ") and employeeType (" + singleEmpTypeDD.get(0).getEmployeeTypeId() + ") - ";
+                    extDD.setIsDirectDepositActive(externalDirectDepositDto.getIsDirectDepositActive());
+                    extDD.setDirectDeposits(singleEmpTypeDD);
+                    response += this.saveOrUpdateEorEmployeeDirectDeposit(extDD);
+                    multiResponse.add(response);
+                }
+                catch(Exception e){
+                    commonDao.saveAPILog(methodName,"Exception", "Exception in mpDD : "+ExceptionUtils.getStackTrace(e),updatedUser+"");
+                    multiResponse.add(e.getMessage());
+                }
             }
+
             finalResponse = multiResponse.toString();
             return finalResponse;
         }
         catch(Exception e){
             commonDao.saveAPILog(methodName,"Exception", "Exception in mpDD : "+ExceptionUtils.getStackTrace(e),updatedUser+"");
-            throw e;
+            multiResponse.add(e.getMessage());
+            finalResponse = multiResponse.toString();
+            return finalResponse;
         }
+
     }
 }
