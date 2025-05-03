@@ -685,6 +685,10 @@ public class ExternalController extends ErrorHandlingController {
                 } else {
                     message = "Direct Deposit information updated successfully";
                 }
+                payrollInput.setIsProcessed(1);
+                payrollInput.setPayrollInputSent(message);
+                payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+            return message;
             }
             payrollInput.setIsProcessed(1);
             payrollInput.setPayrollInputSent(message);
