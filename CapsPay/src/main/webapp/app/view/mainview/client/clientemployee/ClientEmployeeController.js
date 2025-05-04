@@ -16,6 +16,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
     isregexFlag:false,
 	isSsnValid: false,
 	pastedData: '',
+	pastedData1: '',
 	populateClientEmployeeListBasedUponClient : function(component, eOpts) {
 		var me = this;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -71,7 +72,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			formFieldValues.sscn = me.encryptData(me.pastedData!=null && me.pastedData.length==9?me.pastedData: me.originalSsn);
 			formFieldValues.ssn='';
 			if(formFieldValues.amEmployeeNumber!=null && formFieldValues.amEmployeeNumber!=''){
-				formFieldValues.amEmployeeNumber=me.encryptData(me.originalAmEmployeeNumber);
+				formFieldValues.amEmployeeNumber=me.encryptData(me.pastedData1!=null && me.pastedData1.length==9?me.pastedData1: me.originalAmEmployeeNumber);
 			}else if(formFieldValues.amEmployeeNumber==null || formFieldValues.amEmployeeNumber==''){
 				formFieldValues.amEmployeeNumber='';
 			}
@@ -297,6 +298,9 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		if (field.rawValue.length == 3 || field.rawValue.length == 6) {
 			me.lookupReference('amEmployeeNumber').setValue(field.rawValue + '-');
 		}
+		if(field.rawValue.length==11 && !field.rawValue.includes("X")){
+			me.pastedData1= field.rawValue.replaceAll('-', '');
+		}
 	},
 
 	amSsnSpecialKey : function (txtSsn, e) {
@@ -332,7 +336,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var me=this;
 		setTimeout(function() {
 			me.clearSsn();
-		}, 3000);
+		}, 2000);
 	},
 
 	clearSsn:function(){
@@ -352,6 +356,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 				amEmployeeNumber.setValue('');
 			}
 			me.pastedData='';
+			me.pastedData1='';
 	},
 
 	onDeleteBtnClick: function(btn){
