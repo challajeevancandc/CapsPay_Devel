@@ -190,9 +190,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 												pos += 1;
 											}
 											tip.update(ostr);
-										}else{
-											//hide the tooltip
-											tip.setAutoDestroy(true);
 										}
 										
 									}

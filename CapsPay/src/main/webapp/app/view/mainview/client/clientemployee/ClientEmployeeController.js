@@ -217,6 +217,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var myString = field.rawValue.substring(0, 8).replaceAll('-', '');
 		var regex = /X(\d+)X/g;
 		var match = regex.exec(myString);
+		console.log("rawValue",field.rawValue);
 	    if (match) {
 			var number = match[1];
 			var index = match.index + 1;
@@ -237,6 +238,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		}
 		if(field.rawValue.length==11 && !field.rawValue.includes("X")){
 			me.pastedData= field.rawValue.replaceAll('-', '');
+			console.log("pastedData",me.pastedData,field.rawValue.replaceAll('-', ''));
 		}
 	},
 
