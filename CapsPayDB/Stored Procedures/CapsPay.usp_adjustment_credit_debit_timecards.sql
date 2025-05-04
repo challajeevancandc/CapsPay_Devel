@@ -962,7 +962,10 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                    project_employee_expense_id,
 				   Schedule_Occupation_Id,
 				   Work_State,
-				   is_worked_hours)
+				   is_worked_hours,
+				   Is_Nondiscretionary,
+				   Expense_Tracking_Id,
+				   Rental_Days)
       SELECT     DISTINCT
                  expense_definition_id,
                  tch_new.timecard_header_id,
@@ -1015,7 +1018,10 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                  tce.project_employee_expense_id,
 				 tce.Schedule_Occupation_Id,
 				 tce.Work_State,
-				 tce.is_worked_hours
+				 tce.is_worked_hours,
+				 tce.Is_Nondiscretionary,
+  				 tce.Expense_Tracking_Id,
+				 tce.Rental_Days
       FROM       CapsPay.tc_expense tce
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -2119,7 +2125,10 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                    project_employee_expense_id,
 				   Schedule_Occupation_Id,
 				   Work_State,
-				   is_worked_hours)
+				   is_worked_hours,
+				   Is_Nondiscretionary,
+				   Expense_Tracking_Id,
+				   Rental_Days)
       SELECT     DISTINCT
                  expense_definition_id,
                  tch_new.timecard_header_id,
@@ -2172,7 +2181,10 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                  tce.project_employee_expense_id,
 				 tce.Schedule_Occupation_Id,
 				 tce.Work_State,
-				 tce.is_worked_hours
+				 tce.is_worked_hours,
+				 tce.Is_Nondiscretionary,
+				 tce.Expense_Tracking_Id,
+				 tce.Rental_Days
       FROM       CapsPay.tc_expense tce
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                    AND tch.is_deleted = 0
