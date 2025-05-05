@@ -2896,7 +2896,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				+ (isHasOutstandingBalance ? "CLIENT HAS OUTSTANDING BALANCE, PLEASE CONTACT SUPERVISOR." : "") + "</b>");
 			}else{
 				var source = timecardDetail.timecardPayrollSource;
-				var style = (source && source !== 'CAPS') ? "color:#A52A2A;" : "color:#000000;"; // Brown if not 'Caps', Black if 'Caps'
+				var style = (source && source != 'CAPS') ? "color:#A52A2A;" : "color:#000000;"; // Brown if not 'Caps', Black if 'Caps'
 				var displayText = source != null
 					? 'Payroll Source: </span><span style="' + style + '" class="bw-grid-adjustment-cp">&nbsp;&nbsp;&nbsp;' + source + '</span>'
 					: '';
