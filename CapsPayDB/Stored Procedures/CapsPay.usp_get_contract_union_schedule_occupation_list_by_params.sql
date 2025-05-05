@@ -4,7 +4,7 @@ SET ANSI_NULLS ON;
 GO
 CREATE PROCEDURE CapsPay.usp_get_contract_union_schedule_occupation_list_by_params
     (
-        @P_Schedule_Occupation_Id INT,
+         @P_Schedule_Code varchar(20),
         @P_Project_Id             INT
     )
 AS
@@ -48,7 +48,7 @@ AS
                 WHERE
                         occ.Is_Deleted = 0
                         AND occ.Is_Active = 1
-                        AND occ.Schedule_Occupation_Id = @P_Schedule_Occupation_Id
+                        AND occ.Occ_Code=@P_Schedule_Code
                         AND
                             (
                                 EXISTS

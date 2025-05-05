@@ -187,6 +187,6 @@ public enum ParamsEnum {
 	}
 
 	public enum GetContractUnionScheduleOccupationListByPrams{
-		scheduleOccupationId, projectId, userId, source;
+		occupationCode, projectId, userId, source;
 	}
 }
