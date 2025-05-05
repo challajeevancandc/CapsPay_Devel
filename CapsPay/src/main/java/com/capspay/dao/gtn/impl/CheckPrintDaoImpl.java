@@ -172,12 +172,36 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 		sessionTemplate.update("checkPrintSqlMap.updatePayDateInPaySheet", checkPrintingDtos);
 	}
 
-	@Override
+	/*@Override
 	public void updateInvoiceGroupsForCheckAndPayDateInPaysheet(List<GtnCheckPrintingDto> checkPrintingDtos)
 			throws Exception {
 		logger.info("CheckPrintDaoImpl -> updateInvoiceGroupsForCheckAndPayDateInPaysheet");
 		sessionTemplate.update("checkPrintSqlMap.updateInvoiceGroupsForCheckAndPayDateInPaysheet", checkPrintingDtos);
 		
+	}*/
+
+	public void updateInvoiceGroupForCheckPrint(GtnCheckPrintingDto dto) {
+		InvoiceGroup group = entityManager.find(InvoiceGroup.class, dto.getInvoiceGroupId());
+		if (group != null) {
+			group.setStatus(dto.getStatus());
+			group.setUpdatedBy(dto.getUpdateUser());
+
+			if (dto.getIsReprintCheck() == 0 && (group.getIsPriorYearW2() == null || group.getIsPriorYearW2() == 0)) {
+				group.setPayDate(dto.getPayDate());
+			}
+
+			if (dto.getBankId() != null && dto.getBankId() != 0) {
+				group.setBankId(dto.getBankId());
+			}
+			entityManager.merge(group);
+		}
+	}
+
+	@Override
+	public void updatePaySheetForCheckPrint(GtnCheckPrintingDto dto) {
+		if (dto.getIsReprintCheck() == 0) {
+			sessionTemplate.update("checkPrintSqlMap.updatePaySheetForCheckPrinting", dto);
+		}
 	}
 
 	@Override
