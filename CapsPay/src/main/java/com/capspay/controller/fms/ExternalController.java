@@ -183,6 +183,7 @@ import com.capspay.utils.ParamsEnum.GetOccupationListByParams;
 import com.capspay.utils.ParamsEnum.CostCodeWithoutProjectParams;
 import com.capspay.utils.ParamsEnum.CostCodeParams;
 import com.capspay.utils.ParamsEnum.GetOccupationListByClientParentId;
+import com.capspay.utils.ParamsEnum.ParentClientParams;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -6866,6 +6867,7 @@ public class ExternalController extends ErrorHandlingController {
     }
 
 
+
     @RequestMapping(value = "/externalController/saveOrUpdateDirectDepositMultipleProfiles", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     String saveOrUpdateDirectDepositMultipleProfiles(@RequestBody ExternalDirectDepositDto externalDirectDepositDto) throws Exception {
@@ -6913,6 +6915,53 @@ public class ExternalController extends ErrorHandlingController {
             return finalResponse;
         }
 
+    }
+
+
+    @PostMapping(value = "/externalController/getParentClients", headers = "Accept=application/json")
+    public Map<String, Object> getParentClients(@RequestBody Map<String, Object> requestParams) {
+        logger.info("getParentClients started" + requestParams);
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            ParentClientParams[] validParams = ParentClientParams.values();
+            validateInputParams(requestParams, validParams);
+            String source = null,searchString = null;
+            Integer updateUser = null,eorId = null;
+            try {
+                eorId = Integer.valueOf(requestParams.get(ParentClientParams.eorId.toString()).toString());
+                searchString = CommonUtil.handleNull(requestParams.get(ParentClientParams.searchString.toString()),String.class);
+                source = requestParams.get(ClientParams.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(ClientParams.userId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(eorId)==0 || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()){
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+            //get Client details
+            List<Map<String, Object>> responseList = clientService.getParentClients(eorId,searchString);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Clients found");
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Clients retrieved successfully");
+                responseParams.put("clientList", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getParentClients", "Exception", ExceptionUtils.getStackTrace(e), null);
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "No Clients found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return responseParams;
     }
 
 }

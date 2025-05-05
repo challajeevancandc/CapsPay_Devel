@@ -178,4 +178,8 @@ public enum ParamsEnum {
 	public enum GetOccupationListByClientParentId{
 		clientParentId, clientId, projectId, searchString, userId, source;
 	}
+
+	public enum ParentClientParams{
+		eorId,searchString, userId, source;
+	}
 }

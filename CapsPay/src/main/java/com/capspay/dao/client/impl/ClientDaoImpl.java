@@ -337,4 +337,12 @@ public class ClientDaoImpl implements ClientDao {
 		params.put("searchString", searchString);
 		return sessionTemplate.selectList("clientSqlMap.getAllClients", params);
 	}
+
+	public List<Map<String, Object>> getParentClients(Integer eorId,String searchString) throws Exception {
+		logger.info("ClientDaoImpl -> getParentClients eorId: "+eorId);
+		Map<String,Object> params = new HashMap<>();
+		params.put("eorId", eorId);
+		params.put("searchString", searchString);
+		return sessionTemplate.selectList("clientSqlMap.getParentClients", params);
+	}
 }
