@@ -4241,7 +4241,7 @@ public class ExternalController extends ErrorHandlingController {
                     payrollInput.setIsProcessed(1);
                     payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
                     timecardHeaderDto.setUpdateUser(updateUser);
-                    timecardHeaderDto = crewTimecardController.saveOrUpdateCrewTimecard(timecardHeaderDto);
+                    timecardHeaderDto = crewTimecardController.saveOrUpdateCrewTimecard(timecardHeaderDto, source);
                     timecardResponse = new HashMap<String, Object>();
                     Long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
                     String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;
