@@ -49,6 +49,8 @@ import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
 
+import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
+
 @RestController
 public class CrewTimecardController extends ErrorHandlingController  {
 
@@ -165,9 +167,12 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					}
 				}
 			}
-			String action = isFirstCompute ? "Add" : "Update";
-			TimecardEventDto timecardEventDto = new TimecardEventDto(crewTimecardHeaderDto.getTimecardHeaderId());
-			timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.resolve(action));
+
+			if (!CapsPayOneSource.equalsIgnoreCase(requestSource)) {
+				String action = isFirstCompute ? "Add" : "Update";
+				TimecardEventDto timecardEventDto = new TimecardEventDto(crewTimecardHeaderDto.getTimecardHeaderId());
+				timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.resolve(action));
+			}
 
 			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
 			isExemptWageError = crewTimecardHeaderDto.getIsExemptWageError();
