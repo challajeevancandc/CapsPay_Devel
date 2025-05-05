@@ -613,41 +613,80 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Override
 	public BatchDto SetBatchDefaults(BatchDto batchDto, String step) throws Exception {
-		List<BatchDto> detailsList = userDao.getExternalUserDetails(batchDto.getUpdateUser(), batchDto.getProjectId());
+
+		List<BatchDto> detailsList = new ArrayList<>();
 		BatchDto details=null;
-		 if(CollectionUtils.isEmpty(detailsList)){
-			 batchDto.setIsErrored(1);
-			 batchDto.setErrorMessage("Invalid User");
-			 return batchDto;
-		 }
-		 else {
-			 details=detailsList.get(0);
-		 }
+		StringBuilder batchStatus = new StringBuilder();
+		List<PayrollSourceDto> payrollSourceDtoList = this.getPayrollSourceComboList();
+		List<ArrivalMethodDto> arrivalMethodDtoList = this.getArrivalMethodComboList();
+
+
+		if("CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
+			batchDto.setIsExternalUser(1);
+			batchDto.setIsInternalUse(0);
+			batchDto.setPayrollSource("FPS");
+			batchDto.setArrivalMethod("FPS");
+		} else {
+			batchDto.setIsExternalUser(CommonUtil.nullCheck(batchDto.getIsExternalUser()));
+			batchDto.setBatchStatus("Open");
+			batchStatus = batchStatus.append("WE ").append(batchDto.getLastEarnedDate()).append("-").append(batchDto.getFileName());
+			if(!"".equals(CommonUtil.nullCheck(batchDto.getWorkSheetName()))) {
+				batchStatus = batchStatus.append(batchDto.getWorkSheetName()).append("-");
+			}
+			batchStatus = batchStatus.append(batchDto.getFileFormat());
+			batchDto.setBatchDescription(batchStatus.toString());
+			List<ProjectLocationComboDto> projectLocationComboDto = projectLocationService.getProjectLocationComboList(batchDto.getProjectId(), batchDto.getIsExternalUser());
+			if (projectLocationComboDto != null && !projectLocationComboDto.isEmpty()) {
+				batchDto.setProjectLocationId(projectLocationComboDto.get(0).getProjectLocationId());
+				batchDto.setLocationId(projectLocationComboDto.get(0).getLocationId());
+			}
+			batchDto.setDueDate(batchDto.getFirstEarnedDate());// to be deterined with logic
+		}
+
+		if (batchDto.getIsExternalUser() == 1) {
+			detailsList = userDao.getExternalUserDetails(batchDto.getUpdateUser(), batchDto.getProjectId());
+			if (CollectionUtils.isEmpty(detailsList)) {
+				batchDto.setIsErrored(1);
+				batchDto.setErrorMessage("Invalid User");
+				return batchDto;
+			}
+		} else {
+			detailsList = this.getBatchDefaultSetting(batchDto.getProjectId());
+			if (details == null) {
+				batchDto.setIsErrored(1);
+				batchDto.setErrorMessage("Invalid project");
+				return batchDto;
+			}
+		}
+
+		details = detailsList.get(0);
+
+
 		Integer isClientActive = CommonUtil.nullCheck(this.getClientActiveStatus(batchDto.getProjectId(), details.getClientId()));
 		if(isClientActive == null || isClientActive == 0 ) {
 			batchDto.setIsErrored(1);
 			batchDto.setErrorMessage("Client is Inactive.");
 			return batchDto;
 		}
-		 if("CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
-        	 batchDto.setIsExternalUser(1);
-			 List<PayrollSourceDto> payrollSourceDtoList = this.getPayrollSourceComboList();
-			 List<ArrivalMethodDto> arrivalMethodDtoList = this.getArrivalMethodComboList();
+
+		if(CommonUtil.nullCheck(batchDto.getPayrollSourceId()) == 0) {
 			if (payrollSourceDtoList != null && !payrollSourceDtoList.isEmpty()) {
 				Integer payrollSourceId = payrollSourceDtoList.stream()
-						.filter(payrollSourceDto -> payrollSourceDto.getPayrollSource().equalsIgnoreCase("FPS"))
+						.filter(payrollSourceDto -> payrollSourceDto.getPayrollSource().equalsIgnoreCase(batchDto.getPayrollSource()))
 						.map(PayrollSourceDto::getPayrollSourceId).findFirst().orElse(null);
 				batchDto.setPayrollSourceId(payrollSourceId);
 			}
+		}
+
+		if(CommonUtil.nullCheck(batchDto.getArrivalMethodId()) == 0) {
 			if (arrivalMethodDtoList != null && !arrivalMethodDtoList.isEmpty()) {
 				Integer arrivalMethodId = arrivalMethodDtoList.stream()
-						.filter(arrivalMethodDto -> arrivalMethodDto.getArrivalMethod().equalsIgnoreCase("FPS"))
+						.filter(arrivalMethodDto -> arrivalMethodDto.getArrivalMethod().equalsIgnoreCase(batchDto.getArrivalMethod()))
 						.map(ArrivalMethodDto::getArrivalMethodId).findFirst().orElse(null);
 				batchDto.setArrivalMethodId(arrivalMethodId);
 			}
-         } else {
-        	 batchDto.setIsExternalUser(CommonUtil.nullCheck(batchDto.getIsExternalUser()));
-         }
+		}
+
 		 
 		if (ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus()))) {
 			batchDto.setBatchStatus("Open");
@@ -684,9 +723,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batchDto.setIsWaiveMp(details.getIsWaiveMp());
 				}
 			}
-			if(details.getIsIgnorePremiumOT()==1) {
-				batchDto.setIsIgnorePremiumOT(1);
-			}
+
+			batchDto.setIsIgnorePremiumOT(CommonUtil.nullCheck(details.getIsIgnorePremiumOT()));
 			batchDto.setIsAllowWalkingMeals(details.getIsAllowWalkingMeals());
 			batchDto.setIsUseFrenchHours(details.getIsUseFrenchHours());
 			batchDto.setProjectSpecialRuleId(details.getProjectSpecialRuleId());
@@ -702,14 +740,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchDto.setOfficeId(details.getOfficeId());
 				batchDto.setOfficeInvoiceId(details.getOfficeId());
 			}else {
-				batchDto.setOfficeId(1);
-				batchDto.setOfficeInvoiceId(1);
+				List<Map<String, Object>> officeList = batchDao.getOfficeId(batchDto.getClientId(), batchDto.getEmail());
+				if(officeList != null && !officeList.isEmpty()) {
+					batchDto.setOfficeId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
+					batchDto.setOfficeInvoiceId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
+				}
 			}
-			if(details.getClientId()==null && details.getClientId()>0) {
-				batchDto.setIsInternalUse(1);
-			}else {
-				batchDto.setIsInternalUse(0);
-			}
+			batchDto.setIsInternalUse(CommonUtil.nullCheck(batchDto.getIsInternalUse()));
+
 			if(batchDto.getBatchId() != null) {
 				batchDto.setUpdateCount(CommonUtil.nullCheck(batchDao.getBatchUpdateCount(batchDto.getBatchId())));
 			}
@@ -731,10 +769,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					defaults.setIsGraceWrap(CommonUtil.nullCheck(defaults.getIsGraceWrap()));
 				}
 			}
-			if (CommonUtil.nullCheck(details.getIsPaySheetPerTimecard()) == 1) {
-				batchDto.setIsPaySheetPerTimecard(1);
-			} else {
-				batchDto.setIsPaySheetPerTimecard(0);
+			if (CommonUtil.nullCheck(batchDto.getIsPaySheetPerTimecard()) == 0) {
+				batchDto.setIsPaySheetPerTimecard(CommonUtil.nullCheck(details.getIsPaySheetPerTimecard()));
 			}
 		}else{
 			BatchDto batchDtoDb = new BatchDto();
@@ -1222,5 +1258,28 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
+	}
+
+	@Override
+	public List<BatchDto> getBatchDefaultSetting(Integer projectId) throws Exception{
+		List<BatchDto> batchDtoList = new ArrayList<>();
+		batchDtoList = batchDao.getBatchDefaultSetting(projectId);
+		return batchDtoList;
+	}
+
+	@Override
+	public List<Map<String, Object>> getOfficeId(Integer clientId, String email) throws Exception{
+		List<Map<String, Object>> officeIdList = new ArrayList<>();
+		List<Map<String, Object>> filterList = new ArrayList<>();
+		officeIdList = batchDao.getOfficeId(clientId, email);
+		if(officeIdList != null && !officeIdList.isEmpty()) {
+			filterList = officeIdList.stream().filter(map -> map.get("email") != null &&  map.get("email").toString().equalsIgnoreCase(email)).collect(Collectors.toList());
+			if(filterList != null && !filterList.isEmpty()) {
+				return filterList;
+			} else {
+				return officeIdList;
+			}
+		}
+		return officeIdList;
 	}
 }

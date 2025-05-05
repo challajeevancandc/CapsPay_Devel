@@ -663,4 +663,13 @@
 		FROM   CapsPay.Arrival_Method WITH (NOLOCK)
 		WHERE  Is_Active = 1 AND Is_Deleted = 0;
 	</select>
+
+	<select id="getBatchDefaultSetting"  parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.BatchDto">
+		EXEC CapsPay.usp_get_batch_default_setting #{projectId};
+	</select>
+
+	<select id="getOfficeId"  parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC CapsPay.usp_get_office_id #{clientId}, #{email};
+	</select>
+
 </mapper>

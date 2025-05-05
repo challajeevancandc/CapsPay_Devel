@@ -122,6 +122,7 @@ public class BatchDto implements Serializable {
 	private String checkPrintDate;
 	private String email;
 	private String fileReferenceId;
+	private String arrivalMethod;
 
 	public Long getBatchId() {
 		return batchId;
@@ -929,5 +930,13 @@ public class BatchDto implements Serializable {
 
 	public void setFileReferenceId(String fileReferenceId) {
 		this.fileReferenceId = fileReferenceId;
+	}
+
+	public String getArrivalMethod() {
+		return arrivalMethod;
+	}
+
+	public void setArrivalMethod(String arrivalMethod) {
+		this.arrivalMethod = arrivalMethod;
 	}
 }
