@@ -110,7 +110,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 			}
             clientEmployeeDto.setMaskedSsn("XXX-XX-"+clientEmployeeDto.getSscn().substring(5));
 			if(clientEmployeeDto.getAmEmployeeNumber()!=null && !clientEmployeeDto.getAmEmployeeNumber().isEmpty() && clientEmployeeDto.getAmEmployeeNumber().length()>5){
-				clientEmployeeDto.setMaskedAmEmployeeNumber("XXX-XX-"+clientEmployeeDto.getAmEmployeeNumber().substring(5));
+			   clientEmployeeDto.setMaskedAmEmployeeNumber("XXX-XX-"+clientEmployeeDto.getAmEmployeeNumber().substring(5));
 			}
 			if(clientEmployeeDto.getClientEmployeeId()!=null && clientEmployeeDto.getClientEmployeeId()>0) {
 				clientEmployeeDto.setSscn(CommonUtil.encryptData(clientEmployeeDto.getSscn()));
