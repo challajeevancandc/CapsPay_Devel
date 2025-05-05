@@ -15,6 +15,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	amSsnCursorPosition:-1,
     isregexFlag:false,
 	isSsnValid: false,
+	pastedData: '',
+	pastedData1: '',
 	populateClientEmployeeListBasedUponClient : function(component, eOpts) {
 		var me = this;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -67,10 +69,10 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		formFieldValues.clientId = clientHeaderCmb.getValue();
 		formFieldValues.userId = Helper.getLoginData().userId;
 		if (me.clientEmployeeValid()) {
-			formFieldValues.sscn = me.encryptData(me.originalSsn);
+			formFieldValues.sscn = me.encryptData(me.pastedData!=null && me.pastedData.length==9?me.pastedData: me.originalSsn);
 			formFieldValues.ssn='';
 			if(formFieldValues.amEmployeeNumber!=null && formFieldValues.amEmployeeNumber!=''){
-				formFieldValues.amEmployeeNumber=me.encryptData(me.originalAmEmployeeNumber);
+				formFieldValues.amEmployeeNumber=me.encryptData(me.pastedData1!=null && me.pastedData1.length==9?me.pastedData1: me.originalAmEmployeeNumber);
 			}else if(formFieldValues.amEmployeeNumber==null || formFieldValues.amEmployeeNumber==''){
 				formFieldValues.amEmployeeNumber='';
 			}
@@ -87,7 +89,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	clientEmployeeValid: function () {
 		var me = this;
 		var txtSsn = me.lookupReference('txtSsn');
-		var ssn = me.originalSsn;
+		var ssn = me.pastedData!=null && me.pastedData.length==9?me.pastedData: me.originalSsn;
 		ssn = ssn.replace(/-/g, "");
 		var regExp = /^\d{9}$/;
 		if (!regExp.test(ssn)) {
@@ -216,7 +218,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var myString = field.rawValue.substring(0, 8).replaceAll('-', '');
 		var regex = /X(\d+)X/g;
 		var match = regex.exec(myString);
-		if (match) {
+		console.log("rawValue",field.rawValue);
+	    if (match) {
 			var number = match[1];
 			var index = match.index + 1;
 			me.originalSsn=me.originalSsn.slice(0, index) + number+me.originalSsn.slice(index+1);
@@ -233,6 +236,10 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		}
 		if (field.rawValue.length == 3 || field.rawValue.length == 6) {
 			me.lookupReference('txtSsn').setValue(field.rawValue + '-');
+		}
+		if(field.rawValue.length==11 && !field.rawValue.includes("X")){
+			me.pastedData= field.rawValue.replaceAll('-', '');
+			console.log("pastedData",me.pastedData,field.rawValue.replaceAll('-', ''));
 		}
 	},
 
@@ -294,6 +301,9 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		if (field.rawValue.length == 3 || field.rawValue.length == 6) {
 			me.lookupReference('amEmployeeNumber').setValue(field.rawValue + '-');
 		}
+		if(field.rawValue.length==11 && !field.rawValue.includes("X")){
+			me.pastedData1= field.rawValue.replaceAll('-', '');
+		}
 	},
 
 	amSsnSpecialKey : function (txtSsn, e) {
@@ -348,6 +358,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 				amEmployeeNumber.reset();
 				amEmployeeNumber.setValue('');
 			}
+			me.pastedData='';
+			me.pastedData1='';
 	},
 
 	onDeleteBtnClick: function(btn){
