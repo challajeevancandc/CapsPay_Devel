@@ -1460,7 +1460,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{pay_units}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="a34deaa8-908c-4dc5-9e53-9925db553d03" key="textField-13" x="714" y="0" width="34" height="10"/>
+				<reportElement uuid="a34deaa8-908c-4dc5-9e53-9925db553d03" key="textField-13" x="714" y="0" width="35" height="10"/>
 				<box rightPadding="2"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false" pdfFontName="Helvetica"/>
