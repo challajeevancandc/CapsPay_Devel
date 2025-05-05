@@ -9,6 +9,7 @@ import java.util.Map;
 
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.http.HttpResponse;
+import org.apache.http.auth.AuthenticationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,6 +66,10 @@ public class AutomateUploadPrintedCheckService {
 			String scheduleJob = ScheduleErrorLog.FMS_PRINTED_CHECKS_UPLOAD;
 
 			AuthResponse ar = commonController.fmsAuthentication("PCHK");
+			if (ar == null) {
+				commonDao.saveScheduleJobLog("", "PCHK", "FMS Authentication failed");
+				throw new AuthenticationException();
+			}
 			isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval, scheduleJob);
 			if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 0) {
 				commonDao.saveScheduleJobLog("", "PCHK", "Job not triggered for the interval- " + interval);

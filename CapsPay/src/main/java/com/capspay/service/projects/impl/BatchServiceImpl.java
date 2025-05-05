@@ -74,6 +74,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpResponse;
+import org.apache.http.auth.AuthenticationException;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -1068,6 +1069,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			commonDao.saveAPILog(methodName, "File upload to FMS", batchFileUploadDto.getBatchId()+" File Input Id is "+fileInputId, batchFileUploadDto.getCreatedBy()+"");
 			UploadBatchFMSDto uploadBatchFMSDto= commonService.getBatchFileMetaData(batchFileUploadDto.getBatchId());
 			AuthResponse ar= commoncontroller.fmsAuthentication(jobType);
+			if (ar == null) {
+				commonDao.saveScheduleJobLog("", jobType, "FMS Authentication failed");
+				throw new AuthenticationException();
+			}
 			String token= URLEncoder.encode(ar.getAccessToken());
 			automationTimecardService.updatedReviewLogByFileName(batchFileUploadDto.getFileName(), FileStatusEnum.Completed_Auth.getStatus(), batchFileUploadDto.getBatchId(), batchFileUploadDto.getCreatedBy());
 			FileDataVO fileDataVO = new FileDataVO();
