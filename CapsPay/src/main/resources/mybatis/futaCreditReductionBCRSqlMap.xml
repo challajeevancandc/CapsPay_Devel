@@ -30,4 +30,22 @@
 				pfcrb.Effective_Date,
 				ISNULL(pfcrb.Updated_On, pfcrb.Created_On);
     </select>
+	<select id="checkFutaCreditReductionBCRExistsOrNot" parameterType="com.capspay.model.setup.FutaCreditReductionBCRBilling" resultType="java.lang.Integer">
+		SELECT COUNT(*)
+		FROM CapsPay.Pr_Futa_Credit_Reduction_BCR_Billing t1
+		WHERE t1.State = #{state}
+		  AND t1.Year = #{year}
+		  AND t1.Effective_Date = #{effectiveDate}
+		  AND t1.Futa_Credit_Reduction_BCR_Billing_Id IS NOT NULL
+		  AND t1.Is_Deleted = 0;
+	</select>
+	<select id="checkFutaCreditReductionBCRBillingExistsOrNot" parameterType="com.capspay.model.setup.FutaCreditReductionBCRBilling" resultType="java.lang.Integer">
+		SELECT COUNT(*)
+		FROM CapsPay.Pr_Futa_Credit_Reduction_BCR_Billing t1
+		WHERE t1.State = #{state}
+		  AND t1.Year = #{year}
+		  AND t1.Effective_Date = #{effectiveDate}
+		  AND t1.Futa_Credit_Reduction_BCR_Billing_Id != #{futaCreditReductionBCRBillingId}
+		  AND t1.Is_Deleted = 0;
+	</select>
 </mapper>

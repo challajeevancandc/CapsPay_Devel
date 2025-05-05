@@ -48,6 +48,7 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreductionbcr.FutaCreditReduct
 
 	crudForBCR : function(formFieldValues) {
 		var me = this;
+		debugger;
 		Ext.Ajax.request({
 			url: 'futaCreditReductionController/saveOrUpdateFutaCreditReductionBCR',
 			timeout : 6000000, // 120 seconds

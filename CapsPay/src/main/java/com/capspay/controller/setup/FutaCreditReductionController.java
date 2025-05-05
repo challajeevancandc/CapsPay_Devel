@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.capspay.dto.setup.FutaCreditReductionBCRDto;
 import com.capspay.model.setup.FutaCreditReductionBCRBilling;
+import com.capspay.utils.CommonUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -78,7 +79,8 @@ public class FutaCreditReductionController extends ErrorHandlingController {
 	public List<FutaCreditReductionBCRDto> getFutaCreditReductionBCRBillingList() throws Exception {
 		logger.info("FutaCreditReductionController -> getFutaCreditReductionBCRBillingList");
 		try {
-			return futaCreditReductionService.getFutaCreditReductionBCRBillingList();
+			List<FutaCreditReductionBCRDto> futaCreditReductionBCRBillingList = futaCreditReductionService.getFutaCreditReductionBCRBillingList();
+			return futaCreditReductionBCRBillingList;
 		} catch (Exception e) {
 			throw e;
 		}
@@ -89,12 +91,16 @@ public class FutaCreditReductionController extends ErrorHandlingController {
 		logger.info("FutaCreditReductionController -> saveOrUpdateFutaCreditReductionBCR");
 		try {
 			futaCreditReductionBCRDto = encodeClass(FutaCreditReductionBCRDto.class, futaCreditReductionBCRDto);
+			Integer updateCount = CommonUtil.nullCheck(futaCreditReductionBCRDto.getUpdateCount());
 			futaCreditReductionBCRDto = this.futaCreditReductionService.saveOrUpdateFutaCreditReductionBCR(futaCreditReductionBCRDto);
 			if (futaCreditReductionBCRDto.getUpdateCount() == -1) {
+				futaCreditReductionBCRDto.setUpdateCount(updateCount);
 				futaCreditReductionBCRDto.setMessage("State, Year and Effective Date cannot be the same as an existing record");
 			} else if (futaCreditReductionBCRDto.getUpdateCount() == -2) {
+				futaCreditReductionBCRDto.setUpdateCount(updateCount);
 				futaCreditReductionBCRDto.setMessage("Can not delete-FutaCreditReductionBilling.");
 			} else if (futaCreditReductionBCRDto.getUpdateCount() == -3) {
+				futaCreditReductionBCRDto.setUpdateCount(updateCount);
 				futaCreditReductionBCRDto.setMessage("Someone updated the record, Please refresh before doing anything.");
 			} else {
 				futaCreditReductionBCRDto.setMessage(ApplicationConstants.EMPTY_STRING);
