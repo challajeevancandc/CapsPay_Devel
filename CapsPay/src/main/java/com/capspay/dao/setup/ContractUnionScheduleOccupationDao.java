@@ -33,4 +33,7 @@ public interface ContractUnionScheduleOccupationDao {
 	List<Map<String,Object>> getOccupationListByParams(Integer eorId, Integer projectId, String searchString) throws Exception;
 
 	List<Map<String,Object>> getOccupationListByClientParentId(Integer clientParentId, Integer clientId, Integer projectId, String searchString) throws Exception;
+
+	List<Map<String,Object>> getContractUnionScheduleOccupationListByPrams(String occCode,Integer projectId) throws Exception;
+
 }

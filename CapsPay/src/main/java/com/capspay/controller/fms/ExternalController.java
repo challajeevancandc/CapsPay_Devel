@@ -6964,4 +6964,75 @@ public class ExternalController extends ErrorHandlingController {
         return responseParams;
     }
 
+    @RequestMapping(value = "/externalController/getContractUnionScheduleOccupationListByPrams", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getContractUnionScheduleOccupationListByPrams(@RequestBody Map<String, Object> contractParams) throws Exception {
+        Map<String, Object> response = new LinkedHashMap<>();
+        List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
+        List<Map<String, Object>> responseList = new ArrayList<Map<String, Object>>();
+        ParamsEnum.GetContractUnionScheduleOccupationListByPrams[] valEnums = ParamsEnum.GetContractUnionScheduleOccupationListByPrams.values();
+        String source = null,occupationCode=null;
+        Integer
+                userId = null,
+                projectId = null;
+
+        try {
+            validateInputParams(contractParams, valEnums);
+
+            try {
+                occupationCode = CommonUtil.handleNull(contractParams.get(ParamsEnum.GetContractUnionScheduleOccupationListByPrams.occupationCode.toString()), String.class);
+                userId = CommonUtil.handleNull(contractParams.get(ParamsEnum.GetContractUnionScheduleOccupationListByPrams.userId.toString()), Integer.class);
+                projectId = CommonUtil.handleNull(contractParams.get(ParamsEnum.GetContractUnionScheduleOccupationListByPrams.projectId.toString()), Integer.class);
+                source = CommonUtil.handleNull(contractParams.get(ParamsEnum.GetContractUnionScheduleOccupationListByPrams.source.toString()), String.class);
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+            if (CommonUtil.nullCheck(occupationCode).isEmpty() || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(userId) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            result = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByPrams(occupationCode, projectId);
+
+            if (result.isEmpty()) {
+                throw new Exception("No detail found for this combination");
+            }
+            response.put("isSuccess", 1);
+            response.put("message", "Contract Union Schedule Occupation details retrieved successfully ");
+            result.forEach(data->{
+                Map<String, Object> map = new LinkedHashMap<>();
+                Map<String, Object> contract = new HashMap<String, Object>();
+                Map<String, Object> union = new HashMap<String, Object>();
+                Map<String, Object> schedule = new HashMap<String, Object>();
+                Map<String, Object> occupation = new HashMap<String, Object>();
+                contract.put("contractId", data.get("contractId"));
+                contract.put("contractName", data.get("contractName"));
+                contract.put("contractDescription", data.get("contractDescription"));
+
+                union.put("contractUnionId", data.get("contractUnionId"));
+                union.put("unionId", data.get("unionId"));
+                union.put("unionDescription", data.get("unionDescription"));
+
+                schedule.put("scheduleId", data.get("scheduleId"));
+                schedule.put("scheduleCode", data.get("scheduleCode"));
+                schedule.put("scheduleDescription", data.get("scheduleDescription"));
+
+                occupation.put("occupationId", data.get("occupationId"));
+                occupation.put("occupationCode", data.get("occupationCode"));
+                occupation.put("occupationDescription", data.get("occupationDescription"));
+
+                map.put("contract", contract);
+                map.put("union", union);
+                map.put("schedule", schedule);
+                map.put("occupation", occupation);
+                responseList.add(map);
+            });
+            response.put("contractUnionScheduleOccupationList", responseList);
+        } catch (Exception e) {
+            commonDao.saveAPILog("getContractUnionScheduleOccupationListByPrams", "Exception", ExceptionUtils.getStackTrace(e), userId + "");
+            response.put("isSuccess", 0);
+            response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return response;
+    }
+
+
 }
