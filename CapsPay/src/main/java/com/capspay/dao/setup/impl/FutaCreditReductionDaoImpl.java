@@ -112,11 +112,24 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 
 	public Integer checkFutaCreditReductionBCRBillingExistsOrNot(FutaCreditReductionBCRBilling futaCreditReductionBCRBilling) {
 		Integer cnt = 0;
+		Query query = null;
 		if (CommonUtil.nullCheck(futaCreditReductionBCRBilling.getFutaCreditReductionBCRBillingId()) < 1) {
-			cnt = sessionTemplate.selectOne("futaCreditReductionBCRSqlMap.checkFutaCreditReductionBCRExistsOrNot", futaCreditReductionBCRBilling);
+			query = entityManager.createNativeQuery("SELECT COUNT(*) FROM CapsPay.Pr_Futa_Credit_Reduction_BCR_Billing t1 "
+					+ "WHERE t1.State = :state AND t1.Year = :year AND t1.Effective_Date = :effectiveDate "
+					+ "AND t1.Futa_Credit_Reduction_BCR_Billing_Id IS NOT NULL AND t1.Is_Deleted = 0 ");
 		} else {
-			cnt = sessionTemplate.selectOne("futaCreditReductionBCRSqlMap.checkFutaCreditReductionBCRBillingExistsOrNot", futaCreditReductionBCRBilling);
+			query = entityManager.createNativeQuery("SELECT COUNT(*) FROM CapsPay.Pr_Futa_Credit_Reduction_BCR_Billing t1 "
+					+ "WHERE t1.State = :state AND t1.Year = :year AND t1.Effective_Date = :effectiveDate "
+					+ "AND t1.Futa_Credit_Reduction_BCR_Billing_Id <> :futaCreditReductionBCRBillingId AND t1.Is_Deleted = 0 ");
+
+			query.setParameter("futaCreditReductionBCRBillingId", futaCreditReductionBCRBilling.getFutaCreditReductionBCRBillingId());
 		}
+
+		query.setParameter("state", futaCreditReductionBCRBilling.getState());
+		query.setParameter("year", futaCreditReductionBCRBilling.getYear());
+		String dateString = futaCreditReductionBCRBilling.getEffectiveDate();
+		query.setParameter("effectiveDate", dateString);
+		cnt =  (Integer) query.getSingleResult();
 		return cnt;
 	}
 }
