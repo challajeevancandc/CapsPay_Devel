@@ -2896,9 +2896,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				+ (isHasOutstandingBalance ? "CLIENT HAS OUTSTANDING BALANCE, PLEASE CONTACT SUPERVISOR." : "") + "</b>");
 			}else{
 				var source = timecardDetail.timecardPayrollSource;
+				if (source == null && timecardDetail.isEtcBatch) {
+					source = 'ETC';
+				}
 				var style = (source && source !== 'CAPS') ? "color:#A52A2A;" : "color:#000000;"; // Brown if not 'Caps', Black if 'Caps'
 				var displayText = source != null
-					? 'Payroll Source: </span><span style="' + style + '" class="bw-grid-adjustment-cp">&nbsp;&nbsp;&nbsp;' + source + '</span>'
+					? 'Payroll Source: </span><span style="' + style + '" class="bw-grid-adjustment-cp">&nbsp;' + source + '</span>'
 					: '';
 				me.lookupReference('titleInfo').setText(
 					timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + titleStatus + "</span><span style='color:#000000;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;"
