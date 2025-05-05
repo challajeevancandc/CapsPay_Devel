@@ -7176,10 +7176,11 @@ public class ExternalController extends ErrorHandlingController {
             );
 
             for (Map.Entry<Integer, List<EorEmployeeDirectDepositDto>> dd : ddMap.entrySet()) {
+                String response = "";
                 try {
                     List<EorEmployeeDirectDepositDto> singleEmpTypeDD = dd.getValue();
                     ExternalDirectDepositDto extDD = new ExternalDirectDepositDto();
-                    String response = "Employee with SSN (" + singleEmpTypeDD.get(0).getSsn().replace(singleEmpTypeDD.get(0).getSsn().substring(0, 5), "XXX-XX-") + ") and employeeType (" + singleEmpTypeDD.get(0).getEmployeeTypeId() + ") - ";
+                     response = "Employee with SSN (" + singleEmpTypeDD.get(0).getSsn().replace(singleEmpTypeDD.get(0).getSsn().substring(0, 5), "XXX-XX-") + ") and employeeType (" + singleEmpTypeDD.get(0).getEmployeeTypeId() + ") - ";
                     extDD.setIsDirectDepositActive(externalDirectDepositDto.getIsDirectDepositActive());
                     extDD.setDirectDeposits(singleEmpTypeDD);
                     response += this.saveOrUpdateEorEmployeeDirectDeposit(extDD);
