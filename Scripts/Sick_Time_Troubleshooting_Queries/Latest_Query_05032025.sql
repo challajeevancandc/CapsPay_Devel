@@ -29,7 +29,8 @@ SELECT
         tcg.G_Hours,
         tcg.Sick_Time_Hours,
         IIF(pt.Is_Sicktime_Accrual = 1, tcg.Sick_Time_Hours, 0) AS accrualqualifiedhours,
-        IIF(pt.Is_Sick_Pay = 1, tcg.Sick_Time_Hours, 0)         AS sicktakenhours,
+        CONVERT(DECIMAL(18,6),IIF(pt.Is_Sick_Pay = 1, tcg.Sick_Time_Hours, 0))         
+																AS sicktakenhours,
         0                                                       AS isDeleted,
         pt.Is_Sicktime_Accrual,
         pt.Is_Sick_Pay,
