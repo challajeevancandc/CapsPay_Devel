@@ -3095,6 +3095,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var re = /^[0-9]{8}$/;
 		var birthDate = me.lookupReference('dtEmployeeBirthDate').getValue();
 		var nowDate = new Date();
+		var today = new Date();
 		var past = new Date(birthDate);
 		var nowYear = nowDate.getFullYear();
 		var pastYear = past.getFullYear();
@@ -3108,35 +3109,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var dtEmployeeBirthDate = me.lookupReference('dtEmployeeBirthDate');
 		var eorEmployeeTrustFundTab = me.lookupReference('eorEmployeeTrustFundTab');
 		if (dtEmployeeBirthDate.getRawValue().length >= 10) {
-			if (age <= 18 && dayCount < 6575) {
-				if(birthDate > nowDate){
-					Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
-				}else{
-					Helper.showMessage('Info', 'This person is a minor!', null, null);
-				}
-				if (Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) || Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RO', null)) {
-					eorEmployeeTrustFundTab.tab.show();
-
-					if (!Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) && me.lookupReference('addEorEmployeeMinorTrustFund')) {
-						me.lookupReference('addEorEmployeeMinorTrustFund').disable();
-						me.lookupReference('deleteEorEmployeeMinorTrustFund').disable();
-						me.lookupReference('addEorEmployeeMinorTrustFundNote').disable();
-						me.lookupReference('deleteEorEmployeeMinorTrustFundNote').disable();
-					}
-				}
-			} else {
-				if (eorEmployeeTrustFundTab != undefined) {
-					eorEmployeeTrustFundTab.tab.hide();
-				}
-			}
-		} else if (re.test(dtEmployeeBirthDate.getRawValue()) && dtEmployeeBirthDate.getRawValue().length == 8) {
-			if (age <= 18 && dayCount < 6575) {
-				dtEmployeeBirthDate.focus();
-				if(birthDate > nowDate){
-					Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
-				}else{
-					Helper.showMessage('Info', 'This person is a minor!', null, null);
-				}
+			if (birthDate > nowDate) {
+				Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
+			} else if (me.isMinor(birthDate)) {
+				Helper.showMessage('Info', 'This person is a minor!', null, null);
 				if (Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) || Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RO', null)) {
 					eorEmployeeTrustFundTab.tab.show();
 
@@ -3153,6 +3129,30 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}
 			}
 		}
+		/*else if (re.test(dtEmployeeBirthDate.getRawValue()) && dtEmployeeBirthDate.getRawValue().length == 8) {
+			if (age <= 18 && dayCount < 6575) {
+				dtEmployeeBirthDate.focus();
+				if(birthDate > nowDate){
+					Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
+				} else {
+					Helper.showMessage('Info', 'This person is a minor!', null, null);
+				}
+				if (Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) || Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RO', null)) {
+					eorEmployeeTrustFundTab.tab.show();
+
+					if (!Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) && me.lookupReference('addEorEmployeeMinorTrustFund')) {
+						me.lookupReference('addEorEmployeeMinorTrustFund').disable();
+						me.lookupReference('deleteEorEmployeeMinorTrustFund').disable();
+						me.lookupReference('addEorEmployeeMinorTrustFundNote').disable();
+						me.lookupReference('deleteEorEmployeeMinorTrustFundNote').disable();
+					}
+				}
+			} else {
+				if (eorEmployeeTrustFundTab != undefined) {
+					eorEmployeeTrustFundTab.tab.hide();
+				}
+			}
+		}*/
 	},
 
 	onBirthDateEnterKeyPressed : function(field, e) {
@@ -7223,6 +7223,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			return '(' + num.slice(0, 3) + ') ' + num.slice(3, 6) + '-' + num.slice(6);
 		}
 		return num;
+	},
+
+	isMinor : function(birthDateStr) {
+		// Parse entered date (assumed format: YYYY-MM-DD)
+		var birthDate = new Date(birthDateStr);
+		var today = new Date();
+
+		// Calculate the date when the person turns 18
+		var majorityDate = new Date(birthDate);
+		majorityDate.setFullYear(majorityDate.getFullYear() + 18);
+
+		// If today is before the 18th birthday, person is still minor
+		return today < majorityDate;
 	}
 
 });
