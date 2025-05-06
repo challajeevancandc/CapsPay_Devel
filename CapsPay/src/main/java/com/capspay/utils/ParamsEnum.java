@@ -192,4 +192,8 @@ public enum ParamsEnum {
 		clientParentId, clientId, userId, source;
 	}
 
+	public enum ProjectLocationParams{
+		projectId,searchString,userId, source;
+	}
+
 }

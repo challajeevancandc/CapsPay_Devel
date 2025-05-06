@@ -7088,4 +7088,50 @@ public class ExternalController extends ErrorHandlingController {
         }
         return responseParams;
     }
+
+    @PostMapping(value = "/externalController/getProjectLocationsByParams", headers = "Accept=application/json")
+    public Map<String, Object> getProjectLocationsByParams(@RequestBody Map<String,Object> requestParams) {
+        logger.info("getProjectLocationsByParams started" + requestParams);
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            ParamsEnum.ProjectLocationParams[] validParams = ParamsEnum.ProjectLocationParams.values();
+            validateInputParams(requestParams, validParams);
+            String source = null,searchString = null;
+            Integer updateUser = null,projectId = null;
+            try {
+                projectId=Integer.valueOf(requestParams.get(ParamsEnum.ProjectLocationParams.projectId.toString()).toString());
+                searchString=CommonUtil.handleNull(requestParams.get(ParamsEnum.ProjectLocationParams.searchString.toString()),String.class);
+                source = requestParams.get(ParamsEnum.ProjectLocationParams.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(ParamsEnum.ProjectLocationParams.userId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+            //get All Project Locations
+            List<Map<String, Object>> responseList=projectLocationService.getProjectLocationsByParams(projectId,searchString);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Project Locations found");
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Project Locations retrieved successfully");
+                responseParams.put("projectLocations", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getProjectLocationsByParams", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "No Project Locations found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return responseParams;
+    }
 }
