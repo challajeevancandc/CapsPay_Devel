@@ -1332,7 +1332,10 @@ From batchdefaults
                        updated_on,
                        updated_by,
                        project_location_id,
-                       project_employee_expense_id)
+                       project_employee_expense_id,
+					   Is_Nondiscretionary,
+					   Expense_Tracking_Id,
+					   Rental_Days)
           SELECT     Tce.expense_definition_id,
                      Zz.timecard_header_id_new AS Idtimecard_header,
                      Tce.tk1_val,
@@ -1355,7 +1358,10 @@ From batchdefaults
                      GETDATE() AS Updated_on,
                      @P_User_Id AS Updated_by,
                      Tce.project_location_id AS Project_location_id,
-                     tce.project_employee_expense_id
+                     Tce.project_employee_expense_id,
+					 Tce.Is_Nondiscretionary,
+					 Tce.Expense_Tracking_Id,
+					 Tce.Rental_Days
           FROM       CapsPay.tc_expense tce
           INNER JOIN #tmp_copy_batch zz ON Zz.timecard_header_id = Tce.timecard_header_id
 		  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = zz.timecard_header_id_new AND tch.Is_Deleted=0
@@ -1394,7 +1400,10 @@ From batchdefaults
                        updated_on,
                        updated_by,
                        project_location_id,
-                       project_employee_expense_id)
+                       project_employee_expense_id,
+					   Is_Nondiscretionary,
+					   Expense_Tracking_Id,
+					   Rental_Days)
           SELECT     Tce.expense_definition_id,
                      Zz.timecard_header_id_new AS Idtimecard_header,
                      Tce.tk1_val,
@@ -1417,7 +1426,10 @@ From batchdefaults
                      GETDATE() AS Updated_on,
                      @P_User_Id AS Updated_by,
                      Tce.project_location_id AS Project_location_id,
-                     tce.project_employee_expense_id
+                     Tce.project_employee_expense_id,
+					 Tce.Is_Nondiscretionary,
+					 Tce.Expense_Tracking_Id,
+					 Tce.Rental_Days
           FROM       CapsPay.tc_expense tce
           INNER JOIN #tmp_copy_batch zz ON Zz.timecard_header_id = Tce.timecard_header_id
 		  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tce.Timecard_Header_Id AND tch.Is_Deleted=0

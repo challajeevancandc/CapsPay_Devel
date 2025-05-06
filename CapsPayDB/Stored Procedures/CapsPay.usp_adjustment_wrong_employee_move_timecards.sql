@@ -1614,7 +1614,11 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                        exp_mask_corp,
                        is_supplemental_pay,
                        pay_type_id,
-				   Project_Employee_Expense_Id)
+					   Project_Employee_Expense_Id,
+					   is_worked_hours,
+					   Is_Nondiscretionary,
+					   Expense_Tracking_Id,
+					   Rental_Days)
           SELECT     DISTINCT
                      tce.expense_definition_id,
                      Tch_new.timecard_header_id,
@@ -1662,7 +1666,11 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                      Tce.exp_mask_corp,
                      Tce.is_supplemental_pay,
                      Tce.pay_type_id,
-				 tce.Project_Employee_Expense_Id
+					 Tce.Project_Employee_Expense_Id,
+					 Tce.Is_worked_hours,
+					 Tce.Is_Nondiscretionary,
+					 Tce.Expense_Tracking_Id,
+					 Tce.Rental_Days
           FROM       CapsPay.tc_expense tce
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tce.timecard_header_id
                                                        AND Tch.is_deleted = 0
@@ -2740,7 +2748,11 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                        exp_mask_corp,
                        is_supplemental_pay,
                        pay_type_id,
-				   Project_Employee_Expense_Id)
+					   Project_Employee_Expense_Id,
+					   Is_worked_hours,
+					   Is_Nondiscretionary,
+					   Expense_Tracking_Id,
+					   Rental_Days)
           SELECT     DISTINCT
                      tce.expense_definition_id,
                      Tch_new.timecard_header_id,
@@ -2788,7 +2800,11 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                      Tce.exp_mask_corp,
                      Tce.is_supplemental_pay,
                      Tce.pay_type_id,
-				 tce.Project_Employee_Expense_Id
+					 Tce.Project_Employee_Expense_Id,
+					 Tce.Is_worked_hours,
+					 Tce.Is_Nondiscretionary,
+					 Tce.Expense_Tracking_Id,
+					 Tce.Rental_Days
           FROM       CapsPay.tc_expense tce
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tce.timecard_header_id
                                                        AND Tch.is_deleted = 0
