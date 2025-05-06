@@ -1019,7 +1019,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		var timecardType = (Helper.getTimecardType() === 'CREW');
 		// Toggle other fields based on expenseCode
 		me.lookupReference('otherDateField').setVisible(isKITN);
-		me.lookupReference('expenseDateField').setVisible(!isKITN);
+		me.lookupReference('expenseDateField').setVisible((isKITN && timecardType) ? false : true);
 
 		var otherDateValue = me.lookupReference('otherDateField').getRawValue();
 		if (isKITN && otherDateValue !== null && otherDateValue !== '') {
