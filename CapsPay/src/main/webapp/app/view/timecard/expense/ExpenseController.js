@@ -70,16 +70,13 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					me.lookupReference('saveCCButton').enable();
 				}
 			}
-
-			if (Helper.getEorId() != null && Helper.getEorId() == 1 && Helper.getTimecardType() != null
-				&& Helper.getTimecardType() == 'CREW' && selectedRecord.data.expenseCode== 'KITN') {
+			if (Helper.getEorId() != null && Helper.getEorId() == 1) {
 				// Load workDates checkboxes and base UI
 				me.loadWorkDates(selectedRecord.getData().expenseCode);
-
 				// Restore rentalDays (work dates or other dates)
-				if (selectedRecord.get('rentalDays')) {
+				if (selectedRecord.get('rentalDays') && selectedRecord.data.expenseCode== 'KITN'
+					&& Helper.getTimecardType() != null	&& Helper.getTimecardType() == 'CREW') {
 					var rentalDays = selectedRecord.get('rentalDays');
-
 					if (rentalDays && typeof rentalDays === 'string') {
 						try {
 							rentalDays = rentalDays.replace(/["\[\]]/g, '');
@@ -231,17 +228,15 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	onExpenseSelect : function(combo, record) {
 		var me = this;
 		me.getContractExpenseScaleRate();
-		if (me.lookupReference('expenseCombo').getValue() != null && me.lookupReference('expenseCombo').getValue() != undefined) {
-			if (record.get('isShowLocation') == 1) {
-				me.lookupReference('expenseLocationField').show();
-				if (me.lookupReference('locationCombo').getSelectedRecord())
-					me.lookupReference('expenseLocationField').setValue(me.lookupReference('locationCombo').getSelectedRecord().get('locationName'));
-			} else {
-				me.lookupReference('expenseLocationField').hide();
-			}
-			if (Helper.getEorId() != null && Helper.getEorId() == 1 && Helper.getTimecardType() != null && Helper.getTimecardType() == 'CREW') {
-				me.loadWorkDates(record.getData().expenseCode);
-			}
+		if (record.get('isShowLocation') == 1) {
+			me.lookupReference('expenseLocationField').show();
+			if (me.lookupReference('locationCombo').getSelectedRecord())
+				me.lookupReference('expenseLocationField').setValue(me.lookupReference('locationCombo').getSelectedRecord().get('locationName'));
+		} else {
+			me.lookupReference('expenseLocationField').hide();
+		}
+		if (Helper.getEorId() != null && Helper.getEorId() == 1) {
+			me.loadWorkDates(record.getData().expenseCode);
 		}
 	},
 
@@ -1019,7 +1014,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			workDatesFieldSet.add(checkboxes);
 		}
 		var isKITN = (expenseCode === 'KITN');
-
+		var timecardType = (Helper.getTimecardType() === 'CREW');
 		// Toggle other fields based on expenseCode
 		me.lookupReference('otherDateField').setVisible(isKITN);
 		me.lookupReference('expenseDateField').setVisible(!isKITN);
@@ -1032,7 +1027,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 
 		// Only show checkboxes if KITN and workDates exist
-		if (isKITN && me.workDates && me.workDates.length > 0) {
+		if (isKITN && timecardType && me.workDates && me.workDates.length > 0) {
 			for (var i = 0; i < 7; i++) {
 				var checkboxRef = me.lookupReference('date' + i + 'Name');
 				if (checkboxRef) {
@@ -1208,12 +1203,14 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		if ((!me.getView().rendered || !otherDatesFieldSet || !newDate) && (me.saveDateValue == 1)) {
 			return;
 		}
-
+		var expenseCombo = me.lookupReference('expenseCombo');
 		if (newDate == null) {
 			otherDatesFieldSet.removeAll();
 			me.showOnlyRelevantWorkDateCheckboxes(false);
 			me.lookupReference('expenseQuantityField').setReadOnly(false);
-			me.lookupReference('expenseQuantityField').setValue(null);
+			if (expenseCombo) {
+				me.lookupReference('expenseQuantityField').setValue(expenseCombo.selection.data.expenseCode === 'KITN' ? null : me.lookupReference('expenseQuantityField').getValue());
+			}
 			return;
 		} else if (!Ext.isDate(newDate) || isNaN(newDate.getTime())) {// Handle partial or invalid manual entry gracefully
 			return;
