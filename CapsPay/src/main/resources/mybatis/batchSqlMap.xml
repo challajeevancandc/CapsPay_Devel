@@ -665,7 +665,7 @@
 	</select>
 
 	<select id="getBatchDefaultSetting"  parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.BatchDto">
-		EXEC CapsPay.usp_get_batch_default_setting #{projectId};
+		EXEC CapsPay.usp_get_batch_default_settings #{projectId};
 	</select>
 
 	<select id="getOfficeId"  parameterType="java.util.Map" resultType="java.util.Map">

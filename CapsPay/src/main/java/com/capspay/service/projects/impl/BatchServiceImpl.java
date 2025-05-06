@@ -50,6 +50,7 @@ import com.capspay.service.security.UserService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.ApplicationConstants;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
@@ -656,7 +657,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 		} else {
 			detailsList = this.getBatchDefaultSetting(batchDto.getProjectId());
-			if (details == null) {
+			if (detailsList == null || detailsList.isEmpty()) {
 				batchDto.setIsErrored(1);
 				batchDto.setErrorMessage("Invalid project");
 				return batchDto;
@@ -744,7 +745,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchDto.setOfficeId(details.getOfficeId());
 				batchDto.setOfficeInvoiceId(details.getOfficeId());
 			}else {
-				List<Map<String, Object>> officeList = batchDao.getOfficeId(batchDto.getClientId(), batchDto.getEmail());
+				List<Map<String, Object>> officeList = this.getOfficeId(batchDto.getClientId(), batchDto.getEmail());
 				if(officeList != null && !officeList.isEmpty()) {
 					batchDto.setOfficeId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
 					batchDto.setOfficeInvoiceId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
@@ -798,11 +799,20 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 		return batchDto;
 	}
+
 	@Override
 	public String batchServiceValidations(BatchDto batchDto, String step) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, step, "Batch Screen Validations ", CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0 ? null : batchDto.getUpdateUser().toString());
 		Map<String, Object> clientDetails = new HashMap<String, Object>();
+		Map<String, Object> projectDetails = new HashMap<String, Object>();
+		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+		formatter.setLenient(false);
 		Boolean isExisting = false;
+		Integer isExternalUser = 0;
+		Integer isActive = null;
+		String sow = null;
+
 		BatchStatus[] batchstatus = BatchStatus.values();
 		for (BatchStatus bStatus : batchstatus) {
 			if (bStatus.getStatus().equalsIgnoreCase("".equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus())) ? "Open" : batchDto.getBatchStatus())) {
@@ -813,30 +823,142 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		if (!isExisting) {
 			return "Invalid Batch Status";
 		}
-		commonDao.saveAPILog(methodName, step, "Batch Screen Validations ", CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0 ? null : batchDto.getUpdateUser().toString());
+
 		if (CommonUtil.nullCheck(batchDto.getProjectId()) == 0
 				|| CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0
-				|| (CommonUtil.nullCheck(batchDto.getBatchDescription()).isEmpty() && !BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus())))
-				|| CommonUtil.nullCheck(batchDto.getWorkStartDate()).isEmpty()
-				|| CommonUtil.nullCheck(batchDto.getProjectLocationId()) == 0
 				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))) {
 			return CommonUtil.invalidParams.getMessage();
 		}
-		Map<String, Object> projectDetails = new HashMap<String, Object>();
-		Integer isActive = null;
-		String sow = null;
+		isExternalUser = CommonUtil.nullCheck(userService.isExternalUser(batchDto.getUpdateUser(), batchDto.getClientId(), batchDto.getProjectId()));
+
+		if (CapsPayOneSource.equalsIgnoreCase(batchDto.getSource())) {
+			if ((CommonUtil.nullCheck(batchDto.getBatchDescription()).isEmpty() && !BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus())))
+					|| CommonUtil.nullCheck(batchDto.getProjectLocationId()) == 0
+					|| CommonUtil.nullCheck(batchDto.getWorkStartDate()).isEmpty()) {
+				return CommonUtil.invalidParams.getMessage();
+			}
+			if (isExternalUser == 0) {
+				return "Invalid User";
+			}
+			if (CommonUtil.nullCheck(batchDto.getBatchDescription()).length() > 255) {
+				return "Description can accept up to 255 characters";
+			}
+			List<ProjectLocationComboDto> projectLocationComboDto = projectLocationService.getProjectLocationComboList(batchDto.getProjectId(), batchDto.getIsExternalUser()).stream()
+					.filter(e -> e.getProjectLocationId().equals(batchDto.getProjectLocationId())).collect(Collectors.toList());
+
+			if (projectLocationComboDto.isEmpty()) {
+				return "Invalid Project Location ";
+			} else {
+				Integer locationId = projectLocationComboDto.get(0).getLocationId();
+				batchDto.setLocationId(locationId);
+			}
+			if (batchDto.getWorkStartDate() != null && batchDto.getWorkStartDate() != ApplicationConstants.EMPTY_STRING) {
+				Date workStartDate = null;
+				String inputDateWorkStartDate = CommonUtil.nullCheck(batchDto.getWorkStartDate());
+				try {
+					workStartDate = formatter.parse(inputDateWorkStartDate);
+				} catch (ParseException e) {
+					return "Invalid Work Start Date";
+				}
+
+				if (("SUNONLY").equals(CommonUtil.nullCheck(sow)) && workStartDate.getDay() != 0) {
+					return "Work Start Date should only be on SUNDAY";
+				} else if (("MONONLY").equals(CommonUtil.nullCheck(sow)) && workStartDate.getDay() != 1) {
+					return "Work Start Date should only be on MONDAY";
+				}
+			}
+
+		} else {
+
+			if (isExternalUser == 1) {
+				return "Invalid User";
+			}
+			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFirstEarnedDate())) || CommonUtil.nullCheck(batchDto.getFirstEarnedDate()).length() > 10) {
+				return "Invalid First Earned Date.";
+			}
+			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getLastEarnedDate())) || CommonUtil.nullCheck(batchDto.getLastEarnedDate()).length() > 10) {
+				return "Invalid Earned Date.";
+			}
+			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFileName()))) {
+				return "Invalid File Name.";
+			}
+			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFileFormat()))) {
+				return "Invalid File Format.";
+			}
+			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getPayrollSource())) && CommonUtil.nullCheck(batchDto.getPayrollSourceId()) == 0) {
+				return "Invalid Payroll Source";
+			}
+			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getArrivalMethod())) && CommonUtil.nullCheck(batchDto.getArrivalMethodId()) == 0) {
+				return "Invalid Arrival Method";
+			}
+			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getArrivalDate())) || batchDto.getArrivalDate().length() > 10) {
+				return "Invalid Arrival Date";
+			}
+			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getArrivalTime()))) {
+				return "Invalid Arrival Time";
+			}
+			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getBatchType()))) {
+				return "Invalid Batch Type";
+			}
+			if (batchDto.getIsInternalUse() == null) {
+				return "Invalid Internal Use";
+			}
+		}
+
+		if (!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFirstEarnedDate())) && !EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getLastEarnedDate()))) {
+			Date first = null;
+			Date last = null;
+
+			try {
+				first = formatter.parse(batchDto.getFirstEarnedDate());
+				last = formatter.parse(batchDto.getLastEarnedDate());
+			} catch (ParseException e) {
+				return "Invalid First/Last Date format";
+			}
+			if (first.after(last)) {
+				return "First Earned Date should be before or same as Last Earned Date";
+			}
+		}
+
+		if (!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getArrivalDate()))) {
+			try {
+				formatter.parse(batchDto.getArrivalDate());
+			} catch (ParseException e) {
+				return "Invalid Arrival Date";
+			}
+		}
+		if (!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getArrivalTime()))) {
+			String[] time = batchDto.getArrivalTime().split(":");
+			if (time.length != 2) {
+				return "Invalid Arrival Time";
+			}
+			if (Integer.parseInt(CommonUtil.nullCheck(time[0])) > 23 || Integer.parseInt(CommonUtil.nullCheck(time[1])) > 59) {
+				return "Invalid Arrival Time";
+			}
+		}
+
+		if (!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getArrivalDate())) && !EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getArrivalTime()))) {
+			DateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+			String arrivalDateTimeString = batchDto.getArrivalDate() + " " + batchDto.getArrivalTime();
+			Date arrivalDateTime = null;
+			try {
+				arrivalDateTime = format.parse(arrivalDateTimeString);
+			} catch (ParseException e) {
+				return "Invalid Arrival Date/Time";
+			}
+			if (arrivalDateTime.after(new Date())) {
+				return "Arrival Date/Time should be greater than current date/time";
+			}
+		}
 		projectDetails = projectDao.checkProjectId(batchDto.getProjectId());
-		if(projectDetails!=null) {
+		if (projectDetails != null) {
 			isActive = (Integer) projectDetails.get("isActive");
 			sow = (String) projectDetails.get("timecardSow");
 		}
-		if(CommonUtil.nullCheck(isActive) == 0) {
+		if (CommonUtil.nullCheck(isActive) == 0) {
 			return "Invalid Project";
 		}
-		Integer isExternalUser = CommonUtil.nullCheck(userService.isExternalUser(batchDto.getUpdateUser(), batchDto.getClientId(), batchDto.getProjectId()));
-		if (isExternalUser == 0) {
-			return "Invalid User";
-		}
+
 		if (!SourceUtil.checkSource(batchDto.getSource())) {
 			return "Invalid Source";
 		}
@@ -844,42 +966,12 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			Batch batch = commonDao.getEntityById(Batch.class, batchDto.getBatchId());
 			if (batch == null) {
 				return "Batch not found";
-			}else{
+			} else {
 				if (CommonUtil.nullCheck(batch.getDeleted()) == 1)
-                    return "Batch not found";
+					return "Batch not found";
 
-                if(batchDto.getProjectId().compareTo(CommonUtil.nullCheck(batch.getProjectId())) != 0)
-                    return "Batch does not belong to the given project";
-            }
-		}
-
-		if (CommonUtil.nullCheck(batchDto.getBatchDescription()).length() > 255) {
-			return "Description can accept up to 255 characters";
-		}
-		List<ProjectLocationComboDto> projectLocationComboDto = projectLocationService.getProjectLocationComboList(batchDto.getProjectId(), batchDto.getIsExternalUser()).stream()
-				.filter(e -> e.getProjectLocationId().equals(batchDto.getProjectLocationId())).collect(Collectors.toList());
-
-		if (projectLocationComboDto.isEmpty()) {
-			return "Invalid Project Location ";
-		} else {
-			Integer locationId = projectLocationComboDto.get(0).getLocationId();
-			batchDto.setLocationId(locationId);
-		}
-		if (batchDto.getWorkStartDate() != null && batchDto.getWorkStartDate() != ApplicationConstants.EMPTY_STRING) {
-			Date workStartDate = null;
-			String inputDateWorkStartDate = CommonUtil.nullCheck(batchDto.getWorkStartDate());
-			try {
-				DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-				formatter.setLenient(false);
-				workStartDate = formatter.parse(inputDateWorkStartDate);
-			} catch (ParseException e) {
-				return "Invalid Work Start Date";
-			}
-
-			if(("SUNONLY").equals(CommonUtil.nullCheck(sow)) && workStartDate.getDay()!=0){
-				return "Work Start Date should only be on SUNDAY";
-			}else if (("MONONLY").equals(CommonUtil.nullCheck(sow)) && workStartDate.getDay()!=1){
-				return "Work Start Date should only be on MONDAY";
+				if (batchDto.getProjectId().compareTo(CommonUtil.nullCheck(batch.getProjectId())) != 0)
+					return "Batch does not belong to the given project";
 			}
 		}
 
@@ -892,6 +984,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchDto.setWarnings(" Work Start Date is 6 months before/after the current date. Please verify.");
 			}
 		}
+
 		List<BatchDefaultDto> batchDefaultDtoList = batchDto.getBatchDefaultDtoList();
 		if (batchDefaultDtoList != null) {
 			if (batchDefaultDtoList.size() > 10) {
@@ -904,8 +997,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					Date date = null;
 					String inputDate = CommonUtil.nullCheck(defaults.getShootDate());
 					try {
-						DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-						formatter.setLenient(false);
+
 						date = formatter.parse(inputDate);
 					} catch (ParseException e) {
 						return "Invalid Shoot Date";
@@ -1281,9 +1373,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			if(filterList != null && !filterList.isEmpty()) {
 				return filterList;
 			} else {
-				return officeIdList;
+				filterList = officeIdList;
 			}
 		}
-		return officeIdList;
+		return filterList;
 	}
 }
