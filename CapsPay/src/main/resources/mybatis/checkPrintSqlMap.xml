@@ -324,7 +324,7 @@
 			       AND #{ig.isReprintCheck} = 0
 		</foreach>
 	</update>-->
-	<update id="updatePaySheetForCheckPrinting" parameterType="GtnCheckPrintingDto">
+	<update id="updatePaySheetForCheckPrinting" parameterType="com.capspay.dto.gtn.GtnCheckPrintingDto">
 		WITH pyc AS (
 			SELECT DISTINCT ps.invoice_group_id, 1 AS is_py_reissue
 			FROM CapsPay.Ps_Pay_Sheet ps
