@@ -78,5 +78,23 @@
             WHERE Client_Contract_Id = #{ClC.clientContractId}
         </foreach>
     </update>
+
+
+	<select id="getContractWorkLocations" resultType="java.lang.String" parameterType="java.util.Map">
+		SELECT
+			distinct loc.Loc_Code AS locationCode
+		FROM capspay.cl_client_contract t1 WITH (NOLOCK)
+		INNER JOIN capspay.hg_contract t2 WITH (NOLOCK) ON t1.contract_id = t2.contract_id AND t2.is_deleted = 0 AND t2.is_active = 1
+			inner join CapsPay.Cl_Client cl WITH (NOLOCK) ON t1.client_id = cl.client_id AND cl.is_deleted = 0
+			LEFT JOIN capspay.hg_contract_type ct WITH (NOLOCK) ON t2.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+			LEFT JOIN CapsPay.Hg_Contract_Work_Location con_loc WITH (NOLOCK) on t1.contract_id=con_loc.contract_id
+			LEFT JOIN CapsPay.Su_Location loc WITH (NOLOCK) ON loc.Location_Id = con_loc.Location_Id
+		WHERE t1.is_deleted = 0
+		  AND cl.client_parent_id = #{clientParentId}
+		  AND (#{clientId} IS NULL OR cl.Client_Id=#{clientId})
+		  AND con_loc.Contract_Id = t1.Contract_Id
+		  AND con_loc.Is_Deleted = 0
+		ORDER BY locationCode;
+	</select>
 	
 </mapper>
