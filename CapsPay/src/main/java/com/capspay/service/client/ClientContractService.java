@@ -15,5 +15,7 @@ public interface ClientContractService {
 	ClientContractDto copyClientContracts(ClientContractDto clientContractDto) throws Exception;
 
 	String deleteclientContracts(List<ClientContractDto> clientContractDto);
+
+	List<String> getContractWorkLocatList(Integer clientParentId,Integer clientId);
 	
 }

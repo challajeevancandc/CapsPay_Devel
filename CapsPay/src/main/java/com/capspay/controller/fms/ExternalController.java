@@ -95,6 +95,7 @@ import com.capspay.queue.Priority;
 import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.service.awsS3.S3Service;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.client.ClientContractService;
 import com.capspay.service.client.ClientEmployeeService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
@@ -185,6 +186,7 @@ import com.capspay.utils.ParamsEnum.CostCodeWithoutProjectParams;
 import com.capspay.utils.ParamsEnum.CostCodeParams;
 import com.capspay.utils.ParamsEnum.GetOccupationListByClientParentId;
 import com.capspay.utils.ParamsEnum.ParentClientParams;
+import com.capspay.utils.ParamsEnum.GetContractWorkLocationListByPrams;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -465,6 +467,9 @@ public class ExternalController extends ErrorHandlingController {
     private DeductionService deductionService;
     @Autowired
     private PaymentTypeService paymentTypeService;
+
+    @Autowired
+    private ClientContractService clientContractService;
 
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -7038,4 +7043,49 @@ public class ExternalController extends ErrorHandlingController {
     }
 
 
+    @PostMapping(value = "/externalController/getContractWorkLocations", headers = "Accept=application/json")
+    public Map<String, Object> getContractWorkLocations(@RequestBody Map<String, Object> requestParams) {
+        logger.info("getContractWorkLocations started" + requestParams);
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            ParamsEnum.GetContractWorkLocationListByPrams[] validParams = ParamsEnum.GetContractWorkLocationListByPrams.values();
+            validateInputParams(requestParams, validParams);
+            String source = null;
+            Integer updateUser = null,clientParentId = null,clientId=null;
+            try {
+                clientParentId = Integer.valueOf(requestParams.get(ParamsEnum.GetContractWorkLocationListByPrams.clientParentId.toString()).toString());
+                clientId = CommonUtil.handleNull(requestParams.get(ParamsEnum.GetContractWorkLocationListByPrams.clientId.toString()),Integer.class);
+                source = requestParams.get(ClientParams.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(ClientParams.userId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(clientParentId)==0 || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()){
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+            //get Contract Work Locations
+            List<String> responseList = clientContractService.getContractWorkLocatList(clientParentId,clientId);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Contract Work Locations found");
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Contract Work Locations retrieved successfully");
+                responseParams.put("contractWorkLocations", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getContractWorkLocations", "Exception", ExceptionUtils.getStackTrace(e), null);
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "No Contract Work Locations found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return responseParams;
+    }
 }

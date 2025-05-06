@@ -188,4 +188,8 @@ public enum ParamsEnum {
 		occupationCode, projectId, userId, source;
 	}
 
+	public enum GetContractWorkLocationListByPrams{
+		clientParentId, clientId, userId, source;
+	}
+
 }

@@ -166,6 +166,11 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 		}
 	}
 
+	public List<String> getContractWorkLocatList(Integer clientParentId, Integer clientId) {
+		logger.info("ClientContractServiceImpl -> getContractWorkLocatList clientParentId: " + clientParentId + " clientId: " + clientId);
+		return clientContractDao.getContractWorkLocatList(clientParentId, clientId);
+	}
+
 	public void setClientContractDao(ClientContractDao clientContractDao) {
 		this.clientContractDao = clientContractDao;
 	}

@@ -79,6 +79,15 @@ public class ClientContractDaoImpl implements ClientContractDao {
 		sessionTemplate.update("clientContractSqlMap.deleteclientContracts", clientContractDto);
 	}
 
+
+	public List<String> getContractWorkLocatList(Integer clientParentId,Integer clientId) {
+		logger.info("ClientContractDaoImpl -> getContractWorkLocatList clientParentId: "+clientParentId+" clientId: "+clientId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientParentId", clientParentId);
+		params.put("clientId", clientId);
+		return sessionTemplate.selectList("clientContractSqlMap.getContractWorkLocations", params);
+	}
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
