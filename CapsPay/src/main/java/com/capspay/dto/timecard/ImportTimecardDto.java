@@ -1,5 +1,6 @@
 package com.capspay.dto.timecard;
 
+import com.capspay.model.eor.TimecardMessage;
 import com.capspay.utils.PaymentTypeEnum;
 
 import java.math.BigDecimal;
@@ -11,31 +12,15 @@ public class ImportTimecardDto {
 
     private String batchId;
 
-    private String excelImportId;
+    private String source;
 
-    private String fileName;
+    private String packageTrackingId;
 
-    private String studioFileReferenceId;
+    private String externalReferenceId;
 
-    private OffsetDateTime studioFileUploadedDateTime;
+    private Integer updateUser;
 
-    private String studioFileStatus;
-
-    private String uploadedUserName;
-
-    private String timeZone;
-
-    private String excelImportFileId;
-
-    private String studioS3BucketName;
-
-    private String studioS3BucketURL;
-
-    private List<String> errors;
-
-    private List<String> warnings;
-
-    private List<String> notes;
+    private List<TimecardMessage> messages;
 
     private String employeeType;
 
@@ -73,197 +58,77 @@ public class ImportTimecardDto {
         this.batchId = batchId;
     }
 
-    public ImportTimecardDto excelImportId(String excelImportId) {
-        this.excelImportId = excelImportId;
+    public ImportTimecardDto source(String source) {
+        this.source = source;
         return this;
     }
 
-    public String getExcelImportId() {
-        return excelImportId;
+    public String getSource() {
+        return source;
     }
 
-    public void setExcelImportId(String excelImportId) {
-        this.excelImportId = excelImportId;
+    public void setSource(String source) {
+        this.source = source;
     }
 
-    public ImportTimecardDto fileName(String fileName) {
-        this.fileName = fileName;
+    public ImportTimecardDto packageTrackingId(String packageTrackingId) {
+        this.packageTrackingId = packageTrackingId;
         return this;
     }
 
-    public String getFileName() {
-        return fileName;
+    public String getPackageTrackingId() {
+        return packageTrackingId;
     }
 
-    public void setFileName(String fileName) {
-        this.fileName = fileName;
+    public void setPackageTrackingId(String packageTrackingId) {
+        this.packageTrackingId = packageTrackingId;
     }
 
-    public ImportTimecardDto studioFileReferenceId(String studioFileReferenceId) {
-        this.studioFileReferenceId = studioFileReferenceId;
+    public ImportTimecardDto externalReferenceId(String externalReferenceId) {
+        this.externalReferenceId = externalReferenceId;
         return this;
     }
 
-    public String getStudioFileReferenceId() {
-        return studioFileReferenceId;
+    public String getExternalReferenceId() {
+        return externalReferenceId;
     }
 
-    public void setStudioFileReferenceId(String studioFileReferenceId) {
-        this.studioFileReferenceId = studioFileReferenceId;
+    public void setExternalReferenceId(String externalReferenceId) {
+        this.externalReferenceId = externalReferenceId;
     }
 
-    public ImportTimecardDto studioFileUploadedDateTime(OffsetDateTime studioFileUploadedDateTime) {
-        this.studioFileUploadedDateTime = studioFileUploadedDateTime;
+    public ImportTimecardDto updateUser(Integer updateUser) {
+        this.updateUser = updateUser;
         return this;
     }
 
-    public OffsetDateTime getStudioFileUploadedDateTime() {
-        return studioFileUploadedDateTime;
+    public Integer getUpdateUser() {
+        return updateUser;
     }
 
-    public void setStudioFileUploadedDateTime(OffsetDateTime studioFileUploadedDateTime) {
-        this.studioFileUploadedDateTime = studioFileUploadedDateTime;
+    public void setUpdateUser(Integer updateUser) {
+        this.updateUser = updateUser;
     }
 
-    public ImportTimecardDto studioFileStatus(String studioFileStatus) {
-        this.studioFileStatus = studioFileStatus;
+    public ImportTimecardDto messages(List<TimecardMessage> messages) {
+        this.messages = messages;
         return this;
     }
 
-    public String getStudioFileStatus() {
-        return studioFileStatus;
-    }
-
-    public void setStudioFileStatus(String studioFileStatus) {
-        this.studioFileStatus = studioFileStatus;
-    }
-
-    public ImportTimecardDto uploadedUserName(String uploadedUserName) {
-        this.uploadedUserName = uploadedUserName;
-        return this;
-    }
-
-    public String getUploadedUserName() {
-        return uploadedUserName;
-    }
-
-    public void setUploadedUserName(String uploadedUserName) {
-        this.uploadedUserName = uploadedUserName;
-    }
-
-    public ImportTimecardDto timeZone(String timeZone) {
-        this.timeZone = timeZone;
-        return this;
-    }
-
-    public String getTimeZone() {
-        return timeZone;
-    }
-
-    public void setTimeZone(String timeZone) {
-        this.timeZone = timeZone;
-    }
-
-    public ImportTimecardDto excelImportFileId(String excelImportFileId) {
-        this.excelImportFileId = excelImportFileId;
-        return this;
-    }
-
-    public String getExcelImportFileId() {
-        return excelImportFileId;
-    }
-
-    public void setExcelImportFileId(String excelImportFileId) {
-        this.excelImportFileId = excelImportFileId;
-    }
-
-    public ImportTimecardDto studioS3BucketName(String studioS3BucketName) {
-        this.studioS3BucketName = studioS3BucketName;
-        return this;
-    }
-
-    public String getStudioS3BucketName() {
-        return studioS3BucketName;
-    }
-
-    public void setStudioS3BucketName(String studioS3BucketName) {
-        this.studioS3BucketName = studioS3BucketName;
-    }
-
-    public ImportTimecardDto studioS3BucketURL(String studioS3BucketURL) {
-        this.studioS3BucketURL = studioS3BucketURL;
-        return this;
-    }
-
-    public String getStudioS3BucketURL() {
-        return studioS3BucketURL;
-    }
-
-    public void setStudioS3BucketURL(String studioS3BucketURL) {
-        this.studioS3BucketURL = studioS3BucketURL;
-    }
-
-    public ImportTimecardDto errors(List<String> errors) {
-        this.errors = errors;
-        return this;
-    }
-
-    public ImportTimecardDto addErrorsItem(String errorsItem) {
-        if (this.errors == null) {
-            this.errors = new ArrayList<>();
+    public ImportTimecardDto addMessageItem(TimecardMessage message) {
+        if (this.messages == null) {
+            this.messages = new ArrayList<>();
         }
-        this.errors.add(errorsItem);
+        this.messages.add(message);
         return this;
     }
 
-    public List<String> getErrors() {
-        return errors;
+    public List<TimecardMessage> getMessages() {
+        return messages;
     }
 
-    public void setErrors(List<String> errors) {
-        this.errors = errors;
-    }
-
-    public ImportTimecardDto warnings(List<String> warnings) {
-        this.warnings = warnings;
-        return this;
-    }
-
-    public ImportTimecardDto addWarningsItem(String warningsItem) {
-        if (this.warnings == null) {
-            this.warnings = new ArrayList<>();
-        }
-        this.warnings.add(warningsItem);
-        return this;
-    }
-
-    public List<String> getWarnings() {
-        return warnings;
-    }
-
-    public void setWarnings(List<String> warnings) {
-        this.warnings = warnings;
-    }
-
-    public ImportTimecardDto notes(List<String> notes) {
-        this.notes = notes;
-        return this;
-    }
-
-    public ImportTimecardDto addNotesItem(String notesItem) {
-        if (this.notes == null) {
-            this.notes = new ArrayList<>();
-        }
-        this.notes.add(notesItem);
-        return this;
-    }
-
-    public List<String> getNotes() {
-        return notes;
-    }
-
-    public void setNotes(List<String> notes) {
-        this.notes = notes;
+    public void setMessages(List<TimecardMessage> messages) {
+        this.messages = messages;
     }
 
     public ImportTimecardDto employeeType(String employeeType) {
@@ -280,7 +145,6 @@ public class ImportTimecardDto {
     }
 
     public ImportTimecardDto employeeTypeId(String employeeTypeId) {
-
         this.employeeTypeId = employeeTypeId;
         return this;
     }
@@ -294,7 +158,6 @@ public class ImportTimecardDto {
     }
 
     public ImportTimecardDto fullName(String fullName) {
-
         this.fullName = fullName;
         return this;
     }
@@ -308,7 +171,6 @@ public class ImportTimecardDto {
     }
 
     public ImportTimecardDto ssn(String ssn) {
-
         this.ssn = ssn;
         return this;
     }
@@ -322,7 +184,6 @@ public class ImportTimecardDto {
     }
 
     public ImportTimecardDto employeeId(String employeeId) {
-
         this.employeeId = employeeId;
         return this;
     }
@@ -336,7 +197,6 @@ public class ImportTimecardDto {
     }
 
     public ImportTimecardDto estimatedGross(BigDecimal estimatedGross) {
-
         this.estimatedGross = estimatedGross;
         return this;
     }
@@ -350,7 +210,6 @@ public class ImportTimecardDto {
     }
 
     public ImportTimecardDto paymentType(PaymentTypeEnum paymentType) {
-
         this.paymentType = paymentType;
         return this;
     }
@@ -364,7 +223,6 @@ public class ImportTimecardDto {
     }
 
     public ImportTimecardDto unionLocalId(String unionLocalId) {
-
         this.unionLocalId = unionLocalId;
         return this;
     }
@@ -378,7 +236,6 @@ public class ImportTimecardDto {
     }
 
     public ImportTimecardDto timecardDetails(List<ImportTimecardDetailsDto> timecardDetailImportDtos) {
-
         this.timecardDetailImportDtos = timecardDetailImportDtos;
         return this;
     }
@@ -400,7 +257,6 @@ public class ImportTimecardDto {
     }
 
     public ImportTimecardDto deductions(List<ImportDeductionsDto> deductions) {
-
         this.deductions = deductions;
         return this;
     }

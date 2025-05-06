@@ -15,7 +15,7 @@ import javax.persistence.Table;
 public class TimecardMessage implements Serializable {
 
 	/**
-	 * 
+	 *
 	 */
 	private static final long serialVersionUID = 797704311141565840L;
 
@@ -50,6 +50,12 @@ public class TimecardMessage implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+
+	@Column(name = "Is_Resolved")
+	private Integer isResolved;
+
+	@Column(name = "category")
+	private String category;
 
 	public Long getMessageId() {
 		return messageId;
@@ -131,5 +137,19 @@ public class TimecardMessage implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public String getCategory() {
+		return category;
+	}
 
+	public void setCategory(String category) {
+		this.category = category;
+	}
+
+	public Integer getIsResolved() {
+		return isResolved;
+	}
+
+	public void setIsResolved(Integer isResolved) {
+		this.isResolved = isResolved;
+	}
 }
