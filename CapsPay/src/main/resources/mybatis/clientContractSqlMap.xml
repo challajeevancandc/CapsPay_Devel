@@ -81,20 +81,95 @@
 
 
 	<select id="getContractWorkLocations" resultType="java.lang.String" parameterType="java.util.Map">
+		DECLARE
+		@P_Parent_Client_Id INT = #{clientParentId},
+        @P_Client_Id        INT = #{clientId};
+		WITH clientsList
+				 AS (   SELECT
+							ccl.Client_Id
+						FROM
+							CapsPay.Cl_Client cl
+								JOIN
+							CapsPay.Cl_Client ccl
+							ON ccl.Client_Parent_Id = cl.Client_Id
+								AND ccl.Is_Deleted = 0
+								AND ccl.Is_Active = 1
+						WHERE
+							cl.Is_Deleted = 0
+						  AND cl.Is_Active = 1
+						  AND cl.Client_Id = @P_Parent_Client_Id
+						  AND
+							(
+									@P_Client_Id IS NULL
+									OR ccl.Client_Id = @P_Client_Id
+								)
+						  AND ccl.Client_Id != @P_Parent_Client_Id
+		UNION ALL
 		SELECT
-			distinct loc.Loc_Code AS locationCode
-		FROM capspay.cl_client_contract t1 WITH (NOLOCK)
-		INNER JOIN capspay.hg_contract t2 WITH (NOLOCK) ON t1.contract_id = t2.contract_id AND t2.is_deleted = 0 AND t2.is_active = 1
-			inner join CapsPay.Cl_Client cl WITH (NOLOCK) ON t1.client_id = cl.client_id AND cl.is_deleted = 0
-			LEFT JOIN capspay.hg_contract_type ct WITH (NOLOCK) ON t2.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
-			LEFT JOIN CapsPay.Hg_Contract_Work_Location con_loc WITH (NOLOCK) on t1.contract_id=con_loc.contract_id
-			LEFT JOIN CapsPay.Su_Location loc WITH (NOLOCK) ON loc.Location_Id = con_loc.Location_Id
-		WHERE t1.is_deleted = 0
-		  AND cl.client_parent_id = #{clientParentId}
-		  AND (#{clientId} IS NULL OR cl.Client_Id=#{clientId})
-		  AND con_loc.Contract_Id = t1.Contract_Id
-		  AND con_loc.Is_Deleted = 0
-		ORDER BY locationCode;
+			@P_Parent_Client_Id),
+     projectsList
+AS (   SELECT  DISTINCT
+               cl.Client_Id,
+               proj.Project_Id
+       FROM
+               clientsList        cl
+           JOIN
+               CapsPay.Cl_Project proj
+                   ON proj.Client_Id = cl.Client_Id
+                      AND proj.Is_Deleted = 0
+                      AND proj.Is_Active = 1),
+     clientContracts
+AS (   SELECT
+               clcont.Contract_Id
+       FROM
+               clientsList                cl
+           JOIN
+               CapsPay.Cl_Client_Contract clcont
+                   ON clcont.Client_Id = cl.Client_Id
+                      AND clcont.Is_Deleted = 0),
+     projectContracts
+AS (   SELECT
+               clcont.Contract_Id
+       FROM
+               projectsList                cl
+           JOIN
+               CapsPay.Cl_Project_Contract clcont
+                   ON clcont.Project_Id = cl.Project_Id
+                      AND clcont.Is_Deleted = 0),
+     distinctContracts
+AS (   SELECT
+           clientContracts.Contract_Id
+       FROM
+           clientContracts
+       UNION
+       SELECT
+           projectContracts.Contract_Id
+       FROM
+           projectContracts)
+		SELECT  DISTINCT
+			loc.Loc_Code
+		FROM
+			distinctContracts                 cont
+				JOIN
+			CapsPay.Hg_Contract_Work_Location contwork
+			ON contwork.Contract_Id = cont.Contract_Id
+				AND contwork.Is_Deleted = 0
+				JOIN
+			CapsPay.Su_Location               loc
+			ON loc.Location_Id = contwork.Location_Id
+				AND loc.Is_Deleted = 0
+				AND EXISTS
+				   (
+					   SELECT
+						   1
+					   FROM
+						   projectsList                proj
+							   JOIN
+						   CapsPay.Cl_Project_Location projloc
+						   ON projloc.Project_Id = proj.Project_Id
+							   AND projloc.Is_Deleted = 0
+							   AND loc.Location_Id = projloc.Location_Id
+				   );
 	</select>
 	
 </mapper>
