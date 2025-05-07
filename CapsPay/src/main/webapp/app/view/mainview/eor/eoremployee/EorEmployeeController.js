@@ -2426,7 +2426,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					Ext.Msg.alert('Error', 'Please enter LOI Received Date');
 					return;
 				}
-				if (Helper.getLoginData().userRoles.includes('ClientCoordinator')) {
+				if (Helper.getLoginData().userRoles != null && Helper.getLoginData().userRoles.includes('OPERATIONS_Coord')) {
 					if (me.prevEorEmployeeData != null && me.prevEorEmployeeData.employeeStatus != currentForm.employeeStatus) {
 						if (!((me.prevEorEmployeeData.employeeStatus == 'D' || me.prevEorEmployeeData.employeeStatus == 'P') && currentForm.employeeStatus == 'A')) {
 							Ext.Msg.alert('Error', 'Client Coordinator can only update employees with Draft or Pending status to Active.');
