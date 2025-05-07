@@ -889,11 +889,11 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/getTimecardHeaderDetails", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody TimecardDto getTimecardHeaderDetails(Long batchId, Integer isClientUser) throws Exception {
-		logger.info("TimecardController -> getTimecardHeaderDetails");
+		logger.info("TimecardController -> getTimecardHeaderDetails batchId: "+batchId);
 		try {
 			return timecardService.getTimecardHeaderDetails(batchId, isClientUser);
 		} catch (final Exception e) {
-			e.printStackTrace();
+		    commonDao.saveAPILog("getTimecardHeaderDetails", "Exception", ExceptionUtils.getStackTrace(e),null);
 			throw e;
 		}
 	}
