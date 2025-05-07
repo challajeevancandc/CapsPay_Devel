@@ -20,6 +20,7 @@ CREATE TABLE [HIST].[Em_Employee](
 	[Eor_Employee_Id] [int] NULL,
 	[Source] [varchar](50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 	[Is_Draft] [bit] NULL,
+	[Client_Employee_Alternate_Id] [int] NULL,
 	[Record_Inserted_Date] [datetime] NOT NULL CONSTRAINT [DF_Em_Employee_Record_Inserted_Date]  DEFAULT (getdate())
 ) ON [PRIMARY]
 GO
