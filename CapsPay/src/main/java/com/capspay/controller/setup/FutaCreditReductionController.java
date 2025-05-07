@@ -90,12 +90,8 @@ public class FutaCreditReductionController extends ErrorHandlingController {
 		try {
 			futaCreditReductionBCRDto = encodeClass(FutaCreditReductionBCRDto.class, futaCreditReductionBCRDto);
 			futaCreditReductionBCRDto = this.futaCreditReductionService.saveOrUpdateFutaCreditReductionBCR(futaCreditReductionBCRDto);
-			if (futaCreditReductionBCRDto.getUpdateCount() == -1) {
+			if (futaCreditReductionBCRDto.getCount() > 0) {
 				futaCreditReductionBCRDto.setMessage("State, Year and Effective Date cannot be the same as an existing record");
-			} else if (futaCreditReductionBCRDto.getUpdateCount() == -2) {
-				futaCreditReductionBCRDto.setMessage("Can not delete-FutaCreditReductionBilling.");
-			} else if (futaCreditReductionBCRDto.getUpdateCount() == -3) {
-				futaCreditReductionBCRDto.setMessage("Someone updated the record, Please refresh before doing anything.");
 			} else {
 				futaCreditReductionBCRDto.setMessage(ApplicationConstants.EMPTY_STRING);
 			}

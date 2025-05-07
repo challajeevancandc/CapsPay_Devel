@@ -18,6 +18,7 @@ public class FutaCreditReductionBCRDto implements Serializable {
     private Integer updateUser;
     private String message = "";
     private String userId;
+    private Integer count = 0;
 
     public Integer getFutaCreditReductionBCRBillingId() {
         return futaCreditReductionBCRBillingId;
@@ -105,5 +106,13 @@ public class FutaCreditReductionBCRDto implements Serializable {
 
     public void setUserId(String userId) {
         this.userId = userId;
+    }
+
+    public Integer getCount() {
+        return count;
+    }
+
+    public void setCount(Integer count) {
+        this.count = count;
     }
 }
