@@ -13,4 +13,5 @@ public interface FutaCreditReductionDao {
 	FutaCreditReduction saveOrUpdateFutaCreditReduction(FutaCreditReduction futaCreditReduction);
 	List<FutaCreditReductionBCRDto> getFutaCreditReductionBCRBillingList();
 	FutaCreditReductionBCRBilling saveOrUpdateFutaCreditReductionBCR(FutaCreditReductionBCRBilling futaCreditReductionBCRBilling);
+	Integer checkFutaCreditReductionBCRBillingExistsOrNot(FutaCreditReductionBCRDto futaCreditReductionBCRDto);
 }

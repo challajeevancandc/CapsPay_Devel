@@ -3,17 +3,12 @@ package com.capspay.model.setup;
 import javax.persistence.*;
 import java.io.Serializable;
 import java.util.Date;
-@NamedQueries({
-        @NamedQuery(name = "FutaCreditReductionBCRBilling.getFutaCreditReductionBCRBillingList",
-                query = "SELECT fcreductionbcrbilling FROM FutaCreditReductionBCRBilling fcreductionbcrbilling WHERE fcreductionbcrbilling.deleted = 0 ORDER BY fcreductionbcrbilling.state , fcreductionbcrbilling.year , fcreductionbcrbilling.effectiveDate , fcreductionbcrbilling.updateDatetime ")
-})
 
 @Entity
 @Table(name = "Pr_Futa_Credit_Reduction_BCR_Billing")
 public class FutaCreditReductionBCRBilling implements Serializable {
 
     private static final long serialVersionUID = -2792541879744772801L;
-    public static final String GET_FUTA_CREDIT_REDUCTION_BCR_BILLING_LIST = "FutaCreditReductionBCRBilling.getFutaCreditReductionBCRBillingList";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

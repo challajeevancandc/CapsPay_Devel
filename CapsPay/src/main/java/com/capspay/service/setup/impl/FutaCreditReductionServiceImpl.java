@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.capspay.dto.setup.FutaCreditReductionBCRDto;
 import com.capspay.model.setup.FutaCreditReductionBCRBilling;
+import com.capspay.utils.CommonUtil;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -104,29 +105,35 @@ public class FutaCreditReductionServiceImpl extends ConcurrencyControllServiceUt
 		logger.info("FutaCreditReductionServiceImpl -> saveOrUpdateFutaCreditReductionBCR");
 		try {
 			FutaCreditReductionBCRBilling futaCreditReductionBCR = new FutaCreditReductionBCRBilling();
-
+			Integer count = 0;
 			//Concurrency control FUTA Credit Reduction BCR
 			if (futaCreditReductionBCRDto.getFutaCreditReductionBCRBillingId() != null && futaCreditReductionBCRDto.getFutaCreditReductionBCRBillingId() > 0) {
 				futaCreditReductionBCR = getEntityById(FutaCreditReductionBCRBilling.class, futaCreditReductionBCRDto.getFutaCreditReductionBCRBillingId());
 				checkConcurrencyControl(futaCreditReductionBCR.getUpdateCount(), futaCreditReductionBCRDto.getUpdateCount());
 			}
-			BeanUtils.copyProperties(futaCreditReductionBCRDto, futaCreditReductionBCR);
-
-			//Save/Update/Delete FutaCreditReductionBilling
-			if (futaCreditReductionBCR.getFutaCreditReductionBCRBillingId() == null || futaCreditReductionBCR.getFutaCreditReductionBCRBillingId() < 1) {
-				futaCreditReductionBCR.setFutaCreditReductionBCRBillingId(null);
-				futaCreditReductionBCR.setUpdateCount(0);
-				futaCreditReductionBCR.setDeleted(0);
-				futaCreditReductionBCR.setCreateDatetime(new Date());
-				futaCreditReductionBCR.setCreatedUser(futaCreditReductionBCRDto.getUpdateUser());
-				futaCreditReductionBCR.setUpdateUser(null);
-				futaCreditReductionBCR.setUpdateDatetime(null);
-			} else {
-				futaCreditReductionBCR.setUpdateDatetime(new Date());
-				futaCreditReductionBCR.setUpdateCount(futaCreditReductionBCRDto.getUpdateCount() + 1);
+			if (CommonUtil.nullCheck(futaCreditReductionBCRDto.getDeleted()) == 0) {
+				count = this.futaCreditReductionDao.checkFutaCreditReductionBCRBillingExistsOrNot(futaCreditReductionBCRDto);
 			}
-			futaCreditReductionBCR = this.futaCreditReductionDao.saveOrUpdateFutaCreditReductionBCR(futaCreditReductionBCR);
-			BeanUtils.copyProperties(futaCreditReductionBCR,futaCreditReductionBCRDto);
+			if (count > 0) {
+				futaCreditReductionBCRDto.setCount(count);
+			} else {
+				BeanUtils.copyProperties(futaCreditReductionBCRDto, futaCreditReductionBCR);
+				//Save/Update/Delete FutaCreditReductionBilling
+				if (futaCreditReductionBCR.getFutaCreditReductionBCRBillingId() == null || futaCreditReductionBCR.getFutaCreditReductionBCRBillingId() < 1) {
+					futaCreditReductionBCR.setFutaCreditReductionBCRBillingId(null);
+					futaCreditReductionBCR.setUpdateCount(0);
+					futaCreditReductionBCR.setDeleted(0);
+					futaCreditReductionBCR.setCreateDatetime(new Date());
+					futaCreditReductionBCR.setCreatedUser(futaCreditReductionBCRDto.getUpdateUser());
+					futaCreditReductionBCR.setUpdateUser(null);
+					futaCreditReductionBCR.setUpdateDatetime(null);
+				} else {
+					futaCreditReductionBCR.setUpdateDatetime(new Date());
+					futaCreditReductionBCR.setUpdateCount(futaCreditReductionBCRDto.getUpdateCount() + 1);
+				}
+				futaCreditReductionBCR = this.futaCreditReductionDao.saveOrUpdateFutaCreditReductionBCR(futaCreditReductionBCR);
+				BeanUtils.copyProperties(futaCreditReductionBCR,futaCreditReductionBCRDto);
+			}
 			return futaCreditReductionBCRDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
