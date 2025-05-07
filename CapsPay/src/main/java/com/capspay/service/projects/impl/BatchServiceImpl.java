@@ -65,7 +65,13 @@ import java.net.URLEncoder;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -624,6 +630,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		StringBuilder batchStatus = new StringBuilder();
 		List<PayrollSourceDto> payrollSourceDtoList = this.getPayrollSourceComboList();
 		List<ArrivalMethodDto> arrivalMethodDtoList = this.getArrivalMethodComboList();
+		String sow = null;
+		Map<String, Object> projectDetails = new HashMap<String, Object>();
 
 
 		if("CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
@@ -632,20 +640,32 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			batchDto.setPayrollSource("FPS");
 			batchDto.setArrivalMethod("FPS");
 		} else {
-			batchDto.setIsExternalUser(CommonUtil.nullCheck(batchDto.getIsExternalUser()));
-			batchDto.setBatchStatus("Open");
-			batchStatus = batchStatus.append("WE ").append(batchDto.getLastEarnedDate()).append("-").append(batchDto.getFileName());
+			projectDetails = projectDao.checkProjectId(batchDto.getProjectId());
+			if (projectDetails != null) {
+				sow = (String) projectDetails.get("timecardSow");
+			}
+			String workStartDate = this.calculateWorkStartDate(batchDto.getFirstEarnedDate(), sow);
+			String weekEndingDate = this.calculateWorkEndingDate(workStartDate, batchDto.getLastEarnedDate());
+			batchDto.setWorkStartDate(workStartDate);
+
+			batchStatus = batchStatus.append("WE ").append(weekEndingDate).append("-").append(batchDto.getFileName());
 			if(!"".equals(CommonUtil.nullCheck(batchDto.getWorkSheetName()))) {
-				batchStatus = batchStatus.append(batchDto.getWorkSheetName()).append("-");
+				batchStatus = batchStatus.append("-").append(batchDto.getWorkSheetName());
 			}
 			batchStatus = batchStatus.append(batchDto.getFileFormat());
 			batchDto.setBatchDescription(batchStatus.toString());
+
+			String dueDate = this.calculateDueDate(batchDto.getArrivalDate(), batchDto.getArrivalTime());
+			batchDto.setDueDate(dueDate);
+
 			List<ProjectLocationComboDto> projectLocationComboDto = projectLocationService.getProjectLocationComboList(batchDto.getProjectId(), batchDto.getIsExternalUser());
 			if (projectLocationComboDto != null && !projectLocationComboDto.isEmpty()) {
 				batchDto.setProjectLocationId(projectLocationComboDto.get(0).getProjectLocationId());
 				batchDto.setLocationId(projectLocationComboDto.get(0).getLocationId());
 			}
-			batchDto.setDueDate(batchDto.getFirstEarnedDate());// to be deterined with logic
+			batchDto.setIsExternalUser(CommonUtil.nullCheck(batchDto.getIsExternalUser()));
+			batchDto.setBatchStatus("Open");
+
 		}
 
 		if (batchDto.getIsExternalUser() == 1) {
@@ -831,6 +851,12 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 		isExternalUser = CommonUtil.nullCheck(userService.isExternalUser(batchDto.getUpdateUser(), batchDto.getClientId(), batchDto.getProjectId()));
 
+		projectDetails = projectDao.checkProjectId(batchDto.getProjectId());
+		if (projectDetails != null) {
+			isActive = (Integer) projectDetails.get("isActive");
+			sow = (String) projectDetails.get("timecardSow");
+		}
+
 		if (CapsPayOneSource.equalsIgnoreCase(batchDto.getSource())) {
 			if ((CommonUtil.nullCheck(batchDto.getBatchDescription()).isEmpty() && !BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus())))
 					|| CommonUtil.nullCheck(batchDto.getProjectLocationId()) == 0
@@ -950,11 +976,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				return "Arrival Date/Time should be greater than current date/time";
 			}
 		}
-		projectDetails = projectDao.checkProjectId(batchDto.getProjectId());
-		if (projectDetails != null) {
-			isActive = (Integer) projectDetails.get("isActive");
-			sow = (String) projectDetails.get("timecardSow");
-		}
+
 		if (CommonUtil.nullCheck(isActive) == 0) {
 			return "Invalid Project";
 		}
@@ -1377,5 +1399,91 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 		}
 		return filterList;
+	}
+
+	public String calculateWorkStartDate(String firstEarnedDate, String SOW) {
+		LocalDate firstEarned = LocalDate.parse(firstEarnedDate);
+		LocalDate workStartDate;
+		String date;
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+		switch (SOW) {
+			case "ANY":
+				workStartDate = firstEarned;
+				break;
+			case "SUNPRIOR":
+				workStartDate = firstEarned.minusDays(firstEarned.getDayOfWeek().getValue() % 7);
+				break;
+			case "SUNONLY":
+				workStartDate = firstEarned.minusDays(firstEarned.getDayOfWeek().getValue() % 7);
+				break;
+			case "MONONLY":
+				workStartDate = firstEarned.minusDays((firstEarned.getDayOfWeek().getValue() + 6) % 7);
+				break;
+			default:
+				throw new IllegalArgumentException("Invalid SOW value");
+		}
+		date =  workStartDate.format(formatter);
+		return date;
+	}
+
+	public String calculateWorkEndingDate(String workStartDate, String lastEarnedDate) {
+		LocalDate workStart = LocalDate.parse(workStartDate);
+		LocalDate lastEarned = LocalDate.parse(lastEarnedDate);
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yy");
+
+		DayOfWeek workStartDay = workStart.getDayOfWeek();
+		DayOfWeek lastEarnedDay = lastEarned.getDayOfWeek();
+
+		// Calculate the difference in days to reach the next workStartDay from lastEarnedDate
+		int daysToNextWorkStartDay = (workStartDay.getValue() - lastEarnedDay.getValue() - 1 + 7) % 7;
+
+		// Calculate the work ending date
+		LocalDate workEndingDate = lastEarned.plusDays(daysToNextWorkStartDay);
+
+		return workEndingDate.format(formatter);
+	}
+
+	public String calculateDueDate(String arrivalDate, String arrivalTime) {
+		DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+		DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");
+		LocalDateTime dueDateTime;
+
+		LocalDateTime arrivalDateTime = LocalDateTime.of(
+				LocalDate.parse(arrivalDate, dateFormatter),
+				LocalTime.parse(arrivalTime, timeFormatter)
+		);
+
+		// Adjust for the Arrival Date time  after Friday 6:00 PM to Monday 5:00 AM PST
+		if (arrivalDateTime.getDayOfWeek() == DayOfWeek.SATURDAY ||
+				arrivalDateTime.getDayOfWeek() == DayOfWeek.SUNDAY ||
+				(arrivalDateTime.getDayOfWeek() == DayOfWeek.FRIDAY && arrivalDateTime.getHour() >= 18) ||
+				(arrivalDateTime.getDayOfWeek() == DayOfWeek.MONDAY && arrivalDateTime.getHour() < 5)) {
+			dueDateTime = arrivalDateTime.with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY)).withHour(5).withMinute(0);
+		}else{
+			dueDateTime = arrivalDateTime.plusHours(24);
+		}
+
+		// Adjust for the exclusion period from Friday 6:00 PM to Monday 5:00 AM PST
+		if (dueDateTime.getDayOfWeek() == DayOfWeek.SATURDAY ||
+				dueDateTime.getDayOfWeek() == DayOfWeek.SUNDAY ||
+				(dueDateTime.getDayOfWeek() == DayOfWeek.FRIDAY && dueDateTime.getHour() >= 18) ||
+				(dueDateTime.getDayOfWeek() == DayOfWeek.MONDAY && dueDateTime.getHour() < 5)) {
+
+			// Find the upcoming Friday at 18:00
+			LocalDateTime nextFriday18 = arrivalDateTime.with(TemporalAdjusters.nextOrSame(DayOfWeek.FRIDAY)).withHour(18).withMinute(0);
+
+			// Calculate the hours before the exclusion period starts
+			long minutesBeforeExclusion = Duration.between(arrivalDateTime, nextFriday18).toMinutes();
+			if (minutesBeforeExclusion < 0) {
+				dueDateTime = arrivalDateTime.with(TemporalAdjusters.next(DayOfWeek.MONDAY)).withHour(5).withMinute(0);
+			}
+			// Calculate the remaining hours to reach 24 hours after the exclusion period
+			long remainingMinutes = 1440 - minutesBeforeExclusion;
+
+			// Move dueDateTime to Monday 5:00 AM PST and then add the remaining hours
+			dueDateTime = arrivalDateTime.with(TemporalAdjusters.next(DayOfWeek.MONDAY)).withHour(5).withMinute(0).plusMinutes(remainingMinutes);
+		}
+		return dueDateTime.format(dateFormatter);
 	}
 }
