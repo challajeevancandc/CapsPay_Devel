@@ -356,7 +356,9 @@ AS
                                         GETDATE()                           AS Updated_on,
                                         @P_User_Id                          AS Updated_by,
                                         empd.Eor_Employee_Id                AS Eor_employee_id,
-                                        'Clone'
+                                        'Clone',
+										 eec.client_employee_alternate_id
+
                                 FROM
                                         #tmp_employee_details          empd
                                     INNER JOIN
@@ -367,6 +369,9 @@ AS
                                         CapsPay.Eo_Eor_Employee_Master emp_m
                                             ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
                                                AND emp_m.Is_Deleted = 0
+
+                                    left join capspay.Eo_Eor_Employee_Client eec on eec.eor_employee_id=emp.eor_employee_id
+				                                                   and eec.is_deleted=0																  										
                                 WHERE
                                         emp.Is_Deleted = 0
                                         AND empd.Employee_Id IS NULL;
