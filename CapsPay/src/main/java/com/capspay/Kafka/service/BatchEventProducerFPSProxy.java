@@ -5,9 +5,11 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.utils.BooleanUtils;
+import com.capspay.utils.CommonUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import static com.capspay.utils.ApplicationConstants.CREW;
 
 @Service
 public class BatchEventProducerFPSProxy implements EventProducer<BatchEventDto> {
@@ -30,7 +32,8 @@ public class BatchEventProducerFPSProxy implements EventProducer<BatchEventDto> 
         try {
             Batch batch = batchDao.findById(dto.getBatchId());
             Integer isFPSProject = projectDao.isFPSProject(batch.getProjectId());
-            if (BooleanUtils.toBoolean(isFPSProject)) {
+            String batchType =  CommonUtil.nullCheck(batch.getBatchType());
+            if (BooleanUtils.toBoolean(isFPSProject) && CREW.equalsIgnoreCase(batchType)) {
                 batchEventProducer.sendEvent(dto, actionType);
             }else{
                 logger.info("batch: {} does not belong to an fps project. event not sent", dto.getBatchId());
