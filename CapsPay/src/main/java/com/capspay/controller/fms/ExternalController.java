@@ -6489,7 +6489,7 @@ public class ExternalController extends ErrorHandlingController {
         } catch (Exception e) {
             commonDao.saveAPILog("saveOrUpdateEorEmployeeDD", "Exception", ExceptionUtils.getStackTrace(e), eorEmployeeDirectDepositDto.get(0).getUserId() + "");
             response.put("isSuccess", 0);
-            response.put("message", errorMessage == null ? "Unable to save Direct Deposit information" : errorMessage.toLowerCase().contains("exception") ? "Internal Server Error" : errorMessage);
+            response.put("message", e.getMessage() == null ? "Unable to save Direct Deposit information" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return response;
     }
