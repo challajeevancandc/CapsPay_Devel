@@ -90,6 +90,8 @@ public class TimecardDto implements Serializable {
 
 	private String timecardPayrollSource;
 
+	private Integer clientEmployeeAlternateID;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -678,5 +680,11 @@ public class TimecardDto implements Serializable {
 
 	public void setTimecardPayrollSource(String timecardPayrollSource) {
 		this.timecardPayrollSource = timecardPayrollSource;
+	}
+	public Integer getClientEmployeeAlternateID() {
+		return clientEmployeeAlternateID;
+	}
+	public void setClientEmployeeAlternateID(Integer clientEmployeeAlternateID) {
+		this.clientEmployeeAlternateID = clientEmployeeAlternateID;
 	}
 }
