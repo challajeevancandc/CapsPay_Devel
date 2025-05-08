@@ -767,8 +767,10 @@ public class ExternalController extends ErrorHandlingController {
                 eorEmployeeDataDto.setW4FederalIsLatest(0);
                 eorEmployeeDataDto.setCurrentW4FederalIsLatest(0);
                 eorEmployeeDataDto.setIsCompletedI9Received(0);
-                eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(0);
-                eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
+                if (eorEmployeeDataDto.getEorEmployeeCorporationDto() != null) {
+                    eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(0);
+                    eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
+                }
                 eorEmployeeDataDto.setDeleted(0);
                 eorEmployeeDataDto.setPayFrequency("W");
                 eorEmployeeDataDto.setCitizenStatus("C");
@@ -821,7 +823,9 @@ public class ExternalController extends ErrorHandlingController {
                         BeanUtils.copyProperties(prevEorEmployeeData, eorEmployeeDataDto);
                     }
                     eorEmployeeDataDto.setEorId(list.intValue());
-                    eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorId(eorEmployeeDataDto.getEorId());
+                    if (eorEmployeeDataDto.getEorEmployeeCorporationDto() != null) {
+                        eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorId(eorEmployeeDataDto.getEorId());
+                    }
                     if (eorEmployeeDataDto.getEorId() != null && eorEmployeeDataDto.getEorId() != 0) {
                         eorEmployeeSsnDetails = eorEmployeeService.getEorEmployeeSearchByParams(eorEmployeeDataDto.getEorId(), "SSN", eorEmployeeDataDto.getSsn(), 1, 0, 100, "lastName", null);
                     }
@@ -838,7 +842,9 @@ public class ExternalController extends ErrorHandlingController {
                                 eorEmployeeDataDto.setEorEmployeeMasterId(eorEmployeeData.getEorEmployeeMasterId());
                                 // Setting Existing source without changing the source CPAY - 1575
                                 eorEmployeeDataDto.setSource(eorEmployeeData.getSource());
-                                eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(0);
+                                if (eorEmployeeDataDto.getEorEmployeeCorporationDto() != null) {
+                                    eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(0);
+                                }
                                 eorEmployeeDataDto.setDeleted(0);
                                 eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
                             } else if (eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP") || eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP(I)") || eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP(P)")) {
