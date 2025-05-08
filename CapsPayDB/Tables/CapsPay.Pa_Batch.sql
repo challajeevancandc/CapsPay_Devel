@@ -49,7 +49,7 @@ CREATE TABLE [CapsPay].[Pa_Batch]
 [Is_Reviewed] [BIT] NULL CONSTRAINT [DF_Pa_Batch_Is_Reviewed] DEFAULT ((0)),
 [Is_Cfwt_Exempt] [BIT] NULL CONSTRAINT [DF_Pa_Batch_Is_Cfwt_Exempt] DEFAULT ((0)),
 [Project_Special_Rule_Id] [SMALLINT] NULL,
-[Source] [VARCHAR] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Source] [VARCHAR] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Arrival_Date_Time] [DATETIME] NULL CONSTRAINT [DF_Pa_Batch_Arrival_Date_Time] DEFAULT (NULL),
 [Submitted_Date_Time] [DATETIME] NULL CONSTRAINT [DF_Pa_Batch_Submitted_Date_Time] DEFAULT (NULL),
 [Created_By] [INT] NULL CONSTRAINT [DF_Pa_Batch_Created_By] DEFAULT (NULL),
@@ -99,7 +99,8 @@ ECAD DATE NULL,
 [Is_Exclude_Weekends] BIT  NULL CONSTRAINT [DF_Pa_Batch_Is_Exclude _Weekends] DEFAULT ((0)),
 [Is_Combine_To_One_Line]BIT NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0)),
 [Is_Pay_Sheet_Per_Timecard] [BIT] NULL,
-[Arrival_Method_Id] [TINYINT] NULL
+[Arrival_Method_Id] [TINYINT] NULL,
+[Check_Print_Date] [DATE] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]

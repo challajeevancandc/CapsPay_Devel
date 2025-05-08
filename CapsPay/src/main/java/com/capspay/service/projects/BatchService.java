@@ -78,4 +78,8 @@ public interface BatchService {
 	List<Map<String, Object>> getFilesUploadedToFMS(Long batchId) throws Exception;
 
 	List<ArrivalMethodDto> getArrivalMethodComboList()  throws Exception;
+
+	List<BatchDto> getBatchDefaultSetting(Integer projectId) throws Exception;
+
+	List<Map<String, Object>> getOfficeId(Integer clientId, String email) throws Exception;
 }

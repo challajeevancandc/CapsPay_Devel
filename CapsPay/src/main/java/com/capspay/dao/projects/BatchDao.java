@@ -130,4 +130,8 @@ public interface BatchDao {
 	List<Map<String, Object>> getFilesUploadedToFMS(Long batchId);
 
 	List<ArrivalMethodDto> getArrivalMethodComboList();
+
+	List<BatchDto> getBatchDefaultSetting(Integer projectId) throws Exception;
+
+	List<Map<String, Object>> getOfficeId(Integer clientId, String email) throws Exception;
 }

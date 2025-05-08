@@ -628,4 +628,23 @@ public class BatchDaoImpl implements BatchDao {
 		arrivalMethodDtoList = sessionTemplate.selectList("batchSqlMap.getArrivalMethodComboList");
 		return arrivalMethodDtoList;
 	}
+
+	@Override
+	public List<BatchDto> getBatchDefaultSetting(Integer projectId) throws Exception {
+		logger.info("BatchDaoImpl -> getBatchDefaultSetting");
+		List<BatchDto> batchDtoList = new ArrayList<BatchDto>();
+		batchDtoList = sessionTemplate.selectList("batchSqlMap.getBatchDefaultSetting", projectId);
+		return batchDtoList;
+	}
+
+	@Override
+	public List<Map<String, Object>> getOfficeId(Integer clientId, String email) throws Exception {
+		logger.info("BatchDaoImpl -> getOfficeId");
+		List<Map<String, Object>> officeIdList = new ArrayList<Map<String, Object>>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("email", email);
+		officeIdList = sessionTemplate.selectList("batchSqlMap.getOfficeId", params);
+		return officeIdList;
+	}
 }
