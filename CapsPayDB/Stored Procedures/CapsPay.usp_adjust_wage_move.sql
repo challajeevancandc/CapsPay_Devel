@@ -106,7 +106,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                              updated_on,
                              updated_by,
                              eor_employee_id,
-                             source)
+                             source,
+							 Client_Employee_Alternate_Id)
                 SELECT @V_Client_Id,
                        emp_m.last_name,
                        emp_m.first_name,
@@ -121,12 +122,18 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                        GETDATE() AS updated_on,
                        @P_User_Id AS Updated_By,
                        @P_Target_Eor_Employee_Id AS Eor_Employee_Id,
-                       @P_Adjustment_Type
+                       @P_Adjustment_Type,
+					   eec.Client_Employee_Alternate_Id
                 FROM   Capspay.Em_Employee cl_emp
                 JOIN   Capspay.Eo_Eor_Employee emp ON 1 = 1
                                                       AND emp.eor_employee_id = @P_Target_Eor_Employee_Id
                 JOIN   Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                AND emp_m.is_deleted = 0
+                JOIN    capspay.Eo_Eor_Employee_Client eec on eec.eor_employee_id=cl_emp.eor_employee_id
+			                                                       AND eec.client_id=cl_emp.client_id
+				                                                   and eec.is_deleted=0
+																   
+
                 WHERE  cl_emp.eor_employee_id = @V_Eor_Employee_Id
 
                 --Create Project Employee ID
