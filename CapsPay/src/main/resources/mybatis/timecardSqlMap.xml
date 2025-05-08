@@ -49,7 +49,7 @@
 
       
       <select id="getTimecardStatus" parameterType="java.util.Map" resultType="com.capspay.dto.batch.TimecardHeaderDetailsDto">
-		  EXEC CAPSPAY.usp_get_timecard_details #{batchId}, #{isClientUser}
+		  EXEC CAPSPAY.usp_get_timecard_header_details_by_batch_id #{batchId}, #{isClientUser}
 	  </select>
       
       <update id="approveBatch" parameterType = "java.util.Map">
