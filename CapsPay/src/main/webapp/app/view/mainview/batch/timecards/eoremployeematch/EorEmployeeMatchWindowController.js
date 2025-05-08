@@ -22,7 +22,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		var firstNameField = controller.lookupReference('tfFirstName');
 		var lastNameField = controller.lookupReference('tfLastName');
 		var ssnField = controller.lookupReference('tfSsn');
-		var batchIdField = controller.lookupReference('tfBatchId');		
+		var batchIdField = controller.lookupReference('tfBatchId');
+		var clientIdField = controller.lookupReference('tfClientId');
+		var alternateIdField = controller.lookupReference('tfAlternateEmployeeId');
 		var unmatchedEmployeeList = controller.lookupReference('unmatchedEmployeeList');
 		var possibleEorEmployeeMatchGrid = controller.lookupReference('possibleEorEmployeeMatchGrid');
 		var eorEmployeeId = controller.lookupReference('tfOldEorEmployeeId');
@@ -31,7 +33,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 				'firstName' : firstNameField.getValue(),
 				'lastName' : lastNameField.getValue(),
 				'sscn' : ssnField.getValue(),
-				'eorId' : eorCmb.getValue()
+				'eorId' : eorCmb.getValue(),
+				'clientId' : clientIdField.getValue(),
+				'alternateEmployeeId' : alternateIdField.getValue()
 			});	
 			
 			eorEmployeeSearchStore.load(function(records, operation, success) {
@@ -91,6 +95,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		var lastName = null;
 		var firstName = null;
 		var ssn = null;
+		var alternateId = null;
+		var clientId = 0;
 
 		if (me.lookupReference('cbFirstName').getValue()) {
 			isChecked = me.isValidValue('tfFirstName', "First Name", btn);
@@ -110,6 +116,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 				ssn = me.lookupReference('tfSsn').getValue();
 			}
 		}
+		if (me.lookupReference('cbAlternateEmployeeId').getValue()) {
+			isChecked = me.isValidValue('tfAlternateEmployeeId', "Alternate ID", btn);
+			if (isChecked) {
+				alternateId = me.lookupReference('tfAlternateEmployeeId').getValue();
+				clientId = me.lookupReference('tfClientId').getValue();
+			}
+		}
 		if (!isChecked) {
 			me.lookupReference('refreshBtn').enable();
 			Helper.showMessage("Information", "At least one parameter must be selected and its value cannot be blank.", me, Ext.MessageBox.INFO);
@@ -124,7 +137,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			'firstName' : firstName,
 			'lastName' : lastName,
 			'sscn' : ssn,
-			'eorId' : eorCmb.getValue()
+			'eorId' : eorCmb.getValue(),
+			'alternateEmployeeId' : alternateId,
+			'clientId' : clientId
 		});
 		eorEmployeeSearchStore.load(function(records, operation, success) {
 			if (success) {
