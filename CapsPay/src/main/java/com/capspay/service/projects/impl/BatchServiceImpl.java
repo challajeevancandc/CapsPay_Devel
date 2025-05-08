@@ -748,32 +748,43 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batchDto.setIsWaiveMp(details.getIsWaiveMp());
 				}
 			}
-
-			batchDto.setIsIgnorePremiumOT(CommonUtil.nullCheck(details.getIsIgnorePremiumOT()));
-			batchDto.setIsAllowWalkingMeals(details.getIsAllowWalkingMeals());
-			batchDto.setIsUseFrenchHours(details.getIsUseFrenchHours());
-			batchDto.setProjectSpecialRuleId(details.getProjectSpecialRuleId());
-			batchDto.setIsTravelAtOTPremRate(details.getIsTravelAtOTPremRate());
-			batchDto.setIsDefaultOnProd(details.getIsDefaultOnProd());
-			batchDto.setSignatoryNumber(details.getSignatoryNumber());
-			batchDto.setIsCfwtExempt(details.getIsCfwtExempt());
-			batchDto.setLiveChecksOnly(CommonUtil.nullCheck(batchDto.getLiveChecksOnly()));
-			batchDto.setisDoNotDisplayChecks(CommonUtil.nullCheck(batchDto.getisDoNotDisplayChecks()));
-			batchDto.setDeleted(CommonUtil.nullCheck(batchDto.getDeleted()));
-			batchDto.setReportGroupId(CommonUtil.nullCheck(details.getReportGroupId()));
-			if(details.getOfficeId()!=null && details.getOfficeId()>0) {
-				batchDto.setOfficeId(details.getOfficeId());
-				batchDto.setOfficeInvoiceId(details.getOfficeId());
-			}else {
-				List<Map<String, Object>> officeList = this.getOfficeId(batchDto.getClientId(), batchDto.getEmail());
-				if(officeList != null && !officeList.isEmpty()) {
-					batchDto.setOfficeId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
-					batchDto.setOfficeInvoiceId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
-				}
-			}
-			batchDto.setIsInternalUse(CommonUtil.nullCheck(batchDto.getIsInternalUse()));
-
-			if(batchDto.getBatchId() != null) {
+            if(batchDto.getIsIgnorePremiumOT() == null) {
+				batchDto.setIsIgnorePremiumOT(CommonUtil.nullCheck(details.getIsIgnorePremiumOT()));
+            }
+            if(batchDto.getIsAllowWalkingMeals() == null){
+                batchDto.setIsAllowWalkingMeals(details.getIsAllowWalkingMeals());
+            }
+            if(batchDto.getIsUseFrenchHours()==null) {
+                batchDto.setIsUseFrenchHours(details.getIsUseFrenchHours());
+            }
+            if(batchDto.getProjectSpecialRuleId() == null){
+                batchDto.setProjectSpecialRuleId(details.getProjectSpecialRuleId());
+            }
+            if(batchDto.getIsTravelAtOTPremRate()==null) {
+                batchDto.setIsTravelAtOTPremRate(details.getIsTravelAtOTPremRate());
+            }
+			if(batchDto.getIsDefaultOnProd()==null){
+                batchDto.setIsDefaultOnProd(details.getIsDefaultOnProd());
+            }
+            if(batchDto.getSignatoryNumber() == null) {
+                batchDto.setSignatoryNumber(details.getSignatoryNumber());
+            }
+			if(batchDto.getIsCfwtExempt() == null) {
+                batchDto.setIsCfwtExempt(details.getIsCfwtExempt());
+            }
+			if(batchDto.getLiveChecksOnly()==null){
+                batchDto.setLiveChecksOnly(CommonUtil.nullCheck(batchDto.getLiveChecksOnly()));
+            }
+			if(batchDto.getisDoNotDisplayChecks()==null) {
+                batchDto.setisDoNotDisplayChecks(CommonUtil.nullCheck(batchDto.getisDoNotDisplayChecks()));
+            }
+            if(batchDto.getClientId()==null){
+                batchDto.setClientId(CommonUtil.nullCheck(details.getClientId()));
+            }
+			if(batchDto.getReportGroupId()==null){
+                batchDto.setReportGroupId(CommonUtil.nullCheck(details.getReportGroupId()));
+            }
+            if(batchDto.getBatchId() != null) {
 				batchDto.setUpdateCount(CommonUtil.nullCheck(batchDao.getBatchUpdateCount(batchDto.getBatchId())));
 			}
 			if(batchDto.getCreatedUser() == null) {
@@ -782,6 +793,21 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			if(CommonUtil.nullCheck(batchDto.getPayrollSourceId())==0) {
 				batchDto.setPayrollSourceId(1);
 			}
+            if(batchDto.getIsInternalUse()==null){
+                batchDto.setIsInternalUse(CommonUtil.nullCheck(batchDto.getIsInternalUse()));
+            }
+            batchDto.setDeleted(CommonUtil.nullCheck(batchDto.getDeleted()));
+
+            if(details.getOfficeId()!=null && details.getOfficeId()>0) {
+                batchDto.setOfficeId(details.getOfficeId());
+                batchDto.setOfficeInvoiceId(details.getOfficeId());
+            }else {
+                List<Map<String, Object>> officeList = this.getOfficeId(batchDto.getClientId(), batchDto.getEmail());
+                if(officeList != null && !officeList.isEmpty()) {
+                    batchDto.setOfficeId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
+                    batchDto.setOfficeInvoiceId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
+                }
+            }
 
 			List<BatchDefaultDto> batchDefaultDtoList = batchDto.getBatchDefaultDtoList();
 			if(batchDefaultDtoList != null) {
