@@ -793,7 +793,7 @@ public class TimecardController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId) throws Exception {
+	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId, Integer alternateEmployeeId, int clientId) throws Exception {
 		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
 		try {
 			firstName = escapeHtml(firstName);
@@ -801,7 +801,7 @@ public class TimecardController extends ErrorHandlingController {
 			sscn = escapeHtml(sscn);
 			firstName = unescapeHtml(firstName);
 			lastName = unescapeHtml(lastName);
-			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId);
+			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateEmployeeId, clientId);
 		} catch (Exception e){
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());

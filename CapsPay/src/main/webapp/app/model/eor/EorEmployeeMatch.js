@@ -97,5 +97,11 @@ Ext.define('CapsPay.model.eor.EorEmployeeMatch', {
 	}, {
 		name : 'geocode',
 		type : 'string'
+	}, {
+		name : 'clientId',
+		type : 'int'
+	}, {
+		name : 'alternateEmployeeId',
+		type : 'int'
 	}]
 });
