@@ -146,7 +146,8 @@ AS
              tch.Rounded_Gross AS roundedGross,
              tch.paid_gross AS paidGross,
              tch.source AS source,
-			 tch.Is_Batch_Default AS isBatchDefault
+			 tch.Is_Batch_Default AS isBatchDefault,
+			 ISNULL(tch.estimated_gross,0.00) AS estimatedGross
        FROM    CapsPay.tc_timecard_header tch WITH ( NOLOCK )
                INNER JOIN CapsPay.em_project_employee proj_emp WITH (NOLOCK) ON proj_emp.project_employee_id = tch.project_employee_id
              INNER JOIN CapsPay.em_employee cl_emp WITH (NOLOCK) ON proj_emp.employee_id = cl_emp.employee_id
