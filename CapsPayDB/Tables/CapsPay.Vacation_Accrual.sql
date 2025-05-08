@@ -19,6 +19,10 @@ CREATE TABLE [CapsPay].[Vacation_Accrual]
 [Band4_Accrual_Hours] [SMALLINT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Band4_Accrual_Hours] DEFAULT ((0)),
 [Band4_Max_Accrual_Hours] [SMALLINT] NOT  NULL CONSTRAINT [DF_Vacation_Accrual_Band4_Max_Accrual_Hours] DEFAULT ((0)),
 [Band4_Accrual_Rate] DECIMAL(18,6) ,
+[Band5_Duration] [SMALLINT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Band5_Duration] DEFAULT ((0)),
+[Band5_Accrual_Hours] [SMALLINT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Band5_Accrual_Hours] DEFAULT ((0)),
+[Band5_Max_Accrual_Hours] [SMALLINT] NOT  NULL CONSTRAINT [DF_Vacation_Accrual_Band5_Max_Accrual_Hours] DEFAULT ((0)),
+[Band5_Accrual_Rate] DECIMAL(18,6) ,
 [Is_Active] BIT  NOT NULL CONSTRAINT [DF_Vacation_Accrual_Is_Active] DEFAULT ((0)),
 [Is_Deleted] [BIT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Is_Deleted] DEFAULT ((0)),
 [Updated_By] [INT] NULL CONSTRAINT [DF_Vacation_Accrual_Updated_By] DEFAULT ((0)),
@@ -29,7 +33,9 @@ Is_Override BIT  NOT NULL CONSTRAINT [DF_Vacation_Accrual_Is_Override] DEFAULT (
 Band1_Override_Accrual_Rate DECIMAL(18,6),
 Band2_Override_Accrual_Rate DECIMAL(18,6),
 Band3_Override_Accrual_Rate DECIMAL(18,6),
-Band4_Override_Accrual_Rate DECIMAL(18,6)
+Band4_Override_Accrual_Rate DECIMAL(18,6),
+Band5_Override_Accrual_Rate DECIMAL(18,6)
+
  CONSTRAINT [PK_Vacation_Accrual] PRIMARY KEY CLUSTERED 
 (
 	[Vacation_Accrual_Id] ASC
@@ -45,3 +51,4 @@ GO
 
 ALTER TABLE [CapsPay].[Vacation_Accrual] WITH NOCHECK ADD CONSTRAINT FK_Vacation_Accrual_Updated_By FOREIGN KEY (Updated_By) REFERENCES CapsPay.Sys_Security_User(Security_User_Id)
 GO
+
