@@ -1273,15 +1273,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				hidden : true,
 				text : 'Tax Override',
 				handler : 'onTaxOverrideBtnClick'
-			},'->',{
-				xtype : 'customnumberfield',
-				fieldLabel : 'Estimated Gross',
-				labelWidth:80,
-				width: 140,
-				name : 'estimatedGross',
-				reference : 'estimatedGrossField',
-			},
-				 {
+			}, '->', {
 				xtype : 'button',
                 iconCls: 'hourAddsmall',
                 hidden : true,
