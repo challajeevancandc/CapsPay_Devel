@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadToFMSSearch', {
 		'Ext.grid.column.Action','Ext.window.Window',
 		'CapsPay.view.common.uploadsearch.UploadSearchController',
 		'CapsPay.view.common.CustomGrid',
-		'CapsPay.view.common.uploadsearch.UploadImportStore'],
+		'CapsPay.view.common.uploadsearch.UploadImportStore','CapsPay.view.common.uploadsearch.FilesUploadedToFMSStore'],
 	controller : 'uploadsearch-viewctrl',
 	xtype : 'UploadSearchWindow',
 	gridReference : 'UploadSearchGrid',
@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadToFMSSearch', {
 	autoShow : true,
 	closable : false,
 	width : 770,
-	height : 500,
+	height : 600,
 	title : 'Import File Screen',
 	layout : {
 		type : 'vbox',
@@ -62,6 +62,34 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadToFMSSearch', {
 				iconCls: 'x-fa fa-trash',
 				handler: 'onDecline'
 			}]
+		}],
+		viewConfig: {
+			stripeRows: true,
+			enableTextSelection: true,
+			markDirty: false
+		}
+	}, {
+		xtype: 'grid',
+		reference: 'filesUploadedToFMSGrid',
+		title: 'Files Uploaded To FMS',
+		flex: 1,
+		autoScroll: true,
+		store: Ext.create('CapsPay.view.common.uploadsearch.FilesUploadedToFMSStore'),
+		columns: [{
+			xtype: 'rownumberer',
+			text: 'S.No',
+			width: 50,
+			align: 'center'
+		},{
+			text: 'File Name',
+			width: 700,
+			dataIndex: 'fileName',
+			hidden: false
+		}, {
+			text: 'File Reference Id',
+			width: 350,
+			dataIndex: 'fileReferenceId',
+			hidden: true
 		}],
 		viewConfig: {
 			stripeRows: true,
