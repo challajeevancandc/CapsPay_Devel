@@ -2078,7 +2078,7 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
         if ("IPCP".equalsIgnoreCase(source)) {
             if (CommonUtil.nullCheck(batchId).isEmpty() && !CommonUtil.nullCheck(fileKeys).isEmpty()) {
-                Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys);
+                Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys, TIMECARD_REVIEW);
                 FileInput fileInput = new FileInput();
                 if (CommonUtil.nullCheck(fileInputId) > 0) {
                     fileInput = commonDao.getEntityById(FileInput.class, Long.valueOf(fileInputId));
@@ -2223,7 +2223,7 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
         if ("IPCP".equalsIgnoreCase(source) || "DD_BY_FORM".equalsIgnoreCase(payrollInputType)) {
             if (CommonUtil.nullCheck(batchId).isEmpty() && !CommonUtil.nullCheck(fileKeys).isEmpty()) {
-                Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys);
+                Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys, TIMECARD_REVIEW);
                 FileInput fileInput = new FileInput();
                 if (CommonUtil.nullCheck(fileInputId) > 0) {
                     fileInput = commonDao.getEntityById(FileInput.class, Long.valueOf(fileInputId));
@@ -2727,6 +2727,8 @@ public class ExternalController extends ErrorHandlingController {
         String methodName = new Throwable().getStackTrace()[0].getMethodName(), source = batchDto.getSource();
         String step = "CreateBatch";
         PayrollInput payrollInput = new PayrollInput();
+        String importsErrors = null;
+        String importsWarnings = null;
         try {
             if (CommonUtil.nullCheck(batchDto.getBatchId()) > 0) {
                 step = "UpdateBatch";
@@ -2743,6 +2745,16 @@ public class ExternalController extends ErrorHandlingController {
 
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
             batchDto.setPayrollInputId(payrollInput.getPayrollInputId());
+
+            if(!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getErrorMessage()))){
+                importsErrors = batchDto.getErrorMessage();
+                batchDto.setErrorMessage(null);
+            }
+
+            if(!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getWarnings()))){
+                importsWarnings = batchDto.getWarnings();
+                batchDto.setWarnings(null);
+            }
 
             //Batch Validations
             String validationMessage = batchService.batchServiceValidations(batchDto, step);
@@ -2777,6 +2789,14 @@ public class ExternalController extends ErrorHandlingController {
                 response.setIsSuccess(1);
                 response.setMessage(msg + (ApplicationConstants.EMPTY_STRING.equals(warnings) ? "Successfully" : warnings));
                 response.setBatchId(batchDto.getBatchId());
+                if(!EMPTY_STRING.equals(CommonUtil.nullCheck(importsErrors))){
+                    batchDto.setErrorMessage(importsErrors);
+                }
+                if(!EMPTY_STRING.equals(CommonUtil.nullCheck(importsWarnings))){
+                    batchDto.setWarnings(importsWarnings);
+                }
+
+                batchService.saveFileErrorsAndWarnings(batchDto);
             }
             payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
             payrollInput.setIsProcessed(1);

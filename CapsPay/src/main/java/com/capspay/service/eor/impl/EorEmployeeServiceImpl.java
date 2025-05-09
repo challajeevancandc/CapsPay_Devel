@@ -3781,7 +3781,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		String errorMessage = "";
 		String ssn = onBoardingDirectDepositDto.getSsn();
 		List<OnboardingDirectDepositDetailsDto> onboardingEmployeeDirectDepositDto = onBoardingDirectDepositDto.getDirectDeposits();
-		Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(onBoardingDirectDepositDto.getFileReferenceId());
+		Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(onBoardingDirectDepositDto.getFileReferenceId(), TIMECARD_REVIEW);
 		String trackingId = CommonUtil.nullCheck(onBoardingDirectDepositDto.getBatchId()) == 0 ? packageTrackingId : String.valueOf(onBoardingDirectDepositDto.getBatchId());
 		String sourceValue = CommonUtil.nullCheck(onBoardingDirectDepositDto.getBatchId()) == 0 ? "Package Tracking Id" : FileStatusEnum.Batch.getStatus();
 		try {

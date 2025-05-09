@@ -41,6 +41,8 @@ import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static com.capspay.utils.ApplicationConstants.TIMECARD_REVIEW;
+
 @Service(value = "employeeOnboardingService")
 @Transactional
 public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUtility implements EmployeeOnboardingService {
@@ -514,7 +516,7 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
         }
         // convert your data to json
         if (!ApplicationConstants.EMPTY_STRING.equals(fileKeys)) {
-            fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys);
+            fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys, TIMECARD_REVIEW);
         }
         String chkLengthSSN = CommonUtil.nullCheck(ssnCheck).length() < 9 ? CommonUtil.nullCheck(ssnCheck) : ssnCheck.substring(5, 9);
         errMsg = CommonUtil.checkSSNIsValidOrNot(ssnCheck);
@@ -839,7 +841,7 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
         sourceValue = trackingDetailsData == null ? null : trackingDetailsData.getCapspayTrackingId() != null ? FileStatusEnum.Batch.getStatus() : "Package Tracking Id";
         fileKeys = trackingDetailsData == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getFileKeys() == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getFileKeys();
         if (!ApplicationConstants.EMPTY_STRING.equals(fileKeys)) {
-            fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys);
+            fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys, TIMECARD_REVIEW);
         }
         String chkLengthSSN = CommonUtil.nullCheck(ssn).length() < 9 ? CommonUtil.nullCheck(ssn) : ssn.substring(5, 9);
         String ssnValidation = CommonUtil.checkSSNIsValidOrNot(ssn);

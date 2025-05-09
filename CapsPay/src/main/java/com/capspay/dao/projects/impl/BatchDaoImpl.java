@@ -483,9 +483,12 @@ public class BatchDaoImpl implements BatchDao {
 	}
 
 	@Override
-	public Integer getFileInputIdByFileReferenceId (String fileReferenceId) {
+	public Integer getFileInputIdByFileReferenceId (String fileReferenceId, String fileType) {
 		Integer fileInputId = 0;
-		fileInputId =  sessionTemplate.selectOne("batchSqlMap.getFileInputIdByFileReferenceId", fileReferenceId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("fileReferenceId", fileReferenceId);
+		params.put("fileType", fileType);
+		fileInputId =  sessionTemplate.selectOne("batchSqlMap.getFileInputIdByFileReferenceId", params);
 		return fileInputId;
 	}
 	
