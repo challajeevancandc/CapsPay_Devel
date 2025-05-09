@@ -4128,7 +4128,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
 							   eec.Client_Employee_Alternate_Id
                         FROM
                                #timecard_details tc
-							   inner join capspay.Eo_Eor_Employee_Client eec 
+							   LEFT join capspay.Eo_Eor_Employee_Client eec 
 							                on eec.eor_employee_id=tc.eorEmployeeId
 							                  and eec.client_id=tc.clientId 
 				                               and eec.is_deleted=0
