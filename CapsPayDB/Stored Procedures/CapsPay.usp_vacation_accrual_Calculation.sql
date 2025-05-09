@@ -75,6 +75,11 @@ AS
                 vacacc.Client_Id,
                 vacemp.Eor_Employee_Id,
                 CASE
+				     WHEN vacacc.Band5_Duration > 0
+                         AND vacacc.Band5_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+                         AND vacacc.Band4_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+                        THEN
+                        5
                     WHEN vacacc.Band4_Duration > 0
                          AND vacacc.Band4_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
                          AND vacacc.Band3_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
@@ -95,7 +100,7 @@ AS
                         THEN
                         1
                     ELSE
-                        4
+                        5
                 END   AS band,
                 vacacc.Wait_Period,
                 vacemp.Hire_Date
@@ -119,10 +124,12 @@ AS
         WHEN b.band = 2 AND vaccacc.Is_Override = 0 THEN vaccacc.Band2_Accrual_Rate
         WHEN b.band = 3 AND vaccacc.Is_Override = 0 THEN vaccacc.Band3_Accrual_Rate
         WHEN b.band = 4 AND vaccacc.Is_Override = 0 THEN vaccacc.Band4_Accrual_Rate
+		WHEN b.band = 5 AND vaccacc.Is_Override = 0 THEN vaccacc.Band5_Accrual_Rate
         WHEN b.band = 1 AND vaccacc.Is_Override = 1 THEN vaccacc.Band1_Override_Accrual_Rate
         WHEN b.band = 2 AND vaccacc.Is_Override = 1 THEN vaccacc.Band2_Override_Accrual_Rate
         WHEN b.band = 3 AND vaccacc.Is_Override = 1 THEN vaccacc.Band3_Override_Accrual_Rate
         WHEN b.band = 4 AND vaccacc.Is_Override = 1 THEN vaccacc.Band4_Override_Accrual_Rate
+		WHEN b.band = 5 AND vaccacc.Is_Override = 1 THEN vaccacc.Band5_Override_Accrual_Rate
     END,0.0) 
               )AS AccrualRate,                               
 			  
@@ -139,6 +146,9 @@ AS
                                                WHEN b.band = 4
                                                    THEN
                                                    vaccacc.Band4_Max_Accrual_Hours
+                                              WHEN b.band =5
+                                                   THEN
+                                                   vaccacc.Band5_Max_Accrual_Hours
                                            END
                        ) AS MaxAccrualHours,
                 vaccacc.Wait_Period,
