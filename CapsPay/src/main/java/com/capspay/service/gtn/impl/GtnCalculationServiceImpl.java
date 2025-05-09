@@ -1392,8 +1392,12 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	public void updateInvoiceGroupsForCheckAndPayDateInPaysheet(List<GtnCheckPrintingDto> checkPrintingDtos)
 			throws Exception {
 		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsForCheckAndPayDateInPaysheet");
-		checkPrintingDao.updateInvoiceGroupsForCheckAndPayDateInPaysheet(checkPrintingDtos);
-		
+		//checkPrintingDao.updateInvoiceGroupsForCheckAndPayDateInPaysheet(checkPrintingDtos);
+		for (GtnCheckPrintingDto dto : checkPrintingDtos) {
+			checkPrintingDao.updateInvoiceGroupForCheckPrint(dto);
+			checkPrintingDao.updatePaySheetForCheckPrint(dto);
+		}
+
 	}
 
 	@Override
