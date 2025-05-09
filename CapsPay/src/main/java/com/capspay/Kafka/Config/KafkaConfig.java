@@ -62,6 +62,7 @@ public class KafkaConfig {
         config.put("security.protocol", environment.getProperty(SECURITY_PROTOCOL_ENV_VAR));
         config.put("sasl.mechanism", environment.getProperty(SASL_MECHANISM_ENV_VAR));
         config.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        //ack on received
         config.put("sasl.jaas.config", "org.apache.kafka.common.security.scram.ScramLoginModule required username="
                 + environment.getProperty(KAFKA_USERNAME_ENV_VAR) + " password=" + environment.getProperty(KAFKA_PASSWORD_ENV_VAR) + ";");
         config.put(ConsumerConfig.REQUEST_TIMEOUT_MS_CONFIG, "60000");

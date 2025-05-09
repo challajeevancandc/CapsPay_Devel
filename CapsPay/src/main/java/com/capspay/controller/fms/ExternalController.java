@@ -3379,36 +3379,6 @@ public class ExternalController extends ErrorHandlingController {
         return moveTimecardResponseDto;
     }
 
-    @ApiOperation(value = "Save Hour Timecard", notes = "Save An Imported Hour Timecard")
-    @RequestMapping(value = "/externalController/saveHourTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
-    public @ResponseBody
-    HourTimecardResponseDto saveHourTimecard(@RequestBody ImportTimecardDto importTimecardDto) throws Exception {
-        importTimecardDto = encodeClass(ImportTimecardDto.class, importTimecardDto);
-        //logger.info("fmsController -> saveOrUpdateBatch");
-        String updateUser = CommonUtil.nullCheck(importTimecardDto.getUpdateUser()) == 0 ? null : importTimecardDto.getUpdateUser().toString();
-        String source = CommonUtil.nullCheck(importTimecardDto.getSource()).isEmpty() ? ApplicationConstants.EMPTY_STRING : timecardCreationDto.getSource();
-        PayrollInput payrollInput = new PayrollInput();
-        List<Map<String, Object>> responses = new ArrayList<Map<String, Object>>();
-        HourTimecardResponseDto hourTimecardResponseDto = new HourTimecardResponseDto();
-        ObjectMapper mapper = new ObjectMapper();
-
-        try {
-            payrollInput.setPayrollInput(mapper.writeValueAsString(importTimecardDto));
-            payrollInput.setPayrollInputSource(importTimecardDto.getSource());
-            payrollInput.setPackageTrackingId(importTimecardDto.getPackageTrackingId());
-            payrollInput.setPayrollInputType("saveHourTimecard");
-            payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(0);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, importTimecardDto.getUpdateUser());
-        } catch (Exception e) {
-            hourTimecardResponseDto.setIsSuccess(0);
-            hourTimecardResponseDto.setMessage(e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-        }
-
-//        String methodName = new Throwable().getStackTrace()[0].getMethodName(), source = batchDto.getSource();
-        return hourTimecardResponseDto;
-    }
-
 
     @RequestMapping(value = "/fmsController/getInvoiceGroupTotalsByReport", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody

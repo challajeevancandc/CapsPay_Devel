@@ -21,6 +21,9 @@ public class ImportTimecardDto {
     private Integer updateUser;
 
     private List<TimecardMessage> messages;
+    private List<TimecardMessage> errormessages;
+    private List<TimecardMessage> warningmessages;
+    private List<TimecardMessage> notesmessages;
 
     private String employeeType;
 
