@@ -413,6 +413,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('paidGrossField').setValue(hourcardDetail.paidGross);
 			me.lookupReference('isBatchDefaultField').setValue(hourcardDetail.isBatchDefault);
 		}
+		me.lookupReference('estimatedGrossField').setValue(hourcardDetail.estimatedGross);
 		if(Helper.isClientUser()){
 			me.lookupReference('agentAddressField').hide();
 			me.lookupReference('agentNameField').hide();
@@ -1602,6 +1603,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.hourcardHeaderDetail.set('payFrequency', me.lookupReference('payFrequency').getValue());
 		me.hourcardHeaderDetail.set('roundedGross', me.lookupReference('grossRoundValue').getValue());
 		me.hourcardHeaderDetail.set('isBatchDefault', me.lookupReference('isBatchDefaultField').getValue());
+		me.hourcardHeaderDetail.set('estimatedGross', me.lookupReference('estimatedGrossField').getValue());
 		var hourcardGrossList = [];
 		var count = me.modifiedRecords.length;
 		var isHomeState = 0;
