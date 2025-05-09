@@ -392,10 +392,10 @@ From batchdefaults
                      @P_User_Id AS Updated_by,
                      Cl_emp.eor_employee_id,
                      'COPY_BATCH',
-					            cl_emp_cl.Client_Employee_Alternate_Id
+					            ISNULL(cl_emp.Client_Employee_Alternate_Id,cl_emp_cl.Client_Employee_Alternate_Id) AS Client_Employee_Alternate_Id
           FROM       #tmp_copy_batch zz
           INNER JOIN Capspay.Em_Employee cl_emp ON Zz.employee_id = Cl_emp.employee_id
-		      inner join  CapsPay.Eo_Eor_Employee_Client      cl_emp_cl
+		      LEFT join  CapsPay.Eo_Eor_Employee_Client      cl_emp_cl
                                 ON cl_emp_cl.eor_employee_id    = cl_emp.eor_employee_id
 								                 AND cl_emp_cl.client_id        = cl_emp.client_id
                                  AND  cl_emp_cl.Is_Deleted       = 0
