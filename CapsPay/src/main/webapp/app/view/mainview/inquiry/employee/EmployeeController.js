@@ -511,7 +511,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 			me.lookupReference('txtEmployee1').show();
 			me.lookupReference('txtEmployee').reset();
 			me.lookupReference('txtEmployee1').reset();
-		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'AlternateEmployeeID') {
+		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'ETCEmployeeID') {
 			me.lookupReference('txtSSN').hide();
 			me.lookupReference('txtEmployee').show();
 			me.lookupReference('txtEmployee1').hide();
@@ -551,7 +551,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 			params.searchBy = ssn;
 			me.getEorEmployeeList(params);
 
-		} else if (searchType == "AlternateEmployeeID") {
+		} else if (searchType == "ETCEmployeeID") {
 			var alternateEmployeeID = me.lookupReference('txtEmployee').getValue();
 			params.searchBy = alternateEmployeeID;
 			me.getEorEmployeeList(params);
@@ -612,7 +612,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 					eorEmployeeSearchWindow.destroy();
 					if (searchType == "SSN") {
 						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
-					} else if (searchType == "AlternateEmployeeID") {
+					} else if (searchType == "ETCEmployeeID") {
 						Helper.showMessage('No Employee', 'No Employee with this Alternate Employee ID ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "SSN4LastName") {
 						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.', null, Ext.MessageBox.ERROR);
@@ -661,7 +661,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 						if (params.searchType == "SSN4LastName") {
 							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
 							eorEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
-						} else if (params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == "AlternateEmployeeID") {
+						} else if (params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == "ETCEmployeeID") {
 							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
 						} else {
 							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());

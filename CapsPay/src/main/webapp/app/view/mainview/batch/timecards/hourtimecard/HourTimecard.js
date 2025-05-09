@@ -133,6 +133,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					width : 100,
 					name : 'ssn',
 					reference : 'ssnField'
+				},{
+					xtype : 'displayfield',
+					fieldLabel : 'Alternate ID',
+					width : 100,
+					name : 'clientEmployeeAlternateID',
+					reference : 'clientEmployeeAlternateIDField'
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Last Name',

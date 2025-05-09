@@ -1024,11 +1024,11 @@ public class TimecardController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/timecardController/ssnCloneTimecardSearch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
-	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String sscn) throws Exception {
+	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String sscn,Integer clientId) throws Exception {
 		logger.info("TimecardController -> ssnCloneTimecardSearch");
 		sscn = escapeHtml(sscn);
 		List<EorEmployeeCloneSSNListDto> eorEmployeeCloneSSNList = null;
-		eorEmployeeCloneSSNList = timecardService.ssnCloneTimecardSearch(eorId, sscn);
+		eorEmployeeCloneSSNList = timecardService.ssnCloneTimecardSearch(eorId, sscn,clientId);
 		return eorEmployeeCloneSSNList;
 	}
 
