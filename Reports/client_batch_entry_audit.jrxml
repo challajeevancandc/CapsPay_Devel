@@ -3,8 +3,8 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="48"/>
+	<property name="ireport.x" value="20"/>
+	<property name="ireport.y" value="26"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -211,7 +211,7 @@ $P{pIsGTN}
 	<field name="client_prod_job_num_id" class="java.lang.String"/>
 	<field name="Params" class="java.lang.String"/>
 	<field name="Check_Print_Date" class="java.util.Date"/>
-	<field name="Batch_Count" class="java.lang.Integer"/>
+	<field name="isConsolidatedInvoice" class="java.lang.Integer"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA["<b>" + $F{Client_Name} + "</br>" +
 "</b>"]]></variableExpression>
@@ -580,7 +580,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 				<staticText>
 					<reportElement uuid="6ce3528a-27d5-4abf-a7c3-f15fd70ca6a8" key="staticText-37" mode="Opaque" x="165" y="13" width="65" height="13" backcolor="#FFFF99">
-						<printWhenExpression><![CDATA[($P{peor}== 3 && $F{Batch_Count}==1)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[($P{peor}== 3 && $F{isConsolidatedInvoice}==0)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
@@ -597,7 +597,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</staticText>
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 					<reportElement uuid="42d61c32-cd0a-4bda-a44e-5b2343a708fb" x="232" y="14" width="488" height="12">
-						<printWhenExpression><![CDATA[($P{peor}== 3 && $F{Batch_Count}==1)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[($P{peor}== 3 &&$F{isConsolidatedInvoice}==0)]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
@@ -968,7 +968,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</band>
 			<band height="11">
 				<staticText>
-					<reportElement uuid="cc3f4036-fbfc-4622-802c-6722973dbe6b" key="staticText-36" stretchType="RelativeToTallestObject" mode="Opaque" x="0" y="0" width="61" height="11" backcolor="#FFFF99"/>
+					<reportElement uuid="cc3f4036-fbfc-4622-802c-6722973dbe6b" key="staticText-36" stretchType="RelativeToTallestObject" mode="Opaque" x="0" y="0" width="71" height="11" backcolor="#FFFF99"/>
 					<box leftPadding="2">
 						<topPen lineWidth="0.25" lineColor="#999900"/>
 						<leftPen lineWidth="0.25" lineColor="#999900"/>
@@ -1011,7 +1011,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Pay Rate]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="aaeeb849-f9fd-4e4c-9229-f7bbd1484ba3" key="staticText-42" stretchType="RelativeToTallestObject" mode="Opaque" x="99" y="0" width="76" height="11" backcolor="#FFFF99"/>
+					<reportElement uuid="aaeeb849-f9fd-4e4c-9229-f7bbd1484ba3" key="staticText-42" stretchType="RelativeToTallestObject" mode="Opaque" x="109" y="0" width="138" height="11" backcolor="#FFFF99"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -1025,7 +1025,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Performance Type]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="5895a504-c542-45fd-a357-082fb15a65df" key="staticText-43" stretchType="RelativeToTallestObject" mode="Opaque" x="532" y="0" width="68" height="11" backcolor="#FFFF99"/>
+					<reportElement uuid="5895a504-c542-45fd-a357-082fb15a65df" key="staticText-43" stretchType="RelativeToTallestObject" mode="Opaque" x="437" y="0" width="163" height="11" backcolor="#FFFF99"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -1039,7 +1039,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Pay Type]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="40aca1a6-f3b7-4e7f-bff8-32fa167db5dc" key="staticText-44" stretchType="RelativeToTallestObject" mode="Opaque" x="426" y="0" width="53" height="11" backcolor="#FFFF99"/>
+					<reportElement uuid="40aca1a6-f3b7-4e7f-bff8-32fa167db5dc" key="staticText-44" stretchType="RelativeToTallestObject" mode="Opaque" x="331" y="0" width="53" height="11" backcolor="#FFFF99"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -1082,7 +1082,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Pen. Units]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="f2f9acca-afec-4017-abf5-17ec7b8bb591" key="staticText-44" stretchType="RelativeToTallestObject" mode="Opaque" x="479" y="0" width="53" height="11" backcolor="#FFFF99"/>
+					<reportElement uuid="f2f9acca-afec-4017-abf5-17ec7b8bb591" key="staticText-44" stretchType="RelativeToTallestObject" mode="Opaque" x="384" y="0" width="53" height="11" backcolor="#FFFF99"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -1096,7 +1096,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Work End]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="bc3307c6-b2cd-4bc8-b933-a97b52d49af0" key="staticText-62" stretchType="RelativeToTallestObject" mode="Opaque" x="61" y="0" width="38" height="11" backcolor="#FFFF99"/>
+					<reportElement uuid="bc3307c6-b2cd-4bc8-b933-a97b52d49af0" key="staticText-62" stretchType="RelativeToTallestObject" mode="Opaque" x="71" y="0" width="38" height="11" backcolor="#FFFF99"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -1110,7 +1110,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Location]]></text>
 				</staticText>
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-					<reportElement uuid="af994655-aec7-4eef-bac2-947b78c37d55" key="staticText-39" stretchType="RelativeToTallestObject" mode="Opaque" x="175" y="0" width="84" height="11" backcolor="#FFFF99"/>
+					<reportElement uuid="af994655-aec7-4eef-bac2-947b78c37d55" key="staticText-39" stretchType="RelativeToTallestObject" mode="Opaque" x="247" y="0" width="84" height="11" backcolor="#FFFF99"/>
 					<box>
 						<pen lineWidth="0.25"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -1123,20 +1123,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</textElement>
 					<textFieldExpression><![CDATA[$F{cost_code_hdr}]]></textFieldExpression>
 				</textField>
-				<staticText>
-					<reportElement uuid="7b12331e-4283-41f7-8303-9e287f6c3075" key="staticText-44" stretchType="RelativeToTallestObject" mode="Opaque" x="259" y="0" width="167" height="11" backcolor="#FFFF99"/>
-					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-						<pen lineWidth="0.25" lineColor="#999900"/>
-						<topPen lineWidth="0.25" lineColor="#999900"/>
-						<leftPen lineWidth="0.25" lineColor="#999900"/>
-						<bottomPen lineWidth="0.25" lineColor="#999900"/>
-						<rightPen lineWidth="0.25" lineColor="#999900"/>
-					</box>
-					<textElement textAlignment="Center" verticalAlignment="Middle">
-						<font fontName="Arial" size="6"/>
-					</textElement>
-					<text><![CDATA[CPJN]]></text>
-				</staticText>
 			</band>
 			<band height="12">
 				<printWhenExpression><![CDATA[$F{other_stateTaxFiling} == null || $F{other_stateTaxFiling}.equals("") ? new Boolean(false) : new Boolean(false)]]></printWhenExpression>
@@ -1394,7 +1380,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				</graphicElement>
 			</rectangle>
 			<textField isStretchWithOverflow="true" pattern="MM/dd/yyyy" isBlankWhenNull="true">
-				<reportElement uuid="ca439dec-140e-4ae3-9792-8a6d27570b06" key="textField" x="426" y="0" width="53" height="10"/>
+				<reportElement uuid="ca439dec-140e-4ae3-9792-8a6d27570b06" key="textField" x="331" y="0" width="53" height="10"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1408,7 +1394,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{work_start_date}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="ddb003f1-23e8-46c1-be6b-5df5a2fa25df" key="textField-9" x="532" y="0" width="68" height="10"/>
+				<reportElement uuid="ddb003f1-23e8-46c1-be6b-5df5a2fa25df" key="textField-9" x="437" y="0" width="163" height="10"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1440,7 +1426,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{pension_hours}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="1ced5cb4-8058-43af-b62b-0c8795613105" key="textField" x="0" y="0" width="61" height="10"/>
+				<reportElement uuid="1ced5cb4-8058-43af-b62b-0c8795613105" key="textField" x="0" y="0" width="71" height="10"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1454,7 +1440,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{union_id}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="MM/dd/yyyy" isBlankWhenNull="true">
-				<reportElement uuid="832a8650-13b9-4168-bc6e-44818c9e5ccc" key="textField" x="479" y="0" width="53" height="10"/>
+				<reportElement uuid="832a8650-13b9-4168-bc6e-44818c9e5ccc" key="textField" x="384" y="0" width="53" height="10"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1468,7 +1454,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{work_end_date}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="32ad87c6-7d06-4556-ae1b-da2ac0cb8b05" key="textField-7" x="175" y="0" width="84" height="10">
+				<reportElement uuid="32ad87c6-7d06-4556-ae1b-da2ac0cb8b05" key="textField-7" x="247" y="0" width="84" height="10">
 					<printWhenExpression><![CDATA[new Boolean($F{cost_code} != null)]]></printWhenExpression>
 				</reportElement>
 				<box>
@@ -1491,7 +1477,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{pay_amount}]]></textFieldExpression>
 			</textField>
 			<textField pattern="###0.0000" isBlankWhenNull="true">
-				<reportElement uuid="95692fa2-59e0-49ad-b22a-bb21addd66a0" key="textField-22" x="61" y="0" width="38" height="10"/>
+				<reportElement uuid="95692fa2-59e0-49ad-b22a-bb21addd66a0" key="textField-22" x="71" y="0" width="38" height="10"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1505,7 +1491,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{loc_code}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="83505f17-af10-4429-a490-ede8604036f5" key="textField" x="99" y="0" width="76" height="10">
+				<reportElement uuid="83505f17-af10-4429-a490-ede8604036f5" key="textField" x="109" y="0" width="138" height="10">
 					<printWhenExpression><![CDATA[new Boolean($F{occ_description} != null)]]></printWhenExpression>
 				</reportElement>
 				<box>
@@ -1529,23 +1515,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{calc_rate}]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="d5029a7a-3288-45b9-988a-ebcc87c0f17b" key="textField" x="259" y="0" width="167" height="10">
-					<printWhenExpression><![CDATA[new Boolean($F{occ_description} != null)]]></printWhenExpression>
-				</reportElement>
-				<box>
-					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
-					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
-					<bottomPen lineWidth="0.0" lineColor="#000000"/>
-					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
-				</box>
-				<textElement verticalAlignment="Middle">
-					<font fontName="Arial" size="7" isBold="false" pdfFontName="Helvetica"/>
-					<paragraph leftIndent="2"/>
-				</textElement>
-				<textFieldExpression><![CDATA[($F{prod_job_num} == null && $F{prod_job_desc} == null || $F{prod_job_num}.trim().isEmpty())? ""
-: (($F{prod_job_num} != null ? $F{prod_job_num} + ":" : "") + ($F{prod_job_desc} != null ? $F{prod_job_desc} : ""))]]></textFieldExpression>
 			</textField>
 		</band>
 		<band height="10">
