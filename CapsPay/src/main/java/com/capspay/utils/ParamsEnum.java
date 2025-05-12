@@ -151,7 +151,7 @@ public enum ParamsEnum {
 	}
 
 	public enum GetProjectDetailsByParams {
-		clientId, projectId,searchString, userId, source;
+		clientId, searchString, userId, source;
 	}
 
 	public enum GetEmployeeDataByParams {
