@@ -1,11 +1,12 @@
+use caps_pay_payroll_stage
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit]  @P_Client_Id              VARCHAR(MAX),
+declare @P_Client_Id              VARCHAR(MAX),
                                                   @P_Project_Id             VARCHAR(MAX),
                                                   @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
-                                                  @P_Invoice_Group_Id_From  BIGINT,
-                                                  @P_Invoice_Group_Id_To    BIGINT,
+                                                  @P_Invoice_Group_Id_From  BIGINT=1325723,
+                                                  @P_Invoice_Group_Id_To    BIGINT=1325723,
                                                   @P_Invoice_Num_From       BIGINT,
                                                   @P_Invoice_Num_To         BIGINT,
                                                   @P_Batch_Id_From          BIGINT,
@@ -15,14 +16,13 @@ CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit]  @P_Client_Id              VAR
                                                   @P_Invoice_Date_From      DATE,
                                                   @P_Invoice_Date_To        DATE,
                                                   @P_Aggregate_By           VARCHAR(50),
-                                                  @P_Eor_Id                 TINYINT,
-                                                  @P_User_Id                INT,
+                                                  @P_Eor_Id                 TINYINT=1,
+                                                  @P_User_Id                INT=10347,
                                                   @P_Report_Id              TINYINT,--1 - Batch Entry Audit, 2 - Features, 3 - BMP
-                                                  @P_Is_Gtn_Process         BIT,
-                                                  @P_Is_Gtn   BIT,
-                                                  @P_ReportId   INT
-AS
-      BEGIN
+                                                  @P_Is_Gtn_Process         BIT=0,
+                                                                                                                                                                                      @P_Is_Gtn                                                                   BIT,
+                                                                                                                                                                                      @P_ReportId                                                INT
+                              BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -2819,7 +2819,7 @@ FROM       #beakeys
                                                             w4_fed.Deductions,
                                                             w4_fed.Is_Current_W4_Federal,
                                                             clientEmp.Client_Employee_Alternate_Id,
-                                                            pb.Due_Date as Check_Print_Date,
+                                                pb.Due_Date as Check_Print_Date,
                                                             0 as isConsolidatedInvoice
 
       INTO       #tmp_results
@@ -2898,6 +2898,8 @@ FROM       #beakeys
                               JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
                               GROUP BY t.idInvoice_group
                               HAVING COUNT(DISTINCT pb.Batch_Id)>1
+
+
 
                               UPDATE t SET t.isConsolidatedInvoice=1
                               FROM #consolidatedbatches c
