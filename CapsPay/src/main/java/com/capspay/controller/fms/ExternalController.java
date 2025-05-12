@@ -7062,11 +7062,14 @@ public class ExternalController extends ErrorHandlingController {
             //validate the input params
             ParamsEnum.GetContractWorkLocationListByPrams[] validParams = ParamsEnum.GetContractWorkLocationListByPrams.values();
             validateInputParams(requestParams, validParams);
-            String source = null;
+            String source = null,searchString=null;
             Integer updateUser = null,clientParentId = null,clientId=null;
             try {
-                clientParentId = Integer.valueOf(requestParams.get(ParamsEnum.GetContractWorkLocationListByPrams.clientParentId.toString()).toString());
-                clientId = CommonUtil.handleNull(requestParams.get(ParamsEnum.GetContractWorkLocationListByPrams.clientId.toString()),Integer.class);
+
+                clientParentId = Integer.valueOf(requestParams.get(GetContractWorkLocationListByPrams.clientParentId.toString()).toString());
+                clientId = CommonUtil.handleNull(requestParams.get(GetContractWorkLocationListByPrams.clientId.toString()),Integer.class);
+                searchString = CommonUtil.handleNull(requestParams.get(GetContractWorkLocationListByPrams.searchString.toString()),String.class);
+
                 source = requestParams.get(ClientParams.source.toString()).toString();
                 updateUser = Integer.valueOf(requestParams.get(ClientParams.userId.toString()).toString());
             } catch (Exception e) {
@@ -7083,7 +7086,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid User");
             }
             //get Contract Work Locations
-            List<String> responseList = clientContractService.getContractWorkLocatList(clientParentId,clientId);
+            List<String> responseList = clientContractService.getContractWorkLocatList(clientParentId,clientId,searchString);
             if (responseList == null || responseList.isEmpty()) {
                 responseParams.put("isSuccess", 0);
                 responseParams.put("message", "No Contract Work Locations found");
