@@ -125,8 +125,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			params.searchBy = alternateEmployeeID;
 			me.getEorEmployeeList(params);
 		} else if (searchType == "clientEmployeeAlternateID") {
-			var alternateEmployeeID = me.lookupReference('txtEmployee').getValue();
-			params.searchBy = alternateEmployeeID;
+			var clientEmployeeAlternateID = me.lookupReference('txtEmployee').getValue();
+			params.searchBy = clientEmployeeAlternateID;
 			me.getEorEmployeeList(params);
 		} else if (searchType == "SSN4LastName") {
 			var ssn = me.lookupReference('txtEmployee').getValue();
