@@ -29,7 +29,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     @Async
     @Override
     public HourTimecardDto saveHourTimecard(String message) throws Exception {
-        ImportTimecardDto importTimecardDto = objectMapper.convertValue(message, ImportTimecardDto.class);
+        ImportTimecardDto importTimecardDto = objectMapper.readValue(message, ImportTimecardDto.class);
         createPayrollInput(importTimecardDto, message);
         HourTimecardDto hourTimecardDto = hourTimecardMapper.mapToHourTimecardDto(importTimecardDto);
         return hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);

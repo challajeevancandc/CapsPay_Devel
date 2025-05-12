@@ -1,11 +1,7 @@
 package com.capspay.mapper;
 
 import com.capspay.dto.common.MessageDto;
-import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.HourTimecardGrossDto;
-import com.capspay.dto.timecard.ImportTimecardDetailsDto;
-import com.capspay.dto.timecard.ImportTimecardDto;
-import com.capspay.model.eor.TimecardMessage;
+import com.capspay.dto.timecard.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
@@ -15,42 +11,48 @@ public interface HourTimecardMapper {
 
     @Mapping(source = "batchId", target = "batchId")
     @Mapping(source = "source", target = "source")
-    //@Mapping(source = "packageTrackingId", target = "", ignore = true)
-    //@Mapping(source = "externalReferenceId", target = "", ignore = true)
+    //@Mapping(source = "packageTrackingId")
+    //@Mapping(source = "externalReferenceId")
     @Mapping(source = "updateUser", target = "updateUser")
     @Mapping(source = "employeeType", target = "employeeTypeName")
-    @Mapping(source = "employeeTypeId", target = "employeeTypeId")
-    //@Mapping(source = "fullName", target = "", ignore = true)
+    @Mapping(source = "firstName", target = "firstName")
+    //@Mapping(source = "middleName")
+    @Mapping(source = "lastName", target = "lastName")
+    @Mapping(source = "eorEmployeeId", target = "eorEmployeeId")
     @Mapping(source = "ssn", target = "ssn")
-    @Mapping(source = "employeeId", target = "eorEmployeeId")
+    //@Mapping(source = "last4SSN")
+    //@Mapping(source = "clientAlternativeId")
     @Mapping(source = "estimatedGross", target = "estimatedGross")
-    //@Mapping(source = "paymentType", target = "", ignore = true)
-    @Mapping(source = "unionLocalId", target = "unionLocalId")
+    @Mapping(source = "taxFrequency", target = "payFrequency")
+    //@Mapping(source = "notes")
+    //@Mapping(source = "warning")
     @Mapping(source = "timecardDetails", target = "hourTimecardGrossList")
-    @Mapping(source = "messages", target = "messageList")
+    @Mapping(source = "errors", target = "messageList")
     HourTimecardDto mapToHourTimecardDto(ImportTimecardDto importTimecardDto);
 
-    @Mapping(source = "startDate", target = "workStartDate")
-    @Mapping(source = "endDate", target = "workEndDate")
-    //@Mapping(source = "workDate", target = "", ignore = true)
-    //@Mapping(source = "projectWorkLocation", target = "", ignore = true)
-    @Mapping(source = "scheduleId", target = "contractUnionScheduleId")
-    @Mapping(source = "scheduleOccupationId", target = "contractUnionScheduleOccupationId")
-    //@Mapping(source = "costCode", target = "", ignore = true)
-    @Mapping(source = "paytype.units", target = "payUnits")
-    @Mapping(source = "paytype.payTypeCode", target = "payTypeCode")
-    @Mapping(source = "paytype.payTypeDescription", target = "payTypeCodeDescription")
-    @Mapping(source = "paytype.calcRate", target = "calculateRate")
+    @Mapping(source = "workStartDate", target = "workStartDate")
+    @Mapping(source = "workEndDate", target = "workEndDate")
+    //@Mapping(source = "projectLocationCode")
+    //@Mapping(source = "projectLocationZipCode")
+    @Mapping(source = "contractId", target = "contractId")
+    @Mapping(source = "unionLocalId", target = "unionLocalId")
+    //@Mapping(source = "scheduleId")
+    @Mapping(source = "occupationCode", target = "occupationCode")
+    //@Mapping(source = "costCode")
+    //@Mapping(source = "costCodeDescription")
+    @Mapping(source = "rate", target = "payRate")
+    @Mapping(source = "payTypeUnits", target = "payUnits")
+    @Mapping(source = "payTypeCode", target = "payTypeCode")
+    @Mapping(source = "payTypeDescription", target = "payTypeDescription")
+        //@Mapping(source = "notes")
+        //@Mapping(source = "errors")
+        //@Mapping(source = "warnings")
     HourTimecardGrossDto maptoHourTimecardGrossDto(ImportTimecardDetailsDto importTimecardDetailsDto);
 
 
-    @Mapping(source = "computeMessage", target = "message")
-    @Mapping(expression = "java(isTimecardMessageSeverityError(timecardMessage))", target = "isError")
-    MessageDto maptoMessageDto(TimecardMessage timecardMessage);
-
-    default int isTimecardMessageSeverityError(TimecardMessage timecardMessage) {
-        return timecardMessage.getSeverity() != null && timecardMessage.getSeverity().equals("E") ? 1 : 0;
-    }
+    @Mapping(source = "message", target = "message")
+    @Mapping(constant = "1", target = "isError")
+    MessageDto mapErrortoMessageDto(ImportTimecardMessageDto importTimecardMessageDto);
 
 
 }

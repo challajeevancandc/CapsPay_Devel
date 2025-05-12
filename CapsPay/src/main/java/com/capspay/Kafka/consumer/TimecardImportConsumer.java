@@ -4,6 +4,7 @@ import com.capspay.processor.TimecardImportProcessor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -16,9 +17,13 @@ public class TimecardImportConsumer {
         this.processor = processor;
     }
 
-    @KafkaListener(id = "htgConsumer", topics = "dev-capspay-paidgross", groupId = "dev-capspay", autoStartup = "false")
-    public void listen(String message) {
+    @KafkaListener(id = "hourTimecardImportConsumer",
+            topics = "${CAPSPAY_HOUR_TIMECARD_IMPORT_TOPIC}",
+            groupId = "capspay-import-hourtimecard",
+            containerFactory = "kafkaManualAckListenerContainerFactory")
+    public void listen(String message, Acknowledgment ack) {
         logger.info("timecard import message Received: " + message);
+        ack.acknowledge();
         try {
             processor.processTimecardImportMessage(message);
         } catch (Exception e) {
