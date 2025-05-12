@@ -16,6 +16,6 @@ public interface ClientContractService {
 
 	String deleteclientContracts(List<ClientContractDto> clientContractDto);
 
-	List<String> getContractWorkLocatList(Integer clientParentId,Integer clientId);
+	List<String> getContractWorkLocatList(Integer clientParentId,Integer clientId,String searchString);
 	
 }

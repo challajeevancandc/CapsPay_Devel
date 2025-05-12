@@ -83,7 +83,9 @@
 	<select id="getContractWorkLocations" resultType="java.lang.String" parameterType="java.util.Map">
 		DECLARE
 		@P_Parent_Client_Id INT = #{clientParentId},
-        @P_Client_Id        INT = #{clientId};
+        @P_Client_Id        INT = #{clientId},
+		@P_Search_String VARCHAR(100) = #{searchString};
+		SET @P_Search_String = ISNULL(@P_Search_String, '');
 		WITH clientsList
 				 AS (   SELECT
 							ccl.Client_Id
@@ -158,6 +160,7 @@ AS (   SELECT
 			CapsPay.Su_Location               loc
 			ON loc.Location_Id = contwork.Location_Id
 				AND loc.Is_Deleted = 0
+		    WHERE @P_Search_String is null OR loc.Loc_Code LIKE @P_Search_String + '%'
 				AND EXISTS
 				   (
 					   SELECT
