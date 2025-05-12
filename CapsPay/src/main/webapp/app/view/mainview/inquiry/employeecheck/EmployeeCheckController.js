@@ -491,7 +491,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			me.lookupReference('txtEmployee1').show();
 			me.lookupReference('txtEmployee').reset();
 			me.lookupReference('txtEmployee1').reset();
-		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'ETCEmployeeID'||empSearch == 'clientEmployeeAlternateID') {
+		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'ETCEmployeeID'|| empSearch == 'clientEmployeeAlternateID') {
 			me.lookupReference('txtSSN').hide();
 			me.lookupReference('txtEmployee').show();
 			me.lookupReference('txtEmployee1').hide();
@@ -605,7 +605,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				Helper.showMessage('Invalid Search', "Search must be the last 4 digits of the SSN with or without a partial or whole Last name.", null, Ext.MessageBox.INFO);
 				return false;
 			}
-		} else if ((searchType == "Phone" || searchType == "Corp" || searchType == "CorpFedId" || searchType == "ETCEmployeeID") && checkNum == "") {
+		} else if ((searchType == "Phone" || searchType == "Corp" || searchType == "CorpFedId" || searchType == "ETCEmployeeID" || searchType == "clientEmployeeAlternateID") && checkNum == "") {
 			var param1Value = me.lookupReference('txtEmployee').getValue();
 			if ((param1Value == null || param1Value == "")) {
 				Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR);
