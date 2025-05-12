@@ -6311,6 +6311,11 @@ public class ExternalController extends ErrorHandlingController {
             if (userService.isExternalUser(updateUser, null, null) == 1) {
                 throw new Exception("Invalid User");
             }
+
+            //searchString validation
+            if (searchString != null && searchString.length()>20) {
+                throw new Exception("Search String can not be more than 20 characters. Please try again with a smaller search string.");
+            }
             //get Client details
             List<Map<String, Object>> responseList = clientService.getAllClients(eorId,clientId,parentClientId,searchString);
             if (responseList == null || responseList.isEmpty()) {
