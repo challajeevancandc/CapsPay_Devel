@@ -19,7 +19,7 @@ public class TimecardImportConsumer {
 
     @KafkaListener(id = "hourTimecardImportConsumer",
             topics = "${CAPSPAY_HOUR_TIMECARD_IMPORT_TOPIC}",
-            groupId = "capspay-import-hourtimecard",
+            groupId = "${CAPSPAY_HOUR_TIMECARD_IMPORT_CONSUMER_GROUP}",
             containerFactory = "kafkaManualAckListenerContainerFactory")
     public void listen(String message, Acknowledgment ack) {
         logger.info("timecard import message Received: " + message);
