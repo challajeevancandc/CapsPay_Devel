@@ -6718,16 +6718,12 @@ public class ExternalController extends ErrorHandlingController {
             GetProjectDetailsByParams[] valEnums = GetProjectDetailsByParams.values();
             validateInputParams(params, valEnums);
             Integer clientId;
-            Integer projectId;
             String searchString;
             String source;
             Integer userId;
             try {
                 clientId = params.get(GetProjectDetailsByParams.clientId.toString()) == null ? null
                         : (Integer) params.get(GetProjectDetailsByParams.clientId.toString());
-
-                projectId = params.get(GetProjectDetailsByParams.projectId.toString()) == null ? null
-                        : (Integer) params.get(GetProjectDetailsByParams.projectId.toString());
 
                 userId = (Integer) params.get(GetProjectDetailsByParams.userId.toString());
                 source = params.get(GetProjectDetailsByParams.source.toString()).toString();
@@ -6737,16 +6733,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(clientId) == 0
-                    && CommonUtil.nullCheck(projectId) == 0
-                    && "".equals(CommonUtil.nullCheck(searchString))) {
-                throw CommonUtil.invalidParams;
-            }
-            if (!"".equals(CommonUtil.nullCheck(searchString)) && CommonUtil.nullCheck(clientId) == 0) {
-                throw CommonUtil.invalidParams;
-            }
-
-            if (CommonUtil.nullCheck(userId) == 0 || "".equals(CommonUtil.nullCheck(source))) {
+            if (CommonUtil.nullCheck(clientId) == 0 || CommonUtil.nullCheck(userId) == 0 || "".equals(CommonUtil.nullCheck(source))) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
