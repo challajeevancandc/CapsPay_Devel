@@ -145,6 +145,11 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("PaymentTypeServiceImpl -> getPaymentTypes paymentType: " + paymentType);
 		return paymentTypeDao.getPaymentTypes(paymentType,description);
 	}
+
+	public List<Map<String, Object>> getPaymentTypesList(String searchstring) throws Exception {
+		logger.info("PaymentTypeServiceImpl -> getPaymentTypesList searchstring: " + searchstring);
+		return paymentTypeDao.getPaymentTypesList(searchstring);
+	}
 	
 	public void setPaymentTypeDao(PaymentTypeDao paymentTypeDao) {
 		this.paymentTypeDao = paymentTypeDao;

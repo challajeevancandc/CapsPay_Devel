@@ -7160,4 +7160,50 @@ public class ExternalController extends ErrorHandlingController {
         }
         return responseParams;
     }
+
+    @PostMapping(value = "/externalController/getPaymentTypeList", headers = "Accept=application/json")
+    public Map<String, Object> getPaymentTypeList(@RequestBody Map<String, Object> requestParams) {
+        logger.info("getPaymentTypeList started" + requestParams);
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            ParamsEnum.GetPaymentTypeList[] validParams = ParamsEnum.GetPaymentTypeList.values();
+            validateInputParams(requestParams, validParams);
+            String source = null,searchString=null;
+            Integer updateUser = null;
+            try {
+                searchString = CommonUtil.handleNull(requestParams.get(ParamsEnum.GetPaymentTypeList.searchString.toString()),String.class);
+                source = requestParams.get(ParamsEnum.GetPaymentTypeList.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(ParamsEnum.GetPaymentTypeList.userId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+
+            //get All payment types
+            List<Map<String, Object>> responseList = paymentTypeService.getPaymentTypesList(searchString);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Payment Types found");
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Payment Types retrieved successfully");
+                responseParams.put("paymentTypes", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getAllPaymentTypes", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "No Payment Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return responseParams;
+    }
 }

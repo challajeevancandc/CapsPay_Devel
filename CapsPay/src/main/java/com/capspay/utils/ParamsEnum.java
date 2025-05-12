@@ -192,8 +192,14 @@ public enum ParamsEnum {
 		clientParentId, clientId, userId, source;
 	}
 
+
 	public enum ProjectLocationParams{
 		projectId,searchString,userId, source;
+	}
+
+
+	public enum GetPaymentTypeList{
+		searchString, userId, source;
 	}
 
 }
