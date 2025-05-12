@@ -211,7 +211,7 @@ $P{pIsGtnProcess},$P{pIsGTN}
 	<field name="Params" class="java.lang.String"/>
 	<field name="Client_Employee_Alternate_Id" class="java.lang.String"/>
 	<field name="Check_Print_Date" class="java.util.Date"/>
-	<field name="Batch_Count" class="java.lang.Integer"/>
+	<field name="isConsolidatedInvoice" class="java.lang.Integer"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA["<b>" + $F{Client_Name} + "</br>" +
 "</b>"]]></variableExpression>
@@ -580,7 +580,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 				<textField pattern="" isBlankWhenNull="false">
 					<reportElement uuid="1e30b063-400f-479c-897e-c5f90a79a4a9" x="234" y="14" width="490" height="12">
-						<printWhenExpression><![CDATA[$P{peor}== 3 && $F{Batch_Count}==1]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$P{peor}== 3 && $F{isConsolidatedInvoice}==0]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
@@ -589,7 +589,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 				<staticText>
 					<reportElement uuid="0f1d9e1b-1aef-447b-9358-1f9e0ad969db" key="staticText-37" mode="Opaque" x="165" y="13" width="65" height="13" backcolor="#FFFF99">
-						<printWhenExpression><![CDATA[($P{peor}== 3 && $F{Batch_Count}==1)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[($P{peor}== 3 && $F{isConsolidatedInvoice}==0)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
