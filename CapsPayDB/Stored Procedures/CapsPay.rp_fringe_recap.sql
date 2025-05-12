@@ -202,6 +202,23 @@ AS
            ideor_loan_out_corp   BIGINT
         )
 
+		 CREATE TABLE #tmpkeys_detail
+        (
+           idclient              BIGINT,
+           idinvoice             BIGINT,
+           idbatch               BIGINT,
+           idclient_prod_job_num BIGINT,
+           idtimecard_header     BIGINT,
+           idunionlocal          BIGINT,
+           min_work_date         DATE,
+           max_work_date         DATE,
+           idproject_employee    BIGINT,
+           ideor_employee        BIGINT,
+           ssn                   VARCHAR(20),
+           payee                 VARCHAR(255),
+           ideor_loan_out_corp   BIGINT
+        )
+
       CREATE TABLE #tmptcdef
         (
            idtimecard_header     BIGINT,
@@ -414,7 +431,8 @@ AS
       --
       -- Keys
       --
-      INSERT #tmpkeys
+
+      INSERT #tmpkeys_detail
       SELECT idclient,
              idinvoice,
              idbatch,
@@ -785,6 +803,41 @@ AS
 				WHERE  Isnull(emp.Is_Direct_Deposit, 0) = 1
 					   AND Isnull(pay.Is_Paperless_Check_Stub, 0) = 1 
 
+	 
+	  DROP TABLE IF EXISTS #tmpkeys
+
+	  INSERT INTO #tmpkeys
+			(
+			idclient              ,
+			idinvoice             ,
+			idbatch               ,
+			idclient_prod_job_num ,
+			idtimecard_header     ,
+			idunionlocal          ,
+			min_work_date         ,
+			max_work_date         ,
+			idproject_employee    ,
+			ideor_employee        ,
+			ssn                   ,
+			payee                 ,
+			ideor_loan_out_corp   
+
+			)
+	  SELECT DISTINCT 
+			 idclient              ,
+			 idinvoice             ,
+			 idbatch               ,
+			 idclient_prod_job_num ,
+			 idtimecard_header     ,
+			 idunionlocal          ,
+			 min_work_date         ,
+			 max_work_date         ,
+			 idproject_employee    ,
+			 ideor_employee        ,
+			 ssn                   ,
+			 payee                 ,
+			 ideor_loan_out_corp   
+	  FROM #tmpkeys_detail
 
       --
       -- Earnings
