@@ -584,24 +584,21 @@
 
 	<select id="isExternalUser" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT
-		    IIF((usr.Is_External_For_All_Clients = 1 OR usr.Client_Id IS NOT NULL), 1, 0) AS isExternalUser
+			IIF((ISNULL(usr.Is_External_For_All_Clients,0) = 1 OR usr.Client_Id IS NOT NULL), 1, 0) AS isExternalUser
 		FROM CapsPay.Sys_Security_User usr WITH (NOLOCK)
 		WHERE usr.Is_Deleted = 0
-		  	AND usr.Is_Active = 1
-		  	AND usr.Security_User_Id = #{securityUserId}
-		  	AND
-				(
-					usr.client_id = #{clientId}
-					OR #{clientId} IS NULL
-		   			OR usr.Is_External_For_All_Clients = 1
-				)
-		  	AND
-				(
-					usr.Project_Id = #{projectId}
-					OR usr.Project_Id IS NULL
-			    	OR #{projectId} IS NULL
-		   			OR usr.Is_External_For_All_Clients = 1
-				)
+		  AND usr.Is_Active = 1
+		  AND usr.Security_User_Id = #{securityUserId}
+		  AND
+			((usr.client_id = #{clientId}  or ISNULL(usr.client_id ,0)= 0)
+		   OR #{clientId} IS NULL
+		   OR ( usr.Is_External_For_All_Clients = 1  or isnull(usr.Is_External_For_All_Clients,0) = 0))
+		  AND
+			((usr.Project_Id = #{projectId}  or ISNULL(usr.Project_Id ,0)= 0)
+		   OR usr.Project_Id IS NULL
+		   OR #{projectId} IS NULL
+		   OR ( usr.Is_External_For_All_Clients = 1  or isnull(usr.Is_External_For_All_Clients,0) = 0))
+
 	</select>
 
 	<select id="getUserNameByUserId" parameterType="java.lang.Integer" resultType="java.lang.String">

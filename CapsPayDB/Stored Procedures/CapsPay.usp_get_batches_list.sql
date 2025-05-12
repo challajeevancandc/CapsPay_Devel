@@ -139,7 +139,8 @@ AS
 					  pb.Payroll_Input_Id AS payrollInputId,
                       pb.Report_Group_Id AS reportGroupId,
 					  isnull(Pb.Is_Pay_Sheet_Per_Timecard, '0') AS isPaySheetPerTimecard,
-					  inv.Invoice_Num as invoiceNum
+					  inv.Invoice_Num as invoiceNum,
+					  pb.Arrival_Method_Id as arrivalMethodId
 					  INTO #batches
       FROM            Capspay.Pa_Batch pb
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Pb.project_special_rule_id = Psr.project_special_rule_id

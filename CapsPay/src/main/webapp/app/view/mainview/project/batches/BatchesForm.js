@@ -218,6 +218,26 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				queryMode : 'local',
 				reference : 'payrollSourceCmb',
 				name : 'payrollSourceId'
+			}, {
+				xtype : 'combo',
+				selectOnFocus : true,
+				forceSelection : true,
+				fieldLabel : 'Arrival Method',
+				labelWidth : 90,
+				width : '30%',
+				maxWidth : 240,
+				margin : '0 0 0 10',
+				bind : {
+					store : '{arrivalMethodComboList}'
+				},
+				listConfig : {
+					minWidth : 210
+				},
+				valueField : 'arrivalMethodId',
+				displayField : 'arrivalMethod',
+				queryMode : 'local',
+				reference : 'arrivalMethodCmb',
+				name : 'arrivalMethodId'
 			}]
 		},
 		{

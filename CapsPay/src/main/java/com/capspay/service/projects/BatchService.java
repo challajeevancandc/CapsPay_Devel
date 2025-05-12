@@ -1,5 +1,6 @@
 package com.capspay.service.projects;
 
+import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
@@ -75,4 +76,6 @@ public interface BatchService {
 	Integer getIsTimecardsAvailable(Long batchId) throws Exception;
 
 	List<Map<String, Object>> getFilesUploadedToFMS(Long batchId) throws Exception;
+
+	List<ArrivalMethodDto> getArrivalMethodComboList()  throws Exception;
 }

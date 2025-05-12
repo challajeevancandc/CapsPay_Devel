@@ -113,6 +113,8 @@ public class BatchDto implements Serializable {
 	private Integer isPaySheetPerTimecard;
 	private Integer invoiceNum;
 
+	private Integer arrivalMethodId;
+
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -847,5 +849,13 @@ public class BatchDto implements Serializable {
 
 	public void setInvoiceNum(Integer invoiceNum) {
 		this.invoiceNum = invoiceNum;
+	}
+
+	public Integer getArrivalMethodId() {
+		return arrivalMethodId;
+	}
+
+	public void setArrivalMethodId(Integer arrivalMethodId) {
+		this.arrivalMethodId = arrivalMethodId;
 	}
 }
