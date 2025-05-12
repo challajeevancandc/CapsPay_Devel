@@ -69,6 +69,8 @@ AS
                                 proj.Project_Id = @P_Project_Id
                                 AND proj.Is_Deleted = 0
                                 AND cont.Contract_Id = clcont.Contract_Id
+								AND proj.Is_Active = 1
+                                AND cl.Is_Active = 1
                     )
                                 OR EXISTS
                     (
@@ -88,6 +90,8 @@ AS
                                 proj.Project_Id = @P_Project_Id
                                 AND projcont.Is_Deleted = 0
                                 AND cont.Contract_Id = projcont.Contract_Id
+								AND proj.Is_Active = 1
+                                AND cl.Is_Active = 1
                     )
                             );
             END;
