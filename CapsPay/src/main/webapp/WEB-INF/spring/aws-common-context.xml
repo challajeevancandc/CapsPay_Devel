@@ -9,7 +9,9 @@
 
 	<!-- AWS configuration -->
 	<bean id="basicCredentials"
-		class="com.amazonaws.auth.DefaultAWSCredentialsProviderChain" />
+		  class="com.amazonaws.auth.profile.ProfileCredentialsProvider" >
+		<constructor-arg name="profileName" value="Dev" />
+	</bean>
 
 	<bean id="ClientBuilder"
 		class="com.amazonaws.services.sqs.AmazonSQSClientBuilder"
