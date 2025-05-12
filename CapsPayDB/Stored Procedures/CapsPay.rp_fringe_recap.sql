@@ -693,8 +693,8 @@ AS
                 sheet.eor_employee_id,
                 sheet.ssn,
                 CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')),
-                sheet.eor_loan_out_corp_id
-				CASE WHEN @P_Aggregate_By!='CPJN' THEN NULL ELSE ISNULL(cliProd.client_prod_job_num_id, 0)END  AS idclient_prod_job_num
+                sheet.eor_loan_out_corp_id,
+				CASE WHEN @P_Aggregate_By!='CPJN' THEN NULL ELSE ISNULL(cliProd.client_prod_job_num_id, 0)END
 				)zz
       GROUP  BY
         idclient,
