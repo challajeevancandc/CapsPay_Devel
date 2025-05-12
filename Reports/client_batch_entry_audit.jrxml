@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="68"/>
+	<property name="ireport.x" value="59"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -211,7 +211,7 @@ $P{pIsGTN}
 	<field name="client_prod_job_num_id" class="java.lang.String"/>
 	<field name="Params" class="java.lang.String"/>
 	<field name="Check_Print_Date" class="java.util.Date"/>
-	<field name="Batch_Count" class="java.lang.Integer"/>
+	<field name="is_consolidatedinvoice" class="java.lang.Integer"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA["<b>" + $F{Client_Name} + "</br>" +
 "</b>"]]></variableExpression>
@@ -580,7 +580,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 				<staticText>
 					<reportElement uuid="dcc4f417-1546-48f5-b32e-4f2c957b91d8" key="staticText-37" mode="Opaque" x="165" y="13" width="65" height="13" backcolor="#FFFF99">
-						<printWhenExpression><![CDATA[($P{peor}== 3 && $F{Batch_Count}==1)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[($P{peor}== 3 && $F{is_consolidatedinvoice}==0)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
@@ -597,7 +597,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</staticText>
 				<textField pattern="" isBlankWhenNull="true">
 					<reportElement uuid="d02a05c1-059e-45ed-af37-eb1575ee9dbd" x="234" y="14" width="480" height="12">
-						<printWhenExpression><![CDATA[$P{peor}== 3 && $F{Batch_Count}==1]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$P{peor}== 3 && $F{is_consolidatedinvoice}==0]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
