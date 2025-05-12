@@ -2019,7 +2019,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 	public List<Map<String, Object>> getProjectDetailsByParams(Integer clientId, String searchString) throws Exception{
 		List<Map<String, Object>> projectDetails = new ArrayList<Map<String, Object>>();
-		projectDetails = projectDao.getProjectDetailsByParams(clientId,projectId,searchString);
+		projectDetails = projectDao.getProjectDetailsByParams(clientId, searchString);
 		return projectDetails;
 	}
 }
