@@ -132,9 +132,9 @@
                         payType.pay_type AS paymentTypeCode,
                         payType.description AS paymentTypeDescription
         FROM CapsPay.Pr_Pay_Type payType WITH (NOLOCK)
-        WHERE
-            (#{paymentType} IS NULL OR payType.Pay_Type like concat (#{paymentType},'%'))
-          AND (#{description} IS NULL OR payType.description like concat (#{description},'%'))
+        WHERE  payType.is_deleted=0
+          AND (#{paymentType} IS NULL OR payType.Pay_Type=#{paymentType})
+          AND (#{description} IS NULL OR payType.description=#{description})
         ORDER BY payType.pay_type;
     </select>
 
