@@ -238,7 +238,7 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					'' AS clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -255,6 +255,10 @@ BEGIN TRY
 						AND eor_address.Addr_Type = 'P'
 						AND eor_address.Effective_Date < GETDATE()
 						AND eor_address.Is_Deleted = 0
+				LEFT JOIN CapsPay.Eo_Eor_Employee_Client eo_emp_cl
+                     ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
+					   AND eo_emp_cl.client_id                   = @P_Client_Id
+                       AND  eo_emp_cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -365,7 +369,7 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					'' AS clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -382,6 +386,10 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+				LEFT JOIN CapsPay.Eo_Eor_Employee_Client eo_emp_cl
+                     ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
+					   AND eo_emp_cl.client_id                   = @P_Client_Id
+                       AND  eo_emp_cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1  
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -584,7 +592,7 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					'' AS clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -601,6 +609,10 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+				Left JOIN CapsPay.Eo_Eor_Employee_Client eo_emp_cl
+                     ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
+					   AND eo_emp_cl.client_id                   = @P_Client_Id
+                       AND  eo_emp_cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1 
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -842,7 +854,7 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					'' AS clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -859,6 +871,10 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+				Left JOIN CapsPay.Eo_Eor_Employee_Client eo_emp_cl
+                     ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
+					   AND eo_emp_cl.client_id                   = @P_Client_Id
+                       AND  eo_emp_cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1   
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -982,7 +998,7 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-						'' AS clientEmployeeAlternateID
+						eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -999,6 +1015,10 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+				LEFT JOIN CapsPay.Eo_Eor_Employee_Client eo_emp_cl
+                     ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
+					   AND eo_emp_cl.client_id                   = @P_Client_Id
+                       AND  eo_emp_cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -1111,7 +1131,7 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					'' AS clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -1128,6 +1148,10 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+				LEFT JOIN CapsPay.Eo_Eor_Employee_Client eo_emp_cl
+                     ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
+					   AND eo_emp_cl.client_id                   = @P_Client_Id
+                       AND  eo_emp_cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -1197,7 +1221,7 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					'' AS clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -1214,6 +1238,10 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+				LEFT JOIN CapsPay.Eo_Eor_Employee_Client eo_emp_cl
+                     ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
+					   AND eo_emp_cl.client_id                   = @P_Client_Id
+                       AND  eo_emp_cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -1324,7 +1352,7 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					'' AS clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -1341,6 +1369,10 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+				LEFT JOIN CapsPay.Eo_Eor_Employee_Client eo_emp_cl
+                     ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
+					   AND eo_emp_cl.client_id                   = @P_Client_Id
+                       AND  eo_emp_cl.Is_Deleted                     = 0
                LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -1451,7 +1483,7 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					'' AS clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -1470,6 +1502,10 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+				LEFT JOIN CapsPay.Eo_Eor_Employee_Client eo_emp_cl
+                     ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
+					   AND eo_emp_cl.client_id                   = @P_Client_Id
+                       AND  eo_emp_cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id

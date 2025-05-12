@@ -655,6 +655,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			txtEmployee1.hide();
 			txtEmployee.reset();
 		}
+		if(empSearch == 'clientEmployeeAlternateID' && (Helper.getClientId() == null || Helper.getClientId() == '' || Helper.getClientId() == undefined || Helper.getClientId() == 0)) {
+			Helper.showMessage('Info', "Please select a client on the header to search by Alternate ID.", null, Ext.MessageBox.INFO);
+			return false;
+		}
 	},
 
 	onEnterKeyPressed : function(field, e) {
@@ -682,6 +686,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			};
 			if (employeeSearchCombo.getRawValue().trim().length < 0) {
 				Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
+				return false;
+			}
+			if(searchType == 'clientEmployeeAlternateID' && (Helper.getClientId() == null || Helper.getClientId() == '' || Helper.getClientId() == undefined || Helper.getClientId() == 0)) {
+				Helper.showMessage('Info', "Please select a client on the header to search by Alternate ID.", null, Ext.MessageBox.INFO);
 				return false;
 			}
 			if (searchType == "SSN") {
