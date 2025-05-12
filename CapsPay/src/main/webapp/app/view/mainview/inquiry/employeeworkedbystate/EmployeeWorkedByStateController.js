@@ -225,7 +225,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			me.lookupReference('txtEmployee1').show();
 			me.lookupReference('txtEmployee').reset();
 			me.lookupReference('txtEmployee1').reset();
-		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'ETCEmployeeID') {
+		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'ETCEmployeeID' || empSearch == 'clientEmployeeAlternateID') {
 			me.lookupReference('txtSSN').hide();
 			me.lookupReference('txtEmployee').show();
 			me.lookupReference('txtEmployee1').hide();
@@ -338,7 +338,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 				Helper.showMessage('Invalid Search', "Search must be the last 4 digits of the SSN with or without a partial or whole Last name.", null, Ext.MessageBox.INFO);
 				return false;
 			}
-		} else if (searchType == "Phone" || searchType == "Corp" || searchType == "CorpFedId" || searchType == "ETCEmployeeID") {
+		} else if (searchType == "Phone" || searchType == "Corp" || searchType == "CorpFedId" || searchType == "ETCEmployeeID" || empSearch == 'clientEmployeeAlternateID') {
 			var param1Value = me.lookupReference('txtEmployee').getValue();
 			if ((param1Value == null || param1Value == "")) {
 				Helper.showMessage('Error', "You must enter an SSN.", null, Ext.MessageBox.ERROR);
@@ -415,7 +415,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						if (params.searchType == "SSN4LastName") {
 							eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
 							eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
-						} else if (params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == "ETCEmployeeID"|| params.searchType == "clientEmployeeAlternateID") {
+						} else if (params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == "ETCEmployeeID" || params.searchType == "clientEmployeeAlternateID") {
 							eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
 						} else {
 							eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
