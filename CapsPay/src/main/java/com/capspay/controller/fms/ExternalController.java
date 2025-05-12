@@ -197,6 +197,7 @@ import com.capspay.utils.ParamsEnum.GetOccupationListByClientParentId;
 import com.capspay.utils.ParamsEnum.ParentClientParams;
 import com.capspay.utils.ParamsEnum.GetContractUnionScheduleOccupationListByPrams;
 import com.capspay.utils.ParamsEnum.GetContractWorkLocationListByPrams;
+import com.capspay.utils.ParamsEnum.GetPaymentTypeList;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -6033,7 +6034,7 @@ public class ExternalController extends ErrorHandlingController {
                 responseParams.put("paymentTypes", responseList);
             }
         } catch (Exception e) {
-            commonDao.saveAPILog("getAllPaymentTypes", "Invalid Input Parameters", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            commonDao.saveAPILog("getAllPaymentTypes", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
             responseParams.put("isSuccess", 0);
             responseParams.put("message", e.getMessage() == null ? "No Payment Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
@@ -7276,6 +7277,53 @@ public class ExternalController extends ErrorHandlingController {
             commonDao.saveAPILog("getContractWorkLocations", "Exception", ExceptionUtils.getStackTrace(e), null);
             responseParams.put("isSuccess", 0);
             responseParams.put("message", e.getMessage() == null ? "No Contract Work Locations found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return responseParams;
+    }
+
+
+    @PostMapping(value = "/externalController/getPaymentTypeList", headers = "Accept=application/json")
+    public Map<String, Object> getPaymentTypeList(@RequestBody Map<String, Object> requestParams) {
+         logger.info("getPaymentTypeList started" + requestParams);
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            GetPaymentTypeList[] validParams = GetPaymentTypeList.values();
+            validateInputParams(requestParams, validParams);
+            String source = null,searchString=null;
+            Integer updateUser = null;
+            try {
+                searchString = CommonUtil.handleNull(requestParams.get(GetPaymentTypeList.searchString.toString()),String.class);
+                source = requestParams.get(GetPaymentTypeList.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(GetPaymentTypeList.userId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+
+            //get All payment types
+            List<Map<String, Object>> responseList = paymentTypeService.getPaymentTypesList(searchString);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Payment Types found");
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Payment Types retrieved successfully");
+                responseParams.put("paymentTypes", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getAllPaymentTypes", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "No Payment Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return responseParams;
     }

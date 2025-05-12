@@ -137,5 +137,15 @@
           AND (#{description} IS NULL OR payType.description=#{description})
         ORDER BY payType.pay_type;
     </select>
+
+    <select id="getPaymentTypesList" parameterType="java.util.Map" resultType="java.util.Map">
+        SELECT distinct payType.pay_type_id AS paymentTypeId,
+                        payType.pay_type AS paymentTypeCode,
+                        payType.description AS paymentTypeDescription
+        FROM CapsPay.Pr_Pay_Type payType WITH (NOLOCK)
+        WHERE  payType.is_deleted=0
+          AND (#{searchstring} IS NULL OR payType.Pay_Type LIKE  #{searchstring} + '%' OR payType.description LIKE  #{searchstring} + '%')
+        ORDER BY payType.pay_type;
+    </select>
 </mapper>
 
