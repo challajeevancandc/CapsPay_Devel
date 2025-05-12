@@ -519,7 +519,7 @@ AS
                 sheet.ssn,
                 CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')),
                 sheet.eor_loan_out_corp_id
-              UNION ALL
+              UNION
               --Expenses
               SELECT     cli.client_id AS idclient,
                          inv.invoice_id AS idInvoice,
@@ -608,12 +608,12 @@ AS
                 sheet.ssn,
                 CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')),
                 sheet.eor_loan_out_corp_id
-              UNION ALL
+              UNION 
               --Other Pay
               SELECT     cli.client_id AS idclient,
                          inv.invoice_id AS idInvoice,
                          batch.batch_id AS idbatch,
-                         '' AS idclient_prod_job_num,
+						 CASE WHEN @P_Aggregate_By!='CPJN' THEN NULL ELSE ISNULL(cliProd.client_prod_job_num_id, 0)END  AS idclient_prod_job_num,
                          tcHed.timecard_header_id AS idtimecard_header,
                          tcHed.union_local_id AS idunionlocal,
                          MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, other.other_pay_date)) AS min_work_date,
@@ -693,7 +693,9 @@ AS
                 sheet.eor_employee_id,
                 sheet.ssn,
                 CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')),
-                sheet.eor_loan_out_corp_id)zz
+                sheet.eor_loan_out_corp_id,
+				CASE WHEN @P_Aggregate_By!='CPJN' THEN NULL ELSE ISNULL(cliProd.client_prod_job_num_id, 0)END
+				)zz
       GROUP  BY
         idclient,
         idinvoice,
@@ -707,7 +709,7 @@ AS
         ssn,
         payee,
         ideor_loan_out_corp
-      UNION ALL
+      UNION
       --fee only batches
       SELECT     DISTINCT clc.client_id AS idclient,
                  inv.invoice_id AS idInvoice,
