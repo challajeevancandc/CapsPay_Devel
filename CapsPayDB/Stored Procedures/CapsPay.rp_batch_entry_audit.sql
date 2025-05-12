@@ -48,14 +48,25 @@ AS
 
       -- Changes made as per Ticket# 1834
       SET @V_Batch_Count = (SELECT     isnull(COUNT(DISTINCT pb.batch_id), 0)
-                            FROM       Capspay.Pa_Batch pb
+                            FROM     Capspay.Pa_Batch pb
                             INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
                                                                  AND inv.is_deleted = 0
                             INNER JOIN Capspay.Pr_Invoice_Group invg ON invg.invoice_group_id = inv.invoice_group_id
                                                                         AND invg.is_deleted = 0
-                            WHERE pb.Is_Deleted = 0 AND inv.invoice_group_id = isnull(@P_Invoice_Group_Id_From, 0));
+                            INNER JOIN   Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id AND proj.Is_Deleted = 0
+                            INNER JOIN   Capspay.Cl_Client cl ON Proj.client_id = Cl.client_id AND cl.Is_Deleted = 0
 
-				--	select 		@V_Batch_Count
+                            where  pb.is_deleted =0 
+                                    and  (@P_Batch_Id_From IS NULL
+                                    OR (Pb.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To))
+                                    AND (@P_Invoice_Group_Id_From IS NULL
+                                    OR (invg.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To))
+                                    AND (@P_Invoice_Num_From IS NULL
+                                    OR (inv.invoice_num BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To))
+                                    AND (@P_Invoice_Date_From IS NULL
+                                    OR (invg.pay_date >= @P_Invoice_Date_From AND invg.pay_date <= @P_Invoice_Date_To)
+									)
+									)
 
       IF @P_Aggregate_By IS NULL
         SET @P_Aggregate_By = (CASE
