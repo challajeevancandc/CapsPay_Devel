@@ -8,7 +8,6 @@ import com.capspay.model.projects.PayrollInput;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardImportService;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -26,7 +25,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
         this.payrollInputDao = payrollInputDao;
     }
 
-    @Async
     @Override
     public HourTimecardDto saveHourTimecard(String message) throws Exception {
         ImportTimecardDto importTimecardDto = objectMapper.readValue(message, ImportTimecardDto.class);
