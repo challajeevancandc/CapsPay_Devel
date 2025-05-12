@@ -3211,12 +3211,12 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setPayrollInputType("SaveTimecard");
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(0);
-            if (!SourceUtil.checkSource(timecardCreationDto.getSource())) {
-                throw new Exception("Given source is not valid");
 
-            }
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
             timecardCreationDto.setPayrollInputId(payrollInput.getPayrollInputId());
+            if(true){
+                return responses;
+            }
 
             responses = crewTimecardService.saveOrUpdateCrewTimecardFromPayrollInput(timecardCreationDto, 0);
 
@@ -6742,7 +6742,7 @@ public class ExternalController extends ErrorHandlingController {
             if (userService.isExternalUser(userId, null, null) != 0) {
                 throw new Exception("Invalid User");
             }
-            List<Map<String, Object>> responses = projectService.getProjectDetailsByParams(clientId, projectId, searchString);
+            List<Map<String, Object>> responses = projectService.getProjectDetailsByParams(clientId, searchString);
 
             if (responses == null || responses.isEmpty()) {
                 responseParams.put("isSuccess", 0);
