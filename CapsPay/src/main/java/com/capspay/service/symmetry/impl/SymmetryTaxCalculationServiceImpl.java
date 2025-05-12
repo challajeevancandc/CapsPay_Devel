@@ -499,7 +499,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (gtnData.getHasFutaTaxes() == 1 && (gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0) && gtnData.getHasStateWithFutaCreditReduction() == 1) {
 					// Process FUTA -SUP Tax
 					adjustForFUTACreditReduction(gtnData, calculatedTaxes);
-					//adjustForFUTABCRCreditReduction(gtnData, calculatedTaxes);
+					adjustForFUTABCRCreditReduction(gtnData, calculatedTaxes);
 				}
 
 			} catch (Exception e) {
