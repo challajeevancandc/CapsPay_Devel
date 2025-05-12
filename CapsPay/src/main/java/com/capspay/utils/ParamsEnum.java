@@ -154,7 +154,7 @@ public enum ParamsEnum {
 	}
 
 	public enum GetProjectDetailsByParams {
-		clientId, projectId,searchString, userId, source;
+		clientId, searchString, userId, source;
 	}
 
 	public enum GetEmployeeDataByParams {
@@ -188,5 +188,13 @@ public enum ParamsEnum {
 
 	public enum GetContractUnionScheduleOccupationListByPrams{
 		occupationCode, projectId, userId, source;
+	}
+
+	public enum GetContractWorkLocationListByPrams{
+		clientParentId, clientId, searchString,userId, source;
+	}
+
+	public enum GetPaymentTypeList{
+		searchString, userId, source;
 	}
 }

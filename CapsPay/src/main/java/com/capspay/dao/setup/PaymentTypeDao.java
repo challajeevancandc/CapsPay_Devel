@@ -17,4 +17,6 @@ public interface PaymentTypeDao {
 	Integer isPaymentTypeInUse(Integer payTypeId);
 
 	List<Map<String,Object>> getPaymentTypes(String paymentType,String description) throws Exception;
+
+    List<Map<String, Object>> getPaymentTypesList(String searchstring);
 }

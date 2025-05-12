@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 			txtEmployee.reset();
 			txtEmployee1.reset();
 			me.onFocusAfterEmpSearch(txtEmployee);
-		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'AlternateEmployeeID') {
+		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'ETCEmployeeID' || empSearch == 'clientEmployeeAlternateID') {
 			txtSSN.hide();
 			txtEmployee.show();
 			txtEmployee1.hide();
@@ -198,9 +198,13 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 			} else {
 				me.parentViewController.getExternalEorEmployee(ssn, me.getView());
 			}
-		} else if (searchType == "AlternateEmployeeID") {
+		} else if (searchType == "ETCEmployeeID") {
 			var alternateEmployeeID = me.lookupReference('txtEmployee').getValue();
 			params.searchBy = alternateEmployeeID;
+			me.getEorEmployeeList(params);
+		} else if (searchType == "clientEmployeeAlternateID") {
+			var clientEmployeeAlternateID = me.lookupReference('txtEmployee').getValue();
+			params.searchBy = clientEmployeeAlternateID;
 			me.getEorEmployeeList(params);
 		} else if (searchType == "SSN4LastName") {
 			var ssn = me.lookupReference('txtEmployee').getValue();
@@ -253,7 +257,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 				if (employeeSearchStore.getCount() == 0) {
 					if (searchType == "SSN") {
 						Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtSSN.getValue() + '.', null, Ext.MessageBox.ERROR);
-					} else if (searchType == "AlternateEmployeeID") {
+					} else if (searchType == "ETCEmployeeID") {
 						Helper.showMessage('No Employee', 'No Employee with this Alternate Employee ID ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "SSN4LastName") {
 						Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtEmployee.getValue() + ' and Last Name with ' + txtEmployee1.getValue() + '.', null, Ext.MessageBox.ERROR);

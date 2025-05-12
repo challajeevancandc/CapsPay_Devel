@@ -14,4 +14,6 @@ public interface PaymentTypeService {
 	PaymentTypeDto saveOrUpdatePaymentType(PaymentTypeDto paymentTypeDto) throws Exception;
 
 	List<Map<String,Object>> getPaymentTypes(String paymentType,String description) throws Exception;
+
+	List<Map<String, Object>> getPaymentTypesList(String searchstring) throws Exception;
 }

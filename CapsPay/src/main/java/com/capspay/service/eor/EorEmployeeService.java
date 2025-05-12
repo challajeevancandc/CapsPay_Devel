@@ -25,7 +25,7 @@ public interface EorEmployeeService {
 	List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId,
 			String searchType, String searchBy, Integer page,
 			Integer startIndex, Integer pageSize, String sortColumn,
-			String sortDirection) throws Exception;
+			String sortDirection,Integer clientId) throws Exception;
 
 	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN) throws Exception;
 	
@@ -81,7 +81,7 @@ public interface EorEmployeeService {
 	
 	EorEmployeeI9Dto getEmployeeI9List(Integer eorEmployeeId) throws Exception;
 
-	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId);
+	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId, Integer alternateEmployeeId, int clientId);
 	
 	List<EorEmployeeHeadTaxOptOutDto> getEorEmployeeHeadTaxOptOutList(Integer eorEmployeeId) throws Exception;
 	

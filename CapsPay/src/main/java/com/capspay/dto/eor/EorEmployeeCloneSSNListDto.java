@@ -9,6 +9,10 @@ public class EorEmployeeCloneSSNListDto implements Serializable {
 
 	private String sscn;
 	private Integer isMatch;
+
+	private Integer clientId;
+
+
 	private List<EorEmployeeSearchDto> eorEmployeeSearchDto;
 
 
@@ -34,6 +38,13 @@ public class EorEmployeeCloneSSNListDto implements Serializable {
 
 	public void setEorEmployeeSearchDto(List<EorEmployeeSearchDto> eorEmployeeSearchDto) {
 		this.eorEmployeeSearchDto = eorEmployeeSearchDto;
+	}
+	public Integer getClientId() {
+		return clientId;
+	}
+
+	public void setClientId(Integer clientId) {
+		this.clientId = clientId;
 	}
 
 }

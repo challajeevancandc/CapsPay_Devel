@@ -20,7 +20,7 @@ public interface EorEmployeeDao {
 			
 	List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId,
 			String searchType, String searchBy, Integer startIndex,
-			Integer pageSize, String sortParams, Integer isClone);
+			Integer pageSize, String sortParams, Integer isClone,Integer clientId);
 	
 	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSCN);
 	
@@ -118,7 +118,7 @@ public interface EorEmployeeDao {
 	
 	EorEmployeeI9Dto getI9DocumentsLIst(Integer eorEmployeeId);
 
-	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId);
+	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId, Integer alternateEmployeeId, int clientId);
 	
 	void updateClientEmployee(ClientEmployee clientEmployee);
 	

@@ -132,21 +132,11 @@ public class TimecardDaoImpl implements TimecardDao {
 		return tcList;
 	}
 
-	@Override
-	public TimecardHeaderDetailsDto getBatchTotals(Long batchId) {
-		logger.info("TimecardDaoImpl -> getBatchTotals");
-		return sessionTemplate.selectOne("timecardSqlMap.getBatchTotals", batchId);
-	}
 
-	@Override
-	public TimecardHeaderDetailsDto getTimecardFlagsAndErrorCount(Long batchId) {
-		logger.info("TimecardDaoImpl -> getTimecardFlagsAndErrorCount");
-		return sessionTemplate.selectOne("timecardSqlMap.getTimecardFlagsAndErrorCount", batchId);
-	}
 
 	@Override
 	public TimecardHeaderDetailsDto getTimecardStatus(Long batchId, Integer isClientUser) {
-		logger.info("TimecardDaoImpl -> getTimecardStatus");
+		logger.info("TimecardDaoImpl -> getTimecardStatus batchId : "+batchId);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("isClientUser ", isClientUser);

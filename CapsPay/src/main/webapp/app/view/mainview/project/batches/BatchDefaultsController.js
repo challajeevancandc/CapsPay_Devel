@@ -97,7 +97,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         // pass parent controller to pop up window
         payTypeSearchViewController.batchDefaultsController = me;
         payTypeSearchViewController.isEnableFringes = me.isEnableFringes;
-        var payTypeSearchValue = me.lookupReference('payTypeTxtField'.concat(fieldRef)).getValue().trim();
+        var payTypeSearchValue = "";
+        if(me.payTypeInformation == undefined || me.payTypeInformation == null || me.payTypeInformation == ""){
+            payTypeSearchValue = me.payTypes[0];
+        }else{
+            payTypeSearchValue = me.payTypeInformation.payType;
+        }
         if (payTypeSearchValue != "") {
             payTypeSearchViewController.lookupReference('payTypeTextField').setValue(payTypeSearchValue);
             var payTypeSearchStore = payTypeSearchViewController.getStore('payTypeSearchList');

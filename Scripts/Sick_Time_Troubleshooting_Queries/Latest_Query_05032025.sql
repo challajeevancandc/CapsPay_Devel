@@ -387,5 +387,7 @@ WHERE
        (
 	   ((sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken)-((t.accruedHours+t.pyc)-t.takenHours)<=0.1
 	   and
-       ((sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken)-((t.accruedHours+t.pyc)-t.takenHours)>=-0.1)
+       ((sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken)-((t.accruedHours+t.pyc)-t.takenHours)>=-0.1
+	   and ((sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)-sp.Total_Sick_Time_Taken)-((t.accruedHours+t.pyc)-t.takenHours)<>0.00
+	   )
 		ORDER BY diff DESC

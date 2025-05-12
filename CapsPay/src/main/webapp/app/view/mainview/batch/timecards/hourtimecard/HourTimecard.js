@@ -133,6 +133,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					width : 100,
 					name : 'ssn',
 					reference : 'ssnField'
+				},{
+					xtype : 'displayfield',
+					fieldLabel : 'Alternate ID',
+					width : 100,
+					name : 'clientEmployeeAlternateID',
+					reference : 'clientEmployeeAlternateIDField'
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Last Name',
@@ -1273,7 +1279,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				hidden : true,
 				text : 'Tax Override',
 				handler : 'onTaxOverrideBtnClick'
-			}, '->', {
+			}, '->',
+				{
+					xtype : 'customnumberfield',
+					fieldLabel : 'Estimated Gross',
+					labelWidth:100,
+					width: 185,
+					name : 'estimatedGross',
+					reference : 'estimatedGrossField',
+				},
+				{
 				xtype : 'button',
                 iconCls: 'hourAddsmall',
                 hidden : true,

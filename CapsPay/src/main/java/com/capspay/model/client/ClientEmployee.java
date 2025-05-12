@@ -74,6 +74,9 @@ public class ClientEmployee implements Serializable {
 	@Column(name = "Is_Draft")
 	private Integer isCEDraft;
 
+	@Column(name = "Client_Employee_Alternate_Id")
+	private Integer clientEmployeeAlternateId;
+
 	public Integer getClientEmployeeId() {
 		return clientEmployeeId;
 	}
@@ -208,5 +211,13 @@ public class ClientEmployee implements Serializable {
 
 	public void setIsCEDraft(Integer isCEDraft) {
 		this.isCEDraft = isCEDraft;
+	}
+
+	public Integer getClientEmployeeAlternateId() {
+		return clientEmployeeAlternateId;
+	}
+
+	public void setClientEmployeeAlternateId(Integer clientEmployeeAlternateId) {
+		this.clientEmployeeAlternateId = clientEmployeeAlternateId;
 	}
 }

@@ -82,4 +82,6 @@ public interface BatchService {
 	List<BatchDto> getBatchDefaultSetting(Integer projectId) throws Exception;
 
 	List<Map<String, Object>> getOfficeId(Integer clientId, String email) throws Exception;
+
+	void saveFileErrorsAndWarnings(BatchDto batchDto) throws Exception;
 }

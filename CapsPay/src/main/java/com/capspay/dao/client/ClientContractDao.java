@@ -21,4 +21,6 @@ public interface ClientContractDao {
 
 	void deleteclientContracts(List<ClientContractDto> clientContractDto);
 
+	List<String> getContractWorkLocatList(Integer clientParentId,Integer clientId,String searchString);
+
 }

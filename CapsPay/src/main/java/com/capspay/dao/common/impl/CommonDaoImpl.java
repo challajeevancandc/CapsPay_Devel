@@ -2,6 +2,7 @@ package com.capspay.dao.common.impl;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
+import com.capspay.dto.common.ImportErrorsDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.InvoiceNumberSageExportDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
@@ -294,5 +295,23 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		fileVO=sessionTemplate.selectList("projectSqlMap.getDeleteProjectFMSOrgDetails");
 		return fileVO;
 
+	}
+
+	@Override
+	public List<ImportErrorsDto> getImportErrorsList(Long sourceId, String sourceType, String severity){
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("sourceId", sourceId);
+		params.put("sourceType", sourceType);
+		params.put("severity", severity);
+		List<ImportErrorsDto> importErrorsList = sessionTemplate.selectList("batchSqlMap.getImportErrorsList", params);
+		return importErrorsList;
+	}
+
+
+	@Override
+	public ImportErrors saveOrUpdateImportErrors(ImportErrors importErrors) {
+		logger.info("CommonDaoImpl -> saveOrUpdateImportErrors");
+		importErrors = entityManager.merge(importErrors);
+		return importErrors;
 	}
 }

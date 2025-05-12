@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="59"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -211,7 +211,7 @@ $P{pIsGTN}
 	<field name="client_prod_job_num_id" class="java.lang.String"/>
 	<field name="Params" class="java.lang.String"/>
 	<field name="Check_Print_Date" class="java.util.Date"/>
-	<field name="Batch_Count" class="java.lang.Integer"/>
+	<field name="is_consolidatedinvoice" class="java.lang.Integer"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA["<b>" + $F{Client_Name} + "</br>" +
 "</b>"]]></variableExpression>
@@ -497,32 +497,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</textElement>
 					<text><![CDATA[Batch:]]></text>
 				</staticText>
-				<staticText>
-					<reportElement uuid="74ccaa7d-a8f0-4fa4-945b-96c1d06a3b49" key="staticText-37" mode="Opaque" x="3" y="0" width="50" height="13" backcolor="#FFFF99">
-						<printWhenExpression><![CDATA[$P{pAggregateBy}.compareTo("Timecard") == 0]]></printWhenExpression>
-					</reportElement>
-					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-						<pen lineWidth="0.25" lineColor="#999900"/>
-						<topPen lineWidth="0.25" lineColor="#999900"/>
-						<leftPen lineWidth="0.25" lineColor="#999900"/>
-						<bottomPen lineWidth="0.25" lineColor="#999900"/>
-						<rightPen lineWidth="0.25" lineColor="#999900"/>
-					</box>
-					<textElement verticalAlignment="Middle">
-						<font fontName="Arial" size="7"/>
-						<paragraph rightIndent="2"/>
-					</textElement>
-					<text><![CDATA[Client Prod:]]></text>
-				</staticText>
-				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-					<reportElement uuid="666d6c97-46ab-4cfa-990a-d2fe6b74e076" mode="Opaque" x="57" y="1" width="108" height="12" backcolor="#FFFF99">
-						<printWhenExpression><![CDATA[$P{pAggregateBy}.compareTo("Timecard") == 0]]></printWhenExpression>
-					</reportElement>
-					<textElement verticalAlignment="Middle">
-						<font fontName="Arial" size="7"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{prod_job_num} + " : " + $F{prod_job_desc}]]></textFieldExpression>
-				</textField>
 			</band>
 			<band height="27">
 				<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ?     ($F{invoice_num} == null || $F{invoice_num}.compareTo("") == 0) ? new Boolean(false) : new Boolean(true)     :     new Boolean(false)]]></printWhenExpression>
@@ -606,7 +580,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 				<staticText>
 					<reportElement uuid="dcc4f417-1546-48f5-b32e-4f2c957b91d8" key="staticText-37" mode="Opaque" x="165" y="13" width="65" height="13" backcolor="#FFFF99">
-						<printWhenExpression><![CDATA[($P{peor}== 3 && $F{Batch_Count}==1)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[($P{peor}== 3 && $F{is_consolidatedinvoice}==0)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
@@ -623,7 +597,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</staticText>
 				<textField pattern="" isBlankWhenNull="true">
 					<reportElement uuid="d02a05c1-059e-45ed-af37-eb1575ee9dbd" x="234" y="14" width="480" height="12">
-						<printWhenExpression><![CDATA[$P{peor}== 3 && $F{Batch_Count}==1]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$P{peor}== 3 && $F{is_consolidatedinvoice}==0]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
@@ -1441,7 +1415,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<bottomPen lineWidth="0.0" lineColor="#000000"/>
 					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 				</box>
-				<textElement verticalAlignment="Top">
+				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false" pdfFontName="Helvetica"/>
 					<paragraph leftIndent="2"/>
 				</textElement>
@@ -1540,7 +1514,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<bottomPen lineWidth="0.0" lineColor="#000000"/>
 					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 				</box>
-				<textElement verticalAlignment="Top">
+				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false" pdfFontName="Helvetica"/>
 					<paragraph leftIndent="2"/>
 				</textElement>
@@ -1564,7 +1538,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<bottomPen lineWidth="0.0" lineColor="#000000"/>
 					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 				</box>
-				<textElement verticalAlignment="Top">
+				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false" pdfFontName="Helvetica"/>
 					<paragraph leftIndent="2"/>
 				</textElement>

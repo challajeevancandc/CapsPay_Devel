@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(MAX),
+CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit]  @P_Client_Id              VARCHAR(MAX),
                                                   @P_Project_Id             VARCHAR(MAX),
                                                   @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
                                                   @P_Invoice_Group_Id_From  BIGINT,
@@ -19,10 +19,10 @@ CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARC
                                                   @P_User_Id                INT,
                                                   @P_Report_Id              TINYINT,--1 - Batch Entry Audit, 2 - Features, 3 - BMP
                                                   @P_Is_Gtn_Process         BIT,
-												  @P_Is_Gtn					BIT,
-												  @P_ReportId				INT
+                                                  @P_Is_Gtn   BIT,
+                                                  @P_ReportId   INT
 AS
-		BEGIN
+      BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -40,14 +40,14 @@ AS
       IF @P_Report_Id IS NULL
         SET @P_Report_Id = 1
 
-	
-		
+               
+                              
       IF OBJECT_ID('tempdb..#tmp_cba') IS NOT NULL
-        SET @Report_name = (SELECT *	
+        SET @Report_name = (SELECT *     
                             FROM   #tmp_cba);
 
       -- Changes made as per Ticket# 1834
-      SET @V_Batch_Count = (SELECT     isnull(COUNT(DISTINCT pb.batch_id), 0)
+     SET @V_Batch_Count = (SELECT     isnull(COUNT(DISTINCT pb.batch_id), 0)
                             FROM       Capspay.Pa_Batch pb
                             INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
                                                                  AND inv.is_deleted = 0
@@ -55,9 +55,7 @@ AS
                                                                         AND invg.is_deleted = 0
                             WHERE pb.Is_Deleted = 0 AND inv.invoice_group_id = isnull(@P_Invoice_Group_Id_From, 0));
 
-				--	select 		@V_Batch_Count
-
-      IF @P_Aggregate_By IS NULL
+        IF @P_Aggregate_By IS NULL
         SET @P_Aggregate_By = (CASE
                                  WHEN @V_Batch_Count > 1 THEN
                                    'Invoice'
@@ -225,7 +223,7 @@ AS
            is_hide_rate           TINYINT DEFAULT 0,
            vac_hol_paid           DECIMAL(31, 2) DEFAULT 0,
            holiday_accrued        DECIMAL(35, 2) DEFAULT '0.00' NOT NULL,
-		   isinfoonly             BIT,
+                                 isinfoonly             BIT,
            paytypecode            varchar(300),
            is_billable_deduction  INT DEFAULT '0' NOT NULL,
            hour_units             DECIMAL(31, 2) DEFAULT 0,
@@ -285,7 +283,7 @@ AS
            is_hide_rate           TINYINT,
            vac_hol_paid           DECIMAL(31, 2) DEFAULT NULL,
            holiday_accrued        DECIMAL(35, 2) DEFAULT '0.00' NOT NULL,
-		   isinfoonly             BIT,
+                                 isinfoonly             BIT,
            paytypecode            varchar(300),
            is_billable_deduction  INT DEFAULT '0' NOT NULL,
            hour_units             DECIMAL(31, 2) DEFAULT NULL,
@@ -332,9 +330,9 @@ AS
            client_prod_job_num_id VARCHAR(15)
         )
 
-		 SET @Sql
-		 = N'INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '''
-		   + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ''' UNION ALL Select ''') + '''';
+                              SET @Sql
+                              = N'INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '''
+                                 + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ''' UNION ALL Select ''') + '''';
 
       EXEC sp_executesql
         @Sql
@@ -403,8 +401,8 @@ AS
                                 CAST(Tch.timecard_header_id AS VARCHAR)
                             END AS Aggregate_by,
                             tc_type.timecard_type
-					
-							
+                                                                           
+                                                                                                         
             FROM            Capspay.Pr_Invoice_Group ig
             INNER JOIN      Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                       AND inv.is_deleted = 0
@@ -612,7 +610,7 @@ AS
             INNER JOIN      Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id AND proj.is_deleted = 0
             INNER JOIN      Capspay.Cl_Client cl ON Proj.client_id = Cl.client_id AND cl.is_deleted = 0
             INNER JOIN      Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
-											AND proj_emp.is_deleted = 0
+                                                                                                                                                                     AND proj_emp.is_deleted = 0
             INNER JOIN      Capspay.Em_Employee cl_emp ON Proj_emp.employee_id = Cl_emp.employee_id  AND cl_emp.is_deleted = 0
             LEFT JOIN       Capspay.Ps_Pay_Sheet ps ON Tch.pay_sheet_id = Ps.pay_sheet_id
                                                        AND Ps.is_deleted = 0
@@ -651,7 +649,7 @@ AS
                             AND Pb.is_deleted = 0
         END
 
-      --	update is_DD if DD payment exists
+      --      update is_DD if DD payment exists
       UPDATE #beakeys
       SET    is_dd = 1,
              is_paper_less = ps.is_paper_less
@@ -661,28 +659,28 @@ AS
                                                  AND Pp.payment_type = 'D'
                                                  AND Pp.is_deleted = 0;
 
-		IF OBJECT_ID('tempdb..#fedemployeelist') IS NOT NULL
-		DROP TABLE #fedemployeelist;
+                              IF OBJECT_ID('tempdb..#fedemployeelist') IS NOT NULL
+                              DROP TABLE #fedemployeelist;
 
-		SELECT DISTINCT #beakeys.eor_employee_id,#beakeys.as_of_date, fed.Eor_Employee_W4_Fed_Id,fed.Effective_Date,fed.is_latest,fed.is_current_w4_federal
-			INTO #fedemployeelist
-		FROM #beakeys
-		INNER JOIN CapsPay.eo_eor_employee_w4_fed fed ON #beakeys.eor_employee_id = fed.eor_employee_id and fed.is_deleted=0
+                              SELECT DISTINCT #beakeys.eor_employee_id,#beakeys.as_of_date, fed.Eor_Employee_W4_Fed_Id,fed.Effective_Date,fed.is_latest,fed.is_current_w4_federal
+                                             INTO #fedemployeelist
+                              FROM #beakeys
+                              INNER JOIN CapsPay.eo_eor_employee_w4_fed fed ON #beakeys.eor_employee_id = fed.eor_employee_id and fed.is_deleted=0
 
-		create index ix_#fedemployeelist on #fedemployeelist(eor_employee_id) include(as_of_date,Eor_Employee_W4_Fed_Id,Effective_Date,is_latest,is_current_w4_federal);
-		IF OBJECT_ID('tempdb..#emp_fed_id') IS NOT NULL
-		DROP TABLE #emp_fed_id
+                              create index ix_#fedemployeelist on #fedemployeelist(eor_employee_id) include(as_of_date,Eor_Employee_W4_Fed_Id,Effective_Date,is_latest,is_current_w4_federal);
+                              IF OBJECT_ID('tempdb..#emp_fed_id') IS NOT NULL
+                              DROP TABLE #emp_fed_id
 
-		CREATE TABLE #emp_fed_id
-		(Eor_Employee_W4_Fed_Id BIGINT,
-		 Eor_Employee_Id BIGINT,
-		 Effective_DATE DATE);
+                              CREATE TABLE #emp_fed_id
+                              (Eor_Employee_W4_Fed_Id BIGINT,
+                              Eor_Employee_Id BIGINT,
+                              Effective_DATE DATE);
 
-			;WITH eor_employee_w4_fed
+                                             ;WITH eor_employee_w4_fed
                      AS (SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
-					     FROM #fedemployeelist fed
-						 JOIN (
-						 SELECT     
+                                                                                FROM #fedemployeelist fed
+                                                                                          JOIN (
+                                                                                          SELECT     
                                               iemp_w4_fed.eor_employee_id,
                                               MAX(iemp_w4_fed.effective_date) AS effective_date
                          FROM       #fedemployeelist iemp_w4_fed
@@ -694,12 +692,12 @@ AS
                                                            AND ifed.is_current_w4_federal = 1)
                          GROUP BY
                            iemp_w4_fed.eor_employee_id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.Effective_Date = fed.Effective_Date
-						   WHERE fed.Is_Current_W4_Federal=0
+                                                                                             WHERE fed.Is_Current_W4_Federal=0
                          UNION all
                          SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
-					     FROM #fedemployeelist fed
-						 JOIN (
-						 SELECT     
+                                                                                FROM #fedemployeelist fed
+                                                                                          JOIN (
+                                                                                          SELECT     
                                               iemp_w4_fed.eor_employee_id,
                                               MAX(iemp_w4_fed.effective_date) AS effective_date
                          FROM       #fedemployeelist iemp_w4_fed
@@ -709,12 +707,12 @@ AS
                                     AND iemp_w4_fed.is_latest = 1
                          GROUP BY
                            iemp_w4_fed.eor_employee_id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.Effective_Date = fed.Effective_Date
-						   WHERE fed.Is_Current_W4_Federal=0
+                                                                                             WHERE fed.Is_Current_W4_Federal=0
                          UNION all
                          SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
-					     FROM #fedemployeelist fed
-						 JOIN (
-						 SELECT     
+                                                                                FROM #fedemployeelist fed
+                                                                                          JOIN (
+                                                                                          SELECT     
                                               iemp_w4_fed.eor_employee_id,
                                               MAX(iemp_w4_fed.effective_date) AS effective_date
                          FROM       #fedemployeelist iemp_w4_fed
@@ -724,12 +722,12 @@ AS
                                     AND iemp_w4_fed.is_latest = 1
                          GROUP BY
                            iemp_w4_fed.eor_employee_id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.Effective_Date = fed.Effective_Date
-						   WHERE fed.Is_Current_W4_Federal=1
+                                                                                             WHERE fed.Is_Current_W4_Federal=1
                          UNION all
                          SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
-					     FROM #fedemployeelist fed
-						 JOIN (
-						 SELECT     
+                                                                                FROM #fedemployeelist fed
+                                                                                          JOIN (
+                                                                                          SELECT     
                                               iemp_w4_fed.eor_employee_id,
                                               MAX(iemp_w4_fed.effective_date) AS effective_date
                          FROM       #fedemployeelist iemp_w4_fed
@@ -741,10 +739,10 @@ AS
                                                            AND ifed.is_current_w4_federal = 1)
                          GROUP BY
                            iemp_w4_fed.eor_employee_id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.Effective_Date = fed.Effective_Date
-						   WHERE fed.Is_Current_W4_Federal=0
-						   )
+                                                                                             WHERE fed.Is_Current_W4_Federal=0
+                                                                                             )
                 Insert Into #emp_fed_id
-				SELECT distinct eor_employee_w4_fed.Eor_Employee_W4_Fed_Id,
+                                                            SELECT distinct eor_employee_w4_fed.Eor_Employee_W4_Fed_Id,
                                 eor_employee_w4_fed.eor_employee_id,
                                 eor_employee_w4_fed.Effective_Date
                 FROM   eor_employee_w4_fed;
@@ -1253,11 +1251,11 @@ AS
       GROUP  BY
         tcg.timecard_header_id
 
-		DROP TABLE IF EXISTS #beaermamt
-		-------401k_amount---------
-		SELECT     #beakeys.timecard_header_id,
-				 fl.Is_Info_Only,
-				 CONCAT(fl.Pay_Type_Code,' : ' ,SUM(tcf.Fringe_Amount))AS Pay_Type_Code
+                              DROP TABLE IF EXISTS #beaermamt
+                              -------401k_amount---------
+                              SELECT     #beakeys.timecard_header_id,
+                                                            fl.Is_Info_Only,
+                                                            CONCAT(fl.Pay_Type_Code,' : ' ,SUM(tcf.Fringe_Amount))AS Pay_Type_Code
       INTO       #beaermamt
    FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
@@ -1266,18 +1264,18 @@ AS
                                           AND 0 = Tcf.is_deleted
       INNER JOIN Capspay.Fr_Fringe_Line fl ON Tcf.fr_fringe_line_id = Fl.fr_fringe_line_id
       INNER JOIN Capspay.Fr_Fringe_Type ft ON Fl.fr_fringe_type_id = Ft.fr_fringe_type_id
-	  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tchadj ON tchadj.Timecard_Header_Id = #beakeys.Timecard_Header_Id
+                 LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tchadj ON tchadj.Timecard_Header_Id = #beakeys.Timecard_Header_Id
       WHERE     tcf.Er_Match_Max_Percent>0.00  AND fl.Is_Info_Only=1
       GROUP      BY
         #beakeys.timecard_header_id, fl.Is_Info_Only,
-				 fl.Pay_Type_Code
-				DROP TABLE IF EXISTS #tmp_er
-		 SELECT timecard_header_id,
+                                                            fl.Pay_Type_Code
+                                                            DROP TABLE IF EXISTS #tmp_er
+                              SELECT timecard_header_id,
                         Is_Info_Only,
                         STRING_AGG(Pay_Type_Code,' , ') AS Pay_Type_Code
-				INTO #tmp_er
-				 FROM #beaermamt
-				 GROUP BY timecard_header_id,Is_Info_Only
+                                                            INTO #tmp_er
+                                                            FROM #beaermamt
+                                                            GROUP BY timecard_header_id,Is_Info_Only
      --  ---------------------------------
       --  transactions: earnings
       --  ---------------------------------
@@ -1453,8 +1451,8 @@ AS
                  tcg.is_hide_rate,
                  isnull(vac.vac_hol_paid, 0) AS Vac_hol_paid,
                  isnull(Hol.holiday_accrued, 0) AS Holiday_accrued,
-				 er.Is_Info_Only,
-				 er.Pay_Type_Code,
+                                                            er.Is_Info_Only,
+                                                            er.Pay_Type_Code,
                  0 AS Is_billable_deduction,
                  SUM(iif(@P_Report_Id IN (2, 3)
                          AND pt.is_show_hours = 1, COALESCE(tcga.split_hours, tcg.pay_units, 0), 0)) AS hour_units,
@@ -1475,7 +1473,7 @@ AS
       LEFT JOIN  Capspay.Su_Tracking_Key_Set Tks ON #beakeys.tracking_key_set_id = Tks.tracking_key_set_id AND tks.Is_Deleted = 0
       LEFT JOIN  #beahol Hol ON #beakeys.timecard_header_id = Hol.timecard_header_id
       LEFT JOIN  #beavac vac ON vac.timecard_header_id = #beakeys.timecard_header_id
-	  LEFT JOIN  #tmp_er er ON er.timecard_header_id = #beakeys.timecard_header_id
+                 LEFT JOIN  #tmp_er er ON er.timecard_header_id = #beakeys.timecard_header_id
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num Cpjn ON Tcg.client_prod_job_num_id = Cpjn.client_prod_job_num_id
                                                         AND Cpjn.is_deleted = 0
       LEFT JOIN  CapsPay.tc_timecard_gross_Alloc tcga ON tcga.timecard_gross_id = tcg.timecard_gross_id
@@ -1644,8 +1642,8 @@ AS
         isnull(Hol.holiday_accrued, 0),
         isnull(vac.vac_hol_paid, 0),
         iif(@P_Report_Id NOT IN (2, 3), tcg.dup_tc, 2),
-				 er.Is_Info_Only,
-				 er.Pay_Type_Code
+                                                            er.Is_Info_Only,
+                                                            er.Pay_Type_Code
 
       IF @P_Report_Id IN (2, 3)
         BEGIN
@@ -1755,8 +1753,8 @@ AS
                    is_hide_rate,
                    vac_hol_paid vac_hol_paid,
                    holiday_accrued holiday_accrued,
-				   isnull(isinfoonly,0),
-				   isnull(paytypecode,0),
+                                                               isnull(isinfoonly,0),
+                                                               isnull(paytypecode,0),
                    is_billable_deduction,
                    SUM(hour_units) hour_units,
                    timecard_type,
@@ -1767,8 +1765,8 @@ AS
               timecard_header_id,
               vac_hol_paid,
               holiday_accrued,
-		      isinfoonly,
-		      paytypecode,
+                                    isinfoonly,
+                                    paytypecode,
               tx_type,
               union_id,
               work_state,
@@ -1825,9 +1823,9 @@ AS
                    pay_amount,
                    holiday_accrued,
                    vac_hol_paid,
-				   isinfoonly,
-				   paytypecode
-				   )
+                                                               isinfoonly,
+                                                               paytypecode
+                                                               )
       SELECT     #beakeys.project_employee_id,
                  #beakeys.timecard_header_id,
                  NULL,
@@ -1941,9 +1939,9 @@ AS
                  SUM(isnull(ded.amount, 0)) AS Pay_amount,
                  isnull(hol.holiday_accrued, 0),
                  isnull(vac.vac_hol_paid, 0),
-				 eramt.Is_Info_Only,
-				 eramt.Pay_Type_Code
- FROM       #beakeys
+                                                            eramt.Is_Info_Only,
+                                                            eramt.Pay_Type_Code
+FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
                                                    AND Tch.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Deduction ded ON Tch.timecard_header_id = ded.timecard_header_id
@@ -1953,14 +1951,14 @@ AS
       LEFT JOIN  Capspay.Eo_Eor_Employee_Deduction emp_ded ON ded.eor_employee_deduction_id = emp_ded.eor_employee_deduction_id AND emp_ded.Is_Deleted = 0
       LEFT JOIN  #beahol Hol ON #beakeys.timecard_header_id = Hol.timecard_header_id
       LEFT JOIN  #beavac vac ON vac.timecard_header_id = #beakeys.timecard_header_id
-	  LEFT JOIN  #tmp_er eramt ON eramt.timecard_header_id = #beakeys.timecard_header_id
+                 LEFT JOIN  #tmp_er eramt ON eramt.timecard_header_id = #beakeys.timecard_header_id
       GROUP      BY
         #beakeys.project_employee_id,
         #beakeys.timecard_header_id,
         isnull(hol.holiday_accrued, 0),
         isnull(vac.vac_hol_paid, 0),
-				 eramt.Is_Info_Only,
-				 eramt.Pay_Type_Code,
+                                                            eramt.Is_Info_Only,
+                                                            eramt.Pay_Type_Code,
         isnull(Ded_type.is_billable_deduction, 0),
         iif(@P_Report_Id = 3, concat(CASE
                                        WHEN isnull(ded.tk3_val, '') > '' THEN
@@ -2193,9 +2191,9 @@ AS
                               WHERE  ISNULL(prod_job_num,'') != '');
 
       --
-      --	-------------------------------------
-      --	allowances for res state, work states
-      --	-------------------------------------
+      --      -------------------------------------
+      --      allowances for res state, work states
+      --      -------------------------------------
       IF OBJECT_ID('tempdb..#tmp_ig_employee_states') IS NOT NULL
         DROP TABLE #tmp_ig_employee_states;
 
@@ -2215,7 +2213,7 @@ AS
                    [state],
                    pay_sheet_id,
                    info_date)
-      --	res state
+      --      res state
       SELECT    DISTINCT
                 #beakeys.eor_employee_id,
                 Eor_emp_addr.[state],
@@ -2229,7 +2227,7 @@ AS
                 INNER JOIN Capspay.Eo_Eor_Employee_Address eor_emp_addr_max ON Pcg.eor_employee_id = Eor_emp_addr_max.eor_employee_id
                 WHERE      Eor_emp_addr_max.is_deleted = 0
                            AND Eor_emp_addr_max.addr_type = 'P'
-						   AND DATEADD(d,DATEDIFF(d,0,Eor_emp_addr_max.effective_date),0) <= Pcg.as_of_date
+                                                                                             AND DATEADD(d,DATEDIFF(d,0,Eor_emp_addr_max.effective_date),0) <= Pcg.as_of_date
                 GROUP      BY
                  Pcg.timecard_header_id,
                  Eor_emp_addr_max.eor_employee_id) eor_emp_addr_effective ON #beakeys.timecard_header_id = Eor_emp_addr_effective.timecard_header_id
@@ -2239,7 +2237,7 @@ AS
                                                                 AND Eor_emp_addr.addr_type = 'P'
                                                                 AND Eor_emp_addr.is_deleted = 0
       WHERE     #beakeys.is_corp = 0
-      UNION --	work state
+      UNION --      work state
       SELECT     DISTINCT
                  #beakeys.eor_employee_id,
                  Tcg.work_state,
@@ -2264,7 +2262,7 @@ AS
 
       EXECUTE Capspay.rp_get_allowances_for_states;
 
-      --	duplicate for non-res
+      --      duplicate for non-res
       IF OBJECT_ID('tempdb..#tmp_ig_employee_state_w42') IS NOT NULL
         DROP TABLE #tmp_ig_employee_state_w42;
 
@@ -2277,7 +2275,7 @@ AS
       FROM   #tmp_ig_employee_state_w4;
 
       --
-      --	summarize into single row per pay_sheet
+      --      summarize into single row per pay_sheet
       --
       IF OBJECT_ID('tempdb..#state_withholding') IS NOT NULL
         DROP TABLE #state_withholding;
@@ -2326,7 +2324,7 @@ AS
                                                          AND Eor_emp_addr.[state] != W4_non_res.[state]
                                                          AND W4_non_res.info_date = #beakeys.as_of_date
 
-      --	aggregates
+      --      aggregates
       INSERT INTO #beaagg
       SELECT aggregate_by,
              MAX(aggregate_by_header),
@@ -2445,7 +2443,7 @@ AS
                            WHEN @P_Aggregate_By = 'Timecard' THEN
                              REPLACE(STUFF((SELECT     DISTINCT
                                                        concat(', ', Batchmsg.batch_notes)
-                                            -- 	batch notes
+                                            --                batch notes
                                             FROM       #beakeys keys1
                                             INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
                                                                                   AND Batch1.is_deleted = 0
@@ -2480,7 +2478,7 @@ AS
                            WHEN @P_Aggregate_By = 'Batch' THEN
                              REPLACE(STUFF((SELECT     DISTINCT
                                                        concat(', ', Batchmsg.batch_notes)
-                                            -- 	batch notes
+                                            --                batch notes
                                             FROM       #beakeys keys1
                                             INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
                                                                                   AND Batch1.is_deleted = 0
@@ -2515,7 +2513,7 @@ AS
                            WHEN @P_Aggregate_By = 'Invoice' THEN
                              REPLACE(STUFF((SELECT     DISTINCT
                                                        concat(', ', Batchmsg.batch_notes)
-                                            -- 	batch notes
+                                            --                batch notes
                                             FROM       #beakeys keys1
                                             INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
                                                                                   AND Batch1.is_deleted = 0
@@ -2608,10 +2606,10 @@ AS
                  emp_keys.project_employee_id AS idproject_employee,
                  emp_keys.eor_employee_id AS ideor_employee,
                  (isnull(emp_keys.eor_last_name + ', ', '')) + isnull(emp_keys.eor_first_name, '') + (isnull(' ' + emp_keys.eor_middle_initial, '')) AS employee_name,
-				 em_master.email AS email,
-				 em_master.Phone1 AS phone1,
-				 em_master.Phone2 AS phone2,
-				 
+                                                            em_master.email AS email,
+                                                            em_master.Phone1 AS phone1,
+                                                            em_master.Phone2 AS phone2,
+                                                            
                  CASE
                    WHEN LEN(isnull(emp_keys.eor_ssn, '')) > 8 THEN
                      STUFF((STUFF(emp_keys.eor_ssn, 4, 0, '-')), 7, 0, '-')
@@ -2689,7 +2687,7 @@ AS
                  corp_address,
                  Emp_type.description AS employee_type,
                  --W4lu.description AS filing_status,
-				 CASE WHEN w4_fed.is_fwt_exempt = 1
+                                                            CASE WHEN w4_fed.is_fwt_exempt = 1
                            AND w4_fed.exempt_expiry >= Ig.pay_date THEN 'Exempt' ELSE W4lu.description end AS filing_status,
                  W4_fed.num_allowances AS num_allowances,
                  W4_fed.additional_wh AS additional_wh,
@@ -2761,8 +2759,8 @@ AS
                  #beatx.is_hide_rate,
                  #beatx.vac_hol_paid AS vac_hol_paid,
                  #beatx.holiday_accrued AS holiday_accrued,
-				 #beatx.isinfoonly,
-				 #beatx.paytypecode,
+                                                            #beatx.isinfoonly,
+                                                            #beatx.paytypecode,
                  #beatx.is_billable_deduction AS is_billable_deduction,
                  CASE
                    WHEN @V_Cliprod_Count > 0 THEN
@@ -2815,14 +2813,14 @@ AS
                  ,
                  tch.timecard_header_id,
                  #beatx.dup_tc AS dup_tc,
-				 w4_fed.Is_Multiple_Jobs,
-				 w4_fed.Dependent_Amounts,
-				 w4_fed.Other_Income,
-				 w4_fed.Deductions,
-				 w4_fed.Is_Current_W4_Federal,
-				 clientEmp.Client_Employee_Alternate_Id,
-			   pb.Due_Date as Check_Print_Date,
-				 @V_Batch_Count as Batch_Count
+                                                            w4_fed.Is_Multiple_Jobs,
+                                                            w4_fed.Dependent_Amounts,
+                                                            w4_fed.Other_Income,
+                                                            w4_fed.Deductions,
+                                                            w4_fed.Is_Current_W4_Federal,
+                                                            clientEmp.Client_Employee_Alternate_Id,
+                                                            pb.Due_Date as Check_Print_Date,
+                                                            0 as isConsolidatedInvoice
 
       INTO       #tmp_results
      FROM       #beakeys
@@ -2835,23 +2833,23 @@ AS
       LEFT JOIN  Capspay.Pr_Invoice_Group ig ON Inv.invoice_group_id = Ig.invoice_group_id
                                                 AND Ig.is_deleted = 0
       --LEFT JOIN  CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = #beakeys.Pay_Sheet_Id
-						--						AND ps.Is_Deleted = 0
+                                                                                          --                                                                                       AND ps.Is_Deleted = 0
       INNER JOIN Capspay.Ax_Office ofc ON COALESCE(Ig.invoice_office_id, Pb.invoice_office_id) = Ofc.office_id
       INNER JOIN #beaagg ON #beakeys.aggregate_by = #beaagg.aggregate_by
       INNER JOIN Capspay.Vw_Employee_Keys emp_keys ON emp_keys.project_employee_id = tch.project_employee_id
-	  INNER JOIN CapsPay.Eo_Eor_Employee_Master em_master ON em_master.Eor_Employee_Master_Id = emp_keys.Eor_Employee_Master_Id AND em_master.Is_Deleted = 0
+                 INNER JOIN CapsPay.Eo_Eor_Employee_Master em_master ON em_master.Eor_Employee_Master_Id = emp_keys.Eor_Employee_Master_Id AND em_master.Is_Deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp_keys.eor_employee_id = Emp.eor_employee_id
-	  LEFT JOIN Capspay.Eo_Eor_Employee_Client clientEmp ON clientEmp.Client_Id = #beaagg.client_id
-					AND clientEmp.Is_Deleted = 0 AND clientEmp.Eor_Employee_Id = emp.Eor_Employee_Id
+                 LEFT JOIN Capspay.Eo_Eor_Employee_Client clientEmp ON clientEmp.Client_Id = #beaagg.client_id
+                                                                           AND clientEmp.Is_Deleted = 0 AND clientEmp.Eor_Employee_Id = emp.Eor_Employee_Id
       INNER JOIN Capspay.Aa_Employee_Type emp_type ON Emp.employee_type_id = Emp_type.employee_type_id
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON Emp.eor_loan_out_corp_id = Loan_out.eor_loan_out_corp_id
                                                           AND Emp_type.employee_type_id = 2
       INNER JOIN CapsPay.Em_Project_Employee projemp ON projemp.Project_Employee_Id = tch.Project_Employee_Id AND projemp.Is_Deleted=0
-	  LEFT JOIN  Capspay.Ax_Agent agent ON IIF(ISNULL(projemp.Is_Pay_To_Agent,0)=1,projemp.Agent_Id,Emp.agent_id) = Agent.agent_id --  W4 Fed
+                 LEFT JOIN  Capspay.Ax_Agent agent ON IIF(ISNULL(projemp.Is_Pay_To_Agent,0)=1,projemp.Agent_Id,Emp.agent_id) = Agent.agent_id --  W4 Fed
       LEFT JOIN #emp_fed_id fedid ON fedid.Eor_Employee_Id = #beakeys.eor_employee_id
-	  LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON fedid.Eor_Employee_W4_Fed_Id = w4_fed.Eor_Employee_W4_Fed_Id
+                 LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON fedid.Eor_Employee_W4_Fed_Id = w4_fed.Eor_Employee_W4_Fed_Id
                                                           AND W4_fed.is_deleted = 0 --  address (perm)
-	  
+                 
       LEFT JOIN  (SELECT     Pcg.timecard_header_id,
                              Eor_emp_addr_max.eor_employee_id,
                              MAX(Eor_emp_addr_max.effective_date) AS Max_effective_date
@@ -2892,6 +2890,18 @@ AS
                                        AND #beakeys.as_of_date = #state_Withholding.as_of_date
 
 
+                              DROP TABLE IF EXISTS #consolidatedbatches;
+                              SELECT t.idInvoice_group
+                              INTO #consolidatedbatches
+                              FROM #tmp_results t
+                              JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = t.idInvoice_group AND inv.Is_Deleted=0
+                              JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
+                              GROUP BY t.idInvoice_group
+                              HAVING COUNT(DISTINCT pb.Batch_Id)>1
+
+                              UPDATE t SET t.isConsolidatedInvoice=1
+                              FROM #consolidatedbatches c
+                              JOIN #tmp_results t ON t.idInvoice_group = c.idInvoice_group
 
       SELECT eor_name,
              logo_path,
@@ -2919,9 +2929,9 @@ AS
              idproject_employee,
              ideor_employee,
              employee_name,
-			 ISNULL(email, '') AS email,
-			 ISNULL('(' + Stuff(Stuff(phone1,7,0,'-'),4,0,') '), '') AS phone1,
-			 ISNULL('(' + Stuff(Stuff(phone2,7,0,'-'),4,0,') '), '') AS phone2,
+                                             ISNULL(email, '') AS email,
+                                             ISNULL('(' + Stuff(Stuff(phone1,7,0,'-'),4,0,') '), '') AS phone1,
+                                             ISNULL('(' + Stuff(Stuff(phone2,7,0,'-'),4,0,') '), '') AS phone2,
              ssn,
              ssn_masked,
              employee_number,
@@ -2986,8 +2996,8 @@ AS
              is_hide_rate,
              vac_hol_paid AS vac_hol_paid,
              holiday_accrued AS holiday_accrued,
-			 isinfoonly,
-			 paytypecode,
+                                             isinfoonly,
+                                             paytypecode,
              is_billable_deduction,
              is_cpjn_report,
              is_print_ln1,
@@ -3004,17 +3014,17 @@ AS
                  PARTITION BY contract_type, contract_name, union_id, loc_code, occ_description, cost_code, work_start_date, work_end_date, payment_type, wcomp_type_code
                  ORDER BY timecard_header_id) AS dr,
              dup_tc,
-			 Is_Multiple_Jobs,
-			 Dependent_Amounts,
-			 Other_Income,
-			 Deductions,
-			 Is_Current_W4_Federal,
-			 Client_Employee_Alternate_Id,
-			 Check_Print_Date,
-			 Batch_Count
+                                             Is_Multiple_Jobs,
+                                             Dependent_Amounts,
+                                             Other_Income,
+                                             Deductions,
+                                             Is_Current_W4_Federal,
+                                             Client_Employee_Alternate_Id,
+                                             Check_Print_Date,
+                                             isConsolidatedInvoice
       INTO   #tmp_pre_results
    FROM   #tmp_results
-	  DROP TABLE IF EXISTS #tmp_errors
+                 DROP TABLE IF EXISTS #tmp_errors
       CREATE TABLE #tmp_errors
        (
            first_name         VARCHAR(50),
@@ -3023,15 +3033,15 @@ AS
            timecard_header_id BIGINT,
            error_message      VARCHAR(MAX)
         );
-	
-	   DECLARE @ig_totals_sp_call BIT=0;
-	   IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
-	  BEGIN
+               
+                  DECLARE @ig_totals_sp_call BIT=0;
+                  IF OBJECT_ID('tempdb..#getInvoiceGroupTotalsByReport') IS NOT NULL
+                 BEGIN
 
-	  SELECT @ig_totals_sp_call=1
-	  WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
+                 SELECT @ig_totals_sp_call=1
+                 WHERE EXISTS(SELECT 1 FROM #getInvoiceGroupTotalsByReport WHERE gatherTotals=1);
 
-	  END;
+                 END;
       IF(@P_Report_Id = 1 AND @ig_totals_sp_call=0)
         BEGIN
             INSERT INTO #tmp_errors
@@ -3057,44 +3067,44 @@ AS
                                    FROM   #tmp_errors);
         END;
 
-		--DECLARE @V_Is_Finalize BIT=0;
-		--SELECT @V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
-		-- FROM CapsPay.Pr_Invoice_Group ig
-		-- WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id_From
-		-- AND @P_Is_Gtn=1
-		-- AND ig.Is_Deleted=0
+                              --DECLARE @V_Is_Finalize BIT=0;
+                              --SELECT @V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
+                              -- FROM CapsPay.Pr_Invoice_Group ig
+                              -- WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id_From
+                              -- AND @P_Is_Gtn=1
+                              -- AND ig.Is_Deleted=0
 
         
-		IF(@ig_totals_sp_call=1)
-		BEGIN
-		--BEGIN TRY
+                              IF(@ig_totals_sp_call=1)
+                              BEGIN
+                              --BEGIN TRY
   --      BEGIN TRANSACTION IGT_batch_entry_audit;
-		--INSERT INTO CapsPay.Invoice_Group_Totals
-		--(
-		--    Invoice_Group_Id,
-		--    Report_Id,
-		--    SP_Name,
-		--    Invoice_Total,
-		--	Sub_Report_Id
-		--)
-		SELECT DISTINCT
-		   #tmp_pre_results.idInvoice_group AS Invoice_Group_Id,
-		  IIF(@Report_name = 'cba',670,@P_ReportId) AS Report_Id,
-		   IIF(@Report_name = 'cba','CapsPay.rp_client_batch_entry_audit','CapsPay.rp_batch_entry_audit') AS SP_Name,
-		   SUM(#tmp_pre_results.pay_amount) AS Invoice_Total,
-		   1 AS Sub_Report_Id
-		 FROM #tmp_pre_results
-		 WHERE tx_type=1
-		 GROUP BY #tmp_pre_results.idInvoice_group;
-		 --COMMIT TRANSACTION IGT_batch_entry_audit;
+                              --INSERT INTO CapsPay.Invoice_Group_Totals
+                              --(
+                              --    Invoice_Group_Id,
+                              --    Report_Id,
+                              --    SP_Name,
+                              --    Invoice_Total,
+                              --            Sub_Report_Id
+                              --)
+                              SELECT DISTINCT
+                                 #tmp_pre_results.idInvoice_group AS Invoice_Group_Id,
+                                IIF(@Report_name = 'cba',670,@P_ReportId) AS Report_Id,
+                                 IIF(@Report_name = 'cba','CapsPay.rp_client_batch_entry_audit','CapsPay.rp_batch_entry_audit') AS SP_Name,
+                                 SUM(#tmp_pre_results.pay_amount) AS Invoice_Total,
+                                 1 AS Sub_Report_Id
+                              FROM #tmp_pre_results
+                              WHERE tx_type=1
+                              GROUP BY #tmp_pre_results.idInvoice_group;
+                              --COMMIT TRANSACTION IGT_batch_entry_audit;
    --      END TRY
    --      BEGIN CATCH
    --          ROLLBACK TRANSACTION IGT_batch_entry_audit;
    --          THROW;
    --      END CATCH;
-		 END;
-	ELSE
-	BEGIN
+                              END;
+               ELSE
+               BEGIN
       SELECT eor_name,
              logo_path,
              process_center_name,
@@ -3121,9 +3131,9 @@ AS
              idproject_employee,
              ideor_employee,
              employee_name,
-			 email,
-			 phone1,
-			 phone2,
+                                             email,
+                                             phone1,
+                                             phone2,
              ssn,
              ssn_masked,
              employee_number,
@@ -3188,8 +3198,8 @@ AS
              is_hide_rate,
              SUM(vac_hol_paid) AS vac_hol_paid,
              SUM(holiday_accrued) AS holiday_accrued,
-			 isinfoonly,
-			 paytypecode,
+                                             isinfoonly,
+                                             paytypecode,
              is_billable_deduction,
              is_cpjn_report,
              is_print_ln1,
@@ -3202,14 +3212,14 @@ AS
              start_of_week,
              @V_Print_Params AS Params,
              iif(@P_Report_Id = 1, @V_Errors_Count, 0) AS errors_count,
-			 Is_Multiple_Jobs,
-			 Dependent_Amounts,
-			 Other_Income,
-			 Deductions,
-			 Is_Current_W4_Federal,
-			 Client_Employee_Alternate_Id,
-			 Check_Print_Date,
-			 Batch_Count
+                                             Is_Multiple_Jobs,
+                                             Dependent_Amounts,
+                                             Other_Income,
+                                             Deductions,
+                                             Is_Current_W4_Federal,
+                                             Client_Employee_Alternate_Id,
+                                             Check_Print_Date,
+                                             isConsolidatedInvoice
 
      FROM   #tmp_pre_results
       GROUP  BY
@@ -3230,8 +3240,8 @@ AS
         project_id,
         job_number,
         description,
-		isinfoonly,
-		paytypecode,
+                              isinfoonly,
+                              paytypecode,
         am_job_num,
         aggregate_by,
         aggregate_by_header,
@@ -3241,9 +3251,9 @@ AS
         idproject_employee,
         ideor_employee,
         employee_name,
-		email,
-		phone1,
-		phone2,
+                              email,
+                              phone1,
+                              phone2,
         ssn,
         ssn_masked,
         employee_number,
@@ -3313,14 +3323,14 @@ AS
         start_of_week,
         dr,
         dup_tc,
-		Is_Multiple_Jobs,
-		Dependent_Amounts,
-		Other_Income,
-		Deductions,
-		Is_Current_W4_Federal,
-		Client_Employee_Alternate_Id,
-		Check_Print_Date,
-		Batch_Count
+        Is_Multiple_Jobs,
+                              Dependent_Amounts,
+                              Other_Income,
+                              Deductions,
+                              Is_Current_W4_Federal,
+                              Client_Employee_Alternate_Id,
+                              Check_Print_Date,
+                              isConsolidatedInvoice
       ORDER  By
         sort_by_aggregate,
         employee_name,
@@ -3333,7 +3343,7 @@ AS
         sort_order,
         payment_type,
         iif(@P_Report_Id = 1, loc_code, NULL);
-		END;
+                              END;
       IF OBJECT_ID('tempdb..#BEAKeys') IS NOT NULL
         DROP TABLE #beakeys;
 

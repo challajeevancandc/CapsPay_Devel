@@ -776,7 +776,7 @@ public class TimecardController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId) throws Exception {
+	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId, Integer alternateEmployeeId, int clientId) throws Exception {
 		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
 		try {
 			firstName = escapeHtml(firstName);
@@ -784,7 +784,7 @@ public class TimecardController extends ErrorHandlingController {
 			sscn = escapeHtml(sscn);
 			firstName = unescapeHtml(firstName);
 			lastName = unescapeHtml(lastName);
-			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId);
+			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateEmployeeId, clientId);
 		} catch (Exception e){
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
@@ -889,11 +889,11 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/getTimecardHeaderDetails", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody TimecardDto getTimecardHeaderDetails(Long batchId, Integer isClientUser) throws Exception {
-		logger.info("TimecardController -> getTimecardHeaderDetails");
+		logger.info("TimecardController -> getTimecardHeaderDetails batchId: "+batchId);
 		try {
 			return timecardService.getTimecardHeaderDetails(batchId, isClientUser);
 		} catch (final Exception e) {
-			e.printStackTrace();
+		    commonDao.saveAPILog("getTimecardHeaderDetails", "Exception", ExceptionUtils.getStackTrace(e),null);
 			throw e;
 		}
 	}
@@ -1024,11 +1024,11 @@ public class TimecardController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/timecardController/ssnCloneTimecardSearch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
-	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String sscn) throws Exception {
+	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String sscn,Integer clientId) throws Exception {
 		logger.info("TimecardController -> ssnCloneTimecardSearch");
 		sscn = escapeHtml(sscn);
 		List<EorEmployeeCloneSSNListDto> eorEmployeeCloneSSNList = null;
-		eorEmployeeCloneSSNList = timecardService.ssnCloneTimecardSearch(eorId, sscn);
+		eorEmployeeCloneSSNList = timecardService.ssnCloneTimecardSearch(eorId, sscn,clientId);
 		return eorEmployeeCloneSSNList;
 	}
 

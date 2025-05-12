@@ -1,0 +1,40 @@
+INSERT INTO CapsPay.Vacation_Accrual
+    (
+        Client_Id,
+        Wait_Period,
+        Band1_Duration,
+        Band1_Accrual_Hours,
+        Band1_Max_Accrual_Hours,
+        Band1_Accrual_Rate,
+        Band2_Duration,
+        Band2_Accrual_Hours,
+        Band2_Max_Accrual_Hours,
+        Band2_Accrual_Rate,
+        Band3_Duration,
+        Band3_Accrual_Hours,
+        Band3_Max_Accrual_Hours,
+        Band3_Accrual_Rate,
+        Band4_Duration,
+        Band4_Accrual_Hours,
+        Band4_Max_Accrual_Hours,
+        Band4_Accrual_Rate,
+        Is_Active,
+        Is_Deleted,
+        Updated_By,
+        Update_Count,
+        Is_Override,
+        Band1_Override_Accrual_Rate,
+        Band2_Override_Accrual_Rate,
+        Band3_Override_Accrual_Rate,
+        Band4_Override_Accrual_Rate,
+        Band5_Duration,
+        Band5_Accrual_Hours,
+        Band5_Max_Accrual_Hours,
+        Band5_Accrual_Rate,
+        Band5_Override_Accrual_Rate
+    )
+VALUES
+    (
+         11712, 90, 1095, 80, 120, 0.038462, 1825, 104, 156, 0.050000, 2555, 128, 192, 0.061538, 3285, 152, 228,
+         0.073077, 1, 0, 10347, NULL, 0, 0.000000, 0.000000, 0.000000, 0.000000, 3650, 160, 240, 0.076923, NULL
+    );

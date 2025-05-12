@@ -351,6 +351,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh, isNew) {
 		var me = this;
 		formFieldValues.deleted = 0;
+		if(formFieldValues.source.toUpperCase() === 'FPS'.toUpperCase()){
+			formFieldValues.source = 'CapsPayOne';
+		}
 		if (!currentForm.isValid()) {
 			return;
 		}

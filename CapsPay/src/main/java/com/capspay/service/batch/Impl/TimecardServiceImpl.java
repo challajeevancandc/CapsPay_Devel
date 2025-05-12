@@ -282,12 +282,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Override
 	public TimecardDto getTimecardHeaderDetails(Long batchId, Integer isClientUser) throws Exception {
-		logger.info("TimecardServiceImpl -> getTimecardHeaderDetails");
+		logger.info("TimecardServiceImpl -> getTimecardHeaderDetails batchId : "+batchId);
 		try {
 			TimecardDto timecardDto = new TimecardDto();
-			TimecardHeaderDetailsDto timecardHeaderDetailsDto = new TimecardHeaderDetailsDto();
-			// To get Batch Status
-			timecardHeaderDetailsDto = timecardDao.getTimecardStatus(batchId, isClientUser);
+			//  get Batch Status
+			TimecardHeaderDetailsDto timecardHeaderDetailsDto = timecardDao.getTimecardStatus(batchId, isClientUser);
 			if (timecardHeaderDetailsDto != null) {
 				timecardDto.setBatchId(batchId);
 				timecardDto.setBatchStatus(timecardHeaderDetailsDto.getBatchStatus());
@@ -309,24 +308,17 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecardDto.setIsPensionAdjustment(timecardHeaderDetailsDto.getIsPensionAdjustment());
 				timecardDto.setPayrollSourceId(timecardHeaderDetailsDto.getPayrollSourceId());
 				timecardDto.setTimecardPayrollSource(timecardHeaderDetailsDto.getPayrollSource());
-			}
-			// To get Batch totals
-			timecardHeaderDetailsDto = timecardDao.getBatchTotals(batchId);
-			if (timecardHeaderDetailsDto != null) {
+				// Batch totals
 				timecardDto.setTimecardCount(timecardHeaderDetailsDto.getTimecardCount());
 				timecardDto.setBatchTotalGross(timecardHeaderDetailsDto.getBatchTotalGross());
 				timecardDto.setBatchTotalEstimatedGross(timecardHeaderDetailsDto.getBatchTotalEstimatedGross());
-			}
-
-			// to get Count of Flags and Errors
-			timecardHeaderDetailsDto = timecardDao.getTimecardFlagsAndErrorCount(batchId);
-			if (timecardHeaderDetailsDto != null) {
+				//  Count of Flags and Errors
 				timecardDto.setBatchFlaggedCount(timecardHeaderDetailsDto.getBatchFlaggedCount());
 				timecardDto.setBatchErrorCount(timecardHeaderDetailsDto.getBatchErrorCount());
 			}
 			return timecardDto;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog("getTimecardHeaderDetails", "Exception", ExceptionUtils.getStackTrace(e), null);
 			throw e;
 		}
 	}
@@ -668,6 +660,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				newClientEmployee.setUpdateUser(updateUser);
 				newClientEmployee.setClientEmployeeId(null);
 				newClientEmployee.setSource(ApplicationConstants.MATCH);
+				newClientEmployee.setClientEmployeeAlternateId(newEorEmployeeDto.getClientEmployeeAlternateID());
 				newClientEmployee = clientEmployeeDao.saveOrUpdateClientEmployee(newClientEmployee);
 				/*Map<String, Object> input = new HashMap<String, Object>();
 				input.put("client_employee_id", newClientEmployee.getClientEmployeeId().longValue());
@@ -1057,17 +1050,18 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 	
 	@Override
-	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String sscn) throws Exception {
+	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String sscn,Integer clientId) throws Exception {
 		logger.info("TimecardServiceImpl -> ssnCloneTimecardSearch");
 		List<EorEmployeeCloneSSNListDto> eorEmployeeCloneSSNList = new ArrayList<EorEmployeeCloneSSNListDto>();
 		List<EorEmployeeCloneSSNListDto> eorEmployeeSSNForCloneList = new ArrayList<EorEmployeeCloneSSNListDto>();
 		eorEmployeeCloneSSNList = timecardDao.getSSNListForCloneTimecards(sscn, eorId);
 		if (eorEmployeeCloneSSNList != null) {
 			for (EorEmployeeCloneSSNListDto eorEmployeeSSN : eorEmployeeCloneSSNList) {
-				List<EorEmployeeSearchDto> employeeSearchDto = eorEmployeeDao.getEorEmployeeSearchByParams(eorId, "SSN", eorEmployeeSSN.getSscn(), 0, 100, "lastName asc", 1);
+				List<EorEmployeeSearchDto> employeeSearchDto = eorEmployeeDao.getEorEmployeeSearchByParams(eorId, "SSN", eorEmployeeSSN.getSscn(), 0, 100, "lastName asc", 1,clientId);
 				EorEmployeeCloneSSNListDto eorEmployeeSSNCloneDto = new EorEmployeeCloneSSNListDto();
 				eorEmployeeSSNCloneDto.setSscn(eorEmployeeSSN.getSscn());
 				eorEmployeeSSNCloneDto.setIsMatch(eorEmployeeSSN.getIsMatch());
+				eorEmployeeSSNCloneDto.setClientId(eorEmployeeSSN.getClientId());
 				eorEmployeeSSNCloneDto.setEorEmployeeSearchDto(employeeSearchDto);
 				eorEmployeeSSNForCloneList.add(eorEmployeeSSNCloneDto);
 			}

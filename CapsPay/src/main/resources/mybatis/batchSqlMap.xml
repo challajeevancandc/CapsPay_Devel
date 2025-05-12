@@ -437,7 +437,7 @@
 		SELECT fi.File_Input_Id
 		FROM CapsPay.File_Input fi
 		WHERE fi.File_Reference_Id = #{fileReferenceId}
-		  AND fi.File_Type = 'TIMECARD_REVIEW'
+		  AND fi.File_Type = #{fileType}
 		  AND fi.Is_Deleted = 0;
 	</select>
     
@@ -665,11 +665,35 @@
 	</select>
 
 	<select id="getBatchDefaultSetting"  parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.BatchDto">
-		EXEC CapsPay.usp_get_batch_default_setting #{projectId};
+		EXEC CapsPay.usp_get_batch_default_settings #{projectId};
 	</select>
 
 	<select id="getOfficeId"  parameterType="java.util.Map" resultType="java.util.Map">
 		EXEC CapsPay.usp_get_office_id #{clientId}, #{email};
+	</select>
+
+	<select id="getImportErrorsList"  parameterType="java.util.Map" resultType="com.capspay.dto.common.ImportErrorsDto">
+		SELECT
+			Import_Error_Id AS importErrorId,
+			Source_Id AS sourceId,
+			Source_Type AS sourceType,
+			File_Input_Id AS fileInputId,
+			Category AS category,
+			Severity AS severity,
+			Msg AS msg,
+			Is_Resolved AS isResolved,
+			Is_Deleted AS isDeleted,
+			Created_On AS createdOn,
+			Created_By AS createdBy,
+			Updated_On AS updatedOn,
+			Updated_By AS updatedBy
+		FROM
+			CapsPay.Import_Errors
+		WHERE
+			Source_Id = #{sourceId}
+			AND Source_Type = #{sourceType}
+			AND Severity = #{severity}
+			AND Is_Deleted = 0
 	</select>
 
 </mapper>
