@@ -217,8 +217,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Alternate ID',
-						width : 100,
-						name : 'clientEmployeeAlternateID',
+						width : 80,
+						name : 'clientEmployeeAlternateId',
 						reference : 'clientEmployeeAlternateIDField'
 					},{
 					xtype : 'displayfield',
