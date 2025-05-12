@@ -6567,7 +6567,7 @@ public class ExternalController extends ErrorHandlingController {
             if (userService.isExternalUser(userId, null, null) != 0) {
                 throw new Exception("Invalid User");
             }
-            List<Map<String, Object>> responses = projectService.getProjectDetailsByParams(clientId, projectId, searchString);
+            List<Map<String, Object>> responses = projectService.getProjectDetailsByParams(clientId, searchString);
 
             if (responses == null || responses.isEmpty()) {
                 responseParams.put("isSuccess", 0);
