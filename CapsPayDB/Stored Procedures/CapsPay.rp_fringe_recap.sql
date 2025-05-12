@@ -202,6 +202,23 @@ AS
            ideor_loan_out_corp   BIGINT
         )
 
+		 CREATE TABLE #tmpkeys_detail
+        (
+           idclient              BIGINT,
+           idinvoice             BIGINT,
+           idbatch               BIGINT,
+           idclient_prod_job_num BIGINT,
+           idtimecard_header     BIGINT,
+           idunionlocal          BIGINT,
+           min_work_date         DATE,
+           max_work_date         DATE,
+           idproject_employee    BIGINT,
+           ideor_employee        BIGINT,
+           ssn                   VARCHAR(20),
+           payee                 VARCHAR(255),
+           ideor_loan_out_corp   BIGINT
+        )
+
       CREATE TABLE #tmptcdef
         (
            idtimecard_header     BIGINT,
@@ -414,7 +431,8 @@ AS
       --
       -- Keys
       --
-      INSERT #tmpkeys
+
+      INSERT #tmpkeys_detail
       SELECT idclient,
              idinvoice,
              idbatch,
@@ -519,7 +537,7 @@ AS
                 sheet.ssn,
                 CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')),
                 sheet.eor_loan_out_corp_id
-              UNION
+              UNION ALL
               --Expenses
               SELECT     cli.client_id AS idclient,
                          inv.invoice_id AS idInvoice,
@@ -608,12 +626,12 @@ AS
                 sheet.ssn,
                 CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')),
                 sheet.eor_loan_out_corp_id
-              UNION 
+              UNION ALL
               --Other Pay
               SELECT     cli.client_id AS idclient,
                          inv.invoice_id AS idInvoice,
                          batch.batch_id AS idbatch,
-						 CASE WHEN @P_Aggregate_By!='CPJN' THEN NULL ELSE ISNULL(cliProd.client_prod_job_num_id, 0)END  AS idclient_prod_job_num,
+						 '' AS idclient_prod_job_num,
                          tcHed.timecard_header_id AS idtimecard_header,
                          tcHed.union_local_id AS idunionlocal,
                          MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, other.other_pay_date)) AS min_work_date,
@@ -693,9 +711,7 @@ AS
                 sheet.eor_employee_id,
                 sheet.ssn,
                 CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')),
-                sheet.eor_loan_out_corp_id,
-				CASE WHEN @P_Aggregate_By!='CPJN' THEN NULL ELSE ISNULL(cliProd.client_prod_job_num_id, 0)END
-				)zz
+                sheet.eor_loan_out_corp_id)zz
       GROUP  BY
         idclient,
         idinvoice,
@@ -709,7 +725,7 @@ AS
         ssn,
         payee,
         ideor_loan_out_corp
-      UNION
+      UNION ALL
       --fee only batches
       SELECT     DISTINCT clc.client_id AS idclient,
                  inv.invoice_id AS idInvoice,
@@ -785,6 +801,41 @@ AS
 				WHERE  Isnull(emp.Is_Direct_Deposit, 0) = 1
 					   AND Isnull(pay.Is_Paperless_Check_Stub, 0) = 1 
 
+	 
+	  DROP TABLE IF EXISTS #tmpkeys
+
+	  INSERT INTO #tmpkeys
+			(
+			idclient              ,
+			idinvoice             ,
+			idbatch               ,
+			idclient_prod_job_num ,
+			idtimecard_header     ,
+			idunionlocal          ,
+			min_work_date         ,
+			max_work_date         ,
+			idproject_employee    ,
+			ideor_employee        ,
+			ssn                   ,
+			payee                 ,
+			ideor_loan_out_corp   
+
+			)
+	  SELECT DISTINCT 
+			 idclient              ,
+			 idinvoice             ,
+			 idbatch               ,
+			 idclient_prod_job_num ,
+			 idtimecard_header     ,
+			 idunionlocal          ,
+			 min_work_date         ,
+			 max_work_date         ,
+			 idproject_employee    ,
+			 ideor_employee        ,
+			 ssn                   ,
+			 payee                 ,
+			 ideor_loan_out_corp   
+	  FROM #tmpkeys_detail
 
       --
       -- Earnings
