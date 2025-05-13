@@ -371,7 +371,7 @@ AS
                                             ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
                                                AND emp_m.Is_Deleted = 0
 
-                                    INNER  JOIN capspay.Eo_Eor_Employee_Client eec on eec.eor_employee_id=emp.eor_employee_id
+                                    LEFT  JOIN capspay.Eo_Eor_Employee_Client eec on eec.eor_employee_id=emp.eor_employee_id
 									                               and eec.client_id=@V_Client_Id
 				                                                   and eec.is_deleted=0																  										
                                 WHERE
