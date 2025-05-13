@@ -125,7 +125,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			var alternateEmployeeID = me.lookupReference('txtEmployee').getValue();
 			params.searchBy = alternateEmployeeID;
 			me.getEorEmployeeList(params);
-		else if (searchType == "clientEmployeeAlternateID") {
+		}else if (searchType == "clientEmployeeAlternateID") {
 				var clientEmployeeAlternateID = me.lookupReference('txtEmployee').getValue();
 				params.searchBy = clientEmployeeAlternateID;
 				me.getEorEmployeeList(params);
