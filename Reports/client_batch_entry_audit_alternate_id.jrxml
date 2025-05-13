@@ -18,11 +18,11 @@
 	<parameter name="pCPJob_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_from" class="java.lang.String">
+	<parameter name="pInvoiceGroup_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_to" class="java.lang.String">
+	<parameter name="pInvoiceGroup_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -34,11 +34,11 @@
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pBatch_from" class="java.lang.String">
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pBatch_to" class="java.lang.String">
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -211,7 +211,7 @@ $P{pIsGtnProcess},$P{pIsGTN}
 	<field name="Params" class="java.lang.String"/>
 	<field name="Client_Employee_Alternate_Id" class="java.lang.String"/>
 	<field name="Check_Print_Date" class="java.util.Date"/>
-	<field name="is_consolidatedinvoice" class="java.lang.Integer"/>
+	<field name="isConsolidatedInvoice" class="java.lang.Integer"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA["<b>" + $F{Client_Name} + "</br>" +
 "</b>"]]></variableExpression>
@@ -580,7 +580,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 				<staticText>
 					<reportElement uuid="61a4d2bd-dbda-41a8-88b1-da1730709cf1" key="staticText-37" mode="Opaque" x="165" y="13" width="65" height="13" backcolor="#FFFF99">
-						<printWhenExpression><![CDATA[($P{peor}== 3 && $F{is_consolidatedinvoice}==0)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[($P{peor}== 3 && $F{isConsolidatedInvoice}==0)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
@@ -597,12 +597,12 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</staticText>
 				<textField pattern="" isBlankWhenNull="true">
 					<reportElement uuid="0382a50a-a574-49c2-a29f-e1e7e03815f5" x="234" y="14" width="486" height="12">
-						<printWhenExpression><![CDATA[$P{peor}== 3 && $F{is_consolidatedinvoice}==0]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$P{peor}== 3 && $F{isConsolidatedInvoice}==0]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
-					<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($V{Chkprnt})+" " + "“Direct deposit usually posted to the employee’s account on the next business day”"]]></textFieldExpression>
+					<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($V{Chkprnt})+" " + " \"Direct deposit usually posts to the employee’s account on the next business day\""]]></textFieldExpression>
 				</textField>
 			</band>
 			<band height="14">
