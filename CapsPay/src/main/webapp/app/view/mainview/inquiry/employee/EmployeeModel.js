@@ -65,9 +65,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 			}, {
 				"searchType" : "ETCEmployeeID",
 				"searchBy" : "ETC Employee ID"
-			},{
-				"searchType": "clientEmployeeAlternateID",
-				"searchBy": "Alternate ID"
 			}, {
 				"searchType" : "SSN4LastName",
 				"searchBy" : "Last 4 of SSN# + Last Name"
