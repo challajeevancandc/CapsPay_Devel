@@ -65,6 +65,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecardCon
     	} else {
 	    	var ssnList = [];
 	    	var sscn = "";
+			var clientId = Helper.getClientId();
 	    	for (var i = 0; i < cloneTimecardStore.getCount(); i++) {
 	    		ssnList[i] = cloneTimecardStore.getData().getAt(i).get('ssn');
 	    		if (sscn.length > 0)
@@ -73,7 +74,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecardCon
 	    	}
 	    	var paramsObject = {
 	    			eorId : Helper.getEorId(),
-	    			sscn : sscn
+	    			sscn : sscn,
+				    clientId : clientId
 			};
 	    	Helper.showProgressWin("Validating the SSNs, please wait...", "Loading..");
 	    	me.sendAjaxRequestForSSNCloneTimecardSearch('timecardController/ssnCloneTimecardSearch', paramsObject);
