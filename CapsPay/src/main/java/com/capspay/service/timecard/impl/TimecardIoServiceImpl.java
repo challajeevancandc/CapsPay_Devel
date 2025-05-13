@@ -234,6 +234,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			timecardHeader.setTimecardTypeId(null);
 		}
 		timecardHeader.setCreateDatetime(new Date());
+		timecardHeader.setPayrollSource(crewTimecardDto.getTimecardPayrollSource());
 		
 		if (crewTimecardDto.getLocationCode() != null) {
 			if (crewTimecardDto.getLocationCode() != null && crewTimecardDto.getLocationCode().equals(HOMESTATE) && crewTimecardDto.getHomeStateLocationId() != null) {

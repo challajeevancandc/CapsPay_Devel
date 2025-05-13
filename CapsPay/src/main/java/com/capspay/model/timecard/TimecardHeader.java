@@ -228,6 +228,9 @@ public class TimecardHeader implements Serializable {
 	@Column(name = "Is_Batch_Default")
 	private Integer isBatchDefault;
 
+	@Column(name = "Payroll_Source")
+	private String payrollSource;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -785,4 +788,47 @@ public class TimecardHeader implements Serializable {
 	public void setStatus(Integer status) {
 		this.status = status;
 	}
+<<<<<<< HEAD
+=======
+
+	public String getTimeCardTrackingId() {
+		return timeCardTrackingId;
+	}
+
+	public void setTimeCardTrackingId(String timeCardTrackingId) {
+		this.timeCardTrackingId = timeCardTrackingId;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public String getPayrollSource() {
+		return payrollSource;
+	}
+
+	public void setPayrollSource(String payrollSource) {
+		this.payrollSource = payrollSource;
+	}
+>>>>>>> f71b3efa62 (#CPY-76 Timecard: Display payroll source on the crewtimecard screen)
 }

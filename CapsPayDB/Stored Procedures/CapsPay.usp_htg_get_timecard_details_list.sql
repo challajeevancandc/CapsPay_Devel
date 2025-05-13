@@ -191,7 +191,8 @@ AS
                     otRoundingMinutes            INT,
                     isNdbAllowed                 BIT,
                     isHalfDayAllowed             BIT,
-                    isHideUnpaidTravel           BIT
+                    isHideUnpaidTravel           BIT,
+					timecardPayrollSource 		 VARCHAR(150)
                 );
 
             INSERT INTO #timecard_details
@@ -287,7 +288,8 @@ AS
                     isUseCostcodeMapping,
                     ignore_premium_ot,
                     client_type_id,
-                    isPayPremiumOt
+                    isPayPremiumOt,
+					timecardPayrollSource
                 )
                         SELECT  DISTINCT
                                 ISNULL(tch.Timecard_Header_Id, -1)                                            AS timecardHeaderId,
@@ -396,7 +398,8 @@ AS
                                         1
                                     ELSE
                                         0
-                                END                                                                           AS isPayPremiumOt
+                                END                                                                           AS isPayPremiumOt,
+								tch.Payroll_Source as timecardPayrollSource
                         FROM
                                 #timecards                 t
                             JOIN

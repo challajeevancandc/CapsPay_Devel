@@ -619,6 +619,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					inputValue : 1,
 					uncheckedValue : 0
 				}, {
+					xtype : 'displayfield',
+					fieldLabel : 'Payroll Source',
+					width : 250,
+					name : 'timecardPayrollSource',
+					reference : 'timecardPayrollSource'
+				}, {
 					xtype : 'numberfield',
 					fieldLabel : 'Scale OT Rate',
 					maxLength : 9,

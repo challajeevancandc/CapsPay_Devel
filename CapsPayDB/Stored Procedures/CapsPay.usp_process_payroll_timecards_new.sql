@@ -4762,7 +4762,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                         Ssn,
                         First_Name,
                         Last_Name,
-                        Source
+                        Source,
+						Payroll_Soruce
                     )
                             SELECT
                                     MAX(locationId)                           AS Location_Id,
@@ -4836,7 +4837,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                                     tc.ssn                                    AS ssn,
                                     tc.firstName                              AS First_Name,
                                     tc.lastName                               AS Last_Name,
-                                    LEFT(tc.source, 10)
+                                    LEFT(tc.source, 10),
+									'FPS'
                             FROM
                                     #timecard_details     tc
                                 LEFT JOIN
