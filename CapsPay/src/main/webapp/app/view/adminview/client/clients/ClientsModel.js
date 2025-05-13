@@ -363,8 +363,19 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 			}, {
 				"payPeriodSOWId" : "BW",
 				"payPeriodSOW" : "Biweekly"
+			},{
+				"payPeriodSOWId" : "SM",
+				"payPeriodSOW" : "Semi-monthly"
+			}, {
+				"payPeriodSOWId" : "M",
+				"payPeriodSOW" : "Monthly"
+			}, {
+				"payPeriodSOWId" : "Q",
+				"payPeriodSOW" : "Quarterly"
+			}, {
+				"payPeriodSOWId" : "A",
+				"payPeriodSOW" : "Annually"
 			}
-			// ...
 			]
 		},
 		projectCategoryList : {
