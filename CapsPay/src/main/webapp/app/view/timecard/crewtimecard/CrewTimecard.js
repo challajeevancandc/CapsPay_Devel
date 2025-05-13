@@ -626,12 +626,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					inputValue : 1,
 					uncheckedValue : 0
 				}, {
-					xtype : 'displayfield',
-					fieldLabel : 'Payroll Source',
-					width : 250,
-					name : 'timecardPayrollSource',
-					reference : 'timecardPayrollSource'
-				}, {
 					xtype : 'numberfield',
 					fieldLabel : 'Scale OT Rate',
 					maxLength : 9,
@@ -721,6 +715,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					decimalPrecision : 0,
 					name : 'dayOverride',
 					reference : 'dayOverrideField'
+				}, {
+					xtype : 'displayfield',
+					fieldLabel : 'Payroll Source',
+					width : 250,
+					margin : '0 0 0 7',
+					name : 'timecardPayrollSource',
+					reference : 'timecardPayrollSource'
 				}]
 			},
 
