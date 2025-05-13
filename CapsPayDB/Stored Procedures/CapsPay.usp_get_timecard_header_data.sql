@@ -147,7 +147,8 @@ AS
              tch.paid_gross AS paidGross,
              tch.source AS source,
 			 tch.Is_Batch_Default AS isBatchDefault,
-			 ISNULL(tch.estimated_gross,0.00) AS estimatedGross
+			 ISNULL(tch.estimated_gross,0.00) AS estimatedGross,
+			 ISNULL(cl_emp.Client_Employee_Alternate_Id, eo_emp_cl.Client_Employee_Alternate_Id)                        AS   clientEmployeeAlternateID
        FROM    CapsPay.tc_timecard_header tch WITH ( NOLOCK )
                INNER JOIN CapsPay.em_project_employee proj_emp WITH (NOLOCK) ON proj_emp.project_employee_id = tch.project_employee_id
              INNER JOIN CapsPay.em_employee cl_emp WITH (NOLOCK) ON proj_emp.employee_id = cl_emp.employee_id
@@ -188,6 +189,10 @@ AS
                              AND ISNULL(proj_emp.Is_Pay_To_Agent,0)=1 
                LEFT JOIN CapsPay.Ax_Agent empag ON empag.Agent_Id = emp.Agent_Id AND empag.Is_Deleted=0 AND empag.Is_Active=1 
                             AND ISNULL(emp.Is_Pay_To_Agent,0)=1 
+			   LEFT OUTER JOIN CapsPay.Eo_Eor_Employee_Client eo_emp_cl
+                                ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
+								AND eo_emp_cl.client_id                   = cl_emp.client_id
+                                   AND  eo_emp_cl.Is_Deleted                     = 0
        WHERE   tch.is_deleted = 0
                AND proj_emp.is_deleted = 0
                

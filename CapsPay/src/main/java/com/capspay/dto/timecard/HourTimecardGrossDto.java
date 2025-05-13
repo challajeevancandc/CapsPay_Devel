@@ -124,6 +124,8 @@ public class HourTimecardGrossDto implements Serializable {
 	private Integer mp1Units;
 	private Integer mp2Units;
 	private String isMealCon;
+	private Integer clientEmployeeAlternateID;
+
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -1024,6 +1026,14 @@ public class HourTimecardGrossDto implements Serializable {
 	}
 	public void setIsMealCon(String isMealCon) {
 		this.isMealCon = isMealCon;
+	}
+
+	public Integer getClientEmployeeAlternateID() {
+		return clientEmployeeAlternateID;
+	}
+
+	public void setClientEmployeeAlternateID(Integer clientEmployeeAlternateID) {
+		this.clientEmployeeAlternateID = clientEmployeeAlternateID;
 	}
 }
 
