@@ -517,6 +517,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 			me.lookupReference('txtEmployee1').hide();
 			me.lookupReference('txtEmployee').reset();
 		}
+		if(empSearch == 'clientEmployeeAlternateID' && (Helper.getClientId() == null || Helper.getClientId() == '' || Helper.getClientId() == undefined || Helper.getClientId() == 0)) {
+			Helper.showMessage('Info', "Please select a client on the header to search by Alternate ID.", null, Ext.MessageBox.INFO);
+			return false;
+		}
 	},
 
 	onEnterKeyPressed : function(field, e) {
@@ -539,6 +543,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 			'clientId' : clientId
 
 		};
+		if(searchType == 'clientEmployeeAlternateID' && (Helper.getClientId() == null || Helper.getClientId() == '' || Helper.getClientId() == undefined || Helper.getClientId() == 0)) {
+			Helper.showMessage('Info', "Please select a client on the header to search by Alternate ID.", null, Ext.MessageBox.INFO);
+			return false;
+		}
 		if (employeeSearchCombo.getRawValue().trim().length < 0) {
 			Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
 			return false;
