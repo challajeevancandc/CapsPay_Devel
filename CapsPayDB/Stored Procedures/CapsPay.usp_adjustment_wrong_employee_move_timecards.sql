@@ -338,7 +338,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                 FROM       Capspay.Eo_Eor_Employee emp
                 INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON Emp_m.eor_employee_master_id = Emp.eor_employee_master_id
                                                                    AND Emp_m.is_deleted = 0
-                INNER join capspay.Eo_Eor_Employee_Client eec on eec.eor_employee_id=emp.eor_employee_id
+                LEFT join capspay.Eo_Eor_Employee_Client eec on eec.eor_employee_id=emp.eor_employee_id
 				                                                       and eec.client_id= @V_Client_Id
 				                                                       and eec.is_deleted=0                                               
                 WHERE      Emp.eor_employee_id = @P_Eor_Employee_Id_To
