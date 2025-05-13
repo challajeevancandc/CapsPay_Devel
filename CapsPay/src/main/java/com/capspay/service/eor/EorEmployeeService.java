@@ -25,7 +25,7 @@ public interface EorEmployeeService {
 	List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId,
 			String searchType, String searchBy, Integer page,
 			Integer startIndex, Integer pageSize, String sortColumn,
-			String sortDirection) throws Exception;
+			String sortDirection,Integer clientId) throws Exception;
 
 	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN) throws Exception;
 	

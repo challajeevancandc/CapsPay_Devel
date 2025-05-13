@@ -122,7 +122,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 	@Override
 	public List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy,
-			Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection)
+			Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection,Integer clientId)
 			throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeSearchByParams");
 		try {
@@ -141,6 +141,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				sortParams = "ssn " + sortDirection;
 			} else if("alternateEmployeeID".equalsIgnoreCase(sortColumn)) {
 				sortParams = "alternateEmployeeID " + sortDirection;
+			} else if("clientEmployeeAlternateID".equalsIgnoreCase(sortColumn)) {
+				sortParams = "clientEmployeeAlternateID " + sortDirection;
 			} else if("employeeType".equalsIgnoreCase(sortColumn)) {
 				sortParams = "employeeType " + sortDirection;
 			} else if("state".equalsIgnoreCase(sortColumn)) {
@@ -151,7 +153,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			    sortParams = "corporationName " + sortDirection;
 		    }
 					
-			return eorEmployeeDao.getEorEmployeeSearchByParams(eorId, searchType, searchBy, startIndex, pageSize, sortParams, 0);
+			return eorEmployeeDao.getEorEmployeeSearchByParams(eorId, searchType, searchBy, startIndex, pageSize, sortParams, 0,clientId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;

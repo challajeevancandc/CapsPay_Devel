@@ -22,8 +22,8 @@ public class EorEmployeeSearchDto implements Serializable {
 	private Integer totalCount;
 	private String agentName;
 	private String agentAddress;
-	
-	
+	private Integer clientEmployeeAlternateID;
+	private Integer clientId;
 
 	public Integer getEorId() {
 		return eorId;
@@ -150,6 +150,21 @@ public class EorEmployeeSearchDto implements Serializable {
 
 	public void setAgentAddress(String agentAddress) {
 		this.agentAddress = agentAddress;
+	}
+
+	public Integer getClientEmployeeAlternateID() {
+		return clientEmployeeAlternateID;
+	}
+
+	public void setClientEmployeeAlternateID(Integer clientEmployeeAlternateID) {
+		this.clientEmployeeAlternateID = clientEmployeeAlternateID;
+	}
+	public Integer getClientId() {
+		return clientId;
+	}
+
+	public void setClientId(Integer clientId) {
+		this.clientId = clientId;
 	}
 
 }
