@@ -309,6 +309,11 @@ public class TimecardController extends ErrorHandlingController {
 					TimecardEventDto timecardEventDto = new TimecardEventDto(timeCard);
 					timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
 				}
+				BatchEventDto sourceBatchEventDto = new BatchEventDto(sourceBatchId);
+				batchEventProducerFPSProxy.sendEvent(sourceBatchEventDto, ActionType.UPDATE);
+				BatchEventDto targetBatchEventDto = new BatchEventDto(targetBatchId);
+				batchEventProducerFPSProxy.sendEvent(targetBatchEventDto, ActionType.UPDATE);
+
 			}
 			return responce;
 		} catch (Exception e) {
@@ -373,6 +378,8 @@ public class TimecardController extends ErrorHandlingController {
 				final String batchStatus = crewTimecardDtoList.get(0).getBatchStatus();
 				// Update batch status to block multiple batch compute.
 				timecardService.updateBatchStatus(batchId, userId, "Running");
+				BatchEventDto batchEventDto = new BatchEventDto(batchId);
+				batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 				Long timecardHeaderId = null;
 				for (final CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
 					timecardHeaderId = crewTimecardDto.getTimecardHeaderId();
@@ -584,12 +591,15 @@ public class TimecardController extends ErrorHandlingController {
 					}
 				}
 				timecardService.updateBatchStatus(batchId, userId, batchStatus);
+				batchEventDto = new BatchEventDto(batchId);
+				batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 			}
-
 		} catch (final Exception e) {
 			commonDao.saveAPILog(methodName, "Compute Batch", "Exception in Compute Batch : " + ExceptionUtils.getStackTrace(e),updatedUser);
 			if("You must enter a Crew Call Time on the Batch screen if there is NDB".equals(e.getMessage())){
 				timecardService.updateBatchStatus(batchId, userId, "Open");
+				BatchEventDto batchEventDto = new BatchEventDto(batchId);
+				batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 				isErrored=true;
 			}else{
 				throw e;
