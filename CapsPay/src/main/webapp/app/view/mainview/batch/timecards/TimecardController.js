@@ -108,6 +108,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			}else if(record[0].enableUploadButton == 0 && record[0].enableTCReviewLog == 1) {
 					uploadBtn.disable();
 				}
+			if (Helper.isClientUser()) {
+				var grid = me.lookupReference('timecardGrid');
+				var eorStatus = grid.getColumnManager().getHeaderByDataIndex('eorStatus');
+				if (eorStatus != null) {
+					eorStatus.setVisible(false); // Hide the column
+				}
+			}
 			Helper.setCurrentBatchData(record[0]);
 			Helper.setBatchId(record[0].batchId);
 		}
