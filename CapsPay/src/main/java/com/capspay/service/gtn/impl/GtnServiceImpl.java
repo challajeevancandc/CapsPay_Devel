@@ -17,6 +17,7 @@ import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.utils.CommonUtil;
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -490,7 +491,15 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			ig.setWcGroupId(null);
 		}
 		preInvoiceAuditDao.saveOrUpdateInvoiceGroup(ig);
-	}catch(Exception e){
+
+		List<Long> batchIdsByInvoiceGroupId = batchDao.getBatchIdsByInvoiceGroupId(invoiceGroupId);
+		if(CollectionUtils.isNotEmpty(batchIdsByInvoiceGroupId)) {
+			for (Long batchId : batchIdsByInvoiceGroupId) {
+				BatchEventDto batchEventDto = new BatchEventDto(batchId);
+				batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
+			}
+		}
+		}catch(Exception e){
 		commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
 		throw e;
 		
