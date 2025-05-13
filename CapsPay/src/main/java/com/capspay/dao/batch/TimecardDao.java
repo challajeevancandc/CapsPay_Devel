@@ -23,11 +23,7 @@ import com.capspay.model.timecard.TimecardHeader;
 public interface TimecardDao {
 	
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filterParams);
-	
-	public TimecardHeaderDetailsDto getBatchTotals(Long batchId);
-	
-	public TimecardHeaderDetailsDto getTimecardFlagsAndErrorCount(Long batchId);
-	
+
 	public TimecardHeaderDetailsDto getTimecardStatus(Long batchId, Integer isClientUser);
 	
 	public Integer approveBatch(Long batchId, Integer updateUser);

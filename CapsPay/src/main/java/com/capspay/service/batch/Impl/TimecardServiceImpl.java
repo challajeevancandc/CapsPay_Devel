@@ -282,12 +282,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Override
 	public TimecardDto getTimecardHeaderDetails(Long batchId, Integer isClientUser) throws Exception {
-		logger.info("TimecardServiceImpl -> getTimecardHeaderDetails");
+		logger.info("TimecardServiceImpl -> getTimecardHeaderDetails batchId : "+batchId);
 		try {
 			TimecardDto timecardDto = new TimecardDto();
-			TimecardHeaderDetailsDto timecardHeaderDetailsDto = new TimecardHeaderDetailsDto();
-			// To get Batch Status
-			timecardHeaderDetailsDto = timecardDao.getTimecardStatus(batchId, isClientUser);
+			//  get Batch Status
+			TimecardHeaderDetailsDto timecardHeaderDetailsDto = timecardDao.getTimecardStatus(batchId, isClientUser);
 			if (timecardHeaderDetailsDto != null) {
 				timecardDto.setBatchId(batchId);
 				timecardDto.setBatchStatus(timecardHeaderDetailsDto.getBatchStatus());
@@ -308,24 +307,17 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecardDto.setInvoiceGroupId(timecardHeaderDetailsDto.getInvoiceGroupId());
 				timecardDto.setIsPensionAdjustment(timecardHeaderDetailsDto.getIsPensionAdjustment());
 				timecardDto.setPayrollSourceId(timecardHeaderDetailsDto.getPayrollSourceId());
-			}
-			// To get Batch totals
-			timecardHeaderDetailsDto = timecardDao.getBatchTotals(batchId);
-			if (timecardHeaderDetailsDto != null) {
+				// Batch totals
 				timecardDto.setTimecardCount(timecardHeaderDetailsDto.getTimecardCount());
 				timecardDto.setBatchTotalGross(timecardHeaderDetailsDto.getBatchTotalGross());
 				timecardDto.setBatchTotalEstimatedGross(timecardHeaderDetailsDto.getBatchTotalEstimatedGross());
-			}
-
-			// to get Count of Flags and Errors
-			timecardHeaderDetailsDto = timecardDao.getTimecardFlagsAndErrorCount(batchId);
-			if (timecardHeaderDetailsDto != null) {
+				//  Count of Flags and Errors
 				timecardDto.setBatchFlaggedCount(timecardHeaderDetailsDto.getBatchFlaggedCount());
 				timecardDto.setBatchErrorCount(timecardHeaderDetailsDto.getBatchErrorCount());
 			}
 			return timecardDto;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog("getTimecardHeaderDetails", "Exception", ExceptionUtils.getStackTrace(e), null);
 			throw e;
 		}
 	}

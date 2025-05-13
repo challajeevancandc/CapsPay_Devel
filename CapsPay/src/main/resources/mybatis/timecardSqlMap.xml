@@ -24,16 +24,7 @@
 		                                             AND t3.is_deleted = 0; 		        
 
     </select>
-    
-     <select id="getTimecardFlagsAndErrorCount" parameterType="java.lang.Long" resultType="com.capspay.dto.batch.TimecardHeaderDetailsDto">
-     
-		SELECT  SUM(IIF(t1.is_flagged = 1, 1, 0)) AS batchFlaggedCount,
-		        SUM(IIF(t1.is_calc_error = 1, 1, 0)) AS batchErrorCount
-		FROM    CapsPay.tc_timecard_header t1 WITH (NOLOCK) 
-		WHERE   t1.batch_id = #{batchId}
-		        AND t1.is_deleted = 0;
-		        
-     </select>
+
      
      <select id="getOccupationCodeList" parameterType="java.lang.Integer" resultType="com.capspay.dto.batch.OccupationcodeComboDto">
      
@@ -55,100 +46,12 @@
      
      </select>
      
-      <select id="getBatchTotals" parameterType="java.lang.Long" resultType="com.capspay.dto.batch.TimecardHeaderDetailsDto">
-      
-		SELECT  COUNT(*) AS timecardCount,
-		        SUM(COALESCE(t4.total_gross, 0) + COALESCE(t4.total_expenses, 0) + COALESCE(t4.total_otherpay, 0)) AS batchTotalGross,
-		        SUM(COALESCE(t4.estimated_gross, 0)) AS batchTotalEstimatedGross
-		FROM    CapsPay.tc_timecard_header t1 WITH (NOLOCK) 
-		        INNER JOIN CapsPay.em_project_employee t2 WITH (NOLOCK)  ON t2.project_employee_id = t1.project_employee_id
-		                                                              AND t2.is_deleted = 0
-		                                                              AND t1.is_deleted = 0
-		                                                              AND t1.batch_id = #{batchId}
-		        LEFT OUTER JOIN CapsPay.tc_timecard_header t4  WITH (NOLOCK) ON t1.timecard_header_id = t4.timecard_header_id
-		                                                         AND t4.is_deleted = 0
-		        INNER JOIN CapsPay.em_employee t3  WITH (NOLOCK) ON t2.employee_id = t3.employee_id
-		                                             AND t3.is_deleted = 0
-      
-      </select>
+
       
       <select id="getTimecardStatus" parameterType="java.util.Map" resultType="com.capspay.dto.batch.TimecardHeaderDetailsDto">
-      
-			SELECT  t1.batch_id AS batchId,
-					isNull(t1.payroll_soruce_id,0) AS payrollSourceId,
-			        CASE WHEN #{isClientUser} = 1
-			                  AND t1.is_rxd_from_client = 1
-			                  AND t1.batch_status = 'Open' THEN 'Submitted'
-			             WHEN ig.is_finalized IS NULL THEN COALESCE(t1.batch_status, '')
-			             WHEN ig.is_finalized = 0 THEN 'Pre-Invoiced'
-			             WHEN ig.is_sent_to_accounting = 1 THEN 'Sent to GL'
-			             WHEN ig.is_checks_printed = 1 THEN 'Invoiced-cp'
-			             WHEN ig.is_ready_to_print = 1 THEN 'READY TO PRINT'
-			             WHEN ig.is_finalized = 1 THEN 'Invoiced'
-			             ELSE COALESCE(t1.batch_status, '')
-			        END AS batchStatus,
-			        CASE WHEN #{isClientUser} = 0
-			                  AND t1.batch_status = 'Open'
-			                  AND ( t1.is_rxd_from_client = 1
-			                        OR t1.is_internal_use = 1
-			                      ) THEN 'Internal-Only'
-			             WHEN t1.process_status = 'Running' THEN t1.process_status
-			             WHEN ig.is_finalized IS NULL THEN ''
-			             WHEN ig.status = 'Running' OR ig.status='QUEUE' THEN ig.status
-			             ELSE 'Y'
-			        END AS processStatus,
-			        COALESCE(t1.due_date, '') AS dueDate,
-			        COALESCE(t1.created_on, '') AS createdDate,
-			        t1.batch_type AS batchType,
-			        COALESCE(ig.is_check_numbers_assigned, '0') AS isChecksPrinted,
-			        ( 
-			        	SELECT    COALESCE(ra.report_audit_id, '')
-			          	FROM      CapsPay.rp_report_audit ra WITH (NOLOCK) 
-			          	WHERE     ra.batch_id = t1.batch_id
-			                    AND ra.file_name = ra.report_name_id
-			                    AND ra.is_error = 0
-			          ORDER BY  ra.report_complete_datetime DESC
-			                    OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
-			        ) AS reportAuditId,
-			        COALESCE(t1.office_id, 1) AS officeId,
-			        COALESCE(t1.invoice_office_id, 1) AS officeInvoiceId,
-			        t1.is_etc_batch isEtcBatch,
-			        t1.is_reviewed isReviewed,
-			        COALESCE(ig.invoice_group_id, '') AS invoiceGroupId,
-			        tch_from.batch_id AS batchAdjustedFrom,
-                	tch_to.batch_id AS batchAdjustedTo,
-                	(CASE
-	                   WHEN (SELECT DISTINCT
-	                                1
-	                         FROM   CapsPay.Tc_Timecard_Header tch
-	                         JOIN   CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-	                                                                              AND tcha.is_deleted = 0
-	                         WHERE  tch.batch_id = #{batchId}
-	                                AND tch.is_deleted = 0
-	                                AND tcha.is_pension_adjustment = 1) IS NOT NULL THEN
-	                     1
-	                   ELSE
-	                     0
-	                 END) AS isPensionAdjustment
-			FROM    CapsPay.pa_batch t1 WITH (NOLOCK) 
-			        LEFT OUTER JOIN CapsPay.pr_invoice inv WITH (NOLOCK)  ON t1.invoice_id = inv.invoice_id
-			                                                              AND inv.is_deleted = 0
-			        LEFT OUTER JOIN CapsPay.pr_invoice_group ig WITH (NOLOCK)  ON ig.invoice_group_id = inv.invoice_group_id
-			                                                              AND ig.is_deleted = 0
-					LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.batch_id = T1.batch_id
-                                                  						  AND tch.is_deleted = 0
-					LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_from WITH (NOLOCK) ON tch.timecard_header_adjusted_from_id = tch_from.timecard_header_id
-					                                                      AND tch_from.is_deleted = 0
-					LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_to WITH (NOLOCK) ON tch.timecard_header_id = tch_to.Timecard_Header_Adjusted_From_Id
-					                                                      AND tch_to.is_deleted = 0			                                                              
-			WHERE   t1.batch_id = #{batchId}
-			        AND t1.is_deleted = 0
-			ORDER BY batchAdjustedFrom DESC, 
-					batchAdjustedTo DESC 
-					OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY;
+		  EXEC CAPSPAY.usp_get_timecard_header_details_by_batch_id #{batchId}, #{isClientUser}
+	  </select>
 
-      </select>
-      
       <update id="approveBatch" parameterType = "java.util.Map">
       
 			UPDATE  CapsPay.pa_batch
