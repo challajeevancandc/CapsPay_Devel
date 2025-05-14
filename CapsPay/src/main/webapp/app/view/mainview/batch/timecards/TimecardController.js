@@ -2049,7 +2049,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			var matchBtn = Ext.ComponentQuery.query('button[text="Match"]', me.getView())[0];
 			if (Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord() != null) {
 				var batchStatus = Helper.getCurrentBatchData().batchStatus; // to get Batch Status
-				var timecardPayrollSource = Helper.getCurrentBatchData().get('timecardPayrollSource');
 				var batchType = Helper.getCurrentBatchData().batchType;
 				me.lookupReference('lastName').setReadOnly(true);
 				me.lookupReference('firstName').setReadOnly(true);
