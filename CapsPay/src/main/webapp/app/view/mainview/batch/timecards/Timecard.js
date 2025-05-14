@@ -133,7 +133,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				fieldLabel : 'Payroll Source',
 				hidden : true,
 				reference : 'dsppayrollSource'
-			}, {
+			},
+				{
+					xtype : 'fieldcontainer',
+					layout : 'vbox',
+					fieldLabel : 'importFile',
+					reference : 'importField',
+					labelStyle : 'visibility:hidden;',
+					items : [{
+						xtype : 'button',
+						text : 'Import File',
+						iconCls: 'x-fa fa-download',
+						reference : 'importFileBtn',
+						itemId : 'isimportFileBtn',
+						handler : 'onimportFileBtnClick'
+					}]
+				}
+				, {
 				fieldLabel : 'Batch Status',
 				hidden : true,
 				reference : 'hiddenBatchStatus'

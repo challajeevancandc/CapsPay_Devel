@@ -286,6 +286,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				//  Count of Flags and Errors
 				timecardDto.setBatchFlaggedCount(timecardHeaderDetailsDto.getBatchFlaggedCount());
 				timecardDto.setBatchErrorCount(timecardHeaderDetailsDto.getBatchErrorCount());
+				timecardDto.setImportFileReference(timecardHeaderDetailsDto.getImportFileReference());
 			}
 			return timecardDto;
 		} catch (Exception e) {
