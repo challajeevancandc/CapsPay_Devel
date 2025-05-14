@@ -463,7 +463,7 @@ public class StudioPlusOrganizationService {
 		return fileDataVO;
 	}
 
-	public String getExcelImportPresinedURL(String fileKey) throws Exception {
+	public String getPresinedURL(String fileKey) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		//String token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
 		//Hardcoded for testing
