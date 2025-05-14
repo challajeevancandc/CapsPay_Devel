@@ -681,7 +681,7 @@ public class ExternalController extends ErrorHandlingController {
 							if(fmsEorDirectDepositList.getIsDirectDeposit() == 1 
 							   && CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) !=0
 							   && CommonUtil.nullCheck(fmsEorDirectDepositList.getDeleted())==0){
-								eorEmployeeDao.updatingIsDirectDepositFlag(ssn, fmsEorDirectDepositList.getEmployeeTypeId(), fmsEorDirectDepositList.getLastPayrollInputId(), externalDirectDepositDto.getIsDirectDepositActive(), null, fmsEorDirectDepositList.getUpdateUser());
+								eorEmployeeDao.enableIsDirectDepositFlag(ssn, fmsEorDirectDepositList.getEmployeeTypeId(), fmsEorDirectDepositList.getLastPayrollInputId(), externalDirectDepositDto.getIsDirectDepositActive(), null, fmsEorDirectDepositList.getUpdateUser());
 								break;
 							}
 						}
