@@ -375,7 +375,8 @@ From batchdefaults
                        updated_on,
                        updated_by,
                        eor_employee_id,
-                       source)
+                       source,
+					             Client_Employee_Alternate_Id)
           SELECT     Zz.client_id_new,
                      last_name,
                      first_name,
@@ -390,9 +391,14 @@ From batchdefaults
                      GETDATE() AS Updated_on,
                      @P_User_Id AS Updated_by,
                      Cl_emp.eor_employee_id,
-                     'COPY_BATCH'
+                     'COPY_BATCH',
+					            ISNULL(cl_emp.Client_Employee_Alternate_Id,cl_emp_cl.Client_Employee_Alternate_Id) AS Client_Employee_Alternate_Id
           FROM       #tmp_copy_batch zz
           INNER JOIN Capspay.Em_Employee cl_emp ON Zz.employee_id = Cl_emp.employee_id
+		      LEFT join  CapsPay.Eo_Eor_Employee_Client      cl_emp_cl
+                                ON cl_emp_cl.eor_employee_id    = cl_emp.eor_employee_id
+								                 AND cl_emp_cl.client_id        = cl_emp.client_id
+                                 AND  cl_emp_cl.Is_Deleted       = 0
           WHERE      @V_Copy_To_Diff_Client = 1
                      AND Zz.employee_id_new IS NULL;
 
@@ -1698,6 +1704,19 @@ From batchdefaults
       BEGIN CATCH
           ROLLBACK TRANSACTION;
 
-          THROW;
+           DECLARE @ErrorMessage NVARCHAR(4000);
+            DECLARE @ErrorSeverity INT;
+            DECLARE @ErrorState INT;
+
+            SET @ErrorMessage
+                = CONCAT(
+                            'Error occured in procedure ', ISNULL(ERROR_PROCEDURE(), 'no sproc'), ' at line number ',
+                            ISNULL(ERROR_LINE(), '0'), ' and error message is ', ERROR_MESSAGE()
+                        );
+            SET @ErrorSeverity = ERROR_SEVERITY();
+            SET @ErrorState = ERROR_STATE();
+
+            RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
+            
       END CATCH;
   END;

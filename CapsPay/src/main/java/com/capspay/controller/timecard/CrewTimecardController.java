@@ -1,8 +1,10 @@
 package com.capspay.controller.timecard;
 
 import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.Kafka.service.TimecardEventProducerFPSProxy;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.batch.TimecardEventDto;
 import com.capspay.dto.timecard.*;
 import com.capspay.service.security.UserService;
@@ -93,6 +95,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	@Autowired
 	TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
 
+	@Autowired
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
+
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	CrewTimecardHeaderDto getCrewTimecardHeaderDetail(@RequestParam Long timecardHeaderId, String timecardType) throws Exception {
@@ -172,6 +177,8 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				String action = isFirstCompute ? "Add" : "Update";
 				TimecardEventDto timecardEventDto = new TimecardEventDto(crewTimecardHeaderDto.getTimecardHeaderId());
 				timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.resolve(action));
+				BatchEventDto batchEventDto = new BatchEventDto(crewTimecardHeaderDto.getBatchId());
+				batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 			}
 
 			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();

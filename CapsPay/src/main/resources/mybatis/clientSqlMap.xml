@@ -463,8 +463,8 @@
 			AND pcl.Is_Deleted = 0
 			AND pcl.Is_Active = 1
 		WHERE
-			cl.Eor_Id = @P_Eor_Id
-
+		      cl.Eor_Id = @P_Eor_Id
+		  AND cl.Is_Active=1
 		  AND
 			(
 			@P_Client_id IS NULL

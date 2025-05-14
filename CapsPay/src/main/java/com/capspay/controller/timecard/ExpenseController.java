@@ -5,7 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.Kafka.service.TimecardEventProducerFPSProxy;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.batch.TimecardEventDto;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
@@ -32,6 +34,9 @@ public class ExpenseController extends ErrorHandlingController  {
 
 	@Autowired
 	TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
+
+	@Autowired
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 
 	@RequestMapping(value = "/expenseController/getTimecardExpenseList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -73,6 +78,8 @@ public class ExpenseController extends ErrorHandlingController  {
 			expenseDto = expenseService.updateTimecardHeaderExpenseTotals(expenseDto);
 			TimecardEventDto timecardEventDto = new TimecardEventDto(expenseDto.getTimecardHeaderId());
 			timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
+			BatchEventDto batchEventDto = new BatchEventDto(expenseDto.getBatchId());
+			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 			return expenseDto;
 		} catch (Exception e) {
 			throw e;

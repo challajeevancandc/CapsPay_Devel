@@ -681,7 +681,7 @@ public class ExternalController extends ErrorHandlingController {
 							if(fmsEorDirectDepositList.getIsDirectDeposit() == 1 
 							   && CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) !=0
 							   && CommonUtil.nullCheck(fmsEorDirectDepositList.getDeleted())==0){
-								eorEmployeeDao.updatingIsDirectDepositFlag(ssn, fmsEorDirectDepositList.getEmployeeTypeId(), fmsEorDirectDepositList.getLastPayrollInputId(), externalDirectDepositDto.getIsDirectDepositActive(), null, fmsEorDirectDepositList.getUpdateUser());
+								eorEmployeeDao.enableIsDirectDepositFlag(ssn, fmsEorDirectDepositList.getEmployeeTypeId(), fmsEorDirectDepositList.getLastPayrollInputId(), externalDirectDepositDto.getIsDirectDepositActive(), null, fmsEorDirectDepositList.getUpdateUser());
 								break;
 							}
 						}
@@ -1635,8 +1635,11 @@ public class ExternalController extends ErrorHandlingController {
                             if (currentBatchStatus.equalsIgnoreCase("In Progress-ING") && batchStatus.equalsIgnoreCase("Completed-ING")) {
                                 this.organizeDataForAutomationQueue(payrollInputData.getPayrollInputId(), packageTrackingId, batchId, userId);
                                 timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
+                                if (!CapsPayOneSource.equalsIgnoreCase(source)) {
+                                    BatchEventDto batchEventDto = new BatchEventDto(batchId);
+                                    batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
+                                }
                                 automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.valueOf(userId));
-
                                 Map<String, Object> clientIdDetails = projectDao.getProjectDetailsByBatchId(batchId);
                                 if (clientIdDetails != null && clientIdDetails.size() > 0) {
                                     clientId = (Integer) clientIdDetails.get("clientId");
@@ -1663,6 +1666,10 @@ public class ExternalController extends ErrorHandlingController {
                             } else if(currentBatchStatus.equalsIgnoreCase("Submitted-ING") && batchStatus.equalsIgnoreCase("In Progress-ING")) {
                                 commonDao.saveAPILog(methodName, "Updating Batch Status", "Entering into 'updateBatchStatus' method: " + batchId, userId);
                                 timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
+                                if (!CapsPayOneSource.equalsIgnoreCase(source)) {
+                                    BatchEventDto batchEventDto = new BatchEventDto(batchId);
+                                    batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
+                                }
                                 automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.parseInt(userId.trim()));
                                 rtnStatus = ApplicationConstants.BatchING_Success_Status;
                             } else {
@@ -1677,12 +1684,6 @@ public class ExternalController extends ErrorHandlingController {
                         commonDao.saveAPILog(methodName, "Updating Batch Status : " + batchId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
                         // logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
                         throw e;
-                    }
-                    if (!CapsPayOneSource.equalsIgnoreCase(source)) {
-                        if (!rtnStatus.equals("") && rtnStatus.equalsIgnoreCase(ApplicationConstants.BatchING_Success_Status)) {
-                            BatchEventDto batchEventDto = new BatchEventDto(batchId);
-                            batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
-                        }
                     }
                 } else if (!CommonUtil.nullCheck(packageTrackingId).isEmpty()) {
                     this.organizeDataForAutomationQueue(payrollInputData.getPayrollInputId(), packageTrackingId, batchId, userId);
@@ -3238,12 +3239,18 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setIsProcessed(0);
         }
         payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
+        boolean hasOneIsSuccess = false;
         if (!CapsPayOneSource.equalsIgnoreCase(source)) {
             for (Map<String, Object> response : responses) {
                 if (response.get("isSuccess").equals(1)) {
+                    hasOneIsSuccess = true;
                     TimecardEventDto timecardEventDto = new TimecardEventDto((Long) response.get("timecardHeaderId"));
                     timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.CREATE);
                 }
+            }
+            if (hasOneIsSuccess) {
+                BatchEventDto batchEventDto = new BatchEventDto(timecardCreationDto.getBatchId());
+                batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
             }
         }
         return responses;
@@ -3291,13 +3298,18 @@ public class ExternalController extends ErrorHandlingController {
 
         }
         payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
-
+        boolean hasOneIsSuccess = false;
         if (!CapsPayOneSource.equalsIgnoreCase(source)) {
             for(Map<String, Object> response: responses) {
                 if (response.get("isSuccess").equals(1)) {
+                    hasOneIsSuccess = true;
                     TimecardEventDto timecardEventDto = new TimecardEventDto((Long) response.get("timecardHeaderId"));
                     timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
                 }
+            }
+            if (hasOneIsSuccess) {
+                BatchEventDto batchEventDto = new BatchEventDto(timecardCreationDto.getBatchId());
+                batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
             }
         }
         return responses;
@@ -5925,12 +5937,18 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setIsProcessed(0);
         }
         payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
+        boolean hasOneIsSuccess = false;
         if (!CapsPayOneSource.equalsIgnoreCase(timecardCreationDto.getSource())) {
             for(Map<String, Object> response: responses) {
                 if (response.get("isSuccess").equals(1)) {
+                    hasOneIsSuccess = true;
                     TimecardEventDto timecardEventDto = new TimecardEventDto((Long) response.get("timecardHeaderId"));
                     timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.CREATE);
                 }
+            }
+            if (hasOneIsSuccess) {
+                BatchEventDto batchEventDto = new BatchEventDto(timecardCreationDto.getBatchId());
+                batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
             }
         }
         return responses;
@@ -7107,10 +7125,10 @@ public class ExternalController extends ErrorHandlingController {
         List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
         List<Map<String, Object>> responseList = new ArrayList<Map<String, Object>>();
         GetContractUnionScheduleOccupationListByPrams[] valEnums = GetContractUnionScheduleOccupationListByPrams.values();
-        String source = null,occupationCode=null;
+        String source = null,occupationCode=null,locationCode=null,zipCode=null;
         Integer
                 userId = null,
-                projectId = null;
+                projectId = null,eorEmployeeId=null;
 
         try {
             validateInputParams(contractParams, valEnums);
@@ -7120,6 +7138,9 @@ public class ExternalController extends ErrorHandlingController {
                 userId = CommonUtil.handleNull(contractParams.get(GetContractUnionScheduleOccupationListByPrams.userId.toString()), Integer.class);
                 projectId = CommonUtil.handleNull(contractParams.get(GetContractUnionScheduleOccupationListByPrams.projectId.toString()), Integer.class);
                 source = CommonUtil.handleNull(contractParams.get(GetContractUnionScheduleOccupationListByPrams.source.toString()), String.class);
+                locationCode = CommonUtil.handleNull(contractParams.get(GetContractUnionScheduleOccupationListByPrams.locationCode.toString()), String.class);
+                zipCode = CommonUtil.handleNull(contractParams.get(GetContractUnionScheduleOccupationListByPrams.zipCode.toString()), String.class);
+                eorEmployeeId = CommonUtil.handleNull(contractParams.get(GetContractUnionScheduleOccupationListByPrams.eorEmployeeId.toString()), Integer.class);
             } catch (Exception e) {
                 throw new Exception("Invalid request parameters");
             }
@@ -7127,7 +7148,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid request parameters");
             }
 
-            result = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByPrams(occupationCode, projectId);
+            result = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByPrams(occupationCode, projectId, locationCode, zipCode, eorEmployeeId);
 
             if (result.isEmpty()) {
                 throw new Exception("No detail found for this combination");

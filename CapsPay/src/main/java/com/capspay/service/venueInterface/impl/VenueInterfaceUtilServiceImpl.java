@@ -279,6 +279,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
         batchDto.setReportGroupId(reportGroupId);
         batchDto.setSource("VENUE");
         batchDto.setIsInternalUse(1);
+        batchDto.setPayrollSourceId(8);
         batchDto.setIsPaySheetPerTimecard(job.getProjectRow().getIsPaySheetPerTimecard());
         batchDto = batchService.saveOrUpdateBatch(batchDto);
         batchEventProducerFPSProxy.sendEvent(new BatchEventDto(batchDto.getBatchId()), ActionType.CREATE);
