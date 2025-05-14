@@ -18,11 +18,14 @@ import java.util.stream.Collectors;
 import javax.jms.Message;
 import javax.jms.TextMessage;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.controller.reports.SubmitReportController;
 import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.common.ExternalRequestDto;
 import com.capspay.dto.eor.*;
@@ -46,6 +49,7 @@ import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.timecard.HourTimecardService;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.json.JSONObject;
@@ -218,6 +222,9 @@ public class ConsumerProcessService {
 
 	@Autowired
 	EmployeeOnboardingService employeeOnboardingService;
+
+	@Autowired
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
@@ -512,6 +519,8 @@ public class ConsumerProcessService {
 							//logger.debug("Creating batch for Json on - "+payrolInputId);
 							batchId = batchService.automateSaveOrUpdateBatch(payrolInputId, userId);
 							if(batchId!=null) {
+								BatchEventDto batchEventDto = new BatchEventDto(batchId);
+								batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 								commonDao.saveAPILog(methodName, "TIMECARD", "Creating timecard for batch -"+batchId ,null);
 								//logger.debug("Creating timecard for batch - "+batchId);
 								crewTimecardService.automateSaveOrUpdateTimecard(payrolInputId, batchId, userId);

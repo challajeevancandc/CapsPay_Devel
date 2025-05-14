@@ -328,6 +328,16 @@
 		AND ing.Is_Deleted=0
 		WHERE inv.Invoice_Group_Id= #{invoiceGroupId}
     </select>
+
+	<select id="getBatchIdsByInvoiceGroupId" parameterType="java.lang.Long" resultType="java.lang.Long">
+		SELECT pb.batch_Id
+		FROM CapsPay.pa_batch pb
+				 JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id
+			AND inv.Is_Deleted=0
+				 JOIN CapsPay.Pr_Invoice_Group ing ON ing.Invoice_Group_Id = inv.Invoice_Group_Id
+			AND ing.Is_Deleted=0
+		WHERE inv.Invoice_Group_Id= #{invoiceGroupId}
+	</select>
     
     <select id="getFileFormatTypeList"  parameterType="java.lang.String" resultType="java.lang.String">
 		SELECT App_Format AS fileFormatType
