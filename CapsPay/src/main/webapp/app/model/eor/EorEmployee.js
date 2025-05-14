@@ -37,13 +37,14 @@ Ext.define('CapsPay.model.eor.EorEmployee', {
 	}, {
 		name : 'fullAddress',
 		type : 'string'
-	},
-	{
+	}, {
 		name :'agentName',
 		type :'string'
-	},
-	{
-		name :'agentAddress',
-		type :'string'
+	}, {
+		name: 'agentAddress',
+		type: 'string'
+	},{
+		name :'clientEmployeeAlternateID',
+		type :'int'
 	}]
 });
