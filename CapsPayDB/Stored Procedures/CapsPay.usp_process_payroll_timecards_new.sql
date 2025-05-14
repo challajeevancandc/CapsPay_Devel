@@ -4763,7 +4763,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                         First_Name,
                         Last_Name,
                         Source,
-						Payroll_Soruce
+						Payroll_Source
                     )
                             SELECT
                                     MAX(locationId)                           AS Location_Id,
