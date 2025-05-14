@@ -1671,4 +1671,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					"Error in saving file input errors and warnings for batch "+batchDto.getBatchId(),batchDto.getUpdateUser()+"");
 		}
 	}
+
+	@Override
+	public List<Long> getBatchIdsByInvoiceGroupId(Long invoiceGroupId) throws Exception {
+		return batchDao.getBatchIdsByInvoiceGroupId(invoiceGroupId);
+	}
 }

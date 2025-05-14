@@ -19,10 +19,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
+import com.capspay.dao.projects.BatchDao;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.gtn.*;
 import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -102,7 +107,13 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 
 	@Autowired
 	HourTimecardDao hourTimecardDao;
-	
+
+	@Autowired
+	BatchDao batchDao;
+
+	@Autowired
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
+
 	@Override
 	public GtnBatchInfoDto getBatchInfo(Long batchId) {
 		logger.info("GtnCalculationServiceImpl -> getBatchInfo");
@@ -1233,6 +1244,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 			  commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 			  throw e;
 		}
+		this.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
 	}
 	
 	@Override
@@ -1286,6 +1298,9 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	public void updateInvoiceGroupsForCheck(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception {
 		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsForCheck");
 		checkPrintingDao.updateInvoiceGroupsForCheck(checkPrintingDtos);
+		for (GtnCheckPrintingDto checkPrintingDto : checkPrintingDtos) {
+			this.sendEventOnInvoiceGroupStatusChange(checkPrintingDto.getInvoiceGroupId());
+		}
 	}
 	
 	@Override
@@ -1295,7 +1310,9 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "CHECKPRINT", "setChecksPrinted"+invoiceGroupId, null);
 		try {
-			return gtnCalculationDao.setChecksPrinted(invoiceGroupId);
+			int printed = gtnCalculationDao.setChecksPrinted(invoiceGroupId);
+			this.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
+			return printed;
 		}catch(Exception e) {
 			  commonDao.saveAPILog(methodName, "CHECKPRINT", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 			  throw e;
@@ -1306,13 +1323,17 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public int setAutoChecksPrinted(final Long invoiceGroupId) {
 		logger.info("GtnCalculationServiceImpl -> setChecksPrinted");
-		return gtnCalculationDao.setAutoChecksPrinted(invoiceGroupId);
+		int autoChecksPrinted = gtnCalculationDao.setAutoChecksPrinted(invoiceGroupId);
+		this.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
+		return autoChecksPrinted;
 	}
 	
 	@Override
 	public int updatetFlagsForSkipAutoChecksPrint(final Long invoiceGroupId) {
 		logger.info("GtnCalculationServiceImpl -> updatetFlagsForSkipAutoChecksPrint");
-		return gtnCalculationDao.updatetFlagsForSkipAutoChecksPrint(invoiceGroupId);
+		int skipAutoChecksPrint = gtnCalculationDao.updatetFlagsForSkipAutoChecksPrint(invoiceGroupId);
+		this.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
+		return skipAutoChecksPrint;
 	}
 	
 	@Override
@@ -1383,8 +1404,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 			throw e;
 			
 		}
-		
-		
+		this.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
 	}
 
 	@Override
@@ -1393,7 +1413,10 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 			throws Exception {
 		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsForCheckAndPayDateInPaysheet");
 		checkPrintingDao.updateInvoiceGroupsForCheckAndPayDateInPaysheet(checkPrintingDtos);
-		
+		for (GtnCheckPrintingDto dto : checkPrintingDtos) {
+			this.sendEventOnInvoiceGroupStatusChange(dto.getInvoiceGroupId());
+		}
+
 	}
 
 	@Override
@@ -1412,7 +1435,9 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	public void updateInvoiceGroupsStatus(List<Long> invoiceGroupIds) throws Exception {
 		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsStatus");
 		gtnCalculationDao.updateInvoiceGroupStatus(invoiceGroupIds);
-		
+		for (Long invoiceGroupId : invoiceGroupIds) {
+			this.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
+		}
 	}
 
 	@Override
@@ -1426,7 +1451,9 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public int setIsReadyToPrint(Long invoiceGroupId, Integer bankId) {
-		return gtnCalculationDao.setIsReadyToPrint(invoiceGroupId, bankId);
+		int readyToPrint = gtnCalculationDao.setIsReadyToPrint(invoiceGroupId, bankId);
+		this.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
+		return readyToPrint;
 	}
 	
 	@Override
@@ -1507,5 +1534,20 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	public List<GtnFcrBCRData> getBillingFcrBCRList(Long invoiceGroupId, String payDate) {
 		logger.info("getBillingFcrBCRList - Started");
 		return gtnCalculationDao.getBillingFcrBCRList(invoiceGroupId, payDate);
+	}
+
+	private void sendEventOnInvoiceGroupStatusChange(Long invoiceGroupId) {
+		try {
+			List<Long> batchIdsByInvoiceGroupId = batchDao.getBatchIdsByInvoiceGroupId(invoiceGroupId);
+			if (CollectionUtils.isNotEmpty(batchIdsByInvoiceGroupId)) {
+				for (Long batchId : batchIdsByInvoiceGroupId) {
+					BatchEventDto dto = new BatchEventDto(batchId);
+					batchEventProducerFPSProxy.sendEvent(dto, ActionType.UPDATE);
+				}
+			}
+		} catch (Exception e) {
+			logger.error("unable to send event for invoice group: " + invoiceGroupId, e);
+		}
+
 	}
 }
