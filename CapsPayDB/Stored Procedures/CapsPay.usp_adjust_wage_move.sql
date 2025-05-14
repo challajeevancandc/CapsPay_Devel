@@ -276,10 +276,19 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       END TRY
 
       BEGIN CATCH
-          SET @V_Error = ERROR_NUMBER()
-          SET @V_Error_Msg = ERROR_MESSAGE()
+           DECLARE @ErrorMessage NVARCHAR(4000);
+            DECLARE @ErrorSeverity INT;
+            DECLARE @ErrorState INT;
 
-          RAISERROR('Error Code: %d. %s',16,1,@V_Error,@V_Error_Msg)
+            SET @ErrorMessage
+                = CONCAT(
+                            'Error occured in procedure ', ISNULL(ERROR_PROCEDURE(), 'no sproc'), ' at line number ',
+                            ISNULL(ERROR_LINE(), '0'), ' and error message is ', ERROR_MESSAGE()
+                        );
+            SET @ErrorSeverity = ERROR_SEVERITY();
+            SET @ErrorState = ERROR_STATE();
+
+            RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
       END CATCH
   END
 
