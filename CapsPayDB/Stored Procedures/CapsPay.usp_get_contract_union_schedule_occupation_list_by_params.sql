@@ -14,14 +14,22 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+	IF(@P_Zip_Code LIKE '%-%')
+	BEGIN
+	SET @P_Zip_Code = LEFT(@P_Zip_Code,5)
+	END
+
+
     DECLARE @home_zip_code VARCHAR(20);
     DECLARE @location_Id INT = 0;
     IF (@P_Zip_Code IS NULL AND @P_Eor_Employee_Id IS NOT NULL)
-        SELECT @home_zip_code = Zip
+        SELECT @home_zip_code = LEFT(Zip,5)
         FROM CapsPay.Eo_Eor_Employee_Address
         WHERE Is_Deleted = 0
               AND Addr_Type = 'P'
               AND Eor_Employee_Id = @P_Eor_Employee_Id
+			  AND Country='US'
         ORDER BY Effective_Date DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY;
     IF (@home_zip_code IS NOT NULL)
         SET @P_Zip_Code = @home_zip_code;
@@ -30,7 +38,7 @@ BEGIN
     FROM CapsPay.Cl_Project_Location
     WHERE Is_Deleted = 0
           AND Project_Id = @P_Project_Id
-          AND Zip = @P_Zip_Code
+          AND LEFT(Zip,5) = @P_Zip_Code
     ORDER BY Updated_On DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY;
 
 
