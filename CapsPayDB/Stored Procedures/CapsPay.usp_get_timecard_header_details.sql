@@ -94,7 +94,7 @@ AS
 							)) AS agentAddress,
 							 ISNULL(@isGarnishmentExists, 0)  AS isGarnishmentExists,
 							 cp.tenant_id as tenantId,
-							 ISNULL(eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
+							 COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
             FROM    Capspay.Eo_Eor_Employee eo
                     INNER JOIN Capspay.Eo_Eor_Employee_Master eomaster ON eomaster.eor_employee_master_id = eo.eor_employee_master_id
                                                               AND eomaster.is_deleted = 0
@@ -222,7 +222,7 @@ AS
 								' ',
 								COALESCE(empag.Zip, '')
 							)) AS agentAddress,
-							ISNULL(eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
+							COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
                 INTO    #tmp_emp_details
                 FROM    Capspay.Em_Employee em
                         INNER JOIN Capspay.Em_Project_Employee epe ON epe.employee_id = em.employee_id
@@ -331,7 +331,7 @@ AS
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-							ISNULL(eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
+							COALESCE(eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
                 FROM    Capspay.Eo_Eor_Employee_Master Eomaster
                         INNER JOIN Capspay.Eo_Eor_Employee Eo ON Eo.eor_employee_master_id = Eomaster.eor_employee_master_id
                                                               AND Eo.is_deleted = 0
@@ -429,7 +429,7 @@ AS
 								' ',
 								COALESCE(empag.Zip, '')
 							)) AS agentAddress,
-							eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
+							COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
             FROM    Capspay.Em_Employee em
                     LEFT JOIN Capspay.Em_Project_Employee epe ON epe.employee_id = em.employee_id
                     INNER JOIN Capspay.Cl_Client cl ON cl.client_id = em.client_id
