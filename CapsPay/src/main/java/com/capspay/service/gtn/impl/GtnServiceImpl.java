@@ -232,6 +232,8 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		}
 		
 		batchDao.saveOrUpdateBatch(pb);
+		BatchEventDto batchEventDto = new BatchEventDto(batchId);
+		this.batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 		
 		batchInfo.setInvoiceGroupId(invoiceGroupId);
 		logger.info("createInvoiceGroup - Completed");
@@ -273,6 +275,8 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				}
 				
 				batchDao.saveOrUpdateBatch(pb);
+				BatchEventDto batchEventDto = new BatchEventDto(batchId);
+				this.batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 			}
 			batchEventProducerFPSProxy.sendEvent(new BatchEventDto(batchId), ActionType.UPDATE);
 		}

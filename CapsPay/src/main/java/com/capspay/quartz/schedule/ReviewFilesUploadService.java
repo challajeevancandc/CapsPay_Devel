@@ -220,6 +220,8 @@ public class ReviewFilesUploadService {
 						batch.setUpdateDatetime(new Date());
 						batch.setUpdateUser(updateUser);
 						batch = batchDao.saveOrUpdateBatch(batch);
+						BatchEventDto batchEventDto = new BatchEventDto(batchId);
+						batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 
 						auth = counter % 10 == 0 ? null : auth;
 						commonDao.saveAPILog(methodName, step,"send batch timecards to IPCP started "+batchId, updateUser.toString());
@@ -239,6 +241,8 @@ public class ReviewFilesUploadService {
 							batch.setUpdateCount(batch.getUpdateCount() + 1);
 							batch.setUpdateDatetime(new Date());
 							batch = batchDao.saveOrUpdateBatch(batch);
+							batchEventDto = new BatchEventDto(batchId);
+							batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 							commonDao.saveAPILog(methodName, step,"Batch status updated to SubmittedING: "+batchId, updateUser.toString());
 
 							batchLst=batchDao.getFileInputIds(batchId);
