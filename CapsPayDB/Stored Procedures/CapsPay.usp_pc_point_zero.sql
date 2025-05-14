@@ -6,11 +6,12 @@ SET ANSI_NULLS ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[Usp_pc_point_zero] (@P_Batch_Id INT)
+CREATE PROCEDURE [CapsPay].[usp_pc_point_zero] (@P_Batch_Id INT)
 AS
   BEGIN
+	  --DECLARE @P_Batch_Id INT = 1773449
       --
-      -- EXEC capspay.usp_pc_point_zero 78469;
+      -- EXEC capspay.usp_pc_point_zero 1773449;
       -- 
       SET TRANSACTION Isolation Level READ Uncommitted;
 
@@ -21,12 +22,13 @@ AS
       IF @Batchid = 0
 		RETURN;
 
-	    IF NOT EXISTS (SELECT 1
-		FROM CapsPay.Pa_Batch pb
-		WHERE  pb.Batch_Id =@Batchid
-		AND pb.Is_Deleted =0)
+	  IF NOT EXISTS (SELECT 1
+	  FROM CapsPay.Pa_Batch pb
+	  WHERE  pb.Batch_Id =@Batchid
+	  AND pb.Is_Deleted =0)
         RETURN;
 
+	  DROP TABLE IF EXISTS #tmp_gross_lines
       SELECT *
       INTO   #tmp_gross_lines
       FROM   (SELECT tch.Timecard_Header_Id,
@@ -159,7 +161,11 @@ AS
                     AND tch_daily_rate > 0 THEN Round(ot_based_on_hrs * daily_rate / tch_daily_rate, 0)
                ELSE Round(ot_based_on_hrs, 2)
              END AS otBasedOnHrs,
-             Sum(num_days) AS numDays,
+             Sum(CASE
+				WHEN union_id = 'DGA'
+                    AND daily_rate > 0
+                    AND tch_daily_rate > 0 AND Round(ot_based_on_hrs * daily_rate / tch_daily_rate, 0) > 12 THEN 0 
+				ELSE num_days END) AS numDays,  --CPY-38: DGA ONLY = WHEN OT BASED @ 1.5X OR 2X NO NEED TO SHOW DAYS
              CONVERT(DECIMAL(20, 2), Round(daily_rate, 2)) AS dailyRate,
              CONVERT(DECIMAL(20, 4), Round(Sum(ot150_hrs), 4)) AS ot150Hrs,
              CONVERT(DECIMAL(20, 4), Round(Sum(ot200_hrs), 4)) AS ot200Hrs,
@@ -186,8 +192,8 @@ AS
                      END AS OT_based_on_hrs,
                      --SUM(tcg.pay_units) AS actual_hours,
                      CASE
-                       WHEN tcg.is_taxable = 1 THEN Count(DISTINCT tcg.work_start_date)
-                       ELSE 0
+						WHEN tcg.is_taxable = 1 THEN Count(DISTINCT tcg.work_start_date)
+						ELSE 0
                      END AS num_days,
                      CASE
                        WHEN tch.rate_units = 'D' THEN tch.pay_rate
@@ -202,39 +208,53 @@ AS
                            ELSE 0.00
                          END) AS daily_rate,
                      Sum(CASE
-                           WHEN ( tcg.multiplier != min_mult_on_day
+						   WHEN (unionLocal.union_id = 'DGA'  --CPY-38
+								AND tcg.multiplier > 150
+                                AND tcg.multiplier < 200) THEN tcg.pay_units
+                           WHEN ( unionLocal.union_id != 'DGA'  --CPY-38
+								  AND (tcg.multiplier != min_mult_on_day
                                   AND ( tcg.multiplier = 150
                                          OR ( cl.ignore_premium_ot = 2
                                               AND tcg.multiplier >= 150
                                               AND tcg.multiplier < 200 ) )
                                   AND ( tcg.pay_type_code = 'OREG'
                                          OR ( isnull(tch.guarantee_hours,0) = 0
-                                              AND tcg.pay_type_code = 'REG' ) ) ) THEN tcg.pay_units
+                                              AND tcg.pay_type_code = 'REG' ) ) ) ) THEN tcg.pay_units
                            ELSE 0.00
                          END) AS ot150_hrs,
                      Sum(CASE
-                           WHEN ( tcg.multiplier != min_mult_on_day
+						   WHEN (unionLocal.union_id = 'DGA'  --CPY-38
+								AND tcg.multiplier > 200
+                                AND tcg.multiplier < 300
+								AND tcg.multiplier != 262) THEN tcg.pay_units
+                           WHEN ( unionLocal.union_id != 'DGA'  --CPY-38
+								  AND (tcg.multiplier != min_mult_on_day
                                   AND ( tcg.multiplier = 200
                                          OR ( cl.ignore_premium_ot = 2
                                               AND tcg.multiplier >= 200
                                               AND tcg.multiplier < 250 ) )
                                   AND ( tcg.pay_type_code = 'OREG'
                                          OR ( isnull(tch.guarantee_hours,0) = 0
-                                              AND tcg.pay_type_code = 'REG' ) ) ) THEN tcg.pay_units
+                                              AND tcg.pay_type_code = 'REG' ) ) ) ) THEN tcg.pay_units
                            ELSE 0.00
                          END) AS ot200_hrs,
                      Sum(CASE
-                           WHEN ( tcg.multiplier != min_mult_on_day
+						   WHEN (unionLocal.union_id = 'DGA'  --CPY-38
+								AND tcg.multiplier > 300
+                                AND tcg.multiplier < 400) THEN tcg.pay_units
+                           WHEN ( unionLocal.union_id != 'DGA'  --CPY-38
+								  AND (tcg.multiplier != min_mult_on_day
                                   AND ( cl.ignore_premium_ot != 2
                                         AND tcg.multiplier > 200 )
                                   AND ( tcg.pay_type_code = 'OREG'
                                          OR ( isnull(tch.guarantee_hours,0) = 0
-                                              AND tcg.pay_type_code = 'REG' ) ) ) THEN Round(tcg.pay_units * tcg.multiplier / 300, 4)
-                           WHEN ( tcg.multiplier != min_mult_on_day
+                                              AND tcg.pay_type_code = 'REG' ) ) ) ) THEN Round(tcg.pay_units * tcg.multiplier / 300, 4)
+                           WHEN ( unionLocal.union_id != 'DGA'  --CPY-38
+								  AND (tcg.multiplier != min_mult_on_day
                                   AND ( cl.ignore_premium_ot = 2
                                         AND tcg.multiplier = 300
                                         AND tcg.multiplier < 400 )
-                                  AND ( tcg.pay_type_code = 'OREG' ) ) THEN tcg.pay_units
+                                  AND ( tcg.pay_type_code = 'OREG' ) ) ) THEN tcg.pay_units
                            ELSE 0.00
                          END) AS ot300_hrs,
                      Sum(CASE
@@ -259,18 +279,29 @@ AS
                            ELSE 0.00
                          END) AS dga_ot300_gross,
                      Sum(CASE
-                           WHEN tcg.is_taxable = 1
+						  --CPY-38: fix DGA multipliers
+						   WHEN (tcg.is_taxable = 1
+								AND unionLocal.union_id = 'DGA'
+								AND (tcg.pay_type_code NOT IN ('REG', 'OREG')
+										OR (tcg.pay_type_code IN ('REG', 'OREG')
+												AND (tcg.multiplier = 200
+														OR tcg.multiplier = 262
+														OR tcg.multiplier = 300
+														OR tcg.multiplier >= 400) ) ) ) THEN tcg.pay_amount
+                           WHEN (tcg.is_taxable = 1
+								AND unionLocal.union_id != 'DGA'  --CPY-38
                                 AND tcg.pay_type_code = 'OREG'
                                 AND cl.ignore_premium_ot = 2
                                 AND ( ( tcg.multiplier > 100
                                         AND tcg.multiplier < 150 )
                                        OR ( tcg.multiplier >= 250
-                                            AND tcg.multiplier < 300 ) ) THEN tcg.pay_amount
-                           WHEN tcg.is_taxable = 1
+                                            AND tcg.multiplier < 300 ) ) ) THEN tcg.pay_amount
+                           WHEN (tcg.is_taxable = 1
+								AND unionLocal.union_id != 'DGA'  --CPY-38
                                 AND ( ( tcg.pay_type_code != 'REG'
                                         AND tcg.pay_type_code != 'OREG' )
                                        OR ( cl.ignore_premium_ot = 2
-                                            AND tcg.multiplier > 300 ) ) THEN tcg.pay_amount
+                                            AND tcg.multiplier > 300 ) ) ) THEN tcg.pay_amount
                            ELSE 0.00
                          END) AS Misc_tax,
                      Sum(CASE
