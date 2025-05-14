@@ -125,7 +125,14 @@ AS
                    JOIN
                        CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
                            ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
-                              AND ig.Is_Deleted = 0)
+                              AND ig.Is_Deleted = 0),
+				importFileReference
+		AS(
+		SELECT top 1 file_reference_id from CapsPay.file_input
+		where batch_id = @P_Batch_Id
+		and file_reference_id IS NOT NULL
+		)
+		
         SELECT
                 t1.batchId,
                 t1.payrollSourceId,

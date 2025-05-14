@@ -2806,6 +2806,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					}else{
 						uploadBtn.hide();
 					}
+					var imprtBtn = me.lookupReference('importFileBtn');
+					if(timecardDetail.importFileReference != null && timecardDetail.importFileReference != undefined ){
+						imprtBtn.show();
+					}
+					else{
+						imprtBtn.hide();
+					}
 					me.batchStatus = timecardDetail.batchStatus;
 					me.processStatus = timecardDetail.processStatus;
 					if(timecardDetail.processStatus == "QUEUE"){
@@ -4488,5 +4495,35 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 		setTimeout(function() {
 			me.checkTimecardsProcessed(timecardHeaderId);
 		}, 10000);
+	},
+	onimportFileBtnClick: function(importFileReference)
+	{
+		var me=this;
+		var paramsObject = {
+			importFileReference : me.timecardData.importFileReference
+		};
+		Ext.Ajax.request({
+			url : "timecardController/getImportFileByBatchId",
+			timeout : 360000,
+			method : 'GET',
+			headers : {
+				"Accept" : "application/json"
+			},
+			params : paramsObject,
+			success : function(response) {
+				try {
+					window.open(response.responseText, '_blank');
+					} catch (ex) {
+					if (ex.Message) {
+						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);
+					}
+				}
+			},failure: function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+
 	}
 });

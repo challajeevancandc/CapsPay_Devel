@@ -37,6 +37,7 @@ import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.batch.FileInput;
+import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.utils.*;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
@@ -158,6 +159,9 @@ public class TimecardController extends ErrorHandlingController {
 
 	@Autowired
 	private BatchEventProducerFPSProxy batchEventProducerFPSProxy;
+
+	@Autowired
+	StudioPlusOrganizationService studioPlusOrganizationService;
 
 	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -1266,4 +1270,19 @@ public class TimecardController extends ErrorHandlingController {
 			throw new Exception("Error while saving file details");
 		}
 	}
+
+	@RequestMapping(value = "/timecardController/getImportFileByBatchId", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	String getImportFileByBatchId(String fileReferenceId) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String presignedUrl="";
+		fileReferenceId = escapeHtml(fileReferenceId);
+		try {
+			presignedUrl =  studioPlusOrganizationService.getPresinedURL(fileReferenceId);
+       		 } catch (Exception e) {
+           	commonDao.saveAPILog(methodName, "Exception", "Exception in Class : "+ExceptionUtils.getStackTrace(e),null);
+			throw new Exception("Unable to import file from Studio+.");
+        	}
+        return presignedUrl;
+}
 }
