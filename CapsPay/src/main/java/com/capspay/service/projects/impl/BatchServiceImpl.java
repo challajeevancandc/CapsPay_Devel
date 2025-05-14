@@ -1540,7 +1540,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			Integer inputId = batchDao.getFileInputIdByFileReferenceId(batchDto.getFileReferenceId(), FILE_TYPE_EXCEL_IMPORTS);
             Long fileInputId = null;
 			FileInput fileInput = new FileInput();
-			if (CommonUtil.nullCheck(inputId) == 0) {
+			if (CommonUtil.nullCheck(inputId) == 0
+					&& !EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFileName()))
+					&& !EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFileReferenceId()))) {
 				fileInput.setUploadFileName(batchDto.getFileName());
 				fileInput.setFileReferenceId(batchDto.getFileReferenceId());
 				fileInput.setBatchId(batchDto.getBatchId());
@@ -1565,6 +1567,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				BeanUtils.copyProperties(noteDto, note);
 
 				if(!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getNotes()))){
+					note.setNote(batchDto.getNotes());
 					note.setUpdateCount(CommonUtil.nullCheck(noteDto.getUpdateCount()) + 1);
 					note.setUpdateUser(batchDto.getUpdateUser());
 					note.setUpdateDatetime(new Date());
@@ -1597,6 +1600,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				BeanUtils.copyProperties(warning, importErrors);
 
 				if(!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getWarnings()))){
+					importErrors.setMsg(batchDto.getWarnings());
 					importErrors.setUpdateCount(CommonUtil.nullCheck(warning.getUpdateCount()) + 1);
 					importErrors.setUpdatedBy(batchDto.getUpdateUser());
 					importErrors.setUpdatedOn(new Date());
@@ -1633,7 +1637,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				ImportErrors importErrors = new ImportErrors();
 				BeanUtils.copyProperties(error, importErrors);
 
-				if(!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getWarnings()))){
+				if(!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getErrorMessage()))){
+					importErrors.setMsg(batchDto.getErrorMessage());
 					importErrors.setUpdateCount(CommonUtil.nullCheck(error.getUpdateCount()) + 1);
 					importErrors.setUpdatedBy(batchDto.getUpdateUser());
 					importErrors.setUpdatedOn(new Date());
