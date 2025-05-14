@@ -463,4 +463,17 @@ public class StudioPlusOrganizationService {
 		return fileDataVO;
 	}
 
+	public String getExcelImportPresinedURL(String fileKey) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		//String token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+		//Hardcoded for testing
+		String uploadUrl = "https://studioplus-qa.s3.us-west-2.amazonaws.com/org-8d83f605-cd2d-4070-be65-08ff832a0f1b/uploads/8dac3a49-bee1-49eb-9d41-3e3dfe8ca44e.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=AKIAZ2UCNPUIIBR2OKPQ%2F20250514%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20250514T133436Z&X-Amz-Expires=43200&X-Amz-Signature=8bc3e0a87fcf4c783e5fd0ad527eba4aee360124cd475d45097cab356c170340&X-Amz-SignedHeaders=host&response-content-disposition=inline%3B%20filename%3D%22IPCP_DEV_TEST_W9_LLC1_TC_05142025.pdf%22&x-amz-checksum-mode=ENABLED&x-id=GetObject";
+		try {
+			//uploadUrl = GraphQLUtil.getExcelImportPresignedURL(environment.getProperty("STUDIO_PLUS_URL"), fileKey, token);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "Studio", "Exception message:" + e.getStackTrace(), CommonUtil.nullCheck(fileName));
+			throw new Exception(e.getMessage());
+		}
+		return uploadUrl;
+	}
 }
