@@ -4,7 +4,6 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
-import com.capspay.dto.common.ExternalRequestDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.eor.*;
 import com.capspay.model.client.ClientEmployee;
@@ -1021,5 +1020,31 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("clientAlternateId", clientAlternateId);
 		List<Map<String, Object>> result = rptSessionTemplate.selectList("eorEmployeeSqlMap.getEmployeeDataByParams", params);
 		return result;
+	}
+
+	@Override
+	public void enableIsDirectDepositFlag(String ssn, Integer employeeTypeId, Long payrollInputId, Integer isDirectDeposit, String source, Integer updateUser) {
+	List<OnboardingDirectDepositDetailsDto> eorEmployeeDDDetails = this.getDirectDepositDetailsBySSN(ssn, employeeTypeId);
+			for (OnboardingDirectDepositDetailsDto onboardingDirectDepositDetailsDto : eorEmployeeDDDetails) {
+				EorEmployeeData eorEmployeeData = new EorEmployeeData();
+				eorEmployeeData = commonDao.getEntityById(EorEmployeeData.class, onboardingDirectDepositDetailsDto.getEorEmployeeId());
+				if(Pattern.matches("A|D|P", eorEmployeeData.getEmployeeStatus())) {
+					eorEmployeeData.setIsDirectDeposit(isDirectDeposit);
+					eorEmployeeData.setSource(source == null ? eorEmployeeData.getSource() : source);
+					eorEmployeeData.setLastPayrollInputId(payrollInputId == null ? eorEmployeeData.getLastPayrollInputId() : payrollInputId);
+					eorEmployeeData.setUpdateCount(eorEmployeeData.getUpdateCount() + 1);
+					eorEmployeeData.setUpdateDatetime(new Date());
+					eorEmployeeData.setUpdateUser(updateUser);
+					eorEmployeeData = this.saveOrUpdateEorEmployeeData(eorEmployeeData);
+				}
+			}
+	}
+
+	@Override
+	public List<OnboardingDirectDepositDetailsDto> getDirectDepositDetailsBySSN(String ssn, Integer employeeTypeId){
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("ssn", ssn);
+		params.put("employeeTypeId", employeeTypeId);
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getDirectDepositDetailsBySSN", params);
 	}
 }
