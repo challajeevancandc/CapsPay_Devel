@@ -315,7 +315,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                              updated_on,
                              updated_by,
                              eor_employee_id,
-                             source)
+                             source,
+                             client_employee_alternate_id)
                 SELECT     DISTINCT
                            @V_Client_Id,
                            Emp_m.last_name AS Last_name,
@@ -331,10 +332,15 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                            GETDATE() AS Updated_on,
                            @P_User_Id AS Updated_by,
                            @P_Eor_Employee_Id_To AS Eor_employee_id,
-                           @P_Adj_Type
+                           @P_Adj_Type,
+                           eec.client_employee_alternate_id
+
                 FROM       Capspay.Eo_Eor_Employee emp
                 INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON Emp_m.eor_employee_master_id = Emp.eor_employee_master_id
                                                                    AND Emp_m.is_deleted = 0
+                LEFT join capspay.Eo_Eor_Employee_Client eec on eec.eor_employee_id=emp.eor_employee_id
+				                                                       and eec.client_id= @V_Client_Id
+				                                                       and eec.is_deleted=0                                               
                 WHERE      Emp.eor_employee_id = @P_Eor_Employee_Id_To
                            AND Emp.is_deleted = 0
 

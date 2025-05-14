@@ -48,6 +48,6 @@ Ext.define('CapsPay.model.eor.EorEmployee', {
 	},
 	{
 	   name :'clientEmployeeAlternateID',
-	   type :'string'
+	   type :'int'
 	}]
 });

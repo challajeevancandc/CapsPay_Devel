@@ -681,7 +681,7 @@ public class ExternalController extends ErrorHandlingController {
 							if(fmsEorDirectDepositList.getIsDirectDeposit() == 1 
 							   && CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) !=0
 							   && CommonUtil.nullCheck(fmsEorDirectDepositList.getDeleted())==0){
-								eorEmployeeDao.updatingIsDirectDepositFlag(ssn, fmsEorDirectDepositList.getEmployeeTypeId(), fmsEorDirectDepositList.getLastPayrollInputId(), externalDirectDepositDto.getIsDirectDepositActive(), null, fmsEorDirectDepositList.getUpdateUser());
+								eorEmployeeDao.enableIsDirectDepositFlag(ssn, fmsEorDirectDepositList.getEmployeeTypeId(), fmsEorDirectDepositList.getLastPayrollInputId(), externalDirectDepositDto.getIsDirectDepositActive(), null, fmsEorDirectDepositList.getUpdateUser());
 								break;
 							}
 						}
@@ -7125,10 +7125,10 @@ public class ExternalController extends ErrorHandlingController {
         List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
         List<Map<String, Object>> responseList = new ArrayList<Map<String, Object>>();
         GetContractUnionScheduleOccupationListByPrams[] valEnums = GetContractUnionScheduleOccupationListByPrams.values();
-        String source = null,occupationCode=null;
+        String source = null,occupationCode=null,locationCode=null,zipCode=null;
         Integer
                 userId = null,
-                projectId = null;
+                projectId = null,eorEmployeeId=null;
 
         try {
             validateInputParams(contractParams, valEnums);
@@ -7138,6 +7138,9 @@ public class ExternalController extends ErrorHandlingController {
                 userId = CommonUtil.handleNull(contractParams.get(GetContractUnionScheduleOccupationListByPrams.userId.toString()), Integer.class);
                 projectId = CommonUtil.handleNull(contractParams.get(GetContractUnionScheduleOccupationListByPrams.projectId.toString()), Integer.class);
                 source = CommonUtil.handleNull(contractParams.get(GetContractUnionScheduleOccupationListByPrams.source.toString()), String.class);
+                locationCode = CommonUtil.handleNull(contractParams.get(GetContractUnionScheduleOccupationListByPrams.locationCode.toString()), String.class);
+                zipCode = CommonUtil.handleNull(contractParams.get(GetContractUnionScheduleOccupationListByPrams.zipCode.toString()), String.class);
+                eorEmployeeId = CommonUtil.handleNull(contractParams.get(GetContractUnionScheduleOccupationListByPrams.eorEmployeeId.toString()), Integer.class);
             } catch (Exception e) {
                 throw new Exception("Invalid request parameters");
             }
@@ -7145,7 +7148,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid request parameters");
             }
 
-            result = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByPrams(occupationCode, projectId);
+            result = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByPrams(occupationCode, projectId, locationCode, zipCode, eorEmployeeId);
 
             if (result.isEmpty()) {
                 throw new Exception("No detail found for this combination");

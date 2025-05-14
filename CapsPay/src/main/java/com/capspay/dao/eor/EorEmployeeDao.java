@@ -227,4 +227,8 @@ public interface EorEmployeeDao {
 	List<Map<String, Object>> getEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId);
 
 	List<Map<String, Object>> getEmployeeDataByParams(Integer eorId, String ssn, String lastFourSsn, Integer clientId, String lastName, Integer clientAlternateId) throws Exception;
+
+	void enableIsDirectDepositFlag(String ssn, Integer employeeTypeId, Long payrollInputId, Integer isDirectDeposit, String source, Integer updateUser);
+
+	List<OnboardingDirectDepositDetailsDto> getDirectDepositDetailsBySSN(String ssn, Integer employeeTypeId);
 }
