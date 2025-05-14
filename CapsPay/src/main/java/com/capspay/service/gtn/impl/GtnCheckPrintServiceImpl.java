@@ -22,7 +22,12 @@ import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.sql.DataSource;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
+import com.capspay.dto.batch.BatchEventDto;
+import com.capspay.service.projects.BatchService;
 import com.capspay.utils.*;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -89,6 +94,12 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	BatchService batchService;
+
+	@Autowired
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, timeout = 1200)
@@ -484,6 +495,13 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					if(job.getIsAutoMode().equalsIgnoreCase("Y")) {
 						checkPrintDao.updateFlagForAutoChecksPrint(job.getInvoiceGroupId(), 1);
 						isErrored = false;
+						List<Long> batchIdsByInvoiceGroupId = batchService.getBatchIdsByInvoiceGroupId(job.getInvoiceGroupId());
+						if(CollectionUtils.isNotEmpty(batchIdsByInvoiceGroupId)) {
+							for(Long batchId : batchIdsByInvoiceGroupId) {
+								BatchEventDto dto = new BatchEventDto(batchId);
+								batchEventProducerFPSProxy.sendEvent(dto, ActionType.UPDATE);
+							}
+						}
 					}else {
 						printerService.printJob(job, reportFile);
 						
