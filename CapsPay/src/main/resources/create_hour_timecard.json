@@ -1,0 +1,65 @@
+{
+    "batchId": 1773989,
+    "source": "EXCELIMPORTS",
+    "packageTrackingId": "7f85d59b-a1b3-44f4-9fea-a206e57a6971",
+    "externalReferenceId": "9f55gt559b-a1b3-44f4-9fea-a206e57a6971",
+    "updateUser": 55447,    
+    "employeeType": null,
+    "firstName": "Samuel",
+    "lastName": "Crane",
+    "middleName":"M",
+    "eorEmployeeId": 7894561,
+    "ssn": "798464819",
+    "last4SSN": "",
+    "clientAlternativeId": 1234,
+    "estimatedGross": 1300.00,
+    "taxFrequency": null,
+    "notes": "this is a test from header level",
+    "errors": [
+        {
+            "message": "abc",
+            "type": "",
+            "fieldName": "fullname"
+        }
+    ],
+    "warnings": [
+        {
+            "message": "abc",
+            "type": "",
+            "fieldName": ""
+        }
+    ],
+    "timecardDetails": [
+        {
+            "workStartDate": "2025-04-05",
+            "workEndDate": "2025-04-05",
+            "projectLocationCode": "CA-LAC",
+            "projectLocationZipCode": "90004",
+            "contractId": 125,
+            "unionLocalId": 123,
+            "scheduleId": 456,
+            "occupationCode": "ACU1",
+            "costCode": "001",
+            "costCodeDescription": "abc",
+            "rate": 12.0,
+            "payTypeUnits": 5,
+            "payTypeCode": 10,
+            "payTypeDescription": "ST Hours",
+            "notes": "this is a test from day level",
+            "errors": [
+                {
+                    "message": "abc",
+                    "type": "",
+                    "fieldName": "costcode"
+                }
+            ],
+            "warnings": [
+                {
+                    "message": "abc",
+                    "type": "mapping",
+                    "fieldName": "occupationcode"
+                }
+            ]
+        }
+    ]
+}
