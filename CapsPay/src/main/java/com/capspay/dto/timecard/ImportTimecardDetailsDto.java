@@ -9,8 +9,8 @@ import java.util.List;
 @Data
 public class ImportTimecardDetailsDto {
 
-    private LocalDate workStartDate;
-    private LocalDate workEndDate;
+    private String workStartDate;
+    private String workEndDate;
     private String projectLocationCode;
     private String projectLocationZipCode;
     private Integer contractId;
