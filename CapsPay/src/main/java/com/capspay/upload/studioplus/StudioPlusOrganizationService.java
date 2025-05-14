@@ -471,7 +471,7 @@ public class StudioPlusOrganizationService {
 		try {
 			//uploadUrl = GraphQLUtil.getExcelImportPresignedURL(environment.getProperty("STUDIO_PLUS_URL"), fileKey, token);
 		} catch (Exception e) {
-			commonDao.saveAPILog(methodName, "Studio", "Exception message:" + e.getStackTrace(), CommonUtil.nullCheck(fileName));
+			commonDao.saveAPILog(methodName, "Studio", "Exception message:" + ExceptionUtils.getStackTrace(e), null);
 			throw new Exception(e.getMessage());
 		}
 		return uploadUrl;
