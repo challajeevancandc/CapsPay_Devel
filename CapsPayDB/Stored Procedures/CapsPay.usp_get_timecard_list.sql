@@ -27,6 +27,7 @@ AS
         DROP TABLE IF EXISTS #tc_list;
         DROP TABLE IF EXISTS #tmp_results;
 
+	BEGIN TRY
         SELECT
             @payroll_source = Payroll_Soruce_Id
         FROM
@@ -1017,6 +1018,22 @@ AS
             #tmp_results
         ORDER BY
             id;
+		END TRY
+		BEGIN CATCH
+		            DECLARE @ErrorMessage NVARCHAR(4000);
+            DECLARE @ErrorSeverity INT;
+            DECLARE @ErrorState INT;
+
+            SET @ErrorMessage
+                = CONCAT(
+                            'Error occured in procedure ', ISNULL(ERROR_PROCEDURE(), 'no sproc'), ' at line number ',
+                            ISNULL(ERROR_LINE(), '0'), ' and error message is ', ERROR_MESSAGE()
+                        );
+            SET @ErrorSeverity = ERROR_SEVERITY();
+            SET @ErrorState = ERROR_STATE();
+
+            RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
+		END CATCH
     END;
 
 
