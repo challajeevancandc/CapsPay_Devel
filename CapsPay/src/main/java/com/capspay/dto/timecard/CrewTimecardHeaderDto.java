@@ -513,6 +513,9 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private String  importFileReference;
 
+	private String  importFileReference;
+
+
 	public int getIsMinWageError() {
 		return isMinWageError;
 	}
@@ -2468,6 +2471,13 @@ public void setStateMinCallHours(BigDecimal stateMinCallHours) {
 		return importFileReference;
 	}
 
+	public void setImportFileReference(String importFileReference) {
+		this.importFileReference = importFileReference;
+	}
+
+	public String getImportFileReference() {
+		return importFileReference;
+	}
 	public void setImportFileReference(String importFileReference) {
 		this.importFileReference = importFileReference;
 	}
