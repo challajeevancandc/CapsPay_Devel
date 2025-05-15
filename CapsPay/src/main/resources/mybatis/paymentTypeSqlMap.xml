@@ -133,6 +133,7 @@
                         payType.description AS paymentTypeDescription
         FROM CapsPay.Pr_Pay_Type payType WITH (NOLOCK)
         WHERE  payType.is_deleted=0
+          AND payType.[Status]='A'
           AND (#{paymentType} IS NULL OR payType.Pay_Type=#{paymentType})
           AND (#{description} IS NULL OR payType.description=#{description})
         ORDER BY payType.pay_type;
@@ -144,6 +145,7 @@
                         payType.description AS paymentTypeDescription
         FROM CapsPay.Pr_Pay_Type payType WITH (NOLOCK)
         WHERE  payType.is_deleted=0
+          AND payType.[Status]='A'
           AND (#{searchstring} IS NULL OR payType.Pay_Type LIKE  #{searchstring} + '%' OR payType.description LIKE  #{searchstring} + '%')
         ORDER BY payType.pay_type;
     </select>
