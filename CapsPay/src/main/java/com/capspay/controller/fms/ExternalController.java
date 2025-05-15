@@ -99,6 +99,7 @@ import com.capspay.service.client.ClientEmployeeService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.NoteService;
+import com.capspay.utils.SourceContext;
 import com.capspay.service.eor.EmployeeOnboardingService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.PreInvoiceAuditService;
@@ -734,8 +735,10 @@ public class ExternalController extends ErrorHandlingController {
                 eorEmployeeDataDto.setW4FederalIsLatest(0);
                 eorEmployeeDataDto.setCurrentW4FederalIsLatest(0);
                 eorEmployeeDataDto.setIsCompletedI9Received(0);
-                eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(0);
-                eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
+                if (eorEmployeeDataDto.getEorEmployeeCorporationDto() != null) {
+                    eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(0);
+                    eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
+                }
                 eorEmployeeDataDto.setDeleted(0);
                 eorEmployeeDataDto.setPayFrequency("W");
                 eorEmployeeDataDto.setCitizenStatus("C");
@@ -788,7 +791,9 @@ public class ExternalController extends ErrorHandlingController {
                         BeanUtils.copyProperties(prevEorEmployeeData, eorEmployeeDataDto);
                     }
                     eorEmployeeDataDto.setEorId(list.intValue());
-                    eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorId(eorEmployeeDataDto.getEorId());
+                    if (eorEmployeeDataDto.getEorEmployeeCorporationDto() != null) {
+                        eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorId(eorEmployeeDataDto.getEorId());
+                    }
                     if (eorEmployeeDataDto.getEorId() != null && eorEmployeeDataDto.getEorId() != 0) {
                         eorEmployeeSsnDetails = eorEmployeeService.getEorEmployeeSearchByParams(eorEmployeeDataDto.getEorId(), "SSN", eorEmployeeDataDto.getSsn(), 1, 0, 100, "lastName", null);
                     }
@@ -805,7 +810,9 @@ public class ExternalController extends ErrorHandlingController {
                                 eorEmployeeDataDto.setEorEmployeeMasterId(eorEmployeeData.getEorEmployeeMasterId());
                                 // Setting Existing source without changing the source CPAY - 1575
                                 eorEmployeeDataDto.setSource(eorEmployeeData.getSource());
-                                eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(0);
+                                if (eorEmployeeDataDto.getEorEmployeeCorporationDto() != null) {
+                                    eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(0);
+                                }
                                 eorEmployeeDataDto.setDeleted(0);
                                 eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
                             } else if (eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP") || eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP(I)") || eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP(P)")) {
@@ -2517,16 +2524,19 @@ public class ExternalController extends ErrorHandlingController {
                     pld.setProjectId(projectLocationDtoList.getProjectId());
                     pld.setProjectLocationId(CommonUtil.nullCheck(pld.getProjectLocationId()));
                     pld.setDeleted(CommonUtil.nullCheck(pld.getDeleted()));
-
-                    Integer isLocationAvailable = projectLocationDao.isLocationAvailable(pld.getProjectId(), pld.getLocationId(), CommonUtil.nullCheck(projectLocationDtoList.getIsExternalUser()));
-                    if (CommonUtil.nullCheck(isLocationAvailable) == 0) {
-                        throw new Exception("Invalid Location");
-                    }
                     if (pld.getDeleted() != 1) {
+                        Integer isLocationAvailable = projectLocationDao.isLocationAvailable(pld.getProjectId(), pld.getLocationId(), CommonUtil.nullCheck(projectLocationDtoList.getIsExternalUser()));
+                        if (CommonUtil.nullCheck(isLocationAvailable) == 0) {
+                            throw new Exception("Invalid Location");
+                        }
                         String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
                         projectCoordinatorValidations = projectLocationService.projectLocationValidations(pld, CommonUtil.nullCheck(projectLocationDtoList.getIsExternalUser()));
                         if (!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
                             throw new Exception(projectCoordinatorValidations);
+                        }
+                    }else{
+                        if (CommonUtil.nullCheck(projectLocationDao.isProjectLocationAvaliable(pld.getProjectId(), pld.getProjectLocationId())) == 0) {
+                            throw new Exception("Invalid Project Location");
                         }
                     }
                     if (CommonUtil.nullCheck(pld.getProjectLocationId()) == 0) {
@@ -4195,6 +4205,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
+            SourceContext.setSource(source);
             if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(timecardHeaderId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
                 throw CommonUtil.invalidParams;
             }
@@ -4761,12 +4772,12 @@ public class ExternalController extends ErrorHandlingController {
                 responseParams.put("timecardDetails", null);
             } else {
                 responseParams.put("isSuccess", 1);
-                responseParams.put("message", "Batch details retrieved successfully");
+                responseParams.put("message", "Timecard details retrieved successfully");
                 responseParams.put("timecardDetails", responses);
             }
         } catch (Exception e) {
             responseParams.put("isSuccess", 0);
-            responseParams.put("message", e.getMessage() == null ? "Batch details not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            responseParams.put("message", e.getMessage() == null ? "Timecard details not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
             responseParams.put("timecardDetails", null);
         }
         return responseParams;
@@ -6293,7 +6304,7 @@ public class ExternalController extends ErrorHandlingController {
         } catch (Exception e) {
             commonDao.saveAPILog("saveOrUpdateEorEmployeeDD", "Exception", ExceptionUtils.getStackTrace(e), eorEmployeeDirectDepositDto.get(0).getUserId() + "");
             response.put("isSuccess", 0);
-            response.put("message", errorMessage == null ? "Unable to save Direct Deposit information" : errorMessage.toLowerCase().contains("exception") ? "Internal Server Error" : errorMessage);
+            response.put("message", e.getMessage() == null ? "Unable to save Direct Deposit information" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return response;
     }

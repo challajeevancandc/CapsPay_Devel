@@ -108,6 +108,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			}else if(record[0].enableUploadButton == 0 && record[0].enableTCReviewLog == 1) {
 					uploadBtn.disable();
 				}
+			if (Helper.isClientUser()) {
+				var grid = me.lookupReference('timecardGrid');
+				var eorStatus = grid.getColumnManager().getHeaderByDataIndex('eorStatus');
+				if (eorStatus != null) {
+					eorStatus.setVisible(false); // Hide the column
+				}
+			}
 			Helper.setCurrentBatchData(record[0]);
 			Helper.setBatchId(record[0].batchId);
 		}
@@ -2885,11 +2892,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if(Helper.isClientUser()){
 				batchStatus = (batchStatus.endsWith("-ING")) ? "Submitted" : batchStatus;
 				me.lookupReference('titleInfo').setText(
-				timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + (timecardDetail.isEtcBatch == 1 ? " from ETC" : "") + titleStatus + "</span><span style='color:#000000;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;"
+				timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + titleStatus + "</span><span style='color:#000000;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;"
 				+ (isHasOutstandingBalance ? "CLIENT HAS OUTSTANDING BALANCE, PLEASE CONTACT SUPERVISOR." : "") + "</b>");
 			}else{
+				var source = timecardDetail.timecardPayrollSource;
+				if (source == null && timecardDetail.isEtcBatch) {
+					source = 'ETC';
+				}
+				var style = (source && source !== 'CAPS') ? "color:#A52A2A;" : "color:#000000;"; // Brown if not 'Caps', Black if 'Caps'
+				var displayText = source != null
+					? 'Payroll Source: </span><span style="' + style + '" class="bw-grid-adjustment-cp">&nbsp;' + source + '</span>'
+					: '';
 				me.lookupReference('titleInfo').setText(
-					timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + (timecardDetail.isEtcBatch == 1 ? " from ETC" : "") + titleStatus + "</span><span style='color:#000000;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;"
+					timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + titleStatus + "</span><span style='color:#000000;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;"
+					+  displayText
 					+ (isHasOutstandingBalance ? "CLIENT HAS OUTSTANDING BALANCE, PLEASE CONTACT SUPERVISOR." : "") + "</b>");
 			}
 		}

@@ -906,7 +906,10 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                    is_supplemental_pay,
                    pay_type_id,
                    project_employee_expense_id,
-				   is_worked_hours)
+				   is_worked_hours,
+				   Is_Nondiscretionary,
+				   Expense_Tracking_Id,
+				   Rental_Days)
       SELECT     DISTINCT
                  expense_definition_id,
                  tch_new.timecard_header_id,
@@ -957,7 +960,10 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                  tce.is_supplemental_pay,
                  tce.pay_type_id,
                  tce.project_employee_expense_id,
-				 tce.is_worked_hours
+				 tce.is_worked_hours,
+				 tce.Is_Nondiscretionary,
+				 tce.Expense_Tracking_Id,
+				 tce.Rental_Days
       FROM       CapsPay.tc_expense tce
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                    AND tch.is_deleted = 0

@@ -13,6 +13,7 @@ import com.capspay.dao.security.UserDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.batch.BatchEventDto;
+import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
@@ -73,6 +74,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpResponse;
+import org.apache.http.auth.AuthenticationException;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -331,6 +333,31 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (batchDto.getArrivalTime() != null && batchDto.getArrivalTime().isEmpty()) {
 					batchDto.setArrivalTime(null);
 				}
+				if (batchDto.getArrivalMethodId() == null || batchDto.getArrivalMethodId() == 0) {
+					batchDto.setArrivalMethodId(null);
+				}
+				Integer isExternalUser = userService.isExternalUser(batchDto.getUpdateUser(),batchDto.getClientId(), batchDto.getProjectId());
+				if (isExternalUser == 1 && !"CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
+					if (batchDto.getPayrollSourceId() == null)	{
+						List<PayrollSourceDto> payrollSourceDtoList = this.getPayrollSourceComboList();
+						if (payrollSourceDtoList != null && !payrollSourceDtoList.isEmpty()) {
+							Integer payrollSourceId = payrollSourceDtoList.stream()
+									.filter(payrollSourceDto -> payrollSourceDto.getPayrollSource().equalsIgnoreCase("CAPS EXTERNAL"))
+									.map(PayrollSourceDto::getPayrollSourceId).findFirst().orElse(null);
+							batchDto.setPayrollSourceId(payrollSourceId);
+						}
+					}
+					if (batchDto.getArrivalMethodId() == null)	{
+						List<ArrivalMethodDto> arrivalMethodDtoList = this.batchDao.getArrivalMethodComboList();
+						if (arrivalMethodDtoList != null && !arrivalMethodDtoList.isEmpty()) {
+							Integer arrivalMethodId = arrivalMethodDtoList.stream()
+									.filter(arrivalMethodDto -> arrivalMethodDto.getArrivalMethod().equalsIgnoreCase("CAPS EXTERNAL"))
+									.map(ArrivalMethodDto::getArrivalMethodId).findFirst().orElse(null);
+							batchDto.setArrivalMethodId(arrivalMethodId);
+						}
+					}
+				}
+
 				BeanUtils.copyProperties(batchDto, batch);
 				
 				if (batch.getBatchId() == null || batch.getBatchId() <= 0) {
@@ -603,7 +630,21 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 		 if("CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
         	 batchDto.setIsExternalUser(1);
-         }else {
+			 List<PayrollSourceDto> payrollSourceDtoList = this.getPayrollSourceComboList();
+			 List<ArrivalMethodDto> arrivalMethodDtoList = this.getArrivalMethodComboList();
+			if (payrollSourceDtoList != null && !payrollSourceDtoList.isEmpty()) {
+				Integer payrollSourceId = payrollSourceDtoList.stream()
+						.filter(payrollSourceDto -> payrollSourceDto.getPayrollSource().equalsIgnoreCase("FPS"))
+						.map(PayrollSourceDto::getPayrollSourceId).findFirst().orElse(null);
+				batchDto.setPayrollSourceId(payrollSourceId);
+			}
+			if (arrivalMethodDtoList != null && !arrivalMethodDtoList.isEmpty()) {
+				Integer arrivalMethodId = arrivalMethodDtoList.stream()
+						.filter(arrivalMethodDto -> arrivalMethodDto.getArrivalMethod().equalsIgnoreCase("FPS"))
+						.map(ArrivalMethodDto::getArrivalMethodId).findFirst().orElse(null);
+				batchDto.setArrivalMethodId(arrivalMethodId);
+			}
+         } else {
         	 batchDto.setIsExternalUser(CommonUtil.nullCheck(batchDto.getIsExternalUser()));
          }
 		 
@@ -1032,6 +1073,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			commonDao.saveAPILog(methodName, "File upload to FMS", batchFileUploadDto.getBatchId()+" File Input Id is "+fileInputId, batchFileUploadDto.getCreatedBy()+"");
 			UploadBatchFMSDto uploadBatchFMSDto= commonService.getBatchFileMetaData(batchFileUploadDto.getBatchId());
 			AuthResponse ar= commoncontroller.fmsAuthentication(jobType);
+			if (ar == null) {
+				commonDao.saveScheduleJobLog("", jobType, "FMS Authentication failed");
+				throw new AuthenticationException();
+			}
 			String token= URLEncoder.encode(ar.getAccessToken());
 			automationTimecardService.updatedReviewLogByFileName(batchFileUploadDto.getFileName(), FileStatusEnum.Completed_Auth.getStatus(), batchFileUploadDto.getBatchId(), batchFileUploadDto.getCreatedBy());
 			FileDataVO fileDataVO = new FileDataVO();
@@ -1165,5 +1210,26 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Override
 	public Integer getIsTimecardsAvailable(Long batchId) throws Exception {
 		return batchDao.getIsTimecardsAvailable(batchId);
+	}
+
+	@Override
+	public List<Map<String, Object>> getFilesUploadedToFMS(Long batchId) throws Exception {
+		try {
+			return batchDao.getFilesUploadedToFMS(batchId);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+
+	@Override
+	public List<ArrivalMethodDto> getArrivalMethodComboList() throws Exception {
+		logger.info("BatchServiceImpl -> getArrivalMethodComboList");
+		try {
+			List<ArrivalMethodDto> arrivalMethodDtoList = batchDao.getArrivalMethodComboList();
+			return arrivalMethodDtoList;
+		} catch(Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
 	}
 }

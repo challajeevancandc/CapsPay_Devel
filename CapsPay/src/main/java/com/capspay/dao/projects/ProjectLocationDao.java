@@ -48,4 +48,5 @@ public interface ProjectLocationDao {
 	
 	void deleteProjectLocationDetails(Integer projectLocationId, Integer deleted, Integer userId);
 
+	Integer isProjectLocationAvaliable (Integer projectId, Integer projectlocationId);
 }

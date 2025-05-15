@@ -1,5 +1,5 @@
-STE Version: 2.119.9.0-2025-R3a
-.NET Assemblies: 1.52.0.0
+STE Version: 2.121.26.0-2025-R5
+.NET Assemblies: 1.53.0.0
 checks.dll: 1.1.1
 curl.dll: 1.0.0
 lbase64.dll: 1.0.1
@@ -12,6 +12,6 @@ lua.dll: 5.3.6
 lxp.dll: 1.0.2
 rapidjson.dll: 0.7.1-1
 sqlite.dll: 3.37.0
-ste.dll: 1.52.0
-ste.jar: 1.52.0
+ste.dll: 1.53.0
+ste.jar: 1.53.0
 stefile.lua: 1.0.1

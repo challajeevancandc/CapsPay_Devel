@@ -18,6 +18,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
+import org.apache.http.auth.AuthenticationException;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPut;
 import org.apache.http.entity.FileEntity;
@@ -88,6 +89,10 @@ public class UploadFileToS3Service {
 		 */
 		//commonDao.saveScheduleJobLog(paramId, jobType,"uploadStep1API token from method parameter: "+token);
 		AuthResponse authresponse=commonController.fmsAuthentication(jobType);
+		if (authresponse == null) {
+			commonDao.saveScheduleJobLog("GeneratePreSignedURLResponseVO", jobType, "FMS Authentication failed");
+			throw new AuthenticationException();
+		}
 		//commonDao.saveScheduleJobLog(paramId, jobType,"uploadStep1API token from authresponse: "+authresponse.getAccessToken());
 		if(!token.equalsIgnoreCase(authresponse.getAccessToken())) {
 			commonDao.saveScheduleJobLog(paramId, jobType,"uploadStep1API token does not match with available token in DB ");		

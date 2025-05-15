@@ -10,6 +10,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.TimecardDiffTotalDto;
 import com.capspay.model.projects.BatchGrossDefaults;
@@ -607,5 +608,24 @@ public class BatchDaoImpl implements BatchDao {
 	@Override
 	public Integer getIsTimecardsAvailable(Long batchId) {
 		return sessionTemplate.selectOne("batchSqlMap.getIsTimecardsAvailable", batchId);
+	}
+
+	@Override
+	public List<Map<String, Object>> getFilesUploadedToFMS(Long batchId) {
+		List<Map<String, Object>> result = new ArrayList<>();
+		try {
+			result = sessionTemplate.selectList("batchSqlMap.getFilesUploadedToFMS", batchId);
+		} catch (Exception e) {
+			throw e;
+		}
+		return result;
+	}
+
+	@Override
+	public List<ArrivalMethodDto> getArrivalMethodComboList() {
+		logger.info("BatchDaoImpl -> getArrivalMethodComboList");
+		List<ArrivalMethodDto> arrivalMethodDtoList = new ArrayList<ArrivalMethodDto>();
+		arrivalMethodDtoList = sessionTemplate.selectList("batchSqlMap.getArrivalMethodComboList");
+		return arrivalMethodDtoList;
 	}
 }

@@ -27,6 +27,7 @@ AS
         DROP TABLE IF EXISTS #tc_list;
         DROP TABLE IF EXISTS #tmp_results;
 
+	BEGIN TRY
         SELECT
             @payroll_source = Payroll_Soruce_Id
         FROM
@@ -96,7 +97,9 @@ AS
                 payrollSourceId                 TINYINT,
 				isBatchDefault 					BIT            NULL,
 				timecardStatus					VARCHAR(100)   NULL,
-				corpName                        VARCHAR(50)   NULL
+				corpName                        VARCHAR(50)   NULL,
+				eorStatus                       VARCHAR (20)   NULL,
+				timecardPayrollSource 			VARCHAR (150)   NULL
             );
 
         --scale rate check for schedule occupation based on effective date
@@ -458,7 +461,39 @@ AS
 							IIF(ISNULL(tch.status,0)=0,'',IIF(tch.Status=1,'QUEUE',
 							IIF(tch.Status=2,'RUNNING', IIF(tch.Status=3,'PROCESSED',
 							IIF(tch.Status=4,'ERRORED',''))))) AS status,
-							ISNULL(eorcorp.corp_name,'') AS corpName
+							ISNULL(eorcorp.corp_name,'') AS corpName,
+							 CASE
+                                WHEN emp.[Status] = 'A'
+                                    THEN
+                                    'Active'
+                                WHEN emp.[Status] = 'N'
+                                    THEN
+                                    'Do not use'
+                                WHEN emp.[Status] = 'I'
+                                    THEN
+                                    'Inactive'
+                                WHEN emp.[Status]='T'
+                                    THEN
+                                    'Terminated'
+                                WHEN  emp.[Status]='D'
+                                    THEN
+                                    'Draft'
+                                WHEN emp.[Status]='P'
+                                    THEN
+                                    'Pending'
+							    WHEN emp.[Status]='E'
+                                    THEN
+                                    'Deceased'
+							    WHEN emp.[Status]='X'
+                                    THEN
+                                    'SSN Invalid'
+								WHEN emp.[Status]='M'
+                                    THEN
+                                    'SSN Mismatch'
+                                ELSE
+                                    ''
+                            END    ,
+							tch.Payroll_Source AS timecardPayrollSource
                     --INTO            #tc_list
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
@@ -494,7 +529,7 @@ AS
                             CapsPay.Eo_Eor_Employee               emp
                                 ON emp.Eor_Employee_Id                         = cl_emp.Eor_Employee_Id
                                    AND  emp.Is_Deleted                         = 0
-                                   AND  emp.[Status]                           = 'A'
+                                 --  AND  emp.[Status]                           = 'A'
                       LEFT OUTER JOIN
                             CapsPay.Eo_Eor_Loan_Out_Corp               eorcorp
                                 ON eorcorp.Eor_Loan_Out_Corp_Id                         = emp.Eor_Loan_Out_Corp_Id
@@ -744,7 +779,39 @@ AS
 							IIF(ISNULL(tch.status,0)=0,'',IIF(tch.Status=1,'QUEUE',
 							IIF(tch.Status=2,'Running', IIF(tch.Status=3,'Processed',
 							IIF(tch.Status=4,'Errored',''))))) AS status,
-							ISNULL(eorcorp.corp_name,'') AS corpName
+							ISNULL(eorcorp.corp_name,'') AS corpName,
+							CASE
+                                WHEN emp.[Status] = 'A'
+                                    THEN
+                                    'Active'
+                                WHEN emp.[Status] = 'N'
+                                    THEN
+                                    'Do not use'
+                                WHEN emp.[Status] = 'I'
+                                    THEN
+                                    'Inactive'
+                                WHEN emp.[Status]='T'
+                                    THEN
+                                    'Terminated'
+                                WHEN  emp.[Status]='D'
+                                    THEN
+                                    'Draft'
+                                WHEN emp.[Status]='P'
+                                    THEN
+                                    'Pending'
+							    WHEN emp.[Status]='E'
+                                    THEN
+                                    'Deceased'
+							    WHEN emp.[Status]='X'
+                                    THEN
+                                    'SSN Invalid'
+								WHEN emp.[Status]='M'
+                                    THEN
+                                    'SSN Mismatch'
+                                ELSE
+                                    ''
+                            END  ,
+							tch.Payroll_Source AS timecardPayrollSource
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
                         LEFT JOIN
@@ -779,7 +846,7 @@ AS
                             CapsPay.Eo_Eor_Employee               emp
                                 ON emp.Eor_Employee_Id                         = cl_emp.Eor_Employee_Id
                                    AND  emp.Is_Deleted                         = 0
-                                   AND  emp.[Status]                           = 'A'
+                                 --  AND  emp.[Status]                           = 'A'
 
                         LEFT OUTER JOIN
                             CapsPay.Eo_Eor_Loan_Out_Corp               eorcorp
@@ -937,7 +1004,9 @@ AS
                         0           AS payrollSourceId,
 						0 			AS isBatchDefault,
 						''          AS status,
-						''          AS corpName
+						''          AS corpName,
+						''          AS eorStatus,
+						''  		AS timecardPayrollSource
                     FROM
                         #tc_list;
 
@@ -949,6 +1018,22 @@ AS
             #tmp_results
         ORDER BY
             id;
+		END TRY
+		BEGIN CATCH
+		            DECLARE @ErrorMessage NVARCHAR(4000);
+            DECLARE @ErrorSeverity INT;
+            DECLARE @ErrorState INT;
+
+            SET @ErrorMessage
+                = CONCAT(
+                            'Error occured in procedure ', ISNULL(ERROR_PROCEDURE(), 'no sproc'), ' at line number ',
+                            ISNULL(ERROR_LINE(), '0'), ' and error message is ', ERROR_MESSAGE()
+                        );
+            SET @ErrorSeverity = ERROR_SEVERITY();
+            SET @ErrorState = ERROR_STATE();
+
+            RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
+		END CATCH
     END;
 
 

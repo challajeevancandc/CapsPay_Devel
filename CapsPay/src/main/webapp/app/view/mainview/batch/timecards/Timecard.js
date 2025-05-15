@@ -347,6 +347,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			dataIndex : 'firstName',
 			filterField : true
 		}, {
+			text : 'EOR Status',
+			minWidth : 100,
+			flex : 1,
+			dataIndex : 'eorStatus',
+			filterField : true
+		}, {
 			text : 'Corporation',
 			minWidth : 100,
 			flex : 1,
@@ -580,7 +586,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'Payroll Source',
 			minWidth : 200,
 			hidden : true,
-			dataIndex : 'payrollSourceId'
+			dataIndex : 'timecardPayrollSource'
 		}],
 		bind : {
 			store : '{timecardList}'

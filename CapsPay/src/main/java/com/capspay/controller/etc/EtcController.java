@@ -34,6 +34,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
+import org.apache.http.auth.AuthenticationException;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.utils.URIBuilder;
@@ -274,6 +275,10 @@ public class EtcController extends ErrorHandlingController {
 			try {
 				commonDao.saveAPILog(methodName, "fileRefId", "Fetching report from S3 fileRefId is: "+fileRefID, etcReportParams.getUserId());
 				AuthResponse authResponse = commonController.fmsAuthentication("ETC");
+				if(authResponse == null || authResponse.getAccessToken() == null) {
+					commonDao.saveAPILog(methodName,"ETC", "no auth response found for FMS ","");
+					throw new AuthenticationException();
+				}
 				ResponseData responseData = null;
 				Object[] res = null;
 				LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();
@@ -576,6 +581,7 @@ public class EtcController extends ErrorHandlingController {
 			if (crewTimecardHeaderDto.getWorkLocation() != null && crewTimecardHeaderDto.getWorkLocation().equals(HOMESTATE)) {
 				crewTimecardHeaderDto.setLocationCode(HOMESTATE);
 			}
+			crewTimecardHeaderDto.setTimecardPayrollSource("ETC");
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			if(crewTimecardHeaderDto.getMessageList().isEmpty()) {
 				TimecardEventDto timecardEventDto = new TimecardEventDto(crewTimecardHeaderDto.getTimecardHeaderId());

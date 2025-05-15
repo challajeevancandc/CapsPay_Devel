@@ -708,6 +708,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					decimalPrecision : 0,
 					name : 'dayOverride',
 					reference : 'dayOverrideField'
+				}, {
+					xtype : 'displayfield',
+					fieldLabel : 'Payroll Source',
+					width : 250,
+					margin : '0 0 0 7',
+					name : 'timecardPayrollSource',
+					reference : 'timecardPayrollSource'
 				}]
 			},
 

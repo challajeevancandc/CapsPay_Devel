@@ -70,16 +70,13 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					me.lookupReference('saveCCButton').enable();
 				}
 			}
-
-			if (Helper.getEorId() != null && Helper.getEorId() == 1 && Helper.getTimecardType() != null
-				&& Helper.getTimecardType() == 'CREW' && selectedRecord.data.expenseCode== 'KITN') {
+			if (Helper.getEorId() != null && Helper.getEorId() == 1) {
 				// Load workDates checkboxes and base UI
 				me.loadWorkDates(selectedRecord.getData().expenseCode);
-
 				// Restore rentalDays (work dates or other dates)
-				if (selectedRecord.get('rentalDays')) {
+				if (selectedRecord.get('rentalDays') && selectedRecord.data.expenseCode== 'KITN'
+					&& Helper.getTimecardType() != null	&& Helper.getTimecardType() == 'CREW') {
 					var rentalDays = selectedRecord.get('rentalDays');
-
 					if (rentalDays && typeof rentalDays === 'string') {
 						try {
 							rentalDays = rentalDays.replace(/["\[\]]/g, '');
@@ -231,17 +228,15 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	onExpenseSelect : function(combo, record) {
 		var me = this;
 		me.getContractExpenseScaleRate();
-		if (me.lookupReference('expenseCombo').getValue() != null && me.lookupReference('expenseCombo').getValue() != undefined) {
-			if (record.get('isShowLocation') == 1) {
-				me.lookupReference('expenseLocationField').show();
-				if (me.lookupReference('locationCombo').getSelectedRecord())
-					me.lookupReference('expenseLocationField').setValue(me.lookupReference('locationCombo').getSelectedRecord().get('locationName'));
-			} else {
-				me.lookupReference('expenseLocationField').hide();
-			}
-			if (Helper.getEorId() != null && Helper.getEorId() == 1 && Helper.getTimecardType() != null && Helper.getTimecardType() == 'CREW') {
-				me.loadWorkDates(record.getData().expenseCode);
-			}
+		if (record.get('isShowLocation') == 1) {
+			me.lookupReference('expenseLocationField').show();
+			if (me.lookupReference('locationCombo').getSelectedRecord())
+				me.lookupReference('expenseLocationField').setValue(me.lookupReference('locationCombo').getSelectedRecord().get('locationName'));
+		} else {
+			me.lookupReference('expenseLocationField').hide();
+		}
+		if (Helper.getEorId() != null && Helper.getEorId() == 1) {
+			me.loadWorkDates(record.getData().expenseCode);
 		}
 	},
 
@@ -1018,10 +1013,10 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			workDatesFieldSet.add(checkboxes);
 		}
 		var isKITN = (expenseCode === 'KITN');
-
+		var timecardType = (Helper.getTimecardType() === 'CREW');
 		// Toggle other fields based on expenseCode
 		me.lookupReference('otherDateField').setVisible(isKITN);
-		me.lookupReference('expenseDateField').setVisible(!isKITN);
+		me.lookupReference('expenseDateField').setVisible((isKITN && timecardType) ? false : true);
 
 		var otherDateValue = me.lookupReference('otherDateField').getRawValue();
 		if (isKITN && otherDateValue !== null && otherDateValue !== '') {
@@ -1031,7 +1026,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 
 		// Only show checkboxes if KITN and workDates exist
-		if (isKITN && me.workDates && me.workDates.length > 0) {
+		if (isKITN && timecardType && me.workDates && me.workDates.length > 0) {
 			for (var i = 0; i < 7; i++) {
 				var checkboxRef = me.lookupReference('date' + i + 'Name');
 				if (checkboxRef) {
@@ -1114,12 +1109,12 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		// Add Other Date field
 		checkboxes.push({
 			xtype: 'datefield',
-			fieldLabel: 'Other Date',
+			fieldLabel: 'Other Weekending Date',
 			reference: 'otherDateField',
 			format: 'Y-m-d',
-			width: 175,
-			labelWidth: 70,
-			margin: '3 0 5 40',
+			width: 230,
+			labelWidth: 130,
+			margin: '3 0 5 30',
 			allowBlank: true,
 			name: 'otherDate',
 			hidden: true,
@@ -1129,18 +1124,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			disabledDates: disabledPatterns,
 			listeners: {
 				change: 'onOtherDateFieldChange'
-				// blur: function (field) {
-				// 	// Custom tooltip on blur, only if invalid
-				// 	if (!field.isValid() && !field.getValue()) {
-				// 		Ext.create('Ext.tip.ToolTip', {
-				// 			target: field.getEl(),
-				// 			html: 'Please a valid Saturday within ±6 months.',
-				// 			autoHide: true,
-				// 			dismissDelay: 4000,
-				// 			anchor: 'top'
-				// 		});
-				// 	}
-				// }
 			}
 		});
 		return checkboxes;
@@ -1158,7 +1141,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			// Clear Other Date field and checkboxes
 			if (otherDateField) {
 				otherDateField.setValue(null);
-				otherDateField.enable();
 			}
 			if (otherDatesFieldSet) {
 				otherDatesFieldSet.removeAll();
@@ -1195,7 +1177,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 
 		if (selectedCount > 0) {
-			otherDateField.disable();
 			quantityField.setValue(selectedCount);
 			quantityField.setReadOnly(true);
 			if (rateField) {
@@ -1203,7 +1184,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				amtField.setValue(total);
 			}
 		} else {
-			otherDateField.enable();
 			quantityField.setValue(null);
 			quantityField.setReadOnly(false);
 			if (rateField) {
@@ -1222,12 +1202,14 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		if ((!me.getView().rendered || !otherDatesFieldSet || !newDate) && (me.saveDateValue == 1)) {
 			return;
 		}
-
+		var expenseCombo = me.lookupReference('expenseCombo');
 		if (newDate == null) {
 			otherDatesFieldSet.removeAll();
 			me.showOnlyRelevantWorkDateCheckboxes(false);
 			me.lookupReference('expenseQuantityField').setReadOnly(false);
-			me.lookupReference('expenseQuantityField').setValue(null);
+			if (expenseCombo) {
+				me.lookupReference('expenseQuantityField').setValue(expenseCombo.selection.data.expenseCode === 'KITN' ? null : me.lookupReference('expenseQuantityField').getValue());
+			}
 			return;
 		} else if (!Ext.isDate(newDate) || isNaN(newDate.getTime())) {// Handle partial or invalid manual entry gracefully
 			return;
@@ -1236,9 +1218,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		var startOfWeek = Ext.Date.parse(me.startOfWeek, 'Y-m-d');
 		var minDate = Ext.Date.add(startOfWeek, Ext.Date.DAY, -180);
 		var maxDate = Ext.Date.add(startOfWeek, Ext.Date.DAY, 180);
-		var tooltipText = 'Please select a Saturday within ±6 months range.';
-		//'❗Please select a Saturday between ' + Ext.Date.format(minDate, 'Y-m-d') + ' and ' + Ext.Date.format(maxDate, 'Y-m-d'),
-
+		var tooltipText;
 		// Invalid date case: not in range or not Saturday
 		if (newDate < minDate || newDate > maxDate || newDate.getDay() !== 6) {
 			// Destroy any existing tooltip before creating new
@@ -1246,6 +1226,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				me.invalidDateTooltip.destroy();
 				me.invalidDateTooltip = null;
 			}
+			tooltipText = 'Please select a Saturday within 6 months range.';
 			// Show tooltip on hover
 			me.invalidDateTooltip = Ext.create('Ext.tip.ToolTip', {
 				target: datefield.getEl(),
@@ -1255,6 +1236,25 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				autoHide: true
 			});
 			return;
+		} else if (startOfWeek) {
+			var isSaturday = newDate.getDay() === 6;
+			var isInSameWeek = newDate >= startOfWeek && newDate <= Ext.Date.add(startOfWeek, Ext.Date.DAY, 6);
+			if (isSaturday && isInSameWeek) {
+				if (me.invalidDateTooltip) {
+					me.invalidDateTooltip.destroy();
+					me.invalidDateTooltip = null;
+				}
+				tooltipText = 'Other weekending date cannot be a Saturday in the current week.';
+				// Show tooltip on hover
+				me.invalidDateTooltip = Ext.create('Ext.tip.ToolTip', {
+					target: datefield.getEl(),
+					html: tooltipText,
+					anchor: 'top',
+					dismissDelay: 5000,
+					autoHide: true
+				});
+				return;
+			}
 		} else {
 			// Valid date: remove any existing tooltip
 			if (me.invalidDateTooltip) {

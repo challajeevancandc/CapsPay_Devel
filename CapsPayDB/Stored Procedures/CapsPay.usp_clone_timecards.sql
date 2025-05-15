@@ -1516,7 +1516,9 @@ AS
                     Work_State,
                     Schedule_Occupation_Id,
                     project_employee_expense_id,
-                    Is_Nondiscretionary
+                    Is_Nondiscretionary,
+					Expense_Tracking_Id,
+					Rental_Days
                 )
                         SELECT  DISTINCT
                                 clone_tce.Expense_Definition_Id,
@@ -1569,7 +1571,9 @@ AS
                                 clone_tce.Work_State,
                                 clone_tce.Schedule_Occupation_Id,
                                 clone_tce.project_employee_expense_id,
-                                clone_tce.Is_Nondiscretionary
+                                clone_tce.Is_Nondiscretionary,
+								clone_tce.Expense_Tracking_Id,
+								clone_tce.Rental_Days
                         FROM
                                 CapsPay.Tc_Timecard_Header    tch
                             INNER JOIN

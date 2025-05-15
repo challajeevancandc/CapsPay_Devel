@@ -1,5 +1,6 @@
 package com.capspay.dao.projects;
 
+import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
@@ -125,4 +126,8 @@ public interface BatchDao {
 	List<TimecardDiffTotalDto> getRoudingGrossDetails(Long batchId, Integer userId);
 
 	Integer getIsTimecardsAvailable(Long batchId);
+
+	List<Map<String, Object>> getFilesUploadedToFMS(Long batchId);
+
+	List<ArrivalMethodDto> getArrivalMethodComboList();
 }
