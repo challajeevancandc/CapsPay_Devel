@@ -183,7 +183,7 @@ AS
                 t1.createdDate,
                 t1.batchType,
                 COALESCE(ig.Is_Check_Numbers_Assigned, '0') AS isChecksPrinted,
-                0                                         AS reportAuditId,
+                null                                         AS reportAuditId,
                 t1.officeId,
                 t1.officeInvoiceId,
                 t1.isEtcBatch,
