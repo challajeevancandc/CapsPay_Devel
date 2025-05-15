@@ -84,6 +84,7 @@
 		DECLARE
 		@P_Parent_Client_Id INT = #{clientParentId},
         @P_Client_Id        INT = #{clientId},
+		@P_Project_Id       INT = #{projectId},
 		@P_Search_String VARCHAR(100) = #{searchString};
 		SET @P_Search_String = ISNULL(@P_Search_String, '');
 		WITH clientsList
@@ -119,7 +120,8 @@ AS (   SELECT  DISTINCT
                CapsPay.Cl_Project proj
                    ON proj.Client_Id = cl.Client_Id
                       AND proj.Is_Deleted = 0
-                      AND proj.Is_Active = 1),
+                      AND proj.Is_Active = 1
+                       AND (@P_Project_Id is null OR proj.Project_Id = @P_Project_Id)),
      clientContracts
 AS (   SELECT
                clcont.Contract_Id
