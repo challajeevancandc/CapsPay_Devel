@@ -2768,7 +2768,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('clientEmployeeAlternateID').setValue('');
 			}
 			var imprtBtn = me.lookupReference('importFileBtn');
-			if(timecardHeaderRecord.data.importFileReference == null){
+			if(timecardHeaderRecord.data.importFileReference != null && timecardHeaderRecord.data.importFileReference != undefined){
 				imprtBtn.show();
 			}
 			else{
