@@ -897,14 +897,16 @@ AS
                     #occupation_details occ
                         ON occ.timecardHeaderId = t.timecardHeaderId;
 
-                ;with importFileDetails 
-                AS(
-                        SELECT TOP 1 FILE_REFERENCE_ID ,Batch_Id
-                        FROM CapsPay.FILE_INPUT
-                        WHERE Batch_Id = @P_Batch_Id
-                        AND  FILE_REFERENCE_ID IS NOT NULL
-                        AND IS_DELETED = 0
-                )
+               ;with importFileReference
+                    AS(
+                        SELECT  fip.file_reference_id,fip.batch_id
+                        from Capspay.file_input fip 
+						where fip.batch_id = @batch_id
+                        AND fip.file_type='EXCEL_IMPORT'
+                        AND fip.file_reference_id IS NOT NULL
+						AND fip.is_deleted=0
+						ORDER BY fip.created_on DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY 
+                    )
             -----Results
             SELECT  DISTINCT
                     t.timecardHeaderId,
@@ -1222,7 +1224,7 @@ AS
                         ON cUsr.timecardHeaderId = t.timecardHeaderId
                 LEFT JOIN
                     #agent_details                  ag
-                        ON ag.timecardHeaderId = t.timecardHeaderId;
+                        ON ag.timecardHeaderId = t.timecardHeaderId
                 LEFT JOIN importFileDetails imprtFle ON imprtFle.Batch_Id=@Batch_Id
         END TRY
         BEGIN CATCH
