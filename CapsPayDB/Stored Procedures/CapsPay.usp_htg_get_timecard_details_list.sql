@@ -714,7 +714,8 @@ AS
                     CONVERT(VARCHAR(50), NULL) AS hireLocationName,
                     cl_emp.Last_Name           AS lastName,
                     cl_emp.First_Name          AS firstName,
-                    cl_emp.Ssn                 AS ssn
+                    cl_emp.Ssn                 AS ssn,
+                    COALESCE(cl_emp.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
             INTO    #employee
             FROM
                     #timecard_details               t
@@ -743,7 +744,11 @@ AS
                         ON emp_addr.Eor_Employee_Id = emp.Eor_Employee_Id
                            AND emp_addr.Addr_Type = 'P'
                            AND emp_addr.Is_Latest = 1
-                           AND emp_addr.Is_Deleted = 0;
+                           AND emp_addr.Is_Deleted = 0
+                LEFT JOIN CapsPay.Eo_Eor_Employee_Client eo_emp_cl
+                     ON eo_emp_cl.eor_employee_id = emp.eor_employee_id
+					   AND eo_emp_cl.client_id    = cl_emp.Client_Id
+                       AND  eo_emp_cl.Is_Deleted  = 0;
 
             UPDATE
                     emp
