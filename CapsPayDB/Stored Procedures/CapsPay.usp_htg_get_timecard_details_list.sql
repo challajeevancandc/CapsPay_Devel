@@ -897,6 +897,14 @@ AS
                     #occupation_details occ
                         ON occ.timecardHeaderId = t.timecardHeaderId;
 
+                ;with importFileDetails 
+                AS(
+                        SELECT TOP 1 FILE_REFERENCE_ID ,Batch_Id
+                        FROM CapsPay.FILE_INPUT
+                        WHERE Batch_Id = @P_Batch_Id
+                        AND  FILE_REFERENCE_ID IS NOT NULL
+                        AND IS_DELETED = 0
+                )
             -----Results
             SELECT  DISTINCT
                     t.timecardHeaderId,
@@ -1137,7 +1145,8 @@ AS
                     t.isPaySheetPerTimecard,
 					ISNULL(t.tenantId,0)                                                           AS tenantId,
 					@isCPJNAvailable AS isClientProdJobNumSetupExists,
-                    t.timecardPayrollSource AS timecardPayrollSource  
+                    t.timecardPayrollSource AS timecardPayrollSource  ,
+                    imprtFle.FILE_REFERENCE_ID as importFileReference
 
             FROM
                     #timecard_details               t
@@ -1214,6 +1223,7 @@ AS
                 LEFT JOIN
                     #agent_details                  ag
                         ON ag.timecardHeaderId = t.timecardHeaderId;
+                LEFT JOIN importFileDetails imprtFle ON imprtFle.Batch_Id=@Batch_Id
         END TRY
         BEGIN CATCH
             THROW;
