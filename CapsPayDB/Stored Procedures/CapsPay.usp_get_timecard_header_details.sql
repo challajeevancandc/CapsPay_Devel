@@ -491,8 +491,18 @@ AS
                 AND ( @P_Eor_Employee_Id <= 0
                       OR ISNULL(@P_Eor_Employee_Id, 0) = 0
                     )
-                SELECT  *
-                FROM    #tmp_emp_details;
+
+                    ;with importFileReference
+                    AS(
+                        SELECT top 1 file_reference_id,batch_id
+                        from Capspay.file_input
+                        where batch_id = @P_Tch_Id
+                        and is_deleted=0
+                        and file_reference_id IS NOT NULL
+                    )
+                SELECT  *,imptrfile.file_reference_id
+                FROM    #tmp_emp_details
+                left join importFileReference imptrfile on 1=1;
     END;
 
 GO 
