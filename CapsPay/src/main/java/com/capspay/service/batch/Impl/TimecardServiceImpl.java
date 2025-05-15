@@ -138,6 +138,7 @@ import net.sf.jasperreports.export.SimpleExporterInput;
 import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
 import java.util.stream.Collectors;
 import org.springframework.web.client.RestTemplate;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 
 @Service("timecardService")
 @Transactional
@@ -806,14 +807,19 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Override
 	public void changeLocation(String timecardHeaderIds, Integer targetLocationId, Integer targetProjectLocationId, String targetWorkState, Integer updateUser) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		logger.info("TimecardServiceImpl -> changeLocation");
 		timecardDao.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, targetWorkState, updateUser);
+		try{
 		if(StringUtils.isNotEmpty(timecardHeaderIds)){
             for (String timecardHeaderId : timecardHeaderIds.split(",")) {
 				long headerId = Long.parseLong(timecardHeaderId);
 				timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(headerId), ActionType.UPDATE);
             }
         }
+		}catch(Exception e){
+			commonDao.saveAPILog(methodName,"Exception", "Exception in Class : " + ExceptionUtils.getStackTrace(e), updateUser+"");
+		}
 
 	}
 
