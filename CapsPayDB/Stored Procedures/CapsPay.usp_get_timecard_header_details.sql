@@ -24,16 +24,7 @@ AS
 
         IF OBJECT_ID('tempdb..#tmp_emp_details') IS NOT NULL
             DROP TABLE #tmp_emp_details;
-			;with importFileReference
-                    AS(
-                        SELECT top 1 fip.file_reference_id
-                        from Capspay.file_input fip 
-						JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = fip.Batch_Id AND fip.Is_Deleted=0
-                        where tch.Timecard_Header_Id = @P_Tch_Id
-                        and tch.is_deleted=0
-                        and fip.file_reference_id IS NOT NULL
-                    )
-        SELECT @isGarnishmentExists = 1
+	    SELECT @isGarnishmentExists = 1
               WHERE  EXISTS(SELECT  1
               FROM   capspay.Eo_Eor_Employee_Garnishment empgarn 
               WHERE  empgarn.Eor_Employee_Id = @P_Eor_Employee_Id
@@ -503,9 +494,9 @@ AS
                       OR ISNULL(@P_Eor_Employee_Id, 0) = 0
                     )
 
-                SELECT  *,imptrfile.file_reference_id
+                SELECT  *
                 FROM    #tmp_emp_details
-                left join importFileReference imptrfile on 1=1;
+                
     END;
 
 GO 
