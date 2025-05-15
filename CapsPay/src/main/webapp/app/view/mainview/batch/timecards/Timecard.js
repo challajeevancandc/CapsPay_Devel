@@ -133,23 +133,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				fieldLabel : 'Payroll Source',
 				hidden : true,
 				reference : 'dsppayrollSource'
-			},
-				{
-					xtype : 'fieldcontainer',
-					layout : 'vbox',
-					fieldLabel : 'importFile',
-					reference : 'importField',
-					labelStyle : 'visibility:hidden;',
-					items : [{
-						xtype : 'button',
-						text : 'Import File',
-						iconCls: 'x-fa fa-download',
-						reference : 'importFileBtn',
-						itemId : 'isimportFileBtn',
-						handler : 'onimportFileBtnClick'
-					}]
-				}
-				, {
+			}, {
 				fieldLabel : 'Batch Status',
 				hidden : true,
 				reference : 'hiddenBatchStatus'
@@ -394,7 +378,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			hidden : true,
 			dataIndex : 'payFrequency',
 			filterField : true
-		}, {
+		},{
+			xtype : 'fieldcontainer',
+			layout : 'vbox',
+			fieldLabel : 'importFile',
+			reference : 'importField',
+			labelStyle : 'visibility:hidden;',
+			items : [{
+				xtype : 'button',
+				text : 'Import File',
+				iconCls: 'x-fa fa-download',
+				reference : 'importFileBtn',
+				itemId : 'isimportFileBtn',
+				handler : 'onimportFileBtnClick'
+			}]
+		},
+		{
 			text : 'Work Period',
 			minWidth : 100,
 			hidden : true,
