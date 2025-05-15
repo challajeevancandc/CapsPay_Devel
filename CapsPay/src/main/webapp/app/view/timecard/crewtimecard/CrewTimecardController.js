@@ -8036,37 +8036,5 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		});
 
 	}
-,
-
-onimportFileBtnClick: function(importFileReference)
-	{
-		var me=this;
-		var paramsObject = {
-			importFileReference : me.timecardData.importFileReference
-		};
-		Ext.Ajax.request({
-			url : "timecardController/getImportFileByBatchId",
-			timeout : 360000,
-			method : 'GET',
-			headers : {
-				"Accept" : "application/json"
-			},
-			params : paramsObject,
-			success : function(response) {
-				try {
-					window.open(response.responseText, '_blank');
-				} catch (ex) {
-					if (ex.Message) {
-						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);
-					}
-				}
-			},failure: function(response) {
-				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
-				}
-			}
-		});
-
-	}
 
 });	
