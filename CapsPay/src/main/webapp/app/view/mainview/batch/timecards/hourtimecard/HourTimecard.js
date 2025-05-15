@@ -1273,6 +1273,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				reference : 'eorEmpButton',
 				handler : 'onEOREmpBtnClick',
 				hidden : true
+			}, {
+				text : 'Match',
+				handler : 'onMatchBtnClick',
+				reference : 'tbMatchBtn'
 			},{
 				xtype : 'button',
 				reference : 'taxOverrideButton',
