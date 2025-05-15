@@ -652,7 +652,23 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					value : '',
 					name : 'scaleOtRate',
 					reference : 'scaleOTRateField'
-				}, {
+				}, 
+				{
+						xtype : 'fieldcontainer',
+						layout : 'vbox',
+						fieldLabel : 'importFile',
+						reference : 'importField',
+						labelStyle : 'visibility:hidden;',
+						items : [{
+							xtype : 'button',
+							text : 'Import File',
+							iconCls: 'x-fa fa-download',
+							reference : 'importFileBtn',
+							itemId : 'isimportFileBtn',
+							handler : 'onimportFileBtnClick'
+						}]
+				},
+				{
 					xtype : 'displayfield',
 					fieldLabel : 'Scale OT Rate',
 					fieldCls : 'displayfield-crew',
