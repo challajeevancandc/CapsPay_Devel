@@ -2764,8 +2764,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			}
 			// load header detail
-			if(timecardHeaderRecord.data.clientEmployeeAlternateID != undefined && timecardHeaderRecord.data.clientEmployeeAlternateID == 0 ){
-				me.lookupReference('clientEmployeeAlternateID').setValue('');
+			if(timecardHeaderRecord.data.clientEmployeeAlternateId != undefined && timecardHeaderRecord.data.clientEmployeeAlternateId == 0 ){
+				me.lookupReference('clientEmployeeAlternateIDField').setValue('');
 			}
 			var imprtBtn = me.lookupReference('importFileBtn');
 			if(timecardHeaderRecord.data.importFileReference != null && timecardHeaderRecord.data.importFileReference != undefined){
