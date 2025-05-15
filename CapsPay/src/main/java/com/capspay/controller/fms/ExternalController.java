@@ -4839,6 +4839,17 @@ public class ExternalController extends ErrorHandlingController {
                 responseParams.put("isSuccess", 1);
                 responseParams.put("message", "Timecard details retrieved successfully");
                 responseParams.put("timecardDetails", responses);
+
+                String fpsWarnings = timecardService.getFpsTimecardWarningMessages(timecardHeaderId.intValue());
+                if(StringUtils.isNotEmpty(fpsWarnings)){
+                    responseParams.put("warnings", fpsWarnings);
+                }
+
+                List<TimeCardMessageDto> fringeErrorList = fringeService.getTimecardMessagesList(timecardHeaderId.intValue());
+                String errors = getFringeErrorMessage(fringeErrorList);
+                if(StringUtils.isNotEmpty(errors)){
+                    responseParams.put("errors",errors);
+                }
             }
         } catch (Exception e) {
             responseParams.put("isSuccess", 0);
@@ -4846,6 +4857,16 @@ public class ExternalController extends ErrorHandlingController {
             responseParams.put("timecardDetails", null);
         }
         return responseParams;
+    }
+
+    private String getFringeErrorMessage(List<TimeCardMessageDto> fringeErrorList) {
+        StringBuilder fringeErrorMessage = new StringBuilder();
+        for (TimeCardMessageDto fringeError : fringeErrorList) {
+            if (fringeError.getProcessType().equalsIgnoreCase("FRINGE") && fringeError.getComputeMessage() != null && !fringeError.getComputeMessage().isEmpty()) {
+                fringeErrorMessage.append(fringeError.getComputeMessage()).append("\n");
+            }
+        }
+        return fringeErrorMessage.toString();
     }
 
     @RequestMapping(value = "/externalController/getPointZeroFileURL", method = RequestMethod.POST, headers = "Accept=application/json")
