@@ -716,7 +716,7 @@ AS
                     cl_emp.Last_Name           AS lastName,
                     cl_emp.First_Name          AS firstName,
                     cl_emp.Ssn                 AS ssn,
-					COALESCE(cl_emp.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
+					COALESCE(cl_emp.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateId
             INTO    #employee
             FROM
                     #timecard_details               t
@@ -928,7 +928,7 @@ AS
                     emp.ssn                                                                        AS ssn,
                     emp.employeeTypeName                                                           AS employeeTypeName,
                     emp.fullAddress                                                                fullAddress,
-					emp.clientEmployeeAlternateID                                                  AS clientEmployeeAlternateID,
+					emp.clientEmployeeAlternateId                                                  AS clientEmployeeAlternateId,
                     IIF(t.Is_Apply_Producers_Week = 1, ISNULL(proj_emp.Is_On_Producer_Week, 0), 0) AS isOnProducerWeek,
                     t.startOfProducersWeek                                                         AS startOfProducersWeek,
                     ISNULL(proj_emp.Is_Overtime_Exempt, 0)                                         AS isOvertimeExempt,
