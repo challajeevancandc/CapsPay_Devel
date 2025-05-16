@@ -7186,7 +7186,7 @@ public class ExternalController extends ErrorHandlingController {
                 contract.put("contractName", data.get("contractName"));
                 contract.put("contractDescription", data.get("contractDescription"));
 
-                union.put("contractUnionId", data.get("contractUnionId"));
+                union.put("unionLocalId", data.get("unionLocalId"));
                 union.put("unionId", data.get("unionId"));
                 union.put("unionDescription", data.get("unionDescription"));
 
@@ -7194,7 +7194,7 @@ public class ExternalController extends ErrorHandlingController {
                 schedule.put("scheduleCode", data.get("scheduleCode"));
                 schedule.put("scheduleDescription", data.get("scheduleDescription"));
 
-                occupation.put("occupationId", data.get("occupationId"));
+                occupation.put("occupationScheduleId", data.get("occupationScheduleId"));
                 occupation.put("occupationCode", data.get("occupationCode"));
                 occupation.put("occupationDescription", data.get("occupationDescription"));
 
