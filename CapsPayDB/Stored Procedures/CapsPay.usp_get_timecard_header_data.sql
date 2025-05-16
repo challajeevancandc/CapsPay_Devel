@@ -15,7 +15,7 @@ AS
                         from Capspay.file_input fip 
 						JOIN CapsPay.tc_timecard_header tch ON tch.Batch_Id = fip.Batch_Id AND tch.Is_Deleted=0
 						where tch.timecard_header_id = @P_timecardHeaderId
-                        AND fip.file_type='EXCEL_IMPORT'
+                        AND fip.file_type='EXCEL_IMPORTS'
                         AND fip.file_reference_id IS NOT NULL
 						AND fip.is_deleted=0
 						ORDER BY fip.created_on DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY 
