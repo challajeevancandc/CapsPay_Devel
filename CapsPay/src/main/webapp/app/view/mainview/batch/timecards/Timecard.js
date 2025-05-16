@@ -115,7 +115,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			}, {
 				fieldLabel : 'Created Date',
 				reference : 'dspCreatedDate'
-			}, {
+			},{
+				xtype : 'fieldcontainer',
+				layout : 'vbox',
+				fieldLabel : 'importFile',
+				reference : 'importField',
+				labelStyle : 'visibility:hidden;',
+				items : [{
+					xtype : 'button',
+					text : 'Import File',
+					iconCls: 'x-fa fa-download',
+					reference : 'importFileBtn',
+					itemId : 'isimportFileBtn',
+					handler : 'onimportFileBtnClick'
+				}]
+			},
+			{
 				xtype : 'fieldcontainer',
 				layout : 'vbox',
 				fieldLabel : 'dummy',
