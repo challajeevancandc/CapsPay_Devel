@@ -577,7 +577,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	public List<Map<String, Object>> getProjectDetailsByParams(Integer clientId, String searchString) throws Exception{
 		Map<String, Object> param = new LinkedHashMap<>();
 		param.put("clientId", clientId);
-		param.put("searchString", searchString);
+		param.put("searchString", (searchString!=null && searchString.length()>45)? searchString.substring(0, 45):searchString);
 		return sessionTemplate.selectList("projectSqlMap.getProjectDetailsByParams", param);
 	}
 
