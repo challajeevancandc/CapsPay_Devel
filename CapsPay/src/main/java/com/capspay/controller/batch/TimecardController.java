@@ -170,10 +170,6 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> approveBatch");
 		List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
 		errorList = timecardService.approveBatch(batchId, userId);
-		if (errorList == null || errorList.isEmpty() || errorList.size() == 0) {
-			BatchEventDto batchEventDto = new BatchEventDto(batchId);
-			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
-		}
 		return errorList;
 	}
 

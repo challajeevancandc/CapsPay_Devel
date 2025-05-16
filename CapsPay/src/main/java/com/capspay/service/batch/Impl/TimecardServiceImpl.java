@@ -1032,6 +1032,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		}
 		if (errorList == null || errorList.isEmpty() || errorCount == 0) {
 			timecardDao.approveBatch(batchId, userId);
+			BatchEventDto dto = new BatchEventDto(batchId);
+			batchEventProducerFPSProxy.sendEvent(dto, ActionType.UPDATE);
 		}
 		return errorList;
 	}
