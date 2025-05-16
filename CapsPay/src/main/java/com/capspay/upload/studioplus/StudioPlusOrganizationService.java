@@ -471,18 +471,22 @@ public class StudioPlusOrganizationService {
 		//Hardcoded for testing
 		String uploadUrl = "https://studioplus-qa.s3.us-west-2.amazonaws.com/org-8d83f605-cd2d-4070-be65-08ff832a0f1b/uploads/8dac3a49-bee1-49eb-9d41-3e3dfe8ca44e.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=AKIAZ2UCNPUIIBR2OKPQ%2F20250514%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20250514T133436Z&X-Amz-Expires=43200&X-Amz-Signature=8bc3e0a87fcf4c783e5fd0ad527eba4aee360124cd475d45097cab356c170340&X-Amz-SignedHeaders=host&response-content-disposition=inline%3B%20filename%3D%22IPCP_DEV_TEST_W9_LLC1_TC_05142025.pdf%22&x-amz-checksum-mode=ENABLED&x-id=GetObject";
 		try {
+			commonDao.saveAPILog(methodName, "Starting Excel Import fileKey", fileKey, null);
 			// GraphQL Query
 			String query = "query($input: FileKeyUrlInput) { API_getFileUrl(input: $input) { fileUrl } }";
 			logger.info("GraphQL Query: " + query);
+			commonDao.saveAPILog(methodName, "GraphQL Query", query, null);
 			// JSON Variables for GraphQL
 			String variables = String.format("{\"input\": {\"fileKey\": \"%s\", \"APICode\": \"caps\"}}", fileKey);
 			logger.info("GraphQL Variables: " + variables);
+			commonDao.saveAPILog(methodName, "GraphQL Variables", variables, null);
 			// Call the API
 			CloseableHttpResponse response = GraphQLUtil.callPostAPI(query, variables, token, environment.getProperty("STUDIO_PLUS_URL"));
 			logger.info("GraphQL Response: " + response);
 
 			int statusCode = response.getStatusLine().getStatusCode();
 			logger.info("GraphQL Response status: " + statusCode);
+			commonDao.saveAPILog(methodName, "GraphQL statusCode", statusCode, null);
 
 			if (statusCode == 200) {
 			// Parse the response to extract the file URL
@@ -495,6 +499,7 @@ public class StudioPlusOrganizationService {
 				logger.info("GraphQL Response dataNode : "+dataNode);
 				JsonNode fileUrlNode = dataNode.path("API_getFileUrl").path("fileUrl");
 				logger.info("GraphQL Response fileUrlNode : "+fileUrlNode);
+				commonDao.saveAPILog(methodName, "GraphQL Response fileUrlNode", fileUrlNode, null);
 				if (fileUrlNode != null && !fileUrlNode.isMissingNode()) {
 					logger.info("GraphQL Response Return : "+fileUrlNode.asText());
 					return fileUrlNode.asText(); // Return the file URL
@@ -502,12 +507,14 @@ public class StudioPlusOrganizationService {
 			}
 			else {
 				logger.error("Error: Received non-OK status code " + statusCode);
+				commonDao.saveAPILog(methodName, "Error: Received non-OK status code", statusCode, null);
 				throw new Exception("Failed to retrieve excel input file URL: HTTP " + statusCode);
 			}
 		} catch (Exception e) {
 			commonDao.saveAPILog(methodName, "Studio", "Exception message:" + ExceptionUtils.getStackTrace(e), null);
 			throw new Exception("Error while getting the presigned URL: " +e.getMessage(), e);
 		}
+		commonDao.saveAPILog(methodName, "Import File Not exist for the FileKey : ", fileKey, null);
 		return null;
 	}
 
