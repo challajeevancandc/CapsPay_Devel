@@ -125,7 +125,18 @@ AS
                    JOIN
                        CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
                            ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
-                              AND ig.Is_Deleted = 0)
+                              AND ig.Is_Deleted = 0),
+				importFileReference
+		AS(
+		SELECT  fip.file_reference_id ,fip.batch_id
+                        from Capspay.file_input fip 
+						where fip.batch_id = @P_Batch_Id
+                        AND fip.file_type='EXCEL_IMPORTS'
+                        AND fip.file_reference_id IS NOT NULL
+						AND fip.is_deleted=0
+						ORDER BY fip.created_on DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY 
+		)
+		
         SELECT
                 t1.batchId,
                 t1.payrollSourceId,
@@ -197,7 +208,8 @@ AS
                 tcd.batchTotalGross,
                 tcd.batchTotalEstimatedGross,
                 tcd.batchFlaggedCount,
-                tcd.batchErrorCount
+                tcd.batchErrorCount,
+                iff.file_reference_id AS importFileReference
         FROM
                 batchDetails        t1 WITH (NOLOCK)
             LEFT JOIN
@@ -206,6 +218,8 @@ AS
             LEFT JOIN
                 invoiceGroupDetails ig
                     ON ig.batchId = t1.batchId
+            LEFT JOIN 
+			importFileReference iff ON iff.batch_id = @P_Batch_Id
         ORDER BY
                 t1.batchAdjustedFrom DESC,
                 t1.batchAdjustedTo DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY;
