@@ -327,6 +327,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('saveAsNewButton').disable();
 			me.lookupReference('retainHourcardButton').disable();
 			me.lookupReference('removeHourcardButton').disable();
+			me.lookupReference('tbMatchBtn').disable();
 			if (hourcardDetail.totalGross < 0) {
 				me.lookupReference('recalculateFringeButton').disable();
 			}
@@ -336,6 +337,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				me.lookupReference('saveHourcardButton').enable();
 				me.lookupReference('saveAsNewButton').enable();
 				me.lookupReference('recalculateFringeButton').enable();
+				me.lookupReference('tbMatchBtn').enable();
 			}
 		}
 		for(var i=0;i<hourcardDetail.hourTimecardGrossList.length;i++){
@@ -2027,10 +2029,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('retainHourcardButton').disable();
 			me.lookupReference('removeHourcardButton').disable();
 			me.lookupReference('recalculateFringeButton').disable();
+			me.lookupReference('tbMatchBtn').disable();
 		} else {
 			me.lookupReference('saveHourcardButton').enable();
 			me.lookupReference('retainHourcardButton').enable();
 			me.lookupReference('removeHourcardButton').enable();
+			me.lookupReference('tbMatchBtn').enable();
 
 			if (timecardGrossId > 0 || me.timecardHeaderId > 0) {
 				me.lookupReference('updateButton').enable();
@@ -3649,5 +3653,34 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		} else {
 			Helper.showMessage('No Employee', 'No EOR Employee found with this SSN ' + me.lookupReference('ssnField').getValue() + '.', null, Ext.MessageBox.ERROR);
 		}
-	}
+	},
+
+	onMatchBtnClick : function(btn) {
+		var me = this;
+		var matchView = Ext.create('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindow');
+		var matchViewController = matchView.getController();
+		var firstName = me.lookupReference('firstNameField').getValue();
+		var lastName = me.lookupReference('lastNameField').getValue();
+		var ssn = me.lookupReference('ssnField').getValue();
+		var batchIdVal = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		//var selectedTimecard = me.lookupReference('timecardGrid').getSelection()[0];
+		var timecardHeaderId = null;
+		/*if (selectedTimecard != undefined && selectedTimecard.get('timecardHeaderId') != undefined) {
+			timecardHeaderId = selectedTimecard.get('timecardHeaderId');
+		}*/
+		//matchViewController.lookupReference('tfTimecardHeaderId').setValue(timecardHeaderId);
+		matchViewController.lookupReference('tfFirstName').setValue(firstName);
+		matchViewController.lookupReference('tfLastName').setValue(lastName);
+		matchViewController.lookupReference('tfSsn').setValue(ssn);
+		matchViewController.lookupReference('tfProjectEmployeeId').setValue(me.hourcardHeaderDetail.data.projectEmployeeId);
+		matchViewController.lookupReference('tfClientEmployeeId').setValue(me.hourcardHeaderDetail.data.clientEmployeeId);
+		matchViewController.lookupReference('tfBatchId').setValue(batchIdVal);
+		if (me.hourcardHeaderDetail.data.clientEmployeeAlternateID != null && me.hourcardHeaderDetail.data.clientEmployeeAlternateID != undefined) {
+			matchViewController.lookupReference('tfAlternateEmployeeId').setValue(me.hourcardHeaderDetail.data.clientEmployeeAlternateID);
+		}
+		matchViewController.lookupReference('tfOldEorEmployeeId').setValue(me.hourcardHeaderDetail.data.eorEmployeeId);
+		matchViewController.lookupReference('tfClientId').setValue(Helper.getClientId());
+		matchViewController.parentViewController = me;
+		matchView.show();
+	},
 });

@@ -193,6 +193,7 @@ public class HourTimecardDto implements Serializable {
 
 	private Integer mp2Units;
 
+	private Integer clientEmployeeAlternateID;
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -1383,4 +1384,11 @@ public class HourTimecardDto implements Serializable {
 		this.mp2Units = mp2Units;
 	}
 
+	public Integer getClientEmployeeAlternateID() {
+		return clientEmployeeAlternateID;
+	}
+
+	public void setClientEmployeeAlternateID(Integer clientEmployeeAlternateID) {
+		this.clientEmployeeAlternateID = clientEmployeeAlternateID;
+	}
 }
