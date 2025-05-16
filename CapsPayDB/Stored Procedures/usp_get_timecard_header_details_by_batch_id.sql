@@ -128,9 +128,13 @@ AS
                               AND ig.Is_Deleted = 0),
 				importFileReference
 		AS(
-		SELECT top 1 file_reference_id from CapsPay.file_input
-		where batch_id = @P_Batch_Id
-		and file_reference_id IS NOT NULL
+		SELECT  fip.file_reference_id ,fip.batch_id
+                        from Capspay.file_input fip 
+						where fip.batch_id = @P_Batch_Id
+                        AND fip.file_type='EXCEL_IMPORT'
+                        AND fip.file_reference_id IS NOT NULL
+						AND fip.is_deleted=0
+						ORDER BY fip.created_on DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY 
 		)
 		
         SELECT
