@@ -428,6 +428,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('agentAddressField').hide();
 			me.lookupReference('agentNameField').hide();
 		}
+		var imprtBtn = me.lookupReference('importFileBtn');
+		if(hourcardDetail.importFileReference != null && hourcardDetail.importFileReference != undefined){
+			imprtBtn.show();
+		}
+		else{
+			imprtBtn.hide();
+		}
 		// initialize revert button
 		me.initializeRevertButton(hourcardDetail.prevTimecardType, hourcardDetail.prevTimecardType);
 		// setting the project info
@@ -3683,4 +3690,34 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		matchViewController.parentViewController = me;
 		matchView.show();
 	},
+	onimportFileBtnClick: function(importFileReference)
+	{
+		var me=this;
+		var paramsObject = {
+			importFileReference : me.hourcardHeaderDetail.data.importFileReference
+		};
+		Ext.Ajax.request({
+			url : "timecardController/getImportFileByBatchId",
+			timeout : 360000,
+			method : 'GET',
+			headers : {
+				"Accept" : "application/json"
+			},
+			params : paramsObject,
+			success : function(response) {
+				try {
+					window.open(response.responseText, '_blank');
+				} catch (ex) {
+					if (ex.Message) {
+						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);
+					}
+				}
+			},failure: function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+
+	}
 });
