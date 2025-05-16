@@ -896,17 +896,16 @@ AS
                 JOIN
                     #occupation_details occ
                         ON occ.timecardHeaderId = t.timecardHeaderId;
-
-               ;with importFileReference
+			;with importFileReference
                     AS(
-                        SELECT  fip.file_reference_id,fip.batch_id
+                        SELECT  fip.file_reference_id ,fip.batch_id
                         from Capspay.file_input fip 
-						where fip.batch_id = @batch_id
+						where fip.batch_id = @P_Batch_Id
                         AND fip.file_type='EXCEL_IMPORT'
                         AND fip.file_reference_id IS NOT NULL
 						AND fip.is_deleted=0
 						ORDER BY fip.created_on DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY 
-                    )
+                    ) 
             -----Results
             SELECT  DISTINCT
                     t.timecardHeaderId,
@@ -1148,7 +1147,7 @@ AS
 					ISNULL(t.tenantId,0)                                                           AS tenantId,
 					@isCPJNAvailable AS isClientProdJobNumSetupExists,
                     t.timecardPayrollSource AS timecardPayrollSource  ,
-                    imprtFle.FILE_REFERENCE_ID as importFileReference
+                    'sd-85-sdf-556-we' as importFileReference
 
             FROM
                     #timecard_details               t
@@ -1225,7 +1224,7 @@ AS
                 LEFT JOIN
                     #agent_details                  ag
                         ON ag.timecardHeaderId = t.timecardHeaderId
-                LEFT JOIN importFileDetails imprtFle ON imprtFle.Batch_Id=@Batch_Id
+                LEFT JOIN importFileReference imprtFle ON imprtFle.Batch_Id=@p_Batch_Id
         END TRY
         BEGIN CATCH
             THROW;
