@@ -4499,7 +4499,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			me.checkTimecardsProcessed(timecardHeaderId);
 		}, 10000);
 	},
-	onimportFileBtnClick: function(importFileReference)
+	onimportFileBtnClick: function()
 	{
 		var me=this;
 		var paramsObject = {
@@ -4508,11 +4508,11 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 		Ext.Ajax.request({
 			url : "timecardController/getImportFileByBatchId",
 			timeout : 360000,
-			method : 'GET',
+			method : 'POST',
 			headers : {
 				"Accept" : "application/json"
 			},
-			params : paramsObject,
+			jsonData : paramsObject,
 			success : function(response) {
 				try {
 					window.open(response.responseText, '_blank');
