@@ -2808,13 +2808,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					}else{
 						uploadBtn.hide();
 					}
-					var imprtBtn = me.lookupReference('importFileBtn');
-					if(timecardDetail.importFileReference != null && timecardDetail.importFileReference != undefined ){
-						imprtBtn.show();
-					}
-					else{
-						imprtBtn.hide();
-					}
+				
 					me.batchStatus = timecardDetail.batchStatus;
 					me.processStatus = timecardDetail.processStatus;
 					if(timecardDetail.processStatus == "QUEUE"){
