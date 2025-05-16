@@ -217,7 +217,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Tax Frequency',
-						labelClsExtra : 'timecardCls',
 						margin : '0 0 0 5',
 						forceSelection : false,
 						width : 210,
@@ -231,6 +230,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						name : 'payFrequency',
 						reference : 'payFrequency',
 						tabIndex : 7,
+						fieldCls : '',
 						labelStyle : 'font-weight : bold;'
 					}, {
 						xtype : 'button',
@@ -238,7 +238,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						text : 'Import File',
 						iconCls: 'x-fa fa-download',
 						reference : 'importFileBtn',
-						itemId : 'isimportFileBtn',
 						handler : 'onimportFileBtnClick'
 					}]
 			}]
