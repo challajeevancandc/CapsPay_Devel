@@ -53,13 +53,13 @@ BEGIN
     BEGIN TRY
         BEGIN
             SELECT DISTINCT
-                   occ.Schedule_Occupation_Id AS occupationId,
+                   occ.Schedule_Occupation_Id AS occupationScheduleId,
                    occ.Occ_Code AS occupationCode,
                    occ.Description AS occupationDescription,
                    sc.Schedule_Id AS scheduleId,
                    sc.Schedule_Code AS scheduleCode,
                    sc.Description AS scheduleDescription,
-                   un.Union_Contract_Id AS contractUnionId,
+                   un.union_local_id AS unionLocalId,
                    uni.Union_Id AS unionId,
                    uni.Description AS unionDescription,
                    cont.Contract_Id AS contractId,
