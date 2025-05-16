@@ -3727,7 +3727,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	{
 		var me=this;
 		var paramsObject = {
-			importFileReference : me.timecardData.importFileReference
+			importFileReference : me.hourcardHeaderDetail.data.importFileReference
 		};
 		Ext.Ajax.request({
 			url : "timecardController/getImportFileByBatchId",
