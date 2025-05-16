@@ -3690,20 +3690,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		matchViewController.parentViewController = me;
 		matchView.show();
 	},
-	onimportFileBtnClick: function(importFileReference)
+	onimportFileBtnClick: function()
 	{
 		var me=this;
 		var paramsObject = {
-			importFileReference : me.hourcardHeaderDetail.data.importFileReference
+			importFileReference : me.timecardData.importFileReference
 		};
 		Ext.Ajax.request({
 			url : "timecardController/getImportFileByBatchId",
 			timeout : 360000,
-			method : 'GET',
+			method : 'POST',
 			headers : {
 				"Accept" : "application/json"
 			},
-			params : paramsObject,
+			jsonData : paramsObject,
 			success : function(response) {
 				try {
 					window.open(response.responseText, '_blank');
@@ -3718,6 +3718,5 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				}
 			}
 		});
-
 	}
 });
