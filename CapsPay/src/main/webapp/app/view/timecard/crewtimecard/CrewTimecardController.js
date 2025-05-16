@@ -1758,7 +1758,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('employeeDetailPanel').show();
 					}
 					me.lookupReference('textIdReference').setValue(crewTimecardDetail.textId);
-					me.updatePayrollSourceColor(crewTimecardDetail.timecardPayrollSource);
+					if(!Helper.isClientUser()) {
+						me.updatePayrollSourceColor(crewTimecardDetail.timecardPayrollSource);
+					}
 					me.updateFPSProjectInfo();
 					me.isClientProdJobNumSetupExists = crewTimecardDetail.isClientProdJobNumSetupExists;
 				}
@@ -1784,7 +1786,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('employeeTypeField').setValue(selectedRecord.get('employeeType'));
 			me.lookupReference('addressField').setValue(selectedRecord.get('fullAddress'));
 			me.lookupReference('corporationNameField').setValue(selectedRecord.get('corporationName'));
-			me.lookupReference('timecardPayrollSource').setValue(selectedRecord.get('timecardPayrollSource'));
+			if(!Helper.isClientUser()) {
+				me.lookupReference('timecardPayrollSource').setValue(selectedRecord.get('timecardPayrollSource'));
+			}
 			if (me.crewTimecardData == null || me.retainTimesForNextTimecard == 1 || me.inputNextTimecard == 1) {
 				me.retainTimesForNextTimecard = 0;
 				me.inputNextTimecard = 0;
@@ -1908,7 +1912,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		// load header detail
 		me.loadDependentCombo(crewTimecardData, request);
 		me.updateFPSProjectInfo();
-		me.updatePayrollSourceColor(crewTimecardData.timecardPayrollSource);
+		if(!Helper.isClientUser()) {
+			me.updatePayrollSourceColor(crewTimecardData.timecardPayrollSource);
+		}
 	},
 
 	loadGridJobTitles : function(locationId, unionId, projectEmployeeId, records) {
@@ -5245,7 +5251,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				crewTimecardData.timecardPayrollSource = "CAPS"
 			} else {
 				crewTimecardData.isDeductionCalculated = 0;
-				crewTimecardData.timecardPayrollSource = "EXT"
+				if(!Helper.isClientUser()) {
+					crewTimecardData.timecardPayrollSource = "EXT"
+				}
 			}
 			crewTimecardData.isForceNoFringeCalc = Helper.getCurrentClientData().isForceNoFringeCalc;
 			
