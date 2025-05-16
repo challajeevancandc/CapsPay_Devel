@@ -183,7 +183,7 @@ AS
 
 	  IF OBJECT_ID('tempdb..#tmp_Work_States') IS NOT NULL
         DROP TABLE #tmp_work_states
-	
+
 	  DROP TABLE IF EXISTS #tmpkeys
 
       CREATE TABLE #tmpkeys
@@ -206,7 +206,7 @@ AS
 
 		DROP TABLE IF EXISTS #tmpkeys_detail
 
-	    CREATE TABLE #tmpkeys_detail
+		 CREATE TABLE #tmpkeys_detail
         (
            idclient              BIGINT,
            idinvoice             BIGINT,
@@ -435,6 +435,7 @@ AS
       --
       -- Keys
       --
+
       INSERT #tmpkeys_detail
       SELECT idclient,
              idinvoice,
@@ -634,7 +635,7 @@ AS
               SELECT     cli.client_id AS idclient,
                          inv.invoice_id AS idInvoice,
                          batch.batch_id AS idbatch,
-                         CASE WHEN @P_Aggregate_By!='CPJN' THEN NULL ELSE ISNULL(cliProd.client_prod_job_num_id, 0)END  AS idclient_prod_job_num,
+						 CASE WHEN @P_Aggregate_By!='CPJN' THEN NULL ELSE ISNULL(cliProd.client_prod_job_num_id, 0)END  AS idclient_prod_job_num,
                          tcHed.timecard_header_id AS idtimecard_header,
                          tcHed.union_local_id AS idunionlocal,
                          MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, other.other_pay_date)) AS min_work_date,
@@ -794,19 +795,7 @@ AS
                        AND @P_Res_State IS NULL)
                   AND inv_grp.is_deleted = 0);
 
-				UPDATE tk
-				SET    tk.payee = Concat(tk.payee, '*', '')
-				FROM   #tmpkeys tk
-					   JOIN CapsPay.Eo_Eor_Employee emp
-						 ON tk.ideor_employee = emp.Eor_Employee_Id
-							AND emp.Is_Deleted = 0
-					   JOIN CapsPay.Eo_Eor_Employee_Payment pay
-						 ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
-							AND pay.Is_Deleted = 0
-				WHERE  Isnull(emp.Is_Direct_Deposit, 0) = 1
-					   AND Isnull(pay.Is_Paperless_Check_Stub, 0) = 1 
-	
-	INSERT INTO #tmpkeys
+	  INSERT INTO #tmpkeys
 			(
 			idclient              ,
 			idinvoice             ,
@@ -838,6 +827,20 @@ AS
 			 payee                 ,
 			 ideor_loan_out_corp   
 	  FROM #tmpkeys_detail
+
+    
+				UPDATE tk
+				SET    tk.payee = Concat(tk.payee, '*', '')
+				FROM   #tmpkeys tk
+					   JOIN CapsPay.Eo_Eor_Employee emp
+						 ON tk.ideor_employee = emp.Eor_Employee_Id
+							AND emp.Is_Deleted = 0
+					   JOIN CapsPay.Eo_Eor_Employee_Payment pay
+						 ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
+							AND pay.Is_Deleted = 0
+				WHERE  Isnull(emp.Is_Direct_Deposit, 0) = 1
+					   AND Isnull(pay.Is_Paperless_Check_Stub, 0) = 1 
+	 
 
       --
       -- Earnings
