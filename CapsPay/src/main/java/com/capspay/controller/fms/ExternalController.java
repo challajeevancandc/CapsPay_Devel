@@ -86,6 +86,7 @@ import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.ImportTimecardDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.batch.FileInput;
@@ -143,6 +144,7 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.service.timecard.TimecardImportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
@@ -478,10 +480,15 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
+
     @Autowired
     private DeductionService deductionService;
+
     @Autowired
     private ClientContractService clientContractService;
+
+    @Autowired
+    private TimecardImportService timecardImportService;
 
 
 
@@ -7334,5 +7341,14 @@ public class ExternalController extends ErrorHandlingController {
             responseParams.put("message", e.getMessage() == null ? "No Payment Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return responseParams;
+    }
+
+    @PostMapping(value = "/externalController/saveImportTimecard", headers = "Accept=application/json")
+    public void saveImportTimecard(@RequestBody ImportTimecardDto importTimecardDto) {
+        try{
+            timecardImportService.saveHourTimecard(importTimecardDto);
+        }catch (Exception e){
+            commonDao.saveAPILog("savetimecard", "Exception", ExceptionUtils.getStackTrace(e), null);
+        }
     }
 }

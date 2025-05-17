@@ -1529,4 +1529,27 @@
 			)
 			);
 	</select>
+
+
+	<select id="getEmployeeDetailsByEorEmployeeId" parameterType="java.util.Map" resultType="java.util.Map">
+		Select
+		    emp_m.SSN AS ssn,
+			cl_emp.Employee_Id AS clientEmployeeId,
+			emp_m.Last_Name AS lastName,
+			emp_m.First_Name  AS firstName,
+			IIF(emp_m.Middle_Initial = '' OR emp_m.Middle_Initial = ' ', NULL, emp_m.Middle_Initial) AS middleInitial
+		FROM
+			CapsPay.Eo_Eor_Employee_Master emp_m WITH(NOLOCK)
+            INNER JOIN
+                CapsPay.Eo_Eor_Employee emp WITH(NOLOCK)
+		ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
+			AND emp.Is_Deleted = 0
+			LEFT JOIN
+			CapsPay.Em_Employee cl_emp  WITH(NOLOCK)
+		ON cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
+			AND cl_emp.Is_Deleted = 0  AND cl_emp.Client_Id = #{clientId}
+		WHERE emp_m.Is_Deleted = 0
+		  AND emp.Eor_Employee_Id = #{eorEmployeeId}
+	</select>
+
 </mapper>
