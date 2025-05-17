@@ -77,6 +77,7 @@ import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.ImportTimecardDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.batch.FileInput;
@@ -134,6 +135,7 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.service.timecard.TimecardImportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
@@ -465,12 +467,15 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     private DeductionService deductionService;
+
     @Autowired
     private PaymentTypeService paymentTypeService;
 
     @Autowired
     private ClientContractService clientContractService;
 
+ 	@Autowired
+    private TimecardImportService timecardImportService;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -7256,4 +7261,12 @@ public class ExternalController extends ErrorHandlingController {
         return eorEmployeeResponse;
     }
 
+    @PostMapping(value = "/externalController/saveImportTimecard", headers = "Accept=application/json")
+    public void saveImportTimecard(@RequestBody ImportTimecardDto importTimecardDto) {
+        try{
+            timecardImportService.saveHourTimecard(importTimecardDto);
+        }catch (Exception e){
+            commonDao.saveAPILog("savetimecard", "Exception", ExceptionUtils.getStackTrace(e), null);
+        }
+    }
 }
