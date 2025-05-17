@@ -314,8 +314,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		// Check User to show frequency
 		if (Helper.isInternalUser()) {
 			me.lookupReference('taxFrequencyCombo').show();
+			me.lookupReference('timecardPayrollSource').show();
 		} else {
 			me.lookupReference('taxFrequencyCombo').hide();
+			me.lookupReference('timecardPayrollSource').hide();
 		}
 
 		if ((Helper.getClientType() != "COMMERCIAL" && Helper.getClientType() != "VENUE")) {
@@ -2786,7 +2788,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			
 			var lastNameTextField = me.lookupReference('lastNameTextField');
 			var firstNameTextField = me.lookupReference('firstNameTextField');
-			if(Helper.isClientUser()){				
+			if(Helper.isClientUser()){
 				me.lookupReference('agentNameField').hide();
 				me.lookupReference('agentAddressField').hide();
 				me.lookupReference('timecardPayrollSource').hide();
