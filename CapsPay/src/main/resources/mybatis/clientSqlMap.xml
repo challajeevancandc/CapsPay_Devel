@@ -527,7 +527,6 @@
 		WHERE
 			cl.Is_Deleted = 0
 		  AND cl.Is_Active = 1
-		  AND pcl.Is_Active=1
 		  AND cl.Eor_Id = #{eorId}
 		  AND ISNULL(cl.Client_Parent_Id, '') != ''
 		  AND (#{searchString} IS NULL OR pcl.Client_Name LIKE #{searchString} + '%' OR pcl.Am_Customer_Num LIKE #{searchString} + '%')
