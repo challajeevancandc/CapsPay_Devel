@@ -3872,4 +3872,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		result = eorEmployeeDao.getEmployeeDataByParams(eorId, ssn, lastFourSsn, clientId, lastName, clientAlternateId);
 		return result;
 	}
+
+	@Override
+	public List<Map<String, Object>> getEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId){
+		List<Map<String, Object>> result = eorEmployeeDao.getEmployeeDeductionByEorEmployeeId(eorEmployeeId);
+		return result;
+	}
 }

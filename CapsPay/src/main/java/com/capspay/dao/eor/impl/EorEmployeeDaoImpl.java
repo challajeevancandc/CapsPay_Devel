@@ -1005,4 +1005,9 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		return result;
 	}
 
+	@Override
+	public List<Map<String, Object>> getEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId){
+		List<Map<String, Object>> result = rptSessionTemplate.selectList("eorEmployeeSqlMap.getEmployeeDeductionByEorEmployeeId", eorEmployeeId);
+		return result;
+	}
 }
