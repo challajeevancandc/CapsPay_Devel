@@ -1269,14 +1269,17 @@ public class TimecardController extends ErrorHandlingController {
 			String methodName = new Throwable().getStackTrace()[0].getMethodName();
 			String presignedUrl="";
 			String referenceString = fileReference.get("importFileReference")+"";
-			commonDao.saveAPILog(methodName, "ReferenceId","ReferenceId"+referenceString,null);
-							
+										
 			try {
-				presignedUrl =  studioPlusOrganizationService.getPresinedURL(referenceString);
-				} catch (Exception e) {
-				commonDao.saveAPILog(methodName, "Exception", "Exception in Class : "+ExceptionUtils.getStackTrace(e),null);
-				throw new Exception("Unable to import file from Studio+.");
-				}
+              presignedUrl =  studioPlusOrganizationService.getPresinedURL(referenceString);
+            if(presignedUrl == null || "".equals(presignedUrl)){
+                commonDao.saveAPILog(methodName, "Exception", "Recieved empty presigned url from Studio+.",null);
+                throw new Exception("File is not available in Studio+.");
+         	   }
+       		 } catch (Exception e) {
+            commonDao.saveAPILog(methodName, "Exception", "Exception in Class : "+ExceptionUtils.getStackTrace(e),null);
+                throw new Exception("Unable to import file from Studio+.");
+      			  			}
 			return presignedUrl;
 	}
 }
