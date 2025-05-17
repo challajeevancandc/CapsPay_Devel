@@ -2539,6 +2539,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (hourcardHeader.contractType == null) {
 			hourcardHeader.contractType = Helper.getCurrentProjectData().contractType;
 		}
+		if(hourcardHeader.clientEmployeeAlternateID == null || hourcardHeader.clientEmployeeAlternateID == 0){
+			hourcardHeader.clientEmployeeAlternateID = "";
+		}
 		me.loadDependentComboStore(hourcardHeader.unionLocalId, hourcardHeader.contractId, hourcardHeader.contractUnionId, hourcardHeader.contractUnionScheduleId, hourcardHeader.contractUnionScheduleOccupationId, hourcardHeader.projectLocationId, hourcardHeader.clientProductionJobNumberId,
 				hourcardHeader.workZoneId, hourcardHeader.workStatus, hourcardHeader.contractType, null);
 		if (hourcardHeader.workStartWeek != null) {
