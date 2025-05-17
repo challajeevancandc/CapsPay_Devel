@@ -642,6 +642,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				newClientEmployee.setUpdateUser(updateUser);
 				newClientEmployee.setClientEmployeeId(null);
 				newClientEmployee.setSource(ApplicationConstants.MATCH);
+				newClientEmployee.setClientEmployeeAlternateId(newEorEmployeeDto.getClientEmployeeAlternateID());
 				newClientEmployee = clientEmployeeDao.saveOrUpdateClientEmployee(newClientEmployee);
 				/*Map<String, Object> input = new HashMap<String, Object>();
 				input.put("client_employee_id", newClientEmployee.getClientEmployeeId().longValue());

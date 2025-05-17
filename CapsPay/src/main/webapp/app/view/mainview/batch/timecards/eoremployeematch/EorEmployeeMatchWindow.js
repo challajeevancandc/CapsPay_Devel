@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 	},
 	modal : true,
 	autoShow : false,
-	width : 800,
+	width : 980,
 	height : 600,
 	
 	title : 'Eor Employee Match',
@@ -90,9 +90,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 				reference : 'tfOldEorEmployeeId'
 			}, {
 				xtype : 'hiddenfield',
+				fieldLabel : 'clientId',
+				name : 'batchId',
+				reference : 'tfClientId'
+			}, {
+				xtype : 'hiddenfield',
 				fieldLabel : 'BatchId',
 				name : 'batchId',
-				reference : 'tfBatchId'			
+				reference : 'tfBatchId'
 			}, {
 				xtype : 'checkbox',
 				width : 18,
@@ -137,7 +142,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 				width : '22%',
 				maxWidth : 180,
 				reference : 'tfSsn'
+			},{
+				xtype : 'tbseparator'
 			}, {
+				xtype : 'checkbox',
+				width : 18,
+				name : 'eorEmployeeMatch',
+				reference : 'cbAlternateEmployeeId'
+			},
+			{
+				xtype : 'customtextfield',
+				fieldLabel : 'Alternete ID',
+				labelSeparator : '',
+				labelWidth : 70,
+				width : '25%',
+				maxWidth : 180,
+				reference : 'tfAlternateEmployeeId'
+			},{
 				xtype : 'tbseparator'
 			}, {
 				xtype : 'button',
@@ -170,7 +191,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			dataIndex : 'ssn',
 			flex : 1,
 			minWidth : 150
-		}],
+		}, {
+			text : 'Alternate ID',
+			dataIndex : 'alternateEmployeeId',
+			flex : 1,
+			minWidth : 150
+		   }
+		],
 		bind : {
 			store : '{possibleEorEmployeeMatchList}'
 		},
@@ -238,9 +265,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 				name : 'firstName'
 			}, {
 				xtype : 'displayfield',
-				fieldLabel : 'None',
-				style : 'visibility:hidden',
-				name : 'None'
+				fieldLabel : 'Alterate ID',
+				name : 'alternateEmployeeId'
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'State',
