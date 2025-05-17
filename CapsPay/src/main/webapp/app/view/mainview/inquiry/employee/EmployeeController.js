@@ -622,6 +622,17 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 				me.clearGrid();
 				me.clearCombo();
 				var selectedRecord = eorEmployeeSearchStore.getAt(0);
+				for(var i=0; i<eorEmployeeSearchStore.getCount(); i++) {
+					if(eorEmployeeSearchStore.getAt(i).get('clientEmployeeAlternateID') == null || eorEmployeeSearchStore.getAt(i).get('clientEmployeeAlternateID') == 0) {
+						var index = eorEmployeeSearchStore.findBy(function (record, id) {
+							return record.get('eorEmployeeId') == eorEmployeeSearchStore.getAt(i).get('eorEmployeeId');
+						});
+						if (index >= 0) {
+							eorEmployeeSearchStore.getAt(index).data.clientEmployeeAlternateID = '';
+							eorEmployeeSearchStore.getAt(index).commit();
+						}
+					}
+				}
 				if (eorEmployeeSearchStore.getCount() == 0) {
 					eorEmployeeSearchWindow.destroy();
 					if (searchType == "SSN") {
