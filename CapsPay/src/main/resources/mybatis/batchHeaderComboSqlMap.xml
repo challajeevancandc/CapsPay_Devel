@@ -144,16 +144,7 @@
               NOT EXISTS
         (SELECT 1 FROM CapsPay.File_Input finp WITH (NOLOCK)
         WHERE finp.Batch_Id=#{batchId} AND finp.file_type='TIMECARD_REVIEW'
-              AND finp.Is_Deleted=0 AND finp.Is_Reviewed=0)),
-			batchErrors
-		AS(
-		SELECT source_id, string_agg(msg, ', ') as errorMsgs
-		FROM CapsPay.Import_Errors
-		WHERE Source_Id=#{batchId}
-		  AND Category='BAT'
-		  AND Severity='E'
-		GROUP by source_id
-			)
+              AND finp.Is_Deleted=0 AND finp.Is_Reviewed=0))
                SELECT t1.project_id AS projectId,
                          t1.batch_id AS batchId,
                          t1.batch_type AS batchType,
@@ -179,16 +170,14 @@
                          ISNULL(cl.Is_Studio_Plus_Folder_Created,0) as isClientOnboardedToStudioPlus,
                          IIF(pr.Is_Studio_Plus_Folder_Created=1 and pr.Is_White_Listed_In_IPCP=1 and pr.IPCP_Assessment_Type=2,1,0) AS isWhitelistedForVerification,
 					     ISNULL(t1.Is_Pay_Sheet_Per_Timecard,0) AS isPaySheetPerTimecard,
-				   		 ISNULL(t1.payroll_soruce_id,0) AS payrollSourceId,
-					     ISNULL(be.errorMsgs,'') AS batchErrors
+				   		 ISNULL(t1.payroll_soruce_id,0) AS payrollSourceId
               FROM   capspay.pa_batch t1 WITH (NOLOCK)
                INNER JOIN capspay.cl_project pr  WITH (NOLOCK) ON t1.project_id = pr.project_id
               INNER JOIN capspay.cl_client cl WITH (NOLOCK)  ON pr.client_id = cl.client_id
               LEFT JOIN capspay.cl_client_type clt  WITH (NOLOCK) ON cl.client_type_id = clt.client_type_id AND clt.is_deleted = 0
               LEFT JOIN timecardReview tcr ON tcr.batchId=t1.Batch_Id
-			  LEFT join timecardReviewLog tcrl on tcrl.batchId=t1.Batch_Id
-              LEFT JOIN uploadButton upl ON upl.batchId = t1.Batch_Id
-			  LEFT JOIN batchErrors be ON be.source_id = #{batchId}
+              left join timecardReviewLog tcrl on tcrl.batchId=t1.Batch_Id
+                       LEFT JOIN uploadButton upl ON upl.batchId = t1.Batch_Id
                       WHERE t1.is_deleted = 0
                         AND t1.batch_id = #{batchId}
                         AND t1.Batch_Status != 'Unclaimed'
