@@ -21,6 +21,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 	isAllowGridClearFilter : true,
 	// filtering -> true- enable false-disable
 	titleText : '',
+	titleBatchStatus: '',
 	enableCellEditing : false,
 	enableDDCellEditing : false,
 	enableRowEditing : false,
@@ -128,6 +129,15 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 				reference : 'titleInfo',
 				hidden : me.titleText != '' ? false : true,
 				text : me.titleText
+			});
+		}
+		if (me.titleBatchStatus != '') {
+			gridToolBarItems.push({
+				xtype : 'tbtext',
+				cls : 'lblCls',
+				reference : 'batchStatusInfo',
+				hidden : me.titleBatchStatus != '' ? false : true,
+				text : me.titleBatchStatus
 			});
 		}
 		if (me.enableGridNewBtn) {
