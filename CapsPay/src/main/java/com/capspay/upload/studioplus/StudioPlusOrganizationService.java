@@ -503,8 +503,8 @@ public class StudioPlusOrganizationService {
 			}
 			else {
 				logger.error("Error: Received non-OK status code " + statusCode);
-				commonDao.saveAPILog(methodName, "Error: Received non-OK status code", statusCode.toString(), null);
-				throw new Exception("Failed to retrieve excel input file URL: HTTP " + statusCode.toString());
+				commonDao.saveAPILog(methodName, "Error: Received non-OK status code", String.valueOf(statusCode), null);
+				throw new Exception("Failed to retrieve excel input file URL: HTTP Status Code: " +statusCode );
 			}
 		} catch (Exception e) {
 			commonDao.saveAPILog(methodName, "Studio", "Exception message:" + ExceptionUtils.getStackTrace(e), null);
