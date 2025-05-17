@@ -3455,10 +3455,6 @@ public class ExternalController extends ErrorHandlingController {
                 if (!CommonUtil.nullCheck(batchStatus).isEmpty() || !batchStatus.equalsIgnoreCase("Approved")) {
 
                     errorList = timecardService.approveBatch(batchList.get(i), updateUser);
-                    if (CollectionUtils.isEmpty(errorList)) {
-                        BatchEventDto batchEventDto = new BatchEventDto(batchList.get(i));
-                        batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
-                    }
                     for (int j = 0; j < errorList.size(); j++) {
                         errorCount = errorCount + 1;
                         results.put(batchList.get(i), "Error:" + errorList.get(j).getError_message());
