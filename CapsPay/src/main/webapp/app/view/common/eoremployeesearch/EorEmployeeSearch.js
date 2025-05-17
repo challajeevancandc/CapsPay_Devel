@@ -114,6 +114,11 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
+			text : 'Client Number',
+			dataIndex : 'clientNumber',
+			width : 120,
+			flex : 1
+		}, {
 			text : 'Last Name',
 			dataIndex : 'lastName',
 			width : 120,

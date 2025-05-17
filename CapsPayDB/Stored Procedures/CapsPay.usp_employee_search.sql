@@ -60,7 +60,9 @@ BEGIN TRY
            detail_type         VARCHAR(15),
 		   agentName VARCHAR(40),
 	       agentAddress VARCHAR(300),
-		   clientEmployeeAlternateID INT
+		   clientEmployeeAlternateID INT,
+		   clientNumber VARCHAR(50)
+		   
         );
       CREATE TABLE #tmp_results
         (
@@ -81,7 +83,8 @@ BEGIN TRY
            id                  INT IDENTITY PRIMARY KEY,
 		   agentName VARCHAR(40),
 	      agentAddress VARCHAR(300),
-		  clientEmployeeAlternateID INT
+		  clientEmployeeAlternateID INT,
+		  clientNumber  VARCHAR(50)
         )
 
 		IF (@P_Filter_Id LIKE '%&%' OR 
@@ -109,7 +112,8 @@ BEGIN TRY
 						        detail_type,
 						        agentName,
 						        agentAddress,
-						        clientEmployeeAlternateID
+						        clientEmployeeAlternateID,
+								clientNumber
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -127,7 +131,8 @@ BEGIN TRY
 							   '02-Totals' AS detail_type,
 							   '' AS agentName,
 						       '' AS agentAddress,
-							   '' AS clientEmployeeAlternateID
+							   '' AS clientEmployeeAlternateID,
+							   '' AS clientNumber
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -157,7 +162,8 @@ BEGIN TRY
 						        detail_type,
 						        agentName,
 						        agentAddress,
-						        clientEmployeeAlternateID
+						        clientEmployeeAlternateID,
+								clientNumber
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -175,7 +181,8 @@ BEGIN TRY
 							   '02-Totals' AS detail_type,
 							   '' AS agentName,
 							   '' AS agentAddress,
-							   '' AS clientEmployeeAlternateID
+							   '' AS clientEmployeeAlternateID,
+							   '' AS clientNumber
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -199,7 +206,8 @@ BEGIN TRY
 			        detail_type,
 			        agentName,
 			        agentAddress,
-			        clientEmployeeAlternateID
+			        clientEmployeeAlternateID,
+					clientNumber
 			    )
 			SELECT DISTINCT
 					emp.Eor_Employee_Id,
@@ -238,7 +246,8 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
+					cl.Am_Customer_Num AS clientNumber
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -259,6 +268,9 @@ BEGIN TRY
                      ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
+				LEFT JOIN CapsPay.cl_client cl
+                     ON cl.client_id                        = eo_emp_cl.client_id
+                       AND  cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -288,7 +300,8 @@ BEGIN TRY
 						        detail_type,
 						        agentName,
 						        agentAddress,
-						        clientEmployeeAlternateID
+						        clientEmployeeAlternateID,
+								clientNumber
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -306,7 +319,8 @@ BEGIN TRY
 							   '02-Totals' AS detail_type,
 							   '' AS agentName,
 							  '' AS agentAddress,
-							  '' AS clientEmployeeAlternateID
+							  '' AS clientEmployeeAlternateID,
+							  '' AS clientNumber
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -330,7 +344,8 @@ BEGIN TRY
 			        detail_type,
 			        agentName,
 			        agentAddress,
-			        clientEmployeeAlternateID
+			        clientEmployeeAlternateID,
+					clientNumber
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -369,7 +384,8 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
+					cl.Am_Customer_Num AS clientNumber
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -390,6 +406,9 @@ BEGIN TRY
                      ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
+				LEFT JOIN CapsPay.cl_client cl
+                     ON cl.client_id                        =eo_emp_cl.client_id
+                       AND  cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1  
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -417,7 +436,8 @@ BEGIN TRY
 			        detail_type,
 			        agentName,
 			        agentAddress,
-			        clientEmployeeAlternateID
+			        clientEmployeeAlternateID,
+					clientNumber
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -456,7 +476,8 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					'' AS clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id  AS   clientEmployeeAlternateID,
+					cl.Am_Customer_Num AS clientNumber
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -473,6 +494,13 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+				LEFT JOIN CapsPay.Eo_Eor_Employee_Client eo_emp_cl
+                     ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
+					   AND eo_emp_cl.client_id                   = @P_Client_Id
+                       AND  eo_emp_cl.Is_Deleted                     = 0
+				LEFT JOIN CapsPay.cl_client cl
+                     ON cl.client_id                        = eo_emp_cl.client_id
+                       AND  cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1 
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -511,7 +539,8 @@ BEGIN TRY
 						        detail_type,
 						        agentName,
 						        agentAddress,
-						        clientEmployeeAlternateID
+						        clientEmployeeAlternateID,
+								clientNumber
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -529,7 +558,8 @@ BEGIN TRY
 							   '02-Totals' AS detail_type,
 							   '' AS agentName,
 							   '' AS agentAddress,
-							   '' AS clientEmployeeAlternateID
+							   '' AS clientEmployeeAlternateID,
+							   '' AS clientNumber
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -553,7 +583,8 @@ BEGIN TRY
 			        detail_type,
 			        agentName,
 			        agentAddress,
-			        clientEmployeeAlternateID
+			        clientEmployeeAlternateID,
+					clientNumber
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -592,7 +623,8 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
+					cl.Am_Customer_Num AS clientNumber
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -613,6 +645,9 @@ BEGIN TRY
                      ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
+				LEFT JOIN CapsPay.cl_client cl
+                     ON cl.client_id                        =eo_emp_cl.client_id
+                       AND  cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1 
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -642,7 +677,8 @@ BEGIN TRY
 						        detail_type,
 						        agentName,
 						        agentAddress,
-						        clientEmployeeAlternateID
+						        clientEmployeeAlternateID,
+								clientNumber
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -660,7 +696,8 @@ BEGIN TRY
 							   '02-Totals' AS detail_type,
 							   '' AS agentName,
 							   '' AS agentAddress,
-							   '' AS clientEmployeeAlternateID
+							   '' AS clientEmployeeAlternateID,
+							   '' AS clientNumber
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -684,7 +721,8 @@ BEGIN TRY
 			        detail_type,
 			        agentName,
 			        agentAddress,
-			        clientEmployeeAlternateID
+			        clientEmployeeAlternateID,
+					clientNumber
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -723,7 +761,8 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-				eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
+				eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
+				cl.Am_Customer_Num AS clientNumber
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -744,6 +783,9 @@ BEGIN TRY
                      ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
+				LEFT JOIN CapsPay.cl_client cl
+                     ON cl.client_id                        =eo_emp_cl.client_id
+                       AND  cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1 
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -773,7 +815,8 @@ BEGIN TRY
 						        detail_type,
 						        agentName,
 						        agentAddress,
-						        clientEmployeeAlternateID
+						        clientEmployeeAlternateID,
+								clientNumber
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -791,7 +834,8 @@ BEGIN TRY
 							   '02-Totals' AS detail_type,
 							   '' AS agentName,
 							   '' AS agentAddress,
-							   '' AS clientEmployeeAlternateID
+							   '' AS clientEmployeeAlternateID,
+							   '' AS clientNumber
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -815,7 +859,8 @@ BEGIN TRY
 			        detail_type,
 			        agentName,
 			        agentAddress,
-			        clientEmployeeAlternateID
+			        clientEmployeeAlternateID,
+					clientNumber
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -854,7 +899,8 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
+					cl.Am_Customer_Num AS clientNumber
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -875,6 +921,9 @@ BEGIN TRY
                      ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
+				LEFT JOIN CapsPay.cl_client cl
+                     ON cl.client_id                        =eo_emp_cl.client_id
+                       AND  cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1   
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -917,7 +966,8 @@ BEGIN TRY
 						        detail_type,
 						        agentName,
 						        agentAddress,
-						        clientEmployeeAlternateID
+						        clientEmployeeAlternateID,
+								clientNumber
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -935,7 +985,8 @@ BEGIN TRY
 							   '02-Totals' AS detail_type,
 							   '' AS agentName,
 							   '' AS agentAddress,
-							   '' AS clientEmployeeAlternateID
+							   '' AS clientEmployeeAlternateID,
+							   '' AS clientNumber
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -959,7 +1010,8 @@ BEGIN TRY
 			        detail_type,
 			        agentName,
 			        agentAddress,
-			        clientEmployeeAlternateID
+			        clientEmployeeAlternateID,
+					clientNumber
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -998,7 +1050,8 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-						eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
+						eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
+						cl.Am_Customer_Num AS clientNumber
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -1019,6 +1072,9 @@ BEGIN TRY
                      ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
+				LEFT JOIN CapsPay.cl_client cl
+                     ON cl.client_id                        =eo_emp_cl.client_id
+                       AND  cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -1050,7 +1106,8 @@ BEGIN TRY
 						        detail_type,
 						        agentName,
 						        agentAddress,
-						        clientEmployeeAlternateID
+						        clientEmployeeAlternateID,
+								clientNumber
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -1068,7 +1125,8 @@ BEGIN TRY
 							   '02-Totals' AS detail_type,
 							   '' AS agentName,
 							   '' AS agentAddress,
-							   '' AS clientEmployeeAlternateID
+							   '' AS clientEmployeeAlternateID,
+							   '' AS clientNumber
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -1092,7 +1150,9 @@ BEGIN TRY
 			        detail_type,
 			        agentName,
 			        agentAddress,
-			        clientEmployeeAlternateID
+			        clientEmployeeAlternateID,
+					clientNumber
+				
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -1131,7 +1191,8 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
+					cl.Am_Customer_Num AS clientNumber
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -1152,6 +1213,9 @@ BEGIN TRY
                      ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
+				LEFT JOIN CapsPay.cl_client cl
+                     ON cl.client_id                        =eo_emp_cl.client_id
+                       AND  cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -1182,7 +1246,8 @@ BEGIN TRY
 			        detail_type,
 			        agentName,
 			        agentAddress,
-			        clientEmployeeAlternateID
+			        clientEmployeeAlternateID,
+					clientNumber
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -1221,7 +1286,8 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
+					cl.Am_Customer_Num AS clientNumber
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -1242,6 +1308,9 @@ BEGIN TRY
                      ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
+				LEFT JOIN CapsPay.cl_client cl
+                     ON cl.client_id                        =eo_emp_cl.client_id
+                       AND  cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -1271,7 +1340,8 @@ BEGIN TRY
 						        detail_type,
 						        agentName,
 						        agentAddress,
-						        clientEmployeeAlternateID
+						        clientEmployeeAlternateID,
+								clientNumber
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -1289,7 +1359,8 @@ BEGIN TRY
 							   '02-Totals' AS detail_type,
 							   '' AS agentName,
 							   '' AS agentAddress,
-							   '' AS clientEmployeeAlternateID
+							   '' AS clientEmployeeAlternateID,
+							   '' AS clientNumber
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -1313,7 +1384,8 @@ BEGIN TRY
 			        detail_type,
 			        agentName,
 			        agentAddress,
-			        clientEmployeeAlternateID
+			        clientEmployeeAlternateID,
+					clientNumber
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -1352,7 +1424,8 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
+					cl.Am_Customer_Num AS clientNumber
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -1373,6 +1446,9 @@ BEGIN TRY
                      ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
+				LEFT JOIN CapsPay.cl_client cl
+                     ON cl.client_id                        =eo_emp_cl.client_id
+                       AND  cl.Is_Deleted                     = 0
                LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -1402,7 +1478,8 @@ BEGIN TRY
 						        detail_type,
 						        agentName,
 						        agentAddress,
-						        clientEmployeeAlternateID
+						        clientEmployeeAlternateID,
+								clientNumber
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -1420,7 +1497,8 @@ BEGIN TRY
 							   '02-Totals' AS detail_type,
 							   '' AS agentName,
 							   '' AS agentAddress,
-							   '' AS clientEmployeeAlternateID
+							   '' AS clientEmployeeAlternateID,
+							   '' AS clientNumber
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -1444,7 +1522,8 @@ BEGIN TRY
 			        detail_type,
 			        agentName,
 			        agentAddress,
-			        clientEmployeeAlternateID
+			        clientEmployeeAlternateID,
+					clientNumber
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -1483,7 +1562,8 @@ BEGIN TRY
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
+					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
+					cl.Am_Customer_Num AS clientNumber
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -1506,6 +1586,9 @@ BEGIN TRY
                      ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
+				LEFT JOIN CapsPay.cl_client cl
+                     ON cl.client_id                        =eo_emp_cl.client_id
+                       AND  cl.Is_Deleted                     = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
@@ -1539,7 +1622,8 @@ BEGIN TRY
            '02-Totals' AS detail_type,
 		   '' AS agentName,
 		   '' AS agentAddress,
-		   '' AS clientEmployeeAlternateID
+		   '' AS clientEmployeeAlternateID,
+		   '' AS clientNumber
     FROM   #tmp_pre_results
 	END
 
