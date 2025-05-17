@@ -115,34 +115,47 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			}, {
 				fieldLabel : 'Created Date',
 				reference : 'dspCreatedDate'
-			},{
+			}, {
 				xtype : 'fieldcontainer',
-				layout : 'vbox',
-				fieldLabel : 'importFile',
-				reference : 'importField',
-				labelStyle : 'visibility:hidden;',
-				items : [{
+				width: 450,
+				height: 50,
+				layout: {
+					type: 'column',
+					alignItems: 'stretch'
+				},items : [{
 					xtype : 'button',
-					text : 'Import File',
-					iconCls: 'x-fa fa-download',
-					reference : 'importFileBtn',
-					itemId : 'isimportFileBtn',
-					handler : 'onimportFileBtnClick'
-				}]
-			},
-			{
-				xtype : 'fieldcontainer',
-				layout : 'vbox',
-				fieldLabel : 'dummy',
-				reference : 'searchField',
-				labelStyle : 'visibility:hidden;',
-				items : [{
+					margin : '2 0 0 5',
+					text : 'Payroll Batch',
+					reference : 'btnPayrollBatch',
+					handler : 'onPayrollBatchBtnClick'
+				},{
 					xtype : 'button',
+					margin : '2 0 0 5',
+					text : 'Timecard Review Batch',
+					reference : 'btnTcReviewBatch',
+					handler : 'onTcReviewBatchBtnClick'
+				},{
+					xtype : 'button',
+					margin : '2 0 0 5',
+					text : 'Automation Ingestion Report',
+					reference : 'btnAutomation',
+					handler : 'onAutomationTimecardReport'
+				},{
+					xtype : 'button',
+					margin : '2 0 0 5',
 					text : 'Upload Timecard',
 					iconCls: 'x-fa fa-upload',
 					reference : 'uploadTimecardBtn',
 					itemId : 'isUploadTimecardBtn',
 					handler : 'onUploadTimecardBtnClick'
+				},{
+					xtype : 'button',
+					margin : '2 0 0 5',
+					text : 'Import File',
+					iconCls: 'x-fa fa-download',
+					reference : 'importFileBtn',
+					itemId : 'isimportFileBtn',
+					handler : 'onimportFileBtnClick'
 				}]
 			}, {
 				fieldLabel : 'Payroll Source',
@@ -160,46 +173,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				fieldLabel : 'Batch Total Estimated Gross',
 				hidden : true,
 				reference : 'batchTotalEstimatedGross'
-			}, {
-				xtype : 'fieldcontainer',
-				layout : 'vbox',
-				fieldLabel : 'dummy',
-				reference : 'automationIngestionReport',
-				labelStyle : 'visibility:hidden;',
-				items : [{
-					xtype : 'button',
-					hidden : true,
-					text : 'Automation Ingestion Report',
-					reference : 'btnAutomation',
-					handler : 'onAutomationTimecardReport'
-				}]
-			},{
-				xtype : 'fieldcontainer',
-				layout : 'vbox',
-				fieldLabel : 'dummy',
-				reference : 'payrollBatch',
-				labelStyle : 'visibility:hidden;',
-				items : [{
-					xtype : 'button',
-					text : 'Payroll Batch',
-					hidden : true,
-					reference : 'btnPayrollBatch',
-					handler : 'onPayrollBatchBtnClick'
-				}]
-			},
-			{
-				xtype : 'fieldcontainer',
-				layout : 'vbox',
-				fieldLabel : 'dummy',
-				reference : 'tcReviewBatch',
-				labelStyle : 'visibility:hidden;',
-				items : [{
-					xtype : 'button',
-					hidden : true,
-					text : 'Timecard Review Batch',
-					reference : 'btnTcReviewBatch',
-					handler : 'onTcReviewBatchBtnClick'
-				}]
 			}]
 		}],
 		enablePaging : {
