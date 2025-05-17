@@ -5258,9 +5258,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				crewTimecardData.timecardPayrollSource = "CAPS"
 			} else {
 				crewTimecardData.isDeductionCalculated = 0;
-				if(!Helper.isClientUser()) {
-					crewTimecardData.timecardPayrollSource = "EXT"
-				}
+				crewTimecardData.timecardPayrollSource = "EXT";
 			}
 			crewTimecardData.isForceNoFringeCalc = Helper.getCurrentClientData().isForceNoFringeCalc;
 			
