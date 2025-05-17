@@ -91,7 +91,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			}, {
 				xtype : 'hiddenfield',
 				fieldLabel : 'clientId',
-				name : 'batchId',
+				name : 'clientId',
 				reference : 'tfClientId'
 			}, {
 				xtype : 'hiddenfield',
