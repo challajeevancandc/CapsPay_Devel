@@ -1269,6 +1269,7 @@ public class TimecardController extends ErrorHandlingController {
 			String methodName = new Throwable().getStackTrace()[0].getMethodName();
 			String presignedUrl="";
 			String referenceString = fileReference.get("importFileReference")+"";
+			commonDao.saveAPILog(methodName, "ReferenceId"+referenceString,null);
 			try {
 				presignedUrl =  studioPlusOrganizationService.getPresinedURL(referenceString);
 				} catch (Exception e) {
