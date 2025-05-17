@@ -54,7 +54,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				}
 			}
 		},
-		titleText : ' ',
+		titleBatchStatus : ' ',
 		reference : 'timecardGrid',
 		itemId : 'timecardGridItemId',
 		selModel : {
