@@ -486,7 +486,7 @@ public class StudioPlusOrganizationService {
 
 			int statusCode = response.getStatusLine().getStatusCode();
 			logger.info("GraphQL Response status: " + statusCode);
-			commonDao.saveAPILog(methodName, "GraphQL statusCode", statusCode+"", null);
+			//commonDao.saveAPILog(methodName, "GraphQL statusCode", statusCode+"", null);
 
 			if (statusCode == 200) {
 			// Parse the response to extract the file URL
@@ -507,7 +507,7 @@ public class StudioPlusOrganizationService {
 			}
 			else {
 				logger.error("Error: Received non-OK status code " + statusCode);
-				commonDao.saveAPILog(methodName, "Error: Received non-OK status code", statusCode+"", null);
+				//commonDao.saveAPILog(methodName, "Error: Received non-OK status code", statusCode+"", null);
 				throw new Exception("Failed to retrieve excel input file URL: HTTP " + statusCode);
 			}
 		} catch (Exception e) {
