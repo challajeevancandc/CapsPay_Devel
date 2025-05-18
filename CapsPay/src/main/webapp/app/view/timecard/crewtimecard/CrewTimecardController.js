@@ -2796,6 +2796,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if(timecardHeaderRecord.data.clientEmployeeAlternateId != undefined && timecardHeaderRecord.data.clientEmployeeAlternateId == 0 ){
 				me.lookupReference('clientEmployeeAlternateIDField').setValue('');
 			}
+			var imprtBtn = me.lookupReference('importFileBtn');
+			if(timecardHeaderRecord.data.importFileReference != null && timecardHeaderRecord.data.importFileReference != undefined){
+				imprtBtn.show();
+			}
+			else{
+				imprtBtn.hide();
+			}
 			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
 			var lastNameTextField = me.lookupReference('lastNameTextField');
 			var firstNameTextField = me.lookupReference('firstNameTextField');
@@ -8009,5 +8016,34 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}
 		}
+	},
+	onimportFileBtnClick: function()
+	{
+		var me=this;
+		var paramsObject = {
+			importFileReference : me.timecardData.importFileReference
+		};
+		Ext.Ajax.request({
+			url : "timecardController/getImportFileByBatchId",
+			timeout : 360000,
+			method : 'POST',
+			headers : {
+				"Accept" : "application/json"
+			},
+			jsonData : paramsObject,
+			success : function(response) {
+				try {
+					window.open(response.responseText, '_blank');
+				} catch (ex) {
+					if (ex.Message) {
+						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);
+					}
+				}
+			},failure: function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
 	}
 });	
