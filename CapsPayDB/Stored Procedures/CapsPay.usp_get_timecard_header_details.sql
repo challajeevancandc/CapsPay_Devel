@@ -9,6 +9,7 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_header_details]
     @P_Client_Id INT,
     @P_Project_Id INT,
+    @P_Batch_Id INT,
     @P_Eor_Id TINYINT,
     @P_Eor_Employee_Id INT,
     @P_Tch_Id BIGINT,
