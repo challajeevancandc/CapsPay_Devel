@@ -514,21 +514,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					displayField : 'productionJobNumberDescription',
 					queryMode : 'local',
 					name : 'clientProductionJobNumberId'
-				},{
-						xtype : 'fieldcontainer',
-						layout : 'vbox',
-						fieldLabel : 'importFile',
-						reference : 'importField',
-						labelStyle : 'visibility:hidden;',
-						items : [{
-							xtype : 'button',
-							text : 'Import File',
-							iconCls: 'x-fa fa-download',
-							reference : 'importFileBtn',
-							itemId : 'isimportFileBtn',
-							handler : 'onimportFileBtnClick'
-						}]
-				}, {
+				}]
+			}, {
 				xtype : 'fieldcontainer',
 				margin : '0 5 0 5',
 				layout : {
@@ -617,6 +604,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					name : 'guaranteeHours',
 					reference : 'guaranteedHoursField'
 				}, {
+						xtype : 'fieldcontainer',
+						layout : 'vbox',
+						fieldLabel : 'importFile',
+						reference : 'importField',
+						labelStyle : 'visibility:hidden;',
+						items : [{
+							xtype : 'button',
+							margin : '0 0 0 0',
+							text : 'Import File',
+							iconCls: 'x-fa fa-download',
+							reference : 'importFileBtn',
+							itemId : 'isimportFileBtn',
+							handler : 'onimportFileBtnClick'
+						}]
+				 },{
 					xtype : 'displayfield',
 					fieldLabel : 'Guar. Hours',
 					fieldCls : 'displayfield-crew',
