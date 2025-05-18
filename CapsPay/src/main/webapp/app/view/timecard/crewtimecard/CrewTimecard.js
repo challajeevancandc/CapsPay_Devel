@@ -601,6 +601,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					hidden : true,
 					reference : 'guaranteedHoursDspField'
 				}, {
+						xtype : 'fieldcontainer',
+						layout : 'vbox',
+						fieldLabel : 'importFile',
+						reference : 'importField',
+						labelStyle : 'visibility:hidden;',
+						items : [{
+							xtype : 'button',
+							margin : '0 0 0 0',
+							text : 'Import File',
+							iconCls: 'x-fa fa-download',
+							reference : 'importFileBtn',
+							itemId : 'isimportFileBtn',
+							handler : 'onimportFileBtnClick'
+						}]
+				 }, {
 					xtype : 'customnumberfield',
 					fieldLabel : 'Hourly Rate',
 					maxLength : 11,
