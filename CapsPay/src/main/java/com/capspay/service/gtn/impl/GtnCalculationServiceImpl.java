@@ -14,10 +14,7 @@ import static com.capspay.utils.GtnConstants.PAY_TYPE_SUP;
 import static com.capspay.utils.GtnConstants.PERCENTAGE_CALCULATION;
 
 import java.math.BigDecimal;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
@@ -25,6 +22,7 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.gtn.*;
 import com.capspay.model.gtn.HomePlanContractPaidEmployees;
+import com.capspay.utils.*;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.collections4.CollectionUtils;
@@ -65,10 +63,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.DateUtil;
-import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.FederalFilingStatus;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.model.gtn.HomePlanContractPaidEmployees;
@@ -491,7 +485,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 			gtnData.setFilingStatus(FederalFilingStatus.SINGLE);					
 			gtnData.setNumberExemptions(0);
 			gtnData.setAdditionalWh(BigDecimal.ZERO);
-			gtnData.setSutaStateCode(GtnConstants.STR_ZERO);						 
+			gtnData.setSutaStateCode(GtnConstants.STR_ZERO);
 			gtnData.setIsSuiResState(0);
 			gtnData.setIsSpecifySuiState(0);
 			gtnData.setIsCurrentW4Federal(0);
@@ -1244,7 +1238,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 			  commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 			  throw e;
 		}
-		this.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
+		this.sendEventOnInvoiceGroupStatusChange(invoiceGroupId, status);
 	}
 	
 	@Override
@@ -1299,7 +1293,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsForCheck");
 		checkPrintingDao.updateInvoiceGroupsForCheck(checkPrintingDtos);
 		for (GtnCheckPrintingDto checkPrintingDto : checkPrintingDtos) {
-			this.sendEventOnInvoiceGroupStatusChange(checkPrintingDto.getInvoiceGroupId());
+			this.sendEventOnInvoiceGroupStatusChange(checkPrintingDto.getInvoiceGroupId(), checkPrintingDto.getStatus());
 		}
 	}
 	
@@ -1404,7 +1398,6 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 			throw e;
 			
 		}
-		this.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
 	}
 
 	@Override
@@ -1437,9 +1430,6 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	public void updateInvoiceGroupsStatus(List<Long> invoiceGroupIds) throws Exception {
 		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsStatus");
 		gtnCalculationDao.updateInvoiceGroupStatus(invoiceGroupIds);
-		for (Long invoiceGroupId : invoiceGroupIds) {
-			this.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
-		}
 	}
 
 	@Override
@@ -1536,6 +1526,13 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	public boolean isCustomException(Long invoiceGroupId) throws Exception {
 		logger.info("isCustomException - Started"+" invoiceGroupId : " + invoiceGroupId);
 		return gtnCalculationDao.isCustomException(invoiceGroupId);
+	}
+
+	private void sendEventOnInvoiceGroupStatusChange(Long invoiceGroupId, String status) {
+		boolean isValidStatus = Arrays.stream(BatchStatus.values()).anyMatch(batchStatus -> batchStatus.getStatus().equalsIgnoreCase(status));
+		if(isValidStatus) {
+			this.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
+		}
 	}
 
 	private void sendEventOnInvoiceGroupStatusChange(Long invoiceGroupId) {
