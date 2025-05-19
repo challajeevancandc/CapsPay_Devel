@@ -3981,7 +3981,8 @@ FROM
                     Updated_By,
                     Eor_Employee_Id,
                     Source,
-                    Is_Draft
+                    Is_Draft,
+					Client_Employee_Alternate_Id
                 )
                         SELECT DISTINCT
                                tc.clientId                           AS Client_Id,
@@ -3999,9 +4000,15 @@ FROM
                                ISNULL(tc.updateUser, @P_User_Id)     AS Updated_By,
                                tc.eorEmployeeId                      AS Eor_Employee_Id,
                                tc.source                             AS Source,
-                               1                                     AS Is_Draft
+                               1                                     AS Is_Draft,
+							   eec.Client_Employee_Alternate_Id
                         FROM
                                #timecard_details tc
+							   LEFT join capspay.Eo_Eor_Employee_Client eec 
+							                on eec.eor_employee_id=tc.eorEmployeeId
+							                  and eec.client_id=tc.clientId 
+				                               and eec.is_deleted=0
+																   
                         WHERE
                                tc.employeeId IS NULL;
 
