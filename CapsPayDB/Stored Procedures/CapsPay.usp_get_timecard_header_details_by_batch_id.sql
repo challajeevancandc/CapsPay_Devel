@@ -93,7 +93,7 @@ AS
                               AND tch_to.Is_Deleted = 0
                    LEFT JOIN
                        CapsPay.Payroll_Source     ps
-                           ON ps.Payroll_Source_Id = t1.Payroll_Soruce_Id
+                           ON ps.Payroll_Source_Id = t1.Payroll_Soruce_Id  AND ps.Is_Deleted = 0
                    LEFT JOIN
                        timecardDetails            tcd
                            ON tcd.batch_id = t1.Batch_Id
