@@ -2794,7 +2794,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 			// load header detail
 			if(timecardHeaderRecord.data.clientEmployeeAlternateId != undefined && timecardHeaderRecord.data.clientEmployeeAlternateId == 0 ){
-				me.lookupReference('clientEmployeeAlternateIDField').setValue('');
+				var clientEmployeeAlternateId = timecardHeaderRecord.get('clientEmployeeAlternateId');
+				clientEmployeeAlternateId = clientEmployeeAlternateId == 0 ? "" : clientEmployeeAlternateId;
+				timecardHeaderRecord.set('clientEmployeeAlternateId', clientEmployeeAlternateId);
 			}
 			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
 			var lastNameTextField = me.lookupReference('lastNameTextField');
