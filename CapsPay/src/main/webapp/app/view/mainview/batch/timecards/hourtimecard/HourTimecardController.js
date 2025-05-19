@@ -2428,6 +2428,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				if (operation._response.responseText != "") {
 					var hourcardHeader = Ext.decode(operation._response.responseText);
 					Ext.apply(me.hourcardHeaderDetail.data, hourcardHeader);
+					if(hourcardHeader.clientEmployeeAlternateID == null || hourcardHeader.clientEmployeeAlternateID ==0) {
+						me.lookupReference('clientEmployeeAlternateIDField').setValue('');
+					}
 					me.loadHourcardDetailFromSSN(hourcardHeader);
 					me.lookupReference('contractCombo').show();
 					me.lookupReference('contractComboDspField').hide();

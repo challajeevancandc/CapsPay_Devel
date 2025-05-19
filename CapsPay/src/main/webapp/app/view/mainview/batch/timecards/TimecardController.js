@@ -2747,6 +2747,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 									pendingTimecards = 1;
 								}
 							}
+							if(timecardListStore.data.items[i].data.clientEmployeeAlternateID == null||timecardListStore.data.items[i].data.clientEmployeeAlternateID == 0){
+								var store = me.getStore('timecardList');
+								var index = store.findBy(function(record, id) {
+									return record.get('timecardHeaderId') == timecardListStore.data.items[i].data.timecardHeaderId;
+								});
+								if (index >= 0) {
+									store.getAt(index).data.clientEmployeeAlternateID = '';
+									store.getAt(index).commit();
+								}
+							}
 						}
 						if (pendingTimecards == 1) {
 							// set timecardHeaderId to timecardList param
