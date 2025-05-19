@@ -161,7 +161,7 @@ BEGIN
 		   corp.Country AS corpCountry,
 		   corp.Zip AS corpZip,
 		   ISNULL(Emp_m.Is_Non_Binary,0) AS isNonBinary,
-		   ISNULL(eo_emp_cl.Client_Employee_Alternate_Id, 0) AS clientEmployeeAlternateID
+		   eo_emp_cl.Client_Employee_Alternate_Id AS clientEmployeeAlternateID
     FROM CapsPay.Eo_Eor_Employee_Master Emp_m
         INNER JOIN CapsPay.Eo_Eor_Employee Emp
             ON Emp.Eor_Employee_Master_Id = Emp_m.Eor_Employee_Master_Id
