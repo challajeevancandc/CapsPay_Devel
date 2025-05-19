@@ -2459,9 +2459,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				if (operation._response.responseText != "") {
 					var hourcardHeader = Ext.decode(operation._response.responseText);
 					Ext.apply(me.hourcardHeaderDetail.data, hourcardHeader);
-					if(hourcardHeader.clientEmployeeAlternateID == null || hourcardHeader.clientEmployeeAlternateID ==0) {
-						me.lookupReference('clientEmployeeAlternateIDField').setValue('');
-					}
 					me.loadHourcardDetailFromSSN(hourcardHeader);
 					me.lookupReference('contractCombo').show();
 					me.lookupReference('contractComboDspField').hide();
@@ -2541,6 +2538,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.defaultPayRate = hourcardHeader.payRate;
 		if (hourcardHeader.contractType == null) {
 			hourcardHeader.contractType = Helper.getCurrentProjectData().contractType;
+		}
+		if(hourcardHeader.clientEmployeeAlternateID == null || hourcardHeader.clientEmployeeAlternateID == 0){
+			hourcardHeader.clientEmployeeAlternateID = "";
 		}
 		me.loadDependentComboStore(hourcardHeader.unionLocalId, hourcardHeader.contractId, hourcardHeader.contractUnionId, hourcardHeader.contractUnionScheduleId, hourcardHeader.contractUnionScheduleOccupationId, hourcardHeader.projectLocationId, hourcardHeader.clientProductionJobNumberId,
 				hourcardHeader.workZoneId, hourcardHeader.workStatus, hourcardHeader.contractType, null);
