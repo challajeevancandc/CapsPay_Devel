@@ -133,6 +133,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 		},{
 			text : 'Payroll Source',
 			dataIndex : 'payrollSource',
+			reference : 'payrollSourceColumn',
 			minWidth : 100,
 			filterField : true
 		}, {

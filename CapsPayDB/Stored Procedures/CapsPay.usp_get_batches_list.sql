@@ -157,7 +157,7 @@ AS
                                                 AND Inv.is_deleted = 0
       LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Inv.invoice_group_id AND ig.Is_Deleted = 0
       LEFT OUTER JOIN Capspay.Ax_Office ofc ON Ofc.office_id = Pb.office_id AND ofc.Is_Deleted = 0
-	  LEFT OUTER JOIN CapsPay.Payroll_Source ps ON ps.Payroll_Source_Id = pb.Payroll_Soruce_Id 
+	  LEFT OUTER JOIN CapsPay.Payroll_Source ps ON ps.Payroll_Source_Id = pb.Payroll_Soruce_Id AND ps.Is_Deleted = 0
       WHERE           Pb.is_deleted = 0
                       AND Proj.client_id = @P_Client_Id
                       AND (@P_Proj_Id IS NULL
