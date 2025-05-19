@@ -1750,7 +1750,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('employeeDetailPanel').show();
 					}
 					me.lookupReference('textIdReference').setValue(crewTimecardDetail.textId);
-					me.updatePayrollSourceColor(crewTimecardDetail.timecardPayrollSource);
+					if(!Helper.isClientUser()) {
+						me.updatePayrollSourceColor(crewTimecardDetail.timecardPayrollSource)
+					}
 					me.isClientProdJobNumSetupExists = crewTimecardDetail.isClientProdJobNumSetupExists;
 
 				}
@@ -1911,7 +1913,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		me.lookupReference('workLocationCombo').focus(false, 10);
 		// load header detail
 		me.loadDependentCombo(crewTimecardData, request);
-		me.updatePayrollSourceColor(crewTimecardData.timecardPayrollSource);
+		if(!Helper.isClientUser()) {
+			me.updatePayrollSourceColor(crewTimecardData.timecardPayrollSource);
+		}
 	},
 
 	loadGridJobTitles : function(locationId, unionId, projectEmployeeId) {
@@ -5252,7 +5256,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				crewTimecardData.timecardPayrollSource = "CAPS"
 			} else {
 				crewTimecardData.isDeductionCalculated = 0;
-				crewTimecardData.timecardPayrollSource = "EXT"
+				if(!Helper.isClientUser()) {
+					crewTimecardData.timecardPayrollSource = "EXT"
+				}
 			}
 			crewTimecardData.isForceNoFringeCalc = Helper.getCurrentClientData().isForceNoFringeCalc;
 			
