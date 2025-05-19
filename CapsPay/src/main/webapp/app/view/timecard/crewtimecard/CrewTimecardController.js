@@ -1788,7 +1788,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('employeeTypeField').setValue(selectedRecord.get('employeeType'));
 				me.lookupReference('addressField').setValue(selectedRecord.get('fullAddress'));
 				me.lookupReference('corporationNameField').setValue(selectedRecord.get('corporationName'));
-				me.lookupReference('timecardPayrollSource').setValue(selectedRecord.get('timecardPayrollSource'));
+				if(!Helper.isClientUser()) {
+					me.lookupReference('timecardPayrollSource').setValue(selectedRecord.get('timecardPayrollSource'));
+				}
 				if(me.crewTimecardData == null || me.retainTimesForNextTimecard == 1 || me.inputNextTimecard == 1){
 					me.retainTimesForNextTimecard = 0;
 					me.inputNextTimecard = 0;
