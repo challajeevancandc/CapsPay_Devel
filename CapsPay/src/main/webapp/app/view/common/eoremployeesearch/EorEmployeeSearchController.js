@@ -282,6 +282,8 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 						Helper.showMessage('No Employee', 'No Employee with Corp Name like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "CorpFedId") {
 						Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
+					}else if (searchType == "clientEmployeeAlternateID") {
+						Helper.showMessage('No Employee', 'No Employee with Client Employee Alternate ID like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 					}
 				} else if (employeeSearchStore.getCount() == 1) {
 					var ssn = txtSSN.getValue();
