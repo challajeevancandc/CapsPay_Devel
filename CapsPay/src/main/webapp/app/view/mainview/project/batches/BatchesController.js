@@ -887,6 +887,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('isPaySheetPerTimecard').setValue(false);
 			me.lookupReference('isPaySheetPerTimecard').setDisabled(true);
 		}
+		me.afterPayrollSourceCmbRender();
 	},
 
 	setDefaultOffice : function() {
