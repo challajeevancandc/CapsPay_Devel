@@ -4,12 +4,7 @@ import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import com.capspay.Kafka.service.ActionType;
@@ -468,7 +463,8 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		
 		if (ig.getIsAdjustedPreCloseW2() == null ||  ig.getIsAdjustedPreCloseW2() == 0 || StringUtils.isBlank(ig.getPayDate())) {
 			ig.setPayDate(payDate);
-		} 
+		}
+		Integer igIsfinalizedBeforeChanged = ig.getIsFinalized();
 		ig.setIsFinalized(isFinalized);
 		
 		if (isFinalized == 1) {
@@ -498,8 +494,11 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			ig.setWcGroupId(null);
 		}
 		preInvoiceAuditDao.saveOrUpdateInvoiceGroup(ig);
-
-		invoiceGroupService.sendEventOnInvoiceGroupStatusChange(invoiceGroupId, status);
+		if (Objects.equals(ig.getIsFinalized(), igIsfinalizedBeforeChanged)) {
+			invoiceGroupService.sendEventOnInvoiceGroupStatusChange(invoiceGroupId, status);
+		} else {
+			invoiceGroupService.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
+		}
 		}catch(Exception e){
 		commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
 		throw e;
