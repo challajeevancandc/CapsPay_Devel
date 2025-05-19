@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.dto.batch.BatchEventDto;
+import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.utils.CommonUtil;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.collections4.CollectionUtils;
@@ -113,6 +114,9 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 
 	@Autowired
 	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
+
+	@Autowired
+	InvoiceGroupService invoiceGroupService;
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
@@ -278,7 +282,6 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				BatchEventDto batchEventDto = new BatchEventDto(batchId);
 				this.batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 			}
-			batchEventProducerFPSProxy.sendEvent(new BatchEventDto(batchId), ActionType.UPDATE);
 		}
 		logger.info("createInvoiceGroupForConsolidatedBatches - Completed");
 		return batchInfo;
@@ -496,13 +499,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		}
 		preInvoiceAuditDao.saveOrUpdateInvoiceGroup(ig);
 
-		List<Long> batchIdsByInvoiceGroupId = batchDao.getBatchIdsByInvoiceGroupId(invoiceGroupId);
-		if(CollectionUtils.isNotEmpty(batchIdsByInvoiceGroupId)) {
-			for (Long batchId : batchIdsByInvoiceGroupId) {
-				BatchEventDto batchEventDto = new BatchEventDto(batchId);
-				batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
-			}
-		}
+		invoiceGroupService.sendEventOnInvoiceGroupStatusChange(invoiceGroupId, status);
 		}catch(Exception e){
 		commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
 		throw e;
