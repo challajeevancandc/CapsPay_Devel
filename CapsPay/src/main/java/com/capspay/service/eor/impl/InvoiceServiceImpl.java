@@ -1,10 +1,14 @@
 package com.capspay.service.eor.impl;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceBalanceDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
+import com.capspay.dao.projects.BatchDao;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
@@ -20,6 +24,7 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.ProcessTypeEnum;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -77,7 +82,13 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	
 	@Autowired
 	CommonDao commonDao;
-	
+
+	@Autowired
+	BatchDao batchDao;
+
+	@Autowired
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
+
 	@Override
 	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId,Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer showAutoMode, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest) throws Exception {
 		logger.info("InvoiceServiceImpl -> getInvoiceList");
@@ -182,6 +193,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
+        this.sendEventOnInvoiceGroupChange(invoiceGroups);
 		return result;
 	}
 	
@@ -419,5 +431,24 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			invoiceDao.saveApproved(invoiceGroup);
 				}
 		}
+	}
+
+	private void sendEventOnInvoiceGroupChange(String invoiceGroupIds) {
+		try {
+			String[] invoiceGroupsArray = invoiceGroupIds.split(",");
+			for (String ig : invoiceGroupsArray) {
+				long invoiceGroupId = Long.parseLong(ig);
+				List<Long> batchIdsByInvoiceGroupId = batchDao.getBatchIdsByInvoiceGroupId(invoiceGroupId);
+				if (CollectionUtils.isNotEmpty(batchIdsByInvoiceGroupId)) {
+					for (Long batchId : batchIdsByInvoiceGroupId) {
+						BatchEventDto dto = new BatchEventDto(batchId);
+						batchEventProducerFPSProxy.sendEvent(dto, ActionType.UPDATE);
+					}
+				}
+			}
+		} catch (Exception e) {
+			logger.error("unable to send event for invoice groups: " + invoiceGroupIds, e);
+		}
+
 	}
 }

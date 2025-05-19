@@ -231,4 +231,6 @@ public interface EorEmployeeDao {
 	void enableIsDirectDepositFlag(String ssn, Integer employeeTypeId, Long payrollInputId, Integer isDirectDeposit, String source, Integer updateUser);
 
 	List<OnboardingDirectDepositDetailsDto> getDirectDepositDetailsBySSN(String ssn, Integer employeeTypeId);
+
+	List<Map<String, Object>> getEmployeeDetailsByEorEmployeeId(Integer eorEmployeeId, Integer clientId) throws Exception;
 }

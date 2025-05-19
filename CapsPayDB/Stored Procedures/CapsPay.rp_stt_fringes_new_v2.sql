@@ -29,8 +29,7 @@ CREATE PROCEDURE [CapsPay].[rp_stt_fringes_new_v2] @P_Eor_Id                   T
 												   @P_Invoice_Date_From        DATE,
 												   @P_Invoice_Date_To          DATE,
 												   @P_Check_Date_From          DATE,
-												   @P_Check_Date_To            DATE,
-												   @P_Is_Gtn_Process          BIT
+												   @P_Check_Date_To            DATE
 AS
     SET NOCOUNT ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
@@ -189,14 +188,11 @@ AS
 			BEGIN
 			SET @sqltext = @sqltext+
 			'
-			INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
-			INNER JOIN Capspay.Tc_Fringe tcf ON tch.timecard_header_id = tcf.timecard_header_id AND tcf.is_deleted = 0
 			INNER JOIN  Capspay.Hg_Schedule_Occupation schedocc ON schedocc.schedule_occupation_id = tcf.schedule_occupation_id
 			INNER JOIN  Capspay.Hg_Schedule sched ON sched.schedule_id = schedocc.schedule_id
 			INNER JOIN  Capspay.Hg_Union_Contract uncont ON uncont.union_contract_id = sched.union_contract_id
 			INNER JOIN #tmp_union_local_id u on u.union_local_id = uncont.union_local_id
-			INNER JOIN  Capspay.Ax_Union_Local unlocal ON unlocal.union_local_id = u.union_local_id
-			INNER JOIN  Capspay.Ax_Union_Local unlocal ON unlocal.union_local_id = uncont.union_local_id
+			INNER JOIN  Capspay.Ax_Union_Local unlocal ON unlocal.union_local_id = u.union_local_id AND unlocal.union_local_id = uncont.union_local_id
 			INNER JOIN #tmp_contract_id c on c.contract_id = uncont.contract_id
 			INNER JOIN  Capspay.Hg_Contract cont ON cont.contract_id = c.contract_id'
 			END
@@ -246,8 +242,7 @@ AS
 			ON #tmp_fringe_id (fringe_id)
 
 			
-	IF ISNULL(@P_Is_Gtn_Process, 0) = 0
-	BEGIN
+	
 			INSERT INTO #stt_fringes
                   (idtc_fringe,
                    idfr_fringe_line,
@@ -446,226 +441,6 @@ AS
 		LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loc ON ps.eor_loan_out_corp_id = loc.eor_loan_out_corp_id
 		LEFT JOIN  Capspay.Em_Project_Employee projemp ON tch.project_employee_id = projemp.project_employee_id
 		LEFT JOIN  Capspay.Em_Employee clemp ON clemp.Employee_Id = projemp.Employee_Id
-
-		
-	END
-
-	ELSE
-		BEGIN
-		INSERT INTO #stt_fringes
-					  (idtc_fringe,
-					   idfr_fringe_line,
-					   idfr_fringe_type,
-					   idtimecard_header,
-					   idtimecard_day,
-					   idpay_sheet,
-					   idinvoice_group,
-					   idpay_card,
-					   idbatch,
-					   idinvoice,
-					   batch_type,
-					   invoice_num,
-					   invoice_date,
-					   tk1_val,
-					   tk2_val,
-					   tk3_val,
-					   tk4_val,
-					   tk5_val,
-					   tk6_val,
-					   tk7_val,
-					   tk8_val,
-					   tk9_val,
-					   tk10_val,
-					   tk1_val_fringe,
-					   idscheduleoccupation,
-					   occ_code,
-					   occ_description,
-					   fringe_type,
-					   fringe_sub_type,
-					   fringe_type_is_vacation,
-					   fringe_type_is_holiday,
-					   fringe_type_is_pension,
-					   fringe_type_is_welfare,
-					   fringe_type_is_annuity,
-					   fringe_type_is_401k,
-					   fringe_type_description,
-					   fringe_quantity,
-					   fringe_rate,
-					   fringe_multiplier_code,
-					   fringe_amount,
-					   idunionlocal,
-					   union_id,
-					   union_description,
-					   idcontract,
-					   contract_name,
-					   contract_description,
-					   contract_type,
-					   idproject_employee,
-					   ideor_employee,
-					   pay_card_is_corp,
-					   eor_employee_last_name,
-					   eor_employee_first_name,
-					   eor_employee_middle_initial,
-					   eor_employee_ssn,
-					   eor_loan_out_corp_name,
-					   eor_loan_out_corp_fed_id,
-					   am_employee_num,
-					   ideor,
-					   eor_corp_code,
-					   eor_corp_name,
-					   idoffice,
-					   process_center_name,
-					   office_process_center_name,
-					   office_addr_line_1,
-					   office_addr_line_2,
-					   office_addr_city,
-					   office_addr_state,
-					   office_addr_zip,
-					   office_addr_country,
-					   office_phone,
-					   idclient,
-					   client_name,
-					   idproject,
-					   proj_name,
-					   job_number,
-					   idclient_prod_job_num,
-					   is_checks_printed,
-					   is_sent_to_accounting,
-					   fringe_line_pay_to_employee,
-					   idfr_fringe_rule,
-					   pay_type_code,
-					   effective_date,
-					   idcost_group)
-		  SELECT     tcf.tc_fringe_id,
-					 frl.fr_fringe_line_id,
-					 frt.fr_fringe_type_id,
-					 tch.timecard_header_id,
-					 tcf.timecard_day_id,
-					 --	tc_timecard_day.idTimecard_day,
-					 ps.pay_sheet_id,
-					 ig.invoice_group_id,
-					 --	pc_pay_card.idPay_Card,
-					 tch.timecard_header_id AS idpay_card,
-					 pb.batch_id,
-					 inv.invoice_id,
-					 pb.batch_type,
-					 inv.invoice_num,
-					 ig.pay_date AS invoice_date,
-					 TRIM(tcf.tk1_val),
-					 TRIM(tcf.tk2_val),
-					 TRIM(tcf.tk3_val),
-					 TRIM(tcf.tk4_val),
-					 TRIM(tcf.tk5_val),
-					 TRIM(tcf.tk6_val),
-					 TRIM(tcf.tk7_val),
-					 TRIM(tcf.tk8_val),
-					 TRIM(tcf.tk9_val),
-					 TRIM(tcf.tk10_val),
-					 TRIM(tcf.tk1_val_fringe),
-					 schedocc.schedule_occupation_id,
-					 TRIM(schedocc.occ_code),
-					 TRIM(schedocc.description) AS occ_description,
-					 --	schedocc.occ_code as occ_code,
-					 --	schedocc.description as occ_description,
-					 TRIM(frt.fringe_type),
-					 TRIM(frt.fringe_sub_type),
-					 isnull(frt.is_vacation, 0) AS fringe_type_is_vacation,
-					 isnull(frt.is_holiday, 0) AS fringe_type_is_holiday,
-					 isnull(frt.is_pension, 0) AS fringe_type_is_pension,
-					 isnull(frt.is_welfare, 0) AS fringe_type_is_welfare,
-					 isnull(frt.is_annuity, 0) AS fringe_type_is_annuity,
-					 isnull(frt.is_401k, 0) AS fringe_type_is_401k,
-					 TRIM(frt.description) AS fringe_type_description,
-					 tcf.fringe_quantity,
-					 tcf.fringe_rate,
-					 tcf.multiplier_code AS fringe_multiplier_code,
-					 tcf.fringe_amount AS fringe_amount,
-					 unlocal.union_local_id,
-					 --	tch.union_id,
-					 unlocal.union_id,
-					 unlocal.description AS union_description,
-					 --	tch.idContract,
-					 cont.contract_id,
-					 TRIM(cont.contract_name),
-					 TRIM(cont.description) AS contract_description,
-					 TRIM(conttype.contract_type),
-					 tch.project_employee_id AS idproject_employee,
-					 ps.eor_employee_id AS ideor_employee,
-					 -- pc_pay_card.is_corp AS pay_card_is_corp,
-					 clemp.is_corp_ind AS pay_card_is_corp,
-					 TRIM(empm.last_name) AS eor_employee_last_name,
-					 TRIM(empm.first_name) AS eor_employee_first_name,
-					 TRIM(empm.middle_initial) AS eor_employee_middle_initial,
-					 TRIM(empm.ssn) AS eor_employee_ssn,
-					 TRIM(loc.corp_name) AS eor_loan_out_corp_name,
-					 TRIM(loc.fed_id) AS eor_loan_out_corp_fed_id,
-					 TRIM(clemp.am_employee_num) AS am_employee_num,
-					 ig.eor_id,
-					 TRIM(eor.corp_code) AS eor_corp_code,
-					 TRIM(eor.corp_name) AS eor_corp_name,
-					 ig.office_id,
-					 TRIM(ofc.process_center_name),
-					 TRIM(ofc.process_center_name) AS office_process_center_name,
-					 TRIM(ofc.addr_line_1) AS office_addr_line_1,
-					 TRIM(ofc.addr_line_2) AS office_addr_line_2,
-					 TRIM(ofc.addr_city) AS office_addr_city,
-					 TRIM(ofc.addr_state) AS office_addr_state,
-					 TRIM(ofc.addr_zip) AS office_addr_zip,
-					 TRIM(ofc.addr_country) AS office_addr_country,
-					 TRIM(ofc.phone) AS office_phone,
-					 ig.client_id,
-					 TRIM(cl.client_name),
-					 ig.project_id,
-					 TRIM(proj.proj_name),
-					 TRIM(proj.job_number),
-					 tcf.client_prod_job_num_id,
-					 ig.is_checks_printed,
-					 ig.is_sent_to_accounting,
-					 frl.is_pay_to_employee AS fringe_line_pay_to_employee,
-					 frl.fr_fringe_rule_id,
-					 TRIM(frl.pay_type_code),
-					 tcf.fringe_effective_date,
-					 COALESCE(proj.cost_group_id, cl.cost_group_id) idcost_group
-		  FROM       Capspay.Pa_Batch pb
-		  INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
-										   AND pb.is_deleted = 0
-		  INNER JOIN Capspay.Cl_Client cl ON proj.client_id = cl.client_id
-		  INNER JOIN Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
-										   AND inv.is_deleted = 0
-		  INNER JOIN Capspay.Pr_Invoice_Group ig ON inv.invoice_group_id = ig.invoice_group_id
-												 AND ig.is_deleted = 0
-					 AND (@P_Invoice_Group_Id_From = -1
-						   OR (ig.invoice_group_id >= @P_Invoice_Group_Id_From
-							   AND ig.invoice_group_id <= @P_Invoice_Group_Id_To))
-		  INNER JOIN Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
-												   AND tch.is_deleted = 0
-		  INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
-											 AND ps.is_deleted = 0
-					 AND (@P_Invoice_Group_Id_From = -1
-						   OR (ps.invoice_group_id >= @P_Invoice_Group_Id_From
-							   AND ps.invoice_group_id <= @P_Invoice_Group_Id_To))
-		  INNER JOIN Capspay.Tc_Fringe tcf ON tch.timecard_header_id = tcf.timecard_header_id
-										  AND tcf.is_deleted = 0
-		  INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id AND frl.Is_Info_Only=0
-
-		  INNER JOIN Capspay.Fr_Fringe_Type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
-											   AND frt.is_deleted = 0
-		  INNER JOIN Capspay.Aa_Eor eor ON ig.eor_id = eor.eor_id
-		  INNER JOIN  Capspay.Hg_Schedule_Occupation schedocc ON schedocc.schedule_occupation_id = tcf.schedule_occupation_id
-		  INNER JOIN  Capspay.Hg_Schedule sched ON sched.schedule_id = schedocc.schedule_id
-		  INNER JOIN  Capspay.Hg_Union_Contract uncont ON uncont.union_contract_id = sched.union_contract_id
-		  INNER JOIN  Capspay.Ax_Union_Local unlocal ON unlocal.union_local_id = uncont.union_local_id
-		  INNER JOIN  Capspay.Hg_Contract cont ON cont.contract_id = uncont.contract_id
-		  INNER JOIN  Capspay.Hg_Contract_Type conttype ON conttype.contract_type_id = cont.contract_type_id
-		  INNER JOIN  Capspay.Ax_Office ofc ON ig.Invoice_Office_Id = ofc.office_id
-		  INNER JOIN  Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id
-		  INNER JOIN  Capspay.Eo_Eor_Employee_Master empm ON empm.eor_employee_master_id = emp.eor_employee_master_id
-		  LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loc ON ps.eor_loan_out_corp_id = loc.eor_loan_out_corp_id
-		  INNER JOIN  Capspay.Em_Project_Employee projemp ON tch.project_employee_id = projemp.project_employee_id
-		  INNER JOIN  Capspay.Em_Employee clemp ON clemp.Employee_Id = projemp.Employee_Id
-		  WHERE      (eor.eor_id = @P_Eor_Id)
-				 AND (@P_Invoice_Group_Id_From = -1 or ig.invoice_group_id = @P_Invoice_Group_Id_From)
-				 AND (@P_Invoice_Number_From = -1 or inv.invoice_num = @P_Invoice_Number_From)
-		END
+			
 END
 

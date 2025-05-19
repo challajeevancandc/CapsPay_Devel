@@ -782,6 +782,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					Ext.MessageBox.hide();
 					var selectedRecord = eorEmployeeSearchStore.getAt(0);
 					var ssn = txtSSN.getValue();
+					for(var i=0; i<eorEmployeeSearchStore.getCount(); i++) {
+						if(eorEmployeeSearchStore.getAt(i).get('clientEmployeeAlternateID') == null || eorEmployeeSearchStore.getAt(i).get('clientEmployeeAlternateID') == 0) {
+							var index = eorEmployeeSearchStore.findBy(function (record, id) {
+								return record.get('eorEmployeeId') == eorEmployeeSearchStore.getAt(i).get('eorEmployeeId');
+							});
+							if (index >= 0) {
+								eorEmployeeSearchStore.getAt(index).data.clientEmployeeAlternateID = '';
+								eorEmployeeSearchStore.getAt(index).commit();
+							}
+						}
+					}
 					ssn = ssn.replace(/-/g, "");
 					if (eorEmployeeSearchStore.getCount() == 0) {
 						eorEmployeeSearchWindow.destroy();
@@ -825,7 +836,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						if (params.searchType == "SSN4LastName") {
 							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(txtEmployee.getValue());
 							eorEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(txtEmployee1.getValue());
-						} else if (params.searchType == "EmployeeId" || params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == "ETCEmployeeID") {
+						} else if (params.searchType == "EmployeeId" || params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == "ETCEmployeeID" || params.searchType == "clientEmployeeAlternateID") {
 							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
 						} else if (params.searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
 							eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');

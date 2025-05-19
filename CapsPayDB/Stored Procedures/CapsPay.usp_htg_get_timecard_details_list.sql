@@ -716,7 +716,7 @@ AS
                     cl_emp.Last_Name           AS lastName,
                     cl_emp.First_Name          AS firstName,
                     cl_emp.Ssn                 AS ssn,
-					COALESCE(cl_emp.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
+					COALESCE(cl_emp.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateId
             INTO    #employee
             FROM
                     #timecard_details               t
@@ -898,10 +898,11 @@ AS
                         ON occ.timecardHeaderId = t.timecardHeaderId;
 			;with importFileReference
                     AS(
-                        SELECT  fip.file_reference_id ,fip.batch_id
+                        SELECT  fip.file_reference_id ,fip.batch_id,t.Timecard_Header_Id
                         from Capspay.file_input fip 
-						where fip.batch_id = @P_Batch_Id
-                        AND fip.file_type='EXCEL_IMPORT'
+						JOIN  #timecards t ON t.Batch_Id = fip.Batch_Id 
+						where (fip.batch_id = @P_Batch_Id OR  t.Timecard_Header_Id=@P_Tch_Id)
+                        AND fip.file_type='EXCEL_IMPORTS'
                         AND fip.file_reference_id IS NOT NULL
 						AND fip.is_deleted=0
 						ORDER BY fip.created_on DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY 
@@ -928,7 +929,7 @@ AS
                     emp.ssn                                                                        AS ssn,
                     emp.employeeTypeName                                                           AS employeeTypeName,
                     emp.fullAddress                                                                fullAddress,
-					emp.clientEmployeeAlternateID                                                  AS clientEmployeeAlternateID,
+					emp.clientEmployeeAlternateId                                                  AS clientEmployeeAlternateId,
                     IIF(t.Is_Apply_Producers_Week = 1, ISNULL(proj_emp.Is_On_Producer_Week, 0), 0) AS isOnProducerWeek,
                     t.startOfProducersWeek                                                         AS startOfProducersWeek,
                     ISNULL(proj_emp.Is_Overtime_Exempt, 0)                                         AS isOvertimeExempt,
@@ -1147,7 +1148,7 @@ AS
 					ISNULL(t.tenantId,0)                                                           AS tenantId,
 					@isCPJNAvailable AS isClientProdJobNumSetupExists,
                     t.timecardPayrollSource AS timecardPayrollSource  ,
-                    'sd-85-sdf-556-we' as importFileReference
+                    imprtFle.File_Reference_Id as importFileReference
 
             FROM
                     #timecard_details               t
@@ -1224,7 +1225,8 @@ AS
                 LEFT JOIN
                     #agent_details                  ag
                         ON ag.timecardHeaderId = t.timecardHeaderId
-                LEFT JOIN importFileReference imprtFle ON imprtFle.Batch_Id=@p_Batch_Id
+                LEFT JOIN importFileReference imprtFle ON 1=1
+				    WHERE imprtFle.Batch_Id=@P_Batch_Id OR imprtFle.Timecard_Header_Id=@P_Tch_Id
         END TRY
         BEGIN CATCH
             THROW;

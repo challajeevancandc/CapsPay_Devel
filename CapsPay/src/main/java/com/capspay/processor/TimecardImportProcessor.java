@@ -32,7 +32,7 @@ public class TimecardImportProcessor {
         try {
             logger.info("processing message: {}", message);
             ImportTimecardDto importTimecardDto = objectMapper.readValue(message, ImportTimecardDto.class);
-            createPayrollInput(importTimecardDto, message);
+            //createPayrollInput(importTimecardDto, message);
             exponentialBackoffRetry.retry(() -> {
                 try {
                     return timecardImportService.saveHourTimecard(importTimecardDto);

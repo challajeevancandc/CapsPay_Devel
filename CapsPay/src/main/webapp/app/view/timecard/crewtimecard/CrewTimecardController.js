@@ -221,6 +221,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		eorEmployeeCheckSearchStore.load(function(records, operation, success) {
 			if (success) {
 				Ext.MessageBox.hide();
+				for(var i=0; i<eorEmployeeCheckSearchStore.getCount(); i++) {
+					if(eorEmployeeCheckSearchStore.getAt(i).get('clientEmployeeAlternateID') == null || eorEmployeeCheckSearchStore.getAt(i).get('clientEmployeeAlternateID') == 0) {
+						var index = eorEmployeeCheckSearchStore.findBy(function (record, id) {
+							return record.get('eorEmployeeId') == eorEmployeeCheckSearchStore.getAt(i).get('eorEmployeeId');
+						});
+						if (index >= 0) {
+							eorEmployeeCheckSearchStore.getAt(index).data.clientEmployeeAlternateID = '';
+							eorEmployeeCheckSearchStore.getAt(index).commit();
+						}
+					}
+				}
 				if (eorEmployeeCheckSearchStore.getCount() == 0) {
 					hourCardEmployeeSearchWindow.destroy();
 					// Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
@@ -2771,7 +2782,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 			// load header detail
 			if(timecardHeaderRecord.data.clientEmployeeAlternateId != undefined && timecardHeaderRecord.data.clientEmployeeAlternateId == 0 ){
-				me.lookupReference('clientEmployeeAlternateIDField').setValue('');
+				var clientEmployeeAlternateId = timecardHeaderRecord.get('clientEmployeeAlternateId');
+				clientEmployeeAlternateId = clientEmployeeAlternateId == 0 ? "" : clientEmployeeAlternateId;
+				timecardHeaderRecord.set('clientEmployeeAlternateId', clientEmployeeAlternateId);
 			}
 			var imprtBtn = me.lookupReference('importFileBtn');
 			if(timecardHeaderRecord.data.importFileReference != null && timecardHeaderRecord.data.importFileReference != undefined){
@@ -8014,20 +8027,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 		}
 	},
-	onimportFileBtnClick: function(importFileReference)
+	onimportFileBtnClick: function()
 	{
 		var me=this;
 		var paramsObject = {
-			importFileReference : me.crewTimecardData.importFileReference
+			importFileReference : me.timecardData.importFileReference
 		};
 		Ext.Ajax.request({
 			url : "timecardController/getImportFileByBatchId",
 			timeout : 360000,
-			method : 'GET',
+			method : 'POST',
 			headers : {
 				"Accept" : "application/json"
 			},
-			params : paramsObject,
+			jsonData : paramsObject,
 			success : function(response) {
 				try {
 					window.open(response.responseText, '_blank');
@@ -8042,7 +8055,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}
 		});
-
 	}
 
 });	
