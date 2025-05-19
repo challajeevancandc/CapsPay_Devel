@@ -650,7 +650,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 					} else if (searchType == "CorpFedId") {
 						Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
 					}else if (searchType == "clientEmployeeAlternateID") {
-						Helper.showMessage('No Employee', 'Client Employee Alternate ID like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+						Helper.showMessage('No Employee', 'No Employee with Client Employee Alternate ID like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
 					}
 				} else if (eorEmployeeSearchStore.getCount() == 1) {
 					var ssn = me.lookupReference('txtSSN').getValue();
