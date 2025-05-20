@@ -1,18 +1,20 @@
-USE caps_pay_payroll_prod
+
+
+USE Caps_Pay_Payroll_Prod
 GO
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-DECLARE @holdReleaseOn DATE='01/01/2024'
-DECLARE @enddate DATE='04/01/2024'
+DECLARE @holdReleaseOn DATE='01/01/2025'
+DECLARE @enddate DATE='05/19/2025'
 DECLARE @ruleid INT=3
 DECLARE @eoremployeeid INT
 
 DROP TABLE IF EXISTS #Sick_Time_Accrual_Rule_H
 SELECT *
 INTO #Sick_Time_Accrual_Rule_H
-FROM HIST.Sick_Time_Accrual_Rule
-WHERE Rule_Id=@ruleid AND Valid_To='2024-01-01 16:13:40.7509191'
+FROM CapsPay.Sick_Time_Accrual_Rule
+WHERE Rule_Id=@ruleid --AND Valid_To='2024-01-01 16:14:13.2233771'
 
 DROP TABLE IF EXISTS #Sick_Time_Accrual_Rule_C
 SELECT *
@@ -28,8 +30,7 @@ INTO #test_sick_data
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 JOIN CapsPay.Cl_Client cl ON cl.Client_Id = sp.Client_Id
 AND cl.Is_Deleted=0 AND sp.is_deleted=0 AND cl.Client_Sick_Time_Pool_Id IS NULL
-WHERE cl.Am_Customer_Num NOT LIKE '%AEGP%'
-AND sp.rule_id=@ruleid AND (@eoremployeeid IS NULL OR sp.Eor_Employee_Id=@eoremployeeid)
+WHERE sp.rule_id=@ruleid AND (@eoremployeeid IS NULL OR sp.Eor_Employee_Id=@eoremployeeid)
 AND NOT EXISTS  (SELECT 1
 FROM capspay.Client_Sick_Time_Accrual_Rule csr 
 WHERE csr.Sick_Time_Rule_Id=sp.rule_id
@@ -542,6 +543,7 @@ FROM #tempsickhours_H t
         ON sp.Client_Id = t.Client_Id
            AND sp.Eor_Employee_Id = t.Eor_Employee_Id
            AND sp.rule_id = t.Rule_Id
+		   AND sp.is_deleted=0
     JOIN #test_sick_data ts
         ON ts.Employee_Accrual_Id = sp.Employee_Accrual_Id
     JOIN #Sick_Time_Accrual_Rule_H sr
@@ -648,7 +650,9 @@ SELECT
        0 AS rehire,
        CONVERT(DATE, NULL) AS rehireDate,
        CONVERT(BIT, 0) AS isDeleted,
-       IIF(YEAR(tcg.Work_Start_Date) < YEAR(GETDATE()), 0, 1) AS isCurrentYear
+       IIF(YEAR(tcg.Work_Start_Date) < YEAR(GETDATE()), 0, 1) AS isCurrentYear,
+	   sr.Accrual_Rate,
+	   sr.Accrual_Min_Hours
 INTO #tempsickhourdetails_C
 FROM #test_sick_data t
     JOIN CapsPay.Ps_Pay_Sheet ps
@@ -693,7 +697,7 @@ WHERE   ig.Is_Sent_To_Accounting = 1
       )
 	  AND (@holdReleaseOn IS NULL OR ig.Hold_Release_On>=@holdReleaseOn)
 	  AND ig.Hold_Release_On<=@enddate
-
+	  
 INSERT INTO #tempsickhourdetails_C
 SELECT
        ps.Eor_Employee_Id,
@@ -788,7 +792,9 @@ SELECT
        0 AS rehire,
        CONVERT(DATE, NULL) AS rehireDate,
        CONVERT(BIT, 0) AS isDeleted,
-       IIF(YEAR(tcg.Work_Start_Date) < YEAR(GETDATE()), 0, 1) AS isCurrentYear
+       IIF(YEAR(tcg.Work_Start_Date) < YEAR(GETDATE()), 0, 1) AS isCurrentYear,
+	   sr.Accrual_Rate,
+	   sr.Accrual_Min_Hours
 FROM #test_sick_data t
     JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Eor_Employee_Id = t.Eor_Employee_Id
@@ -912,16 +918,18 @@ SELECT t.Eor_Employee_Id,
        t.Client_Id,
        t.Rule_Id,
        CONVERT(DECIMAL(18, 6), SUM(t.totalWorkedHours)) AS totalWorkedHours,
-       CONVERT(DECIMAL(18, 6), SUM(t.totalAccruedHours)) AS totalAccruedHours,
+       CONVERT(DECIMAL(18, 6), 0) AS totalAccruedHours,
        CONVERT(DECIMAL(18, 6), SUM(t.totalSickTakenHours)) AS totalSickTakenHours,
 	   SUM(t.totalPrevWorkedHours) AS totalPrevWorkedHours,	   
-       CONVERT(DECIMAL(18, 6), SUM(t.totalPrevAccruedHours)) AS totalPrevAccruedHours,
+       CONVERT(DECIMAL(18, 6), 0) AS totalPrevAccruedHours,
        CONVERT(DECIMAL(18, 6), SUM(t.totalPrevSickTakenHours)) AS totalPrevSickTakenHours,
        CONVERT(DECIMAL(18, 6), 0) AS PYC,
 	   SUM(t.workedhours) AS workedhours,
        YEAR(t.Work_Start_Date) AS paidYear,
 	   ISNULL(t.isCurrentYear,0) AS isCurrentYear,
-	   MAX(t.Work_End_Date) AS lastWorkedDate
+	   MAX(t.Work_End_Date) AS lastWorkedDate,
+	   MAX(t.Accrual_Rate) AS Accrual_Rate,
+	   MAX(t.Accrual_Min_Hours) AS Accrual_Min_Hours
 INTO #tempsickhours_C
 FROM #tempsickhourdetails_C t
 WHERE t.isDeleted = 0
@@ -930,6 +938,29 @@ GROUP BY t.Eor_Employee_Id,
          t.Rule_Id,
 		 ISNULL(t.isCurrentYear,0),
          YEAR(t.Work_Start_Date);
+
+UPDATE
+	t
+SET
+	totalAccruedHours = CONVERT(
+									DECIMAL(18, 6),
+									IIF((t.totalWorkedHours * t.Accrual_Rate) = 0,
+										0,
+										IIF(t.Accrual_Min_Hours = 0,
+											0,
+											(t.totalWorkedHours * t.Accrual_Rate) / t.Accrual_Min_Hours))
+								),
+	t.totalPrevAccruedHours = CONVERT(
+											DECIMAL(18, 6),
+											IIF((t.totalPrevWorkedHours * t.Accrual_Rate) = 0,
+												0,
+												IIF(t.Accrual_Min_Hours = 0,
+													0,
+													(t.totalPrevWorkedHours * t.Accrual_Rate) / t.Accrual_Min_Hours))
+										)
+FROM
+	#tempsickhours_C t;
+
 
 		 DROP TABLE IF EXISTS #tempsickhours_Rehire;
 SELECT t.Eor_Employee_Id,
@@ -1076,6 +1107,7 @@ FROM #tempsickhours_C t
         ON sp.Client_Id = t.Client_Id
            AND sp.Eor_Employee_Id = t.Eor_Employee_Id
            AND sp.rule_id = t.Rule_Id
+		   AND sp.is_deleted=0
     JOIN #test_sick_data ts
         ON ts.Employee_Accrual_Id = sp.Employee_Accrual_Id
     JOIN #Sick_Time_Accrual_Rule_C sr
@@ -1307,26 +1339,13 @@ FROM #tempsickhours_c t
            AND em.Is_Deleted = 0
 WHERE (
          ( sp.Total_Worked_Hours != t.totalWorkedHours
-		  AND ((sp.Total_Worked_Hours-t.totalWorkedHours)>0.1 OR (t.totalWorkedHours-sp.Total_Worked_Hours)>0.1))
+		  AND ((sp.Total_Worked_Hours-t.totalWorkedHours)>0.000001 OR (t.totalWorkedHours-sp.Total_Worked_Hours)>0.000001))
           OR (sp.Total_Sick_Time_Availble != t.totalAccruedHours
-		  AND ((sp.Total_Sick_Time_Availble-t.totalAccruedHours)>0.1 OR (t.totalAccruedHours-sp.Total_Sick_Time_Availble)>0.1))
+		  AND ((sp.Total_Sick_Time_Availble-t.totalAccruedHours)>0.000001 OR (t.totalAccruedHours-sp.Total_Sick_Time_Availble)>0.000001))
           OR (sp.Total_Sick_Time_Taken != t.totalSickTakenHours
-		  AND ((sp.Total_Sick_Time_Taken-t.totalSickTakenHours)>0.1 OR (t.totalSickTakenHours-sp.Total_Sick_Time_Taken)>0.1))
+		  AND ((sp.Total_Sick_Time_Taken-t.totalSickTakenHours)>0.000001 OR (t.totalSickTakenHours-sp.Total_Sick_Time_Taken)>0.000001))
           OR (t.PYC!=sp.prev_year_sick_time_available
-		  AND ((sp.prev_year_sick_time_available-t.PYC)>0.1 OR (t.PYC-sp.prev_year_sick_time_available)>0.1)
+		  AND ((sp.prev_year_sick_time_available-t.PYC)>0.000001 OR (t.PYC-sp.prev_year_sick_time_available)>0.000001)
 		  and (sr.Is_Carry_On_Rehire=0 OR sr.Rehired_Days<DATEDIFF(DAY,t.lastWorkedDate,@enddate)))
 
       );
-
---SELECT *
---FROM #tempsickhours_H
---SELECT *
---FROM #tempsickhours_C
-
-----SELECT *
-----FROM #tempsickhourdetails_C
-
---SELECT *
---from CapsPay.Sick_Time_Accrual_Processed_History_Data
---WHERE Eor_Employee_Id=@eoremployeeid AND rule_id=@ruleid
---ORDER BY Processeed_History_Id desc
