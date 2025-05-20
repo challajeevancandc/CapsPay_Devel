@@ -1088,6 +1088,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						stateMailingStore.filter('iso', eorEmployeeDataRecord.get('mailingCountry'));
 					}
 					eorEmployeeDataForm.loadRecord(eorEmployeeDataRecord);
+					me.lookupReference('tfClientEmployeeAlternateID').setValue('');
 					var isLOIReceived = result[0].isLOIReceived;
 					if(isLOIReceived==null || isLOIReceived==0){
 						me.lookupReference('loiReceivedDate').disable();
