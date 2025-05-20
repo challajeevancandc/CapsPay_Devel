@@ -1010,4 +1010,14 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		List<Map<String, Object>> result = rptSessionTemplate.selectList("eorEmployeeSqlMap.getEmployeeDeductionByEorEmployeeId", eorEmployeeId);
 		return result;
 	}
+
+	@Override
+	public List<Map<String, Object>> getEmployeeDetailsByEorEmployeeId(Integer eorEmployeeId, Integer clientId) throws Exception{
+		logger.info("EorEmployeeDaoImpl -> getEmployeeDetailsByEorEmployeeId");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("clientId", clientId);
+		List<Map<String, Object>> result = rptSessionTemplate.selectList("eorEmployeeSqlMap.getEmployeeDetailsByEorEmployeeId", params);
+		return result;
+	}
 }

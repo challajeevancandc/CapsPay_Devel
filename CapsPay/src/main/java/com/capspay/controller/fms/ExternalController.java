@@ -77,6 +77,7 @@ import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.ImportTimecardDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.batch.FileInput;
@@ -99,6 +100,7 @@ import com.capspay.service.client.ClientContractService;
 import com.capspay.service.client.ClientEmployeeService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
+import com.capspay.service.common.FileNotesErrorsWarningsService;
 import com.capspay.service.common.NoteService;
 import com.capspay.utils.SourceContext;
 import com.capspay.service.eor.EmployeeOnboardingService;
@@ -134,6 +136,7 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.service.timecard.TimecardImportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
@@ -465,11 +468,19 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     private DeductionService deductionService;
+
     @Autowired
     private PaymentTypeService paymentTypeService;
 
     @Autowired
     private ClientContractService clientContractService;
+
+ 	@Autowired
+    private TimecardImportService timecardImportService;
+
+
+    @Autowired
+    FileNotesErrorsWarningsService fileNotesErrorsWarningsService;
 
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -2730,6 +2741,7 @@ public class ExternalController extends ErrorHandlingController {
         PayrollInput payrollInput = new PayrollInput();
         String importsErrors = null;
         String importsWarnings = null;
+        FileNotesErrorsWarningsDto fileNotesErrorsWarningsDto = new FileNotesErrorsWarningsDto();
         try {
             if (CommonUtil.nullCheck(batchDto.getBatchId()) > 0) {
                 step = "UpdateBatch";
@@ -2747,12 +2759,12 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
             batchDto.setPayrollInputId(payrollInput.getPayrollInputId());
 
-            if(!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getErrorMessage()))){
+            if (!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getErrorMessage()))) {
                 importsErrors = batchDto.getErrorMessage();
                 batchDto.setErrorMessage(null);
             }
 
-            if(!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getWarnings()))){
+            if (!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getWarnings()))) {
                 importsWarnings = batchDto.getWarnings();
                 batchDto.setWarnings(null);
             }
@@ -2783,21 +2795,35 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception(batchDto.getMessage());
             } else {
                 String warnings = ApplicationConstants.EMPTY_STRING;
-                if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getWarnings()))){
-                    warnings = "with warning - "+batchDto.getWarnings();
+                if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getWarnings()))) {
+                    warnings = "with warning - " + batchDto.getWarnings();
                 }
                 String msg = CommonUtil.nullCheck(batchDto.getUpdateCount()) == 0 ? "Batch Created " : "Batch Updated ";
                 response.setIsSuccess(1);
                 response.setMessage(msg + (ApplicationConstants.EMPTY_STRING.equals(warnings) ? "Successfully" : warnings));
                 response.setBatchId(batchDto.getBatchId());
-                if(!EMPTY_STRING.equals(CommonUtil.nullCheck(importsErrors))){
+                if (!EMPTY_STRING.equals(CommonUtil.nullCheck(importsErrors))) {
                     batchDto.setErrorMessage(importsErrors);
                 }
-                if(!EMPTY_STRING.equals(CommonUtil.nullCheck(importsWarnings))){
+                if (!EMPTY_STRING.equals(CommonUtil.nullCheck(importsWarnings))) {
                     batchDto.setWarnings(importsWarnings);
                 }
+                //Saving File Input, Notes, Errors & Warnings.
+                fileNotesErrorsWarningsDto.setFileName(batchDto.getFileName());
+                fileNotesErrorsWarningsDto.setFileReferenceId(batchDto.getFileReferenceId());
+                fileNotesErrorsWarningsDto.setBatchId(batchDto.getBatchId());
+                fileNotesErrorsWarningsDto.setProjectId(batchDto.getProjectId());
+                fileNotesErrorsWarningsDto.setUpdateUser(batchDto.getUpdateUser());
+                fileNotesErrorsWarningsDto.setFileType(FILE_TYPE_EXCEL_BATCH);
+                fileNotesErrorsWarningsDto.setSourceType("BATCH");
+                fileNotesErrorsWarningsDto.setSourceId(batchDto.getBatchId());
+                fileNotesErrorsWarningsDto.setParentTable("BAT");
+                fileNotesErrorsWarningsDto.setNotes(batchDto.getNotes());
+                fileNotesErrorsWarningsDto.setErrors(batchDto.getErrorMessage());
+                fileNotesErrorsWarningsDto.setWarnings(batchDto.getWarnings());
 
-                batchService.saveFileErrorsAndWarnings(batchDto);
+                fileNotesErrorsWarningsService.saveFileNotesErrorsWarnings(fileNotesErrorsWarningsDto);
+
             }
             payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
             payrollInput.setIsProcessed(1);
@@ -7256,4 +7282,12 @@ public class ExternalController extends ErrorHandlingController {
         return eorEmployeeResponse;
     }
 
+    @PostMapping(value = "/externalController/saveImportTimecard", headers = "Accept=application/json")
+    public void saveImportTimecard(@RequestBody ImportTimecardDto importTimecardDto) {
+        try{
+            timecardImportService.saveHourTimecard(importTimecardDto);
+        }catch (Exception e){
+            commonDao.saveAPILog("savetimecard", "Exception", ExceptionUtils.getStackTrace(e), null);
+        }
+    }
 }
