@@ -938,6 +938,8 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 					
 					if (eorTax.getTaxId().endsWith("-000-0000-ER_FUTA-SUP")) {
 						tax.setTaxType("00-000-0000-ER_FUTA-SUP");
+					} else if (eorTax.getTaxId().endsWith("-000-0000-ER_FUTA-SUP-BCR")) {
+						tax.setTaxType("00-000-0000-ER_FUTA-SUP-BCR");
 					} else {
 						tax.setTaxType(eorTax.getTaxId());
 					}
