@@ -73,6 +73,8 @@ AS
 										)
                                     AND proj.Is_Deleted = 0
                                     AND cont.Contract_Id = clcont.Contract_Id
+                                    AND proj.is_Active = 1
+                                    AND cl.is_Active = 1
                         )
                                     OR EXISTS
                         (
@@ -103,6 +105,8 @@ AS
 										)
                                     AND projcont.Is_Deleted = 0
                                     AND cont.Contract_Id = projcont.Contract_Id
+                                    AND proj.is_Active = 1
+                                    AND cl.is_Active = 1
                         )
                                 );
                 END;

@@ -15,6 +15,7 @@ import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.UploadTypeEnum;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.google.gson.Gson;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -29,6 +30,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+
 
 import java.io.File;
 import java.net.URLEncoder;
@@ -465,15 +467,47 @@ public class StudioPlusOrganizationService {
 
 	public String getPresinedURL(String fileKey) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		//String token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+		String token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
 		//Hardcoded for testing
 		String uploadUrl = "https://studioplus-qa.s3.us-west-2.amazonaws.com/org-8d83f605-cd2d-4070-be65-08ff832a0f1b/uploads/8dac3a49-bee1-49eb-9d41-3e3dfe8ca44e.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=AKIAZ2UCNPUIIBR2OKPQ%2F20250514%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20250514T133436Z&X-Amz-Expires=43200&X-Amz-Signature=8bc3e0a87fcf4c783e5fd0ad527eba4aee360124cd475d45097cab356c170340&X-Amz-SignedHeaders=host&response-content-disposition=inline%3B%20filename%3D%22IPCP_DEV_TEST_W9_LLC1_TC_05142025.pdf%22&x-amz-checksum-mode=ENABLED&x-id=GetObject";
 		try {
-			//uploadUrl = GraphQLUtil.getExcelImportPresignedURL(environment.getProperty("STUDIO_PLUS_URL"), fileKey, token);
+			// GraphQL Query
+			String query = "query($input: FileKeyUrlInput) { API_getFileUrl(input: $input) { fileUrl } }";
+			logger.info("GraphQL Query: " + query);
+			// JSON Variables for GraphQL
+			String variables = String.format("{\"input\": {\"fileKey\": \"%s\", \"APICode\": \"caps\"}}", fileKey);
+			logger.info("GraphQL Variables: " + variables);
+			// Call the API
+			CloseableHttpResponse response = GraphQLUtil.callPostAPI(query, variables, token, environment.getProperty("STUDIO_PLUS_URL"));
+			logger.info("GraphQL Response: " + response);
+
+			int statusCode = response.getStatusLine().getStatusCode();
+			logger.info("GraphQL Response status: " + statusCode);
+
+			if (statusCode == 200) {
+			// Parse the response to extract the file URL
+				String jsonResponse = EntityUtils.toString(response.getEntity());
+				logger.info("Response from API: " + jsonResponse);
+				// Parse the response JSON to get the fileUrl
+				ObjectMapper objectMapper = new ObjectMapper();
+				JsonNode rootNode = objectMapper.readTree(jsonResponse);
+				JsonNode dataNode = rootNode.path("data");
+				logger.info("GraphQL Response dataNode : "+dataNode);
+				JsonNode fileUrlNode = dataNode.path("API_getFileUrl").path("fileUrl");
+				logger.info("GraphQL Response fileUrlNode : "+fileUrlNode);
+				if (fileUrlNode != null && !fileUrlNode.isMissingNode()) {
+					logger.info("GraphQL Response Return : "+fileUrlNode.asText());
+					return fileUrlNode.asText(); // Return the file URL
+				}
+			}
+			else {
+				logger.error("Error: Received non-OK status code " + statusCode);
+				throw new Exception("Failed to retrieve excel input file URL: HTTP " + statusCode);
+			}
 		} catch (Exception e) {
 			commonDao.saveAPILog(methodName, "Studio", "Exception message:" + ExceptionUtils.getStackTrace(e), null);
-			throw new Exception(e.getMessage());
+			throw new Exception("Error while getting the presigned URL: " +e.getMessage(), e);
 		}
-		return uploadUrl;
+		return null;
 	}
 }

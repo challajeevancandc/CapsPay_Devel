@@ -191,6 +191,17 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							employeeSearchView.destroy();
 						}
 						Ext.MessageBox.hide();
+						for(var i=0; i<employeeWorkedByStateListStore.getCount(); i++) {
+							if(employeeWorkedByStateListStore.getAt(i).get('clientEmployeeAlternateID') == null || employeeWorkedByStateListStore.getAt(i).get('clientEmployeeAlternateID') == 0) {
+								var index = employeeWorkedByStateListStore.findBy(function (record, id) {
+									return record.get('eorEmployeeId') == employeeWorkedByStateListStore.getAt(i).get('eorEmployeeId');
+								});
+								if (index >= 0) {
+									employeeWorkedByStateListStore.getAt(index).data.clientEmployeeAlternateID = '';
+									employeeWorkedByStateListStore.getAt(index).commit();
+								}
+							}
+						}
 						var result = Ext.decode(operation._response.responseText);
 						me.lookupReference('dspTotalUnits').setValue(result.totalsData.payUnits);
 						me.lookupReference('dspGross').setValue(result.totalsData.grossAmount);

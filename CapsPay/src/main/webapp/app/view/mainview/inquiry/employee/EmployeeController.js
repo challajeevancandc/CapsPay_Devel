@@ -622,6 +622,17 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 				me.clearGrid();
 				me.clearCombo();
 				var selectedRecord = eorEmployeeSearchStore.getAt(0);
+				for(var i=0; i<eorEmployeeSearchStore.getCount(); i++) {
+					if(eorEmployeeSearchStore.getAt(i).get('clientEmployeeAlternateID') == null || eorEmployeeSearchStore.getAt(i).get('clientEmployeeAlternateID') == 0) {
+						var index = eorEmployeeSearchStore.findBy(function (record, id) {
+							return record.get('eorEmployeeId') == eorEmployeeSearchStore.getAt(i).get('eorEmployeeId');
+						});
+						if (index >= 0) {
+							eorEmployeeSearchStore.getAt(index).data.clientEmployeeAlternateID = '';
+							eorEmployeeSearchStore.getAt(index).commit();
+						}
+					}
+				}
 				if (eorEmployeeSearchStore.getCount() == 0) {
 					eorEmployeeSearchWindow.destroy();
 					if (searchType == "SSN") {
@@ -639,7 +650,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 					} else if (searchType == "CorpFedId") {
 						Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
 					}else if (searchType == "clientEmployeeAlternateID") {
-						Helper.showMessage('No Employee', 'Client Employee Alternate ID like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+						Helper.showMessage('No Employee', 'No Employee with Client Employee Alternate ID like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
 					}
 				} else if (eorEmployeeSearchStore.getCount() == 1) {
 					var ssn = me.lookupReference('txtSSN').getValue();

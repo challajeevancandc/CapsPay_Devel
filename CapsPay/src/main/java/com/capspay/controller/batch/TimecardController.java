@@ -163,10 +163,6 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> approveBatch");
 		List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
 		errorList = timecardService.approveBatch(batchId, userId);
-		if (errorList == null || errorList.isEmpty() || errorList.size() == 0) {
-			BatchEventDto batchEventDto = new BatchEventDto(batchId);
-			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
-		}
 		return errorList;
 	}
 
@@ -1266,18 +1262,24 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/timecardController/getImportFileByBatchId", method = RequestMethod.GET,headers = "Accept=application/json")
-	public @ResponseBody
-	String getImportFileByBatchId(String fileReferenceId) throws Exception {
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		String presignedUrl="";
-		fileReferenceId = escapeHtml(fileReferenceId);
-		try {
-			presignedUrl =  studioPlusOrganizationService.getPresinedURL(fileReferenceId);
+	@RequestMapping(value = "/timecardController/getImportFileByBatchId", method = RequestMethod.POST,headers = "Accept=application/json")
+		@ResponseBody
+		public String getImportFileByBatchId(@RequestBody Map<String, Object> fileReference ) throws Exception {
+
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			String presignedUrl="";
+			String referenceString = fileReference.get("importFileReference")+"";
+										
+			try {
+              presignedUrl =  studioPlusOrganizationService.getPresinedURL(referenceString);
+            if(presignedUrl == null || "".equals(presignedUrl)){
+                commonDao.saveAPILog(methodName, "Exception", "Recieved empty presigned url from Studio+.",null);
+                throw new Exception("File is not available in Studio+.");
+         	   }
        		 } catch (Exception e) {
-           	commonDao.saveAPILog(methodName, "Exception", "Exception in Class : "+ExceptionUtils.getStackTrace(e),null);
-			throw new Exception("Unable to import file from Studio+.");
-        	}
-        return presignedUrl;
-}
+            commonDao.saveAPILog(methodName, "Exception", "Exception in Class : "+ExceptionUtils.getStackTrace(e),null);
+                throw new Exception("Unable to import file from Studio+.");
+      			  			}
+			return presignedUrl;
+	}
 }

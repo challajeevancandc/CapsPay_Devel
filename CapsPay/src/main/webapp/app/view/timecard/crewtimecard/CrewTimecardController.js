@@ -221,6 +221,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		eorEmployeeCheckSearchStore.load(function(records, operation, success) {
 			if (success) {
 				Ext.MessageBox.hide();
+				for(var i=0; i<eorEmployeeCheckSearchStore.getCount(); i++) {
+					if(eorEmployeeCheckSearchStore.getAt(i).get('clientEmployeeAlternateID') == null || eorEmployeeCheckSearchStore.getAt(i).get('clientEmployeeAlternateID') == 0) {
+						var index = eorEmployeeCheckSearchStore.findBy(function (record, id) {
+							return record.get('eorEmployeeId') == eorEmployeeCheckSearchStore.getAt(i).get('eorEmployeeId');
+						});
+						if (index >= 0) {
+							eorEmployeeCheckSearchStore.getAt(index).data.clientEmployeeAlternateID = '';
+							eorEmployeeCheckSearchStore.getAt(index).commit();
+						}
+					}
+				}
 				if (eorEmployeeCheckSearchStore.getCount() == 0) {
 					hourCardEmployeeSearchWindow.destroy();
 					// Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
@@ -1758,7 +1769,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('employeeDetailPanel').show();
 					}
 					me.lookupReference('textIdReference').setValue(crewTimecardDetail.textId);
-					me.updatePayrollSourceColor(crewTimecardDetail.timecardPayrollSource);
+					if(!Helper.isClientUser()) {
+						me.updatePayrollSourceColor(crewTimecardDetail.timecardPayrollSource);
+					}
 					me.updateFPSProjectInfo();
 					me.isClientProdJobNumSetupExists = crewTimecardDetail.isClientProdJobNumSetupExists;
 				}
@@ -1784,7 +1797,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('employeeTypeField').setValue(selectedRecord.get('employeeType'));
 			me.lookupReference('addressField').setValue(selectedRecord.get('fullAddress'));
 			me.lookupReference('corporationNameField').setValue(selectedRecord.get('corporationName'));
-			me.lookupReference('timecardPayrollSource').setValue(selectedRecord.get('timecardPayrollSource'));
+			if(!Helper.isClientUser()) {
+				me.lookupReference('timecardPayrollSource').setValue(selectedRecord.get('timecardPayrollSource'));
+			}
 			if (me.crewTimecardData == null || me.retainTimesForNextTimecard == 1 || me.inputNextTimecard == 1) {
 				me.retainTimesForNextTimecard = 0;
 				me.inputNextTimecard = 0;
@@ -1908,7 +1923,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		// load header detail
 		me.loadDependentCombo(crewTimecardData, request);
 		me.updateFPSProjectInfo();
-		me.updatePayrollSourceColor(crewTimecardData.timecardPayrollSource);
+		if(!Helper.isClientUser()) {
+			me.updatePayrollSourceColor(crewTimecardData.timecardPayrollSource);
+		}
 	},
 
 	loadGridJobTitles : function(locationId, unionId, projectEmployeeId, records) {
@@ -2764,6 +2781,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			}
 			// load header detail
+			if(timecardHeaderRecord.data.clientEmployeeAlternateId != undefined && timecardHeaderRecord.data.clientEmployeeAlternateId == 0 ){
+				var clientEmployeeAlternateId = timecardHeaderRecord.get('clientEmployeeAlternateId');
+				clientEmployeeAlternateId = clientEmployeeAlternateId == 0 ? "" : clientEmployeeAlternateId;
+				timecardHeaderRecord.set('clientEmployeeAlternateId', clientEmployeeAlternateId);
+			}
+			var imprtBtn = me.lookupReference('importFileBtn');
+			if(timecardHeaderRecord.data.importFileReference != null && timecardHeaderRecord.data.importFileReference != undefined){
+				imprtBtn.show();
+			}
+			else{
+				imprtBtn.hide();
+			}
 			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
 			var lastNameTextField = me.lookupReference('lastNameTextField');
 			var firstNameTextField = me.lookupReference('firstNameTextField');
@@ -5235,7 +5264,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				crewTimecardData.timecardPayrollSource = "CAPS"
 			} else {
 				crewTimecardData.isDeductionCalculated = 0;
-				crewTimecardData.timecardPayrollSource = "EXT"
+				if(!Helper.isClientUser()) {
+					crewTimecardData.timecardPayrollSource = "EXT"
+				}
 			}
 			crewTimecardData.isForceNoFringeCalc = Helper.getCurrentClientData().isForceNoFringeCalc;
 			
@@ -7995,6 +8026,35 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}
 		}
+	},
+	onimportFileBtnClick: function()
+	{
+		var me=this;
+		var paramsObject = {
+			importFileReference : me.timecardData.importFileReference
+		};
+		Ext.Ajax.request({
+			url : "timecardController/getImportFileByBatchId",
+			timeout : 360000,
+			method : 'POST',
+			headers : {
+				"Accept" : "application/json"
+			},
+			jsonData : paramsObject,
+			success : function(response) {
+				try {
+					window.open(response.responseText, '_blank');
+				} catch (ex) {
+					if (ex.Message) {
+						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);
+					}
+				}
+			},failure: function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
 	}
 
 });	

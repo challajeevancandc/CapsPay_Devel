@@ -1,6 +1,8 @@
 CREATE TABLE [CapsPay].[Payroll_Source](
 	[Payroll_Source_Id] [TINYINT] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
 	[Payroll_Source] [VARCHAR](200) NULL,
+	[Is_Active] BIT NULL,
+	[Is_Deleted] [BIT]  NULL,
 	[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Payroll_Source] PRIMARY KEY CLUSTERED

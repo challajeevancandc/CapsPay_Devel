@@ -179,6 +179,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		eorEmployeeCheckSearchStore.load(function(records, operation, success) {
 			if (success) {
 				Ext.MessageBox.hide();
+				for(var i=0; i<eorEmployeeCheckSearchStore.getCount(); i++) {
+					if(eorEmployeeCheckSearchStore.getAt(i).get('clientEmployeeAlternateID') == null || eorEmployeeCheckSearchStore.getAt(i).get('clientEmployeeAlternateID') == 0) {
+						var index = eorEmployeeCheckSearchStore.findBy(function (record, id) {
+							return record.get('eorEmployeeId') == eorEmployeeCheckSearchStore.getAt(i).get('eorEmployeeId');
+						});
+						if (index >= 0) {
+							eorEmployeeCheckSearchStore.getAt(index).data.clientEmployeeAlternateID = '';
+							eorEmployeeCheckSearchStore.getAt(index).commit();
+						}
+					}
+				}
 				if (eorEmployeeCheckSearchStore.getCount() == 0) {
 					hourCardEmployeeSearchWindow.destroy();
 					if (searchType == "SSN") {
@@ -425,6 +436,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if(Helper.isClientUser()){
 			me.lookupReference('agentAddressField').hide();
 			me.lookupReference('agentNameField').hide();
+		}
+		var imprtBtn = me.lookupReference('importFileBtn');
+		if(hourcardDetail.importFileReference != null && hourcardDetail.importFileReference != undefined){
+			imprtBtn.show();
+		}
+		else{
+			imprtBtn.hide();
 		}
 		// initialize revert button
 		me.initializeRevertButton(hourcardDetail.prevTimecardType, hourcardDetail.prevTimecardType);
@@ -2452,6 +2470,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				if (operation._response.responseText != "") {
 					var hourcardHeader = Ext.decode(operation._response.responseText);
 					Ext.apply(me.hourcardHeaderDetail.data, hourcardHeader);
+					if(hourcardHeader.clientEmployeeAlternateID == null || hourcardHeader.clientEmployeeAlternateID ==0) {
+						me.lookupReference('clientEmployeeAlternateIDField').setValue('');
+					}
 					me.loadHourcardDetailFromSSN(hourcardHeader);
 					me.lookupReference('contractCombo').show();
 					me.lookupReference('contractComboDspField').hide();
@@ -3716,4 +3737,34 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		matchViewController.parentViewController = me;
 		matchView.show();
 	},
+
+	onimportFileBtnClick: function()
+	{
+		var me=this;
+		var paramsObject = {
+			importFileReference : me.hourcardHeaderDetail.data.importFileReference
+		};
+		Ext.Ajax.request({
+			url : "timecardController/getImportFileByBatchId",
+			timeout : 360000,
+			method : 'POST',
+			headers : {
+				"Accept" : "application/json"
+			},
+			jsonData : paramsObject,
+			success : function(response) {
+				try {
+					window.open(response.responseText, '_blank');
+				} catch (ex) {
+					if (ex.Message) {
+						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);
+					}
+				}
+			},failure: function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	}
 });

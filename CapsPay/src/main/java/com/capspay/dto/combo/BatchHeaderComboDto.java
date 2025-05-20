@@ -29,6 +29,7 @@ public class BatchHeaderComboDto implements Serializable {
 
 	private Integer isPaySheetPerTimecard;
 	private Integer payrollSourceId;
+	private String batchErrors;
 
 	public Long getBatchId() {
 		return batchId;
@@ -204,5 +205,13 @@ public class BatchHeaderComboDto implements Serializable {
 
 	public void setPayrollSourceId(Integer payrollSourceId) {
 		this.payrollSourceId = payrollSourceId;
+	}
+
+	public String getBatchErrors() {
+		return batchErrors;
+	}
+
+	public void setBatchErrors(String batchErrors) {
+		this.batchErrors = batchErrors;
 	}
 }

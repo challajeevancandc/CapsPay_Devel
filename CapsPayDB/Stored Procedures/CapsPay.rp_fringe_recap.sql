@@ -795,18 +795,6 @@ AS
                        AND @P_Res_State IS NULL)
                   AND inv_grp.is_deleted = 0);
 
-				UPDATE tk
-				SET    tk.payee = Concat(tk.payee, '*', '')
-				FROM   #tmpkeys tk
-					   JOIN CapsPay.Eo_Eor_Employee emp
-						 ON tk.ideor_employee = emp.Eor_Employee_Id
-							AND emp.Is_Deleted = 0
-					   JOIN CapsPay.Eo_Eor_Employee_Payment pay
-						 ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
-							AND pay.Is_Deleted = 0
-				WHERE  Isnull(emp.Is_Direct_Deposit, 0) = 1
-					   AND Isnull(pay.Is_Paperless_Check_Stub, 0) = 1 
-	 
 	  INSERT INTO #tmpkeys
 			(
 			idclient              ,
@@ -839,6 +827,20 @@ AS
 			 payee                 ,
 			 ideor_loan_out_corp   
 	  FROM #tmpkeys_detail
+
+    
+				UPDATE tk
+				SET    tk.payee = Concat(tk.payee, '*', '')
+				FROM   #tmpkeys tk
+					   JOIN CapsPay.Eo_Eor_Employee emp
+						 ON tk.ideor_employee = emp.Eor_Employee_Id
+							AND emp.Is_Deleted = 0
+					   JOIN CapsPay.Eo_Eor_Employee_Payment pay
+						 ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
+							AND pay.Is_Deleted = 0
+				WHERE  Isnull(emp.Is_Direct_Deposit, 0) = 1
+					   AND Isnull(pay.Is_Paperless_Check_Stub, 0) = 1 
+	 
 
       --
       -- Earnings

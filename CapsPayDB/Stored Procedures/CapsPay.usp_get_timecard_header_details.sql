@@ -9,6 +9,7 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_header_details]
     @P_Client_Id INT,
     @P_Project_Id INT,
+    @P_Batch_Id INT,
     @P_Eor_Id TINYINT,
     @P_Eor_Employee_Id INT,
     @P_Tch_Id BIGINT,
@@ -17,12 +18,22 @@ AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-    BEGIN
-        DECLARE @temp INT = 0;
+   BEGIN
+		
+		 DECLARE @temp INT = 0;
         DECLARE @isGarnishmentExists BIT;
+	
         IF OBJECT_ID('tempdb..#tmp_emp_details') IS NOT NULL
             DROP TABLE #tmp_emp_details;
-        SELECT @isGarnishmentExists = 1
+			;with FileReference
+                    AS(
+                        SELECT top 1 fip.file_reference_id,fip.Batch_Id
+                        from Capspay.file_input fip 
+						JOIN capspay.Pa_Batch pb ON pb.Batch_Id = fip.Batch_Id AND pb.Is_Deleted=0
+						where fip.Batch_Id = @P_Batch_Id
+                        and fip.file_reference_id IS NOT NULL
+                    )
+	    SELECT @isGarnishmentExists = 1
               WHERE  EXISTS(SELECT  1
               FROM   capspay.Eo_Eor_Employee_Garnishment empgarn 
               WHERE  empgarn.Eor_Employee_Id = @P_Eor_Employee_Id
@@ -32,6 +43,14 @@ AS
         IF @P_Eor_Employee_Id > 1
             AND ISNULL(@P_Eor_Employee_Id, 0) != 0
         /*Below query is when eor employee exists*/
+		with FileReference
+                    AS(
+                        SELECT top 1 fip.file_reference_id,fip.Batch_Id
+                        from Capspay.file_input fip 
+						JOIN capspay.Pa_Batch pb ON pb.Batch_Id = fip.Batch_Id AND pb.Is_Deleted=0
+						where fip.Batch_Id = @P_Batch_Id
+                        and fip.file_reference_id IS NOT NULL
+                    )
             SELECT TOP ( 1 )
                     @P_Project_Id AS projectId,
                     ISNULL(eomaster.last_name, em.last_name) AS lastName,
@@ -94,7 +113,9 @@ AS
 							)) AS agentAddress,
 							 ISNULL(@isGarnishmentExists, 0)  AS isGarnishmentExists,
 							 cp.tenant_id as tenantId,
-							 COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
+							 COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID,
+							 ifr.file_reference_id AS importFileReference
+							
             FROM    Capspay.Eo_Eor_Employee eo
                     INNER JOIN Capspay.Eo_Eor_Employee_Master eomaster ON eomaster.eor_employee_master_id = eo.eor_employee_master_id
                                                               AND eomaster.is_deleted = 0
@@ -148,6 +169,7 @@ AS
                      ON eo_emp_cl.eor_employee_id              = eo.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
+		   LEFT JOIN FileReference ifr ON ifr.Batch_Id = @P_Batch_Id
             WHERE   eo.is_deleted = 0
                     AND eo.eor_id = @P_Eor_Id
                     AND eo.eor_employee_id = @P_Eor_Employee_Id
@@ -222,7 +244,8 @@ AS
 								' ',
 								COALESCE(empag.Zip, '')
 							)) AS agentAddress,
-							COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
+							COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID,
+							ifr.file_reference_id AS importFileReference
                 INTO    #tmp_emp_details
                 FROM    Capspay.Em_Employee em
                         INNER JOIN Capspay.Em_Project_Employee epe ON epe.employee_id = em.employee_id
@@ -270,6 +293,7 @@ AS
                      ON eo_emp_cl.eor_employee_id              = eo.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
+		   LEFT JOIN FileReference ifr ON ifr.Batch_Id = @P_Batch_Id
                 WHERE   em.is_deleted = 0
                         AND epe.is_deleted = 0
                         AND cl.is_deleted = 0
@@ -331,7 +355,8 @@ AS
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-							COALESCE(eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
+							COALESCE(eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID,
+							ifr.file_reference_id AS importFileReference
                 FROM    Capspay.Eo_Eor_Employee_Master Eomaster
                         INNER JOIN Capspay.Eo_Eor_Employee Eo ON Eo.eor_employee_master_id = Eomaster.eor_employee_master_id
                                                               AND Eo.is_deleted = 0
@@ -347,6 +372,7 @@ AS
                      ON eo_emp_cl.eor_employee_id              = eo.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
+					   LEFT JOIN FileReference ifr ON ifr.Batch_Id = @P_Batch_Id
                 WHERE   Eomaster.is_deleted = 0
                         AND Eo.is_deleted = 0
                         AND Eo.eor_id = @P_Eor_Id
@@ -429,7 +455,8 @@ AS
 								' ',
 								COALESCE(empag.Zip, '')
 							)) AS agentAddress,
-							COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
+							COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID,
+							ifr.file_reference_id AS importFileReference
             FROM    Capspay.Em_Employee em
                     LEFT JOIN Capspay.Em_Project_Employee epe ON epe.employee_id = em.employee_id
                     INNER JOIN Capspay.Cl_Client cl ON cl.client_id = em.client_id
@@ -481,6 +508,7 @@ AS
                      ON eo_emp_cl.eor_employee_id              = eo.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
+		   LEFT JOIN FileReference ifr ON ifr.Batch_Id = @P_Batch_Id
             WHERE   em.is_deleted = 0
                     AND cl.is_deleted = 0
                     AND cl.eor_id = @P_Eor_Id
@@ -491,8 +519,10 @@ AS
                 AND ( @P_Eor_Employee_Id <= 0
                       OR ISNULL(@P_Eor_Employee_Id, 0) = 0
                     )
+					
                 SELECT  *
-                FROM    #tmp_emp_details;
+                FROM    #tmp_emp_details
+                
     END;
 
 GO 

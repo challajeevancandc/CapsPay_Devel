@@ -173,10 +173,12 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var employeeSearchCombo = me.lookupReference('empSearchCombo');
 		var searchType = employeeSearchCombo.getValue();
+		var clientId = Helper.getClientId();
 		var params = {
 			'eorId' : eorId,
 			'searchType' : searchType,
-			'searchBy' : ''
+			'searchBy' : '',
+			'clientId' : clientId
 		};
 		if (employeeSearchCombo.getRawValue().trim().length < 0) {
 			Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
@@ -254,6 +256,17 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 				var txtEmployee = me.lookupReference('txtEmployee');
 				var txtEmployee1 = me.lookupReference('txtEmployee1');
 				var selectedRecord = employeeSearchStore.getAt(0);
+				for(var i=0; i<employeeSearchStore.getCount(); i++) {
+					if(employeeSearchStore.getAt(i).get('clientEmployeeAlternateID') == null || employeeSearchStore.getAt(i).get('clientEmployeeAlternateID') == 0) {
+						var index = employeeSearchStore.findBy(function (record, id) {
+							return record.get('eorEmployeeId') == employeeSearchStore.getAt(i).get('eorEmployeeId');
+						});
+						if (index >= 0) {
+							employeeSearchStore.getAt(index).data.clientEmployeeAlternateID = '';
+							employeeSearchStore.getAt(index).commit();
+						}
+					}
+				}
 				if (employeeSearchStore.getCount() == 0) {
 					if (searchType == "SSN") {
 						Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtSSN.getValue() + '.', null, Ext.MessageBox.ERROR);
@@ -269,6 +282,8 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 						Helper.showMessage('No Employee', 'No Employee with Corp Name like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "CorpFedId") {
 						Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
+					}else if (searchType == "clientEmployeeAlternateID") {
+						Helper.showMessage('No Employee', 'No Employee with Client Employee Alternate ID like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 					}
 				} else if (employeeSearchStore.getCount() == 1) {
 					var ssn = txtSSN.getValue();

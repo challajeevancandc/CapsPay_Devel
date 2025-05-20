@@ -334,7 +334,7 @@ public class ClientDaoImpl implements ClientDao {
         params.put("eorId", eorId);
 		params.put("clientId", clientId);
 		params.put("parentClientId", parentClientId);
-		params.put("searchString", searchString.length()>20? searchString.substring(0, 20):searchString);
+		params.put("searchString", searchString.length()>100? searchString.substring(0, 100):searchString);
 		return sessionTemplate.selectList("clientSqlMap.getAllClients", params);
 	}
 
