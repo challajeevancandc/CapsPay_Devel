@@ -1409,7 +1409,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 		for (GtnCheckPrintingDto dto : checkPrintingDtos) {
 			checkPrintingDao.updateInvoiceGroupForCheckPrint(dto);
 			checkPrintingDao.updatePaySheetForCheckPrint(dto);
-			invoiceGroupService.sendEventOnInvoiceGroupStatusChange(dto.getInvoiceGroupId());
+			invoiceGroupService.sendEventOnInvoiceGroupStatusChange(dto.getInvoiceGroupId(), dto.getStatus());
 		}
 
 	}
