@@ -2,7 +2,7 @@ UPDATE CapsPay.Payroll_Source SET Payroll_Source='CAPS EXTERNAL' WHERE Payroll_S
  
 UPDATE CapsPay.Payroll_Source SET is_active=0 WHERE Payroll_Source_Id IN (2,3,4,5,7,9,11)
  
-UPDATE CapsPay.Payroll_Source SET is_active=1 WHERE Payroll_Source_Id IN (1,6,8,10)
+UPDATE CapsPay.Payroll_Source SET is_active=1,Is_Deleted=0 WHERE Payroll_Source_Id IN (1,6,8,10)
  
 SET IDENTITY_INSERT CapsPay.Payroll_Source ON;
 INSERT INTO CapsPay.Payroll_Source
