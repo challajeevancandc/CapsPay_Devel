@@ -150,7 +150,6 @@
 		SELECT source_id, string_agg(msg, ', ') as errorMsgs
 		FROM CapsPay.Import_Errors
 		WHERE Source_Id=#{batchId}
-		  AND Category='BAT'
 		  AND Severity='E'
 		GROUP by source_id
 			)
