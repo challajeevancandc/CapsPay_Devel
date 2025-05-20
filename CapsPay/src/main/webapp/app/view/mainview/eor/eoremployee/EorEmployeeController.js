@@ -119,7 +119,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeDataList.agentName = me.lookupReference('nfAgentName').getValue();
 		eorEmployeeDataList.termDate = me.lookupReference('dtTermDate').getRawValue();
 		eorEmployeeDataList.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
-		eorEmployeeDataList.clientEmployeeAlternateID = parseInt(me.lookupReference('tfClientEmployeeAlternateID').getValue())? parseInt(me.lookupReference('tfClientEmployeeAlternateID').getValue()) : 0;
+		eorEmployeeDataList.clientEmployeeAlternateID = me.lookupReference('clientEmployeeAlternateID').getValue();
 
 		eorEmployeeDataList.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getRawValue();
 		eorEmployeeDataList.isW9Received = me.lookupReference('w9Received').getValue()? 1 : 0;
@@ -1088,6 +1088,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						stateMailingStore.filter('iso', eorEmployeeDataRecord.get('mailingCountry'));
 					}
 					eorEmployeeDataForm.loadRecord(eorEmployeeDataRecord);
+					me.lookupReference('tfClientEmployeeAlternateID').setValue('');
 					var isLOIReceived = result[0].isLOIReceived;
 					if(isLOIReceived==null || isLOIReceived==0){
 						me.lookupReference('loiReceivedDate').disable();
