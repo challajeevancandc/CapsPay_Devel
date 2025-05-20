@@ -83,7 +83,5 @@ public interface BatchService {
 
 	List<Map<String, Object>> getOfficeId(Integer clientId, String email) throws Exception;
 
-	void saveFileErrorsAndWarnings(BatchDto batchDto) throws Exception;
-
 	List<Long> getBatchIdsByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 }

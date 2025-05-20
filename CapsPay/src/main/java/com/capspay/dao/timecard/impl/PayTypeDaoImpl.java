@@ -1,5 +1,6 @@
 package com.capspay.dao.timecard.impl;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +57,11 @@ public class PayTypeDaoImpl implements PayTypeDao {
 	public List<PayTypeDto> getPayTypeDetailByPayTypeId(Integer payTypeId) {
 		logger.info("PayTypeDaoImpl -> getPayTypeDetailByPayTypeId");
 		return sessionTemplate.selectList("payTypeSqlMap.getPayTypeDetailByPayTypeId", payTypeId);
+	}
+
+	@Override
+	public BigDecimal getScaleByPayType(String payType){
+		return sessionTemplate.selectOne("payTypeSqlMap.getScaleByPayType", payType);
 	}
 
 }

@@ -766,7 +766,7 @@ AS
                                 FROM
                                     #contractDetail
                             );
-
+							
             DROP TABLE IF EXISTS #dayContractDetails;
 
             CREATE TABLE #dayContractDetails
@@ -1516,6 +1516,46 @@ AS
                                         ON union_val.Description = tcu.dayJobTitle
                                            AND union_val.unionId = tcu.unionId
                         );
+
+
+						DROP TABLE IF EXISTS #tmp_contract_errors;
+					SELECT headerContract.id,
+							CONCAT(
+									  'EFFECTIVE SCALE RATE NOT FOUND FOR CONTRACT - ', cont.Contract_Name, ', UNION - ',
+									  headerContract.unionId, ', CONTRACT TYPE - ' + conttype.Contract_Type, ', OCC - ', schedocc.Occ_Code
+								  ) AS contractErrors
+								  INTO #tmp_contract_errors
+					FROM
+							#contractDetail                headerContract
+						JOIN
+							#dayContractDetails            dayContract
+								ON headerContract.id = dayContract.id
+						JOIN
+							CapsPay.Hg_Contract            cont
+								ON headerContract.contractId = cont.Contract_Id
+								   AND cont.Is_Deleted = 0
+								   AND cont.Is_Active = 1
+						JOIN
+							CapsPay.Hg_Contract_Type       conttype
+								ON conttype.Contract_Type_Id = cont.Contract_Type_Id
+								   AND conttype.Is_Deleted = 0
+						JOIN
+							CapsPay.Hg_Schedule_Occupation schedocc
+								ON schedocc.Schedule_Occupation_Id = dayContract.scheduleOccupationId
+								   AND schedocc.Is_Deleted = 0
+					WHERE
+							dayContract.contractId != headerContract.contractId;
+
+                    -- Update #timecardday records with validation failure message
+                    UPDATE
+                        tc
+                    SET
+                        isValidationFailed = 1,
+                        daysourceTable = 'Timecard day',
+                        timecardDayMsgs = cont_error.contractErrors
+                    FROM
+                        #timecardday tc
+						JOIN #tmp_contract_errors cont_error ON cont_error.id = tc.id
                 END;
 
 

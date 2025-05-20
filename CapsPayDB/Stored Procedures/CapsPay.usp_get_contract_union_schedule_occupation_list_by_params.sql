@@ -53,18 +53,9 @@ BEGIN
     BEGIN TRY
         BEGIN
             SELECT DISTINCT
-                   occ.Schedule_Occupation_Id AS occupationId,
+                   occ.Schedule_Occupation_Id AS contractUnionScheduleOccupationId,
                    occ.Occ_Code AS occupationCode,
-                   occ.Description AS occupationDescription,
-                   sc.Schedule_Id AS scheduleId,
-                   sc.Schedule_Code AS scheduleCode,
-                   sc.Description AS scheduleDescription,
-                   un.Union_Contract_Id AS contractUnionId,
-                   uni.Union_Id AS unionId,
-                   uni.Description AS unionDescription,
-                   cont.Contract_Id AS contractId,
-                   cont.Contract_Name AS contractName,
-                   cont.Description AS contractDescription
+                   occ.Description AS occupationDescription
             FROM CapsPay.Hg_Schedule_Occupation occ
                 JOIN CapsPay.Hg_Schedule sc
                     ON sc.Schedule_Id = occ.Schedule_Id

@@ -119,7 +119,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeDataList.agentName = me.lookupReference('nfAgentName').getValue();
 		eorEmployeeDataList.termDate = me.lookupReference('dtTermDate').getRawValue();
 		eorEmployeeDataList.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
-		eorEmployeeDataList.clientEmployeeAlternateID = parseInt(me.lookupReference('tfClientEmployeeAlternateID').getValue())? parseInt(me.lookupReference('tfClientEmployeeAlternateID').getValue()) : 0;
+		eorEmployeeDataList.clientEmployeeAlternateID = me.lookupReference('clientEmployeeAlternateID').getValue();
 
 		eorEmployeeDataList.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getRawValue();
 		eorEmployeeDataList.isW9Received = me.lookupReference('w9Received').getValue()? 1 : 0;
@@ -782,6 +782,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					Ext.MessageBox.hide();
 					var selectedRecord = eorEmployeeSearchStore.getAt(0);
 					var ssn = txtSSN.getValue();
+					for(var i=0; i<eorEmployeeSearchStore.getCount(); i++) {
+						if(eorEmployeeSearchStore.getAt(i).get('clientEmployeeAlternateID') == null || eorEmployeeSearchStore.getAt(i).get('clientEmployeeAlternateID') == 0) {
+							var index = eorEmployeeSearchStore.findBy(function (record, id) {
+								return record.get('eorEmployeeId') == eorEmployeeSearchStore.getAt(i).get('eorEmployeeId');
+							});
+							if (index >= 0) {
+								eorEmployeeSearchStore.getAt(index).data.clientEmployeeAlternateID = '';
+								eorEmployeeSearchStore.getAt(index).commit();
+							}
+						}
+					}
 					ssn = ssn.replace(/-/g, "");
 					if (eorEmployeeSearchStore.getCount() == 0) {
 						eorEmployeeSearchWindow.destroy();
@@ -825,7 +836,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						if (params.searchType == "SSN4LastName") {
 							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(txtEmployee.getValue());
 							eorEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(txtEmployee1.getValue());
-						} else if (params.searchType == "EmployeeId" || params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == "ETCEmployeeID") {
+						} else if (params.searchType == "EmployeeId" || params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == "ETCEmployeeID" || params.searchType == "clientEmployeeAlternateID") {
 							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
 						} else if (params.searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
 							eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
@@ -1077,6 +1088,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						stateMailingStore.filter('iso', eorEmployeeDataRecord.get('mailingCountry'));
 					}
 					eorEmployeeDataForm.loadRecord(eorEmployeeDataRecord);
+					me.lookupReference('tfClientEmployeeAlternateID').setValue('');
 					var isLOIReceived = result[0].isLOIReceived;
 					if(isLOIReceived==null || isLOIReceived==0){
 						me.lookupReference('loiReceivedDate').disable();

@@ -2,6 +2,7 @@ package com.capspay.dto.timecard;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.List;
 
 public class HourTimecardGrossDto implements Serializable {
 	
@@ -125,6 +126,8 @@ public class HourTimecardGrossDto implements Serializable {
 	private Integer mp2Units;
 	private String isMealCon;
 	private Integer clientEmployeeAlternateID;
+	private List<ImportTimecardMessageDto> errors;
+	private List<ImportTimecardMessageDto> warnings;
 
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
@@ -1034,6 +1037,22 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setClientEmployeeAlternateID(Integer clientEmployeeAlternateID) {
 		this.clientEmployeeAlternateID = clientEmployeeAlternateID;
+	}
+
+	public List<ImportTimecardMessageDto> getWarnings() {
+		return warnings;
+	}
+
+	public void setWarnings(List<ImportTimecardMessageDto> warnings) {
+		this.warnings = warnings;
+	}
+
+	public List<ImportTimecardMessageDto> getErrors() {
+		return errors;
+	}
+
+	public void setErrors(List<ImportTimecardMessageDto> errors) {
+		this.errors = errors;
 	}
 }
 

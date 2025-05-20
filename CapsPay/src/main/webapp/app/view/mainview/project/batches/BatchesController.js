@@ -274,7 +274,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('txtArrivalTime').hide();
 			me.lookupReference('tbDeleteBtn').hide();
 			me.lookupReference('tbCopyToDiffProjectsBtn').hide();
-
+			me.lookupReference('payrollSourceColumn').hide();
 			me.lookupReference('batchTypeColumn').hide();
 			me.lookupReference('notesColumn').hide();
 			me.lookupReference('dueDateColumn').hide();

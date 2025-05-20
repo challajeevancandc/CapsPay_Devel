@@ -57,7 +57,6 @@ import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.ApplicationConstants;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
-import static com.capspay.utils.ApplicationConstants.FILE_TYPE_EXCEL_IMPORTS;
 
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
@@ -643,6 +642,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		List<ArrivalMethodDto> arrivalMethodDtoList = this.getArrivalMethodComboList();
 		String sow = null;
 		Map<String, Object> projectDetails = new HashMap<String, Object>();
+		List<Map<String, Object>> officeList = new ArrayList<>();
+		DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
 		batchDto.setMessage(null);
 		if ("CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
@@ -651,6 +652,13 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			batchDto.setPayrollSource("FPS");
 			batchDto.setArrivalMethod("FPS");
 		} else {
+			String currentDate = LocalDate.now().format(dateFormatter);
+			if(EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFirstEarnedDate()))){
+				batchDto.setFirstEarnedDate(currentDate);
+			}
+			if(EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getLastEarnedDate()))){
+				batchDto.setLastEarnedDate(currentDate);
+			}
 			projectDetails = projectDao.checkProjectId(batchDto.getProjectId());
 			if (projectDetails != null) {
 				sow = (String) projectDetails.get("timecardSow");
@@ -697,6 +705,18 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 		details = detailsList.get(0);
 
+		officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId() , batchDto.getEmail());
+
+		if(officeList != null && !officeList.isEmpty()) {
+			Integer userId = officeList.get(0).get("userId") != null ? Integer.parseInt(officeList.get(0).get("userId").toString()) : 0;
+			if(batchDto.getUpdateUser() == null || batchDto.getUpdateUser() == 0) {
+				batchDto.setUpdateUser(userId);
+			}
+		}else{
+			batchDto.setIsErrored(1);
+			batchDto.setErrorMessage("No active coordinator found");
+			return batchDto;
+		}
 
 		Integer isClientActive = CommonUtil.nullCheck(this.getClientActiveStatus(batchDto.getProjectId(), details.getClientId()));
 		if (isClientActive == null || isClientActive == 0) {
@@ -813,7 +833,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchDto.setOfficeId(details.getOfficeId());
 				batchDto.setOfficeInvoiceId(details.getOfficeId());
 			} else {
-				List<Map<String, Object>> officeList = this.getOfficeId(batchDto.getClientId(), batchDto.getEmail());
 				if (officeList != null && !officeList.isEmpty()) {
 					batchDto.setOfficeId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
 					batchDto.setOfficeInvoiceId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
@@ -887,11 +906,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 
 		if (CommonUtil.nullCheck(batchDto.getProjectId()) == 0
-				|| CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0
-				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))) {
+				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))
+				|| (CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0 && !SourceUtil.getSourceByValue(13).equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getSource())))){
 			return CommonUtil.invalidParams.getMessage();
 		}
-		isExternalUser = CommonUtil.nullCheck(userService.isExternalUser(batchDto.getUpdateUser(), batchDto.getClientId(), batchDto.getProjectId()));
+
+		if(CommonUtil.nullCheck(batchDto.getUpdateUser()) != 0){
+			isExternalUser = CommonUtil.nullCheck(userService.isExternalUser(batchDto.getUpdateUser(), batchDto.getClientId(), batchDto.getProjectId()));
+		}
 
 		projectDetails = projectDao.checkProjectId(batchDto.getProjectId());
 		if (projectDetails != null) {
@@ -937,15 +959,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 
 		} else {
-
-			if (isExternalUser == 1) {
+			if (CommonUtil.nullCheck(batchDto.getUpdateUser()) != 0 && isExternalUser == 1) {
 				return "Invalid User";
-			}
-			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFirstEarnedDate())) || CommonUtil.nullCheck(batchDto.getFirstEarnedDate()).length() > 10) {
-				return "Invalid First Earned Date.";
-			}
-			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getLastEarnedDate())) || CommonUtil.nullCheck(batchDto.getLastEarnedDate()).length() > 10) {
-				return "Invalid Earned Date.";
 			}
 			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFileName()))) {
 				return "Invalid File Name.";
@@ -1433,7 +1448,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		List<Map<String, Object>> filterList = new ArrayList<>();
 		officeIdList = batchDao.getOfficeId(clientId, email);
 		if(officeIdList != null && !officeIdList.isEmpty()) {
-			filterList = officeIdList.stream().filter(map -> map.get("email") != null &&  map.get("email").toString().equalsIgnoreCase(email)).collect(Collectors.toList());
+			filterList = officeIdList.stream().filter(map -> map.get("email") != null &&  map.get("email").toString().equalsIgnoreCase(CommonUtil.nullCheck(email))).collect(Collectors.toList());
 			if(filterList != null && !filterList.isEmpty()) {
 				return filterList;
 			} else {
@@ -1527,144 +1542,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			dueDateTime = arrivalDateTime.with(TemporalAdjusters.next(DayOfWeek.MONDAY)).withHour(5).withMinute(0).plusMinutes(remainingMinutes);
 		}
 		return dueDateTime.format(dateFormatter);
-	}
-
-	@Override
-	public void saveFileErrorsAndWarnings(BatchDto batchDto) throws Exception{
-		try{
-			Integer inputId = batchDao.getFileInputIdByFileReferenceId(batchDto.getFileReferenceId(), FILE_TYPE_EXCEL_IMPORTS);
-            Long fileInputId = null;
-			FileInput fileInput = new FileInput();
-			if (CommonUtil.nullCheck(inputId) == 0
-					&& !EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFileName()))
-					&& !EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFileReferenceId()))) {
-				fileInput.setUploadFileName(batchDto.getFileName());
-				fileInput.setFileReferenceId(batchDto.getFileReferenceId());
-				fileInput.setBatchId(batchDto.getBatchId());
-				fileInput.setIsReviewed(0);
-				fileInput.setFileType(FILE_TYPE_EXCEL_IMPORTS);
-				fileInput.setFileInputReceived(null);
-				fileInput.setIsFileUploadInProgress(0);
-				fileInput.setIsReceivedEmptyInput(0);
-				fileInput.setProjectId(batchDto.getProjectId());
-				fileInput.setPackageTrackingId(null);
-				fileInput.setCreatedBy(batchDto.getUpdateUser());
-				fileInput.setCreatedOn(new Date());
-				fileInput.setIsDeleted(0);
-				fileInput = commonDao.saveFileInputData(fileInput);
-				fileInputId = fileInput.getFileInputId();
-			}
-
-			List<NoteDto> notesList =  noteDao.getNoteList("BAT", batchDto.getBatchId().intValue());
-			if (notesList != null && !notesList.isEmpty()) {
-				NoteDto noteDto = notesList.get(0);
-				Note note = new Note();
-				BeanUtils.copyProperties(noteDto, note);
-
-				if(!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getNotes()))){
-					note.setNote(batchDto.getNotes());
-					note.setUpdateCount(CommonUtil.nullCheck(noteDto.getUpdateCount()) + 1);
-					note.setUpdateUser(batchDto.getUpdateUser());
-					note.setUpdateDatetime(new Date());
-				}else{
-					note.setDeleted(1);
-					note.setUpdateCount(CommonUtil.nullCheck(noteDto.getUpdateCount()) + 1);
-					note.setUpdateUser(batchDto.getUpdateUser());
-					note.setUpdateDatetime(new Date());
-				}
-				noteDao.saveOrUpdateNote(note);
-
-			}else if(!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getNotes()))){
-				Note note = new Note();
-				note.setDeleted(0);
-				note.setNote(batchDto.getNotes());
-				note.setParentTable("BAT");
-				note.setUpdateCount(0);
-				note.setUpdateUser(batchDto.getUpdateUser());
-				note.setUpdateDatetime(new Date());
-				note.setParentKey(batchDto.getBatchId());
-				note.setIsShowOnInvoice(0);
-				noteDao.saveOrUpdateNote(note);
-			}
-
-			List<ImportErrorsDto> warnings = commonDao.getImportErrorsList(batchDto.getBatchId(), "BATCH", "W");
-
-			if (warnings != null && !warnings.isEmpty()) {
-				ImportErrorsDto warning = warnings.get(0);
-				ImportErrors importErrors = new ImportErrors();
-				BeanUtils.copyProperties(warning, importErrors);
-
-				if(!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getWarnings()))){
-					importErrors.setMsg(batchDto.getWarnings());
-					importErrors.setUpdateCount(CommonUtil.nullCheck(warning.getUpdateCount()) + 1);
-					importErrors.setUpdatedBy(batchDto.getUpdateUser());
-					importErrors.setUpdatedOn(new Date());
-				}else{
-					importErrors.setIsDeleted(1);
-					importErrors.setUpdateCount(CommonUtil.nullCheck(warning.getUpdateCount()) + 1);
-					importErrors.setUpdatedBy(batchDto.getUpdateUser());
-					importErrors.setUpdatedOn(new Date());
-				}
-				commonDao.saveOrUpdateImportErrors(importErrors);
-
-			}else if (!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getWarnings()))) {
-				ImportErrors importErrors = new ImportErrors();
-
-				importErrors.setSourceId(batchDto.getBatchId());
-				importErrors.setSourceType("BATCH");
-				importErrors.setFileInputId(fileInputId);
-				importErrors.setCategory("BAT");
-				importErrors.setSeverity("W");
-				importErrors.setMsg(batchDto.getWarnings());
-				importErrors.setIsResolved(0);
-				importErrors.setIsDeleted(0);
-				importErrors.setCreatedOn(new Date());
-				importErrors.setCreatedBy(batchDto.getUpdateUser());
-				importErrors.setUpdateCount(0);
-
-				commonDao.saveOrUpdateImportErrors(importErrors);
-			}
-
-			List<ImportErrorsDto> errors = commonDao.getImportErrorsList(batchDto.getBatchId(), "BATCH", "E");
-
-			if (errors != null && !errors.isEmpty()) {
-				ImportErrorsDto error = errors.get(0);
-				ImportErrors importErrors = new ImportErrors();
-				BeanUtils.copyProperties(error, importErrors);
-
-				if(!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getErrorMessage()))){
-					importErrors.setMsg(batchDto.getErrorMessage());
-					importErrors.setUpdateCount(CommonUtil.nullCheck(error.getUpdateCount()) + 1);
-					importErrors.setUpdatedBy(batchDto.getUpdateUser());
-					importErrors.setUpdatedOn(new Date());
-				}else{
-					importErrors.setIsDeleted(1);
-					importErrors.setUpdateCount(CommonUtil.nullCheck(error.getUpdateCount()) + 1);
-					importErrors.setUpdatedBy(batchDto.getUpdateUser());
-					importErrors.setUpdatedOn(new Date());
-				}
-				commonDao.saveOrUpdateImportErrors(importErrors);
-			}else if (!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getErrorMessage()))) {
-				ImportErrors importErrors = new ImportErrors();
-
-				importErrors.setSourceId(batchDto.getBatchId());
-				importErrors.setSourceType("BATCH");
-				importErrors.setFileInputId(fileInputId);
-				importErrors.setCategory("BAT");
-				importErrors.setSeverity("E");
-				importErrors.setMsg(batchDto.getErrorMessage());
-				importErrors.setIsResolved(0);
-				importErrors.setIsDeleted(0);
-				importErrors.setCreatedOn(new Date());
-				importErrors.setCreatedBy(batchDto.getUpdateUser());
-				importErrors.setUpdateCount(0);
-
-				commonDao.saveOrUpdateImportErrors(importErrors);
-			}
-		}catch (Exception ex){
-			commonDao.saveAPILog("saveFileErrorsAndWarnings", "Exception",
-					"Error in saving file input errors and warnings for batch "+batchDto.getBatchId(),batchDto.getUpdateUser()+"");
-		}
 	}
 
 	@Override
