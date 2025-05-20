@@ -497,7 +497,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		if (Objects.equals(ig.getIsFinalized(), igIsfinalizedBeforeChanged)) {
 			invoiceGroupService.sendEventOnInvoiceGroupStatusChange(invoiceGroupId, status);
 		} else {
-			invoiceGroupService.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
+			invoiceGroupService.sendEventOnInvoiceGroupChange(invoiceGroupId);
 		}
 		}catch(Exception e){
 		commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());

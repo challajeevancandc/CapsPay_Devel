@@ -28,11 +28,11 @@ public class InvoiceGroupService {
     public void sendEventOnInvoiceGroupStatusChange(Long invoiceGroupId, String status) {
         boolean isValidStatus = Arrays.stream(BatchStatus.values()).anyMatch(batchStatus -> batchStatus.getStatus().equalsIgnoreCase(status));
         if (isValidStatus) {
-            this.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
+            this.sendEventOnInvoiceGroupChange(invoiceGroupId);
         }
     }
 
-    public void sendEventOnInvoiceGroupStatusChange(Long invoiceGroupId) {
+    public void sendEventOnInvoiceGroupChange(Long invoiceGroupId) {
         try {
             List<Long> batchIdsByInvoiceGroupId = batchDao.getBatchIdsByInvoiceGroupId(invoiceGroupId);
             if (CollectionUtils.isNotEmpty(batchIdsByInvoiceGroupId)) {

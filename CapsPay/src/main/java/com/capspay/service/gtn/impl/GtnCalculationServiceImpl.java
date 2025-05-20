@@ -1305,7 +1305,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 		commonDao.saveAPILog(methodName, "CHECKPRINT", "setChecksPrinted"+invoiceGroupId, null);
 		try {
 			int printed = gtnCalculationDao.setChecksPrinted(invoiceGroupId);
-			invoiceGroupService.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
+			invoiceGroupService.sendEventOnInvoiceGroupChange(invoiceGroupId);
 			return printed;
 		}catch(Exception e) {
 			  commonDao.saveAPILog(methodName, "CHECKPRINT", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
@@ -1318,7 +1318,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	public int setAutoChecksPrinted(final Long invoiceGroupId) {
 		logger.info("GtnCalculationServiceImpl -> setChecksPrinted");
 		int autoChecksPrinted = gtnCalculationDao.setAutoChecksPrinted(invoiceGroupId);
-		invoiceGroupService.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
+		invoiceGroupService.sendEventOnInvoiceGroupChange(invoiceGroupId);
 		return autoChecksPrinted;
 	}
 	
@@ -1326,7 +1326,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	public int updatetFlagsForSkipAutoChecksPrint(final Long invoiceGroupId) {
 		logger.info("GtnCalculationServiceImpl -> updatetFlagsForSkipAutoChecksPrint");
 		int skipAutoChecksPrint = gtnCalculationDao.updatetFlagsForSkipAutoChecksPrint(invoiceGroupId);
-		invoiceGroupService.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
+		invoiceGroupService.sendEventOnInvoiceGroupChange(invoiceGroupId);
 		return skipAutoChecksPrint;
 	}
 	
@@ -1444,7 +1444,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public int setIsReadyToPrint(Long invoiceGroupId, Integer bankId) {
 		int readyToPrint = gtnCalculationDao.setIsReadyToPrint(invoiceGroupId, bankId);
-		invoiceGroupService.sendEventOnInvoiceGroupStatusChange(invoiceGroupId);
+		invoiceGroupService.sendEventOnInvoiceGroupChange(invoiceGroupId);
 		return readyToPrint;
 	}
 	
