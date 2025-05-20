@@ -378,14 +378,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 							batchDto.setArrivalMethodId(arrivalMethodId);
 						}
 					}
-				} else {
-					List<PayrollSourceDto> payrollSourceDtoList = this.getPayrollSourceComboList();
-					if (payrollSourceDtoList != null && !payrollSourceDtoList.isEmpty()) {
-						Integer payrollSourceId = payrollSourceDtoList.stream()
-								.filter(payrollSourceDto -> payrollSourceDto.getPayrollSource().equalsIgnoreCase("CAPS"))
-								.map(PayrollSourceDto::getPayrollSourceId).findFirst().orElse(null);
-						batchDto.setPayrollSourceId(payrollSourceId);
-					}
 				}
 
 				BeanUtils.copyProperties(batchDto, batch);
