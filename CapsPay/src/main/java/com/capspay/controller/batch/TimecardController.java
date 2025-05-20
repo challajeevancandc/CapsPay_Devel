@@ -385,8 +385,6 @@ public class TimecardController extends ErrorHandlingController {
 				final String batchStatus = crewTimecardDtoList.get(0).getBatchStatus();
 				// Update batch status to block multiple batch compute.
 				timecardService.updateBatchStatus(batchId, userId, "Running");
-				BatchEventDto batchEventDto = new BatchEventDto(batchId);
-				batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 				Long timecardHeaderId = null;
 				for (final CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
 					timecardHeaderId = crewTimecardDto.getTimecardHeaderId();
@@ -598,7 +596,7 @@ public class TimecardController extends ErrorHandlingController {
 					}
 				}
 				timecardService.updateBatchStatus(batchId, userId, batchStatus);
-				batchEventDto = new BatchEventDto(batchId);
+				BatchEventDto batchEventDto = new BatchEventDto(batchId);
 				batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 			}
 		} catch (final Exception e) {
