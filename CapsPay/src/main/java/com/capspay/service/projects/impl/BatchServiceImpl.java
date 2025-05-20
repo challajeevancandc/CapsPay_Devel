@@ -637,6 +637,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		List<ArrivalMethodDto> arrivalMethodDtoList = this.getArrivalMethodComboList();
 		String sow = null;
 		Map<String, Object> projectDetails = new HashMap<String, Object>();
+		List<Map<String, Object>> officeList = new ArrayList<>();
+		DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
 		batchDto.setMessage(null);
 		if ("CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
@@ -645,6 +647,13 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			batchDto.setPayrollSource("FPS");
 			batchDto.setArrivalMethod("FPS");
 		} else {
+			String currentDate = LocalDate.now().format(dateFormatter);
+			if(EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFirstEarnedDate()))){
+				batchDto.setFirstEarnedDate(currentDate);
+			}
+			if(EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getLastEarnedDate()))){
+				batchDto.setLastEarnedDate(currentDate);
+			}
 			projectDetails = projectDao.checkProjectId(batchDto.getProjectId());
 			if (projectDetails != null) {
 				sow = (String) projectDetails.get("timecardSow");
@@ -691,6 +700,18 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 		details = detailsList.get(0);
 
+		officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId() , batchDto.getEmail());
+
+		if(officeList != null && !officeList.isEmpty()) {
+			Integer userId = officeList.get(0).get("userId") != null ? Integer.parseInt(officeList.get(0).get("userId").toString()) : 0;
+			if(batchDto.getUpdateUser() == null || batchDto.getUpdateUser() == 0) {
+				batchDto.setUpdateUser(userId);
+			}
+		}else{
+			batchDto.setIsErrored(1);
+			batchDto.setErrorMessage("No active coordinator found");
+			return batchDto;
+		}
 
 		Integer isClientActive = CommonUtil.nullCheck(this.getClientActiveStatus(batchDto.getProjectId(), details.getClientId()));
 		if (isClientActive == null || isClientActive == 0) {
@@ -807,7 +828,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchDto.setOfficeId(details.getOfficeId());
 				batchDto.setOfficeInvoiceId(details.getOfficeId());
 			} else {
-				List<Map<String, Object>> officeList = this.getOfficeId(batchDto.getClientId(), batchDto.getEmail());
 				if (officeList != null && !officeList.isEmpty()) {
 					batchDto.setOfficeId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
 					batchDto.setOfficeInvoiceId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
@@ -881,11 +901,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 
 		if (CommonUtil.nullCheck(batchDto.getProjectId()) == 0
-				|| CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0
-				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))) {
+				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))
+				|| (CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0 && !SourceUtil.getSourceByValue(13).equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getSource())))){
 			return CommonUtil.invalidParams.getMessage();
 		}
-		isExternalUser = CommonUtil.nullCheck(userService.isExternalUser(batchDto.getUpdateUser(), batchDto.getClientId(), batchDto.getProjectId()));
+
+		if(CommonUtil.nullCheck(batchDto.getUpdateUser()) != 0){
+			isExternalUser = CommonUtil.nullCheck(userService.isExternalUser(batchDto.getUpdateUser(), batchDto.getClientId(), batchDto.getProjectId()));
+		}
 
 		projectDetails = projectDao.checkProjectId(batchDto.getProjectId());
 		if (projectDetails != null) {
@@ -931,15 +954,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 
 		} else {
-
-			if (isExternalUser == 1) {
+			if (CommonUtil.nullCheck(batchDto.getUpdateUser()) != 0 && isExternalUser == 1) {
 				return "Invalid User";
-			}
-			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFirstEarnedDate())) || CommonUtil.nullCheck(batchDto.getFirstEarnedDate()).length() > 10) {
-				return "Invalid First Earned Date.";
-			}
-			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getLastEarnedDate())) || CommonUtil.nullCheck(batchDto.getLastEarnedDate()).length() > 10) {
-				return "Invalid Earned Date.";
 			}
 			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFileName()))) {
 				return "Invalid File Name.";
@@ -1439,7 +1455,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		List<Map<String, Object>> filterList = new ArrayList<>();
 		officeIdList = batchDao.getOfficeId(clientId, email);
 		if(officeIdList != null && !officeIdList.isEmpty()) {
-			filterList = officeIdList.stream().filter(map -> map.get("email") != null &&  map.get("email").toString().equalsIgnoreCase(email)).collect(Collectors.toList());
+			filterList = officeIdList.stream().filter(map -> map.get("email") != null &&  map.get("email").toString().equalsIgnoreCase(CommonUtil.nullCheck(email))).collect(Collectors.toList());
 			if(filterList != null && !filterList.isEmpty()) {
 				return filterList;
 			} else {
