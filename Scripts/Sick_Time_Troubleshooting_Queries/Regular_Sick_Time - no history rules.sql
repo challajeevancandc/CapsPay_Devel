@@ -1824,7 +1824,7 @@ SELECT
         sr.Rule_Name,
         em.First_Name,
         em.Last_Name,
-        RIGHT(em.SSN, 4)                                                       AS last4ssn,
+        RIGHT(em.SSN, 4)                                                                                    AS last4ssn,
         sr.State,
         sr.City,
         t.paidYear,
@@ -1833,18 +1833,18 @@ SELECT
         sp.Client_Id,
         sp.Eor_Employee_Id,
         sp.rule_id,
-        CONVERT(DECIMAL(18, 6),t.totalWorkedHours) AS 'Current Year Worked Hours(Revised)',
-        CONVERT(DECIMAL(18, 6),sp.Total_Worked_Hours) AS 'Current Year Worked Hours',
-		CONVERT(DECIMAL(18, 6),t.totalWorkedHours) - CONVERT(DECIMAL(18, 6),sp.Total_Worked_Hours) AS 'diff worked hours',
-        CONVERT(DECIMAL(18, 6),t.totalAccruedHours) AS 'Current Year Hours Accrued(Revised)',
-        CONVERT(DECIMAL(18, 6),sp.Total_Sick_Time_Availble) AS 'Current Year Hours Accrued' ,
-		 CONVERT(DECIMAL(18, 6),t.totalAccruedHours) - CONVERT(DECIMAL(18, 6),sp.Total_Sick_Time_Availble) AS  'diff accrued hours',
-        CONVERT(DECIMAL(18, 6),t.totalSickTakenHours) AS 'Current Year Total SickTime Taken(Revised)',
-        CONVERT(DECIMAL(18, 6),sp.Total_Sick_Time_Taken) AS 'Current Year Total SickTime Taken',
-		CONVERT(DECIMAL(18, 6),t.totalSickTakenHours)  - CONVERT(DECIMAL(18, 6),sp.Total_Sick_Time_Taken) AS 'diff taken hours',
-        CONVERT(DECIMAL(18, 6),t.PYC) AS 'Prior Year Carryover(Revised)',
-        CONVERT(DECIMAL(18, 6),sp.prev_year_sick_time_available) AS 'Prior Year Carryover',
-		 CONVERT(DECIMAL(18, 6),t.PYC) -  CONVERT(DECIMAL(18, 6),sp.prev_year_sick_time_available)  AS 'diff PYC',
+        CONVERT(DECIMAL(18, 6), t.totalWorkedHours)                                                         AS 'Current Year Worked Hours(Revised)',
+        CONVERT(DECIMAL(18, 6), sp.Total_Worked_Hours)                                                      AS 'Current Year Worked Hours',
+        CONVERT(DECIMAL(18, 6), t.totalWorkedHours) - CONVERT(DECIMAL(18, 6), sp.Total_Worked_Hours)        AS 'diff worked hours',
+        CONVERT(DECIMAL(18, 6), t.totalAccruedHours)                                                        AS 'Current Year Hours Accrued(Revised)',
+        CONVERT(DECIMAL(18, 6), sp.Total_Sick_Time_Availble)                                                AS 'Current Year Hours Accrued',
+        CONVERT(DECIMAL(18, 6), t.totalAccruedHours) - CONVERT(DECIMAL(18, 6), sp.Total_Sick_Time_Availble) AS 'diff accrued hours',
+        CONVERT(DECIMAL(18, 6), t.totalSickTakenHours)                                                      AS 'Current Year Total SickTime Taken(Revised)',
+        CONVERT(DECIMAL(18, 6), sp.Total_Sick_Time_Taken)                                                   AS 'Current Year Total SickTime Taken',
+        CONVERT(DECIMAL(18, 6), t.totalSickTakenHours) - CONVERT(DECIMAL(18, 6), sp.Total_Sick_Time_Taken)  AS 'diff taken hours',
+        CONVERT(DECIMAL(18, 6), t.PYC)                                                                      AS 'Prior Year Carryover(Revised)',
+        CONVERT(DECIMAL(18, 6), sp.prev_year_sick_time_available)                                           AS 'Prior Year Carryover',
+        CONVERT(DECIMAL(18, 6), t.PYC) - CONVERT(DECIMAL(18, 6), sp.prev_year_sick_time_available)          AS 'diff PYC',
         --sr.Max_Accrual_Per_Year,
         --sr.Balance_Carry_Over_Cap,
         --sr.Is_Balance_Carry_Over,
@@ -1853,22 +1853,22 @@ SELECT
         + ' UPDATE sp SET sp.prev_year_sick_time_available=' + CONVERT(VARCHAR(100), t.PYC)
         + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
         + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
-        + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS pychoursdiff,
+        + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO'                              AS pychoursdiff,
         '--"Total Worked Hours: "' + CONVERT(VARCHAR(100), sp.Total_Worked_Hours) + CHAR(10)
         + ' UPDATE sp SET sp.Total_Worked_Hours=' + CONVERT(VARCHAR(100), t.totalWorkedHours)
         + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
         + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
-        + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS workedhoursdiff,
+        + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO'                              AS workedhoursdiff,
         '--"Total Accrued Hours: "' + CONVERT(VARCHAR(100), sp.Total_Sick_Time_Availble) + CHAR(10)
         + ' UPDATE sp SET sp.Total_Sick_Time_Availble=' + CONVERT(VARCHAR(100), t.totalAccruedHours)
         + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
         + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
-        + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS AccruedHoursDiff,
+        + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO'                              AS AccruedHoursDiff,
         '--"Total Taken Hours: "' + CONVERT(VARCHAR(100), sp.Total_Sick_Time_Taken) + CHAR(10)
         + ' UPDATE sp SET sp.Total_Sick_Time_Taken=' + CONVERT(VARCHAR(100), t.totalSickTakenHours)
         + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
         + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
-        + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS takenhoursdiff
+        + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO'                              AS takenhoursdiff
 FROM
         #tempsickhours_C                         t
     JOIN
