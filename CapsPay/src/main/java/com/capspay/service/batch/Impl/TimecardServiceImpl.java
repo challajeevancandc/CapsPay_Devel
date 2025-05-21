@@ -1582,13 +1582,13 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					timecardDetails.setTimecardHeaderId(detail.get("timecardHeaderId") == null ? null : Long.parseLong(detail.get("timecardHeaderId").toString()));
 					timecardDetails.setGridDate(detail.get("gridDate") == null ? null : detail.get("gridDate").toString());
 					timecardDetails.setIsHalfDay(detail.get("isHalfDay") == null ? 0 : Boolean.valueOf(detail.get("isHalfDay").toString()) == true ? 1 : 0);
-					timecardDetails.setTimeIn(timeIn == null || timeIn.equals(BigDecimal.ZERO.setScale(2)+"")? null : new BigDecimal(timeIn));
+					timecardDetails.setTimeIn(timeIn == null ? null : new BigDecimal(timeIn));
 					timecardDetails.setIsNdb(detail.get("isNdb") == null ? 0 : Boolean.valueOf(detail.get("isNdb").toString()) == true ? 1 : 0);
-					timecardDetails.setMeal1TimeIn(meal1TimeIn == null || meal1TimeIn.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(meal1TimeIn));
-					timecardDetails.setMeal1TimeOut(meal1TimeOut == null || meal1TimeOut.equals(BigDecimal.ZERO.setScale(2)+"")? null : new BigDecimal(meal1TimeOut));
-					timecardDetails.setMeal2TimeIn(meal2TimeIn == null || meal2TimeIn.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(meal2TimeIn));
-					timecardDetails.setMeal2TimeOut(meal2TimeOut == null || meal2TimeOut.equals(BigDecimal.ZERO.setScale(2)+"")? null : new BigDecimal(meal2TimeOut));
-					timecardDetails.setTimeOut(timeOut == null || timeOut.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(timeOut));
+					timecardDetails.setMeal1TimeIn(meal1TimeIn == null ? null : new BigDecimal(meal1TimeIn));
+					timecardDetails.setMeal1TimeOut(meal1TimeOut == null ? null : new BigDecimal(meal1TimeOut));
+					timecardDetails.setMeal2TimeIn(meal2TimeIn == null ? null : new BigDecimal(meal2TimeIn));
+					timecardDetails.setMeal2TimeOut(meal2TimeOut == null ? null : new BigDecimal(meal2TimeOut));
+					timecardDetails.setTimeOut(timeOut == null ? null : new BigDecimal(timeOut));
 					timecardDetails.setTk1Value(detail.get("tk1Value") == null ? null : detail.get("tk1Value").toString());
 					timecardDetails.setTk2Value(detail.get("tk2Value") == null ? null : detail.get("tk2Value").toString());
 					timecardDetails.setTk3Value(detail.get("tk3Value") == null ? null : detail.get("tk3Value").toString());
@@ -1603,23 +1603,23 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					timecardDetails.setProjectLocationName(detail.get("dayProjectLocationName") == null ? null : detail.get("dayProjectLocationName").toString());
 					timecardDetails.setWorkStatus(detail.get("workStatus") == null ? null : detail.get("workStatus").toString());
 					timecardDetails.setWorkZone(detail.get("workZone") == null ? null : detail.get("workZone").toString());
-					timecardDetails.setUnPaidTravelHoursFrom(unPaidTravelHoursFrom == null || unPaidTravelHoursFrom.equals(BigDecimal.ZERO.setScale(2)+"")? null : new BigDecimal(unPaidTravelHoursFrom));
-					timecardDetails.setUnPaidTravelHoursTo(unPaidTravelHoursTo == null || unPaidTravelHoursTo.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(unPaidTravelHoursTo));
+					timecardDetails.setUnPaidTravelHoursFrom(unPaidTravelHoursFrom == null ? null : new BigDecimal(unPaidTravelHoursFrom));
+					timecardDetails.setUnPaidTravelHoursTo(unPaidTravelHoursTo == null  ? null : new BigDecimal(unPaidTravelHoursTo));
 					timecardDetails.setIsApplyGracePeriod1(detail.get("isApplyGracePeriod1") == null ? 0 : Boolean.valueOf(detail.get("isApplyGracePeriod1").toString()) == true ? 1 : 0);
 					timecardDetails.setIsApplyWrapPeriod(detail.get("isApplyWrapPeriod") == null ? 0 : Boolean.valueOf(detail.get("isApplyWrapPeriod").toString()) == true ? 1 : 0);
 					timecardDetails.setIsApplyGracePeriod2(detail.get("isApplyGracePeriod2") == null ? 0 : Boolean.valueOf(detail.get("isApplyGracePeriod2").toString()) == true ? 1 : 0);
 					timecardDetails.setIsWalkingMeal1(detail.get("isWalkingMeal1") == null ? 0 : Boolean.valueOf(detail.get("isWalkingMeal1").toString()) == true ? 1 : 0);
-					timecardDetails.setTravelHours(travelHours == null || travelHours.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(travelHours));
-					timecardDetails.setNdbIn(ndbIn == null || ndbIn.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(ndbIn));
-					timecardDetails.setNdbOut(ndbOut == null || ndbOut.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(ndbOut));
+					timecardDetails.setTravelHours(travelHours == null ? null : new BigDecimal(travelHours));
+					timecardDetails.setNdbIn(ndbIn == null ? null : new BigDecimal(ndbIn));
+					timecardDetails.setNdbOut(ndbOut == null ? null : new BigDecimal(ndbOut));
 					timecardDetails.setIsWalkingMeal2(detail.get("isWalkingMeal2") == null ? 0 : Boolean.valueOf(detail.get("isWalkingMeal2").toString()) == true ? 1 : 0);
 					timecardDetails.setIsHoliday(detail.get("isHoliday") == null ? 0 : Boolean.parseBoolean(detail.get("isHoliday").toString())  ? 1 : 0);
 					occDay.setOccDesc(detail.get("dayOccDesc") == null ? null : detail.get("dayOccDesc").toString());
 					occDay.setOccCode(detail.get("dayOccCode") == null ? null : detail.get("dayOccCode").toString());
 					timecardDetails.setOccupation(occDay);
 
-					dealDay.setGuaranteeHours(dayGuaranteeHours == null || dayGuaranteeHours.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(dayGuaranteeHours));
-					dealDay.setNegotiationRate(negotiationRate1 == null || negotiationRate1.equals(BigDecimal.ZERO.setScale(2)+"") ? null :  new BigDecimal(negotiationRate1));
+					dealDay.setGuaranteeHours(dayGuaranteeHours == null ? null : new BigDecimal(dayGuaranteeHours));
+					dealDay.setNegotiationRate(negotiationRate1 == null ? null :  new BigDecimal(negotiationRate1));
 					timecardDetails.setDealMemo(dealDay);
 					timecardDetails.setOnProd(detail.get("isOnProd") == null ? 0 : Boolean.parseBoolean(detail.get("isOnProd").toString()) ? 1 : 0);
 
@@ -1656,9 +1656,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 						reimbursement.setExpenseItemId(expense.get("expenseItemId") == null ? null: expense.get("expenseItemId").toString());
 						reimbursement.setExpenseName(expense.get("expenseName") == null ? null : expense.get("expenseName").toString());
 						reimbursement.setExpenseDefId(expense.get("expenseDefId") == null ? null :Integer.parseInt(expense.get("expenseDefId").toString()));
-						reimbursement.setExpenseQuantity(expenseQuantity == null || expenseQuantity.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseQuantity));
-						reimbursement.setExpenseRate(expenseRate == null || expenseRate.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseRate));
-						reimbursement.setExpenseTotal(expenseTotal == null || expenseTotal.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseTotal));
+						reimbursement.setExpenseQuantity(expenseQuantity == null? null : new BigDecimal(expenseQuantity));
+						reimbursement.setExpenseRate(expenseRate == null ? null : new BigDecimal(expenseRate));
+						reimbursement.setExpenseTotal(expenseTotal == null ? null : new BigDecimal(expenseTotal));
 						reimbursement.setExpenseTK1(expense.get("expenseTK1") == null || String.valueOf(expense.get("expenseTK1")).isEmpty() ? null : expense.get("expenseTK1").toString());
 						reimbursement.setProjectLocationId(expense.get("projectLocationId") == null ? null :Integer.parseInt(expense.get("projectLocationId").toString()));
 						reimbursement.setProjectLocationName(expense.get("projectLocationName") == null ? null : expense.get("projectLocationName").toString());
@@ -1672,7 +1672,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 									// Convert CLOB to List<String>
 									rentalDays = convertClobToList(rentalClob);
 								} catch (SQLException e) {
-									logger.error("Error converting CLOB to List<String>: " + e.getMessage());
+									commonDao.saveAPILog("getTimecardDetailsByBatchId", "Error in getTimecardDetailsByBatchId",ExceptionUtils.getStackTrace(e), null);
 								}
 							} else {
 								// Convert rental to string
@@ -1706,12 +1706,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				try {
 					results.set(mapper.writeValueAsString(result));
 				} catch (Exception e) {
-
-				logger.error("Exception in Class : " + ExceptionUtils.getStackTrace(e));
+					commonDao.saveAPILog("getTimecardDetailsByBatchId", "Error in getTimecardDetailsByBatchId",ExceptionUtils.getStackTrace(e), null);
 				}
 			});
 		} catch (Exception e) {
-			logger.error("Exception in Class : " + ExceptionUtils.getStackTrace(e));
+			commonDao.saveAPILog("getTimecardDetailsByBatchId", "Error in getTimecardDetailsByBatchId",ExceptionUtils.getStackTrace(e), null);
 		}
 		return results.get() == null ? "" : results.get();
 	}
