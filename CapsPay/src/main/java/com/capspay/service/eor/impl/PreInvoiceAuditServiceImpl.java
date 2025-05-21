@@ -19,11 +19,16 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
+import com.capspay.dao.projects.BatchDao;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.timecard.FringeService;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -139,7 +144,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	FringeService fringeService;
 
 	@Autowired
-	InvoiceGroupService invoiceGroupService;
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
+
+	@Autowired
+	BatchDao batchDao;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -178,9 +186,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 			}
 			if (isLocked == 0) {
+				List<Long> batchesBeforeUnconsolidateProcess = batchDao.getBatchIdsByInvoiceGroupId(invoiceGroupId);
 				isFinalized = this.preInvoiceAuditDao.unConsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode);
-				invoiceGroupService.sendEventOnInvoiceGroupChange(invoiceGroupId);
 				if (isFinalized >= 1) {
+					CollectionUtils.emptyIfNull(batchesBeforeUnconsolidateProcess)
+							.forEach(batchId -> batchEventProducerFPSProxy
+									.sendEvent(new BatchEventDto(batchId), ActionType.UPDATE)
+							);
 					commonDao.saveAPILog("unconsolidateInvoiceGroup", "Unconsolidate batch", "Unconsolidation succuesssful, InvoiceGroudId " + invoiceGroupId, updateUser.toString());
 				} else {
 					commonDao.saveAPILog("unconsolidateInvoiceGroup", "Unconsolidate batch", "Couldn't unconsoloidate batch, InvoiceGroudId " + invoiceGroupId, updateUser.toString());
