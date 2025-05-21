@@ -1384,7 +1384,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var processingOfficeCmb = me.lookupReference('processingOfficeCmb');
 		var txtArrivalDate = me.lookupReference('txtArrivalDate');
 		var payrollSourceCmb = me.lookupReference('payrollSourceCmb');
-		var arrivaMethodCmb = me.lookupReference('arrivalMethodCmb');
 		var txtArrivalTime = me.lookupReference('txtArrivalTime');
 		var timestamp = new Date(new Date());
 		if (!Helper.isClientUser()) {
@@ -1455,11 +1454,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			if (Ext.isEmpty(payrollSourceCmb.getValue())) {
 				Helper.showMessage('Error', 'You must select a payroll source', null, Ext.MessageBox.ERROR);
 				payrollSourceCmb.focus();
-				return false;
-			}
-			if (Ext.isEmpty(arrivaMethodCmb.getValue())) {
-				Helper.showMessage('Error', 'You must select a arrival Method', null, Ext.MessageBox.ERROR);
-				arrivaMethodCmb.focus();
 				return false;
 			}
 		}
