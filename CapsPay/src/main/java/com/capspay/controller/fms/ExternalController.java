@@ -1602,8 +1602,11 @@ public class ExternalController extends ErrorHandlingController {
                             if (currentBatchStatus.equalsIgnoreCase("In Progress-ING") && batchStatus.equalsIgnoreCase("Completed-ING")) {
                                 this.organizeDataForAutomationQueue(payrollInputData.getPayrollInputId(), packageTrackingId, batchId, userId);
                                 timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
+                                if (!CapsPayOneSource.equalsIgnoreCase(source)) {
+                                    BatchEventDto batchEventDto = new BatchEventDto(batchId);
+                                    batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
+                                }
                                 automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.valueOf(userId));
-
                                 Map<String, Object> clientIdDetails = projectDao.getProjectDetailsByBatchId(batchId);
                                 if (clientIdDetails != null && clientIdDetails.size() > 0) {
                                     clientId = (Integer) clientIdDetails.get("clientId");
@@ -1630,6 +1633,10 @@ public class ExternalController extends ErrorHandlingController {
                             } else if(currentBatchStatus.equalsIgnoreCase("Submitted-ING") && batchStatus.equalsIgnoreCase("In Progress-ING")) {
                                 commonDao.saveAPILog(methodName, "Updating Batch Status", "Entering into 'updateBatchStatus' method: " + batchId, userId);
                                 timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
+                                if (!CapsPayOneSource.equalsIgnoreCase(source)) {
+                                    BatchEventDto batchEventDto = new BatchEventDto(batchId);
+                                    batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
+                                }
                                 automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.parseInt(userId.trim()));
                                 rtnStatus = ApplicationConstants.BatchING_Success_Status;
                             } else {
@@ -1644,12 +1651,6 @@ public class ExternalController extends ErrorHandlingController {
                         commonDao.saveAPILog(methodName, "Updating Batch Status : " + batchId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
                         // logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
                         throw e;
-                    }
-                    if (!CapsPayOneSource.equalsIgnoreCase(source)) {
-                        if (!rtnStatus.equals("") && rtnStatus.equalsIgnoreCase(ApplicationConstants.BatchING_Success_Status)) {
-                            BatchEventDto batchEventDto = new BatchEventDto(batchId);
-                            batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
-                        }
                     }
                 } else if (!CommonUtil.nullCheck(packageTrackingId).isEmpty()) {
                     this.organizeDataForAutomationQueue(payrollInputData.getPayrollInputId(), packageTrackingId, batchId, userId);
@@ -3185,12 +3186,18 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setIsProcessed(0);
         }
         payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
+        boolean hasOneIsSuccess = false;
         if (!CapsPayOneSource.equalsIgnoreCase(source)) {
             for (Map<String, Object> response : responses) {
                 if (response.get("isSuccess").equals(1)) {
+                    hasOneIsSuccess = true;
                     TimecardEventDto timecardEventDto = new TimecardEventDto((Long) response.get("timecardHeaderId"));
                     timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.CREATE);
                 }
+            }
+            if (hasOneIsSuccess) {
+                BatchEventDto batchEventDto = new BatchEventDto(timecardCreationDto.getBatchId());
+                batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
             }
         }
         return responses;
@@ -3238,13 +3245,18 @@ public class ExternalController extends ErrorHandlingController {
 
         }
         payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
-
+        boolean hasOneIsSuccess = false;
         if (!CapsPayOneSource.equalsIgnoreCase(source)) {
             for(Map<String, Object> response: responses) {
                 if (response.get("isSuccess").equals(1)) {
+                    hasOneIsSuccess = true;
                     TimecardEventDto timecardEventDto = new TimecardEventDto((Long) response.get("timecardHeaderId"));
                     timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
                 }
+            }
+            if (hasOneIsSuccess) {
+                BatchEventDto batchEventDto = new BatchEventDto(timecardCreationDto.getBatchId());
+                batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
             }
         }
         return responses;

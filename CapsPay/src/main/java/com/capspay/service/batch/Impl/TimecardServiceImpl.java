@@ -1,63 +1,74 @@
 package com.capspay.service.batch.Impl;
 
-import static com.capspay.controller.ErrorHandlingController.encodeClass;
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.ApplicationConstants.PERCENT;
-import static com.capspay.utils.ApplicationConstants.STR_COMMA;
-import static com.capspay.utils.ApplicationConstants.Valid_Name_Pattern;
-import static com.capspay.utils.ApplicationConstants.Filename_Empty;
-import static com.capspay.utils.ApplicationConstants.Validated_Filename_Empty;
-import static com.capspay.utils.HtgConstants.HOMESTATE;
-import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
-import static com.capspay.utils.HtgConstants.HTG;
-
-import java.io.File;
-import java.lang.reflect.InvocationTargetException;
-import java.math.BigDecimal;
-import java.net.URLEncoder;
-import java.sql.Clob;
-import java.sql.SQLException;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.Kafka.service.TimecardEventProducerFPSProxy;
+import com.capspay.controller.common.CommonController;
+import com.capspay.controller.timecard.HourTimecardController;
+import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ClientEmployeeDao;
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
-import com.capspay.dao.security.RedisDAO;
+import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dao.eor.TimecardMessageDao;
+import com.capspay.dao.projects.BatchDao;
+import com.capspay.dao.projects.ProjectEmployeeDao;
+import com.capspay.dao.projects.ProjectLocationDao;
+import com.capspay.dao.reports.SubmitReportDao;
+import com.capspay.dao.setup.ContractUnionDao;
 import com.capspay.dao.system.WorkStatusDao;
 import com.capspay.dao.system.WorkZoneDao;
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.FringeDao;
+import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.batch.*;
-import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.client.ClientEmployeeDto;
+import com.capspay.dto.client.IpcpResponseDto;
+import com.capspay.dto.combo.BatchComboDto;
+import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.combo.SagTypeDto;
+import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
-import com.capspay.dto.setup.UnionDto;
+import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
+import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.dto.eor.EorEmployeeSearchDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.projects.CoordinatorDataDto;
+import com.capspay.dto.projects.ETCProjectAdminDataDto;
+import com.capspay.dto.projects.ProjectEmployeeDto;
+import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.reports.SubmitReportAuditDto;
+import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.system.WorkZoneDto;
-import com.capspay.service.timecard.FringeService;
-import com.capspay.service.timecard.HourTimecardService;
-import com.capspay.service.timecard.HtgDeductionService;
-import com.capspay.service.timecard.TimecardIoService;
-import com.capspay.controller.timecard.HourTimecardController;
-import com.capspay.dao.projects.PayrollInputDao;
-import com.capspay.dao.setup.ContractUnionDao;
-import com.capspay.dto.combo.*;
-import com.capspay.dto.common.PayrollInputCrewTimecardDto;
-import com.capspay.controller.timecard.HourTimecardController;
-import com.capspay.dao.projects.PayrollInputDao;
-import com.capspay.dao.setup.ContractUnionDao;
-import com.capspay.dto.combo.*;
-import com.capspay.dto.common.PayrollInputCrewTimecardDto;
-import com.capspay.dto.projects.*;
-import com.capspay.dto.timecard.*;
-import com.capspay.model.setup.Contract;
+import com.capspay.dto.timecard.CrewTimecardDayDto;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.FileInputDto;
+import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
+import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.common.Note;
+import com.capspay.model.eor.TimecardMessage;
+import com.capspay.model.projects.Batch;
+import com.capspay.model.projects.ProjectEmployee;
+import com.capspay.model.projects.ProjectEmployeeOccupation;
+import com.capspay.model.timecard.TimecardHeader;
+import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.quartz.schedule.vo.FileReferenceVO;
+import com.capspay.quartz.schedule.vo.StudioPlusFileUploadDto;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.setup.ContractUnionScheduleService;
-import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.service.timecard.*;
+import com.capspay.upload.studioplus.StudioPlusOrganizationService;
+import com.capspay.utils.*;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.export.ooxml.JRDocxExporter;
+import net.sf.jasperreports.engine.util.JRLoader;
+import net.sf.jasperreports.export.SimpleExporterInput;
+import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
 import org.apache.commons.beanutils.BeanUtils;
-
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -74,70 +85,27 @@ import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.capspay.controller.common.CommonController;
-import com.capspay.dao.batch.TimecardDao;
-import com.capspay.dao.client.ClientEmployeeDao;
-import com.capspay.dao.common.CommonDao;
-import com.capspay.dao.common.NoteDao;
-import com.capspay.dao.eor.EorEmployeeDao;
-import com.capspay.dao.eor.TimecardMessageDao;
-import com.capspay.dao.projects.BatchDao;
-import com.capspay.dao.projects.ProjectEmployeeDao;
-import com.capspay.dao.projects.ProjectLocationDao;
-import com.capspay.dao.reports.SubmitReportDao;
-import com.capspay.dao.timecard.CrewTimecardDao;
-import com.capspay.dao.timecard.HourTimecardDao;
-import com.capspay.dto.client.ClientEmployeeDto;
-import com.capspay.dto.client.IpcpResponseDto;
-import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
-import com.capspay.dto.eor.EorEmployeeDataDto;
-import com.capspay.dto.eor.EorEmployeeSearchDto;
-import com.capspay.dto.eor.TimeCardMessageDto;
-import com.capspay.dto.reports.SubmitReportAuditDto;
-import com.capspay.dto.security.ClientUserEmailDto;
-import com.capspay.model.client.ClientEmployee;
-import com.capspay.model.common.Note;
-import com.capspay.model.eor.TimecardMessage;
-import com.capspay.model.projects.Batch;
-import com.capspay.model.projects.ProjectEmployee;
-import com.capspay.model.projects.ProjectEmployeeOccupation;
-import com.capspay.model.timecard.TimecardHeader;
-import com.capspay.quartz.schedule.vo.AuthResponse;
-import com.capspay.quartz.schedule.vo.FileReferenceVO;
-import com.capspay.quartz.schedule.vo.StudioPlusFileUploadDto;
-import com.capspay.service.batch.TimecardService;
-import com.capspay.service.timecard.AutomationTimecardService;
-import com.capspay.service.timecard.CrewTimecardService;
-import com.capspay.upload.studioplus.StudioPlusOrganizationService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.DateUtil;
-import com.capspay.utils.EmailService;
-import com.capspay.utils.FileStatusEnum;
-import com.capspay.utils.Filter;
-import com.capspay.utils.HttpClientUtil;
-import com.capspay.utils.JsonUtil;
-import com.capspay.utils.ReviewFileUploadUtilEnum;
-import com.capspay.utils.URLConstants;
-import com.capspay.utils.reports.ReportEvent;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperPrint;
-import net.sf.jasperreports.engine.export.ooxml.JRDocxExporter;
-import net.sf.jasperreports.engine.util.JRLoader;
-import net.sf.jasperreports.export.SimpleExporterInput;
-import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
+import java.io.File;
+import java.lang.reflect.InvocationTargetException;
+import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.sql.Clob;
+import java.sql.SQLException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import org.springframework.web.client.RestTemplate;
+
+import static com.capspay.utils.ApplicationConstants.*;
+import static com.capspay.utils.HtgConstants.HOMESTATE;
 
 @Service("timecardService")
 @Transactional
@@ -228,6 +196,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Autowired
 	TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
+
+	@Autowired
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 
 	@Autowired
 	WorkZoneDao workZoneDao;
@@ -507,11 +478,18 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		List<Long> timCardIdList = Arrays.stream(timecardHeaderIds.split(","))
 				.map(s -> Long.parseLong(s.replaceAll("'", "").trim()))
 				.collect(Collectors.toList());
+		Long timecardHeaderId = null;
 		if (!CapsPayOneSource.equalsIgnoreCase(source)) {
 			for (Long timeCard : timCardIdList) {
+				if(LongUtils.isNullOrZero(timecardHeaderId) && LongUtils.isPositive(timeCard)) {
+					timecardHeaderId = timeCard;
+				}
 				TimecardEventDto timecardEventDto = new TimecardEventDto(timeCard);
 				timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.DELETE);
 			}
+			TimecardHeader timecardHeaderById = timecardDao.getTimecardHeaderById(timecardHeaderId);
+			BatchEventDto batchEventDto = new BatchEventDto(timecardHeaderById.getBatchId());
+			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 		}
 		return timecardDto;
 	}
@@ -528,6 +506,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		try {
 			timecardDao.updateTchOccupation(occupationId, updateUser, timecardHeaderId);
 			timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(timecardHeaderId), ActionType.UPDATE);
+			TimecardHeader timecardHeaderById = timecardDao.getTimecardHeaderById(timecardHeaderId);
+			BatchEventDto batchEventDto = new BatchEventDto(timecardHeaderById.getBatchId());
+			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -801,13 +782,19 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public void changeLocation(String timecardHeaderIds, Integer targetLocationId, Integer targetProjectLocationId, String targetWorkState, Integer updateUser) throws Exception {
 		logger.info("TimecardServiceImpl -> changeLocation");
 		timecardDao.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, targetWorkState, updateUser);
+		Long firstTimecardHeaderId = null;
 		if(StringUtils.isNotEmpty(timecardHeaderIds)){
             for (String timecardHeaderId : timecardHeaderIds.split(",")) {
 				long headerId = Long.parseLong(timecardHeaderId);
 				timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(headerId), ActionType.UPDATE);
-            }
-        }
-
+				if(LongUtils.isNullOrZero(firstTimecardHeaderId) && LongUtils.isPositive(headerId)) {
+					firstTimecardHeaderId = headerId;
+				}
+			}
+			TimecardHeader timecardHeaderById = timecardDao.getTimecardHeaderById(firstTimecardHeaderId);
+			BatchEventDto batchEventDto = new BatchEventDto(timecardHeaderById.getBatchId());
+			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
+		}
 	}
 
 	@Override
@@ -1791,6 +1778,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					.map(TimecardPaidGrossHeaderDto::getTimecardHeaderId)
 					.ifPresent(timecardHeaderId -> timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(timecardHeaderId), ActionType.UPDATE))
 			;
+			BatchEventDto batchEventDto = new BatchEventDto(timecardHeaderDto.getBatchId());
+			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 		//}
 	}
 

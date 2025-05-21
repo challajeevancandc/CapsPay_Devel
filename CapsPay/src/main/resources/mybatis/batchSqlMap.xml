@@ -158,7 +158,8 @@
     <select id="getPayrollSourceComboList" resultType="com.capspay.dto.combo.PayrollSourceDto">
 		SELECT payroll_source_id AS payrollSourceId,
 		       payroll_source AS payrollSource
-		FROM   CapsPay.Payroll_Source;
+		FROM   CapsPay.Payroll_Source
+		WHERE  Is_Active = 1 AND Is_Deleted = 0;
     </select>
     
     <update id="updateBatchArrivalDate" parameterType="java.util.Map">
@@ -443,8 +444,8 @@
     
     <select id="isUnclaimedBatchExist" parameterType="java.util.Map" resultType="java.lang.Long">
 		SELECT Batch_Id
-		FROM CapsPay.Pa_Batch
-		WHERE Batch_Description = #{batchDesc}
+		FROM CapsPay.Pa_Batch with (nolock)
+		WHERE Batch_Status = 'Unclaimed'
 		AND Project_Id = #{projectId}
 		AND Is_Deleted=0
 		ORDER BY 1 OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY

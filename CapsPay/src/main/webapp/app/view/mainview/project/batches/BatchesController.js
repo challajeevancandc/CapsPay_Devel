@@ -274,6 +274,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('txtArrivalTime').hide();
 			me.lookupReference('tbDeleteBtn').hide();
 			me.lookupReference('tbCopyToDiffProjectsBtn').hide();
+			me.lookupReference('payrollSourceColumn').hide();
 
 			me.lookupReference('batchTypeColumn').hide();
 			me.lookupReference('notesColumn').hide();
@@ -887,6 +888,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('isPaySheetPerTimecard').setValue(false);
 			me.lookupReference('isPaySheetPerTimecard').setDisabled(true);
 		}
+		me.afterPayrollSourceCmbRender();
 	},
 
 	setDefaultOffice : function() {
@@ -1597,6 +1599,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var url = new URL('https://www.google.com');
 		window.open(url, '_blank');
 		return;
+	},
+
+	afterPayrollSourceCmbRender : function() {
+		if (!Helper.isClientUser()) {
+			var me = this;
+			me.lookupReference('payrollSourceCmb').setValue(14);
+		}
 	}
 });
 

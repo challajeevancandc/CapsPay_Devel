@@ -13,7 +13,7 @@ BEGIN
       SET TRANSACTION Isolation Level READ Uncommitted;
 	  DECLARE @location_id SMALLINT, @project_location_id INT, @payroll_source_id TINYINT;
 
-	  SELECT @payroll_source_id = MAX(payroll_source_id) FROM Capspay.Payroll_Source WHERE payroll_source = 'FILE IMPORT';
+	  SELECT @payroll_source_id = MAX(payroll_source_id) FROM Capspay.Payroll_Source WHERE payroll_source = 'FILE IMPORT' AND Is_Deleted = 0;
 
 	  SELECT @location_id = MAX(vtc.Location_Id), @project_location_id = MAX(vtc.Project_Location_Id)
 	  FROM capspay.pa_batch ba

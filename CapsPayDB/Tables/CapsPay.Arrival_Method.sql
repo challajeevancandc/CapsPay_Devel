@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Arrival_Method](
 	[Arrival_Method_Id] [TINYINT] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
-	[Arrival_Method] [VARCHAR](200) NULL,
+	[Arrival_Method] [VARCHAR](200) NULL UNIQUE,
 	[Is_Active] BIT NULL,
 	[Is_Deleted] [BIT]  NULL,
 	[Updated_On] [DATETIME] NULL,
