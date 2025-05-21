@@ -30,7 +30,6 @@ import com.capspay.model.eor.BillingFee;
 import com.capspay.model.gtn.BatchBillingFee;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.gtn.GtnBillingService;
-import com.capspay.dao.common.CommonDao;
 
 @Service(value = "gtnBillingService")
 @Transactional
@@ -46,9 +45,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	
 	@Autowired
 	InvoiceMessageDao invoiceMessageDao;
-
-	@Autowired
-	CommonDao commonDao;
 	
 	HashMap<Integer, BigDecimal> feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>();
 	
@@ -76,7 +72,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processFeeOnGross(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
 		logger.info("processFeeOnGross - Started");
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>(); 
 			Integer clientPayrollWeeks = 0;
@@ -189,7 +184,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									
 									gtnTimecardBillingDto.setFeesable(gtnTimecardBillingListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
 									gtnTimecardBillingDto.setCalculatedOn(gtnTimecardBillingListDto.getSumFeesableAmount());
-									commonDao.saveAPILog(methodName, "feasable", gtnTimecardBillingDto.getTimecardHeaderId()+" - percheck - "+gtnTimecardBillingDto.getFeesable(),  "");
 								}
 							} else if (gtnTimecardBillingListDto.getRateType().equalsIgnoreCase("PER TIMECARD")) {
 								
@@ -197,7 +191,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									
 									gtnTimecardBillingDto.setFeesable(gtnTimecardBillingListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
 									gtnTimecardBillingDto.setCalculatedOn(gtnTimecardBillingListDto.getSumFeesableAmount());
-									commonDao.saveAPILog(methodName, "feasable", gtnTimecardBillingDto.getTimecardHeaderId()+" - perTC - "+gtnTimecardBillingDto.getFeesable(),  "");
 								}
 								
 							} else {
@@ -382,7 +375,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							}
 						}
 						
-						commonDao.saveAPILog(methodName, "feasable", gtnTimecardBillingDto.getTimecardHeaderId()+" - beforeBlock - "+gtnTimecardBillingDto.getFeesable(),  "");
 						if (gtnTimecardBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0 || gtnTimecardBillingDto.getCalculatedOn().compareTo(BigDecimal.ZERO) > 0) {
 							
 							// Save Info
