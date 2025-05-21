@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
+import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.timecard.FringeService;
@@ -137,6 +138,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	@Autowired
 	FringeService fringeService;
 
+	@Autowired
+	InvoiceGroupService invoiceGroupService;
+
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
 		logger.info("PreInvoiceAuditServiceImpl -> getPreInvoiceAuditList");
@@ -175,6 +179,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			if (isLocked == 0) {
 				isFinalized = this.preInvoiceAuditDao.unConsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode);
+				invoiceGroupService.sendEventOnInvoiceGroupChange(invoiceGroupId);
 				if (isFinalized >= 1) {
 					commonDao.saveAPILog("unconsolidateInvoiceGroup", "Unconsolidate batch", "Unconsolidation succuesssful, InvoiceGroudId " + invoiceGroupId, updateUser.toString());
 				} else {
