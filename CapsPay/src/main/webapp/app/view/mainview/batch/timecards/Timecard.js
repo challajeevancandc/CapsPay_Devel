@@ -131,7 +131,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				},{
 					xtype : 'button',
 					margin : '2 0 0 5',
-					text : 'Timecard Review Batch',
+					text : 'Review Uploaded File',
 					reference : 'btnTcReviewBatch',
 					handler : 'onTcReviewBatchBtnClick'
 				},{
@@ -151,7 +151,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				},{
 					xtype : 'button',
 					margin : '2 0 0 5',
-					text : 'Import File',
+					text : 'Review Uploaded File',
 					iconCls: 'x-fa fa-download',
 					reference : 'importFileBtn',
 					itemId : 'isimportFileBtn',
