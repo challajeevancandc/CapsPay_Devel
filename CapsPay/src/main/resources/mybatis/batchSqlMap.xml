@@ -157,9 +157,10 @@
     
     <select id="getPayrollSourceComboList" resultType="com.capspay.dto.combo.PayrollSourceDto">
 		SELECT payroll_source_id AS payrollSourceId,
-		       payroll_source AS payrollSource
+			   payroll_source AS payrollSource,
+			   is_active AS isActive
 		FROM   CapsPay.Payroll_Source WITH (NOLOCK)
-		WHERE  Is_Active = 1 AND Is_Deleted = 0;
+		WHERE  Is_Deleted = 0;
     </select>
     
     <update id="updateBatchArrivalDate" parameterType="java.util.Map">
