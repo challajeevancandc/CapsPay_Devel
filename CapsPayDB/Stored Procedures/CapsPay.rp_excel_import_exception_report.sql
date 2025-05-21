@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
-ALTER PROCEDURE [CapsPay].[rp_excel_import_exception_report] @P_Report_Date DATE
+CREATE PROCEDURE [CapsPay].[rp_excel_import_exception_report] @P_Report_Date DATE
 AS
 BEGIN
     SET NOCOUNT ON;
