@@ -30,7 +30,7 @@ AS
 				SET @P_Batch_Id =
 				   (SELECT batch_id 
 					FROM CapsPay.Tc_Timecard_Header 
-					WHERE Timecard_Header_Id = @P_Tch_Id);
+					WHERE Timecard_Header_Id = @P_Tch_Id AND is_deleted=0);
                 END;
 
 
@@ -907,10 +907,9 @@ AS
                         ON occ.timecardHeaderId = t.timecardHeaderId;
 			;with importFileReference
                     AS(
-                        SELECT  fip.file_reference_id ,fip.batch_id,t.Timecard_Header_Id
+                        SELECT  fip.file_reference_id ,fip.batch_id
                         from Capspay.file_input fip 
-						JOIN  #timecards t ON t.Batch_Id = fip.Batch_Id 
-						where (fip.batch_id = @P_Batch_Id)
+						where fip.batch_id = @P_Batch_Id
                         AND fip.file_type='EXCEL_IMPORTS'
                         AND fip.file_reference_id IS NOT NULL
 						AND fip.is_deleted=0
