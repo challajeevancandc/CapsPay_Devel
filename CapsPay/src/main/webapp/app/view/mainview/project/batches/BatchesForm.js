@@ -240,7 +240,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				displayField : 'arrivalMethod',
 				queryMode : 'local',
 				reference : 'arrivalMethodCmb',
-				name : 'arrivalMethodId'
+				name : 'arrivalMethodId',
+				listeners: {
+					blur: function(cb) {
+						if (!cb.getValue()) {
+							cb.setValue(null);
+						}
+					}
+				}
 			}]
 		},
 		{
