@@ -53,7 +53,7 @@ public interface BatchService {
 
 	public String getBatchStatusByBatchId(Long batchId);
 
-	public String updateBatchValidation(Long batchId);
+	public String updateBatchValidation(Long batchId,String batchStatus);
 
 	JSONObject uploadToFMSPayrollBackupTemplate(BatchFileUploadDto batchFileUploadDto ) throws Exception;
 
