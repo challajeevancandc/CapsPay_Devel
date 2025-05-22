@@ -25,10 +25,10 @@ AS
             DROP TABLE #tmp_emp_details;
 			;with importFileReference
                     AS(
-                        SELECT  fip.file_reference_id ,fip.batch_id,t.Timecard_Header_Id
+                        SELECT  fip.file_reference_id ,fip.batch_id
                         from Capspay.file_input fip 
-						JOIN  #timecards t ON t.Batch_Id = fip.Batch_Id 
-						where (fip.batch_id = @P_Batch_Id OR  t.Timecard_Header_Id=@P_Tch_Id)
+						JOIN  capspay.Pa_Batch pb ON pb.Batch_Id = fip.Batch_Id 
+						where fip.batch_id = @P_Batch_Id
                         AND fip.file_type='EXCEL_IMPORTS'
                         AND fip.file_reference_id IS NOT NULL
 						AND fip.is_deleted=0
@@ -44,13 +44,16 @@ AS
         IF @P_Eor_Employee_Id > 1
             AND ISNULL(@P_Eor_Employee_Id, 0) != 0
         /*Below query is when eor employee exists*/
-        with FileReference
+        with importFileReference
                     AS(
-                        SELECT top 1 fip.file_reference_id,fip.Batch_Id
+                        SELECT  fip.file_reference_id ,fip.batch_id
                         from Capspay.file_input fip 
-						JOIN capspay.Pa_Batch pb ON pb.Batch_Id = fip.Batch_Id AND pb.Is_Deleted=0
-						where fip.Batch_Id = @P_Batch_Id
-                        and fip.file_reference_id IS NOT NULL
+						JOIN  capspay.Pa_Batch pb ON pb.Batch_Id = fip.Batch_Id 
+						where fip.batch_id = @P_Batch_Id
+                        AND fip.file_type='EXCEL_IMPORTS'
+                        AND fip.file_reference_id IS NOT NULL
+						AND fip.is_deleted=0
+						ORDER BY fip.created_on DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY 
                     )
             SELECT TOP ( 1 )
                     @P_Project_Id AS projectId,
@@ -168,7 +171,7 @@ AS
                      ON eo_emp_cl.eor_employee_id              = eo.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
-           LEFT JOIN FileReference ifr ON ifr.Batch_Id = @P_Batch_Id
+           LEFT JOIN importFileReference ifr ON ifr.Batch_Id = @P_Batch_Id
             WHERE   eo.is_deleted = 0
                     AND eo.eor_id = @P_Eor_Id
                     AND eo.eor_employee_id = @P_Eor_Employee_Id
@@ -292,7 +295,7 @@ AS
                      ON eo_emp_cl.eor_employee_id              = eo.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
-           LEFT JOIN FileReference ifr ON ifr.Batch_Id = @P_Batch_Id
+           LEFT JOIN importFileReference ifr ON ifr.Batch_Id = @P_Batch_Id
                 WHERE   em.is_deleted = 0
                         AND epe.is_deleted = 0
                         AND cl.is_deleted = 0
@@ -371,7 +374,7 @@ AS
                      ON eo_emp_cl.eor_employee_id              = eo.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
-           LEFT JOIN FileReference ifr ON ifr.Batch_Id = @P_Batch_Id
+           LEFT JOIN importFileReference ifr ON ifr.Batch_Id = @P_Batch_Id
                 WHERE   Eomaster.is_deleted = 0
                         AND Eo.is_deleted = 0
                         AND Eo.eor_id = @P_Eor_Id
@@ -506,7 +509,7 @@ AS
                      ON eo_emp_cl.eor_employee_id              = eo.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
-           LEFT JOIN FileReference ifr ON ifr.Batch_Id = @P_Batch_Id
+           LEFT JOIN importFileReference ifr ON ifr.Batch_Id = @P_Batch_Id
             WHERE   em.is_deleted = 0
                     AND cl.is_deleted = 0
                     AND cl.eor_id = @P_Eor_Id
