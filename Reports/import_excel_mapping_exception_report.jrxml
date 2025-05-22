@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="import_excel_mapping_exception_report" language="groovy" pageWidth="1700" pageHeight="842" columnWidth="1660" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="fff30fa7-80b8-46b6-8fa5-5141c1e91ec7">
 	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="866"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="Report_Date" class="java.util.Date">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -19,16 +19,16 @@ $P{Report_Date}]]>
 	<field name="batch_number" class="java.lang.Long"/>
 	<field name="timecardid" class="java.lang.Long"/>
 	<field name="employee_name" class="java.lang.String"/>
-	<field name="is_err_mapping" class="java.lang.String"/>
-	<field name="err_message" class="java.lang.String"/>
-	<field name="work_start_date" class="java.util.Date"/>
-	<field name="work_end_date" class="java.util.Date"/>
+	<field name="is_error_mapping" class="java.lang.String"/>
+	<field name="err_message" class="java.sql.Clob"/>
+	<field name="work_start_date" class="java.lang.String"/>
+	<field name="work_end_date" class="java.lang.String"/>
 	<field name="batch_created_by" class="java.lang.Integer"/>
 	<field name="file_import_date" class="java.lang.String"/>
 	<field name="excel_file_name" class="java.lang.String"/>
 	<field name="worksheet_name" class="java.lang.String"/>
 	<field name="packageid" class="java.lang.String"/>
-	<field name="external_referenceid" class="java.lang.Integer"/>
+	<field name="external_referenceid" class="java.lang.String"/>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
@@ -417,7 +417,7 @@ $P{Report_Date}]]>
 				<textElement textAlignment="Center" verticalAlignment="Top">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{is_err_mapping}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{is_error_mapping}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="c2080206-89dc-4e7a-9494-e0bf9b133e20" x="1026" y="0" width="551" height="16"/>
