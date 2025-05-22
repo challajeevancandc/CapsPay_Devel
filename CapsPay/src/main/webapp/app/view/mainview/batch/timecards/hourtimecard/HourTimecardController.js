@@ -230,7 +230,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					if (params.searchType == "SSN4LastName") {
 						hourCardEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
 						hourCardEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
-					} else if (params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == "AlternateEmployeeID") {
+					} else if (params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == 'ETCEmployeeID'|| params.searchType == 'clientEmployeeAlternateID') {
 						hourCardEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
 					} else {
 						hourCardEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
@@ -2410,6 +2410,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.hourcardHeaderDetail.set('corporationName', selectedRecord.get('corporationName'));
 		me.hourcardHeaderDetail.set('agentName', selectedRecord.get('agentName'));
 		me.hourcardHeaderDetail.set('agentAddress', selectedRecord.get('agentAddress'));
+		me.hourcardHeaderDetail.set('clientEmployeeAlternateID', selectedRecord.get('clientEmployeeAlternateID'));
 		me.eorEmployeeId = selectedRecord.get('eorEmployeeId');
 		me.lookupReference('eorEmployeeIdField').setValue(selectedRecord.get('eorEmployeeId'));
 		me.loadEmployeeSearchData(me.hourcardHeaderDetail);
@@ -2439,9 +2440,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				if (operation._response.responseText != "") {
 					var hourcardHeader = Ext.decode(operation._response.responseText);
 					Ext.apply(me.hourcardHeaderDetail.data, hourcardHeader);
-					if(hourcardHeader.clientEmployeeAlternateID == null || hourcardHeader.clientEmployeeAlternateID ==0) {
-						me.lookupReference('clientEmployeeAlternateIDField').setValue('');
-					}
 					me.loadHourcardDetailFromSSN(hourcardHeader);
 					me.lookupReference('contractCombo').show();
 					me.lookupReference('contractComboDspField').hide();
