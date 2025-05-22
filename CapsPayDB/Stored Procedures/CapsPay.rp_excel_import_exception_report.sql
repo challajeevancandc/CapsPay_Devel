@@ -64,7 +64,7 @@ SELECT cli.Eor_Id,
        proj.Proj_Name,
        batch.Batch_Id,
        ISNULL(tch.Timecard_Header_Id,0) AS timecardid,
-	   empm.last_name,
+	   concat(empm.last_name,'-',empm.first_name) as employee_name,
        (
            SELECT TOP 1
                   JSON_VALUE(Msg, '$.isMappingError')
