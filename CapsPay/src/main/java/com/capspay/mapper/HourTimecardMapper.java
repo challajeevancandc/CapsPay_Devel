@@ -4,6 +4,7 @@ package com.capspay.mapper;
 import com.capspay.dto.timecard.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 
 @Mapper(componentModel = "spring",
@@ -22,18 +23,20 @@ public interface HourTimecardMapper {
     @Mapping(source = "estimatedGross", target = "estimatedGross")
     @Mapping(source = "taxFrequency", target = "payFrequency")
     @Mapping(source = "timecardDetails", target = "hourTimecardGrossList")
-    @Mapping(source = "errors", target = "errors")
-    @Mapping(source = "warnings", target = "warnings")
+    @Mapping(source = "errors", target = "headerErrors")
+    @Mapping(source = "warnings", target = "headerWarnings")
     @Mapping(source = "notes", target = "notes")
+    @Mapping(source = "clientAlternativeId", target = "clientEmployeeAlternateID")
     @Mapping(constant = "0.00", target = "totalGross")
     @Mapping(source = "externalReferenceId", target = "timeCardTrackingId")
-    @Mapping(source = "packageTrackingId", target = "packageTrackingId")
     HourTimecardDto mapToHourTimecardDto(ImportTimecardDto importTimecardDto);
 
     // === Mapping for ImportTimecardDetailsDto to HourTimecardGrossDto ===
     @Mapping(source = "workStartDate", target = "workStartDate")
     @Mapping(source = "workEndDate", target = "workEndDate")
     @Mapping(source = "projectLocationId", target = "projectLocationId")
+    @Mapping(source = "projectLocationCode", target = "locationCode")
+    @Mapping(source = "projectLocationZipCode", target = "locationZipCode")
     @Mapping(source = "contractUnionScheduleOccupationId", target = "contractUnionScheduleOccupationId")
     @Mapping(source = "occupationCode", target = "occupationCode")
     @Mapping(source = "occupationDescription", target = "occupationDescription")
@@ -45,14 +48,14 @@ public interface HourTimecardMapper {
     @Mapping(source = "payTypeCodeDescription", target = "payTypeCodeDescription")
     @Mapping(source = "payType", target = "payType")
     @Mapping(constant = "0", target = "deleted")
-    @Mapping(source = "errors", target = "errors")
-    @Mapping(source = "warnings", target = "warnings")
+    @Mapping(source = "errors", target = "grossErrors")
+    @Mapping(source = "warnings", target = "grossWarnings")
     HourTimecardGrossDto maptoHourTimecardGrossDto(ImportTimecardDetailsDto importTimecardDetailsDto);
 
-    // === Mapping for individual message DTOs (optional, if needed elsewhere) ===
-    @Mapping(source = "message", target = "message")
-    @Mapping(source = "type", target = "type")
-    @Mapping(source = "fieldName", target = "fieldName")
-    ImportTimecardMessageDto mapHeaderErrorWarningToDto(ImportTimecardMessageDto importTimecardMessageDto);
+    @Mapping(target = "updateCount", ignore = true)
+    @Mapping(target = "deleted", ignore = true)
+    @Mapping(target = "updateUser", ignore = true)
+    @Mapping(target = "payTypeId", ignore = true)
+    void mapPayTypeDetails(@MappingTarget HourTimecardGrossDto hourTimecardGrossDto, PayTypeDto payTypeDto);
 
 }

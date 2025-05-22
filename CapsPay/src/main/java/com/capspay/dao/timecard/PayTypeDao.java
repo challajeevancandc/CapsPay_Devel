@@ -13,5 +13,4 @@ public interface PayTypeDao {
 	
 	List<PayTypeDto> getPayTypeDetailByPayTypeId(Integer payTypeId) ;
 
-	BigDecimal getScaleByPayType(String payType);
 }

@@ -8,6 +8,7 @@ public class PayrollSourceDto implements Serializable {
 
 	private Integer payrollSourceId;
 	private String payrollSource;
+	private Integer isActive = 0;
 
 	public Integer getPayrollSourceId() {
 		return payrollSourceId;
@@ -25,4 +26,11 @@ public class PayrollSourceDto implements Serializable {
 		this.payrollSource = payrollSource;
 	}
 
+	public Integer getIsActive() {
+		return isActive;
+	}
+
+	public void setIsActive(Integer isActive) {
+		this.isActive = isActive;
+	}
 }

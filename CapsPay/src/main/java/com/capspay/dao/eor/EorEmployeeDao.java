@@ -232,5 +232,5 @@ public interface EorEmployeeDao {
 
 	List<OnboardingDirectDepositDetailsDto> getDirectDepositDetailsBySSN(String ssn, Integer employeeTypeId);
 
-	List<Map<String, Object>> getEmployeeDetailsByEorEmployeeId(Integer eorEmployeeId, Integer clientId) throws Exception;
+	List<Map<String, Object>> getEmployeeDetailsByEorEmployeeId(Integer eorEmployeeId, Integer clientId, Integer clientAlternativeId) throws Exception;
 }

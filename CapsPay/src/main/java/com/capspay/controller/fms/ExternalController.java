@@ -2824,7 +2824,7 @@ public class ExternalController extends ErrorHandlingController {
                 fileNotesErrorsWarningsDto.setBatchId(batchDto.getBatchId());
                 fileNotesErrorsWarningsDto.setProjectId(batchDto.getProjectId());
                 fileNotesErrorsWarningsDto.setUpdateUser(batchDto.getUpdateUser());
-                fileNotesErrorsWarningsDto.setFileType(FILE_TYPE_EXCEL_BATCH);
+                fileNotesErrorsWarningsDto.setFileType(FILE_TYPE_EXCEL_IMPORTS);
                 fileNotesErrorsWarningsDto.setSourceType("BATCH");
                 fileNotesErrorsWarningsDto.setSourceId(batchDto.getBatchId());
                 fileNotesErrorsWarningsDto.setParentTable("BAT");
@@ -4231,16 +4231,19 @@ public class ExternalController extends ErrorHandlingController {
             if (!isExisting) {
                 throw new Exception("Invalid Batch Status");
             }
-            if(CapsPayOneSource.equalsIgnoreCase(source) && !BatchStatus.Submitted.getStatus().equalsIgnoreCase(batchStatus)){
-                throw new Exception("Only batch submission is allowed");
-            }
-            validation = CommonUtil.nullCheck(batchService.updateBatchValidation(batchId));
-            if (!EMPTY_STRING.equals(validation)) {
-                throw new Exception(validation);
+            if(CapsPayOneSource.equalsIgnoreCase(source) && (!BatchStatus.Submitted.getStatus().equalsIgnoreCase(batchStatus)  &&  !BatchStatus.Completed.getStatus().equalsIgnoreCase(batchStatus))){
+                throw new Exception("Only batch submission and completeion is allowed");
             }
             if(BatchStatus.Submitted.toString().equalsIgnoreCase(batchStatus)){
                 action = "Submit";
+            }else if (BatchStatus.Completed.toString().equalsIgnoreCase(batchStatus)) {
+                action = "Complete";
             }
+            validation = CommonUtil.nullCheck(batchService.updateBatchValidation(batchId,action));
+            if (!EMPTY_STRING.equals(validation)) {
+                throw new Exception(validation);
+            }
+
             timecardService.updateBatch(batchId, Integer.valueOf(userId), batchStatus, 0, 0, 1, 0, action, null);
 
             updateBatchresponse.put("isSuccess", 1);

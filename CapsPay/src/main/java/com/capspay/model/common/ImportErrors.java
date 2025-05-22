@@ -26,9 +26,6 @@ public class ImportErrors {
     @Column(name = "File_Input_Id")
     private Long fileInputId;
 
-    @Column(name = "Category")
-    private String category;
-
     @Column(name = "Severity")
     private String severity;
 

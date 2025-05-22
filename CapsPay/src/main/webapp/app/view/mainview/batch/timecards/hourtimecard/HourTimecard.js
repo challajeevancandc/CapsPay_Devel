@@ -235,7 +235,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					}, {
 						xtype : 'button',
 						margin : '0 0 0 10',
-						text : 'Import File',
+						text : 'Review Uploaded File',
 						iconCls: 'x-fa fa-download',
 						reference : 'importFileBtn',
 						handler : 'onimportFileBtnClick'
@@ -1301,9 +1301,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 			}, '->',
 				{
 					xtype : 'customnumberfield',
-					fieldLabel : 'Estimated Gross',
+					fieldLabel : 'Est Gross',
 					labelWidth:100,
 					width: 185,
+					readOnly: true,
 					name : 'estimatedGross',
 					reference : 'estimatedGrossField',
 				},

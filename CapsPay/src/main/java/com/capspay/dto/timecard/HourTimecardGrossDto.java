@@ -126,8 +126,9 @@ public class HourTimecardGrossDto implements Serializable {
 	private Integer mp2Units;
 	private String isMealCon;
 	private Integer clientEmployeeAlternateID;
-	private List<ImportTimecardMessageDto> errors;
-	private List<ImportTimecardMessageDto> warnings;
+	private List<ImportTimecardMessageDto> grossErrors;
+	private List<ImportTimecardMessageDto> grossWarnings;
+	private String locationZipCode;
 
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
@@ -1039,20 +1040,28 @@ public class HourTimecardGrossDto implements Serializable {
 		this.clientEmployeeAlternateID = clientEmployeeAlternateID;
 	}
 
-	public List<ImportTimecardMessageDto> getWarnings() {
-		return warnings;
+	public List<ImportTimecardMessageDto> getGrossErrors() {
+		return grossErrors;
 	}
 
-	public void setWarnings(List<ImportTimecardMessageDto> warnings) {
-		this.warnings = warnings;
+	public void setGrossErrors(List<ImportTimecardMessageDto> grossErrors) {
+		this.grossErrors = grossErrors;
 	}
 
-	public List<ImportTimecardMessageDto> getErrors() {
-		return errors;
+	public List<ImportTimecardMessageDto> getGrossWarnings() {
+		return grossWarnings;
 	}
 
-	public void setErrors(List<ImportTimecardMessageDto> errors) {
-		this.errors = errors;
+	public void setGrossWarnings(List<ImportTimecardMessageDto> grossWarnings) {
+		this.grossWarnings = grossWarnings;
+	}
+
+	public String getLocationZipCode() {
+		return locationZipCode;
+	}
+
+	public void setLocationZipCode(String locationZipCode) {
+		this.locationZipCode = locationZipCode;
 	}
 }
 

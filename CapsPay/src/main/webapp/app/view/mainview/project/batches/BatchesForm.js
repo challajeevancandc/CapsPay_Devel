@@ -199,25 +199,48 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				maxLength : 255,
 				name : 'batchDescription'
 			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				forceSelection : true,
-				fieldLabel : 'Payroll Source',
-				labelWidth : 90,
-				width : '30%',
-				maxWidth : 240,
-				margin : '0 0 0 10',
-				bind : {
-					store : '{payrollSourceComboList}'
+				xtype: 'combo',
+				selectOnFocus: true,
+				forceSelection: true,
+				fieldLabel: 'Payroll Source',
+				labelWidth: 90,
+				width: '30%',
+				maxWidth: 240,
+				margin: '0 0 0 10',
+				bind: {
+					store: '{payrollSourceComboList}'
 				},
-				listConfig : {
-					minWidth : 210
+				listConfig: {
+					minWidth: 210
 				},
-				valueField : 'payrollSourceId',
-				displayField : 'payrollSource',
-				queryMode : 'local',
-				reference : 'payrollSourceCmb',
-				name : 'payrollSourceId'
+				valueField: 'payrollSourceId',
+				displayField: 'payrollSource',
+				queryMode: 'local',
+				reference: 'payrollSourceCmb',
+				name: 'payrollSourceId',
+				listeners: {
+					afterRender: 'afterPayrollSourceCmbRender',
+
+					collapse: function (combo) {
+						// Clear filter so full list returns on next open
+						combo.getStore().clearFilter();
+					},
+
+					beforequery: function (queryEvent) {
+						var combo = queryEvent.combo;
+						var store = combo.getStore();
+						// var currentValue = combo.getValue();
+						store.clearFilter(true);
+						store.filterBy(function (record) {
+							// Ensure current value stays visible even if inactive
+							// if (currentValue != null && record.get(combo.valueField) === currentValue) {
+							// 	return true;
+							// }
+							// Show only active and not hidden
+							return record.get('isActive') === 1;
+						});
+					}
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
