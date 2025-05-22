@@ -2824,7 +2824,7 @@ public class ExternalController extends ErrorHandlingController {
                 fileNotesErrorsWarningsDto.setBatchId(batchDto.getBatchId());
                 fileNotesErrorsWarningsDto.setProjectId(batchDto.getProjectId());
                 fileNotesErrorsWarningsDto.setUpdateUser(batchDto.getUpdateUser());
-                fileNotesErrorsWarningsDto.setFileType(FILE_TYPE_EXCEL_BATCH);
+                fileNotesErrorsWarningsDto.setFileType(FILE_TYPE_EXCEL_IMPORTS);
                 fileNotesErrorsWarningsDto.setSourceType("BATCH");
                 fileNotesErrorsWarningsDto.setSourceId(batchDto.getBatchId());
                 fileNotesErrorsWarningsDto.setParentTable("BAT");

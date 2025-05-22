@@ -9,4 +9,5 @@ public class ImportTimecardMessageDto {
     private String message;
     private String type;
     private String fieldName;
+    private Integer isMappingError;
 }

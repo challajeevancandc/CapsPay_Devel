@@ -194,6 +194,11 @@ public class HourTimecardDto implements Serializable {
 	private Integer mp2Units;
 
 	private Integer clientEmployeeAlternateID;
+	private String notes;
+	private List<ImportTimecardMessageDto> headerErrors;
+	private List<ImportTimecardMessageDto> headerWarnings;
+	private String timeCardTrackingId;
+	private String packageTrackingId;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1391,5 +1396,44 @@ public class HourTimecardDto implements Serializable {
 
 	public void setClientEmployeeAlternateID(Integer clientEmployeeAlternateID) {
 		this.clientEmployeeAlternateID = clientEmployeeAlternateID;
+	}
+	public String getNotes() {
+		return notes;
+	}
+
+	public void setNotes(String notes) {
+		this.notes = notes;
+	}
+
+	public List<ImportTimecardMessageDto> getHeaderErrors() {
+		return headerErrors;
+	}
+
+	public void setHeaderErrors(List<ImportTimecardMessageDto> headerErrors) {
+		this.headerErrors = headerErrors;
+	}
+
+	public List<ImportTimecardMessageDto> getHeaderWarnings() {
+		return headerWarnings;
+	}
+
+	public void setHeaderWarnings(List<ImportTimecardMessageDto> headerWarnings) {
+		this.headerWarnings = headerWarnings;
+	}
+
+	public String getTimeCardTrackingId() {
+		return timeCardTrackingId;
+	}
+
+	public void setTimeCardTrackingId(String timeCardTrackingId) {
+		this.timeCardTrackingId = timeCardTrackingId;
+	}
+
+	public String getPackageTrackingId() {
+		return packageTrackingId;
+	}
+
+	public void setPackageTrackingId(String packageTrackingId) {
+		this.packageTrackingId = packageTrackingId;
 	}
 }

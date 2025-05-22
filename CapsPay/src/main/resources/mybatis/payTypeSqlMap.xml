@@ -136,11 +136,4 @@
 					AND t1.pay_type_id = #{payTypeId};
 	</select>
 
-	<select id="getScaleByPayType"  parameterType="java.lang.String" resultType="java.math.BigDecimal">
-		SELECT TOP 1
-				scale
-		FROM    capspay.pr_pay_type WITH (NOLOCK)
-		WHERE   is_deleted = 0
-		  AND pay_type = #{payType};
-	</select>
 </mapper>
