@@ -19,6 +19,7 @@ import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
 import com.capspay.service.eor.InvoiceService;
+import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
@@ -39,10 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.ResourceBundle;
+import java.util.*;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
@@ -88,6 +86,9 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 
 	@Autowired
 	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
+
+	@Autowired
+	InvoiceGroupService invoiceGroupService;
 
 	@Override
 	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId,Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer showAutoMode, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest) throws Exception {
@@ -148,6 +149,8 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			}
 
 			result = invoiceDao.unFinalizeInvoice(executiveInvoiceGrp, nonExecutiveInvoiceGrp, unfinalizeInvoiceList.get(0).getUserId());
+			this.sendEventOnInvoiceGroupChange(executiveInvoiceGrp);
+			this.sendEventOnInvoiceGroupChange(nonExecutiveInvoiceGrp);
 
 			for (UnfinalizeInvoiceDto invoice : unfinalizeInvoiceList) {
 				try {
@@ -436,15 +439,10 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	private void sendEventOnInvoiceGroupChange(String invoiceGroupIds) {
 		try {
 			String[] invoiceGroupsArray = invoiceGroupIds.split(",");
-			for (String ig : invoiceGroupsArray) {
+			Set<String> invoiceGroupSet = new HashSet<>(Arrays.asList(invoiceGroupsArray));
+			for (String ig : invoiceGroupSet) {
 				long invoiceGroupId = Long.parseLong(ig);
-				List<Long> batchIdsByInvoiceGroupId = batchDao.getBatchIdsByInvoiceGroupId(invoiceGroupId);
-				if (CollectionUtils.isNotEmpty(batchIdsByInvoiceGroupId)) {
-					for (Long batchId : batchIdsByInvoiceGroupId) {
-						BatchEventDto dto = new BatchEventDto(batchId);
-						batchEventProducerFPSProxy.sendEvent(dto, ActionType.UPDATE);
-					}
-				}
+				invoiceGroupService.sendEventOnInvoiceGroupChange(invoiceGroupId);
 			}
 		} catch (Exception e) {
 			logger.error("unable to send event for invoice groups: " + invoiceGroupIds, e);
