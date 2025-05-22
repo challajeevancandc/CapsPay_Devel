@@ -5,7 +5,7 @@ SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE CapsPay.usp_vacation_accrual_calculation
-    @P_Invoice_Group_Id BIGINT, -- = 1047890
+    @P_Invoice_Group_Id BIGINT, 
     @P_Updated_By       INT
 AS
     BEGIN
@@ -14,7 +14,6 @@ AS
         DROP TABLE IF EXISTS #tmp;
         SELECT
                 tch.Timecard_Header_Id,
-              
                 tcg.Pay_Type,
                 IIF(ISNULL(tcg.Exempt_Hours,0.00)=0.00,tcg.G_Hours,tcg.Exempt_Hours) as Units
       
@@ -32,6 +31,7 @@ AS
         WHERE
                 ps.Is_Deleted                      = 0
                 AND ps.Invoice_Group_Id                =@P_Invoice_Group_Id
+				AND ISNULL(tcg.is_expense,0)=0
 
         
         DROP TABLE IF EXISTS #workedHours;
