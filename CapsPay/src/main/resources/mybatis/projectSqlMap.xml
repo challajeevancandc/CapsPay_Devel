@@ -553,6 +553,7 @@
 			INNER JOIN CapsPay.Cc_Cost_Code cc with(nolock)
 		ON cc.Cost_Code_Id = cgd.Cost_Code_Id
 			AND cc.Is_Deleted = 0
+			AND cc.Acct_Type = cg.Acct_Type
 		WHERE proj.Is_Deleted = 0
 		  AND
 			proj.Project_Id = #{projectId}
