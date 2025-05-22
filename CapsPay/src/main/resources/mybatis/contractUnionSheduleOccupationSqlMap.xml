@@ -311,6 +311,8 @@
 	<select id="getContractUnionScheduleByScheduleOccupationId" parameterType="java.lang.Integer" resultType="java.util.Map">
 		Select
 			sc.Schedule_Id AS contractUnionscheduleId ,
+			occ.Occ_Code AS occupationCode,
+			occ.Description AS occupationDescription,
 			un.Union_Contract_Id AS contractUnionId,
 			cont.Contract_Id AS contractId,
 			uni.Union_Id AS unionId,

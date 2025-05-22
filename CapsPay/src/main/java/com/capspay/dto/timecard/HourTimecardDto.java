@@ -195,8 +195,8 @@ public class HourTimecardDto implements Serializable {
 
 	private Integer clientEmployeeAlternateID;
 	private String notes;
-	private List<ImportTimecardMessageDto> errors;
-	private List<ImportTimecardMessageDto> warnings;
+	private List<ImportTimecardMessageDto> headerErrors;
+	private List<ImportTimecardMessageDto> headerWarnings;
 	private String timeCardTrackingId;
 	private String packageTrackingId;
 
@@ -1405,20 +1405,20 @@ public class HourTimecardDto implements Serializable {
 		this.notes = notes;
 	}
 
-	public List<ImportTimecardMessageDto> getWarnings() {
-		return warnings;
+	public List<ImportTimecardMessageDto> getHeaderErrors() {
+		return headerErrors;
 	}
 
-	public void setWarnings(List<ImportTimecardMessageDto> warnings) {
-		this.warnings = warnings;
+	public void setHeaderErrors(List<ImportTimecardMessageDto> headerErrors) {
+		this.headerErrors = headerErrors;
 	}
 
-	public List<ImportTimecardMessageDto> getErrors() {
-		return errors;
+	public List<ImportTimecardMessageDto> getHeaderWarnings() {
+		return headerWarnings;
 	}
 
-	public void setErrors(List<ImportTimecardMessageDto> errors) {
-		this.errors = errors;
+	public void setHeaderWarnings(List<ImportTimecardMessageDto> headerWarnings) {
+		this.headerWarnings = headerWarnings;
 	}
 
 	public String getTimeCardTrackingId() {

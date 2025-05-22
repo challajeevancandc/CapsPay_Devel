@@ -8,7 +8,6 @@ CREATE TABLE CapsPay.Import_Errors
         Source_Id       VARCHAR(200) NOT NULL,
         Source_Type     VARCHAR(50)  NOT NULL,
         File_Input_Id   BIGINT       NULL,
-        Category        VARCHAR(50)  NOT NULL,
         Severity        VARCHAR(5)   NOT NULL,
         Msg             VARCHAR(MAX) NOT NULL,
         Is_Resolved     BIT          NOT NULL CONSTRAINT DF_Import_Errors_Is_Resolved DEFAULT ((0)),

@@ -22,7 +22,7 @@ public class TimecardImportConsumer {
             groupId = "${CAPSPAY_HOUR_TIMECARD_IMPORT_CONSUMER_GROUP}",
             containerFactory = "kafkaManualAckListenerContainerFactory")
     public void listen(String message, Acknowledgment ack) {
-        logger.info("timecard import message Received: " + message);
+
         ack.acknowledge();
         try {
             processor.processTimecardImportMessage(message);

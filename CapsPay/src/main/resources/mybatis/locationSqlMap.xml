@@ -75,5 +75,4 @@
 		EXEC CapsPay.usp_get_location_list_By_Params #{searchString}, #{eorId}
 	</select>
     
-    
 </mapper>

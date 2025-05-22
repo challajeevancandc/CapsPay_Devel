@@ -236,6 +236,5 @@ public class ApplicationConstants {
 	public static final String TIMECARD_REVIEW = "TIMECARD_REVIEW";
 	public static final String VAR_EXPORT_DIR = "/var/export_dir";
 	public static final String UPLOAD_TO_FMS = "uploadToFMS";
-	public static final String FILE_TYPE_EXCEL_BATCH= "EXCEL_BATCH";
-	public static final String FILE_TYPE_EXCEL_TIMECARD = "EXCEL_TIMECARD";
+	public static final String FILE_TYPE_EXCEL_IMPORTS= "EXCEL_IMPORTS";
 }

@@ -124,7 +124,6 @@ public class FileNotesErrorsWarningsServiceImpl implements FileNotesErrorsWarnin
                 importErrors.setSourceId(fileNotesErrorsWarningsDto.getSourceId());
                 importErrors.setSourceType(fileNotesErrorsWarningsDto.getSourceType());
                 importErrors.setFileInputId(fileInputId);
-                importErrors.setCategory(fileNotesErrorsWarningsDto.getParentTable());
                 importErrors.setSeverity("W");
                 importErrors.setMsg(fileNotesErrorsWarningsDto.getWarnings());
                 importErrors.setIsResolved(0);
@@ -161,7 +160,6 @@ public class FileNotesErrorsWarningsServiceImpl implements FileNotesErrorsWarnin
                 importErrors.setSourceId(fileNotesErrorsWarningsDto.getSourceId());
                 importErrors.setSourceType(fileNotesErrorsWarningsDto.getSourceType());
                 importErrors.setFileInputId(fileInputId);
-                importErrors.setCategory(fileNotesErrorsWarningsDto.getParentTable());
                 importErrors.setSeverity("E");
                 importErrors.setMsg(fileNotesErrorsWarningsDto.getErrors());
                 importErrors.setIsResolved(0);
