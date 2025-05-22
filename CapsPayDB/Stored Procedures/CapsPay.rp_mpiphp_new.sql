@@ -1415,7 +1415,7 @@ SELECT #tmptcunits.pay_sheet_id,
                      ''
                  END AS Foreign_address,
                  CASE
-                   WHEN isnull(CONVERT(VARCHAR, eem.gender), '') = '' THEN
+                   WHEN isnull(CONVERT(VARCHAR, eem.gender), '') in ('N', '') THEN  --CPY-956
                      'U'
                    ELSE
                      eem.gender
