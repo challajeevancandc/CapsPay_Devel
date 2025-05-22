@@ -25,6 +25,15 @@ AS
                     RETURN;
                 END;
 
+				IF ISNULL(@P_Tch_Id,0) != 0
+				BEGIN
+				SET @P_Batch_Id =
+				   (SELECT batch_id 
+					FROM CapsPay.Tc_Timecard_Header 
+					WHERE Timecard_Header_Id = @P_Tch_Id AND is_deleted=0);
+                END;
+
+
             DROP TABLE IF EXISTS #timecards;
             CREATE TABLE #timecards
                 (
@@ -901,7 +910,7 @@ AS
                         SELECT  fip.file_reference_id ,fip.batch_id
                         from Capspay.file_input fip 
 						where fip.batch_id = @P_Batch_Id
-                        AND fip.file_type='EXCEL_IMPORT'
+                        AND fip.file_type='EXCEL_IMPORTS'
                         AND fip.file_reference_id IS NOT NULL
 						AND fip.is_deleted=0
 						ORDER BY fip.created_on DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY 
@@ -1147,7 +1156,7 @@ AS
 					ISNULL(t.tenantId,0)                                                           AS tenantId,
 					@isCPJNAvailable AS isClientProdJobNumSetupExists,
                     t.timecardPayrollSource AS timecardPayrollSource  ,
-                    'sd-85-sdf-556-we' as importFileReference
+                    imprtFle.File_Reference_Id as importFileReference
 
             FROM
                     #timecard_details               t
@@ -1224,7 +1233,7 @@ AS
                 LEFT JOIN
                     #agent_details                  ag
                         ON ag.timecardHeaderId = t.timecardHeaderId
-                LEFT JOIN importFileReference imprtFle ON imprtFle.Batch_Id=@p_Batch_Id
+                LEFT JOIN importFileReference imprtFle ON imprtFle.Batch_Id = @P_Batch_Id 			   
         END TRY
         BEGIN CATCH
             THROW;

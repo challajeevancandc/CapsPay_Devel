@@ -2806,7 +2806,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('btnAutomation').hide();
 						me.lookupReference('btnPayrollBatch').hide();
 					}
-					if(me.isTimecardReview == 1){
+					if(me.isTimecardReview == 1 && Ext.isEmpty(timecardDetail.importFileReference)){
 						me.lookupReference('btnTcReviewBatch').show();
 					}else{
 						me.lookupReference('btnTcReviewBatch').hide();
@@ -2819,7 +2819,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						uploadBtn.hide();
 					}
 					var imprtBtn = me.lookupReference('importFileBtn');
-					if(timecardDetail.importFileReference != null && timecardDetail.importFileReference != undefined ){
+					if(!Ext.isEmpty(timecardDetail.importFileReference) && me.isTimecardReview !=1){
 						imprtBtn.show();
 					}
 					else{
