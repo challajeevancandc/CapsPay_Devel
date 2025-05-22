@@ -1,4 +1,3 @@
-USE Caps_Pay_Payroll_Stage
 SET QUOTED_IDENTIFIER ON;
 GO
 
@@ -32,7 +31,7 @@ AS
         WHERE
                 ps.Is_Deleted                      = 0
                 AND ps.Invoice_Group_Id                =@P_Invoice_Group_Id
-				AND tcg.is_expense=0
+				AND ISNULL(tcg.is_expense,0)=0
 
         
         DROP TABLE IF EXISTS #workedHours;
@@ -227,5 +226,3 @@ AS
 
     END;
 	GO
-
-
