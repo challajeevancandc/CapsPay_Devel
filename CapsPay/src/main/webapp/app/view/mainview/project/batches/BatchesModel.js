@@ -144,7 +144,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 		},
 
 		payrollSourceComboList : {
-			fields : ['payrollSourceId', 'payrollSource'],
+			fields : ['payrollSourceId', 'payrollSource', 'isActive'],
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
