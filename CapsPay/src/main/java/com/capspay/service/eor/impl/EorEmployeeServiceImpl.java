@@ -1659,7 +1659,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			firstName = firstName != null ? firstName + "%" : "%";
 			lastName = lastName != null ? lastName + "%" : "%";
 			sscn = sscn != null ? sscn + "%" : "%";
-			return eorEmployeeDao.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateEmployeeId, clientId);
+			String alternateClientEmployeeId = alternateEmployeeId != null ? alternateEmployeeId + "%" : "%";
+			return eorEmployeeDao.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateClientEmployeeId, clientId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;

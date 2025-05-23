@@ -118,7 +118,7 @@ public interface EorEmployeeDao {
 	
 	EorEmployeeI9Dto getI9DocumentsLIst(Integer eorEmployeeId);
 
-	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId, Integer alternateEmployeeId, int clientId);
+	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId, String alternateClientEmployeeId, int clientId);
 	
 	void updateClientEmployee(ClientEmployee clientEmployee);
 	
