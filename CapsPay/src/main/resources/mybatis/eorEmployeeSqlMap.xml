@@ -151,7 +151,7 @@
                 AND emp.first_name LIKE #{firstName}
                 AND emp.last_name LIKE #{lastName}
                 AND t1.status = 'A'
-		  		AND (#{alternateEmployeeId} is null or t6.Client_Employee_Alternate_Id = #{alternateEmployeeId})
+		  		AND (#{alternateEmployeeId} is null or t6.Client_Employee_Alternate_Id like #{alternateEmployeeId})
         ORDER BY emp.ssn;
     </select>
     
