@@ -18,14 +18,6 @@ CREATE PROCEDURE [CapsPay].[rp_stt_fringes_new_v2] @P_Eor_Id                   T
 												   @P_Process_Center_Name_To   VARCHAR(45),
 												   @P_Client_Id           VARCHAR(MAX) ,
 												   @P_Project_Id          VARCHAR(MAX) ,
-												   @P_Union_Local_Id_From      INT,
-												   @P_Union_Local_Id_To        INT,
-												   @P_Union_Id_From            VARCHAR(20),
-												   @P_Union_Id_To              VARCHAR(20),
-												   @P_Contract_Id_From         INT,
-												   @P_Contract_Id_To           INT,
-												   @P_Contract_Name_From       VARCHAR(128),
-												   @P_Contract_Name_To         VARCHAR(128),
 												   @P_Invoice_Date_From        DATE,
 												   @P_Invoice_Date_To          DATE,
 												   @P_Check_Date_From          DATE,
@@ -52,10 +44,7 @@ AS
 			SET @P_Invoice_Date_To			= ISNULL(@P_Invoice_Date_To,@P_Invoice_Date_From)
 			SET @P_Check_Date_From		    = ISNULL(@P_Check_Date_From,'1900-01-01')
 			SET @P_Check_Date_To		    = ISNULL(@P_Check_Date_To,@P_Check_Date_From)
-			SET @P_Union_Id_To				= ISNULL(@P_Union_Id_To,@P_Union_Id_From)
-			SET @P_Union_Local_Id_To		= ISNULL(@P_Union_Local_Id_To,@P_Union_Local_Id_From)
-			SET @P_Contract_Id_To			= ISNULL(@P_Contract_Id_To,@P_Contract_Id_From)
-			SET @P_Contract_Name_To			= ISNULL(@P_Contract_Name_To,@P_Contract_Name_From)
+			
 
 			DECLARE @Sql NVARCHAR(Max);
 
@@ -93,52 +82,7 @@ AS
 			END
 
 
-			DROP TABLE IF EXISTS #tmp_union_local_id;
-			CREATE TABLE #tmp_union_local_id
-			(
-			union_local_id INT
-			)
-
-			INSERT INTO #tmp_union_local_id
-			    (
-			        union_local_id
-			    )
-			SELECT Union_Local_Id
-			FROM CapsPay.Ax_Union_Local
-			WHERE Is_Deleted=0
-			AND (@P_Union_Id_From IS NULL OR (Union_Id>=@P_Union_Id_From AND Union_Id<=@P_Union_Id_To))
-			AND (@P_Union_Local_Id_From IS NULL OR (Union_Local_Id>=@P_Union_Local_Id_From AND Union_Local_Id<=@P_Union_Local_Id_To));
-
-
-			DROP TABLE IF EXISTS #tmp_contract_id;
-			CREATE TABLE #tmp_contract_id
-			(
-			contract_id INT
-			)
-
-			INSERT INTO #tmp_contract_id
-			    (
-			        contract_id
-			    )
-			SELECT Contract_Id
-			FROM CapsPay.Hg_Contract
-			WHERE Is_Deleted=0
-			AND (@P_Contract_Id_From IS NULL OR (Contract_Id>=@P_Contract_Id_From AND Contract_Id<=@P_Contract_Id_To))
-			AND (@P_Contract_Name_From IS NULL OR (Contract_Name>=@P_Contract_Name_From AND Contract_Name<=@P_Contract_Name_To));
-
-
-			IF(@P_Contract_Id_From IS NOT NULL AND @P_Union_Local_Id_From IS NULL)
-			BEGIN
-			 INSERT INTO #tmp_union_local_id
-			     (
-			         union_local_id
-			     )
-			 SELECT DISTINCT uncont.Union_Local_Id
-			 FROM #tmp_contract_id c
-			 JOIN CapsPay.Hg_Union_Contract uncont ON uncont.Contract_Id = c.contract_id AND uncont.Is_Deleted=0
-
-			END
-
+			
 			DROP TABLE IF EXISTS #tmp_fringe_id
 			CREATE TABLE #tmp_fringe_id
 			(
@@ -149,7 +93,8 @@ AS
 			DECLARE @sqltext NVARCHAR(MAX)
 			DECLARE @where NVARCHAR(MAX)
 
-			SET @sqltext = '';
+			SET @sqltext = ''
+			SET @where = ''
 
 			SET @sqltext='
 			INSERT INTO #tmp_fringe_id (fringe_id)
@@ -159,7 +104,7 @@ AS
 			INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0
 			INNER JOIN Capspay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
 			INNER JOIN  Capspay.Ax_Office ofc ON ig.Invoice_Office_Id = ofc.office_id
-			INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+			INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND pb.batch_id = tch.batch_id AND tch.Is_Deleted=0
 			INNER JOIN Capspay.Tc_Fringe tcf ON tch.timecard_header_id = tcf.timecard_header_id AND tcf.is_deleted = 0'
 
 			IF(@P_Project_Id IS NOT NULL OR @P_Client_Id IS NOT NULL)
@@ -172,35 +117,10 @@ AS
 			END
         
 
-			IF(@P_Union_Local_Id_From IS NOT NULL OR @P_Union_Id_From IS NOT NULL)
-			BEGIN
-			SET @sqltext = @sqltext+
-			'
-			INNER JOIN Capspay.Hg_Schedule_Occupation schedocc ON schedocc.schedule_occupation_id = tcf.schedule_occupation_id
-			INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = schedocc.schedule_id
-			INNER JOIN Capspay.Hg_Union_Contract uncont ON uncont.union_contract_id = sched.union_contract_id
-			INNER JOIN #tmp_union_local_id u on u.union_local_id = uncont.union_local_id
-			INNER JOIN Capspay.Ax_Union_Local unlocal ON unlocal.union_local_id = u.union_local_id'
-			END
-      
-
-			IF(@P_Contract_Id_From IS NOT NULL OR @P_Contract_Name_From IS NOT NULL)
-			BEGIN
-			SET @sqltext = @sqltext+
-			'
-			INNER JOIN  Capspay.Hg_Schedule_Occupation schedocc ON schedocc.schedule_occupation_id = tcf.schedule_occupation_id
-			INNER JOIN  Capspay.Hg_Schedule sched ON sched.schedule_id = schedocc.schedule_id
-			INNER JOIN  Capspay.Hg_Union_Contract uncont ON uncont.union_contract_id = sched.union_contract_id
-			INNER JOIN #tmp_union_local_id u on u.union_local_id = uncont.union_local_id
-			INNER JOIN  Capspay.Ax_Union_Local unlocal ON unlocal.union_local_id = u.union_local_id AND unlocal.union_local_id = uncont.union_local_id
-			INNER JOIN #tmp_contract_id c on c.contract_id = uncont.contract_id
-			INNER JOIN  Capspay.Hg_Contract cont ON cont.contract_id = c.contract_id'
-			END
-      
-
 			SET @where=
 			'
-			WHERE (ig.eor_id = '+CONVERT(VARCHAR,@P_Eor_Id)+')
+			WHERE ig.Is_deleted = 0
+			AND (ig.eor_id = '+CONVERT(VARCHAR,@P_Eor_Id)+')
              AND ('+CONVERT(VARCHAR,@P_Invoice_Group_Id_From)+'  =-1
                    OR (ig.invoice_group_id >= '+CONVERT(VARCHAR,@P_Invoice_Group_Id_From)+'
                        AND ig.invoice_group_id <= '+CONVERT(VARCHAR,@P_Invoice_Group_Id_To)+'))
@@ -238,7 +158,7 @@ AS
 			
 			EXEC SP_EXECUTESQL @sqltext
 
-			CREATE UNIQUE CLUSTERED INDEX Tfringe_idx
+			CREATE INDEX Tfringe_idx
 			ON #tmp_fringe_id (fringe_id)
 
 			
@@ -443,4 +363,3 @@ AS
 		LEFT JOIN  Capspay.Em_Employee clemp ON clemp.Employee_Id = projemp.Employee_Id
 			
 END
-
