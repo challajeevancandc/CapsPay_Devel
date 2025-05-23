@@ -8,8 +8,6 @@ import com.capspay.dto.htg.HtgTimecardDayDto;
 import com.capspay.dto.htg.HtgTimecardHeaderDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 
-import java.math.BigDecimal;
-
 
 public interface HtgService {
 
@@ -19,6 +17,4 @@ public interface HtgService {
 
 	void applyHtgRules(HtgTimecardHeaderDto tch, HtgTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails,
 			HtgOtRule otRule, HtgMpRule mpRule, HtgNpRule npRule, HtgCodRule codRule, int dayIndex) throws Exception;
-
-	public BigDecimal roundHoursByPunchTime(BigDecimal hours,Integer roundingPunchTime);
 }
