@@ -62,7 +62,8 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 
-import static com.capspay.utils.ApplicationConstants.FILE_TYPE_EXCEL_TIMECARD;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.FILE_TYPE_EXCEL_IMPORTS;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 import com.capspay.utils.SourceUtil;
 import com.capspay.utils.TimecardHeaderStatusUtils;
@@ -308,7 +309,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (clientEmployee.getEorEmployeeId() == null || clientEmployee.getEorEmployeeId() == 0) {
 						clientEmployee.setEorEmployeeId(null);
 					}
-					clientEmployee.setSource(ApplicationConstants.HRC);
+					clientEmployee.setSource(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
 					clientEmployee = hourTimecardDao.saveOrUpdateClientEmployee(clientEmployee);
 					hourTimecardDto.setClientEmployeeId(clientEmployee.getClientEmployeeId());
 				}
@@ -331,7 +332,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (projectEmployee.getContractId() == null || projectEmployee.getContractId() == 0) {
 						projectEmployee.setContractId(null);
 					}
-					projectEmployee.setSource(ApplicationConstants.HRC);
+					clientEmployee.setSource(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
 					projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 					hourTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 					
@@ -595,21 +596,21 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					FileNotesErrorsWarningsDto fileNotesErrorsWarningsDto = new FileNotesErrorsWarningsDto();
 
 					fileNotesErrorsWarningsDto.setFileName(null);
-					fileNotesErrorsWarningsDto.setFileReferenceId(hourTimecardDto.getPackageTrackingId());
+					fileNotesErrorsWarningsDto.setFileReferenceId(null);
 					fileNotesErrorsWarningsDto.setBatchId(hourTimecardDto.getBatchId());
 					fileNotesErrorsWarningsDto.setProjectId(hourTimecardDto.getProjectId());
 					fileNotesErrorsWarningsDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-					fileNotesErrorsWarningsDto.setFileType(FILE_TYPE_EXCEL_TIMECARD);
+					fileNotesErrorsWarningsDto.setFileType(FILE_TYPE_EXCEL_IMPORTS);
 					fileNotesErrorsWarningsDto.setSourceType("TIMECARD_HEADER");
 					fileNotesErrorsWarningsDto.setSourceId(timecardHeader.getTimecardHeaderId());
 					fileNotesErrorsWarningsDto.setParentTable("TCH");
 					fileNotesErrorsWarningsDto.setNotes(hourTimecardDto.getNotes());
-					if(hourTimecardDto.getErrors() != null && hourTimecardDto.getErrors().size() > 0) {
-						fileNotesErrorsWarningsDto.setErrors(mapper.writeValueAsString(hourTimecardDto.getErrors()));
+					if(hourTimecardDto.getHeaderErrors() != null && hourTimecardDto.getHeaderErrors().size() > 0) {
+						fileNotesErrorsWarningsDto.setErrors(mapper.writeValueAsString(hourTimecardDto.getHeaderErrors()));
 					}
 
-					if(hourTimecardDto.getWarnings() != null && hourTimecardDto.getWarnings().size() > 0) {
-						fileNotesErrorsWarningsDto.setWarnings(mapper.writeValueAsString(hourTimecardDto.getWarnings()));
+					if(hourTimecardDto.getHeaderWarnings() != null && hourTimecardDto.getHeaderWarnings().size() > 0) {
+						fileNotesErrorsWarningsDto.setWarnings(mapper.writeValueAsString(hourTimecardDto.getHeaderWarnings()));
 					}
 
 					fileNotesErrorsWarningsList.add(fileNotesErrorsWarningsDto);
@@ -1034,17 +1035,17 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								fileNotesErrorsWarningsDto.setBatchId(hourTimecardDto.getBatchId());
 								fileNotesErrorsWarningsDto.setProjectId(hourTimecardDto.getProjectId());
 								fileNotesErrorsWarningsDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-								fileNotesErrorsWarningsDto.setFileType(FILE_TYPE_EXCEL_TIMECARD);
+								fileNotesErrorsWarningsDto.setFileType(FILE_TYPE_EXCEL_IMPORTS);
 								fileNotesErrorsWarningsDto.setSourceType("TIMECARD_DAY");
 								fileNotesErrorsWarningsDto.setSourceId(timecardGross.getTimecardDayId());
 								fileNotesErrorsWarningsDto.setParentTable("TCD");
 								fileNotesErrorsWarningsDto.setNotes(null);
-								if(hourTimecardDto.getErrors() != null && hourTimecardDto.getErrors().size() > 0) {
-									fileNotesErrorsWarningsDto.setErrors(mapper.writeValueAsString(hourTimecardDto.getErrors()));
+								if(hourTimecardGross.getGrossErrors() != null && hourTimecardGross.getGrossErrors().size() > 0) {
+									fileNotesErrorsWarningsDto.setErrors(mapper.writeValueAsString(hourTimecardGross.getGrossErrors()));
 								}
 
-								if(hourTimecardDto.getWarnings() != null && hourTimecardDto.getWarnings().size() > 0) {
-									fileNotesErrorsWarningsDto.setWarnings(mapper.writeValueAsString(hourTimecardDto.getWarnings()));
+								if(hourTimecardGross.getGrossWarnings() != null && hourTimecardGross.getGrossWarnings().size() > 0) {
+									fileNotesErrorsWarningsDto.setWarnings(mapper.writeValueAsString(hourTimecardGross.getGrossWarnings()));
 								}
 
 								fileNotesErrorsWarningsList.add(fileNotesErrorsWarningsDto);

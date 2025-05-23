@@ -59,9 +59,4 @@ public class PayTypeDaoImpl implements PayTypeDao {
 		return sessionTemplate.selectList("payTypeSqlMap.getPayTypeDetailByPayTypeId", payTypeId);
 	}
 
-	@Override
-	public BigDecimal getScaleByPayType(String payType){
-		return sessionTemplate.selectOne("payTypeSqlMap.getScaleByPayType", payType);
-	}
-
 }
