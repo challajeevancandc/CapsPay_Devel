@@ -1763,7 +1763,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var crewTimecardDetail = Ext.decode(operation._response.responseText);
 				if (crewTimecardDetail != undefined) {
 					me.crewTimecardData = crewTimecardDetail;
-					me.loadTimecardWorkLocation(crewTimecardDetail.projectId);
+					//me.loadTimecardWorkLocation(crewTimecardDetail.projectId);
 					// load crew timecard
 					me.loadTimecard(crewTimecardDetail, request);
 					if(crewTimecardDetail.payrollSourceId == 10 && crewTimecardDetail.isCalcError == 1){
