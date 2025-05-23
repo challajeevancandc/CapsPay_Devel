@@ -4221,13 +4221,16 @@ public class ExternalController extends ErrorHandlingController {
             if (!isExisting) {
                 throw new Exception("Invalid Batch Status");
             }
-            if(CapsPayOneSource.equalsIgnoreCase(source) && (!BatchStatus.Submitted.getStatus().equalsIgnoreCase(batchStatus)  &&  !BatchStatus.Completed.getStatus().equalsIgnoreCase(batchStatus))){
-                throw new Exception("Only batch submission and completion is allowed");
+
+            if(CapsPayOneSource.equalsIgnoreCase(source) && (!BatchStatus.Submitted.getStatus().equalsIgnoreCase(batchStatus)  &&  !BatchStatus.Completed.getStatus().equalsIgnoreCase(batchStatus) && !BatchStatus.Open.getStatus().equalsIgnoreCase(batchStatus))){
+                throw new Exception("Invalid Batch Status. Please use either Submitted, Completed or Open");
             }
             if(BatchStatus.Submitted.toString().equalsIgnoreCase(batchStatus)){
                 action = "Submit";
             }else if (BatchStatus.Completed.toString().equalsIgnoreCase(batchStatus)) {
                 action = "Complete";
+            }else if(BatchStatus.Open.toString().equalsIgnoreCase(batchStatus)) {
+                action = "ReOpen";
             }
             validation = CommonUtil.nullCheck(batchService.updateBatchValidation(batchId,action));
             if (!EMPTY_STRING.equals(validation)) {

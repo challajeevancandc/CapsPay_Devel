@@ -1133,6 +1133,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						return "Batch is not in open status.";
 					} else if ("Submit".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus)) && (!"Open".equalsIgnoreCase(CommonUtil.nullCheck(status)) && !"Completed".equalsIgnoreCase(CommonUtil.nullCheck(status)))) {
 						return "Batch is not in open or completed status.";
+					}else if("ReOpen".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus)) && !"Completed".equalsIgnoreCase(CommonUtil.nullCheck(status))) {
+						return "Batch is not in completed status.";
 					}
 				}
 			}
