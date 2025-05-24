@@ -620,21 +620,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					name : 'guaranteeHours',
 					reference : 'guaranteedHoursField'
 				}, {
-						xtype : 'fieldcontainer',
-						layout : 'vbox',
-						fieldLabel : 'importFile',
-						reference : 'importField',
-						labelStyle : 'visibility:hidden;',
-						items : [{
-							xtype : 'button',
-							margin : '0 0 0 0',
-							text : 'Review Uploaded File',
-							iconCls: 'x-fa fa-download',
-							reference : 'importFileBtn',
-							itemId : 'isimportFileBtn',
-							handler : 'onimportFileBtnClick'
-						}]
-				 },{
 					xtype : 'displayfield',
 					fieldLabel : 'Guar. Hours',
 					fieldCls : 'displayfield-crew',
