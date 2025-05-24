@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo','CapsPay.util.grid.InputMask'],
+	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
 	xtype : 'client-clientemployeeform',
 	autoScroll : true,
 	bodyPadding : '5 10 5 10',
@@ -56,29 +56,16 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 			xtype : 'fieldcontainer',
 			layout : 'hbox',
 			items : [{
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				fieldLabel : 'SSN',
 				maxWidth : 250,
 				width : '35%',
 				labelWidth : 125,
-				name : 'sscn',
+				// allowBlank : false,
+				name : 'ssn',
 				reference : 'txtSsn',
-				maskType : 'sscn',
-				//add input mask plugin
-				plugins : {
-					ptype : 'inputmask',
-					mask : '999-99-9999'
-				},
-				emptyText : '___-__-____',
-				maxLength : 11,
-				enforceMaxLength : true,
-				enableKeyEvents : true,
-				value : '',
-				listeners : {
-					change : 'onSsnKeyUp',
-					specialkey: 'onSpecialKey',
-					keyup:'keyup'
-				}
+				maskRe : /[+0-9]/,
+				maskType : 'ssn'
 			}, {
 				xtype : 'textfield',
 				fieldLabel : 'Email',
@@ -113,28 +100,12 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 			reference : 'stateCombo',
 			name : 'sutaState'
 		}, {
-			xtype : 'textfield',
+			xtype : 'customtextfield',
 			fieldLabel : 'A/M Emp Num (SSN)',
 			maxWidth : 250,
 			width : '100%',
 			name : 'amEmployeeNumber',
-			reference : 'amEmployeeNumber',
-			//maxLength : 20,
-			maskType: 'amEmployeeNumber',
-			plugins : {
-				ptype : 'inputmask',
-				mask : '999-99-9999'
-			},
-			emptyText : '___-__-____',
-			maxLength : 11,
-			enforceMaxLength : true,
-			enableKeyEvents : true,
-			value : '',
-			listeners : {
-				change : 'amSsnChange',
-				specialkey: 'amSsnSpecialKey',
-				keyup:'amSsnKeyup'
-			}
+			maxLength : 20
 		}, {
 			xtype : 'container',
 			layout : 'hbox',
