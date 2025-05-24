@@ -191,7 +191,7 @@ public enum ParamsEnum {
 	}
 
 	public enum GetContractWorkLocationListByPrams{
-		clientParentId, clientId, projectId,searchString,userId, source;
+		clientParentId, clientId, searchString,userId, source;
 	}
 
 	public enum GetPaymentTypeList{

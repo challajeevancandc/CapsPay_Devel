@@ -80,12 +80,11 @@ public class ClientContractDaoImpl implements ClientContractDao {
 	}
 
 
-	public List<String> getContractWorkLocatList(Integer clientParentId,Integer clientId,Integer projectId,String searchString) {
+	public List<String> getContractWorkLocatList(Integer clientParentId,Integer clientId,String searchString) {
 		logger.info("ClientContractDaoImpl -> getContractWorkLocatList clientParentId: "+clientParentId+" clientId: "+clientId);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientParentId", clientParentId);
 		params.put("clientId", clientId);
-		params.put("projectId", projectId);
 		params.put("searchString", searchString);
 		return sessionTemplate.selectList("clientContractSqlMap.getContractWorkLocations", params);
 	}
