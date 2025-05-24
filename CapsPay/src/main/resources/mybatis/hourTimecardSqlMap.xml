@@ -90,7 +90,7 @@
 								COALESCE(empag.Zip, '')
 							)) AS agentAddress,
 		ISNULL(cl_emp.Client_Employee_Alternate_Id, eo_emp_cl.Client_Employee_Alternate_Id) AS clientEmployeeAlternateID,
-		fi.file_referenece_id AS importFileReference
+		fi.File_Reference_Id AS importFileReference
 		FROM    CapsPay.em_employee cl_emp WITH ( NOLOCK )
 		        INNER JOIN CapsPay.cl_client cl WITH (NOLOCK) ON cl.client_id = cl_emp.client_id
 		                                                           AND cl.is_deleted = 0
@@ -157,7 +157,7 @@
 				AND eo_emp_cl.client_id                   = cl_emp.client_id
 				AND  eo_emp_cl.Is_Deleted                     = 0
 				LEFT JOIN CapsPay.File_Input fi ON fi.batch_id = #{batchId}
-		        AND  fi.file_reference_id IS NOT NULL
+		        AND  fi.File_Reference_Id IS NOT NULL
 		        AND  fi.file_type = 'EXCEL_IMPORTS'
 		        AND  fi.is_deleted=0
 		WHERE   cl_emp.is_deleted = 0 AND Sched_occ.is_active = 1
