@@ -433,8 +433,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('isBatchDefaultField').setValue(hourcardDetail.isBatchDefault);
 		}
 		var estGross = hourcardDetail.estimatedGross;
-		me.lookupReference('estGrossTextField').setValue('Est Gross: '+estGross.toFixed(2));
-		me.lookupReference('estimatedGrossField').setText(estGross.toFixed(2));
+		me.lookupReference('estGrossTextField').setText('Est Gross: '+estGross.toFixed(2));
+		me.lookupReference('estimatedGrossField').setValue(estGross.toFixed(2));
 		if(Helper.isClientUser()){
 			me.lookupReference('agentAddressField').hide();
 			me.lookupReference('agentNameField').hide();
