@@ -76,6 +76,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.setContractUnionId(Integer.parseInt(defaultValue.get("contractUnionId").toString()));
                         hourTimecardGross.setUnionId(defaultValue.get("unionId").toString());
                         hourTimecardGross.setUnionLocalId(Integer.parseInt(defaultValue.get("unionLocalId").toString()));
+                        if(defaultValue.get("isSickTimeAccrual") != null) {
+                            Boolean isSickTimeAccrual = Boolean.parseBoolean(defaultValue.get("isSickTimeAccrual").toString());
+                            hourTimecardGross.setIsSickTimeAccrual(isSickTimeAccrual ? 1 : 0);
+                        }
                         if (hourTimecardGross.getOccupationCode() == null || hourTimecardGross.getOccupationCode().isEmpty()) {
                             hourTimecardGross.setOccupationCode(defaultValue.get("occupationCode").toString());
                         }
@@ -104,6 +108,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             if (CommonUtil.nullCheck(hourTimecardDto.getBatchId()) != 0) {
                 Map<String, Object> details = projectDao.getProjectDetailsByBatchId(hourTimecardDto.getBatchId());
                 if (details != null) {
+                    if("".equalsIgnoreCase(CommonUtil.nullCheck(details.get("batchStatus").toString()))){
+                        error = setErrorWarning("Batch is in OPEN status, cannot process timecard for batch ID: " + hourTimecardDto.getBatchId(), "E", "batchStatus", 1);
+                        hourTimecardDto.getHeaderErrors().add(error);
+                    }
                     hourTimecardDto.setClientId((Integer) details.get("clientId"));
                     hourTimecardDto.setProjectId((Integer) details.get("projectId"));
                     hourTimecardDto.setEorId((Integer) details.get("eorId"));
@@ -168,11 +176,32 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     payTypeDetailsList = payTypeDetailsList.stream().filter(p -> p.getStatus().equalsIgnoreCase("A")).collect(Collectors.toList());
                     if (!payTypeDetailsList.isEmpty()) {
                         hourTimecardMapper.mapPayTypeDetails(hourTimecardGross, payTypeDetailsList.get(0));
+
+                        hourTimecardGross.setPayTypeCode(CommonUtil.nullCheck(payTypeDetailsList.get(0).getDescription()));
                         hourTimecardGross.setMultiplier(CommonUtil.nullCheck(payTypeDetailsList.get(0).getScale()).multiply(new BigDecimal(100)));
+
                         payAmmount = CommonUtil.nullCheck(hourTimecardGross.getPayRate()).multiply(CommonUtil.nullCheck(hourTimecardGross.getPayUnits()))
                                 .multiply(CommonUtil.nullCheck(payTypeDetailsList.get(0).getScale()));
+
                         hourTimecardGross.setPayAmount(CommonUtil.nullCheck(payAmmount));
+                        hourTimecardGross.setHourlyPayRate(hourTimecardGross.getPayRate());
+
                         totalGross = totalGross.add(CommonUtil.nullCheck(payAmmount));
+
+                        if(hourTimecardGross.getIsFringeable() == 1){
+                            hourTimecardGross.setPensionHours(CommonUtil.nullCheck(hourTimecardGross.getPayUnits()));
+                        }else{
+                            hourTimecardGross.setPensionHours(new BigDecimal(0.00));
+                        }
+
+                        if (hourTimecardGross.getIsHoliday() == 1 || hourTimecardGross.getIsVacation() == 1) {
+                            hourTimecardGross.setPayTypeCode("FR-");
+                            hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
+                        } else {
+                            hourTimecardGross.setPayTypeCode(hourTimecardGross.getPayType());
+                            hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
+                        }
+
                     } else {
                         error = setErrorWarning("Pay type not found for pay type ID: " + hourTimecardGross.getPayTypeId(), "E", "payTypeId", 1);
                         hourTimecardGross.getGrossErrors().add(error);
@@ -180,6 +209,18 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 }
             }
             hourTimecardDto.setTotalGross(CommonUtil.nullCheck(totalGross));
+
+            // get sick time hours
+            for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
+                if (hourTimecardGross.getIsSickTimeAccrual() != null && hourTimecardGross.getIsSickTimeAccrual() == 0 && hourTimecardGross.getSickTimeHours() == null) {
+
+                    hourTimecardGross.setSickTimeHours(new BigDecimal(0.00));
+                } else {
+                    hourTimecardGross.setSickTimeHours(hourTimecardService.calculateSickTimeHours(
+                            hourTimecardGross.getWorkStartDate(), hourTimecardGross.getWorkEndDate(),
+                            hourTimecardGross.getOccupationDescription(), hourTimecardGross.getPayUnits(), hourTimecardDto.getEorId()));
+                }
+            }
 
         } catch (Exception ex) {
             throw new RuntimeException("Error setting default values: " + ex.getMessage(), ex);
@@ -241,4 +282,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
         return errorWarning;
     }
+
+
 }
