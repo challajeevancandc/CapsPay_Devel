@@ -2494,6 +2494,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		// Every time Sick time accrual flag will hidden and setting value based on contract setup
 		me.lookupReference('sickTimeAccrualCheckBox').hide();
 		me.lookupReference('workStartDateField').focus();
+
+		var imprtBtn = me.lookupReference('importFileBtn');
+		if(hourcardHeader.importFileReference != null && hourcardHeader.importFileReference != undefined){
+			imprtBtn.show();
+		}
+		else{
+			imprtBtn.hide();
+		}
 	},
 
 	initializeRevertButton : function(timecardType, prevTimecardType) {
