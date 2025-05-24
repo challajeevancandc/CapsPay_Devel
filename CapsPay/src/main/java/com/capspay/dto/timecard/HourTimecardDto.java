@@ -199,6 +199,7 @@ public class HourTimecardDto implements Serializable {
 	private List<ImportTimecardMessageDto> headerWarnings = new ArrayList<>();
 	private String timeCardTrackingId;
 	private String packageTrackingId;
+	private String importFileReference;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1435,5 +1436,13 @@ public class HourTimecardDto implements Serializable {
 
 	public void setPackageTrackingId(String packageTrackingId) {
 		this.packageTrackingId = packageTrackingId;
+	}
+
+	public String getImportFileReference() {
+		return importFileReference;
+	}
+
+	public void setImportFileReference(String importFileReference) {
+		this.importFileReference = importFileReference;
 	}
 }

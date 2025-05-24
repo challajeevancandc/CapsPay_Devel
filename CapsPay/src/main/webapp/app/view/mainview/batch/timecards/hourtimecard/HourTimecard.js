@@ -237,6 +237,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						margin : '0 0 0 10',
 						text : 'Review Uploaded File',
 						iconCls: 'x-fa fa-download',
+						hidden : true,
 						reference : 'importFileBtn',
 						handler : 'onimportFileBtnClick'
 					}]
