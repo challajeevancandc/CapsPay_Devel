@@ -766,7 +766,19 @@ AS
                                 FROM
                                     #contractDetail
                             );
-							
+
+            UPDATE
+                    tc
+            SET
+                    tc.contract_id = cd.contractId,
+                    tc.jobTitle = cd.Description,
+                    tc.scheduleOccupationId = cd.scheduleOccupationId
+            FROM
+                    #timecard_details tc
+                JOIN
+                    #contractDetail   cd
+                        ON cd.id = tc.id;
+
             DROP TABLE IF EXISTS #dayContractDetails;
 
             CREATE TABLE #dayContractDetails
@@ -938,25 +950,14 @@ AS
             UPDATE
                     tc
             SET
-                    tc.contract_id = cd.contractId,
-                    tc.jobTitle = cd.Description,
-                    tc.scheduleOccupationId = cd.scheduleOccupationId
-            FROM
-                    #timecard_details tc
-                JOIN
-                    #contractDetail   cd
-                        ON cd.id = tc.id;
-
-            UPDATE
-                    tc
-            SET
                     tc.dayJobTitle = cd.Description,
                     tc.dayScheduleOccupationId = cd.scheduleOccupationId
             FROM
                     #timecard_details   tc
                 JOIN
                     #dayContractDetails cd
-                        ON cd.id = tc.id;
+                        ON cd.id = tc.id
+						AND tc.contract_id=cd.contractId
 
             ---------Seprating timecard data into header and day wise------------------  
             DROP TABLE IF EXISTS #timecardheader;
@@ -1398,68 +1399,6 @@ AS
                         );
                 END;
 
-            /* -------------occupation and job title validation for day-------------  
-     
-             DROP TABLE IF EXISTS #unionvalidationday;
-             SELECT  DISTINCT
-                     schedocc.Description            AS jobtitle,
-                     t2.Union_Id                     AS unionId,
-                     schedocc.Schedule_Occupation_Id AS scheduleOccupationId,
-                     s.Schedule_Id                   AS scheduleId
-             INTO    #unionvalidationday
-             FROM
-                     #timecardday                      tc
-                 JOIN
-                     CapsPay.Hg_Contract_Work_Location contworkloc
-                         ON tc.dayLocationId = contworkloc.Location_Id
-                            AND contworkloc.Is_Deleted = 0
-                 JOIN
-                     CapsPay.Hg_Union_Contract         t1
-                         ON contworkloc.Contract_Id = t1.Contract_Id
-                            AND t1.Is_Deleted = 0
-                 JOIN
-                     CapsPay.Ax_Union_Local            t2
-                         ON t1.Union_Local_Id = t2.Union_Local_Id
-                            AND t2.Is_Deleted = 0
-                 JOIN
-                     CapsPay.Hg_Contract               co
-                         ON co.Contract_Id = t1.Contract_Id
-                            AND co.Is_Deleted = 0
-                 JOIN
-                     CapsPay.Hg_Schedule               s
-                         ON s.Union_Contract_Id = t1.Union_Contract_Id
-                            AND s.Is_Deleted = 0
-                 JOIN
-                     CapsPay.Hg_Schedule_Occupation    schedocc
-                         ON schedocc.Schedule_Id = s.Schedule_Id
-                            AND schedocc.Is_Deleted = 0
-                            AND schedocc.Is_Active = 1
-                            AND
-                                (
-                                    tc.dayOccupationCode = schedocc.Occ_Code
-                                    OR tc.dayJobTitle = schedocc.Description
-                                )
-                 LEFT JOIN
-                     CapsPay.Cl_Client_Contract        cc
-                         ON cc.Contract_Id = t1.Contract_Id
-                            AND cc.Is_Deleted = 0
-                 LEFT JOIN
-                     CapsPay.Cl_Project_Contract       prc
-                         ON prc.Contract_Id = t1.Contract_Id
-                            AND prc.Is_Deleted = 0
-                            AND prc.Project_Id = tc.projectId
-                 JOIN
-                     CapsPay.Hg_Contract_Type          cont_type
-                         ON cont_type.Contract_Type_Id = co.Contract_Type_Id
-             WHERE
-                     t1.Is_Deleted = 0
-                     AND
-                         (
-                             cc.Contract_Id IS NOT NULL
-                             OR prc.Contract_Id IS NOT NULL
-                         )
-                     AND (s.Timecard_Type_Id != 5);*/
-
             -- Check for invalid job titles or union IDs and update accordingly
             IF EXISTS
                 (
@@ -1517,7 +1456,6 @@ AS
                                            AND union_val.unionId = tcu.unionId
                         );
 
-
 						DROP TABLE IF EXISTS #tmp_contract_errors;
 					SELECT headerContract.id,
 							CONCAT(
@@ -1544,7 +1482,11 @@ AS
 								ON schedocc.Schedule_Occupation_Id = dayContract.scheduleOccupationId
 								   AND schedocc.Is_Deleted = 0
 					WHERE
-							dayContract.contractId != headerContract.contractId;
+							dayContract.contractId != headerContract.contractId
+							AND NOT EXISTS(SELECT 1
+							FROM #dayContractDetails dc
+							WHERE dc.Description=dayContract.Description
+							AND dc.contractId=cont.Contract_Id)
 
                     -- Update #timecardday records with validation failure message
                     UPDATE
@@ -1556,10 +1498,8 @@ AS
                     FROM
                         #timecardday tc
 						JOIN #tmp_contract_errors cont_error ON cont_error.id = tc.id
+
                 END;
-
-
-
 
             -----------updating timecard header--------------------------------------------------------------------------------------------------------  
 
