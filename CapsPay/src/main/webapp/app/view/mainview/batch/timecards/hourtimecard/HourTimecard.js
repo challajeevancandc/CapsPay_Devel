@@ -1303,7 +1303,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					xtype : 'customnumberfield',
 					fieldLabel : 'Est Gross',
 					labelWidth:60,
-					width: 145,
+					width: 125,
 					readOnly: true,
 					name : 'estimatedGross',
 					reference : 'estimatedGrossField',
