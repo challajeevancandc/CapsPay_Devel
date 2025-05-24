@@ -107,10 +107,7 @@
 									@P_Client_Id IS NULL
 									OR ccl.Client_Id = @P_Client_Id
 								)
-						  AND ccl.Client_Id != @P_Parent_Client_Id
-		UNION ALL
-		SELECT
-			@P_Parent_Client_Id),
+						  AND ccl.Client_Id != @P_Parent_Client_Id),
      projectsList
 AS (   SELECT  DISTINCT
                cl.Client_Id,
