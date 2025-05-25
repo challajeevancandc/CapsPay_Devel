@@ -368,12 +368,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					fieldLabel : 'importFile',
 					reference : 'importField',
 					labelStyle : 'visibility:hidden;',
+					margin: '-5 0 0 0',
 					items : [{
 						xtype : 'button',
 						margin : '0 0 0 5',
 						text : 'Review Uploaded File',
 						iconCls: 'x-fa fa-download',
-						fieldCls : 'displayfield-crew',
 						hidden : true,
 						reference : 'importFileBtn',
 						itemId : 'isimportFileBtn',
