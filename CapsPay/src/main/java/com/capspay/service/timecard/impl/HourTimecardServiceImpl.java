@@ -175,6 +175,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				hourTimecardDto.setFullAddress(hourTimecardDtoObj.getFullAddress());
 				hourTimecardDto.setCorporationName(hourTimecardDtoObj.getCorporationName());
 				hourTimecardDto.setClientEmployeeAlternateID(hourTimecardDtoObj.getClientEmployeeAlternateID());
+				hourTimecardDto.setImportFileReference(hourTimecardDtoObj.getImportFileReference());
 				if (clientId.equals(hourTimecardDtoObj.getClientId())) {
 					hourTimecardDto.setClientEmployeeId(hourTimecardDtoObj.getClientEmployeeId());
 					hourTimecardDto.setIsCorp(hourTimecardDtoObj.getIsCorp());
