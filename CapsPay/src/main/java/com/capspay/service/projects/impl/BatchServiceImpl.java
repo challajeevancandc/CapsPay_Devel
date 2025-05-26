@@ -967,6 +967,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFileFormat()))) {
 				return "Invalid File Format.";
+			} else if(!".xls".equalsIgnoreCase(batchDto.getFileFormat()) && !".xlsm".equalsIgnoreCase(batchDto.getFileFormat())
+					&& !".xlsx".equalsIgnoreCase(batchDto.getFileFormat()) && !".csv".equalsIgnoreCase(batchDto.getFileFormat())) {
+				return "Invalid File Format. Only CSV, XLS, XLSM and XLSX are allowed.";
 			}
 			if (EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getPayrollSource())) && CommonUtil.nullCheck(batchDto.getPayrollSourceId()) == 0) {
 				return "Invalid Payroll Source";
