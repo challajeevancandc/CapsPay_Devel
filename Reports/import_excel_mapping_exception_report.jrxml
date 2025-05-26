@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="import_excel_mapping_exception_report" language="groovy" pageWidth="1700" pageHeight="842" columnWidth="1660" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="fff30fa7-80b8-46b6-8fa5-5141c1e91ec7">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="import_excel_mapping_exception_report" language="groovy" pageWidth="1800" pageHeight="842" columnWidth="1760" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="fff30fa7-80b8-46b6-8fa5-5141c1e91ec7">
 	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="1103"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pCreatedDate_from" class="java.util.Date">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -23,7 +23,7 @@ $P{pCreatedDate_to}]]>
 	<field name="batch_number" class="java.lang.Long"/>
 	<field name="timecardid" class="java.lang.Long"/>
 	<field name="employee_name" class="java.lang.String"/>
-	<field name="err_message" class="java.sql.Clob"/>
+	<field name="err_message" class="java.lang.String"/>
 	<field name="work_start_date" class="java.lang.String"/>
 	<field name="work_end_date" class="java.lang.String"/>
 	<field name="batch_created_by" class="java.lang.Integer"/>
@@ -78,7 +78,7 @@ $P{pCreatedDate_to}]]>
 				<text><![CDATA[Client Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="3f09e346-a91c-4ec7-9374-e2e62f07de04" key="staticText-37" mode="Opaque" x="1026" y="18" width="551" height="28" backcolor="#FFFF99"/>
+				<reportElement uuid="3f09e346-a91c-4ec7-9374-e2e62f07de04" key="staticText-37" mode="Opaque" x="1305" y="18" width="455" height="28" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -273,7 +273,7 @@ $P{pCreatedDate_to}]]>
 				<text><![CDATA[File Import Date]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="ae22ffc1-e17b-4627-8c1d-f8b85cf4304a" key="staticText-37" mode="Opaque" x="810" y="18" width="54" height="28" backcolor="#FFFF99"/>
+				<reportElement uuid="ae22ffc1-e17b-4627-8c1d-f8b85cf4304a" key="staticText-37" mode="Opaque" x="810" y="18" width="147" height="28" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -288,7 +288,7 @@ $P{pCreatedDate_to}]]>
 				<text><![CDATA[File Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="5c0ca1ce-7d01-45b4-8d18-13676196dab0" key="staticText-37" mode="Opaque" x="864" y="18" width="54" height="28" backcolor="#FFFF99"/>
+				<reportElement uuid="5c0ca1ce-7d01-45b4-8d18-13676196dab0" key="staticText-37" mode="Opaque" x="957" y="18" width="117" height="28" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -303,7 +303,7 @@ $P{pCreatedDate_to}]]>
 				<text><![CDATA[WorkSheet Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="ca16da6b-5dd3-4a6a-8864-3da1d067ebb4" key="staticText-37" mode="Opaque" x="918" y="18" width="54" height="28" backcolor="#FFFF99"/>
+				<reportElement uuid="ca16da6b-5dd3-4a6a-8864-3da1d067ebb4" key="staticText-37" mode="Opaque" x="1074" y="18" width="81" height="28" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -318,7 +318,7 @@ $P{pCreatedDate_to}]]>
 				<text><![CDATA[Package ID]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="d4d0823d-8506-431b-aa9d-048d50141bbe" key="staticText-37" mode="Opaque" x="972" y="18" width="54" height="28" backcolor="#FFFF99"/>
+				<reportElement uuid="d4d0823d-8506-431b-aa9d-048d50141bbe" key="staticText-37" mode="Opaque" x="1155" y="18" width="150" height="28" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -335,7 +335,7 @@ $P{pCreatedDate_to}]]>
 		</band>
 	</columnHeader>
 	<detail>
-		<band height="17" splitType="Stretch">
+		<band height="16" splitType="Stretch">
 			<textField pattern="">
 				<reportElement uuid="706e51d1-20b1-4f74-9955-3c4603e6552a" x="0" y="0" width="54" height="16"/>
 				<textElement textAlignment="Center">
@@ -400,7 +400,7 @@ $P{pCreatedDate_to}]]>
 				<textFieldExpression><![CDATA[$F{employee_name}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="c2080206-89dc-4e7a-9494-e0bf9b133e20" x="1026" y="0" width="551" height="16"/>
+				<reportElement uuid="c2080206-89dc-4e7a-9494-e0bf9b133e20" x="1305" y="0" width="455" height="16"/>
 				<textElement textAlignment="Center" verticalAlignment="Top">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -435,28 +435,28 @@ $P{pCreatedDate_to}]]>
 				<textFieldExpression><![CDATA[$F{file_import_date}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="0f928b4e-e52d-42c1-9e93-606d32ac05aa" x="810" y="0" width="54" height="16"/>
+				<reportElement uuid="0f928b4e-e52d-42c1-9e93-606d32ac05aa" x="810" y="0" width="147" height="16"/>
 				<textElement textAlignment="Center" verticalAlignment="Top">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{excel_file_name}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
-				<reportElement uuid="63f93771-3ef7-46ea-a650-47a37fc2d66f" x="864" y="0" width="54" height="16"/>
+				<reportElement uuid="63f93771-3ef7-46ea-a650-47a37fc2d66f" x="957" y="0" width="117" height="16"/>
 				<textElement textAlignment="Center" verticalAlignment="Top">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{worksheet_name}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="false">
-				<reportElement uuid="4da9510b-68e9-4165-9ebb-055cd002b290" x="918" y="0" width="54" height="16"/>
+				<reportElement uuid="4da9510b-68e9-4165-9ebb-055cd002b290" x="1074" y="0" width="81" height="16"/>
 				<textElement textAlignment="Center" verticalAlignment="Top">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{packageid}== null? "" : $F{packageid}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
-				<reportElement uuid="9ea6b93b-3d63-4ea6-b368-7ebf95f5a7d2" x="972" y="0" width="54" height="16"/>
+				<reportElement uuid="9ea6b93b-3d63-4ea6-b368-7ebf95f5a7d2" x="1155" y="0" width="150" height="16"/>
 				<textElement textAlignment="Center" verticalAlignment="Top">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
