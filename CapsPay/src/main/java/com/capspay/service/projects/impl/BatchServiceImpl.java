@@ -1004,6 +1004,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			} catch (ParseException e) {
 				return "Invalid Arrival Date";
 			}
+			LocalDate priorDays = LocalDate.now().minusDays(10);
+			LocalDate date = LocalDate.parse(batchDto.getArrivalDate());
+			if(date.isBefore(priorDays)) {
+				return "Arrival Date cannot be more than 10 days prior of current date.";
+			}
 		}
 		if (!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getArrivalTime()))) {
 			String[] time = batchDto.getArrivalTime().split(":");
