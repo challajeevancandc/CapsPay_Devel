@@ -16,7 +16,8 @@ CREATE TABLE [CapsPay].[Em_Employee]
 [Updated_By] [int] NULL,
 [Eor_Employee_Id] [int] ,
 [Source] [VARCHAR](50) NULL,
-[Is_Draft] [BIT] NULL CONSTRAINT [DF_Em_Employee_Is_Draft] DEFAULT(0)
+[Is_Draft] [BIT] NULL CONSTRAINT [DF_Em_Employee_Is_Draft] DEFAULT(0),
+[Client_Employee_Alternate_Id] [int] NULL
 
 CONSTRAINT [PK_Em_Employee] PRIMARY KEY CLUSTERED
 (
@@ -56,7 +57,8 @@ AS
         Updated_By,
         Eor_Employee_Id,
         Source,
-        Is_Draft
+        Is_Draft,
+		Client_Employee_Alternate_Id
     )
     SELECT dd.Employee_Id,
            dd.Client_Id,
@@ -74,7 +76,8 @@ AS
            dd.Updated_By,
            dd.Eor_Employee_Id,
            dd.Source,
-           dd.Is_Draft
+           dd.Is_Draft,
+		   dd.Client_Employee_Alternate_Id
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Employee_Id = dd.Employee_Id
@@ -95,6 +98,7 @@ AS
               OR ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
               OR ISNULL(id.Source, '') != ISNULL(dd.Source, '')
               OR ISNULL(id.Is_Draft, 0) != ISNULL(dd.Is_Draft, 0)
+			  OR ISNULL(id.Client_Employee_Alternate_Id, 0) != ISNULL(dd.Client_Employee_Alternate_Id, 0)
           );
 END;
 
