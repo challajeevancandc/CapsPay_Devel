@@ -21,7 +21,7 @@ AS
                         COALESCE(pr.Project_Special_Rule_Id, 0)                                                    AS projectSpecialRuleId,
                         COALESCE(pr.Is_Travel_At_Ot_Prem_Rate, 0)                                                  AS isTravelAtOTPremRate,
                         COALESCE(pr.Is_Default_On_Prod, 0)                                                         AS isDefaultOnProd,
-                        COALESCE(pr.Signatory_Number, 0)                                                           AS signatoryNumber,
+                        pr.Signatory_Number                                                                        AS signatoryNumber,
                         COALESCE(pr.Is_Cfwt_Exempt, 0)                                                             AS isCfwtExempt,
                         IIF((ISNULL(cl.Ignore_Premium_Ot, 0) = 1 OR ISNULL(pr.Is_Ignore_Premium_Ot, 0) = 1), 1, 0) AS isIgnorePremiumOT,
                         COALESCE(pr.Report_Group_Id, cl.Report_Group_Id)                                           AS reportGroupId,
