@@ -376,7 +376,7 @@ From batchdefaults
                        updated_by,
                        eor_employee_id,
                        source,
-					             Client_Employee_Alternate_Id)
+					   Client_Employee_Alternate_Id)
           SELECT     Zz.client_id_new,
                      last_name,
                      first_name,
@@ -392,7 +392,7 @@ From batchdefaults
                      @P_User_Id AS Updated_by,
                      Cl_emp.eor_employee_id,
                      'COPY_BATCH',
-					            ISNULL(cl_emp.Client_Employee_Alternate_Id,cl_emp_cl.Client_Employee_Alternate_Id) AS Client_Employee_Alternate_Id
+					 ISNULL(cl_emp.Client_Employee_Alternate_Id,cl_emp_cl.Client_Employee_Alternate_Id) AS Client_Employee_Alternate_Id
           FROM       #tmp_copy_batch zz
           INNER JOIN Capspay.Em_Employee cl_emp ON Zz.employee_id = Cl_emp.employee_id
 		      LEFT join  CapsPay.Eo_Eor_Employee_Client      cl_emp_cl
@@ -638,7 +638,7 @@ From batchdefaults
                        is_payout_vacation,
                        is_payout_ot_only,
                        is_payout_st_only,
-					   Paid_Gross,
+					             Paid_Gross,
                        total_gross,
                        total_expenses,
                        total_otherpay,
@@ -680,10 +680,11 @@ From batchdefaults
                        prev_timecard_type_id,
                        is_calc_error,
                        eor_employee_id,
-					   Is_Auto,
-					   Rounded_Gross,
-					   Source,
-					   Is_Batch_Default)
+					             Is_Auto,
+					             Rounded_Gross,
+					             Source,
+					             Is_Batch_Default,
+					             payroll_source)
           SELECT          DISTINCT
                           Tch.location_id,
                           Proj_loc_new.project_location_id,
@@ -803,15 +804,18 @@ From batchdefaults
                               Tch.Is_Batch_Default
                             ELSE
                               0
-                          END AS Is_Batch_Default
+                          END AS Is_Batch_Default,
+						     ps.payroll_source
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id
+		      INNER JOIN capspay.pa_batch pb ON pb.batch_id=tch.batch_id AND pb.is_deleted=0
+		      INNER JOIN capspay.payroll_source ps ON ps.Payroll_Source_Id=pb.Payroll_Soruce_Id AND ps.Is_Deleted=0
           INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
           INNER JOIN      Capspay.Em_Occupation occ_new ON Occ_new.project_employee_id = Zz.project_employee_id_new
                                                            AND Occ_new.is_deleted = 0
                                                            AND ((@V_Copy_To_Diff_Project = 1
                                                                  AND Occ.schedule_occupation_id = Occ_new.schedule_occupation_id)
-                                                                 OR (@V_Copy_To_Diff_Project = 0
+                                                                 OR (@V_Copy_ToDiff_Project = 0
                                                                      AND Occ.occupation_id = Occ_new.occupation_id))
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_new ON Tch_new.batch_id = @P_New_Batch_Id
                                                                 AND Tch_new.project_employee_id = Zz.project_employee_id_new
