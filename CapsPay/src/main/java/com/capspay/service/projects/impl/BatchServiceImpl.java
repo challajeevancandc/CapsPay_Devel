@@ -81,6 +81,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -678,6 +679,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			batchDto.setDueDate(dueDate);
 
 			List<ProjectLocationComboDto> projectLocationComboDto = projectLocationService.getProjectLocationComboList(batchDto.getProjectId(), batchDto.getIsExternalUser());
+			projectLocationComboDto = projectLocationComboDto.stream().sorted(Comparator.comparing(ProjectLocationComboDto::getProjectLocationId)).collect(Collectors.toList());
 			if (projectLocationComboDto != null && !projectLocationComboDto.isEmpty()) {
 				batchDto.setProjectLocationId(projectLocationComboDto.get(0).getProjectLocationId());
 				batchDto.setLocationId(projectLocationComboDto.get(0).getLocationId());
