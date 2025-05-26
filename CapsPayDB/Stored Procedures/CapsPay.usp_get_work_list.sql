@@ -140,8 +140,8 @@ AS
 						ISNULL(FORMAT(ig.Check_Print_Date, 'yyyy-MM-dd'),FORMAT(ig.Checks_Printed_On, 'yyyy-MM-dd')) AS checkPrintDate,
 	   				    ISNULL(pb.Audit_Sent_Time,'') AS auditSentTime,
 				   cl.Am_Customer_Num AS amCustomerNum,
-				   ps.Payroll_Source AS  BatchSource,
-				   pb.Batch_Description AS BatchDescription
+				   ps.Payroll_Source AS  batchSource,
+				   pb.Batch_Description AS batchDescription
             FROM   CapsPay.Pa_Batch pb
 
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
@@ -307,8 +307,8 @@ AS
 					
 				   ISNULL(pb.Audit_Sent_Time,'') AS auditSentTime,
 				   cl.Am_Customer_Num AS amCustomerNum,
-				   ps.payroll_source AS BatchSource ,
-				   pb.Batch_Description AS BatchDescription
+				   ps.payroll_source AS batchSource ,
+				   pb.Batch_Description AS batchDescription
             FROM   CapsPay.Pa_Batch pb
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
                                                          AND proj.Is_Deleted = 0
@@ -528,8 +528,8 @@ AS
 			   checkPrintDate,
 			   auditSentTime,
 			   amCustomerNum,
-			   BatchSource,
-			   BatchDescription
+			   batchSource,
+			   batchDescription
 
 		FROM   worklistresults
 		UNION ALL
@@ -583,8 +583,8 @@ AS
 			   checkPrintDate,
 			   auditSentTime,
 			   amCustomerNum,
-			   BatchSource,
-			   BatchDescription
+			   batchSource,
+			   batchDescription
 		FROM   worklisthistory
 		UNION ALL
 		SELECT 0 AS batchId,
@@ -631,16 +631,19 @@ AS
 			   '' AS qcqaUpdatedUser,
 			   '' AS userId,
 			   COUNT(DISTINCT worklistresults.batchId) AS totalBatches,
-			   0 AS workListHistoryId,
+			     0 AS workListHistoryId,
 			   '03-Totals' AS detailType,
 			   '' As approvalStatus,
 			   '' As checkPrintDate,
 			   '' As auditSentTime,
 			   '' AS amCustomerNum,
-			   '' AS BatchSource,
-			   '' AS  BatchDescription
+			   '' AS batchSource,
+			   '' AS  batchDescription
 
 		FROM   worklistresults
-		ORDER BY worklistresults.detailType ASC, worklistresults.batchId DESC, worklistresults.workListHistoryId DESC;
-		
-    END;
+ORDER BY
+  CASE WHEN dueDate = '' OR dueDate IS NULL THEN 0 ELSE 1 END,
+   dueDate,
+   batchArrivalDate,
+  CASE WHEN batchStatus = 'Open' THEN 0 ELSE 1 END;
+  END;
