@@ -315,6 +315,7 @@
 			occ.Description AS occupationDescription,
 			un.Union_Contract_Id AS contractUnionId,
 			cont.Contract_Id AS contractId,
+			cont.Is_Sick_Time_Accrual AS isSickTimeAccrual,
 			uni.Union_Id AS unionId,
 			uni.Union_Local_Id AS unionLocalId
 		FROM CapsPay.Hg_Schedule_Occupation occ WITH (NOLOCK)

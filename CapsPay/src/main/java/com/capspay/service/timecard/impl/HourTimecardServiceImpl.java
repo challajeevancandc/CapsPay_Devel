@@ -72,6 +72,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -2196,6 +2199,35 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				taxOverride.setIsDeleted(0);
 				hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride);
 			}
+		}
+	}
+
+	@Override
+	public BigDecimal calculateSickTimeHours(String workStartDate, String workEndDate,String occDesc, BigDecimal payUnits, Integer eorId) {
+		try{
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+			LocalDate startDate = LocalDate.parse(workStartDate, formatter);
+			LocalDate endDate = LocalDate.parse(workEndDate, formatter);
+
+			BigDecimal eight = BigDecimal.valueOf(8);
+
+			if ((occDesc != null && occDesc.contains("EXEMPT") && !occDesc.contains("NON EXEMPT"))
+					|| eorId == 3) {
+
+				long daysBetween = Math.abs(ChronoUnit.DAYS.between(startDate, endDate));
+
+				if (daysBetween > 0 && payUnits.compareTo(BigDecimal.valueOf(1.00)) == 0) {
+					return eight.multiply(BigDecimal.valueOf(daysBetween + 1));
+				} else if (payUnits.compareTo(BigDecimal.valueOf(1.00)) <= 0) {
+					return payUnits.multiply(eight);
+				} else {
+					return payUnits;
+				}
+			}
+			return payUnits;
+		} catch (Exception e) {
+			commonDao.saveAPILog("calculateSickTimeHours", "Exception", "Exception in Class : "+ExceptionUtils.getStackTrace(e), "");
+			return new BigDecimal(0.00);
 		}
 	}
 }
