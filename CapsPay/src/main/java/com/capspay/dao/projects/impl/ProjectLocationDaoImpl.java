@@ -224,4 +224,10 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 			return isProjectLocationAvaliable;
 		}
 	}
+
+	@Override
+	public ProjectLocationDto getProjectLocationByProjectLocationId(Integer projectLocationId) throws Exception{
+		return externalRSessionTemplate.selectOne("projectLocationSqlMap.getProjectLocationByProjectLocationId", projectLocationId);
+	}
+
 }

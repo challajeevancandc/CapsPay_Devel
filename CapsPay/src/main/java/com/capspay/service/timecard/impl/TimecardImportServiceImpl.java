@@ -3,12 +3,15 @@ package com.capspay.service.timecard.impl;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.timecard.PayTypeDao;
+import com.capspay.dto.projects.ProjectLocationDto;
+import com.capspay.dto.timecard.HomeStateForBDDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.ImportTimecardDto;
 import com.capspay.dto.timecard.ImportTimecardMessageDto;
 import com.capspay.dto.timecard.PayTypeDto;
 import com.capspay.mapper.HourTimecardMapper;
+import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardImportService;
@@ -39,6 +42,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
     @Autowired
     private PayTypeDao payTypeDao;
+
+    @Autowired
+    ProjectLocationService projectLocationService;
 
     public TimecardImportServiceImpl(HourTimecardMapper hourTimecardMapper, HourTimecardService hourTimecardService) {
         this.hourTimecardMapper = hourTimecardMapper;
@@ -177,7 +183,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     if (!payTypeDetailsList.isEmpty()) {
                         hourTimecardMapper.mapPayTypeDetails(hourTimecardGross, payTypeDetailsList.get(0));
 
-                        hourTimecardGross.setPayTypeCode(CommonUtil.nullCheck(payTypeDetailsList.get(0).getDescription()));
                         hourTimecardGross.setMultiplier(CommonUtil.nullCheck(payTypeDetailsList.get(0).getScale()).multiply(new BigDecimal(100)));
 
                         payAmmount = CommonUtil.nullCheck(hourTimecardGross.getPayRate()).multiply(CommonUtil.nullCheck(hourTimecardGross.getPayUnits()))
@@ -198,7 +203,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             hourTimecardGross.setPayTypeCode("FR-");
                             hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
                         } else {
-                            hourTimecardGross.setPayTypeCode(hourTimecardGross.getPayType());
+                            hourTimecardGross.setPayTypeCode(payTypeDetailsList.get(0).getDescription());
                             hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
                         }
 
@@ -221,6 +226,55 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             hourTimecardGross.getOccupationDescription(), hourTimecardGross.getPayUnits(), hourTimecardDto.getEorId()));
                 }
             }
+
+            // get Location details
+            for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
+                if (hourTimecardGross.getProjectLocationId() != null ) {
+                    ProjectLocationDto projectLocation = new ProjectLocationDto();
+                    projectLocation = projectLocationService.getProjectLocationByProjectLocationId(hourTimecardGross.getProjectLocationId());
+                    if (hourTimecardGross.getProjectLocationId() != null && hourTimecardGross.getProjectLocationId() > 0) {
+                        hourTimecardGross.setLocationId(projectLocation.getLocationId());
+                        hourTimecardGross.setLocationZipCode(projectLocation.getZip());
+                        hourTimecardGross.setLocationCode(projectLocation.getLocationCode());
+                        hourTimecardGross.setProjectLocationId(projectLocation.getProjectLocationId());
+                        hourTimecardGross.setGeoCode(projectLocation.getGeocode());
+                        hourTimecardGross.setWorkLocation(projectLocation.getLocationCode());
+                        hourTimecardGross.setWorkState(projectLocation.getState());
+
+                    } else {
+                        error = setErrorWarning("Project location ID is invalid", "E", "projectLocation", 1);
+                        hourTimecardGross.getGrossErrors().add(error);
+                    }
+
+                } else if( hourTimecardGross.getLocationZipCode() != null || hourTimecardGross.getLocationCode() != null) {
+                    HomeStateForBDDto homeStateDto = new HomeStateForBDDto();
+                    homeStateDto.setProjectId(hourTimecardDto.getProjectId());
+                    homeStateDto.setZip(hourTimecardGross.getLocationZipCode());
+                    homeStateDto.setLocationCode(hourTimecardGross.getLocationCode());
+                    homeStateDto.setEorEmployeeId(hourTimecardDto.getEorEmployeeId());
+                    homeStateDto.setEorId(hourTimecardDto.getEorId());
+                    homeStateDto.setContractId(hourTimecardGross.getContractId());
+                    homeStateDto.setUpdateUser(CommonUtil.nullCheck(hourTimecardDto.getUpdateUser()));
+                    homeStateDto = hourTimecardService.validateHomeStateForBatchDefault(homeStateDto);
+
+                    if (homeStateDto.getIsError() == 1) {
+                        error = setErrorWarning(homeStateDto.getErrorMessage(), "E", "projectLocation", 1);
+                        hourTimecardGross.getGrossErrors().add(error);
+                    } else {
+                        hourTimecardGross.setLocationId(homeStateDto.getLocationId());
+                        hourTimecardGross.setLocationZipCode(homeStateDto.getZip());
+                        hourTimecardGross.setLocationCode(homeStateDto.getEmployeeLocation());
+                        hourTimecardGross.setProjectLocationId(homeStateDto.getProjectLocationId());
+                        hourTimecardGross.setGeoCode(homeStateDto.getGeoCode());
+                        hourTimecardGross.setWorkLocation(homeStateDto.getEmployeeLocation());
+                        hourTimecardGross.setWorkState(homeStateDto.getState());
+                    }
+                }
+            }
+
+            hourTimecardDto.setLocationId(hourTimecardDto.getHourTimecardGrossList().get(0).getLocationId());
+            hourTimecardDto.setResidentGeoCode(hourTimecardDto.getHourTimecardGrossList().get(0).getGeoCode());
+            hourTimecardDto.setProjectLocationId(hourTimecardDto.getHourTimecardGrossList().get(0).getProjectLocationId());
 
         } catch (Exception ex) {
             throw new RuntimeException("Error setting default values: " + ex.getMessage(), ex);

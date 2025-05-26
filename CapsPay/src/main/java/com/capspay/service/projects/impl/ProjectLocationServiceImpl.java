@@ -544,4 +544,9 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		logger.info("ProjectLocationServiceImpl -> getProjectLocationsByParams projectId: "+projectId+" searchString: "+searchString);
 		 return projectLocationDao.getProjectLocationsByParams(projectId, searchString);
 	}
+
+	@Override
+	public ProjectLocationDto getProjectLocationByProjectLocationId(Integer projectLocationId) throws Exception{
+		return projectLocationDao.getProjectLocationByProjectLocationId(projectLocationId);
+	}
 }
