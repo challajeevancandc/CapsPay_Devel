@@ -14,7 +14,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 	initEorEmployeeMatchWindow: function() {
 		var controller = this,
 			me = controller.getView();
-		
+		var alternateIdField = '';
+		var clientIdField = 0;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var eorEmployeeSearchStore = controller.getStore('possibleEorEmployeeMatchList');
 		var unmatchedEorEmployeeMatchStore = controller.getStore('unmatchedEorEmployeeMatchList');
@@ -23,8 +24,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		var lastNameField = controller.lookupReference('tfLastName');
 		var ssnField = controller.lookupReference('tfSsn');
 		var batchIdField = controller.lookupReference('tfBatchId');
-		var clientIdField = controller.lookupReference('tfClientId');
-		var alternateIdField = controller.lookupReference('tfAlternateEmployeeId');
+		if (controller.lookupReference('tfAlternateEmployeeId') != undefined && controller.lookupReference('tfAlternateEmployeeId') != 0) {
+			alternateIdField = controller.lookupReference('tfAlternateEmployeeId');
+			clientIdField = controller.lookupReference('tfClientId');
+		}
 		var unmatchedEmployeeList = controller.lookupReference('unmatchedEmployeeList');
 		var possibleEorEmployeeMatchGrid = controller.lookupReference('possibleEorEmployeeMatchGrid');
 		var eorEmployeeId = controller.lookupReference('tfOldEorEmployeeId');
