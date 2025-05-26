@@ -3,12 +3,16 @@
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="Report_Date" class="java.util.Date">
+	<parameter name="pCreatedDate_from" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pCreatedDate_to" class="java.util.Date">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
 		<![CDATA[exec [CapsPay].[rp_excel_import_exception_report]
-$P{Report_Date}]]>
+$P{pCreatedDate_from},
+$P{pCreatedDate_to}]]>
 	</queryString>
 	<field name="eor" class="java.lang.Integer"/>
 	<field name="parent_client_number" class="java.lang.String"/>
@@ -19,7 +23,6 @@ $P{Report_Date}]]>
 	<field name="batch_number" class="java.lang.Long"/>
 	<field name="timecardid" class="java.lang.Long"/>
 	<field name="employee_name" class="java.lang.String"/>
-	<field name="is_error_mapping" class="java.lang.String"/>
 	<field name="err_message" class="java.sql.Clob"/>
 	<field name="work_start_date" class="java.lang.String"/>
 	<field name="work_end_date" class="java.lang.String"/>
@@ -165,7 +168,7 @@ $P{Report_Date}]]>
 				<text><![CDATA[Batch Created by]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="e968d3b5-74be-451d-bf4d-4e860f38ebea" key="staticText-37" mode="Opaque" x="432" y="18" width="54" height="28" backcolor="#FFFF99"/>
+				<reportElement uuid="e968d3b5-74be-451d-bf4d-4e860f38ebea" key="staticText-37" mode="Opaque" x="432" y="18" width="162" height="28" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -253,21 +256,6 @@ $P{Report_Date}]]>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[Timecard Id]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="eeb7f5cf-29be-4b50-90c4-b50a5324513b" key="staticText-37" mode="Opaque" x="486" y="18" width="108" height="28" backcolor="#FFFF99"/>
-				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-					<pen lineWidth="0.25" lineColor="#999900"/>
-					<topPen lineWidth="0.25" lineColor="#999900"/>
-					<leftPen lineWidth="0.25" lineColor="#999900"/>
-					<bottomPen lineWidth="0.25" lineColor="#999900"/>
-					<rightPen lineWidth="0.25" lineColor="#999900"/>
-				</box>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font fontName="Times New Roman" size="8"/>
-					<paragraph rightIndent="2"/>
-				</textElement>
-				<text><![CDATA[Error Mapping]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="ad0dd1a9-89a4-455c-ace1-16ad098cc55a" key="staticText-37" mode="Opaque" x="756" y="18" width="54" height="28" backcolor="#FFFF99"/>
@@ -402,22 +390,14 @@ $P{Report_Date}]]>
 				<textElement textAlignment="Center" verticalAlignment="Top">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{timecardid}==null?"":$F{timecardid}
-]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{timecardid}==null?"":$F{timecardid}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
-				<reportElement uuid="5f562ef0-1005-4e4c-849d-163dcb1df903" x="432" y="0" width="54" height="16"/>
+				<reportElement uuid="5f562ef0-1005-4e4c-849d-163dcb1df903" x="432" y="0" width="162" height="16"/>
 				<textElement textAlignment="Center" verticalAlignment="Top">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{employee_name}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="eb7b82c4-2221-441c-be03-fd511c83c4c7" x="486" y="0" width="108" height="16"/>
-				<textElement textAlignment="Center" verticalAlignment="Top">
-					<font fontName="Times New Roman" size="8"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{is_error_mapping}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="c2080206-89dc-4e7a-9494-e0bf9b133e20" x="1026" y="0" width="551" height="16"/>
