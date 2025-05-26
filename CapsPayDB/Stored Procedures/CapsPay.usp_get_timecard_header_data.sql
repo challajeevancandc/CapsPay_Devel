@@ -5,10 +5,21 @@ GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_header_data] @P_timecardHeaderId BIGINT
 AS
-    SET NOCOUNT ON;
+       SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	BEGIN
     
+	;with importFileReference
+                    AS(
+                        SELECT  fip.file_reference_id ,fip.batch_id
+                        from Capspay.file_input fip 
+						JOIN CapsPay.tc_timecard_header tch ON tch.Batch_Id = fip.Batch_Id AND tch.Is_Deleted=0
+						where tch.timecard_header_id = @P_timecardHeaderId
+                        AND fip.file_type='EXCEL_IMPORTS'
+                        AND fip.file_reference_id IS NOT NULL
+						AND fip.is_deleted=0
+						ORDER BY fip.created_on DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY 
+                    ) 
        SELECT  tch.timecard_header_id AS timecardHeaderId,
              tch.Timecard_Header_Overriden_From_Id AS timecardHeaderOverridenFromId,
                tch.batch_id AS batchId,
@@ -146,7 +157,10 @@ AS
              tch.Rounded_Gross AS roundedGross,
              tch.paid_gross AS paidGross,
              tch.source AS source,
-			 tch.Is_Batch_Default AS isBatchDefault
+			 tch.Is_Batch_Default AS isBatchDefault,
+			 ISNULL(tch.estimated_gross,0.00) AS estimatedGross,
+			 ISNULL(cl_emp.Client_Employee_Alternate_Id, eo_emp_cl.Client_Employee_Alternate_Id)                        AS   clientEmployeeAlternateID,
+			 imprtFle.file_reference_id AS importFileReference
        FROM    CapsPay.tc_timecard_header tch WITH ( NOLOCK )
                INNER JOIN CapsPay.em_project_employee proj_emp WITH (NOLOCK) ON proj_emp.project_employee_id = tch.project_employee_id
              INNER JOIN CapsPay.em_employee cl_emp WITH (NOLOCK) ON proj_emp.employee_id = cl_emp.employee_id
@@ -187,6 +201,11 @@ AS
                              AND ISNULL(proj_emp.Is_Pay_To_Agent,0)=1 
                LEFT JOIN CapsPay.Ax_Agent empag ON empag.Agent_Id = emp.Agent_Id AND empag.Is_Deleted=0 AND empag.Is_Active=1 
                             AND ISNULL(emp.Is_Pay_To_Agent,0)=1 
+			   LEFT OUTER JOIN CapsPay.Eo_Eor_Employee_Client eo_emp_cl
+                                ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
+								AND eo_emp_cl.client_id                   = cl_emp.client_id
+                                   AND  eo_emp_cl.Is_Deleted                     = 0
+			  LEFT JOIN importFileReference imprtFle ON imprtFle.Batch_Id=tch.Batch_Id
        WHERE   tch.is_deleted = 0
                AND proj_emp.is_deleted = 0
                

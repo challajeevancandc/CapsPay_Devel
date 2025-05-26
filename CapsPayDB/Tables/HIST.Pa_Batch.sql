@@ -56,7 +56,7 @@ CREATE TABLE HIST.Pa_Batch
     [Is_Cfwt_Exempt] [BIT] NULL
         DEFAULT ((0)),
     [Project_Special_Rule_Id] [SMALLINT] NULL,
-    [Source] [VARCHAR](10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+    [Source] [VARCHAR](50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
     [Arrival_Date_Time] [DATETIME] NULL
         DEFAULT (NULL),
     [Submitted_Date_Time] [DATETIME] NULL

@@ -366,10 +366,24 @@
 	</select>
 
 	<select id="getProjectDetailsByBatchId" parameterType="java.lang.Long" resultType="java.util.Map">
-		Select proj.project_id AS projectId, cli.Eor_Id AS eorId, cli.client_id AS clientId
-		from CapsPay.Pa_Batch pb
-				 JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
-				 JOIN CapsPay.Cl_Client cli ON cli.Client_Id = proj.Client_Id AND cli.Is_Deleted=0
+		Select
+			proj.project_id AS projectId,
+			cli.Eor_Id AS eorId,
+			cli.client_id AS clientId,
+			ISNULL(ct.Contract_Type, '') AS contractType,
+			pb.Batch_Status AS batchStatus,
+			pb.Work_Start_Date AS workStartDate,
+			pb.Due_Date AS dueDate
+		FROM CapsPay.Pa_Batch pb WITH (NOLOCK)
+				 JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
+					  ON proj.Project_Id = pb.Project_Id
+						  AND proj.Is_Deleted=0
+				 JOIN CapsPay.Cl_Client cli WITH (NOLOCK)
+					  ON cli.Client_Id = proj.Client_Id
+						  AND cli.Is_Deleted=0
+				 JOIN CapsPay.Hg_Contract_Type ct WITH (NOLOCK)
+		ON proj.contract_type_id = ct.contract_type_id
+			AND ct.is_deleted = 0
 		WHERE pb.Batch_Id= #{batchId}
 		  AND pb.Is_Deleted=0
 	</select>
@@ -465,5 +479,89 @@
 		  AND (#{prodCo} IS NULL OR cl.cc_prodco=#{prodCo})
 		  AND (#{prodNumber} IS NULL OR tca.Producer_Number=#{prodNumber})
 	</select>
+
+	<select id="getProjectDetailsByParams" parameterType="java.util.Map" resultType="java.util.Map">
+		DECLARE @Client_Id int =#{clientId},
+				@Search_String varchar(1000) = #{searchString}
+
+		SET @Search_String = ISNULL(@Search_String, '')
+
+		SELECT
+			proj.Proj_Name AS projectName,
+			proj.Project_Id AS projectId,
+			proj.Job_Number AS jobNumber
+		FROM
+			 CapsPay.Cl_Project proj WITH(NOLOCK)
+    	JOIN CapsPay.Cl_Client cl WITH(NOLOCK)
+    	                        ON  proj.Client_Id = cl.Client_Id
+    	                            and cl.Is_Deleted= 0
+    	                            and cl.Is_Active = 1
+		WHERE proj.Is_Deleted = 0
+		  AND proj.Is_Active = 1
+		  AND cl.Client_Id = @Client_Id
+		  AND (@Search_String ='' or proj.proj_name LIKE  @Search_String + '%' or proj.job_number LIKE @Search_String + '%' )
+	</select>
+
+	<select id="getCostCodeDetailsByEOR" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT DISTINCT
+			ISNULL(cc.Tk1_Val, '') AS costCode,
+			ISNULL(cgd.Description, '') AS description
+		FROM CapsPay.Cl_Project proj with(nolock)
+	INNER JOIN CapsPay.Cl_Client cl with(nolock)
+		ON cl.Client_Id = proj.Client_Id
+			AND cl.Is_Deleted = 0
+			INNER JOIN CapsPay.Cc_Cost_Group cg with(nolock)
+		ON cg.Cost_Group_Id = ISNULL(proj.Cost_Group_Id, cl.Cost_Group_Id)
+			AND cg.Is_Deleted = 0
+			INNER JOIN CapsPay.Cc_Cost_Group_Detail cgd with(nolock)
+		ON cgd.Cost_Group_Id = cg.Cost_Group_Id
+			AND cgd.Is_Deleted = 0
+			INNER JOIN CapsPay.Cc_Cost_Code cc with(nolock)
+		ON cc.Cost_Code_Id = cgd.Cost_Code_Id
+			AND cc.Is_Deleted = 0
+		WHERE proj.Is_Deleted = 0
+		  AND (#{eorId} IS NULL OR cl.Eor_Id = #{eorId})
+		  and (#{costCode} IS NULL OR cc.Tk1_Val like  #{costCode} + '%')
+		  and (#{description} IS NULL OR cgd.Description like #{description} + '%')
+		  AND
+			(EXISTS
+			(SELECT 1
+			from CapsPay.cl_project proj with(nolock)
+			where proj.cost_group_id=cgd.Cost_Group_Id)
+		   OR EXISTS
+			(SELECT 1
+			from CapsPay.cl_client cl with(nolock)
+			where cl.cost_group_id=cgd.Cost_Group_Id))
+		ORDER BY
+			costCode
+	</select>
+
+	<select id="getCostCodeDetails" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT DISTINCT
+			ISNULL(cc.Tk1_Val, '') AS costCode,
+			ISNULL(cgd.Description, '') AS costCodedescription
+		FROM CapsPay.Cl_Project proj with(nolock)
+	INNER JOIN CapsPay.Cl_Client cl with(nolock)
+		ON cl.Client_Id = proj.Client_Id
+			AND cl.Is_Deleted = 0
+			INNER JOIN CapsPay.Cc_Cost_Group cg with(nolock)
+		ON cg.Cost_Group_Id = ISNULL(proj.Cost_Group_Id, cl.Cost_Group_Id)
+			AND cg.Is_Deleted = 0
+			INNER JOIN CapsPay.Cc_Cost_Group_Detail cgd with(nolock)
+		ON cgd.Cost_Group_Id = cg.Cost_Group_Id
+			AND cgd.Is_Deleted = 0
+			INNER JOIN CapsPay.Cc_Cost_Code cc with(nolock)
+		ON cc.Cost_Code_Id = cgd.Cost_Code_Id
+			AND cc.Is_Deleted = 0
+			AND cc.Acct_Type = cg.Acct_Type
+		WHERE proj.Is_Deleted = 0
+		  AND
+			proj.Project_Id = #{projectId}
+		  AND (#{costCode} IS NULL OR cc.Tk1_Val = #{costCode})
+		  AND (#{description} IS NULL OR cgd.Description =#{description})
+		ORDER BY
+			costCode
+	</select>
+
 </mapper>
 

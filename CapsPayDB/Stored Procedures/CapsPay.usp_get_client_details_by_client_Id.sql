@@ -14,7 +14,8 @@ BEGIN
         cl.Am_Customer_Num AS clientNumber,
         cl.Is_Deleted AS isDeleted,
         clt.client_type AS clientType,
-        cl.Client_Parent_Id AS clientParentId
+        cl.Client_Parent_Id AS clientParentId,
+		cl.pay_period_sow AS payPeriod
     FROM CapsPay.Cl_Client cl
         JOIN CapsPay.Cl_Client_Type clt
         ON clt.Client_Type_Id = cl.Client_Type_Id

@@ -15,7 +15,7 @@ import javax.persistence.Table;
 public class TimecardMessage implements Serializable {
 
 	/**
-	 * 
+	 *
 	 */
 	private static final long serialVersionUID = 797704311141565840L;
 

@@ -1,0 +1,244 @@
+package com.capspay.service.timecard.impl;
+
+import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dao.timecard.PayTypeDao;
+import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.dto.timecard.HourTimecardGrossDto;
+import com.capspay.dto.timecard.ImportTimecardDto;
+import com.capspay.dto.timecard.ImportTimecardMessageDto;
+import com.capspay.dto.timecard.PayTypeDto;
+import com.capspay.mapper.HourTimecardMapper;
+import com.capspay.service.setup.ContractUnionScheduleOccupationService;
+import com.capspay.service.timecard.HourTimecardService;
+import com.capspay.service.timecard.TimecardImportService;
+import com.capspay.utils.CommonUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
+@Service
+public class TimecardImportServiceImpl implements TimecardImportService {
+
+    private final HourTimecardMapper hourTimecardMapper;
+    private final HourTimecardService hourTimecardService;
+    @Autowired
+    private ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
+
+    @Autowired
+    private ProjectDao projectDao;
+
+    @Autowired
+    private EorEmployeeDao eorEmployeeDao;
+
+    @Autowired
+    private PayTypeDao payTypeDao;
+
+    public TimecardImportServiceImpl(HourTimecardMapper hourTimecardMapper, HourTimecardService hourTimecardService) {
+        this.hourTimecardMapper = hourTimecardMapper;
+        this.hourTimecardService = hourTimecardService;
+    }
+
+    @Override
+    public HourTimecardDto saveHourTimecard(ImportTimecardDto importTimecardDto) throws Exception {
+        try {
+            HourTimecardDto hourTimecardDto = hourTimecardMapper.mapToHourTimecardDto(importTimecardDto);
+            this.setDefaultValues(hourTimecardDto);
+            return hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+        } catch (Exception ex) {
+            throw new Exception("Error saving hour timecard: " + ex.getMessage(), ex);
+        }
+    }
+
+
+    public void setDefaultValues(HourTimecardDto hourTimecardDto) {
+        try {
+            BigDecimal totalGross = BigDecimal.ZERO;
+            ImportTimecardMessageDto error;
+
+            // field Validation
+            fieldValidation(hourTimecardDto);
+
+            // get contract union schedule occupation details
+            for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
+                if (CommonUtil.nullCheck(hourTimecardGross.getContractUnionScheduleOccupationId()) != 0) {
+                    List<Map<String, Object>> defaultValues = contractUnionScheduleOccupationService.getContractUnionScheduleByScheduleOccupationId(hourTimecardGross.getContractUnionScheduleOccupationId());
+                    if (defaultValues != null && !defaultValues.isEmpty()) {
+                        Map<String, Object> defaultValue = defaultValues.get(0);
+                        hourTimecardGross.setContractId(Integer.parseInt(defaultValue.get("contractId").toString()));
+                        hourTimecardGross.setContractUnionScheduleId(Integer.parseInt(defaultValue.get("contractUnionscheduleId").toString()));
+                        hourTimecardGross.setContractUnionId(Integer.parseInt(defaultValue.get("contractUnionId").toString()));
+                        hourTimecardGross.setUnionId(defaultValue.get("unionId").toString());
+                        hourTimecardGross.setUnionLocalId(Integer.parseInt(defaultValue.get("unionLocalId").toString()));
+                        if (hourTimecardGross.getOccupationCode() == null || hourTimecardGross.getOccupationCode().isEmpty()) {
+                            hourTimecardGross.setOccupationCode(defaultValue.get("occupationCode").toString());
+                        }
+                        if (hourTimecardGross.getOccupationDescription() == null || hourTimecardGross.getOccupationDescription().isEmpty()) {
+                            hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString());
+                        }
+                    } else {
+                        error = setErrorWarning("Contract union schedule occupation not found for ID: " + hourTimecardGross.getContractUnionScheduleOccupationId(), "E", "contractUnionScheduleOccupationId", 1);
+                        hourTimecardGross.getGrossErrors().add(error);
+                    }
+                }
+            }
+            HourTimecardGrossDto hourTimecardGrossDto = hourTimecardDto.getHourTimecardGrossList().get(0);
+            if (hourTimecardGrossDto != null) {
+                hourTimecardDto.setContractId(hourTimecardGrossDto.getContractId() != null ? hourTimecardGrossDto.getContractId() : null);
+                hourTimecardDto.setContractUnionScheduleId(hourTimecardGrossDto.getContractUnionScheduleId() != null ? hourTimecardGrossDto.getContractUnionScheduleId() : null);
+                hourTimecardDto.setContractUnionId(hourTimecardGrossDto.getContractUnionId() != null ? hourTimecardGrossDto.getContractUnionId() : null);
+                hourTimecardDto.setUnionId(hourTimecardGrossDto.getUnionId() != null ? hourTimecardGrossDto.getUnionId() : null);
+                hourTimecardDto.setUnionLocalId(hourTimecardGrossDto.getUnionLocalId() != null ? hourTimecardGrossDto.getUnionLocalId() : null);
+                hourTimecardDto.setOccupationCode(hourTimecardGrossDto.getOccupationCode() != null ? hourTimecardGrossDto.getOccupationCode() : null);
+                hourTimecardDto.setOccupationDescription(hourTimecardGrossDto.getOccupationDescription() != null ? hourTimecardGrossDto.getOccupationDescription() : null);
+            }
+
+
+            // get project client details
+            if (CommonUtil.nullCheck(hourTimecardDto.getBatchId()) != 0) {
+                Map<String, Object> details = projectDao.getProjectDetailsByBatchId(hourTimecardDto.getBatchId());
+                if (details != null) {
+                    hourTimecardDto.setClientId((Integer) details.get("clientId"));
+                    hourTimecardDto.setProjectId((Integer) details.get("projectId"));
+                    hourTimecardDto.setEorId((Integer) details.get("eorId"));
+                    hourTimecardDto.setContractType((String) details.get("contractType"));
+                    hourTimecardDto.setBatchStatus((String) details.get("batchStatus"));
+                    hourTimecardDto.setWorkStartWeek((String) details.get("workStartDate"));
+                    hourTimecardDto.setDueDate((String) details.get("dueDate"));
+                    for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
+                        hourTimecardGross.setContractType((String) details.get("contractType"));
+                    }
+                } else {
+                    error = setErrorWarning("Project & Client details not found for batch ID: " + hourTimecardDto.getBatchId(), "E", "batchId", 1);
+                    hourTimecardDto.getHeaderErrors().add(error);
+                }
+            }
+
+            // get employee details
+            if (CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) != 0 || CommonUtil.nullCheck(hourTimecardDto.getClientEmployeeAlternateID()) != 0) {
+                List<Map<String, Object>> employeeDetails = eorEmployeeDao.getEmployeeDetailsByEorEmployeeId(hourTimecardDto.getEorEmployeeId(),
+                        hourTimecardDto.getClientId(), hourTimecardDto.getClientEmployeeAlternateID());
+                if (employeeDetails != null && !employeeDetails.isEmpty()) {
+                    if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn()))) {
+                        hourTimecardDto.setSsn(employeeDetails.get(0).get("ssn") == null ? null : employeeDetails.get(0).get("ssn").toString());
+                    }
+                    if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLastName()))) {
+                        hourTimecardDto.setLastName(employeeDetails.get(0).get("lastName") == null ? null : employeeDetails.get(0).get("lastName").toString());
+                    }
+                    if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName()))) {
+                        hourTimecardDto.setFirstName(employeeDetails.get(0).get("firstName") == null ? null : employeeDetails.get(0).get("firstName").toString());
+                    }
+                    if (CommonUtil.nullCheck(hourTimecardDto.getClientEmployeeId()) == 0) {
+                        hourTimecardDto.setClientEmployeeId(employeeDetails.get(0).get("clientEmployeeAlternateId") == null ? null : Integer.parseInt(employeeDetails.get(0).get("clientEmployeeAlternateId").toString()));
+                    }
+
+                    hourTimecardDto.setEmployeeTypeId(employeeDetails.get(0).get("employeeTypeId") == null ? null : Integer.parseInt(employeeDetails.get(0).get("employeeTypeId").toString()));
+                    hourTimecardDto.setClientEmployeeId(employeeDetails.get(0).get("clientEmployeeId") == null ? null : Integer.parseInt(employeeDetails.get(0).get("clientEmployeeId").toString()));
+                } else {
+                    StringBuilder errorMessage = new StringBuilder();
+                    String fieldname = EMPTY_STRING;
+                    if (hourTimecardDto.getEorEmployeeId() != null && hourTimecardDto.getClientEmployeeAlternateID() != null) {
+                        errorMessage.append("Employee not found for EOR Employee ID: ").append(hourTimecardDto.getEorEmployeeId()).append("and Client Alternate ID").append(hourTimecardDto.getClientEmployeeAlternateID());
+                        fieldname = "eorEmployeeId & clientAlternateID";
+                    } else if (hourTimecardDto.getEorEmployeeId() != null) {
+                        errorMessage.append("Employee not found for EOR Employee ID: ").append(hourTimecardDto.getEorEmployeeId());
+                        fieldname = "eorEmployeeId";
+                    } else if (hourTimecardDto.getClientEmployeeAlternateID() != null) {
+                        errorMessage.append("Employee not found for Client Alternate ID: ").append(hourTimecardDto.getClientEmployeeAlternateID());
+                        fieldname = "clientAlternateID";
+                    }
+                    errorMessage.append(" created new client employee with given information SSN, First Name, Last Name");
+                    error = setErrorWarning(errorMessage.toString(), "W", fieldname, 0);
+                    hourTimecardDto.getHeaderWarnings().add(error);
+                }
+            }
+
+
+            // get pay type details from pay type Id
+            for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
+                BigDecimal payAmmount = BigDecimal.ZERO;
+                if (CommonUtil.nullCheck(hourTimecardGross.getPayTypeId()) != 0) {
+                    List<PayTypeDto> payTypeDetailsList = payTypeDao.getPayTypeDetailByPayTypeId(hourTimecardGross.getPayTypeId());
+                    payTypeDetailsList = payTypeDetailsList.stream().filter(p -> p.getStatus().equalsIgnoreCase("A")).collect(Collectors.toList());
+                    if (!payTypeDetailsList.isEmpty()) {
+                        hourTimecardMapper.mapPayTypeDetails(hourTimecardGross, payTypeDetailsList.get(0));
+                        hourTimecardGross.setMultiplier(CommonUtil.nullCheck(payTypeDetailsList.get(0).getScale()).multiply(new BigDecimal(100)));
+                        payAmmount = CommonUtil.nullCheck(hourTimecardGross.getPayRate()).multiply(CommonUtil.nullCheck(hourTimecardGross.getPayUnits()))
+                                .multiply(CommonUtil.nullCheck(payTypeDetailsList.get(0).getScale()));
+                        hourTimecardGross.setPayAmount(CommonUtil.nullCheck(payAmmount));
+                        totalGross = totalGross.add(CommonUtil.nullCheck(payAmmount));
+                    } else {
+                        error = setErrorWarning("Pay type not found for pay type ID: " + hourTimecardGross.getPayTypeId(), "E", "payTypeId", 1);
+                        hourTimecardGross.getGrossErrors().add(error);
+                    }
+                }
+            }
+            hourTimecardDto.setTotalGross(CommonUtil.nullCheck(totalGross));
+
+        } catch (Exception ex) {
+            throw new RuntimeException("Error setting default values: " + ex.getMessage(), ex);
+        }
+    }
+
+    public void fieldValidation(HourTimecardDto hourTimecardDto) {
+        try{
+            ImportTimecardMessageDto error;
+
+            if (hourTimecardDto.getBatchId() == null) {
+                error = setErrorWarning("Batch ID is null", "E", "batchId", 1);
+                hourTimecardDto.getHeaderErrors().add(error);
+            }
+
+            if (hourTimecardDto.getSource() == null || hourTimecardDto.getSource().isEmpty()) {
+                error = setErrorWarning("Source is null", "E", "source", 0);
+                hourTimecardDto.getHeaderErrors().add(error);
+            }
+
+            if (hourTimecardDto.getUpdateUser() == null) {
+                error = setErrorWarning("Update user is null", "E", "updateUser", 0);
+                hourTimecardDto.getHeaderErrors().add(error);
+            }
+
+            for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
+                if (hourTimecardGross.getWorkStartDate() == null) {
+                    error = setErrorWarning("Work start date is null", "E", "workStartDate", 1);
+                    hourTimecardGross.getGrossErrors().add(error);
+                }
+                if (hourTimecardGross.getWorkEndDate() == null) {
+                    error = setErrorWarning("Work end date is null", "E", "workEndDate", 1);
+                    hourTimecardGross.getGrossErrors().add(error);
+                }
+                if (hourTimecardGross.getProjectLocationId() == null && hourTimecardGross.getLocationZipCode() == null && hourTimecardGross.getLocationCode() == null) {
+                    error = setErrorWarning("Project location detail is null", "E", "projectLocation", 1);
+                    hourTimecardGross.getGrossErrors().add(error);
+                }
+                if (hourTimecardGross.getContractUnionScheduleOccupationId() == null) {
+                    error = setErrorWarning("Contract union schedule occupation ID is null", "E", "contractUnionScheduleOccupationId", 1);
+                    hourTimecardGross.getGrossErrors().add(error);
+                }
+                if (hourTimecardGross.getPayTypeId() == null) {
+                    error = setErrorWarning("Pay type ID is null", "E", "payTypeId", 1);
+                    hourTimecardGross.getGrossErrors().add(error);
+                }
+            }
+        } catch (Exception ex) {
+            throw new RuntimeException("Error in field validation: " + ex.getMessage(), ex);
+        }
+    }
+
+    public ImportTimecardMessageDto setErrorWarning(String message, String type, String fieldName, Integer isMappingError) {
+        ImportTimecardMessageDto errorWarning = new ImportTimecardMessageDto();
+        errorWarning.setMessage(message);
+        errorWarning.setType(type);
+        errorWarning.setFieldName(fieldName);
+        errorWarning.setIsMappingError(isMappingError);
+
+        return errorWarning;
+    }
+}

@@ -80,6 +80,8 @@ public interface BatchDao {
 	String getBatchTypeByBatchId(Long batchId) throws Exception;
 	
 	String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
+
+	List<Long> getBatchIdsByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 	
 	public void updateFileRefIdByFileInputId(Integer fileInputId,String fileRefId,Integer updateUser);
 	
@@ -95,7 +97,7 @@ public interface BatchDao {
 	
 	List<Integer> getStudioFileInputIds(Long batchId);
 	
-	Integer getFileInputIdByFileReferenceId (String fileReferenceId);
+	Integer getFileInputIdByFileReferenceId (String fileReferenceId, String fileType);
 	
 	Long isUnclaimedBatchExist(Integer projectId, String projectName);
 
@@ -127,7 +129,12 @@ public interface BatchDao {
 
 	Integer getIsTimecardsAvailable(Long batchId);
 
+
 	List<Map<String, Object>> getFilesUploadedToFMS(Long batchId);
 
 	List<ArrivalMethodDto> getArrivalMethodComboList();
+
+	List<BatchDto> getBatchDefaultSetting(Integer projectId) throws Exception;
+
+	List<Map<String, Object>> getOfficeId(Integer clientId, String email) throws Exception;
 }

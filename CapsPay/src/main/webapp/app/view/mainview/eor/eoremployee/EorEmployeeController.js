@@ -119,7 +119,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeDataList.agentName = me.lookupReference('nfAgentName').getValue();
 		eorEmployeeDataList.termDate = me.lookupReference('dtTermDate').getRawValue();
 		eorEmployeeDataList.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
-		eorEmployeeDataList.clientEmployeeAlternateID = me.lookupReference('tfClientEmployeeAlternateID').getValue();
+		eorEmployeeDataList.clientEmployeeAlternateID = (me.lookupReference('tfClientEmployeeAlternateID') == "") ? null :me.prevEorEmployeeData.clientEmployeeAlternateID;
 
 		eorEmployeeDataList.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getRawValue();
 		eorEmployeeDataList.isW9Received = me.lookupReference('w9Received').getValue()? 1 : 0;
@@ -649,11 +649,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			txtEmployee1.show();
 			txtEmployee.reset();
 			txtEmployee1.reset();
-		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'AlternateEmployeeID') {
+		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'ETCEmployeeID' || empSearch == 'clientEmployeeAlternateID') {
 			txtSSN.hide();
 			txtEmployee.show();
 			txtEmployee1.hide();
 			txtEmployee.reset();
+		}
+		if(empSearch == 'clientEmployeeAlternateID' && (Helper.getClientId() == null || Helper.getClientId() == '' || Helper.getClientId() == undefined || Helper.getClientId() == 0)) {
+			Helper.showMessage('Info', "Please select a client on the header to search by Alternate ID.", null, Ext.MessageBox.INFO);
+			return false;
 		}
 	},
 
@@ -669,6 +673,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var me = this;
 			me.clearFormData(me, false);
 			var eorId = Helper.getEorId();
+			var clientId = Helper.getClientId();
 			var employeeSearchCombo = me.lookupReference('empSearchCombo');
 			var searchType = employeeSearchCombo.getValue();
 			var txtEmployee = me.lookupReference('txtEmployee');
@@ -676,10 +681,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var params = {
 				'eorId' : eorId,
 				'searchType' : searchType,
-				'searchBy' : ''
+				'searchBy' : '',
+				'clientId' : clientId
 			};
 			if (employeeSearchCombo.getRawValue().trim().length < 0) {
 				Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
+				return false;
+			}
+			if(searchType == 'clientEmployeeAlternateID' && (Helper.getClientId() == null || Helper.getClientId() == '' || Helper.getClientId() == undefined || Helper.getClientId() == 0)) {
+				Helper.showMessage('Info', "Please select a client on the header to search by Alternate ID.", null, Ext.MessageBox.INFO);
 				return false;
 			}
 			if (searchType == "SSN") {
@@ -694,9 +704,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				params.searchBy = ssn;
 				ssnField.focus();
 				me.getEorEmployeeList(params);
-			} else if (searchType == "AlternateEmployeeID") {
+			} else if (searchType == "ETCEmployeeID") {
 				var alternateEmployeeID = txtEmployee.getValue();
 				params.searchBy = alternateEmployeeID;
+				me.getEorEmployeeList(params);
+            } else if (searchType == "clientEmployeeAlternateID") {
+				var clientEmployeeAlternateID = txtEmployee.getValue();
+				params.searchBy = clientEmployeeAlternateID;
 				me.getEorEmployeeList(params);
 			} else if (searchType == "SSN4LastName") {
 				var ssn = txtEmployee.getValue();
@@ -768,13 +782,24 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					Ext.MessageBox.hide();
 					var selectedRecord = eorEmployeeSearchStore.getAt(0);
 					var ssn = txtSSN.getValue();
+					for(var i=0; i<eorEmployeeSearchStore.getCount(); i++) {
+						if(eorEmployeeSearchStore.getAt(i).get('clientEmployeeAlternateID') == null || eorEmployeeSearchStore.getAt(i).get('clientEmployeeAlternateID') == 0) {
+							var index = eorEmployeeSearchStore.findBy(function (record, id) {
+								return record.get('eorEmployeeId') == eorEmployeeSearchStore.getAt(i).get('eorEmployeeId');
+							});
+							if (index >= 0) {
+								eorEmployeeSearchStore.getAt(index).data.clientEmployeeAlternateID = '';
+								eorEmployeeSearchStore.getAt(index).commit();
+							}
+						}
+					}
 					ssn = ssn.replace(/-/g, "");
 					if (eorEmployeeSearchStore.getCount() == 0) {
 						eorEmployeeSearchWindow.destroy();
 						if (searchType == "SSN") {
 							Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtSSN.getValue() + '.', null, Ext.MessageBox.ERROR);
-						} else if (searchType == "AlternateEmployeeID") {
-							Helper.showMessage('No Employee', 'No Employee with this Alternate Employee ID ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
+						} else if (searchType == "ETCEmployeeID") {
+							Helper.showMessage('No Employee', 'No Employee with this ETC Alternate Employee ID ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 						} else if (searchType == "SSN4LastName") {
 							Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtEmployee.getValue() + ' and Last Name with ' + txtEmployee1.getValue() + '.', null, Ext.MessageBox.ERROR);
 						} else if (searchType == "Names") {
@@ -785,6 +810,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 							Helper.showMessage('No Employee', 'No Employee with Corp Name like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 						} else if (searchType == "CorpFedId") {
 							Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
+						}else if (searchType == "clientEmployeeAlternateID") {
+							Helper.showMessage('No Employee', 'No Employee with Client Employee Alternate ID like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 						}
 					} else if (eorEmployeeSearchStore.getCount() == 1) {
 						if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
@@ -809,7 +836,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						if (params.searchType == "SSN4LastName") {
 							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(txtEmployee.getValue());
 							eorEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(txtEmployee1.getValue());
-						} else if (params.searchType == "EmployeeId" || params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == "AlternateEmployeeID") {
+						} else if (params.searchType == "EmployeeId" || params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == "ETCEmployeeID" || params.searchType == "clientEmployeeAlternateID") {
 							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
 						} else if (params.searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
 							eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
@@ -1061,6 +1088,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						stateMailingStore.filter('iso', eorEmployeeDataRecord.get('mailingCountry'));
 					}
 					eorEmployeeDataForm.loadRecord(eorEmployeeDataRecord);
+					me.lookupReference('tfClientEmployeeAlternateID').setValue('');
 					var isLOIReceived = result[0].isLOIReceived;
 					if(isLOIReceived==null || isLOIReceived==0){
 						me.lookupReference('loiReceivedDate').disable();
@@ -1201,7 +1229,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			lastName : record.lastName,
 			firstName : record.firstName,
 			alternateEmployeeID : record.alternateEmployeeID == "" ? null : record.alternateEmployeeID,
-			clientEmployeeAlternateID : record.clientEmployeeAlternateID,
+			clientEmployeeAlternateID : record.clientEmployeeAlternateID == "" ? null : record.clientEmployeeAlternateID,
 			gender : record.gender,
 			birthDate : record.birthDate,
 			email : record.email,
@@ -2426,7 +2454,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					Ext.Msg.alert('Error', 'Please enter LOI Received Date');
 					return;
 				}
-				if (Helper.getLoginData().userRoles.includes('ClientCoordinator')) {
+				if (Helper.getLoginData().userRoles != null && Helper.getLoginData().userRoles.includes('OPERATIONS_Coord')) {
 					if (me.prevEorEmployeeData != null && me.prevEorEmployeeData.employeeStatus != currentForm.employeeStatus) {
 						if (!((me.prevEorEmployeeData.employeeStatus == 'D' || me.prevEorEmployeeData.employeeStatus == 'P') && currentForm.employeeStatus == 'A')) {
 							Ext.Msg.alert('Error', 'Client Coordinator can only update employees with Draft or Pending status to Active.');
@@ -3095,6 +3123,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var re = /^[0-9]{8}$/;
 		var birthDate = me.lookupReference('dtEmployeeBirthDate').getValue();
 		var nowDate = new Date();
+		var today = new Date();
 		var past = new Date(birthDate);
 		var nowYear = nowDate.getFullYear();
 		var pastYear = past.getFullYear();
@@ -3108,35 +3137,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var dtEmployeeBirthDate = me.lookupReference('dtEmployeeBirthDate');
 		var eorEmployeeTrustFundTab = me.lookupReference('eorEmployeeTrustFundTab');
 		if (dtEmployeeBirthDate.getRawValue().length >= 10) {
-			if (age <= 18 && dayCount < 6575) {
-				if(birthDate > nowDate){
-					Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
-				}else{
-					Helper.showMessage('Info', 'This person is a minor!', null, null);
-				}
-				if (Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) || Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RO', null)) {
-					eorEmployeeTrustFundTab.tab.show();
-
-					if (!Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) && me.lookupReference('addEorEmployeeMinorTrustFund')) {
-						me.lookupReference('addEorEmployeeMinorTrustFund').disable();
-						me.lookupReference('deleteEorEmployeeMinorTrustFund').disable();
-						me.lookupReference('addEorEmployeeMinorTrustFundNote').disable();
-						me.lookupReference('deleteEorEmployeeMinorTrustFundNote').disable();
-					}
-				}
-			} else {
-				if (eorEmployeeTrustFundTab != undefined) {
-					eorEmployeeTrustFundTab.tab.hide();
-				}
-			}
-		} else if (re.test(dtEmployeeBirthDate.getRawValue()) && dtEmployeeBirthDate.getRawValue().length == 8) {
-			if (age <= 18 && dayCount < 6575) {
-				dtEmployeeBirthDate.focus();
-				if(birthDate > nowDate){
-					Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
-				}else{
-					Helper.showMessage('Info', 'This person is a minor!', null, null);
-				}
+			if (birthDate > nowDate) {
+				Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
+			} else if (me.isMinor(birthDate)) {
+				Helper.showMessage('Info', 'This person is a minor!', null, null);
 				if (Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) || Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RO', null)) {
 					eorEmployeeTrustFundTab.tab.show();
 
@@ -3153,6 +3157,30 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}
 			}
 		}
+		/*else if (re.test(dtEmployeeBirthDate.getRawValue()) && dtEmployeeBirthDate.getRawValue().length == 8) {
+			if (age <= 18 && dayCount < 6575) {
+				dtEmployeeBirthDate.focus();
+				if(birthDate > nowDate){
+					Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
+				} else {
+					Helper.showMessage('Info', 'This person is a minor!', null, null);
+				}
+				if (Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) || Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RO', null)) {
+					eorEmployeeTrustFundTab.tab.show();
+
+					if (!Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) && me.lookupReference('addEorEmployeeMinorTrustFund')) {
+						me.lookupReference('addEorEmployeeMinorTrustFund').disable();
+						me.lookupReference('deleteEorEmployeeMinorTrustFund').disable();
+						me.lookupReference('addEorEmployeeMinorTrustFundNote').disable();
+						me.lookupReference('deleteEorEmployeeMinorTrustFundNote').disable();
+					}
+				}
+			} else {
+				if (eorEmployeeTrustFundTab != undefined) {
+					eorEmployeeTrustFundTab.tab.hide();
+				}
+			}
+		}*/
 	},
 
 	onBirthDateEnterKeyPressed : function(field, e) {
@@ -7222,5 +7250,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			return '(' + num.slice(0, 3) + ') ' + num.slice(3, 6) + '-' + num.slice(6);
 		}
 		return num;
+	},
+
+	isMinor : function(birthDateStr) {
+		// Parse entered date (assumed format: YYYY-MM-DD)
+		var birthDate = new Date(birthDateStr);
+		var today = new Date();
+
+		// Calculate the date when the person turns 18
+		var majorityDate = new Date(birthDate);
+		majorityDate.setFullYear(majorityDate.getFullYear() + 18);
+
+		// If today is before the 18th birthday, person is still minor
+		return today < majorityDate;
 	}
 });

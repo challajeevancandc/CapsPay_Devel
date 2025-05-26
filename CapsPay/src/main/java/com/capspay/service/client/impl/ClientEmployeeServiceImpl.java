@@ -94,6 +94,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 				clientEmployee = this.clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
 				BeanUtils.copyProperties(clientEmployee, clientEmployeeDto);
 			}
+
 			return clientEmployeeDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

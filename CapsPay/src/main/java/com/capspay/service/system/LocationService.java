@@ -15,4 +15,6 @@ public interface LocationService {
 	List<LocationComboDto> getLocationComboList(String filterParam) throws Exception;
 
 	List<Map<String, Object>> getAllLocationsByParams(String filter, Integer rowCount, Integer startIndex) throws Exception;
+
+	List<Map<String, Object>> getlocationlistByParams(String searchString, Integer eorId) throws Exception;
 }

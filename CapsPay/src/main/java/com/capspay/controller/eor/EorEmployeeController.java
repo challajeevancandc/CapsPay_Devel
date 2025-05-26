@@ -90,7 +90,7 @@ public class EorEmployeeController extends ErrorHandlingController {
      */
     @RequestMapping(value = "/eorEmployeeController/getEorEmployeeSearchByParams", method = RequestMethod.GET,headers = "Accept=application/json")
     public @ResponseBody
-	ResponseList<List<EorEmployeeSearchDto>> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection) throws Exception {
+	ResponseList<List<EorEmployeeSearchDto>> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection,Integer clientId) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeSearchByParams");
 		Integer totalRecords = 0;
 		try {
@@ -101,7 +101,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 			sortColumn = escapeHtml(sortColumn);
 			List<EorEmployeeSearchDto> employeeSearchList = new ArrayList<EorEmployeeSearchDto>();
 			EorEmployeeSearchDto eorEmployeeSearchDto = new EorEmployeeSearchDto();
-			employeeSearchList = eorEmployeeService.getEorEmployeeSearchByParams(eorId, searchType, searchBy, page, startIndex, pageSize, sortColumn, sortDirection);
+			employeeSearchList = eorEmployeeService.getEorEmployeeSearchByParams(eorId, searchType, searchBy, page, startIndex, pageSize, sortColumn, sortDirection, clientId);
 			if (!employeeSearchList.isEmpty()) {
 				eorEmployeeSearchDto = employeeSearchList.get(employeeSearchList.size() - 1);
 				employeeSearchList.remove(employeeSearchList.size() - 1);

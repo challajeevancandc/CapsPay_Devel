@@ -99,7 +99,8 @@ AS
 				timecardStatus					VARCHAR(100)   NULL,
 				corpName                        VARCHAR(50)   NULL,
 				eorStatus                       VARCHAR (20)   NULL,
-				timecardPayrollSource 			VARCHAR (150)   NULL
+				timecardPayrollSource 			VARCHAR (150)   NULL,
+				clientEmployeeAlternateID       INT            NULL
             );
 
         --scale rate check for schedule occupation based on effective date
@@ -493,7 +494,8 @@ AS
                                 ELSE
                                     ''
                             END    ,
-							tch.Payroll_Source AS timecardPayrollSource
+							tch.Payroll_Source AS timecardPayrollSource,
+							ISNULL(cl_emp.Client_Employee_Alternate_Id, eo_emp_cl.Client_Employee_Alternate_Id)                        AS   clientEmployeeAlternateID
                     --INTO            #tc_list
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
@@ -534,7 +536,11 @@ AS
                             CapsPay.Eo_Eor_Loan_Out_Corp               eorcorp
                                 ON eorcorp.Eor_Loan_Out_Corp_Id                         = emp.Eor_Loan_Out_Corp_Id
                                    AND  eorcorp.Is_Deleted                         = 0
-                                  
+                      LEFT OUTER JOIN
+                            CapsPay.Eo_Eor_Employee_Client eo_emp_cl
+                                ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
+								AND eo_emp_cl.client_id                   = cl_emp.client_id
+                                   AND  eo_emp_cl.Is_Deleted                     = 0
 
                         LEFT OUTER JOIN
                             CapsPay.Pr_Invoice                    inv
@@ -811,7 +817,8 @@ AS
                                 ELSE
                                     ''
                             END  ,
-							tch.Payroll_Source AS timecardPayrollSource
+							tch.Payroll_Source AS timecardPayrollSource,
+							ISNULL(cl_emp.Client_Employee_Alternate_Id, eo_emp_cl.Client_Employee_Alternate_Id)                        AS   clientEmployeeAlternateID
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
                         LEFT JOIN
@@ -847,6 +854,11 @@ AS
                                 ON emp.Eor_Employee_Id                         = cl_emp.Eor_Employee_Id
                                    AND  emp.Is_Deleted                         = 0
                                  --  AND  emp.[Status]                           = 'A'
+						LEFT OUTER JOIN
+                            CapsPay.Eo_Eor_Employee_Client      eo_emp_cl
+                                ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
+								AND eo_emp_cl.client_id                   = cl_emp.client_id
+                                   AND  eo_emp_cl.Is_Deleted                     = 0
 
                         LEFT OUTER JOIN
                             CapsPay.Eo_Eor_Loan_Out_Corp               eorcorp
@@ -1006,7 +1018,8 @@ AS
 						''          AS status,
 						''          AS corpName,
 						''          AS eorStatus,
-						''  		AS timecardPayrollSource
+						''  		AS timecardPayrollSource,
+						''          AS clientEmployeeAlternateID
                     FROM
                         #tc_list;
 

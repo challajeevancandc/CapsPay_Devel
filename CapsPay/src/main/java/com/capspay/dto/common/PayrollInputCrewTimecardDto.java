@@ -638,6 +638,7 @@ public class PayrollInputCrewTimecardDto {
         private String projectLocationName;
         private BigDecimal expenseTotal;
         private List<String> rentalDays;
+
         public ReimbursementDto() {
         }
 

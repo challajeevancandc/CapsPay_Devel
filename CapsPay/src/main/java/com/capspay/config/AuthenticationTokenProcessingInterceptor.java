@@ -69,12 +69,47 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				}
 			}
 		}
-		if (isMainServer && request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
+		if (isMainServer && request.getRequestURL() != null && (request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
+				|| request.getRequestURL().toString().matches("(.*)CapsPay/(.*)swagger-ui.html(.*)")
+				|| request.getRequestURL().toString().matches("(.*)CapsPay/(.*)swagger-ui/(.*)")
+				|| request.getRequestURL().toString().matches("(.*)CapsPay/(.*)swagger-resources/(.*)")
+				|| request.getRequestURL().toString().matches("(.*)CapsPay/(.*)webjars/(.*)")
+				|| request.getRequestURL().toString().matches("(.*)CapsPay/(.*)v2/api-docs(.*)"))
 				&& !request.getRequestURL().toString().contains("/loginController/")
 				&& !request.getRequestURL().toString().contains("/logout")
 				&& !request.getRequestURL().toString().contains("/login")
 				&& !request.getRequestURL().toString().contains("/auth")) {
 			boolean isSecured = false;
+
+			if (isSwaggerRequest(request)) {
+				String sessionToken = (String) request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
+				if (sessionToken == null) {
+					response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
+					return false;
+				}
+
+				// Token expiration logic for Swagger requests
+				Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
+				if (tokenTime != null) {
+					Long currentTime = new Date().getTime();
+					Long timeLogin = (currentTime - tokenTime) / (1000 * 60); // Minutes
+
+					// Token expiry threshold of 60 minutes
+					if (timeLogin > 60) {
+						request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
+						request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
+						response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+						return false;
+					} else {
+						// Update session token time if still valid
+						request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
+						return true;  // Token is still valid
+					}
+				} else {
+					response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+					return false;
+				}
+			}
 
 			//Validating ETC and Venue interface API's
 			Boolean apiAuthStatus = this.validateAPIFromEtcVenue(request, response);
@@ -377,7 +412,12 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		return null;
 	}
 
-
+	private boolean isSwaggerRequest(HttpServletRequest request) {
+		String url = request.getRequestURL().toString();
+		return url.contains("swagger-ui.html") || url.contains("/swagger-ui/") ||
+				url.contains("/swagger-resources") || url.contains("/v2/api-docs") ||
+				url.contains("/webjars/");
+	}
 
 	private static List<String> commonURLs = new ArrayList<String>(){
 		/**

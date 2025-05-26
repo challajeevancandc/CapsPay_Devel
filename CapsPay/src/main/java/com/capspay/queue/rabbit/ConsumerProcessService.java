@@ -18,11 +18,14 @@ import java.util.stream.Collectors;
 import javax.jms.Message;
 import javax.jms.TextMessage;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.controller.reports.SubmitReportController;
 import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.common.ExternalRequestDto;
 import com.capspay.dto.eor.*;
@@ -46,6 +49,7 @@ import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.timecard.HourTimecardService;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.json.JSONObject;
@@ -218,6 +222,9 @@ public class ConsumerProcessService {
 
 	@Autowired
 	EmployeeOnboardingService employeeOnboardingService;
+
+	@Autowired
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
@@ -512,6 +519,8 @@ public class ConsumerProcessService {
 							//logger.debug("Creating batch for Json on - "+payrolInputId);
 							batchId = batchService.automateSaveOrUpdateBatch(payrolInputId, userId);
 							if(batchId!=null) {
+								BatchEventDto batchEventDto = new BatchEventDto(batchId);
+								batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 								commonDao.saveAPILog(methodName, "TIMECARD", "Creating timecard for batch -"+batchId ,null);
 								//logger.debug("Creating timecard for batch - "+batchId);
 								crewTimecardService.automateSaveOrUpdateTimecard(payrolInputId, batchId, userId);
@@ -1009,7 +1018,7 @@ public class ConsumerProcessService {
 							onBoardingW9EmployeeDataDto = mapper.readValue(w9CreatePayrollData.getPayrollInput(), EmployeeFormDataDto.class);
 							w9FormData = onBoardingW9EmployeeDataDto.getW9FormDto();
 							packageTrackingDetailsDto = onBoardingW9EmployeeDataDto.getPackageTrackingDetailsDto();
-							Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys());
+							Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
 							String fileNameAndPageNo = packageTrackingDetailsDto.getFileName() + " | Page No : " + packageTrackingDetailsDto.getDocumentPageNumbers();
 							String ssnI9Length = CommonUtil.nullCheck(i9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(i9FormData.getSsn()) : i9FormData.getSsn().substring(5, 9);
 							if (CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9) {
@@ -1047,7 +1056,7 @@ public class ConsumerProcessService {
 					onBoardingEmployeeDataDto1 = mapper.readValue(w9CreatePayrollData.getPayrollInput(), EmployeeFormDataDto.class);
 					w9FormData = onBoardingEmployeeDataDto1.getW9FormDto();
 					packageTrackingDetailsDto = onBoardingEmployeeDataDto1.getPackageTrackingDetailsDto();
-					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys());
+					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
 					String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
 					if (!w9SSNList.contains(ssnW9Length)) {
 						if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
@@ -1084,7 +1093,7 @@ public class ConsumerProcessService {
 							onBoardingEmployeeDataDto1 = mapper.readValue(w9CreatePayrollData.getPayrollInput(), EmployeeFormDataDto.class);
 							w9FormData = onBoardingEmployeeDataDto1.getW9FormDto();
 							packageTrackingDetailsDto = onBoardingEmployeeDataDto1.getPackageTrackingDetailsDto();
-							Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys());
+							Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
 							String ssnI9Length = CommonUtil.nullCheck(i9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(i9FormData.getSsn()) : i9FormData.getSsn().substring(5, 9);
 							String fileNameAndPageNo = packageTrackingDetailsDto.getFileName() + " | Page No : " + packageTrackingDetailsDto.getDocumentPageNumbers();
 							if (CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9) {
@@ -1132,7 +1141,7 @@ public class ConsumerProcessService {
 					onBoardingEmployeeDataDto = mapper.readValue(w9CreatePayrollData.getPayrollInput(), EmployeeFormDataDto.class);
 					w9FormData = onBoardingEmployeeDataDto.getW9FormDto();
 					packageTrackingDetailsDto = onBoardingEmployeeDataDto.getPackageTrackingDetailsDto();
-					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys());
+					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
 					String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
 					if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
 						batchDao.saveFileReviewLog(fileInputId, "W9 Create Comments :" + w9FormData.getComments() + " | " + "SSN : " + ssnW9Length + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
@@ -1156,7 +1165,7 @@ public class ConsumerProcessService {
 						onBoardingEmployeeDataDto = mapper.readValue(w9UpdatePayrollData.getPayrollInput(), EmployeeFormDataDto.class);
 						w9FormData = onBoardingEmployeeDataDto.getW9FormDto();
 						packageTrackingDetailsDto = onBoardingEmployeeDataDto.getPackageTrackingDetailsDto();
-						Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys());
+						Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
 						if (w9FormData.getSsn().equals(i9FormData.getSsn())) {
 							w9UpdateSSNList.add(w9FormData.getSsn());
 							String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
@@ -1214,7 +1223,7 @@ public class ConsumerProcessService {
 					onBoardingEmployeeDataDto = mapper.readValue(w9UpdatePayrollData.getPayrollInput(), EmployeeFormDataDto.class);
 					w9FormData = onBoardingEmployeeDataDto.getW9FormDto();
 					packageTrackingDetailsDto = onBoardingEmployeeDataDto.getPackageTrackingDetailsDto();
-					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys());
+					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
 					if (w9UpdateSSNList.isEmpty()) {
 						String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
 						if (w9SSNCheck.isEmpty()) {
@@ -1265,7 +1274,7 @@ public class ConsumerProcessService {
 						onBoardingEmployeeDataDto = mapper.readValue(w9UpdatePayrollData.getPayrollInput(), EmployeeFormDataDto.class);
 						w9UpdateFormData = onBoardingEmployeeDataDto.getW9FormDto();
 						packageTrackingDetailsDto = onBoardingEmployeeDataDto.getPackageTrackingDetailsDto();
-						Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys());
+						Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
 						if (w9UpdateFormData.getSsn().equals(i9UpdateFormData.getSsn())) {
 							w9UpdateEmployeeList.add(w9UpdateFormData.getSsn());
 							String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9UpdateFormData.getSsn());
@@ -1301,7 +1310,7 @@ public class ConsumerProcessService {
 					onBoardingEmployeeDataDto = mapper.readValue(w9UpdatePayrollData.getPayrollInput(), EmployeeFormDataDto.class);
 					w9FormData = onBoardingEmployeeDataDto.getW9FormDto();
 					packageTrackingDetailsDto = onBoardingEmployeeDataDto.getPackageTrackingDetailsDto();
-					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys());
+					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
 					if (w9UpdateEmployeeList.isEmpty()) {
 						String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
 						if (w9SSNCheck.isEmpty()) {
@@ -1346,7 +1355,7 @@ public class ConsumerProcessService {
 					onBoardingEmployeeDataDto = mapper.readValue(w9UpdatePayrollData.getPayrollInput(), EmployeeFormDataDto.class);
 					w9FormData = onBoardingEmployeeDataDto.getW9FormDto();
 					packageTrackingDetailsDto = onBoardingEmployeeDataDto.getPackageTrackingDetailsDto();
-					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys());
+					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
 					String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
 					if (w9SSNCheck.isEmpty()) {
 						if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
@@ -1374,7 +1383,7 @@ public class ConsumerProcessService {
 					onBoardingEmployeeDataDto = mapper.readValue(i9CreatePayrollData.getPayrollInput(), EmployeeFormDataDto.class);
 					createI9Data = onBoardingEmployeeDataDto.getI9FormDto();
 					packageTrackingDetailsDto = onBoardingEmployeeDataDto.getPackageTrackingDetailsDto();
-					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys());
+					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
 					String ssnI9Length = CommonUtil.nullCheck(createI9Data.getSsn()).length() < 9 ? CommonUtil.nullCheck(createI9Data.getSsn()) : createI9Data.getSsn().substring(5, 9);
 					if (CommonUtil.nullCheck(createI9Data.getIsSkipped()) == 1) {
 						batchDao.saveFileReviewLog(fileInputId, "Create I9 Employee : isSkipped" + " | " + "SSN : " + ssnI9Length + " | " + "LastName : " + createI9Data.getLastName() + " | " + "FirstName : " + createI9Data.getFirstName(), trackingId, sourceValue, createI9Data.getUpdateUser());
@@ -1473,7 +1482,7 @@ public class ConsumerProcessService {
 					onBoardingDDDataDto3 = onBoardingEmployeeDataDto2.getDdFormDto();
 					onBoardingDDDataDto3.setPayrollInputId(ddPayrollData.getPayrollInputId());
 					onBoardingDDDataDto3.setFileReferenceId(packageTrackingDetailsDto.getFileKeys());
-					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys());
+					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
 					Integer corpSSN = 0, eorId = 0;
 					List<String> checkSsn = new ArrayList<String>();
 					if(CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()).isEmpty() && onBoardingDDDataDto3.getFedId() != null && CommonUtil.nullCheck(onBoardingDDDataDto3.getFedId()).length() > 0){

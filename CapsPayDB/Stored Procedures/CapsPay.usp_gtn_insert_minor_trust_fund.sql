@@ -184,7 +184,9 @@ AS
                                                                      AND (mt_work_state.[state] = 'NY'
                                                                            OR mt_res_state.[state] = 'NY')) --Only apply MTF when CA Talent                                     
                                                                  OR COALESCE(mt_work_state.is_talent_only, mt_res_state.is_talent_only, 1) != 1)
-          WHERE      DATEDIFF(YEAR, emp_m.birth_date, GETDATE()) < 18
+          WHERE      CASE WHEN dateadd(year, datediff (year, emp_m.birth_date, getdate()), emp_m.birth_date) > getdate()
+            THEN DATEDIFF(year, emp_m.birth_date, getdate()) - 1
+            ELSE DATEDIFF(year, emp_m.birth_date, getdate()) END < 18
                      AND IIF(((mt_work_state.[state] = 'PA'
                                AND mt_res_state.[state] = 'PA')
                                OR (ISNULL(mt_work_state.[state], '') != 'PA'
@@ -537,7 +539,19 @@ AS
       END TRY
 
       BEGIN CATCH
-          THROW;
+            DECLARE @ErrorMessage NVARCHAR(4000);
+            DECLARE @ErrorSeverity INT;
+            DECLARE @ErrorState INT;
+
+            SET @ErrorMessage
+                = CONCAT(
+                            'Error occured in procedure ', ISNULL(ERROR_PROCEDURE(), 'no sproc'), ' at line number ',
+                            ISNULL(ERROR_NUMBER(), '0'), ' and error message is ', ERROR_MESSAGE()
+                        );
+            SET @ErrorSeverity = ERROR_SEVERITY();
+            SET @ErrorState = ERROR_STATE();
+
+            RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
       END CATCH
   END
 

@@ -1,0 +1,8 @@
+INSERT INTO capspay.Arrival_Method (Arrival_Method, Is_Active, Is_Deleted,Updated_On, Updated_By) Values ('CAPS EXTERNAL', 1, 0, GETDATE(), 55233)
+INSERT INTO capspay.Arrival_Method (Arrival_Method, Is_Active, Is_Deleted,Updated_On, Updated_By) Values ('STUDIO+', 1, 0, GETDATE(), 55233)
+INSERT INTO capspay.Arrival_Method (Arrival_Method, Is_Active, Is_Deleted,Updated_On, Updated_By) Values ('EGNYTE', 1, 0, GETDATE(), 55233)
+INSERT INTO capspay.Arrival_Method (Arrival_Method, Is_Active, Is_Deleted,Updated_On, Updated_By) Values ('EMAIL', 1, 0, GETDATE(), 55233)
+INSERT INTO capspay.Arrival_Method (Arrival_Method, Is_Active, Is_Deleted,Updated_On, Updated_By) Values ('TTCO', 1, 0, GETDATE(), 55233)
+INSERT INTO capspay.Arrival_Method (Arrival_Method, Is_Active, Is_Deleted,Updated_On, Updated_By) Values ('CLIENT SECURE LINK', 1, 0, GETDATE(), 55233)
+INSERT INTO capspay.Arrival_Method (Arrival_Method, Is_Active, Is_Deleted,Updated_On, Updated_By) Values ('ADJUSTMENT', 1, 0, GETDATE(), 55233)
+INSERT INTO capspay.Arrival_Method (Arrival_Method, Is_Active, Is_Deleted,Updated_On, Updated_By) Values ('FPS', 1, 0, GETDATE(), 55233)

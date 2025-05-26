@@ -113,6 +113,12 @@ public class TimecardHeaderDto implements Serializable {
 	private Integer batchErrorCount;
 
 	private Integer isBatchDefault = 0;
+
+	private Integer clientEmployeeAlternateID;
+
+	private String importFileReference;
+	private String timeCardTrackingId;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -870,5 +876,29 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setIsBatchDefault(Integer isBatchDefault) {
 		this.isBatchDefault = isBatchDefault;
+	}
+
+	public Integer getClientEmployeeAlternateID() {
+		return clientEmployeeAlternateID;
+	}
+
+	public void setClientEmployeeAlternateID(Integer clientEmployeeAlternateID) {
+		this.clientEmployeeAlternateID = clientEmployeeAlternateID;
+	}
+
+	public String getImportFileReference() {
+		return importFileReference;
+	}
+
+	public void setImportFileReference(String importFileReference) {
+		this.importFileReference = importFileReference;
+	}
+
+	public String getTimeCardTrackingId() {
+		return timeCardTrackingId;
+	}
+
+	public void setTimeCardTrackingId(String timeCardTrackingId) {
+		this.timeCardTrackingId = timeCardTrackingId;
 	}
 }

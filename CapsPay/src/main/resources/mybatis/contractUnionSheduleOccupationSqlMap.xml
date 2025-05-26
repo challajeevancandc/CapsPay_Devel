@@ -294,4 +294,46 @@
 	<select id="getContractUnionScheduleOccupationListByScheduleId" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto">
 		EXEC CapsPay.usp_get_Contract_Union_Schedule_Occupation_By_ScheduleId #{contractUnionScheduleId}, #{occupationCode}
 	</select>
+
+	<select id="getOccupationListByParams" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC CapsPay.usp_get_occupation_list_by_params #{searchString}, #{eorId}, #{projectId}
+	</select>
+
+	<select id="getOccupationListByClientParentId" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC CapsPay.usp_get_occupation_list_by_client_parent_Id #{searchString}, #{clientParentId}, #{clientId}, #{projectId}
+	</select>
+
+
+	<select id="getContractUnionScheduleOccupationListByPrams" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC CapsPay.usp_get_contract_union_schedule_occupation_list_by_params #{occCode}, #{projectId}, #{locationCode}, #{zipCode}, #{eorEmployeeId}
+	</select>
+
+	<select id="getContractUnionScheduleByScheduleOccupationId" parameterType="java.lang.Integer" resultType="java.util.Map">
+		Select
+			sc.Schedule_Id AS contractUnionscheduleId ,
+			occ.Occ_Code AS occupationCode,
+			occ.Description AS occupationDescription,
+			un.Union_Contract_Id AS contractUnionId,
+			cont.Contract_Id AS contractId,
+			uni.Union_Id AS unionId,
+			uni.Union_Local_Id AS unionLocalId
+		FROM CapsPay.Hg_Schedule_Occupation occ WITH (NOLOCK)
+				 JOIN CapsPay.Hg_Schedule sc WITH (NOLOCK)
+					  ON sc.Schedule_Id = occ.Schedule_Id
+						  AND sc.Is_Deleted = 0
+				 JOIN CapsPay.Hg_Union_Contract un WITH (NOLOCK)
+					  ON un.Union_Contract_Id = sc.Union_Contract_Id
+						  AND un.Is_Deleted = 0
+				 JOIN CapsPay.Ax_Union_Local uni WITH (NOLOCK)
+					  ON uni.Union_Local_Id = un.Union_Local_Id
+						  AND uni.Is_Deleted = 0
+				 JOIN CapsPay.Hg_Contract cont WITH (NOLOCK)
+					  ON cont.Contract_Id = un.Contract_Id
+						  AND cont.Is_Active = 1
+						  AND cont.Is_Deleted = 0
+		WHERE occ.Is_Deleted = 0
+		  AND occ.Is_Active = 1
+		  AND occ.Schedule_Occupation_Id = #{scheduleOccupationId}
+	</select>
+
 </mapper>

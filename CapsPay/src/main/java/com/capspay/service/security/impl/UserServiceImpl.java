@@ -557,4 +557,9 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		userName = userDao.getUserNameByUserId(securityUserId);
 		return userName;
 	}
+
+	public List<Map<String, Object>> getUserDetails(Integer clientId, String email) throws Exception {
+		logger.info("UserServiceImpl -> getUserDetails clientId : "+clientId+" email : "+email);
+		return userDao.getUserDetails(clientId, email);
+	}
 }

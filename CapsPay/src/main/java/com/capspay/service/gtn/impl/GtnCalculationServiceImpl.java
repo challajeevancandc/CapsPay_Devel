@@ -14,15 +14,19 @@ import static com.capspay.utils.GtnConstants.PAY_TYPE_SUP;
 import static com.capspay.utils.GtnConstants.PERCENTAGE_CALCULATION;
 
 import java.math.BigDecimal;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
+import com.capspay.dao.projects.BatchDao;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.gtn.*;
 import com.capspay.model.gtn.HomePlanContractPaidEmployees;
+import com.capspay.service.invoicegroup.InvoiceGroupService;
+import com.capspay.utils.*;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -60,10 +64,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.DateUtil;
-import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.FederalFilingStatus;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.model.gtn.HomePlanContractPaidEmployees;
@@ -102,6 +102,9 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 
 	@Autowired
 	HourTimecardDao hourTimecardDao;
+
+	@Autowired
+	InvoiceGroupService invoiceGroupService;
 	
 	@Override
 	public GtnBatchInfoDto getBatchInfo(Long batchId) {
@@ -480,7 +483,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 			gtnData.setFilingStatus(FederalFilingStatus.SINGLE);					
 			gtnData.setNumberExemptions(0);
 			gtnData.setAdditionalWh(BigDecimal.ZERO);
-			gtnData.setSutaStateCode(GtnConstants.STR_ZERO);						 
+			gtnData.setSutaStateCode(GtnConstants.STR_ZERO);
 			gtnData.setIsSuiResState(0);
 			gtnData.setIsSpecifySuiState(0);
 			gtnData.setIsCurrentW4Federal(0);
@@ -1235,6 +1238,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 			  commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 			  throw e;
 		}
+		invoiceGroupService.sendEventOnInvoiceGroupStatusChange(invoiceGroupId, status);
 	}
 	
 	@Override
@@ -1288,6 +1292,9 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	public void updateInvoiceGroupsForCheck(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception {
 		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsForCheck");
 		checkPrintingDao.updateInvoiceGroupsForCheck(checkPrintingDtos);
+		for (GtnCheckPrintingDto checkPrintingDto : checkPrintingDtos) {
+			invoiceGroupService.sendEventOnInvoiceGroupStatusChange(checkPrintingDto.getInvoiceGroupId(), checkPrintingDto.getStatus());
+		}
 	}
 	
 	@Override
@@ -1297,7 +1304,9 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "CHECKPRINT", "setChecksPrinted"+invoiceGroupId, null);
 		try {
-			return gtnCalculationDao.setChecksPrinted(invoiceGroupId);
+			int printed = gtnCalculationDao.setChecksPrinted(invoiceGroupId);
+			invoiceGroupService.sendEventOnInvoiceGroupChange(invoiceGroupId);
+			return printed;
 		}catch(Exception e) {
 			  commonDao.saveAPILog(methodName, "CHECKPRINT", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 			  throw e;
@@ -1308,13 +1317,17 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public int setAutoChecksPrinted(final Long invoiceGroupId) {
 		logger.info("GtnCalculationServiceImpl -> setChecksPrinted");
-		return gtnCalculationDao.setAutoChecksPrinted(invoiceGroupId);
+		int autoChecksPrinted = gtnCalculationDao.setAutoChecksPrinted(invoiceGroupId);
+		invoiceGroupService.sendEventOnInvoiceGroupChange(invoiceGroupId);
+		return autoChecksPrinted;
 	}
 	
 	@Override
 	public int updatetFlagsForSkipAutoChecksPrint(final Long invoiceGroupId) {
 		logger.info("GtnCalculationServiceImpl -> updatetFlagsForSkipAutoChecksPrint");
-		return gtnCalculationDao.updatetFlagsForSkipAutoChecksPrint(invoiceGroupId);
+		int skipAutoChecksPrint = gtnCalculationDao.updatetFlagsForSkipAutoChecksPrint(invoiceGroupId);
+		invoiceGroupService.sendEventOnInvoiceGroupChange(invoiceGroupId);
+		return skipAutoChecksPrint;
 	}
 	
 	@Override
@@ -1385,8 +1398,6 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 			throw e;
 			
 		}
-		
-		
 	}
 
 	@Override
@@ -1395,7 +1406,10 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 			throws Exception {
 		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsForCheckAndPayDateInPaysheet");
 		checkPrintingDao.updateInvoiceGroupsForCheckAndPayDateInPaysheet(checkPrintingDtos);
-		
+		for (GtnCheckPrintingDto dto : checkPrintingDtos) {
+            invoiceGroupService.sendEventOnInvoiceGroupStatusChange(dto.getInvoiceGroupId(), dto.getStatus());
+		}
+
 	}
 
 	@Override
@@ -1414,7 +1428,6 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	public void updateInvoiceGroupsStatus(List<Long> invoiceGroupIds) throws Exception {
 		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsStatus");
 		gtnCalculationDao.updateInvoiceGroupStatus(invoiceGroupIds);
-		
 	}
 
 	@Override
@@ -1428,7 +1441,9 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public int setIsReadyToPrint(Long invoiceGroupId, Integer bankId) {
-		return gtnCalculationDao.setIsReadyToPrint(invoiceGroupId, bankId);
+		int readyToPrint = gtnCalculationDao.setIsReadyToPrint(invoiceGroupId, bankId);
+		invoiceGroupService.sendEventOnInvoiceGroupChange(invoiceGroupId);
+		return readyToPrint;
 	}
 	
 	@Override
@@ -1510,4 +1525,6 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 		logger.info("getBillingFcrBCRList - Started");
 		return gtnCalculationDao.getBillingFcrBCRList(invoiceGroupId, payDate);
 	}
+
+
 }

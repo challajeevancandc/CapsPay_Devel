@@ -1,6 +1,7 @@
 package com.capspay.dao.common;
 
 
+import com.capspay.dto.common.ImportErrorsDto;
 import com.capspay.dto.eor.InvoiceNumberSageExportDto;
 import java.util.List;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
@@ -12,6 +13,7 @@ import com.capspay.model.batch.FileReviewLog;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
 import com.capspay.model.common.ExternalAppProperties;
+import com.capspay.model.common.ImportErrors;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 
 public interface CommonDao {
@@ -59,4 +61,8 @@ public interface CommonDao {
 	List<InvoiceNumberSageExportDto> getInvoiceNumbersForSageExport();
 
 	List<FileDataVO> getDeleteProjectFMSOrgDetails();
+
+	List<ImportErrorsDto> getImportErrorsList(Long sourceId, String sourceType, String severity);
+
+	ImportErrors saveOrUpdateImportErrors(ImportErrors importErrors);
 }

@@ -2,6 +2,7 @@ package com.capspay.dto.timecard;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.List;
 
 public class HourTimecardGrossDto implements Serializable {
 	
@@ -124,6 +125,11 @@ public class HourTimecardGrossDto implements Serializable {
 	private Integer mp1Units;
 	private Integer mp2Units;
 	private String isMealCon;
+	private Integer clientEmployeeAlternateID;
+	private List<ImportTimecardMessageDto> grossErrors;
+	private List<ImportTimecardMessageDto> grossWarnings;
+	private String locationZipCode;
+
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -1024,6 +1030,38 @@ public class HourTimecardGrossDto implements Serializable {
 	}
 	public void setIsMealCon(String isMealCon) {
 		this.isMealCon = isMealCon;
+	}
+
+	public Integer getClientEmployeeAlternateID() {
+		return clientEmployeeAlternateID;
+	}
+
+	public void setClientEmployeeAlternateID(Integer clientEmployeeAlternateID) {
+		this.clientEmployeeAlternateID = clientEmployeeAlternateID;
+	}
+
+	public List<ImportTimecardMessageDto> getGrossErrors() {
+		return grossErrors;
+	}
+
+	public void setGrossErrors(List<ImportTimecardMessageDto> grossErrors) {
+		this.grossErrors = grossErrors;
+	}
+
+	public List<ImportTimecardMessageDto> getGrossWarnings() {
+		return grossWarnings;
+	}
+
+	public void setGrossWarnings(List<ImportTimecardMessageDto> grossWarnings) {
+		this.grossWarnings = grossWarnings;
+	}
+
+	public String getLocationZipCode() {
+		return locationZipCode;
+	}
+
+	public void setLocationZipCode(String locationZipCode) {
+		this.locationZipCode = locationZipCode;
 	}
 }
 

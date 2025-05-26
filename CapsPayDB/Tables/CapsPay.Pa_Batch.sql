@@ -49,7 +49,7 @@ CREATE TABLE [CapsPay].[Pa_Batch]
 [Is_Reviewed] [BIT] NULL CONSTRAINT [DF_Pa_Batch_Is_Reviewed] DEFAULT ((0)),
 [Is_Cfwt_Exempt] [BIT] NULL CONSTRAINT [DF_Pa_Batch_Is_Cfwt_Exempt] DEFAULT ((0)),
 [Project_Special_Rule_Id] [SMALLINT] NULL,
-[Source] [VARCHAR] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Source] [VARCHAR] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Arrival_Date_Time] [DATETIME] NULL CONSTRAINT [DF_Pa_Batch_Arrival_Date_Time] DEFAULT (NULL),
 [Submitted_Date_Time] [DATETIME] NULL CONSTRAINT [DF_Pa_Batch_Submitted_Date_Time] DEFAULT (NULL),
 [Created_By] [INT] NULL CONSTRAINT [DF_Pa_Batch_Created_By] DEFAULT (NULL),
@@ -99,7 +99,8 @@ ECAD DATE NULL,
 [Is_Exclude_Weekends] BIT  NULL CONSTRAINT [DF_Pa_Batch_Is_Exclude _Weekends] DEFAULT ((0)),
 [Is_Combine_To_One_Line]BIT NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0)),
 [Is_Pay_Sheet_Per_Timecard] [BIT] NULL,
-[Arrival_Method_Id] [TINYINT] NULL
+[Arrival_Method_Id] [TINYINT] NULL,
+[Check_Print_Date] [DATE] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
@@ -297,8 +298,7 @@ AS
 		Work_End_Date,
         Is_Exclude_Weekends,
         Is_Combine_To_One_Line,
-		Is_Pay_Sheet_Per_Timecard,
-		Arrival_Method_Id
+		Is_Pay_Sheet_Per_Timecard
     )
     SELECT dd.Batch_Id,
            dd.Project_Id,
@@ -398,8 +398,7 @@ AS
 		   dd.Work_End_Date,
            dd.Is_Exclude_Weekends,
            dd.Is_Combine_To_One_Line,
-		   dd.Is_Pay_Sheet_Per_Timecard,
-		   dd.Arrival_Method_Id
+		   dd.Is_Pay_Sheet_Per_Timecard
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Batch_Id = dd.Batch_Id
@@ -510,7 +509,6 @@ AS
               OR ISNULL(dd.Is_Exclude_Weekends, 0) != ISNULL(id.Is_Exclude_Weekends, 0)
 			  OR ISNULL(dd.Is_Combine_To_One_Line, 0) != ISNULL(id.Is_Combine_To_One_Line, 0)
 			  OR ISNULL(dd.Is_Pay_Sheet_Per_Timecard, 0) != ISNULL(id.Is_Pay_Sheet_Per_Timecard, 0)
-			  OR ISNULL(dd.Arrival_Method_Id, 0) != ISNULL(id.Arrival_Method_Id, 0)
           );
   END 
 

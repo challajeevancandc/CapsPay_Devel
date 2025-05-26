@@ -113,7 +113,17 @@ public class BatchDto implements Serializable {
 	private Integer isPaySheetPerTimecard;
 	private Integer invoiceNum;
 
+
 	private Integer arrivalMethodId;
+	private String firstEarnedDate;
+	private String lastEarnedDate;
+	private String fileName;
+	private String fileFormat;
+	private String workSheetName;
+	private String checkPrintDate;
+	private String email;
+	private String fileReferenceId;
+	private String arrivalMethod;
 
 	public Long getBatchId() {
 		return batchId;
@@ -851,11 +861,84 @@ public class BatchDto implements Serializable {
 		this.invoiceNum = invoiceNum;
 	}
 
+
 	public Integer getArrivalMethodId() {
 		return arrivalMethodId;
 	}
 
 	public void setArrivalMethodId(Integer arrivalMethodId) {
 		this.arrivalMethodId = arrivalMethodId;
+	}
+
+	public String getFirstEarnedDate() {
+		return firstEarnedDate;
+	}
+
+	public void setFirstEarnedDate(String firstEarnedDate) {
+		this.firstEarnedDate = firstEarnedDate;
+	}
+
+	public String getLastEarnedDate() {
+		return lastEarnedDate;
+	}
+
+	public void setLastEarnedDate(String lastEarnedDate) {
+		this.lastEarnedDate = lastEarnedDate;
+	}
+
+	public String getFileName() {
+		return fileName;
+	}
+
+	public void setFileName(String fileName) {
+		this.fileName = fileName;
+	}
+
+	public String getFileFormat() {
+		return fileFormat;
+	}
+
+	public void setFileFormat(String fileFormat) {
+		this.fileFormat = fileFormat;
+	}
+
+	public String getWorkSheetName() {
+		return workSheetName;
+	}
+
+	public void setWorkSheetName(String workSheetName) {
+		this.workSheetName = workSheetName;
+	}
+
+	public String getCheckPrintDate() {
+		return checkPrintDate;
+	}
+
+	public void setCheckPrintDate(String checkPrintDate) {
+		this.checkPrintDate = checkPrintDate;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+	public String getFileReferenceId() {
+		return fileReferenceId;
+	}
+
+	public void setFileReferenceId(String fileReferenceId) {
+		this.fileReferenceId = fileReferenceId;
+	}
+
+	public String getArrivalMethod() {
+		return arrivalMethod;
+	}
+
+	public void setArrivalMethod(String arrivalMethod) {
+		this.arrivalMethod = arrivalMethod;
 	}
 }

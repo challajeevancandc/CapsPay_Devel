@@ -78,5 +78,100 @@
             WHERE Client_Contract_Id = #{ClC.clientContractId}
         </foreach>
     </update>
+
+
+	<select id="getContractWorkLocations" resultType="java.lang.String" parameterType="java.util.Map">
+		DECLARE
+		@P_Parent_Client_Id INT = #{clientParentId},
+
+        @P_Client_Id        INT = #{clientId},
+		@P_Search_String VARCHAR(100) = #{searchString};
+		SET @P_Search_String = ISNULL(@P_Search_String, '');
+
+		WITH clientsList
+				 AS (   SELECT
+							ccl.Client_Id
+						FROM
+							CapsPay.Cl_Client cl
+								JOIN
+							CapsPay.Cl_Client ccl
+							ON ccl.Client_Parent_Id = cl.Client_Id
+								AND ccl.Is_Deleted = 0
+								AND ccl.Is_Active = 1
+						WHERE
+							cl.Is_Deleted = 0
+						  AND cl.Is_Active = 1
+						  AND cl.Client_Id = @P_Parent_Client_Id
+						  AND
+							(
+									@P_Client_Id IS NULL
+									OR ccl.Client_Id = @P_Client_Id
+								)
+						  AND ccl.Client_Id != @P_Parent_Client_Id),
+     projectsList
+AS (   SELECT  DISTINCT
+               cl.Client_Id,
+               proj.Project_Id
+       FROM
+               clientsList        cl
+           JOIN
+               CapsPay.Cl_Project proj
+                   ON proj.Client_Id = cl.Client_Id
+                      AND proj.Is_Deleted = 0
+                      AND proj.Is_Active = 1),
+     clientContracts
+AS (   SELECT
+               clcont.Contract_Id
+       FROM
+               clientsList                cl
+           JOIN
+               CapsPay.Cl_Client_Contract clcont
+                   ON clcont.Client_Id = cl.Client_Id
+                      AND clcont.Is_Deleted = 0),
+     projectContracts
+AS (   SELECT
+               clcont.Contract_Id
+       FROM
+               projectsList                cl
+           JOIN
+               CapsPay.Cl_Project_Contract clcont
+                   ON clcont.Project_Id = cl.Project_Id
+                      AND clcont.Is_Deleted = 0),
+     distinctContracts
+AS (   SELECT
+           clientContracts.Contract_Id
+       FROM
+           clientContracts
+       UNION
+       SELECT
+           projectContracts.Contract_Id
+       FROM
+           projectContracts)
+		SELECT  DISTINCT
+			loc.Loc_Code
+		FROM
+			distinctContracts                 cont
+				JOIN
+			CapsPay.Hg_Contract_Work_Location contwork
+			ON contwork.Contract_Id = cont.Contract_Id
+				AND contwork.Is_Deleted = 0
+				JOIN
+			CapsPay.Su_Location               loc
+			ON loc.Location_Id = contwork.Location_Id
+				AND loc.Is_Deleted = 0
+		    WHERE @P_Search_String is null OR loc.Loc_Code LIKE @P_Search_String + '%'
+				AND EXISTS
+				   (
+					   SELECT
+						   1
+					   FROM
+						   projectsList                proj
+							   JOIN
+						   CapsPay.Cl_Project_Location projloc
+						   ON projloc.Project_Id = proj.Project_Id
+							   AND projloc.Is_Deleted = 0
+							   AND loc.Location_Id = projloc.Location_Id
+				   );
+	</select>
 	
 </mapper>

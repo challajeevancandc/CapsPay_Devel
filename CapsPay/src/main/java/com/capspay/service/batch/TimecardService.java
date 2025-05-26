@@ -74,7 +74,7 @@ public interface TimecardService {
 	
 	List<ApproveBatchDto> approveBatch(Long batchId, Integer userId);
 	
-	List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String ssn) throws Exception;
+	List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String ssn,Integer clientId) throws Exception;
 		
 	String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) throws Exception;
 

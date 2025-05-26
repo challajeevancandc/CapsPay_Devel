@@ -198,6 +198,9 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 	}, {
 		name:'isDispalyMP',
 		type:'int'
+	}, {
+		name:'clientEmployeeAlternateID',
+		type:'int'
 	}]
 
 });

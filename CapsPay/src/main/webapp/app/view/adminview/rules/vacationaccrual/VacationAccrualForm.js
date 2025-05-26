@@ -67,19 +67,15 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
             dataIndex: 'isExcludeFromCalculation',
             flex : 1.6
 
-        }
-        // ,{
-        //     text: 'Is Front loaded',
-        //     dataIndex: 'isFrontLoaded',
-        //     hidden: true,
-        // }
-        // ,
-        //     {
-        //     text: 'Front Loaded Hours',
-        //     dataIndex: 'frontLoadHours',
-        //     hidden: true,
-        // }
-        ],
+        },{
+            text: 'Is Front loaded',
+            dataIndex: 'isFrontLoaded',
+            hidden: true,
+        },{
+            text: 'Front Loaded Hours',
+            dataIndex: 'frontLoadHours',
+            hidden: true,
+        }],
         bind: {
             store: '{vacationAccrualFormStore}'
         }

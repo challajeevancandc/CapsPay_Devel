@@ -114,6 +114,11 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
+			text : 'Client Number',
+			dataIndex : 'clientNumber',
+			width : 120,
+			flex : 1
+		}, {
 			text : 'Last Name',
 			dataIndex : 'lastName',
 			width : 120,
@@ -124,12 +129,17 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 			flex : 1,
 			width : 110
 		}, {
-			text : 'SSN',
-			dataIndex : 'ssn',
+			text: 'SSN',
+			dataIndex: 'ssn',
+			flex: 1,
+			width: 90
+		}, {
+			text : 'Alternate ID',
+			dataIndex : 'clientEmployeeAlternateID',
 			flex : 1,
 			width : 90
 		}, {
-			text : 'Alternate ID',
+			text : 'ETCEmployeeID',
 			dataIndex : 'alternateEmployeeID',
 			flex : 1,
 			width : 90

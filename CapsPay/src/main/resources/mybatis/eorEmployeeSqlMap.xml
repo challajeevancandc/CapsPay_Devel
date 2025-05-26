@@ -5,7 +5,7 @@
 <mapper namespace="eorEmployeeSqlMap">
     
     <select id="getEorEmployeeSearchByParams" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeSearchDto">
-    	EXEC capspay.usp_employee_search #{searchType}, #{searchBy}, #{eorId}, #{sortParams}, #{startIndex}, #{pageSize}, #{isClone};
+    	EXEC capspay.usp_employee_search #{searchType}, #{searchBy}, #{eorId}, #{sortParams}, #{startIndex}, #{pageSize}, #{isClone}, #{clientId};
     </select>
     
     <select id="getEorEmployeeExternalSearch" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeSearchDto">
@@ -83,7 +83,7 @@
     </select>
     
     <select id="getPossibleEorEmployeeMatchList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">        
-        SELECT  t1.eor_id AS eorId,
+        SELECT DISTINCT t1.eor_id AS eorId,
                 t1.eor_employee_id AS eorEmployeeId,
                 emp.last_name AS lastName,
                 emp.first_name AS firstName,
@@ -132,8 +132,9 @@
                             AND <![CDATA[addr.effective_date < GETDATE()]]>
                   ORDER BY  addr.effective_date DESC
                             OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
-                ) AS fullAddress
-        FROM    capspay.eo_eor_employee_master emp WITH (NOLOCK)
+                ) AS fullAddress,
+				t6.Client_Employee_Alternate_Id AS alternateEmployeeId
+	     FROM    capspay.eo_eor_employee_master emp WITH (NOLOCK)
                 INNER JOIN capspay.eo_eor_employee t1 WITH (NOLOCK) ON t1.eor_employee_master_id = emp.eor_employee_master_id
                 LEFT JOIN capspay.aa_employee_type t2 WITH (NOLOCK) ON t2.employee_type_id = t1.employee_type_id
                 LEFT JOIN capspay.sys_security_user t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
@@ -142,12 +143,15 @@
                 LEFT JOIN capspay.eo_eor_loan_out_corp t5 WITH (NOLOCK) ON t5.eor_loan_out_corp_id = t1.eor_loan_out_corp_id
                                                              AND t5.is_deleted = 0
                                                              AND t5.eor_id = #{eorId}
+                LEFT JOIN CapsPay.Eo_Eor_Employee_Client t6 WITH (NOLOCK) ON t6.eor_employee_id = t1.eor_employee_id
+												 AND t6.is_deleted = 0 AND t6.client_id = #{clientId}
         WHERE   t1.is_deleted = 0
                 AND t1.eor_id = #{eorId}
                 AND emp.ssn LIKE #{ssn}
                 AND emp.first_name LIKE #{firstName}
                 AND emp.last_name LIKE #{lastName}
                 AND t1.status = 'A'
+		  		AND (ISnull(t6.Client_Employee_Alternate_Id, '') = '' OR t6.Client_Employee_Alternate_Id like #{alternateEmployeeId})
         ORDER BY emp.ssn;
     </select>
     
@@ -1414,7 +1418,8 @@
 			   em.updated_by      as updatedBy,
 			   em.eor_employee_id as eorEmployeeId,
 			   em.source          as source,
-			   em.is_draft        as isDraft
+			   em.is_draft        as isDraft,
+			   em.Client_Employee_Alternate_Id as clientEmployeeAlternateId
 		FROM CapsPay.Em_Employee em with (NOLOCK)
         JOIN CapsPay.cl_client cl with (NOLOCK) on em.client_id = cl.client_id
 		WHERE em.Eor_Employee_Id = #{eorEmployeeId}
@@ -1460,7 +1465,29 @@
 			t1.rehire_date ASC;
 	</select>
 
-	<select id="getPayrollInputInformationByTrackingId" parameterType="java.util.Map" resultType="com.capspay.dto.common.ExternalRequestDto">
-		EXEC CapsPay.usp_get_payroll_input_ids_by_tracking_id #{packageTrackingId}, #{batchId};
+	<select id="getEmployeeDataByParams" parameterType="java.util.Map" resultType="java.util.Map">
+			EXEC CapsPay.usp_get_employee_data #{eorId}, #{ssn}, #{lastName}, #{lastFourSsn}, #{clientAlternateId}, #{clientId}
 	</select>
+
+	<select id="getEmployeeDeductionByEorEmployeeId" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT
+			ded_type.Deduction_Type_Id AS deductionTypeId,
+			ded_type.Deduction_Type AS deductionType,
+			ded_type.Description AS description,
+			emp_ded.Calc_By AS calulateBy,
+			emp_ded.Calc_Rate AS amountPercentage
+		FROM CapsPay.Eo_Eor_Employee_Deduction emp_ded
+				 JOIN CapsPay.Pr_Deduction_Type ded_type
+					  ON ded_type.Deduction_Type_Id = emp_ded.Deduction_Type_Id AND ded_type.Is_Deleted=0
+		WHERE
+			emp_ded.Eor_Employee_Id = #{eorEmployeeId}
+		  AND emp_ded.Is_Active = 1
+		  AND emp_ded.Is_Deleted = 0;
+	</select>
+
+
+	<select id="getEmployeeDetailsByEorEmployeeId" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC CapsPay.usp_get_employee_details_by_eor_employee_id #{clientId}, #{eorEmployeeId}, #{clientAlternativeId};
+	</select>
+
 </mapper>

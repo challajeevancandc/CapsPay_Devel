@@ -80,6 +80,13 @@ public class LocationDaoImpl implements LocationDao {
 		params.put("startIndex", startIndex);
 		return externalRSessionTemplate.selectList("locationSqlMap.getAllLocationsByParams", params);
 	}
+	@Override
+	public List<Map<String, Object>> getlocationlistByParams(String searchString, Integer eorId) throws Exception {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("searchString", searchString);
+		params.put("eorId", eorId);
+		return externalRSessionTemplate.selectList("locationSqlMap.getlocationlistByParams", params);
+	}
 	
 
 	public void setEntityManager(EntityManager entityManager) {

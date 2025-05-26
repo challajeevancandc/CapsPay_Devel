@@ -85,10 +85,13 @@ public class TimecardDto implements Serializable {
 
 	private String timecardStatus;
 	private String corpName;
-
 	private String eorStatus;
 
 	private String timecardPayrollSource;
+
+	private Integer clientEmployeeAlternateID;
+
+	private String  importFileReference;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -664,6 +667,7 @@ public class TimecardDto implements Serializable {
 		this.corpName = corpName;
 	}
 
+
 	public String getEorStatus() {
 		return eorStatus;
 	}
@@ -678,5 +682,19 @@ public class TimecardDto implements Serializable {
 
 	public void setTimecardPayrollSource(String timecardPayrollSource) {
 		this.timecardPayrollSource = timecardPayrollSource;
+	}
+	public Integer getClientEmployeeAlternateID() {
+		return clientEmployeeAlternateID;
+	}
+	public void setClientEmployeeAlternateID(Integer clientEmployeeAlternateID) {
+		this.clientEmployeeAlternateID = clientEmployeeAlternateID;
+	}
+
+	public String getImportFileReference() {
+		return importFileReference;
+	}
+
+	public void setImportFileReference(String importFileReference) {
+		this.importFileReference = importFileReference;
 	}
 }

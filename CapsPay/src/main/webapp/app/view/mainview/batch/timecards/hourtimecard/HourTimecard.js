@@ -133,6 +133,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					width : 100,
 					name : 'ssn',
 					reference : 'ssnField'
+				},{
+					xtype : 'displayfield',
+					fieldLabel : 'Alternate ID',
+					width : 100,
+					name : 'clientEmployeeAlternateID',
+					reference : 'clientEmployeeAlternateIDField'
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Last Name',
@@ -182,46 +188,62 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					// hidden : true,
 					reference : 'agentAddressField'
 				},
-				{
-					xtype : 'displayfield',
-					fieldLabel : 'Paid Gross',
-					width : 100,
-					name : 'paidGross',
-					labelClsExtra : 'timecardCls',
-					// hidden : true,
-					reference : 'paidGrossField'
-				},
-				{
-					xtype : 'displayfield',
-					fieldLabel : '',
-					width : 100,
-					name : 'isBatchDefault',
-					labelClsExtra : 'timecardCls',
-					hidden : true,
-					reference : 'isBatchDefaultField'
-				}]
+					{
+						xtype : 'displayfield',
+						fieldLabel : 'Paid Gross',
+						width : 100,
+						name : 'paidGross',
+						labelClsExtra : 'timecardCls',
+						// hidden : true,
+						reference : 'paidGrossField'
+					},
+					{
+						xtype : 'displayfield',
+						fieldLabel : '',
+						width : 100,
+						name : 'isBatchDefault',
+						labelClsExtra : 'timecardCls',
+						hidden : true,
+						reference : 'isBatchDefaultField'
+					}]
 			},{
-				xtype : 'combo',
-				selectOnFocus : true,
-				fieldLabel : 'Tax Frequency',
-				margin : '0 0 0 5',
-				forceSelection : false,
-				width : 210,
-				valueField : 'payFrequencyId',
-				displayField : 'payFrequencyValue',
-				queryMode : 'local',
-				allowBlank : true,
-				bind : {
-					store : '{taxFrequencyComboList}'
+				xtype : 'fieldcontainer',
+				margin : '5 5 5 5',
+				layout : {
+					type : 'hbox'
 				},
-				name : 'payFrequency',
-				reference : 'payFrequency',
-				tabIndex : 7,
-				fieldCls : '',
-				labelStyle : 'font-weight : bold;'
-			}
-			]
-		}, {
+				items : [
+					{
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Tax Frequency',
+						margin : '0 0 0 5',
+						forceSelection : false,
+						width : 210,
+						valueField : 'payFrequencyId',
+						displayField : 'payFrequencyValue',
+						queryMode : 'local',
+						allowBlank : true,
+						bind : {
+							store : '{taxFrequencyComboList}'
+						},
+						name : 'payFrequency',
+						reference : 'payFrequency',
+						tabIndex : 7,
+						fieldCls : '',
+						labelStyle : 'font-weight : bold;'
+					}, {
+						xtype : 'button',
+						margin : '0 0 0 10',
+						text : 'Review Uploaded File',
+						iconCls: 'x-fa fa-download',
+						hidden : true,
+						reference : 'importFileBtn',
+						handler : 'onimportFileBtnClick'
+					}]
+			}]
+		},
+			{
 			region : 'south', // position for region
 			xtype : 'form',
 			height : 400,
@@ -1267,13 +1289,25 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				reference : 'eorEmpButton',
 				handler : 'onEOREmpBtnClick',
 				hidden : true
+			}, {
+				text : 'Match',
+				handler : 'onMatchBtnClick',
+				reference : 'tbMatchBtn'
 			},{
 				xtype : 'button',
 				reference : 'taxOverrideButton',
 				hidden : true,
 				text : 'Tax Override',
 				handler : 'onTaxOverrideBtnClick'
-			}, '->', {
+			}, '->',
+			{
+				xtype : 'label',
+				reference : 'estGrossTextField',
+				text : 'Est Gross: 0.00'
+			}, {
+				xtype : 'hiddenfield',
+				reference : 'estimatedGrossField'	
+			}, {
 				xtype : 'button',
                 iconCls: 'hourAddsmall',
                 hidden : true,
