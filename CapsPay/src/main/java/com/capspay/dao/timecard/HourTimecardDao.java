@@ -7,15 +7,7 @@ import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.projects.ProjectLocationDto;
-import com.capspay.dto.timecard.HomeStateDto;
-import com.capspay.dto.timecard.HomeStateForBDDto;
-import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.HourTimecardGrossDto;
-import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
-import com.capspay.dto.timecard.TaxOverrideDto;
-import com.capspay.dto.timecard.TimecardDayDto;
-import com.capspay.dto.timecard.TimecardHeaderDto;
-import com.capspay.dto.timecard.TimecardHeaderStatusDto;
+import com.capspay.dto.timecard.*;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.model.batch.TaxOverride;
 import com.capspay.model.client.ClientEmployee;
@@ -110,5 +102,7 @@ public interface HourTimecardDao {
 	Map<String, Object> isLocationExistsInContractWorkLocation (Integer projectId, Integer contractId, Integer locationId);
 
 	TimecardHeaderDto getTimecardHeaderData(Long timecardHeaderId);
+
+	List<ImportTimecardMessageDto> getHourTimecardIssues (Long timecardHeaderId);
 }
  

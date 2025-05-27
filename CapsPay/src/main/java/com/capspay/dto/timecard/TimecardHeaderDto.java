@@ -1,5 +1,7 @@
 package com.capspay.dto.timecard;
 
+import com.capspay.dto.common.NoteDto;
+
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -118,6 +120,8 @@ public class TimecardHeaderDto implements Serializable {
 
 	private String importFileReference;
 	private String timeCardTrackingId;
+	private List<ImportTimecardMessageDto> importTimecardMessageList;
+	private List<NoteDto> notesData;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -900,5 +904,21 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setTimeCardTrackingId(String timeCardTrackingId) {
 		this.timeCardTrackingId = timeCardTrackingId;
+	}
+
+	public List<ImportTimecardMessageDto> getImportTimecardMessageList() {
+		return importTimecardMessageList;
+	}
+
+	public void setImportTimecardMessageList(List<ImportTimecardMessageDto> importTimecardMessageList) {
+		this.importTimecardMessageList = importTimecardMessageList;
+	}
+
+	public List<NoteDto> getNotesData() {
+		return notesData;
+	}
+
+	public void setNotesData(List<NoteDto> notesData) {
+		this.notesData = notesData;
 	}
 }
