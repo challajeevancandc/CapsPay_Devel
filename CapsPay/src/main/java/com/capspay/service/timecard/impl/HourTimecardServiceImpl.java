@@ -144,10 +144,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	FileNotesErrorsWarningsService fileNotesErrorsWarningsService;
 
 	@Autowired
-	NoteService noteService;
+	private NoteService noteService;
 
 	@Autowired
-	NoteDao noteDao;
+	private NoteDao noteDao;
 
 	Integer isProjectLocationCreated = 0;
 
