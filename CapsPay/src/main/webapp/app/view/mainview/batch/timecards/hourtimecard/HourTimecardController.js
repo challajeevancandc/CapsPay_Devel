@@ -7,8 +7,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.batch-hourtimecard-viewctrl',
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
-	requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', 'CapsPay.view.timecard.fringe.Fringe', 'CapsPay.view.timecard.deduction.Deduction', 'CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindow', 'CapsPay.model.timecard.PayType','CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindowController',
-			'CapsPay.model.timecard.HourTimecard', 'CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow','CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow' ,'CapsPay.view.timecard.fringe.FringeErrorWindow','CapsPay.model.eor.Agent', 'Ext.data.Store'],
+	requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', 'CapsPay.view.timecard.fringe.Fringe',
+				'CapsPay.view.timecard.deduction.Deduction', 'CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindow',
+				'CapsPay.model.timecard.PayType','CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindowController',
+				'CapsPay.model.timecard.HourTimecard', 'CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow',
+				'CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow' ,'CapsPay.view.timecard.fringe.FringeErrorWindow',
+				'CapsPay.model.eor.Agent', 'Ext.data.Store','CapsPay.view.mainview.batch.timecards.MessagesListStore',
+				'CapsPay.view.common.NotesChatPanel','CapsPay.store.NotesStore'],
 	hourcardHeaderDetail : null,
 	modifiedRecords : [],
 	isEnableFringes : true,
@@ -282,6 +287,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId);
 					me.lookupReference('payFrequency').setValue(hourcardDetail.payFrequency);
 					me.checkNegTimecard(hourcardDetail);
+					// Loading import excel errors and warnigs to grid
+					var gridStore = me.lookupReference('messagesListGrid').getStore();
+					if (Ext.isArray(hourcardDetail.importTimecardMessageList)) {
+						gridStore.loadData(hourcardDetail.importTimecardMessageList);
+                        me.onMessagesLoad(gridStore, gridStore.getRange());
+					} else {
+						gridStore.loadData([]);
+					}
+					var chatPanel = me.lookupReference('chatPanel');
+					var notesPanelStore = me.lookupReference('chatPanel').lookupReference('chatView').getStore();
+					//var notesPanelStore1 = me.lookupReference('chatPanel').down('dataview[reference=chatView]').getStore();
+					if (Ext.isArray(hourcardDetail.notesData)) {
+						notesPanelStore.loadData(hourcardDetail.notesData);
+					}
 				}
 			}
 		});
@@ -1703,6 +1722,54 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         while(me.copyEntrieRecords.length > 0) {
 			me.copyEntrieRecords.pop();
 		}
+		var chatPanel = me.lookupReference('chatPanel');
+		if (chatPanel) {
+			var allMessages = chatPanel.getMessages();
+			var newMessages = Ext.Array.filter(allMessages, function(msg) {
+				return msg.textId == null; // Only unsaved messages
+			});
+
+			// Set parentKey (timecardHeaderId) for each new note
+			if (newMessages.length) {
+				Ext.Array.forEach(newMessages, function(msg) {
+					msg.parentKey = hourTimecardDto.timecardHeaderId;
+				});
+
+				hourTimecardDto.notesData = newMessages;
+			}
+		}
+
+		// Handle messages grid (import errors/warnings)
+		var grid = me.lookupReference('messagesListGrid');
+		if (grid) {
+			var store = grid.getStore();
+			var messages = [];
+
+			store.each(function (record) {
+				var selected = record.get('selected');
+				var isResolved = record.get('isResolved');
+				var type = record.get('type');
+
+				// Business Rule: if selected, unresolved, and error => resolve it
+				if (selected && isResolved === 0 && type === 'E') {
+					isResolved = 1;
+				}
+
+				messages.push({
+					type: type,
+					message: record.get('message'),
+					isResolved: isResolved,
+					sourceId: record.get('sourceId'),
+					fieldName: record.get('fieldName'),
+					importErrorId: record.get('importErrorId'),
+					isMappingError: record.get('isMappingError')
+				});
+			});
+
+			if (messages.length) {
+				hourTimecardDto.importTimecardMessageList = messages;
+			}
+		}
 		me.saveHourTimecard(hourTimecardDto, false, "hourTimecardController/saveOrUpdateHourTimecard");
 },
 	saveHourTimecard : function(formValues, isPaidGrossFlow, url) {
@@ -2300,11 +2367,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						if (payTypeRecord[0].isMealPenalty == 1 && unionLocalCombo=='399' && isDisplayMp == 1) {
 							me.lookupReference('mp1Units').show();
 							me.lookupReference('mp2Units').show();
+							me.lookupReference('ampmLabel').show;
 						} else {
 							me.lookupReference('mp1Units').hide();
 							me.lookupReference('mp1Units').reset();
 							me.lookupReference('mp2Units').hide();
 							me.lookupReference('mp2Units').reset();
+							me.lookupReference('ampmLabel').hide();
 						}
 						if(payTypeRecord[0].isMealPenalty == 1 && unionLocalCombo=='399' && isDisplayMp == 1){
 							me.lookupReference('mealPenalty').show();
@@ -2591,6 +2660,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.lookupReference('deleteButton').disable();
 		me.lookupReference('mp1Units').hide();
 		me.lookupReference('mp2Units').hide();
+		me.lookupReference('ampmLabel').hide();
 		me.createDynamicTabIndexes(true); // loadHourcardDetail
 		
 		if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
@@ -3740,5 +3810,53 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				}
 			}
 		});
+	},
+
+	renderTypeIcon: function (val) {
+		if (!val) {
+			return '';
+		}
+		var iconCls = val === 'E'
+			? 'fa fa-times-circle error-icon'
+			: 'fa fa-exclamation-triangle warning-icon';
+		return `<i class="${iconCls}"></i>`;
+	},
+
+	renderMessageColumn: function (value, metaData, record) {
+		if (!value) {
+			return '';
+		}
+		var isResolved = record.get('isResolved') === 1 && record.get('type') === 'E';
+		var text = Ext.String.htmlEncode(value);
+		return isResolved
+			? `<span style="text-decoration: line-through; opacity: 0.6;">${text}</span>`
+			: text;
+	},
+	onMessagesLoad: function (store, records) {
+		Ext.each(records, function (record) {
+			var isResolved = record.get('type') === 'E' && record.get('isResolved') === 1;
+			record.set('selected', isResolved); // Pre-check
+			record.set('disabled', isResolved); // Disable checkbox
+		});
+		// Now refresh the view
+		var grid = this.lookupReference('messagesListGrid');
+		if (grid && grid.getView()) {
+			grid.getView().refresh(); // <== this is the key
+		}
+	},
+	onResolveAllClick: function () {
+		var me = this;
+		var grid = me.lookupReference('messagesListGrid');
+		var store = grid.getStore();
+
+		store.each(function (record) {
+			if (record.get('type') === 'E' && record.get('isResolved') === 0) {
+				record.set('isResolved', 1);
+				record.set('selected', true);
+				// Optionally trigger re-render manually if needed
+				// record.commit();
+			}
+		});
+		grid.getView().refresh();
 	}
 });
