@@ -151,6 +151,17 @@
         </property>
         <property name="durability" value="true" />
     </bean>
+
+    <!-- Excel Import Exception Report -->
+    <bean name="generateExcelImportExceptionRpt"   class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
+        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleJobForExcelImportExceptions" />
+        <property name="jobDataMap">
+            <map>
+                <entry key="automateExcelImportExceptions" value-ref="automateExcelImportExceptions" />
+            </map>
+        </property>
+        <property name="durability" value="true" />
+    </bean>
     
      <!-- Run the job every day 10AM -->
     <bean id="cronTrigger10AM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
@@ -262,6 +273,12 @@
         <property name="cronExpression" value="0 0 0/1 1/1 * ? *"  />
     </bean>
 
+    <!-- Run the job every day 06AM -->
+    <bean id="cronTriggergenerateExcelImportExceptionRpt" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="generateExcelImportExceptionRpt" />
+        <property name="cronExpression" value="0 0 6 ? * MON-FRI *" />
+    </bean>
+
     <!-- Scheduler factory bean to glue together jobDetails and triggers to Configure Quartz Scheduler -->
     <bean  class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
         <property name="jobDetails">
@@ -281,6 +298,7 @@
                 <ref bean="autoExportExperianGeneratedFiles"/>
                  <ref bean="printedChecksUploadService"/> 
                 <ref bean="createOrUpdateFMSOrg"/>
+                <ref bean="generateExcelImportExceptionRpt"/>
                  
             </list>
         </property>
@@ -305,6 +323,7 @@
 				<ref bean="cronTriggerPrintedChecksJobDetails"/>
                 <ref bean="cronTriggerGenerateExperianExportFiles"/>
                 <ref bean="cronTriggercreateOrUpdateFMSOrg"/>
+                <ref bean="cronTriggergenerateExcelImportExceptionRpt"/>
             </list>
         </property>
         <property name="quartzProperties">
