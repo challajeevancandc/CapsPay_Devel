@@ -730,8 +730,8 @@
 						 WHEN ie.Created_on >= ie.Updated_on THEN ie.Created_on
 						 ELSE ie.Updated_on
 						 END AS latestDate
-				 FROM CapsPay.Tc_Timecard_Header tch
-						  LEFT JOIN CapsPay.Import_Errors ie
+				 FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+						  LEFT JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
 									ON tch.Timecard_Header_Id = ie.Source_Id
 										AND ie.Source_Type = 'TIMECARD_HEADER'
 										AND ie.Msg IS NOT NULL
@@ -750,8 +750,8 @@
 						 WHEN ie.Created_on >= ie.Updated_on THEN ie.Created_on
 						 ELSE ie.Updated_on
 						 END AS latestDate
-				 FROM CapsPay.Tc_Timecard_Day tcd
-						  LEFT JOIN CapsPay.Import_Errors ie
+				 FROM CapsPay.Tc_Timecard_Day tcd WITH (NOLOCK)
+						  LEFT JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
 									ON tcd.Timecard_Day_Id = ie.Source_Id
 										AND ie.Source_Type = 'TIMECARD_DAY'
 										AND ie.Msg IS NOT NULL

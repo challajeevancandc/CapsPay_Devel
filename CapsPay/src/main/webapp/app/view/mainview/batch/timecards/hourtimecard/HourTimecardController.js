@@ -3852,10 +3852,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (!val) {
 			return '';
 		}
-		var iconCls = val === 'E'
-			? 'fa fa-times-circle error-icon'
-			: 'fa fa-exclamation-triangle warning-icon';
-		return `<i class="${iconCls}"></i>`;
+		var iconCls;
+		if (val === 'E') {
+			iconCls = 'fa fa-times-circle error-icon';
+		} else {
+			iconCls = 'fa fa-exclamation-triangle warning-icon';
+		}
+		return '<i class="' + iconCls + '"></i>';
 	},
 
 	renderMessageColumn: function (value, metaData, record) {
@@ -3864,10 +3867,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		var isResolved = record.get('isResolved') === 1 && record.get('type') === 'E';
 		var text = Ext.String.htmlEncode(value);
-		return isResolved
-			? `<span style="text-decoration: line-through; opacity: 0.6;">${text}</span>`
-			: text;
+		if (isResolved) {
+			return '<span style="text-decoration: line-through; opacity: 0.6;">' + text + '</span>';
+		} else {
+			return text;
+		}
 	},
+
 	onMessagesLoad: function (store, records) {
 		Ext.each(records, function (record) {
 			var isResolved = record.get('type') === 'E' && record.get('isResolved') === 1;
