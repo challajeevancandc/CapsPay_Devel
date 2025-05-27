@@ -99,7 +99,7 @@ public interface HourTimecardDao {
 
     List<TimecardHeaderStatusDto> getTimeCardHeaderStatusData(String timecardHeaderId);
 
-    HomeStateForBDDto getHomeStateLocationIdforBD(Integer projectId, Integer eorEmployeeId);
+    HomeStateForBDDto getHomeStateLocationIdforBD(Integer projectId, Integer eorEmployeeId, String zip, String LocationCode);
 
 	List<Integer> getLocationIdByZipCode (String zipCode);
 
