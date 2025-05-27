@@ -8031,7 +8031,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	{
 		var me=this;
 		var paramsObject = {
-			importFileReference : me.timecardData.importFileReference
+			importFileReference : me.crewTimecardData.importFileReference
 		};
 		Ext.Ajax.request({
 			url : "timecardController/getImportFileByBatchId",
