@@ -1140,10 +1140,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					String status = (String) detail.get("batchStatus");
 					BigDecimal totalGross = (BigDecimal) detail.get("totalGross");
 					Long timecardHedaerId = (Long) detail.get("timecardHeaderId");
-					if (CommonUtil.nullCheck(timecardHedaerId) == 0) {
+					if (CommonUtil.nullCheck(timecardHedaerId) == 0 && "Submit".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus))) {
 						return "No timecard found under this batch, please save and compute timecard before submit to CAPS.";
-					} else if (BigDecimal.ZERO.setScale(2).equals(CommonUtil.nullCheck(totalGross))) {
+					}else if (CommonUtil.nullCheck(timecardHedaerId) == 0 && "Complete".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus))) {
+						return "No timecard found under this batch, please save and compute timecard before Input Complete.";
+					} else if (BigDecimal.ZERO.setScale(2).equals(CommonUtil.nullCheck(totalGross)) && "Submit".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus))){
 						return "There are timecards with zero gross, please compute before submit batch to CAPS.";
+					}else if (BigDecimal.ZERO.setScale(2).equals(CommonUtil.nullCheck(totalGross)) && "Complete".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus))){
+						return "There are timecards with zero gross, please compute before Input Complete.";
 					} else if ("Complete".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus)) && !"Open".equalsIgnoreCase(CommonUtil.nullCheck(status))) {
 						return "Batch is not in open status.";
 					} else if ("Submit".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus)) && (!"Open".equalsIgnoreCase(CommonUtil.nullCheck(status)) && !"Completed".equalsIgnoreCase(CommonUtil.nullCheck(status)))) {
