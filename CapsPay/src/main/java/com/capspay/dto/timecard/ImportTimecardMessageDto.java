@@ -10,4 +10,7 @@ public class ImportTimecardMessageDto {
     private String type;
     private String fieldName;
     private Integer isMappingError;
+    private Integer isResolved;
+    private Long sourceId;
+    private Long importErrorId;
 }

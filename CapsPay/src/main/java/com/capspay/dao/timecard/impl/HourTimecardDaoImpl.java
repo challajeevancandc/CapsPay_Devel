@@ -7,15 +7,7 @@ import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.system.LocationDto;
-import com.capspay.dto.timecard.HomeStateDto;
-import com.capspay.dto.timecard.HomeStateForBDDto;
-import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.HourTimecardGrossDto;
-import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
-import com.capspay.dto.timecard.TaxOverrideDto;
-import com.capspay.dto.timecard.TimecardDayDto;
-import com.capspay.dto.timecard.TimecardHeaderDto;
-import com.capspay.dto.timecard.TimecardHeaderStatusDto;
+import com.capspay.dto.timecard.*;
 import com.capspay.model.batch.TaxOverride;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
@@ -411,5 +403,11 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public TimecardHeaderDto getTimecardHeaderData(Long timecardHeaderId) {
 		TimecardHeaderDto timecardHeader = this.sessionTemplate.selectOne("hourTimecardSqlMap.getTimecardHeaderData", timecardHeaderId);
 		return timecardHeader;
+	}
+
+	@Override
+	public List<ImportTimecardMessageDto> getHourTimecardIssues (Long timecardHeaderId) {
+		List<ImportTimecardMessageDto> issues = this.sessionTemplate.selectList("hourTimecardSqlMap.getHourTimecardIssues", timecardHeaderId);
+		return issues;
 	}
 }

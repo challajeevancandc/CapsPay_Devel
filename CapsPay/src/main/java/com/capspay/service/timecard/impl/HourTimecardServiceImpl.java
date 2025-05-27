@@ -3,6 +3,7 @@ package com.capspay.service.timecard.impl;
 import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.projects.BatchDao;
@@ -16,6 +17,7 @@ import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.dto.common.FileNotesErrorsWarningsDto;
 import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.projects.BatchDefaultsDto;
@@ -23,23 +25,10 @@ import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.system.LocationDto;
-import com.capspay.dto.timecard.CrewTimecardHeaderDto;
-import com.capspay.dto.timecard.HomeStateDto;
-import com.capspay.dto.timecard.HomeStateForBDDto;
-import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.HourTimecardGrossDto;
-import com.capspay.dto.timecard.HourTimecardTrackingKeysDto;
-import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
-import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
-import com.capspay.dto.timecard.TaxOverrideDto;
-import com.capspay.dto.timecard.TimecardDayDto;
-import com.capspay.dto.timecard.TimecardGrossDto;
-import com.capspay.dto.timecard.TimecardHeaderDto;
-import com.capspay.dto.timecard.TimecardHeaderStatusDto;
-import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
-import com.capspay.dto.timecard.TimecardTrackingKeysDto;
+import com.capspay.dto.timecard.*;
 import com.capspay.model.batch.TaxOverride;
 import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.common.ImportErrors;
 import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.ProjectEmployee;
@@ -53,6 +42,7 @@ import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.common.FileNotesErrorsWarningsService;
+import com.capspay.service.common.NoteService;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.timecard.CrewTimecardService;
@@ -67,6 +57,7 @@ import static com.capspay.utils.ApplicationConstants.FILE_TYPE_EXCEL_IMPORTS;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 import com.capspay.utils.SourceUtil;
 import com.capspay.utils.TimecardHeaderStatusUtils;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -154,6 +145,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	FileNotesErrorsWarningsService fileNotesErrorsWarningsService;
+
+	@Autowired
+	NoteService noteService;
+
+	@Autowired
+	NoteDao noteDao;
 
 	Integer isProjectLocationCreated = 0;
 
@@ -1071,6 +1068,67 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if (hourTimecardDto.getIsOverride() != null && hourTimecardDto.getIsOverride() == 1) {
 					this.hourTimecardDao.updateTimecardAdjustment(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getTimecardHeaderOverridenFromId(), hourTimecardDto.getUpdateUser());
 				}
+				if (hourTimecardDto.getNotesData()!= null && !hourTimecardDto.getNotesData().isEmpty()) {
+					// Save Notes
+					for (NoteDto note : hourTimecardDto.getNotesData()) {
+						note.setParentTable(note.getParentTable());
+						note.setParentKey(note.getParentKey());
+						note.setNote(note.getNote());
+						note.setUpdateDatetime(note.getUpdateDatetime());
+						note.setUpdateUser(note.getUpdateUser());
+						note.setUserId(note.getUserId());
+						note.setDeleted(0);
+						noteService.saveOrUpdateNote(note);
+					}
+				}
+				if (hourTimecardDto.getImportTimecardMessageList()!= null && !hourTimecardDto.getImportTimecardMessageList().isEmpty()) {
+					// Save Import Timecard Messages
+					Map<Long, List<ImportTimecardMessageDto>> groupedMessages = new HashMap<>();
+
+					// Group by importErrorId
+					for (ImportTimecardMessageDto dto : hourTimecardDto.getImportTimecardMessageList()) {
+						if (dto.getImportErrorId() == null) continue; // or handle gracefully
+						groupedMessages
+								.computeIfAbsent(dto.getImportErrorId(), k -> new ArrayList<>())
+								.add(dto);
+					}
+
+					ObjectMapper mapper = new ObjectMapper();
+
+					for (Map.Entry<Long, List<ImportTimecardMessageDto>> entry : groupedMessages.entrySet()) {
+						Long importErrorId = entry.getKey();
+						List<ImportTimecardMessageDto> messages = entry.getValue();
+
+						// Clean message list by excluding metadata fields before saving
+						List<Map<String, Object>> newerMessages = messages.stream()
+								.map(msg -> {
+									Map<String, Object> jsonMap = new HashMap<>();
+									jsonMap.put("message", msg.getMessage());
+									jsonMap.put("type", msg.getType());
+									jsonMap.put("fieldName", msg.getFieldName());
+									jsonMap.put("isMappingError", msg.getIsMappingError());
+									return jsonMap;
+								}).collect(Collectors.toList());
+
+						// Convert list to JSON string
+						String messageJson = mapper.writeValueAsString(newerMessages);
+						Integer isResolved = messages.get(0).getIsResolved();
+						Long sourceId = messages.get(0).getSourceId();
+						ImportErrors importErrors = new ImportErrors();
+						importErrors = commonDao.getEntityById(ImportErrors.class, importErrorId);
+						if (importErrors != null) {
+							importErrors.setIsResolved(isResolved);
+							importErrors.setSourceId(sourceId);
+							importErrors.setMsg(messageJson);
+							importErrors.setUpdatedBy(hourTimecardDto.getUpdateUser());
+							importErrors.setUpdatedOn(new Date());
+							importErrors.setUpdateCount(CommonUtil.nullCheck(importErrors.getUpdateCount()) + 1);
+							commonDao.saveOrUpdateImportErrors(importErrors);
+						} else {
+							commonDao.saveAPILog(methodName, "Computing HourTimecard", "Import Error ID not found: " + importErrorId, hourTimecardDto.getUpdateUser().toString());
+						}
+					}
+				}
 				timecardHeaderDto = this.getHourTimecardHeaderDetail(timecardHeader.getTimecardHeaderId(), false);
 				if (timecardHeaderDto != null) {
 					timecardHeaderDto.setIsMinWageError(hourTimecardDto.getIsMinWageError());
@@ -1292,7 +1350,39 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			if (timecardHeaderDto != null && grossList != null) {
 				timecardHeaderDto.setHourTimecardGrossList(grossList);
 			}
-			
+			List<ImportTimecardMessageDto> importTimecardMessageList = hourTimecardDao.getHourTimecardIssues(timecardHeaderId);
+			if (importTimecardMessageList != null && !importTimecardMessageList.isEmpty()) {
+				ObjectMapper mapper = new ObjectMapper();
+				List<ImportTimecardMessageDto> messageDtoList = new ArrayList<>();
+				for (int i = 0; i < importTimecardMessageList.size(); i++) {
+					ImportTimecardMessageDto currentDto = importTimecardMessageList.get(i);
+					if (currentDto == null) {
+						continue;
+					}
+					String msgJsonArray = currentDto.getMessage();
+					Integer isResolved = currentDto.getIsResolved();
+					Long sourceId = currentDto.getSourceId();
+					Long importErrorId = currentDto.getImportErrorId();
+					if (msgJsonArray != null && !msgJsonArray.trim().isEmpty()) {
+						List<ImportTimecardMessageDto> individualMessages = mapper.readValue(
+								msgJsonArray, new TypeReference<List<ImportTimecardMessageDto>>() {}
+						);
+						for (ImportTimecardMessageDto msg : individualMessages) {
+							msg.setIsResolved(isResolved);
+							msg.setSourceId(sourceId);
+							msg.setImportErrorId(importErrorId);
+							messageDtoList.add(msg);
+						}
+					}
+				}
+				timecardHeaderDto.setImportTimecardMessageList(messageDtoList.isEmpty() ? null : messageDtoList);
+			}
+			List<NoteDto> noteList = noteDao.getNoteList("TCH", Math.toIntExact(timecardHeaderId));
+			if (noteList != null && !noteList.isEmpty()) {
+				timecardHeaderDto.setNotesData(noteList);
+			} else {
+				timecardHeaderDto.setNotesData(null);
+			}
 			return timecardHeaderDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
