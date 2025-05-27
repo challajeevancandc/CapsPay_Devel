@@ -17,4 +17,6 @@ public interface WorkListDao {
     public List<BatchCoverSheetDto> getBatchCoverSheetDataByBatchId(Integer batchId, Integer updatedBy) throws Exception;
     
     public void updateBatchCoverSheet(BatchCoverSheetDto coverSheetDto);
+
+    String isPayrollCoordinator(Integer securityUserId);
 }

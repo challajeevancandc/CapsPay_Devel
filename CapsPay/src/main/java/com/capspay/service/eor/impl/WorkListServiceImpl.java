@@ -142,4 +142,10 @@ public class WorkListServiceImpl extends ConcurrencyControllServiceUtility imple
 			throw e;
 		}
 	}
+
+	@Override
+	public String isPayrollCoordinator(Integer securityUserId) {
+		logger.info("WorkListServiceImpl -> isPayrollCoordinator securityUserId: " + securityUserId );
+		return workListDao.isPayrollCoordinator(securityUserId);
+	}
 }

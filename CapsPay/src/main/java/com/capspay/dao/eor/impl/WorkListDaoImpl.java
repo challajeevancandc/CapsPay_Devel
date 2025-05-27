@@ -83,4 +83,10 @@ public class WorkListDaoImpl implements WorkListDao {
     	logger.info("WorkListDaoImpl -> updateBatchCoverSheet");
     	sessionTemplate.update("workListSqlMap.updateBatchCoverSheet", coverSheetDto);
     }
+
+	@Override
+	public String isPayrollCoordinator(Integer securityUserId) {
+		logger.info("WorkListDaoImpl -> isPayrollCoordinator securityUserId: " + securityUserId );
+		return sessionTemplate.selectOne("workListSqlMap.isPayrollCoordinator", securityUserId);
+	}
 }

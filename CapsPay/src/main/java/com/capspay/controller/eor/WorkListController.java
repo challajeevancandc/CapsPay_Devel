@@ -1,5 +1,6 @@
 package com.capspay.controller.eor;
 
+import com.capspay.dao.common.CommonDao;
 import java.io.File;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -7,13 +8,16 @@ import java.util.List;
 
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -41,6 +45,8 @@ public class WorkListController extends ErrorHandlingController {
     
     @Autowired
 	ExcelExportService excelExportService;
+	@Autowired
+	private CommonDao commonDao;
     
     @RequestMapping(value = "/workListController/getWorkListDetails", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
@@ -448,6 +454,18 @@ public class WorkListController extends ErrorHandlingController {
 		coverSheetDto = encodeClass(BatchCoverSheetDto.class, coverSheetDto);
 		coverSheetDto = this.workListService.updateBatchCoverSheet(coverSheetDto);
 		return coverSheetDto;
+	}
+
+	@GetMapping(value = "/workListController/isPayrollCoordinator", headers = "Accept=application/json")
+	public String isPayrollCoordinator(@RequestParam Integer securityUserId) throws Exception {
+		logger.info("WorkListController -> isPayrollCoordinator securityUserId: " + securityUserId);
+		try {
+			return workListService.isPayrollCoordinator(securityUserId);
+		} catch (Exception e) {
+			commonDao.saveAPILog("isPayrollCoordinator", "Exception", ExceptionUtils.getStackTrace(e), null);
+			throw e;
+		}
+
 	}
     
 	public void setWorkListService(WorkListService workListService) {
