@@ -25,7 +25,6 @@ AS
 
 		SET @importFileReference = ( SELECT  fip.file_reference_id
                         from Capspay.file_input fip 
-						JOIN  capspay.Pa_Batch pb ON pb.Batch_Id = fip.Batch_Id AND pb.is_deleted=0
 						where fip.batch_id = @P_Batch_Id
                         AND fip.file_type='EXCEL_IMPORTS'
                         AND fip.file_reference_id IS NOT NULL
