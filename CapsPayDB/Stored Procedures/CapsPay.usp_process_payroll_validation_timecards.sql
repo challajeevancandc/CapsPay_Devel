@@ -2270,7 +2270,7 @@ AS
                     AND ISNULL(sch_occ.Is_Exempt_Ind, 0) != 1
                     AND
                         (
-                            ISNULL(tc.timeIn, 0) = 0
+                            tc.timeIn = NULL
                             OR ISNULL(tc.timeOut, 0) = 0
                         )
                     AND ws.Statuscode != 'CANC'
