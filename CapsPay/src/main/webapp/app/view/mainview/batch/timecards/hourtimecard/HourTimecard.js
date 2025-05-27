@@ -572,6 +572,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												value: 'AM/PM:',
 												margin: '0 10 0 0',
 												width: 50,
+												reference: 'ampmLabel',
 												style: {
 													'font-weight': 'bold'
 												}
@@ -807,6 +808,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										margin: '-10 0 0 0',
 										title : 'Tracking keys',
 										layout : 'vbox',
+										width : 700,
 										items : [{
 											xtype : 'fieldcontainer',
 											layout : 'hbox',
@@ -1032,6 +1034,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									xtype: 'noteschatpanel', // Appears to the right of the grid
 									width: 460,
 									height: 220,
+									flex: 1,
 									border : true,
 									reference: 'chatPanel',
 									margin: '0 0 10 0'
@@ -1053,7 +1056,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										{
 											xtype: 'checkcolumn',
 											dataIndex: 'selected',
-											width: 30
+											width: 30,
+											stopSelection: false, // Optional: allow row selection even if checkbox is disabled
+											processEvent: function(type, view, cell, recordIndex, cellIndex, e, record, row) {
+												if (record.get('disabled')) {
+													return false; // prevent all interactions if disabled
+												}
+												return Ext.grid.column.Check.prototype.processEvent.apply(this, arguments);
+											}
 										},
 										{
 											dataIndex: 'type',

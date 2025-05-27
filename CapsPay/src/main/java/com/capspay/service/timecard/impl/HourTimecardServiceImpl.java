@@ -236,7 +236,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String updatedUser =hourTimecardDto.getUpdateUser()+"";
-		
+		Boolean firstCompute = false;
 		if (hourTimecardDto.getTimecardTypeId() == null) {
 			hourTimecardDto.setTimecardTypeId(5); // Hour card
 		}
@@ -412,6 +412,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardHeaderDto.setTimecardHeaderId(null);
 					timecardHeaderDto.setCreatedBy(hourTimecardDto.getUpdateUser());
 					timecardHeaderDto.setUpdateCount(0);
+					firstCompute = true;
 				} else {
 					timecardHeaderDto.setUpdateCount(hourTimecardDto.getUpdateCount() + 1);
 				}
@@ -1054,12 +1055,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 					}
 					// Save file Notes Error Warning List
-					if(fileNotesErrorsWarningsList != null && fileNotesErrorsWarningsList.size() > 0) {
+					if(fileNotesErrorsWarningsList != null && fileNotesErrorsWarningsList.size() > 0 && firstCompute) {
 						for(FileNotesErrorsWarningsDto fileNotesErrorsWarningsDto : fileNotesErrorsWarningsList) {
 							fileNotesErrorsWarningsService.saveFileNotesErrorsWarnings(fileNotesErrorsWarningsDto);
 						}
 					}
-
 				}
 
 				if (timecardTypeId != 5) {
@@ -1068,64 +1068,66 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if (hourTimecardDto.getIsOverride() != null && hourTimecardDto.getIsOverride() == 1) {
 					this.hourTimecardDao.updateTimecardAdjustment(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getTimecardHeaderOverridenFromId(), hourTimecardDto.getUpdateUser());
 				}
-				if (hourTimecardDto.getNotesData()!= null && !hourTimecardDto.getNotesData().isEmpty()) {
-					// Save Notes
-					for (NoteDto note : hourTimecardDto.getNotesData()) {
-						note.setParentTable(note.getParentTable());
-						note.setParentKey(note.getParentKey());
-						note.setNote(note.getNote());
-						note.setUpdateDatetime(note.getUpdateDatetime());
-						note.setUpdateUser(note.getUpdateUser());
-						note.setUserId(note.getUserId());
-						note.setDeleted(0);
-						noteService.saveOrUpdateNote(note);
+				if (!firstCompute) {
+					if (hourTimecardDto.getNotesData()!= null && !hourTimecardDto.getNotesData().isEmpty()) {
+						// Save Notes
+						for (NoteDto note : hourTimecardDto.getNotesData()) {
+							note.setParentTable(note.getParentTable());
+							note.setParentKey(note.getParentKey());
+							note.setNote(note.getNote());
+							note.setUpdateDatetime(note.getUpdateDatetime());
+							note.setUpdateUser(note.getUpdateUser());
+							note.setUserId(note.getUserId());
+							note.setDeleted(0);
+							noteService.saveOrUpdateNote(note);
+						}
 					}
-				}
-				if (hourTimecardDto.getImportTimecardMessageList()!= null && !hourTimecardDto.getImportTimecardMessageList().isEmpty()) {
-					// Save Import Timecard Messages
-					Map<Long, List<ImportTimecardMessageDto>> groupedMessages = new HashMap<>();
+					if (hourTimecardDto.getImportTimecardMessageList()!= null && !hourTimecardDto.getImportTimecardMessageList().isEmpty()) {
+						// Save Import Timecard Messages
+						Map<Long, List<ImportTimecardMessageDto>> groupedMessages = new HashMap<>();
 
-					// Group by importErrorId
-					for (ImportTimecardMessageDto dto : hourTimecardDto.getImportTimecardMessageList()) {
-						if (dto.getImportErrorId() == null) continue; // or handle gracefully
-						groupedMessages
-								.computeIfAbsent(dto.getImportErrorId(), k -> new ArrayList<>())
-								.add(dto);
-					}
+						// Group by importErrorId
+						for (ImportTimecardMessageDto dto : hourTimecardDto.getImportTimecardMessageList()) {
+							if (dto.getImportErrorId() == null) continue; // or handle gracefully
+							groupedMessages
+									.computeIfAbsent(dto.getImportErrorId(), k -> new ArrayList<>())
+									.add(dto);
+						}
 
-					ObjectMapper mapper = new ObjectMapper();
+						ObjectMapper mapper = new ObjectMapper();
 
-					for (Map.Entry<Long, List<ImportTimecardMessageDto>> entry : groupedMessages.entrySet()) {
-						Long importErrorId = entry.getKey();
-						List<ImportTimecardMessageDto> messages = entry.getValue();
+						for (Map.Entry<Long, List<ImportTimecardMessageDto>> entry : groupedMessages.entrySet()) {
+							Long importErrorId = entry.getKey();
+							List<ImportTimecardMessageDto> messages = entry.getValue();
 
-						// Clean message list by excluding metadata fields before saving
-						List<Map<String, Object>> newerMessages = messages.stream()
-								.map(msg -> {
-									Map<String, Object> jsonMap = new HashMap<>();
-									jsonMap.put("message", msg.getMessage());
-									jsonMap.put("type", msg.getType());
-									jsonMap.put("fieldName", msg.getFieldName());
-									jsonMap.put("isMappingError", msg.getIsMappingError());
-									return jsonMap;
-								}).collect(Collectors.toList());
+							// Clean message list by excluding metadata fields before saving
+							List<Map<String, Object>> newerMessages = messages.stream()
+									.map(msg -> {
+										Map<String, Object> jsonMap = new HashMap<>();
+										jsonMap.put("message", msg.getMessage());
+										jsonMap.put("type", msg.getType());
+										jsonMap.put("fieldName", msg.getFieldName());
+										jsonMap.put("isMappingError", msg.getIsMappingError());
+										return jsonMap;
+									}).collect(Collectors.toList());
 
-						// Convert list to JSON string
-						String messageJson = mapper.writeValueAsString(newerMessages);
-						Integer isResolved = messages.get(0).getIsResolved();
-						Long sourceId = messages.get(0).getSourceId();
-						ImportErrors importErrors = new ImportErrors();
-						importErrors = commonDao.getEntityById(ImportErrors.class, importErrorId);
-						if (importErrors != null) {
-							importErrors.setIsResolved(isResolved);
-							importErrors.setSourceId(sourceId);
-							importErrors.setMsg(messageJson);
-							importErrors.setUpdatedBy(hourTimecardDto.getUpdateUser());
-							importErrors.setUpdatedOn(new Date());
-							importErrors.setUpdateCount(CommonUtil.nullCheck(importErrors.getUpdateCount()) + 1);
-							commonDao.saveOrUpdateImportErrors(importErrors);
-						} else {
-							commonDao.saveAPILog(methodName, "Computing HourTimecard", "Import Error ID not found: " + importErrorId, hourTimecardDto.getUpdateUser().toString());
+							// Convert list to JSON string
+							String messageJson = mapper.writeValueAsString(newerMessages);
+							Integer isResolved = messages.get(0).getIsResolved();
+							Long sourceId = messages.get(0).getSourceId();
+							ImportErrors importErrors = new ImportErrors();
+							importErrors = commonDao.getEntityById(ImportErrors.class, importErrorId);
+							if (importErrors != null) {
+								importErrors.setIsResolved(isResolved);
+								importErrors.setSourceId(sourceId);
+								importErrors.setMsg(messageJson);
+								importErrors.setUpdatedBy(hourTimecardDto.getUpdateUser());
+								importErrors.setUpdatedOn(new Date());
+								importErrors.setUpdateCount(CommonUtil.nullCheck(importErrors.getUpdateCount()) + 1);
+								commonDao.saveOrUpdateImportErrors(importErrors);
+							} else {
+								commonDao.saveAPILog(methodName, "Computing HourTimecard", "Import Error ID not found: " + importErrorId, hourTimecardDto.getUpdateUser().toString());
+							}
 						}
 					}
 				}

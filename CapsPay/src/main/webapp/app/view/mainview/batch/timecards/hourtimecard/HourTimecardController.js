@@ -287,18 +287,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId);
 					me.lookupReference('payFrequency').setValue(hourcardDetail.payFrequency);
 					me.checkNegTimecard(hourcardDetail);
-
+					// Loading import excel errors and warnigs to grid
 					var gridStore = me.lookupReference('messagesListGrid').getStore();
-					//gridStore.loadData(hourcardDetail.importTimecardMessageList);
 					if (Ext.isArray(hourcardDetail.importTimecardMessageList)) {
 						gridStore.loadData(hourcardDetail.importTimecardMessageList);
+                        me.onMessagesLoad(gridStore, gridStore.getRange());
 					} else {
 						gridStore.loadData([]);
 					}
 					var chatPanel = me.lookupReference('chatPanel');
-					//console.log('chatPanel:', chatPanel); // Check if this is your NotesChatPanel
-					//console.log('chatPanel.xtype:', chatPanel.xtype); // Should be 'noteschatpanel'
-					//console.log('getStore exists:', typeof chatPanel.getStore === 'function'); // Should be true
 					var notesPanelStore = me.lookupReference('chatPanel').lookupReference('chatView').getStore();
 					//var notesPanelStore1 = me.lookupReference('chatPanel').down('dataview[reference=chatView]').getStore();
 					if (Ext.isArray(hourcardDetail.notesData)) {
@@ -2403,11 +2400,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						if (payTypeRecord[0].isMealPenalty == 1 && unionLocalCombo=='399' && isDisplayMp == 1) {
 							me.lookupReference('mp1Units').show();
 							me.lookupReference('mp2Units').show();
+							me.lookupReference('ampmLabel').show;
 						} else {
 							me.lookupReference('mp1Units').hide();
 							me.lookupReference('mp1Units').reset();
 							me.lookupReference('mp2Units').hide();
 							me.lookupReference('mp2Units').reset();
+							me.lookupReference('ampmLabel').hide();
 						}
 						if(payTypeRecord[0].isMealPenalty == 1 && unionLocalCombo=='399' && isDisplayMp == 1){
 							me.lookupReference('mealPenalty').show();
@@ -2694,6 +2693,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.lookupReference('deleteButton').disable();
 		me.lookupReference('mp1Units').hide();
 		me.lookupReference('mp2Units').hide();
+		me.lookupReference('ampmLabel').hide();
 		me.createDynamicTabIndexes(true); // loadHourcardDetail
 		
 		if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
@@ -3862,16 +3862,24 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (!value) {
 			return '';
 		}
-		var isResolved = record.get('resolved') === 1 && record.get('type') === 'E';
-		if (isResolved) {
-			record.set('selected', true);
-		}
+		var isResolved = record.get('isResolved') === 1 && record.get('type') === 'E';
 		var text = Ext.String.htmlEncode(value);
 		return isResolved
 			? `<span style="text-decoration: line-through; opacity: 0.6;">${text}</span>`
 			: text;
 	},
-
+	onMessagesLoad: function (store, records) {
+		Ext.each(records, function (record) {
+			var isResolved = record.get('type') === 'E' && record.get('isResolved') === 1;
+			record.set('selected', isResolved); // Pre-check
+			record.set('disabled', isResolved); // Disable checkbox
+		});
+		// Now refresh the view
+		var grid = this.lookupReference('messagesListGrid');
+		if (grid && grid.getView()) {
+			grid.getView().refresh(); // <== this is the key
+		}
+	},
 	onResolveAllClick: function () {
 		var me = this;
 		var grid = me.lookupReference('messagesListGrid');
@@ -3885,5 +3893,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				// record.commit();
 			}
 		});
+		grid.getView().refresh();
 	}
 });
