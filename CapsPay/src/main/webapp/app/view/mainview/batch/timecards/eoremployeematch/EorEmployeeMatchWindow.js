@@ -152,7 +152,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			},
 			{
 				xtype : 'customtextfield',
-				fieldLabel : 'Alternete ID',
+				fieldLabel : 'Alternate ID',
 				labelSeparator : '',
 				labelWidth : 70,
 				width : '25%',
@@ -265,7 +265,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 				name : 'firstName'
 			}, {
 				xtype : 'displayfield',
-				fieldLabel : 'Alterate ID',
+				fieldLabel : 'Alternate ID',
 				name : 'alternateEmployeeId'
 			}, {
 				xtype : 'displayfield',
