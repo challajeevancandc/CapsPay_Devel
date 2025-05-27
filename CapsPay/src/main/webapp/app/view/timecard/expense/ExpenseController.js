@@ -49,7 +49,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 
 	onExpenseRecordSelect: function (view, selectedRecord, item, index, event) {
 		var me = this;
-		negativeQuantityValue = null;
+		me.negativeQuantityValue = null;
 		var isFinalized = Helper.getInvoiceGroupFinalizeStatusByBatchId(Helper.getBatchId());
 		if (selectedRecord != undefined) {
 			if (selectedRecord.getData().isActive == 1) {
@@ -73,7 +73,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				}
 			}
 			if (Helper.getEorId() != null && Helper.getEorId() == 1) {
-				negativeQuantityValue = selectedRecord.data.expenseQuantity < 0 ? selectedRecord.data.expenseQuantity : null;
+				me.negativeQuantityValue = selectedRecord.data.expenseQuantity < 0 ? selectedRecord.data.expenseQuantity : null;
 				// Load workDates checkboxes and base UI
 				me.loadWorkDates(selectedRecord.getData().expenseCode);
 				// Restore rentalDays (work dates or other dates)
@@ -165,7 +165,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 
 										var qtyField = me.lookupReference('expenseQuantityField');
 										if (qtyField) {
-											qtyField.setValue(negativeQuantityValue == null ? selectedCount : negativeQuantityValue);
+											qtyField.setValue(me.negativeQuantityValue == null ? selectedCount : me.negativeQuantityValue);
 											qtyField.setReadOnly(true);
 										}
 									}
@@ -1181,7 +1181,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 
 		if (selectedCount > 0) {
-			quantityField.setValue(negativeQuantityValue == null ? selectedCount : negativeQuantityValue);
+			quantityField.setValue(me.negativeQuantityValue == null ? selectedCount : me.negativeQuantityValue);
 			quantityField.setReadOnly(true);
 			if (rateField) {
 				var total = selectedCount * rateField.getValue();
@@ -1327,7 +1327,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 							var amtField = me.lookupReference('expenseTaxableField');
                             if (qtyField) {
                                 if (anyChecked) {
-                                    qtyField.setValue(negativeQuantityValue == null ? selectedCount : negativeQuantityValue);
+                                    qtyField.setValue(me.negativeQuantityValue == null ? selectedCount : me.negativeQuantityValue);
                                     qtyField.setReadOnly(true);
 									if (rateField) {
 										var total = selectedCount * rateField.getValue();
