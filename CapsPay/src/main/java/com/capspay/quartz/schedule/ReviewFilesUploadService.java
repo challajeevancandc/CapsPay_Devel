@@ -198,12 +198,18 @@ public class ReviewFilesUploadService {
 				Long batchId=entry.getKey();
 				try {
 					if(batchMap.get(batchId)==1) {
-						obj = payrollInputDao.getJsonforBatchTimecarsds(batchId);
+						Batch batch = new Batch();
+						batch = commonDao.getEntityById(Batch.class, batchId);
+						if (batch.getPayrollSourceId() == 1) {
+							obj = payrollInputDao.getJsonforBatchTimecarsds(batchId);
+						}
 						// objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 						 if(obj.contains("[{}]") && obj.indexOf("[{}]")==21) {
 							 obj=obj.replace("[{}]", "[]");
 						 }
-						jsonObj = objectMapper.readValue(obj, AutomationPayrollInputDto.class);
+						if (obj != "") {
+							jsonObj = objectMapper.readValue(obj, AutomationPayrollInputDto.class);
+						}
 						// Saving Json in PayrollInput Table
 						commonDao.saveAPILog(methodName, step,"Saving Json while sending timecards to IPCP for Batch "+batchId, updateUser.toString());
 						PayrollInput payrollInput = new PayrollInput();
@@ -213,8 +219,7 @@ public class ReviewFilesUploadService {
 						payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 						// Updating PayrollInputId in Batch Table
 						commonDao.saveAPILog(methodName, step,"Updating payrollInputId | "+payrollInput.getPayrollInputId()+ " | for Batch "+batchId, updateUser.toString());
-						Batch batch = new Batch();
-						batch = commonDao.getEntityById(Batch.class, batchId);
+
 						batch.setPayrollInputId(payrollInput.getPayrollInputId());
 						batch.setUpdateCount(batch.getUpdateCount() + 1);
 						batch.setUpdateDatetime(new Date());
