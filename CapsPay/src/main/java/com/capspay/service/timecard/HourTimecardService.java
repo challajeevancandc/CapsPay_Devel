@@ -47,4 +47,6 @@ public interface HourTimecardService {
 	public HomeStateForBDDto validateHomeStateForBatchDefault(HomeStateForBDDto homeStateDto) throws Exception;
 
 	void saveOrUpdateTaxOverrideAmount (List<Map<String, String>> results, Long timecardHeaderId, String ssn)  throws Exception;
+
+	BigDecimal calculateSickTimeHours(String workStartDate, String workEndDate, String occDesc, BigDecimal payUnits, Integer eorId);
 }

@@ -196,8 +196,8 @@ public class HourTimecardDto implements Serializable {
 
 	private Integer clientEmployeeAlternateID;
 	private String notes;
-	private List<ImportTimecardMessageDto> headerErrors;
-	private List<ImportTimecardMessageDto> headerWarnings;
+	private List<ImportTimecardMessageDto> headerErrors = new ArrayList<>();
+	private List<ImportTimecardMessageDto> headerWarnings = new ArrayList<>();
 	private String timeCardTrackingId;
 	private String packageTrackingId;
 	private String importFileReference;
