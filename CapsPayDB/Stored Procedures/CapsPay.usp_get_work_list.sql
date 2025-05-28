@@ -470,8 +470,8 @@ AS
 			   checkPrintDate,
 			   wlh.Audit_Sent_Time as auditSentTime,
 			   '' AS amCustomerNum,
-			   ISNULL(wls.BatchSource,'') AS BatchSource ,
-			   ISNULL(wls.BatchDescription,'') AS BatchDescription
+			   ISNULL(wls.BatchSource,'') AS batchSource ,
+			   ISNULL(wls.BatchDescription,'') AS batchDescription
 			   FROM CapsPay.Work_List_History wlh
 				JOIN worklist wls ON wlh.Batch_Id=wls.batchId
 				LEFT JOIN CapsPay.Sys_Security_User sys_mt ON sys_mt.Security_User_Id = wlh.Master_Filed_Updated_By
