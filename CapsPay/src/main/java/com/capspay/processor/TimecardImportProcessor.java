@@ -34,27 +34,39 @@ public class TimecardImportProcessor {
 
     @Async
     public void processTimecardImportMessage(String message) throws Exception {
+        PayrollInput payrollInput = new PayrollInput();
+        ImportTimecardDto importTimecardDto = new ImportTimecardDto();
         try {
-            ImportTimecardDto importTimecardDto = objectMapper.readValue(message, ImportTimecardDto.class);
-            PayrollInput payrollInput = createPayrollInput(importTimecardDto, message);
+            payrollInput = createPayrollInput(importTimecardDto, message);
+            importTimecardDto = objectMapper.readValue(message, ImportTimecardDto.class);
+
+            payrollInput.setPayrollInputSource(importTimecardDto.getSource());
+            payrollInput.setPackageTrackingId(importTimecardDto.getPackageTrackingId());
+
+
+            ImportTimecardDto finalImportTimecardDto = importTimecardDto;
+            PayrollInput finalPayrollInput = payrollInput;
             exponentialBackoffRetry.retry(() -> {
                 try {
                     HourTimecardDto hourTimecard = new HourTimecardDto();
-                    hourTimecard =  timecardImportService.saveHourTimecard(importTimecardDto);
-                    payrollInput.setIsProcessed(1);
-                    payrollInput.setPayrollInputSent(objectMapper.writeValueAsString(hourTimecard));
-                    payrollInputDao.saveOrUpdatePayrollInput(payrollInput, importTimecardDto.getUpdateUser());
+                    hourTimecard =  timecardImportService.saveHourTimecard(finalImportTimecardDto);
+                    finalPayrollInput.setIsProcessed(1);
+                    finalPayrollInput.setPayrollInputSent(objectMapper.writeValueAsString(hourTimecard));
+                    payrollInputDao.saveOrUpdatePayrollInput(finalPayrollInput, finalImportTimecardDto.getUpdateUser());
                     return hourTimecard;
                 } catch (Exception e) {
-                    payrollInput.setIsErrored(1);
-                    payrollInput.setException(ExceptionUtils.getStackTrace(e));
-                    payrollInputDao.saveOrUpdatePayrollInput(payrollInput, importTimecardDto.getUpdateUser());
+                    finalPayrollInput.setIsErrored(1);
+                    finalPayrollInput.setException(ExceptionUtils.getStackTrace(e));
+                    payrollInputDao.saveOrUpdatePayrollInput(finalPayrollInput, finalImportTimecardDto.getUpdateUser());
                     throw new RuntimeException(e);
                 }
 
             });
         } catch (Exception e) {
             commonDao.saveAPILog("processTimecardImportMessage", "Exception", ExceptionUtils.getStackTrace(e), null);
+            payrollInput.setIsErrored(1);
+            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInput, importTimecardDto.getUpdateUser());
             throw e;
         }
     }
@@ -64,12 +76,10 @@ public class TimecardImportProcessor {
         payrollInput.setPayrollInput(message);
         payrollInput.setPayrollInputSource(importTimecardDto.getSource());
         payrollInput.setPackageTrackingId(importTimecardDto.getPackageTrackingId());
-        payrollInput.setPayrollInputType("saveHourTimecard");
+        payrollInput.setPayrollInputType("ImportHourTimecard");
         payrollInput.setIsErrored(0);
         payrollInput.setIsProcessed(0);
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, importTimecardDto.getUpdateUser());
         return payrollInput;
     }
-
-
 }
