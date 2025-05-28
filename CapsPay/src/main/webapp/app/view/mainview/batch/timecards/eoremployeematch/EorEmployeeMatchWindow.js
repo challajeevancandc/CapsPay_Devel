@@ -195,7 +195,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			text : 'Alternate ID',
 			dataIndex : 'alternateEmployeeId',
 			flex : 1,
-			minWidth : 150
+			minWidth : 150,
+			renderer: function(value) {
+				return (value == 0 || value == null) ? '' : value;
+			}
 		   }
 		],
 		bind : {
