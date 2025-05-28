@@ -86,6 +86,7 @@ import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.ImportTimecardDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
@@ -7368,10 +7369,26 @@ public class ExternalController extends ErrorHandlingController {
 
     @PostMapping(value = "/externalController/saveImportTimecard", headers = "Accept=application/json")
     public void saveImportTimecard(@RequestBody ImportTimecardDto importTimecardDto) {
+        ObjectMapper mapper = new ObjectMapper();
+        PayrollInput payrollInput = new PayrollInput();
         try{
-            timecardImportService.saveHourTimecard(importTimecardDto);
+            payrollInput.setPayrollInput(mapper.writeValueAsString(importTimecardDto));
+            payrollInput.setPayrollInputSource(importTimecardDto.getSource());
+            payrollInput.setPayrollInputType("ImportHourTimecardAPI");
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(0);
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, importTimecardDto.getUpdateUser());
+            HourTimecardDto hourTimecard = timecardImportService.saveHourTimecard(importTimecardDto);
+            payrollInput.setIsProcessed(1);
+            payrollInput.setPayrollInputSent(mapper.writeValueAsString(hourTimecard));
         }catch (Exception e){
-            commonDao.saveAPILog("savetimecard", "Exception", ExceptionUtils.getStackTrace(e), null);
+            commonDao.saveAPILog("saveImportTimecard", "Exception", ExceptionUtils.getStackTrace(e), importTimecardDto.getUpdateUser() == null ? "" : importTimecardDto.getUpdateUser() + "");
+            payrollInput.setIsErrored(1);
+            payrollInput.setException(e.getMessage());
+            payrollInput.setPayrollInputSent(ExceptionUtils.getStackTrace(e));
+        }
+        if(payrollInput.getPayrollInputId() != null) {
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInput, importTimecardDto.getUpdateUser());
         }
     }
 }
