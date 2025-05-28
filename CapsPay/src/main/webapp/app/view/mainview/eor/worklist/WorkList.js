@@ -634,7 +634,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			dataIndex : 'numberOfTimecards'
 		}, {
 			text : 'Notes',
-			width : 180,
+			width : 175,
 			hidden : false,
 			dataIndex : 'notes',
 			reference : 'notesColumn',
