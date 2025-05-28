@@ -224,4 +224,8 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 		params.put("searchString", searchString);
 		return externalRSessionTemplate.selectList("projectLocationSqlMap.getProjectLocationsByParams", params);
 	}
+	public ProjectLocationDto getProjectLocationByProjectLocationId(Integer projectLocationId) throws Exception{
+		return externalRSessionTemplate.selectOne("projectLocationSqlMap.getProjectLocationByProjectLocationId", projectLocationId);
+	}
+
 }

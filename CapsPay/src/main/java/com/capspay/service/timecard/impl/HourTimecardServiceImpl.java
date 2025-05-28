@@ -2126,7 +2126,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		Integer projectLocationValueExists = 0;
 		try {
 			if (CommonUtil.nullCheck(homeState.getEorEmployeeId()) > 0) {
-				homeStateDto = hourTimecardDao.getHomeStateLocationIdforBD(homeState.getProjectId(), homeState.getEorEmployeeId());
+				homeStateDto = hourTimecardDao.getHomeStateLocationIdforBD(homeState.getProjectId(), homeState.getEorEmployeeId(), homeState.getZip(), homeState.getLocationCode());
 				if (homeStateDto != null && homeStateDto.getEmployeeLocation() != null) {
 					homeState.setEmployeeLocation(homeStateDto.getEmployeeLocation());
 				}

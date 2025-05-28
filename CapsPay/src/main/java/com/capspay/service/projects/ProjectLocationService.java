@@ -38,4 +38,6 @@ public interface ProjectLocationService {
 	void addAllLocationAsProjectLocation (Integer projectId, Integer updateUser, String source) throws Exception;
 
 	List<Map<String,Object>> getProjectLocationsByParams(Integer projectId, String searchString) throws Exception;
+
+	ProjectLocationDto getProjectLocationByProjectLocationId(Integer projectLocationId) throws Exception;
 }

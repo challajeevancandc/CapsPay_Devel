@@ -552,23 +552,30 @@
 	</select>
 
 	<select id="getHomeStateLocationIdforBD" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HomeStateForBDDto">
-		SELECT    TOP 1 cpl.project_location_id AS projectLocationId,
+		SELECT TOP 1
+				cpl.project_location_id AS projectLocationId,
 				cpl.location_id AS locationId,
-				  CONCAT(addrs.state, ' - ', SUBSTRING(addrs.zip, 0, 6)) AS employeeLocation,
-				  ISNULL(cpl.state, addrs.state) AS state,
-				  ISNULL(cpl.Country, addrs.country) AS country,
-				  ISNULL(cpl.Geocode, addrs.Addr_Geocode) As geoCode,
-				  ISNULL(cpl.zip, addrs.Zip) As zip
+				CONCAT(addrs.state, ' - ', SUBSTRING(addrs.zip, 0, 6)) AS employeeLocation,
+				ISNULL(cpl.state, addrs.state) AS state,
+				ISNULL(cpl.Country, addrs.country) AS country,
+				ISNULL(cpl.Geocode, addrs.Addr_Geocode) As geoCode,
+				ISNULL(cpl.zip, addrs.Zip) As zip
 		FROM      CapsPay.Eo_Eor_Employee_Address addrs WITH (NOLOCK)
-					  INNER JOIN CapsPay.Cl_Project_Location cpl WITH (Nolock) ON SUBSTRING(addrs.zip, 0, 6) = ISNULL(cpl.zip, 0)
+		INNER JOIN CapsPay.Cl_Project_Location cpl WITH (Nolock)
+		ON SUBSTRING(addrs.zip, 0, 6) = ISNULL(cpl.zip, 0)
 			AND cpl.project_id = #{projectId}
 			AND cpl.is_deleted = 0
+			INNER JOIN CapsPay.Su_Location loc WITH (NOLOCK)
+		ON loc.Location_Id = cpl.Location_Id
+			AND loc.Is_Deleted = 0
+
 		WHERE     addrs.eor_employee_id = #{eorEmployeeId}
 		  AND addrs.is_deleted = 0
 		  AND addrs.addr_type = 'P'
 		  AND addrs.is_latest = 1
-		ORDER     BY
-			zip;
+		  AND (#{zip} IS NULL or cpl.zip = #{zip})
+		  AND (#{LocationCode} IS NULL or loc.Loc_Code = #{LocationCode})
+		ORDER BY zip;
 	</select>
 
 	<select id="getLocationIdByZipCode" parameterType="java.lang.String" resultType="java.lang.Integer">
