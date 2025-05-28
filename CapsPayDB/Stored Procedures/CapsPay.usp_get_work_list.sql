@@ -477,7 +477,8 @@ AS
 				LEFT JOIN CapsPay.Sys_Security_User sys_mt ON sys_mt.Security_User_Id = wlh.Master_Filed_Updated_By
 				LEFT JOIN CapsPay.Sys_Security_User sys_ky ON sys_ky.Security_User_Id = wlh.Checked_Keyed_Updated_By
 				LEFT JOIN CapsPay.Sys_Security_User sys_qc ON sys_qc.Security_User_Id = wlh.QC_QA_Updated_By) 
-
+	SELECT *
+FROM (
 		SELECT batchId,
 			   officeId,
 			   officeName,
@@ -638,12 +639,14 @@ AS
 			   '' As auditSentTime,
 			   '' AS amCustomerNum,
 			   '' AS batchSource,
-			   '' AS  batchDescription
+			   '' AS batchDescription
 
 		FROM   worklistresults
-ORDER BY
-  CASE WHEN dueDate = '' OR dueDate IS NULL THEN 0 ELSE 1 END,
-   dueDate,
-   batchArrivalDate,
-  CASE WHEN batchStatus = 'Open' THEN 0 ELSE 1 END;
-  END;
+)
+AS finalresults
+ORDER BY 
+dueDate asc,	
+batchArrivalDate ASC,
+CASE WHEN batchStatus='Open' THEN 1 ELSE 99 END,
+batchStatus asc
+END;
