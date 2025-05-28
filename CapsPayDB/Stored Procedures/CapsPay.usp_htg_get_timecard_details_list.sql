@@ -24,7 +24,7 @@ AS
                     RETURN;
                 END;
 
-				IF @ISNULL(@P_Tch_Id, 0) != 0
+				IF ISNULL(@P_Tch_Id, 0) != 0
 				BEGIN
 				SET @P_Batch_Id =
 				   (SELECT batch_id 
