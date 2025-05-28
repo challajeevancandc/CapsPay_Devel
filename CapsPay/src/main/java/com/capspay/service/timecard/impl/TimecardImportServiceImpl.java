@@ -177,21 +177,17 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             // get pay type details from pay type Id
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
                 BigDecimal payAmmount = BigDecimal.ZERO;
-                if (CommonUtil.nullCheck(hourTimecardGross.getPayTypeId()) != 0) {
-                    List<PayTypeDto> payTypeDetailsList = payTypeDao.getPayTypeDetailByPayTypeId(hourTimecardGross.getPayTypeId());
-                    payTypeDetailsList = payTypeDetailsList.stream().filter(p -> p.getStatus().equalsIgnoreCase("A")).collect(Collectors.toList());
+                payAmmount = CommonUtil.nullCheck(hourTimecardGross.getPayRate()).multiply(CommonUtil.nullCheck(hourTimecardGross.getPayUnits()));
+                if (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getPayType()))) {
+                    List<PayTypeDto> payTypeDetailsList = payTypeDao.getPayTypeDetailByPayType(hourTimecardGross.getPayType());
                     if (!payTypeDetailsList.isEmpty()) {
                         hourTimecardMapper.mapPayTypeDetails(hourTimecardGross, payTypeDetailsList.get(0));
 
                         hourTimecardGross.setMultiplier(CommonUtil.nullCheck(payTypeDetailsList.get(0).getScale()).multiply(new BigDecimal(100)));
 
-                        payAmmount = CommonUtil.nullCheck(hourTimecardGross.getPayRate()).multiply(CommonUtil.nullCheck(hourTimecardGross.getPayUnits()))
-                                .multiply(CommonUtil.nullCheck(payTypeDetailsList.get(0).getScale()));
+                        payAmmount = payAmmount.multiply(CommonUtil.nullCheck(payTypeDetailsList.get(0).getScale()));
 
                         hourTimecardGross.setPayAmount(CommonUtil.nullCheck(payAmmount));
-                        hourTimecardGross.setHourlyPayRate(hourTimecardGross.getPayRate());
-
-                        totalGross = totalGross.add(CommonUtil.nullCheck(payAmmount));
 
                         if(hourTimecardGross.getIsFringeable() == 1){
                             hourTimecardGross.setPensionHours(CommonUtil.nullCheck(hourTimecardGross.getPayUnits()));
@@ -212,6 +208,15 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.getGrossErrors().add(error);
                     }
                 }
+                if(CommonUtil.nullCheck(hourTimecardGross.getMultiplier()) == BigDecimal.ZERO.setScale(2)){
+                    hourTimecardGross.setMultiplier(new BigDecimal(100));
+                }
+                if(CommonUtil.nullCheck(hourTimecardGross.getScale()) == BigDecimal.ZERO.setScale(2)){
+                    hourTimecardGross.setScale(new BigDecimal(1.00));
+                }
+                hourTimecardGross.setPayAmount(CommonUtil.nullCheck(payAmmount));
+                hourTimecardGross.setHourlyPayRate(hourTimecardGross.getPayRate());
+                totalGross = totalGross.add(CommonUtil.nullCheck(payAmmount));
             }
             hourTimecardDto.setTotalGross(CommonUtil.nullCheck(totalGross));
 

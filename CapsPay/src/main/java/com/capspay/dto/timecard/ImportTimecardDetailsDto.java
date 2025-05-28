@@ -22,8 +22,8 @@ public class ImportTimecardDetailsDto {
     private String occupationDescription;
     private String costCode;
     private String costCodeDescription;
-    private BigDecimal payRate;
-    private Integer payUnits;
+    private BigDecimal rate;
+    private Integer payTypeUnits;
     private Integer payTypeId;
     private String payTypeCode;
     private String payTypeCodeDescription;
