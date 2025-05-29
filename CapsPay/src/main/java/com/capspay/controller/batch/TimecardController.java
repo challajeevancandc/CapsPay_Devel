@@ -980,18 +980,10 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			String response = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projectEmployeeId, clientEmployeeId, newEorEmployeeId, updateUser);
 			if (response.equals("Success")) {
-			Map<String, Object> input = new HashMap<String, Object>();
-				input.put("employee_id", newEorEmployeeId);
-				input.put("userId", updateUser);
-				input.put("action", "Update");
-				input.put("batchId_emp", batchId);
-				CompletableFuture.runAsync(() -> {
-					try {
-						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-					} catch (Exception e) {
-						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-					}
-				});
+				TimecardEventDto timecardEventDto = new TimecardEventDto(timecardHeaderId);
+				timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
+				BatchEventDto sourceBatchEventDto = new BatchEventDto(batchId);
+				batchEventProducerFPSProxy.sendEvent(sourceBatchEventDto, ActionType.UPDATE);
 			}
 			return response;
 		} catch (Exception e){
