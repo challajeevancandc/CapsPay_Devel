@@ -377,4 +377,16 @@ public class HourTimecardController extends ErrorHandlingController {
 		List<TimecardHeaderStatusDto> timecardHeaderDto = hourTimecardService.getTimeCardHeaderStatusData(timecardHeaderIds);
 		return timecardHeaderDto;
 	}
+
+	@RequestMapping(value = "/hourTimecardController/resolveHourtimecardWarnings", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	void resolveHourtimecardWarnings(@RequestBody List<ImportTimecardMessageDto> warningMessageDto) throws Exception {
+		try {
+			if (warningMessageDto != null && !warningMessageDto.isEmpty()) {
+				hourTimecardService.resolveHourtimecardWarnings(warningMessageDto);
+			}
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 }
