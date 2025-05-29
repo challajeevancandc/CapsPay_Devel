@@ -137,7 +137,13 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 			text : 'Alternate ID',
 			dataIndex : 'clientEmployeeAlternateID',
 			flex : 1,
-			width : 90
+			width : 90,
+			renderer: function(value, metaData, record) {
+				if (value == null || value == 0) {
+					return '';
+				}
+				return value;
+			}
 		}, {
 			text : 'ETCEmployeeID',
 			dataIndex : 'alternateEmployeeID',
@@ -166,6 +172,20 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 		}],
 		bind : {
 			store : '{eorEmpolyeeSearchList}'
+		},
+		listeners: {
+			headerclick : function(header, column, value,reecord, cell, rowIndex, e, eOpts,grid, headerCt, eOpts) {
+				if( column.dataIndex == 'clientEmployeeAlternateID') {
+					var store = header.up('grid').getStore();
+					store.each(function(record) {
+						if (record.get('clientEmployeeAlternateID') == 0 || record.get('clientEmployeeAlternateID') == null) {
+							record.set('clientEmployeeAlternateID', '');
+						}
+					});
+					store.getView().refresh();
+				}
+
+			}
 		},
 		listeners : {
 			itemdblclick : 'onGridRecordSelect'
