@@ -144,7 +144,6 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 		if (me.batchErrorText != '') {
 			gridToolBarItems.push({
 				xtype : 'tbtext',
-				cls : 'lblCls',
 				reference : 'batchErrorInfo',
 				hidden : me.batchErrorText != '' ? false : true,
 				text : me.batchErrorText
