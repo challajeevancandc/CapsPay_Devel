@@ -2931,7 +2931,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 		if(!Ext.isEmpty(Helper._currentBatchData.batchErrors) ){
 			//var batchErrors = me.lookupReference('batchStatusInfo').html;
-			me.lookupReference('batchErrorInfo').setText(batchErrors +'</br>'+'<span style="' + style + '" class="bw-grid-adjustment-cp">Batch Errors: </span>&nbsp;' +
+			me.lookupReference('batchErrorInfo').setText('</br>'+'<span style="' + style + '" class="bw-grid-adjustment-cp">Batch Errors: </span>&nbsp;' +
 			Helper._currentBatchData.batchErrors);
 		}
 		var batchCompleteBtn = Ext.ComponentQuery.query('#tbBatchCompleteBtnItemId')[0];
