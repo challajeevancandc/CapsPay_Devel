@@ -173,24 +173,20 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 		bind : {
 			store : '{eorEmpolyeeSearchList}'
 		},
-		listeners: {
+		listeners : {
+			itemdblclick : 'onGridRecordSelect',
 			headerclick : function(header, column, value,reecord, cell, rowIndex, e, eOpts,grid, headerCt, eOpts) {
 				if( column.dataIndex == 'clientEmployeeAlternateID') {
 					var store = header.up('grid').getStore();
 					store.each(function(record) {
 						if (record.get('clientEmployeeAlternateID') == 0 || record.get('clientEmployeeAlternateID') == null) {
 							record.set('clientEmployeeAlternateID', '');
-
-
 						}
 					});
-					store.getView().refresh();
+
 				}
 
 			}
-		},
-		listeners : {
-			itemdblclick : 'onGridRecordSelect'
 		},
 		dockedItems : [{
 			xtype : 'pagingtoolbar',
