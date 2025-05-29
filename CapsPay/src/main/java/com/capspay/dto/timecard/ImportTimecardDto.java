@@ -24,8 +24,10 @@ public class ImportTimecardDto {
     private BigDecimal estimatedGross;
     private String taxFrequency;
     private String notes;
+    private String taxId;
+    private BigDecimal payAmount;
     private List<ImportTimecardMessageDto> errors;
     private List<ImportTimecardMessageDto> warnings;
-    private List<ImportTimecardDetailsDto> timecardDetails;
+    private List<ImportTimecardDetailsDto> timecardDayItems;
 
 }
