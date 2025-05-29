@@ -42,10 +42,9 @@ public class FileNotesErrorsWarningsServiceImpl implements FileNotesErrorsWarnin
             }
             Long fileInputId = null;
             if (!EMPTY_STRING.equals(CommonUtil.nullCheck(fileNotesErrorsWarningsDto.getFileReferenceId()))) {
-                Integer inputId = batchDao.getFileInputIdByFileReferenceId(fileNotesErrorsWarningsDto.getFileReferenceId(), fileNotesErrorsWarningsDto.getFileType());
 
                 FileInput fileInput = new FileInput();
-                if (CommonUtil.nullCheck(inputId) == 0
+                if ("BATCH".equalsIgnoreCase(fileNotesErrorsWarningsDto.getSourceType())
                         && !EMPTY_STRING.equals(CommonUtil.nullCheck(fileNotesErrorsWarningsDto.getFileReferenceId()))) {
                     fileInput.setUploadFileName(fileNotesErrorsWarningsDto.getFileName());
                     fileInput.setFileReferenceId(fileNotesErrorsWarningsDto.getFileReferenceId());
