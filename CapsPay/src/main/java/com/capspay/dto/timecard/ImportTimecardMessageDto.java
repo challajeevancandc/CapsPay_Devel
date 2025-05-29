@@ -1,9 +1,10 @@
 package com.capspay.dto.timecard;
 
 import lombok.Data;
+import java.io.Serializable;
 
 @Data
-public class ImportTimecardMessageDto {
+public class ImportTimecardMessageDto implements Serializable {
     public ImportTimecardMessageDto() {
     }
     private String message;
@@ -13,4 +14,7 @@ public class ImportTimecardMessageDto {
     private Integer isResolved;
     private Long sourceId;
     private Long importErrorId;
+    private Integer isImportError;
+    private String severity;
+    private Integer updateUser;
 }
