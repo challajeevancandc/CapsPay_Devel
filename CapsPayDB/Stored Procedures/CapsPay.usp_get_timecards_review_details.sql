@@ -116,7 +116,7 @@ AS
                                                                 AND f2.File_Reference_Id IS NOT NULL 
 																AND File_Type='TIMECARD_REVIEW'
                                                         FOR XML PATH('')  
-                                                    ), 1, 1, ''  
+                                                 ), 1, 1, ''  
                                                      ) AS fileRefernceId  
                                   ),    ']'  
                                     );  
@@ -289,7 +289,7 @@ AS
                        AND  cont.Is_Deleted            = 0  
         WHERE  
                 tch.Batch_Id       = @P_Batch_Id  
-                AND tch.Is_Deleted = 0;  
+                AND tch.Is_Deleted = 0 AND pb.Payroll_Soruce_Id = 1;  
   
         DROP TABLE IF EXISTS #timecardday;  
         SELECT  DISTINCT  
@@ -351,7 +351,12 @@ AS
             LEFT JOIN  
                 CapsPay.Tc_Timecard_Header_Tk  tchtk  
                     ON tchtk.Timecard_Header_Id        = tch.Timecard_Header_Id  
-                       AND  tchtk.Is_Deleted           = 0;  
+                       AND  tchtk.Is_Deleted           = 0
+			JOIN  
+                CapsPay.Pa_Batch               pb  
+                    ON pb.Batch_Id                     = tch.Batch_Id  
+                       AND  pb.Is_Deleted              = 0 
+				WHERE pb.Payroll_Soruce_Id = 1;  
   
  					   DROP TABLE IF EXISTS #timecardgross;
  DROP TABLE IF EXISTS #timecardgross;
@@ -431,7 +436,7 @@ FROM #timecardGrossDetails t
                                     FROM  
                                             #capspayTimecardHeader itch  
                                     WHERE  
-                                            itch.timecardHeaderId = capspayTimecardHeader.timecardHeaderId  
+                            itch.timecardHeaderId = capspayTimecardHeader.timecardHeaderId  
                                     FOR JSON AUTO, WITHOUT_ARRAY_WRAPPER  
                                 )                                                                       AS occupation,  
                                 capspayTimecardHeader.schedule,  
@@ -491,7 +496,7 @@ FROM #timecardGrossDetails t
           tcd.multiplier    AS multiplier,  
           tcd.hourlyPayRate   AS hourlyPayRate,  
           tcd.payTypeCode    AS payTypeCode,  
-          tcd.costCode    AS costCode,  
+   tcd.costCode    AS costCode,  
           tcd.gross     AS gross,  
           tcd.workState    AS workState,  
           tcd.jobTitle    AS jobTitle,  
@@ -568,7 +573,7 @@ FROM #timecardGrossDetails t
                                             SELECT  
                                                 itcd.occCode AS code,  
                                                 itcd.occName AS [name]  
-                                            FROM  
+                                        FROM  
                                                 #timecardday itcd  
                                             WHERE  
                                                 itcd.timecardDayId = tcd.timecardDayId  
@@ -632,7 +637,7 @@ FROM #timecardGrossDetails t
                                 WHERE  
                                         t.id = @i  
                             ) AS capspayTimecardDetails  
-                        FOR JSON AUTO, ROOT('capspayTimecardDetails')  
+                    FOR JSON AUTO, ROOT('capspayTimecardDetails')  
                     );  
   
                 SELECT  
@@ -650,14 +655,26 @@ FROM #timecardGrossDetails t
                                         ), '}",', '},'  
                              );  
                 SET @timecardDetails = SUBSTRING(@timecardDetails, 2, LEN(@timecardDetails) - 2);  
-  
+
+
+				IF 	EXISTS ( SELECT 1 FROM  CapsPay.Pa_Batch
+                             WHERE Batch_Id   = @P_Batch_Id   AND Is_Deleted = 0 AND Payroll_Soruce_Id = 1
+
+							)
+							begin
                 SET @timecardDetails  
                     = CONCAT(  
                                 @timecardDetails, ',"isReworkRequired":2,"batchId":',  
                                 CONVERT(VARCHAR(20), @P_Batch_Id), ',"projectId":', CONVERT(VARCHAR(20), @Project_Id),  
                                 ',"clientId":', CONVERT(VARCHAR(20), @Client_Id),  
                                 IIF(@count > 1 AND  @i != @count, '},{', '')  
-                            );  
+                            ) 
+							end
+							ELSE
+							begin
+				SET @timecardDetails  
+                    = ''
+							end
         SELECT  
                     @timecards  
                     = CONCAT(@timecards, @timecardHeader, ',', REPLACE(@timecardDetails, '{,', '{'));  
@@ -667,11 +684,27 @@ FROM #timecardGrossDetails t
                 SET @i = @i + 1;  
             END;  
   
-        SELECT  
+        
+				  
+				IF 	EXISTS ( SELECT 1 FROM  CapsPay.Pa_Batch
+                             WHERE Batch_Id   = @P_Batch_Id   AND Is_Deleted = 0 AND Payroll_Soruce_Id = 1
+
+							)
+							begin
+                SELECT  
             CONCAT(  
                       '{"capspayTimecards": [{', @timecards, '}],"capspayTrackingId":',  
                       CONVERT(VARCHAR(30), @P_Batch_Id), ',', @fileRefenceIds, '}'  
                   );  
-    END;  
 
-	GO
+							end
+							ELSE
+							begin
+				SELECT  
+            CONCAT(  
+                      '{"capspayTimecards": [{', '', '}],"capspayTrackingId":',  
+                      CONVERT(VARCHAR(30), @P_Batch_Id), ',', @fileRefenceIds, '}'  
+                  );  
+
+							end
+    END;
