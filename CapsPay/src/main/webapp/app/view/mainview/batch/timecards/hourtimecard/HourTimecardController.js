@@ -1744,21 +1744,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         while(me.copyEntrieRecords.length > 0) {
 			me.copyEntrieRecords.pop();
 		}
-
 		var chatPanel = me.lookupReference('chatPanel');
 		if (chatPanel) {
 			var allMessages = chatPanel.getMessages();
 			var newMessages = Ext.Array.filter(allMessages, function(msg) {
 				return msg.textId == null; // Only unsaved messages
 			});
-
 			// Set parentKey (timecardHeaderId) for each new note
-			if (newMessages.length) {
+			if (newMessages.length > 0) {
 				Ext.Array.forEach(newMessages, function(msg) {
 					msg.parentKey = hourTimecardDto.timecardHeaderId;
 				});
-
 				hourTimecardDto.notesData = newMessages;
+			} else {
+				hourTimecardDto.notesData = [];
 			}
 		}
 
@@ -1772,25 +1771,43 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				var selected = record.get('selected');
 				var isResolved = record.get('isResolved');
 				var type = record.get('type');
+				var isImportError = record.get('isImportError');
 
 				// Business Rule: if selected, unresolved, and error => resolve it
-				if (selected && isResolved === 0 && type === 'E') {
-					isResolved = 1;
+				if (isImportError === 1) {
+					if (type === 'E' && isResolved === 0) {
+						isResolved = 1;
+						messages.push({
+							type: type,
+							message: record.get('message'),
+							isResolved: isResolved,
+							sourceId: record.get('sourceId'),
+							importErrorId: record.get('importErrorId'),
+							isImportError: record.get('isImportError'),
+							severity: record.get('severity'),
+							updateUser: Helper.getLoginUserId()
+						});
+					}
+					if (selected && type === 'W' && isResolved === 0) {
+						isResolved = 1;
+						messages.push({
+							type: type,
+							message: record.get('message'),
+							isResolved: isResolved,
+							sourceId: record.get('sourceId'),
+							importErrorId: record.get('importErrorId'),
+							isImportError: record.get('isImportError'),
+							severity: record.get('severity'),
+							updateUser: Helper.getLoginUserId()
+						});
+					}
 				}
-
-				messages.push({
-					type: type,
-					message: record.get('message'),
-					isResolved: isResolved,
-					sourceId: record.get('sourceId'),
-					fieldName: record.get('fieldName'),
-					importErrorId: record.get('importErrorId'),
-					isMappingError: record.get('isMappingError')
-				});
 			});
 
-			if (messages.length) {
+			if (messages.length > 0) {
 				hourTimecardDto.importTimecardMessageList = messages;
+			} else {
+				hourTimecardDto.importTimecardMessageList = [];
 			}
 		}
 
@@ -3865,7 +3882,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (!value) {
 			return '';
 		}
-		var isResolved = record.get('isResolved') === 1 && record.get('type') === 'E';
+		var isResolved = record.get('isResolved') === 1;//&& record.get('type') === 'E'
 		var text = Ext.String.htmlEncode(value);
 		if (isResolved) {
 			return '<span style="text-decoration: line-through; opacity: 0.6;">' + text + '</span>';
@@ -3876,7 +3893,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 	onMessagesLoad: function (store, records) {
 		Ext.each(records, function (record) {
-			var isResolved = record.get('type') === 'E' && record.get('isResolved') === 1;
+			var isResolved = record.get('isResolved') === 1;
 			record.set('selected', isResolved); // Pre-check
 			record.set('disabled', isResolved); // Disable checkbox
 		});
@@ -3886,19 +3903,51 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			grid.getView().refresh(); // <== this is the key
 		}
 	},
-	onResolveAllClick: function () {
+	onResolveWarningsClick: function () {
 		var me = this;
 		var grid = me.lookupReference('messagesListGrid');
 		var store = grid.getStore();
+		var warningMessages = [];
 
 		store.each(function (record) {
-			if (record.get('type') === 'E' && record.get('isResolved') === 0) {
+			if (record.get('type') === 'W' && record.get('isResolved') === 0 && record.get('isImportError') === 1) {
 				record.set('isResolved', 1);
 				record.set('selected', true);
-				// Optionally trigger re-render manually if needed
-				// record.commit();
+				warningMessages.push({
+					type: record.get('type'),
+					message: record.get('message'),
+					isResolved: 1,
+					sourceId: record.get('sourceId'),
+					importErrorId: record.get('importErrorId'),
+					isImportError: record.get('isImportError'),
+					severity: record.get('severity'),
+					updateUser: Helper.getLoginUserId()
+				});
 			}
 		});
-		grid.getView().refresh();
+		if (warningMessages.length === 0) {
+			Ext.Msg.alert('Info', 'No warnings to resolve.');
+			return;
+		} else {
+			Ext.Ajax.request({
+				url: 'hourTimecardController/resolveHourtimecardWarnings',
+				method: 'POST',
+				jsonData: warningMessages,
+				headers: {
+					'Content-Type': 'application/json'
+				},
+				success: function (response) {
+					if (response.status === 200) {
+						me.lookupReference('resolveWarningsButton').disable();
+						grid.getView().refresh();
+					} else {
+						Ext.Msg.alert('Error', obj.msg || 'Failed to resolve warnings.');
+					}
+				},
+				failure: function (response) {
+					Ext.Msg.alert('Error', response.responseText || 'Failed to resolve warnings.');
+				}
+			});
+		}
 	}
 });

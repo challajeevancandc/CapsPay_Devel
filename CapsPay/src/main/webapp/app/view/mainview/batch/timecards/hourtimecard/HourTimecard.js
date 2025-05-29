@@ -489,17 +489,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										xtype : 'textfield',
 										fieldLabel : 'Pay Type',
 										margin : '0 0 0 10',
-										labelPad: 0,
+										// labelPad: 0,
 										//labelWidth : 80,
-										labelWidth: 65,  // Still needed for consistent layout
-										style: {
-											'padding-left': '0px',        // Removes extra padding from the left if any
-											'margin-left': '0px'          // Removes any margin
-										},
-										fieldStyle: {
-											'margin-left': '-5px'         // This nudges the input field closer to the label
-										},
-										width : 180,
+										labelWidth: 60,  // Still needed for consistent layout
+										// style: {
+										// 	'padding-left': '0px',        // Removes extra padding from the left if any
+										// 	'margin-left': '0px'          // Removes any margin
+										// },
+										// fieldStyle: {
+										// 	'margin-left': '-5px'         // This nudges the input field closer to the label
+										// },
+										width : 170,
 										reference : 'payTypeTxtField',
 										name : 'payType',
 										listeners : {
@@ -517,14 +517,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										iconCls : 'magnifier-icon',
 										tooltip : 'Find PayType',
 										width : 25,
-										height : 25,
+										height : 23,
 										listeners : {
 											click : 'onFindPayTypeBtnClick'
 										}
 									},{
 										xtype : 'displayfield',
-										margin : '0 0 0 10',
-										width : 100,
+										margin : '5 0 0 10',
+										width : 150,
 										submitValue : false,
 										fieldCls : 'displayfield-hourcard',
 										reference : 'payTypeDescription',
@@ -663,10 +663,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										name : 'payAmount',
 										//disabled : true,
 										margin : '0 0 0 10',
-										labelWidth: 100,
-										fieldStyle: {
-											'margin-left': '-5px'         // This nudges the input field closer to the label
-										},
+										labelWidth: 85,
+										// fieldStyle: {
+										// 	'margin-left': '-5px'         // This nudges the input field closer to the label
+										// },
 										reference : 'payAmountField',
 										listeners : {
 											change : 'calculateAmount'
@@ -1047,7 +1047,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									margin: '5 0 5 0',
 									flex: 1,
 									scrollable: true,
-									title: 'Messages',
+									title: 'Errors and Warnings',
 									border : true,
 									store: {
 										type: 'messagegridstore'
@@ -1083,11 +1083,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											hidden: true,
 											width: 50
 										}, {
-											dataIndex: 'fieldName',
-											text: 'Field Name',
-											hidden: true,
-											width: 50
-										}, {
 											dataIndex: 'importErrorId',
 											text: 'Import Error Id',
 											hidden: true,
@@ -1096,9 +1091,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									],
 									tbar: [{
 										xtype: 'button',
-										text: 'Resolve All Intervention',
+										text: 'Resolve All Warnings',
 										iconCls: 'x-fa fa-check',
-										handler: 'onResolveAllClick'
+										reference: 'resolveWarningsButton',
+										handler: 'onResolveWarningsClick'
 									}]
 								}
 							]

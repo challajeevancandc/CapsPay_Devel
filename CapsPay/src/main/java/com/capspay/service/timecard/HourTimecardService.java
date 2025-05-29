@@ -5,14 +5,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
-import com.capspay.dto.timecard.HomeStateDto;
-import com.capspay.dto.timecard.HomeStateForBDDto;
-import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.HourTimecardGrossDto;
-import com.capspay.dto.timecard.TimecardHeaderDto;
-import com.capspay.dto.timecard.TaxOverrideDto;
-import com.capspay.dto.timecard.TimecardHeaderStatusDto;
-import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
+import com.capspay.dto.timecard.*;
 
 public interface HourTimecardService {
 
@@ -49,4 +42,6 @@ public interface HourTimecardService {
 	void saveOrUpdateTaxOverrideAmount (List<Map<String, String>> results, Long timecardHeaderId, String ssn)  throws Exception;
 
 	BigDecimal calculateSickTimeHours(String workStartDate, String workEndDate, String occDesc, BigDecimal payUnits, Integer eorId);
+
+	void resolveHourtimecardWarnings (List<ImportTimecardMessageDto> warningMessageDto) throws Exception;
 }

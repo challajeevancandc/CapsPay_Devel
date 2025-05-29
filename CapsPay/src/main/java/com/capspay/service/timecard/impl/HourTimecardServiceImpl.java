@@ -66,13 +66,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -1083,52 +1077,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 					}
 					if (hourTimecardDto.getImportTimecardMessageList()!= null && !hourTimecardDto.getImportTimecardMessageList().isEmpty()) {
-						// Save Import Timecard Messages
-						Map<Long, List<ImportTimecardMessageDto>> groupedMessages = new HashMap<>();
-
-						// Group by importErrorId
-						for (ImportTimecardMessageDto dto : hourTimecardDto.getImportTimecardMessageList()) {
-							if (dto.getImportErrorId() == null) continue; // or handle gracefully
-							groupedMessages
-									.computeIfAbsent(dto.getImportErrorId(), k -> new ArrayList<>())
-									.add(dto);
-						}
-
-						ObjectMapper mapper = new ObjectMapper();
-
-						for (Map.Entry<Long, List<ImportTimecardMessageDto>> entry : groupedMessages.entrySet()) {
-							Long importErrorId = entry.getKey();
-							List<ImportTimecardMessageDto> messages = entry.getValue();
-
-							// Clean message list by excluding metadata fields before saving
-							List<Map<String, Object>> newerMessages = messages.stream()
-									.map(msg -> {
-										Map<String, Object> jsonMap = new HashMap<>();
-										jsonMap.put("message", msg.getMessage());
-										jsonMap.put("type", msg.getType());
-										jsonMap.put("fieldName", msg.getFieldName());
-										jsonMap.put("isMappingError", msg.getIsMappingError());
-										return jsonMap;
-									}).collect(Collectors.toList());
-
-							// Convert list to JSON string
-							String messageJson = mapper.writeValueAsString(newerMessages);
-							Integer isResolved = messages.get(0).getIsResolved();
-							Long sourceId = messages.get(0).getSourceId();
-							ImportErrors importErrors = new ImportErrors();
-							importErrors = commonDao.getEntityById(ImportErrors.class, importErrorId);
-							if (importErrors != null) {
-								importErrors.setIsResolved(isResolved);
-								importErrors.setSourceId(sourceId);
-								importErrors.setMsg(messageJson);
-								importErrors.setUpdatedBy(hourTimecardDto.getUpdateUser());
-								importErrors.setUpdatedOn(new Date());
-								importErrors.setUpdateCount(CommonUtil.nullCheck(importErrors.getUpdateCount()) + 1);
-								commonDao.saveOrUpdateImportErrors(importErrors);
-							} else {
-								commonDao.saveAPILog(methodName, "Computing HourTimecard", "Import Error ID not found: " + importErrorId, hourTimecardDto.getUpdateUser().toString());
-							}
-						}
+						this.resolveHourtimecardWarnings(hourTimecardDto.getImportTimecardMessageList());
 					}
 				}
 				timecardHeaderDto = this.getHourTimecardHeaderDetail(timecardHeader.getTimecardHeaderId(), false);
@@ -1365,6 +1314,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					Integer isResolved = currentDto.getIsResolved();
 					Long sourceId = currentDto.getSourceId();
 					Long importErrorId = currentDto.getImportErrorId();
+					String severity = currentDto.getSeverity();
+					Integer isImportError = currentDto.getIsImportError();
 					if (msgJsonArray != null && !msgJsonArray.trim().isEmpty()) {
 						List<ImportTimecardMessageDto> individualMessages = mapper.readValue(
 								msgJsonArray, new TypeReference<List<ImportTimecardMessageDto>>() {}
@@ -1373,6 +1324,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							msg.setIsResolved(isResolved);
 							msg.setSourceId(sourceId);
 							msg.setImportErrorId(importErrorId);
+							msg.setSeverity(severity);
+							msg.setIsImportError(isImportError);
 							messageDtoList.add(msg);
 						}
 					}
@@ -2320,6 +2273,36 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		} catch (Exception e) {
 			commonDao.saveAPILog("calculateSickTimeHours", "Exception", "Exception in Class : "+ExceptionUtils.getStackTrace(e), "");
 			return new BigDecimal(0.00);
+		}
+	}
+
+	@Override
+	public void resolveHourtimecardWarnings (List<ImportTimecardMessageDto> warningMessageDto) throws Exception {
+		Integer updateUser = warningMessageDto.get(0).getUpdateUser();
+		try{
+			Set<Long> uniqueImportErrorIds = warningMessageDto.stream().filter(msg -> msg.getImportErrorId() != null)
+					.map(ImportTimecardMessageDto::getImportErrorId)
+					.collect(Collectors.toSet());
+
+			for (Long importErrorId : uniqueImportErrorIds) {
+				ImportErrors importError = commonDao.getEntityById(ImportErrors.class, importErrorId);
+				if (importError != null) {
+					importError.setIsResolved(1); // Set resolved flag
+					importError.setUpdatedBy(updateUser);
+					importError.setUpdatedOn(new Date());
+					importError.setUpdateCount(CommonUtil.nullCheck(importError.getUpdateCount()) + 1);
+					commonDao.saveOrUpdateImportErrors(importError);
+				} else {
+					commonDao.saveAPILog("resolveHourtimecardWarnings",
+							"resolve Hourtimecard Warnings",
+							"Import Error ID not found: " + importErrorId,
+							updateUser.toString());
+				}
+			}
+		} catch (Exception e) {
+			commonDao.saveAPILog("resolveHourtimecardWarnings", "resolve Hourtimecard Warnings",
+					"Exception in Class : "+ExceptionUtils.getStackTrace(e), updateUser.toString());
+			throw new Exception("Error resolving hourtimecard warnings");
 		}
 	}
 }
