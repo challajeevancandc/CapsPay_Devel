@@ -40,6 +40,7 @@ import javax.servlet.http.HttpSession;
 
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.utils.*;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -917,6 +918,9 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		
 		if(errorList == null || errorList.isEmpty() || errorCount == 0) {
+			if(!BatchStatus.Approved.getStatus().equals(batchStatus)){
+				BatchEventSentContext.setBatchEventSent(batchId);
+			}
 			int isPensionAdjustment = 0;
 			isPensionAdjustment = preInvoiceAuditService.getPositiveTimecardsByBatch(batchId); // list for flag
 			
