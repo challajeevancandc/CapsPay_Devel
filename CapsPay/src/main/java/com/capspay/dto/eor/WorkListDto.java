@@ -64,6 +64,10 @@ public class WorkListDto implements Serializable {
 	String auditSentTime;
 	int isAuditSentTimeModified;
 	private String amCustomerNum;
+	private String batchSource;
+	private String batchDescription;
+
+	private String clientCoordinatorName;
 	
 	public Integer getEorId() {
 		return eorId;
@@ -512,6 +516,28 @@ public class WorkListDto implements Serializable {
 	public void setAmCustomerNum(String amCustomerNum) {
 		this.amCustomerNum = amCustomerNum;
 	}
-	
 
+	public String getBatchSource() {
+		return batchSource;
+	}
+
+	public void setBatchSource(String batchSource) {
+		this.batchSource = batchSource;
+	}
+
+	public String getBatchDescription() {
+		return batchDescription;
+	}
+
+	public void setBatchDescription(String batchDescription) {
+		this.batchDescription = batchDescription;
+	}
+
+	public String getClientCoordinatorName() {
+		return clientCoordinatorName;
+	}
+
+	public void setClientCoordinatorName(String clientCoordinatorName) {
+		this.clientCoordinatorName = clientCoordinatorName;
+	}
 }
