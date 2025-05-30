@@ -652,7 +652,7 @@ public class BatchDaoImpl implements BatchDao {
 		List<Map<String, Object>> officeIdList = new ArrayList<Map<String, Object>>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
-		params.put("email", email);
+		params.put("email", "".equals(CommonUtil.nullCheck(email)) ? null : email);
 		officeIdList = sessionTemplate.selectList("batchSqlMap.getOfficeId", params);
 		return officeIdList;
 	}
