@@ -1035,7 +1035,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				return "Invalid Arrival Date/Time";
 			}
 			if (arrivalDateTime.after(new Date())) {
-				return "Arrival Date/Time should be greater than current date/time";
+				return "Arrival Date/Time should not be greater than current date/time";
 			}
 		}
 
