@@ -127,6 +127,8 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 			gridToolBarItems.push({
 				xtype : 'tbtext',
 				cls : 'lblCls',
+				column:0,
+				row:0,
 				reference : 'titleInfo',
 				hidden : me.titleText != '' ? false : true,
 				text : me.titleText
@@ -136,6 +138,8 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 			gridToolBarItems.push({
 				xtype : 'tbtext',
 				cls : 'lblCls',
+				column:0,
+				row:1,				
 				reference : 'batchStatusInfo',
 				hidden : me.titleBatchStatus != '' ? false : true,
 				text : me.titleBatchStatus
