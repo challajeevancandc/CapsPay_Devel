@@ -164,6 +164,10 @@ const
 	ste_BENEFIT_Roth457					= 11;
 	ste_BENEFIT_FSADependentCare		= 12;
 	ste_BENEFIT_SimpleIRA_Nonelective	= 13;
+	ste_BENEFIT_RothSimpleIRA			= 14;
+	ste_BENEFIT_RothSimpleIRA_Nonelective	= 15;
+	ste_BENEFIT_Starter401K 			= 16;			
+	ste_BENEFIT_RothStarter401K 		= 17;
 
 	ste_CNTY_KY_OLF                     = 1;
 	ste_CNTY_KY_MENTAL_HEALTH           = 2;
@@ -220,6 +224,7 @@ const
 	ste_OPTION_Report_Subject_Wage_On_Wage_Base = 46;
 	ste_OPTION_Allow_Non_Elective_Additional_Contribution = 47;
 	ste_OPTION_Use_Higher_Benefit_Catch_Up_Limit = 48;
+	ste_OPTION_Use_Wage_Defaulting = 49;
 
 	ste_CUSTOM_Regular_Wage 			= 1;
 	ste_CUSTOM_Supplemental_Wage 		= 2;

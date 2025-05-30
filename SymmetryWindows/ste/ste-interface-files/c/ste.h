@@ -174,7 +174,11 @@ enum ste_benefits {
 	ste_BENEFIT_SimpleIRA = 10,				/**< Simple IRA benefit type. Used with #ste_set_benefits, #ste_get_benefits, and #ste_set_custom_benefit. */
 	ste_BENEFIT_Roth457 = 11,				/**< Roth 457 benefit type. Used with #ste_set_benefits, #ste_get_benefits, and #ste_set_custom_benefit. */
 	ste_BENEFIT_FSADependentCare = 12, 		/**< FSA Dependent Care benefit type. Used with #ste_set_benefits, #ste_get_benefits, and #ste_set_custom_benefit. */
-	ste_BENEFIT_SimpleIRA_Nonelective = 13 	/**< Simple IRA benefit type with employer nonelective contributions. Used with #ste_set_benefits, #ste_get_benefits, and #ste_set_custom_benefit. */
+	ste_BENEFIT_SimpleIRA_Nonelective = 13, /**< Simple IRA benefit type with employer nonelective contributions. Used with #ste_set_benefits, #ste_get_benefits, and #ste_set_custom_benefit. */
+	ste_BENEFIT_RothSimpleIRA = 14,			/**< Roth Simple IRA benefit type. Used with #ste_set_benefits, #ste_get_benefits, and #ste_set_custom_benefit. */
+	ste_BENEFIT_RothSimpleIRA_Nonelective = 15,	/**< Roth Simple IRA benefit type with employer nonelective contributions. Used with #ste_set_benefits, #ste_get_benefits, and #ste_set_custom_benefit. */
+	ste_BENEFIT_Starter401K = 16,				/**< Starter 401k benefit type. Used with #ste_set_benefits, #ste_get_benefits, and #ste_set_custom_benefit. */
+	ste_BENEFIT_RothStarter401K = 17			/**< Roth Starter 401k benefit type. Used with #ste_set_benefits, #ste_get_benefits, and #ste_set_custom_benefit. */
 };
 
 enum ste_cnty_ky {
@@ -234,7 +238,8 @@ enum ste_option {
 	ste_OPTION_Prevent_Negative_Ytd_Wage_Adustment = 45,	/**< Disables logic that converts negative gross subject YTD wages to CTD subject wages */
 	ste_OPTION_Report_Subject_Wage_On_Wage_Base = 46,	/**< Enables multiple enhancements to how subject wages are reported relative to the wage base for a given tax */
 	ste_OPTION_Allow_Non_Elective_Additional_Contribution = 47,	/**< Allows proper benefit calculations for optional, addition contributions made to simple Ira Non Elective benefits */
-	ste_OPTION_Use_Higher_Benefit_Catch_Up_Limit = 48	/**< Uses the higher catch up limit amounts for benefits */
+	ste_OPTION_Use_Higher_Benefit_Catch_Up_Limit = 48,	/**< Uses the higher catch up limit amounts for benefits */
+	ste_OPTION_Use_Wage_Defaulting = 49	/**< Defaults wages for Federal, FUTA Gross, and SUTA Gross if not already set up */
 	
 };
 
@@ -880,6 +885,7 @@ DEPRECATED STE_API(uint16_t) STE_STDCALL ste_get_jurisdiction_calculation_subacc
 STE_API(uint16_t) STE_STDCALL ste_get_jurisdiction_calculation_metadata(const ste_handle *ste, const char *uniqueTaxID, int32_t wType, int32_t *wageType, char *description, double *amount);
 STE_API(char *)	  STE_STDCALL ste_xml(const ste_handle *ste, const char *xmlStringIN, bool validateXML, const char *schemaVersion, char *responseType );
 STE_API(char *)	  STE_STDCALL ste_json(const ste_handle *ste, const char *jsonStringIN, bool validateJSON, const char *schemaVersion, char *responseType);
+STE_API(char *)	  STE_STDCALL ste_get_schema(const ste_handle *ste, const char *schemaVersion, const char *schemaType, char *responseType);
 
 /* Employer tax functions */
 

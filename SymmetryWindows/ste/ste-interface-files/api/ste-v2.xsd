@@ -636,6 +636,10 @@
 			<xsd:element name="isFSADCPretax" type="xsd:boolean"/>
 			<xsd:element name="isHSAPretax" type="xsd:boolean"/>
 			<xsd:element name="isSimpleIRAPretax" type="xsd:boolean"/>
+			<xsd:element name="isRothSimpleIRAPretax" type="xsd:boolean"/>
+			<xsd:element name="isRothSimpleIRANonelectivePretax" type="xsd:boolean"/>
+			<xsd:element name="isStarter401KPretax" type="xsd:boolean"/>
+			<xsd:element name="isRothStarter401KPretax" type="xsd:boolean"/>
 			<xsd:element name="is401KEmployerContribution" type="xsd:boolean"/>
 			<xsd:element name="is403BEmployerContribution" type="xsd:boolean"/>
 			<xsd:element name="is457EmployerContribution" type="xsd:boolean"/>
@@ -647,6 +651,10 @@
 			<xsd:element name="isFSADCEmployerContribution" type="xsd:boolean"/>
 			<xsd:element name="isHSAEmployerContribution" type="xsd:boolean"/>
 			<xsd:element name="isSimpleIRAEmployerContribution" type="xsd:boolean"/>
+			<xsd:element name="isRothSimpleIRAEmployerContribution" type="xsd:boolean"/>
+			<xsd:element name="isRothSimpleIRANonelectiveEmployerContribution" type="xsd:boolean"/>
+			<xsd:element name="isStarter401KEmployerContribution" type="xsd:boolean"/>
+			<xsd:element name="isRothStarter401KEmployerContribution" type="xsd:boolean"/>
 		</xsd:all>
 	</xsd:complexType>
 	<xsd:element name="GetSchemaRequest">
@@ -899,6 +907,7 @@
 			<xsd:element name="reportSubjectWageOnWageBase" type="xsd:boolean" default="true" minOccurs="0"/>
 			<xsd:element name="allowNonElectiveAdditionalContribution" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="useHigherBenefitCatchUpLimit" type="xsd:boolean" default="false" minOccurs="0"/>
+			<xsd:element name="useWageDefaulting" type="xsd:boolean" default="false" minOccurs="0"/>
 		</xsd:all>
 	</xsd:complexType>
 	<xsd:simpleType name="uniqueTaxIDType">
@@ -1021,6 +1030,10 @@
 			<xsd:enumeration value="BenefitRoth457"/>
 			<xsd:enumeration value="BenefitFSADependentCare"/>
 			<xsd:enumeration value="BenefitSimpleIRANonelective"/>
+			<xsd:enumeration value="BenefitRothSimpleIRA"/>
+			<xsd:enumeration value="BenefitRothSimpleIRANonelective"/>
+			<xsd:enumeration value="BenefitStarter401K"/>
+			<xsd:enumeration value="BenefitRothStarter401K"/>
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:complexType name="benefitType">

@@ -1146,6 +1146,30 @@
 				"isSimpleIRAPretax": {
 					"type": "boolean"
 				},
+				"isRothSimpleIRAEmployerContribution": {
+					"type": "boolean"
+				},
+				"isRothSimpleIRAPretax": {
+					"type": "boolean"
+				},
+				"isRothSimpleIRANonelectiveEmployerContribution": {
+					"type": "boolean"
+				},
+				"isRothSimpleIRANonelectivePretax": {
+					"type": "boolean"
+				},
+				"isStarter401KPretax": {
+					"type": "boolean"
+				},
+				"isStarter401KEmployerContribution": {
+					"type": "boolean"
+				},
+				"isRothStarter401KPretax": {
+					"type": "boolean"
+				},
+				"isRothStarter401KEmployerContribution": {
+					"type": "boolean"
+				},
 				"uniqueTaxID": {
 					"$ref": "#/definitions/uniqueTaxIDType"
 				}
@@ -1173,6 +1197,14 @@
 				"isRoth457Pretax",
 				"isSimpleIRAEmployerContribution",
 				"isSimpleIRAPretax",
+				"isRothSimpleIRAEmployerContribution",
+				"isRothSimpleIRAPretax",
+				"isRothSimpleIRANonelectiveEmployerContribution",
+				"isRothSimpleIRANonelectivePretax",
+				"isStarter401KPretax",
+				"isStarter401KEmployerContribution",
+				"isRothStarter401KPretax",
+				"isRothStarter401KEmployerContribution",
 				"uniqueTaxID"
 			],
 			"additionalProperties": false
@@ -1884,6 +1916,9 @@
 					"type": "boolean"
 				},
 				"useHigherBenefitCatchUpLimit": {
+					"type": "boolean"
+				},
+				"useWageDefaulting": {
 					"type": "boolean"
 				}
 			},
