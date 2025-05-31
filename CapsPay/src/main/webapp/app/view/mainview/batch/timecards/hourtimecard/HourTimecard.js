@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 	requires : ['Ext.container.Container', 'CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardController',
 		'CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel', 'CapsPay.view.common.CustomGrid',
 		'CapsPay.view.common.ComboGrid', 'Ext.PagingToolbar','CapsPay.view.mainview.batch.timecards.MessagesListStore',
-		'CapsPay.view.common.NotesChatPanel','CapsPay.store.NotesStore'],
+		'CapsPay.view.common.noteschatpanel.NotesChatPanel','CapsPay.store.NotesStore'],
 	controller : 'batch-hourtimecard-viewctrl',
 	viewModel : {
 		type : 'batch-hourtimecard-viewmodel'
@@ -489,17 +489,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										xtype : 'textfield',
 										fieldLabel : 'Pay Type',
 										margin : '0 0 0 10',
-										// labelPad: 0,
-										//labelWidth : 80,
-										labelWidth: 60,  // Still needed for consistent layout
-										// style: {
-										// 	'padding-left': '0px',        // Removes extra padding from the left if any
-										// 	'margin-left': '0px'          // Removes any margin
-										// },
-										// fieldStyle: {
-										// 	'margin-left': '-5px'         // This nudges the input field closer to the label
-										// },
-										width : 170,
+										labelWidth: 60, // Still needed for consistent layout
+										width : 137,
 										reference : 'payTypeTxtField',
 										name : 'payType',
 										listeners : {
@@ -637,6 +628,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										listeners : {
 											change : 'calculateAmount'
 										}
+									},{
+										xtype : 'checkbox',
+										margin : '0 0 0 10',
+										width : 165,
+										labelWidth : 140,
+										fieldLabel : 'Override Sick Time Hours',
+										inputValue : 1,
+										uncheckedValue : 0,
+										name : 'isOverrideSickTimeHours',
+										reference : 'overrideSickTimeHours',
+										listeners : {
+											change : 'onOverrideSickTimeHoursChange'
+										}
+
 									}]
 								},{
 									xtype : 'fieldcontainer',
@@ -661,12 +666,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										width : 190,
 										fieldLabel : 'Pay Amount',
 										name : 'payAmount',
-										//disabled : true,
+										disabled : true,
 										margin : '0 0 0 10',
 										labelWidth: 85,
-										// fieldStyle: {
-										// 	'margin-left': '-5px'         // This nudges the input field closer to the label
-										// },
 										reference : 'payAmountField',
 										listeners : {
 											change : 'calculateAmount'
@@ -688,13 +690,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									},
 									items : [{
 										xtype : 'customnumberfield',
+										fieldLabel : 'Pension Gross',
+										reference : 'pensionGrossField',
+										disabled : true,
+										margin : '0 0 0 0',
+										width : 150,
+										name : 'pensionGross'
+									}, {
+										xtype : 'customnumberfield',
+										fieldLabel : 'Pension Units',
+										reference : 'pensionUnitsField',
+										disabled : true,
+										margin : '0 0 0 10',
+										width : 150,
+										labelWidth : 80,
+										name : 'pensionUnits'
+									}, {
+										xtype : 'customnumberfield',
 										margin : '0 0 0 0',
 										width : 150,
 										labelWidth : 100,
+										margin : '0 0 0 10',
 										fieldLabel : 'Sick Time Hours',
 										reference : 'sickTimeHoursField',
 										name : 'sickTimeHours'
-
 									}, {
 										xtype : 'customtextfield',
 										margin : '0 0 0 10',
@@ -704,25 +723,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										maxLength : 50,
 										reference : 'expenseLocationField',
 										name : 'expenseLocation'
-
-									}, {
-										xtype : 'customnumberfield',
-										fieldLabel : 'Pension Gross',
-										reference : 'pensionGrossField',
-										//disabled : true,
-										margin : '0 0 0 10',
-										width : 150,
-										labelWidth : 80,
-										name : 'pensionGross'
-									}, {
-										xtype : 'customnumberfield',
-										fieldLabel : 'Pension Units',
-										reference : 'pensionUnitsField',
-										//disabled : true,
-										margin : '0 0 0 10',
-										width : 150,
-										labelWidth : 80,
-										name : 'pensionUnits'
 									}]
 								}, {
 									xtype : 'fieldcontainer',
@@ -734,14 +734,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										xtype : 'checkbox',
 										// margin : '0 0 0 0',
 										width : 60,
-										// labelWidth : 65,
-										// style: {
-										// 	'padding-left': '0px',        // Removes extra padding from the left if any
-										// 	'margin-left': '0px'          // Removes any margin
-										// },
-										// fieldStyle: {
-										// 	'margin-left': '-5px'         // This nudges the input field closer to the label
-										// },
 										fieldLabel : 'Hide Rate',
 										inputValue : 1,
 										uncheckedValue : 0,
@@ -752,24 +744,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										}
 									}, {
 										xtype : 'checkbox',
-										margin : '0 0 0 70',
-										width : 165,
-										left : 50,
-										labelWidth : 140,
-										fieldLabel : 'Override Sick Time Hours',
-										inputValue : 1,
-										uncheckedValue : 0,
-										name : 'isOverrideSickTimeHours',
-										reference : 'overrideSickTimeHours',
-										listeners : {
-											change : 'onOverrideSickTimeHoursChange'
-										}
-
-									}, {
-										xtype : 'checkbox',
 										width : 120,
 										labelWidth : 100,
-										margin : '0 10 0 10',
+										margin : '0 0 0 70',
 										fieldLabel : 'Override Amount',
 										name : 'isOverridePayAmount',
 										reference : 'overrideAmountCheckBox',
@@ -796,8 +773,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										inputValue : 1,
 										uncheckedValue : 0,
 										reference : 'sickTimeAccrualCheckBox',
-										name : 'isSickTimeAccrual'
-										// hidden : true,
+										name : 'isSickTimeAccrual',
+										hidden : true,
 									}]
 								},{
 									xtype : 'form',
@@ -1027,7 +1004,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 							flex: 1,
 							defaults: {
 								//labelWidth: 100,
-								labelSeparator: ''
+								//labelSeparator: ''
 							},
 							items: [
 								{
@@ -1044,7 +1021,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									reference: 'messagesListGrid',
 									width: 460,
 									height: 280,
-									margin: '5 0 5 0',
+									margin: '10 0 5 0',
 									flex: 1,
 									scrollable: true,
 									title: 'Errors and Warnings',
@@ -1066,7 +1043,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											}
 										},
 										{
-											dataIndex: 'type',
+											dataIndex: 'severity',
 											text: 'Type',
 											width: 65,
 											renderer: 'renderTypeIcon'
