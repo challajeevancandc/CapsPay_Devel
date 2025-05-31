@@ -206,9 +206,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         payAmmount = payAmmount.multiply(CommonUtil.nullCheck(payTypeDetailsList.get(0).getScale()));
 
                         hourTimecardGross.setPayAmount(CommonUtil.nullCheck(payAmmount));
-                        hourTimecardGross.setHourlyPayRate(hourTimecardGross.getPayRate());
-
-                        totalGross = totalGross.add(CommonUtil.nullCheck(payAmmount));
 
                         if(hourTimecardGross.getIsFringeable() == 1){
                             hourTimecardGross.setPensionHours(CommonUtil.nullCheck(hourTimecardGross.getPayUnits()));
