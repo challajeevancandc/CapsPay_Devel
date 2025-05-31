@@ -172,7 +172,13 @@ LEFT JOIN CapsPay.Cl_Client pcl ON pcl.Client_Id = cl.Client_Parent_Id AND pcl.I
 WHERE tk.Source_Type='TIMECARD_DAY'
 
 SELECT *
-FROM #tmpresults;
+FROM #tmpresults
+order by 
+err_message ,
+client_number ,
+Proj_Name ,
+Batch_Id ,
+employee_name
 
  END TRY
 
