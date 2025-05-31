@@ -3,11 +3,14 @@ package com.capspay.service.timecard.impl;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.PayTypeDao;
+import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.system.LocationDto;
+import com.capspay.dto.system.TrackingKeySetDto;
 import com.capspay.dto.timecard.HomeStateForBDDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
@@ -15,25 +18,36 @@ import com.capspay.dto.timecard.ImportTimecardDto;
 import com.capspay.dto.timecard.ImportTimecardMessageDto;
 import com.capspay.dto.timecard.PayTypeDto;
 import com.capspay.mapper.HourTimecardMapper;
+import com.capspay.model.eor.TimecardMessage;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
+import com.capspay.service.system.TrackingKeySetService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardImportService;
 import com.capspay.utils.CommonUtil;
+import com.capspay.utils.DateUtil;
 import com.capspay.utils.SourceUtil;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 @Service
+
 public class TimecardImportServiceImpl implements TimecardImportService {
 
     private final HourTimecardMapper hourTimecardMapper;
@@ -59,6 +73,12 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     @Autowired
     private HourTimecardDao hourTimecardDao;
 
+    @Autowired
+    private TrackingKeySetService trackingKeySetService;
+
+    @Autowired
+    TimecardMessageDao timecardMsgeDao;
+
     public TimecardImportServiceImpl(HourTimecardMapper hourTimecardMapper, HourTimecardService hourTimecardService) {
         this.hourTimecardMapper = hourTimecardMapper;
         this.hourTimecardService = hourTimecardService;
@@ -68,8 +88,12 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     public HourTimecardDto saveHourTimecard(ImportTimecardDto importTimecardDto) throws Exception {
         try {
             HourTimecardDto hourTimecardDto = hourTimecardMapper.mapToHourTimecardDto(importTimecardDto);
+            //Defaults
             this.setDefaultValues(hourTimecardDto);
-            return hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+            // field Validation
+            fieldValidation(hourTimecardDto);
+            hourTimecardDto =  hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+            return hourTimecardDto;
         } catch (Exception ex) {
             throw new Exception("Error saving hour timecard: " + ex.getMessage(), ex);
         }
@@ -79,10 +103,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     public void setDefaultValues(HourTimecardDto hourTimecardDto) {
         try {
             BigDecimal totalGross = BigDecimal.ZERO;
-            ImportTimecardMessageDto error;
-
-            // field Validation
-            fieldValidation(hourTimecardDto);
 
             // get contract union schedule occupation details
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
@@ -103,8 +123,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString());
 
                     } else {
-                        error = setErrorWarning("Contract union schedule occupation not found for ID: " + hourTimecardGross.getContractUnionScheduleOccupationId(), "E", "contractUnionScheduleOccupationId", 1);
-                        hourTimecardGross.getGrossErrors().add(error);
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, "Contract union schedule occupation not found for ID: " + hourTimecardGross.getContractUnionScheduleOccupationId()));
                     }
                 }
             }
@@ -125,8 +144,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 Map<String, Object> details = projectDao.getProjectDetailsByBatchId(hourTimecardDto.getBatchId());
                 if (details != null) {
                     if("".equalsIgnoreCase(CommonUtil.nullCheck(details.get("batchStatus").toString()))){
-                        error = setErrorWarning("Batch is in OPEN status, cannot process timecard for batch ID: " + hourTimecardDto.getBatchId(), "E", "batchStatus", 1);
-                        hourTimecardDto.getHeaderErrors().add(error);
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, "Batch is not OPEN status batch ID: " + hourTimecardDto.getBatchId()));
                     }
                     hourTimecardDto.setClientId((Integer) details.get("clientId"));
                     hourTimecardDto.setProjectId((Integer) details.get("projectId"));
@@ -135,12 +153,12 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     hourTimecardDto.setBatchStatus((String) details.get("batchStatus"));
                     hourTimecardDto.setWorkStartWeek((String) details.get("workStartDate"));
                     hourTimecardDto.setDueDate((String) details.get("dueDate"));
+                    hourTimecardDto.setTrackingKeySetId((Integer) details.get("trackingKeySetId"));
                     for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
                         hourTimecardGross.setContractType((String) details.get("contractType"));
                     }
                 } else {
-                    error = setErrorWarning("Project & Client details not found for batch ID: " + hourTimecardDto.getBatchId(), "E", "batchId", 1);
-                    hourTimecardDto.getHeaderErrors().add(error);
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, "Project & Client details not found for batch ID: " + hourTimecardDto.getBatchId()));
                 }
             }
 
@@ -169,8 +187,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         fieldname = "clientAlternateID";
                     }
                     errorMessage.append(" created new client employee with given information SSN, First Name, Last Name");
-                    error = setErrorWarning(errorMessage.toString(), "W", fieldname, 0);
-                    hourTimecardDto.getHeaderWarnings().add(error);
+                    hourTimecardDto.getMessageList().add(new MessageDto(0, errorMessage.toString()));
                 }
             }
 
@@ -206,8 +223,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.setPayTypeId(payTypeDetailsList.get(0).getPayTypeId());
 
                     } else {
-                        error = setErrorWarning("Pay type not found for pay type: " + hourTimecardGross.getPayTypeId(), "E", "payTypeId", 1);
-                        hourTimecardGross.getGrossErrors().add(error);
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, "Pay type details not found for pay type: " + hourTimecardGross.getPayType()));
                     }
                 }
                 if(CommonUtil.nullCheck(hourTimecardGross.getMultiplier()) == BigDecimal.ZERO.setScale(2)){
@@ -229,7 +245,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     hourTimecardGross.setSickTimeHours(new BigDecimal(0.00));
                 } else {
                     hourTimecardGross.setSickTimeHours(hourTimecardService.calculateSickTimeHours(
-                            hourTimecardGross.getWorkStartDate(), hourTimecardGross.getWorkEndDate(),
+                            CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()), hourTimecardGross.getWorkEndDate(),
                             hourTimecardGross.getOccupationDescription(), hourTimecardGross.getPayUnits(), hourTimecardDto.getEorId()));
                 }
             }
@@ -247,10 +263,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.setGeoCode(projectLocation.getGeocode());
                         hourTimecardGross.setWorkLocation(projectLocation.getLocationCode());
                         hourTimecardGross.setWorkState(projectLocation.getState());
+                        hourTimecardGross.setWorkCountry(projectLocation.getCountry());
 
                     } else {
-                        error = setErrorWarning("Project location ID is invalid", "E", "projectLocation", 1);
-                        hourTimecardGross.getGrossErrors().add(error);
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, "Project location ID is invalid for project: " + hourTimecardDto.getProjectId()));
                     }
 
                 } else if( hourTimecardGross.getLocationZipCode() != null || hourTimecardGross.getLocationCode() != null) {
@@ -265,8 +281,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     homeStateDto = this.validateHomeStateForBatchDefault(homeStateDto);
 
                     if (homeStateDto.getIsError() == 1) {
-                        error = setErrorWarning(homeStateDto.getErrorMessage(), "E", "projectLocation", 1);
-                        hourTimecardGross.getGrossErrors().add(error);
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, "Error in Home State Validation: " + homeStateDto.getErrorMessage()));
                     } else {
                         hourTimecardGross.setLocationId(homeStateDto.getLocationId());
                         hourTimecardGross.setLocationZipCode(homeStateDto.getZip());
@@ -275,6 +290,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.setGeoCode(homeStateDto.getGeoCode());
                         hourTimecardGross.setWorkLocation(homeStateDto.getEmployeeLocation());
                         hourTimecardGross.setWorkState(homeStateDto.getState());
+                        hourTimecardGross.setWorkCountry(homeStateDto.getCountry());
                     }
                 }
             }
@@ -290,55 +306,129 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
     public void fieldValidation(HourTimecardDto hourTimecardDto) {
         try{
-            ImportTimecardMessageDto error;
+            DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+
+            List<TrackingKeySetDto> currentTrackingKeySetDtos = trackingKeySetService.getCurrentTrackingKeySetDetailByTrackingKeySetId(hourTimecardDto.getTrackingKeySetId());
+            TrackingKeySetDto trackingKeySetDto = null;
+            if (currentTrackingKeySetDtos != null && !currentTrackingKeySetDtos.isEmpty()) {
+                trackingKeySetDto = currentTrackingKeySetDtos.get(0);
+            }
 
             if (hourTimecardDto.getBatchId() == null) {
-                error = setErrorWarning("Batch ID is null", "E", "batchId", 1);
-                hourTimecardDto.getHeaderErrors().add(error);
+                hourTimecardDto.getMessageList().add(new MessageDto(1, "Batch ID is required."));
             }
 
             if (hourTimecardDto.getSource() == null || hourTimecardDto.getSource().isEmpty()) {
-                error = setErrorWarning("Source is null", "E", "source", 0);
-                hourTimecardDto.getHeaderErrors().add(error);
+                hourTimecardDto.getMessageList().add(new MessageDto(1, "Source is required."));
             }
 
             if (hourTimecardDto.getUpdateUser() == null) {
-                error = setErrorWarning("Update user is null", "E", "updateUser", 0);
-                hourTimecardDto.getHeaderErrors().add(error);
+                hourTimecardDto.getMessageList().add(new MessageDto(1, "Update user is required."));
             }
 
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
                 if (hourTimecardGross.getWorkStartDate() == null) {
-                    error = setErrorWarning("Work start date is null", "E", "workStartDate", 1);
-                    hourTimecardGross.getGrossErrors().add(error);
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, CommonUtil.nullCheck(CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()))+" - "+"Work start date is required."));
                 }
                 if (hourTimecardGross.getWorkEndDate() == null) {
-                    error = setErrorWarning("Work end date is null", "E", "workEndDate", 1);
-                    hourTimecardGross.getGrossErrors().add(error);
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, CommonUtil.nullCheck(CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()))+" - "+"Work end date is required."));
                 }
                 if (hourTimecardGross.getProjectLocationId() == null && hourTimecardGross.getLocationZipCode() == null && hourTimecardGross.getLocationCode() == null) {
-                    error = setErrorWarning("Project location detail is null", "E", "projectLocation", 1);
-                    hourTimecardGross.getGrossErrors().add(error);
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate())+" - "+"Project location detail is required."));
                 }
                 if (hourTimecardGross.getContractUnionScheduleOccupationId() == null) {
-                    error = setErrorWarning("Contract union schedule occupation ID is null", "E", "contractUnionScheduleOccupationId", 1);
-                    hourTimecardGross.getGrossErrors().add(error);
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate())+" - "+"Contract is required."));
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate())+" - "+"Union is required."));
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate())+" - "+"Schedule is required."));
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate())+" - "+"Occupation is required."));
+                }
+                if (hourTimecardGross.getPayTypeId() == null) {
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate())+" - "+"Pay type ID is required."));
                 }
 
             }
+
+            // js validations
+            Set<Integer> contractIds = new HashSet<>();
+            hourTimecardDto.getHourTimecardGrossList().stream().forEach(item -> contractIds.add(item.getContractId()));
+            if(contractIds.size()>1){
+                hourTimecardDto.getMessageList().add(new MessageDto(1, "There is more than one contract within this hourcard. Please key only one contract per hourcard."));
+                
+            }
+
+            if(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName()))){
+                hourTimecardDto.getMessageList().add(new MessageDto(1, "First Name cannot be blank"));
+
+            }
+
+            if(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLastName()))){
+                hourTimecardDto.getMessageList().add(new MessageDto(1, "Last Name cannot be blank"));
+            }
+
+            for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
+
+                if(CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()) != null && hourTimecardGross.getWorkEndDate() != null) {
+                    Date start = null;
+                    Date end = null;
+                    LocalDate sixMonthsFuture = LocalDate.now().plusMonths(6);
+                    LocalDate sixMonthsPast = LocalDate.now().minusMonths(6);
+
+                    try {
+                        start = formatter.parse(CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()));
+                        end = formatter.parse(hourTimecardGross.getWorkEndDate());
+                    } catch (Exception e) {
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, "Work Start/End Date must be Valid!"));
+                    }
+
+                    if (start != null && end != null && start.after(end)) {
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, "Work End Date must be after Work Start Date!"));
+                    }
+                    if(start != null && end != null) {
+                        LocalDate startDate = start.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+                        LocalDate endDate = end.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+                        if (startDate.isBefore(sixMonthsPast) || startDate.isAfter(sixMonthsFuture)) {
+                            hourTimecardDto.getMessageList().add(new MessageDto(0, "Work Start Date is 6 months before/after the current date"));
+                        }
+                        if(endDate.isAfter(sixMonthsFuture)){
+                            hourTimecardDto.getMessageList().add(new MessageDto(0, "Work End Date is 6 months after the current date"));
+                        }
+                    }
+                }
+                if(trackingKeySetDto != null){
+                    if( trackingKeySetDto.getTk1Req() == 1 && EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getTk1Value()))){
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, trackingKeySetDto.getTk1Name() +" is required"));
+                    }
+                    if(trackingKeySetDto.getTk1Allow() == 0 && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getTk1Value()))){
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, trackingKeySetDto.getTk1Name() +" is not allowed"));
+                    }
+                }
+
+                if(hourTimecardDto.getEmployeeTypeId() != 1 && hourTimecardDto.getEmployeeTypeId() != 2 && hourTimecardDto.getEorId() == 1) {
+                    if(!"US".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getWorkCountry())) ) {
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, "NRA Employees with Foreign Location is not allowed."));
+                    }
+                    if(CommonUtil.nullCheck(hourTimecardGross.getOccupationDescription()).contains("FOREIGN")){
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, "NRA Employees with Foreign Title is not allowed."));
+                    }
+                }
+
+                if(hourTimecardGross.getGrossErrors() != null && !hourTimecardGross.getGrossErrors().isEmpty()) {
+                    hourTimecardDto.setCalcError(1);
+                }
+            }
+
+            if(hourTimecardDto.getMessageList() != null && !hourTimecardDto.getMessageList().isEmpty()) {
+                hourTimecardDto.setCalcError(1);
+            }
+
+            if(hourTimecardDto.getHeaderErrors() != null && !hourTimecardDto.getHeaderErrors().isEmpty()) {
+                hourTimecardDto.setCalcError(1);
+            }
+
         } catch (Exception ex) {
             throw new RuntimeException("Error in field validation: " + ex.getMessage(), ex);
         }
-    }
-
-    public ImportTimecardMessageDto setErrorWarning(String message, String type, String fieldName, Integer isMappingError) {
-        ImportTimecardMessageDto errorWarning = new ImportTimecardMessageDto();
-        errorWarning.setMessage(message);
-        errorWarning.setType(type);
-        errorWarning.setFieldName(fieldName);
-        errorWarning.setIsMappingError(isMappingError);
-
-        return errorWarning;
     }
 
     public HomeStateForBDDto validateHomeStateForBatchDefault(HomeStateForBDDto homeState) throws Exception {
