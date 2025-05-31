@@ -238,4 +238,6 @@ public class ApplicationConstants {
 	public static final String UPLOAD_TO_FMS = "uploadToFMS";
 	public static final String FILE_TYPE_EXCEL_BATCH= "EXCEL_BATCH";
 	public static final String FILE_TYPE_EXCEL_TIMECARD = "EXCEL_TIMECARD";
+
+	public static final String IMPORT_EXCEPTION_REPORT_EMAIL = "IMPORT_EXCEPTION_REPORT_EMAIL";
 }
