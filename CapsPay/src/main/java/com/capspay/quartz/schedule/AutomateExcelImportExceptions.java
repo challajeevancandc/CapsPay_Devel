@@ -7,6 +7,7 @@ import com.capspay.dao.reports.ReportGroupDetailDao;
 import com.capspay.dto.gtn.FileAttachmentDto;
 import com.capspay.dto.reports.ReportParamSubmitReport;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -31,9 +32,12 @@ import java.time.LocalDate;
 public class AutomateExcelImportExceptions {
 
     private static final Logger logger = LoggerFactory.getLogger(AutomateExcelImportExceptions.class);
-
+    private final Environment environment;
     @Autowired
-    private Environment environment;
+    public AutomateExcelImportExceptions(Environment environment) {
+        this.environment = environment;
+    }
+
     @Autowired
     private EorDao eorDao;
     @Autowired
@@ -47,9 +51,10 @@ public class AutomateExcelImportExceptions {
     @Autowired
     ReportGroupDetailDao reportGroupDetailDao;
 
+
     String scheduleJob = "Excel_Import_Exception_Report";
 
-    public void generateExcelImportExceptions() throws IOException {
+    public void generateExcelImportExceptions() throws Exception {
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         try {
             commonDao.saveAPILog(methodName, scheduleJob, "Generate Excel Import Exceptions Report process STARTED - " + 1, "");
@@ -69,7 +74,6 @@ public class AutomateExcelImportExceptions {
                 fromDate = toDate.minusDays(3); // If today is Monday, go back to Friday
             }
 
-            String reportCode = "TJ_Import_Excel_Mapping_Exception";
             ReportParamSubmitReport reportParams = new ReportParamSubmitReport();
 
             reportParams = prepareExcelExceptionParams(reportParams, fromDate.format(dateFormatter), toDate.format(dateFormatter));
@@ -89,7 +93,7 @@ public class AutomateExcelImportExceptions {
                 FileAttachmentDto fileAttachDto = new FileAttachmentDto();
                 fileAttachDto.setFileName(fileName);
                 fileAttachDto.setFile(new File(folderPath+ File.separator +fileName));
-                List<FileAttachmentDto> fileAttachList = new ArrayList<FileAttachmentDto>();
+                List<FileAttachmentDto> fileAttachList = new ArrayList<>();
                 fileAttachList.add(fileAttachDto);
 
                 ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
@@ -103,18 +107,16 @@ public class AutomateExcelImportExceptions {
                 String body = "Please find the attached report for the import exceptions.";
                 msg.append("Please find the attached report for the Excel Import exceptions in the " + environmentName).append("environment from ").append(fromDate).append(" to ").append(toDate).append(".\n\n");
                 msg.append("\nThanks\nCapsPay Team");
-                emailService.sendEmailWithAttachments(environment.getProperty("CAPSPAY_DEV_EMAIL"),environment.getProperty("CAPSPAY_DEV_EMAIL"), subject, body, fileAttachList);
+                emailService.sendEmailWithAttachments(environment.getProperty(ApplicationConstants.IMPORT_EXCEPTION_REPORT_EMAIL),environment.getProperty(ApplicationConstants.IMPORT_EXCEPTION_REPORT_EMAIL), subject, body, fileAttachList);
                 commonDao.saveAPILog(methodName, "Sending Email", "Excel_Import_Exception_Report Job Email sent successfully ", "");
             }
-            //List<Object> reportData =  submitReportService.getExcelImportExceptionsRpt(fromDate, toDate, reportName, ApplicationConstants.VAR_EXPORT_DIR, "Excel_Import_Exception_Report",
-            //commonDao.saveAPILog(methodName, scheduleJob, "Excel_Import_Exception_Report Job Stored Procedure executed ", "");
-            // Generate Excel file
-            //ExcelGenerator.generateExcel(reportData, excelFilePath);
-            //commonDao.saveAPILog(methodName, "Generate Excel", "Excel_Import_Exception_Report Job Excel file generated successfully ", "");
+
         } catch (Exception e) {
             commonDao.saveAPILog(methodName, "Exception", "Exception message : " +e.getStackTrace() , "");
             sendMail("Excel Import Exceptions Report Job has been failed for below reason :"+ e.getMessage(), "Excel Import Exceptions Report Generation Process Failed");
-            throw new RuntimeException(e);
+            logger.error("Exception in Class : Excel Import Exceptions Report Generation Process Failed");
+            throw new Exception("Excel Import Exceptions Report Generation Process Failed");
+
         }
 
     }
@@ -126,7 +128,7 @@ public class AutomateExcelImportExceptions {
         if (!"PROD".equals(serverEnvironment)) {
             environmentName = serverEnvironment;
         }
-        emailService.sendEmail(environment.getProperty("CAPSPAY_DEV_EMAIL"), null, subject +" - "+environmentName, msg);
+        emailService.sendEmail(environment.getProperty(ApplicationConstants.IMPORT_EXCEPTION_REPORT_EMAIL), null, subject +" - "+environmentName, msg);
 
     }
 
