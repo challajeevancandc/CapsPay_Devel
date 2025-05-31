@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="import_excel_mapping_exception_report" pageWidth="2100" pageHeight="842" columnWidth="2060" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="fff30fa7-80b8-46b6-8fa5-5141c1e91ec7">
+	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.x" value="2663"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="pCreatedDate_from" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pCreatedDate_to" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[exec [CapsPay].[rp_excel_import_exception_report]
+$P{pCreatedDate_from},
+$P{pCreatedDate_to}]]>
+	</queryString>
+	<field name="eor" class="java.lang.String"/>
+	<field name="parent_client_number" class="java.lang.String"/>
+	<field name="parent_client_name" class="java.lang.String"/>
+	<field name="client_number" class="java.lang.String"/>
+	<field name="client_name" class="java.lang.String"/>
+	<field name="project_name" class="java.lang.String"/>
+	<field name="batch_number" class="java.lang.Long"/>
+	<field name="timecardid" class="java.lang.Long"/>
+	<field name="employee_name" class="java.lang.String"/>
+	<field name="err_message" class="java.lang.String"/>
+	<field name="work_start_date" class="java.util.Date"/>
+	<field name="work_end_date" class="java.util.Date"/>
+	<field name="batch_created_by" class="java.lang.String"/>
+	<field name="file_import_date" class="java.util.Date"/>
+	<field name="excel_file_name" class="java.lang.String"/>
+	<field name="worksheet_name" class="java.lang.String"/>
+	<field name="packageid" class="java.lang.String"/>
+	<field name="external_referenceid" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="20" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="3557ae52-4210-401e-8d96-d4e779379877" x="100" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8" isBold="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[Parent Client Number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="6a5c1118-0962-4378-8e60-7bd04a4b99c8" x="200" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8" isBold="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[Parent Client Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="917fd24f-802e-40a7-84ad-a1bafdd02870" x="300" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8" isBold="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[Client Number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="622a835a-c091-4ceb-923c-0d02b41c5a58" x="400" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[Client Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="bff5ae5d-1b88-42f5-8cc9-1f8474215a52" x="800" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[Employee Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="41017439-16f7-4148-bbb4-5947cea0793a" x="700" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[Timecard Id]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ac404103-891d-433b-87cc-71c58f521835" x="600" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[Batch #]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="74f48b9a-c2fe-454b-ae96-4386bd7f37f5" x="500" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[Project Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="bb2910be-0667-424a-80b0-055d16db54ee" x="900" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[Work Start Date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="5489a0c6-a4f2-4847-86d2-73758e65aee7" x="1000" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[Work End Date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="7bc8054e-f611-4e73-a8d6-d8c8e6f596ee" x="1100" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[Batch Created by]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="9f40b40b-5fe3-4f17-bb1d-4edb32b99f88" x="1200" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[File Import Date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="7283bc11-d255-43e9-b88b-f81ba25c2b68" x="1400" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[WorkSheet Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="9c2ff7a1-27d4-4c95-b99c-764992691d69" x="1300" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[File Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="72a13d4c-7451-4a63-93e0-a733e6cc59ae" x="1500" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[Package ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c1299620-9365-4d8c-a39a-f9e7462f03c2" x="1600" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[External Reference ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="293f7d54-d349-4968-abe9-f8b512d15600" x="1700" y="0" width="360" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[Error Message]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c5f3c5d3-0b19-4ed4-8080-a16287b051f1" x="0" y="0" width="100" height="20" backcolor="#FFFF99"/>
+				<textElement>
+					<font fontName="Arial" size="8" isBold="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[EOR]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="16" splitType="Stretch">
+			<textField>
+				<reportElement uuid="e1d0434e-5a46-416c-be45-0c9652369f20" x="0" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{eor}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="e5af3d30-df72-4851-bcbc-9c07e1578c22" x="100" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{parent_client_number}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b8e74837-9cab-4b8c-8669-4347058cd0c5" x="200" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{parent_client_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="4fd083dc-a6f0-475d-ad23-e11af2eda997" x="300" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{client_number}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b19b6b40-60be-4077-a1a7-9b2edd3fd2af" x="400" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{client_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="e8c22a44-c2fc-4517-9456-4a46e946b479" x="500" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{project_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="d781e09a-8faa-4f84-9cfb-e9e5cb6f047e" x="600" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{batch_number}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="e8ba9f98-1f6c-4cd1-8bea-13ac15ba85a3" x="700" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{timecardid}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6aca775f-72d7-44bd-8a86-4baf136c2b24" x="800" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{employee_name}]]></textFieldExpression>
+			</textField>
+			<textField pattern="MM/dd/yyyy">
+				<reportElement uuid="66b566f3-7cef-4016-8cac-e70c840afc5a" x="900" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{work_start_date}]]></textFieldExpression>
+			</textField>
+			<textField pattern="MM/dd/yyyy">
+				<reportElement uuid="a53398af-43a2-4671-b89b-f5f9ea9ab671" x="1000" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{work_end_date}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="7bb121e2-f664-4e64-936a-1f14465dec3d" x="1100" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{batch_created_by}]]></textFieldExpression>
+			</textField>
+			<textField pattern="MM/dd/yyyy">
+				<reportElement uuid="ab9feae2-f44a-4a98-9eb6-24ee16bc3b17" x="1200" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{file_import_date}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="e7adaf7b-542f-4937-9ef0-6da02f517554" x="1300" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{excel_file_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="38be183a-1773-49aa-9fdf-02bb6680b00e" x="1400" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{worksheet_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="abbfadea-4db2-47f9-af5d-09a338c5317b" x="1500" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{packageid}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="342f4d62-edff-471c-b82a-9151907d0653" x="1602" y="0" width="100" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{field}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="763e0190-07f7-4b6c-9467-341ba35079b7" x="1702" y="0" width="358" height="16"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{err_message}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="45" splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="54" splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band height="42" splitType="Stretch"/>
+	</summary>
+</jasperReport>
