@@ -203,6 +203,7 @@ public class HourTimecardDto implements Serializable {
 	private String importFileReference;
 	private List<NoteDto> notesData;
 	private List<ImportTimecardMessageDto> importTimecardMessageList;
+	private Integer trackingKeySetId;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1463,5 +1464,13 @@ public class HourTimecardDto implements Serializable {
 
 	public void setImportTimecardMessageList(List<ImportTimecardMessageDto> importTimecardMessageList) {
 		this.importTimecardMessageList = importTimecardMessageList;
+	}
+
+	public Integer getTrackingKeySetId() {
+		return trackingKeySetId;
+	}
+
+	public void setTrackingKeySetId(Integer trackingKeySetId) {
+		this.trackingKeySetId = trackingKeySetId;
 	}
 }
