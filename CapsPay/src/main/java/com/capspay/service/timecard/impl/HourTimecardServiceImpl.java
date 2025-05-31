@@ -1316,19 +1316,30 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					Long importErrorId = currentDto.getImportErrorId();
 					String severity = currentDto.getSeverity();
 					Integer isImportError = currentDto.getIsImportError();
-					if (msgJsonArray != null && !msgJsonArray.trim().isEmpty()) {
-						List<ImportTimecardMessageDto> individualMessages = mapper.readValue(
-								msgJsonArray, new TypeReference<List<ImportTimecardMessageDto>>() {}
-						);
-						for (ImportTimecardMessageDto msg : individualMessages) {
-							msg.setIsResolved(isResolved);
-							msg.setSourceId(sourceId);
-							msg.setImportErrorId(importErrorId);
-							msg.setSeverity(severity);
-							msg.setIsImportError(isImportError);
-							messageDtoList.add(msg);
-						}
-					}
+                    if (msgJsonArray != null && !msgJsonArray.trim().isEmpty()) {
+                        if (isImportError != null && isImportError == 1) {
+                            List<ImportTimecardMessageDto> individualMessages = mapper.readValue(
+                                    msgJsonArray, new TypeReference<List<ImportTimecardMessageDto>>() {}
+                            );
+                            for (ImportTimecardMessageDto msg : individualMessages) {
+                                msg.setIsResolved(isResolved);
+                                msg.setSourceId(sourceId);
+                                msg.setImportErrorId(importErrorId);
+                                msg.setSeverity(severity);
+                                msg.setIsImportError(isImportError);
+                                messageDtoList.add(msg);
+                            }
+                        } else if (isImportError != null && isImportError == 0) {
+                            ImportTimecardMessageDto timecardMessagesDto = new ImportTimecardMessageDto();
+                            timecardMessagesDto.setMessage(msgJsonArray);
+                            timecardMessagesDto.setIsResolved(isResolved);
+                            timecardMessagesDto.setSourceId(sourceId);
+                            timecardMessagesDto.setImportErrorId(importErrorId);
+                            timecardMessagesDto.setSeverity(severity);
+                            timecardMessagesDto.setIsImportError(isImportError);
+                            messageDtoList.add(timecardMessagesDto);
+                        }
+                    }
 				}
 				timecardHeaderDto.setImportTimecardMessageList(messageDtoList.isEmpty() ? null : messageDtoList);
 			}
