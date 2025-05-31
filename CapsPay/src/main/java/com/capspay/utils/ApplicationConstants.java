@@ -240,4 +240,6 @@ public class ApplicationConstants {
 	public static final String FILE_TYPE_EXCEL_TIMECARD = "EXCEL_TIMECARD";
 
 	public static final String IMPORT_EXCEPTION_REPORT_EMAIL = "IMPORT_EXCEPTION_REPORT_EMAIL";
+
+	public static final String FILE_TYPE_EXCEL_IMPORTS= "EXCEL_IMPORTS";
 }
