@@ -1,0 +1,164 @@
+package com.capspay.quartz.schedule;
+
+import com.capspay.controller.reports.SubmitReportController;
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.eor.EorDao;
+import com.capspay.dao.reports.ReportGroupDetailDao;
+import com.capspay.dto.gtn.FileAttachmentDto;
+import com.capspay.dto.reports.ReportParamSubmitReport;
+import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.EmailService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Component;
+
+import java.io.File;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.time.DayOfWeek;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.List;
+import java.util.Map;
+import java.util.ResourceBundle;
+import java.time.LocalDate;
+
+@Component("automateExcelImportExceptions")
+public class AutomateExcelImportExceptions {
+
+    private static final Logger logger = LoggerFactory.getLogger(AutomateExcelImportExceptions.class);
+
+    @Autowired
+    private Environment environment;
+    @Autowired
+    private EorDao eorDao;
+    @Autowired
+    private CommonDao commonDao;
+    @Autowired
+    SubmitReportController submitReportController;
+    @Autowired
+    SubmitReportService submitReportService;
+    @Autowired
+    private EmailService emailService;
+    @Autowired
+    ReportGroupDetailDao reportGroupDetailDao;
+
+    String scheduleJob = "Excel_Import_Exception_Report";
+
+    public void generateExcelImportExceptions() throws IOException {
+        String methodName = new Throwable().getStackTrace()[0].getMethodName();
+        try {
+            commonDao.saveAPILog(methodName, scheduleJob, "Generate Excel Import Exceptions Report process STARTED - " + 1, "");
+            int isCheckIntervalEnabled = 1;
+            String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
+            isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval, scheduleJob);
+            if (isCheckIntervalEnabled == 0) {
+                commonDao.saveAPILog(methodName, scheduleJob, "Job not triggered for the interval  - " + 1, "");
+                return;
+            }
+
+            //Calling Excel Import Exceptions Report
+            LocalDate toDate = LocalDate.now();
+            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyyMMdd HHmmss");
+            LocalDate fromDate = toDate.minusDays(1);
+            if(toDate.getDayOfWeek() == DayOfWeek.MONDAY) {
+                fromDate = toDate.minusDays(3); // If today is Monday, go back to Friday
+            }
+
+            String reportCode = "TJ_Import_Excel_Mapping_Exception";
+            ReportParamSubmitReport reportParams = new ReportParamSubmitReport();
+
+            reportParams = prepareExcelExceptionParams(reportParams, fromDate.format(dateFormatter), toDate.format(dateFormatter));
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            commonDao.saveAPILog(methodName, scheduleJob, "Submit report found for Excel Import Exceptions ", "");
+            String jsonString = objectMapper.writeValueAsString(reportParams);
+            Map<String, String> reportDetaisl = submitReportController.submitReport(jsonString);
+            boolean hasErrorKey = reportDetaisl.keySet().stream().anyMatch(key -> key.toLowerCase().contains("error"));
+            if (hasErrorKey) {
+                commonDao.saveAPILog(methodName, scheduleJob, "Excel Import Exceptions schedule report has an issue with the error " + reportDetaisl.get("ERROR"), "");
+            } else {
+                String folderPath = environment.getProperty("FILESERVER_OUTPATH");
+                String fileName =reportDetaisl.get("fileName") + ".xlsx";
+                commonDao.saveAPILog(methodName, scheduleJob, "Excel Import Exceptions schedule report successfully executed File Name is :  - " + fileName, "");
+
+                FileAttachmentDto fileAttachDto = new FileAttachmentDto();
+                fileAttachDto.setFileName(fileName);
+                fileAttachDto.setFile(new File(folderPath+ File.separator +fileName));
+                List<FileAttachmentDto> fileAttachList = new ArrayList<FileAttachmentDto>();
+                fileAttachList.add(fileAttachDto);
+
+                ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+                String serverEnvironment = resource.getString("serverEnvironment");
+                String environmentName = "";
+                if (!"PROD".equals(serverEnvironment)) {
+                    environmentName = " in " + serverEnvironment;
+                }
+                StringBuilder msg = new StringBuilder();
+                String subject = "Excel Import Exceptions Report - " + environmentName + ", From  " + fromDate + " To " + toDate + "";
+                String body = "Please find the attached report for the import exceptions.";
+                msg.append("Please find the attached report for the Excel Import exceptions in the " + environmentName).append("environment from ").append(fromDate).append(" to ").append(toDate).append(".\n\n");
+                msg.append("\nThanks\nCapsPay Team");
+                emailService.sendEmailWithAttachments(environment.getProperty("CAPSPAY_DEV_EMAIL"),environment.getProperty("CAPSPAY_DEV_EMAIL"), subject, body, fileAttachList);
+                commonDao.saveAPILog(methodName, "Sending Email", "Excel_Import_Exception_Report Job Email sent successfully ", "");
+            }
+            //List<Object> reportData =  submitReportService.getExcelImportExceptionsRpt(fromDate, toDate, reportName, ApplicationConstants.VAR_EXPORT_DIR, "Excel_Import_Exception_Report",
+            //commonDao.saveAPILog(methodName, scheduleJob, "Excel_Import_Exception_Report Job Stored Procedure executed ", "");
+            // Generate Excel file
+            //ExcelGenerator.generateExcel(reportData, excelFilePath);
+            //commonDao.saveAPILog(methodName, "Generate Excel", "Excel_Import_Exception_Report Job Excel file generated successfully ", "");
+        } catch (Exception e) {
+            commonDao.saveAPILog(methodName, "Exception", "Exception message : " +e.getStackTrace() , "");
+            sendMail("Excel Import Exceptions Report Job has been failed for below reason :"+ e.getMessage(), "Excel Import Exceptions Report Generation Process Failed");
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    public void sendMail(String msg, String subject){
+        ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+        String serverEnvironment = resource.getString("serverEnvironment");
+        String environmentName = "";
+        if (!"PROD".equals(serverEnvironment)) {
+            environmentName = serverEnvironment;
+        }
+        emailService.sendEmail(environment.getProperty("CAPSPAY_DEV_EMAIL"), null, subject +" - "+environmentName, msg);
+
+    }
+
+    private ReportParamSubmitReport prepareExcelExceptionParams(ReportParamSubmitReport reportParams, String fromDate, String toDate) {
+        Integer reportID = reportGroupDetailDao.getReportIdByName("Import Excel Mapping Exception Report");
+        reportParams.setPOffice(null);
+        reportParams.setPClient_from(null);
+        reportParams.setPProject_from(null);
+        reportParams.setPInvoiceGroup_from(null);
+        reportParams.setPInvoiceGroup_to(null);
+        reportParams.setPInvoice_from(null);
+        reportParams.setPInvoice_to(null);
+        reportParams.setPCPJob_from(null);
+        reportParams.setPBatch_from(null);
+        reportParams.setPBatch_to(null);
+        reportParams.setPWorkState_from(null);
+        reportParams.setPResState(null);
+        reportParams.setPInvoiceDate_from(fromDate);
+        reportParams.setPInvoiceDate_to(toDate);
+        reportParams.setPWorkDate_from(null);
+        reportParams.setPWorkDate_to(null);
+        reportParams.setPAggregateBy(null);
+        reportParams.setPPrintParams("true");
+        reportParams.setPRptFmt("xlsx");
+        reportParams.setReportId(reportID);
+        reportParams.setIsCrystal(0);
+        reportParams.setPdfOnly(0);
+        reportParams.setUserViewable(1);
+        reportParams.setPUserId(54592);
+        reportParams.setPeor(1);
+        reportParams.setReportSubmitType("ScheduleJob");
+        return reportParams;
+    }
+
+}
