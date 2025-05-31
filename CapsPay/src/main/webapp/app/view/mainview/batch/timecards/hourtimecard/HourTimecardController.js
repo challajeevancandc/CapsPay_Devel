@@ -1596,21 +1596,27 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
 		if (hourcardGrossStore.getCount() > 1) {
-				for (var i = 0; i < hourcardGrossStore.getCount(); i++ ) {
-					for(var j = i+1; j  < hourcardGrossStore.getCount(); j++ ){
-						if(!hourcardGrossStore.getAt(i).get('payTypeCode').startsWith('FR') && !hourcardGrossStore.getAt(j).get('payTypeCode').startsWith('FR') && (hourcardGrossStore.getAt(i).get('contractId') != hourcardGrossStore.data.getAt(j).get('contractId'))){
-							Ext.Msg.show({
-				            title : 'Error',
-				            msg : 'There is more than one contract within this hourcard. Please key only one contract per hourcard.',
-				            icon : Ext.Msg.INFO,
-				            buttons : Ext.Msg.OK
-			                });
-			                return;
+			for (var i = 0; i < hourcardGrossStore.getCount(); i++) {
+				for (var j = i + 1; j < hourcardGrossStore.getCount(); j++) {
+					if (!hourcardGrossStore.getAt(i).get('payTypeCode').startsWith('FR') && !hourcardGrossStore.getAt(j).get('payTypeCode').startsWith('FR') && (hourcardGrossStore.getAt(i).get('contractId') != hourcardGrossStore.data.getAt(j).get('contractId'))) {
+						if (!hourcardGrossStore.getAt(i).get('timecardHeaderId') || !hourcardGrossStore.getAt(j).get('timecardHeaderId')) {
+						  //convert msg to list
+							var msg = [];
+							var obj ={"type": "E","message": "There is more than one contract within this hourcard. Please key only one contract per hourcard.","isResolved":false,"selected":1,"disabled":false,"sourceId":null,"importErrorId":null,"isImportError":1, "severity": "E"};
+							msg.push(obj);
+							var messageGrid = me.lookupReference('messagesListGrid').getStore();
+							if (messageGrid) {
+								messageGrid.loadData(msg);
+								me.onMessagesLoad(messageGrid, messageGrid.getRange());
+								return;
+							}
+
 						}
 					}
-									
 				}
+
 			}
+		}
 		if (me.isOverride) {
 			var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
 			me.modifiedRecords = [];
@@ -1847,6 +1853,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			jsonData : formValues,
 			success : function(response) {
 				try {
+					if(response.responseText.headerErrors!=null){
+						//reload message grid list store
+						var messageGrid = me.lookupReference('messagesListGrid');
+						if (messageGrid) {
+							var messageStore = messageGrid.getStore();
+							messageStore.loadData(response.responseText.headerErrors);
+						}
+						Helper.setComputeFlag(false);
+						// Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+					}
+
 					// set compute flag to auto refresh timecard screen
 					Helper.setComputeFlag(true);
 					// reseting the modified records on save
