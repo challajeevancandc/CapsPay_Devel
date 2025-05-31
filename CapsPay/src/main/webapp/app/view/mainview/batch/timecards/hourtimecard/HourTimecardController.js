@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				'CapsPay.model.timecard.HourTimecard', 'CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow',
 				'CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow' ,'CapsPay.view.timecard.fringe.FringeErrorWindow',
 				'CapsPay.model.eor.Agent', 'Ext.data.Store','CapsPay.view.mainview.batch.timecards.MessagesListStore',
-				'CapsPay.view.common.NotesChatPanel','CapsPay.store.NotesStore'],
+				'CapsPay.view.common.noteschatpanel.NotesChatPanel','CapsPay.store.NotesStore'],
 	hourcardHeaderDetail : null,
 	modifiedRecords : [],
 	isEnableFringes : true,
@@ -31,7 +31,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	isForeignLocation : null,
 	modifiedHourscardTk : [],
 	copyEntrieRecords : [],
-
+	control: {
+		'noteschatpanel button[reference=sendButton]': {
+			click: 'onNotesSendButtonClick'
+		}
+	},
 	renderColor : function() {
 		var me = this;
 		var record = me.lookupReference('hourcardGrid').getStore();
@@ -296,6 +300,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						gridStore.loadData([]);
 					}
 					var chatPanel = me.lookupReference('chatPanel');
+                    if (hourcardDetail.timecardHeaderId) {
+                        chatPanel.setParentKey(hourcardDetail.timecardHeaderId);
+                    }
 					var notesPanelStore = me.lookupReference('chatPanel').lookupReference('chatView').getStore();
 					//var notesPanelStore1 = me.lookupReference('chatPanel').down('dataview[reference=chatView]').getStore();
 					if (Ext.isArray(hourcardDetail.notesData)) {
@@ -1748,34 +1755,32 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			store.each(function (record) {
 				var selected = record.get('selected');
 				var isResolved = record.get('isResolved');
-				var type = record.get('type');
+				var severity = record.get('severity');
 				var isImportError = record.get('isImportError');
 
 				// Business Rule: if selected, unresolved, and error => resolve it
 				if (isImportError === 1) {
-					if (type === 'E' && isResolved === 0) {
+					if (severity === 'E' && isResolved === 0) {
 						isResolved = 1;
 						messages.push({
-							type: type,
 							message: record.get('message'),
 							isResolved: isResolved,
 							sourceId: record.get('sourceId'),
 							importErrorId: record.get('importErrorId'),
 							isImportError: record.get('isImportError'),
-							severity: record.get('severity'),
+							severity: severity,
 							updateUser: Helper.getLoginUserId()
 						});
 					}
-					if (selected && type === 'W' && isResolved === 0) {
+					if (selected && severity === 'W' && isResolved === 0) {
 						isResolved = 1;
 						messages.push({
-							type: type,
 							message: record.get('message'),
 							isResolved: isResolved,
 							sourceId: record.get('sourceId'),
 							importErrorId: record.get('importErrorId'),
 							isImportError: record.get('isImportError'),
-							severity: record.get('severity'),
+							severity: severity,
 							updateUser: Helper.getLoginUserId()
 						});
 					}
@@ -3875,11 +3880,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var warningMessages = [];
 
 		store.each(function (record) {
-			if (record.get('type') === 'W' && record.get('isResolved') === 0 && record.get('isImportError') === 1) {
+			if (record.get('severity') === 'W' && record.get('isResolved') === 0 && record.get('isImportError') === 1) {
 				record.set('isResolved', 1);
 				record.set('selected', true);
 				warningMessages.push({
-					type: record.get('type'),
 					message: record.get('message'),
 					isResolved: 1,
 					sourceId: record.get('sourceId'),
@@ -3913,6 +3917,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					Ext.Msg.alert('Error', response.responseText || 'Failed to resolve warnings.');
 				}
 			});
+		}
+	},
+	onNotesSendButtonClick: function (btn) {
+		var me = this;
+		var chatPanel = btn.up('noteschatpanel');
+		var chatPanelController = chatPanel.getController();
+		var parentKey = me.timecardHeaderId != null ? me.timecardHeaderId : null;
+		if (chatPanelController && Ext.isFunction(chatPanelController.sendMessage)) {
+			chatPanelController.sendMessage(parentKey);
 		}
 	}
 });
