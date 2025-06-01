@@ -40,7 +40,7 @@ INSERT INTO [CapsPay].[Rp_Report]
            ,'import_excel_mapping_exception_report.jasper'
            ,0
            ,0
-           ,'XLS'
+           ,'XLSX'
            ,NULL)
 GO
 

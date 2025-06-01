@@ -11,170 +11,262 @@ BEGIN
 	SET @P_Created_Date_To=DATEADD(d,1,ISNULL(@P_Created_Date_To,@P_Created_Date_From))
 
   BEGIN TRY
-    DROP TABLE IF EXISTS #tmpresults;
-    CREATE TABLE #tmpresults
-(
-    eor TINYINT,
-    parent_client_number VARCHAR(15),
-    parent_client_name VARCHAR(100),
-    client_number VARCHAR(15),
-    client_name VARCHAR(100),
-    project_name VARCHAR(45),
-    batch_number BIGINT,
-    timecardid BIGINT,
-    employee_name VARCHAR(250),
-    err_message VARCHAR(MAX),
-    work_start_date DATE,
-    work_end_date DATE,
-    batch_created_by INT,
-    file_import_date DATE,
-    excel_file_name VARCHAR(250),
-    worksheet_name VARCHAR(50),
-    packageid VARCHAR(200),
-    external_referenceid VARCHAR(100)
-);
+    DROP TABLE IF EXISTS #tmpresults;   
+	CREATE TABLE #tmpresults
+        (
+            eor                  VARCHAR(45),
+            parent_client_number VARCHAR(15),
+            parent_client_name   VARCHAR(100),
+            client_number        VARCHAR(15),
+            client_name          VARCHAR(100),
+            project_name         VARCHAR(45),
+            batch_number         BIGINT,
+            timecardid           BIGINT,
+            employee_name        VARCHAR(250),
+            err_message          VARCHAR(MAX),
+            work_start_date      DATE,
+            work_end_date        DATE,
+            batch_created_by     VARCHAR(150),
+            file_import_date     DATE,
+            excel_file_name      VARCHAR(250),
+            worksheet_name       VARCHAR(50),
+            packageid            VARCHAR(200),
+            external_referenceid VARCHAR(100)
+        );
+
+    DROP TABLE IF EXISTS #tmpkeys;
+
+    SELECT
+        ie.Source_Id,
+        ie.Source_Type,
+        ie.Msg,
+        ie.File_Input_Id
+    INTO
+        #tmpkeys
+    FROM
+        CapsPay.Import_Errors ie
+    WHERE
+        ie.Created_On
+        BETWEEN @P_Created_Date_From AND @P_Created_Date_To
+        AND ie.Is_Deleted = 0
+        AND ie.Severity = 'E';
 
 
 
+    INSERT INTO #tmpresults
+        (
+            eor,
+            parent_client_number,
+            parent_client_name,
+            client_number,
+            client_name,
+            project_name,
+            batch_number,
+            timecardid,
+            employee_name,
+            err_message,
+            work_start_date,
+            work_end_date,
+            batch_created_by,
+            file_import_date,
+            excel_file_name,
+            worksheet_name,
+            packageid,
+            external_referenceid
+        )
+                SELECT
+                        eor.Corp_Name,
+                        ISNULL(pcl.Am_Customer_Num, ''),
+                        ISNULL(pcl.Client_Name, ''),
+                        cl.Am_Customer_Num,
+                        cl.Client_Name,
+                        proj.Proj_Name,
+                        pb.Batch_Id,
+                        0,
+                        '',
+                        tk.Msg,
+                        pb.Work_Start_Date,
+                        pb.Work_Start_Date,
+                        CONCAT(usr.Last_Name, '-', usr.First_Name),
+                        '',
+                        fip.Upload_File_Name,
+                        '',
+                        ISNULL(fip.Package_Tracking_Id, ''),
+                        ''
+                FROM
+                        #tmpkeys                  tk
+                    JOIN
+                        CapsPay.File_Input        fip
+                            ON fip.File_Input_Id = tk.File_Input_Id
+                               AND fip.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Pa_Batch          pb
+                            ON pb.Batch_Id = fip.Batch_Id
+                               AND pb.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Cl_Project        proj
+                            ON proj.Project_Id = pb.Project_Id
+                               AND proj.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Cl_Client         cl
+                            ON cl.Client_Id = proj.Client_Id
+                               AND cl.Is_Deleted = 0
+                  LEFT JOIN
+                        CapsPay.Cl_Client         pcl
+                            ON pcl.Client_Id = cl.Client_Parent_Id
+                               AND pcl.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Aa_Eor            eor
+                            ON eor.Eor_Id = cl.Eor_Id
+                               AND eor.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Sys_Security_User usr
+                            ON usr.Security_User_Id = pb.Created_By
+                               AND usr.Is_Deleted = 0
+                   
+                WHERE
+                        tk.Source_Type = 'BATCH'
+                UNION ALL
+                SELECT
+                        eor.Corp_Name,
+                        ISNULL(pcl.Am_Customer_Num, ''),
+                        ISNULL(pcl.Client_Name, ''),
+                        cl.Am_Customer_Num,
+                        cl.Client_Name,
+                        proj.Proj_Name,
+                        pb.Batch_Id,
+                        tch.Timecard_Header_Id,
+                        CONCAT(tch.Last_Name, '-', tch.First_Name),
+                        tk.Msg,
+                        tcg.Work_Start_Date,
+                        tcg.Work_End_Date,
+                        CONCAT(usr.Last_Name, '-', usr.First_Name),
+                        '',
+                        fip.Upload_File_Name,
+                        '',
+                        ISNULL(fip.Package_Tracking_Id, '')       AS packageid,
+                        ISNULL(tch.Tc_Automation_Tracking_Id, '') AS external_referenceid
+                FROM
+                        #tmpkeys                   tk
+                    JOIN
+                        CapsPay.File_Input         fip
+                            ON fip.File_Input_Id = tk.File_Input_Id
+                               AND fip.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Pa_Batch           pb
+                            ON pb.Batch_Id = fip.Batch_Id
+                               AND pb.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Tc_Timecard_Header tch
+                            ON tch.Batch_Id = pb.Batch_Id
+                               AND tch.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Tc_Timecard_Gross  tcg
+                            ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
+                               AND tcg.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Cl_Project         proj
+                            ON proj.Project_Id = pb.Project_Id
+                               AND proj.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Cl_Client          cl
+                            ON cl.Client_Id = proj.Client_Id
+                               AND cl.Is_Deleted = 0
+				   LEFT JOIN
+                        CapsPay.Cl_Client          pcl
+                            ON pcl.Client_Id = cl.Client_Parent_Id
+                               AND pcl.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Aa_Eor             eor
+                            ON eor.Eor_Id = cl.Eor_Id
+                               AND eor.Is_Deleted = 0
+                          
+                     JOIN
+                        CapsPay.Sys_Security_User  usr
+                            ON usr.Updated_By = pb.Updated_By
+                               AND usr.Is_Deleted = 0
+                WHERE
+                        tk.Source_Type = 'TIMECARD_HEADER'
+                UNION ALL
+                SELECT
+                        eor.Corp_Name,
+                        ISNULL(pcl.Am_Customer_Num, ''),
+                        ISNULL(pcl.Client_Name, ''),
+                        cl.Am_Customer_Num,
+                        cl.Client_Name,
+                        proj.Proj_Name,
+                        pb.Batch_Id,
+                        tch.Timecard_Header_Id,
+                        CONCAT(tch.Last_Name, '-', tch.First_Name),
+                        tk.Msg,
+                        tcg.Work_Start_Date,
+                        tcg.Work_End_Date,
+                        CONCAT(usr.Last_Name, '-', usr.First_Name),
+                        '',
+                        fip.Upload_File_Name,
+                        '',
+                        ISNULL(fip.Package_Tracking_Id, '')       AS packageid,
+                        ISNULL(tch.Tc_Automation_Tracking_Id, '') AS external_referenceid
+                FROM
+                        #tmpkeys                   tk
+                    JOIN
+                        CapsPay.File_Input         fip
+                            ON fip.File_Input_Id = tk.File_Input_Id
+                               AND fip.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Pa_Batch           pb
+                            ON pb.Batch_Id = fip.Batch_Id
+                               AND pb.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Tc_Timecard_Header tch
+                            ON tch.Batch_Id = pb.Batch_Id
+                               AND tch.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Tc_Timecard_Day    tcd
+                            ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+                               AND tcd.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Tc_Timecard_Gross  tcg
+                            ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+                               AND tcg.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Cl_Project         proj
+                            ON proj.Project_Id = pb.Project_Id
+                               AND proj.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Cl_Client          cl
+                            ON cl.Client_Id = proj.Client_Id
+                               AND cl.Is_Deleted = 0
+				    LEFT JOIN
+                        CapsPay.Cl_Client          pcl
+                            ON pcl.Client_Id = cl.Client_Parent_Id
+                               AND pcl.Is_Deleted = 0
+                    JOIN
+                        CapsPay.Aa_Eor             eor
+                            ON eor.Eor_Id = cl.Eor_Id
+                               AND eor.Is_Deleted = 0
+                   
+                     JOIN
+                        CapsPay.Sys_Security_User  usr
+                            ON usr.Updated_By = pb.Updated_By
+                               AND usr.Is_Deleted = 0
+                WHERE
+                        tk.Source_Type = 'TIMECARD_DAY';
 
-DROP TABLE IF EXISTS #tmpkeys
-
-SELECT ie.Source_Id,ie.Source_Type,ie.msg,ie.File_Input_Id
-INTO #tmpkeys
-FROM CapsPay.Import_Errors ie
-WHERE ie.Created_On BETWEEN @P_Created_Date_From AND @P_Created_Date_To
-AND  ie.Is_Deleted=0
-AND ie.Severity='E'
-
-INSERT INTO #tmpresults
-(
-    eor,
-    parent_client_number,
-    parent_client_name,
-    client_number,
-    client_name,
-    project_name,
-    batch_number,
-    timecardid,
-    employee_name,
-    err_message,
-    work_start_date,
-    work_end_date,
-    batch_created_by,
-    file_import_date,
-    excel_file_name,
-    worksheet_name,
-    packageid,
-    external_referenceid
-)
-
-SELECT 
-
-       cl.Eor_Id,
-       ISNULL(pcl.Am_Customer_Num,'') AS parent_client_number,
-       ISNULL(pcl.Client_Name,'') AS parent_client_name,
-       cl.Am_Customer_Num,
-       cl.Client_Name,
-       proj.Proj_Name,
-       pb.Batch_Id,
-       '' AS timecardid,
-	   '' AS employee_name,
-       tk.Msg,
-       '' AS Work_Start_Date,
-       '' AS Work_End_Date,
-       pb.Created_By,
-       '',
-       fip.Upload_File_Name,
-       '',
-       ISNULL(pin.Package_Tracking_Id,'')AS packageid,
-       '' AS  external_referenceid
-FROM
-#tmpkeys tk
-
-JOIN capspay.File_Input fip ON fip.File_Input_Id=tk.File_Input_Id AND fip.Is_Deleted=0
-JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = fip.Batch_Id AND pb.Is_Deleted = 0
-JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
-JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
-JOIN CapsPay.Payroll_Input pin ON pin.Payroll_Input_Id = pb.Payroll_Input_Id AND pin.Is_Deleted=0
-LEFT JOIN CapsPay.Cl_Client pcl ON pcl.Client_Id = cl.Client_Parent_Id AND pcl.Is_Deleted = 0
-WHERE tk.Source_Type='BATCH'
+    SELECT
+        *
+    FROM
+        #tmpresults
+    ORDER BY
+        err_message,
+        client_number,
+        project_name,
+        batch_number,
+        employee_name;
 
 
-UNION ALL
 
-
-SELECT 
-
-       cl.Eor_Id,
-       ISNULL(pcl.Am_Customer_Num,'') AS parent_client_number,
-       ISNULL(pcl.Client_Name,'') AS parent_client_name,
-       cl.Am_Customer_Num,
-       cl.Client_Name,
-       proj.Proj_Name,
-       pb.Batch_Id,
-       tch.timecard_header_id AS timecardid,
-	   CONCAT(tch.Last_Name,'-',tch.First_Name) AS employee_name,
-       tk.Msg,
-       tcg.Work_Start_Date,
-       tcg.Work_End_Date,
-       pb.Created_By,
-       '',
-       fip.Upload_File_Name,
-       '',
-       ISNULL(pin.Package_Tracking_Id,'')AS packageid,
-       ISNULL(tch.Tc_Automation_Tracking_Id,'') AS  external_referenceid
-FROM
-#tmpkeys tk
-
-JOIN capspay.File_Input fip ON fip.File_Input_Id=tk.File_Input_Id AND fip.Is_Deleted=0
-JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = fip.Batch_Id AND pb.Is_Deleted = 0
-JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id AND tch.is_deleted=0
-JOIN CapsPay.Tc_Timecard_Gross tcg ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tcg.is_deleted=0
-JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
-JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
-JOIN CapsPay.Payroll_Input pin ON pin.Payroll_Input_Id = pb.Payroll_Input_Id AND pin.Is_Deleted=0
-LEFT JOIN CapsPay.Cl_Client pcl ON pcl.Client_Id = cl.Client_Parent_Id AND pcl.Is_Deleted = 0
-WHERE tk.Source_Type='TIMECARD_HEADER'
-
-UNION ALL
-SELECT 
-
-       cl.Eor_Id,
-       ISNULL(pcl.Am_Customer_Num,'') AS parent_client_number,
-       ISNULL(pcl.Client_Name,'') AS parent_client_name,
-       cl.Am_Customer_Num,
-       cl.Client_Name,
-       proj.Proj_Name,
-       pb.Batch_Id,
-       tch.timecard_header_id AS timecardid,
-	   CONCAT(tch.Last_Name,'-',tch.First_Name) AS employee_name,
-       tk.Msg,
-       tcg.Work_Start_Date,
-       tcg.Work_End_Date,
-       pb.Created_By,
-       '',
-       fip.Upload_File_Name,
-       '',
-       ISNULL(pin.Package_Tracking_Id,'')AS packageid,
-       ISNULL(tch.Tc_Automation_Tracking_Id,'') AS  external_referenceid
-FROM
-#tmpkeys tk
-
-JOIN capspay.File_Input fip ON fip.File_Input_Id=tk.File_Input_Id AND fip.Is_Deleted=0
-JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = fip.Batch_Id AND pb.Is_Deleted = 0
-JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id AND tch.is_deleted=0
-JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id AND tcd.is_deleted=0
-JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id AND tcg.is_deleted=0
-JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
-JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
-JOIN CapsPay.Payroll_Input pin ON pin.Payroll_Input_Id = pb.Payroll_Input_Id AND pin.Is_Deleted=0
-LEFT JOIN CapsPay.Cl_Client pcl ON pcl.Client_Id = cl.Client_Parent_Id AND pcl.Is_Deleted = 0
-WHERE tk.Source_Type='TIMECARD_DAY'
-
-SELECT *
-FROM #tmpresults;
-
- END TRY
+END TRY
 
       BEGIN CATCH
            DECLARE @ErrorMessage NVARCHAR(4000);
@@ -194,10 +286,6 @@ FROM #tmpresults;
 
 END;
 GO
-
-
-
-
 
 
 
