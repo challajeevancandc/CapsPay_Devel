@@ -561,7 +561,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 			params.searchBy = ssn;
 			me.getEorEmployeeList(params);
 
-		} else if (searchType == "AlternateEmployeeID") {
+		} else if (searchType == "ETCEmployeeID") {
 			var alternateEmployeeID = me.lookupReference('txtEmployee').getValue();
 			params.searchBy = alternateEmployeeID;
 			me.getEorEmployeeList(params);
