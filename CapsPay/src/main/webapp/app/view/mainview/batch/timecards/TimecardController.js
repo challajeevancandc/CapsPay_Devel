@@ -4564,7 +4564,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 	showBatchErrors: function(){
 		var batchErrs='';
 		if (!Ext.isEmpty(Helper._currentBatchData.batchErrors)) {
-			batchErrs = '</br>' + '<span style="' + style + '" class="bw-grid-adjustment-cp">Batch Errors: </span>&nbsp;' + Helper._currentBatchData.batchErrors;
+			batchErrs = '</br>' + '<span class="bw-grid-adjustment-cp">Batch Errors: </span>&nbsp;' + Helper._currentBatchData.batchErrors;
 		}
 	return batchErrs;
 	}
