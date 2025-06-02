@@ -197,4 +197,8 @@ public enum ParamsEnum {
 	public enum GetPaymentTypeList{
 		searchString, userId, source;
 	}
+
+	public enum GetArrivalMethodDetails{
+		userId, source;
+	}
 }
