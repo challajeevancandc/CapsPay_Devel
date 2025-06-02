@@ -1602,6 +1602,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						if (!hourcardGrossStore.getAt(i).get('timecardHeaderId') || !hourcardGrossStore.getAt(j).get('timecardHeaderId')) {
 						  //convert msg to list
 							me.setMessageListValues("There is more than one contract within this hourcard. Please key only one contract per hourcard.");
+							return;
 						}
 					}
 				}
@@ -1627,10 +1628,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				if (Ext.isEmpty(me.hourcardHeaderDetail.get('firstName'))) {
 					//convert msg to list
 					me.setMessageListValues("First Name cannot be blank.");
+					return;
 				}
 				if (Ext.isEmpty(me.hourcardHeaderDetail.get('lastName'))) {
 					//convert msg to list
 					me.setMessageListValues("Last Name cannot be blank.");
+					return;
 				}
 
 			}
@@ -3984,7 +3987,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (messageGrid) {
 			messageGrid.loadData(msgList);
 			me.onMessagesLoad(messageGrid, messageGrid.getRange());
-			return;
 		}
 	}
 });
