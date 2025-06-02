@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	isWhiteListedForVerification : 0,
 	batchStatusText:'',
 	sourceText: '',
-	batchErrorText: '',
+	batchErrors: '',
 	clientOutStandingValue: '',
 
 	// Function open respective timecard based upon timecard type on double click
@@ -433,7 +433,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				};
 				if (me.getStore('timecardList').getCount() > 0) {
 					batchStatusText = batchType + " Batch " + headerBatchId + " Computing";
-					me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+sourceText+' '+clientOutStandingValue+batchErrorText);
+					var srcTxt = !Ext.isEmpty(sourceText)?sourceText:'';
+					var clntOutstndVal = !Ext.isEmpty(clientOutStandingValue)?clientOutStandingValue:'';
+					var batErr = !Ext.isEmpty(batchErrors)?batchErrors:'';
+					
+					me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+srcTxt+' '+clntOutstndVal+batErr);
 					me.sendAjaxRequestForComputeBatch('timecardController/computeBatch', paramsObject);
 				} else {
 					Helper.showMessage('Error', "There are no timecards in this batch - cannot compute.", null, Ext.MessageBox.ERROR);
@@ -895,7 +899,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					Helper.showMessage(" ", "Pre-invoice run submitted - when processing is completed the batch will appear in the Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
 				}
 				batchStatusText = batchStatusText + "<span class='required-cls'>< / RUNNING</span>";
-				me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+sourceText+' '+clientOutStandingValue+batchErrorText);
+				var srcTxt = !Ext.isEmpty(sourceText)?sourceText:'';
+				var clntOutstndVal = !Ext.isEmpty(clientOutStandingValue)?clientOutStandingValue:'';
+				var batErr = !Ext.isEmpty(batchErrors)?batchErrors:'';
+				me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+srcTxt+' '+clntOutstndVal+batErr);
 				var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchId');
 				var paramsObject = {
 					batchId : batchId,
@@ -2917,7 +2924,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				batchStatus = (batchStatus.endsWith("-ING")) ? "Submitted" : batchStatus;
 				batchStatusText = timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + titleStatus + "</span><span style='color:#000000;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;";
 				clientOutStandingValue = (isHasOutstandingBalance ? "CLIENT HAS OUTSTANDING BALANCE, PLEASE CONTACT SUPERVISOR." : "") + "</b>"
-				me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+sourceText+' '+clientOutStandingValue+batchErrorText);
+				var srcTxt = !Ext.isEmpty(sourceText)?sourceText:'';
+				var clntOutstndVal = !Ext.isEmpty(clientOutStandingValue)?clientOutStandingValue:'';
+				var batErr = !Ext.isEmpty(batchErrors)?batchErrors:'';
+				me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+srcTxt+' '+clntOutstndVal+batErr);
 			}else{
 				var source = timecardDetail.timecardPayrollSource;
 				if (source == null && timecardDetail.isEtcBatch) {
@@ -2929,13 +2939,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					: '';
 				batchStatusText = timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + titleStatus + "</span><span style='color:#000000;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;";
 				clientOutStandingValue = isHasOutstandingBalance ? "CLIENT HAS OUTSTANDING BALANCE, PLEASE CONTACT SUPERVISOR." : "" + "</b>";
-				me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+sourceText+' '+clientOutStandingValue+batchErrorText);
+				var srcTxt = !Ext.isEmpty(sourceText)?sourceText:'';
+				var clntOutstndVal = !Ext.isEmpty(clientOutStandingValue)?clientOutStandingValue:'';
+				var batErr = !Ext.isEmpty(batchErrors)?batchErrors:'';
+				me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+srcTxt+' '+clntOutstndVal+batErr);
 			}
 		}
 		if(!Ext.isEmpty(Helper._currentBatchData.batchErrors) ){
-			batchErrorText = '</br>'+'<span style="' + style + '" class="bw-grid-adjustment-cp">Batch Errors: </span>&nbsp;' +
+			batchErrors = '</br>'+'<span style="' + style + '" class="bw-grid-adjustment-cp">Batch Errors: </span>&nbsp;' +
 				 Helper._currentBatchData.batchErrors;
-			me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+sourceText+' '+clientOutStandingValue+batchErrorText);
+			var srcTxt = !Ext.isEmpty(sourceText)?sourceText:'';
+			var clntOutstndVal = !Ext.isEmpty(clientOutStandingValue)?clientOutStandingValue:'';
+			var batErr = !Ext.isEmpty(batchErrors)?batchErrors:'';
+			me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+srcTxt+' '+clntOutstndVal+batErr);
 		}
 		var batchCompleteBtn = Ext.ComponentQuery.query('#tbBatchCompleteBtnItemId')[0];
 		var receivedByCapsBtn = Ext.ComponentQuery.query('#tbReceivedByCapsBtnItemId')[0];
@@ -3737,7 +3753,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			return;
 		}
 		batchStatusText = batchStatusText + "<span class='required-cls'>< / RUNNING</span>";
-		me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+sourceText+' '+clientOutStandingValue+batchErrorText);
+		var srcTxt = !Ext.isEmpty(sourceText)?sourceText:'';
+		var clntOutstndVal = !Ext.isEmpty(clientOutStandingValue)?clientOutStandingValue:'';
+		var batErr = !Ext.isEmpty(batchErrors)?batchErrors:'';
+		me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+srcTxt+' '+clntOutstndVal+batErr);
 		me.lookupReference('bottomToolbar').setDisabled(true);
 
 		Ext.Ajax.setTimeout(600000);
