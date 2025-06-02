@@ -433,7 +433,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				};
 				if (me.getStore('timecardList').getCount() > 0) {
 					batchStatusText = batchType + " Batch " + headerBatchId + " Computing";
-					me.lookupReference('batchStatusInfo').setText(batchStatusText);
+					me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+sourceText+' '+clientOutStandingValue+batchErrorText);
 					me.sendAjaxRequestForComputeBatch('timecardController/computeBatch', paramsObject);
 				} else {
 					Helper.showMessage('Error', "There are no timecards in this batch - cannot compute.", null, Ext.MessageBox.ERROR);
@@ -895,7 +895,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					Helper.showMessage(" ", "Pre-invoice run submitted - when processing is completed the batch will appear in the Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
 				}
 				batchStatusText = batchStatusText + "<span class='required-cls'>< / RUNNING</span>";
-				me.lookupReference('batchStatusInfo').setText(batchStatusText+sourceText+clientOutStandingValue);
+				me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+sourceText+' '+clientOutStandingValue+batchErrorText);
 				var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchId');
 				var paramsObject = {
 					batchId : batchId,
@@ -2917,7 +2917,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				batchStatus = (batchStatus.endsWith("-ING")) ? "Submitted" : batchStatus;
 				batchStatusText = timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + titleStatus + "</span><span style='color:#000000;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;";
 				clientOutStandingValue = (isHasOutstandingBalance ? "CLIENT HAS OUTSTANDING BALANCE, PLEASE CONTACT SUPERVISOR." : "") + "</b>"
-				me.lookupReference('batchStatusInfo').setText(batchStatusText+clientOutStandingValue);
+				me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+sourceText+' '+clientOutStandingValue+batchErrorText);
 			}else{
 				var source = timecardDetail.timecardPayrollSource;
 				if (source == null && timecardDetail.isEtcBatch) {
@@ -2929,13 +2929,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					: '';
 				batchStatusText = timecardDetail.batchType + " Batch " + headerBatchId + " " + me.showStatus(batchStatus) + invoiceGroup + titleStatus + "</span><span style='color:#000000;' class=\"bw-grid-adjustment-cp\">&nbsp;&nbsp;&nbsp;";
 				clientOutStandingValue = isHasOutstandingBalance ? "CLIENT HAS OUTSTANDING BALANCE, PLEASE CONTACT SUPERVISOR." : "" + "</b>";
-				me.lookupReference('batchStatusInfo').setText(batchStatusText+sourceText+clientOutStandingValue);
+				me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+sourceText+' '+clientOutStandingValue+batchErrorText);
 			}
 		}
 		if(!Ext.isEmpty(Helper._currentBatchData.batchErrors) ){
 			batchErrorText = '</br>'+'<span style="' + style + '" class="bw-grid-adjustment-cp">Batch Errors: </span>&nbsp;' +
 				 Helper._currentBatchData.batchErrors;
-			me.lookupReference('batchStatusInfo').setText(batchStatusText+batchErrorText);
+			me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+sourceText+' '+clientOutStandingValue+batchErrorText);
 		}
 		var batchCompleteBtn = Ext.ComponentQuery.query('#tbBatchCompleteBtnItemId')[0];
 		var receivedByCapsBtn = Ext.ComponentQuery.query('#tbReceivedByCapsBtnItemId')[0];
@@ -3737,7 +3737,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			return;
 		}
 		batchStatusText = batchStatusText + "<span class='required-cls'>< / RUNNING</span>";
-		me.lookupReference('batchStatusInfo').setText(batchStatusText+sourceText+clientOutStandingValue);
+		me.lookupReference('batchStatusInfo').setText(batchStatusText+' '+sourceText+' '+clientOutStandingValue+batchErrorText);
 		me.lookupReference('bottomToolbar').setDisabled(true);
 
 		Ext.Ajax.setTimeout(600000);
