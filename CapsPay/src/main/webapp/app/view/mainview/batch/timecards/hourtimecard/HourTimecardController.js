@@ -1601,16 +1601,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					if (!hourcardGrossStore.getAt(i).get('payTypeCode').startsWith('FR') && !hourcardGrossStore.getAt(j).get('payTypeCode').startsWith('FR') && (hourcardGrossStore.getAt(i).get('contractId') != hourcardGrossStore.data.getAt(j).get('contractId'))) {
 						if (!hourcardGrossStore.getAt(i).get('timecardHeaderId') || !hourcardGrossStore.getAt(j).get('timecardHeaderId')) {
 						  //convert msg to list
-							var msg = [];
-							var obj ={"type": "E","message": "There is more than one contract within this hourcard. Please key only one contract per hourcard.","isResolved":false,"selected":1,"disabled":false,"sourceId":null,"importErrorId":null,"isImportError":1, "severity": "E"};
-							msg.push(obj);
-							var messageGrid = me.lookupReference('messagesListGrid').getStore();
-							if (messageGrid) {
-								messageGrid.loadData(msg);
-								me.onMessagesLoad(messageGrid, messageGrid.getRange());
-								return;
-							}
-
+							me.setMessageListValues("There is more than one contract within this hourcard. Please key only one contract per hourcard.");
 						}
 					}
 				}
@@ -1632,13 +1623,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (me.hourcardHeaderDetail != null) {
 			me.hourcardHeaderDetail.set('firstName', me.lookupReference('firstNameField').getValue());
 			me.hourcardHeaderDetail.set('lastName', me.lookupReference('lastNameField').getValue());
-			if (Ext.isEmpty(me.hourcardHeaderDetail.get('firstName'))) {
-				Helper.showMessage('Error', "First Name cannot be blank.", null, Ext.MessageBox.ERROR);
-				return;
-			}
-			if (Ext.isEmpty(me.hourcardHeaderDetail.get('lastName'))) {
-				Helper.showMessage('Error', "Last Name cannot be blank.", null, Ext.MessageBox.ERROR);
-				return;
+			if(Ext.isEmpty(me.hourcardHeaderDetail.get('timecardHeaderId')) || me.hourcardHeaderDetail.get('timecardHeaderId') <= 0) {
+				if (Ext.isEmpty(me.hourcardHeaderDetail.get('firstName'))) {
+					//convert msg to list
+					me.setMessageListValues("First Name cannot be blank.");
+				}
+				if (Ext.isEmpty(me.hourcardHeaderDetail.get('lastName'))) {
+					//convert msg to list
+					me.setMessageListValues("Last Name cannot be blank.");
+				}
+
 			}
 		}
 		var hourTimecardDto = {};
@@ -3979,6 +3973,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var parentKey = me.timecardHeaderId != null ? me.timecardHeaderId : null;
 		if (chatPanelController && Ext.isFunction(chatPanelController.sendMessage)) {
 			chatPanelController.sendMessage(parentKey);
+		}
+	},
+	setMessageListValues: function (msg){
+		var me = this;
+		var msgList = [];
+		var errorObj ={"type": "E","message": msg,"isResolved":false,"selected":1,"disabled":false,"sourceId":null,"importErrorId":null,"isImportError":1, "severity": "E"};
+		msgList.push(errorObj);
+		var messageGrid = me.lookupReference('messagesListGrid').getStore();
+		if (messageGrid) {
+			messageGrid.loadData(msgList);
+			me.onMessagesLoad(messageGrid, messageGrid.getRange());
+			return;
 		}
 	}
 });

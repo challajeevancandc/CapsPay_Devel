@@ -2363,6 +2363,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					saveTimeCardMessage("There is more than one contract within this hourcard. Please key only one contract per hourcard.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E",hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),errorMsgList);
 				}
 			}
+			if(hourTimecardDto.getLastName()==null || hourTimecardDto.getLastName().isEmpty()){
+				saveTimeCardMessage("Last Name cannot be blank.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E",hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),errorMsgList);
+			}
+			if(hourTimecardDto.getFirstName()==null || hourTimecardDto.getFirstName().isEmpty()){
+				saveTimeCardMessage("First Name cannot be blank.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E",hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),errorMsgList);
+			}
 		}
 		return errorMsgList;
 	}
