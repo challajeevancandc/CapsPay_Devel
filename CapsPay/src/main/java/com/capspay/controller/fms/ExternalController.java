@@ -3664,11 +3664,15 @@ public class ExternalController extends ErrorHandlingController {
             timecardDetailsResponseDto.put("isSuccess", 1);
             timecardDetailsResponseDto.put("timecardDetails", details);
             String fpsWarnings = timecardService.getFpsTimecardWarningMessages(timecardHeaderId.intValue());
-            if(fpsWarnings != null && !fpsWarnings.isEmpty()){
+            if(StringUtils.isNotEmpty(fpsWarnings)){
                 timecardDetailsResponseDto.put("warnings", fpsWarnings);
             }
+            List<TimeCardMessageDto> fringeErrorList = fringeService.getTimecardMessagesList(timecardHeaderId.intValue());
+            String errors = getFringeErrorMessage(fringeErrorList);
+            if(StringUtils.isNotEmpty(errors)){
+                timecardDetailsResponseDto.put("errors",errors);
+            }
             timecardDetailsResponseDto.put("message", "Timecard Details retrieved successfully");
-
         } catch (Exception e) {
             timecardDetailsResponseDto.put("isSuccess", 0);
             timecardDetailsResponseDto.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
