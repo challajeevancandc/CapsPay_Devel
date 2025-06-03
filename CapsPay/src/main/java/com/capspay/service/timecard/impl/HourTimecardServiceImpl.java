@@ -871,9 +871,16 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									if (detailPrjEmployee.getDepartmentId() == null || detailPrjEmployee.getDepartmentId() == 0) {
 										detailPrjEmployee.setDepartmentId(null);
 									}
-									detailPrjEmployee.setContractUnionId(hourTimecardGross.getContractUnionId());
-									detailPrjEmployee.setContractUnionScheduleId(hourTimecardGross.getContractUnionScheduleId());
-									detailPrjEmployee.setSource(ApplicationConstants.HRC);
+									if (hourTimecardGross.getContractId() == null || hourTimecardGross.getContractId() == 0) {
+										detailPrjEmployee.setContractId(null);
+									}
+									if (hourTimecardGross.getContractUnionId() == null || hourTimecardGross.getContractUnionId() == 0) {
+										detailPrjEmployee.setContractUnionId(null);
+									}
+									if (hourTimecardGross.getContractUnionScheduleId() == null || hourTimecardGross.getContractUnionScheduleId() == 0) {
+										detailPrjEmployee.setContractUnionScheduleId(null);
+									}
+									detailPrjEmployee.setSource(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
 									detailPrjEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(detailPrjEmployee);
 									if (detailPrjEmployee.getProjectEmployeeId() != null) {
 										saveProjectEmployeeMap.put(projectEmployeeKey, detailPrjEmployee.getProjectEmployeeId());
