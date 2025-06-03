@@ -2354,21 +2354,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		List<ImportTimecardMessageDto> errorMsgList=new ArrayList<>();
 		if(hourTimecardDto!=null){
 			if (hourTimecardDto.getHourTimecardGrossList().size() > 1) {
-				boolean hasConflict = IntStream.range(0, hourTimecardDto.getHourTimecardGrossList().size())
-						.anyMatch(i -> IntStream.range(i + 1, hourTimecardDto.getHourTimecardGrossList().size())
-								.anyMatch(j -> {
-									HourTimecardGrossDto card1 = hourTimecardDto.getHourTimecardGrossList().get(i);
-									HourTimecardGrossDto card2 = hourTimecardDto.getHourTimecardGrossList().get(j);
-
-									boolean isCard1FR = card1.getPayTypeCode().startsWith("FR");
-									boolean isCard2FR = card2.getPayTypeCode().startsWith("FR");
-
-									return !isCard1FR && !isCard2FR &&
-											!card1.getContractId().equals(card2.getContractId());
-								})
-						);
-
-				if (hasConflict) {
+				List<Integer> contractList= hourTimecardDto.getHourTimecardGrossList().stream().filter(hourcard->!hourcard.getPayTypeCode().startsWith("FR")).map(HourTimecardGrossDto::getContractId).distinct().collect(Collectors.toList());
+				if(contractList!=null && contractList.size()>1){
 					saveTimeCardMessage("There is more than one contract within this hourcard. Please key only one contract per hourcard.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E",hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),errorMsgList);
 				}
 			}
