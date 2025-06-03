@@ -681,17 +681,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 			batchDto.setIsExternalUser(CommonUtil.nullCheck(batchDto.getIsExternalUser()));
 			batchDto.setBatchStatus("Open");
-
-			officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId() , batchDto.getEmail());
-
-			if(officeList != null && !officeList.isEmpty()) {
-				Integer userId = officeList.get(0).get("userId") != null ? Integer.parseInt(officeList.get(0).get("userId").toString()) : 0;
-				batchDto.setUpdateUser(userId);
-			}else{
-				batchDto.setIsErrored(1);
-				batchDto.setErrorMessage("No active coordinator found");
-				return batchDto;
-			}
 		}
 
 		if (batchDto.getIsExternalUser() == 1) {
@@ -711,6 +700,18 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 
 		details = detailsList.get(0);
+
+		officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId() , batchDto.getEmail());
+		if (officeList != null && !officeList.isEmpty()) {
+			if(!"CapsPayOne".equalsIgnoreCase(batchDto.getSource())){
+				Integer userId = officeList.get(0).get("userId") != null ? Integer.parseInt(officeList.get(0).get("userId").toString()) : 0;
+				batchDto.setUpdateUser(userId);
+			}
+		} else {
+			batchDto.setIsErrored(1);
+			batchDto.setErrorMessage("No active coordinator found");
+			return batchDto;
+		}
 
 		Integer isClientActive = CommonUtil.nullCheck(this.getClientActiveStatus(batchDto.getProjectId(), details.getClientId()));
 		if (isClientActive == null || isClientActive == 0) {
