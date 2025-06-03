@@ -1756,18 +1756,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		var chatPanel = me.lookupReference('chatPanel');
 		if (chatPanel) {
-			var allMessages = chatPanel.getMessages();
-			var newMessages = Ext.Array.filter(allMessages, function(msg) {
-				return msg.textId == null; // Only unsaved messages
-			});
-			// Set parentKey (timecardHeaderId) for each new note
-			if (newMessages.length > 0) {
-				Ext.Array.forEach(newMessages, function(msg) {
-					msg.parentKey = hourTimecardDto.timecardHeaderId;
+			var chatPanelController = chatPanel.getController();
+			if (chatPanelController && Ext.isFunction(chatPanelController.getMessages)) {
+				var allMessages = chatPanelController.getMessages();
+				var newMessages = Ext.Array.filter(allMessages, function(msg) {
+					return msg.textId == null; // Only unsaved messages
 				});
-				hourTimecardDto.notesData = newMessages;
+				// Set parentKey (timecardHeaderId) for each new note
+				if (newMessages.length > 0) {
+					Ext.Array.forEach(newMessages, function(msg) {
+						msg.parentKey = hourTimecardDto.timecardHeaderId;
+					});
+					hourTimecardDto.notesData = newMessages;
+				} else {
+					hourTimecardDto.notesData = [];
+				}
 			} else {
-				hourTimecardDto.notesData = [];
+			  hourTimecardDto.notesData = [];
 			}
 		}
 
