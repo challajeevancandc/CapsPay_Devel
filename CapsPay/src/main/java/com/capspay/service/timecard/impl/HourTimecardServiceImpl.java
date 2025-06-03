@@ -68,6 +68,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -227,7 +228,13 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public HourTimecardDto saveOrUpdateHourTimecard(HourTimecardDto hourTimecardDto) throws Exception {
-		
+        if(hourTimecardDto.getTimecardHeaderId()!=null) {
+			List<ImportTimecardMessageDto> errorMessagelist = validateHourTimecard(hourTimecardDto);
+			if (errorMessagelist != null && !errorMessagelist.isEmpty()) {
+				hourTimecardDto.setHeaderErrors(errorMessagelist);
+				return hourTimecardDto;
+			}
+		}
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String updatedUser =hourTimecardDto.getUpdateUser()+"";
 		Boolean firstCompute = false;
@@ -1323,7 +1330,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			} else {
 				grossList = hourTimecardDao.getHourTimecardHeaderDetail(timecardHeaderId);
 			}
-			
+
 			if (timecardHeaderDto != null && grossList != null) {
 				timecardHeaderDto.setHourTimecardGrossList(grossList);
 			}
@@ -1342,30 +1349,30 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					Long importErrorId = currentDto.getImportErrorId();
 					String severity = currentDto.getSeverity();
 					Integer isImportError = currentDto.getIsImportError();
-                    if (msgJsonArray != null && !msgJsonArray.trim().isEmpty()) {
-                        if (isImportError != null && isImportError == 1) {
-                            List<ImportTimecardMessageDto> individualMessages = mapper.readValue(
-                                    msgJsonArray, new TypeReference<List<ImportTimecardMessageDto>>() {}
-                            );
-                            for (ImportTimecardMessageDto msg : individualMessages) {
-                                msg.setIsResolved(isResolved);
-                                msg.setSourceId(sourceId);
-                                msg.setImportErrorId(importErrorId);
-                                msg.setSeverity(severity);
-                                msg.setIsImportError(isImportError);
-                                messageDtoList.add(msg);
-                            }
-                        } else if (isImportError != null && isImportError == 0) {
-                            ImportTimecardMessageDto timecardMessagesDto = new ImportTimecardMessageDto();
-                            timecardMessagesDto.setMessage(msgJsonArray);
-                            timecardMessagesDto.setIsResolved(isResolved);
-                            timecardMessagesDto.setSourceId(sourceId);
-                            timecardMessagesDto.setImportErrorId(importErrorId);
-                            timecardMessagesDto.setSeverity(severity);
-                            timecardMessagesDto.setIsImportError(isImportError);
-                            messageDtoList.add(timecardMessagesDto);
-                        }
-                    }
+					if (msgJsonArray != null && !msgJsonArray.trim().isEmpty()) {
+						if (isImportError != null && isImportError == 1) {
+							List<ImportTimecardMessageDto> individualMessages = mapper.readValue(
+									msgJsonArray, new TypeReference<List<ImportTimecardMessageDto>>() {}
+							);
+							for (ImportTimecardMessageDto msg : individualMessages) {
+								msg.setIsResolved(isResolved);
+								msg.setSourceId(sourceId);
+								msg.setImportErrorId(importErrorId);
+								msg.setSeverity(severity);
+								msg.setIsImportError(isImportError);
+								messageDtoList.add(msg);
+							}
+						} else if (isImportError != null && isImportError == 0) {
+							ImportTimecardMessageDto timecardMessagesDto = new ImportTimecardMessageDto();
+							timecardMessagesDto.setMessage(msgJsonArray);
+							timecardMessagesDto.setIsResolved(isResolved);
+							timecardMessagesDto.setSourceId(sourceId);
+							timecardMessagesDto.setImportErrorId(importErrorId);
+							timecardMessagesDto.setSeverity(severity);
+							timecardMessagesDto.setIsImportError(isImportError);
+							messageDtoList.add(timecardMessagesDto);
+						}
+					}
 				}
 				timecardHeaderDto.setImportTimecardMessageList(messageDtoList.isEmpty() ? null : messageDtoList);
 			}
@@ -2342,4 +2349,52 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			throw new Exception("Error resolving hourtimecard warnings");
 		}
 	}
-}
+
+	private List<ImportTimecardMessageDto> validateHourTimecard(HourTimecardDto hourTimecardDto){
+		List<ImportTimecardMessageDto> errorMsgList=new ArrayList<>();
+		if(hourTimecardDto!=null){
+			if (hourTimecardDto.getHourTimecardGrossList().size() > 1) {
+				List<Integer> contractList= hourTimecardDto.getHourTimecardGrossList().stream().filter(hourcard->!hourcard.getPayTypeCode().startsWith("FR")).map(HourTimecardGrossDto::getContractId).distinct().collect(Collectors.toList());
+				if(contractList!=null && contractList.size()>1){
+					saveTimeCardMessage("There is more than one contract within this hourcard. Please key only one contract per hourcard.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E",hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),errorMsgList);
+				}
+			}
+			if(hourTimecardDto.getLastName()==null || hourTimecardDto.getLastName().isEmpty()){
+				saveTimeCardMessage("Last Name cannot be blank.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E",hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),errorMsgList);
+			}
+			if(hourTimecardDto.getFirstName()==null || hourTimecardDto.getFirstName().isEmpty()){
+				saveTimeCardMessage("First Name cannot be blank.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E",hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),errorMsgList);
+			}
+		}
+		return errorMsgList;
+	}
+
+	private List<ImportTimecardMessageDto> saveTimeCardMessage(String msg, Long timecardHeaderId, Integer updateUser, String severity,Long batchId,String sscn,List<ImportTimecardMessageDto> errorMsgList)  {
+		try {
+			if (timecardHeaderId != null && timecardHeaderId > 0) {
+				TimecardMessage timecardMessage = new TimecardMessage();
+				timecardMessage.setComputeMessage(msg);
+				timecardMessage.setTimecardHeaderId(timecardHeaderId);
+				timecardMessage.setUpdateUser(updateUser);
+				timecardMessage.setSeverity(severity);
+				timecardMessage.setCreatedOn(new Date());
+				timecardMessage.setBatchId(batchId);
+				timecardMessage.setSSN(sscn);
+				timecardMessage.setIsDeleted(0);
+				timecardMessage.setProcessType("HTG");
+				timecardMsgDao.insertTimecardMessageData(timecardMessage);
+				ImportTimecardMessageDto importTimecardMessageDto = new ImportTimecardMessageDto();
+				importTimecardMessageDto.setMessage(msg);
+				importTimecardMessageDto.setImportErrorId(timecardHeaderId);
+				importTimecardMessageDto.setUpdateUser(updateUser);
+				importTimecardMessageDto.setSeverity(severity);
+				errorMsgList.add(importTimecardMessageDto);
+				return errorMsgList;
+			}
+		}
+		catch (Exception e) {
+			commonDao.saveAPILog("saveTimeCardMessage", "Save Timecard Message", "Exception in Class : "+ExceptionUtils.getStackTrace(e), updateUser.toString());
+		}
+		return null;
+	}
+  }
