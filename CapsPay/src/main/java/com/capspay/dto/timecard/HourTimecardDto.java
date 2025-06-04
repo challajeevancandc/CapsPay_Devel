@@ -208,6 +208,8 @@ public class HourTimecardDto implements Serializable {
 	private Integer isCEDraft;
 	private List<String> noteList = new ArrayList<>();
 
+	private String externalReferenceId;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -1498,5 +1500,12 @@ public class HourTimecardDto implements Serializable {
 
 	public void setNoteList(List<String> noteList) {
 		this.noteList = noteList;
+     }
+	public String getExternalReferenceId() {
+		return externalReferenceId;
+	}
+
+	public void setExternalReferenceId(String externalReferenceId) {
+		this.externalReferenceId = externalReferenceId;
 	}
 }
