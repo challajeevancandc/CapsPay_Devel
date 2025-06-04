@@ -207,6 +207,8 @@ public class HourTimecardDto implements Serializable {
 	private Integer isPEDraft;
 	private Integer isCEDraft;
 
+	private String externalReferenceId;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -1490,5 +1492,13 @@ public class HourTimecardDto implements Serializable {
 
 	public void setIsCEDraft(Integer isCEDraft) {
 		this.isCEDraft = isCEDraft;
+	}
+
+	public String getExternalReferenceId() {
+		return externalReferenceId;
+	}
+
+	public void setExternalReferenceId(String externalReferenceId) {
+		this.externalReferenceId = externalReferenceId;
 	}
 }
