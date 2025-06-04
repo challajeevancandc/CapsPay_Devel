@@ -105,18 +105,49 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     } else {
                         error = setErrorWarning("Contract union schedule occupation not found for ID: " + hourTimecardGross.getContractUnionScheduleOccupationId(), "E", "contractUnionScheduleOccupationId", 1);
                         hourTimecardGross.getGrossErrors().add(error);
+
+                        hourTimecardGross.setContractId(0);
+                        hourTimecardGross.setContractUnionScheduleId(0);
+                        hourTimecardGross.setContractUnionId(0);
+                        hourTimecardGross.setUnionId("");
+                        hourTimecardGross.setUnionLocalId(0);
+                        hourTimecardGross.setIsSickTimeAccrual(0);
+                        hourTimecardGross.setOccupationDescription("");
                     }
+                } else{
+                    hourTimecardGross.setContractId(0);
+                    hourTimecardGross.setContractUnionScheduleId(0);
+                    hourTimecardGross.setContractUnionId(0);
+                    hourTimecardGross.setUnionId("");
+                    hourTimecardGross.setUnionLocalId(0);
+                    hourTimecardGross.setIsSickTimeAccrual(0);
+                    hourTimecardGross.setOccupationDescription("");
                 }
             }
-            HourTimecardGrossDto hourTimecardGrossDto = hourTimecardDto.getHourTimecardGrossList().get(0);
+            HourTimecardGrossDto hourTimecardGrossDto = null;
+
+            List<HourTimecardGrossDto> grossList = hourTimecardDto.getHourTimecardGrossList();
+
+            if (grossList != null && !grossList.isEmpty()) {
+                if (grossList.size() > 1) {
+                    hourTimecardGrossDto = grossList.stream()
+                            .filter(gross -> gross.getContractUnionScheduleOccupationId() != null &&
+                                    gross.getContractUnionScheduleOccupationId() > 0)
+                            .findFirst()
+                            .orElse(grossList.get(0));
+                } else {
+                    hourTimecardGrossDto = grossList.get(0);
+                }
+            }
+
             if (hourTimecardGrossDto != null) {
-                hourTimecardDto.setContractId(hourTimecardGrossDto.getContractId() != null ? hourTimecardGrossDto.getContractId() : null);
-                hourTimecardDto.setContractUnionScheduleId(hourTimecardGrossDto.getContractUnionScheduleId() != null ? hourTimecardGrossDto.getContractUnionScheduleId() : null);
-                hourTimecardDto.setContractUnionId(hourTimecardGrossDto.getContractUnionId() != null ? hourTimecardGrossDto.getContractUnionId() : null);
-                hourTimecardDto.setUnionId(hourTimecardGrossDto.getUnionId() != null ? hourTimecardGrossDto.getUnionId() : null);
-                hourTimecardDto.setUnionLocalId(hourTimecardGrossDto.getUnionLocalId() != null ? hourTimecardGrossDto.getUnionLocalId() : null);
-                hourTimecardDto.setOccupationCode(hourTimecardGrossDto.getOccupationCode() != null ? hourTimecardGrossDto.getOccupationCode() : null);
-                hourTimecardDto.setOccupationDescription(hourTimecardGrossDto.getOccupationDescription() != null ? hourTimecardGrossDto.getOccupationDescription() : null);
+                hourTimecardDto.setContractId(hourTimecardGrossDto.getContractId() != null ? hourTimecardGrossDto.getContractId() : 0);
+                hourTimecardDto.setContractUnionScheduleId(hourTimecardGrossDto.getContractUnionScheduleId() != null ? hourTimecardGrossDto.getContractUnionScheduleId() : 0);
+                hourTimecardDto.setContractUnionId(hourTimecardGrossDto.getContractUnionId() != null ? hourTimecardGrossDto.getContractUnionId() : 0);
+                hourTimecardDto.setUnionId(hourTimecardGrossDto.getUnionId() != null ? hourTimecardGrossDto.getUnionId() : "");
+                hourTimecardDto.setUnionLocalId(hourTimecardGrossDto.getUnionLocalId() != null ? hourTimecardGrossDto.getUnionLocalId() : 0);
+                hourTimecardDto.setOccupationCode(hourTimecardGrossDto.getOccupationCode() != null ? hourTimecardGrossDto.getOccupationCode() : "");
+                hourTimecardDto.setOccupationDescription(hourTimecardGrossDto.getOccupationDescription() != null ? hourTimecardGrossDto.getOccupationDescription() : "");
             }
 
 
@@ -171,7 +202,26 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     errorMessage.append(" created new client employee with given information SSN, First Name, Last Name");
                     error = setErrorWarning(errorMessage.toString(), "W", fieldname, 0);
                     hourTimecardDto.getHeaderWarnings().add(error);
+
+                    hourTimecardDto.setIsPEDraft(1);
+                    hourTimecardDto.setIsCEDraft(1);
+                    hourTimecardDto.setEorEmployeeId(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) > 0 ? hourTimecardDto.getEorEmployeeId() : null);
+                    hourTimecardDto.setClientEmployeeAlternateID(CommonUtil.nullCheck(hourTimecardDto.getClientEmployeeAlternateID()) > 0 ? hourTimecardDto.getClientEmployeeAlternateID() : null);
+                    hourTimecardDto.setSsn(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn())) ? "" : hourTimecardDto.getSsn());
+                    hourTimecardDto.setLastName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLastName())) ? "" : hourTimecardDto.getLastName());
+                    hourTimecardDto.setFirstName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName())) ? "" : hourTimecardDto.getFirstName());
+                    hourTimecardDto.setEmployeeTypeId(1);
                 }
+            }else{
+                hourTimecardDto.setIsPEDraft(1);
+                hourTimecardDto.setIsCEDraft(1);
+                hourTimecardDto.setEorEmployeeId(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) > 0 ? hourTimecardDto.getEorEmployeeId() : null);
+                hourTimecardDto.setClientEmployeeAlternateID(CommonUtil.nullCheck(hourTimecardDto.getClientEmployeeAlternateID()) > 0 ? hourTimecardDto.getClientEmployeeAlternateID() : null);
+                hourTimecardDto.setSsn(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn())) ? "" : hourTimecardDto.getSsn());
+                hourTimecardDto.setLastName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLastName())) ? "" : hourTimecardDto.getLastName());
+                hourTimecardDto.setFirstName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName())) ? "" : hourTimecardDto.getFirstName());
+                hourTimecardDto.setEmployeeTypeId(1);
+
             }
 
 
@@ -324,7 +374,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     error = setErrorWarning("Contract union schedule occupation ID is null", "E", "contractUnionScheduleOccupationId", 1);
                     hourTimecardGross.getGrossErrors().add(error);
                 }
-
             }
         } catch (Exception ex) {
             throw new RuntimeException("Error in field validation: " + ex.getMessage(), ex);

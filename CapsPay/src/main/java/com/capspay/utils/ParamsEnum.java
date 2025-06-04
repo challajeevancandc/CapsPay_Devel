@@ -202,4 +202,7 @@ public enum ParamsEnum {
 		searchString, userId, source;
 	}
 
+	public enum GetArrivalMethodDetails{
+		userId, source;
+	}
 }

@@ -327,6 +327,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (projectEmployee.getContractId() == null || projectEmployee.getContractId() == 0) {
 						projectEmployee.setContractId(null);
 					}
+					if (projectEmployee.getContractUnionId() == null || projectEmployee.getContractUnionId() == 0) {
+						projectEmployee.setContractUnionId(null);
+					}
+					if (projectEmployee.getContractUnionScheduleId() == null || projectEmployee.getContractUnionScheduleId() == 0) {
+						projectEmployee.setContractUnionScheduleId(null);
+					}
 					clientEmployee.setSource(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
 					projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 					hourTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
@@ -612,7 +618,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					fileNotesErrorsWarningsList.add(fileNotesErrorsWarningsDto);
 				}
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
-				BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
+				BeanUtils.copyProperties(timecardHeader, hourTimecardDto, "contractId", "contractUnionId", "contractUnionScheduleId", "contractUnionScheduleOccupationId");
 				BigDecimal totalGrossLineAmount = BigDecimal.ZERO;
 				if (timecardHeader != null) {
 					List<TimecardDay> timecardDayList = new ArrayList<TimecardDay>();
@@ -858,9 +864,16 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									if (detailPrjEmployee.getDepartmentId() == null || detailPrjEmployee.getDepartmentId() == 0) {
 										detailPrjEmployee.setDepartmentId(null);
 									}
-									detailPrjEmployee.setContractUnionId(hourTimecardGross.getContractUnionId());
-									detailPrjEmployee.setContractUnionScheduleId(hourTimecardGross.getContractUnionScheduleId());
-									detailPrjEmployee.setSource(ApplicationConstants.HRC);
+									if (hourTimecardGross.getContractId() == null || hourTimecardGross.getContractId() == 0) {
+										detailPrjEmployee.setContractId(null);
+									}
+									if (hourTimecardGross.getContractUnionId() == null || hourTimecardGross.getContractUnionId() == 0) {
+										detailPrjEmployee.setContractUnionId(null);
+									}
+									if (hourTimecardGross.getContractUnionScheduleId() == null || hourTimecardGross.getContractUnionScheduleId() == 0) {
+										detailPrjEmployee.setContractUnionScheduleId(null);
+									}
+									detailPrjEmployee.setSource(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
 									detailPrjEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(detailPrjEmployee);
 									if (detailPrjEmployee.getProjectEmployeeId() != null) {
 										saveProjectEmployeeMap.put(projectEmployeeKey, detailPrjEmployee.getProjectEmployeeId());
@@ -1291,6 +1304,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
 			timecardHeaderDto = this.hourTimecardDao.getTimecardHeaderDetail(timecardHeaderId);
+			if(timecardHeaderDto == null) {
+				return null;
+			}
 			List<HourTimecardGrossDto> grossList = new ArrayList<HourTimecardGrossDto>();
 			if (isOverride) {
 				grossList = hourTimecardDao.getHourTimecardHeaderOverrideDetail(timecardHeaderId);
