@@ -31,11 +31,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	isForeignLocation : null,
 	modifiedHourscardTk : [],
 	copyEntrieRecords : [],
-	control: {
-		'noteschatpanel button[reference=sendButton]': {
-			click: 'onNotesSendButtonClick'
-		}
-	},
+	// control: {
+	// 	'noteschatpanel button[reference=sendButton]': {
+	// 		click: 'onNotesSendButtonClick'
+	// 	}
+	// },
 	renderColor : function() {
 		var me = this;
 		var record = me.lookupReference('hourcardGrid').getStore();
@@ -299,10 +299,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					} else {
 						gridStore.loadData([]);
 					}
-					var chatPanel = me.lookupReference('chatPanel');
-                    if (hourcardDetail.timecardHeaderId) {
-                        chatPanel.setParentKey(hourcardDetail.timecardHeaderId);
-                    }
+					// var chatPanel = me.lookupReference('chatPanel');
+                    // if (hourcardDetail.timecardHeaderId) {
+                    //     chatPanel.setParentKey(hourcardDetail.timecardHeaderId);
+                    // }
 					var notesPanelStore = me.lookupReference('chatPanel').lookupReference('chatView').getStore();
 					//var notesPanelStore1 = me.lookupReference('chatPanel').down('dataview[reference=chatView]').getStore();
 					if (Ext.isArray(hourcardDetail.notesData)) {
@@ -1754,27 +1754,27 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         while(me.copyEntrieRecords.length > 0) {
 			me.copyEntrieRecords.pop();
 		}
-		var chatPanel = me.lookupReference('chatPanel');
-		if (chatPanel) {
-			var chatPanelController = chatPanel.getController();
-			if (chatPanelController && Ext.isFunction(chatPanelController.getMessages)) {
-				var allMessages = chatPanelController.getMessages();
-				var newMessages = Ext.Array.filter(allMessages, function(msg) {
-					return msg.textId == null; // Only unsaved messages
-				});
-				// Set parentKey (timecardHeaderId) for each new note
-				if (newMessages.length > 0) {
-					Ext.Array.forEach(newMessages, function(msg) {
-						msg.parentKey = hourTimecardDto.timecardHeaderId;
-					});
-					hourTimecardDto.notesData = newMessages;
-				} else {
-					hourTimecardDto.notesData = [];
-				}
-			} else {
-			  hourTimecardDto.notesData = [];
-			}
-		}
+		// var chatPanel = me.lookupReference('chatPanel');
+		// if (chatPanel) {
+		// 	var chatPanelController = chatPanel.getController();
+		// 	if (chatPanelController && Ext.isFunction(chatPanelController.getMessages)) {
+		// 		var allMessages = chatPanelController.getMessages();
+		// 		var newMessages = Ext.Array.filter(allMessages, function(msg) {
+		// 			return msg.textId == null; // Only unsaved messages
+		// 		});
+		// 		// Set parentKey (timecardHeaderId) for each new note
+		// 		if (newMessages.length > 0) {
+		// 			Ext.Array.forEach(newMessages, function(msg) {
+		// 				msg.parentKey = hourTimecardDto.timecardHeaderId;
+		// 			});
+		// 			hourTimecardDto.notesData = newMessages;
+		// 		} else {
+		// 			hourTimecardDto.notesData = [];
+		// 		}
+		// 	} else {
+		// 	  hourTimecardDto.notesData = [];
+		// 	}
+		// }
 
 		// Handle messages grid (import errors/warnings)
 		var grid = me.lookupReference('messagesListGrid');
@@ -3974,15 +3974,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			});
 		}
 	},
-	onNotesSendButtonClick: function (btn) {
-		var me = this;
-		var chatPanel = btn.up('noteschatpanel');
-		var chatPanelController = chatPanel.getController();
-		var parentKey = me.timecardHeaderId != null ? me.timecardHeaderId : null;
-		if (chatPanelController && Ext.isFunction(chatPanelController.sendMessage)) {
-			chatPanelController.sendMessage(parentKey);
-		}
-	},
+	// onNotesSendButtonClick: function (btn) {
+	// 	var me = this;
+	// 	var chatPanel = btn.up('noteschatpanel');
+	// 	var chatPanelController = chatPanel.getController();
+	// 	var parentKey = me.timecardHeaderId != null ? me.timecardHeaderId : null;
+	// 	if (chatPanelController && Ext.isFunction(chatPanelController.sendMessage)) {
+	// 		chatPanelController.sendMessage(parentKey);
+	// 	}
+	// },
 	setMessageListValues: function (msg){
 		var me = this;
 		var msgList = [];
