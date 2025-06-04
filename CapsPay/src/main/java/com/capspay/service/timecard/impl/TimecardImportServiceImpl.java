@@ -142,7 +142,22 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     hourTimecardGross.setOccupationDescription("");
                 }
             }
-            HourTimecardGrossDto hourTimecardGrossDto = hourTimecardDto.getHourTimecardGrossList().get(0);
+            HourTimecardGrossDto hourTimecardGrossDto = null;
+
+            List<HourTimecardGrossDto> grossList = hourTimecardDto.getHourTimecardGrossList();
+
+            if (grossList != null && !grossList.isEmpty()) {
+                if (grossList.size() > 1) {
+                    hourTimecardGrossDto = grossList.stream()
+                            .filter(gross -> gross.getContractUnionScheduleOccupationId() != null &&
+                                    gross.getContractUnionScheduleOccupationId() > 0)
+                            .findFirst()
+                            .orElse(grossList.get(0));
+                } else {
+                    hourTimecardGrossDto = grossList.get(0);
+                }
+            }
+
             if (hourTimecardGrossDto != null) {
                 hourTimecardDto.setContractId(hourTimecardGrossDto.getContractId() != null ? hourTimecardGrossDto.getContractId() : 0);
                 hourTimecardDto.setContractUnionScheduleId(hourTimecardGrossDto.getContractUnionScheduleId() != null ? hourTimecardGrossDto.getContractUnionScheduleId() : 0);
@@ -206,9 +221,23 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
                     hourTimecardDto.setIsPEDraft(1);
                     hourTimecardDto.setIsCEDraft(1);
-                    hourTimecardDto.setEorEmployeeId(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) > 0 ? hourTimecardDto.getEorEmployeeId() : 0);
-                    hourTimecardDto.setClientEmployeeAlternateID(CommonUtil.nullCheck(hourTimecardDto.getClientEmployeeAlternateID()) > 0 ? hourTimecardDto.getClientEmployeeAlternateID() : 0);
+                    hourTimecardDto.setEorEmployeeId(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) > 0 ? hourTimecardDto.getEorEmployeeId() : null);
+                    hourTimecardDto.setClientEmployeeAlternateID(CommonUtil.nullCheck(hourTimecardDto.getClientEmployeeAlternateID()) > 0 ? hourTimecardDto.getClientEmployeeAlternateID() : null);
+                    hourTimecardDto.setSsn(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn())) ? "" : hourTimecardDto.getSsn());
+                    hourTimecardDto.setLastName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLastName())) ? "" : hourTimecardDto.getLastName());
+                    hourTimecardDto.setFirstName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName())) ? "" : hourTimecardDto.getFirstName());
+                    hourTimecardDto.setEmployeeTypeId(1);
                 }
+            }else{
+                hourTimecardDto.setIsPEDraft(1);
+                hourTimecardDto.setIsCEDraft(1);
+                hourTimecardDto.setEorEmployeeId(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) > 0 ? hourTimecardDto.getEorEmployeeId() : null);
+                hourTimecardDto.setClientEmployeeAlternateID(CommonUtil.nullCheck(hourTimecardDto.getClientEmployeeAlternateID()) > 0 ? hourTimecardDto.getClientEmployeeAlternateID() : null);
+                hourTimecardDto.setSsn(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn())) ? "" : hourTimecardDto.getSsn());
+                hourTimecardDto.setLastName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLastName())) ? "" : hourTimecardDto.getLastName());
+                hourTimecardDto.setFirstName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName())) ? "" : hourTimecardDto.getFirstName());
+                hourTimecardDto.setEmployeeTypeId(1);
+
             }
 
 
@@ -373,7 +402,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             hourTimecardDto.getHourTimecardGrossList().stream().forEach(item -> contractIds.add(item.getContractId()));
             if(contractIds.size()>1){
                 hourTimecardDto.getMessageList().add(new MessageDto(1, "There is more than one contract within this hourcard. Please key only one contract per hourcard."));
-                
+
             }
 
             if(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName()))){
