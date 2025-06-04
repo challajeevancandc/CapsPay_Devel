@@ -577,7 +577,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				if(hourTimecardDto.getEstimatedGross() != null ){
 				BigDecimal totalExpenses= hourTimecardDto.getTotalExpenses()==null? BigDecimal.ZERO : hourTimecardDto.getTotalExpenses();
-				if (hourTimecardDto.getEstimatedGross().compareTo(BigDecimal.ZERO) > 0 && hourTimecardDto.getEstimatedGross().compareTo(hourTimecardDto.getTotalGross().add(totalExpenses)) != 0) {
+				if (hourTimecardDto.getEstimatedGross().compareTo(BigDecimal.ZERO) > 0 && hourTimecardDto.getEstimatedGross().compareTo(hourTimecardDto.getTotalGross().add(totalExpenses).setScale(2, 0)) != 0) {
 					timecardHeader.setIsFlagged(1);
 					hourTimecardDto.getMessageList().add(new MessageDto(0, "Estimated Gross does not match Calculated Gross, Time Card Flag has been set"));
 				} else {
