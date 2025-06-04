@@ -507,4 +507,11 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		invoiceGroupStatusList = sessionTemplate.selectList("preInvoiceAuditSqlMap.checkForAutoModeAndApprovalStatus", invoiceGroups);
 		return invoiceGroupStatusList;
 	}
+
+	@Override
+	public Integer checkForErroredInvoiceGroup(Long invoiceGroupId) {
+		logger.info("PreInvoiceAuditDaoImpl -> checkForErroredInvoiceGroup");
+		Integer errorCreatedOn = sessionTemplate.selectOne("preInvoiceAuditSqlMap.checkForErroredInvoiceGroup", invoiceGroupId);
+		return errorCreatedOn;
+	}
 }
