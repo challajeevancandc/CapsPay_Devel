@@ -485,7 +485,120 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										listeners : {
 											select : 'onScheduleSelect'
 										}
-									},{
+									}, {
+										xtype: 'combo',
+										fieldLabel: 'Job Title',
+										selectOnFocus: true,
+										allowBlank: false,
+										forceSelection: true,
+										reference: 'jobTitleCombo',
+										labelWidth: 70,
+										width: 400,
+										bind: {
+											store: '{jobTitleComboList}'
+										},
+										valueField: 'contractUnionScheduleOccupationId',
+										displayField: 'description',
+										queryMode: 'local',
+										name: 'contractUnionScheduleOccupationId',
+										listeners: {
+											select: 'onJobTitleSelect'
+										},
+										margin: '0 0 0 10'
+									}]
+								},{
+									xtype: 'fieldcontainer',
+									layout: 'hbox',
+									width: 700,
+									defaults: {
+										labelSeparator: ''
+									},
+									items: [{
+										xtype: 'container',
+										layout: {
+											type: 'hbox',
+											align: 'middle'
+										},
+										items: [{
+											xtype : 'checkbox',
+											margin : '0 61 0 0',
+											width : 60,
+											fieldLabel : 'Hide Rate',
+											inputValue : 1,
+											uncheckedValue : 0,
+											name : 'isHideRate',
+											reference : 'hideRateCheckBox',
+											listeners : {
+												change : 'onHideRateChange'
+											}
+										}, {
+                                            xtype : 'checkbox',
+                                            margin : '0 0 0 10',
+                                            width : 100,
+                                            labelWidth : 80,
+                                            fieldLabel : 'CFWT Exempt',
+                                            inputValue : 1,
+                                            uncheckedValue : 0,
+                                            reference : 'isCwftExemptCheckBox',
+                                            name : 'isCwftExempt'
+                                        }, {
+											xtype : 'checkbox',
+											margin : '0 0 0 10',
+											width : 165,
+											labelWidth : 145,
+											fieldLabel : 'Override Sick Time Hours',
+											inputValue : 1,
+											uncheckedValue : 0,
+											name : 'isOverrideSickTimeHours',
+											reference : 'overrideSickTimeHours',
+											listeners : {
+												change : 'onOverrideSickTimeHoursChange'
+											}
+										}, {
+											xtype : 'checkbox',
+											margin : '0 0 0 10',
+											width : 110,
+											fieldLabel : 'Sick Time Accrual',
+											inputValue : 1,
+											uncheckedValue : 0,
+											reference : 'sickTimeAccrualCheckBox',
+											name : 'isSickTimeAccrual',
+											hidden : true
+										}, {
+											xtype : 'customnumberfield',
+											fieldLabel : 'Calc. Rate',
+											width : 190,
+											labelWidth: 70,
+											margin : '0 0 0 10',
+											maxValue : 999999999,
+											decimalPrecision : 4,
+											name : 'payRate',
+											reference : 'calculateRateField',
+											listeners : {
+												change : 'calculateAmount'
+											}
+										}]
+									}]
+								}, {
+									xtype : 'fieldcontainer',
+									layout : 'hbox',
+									width : 750,
+									defaults : {
+										labelSeparator : ''
+									},
+									items : [{
+										xtype : 'customnumberfield',
+										fieldLabel : 'Pay Units',
+										width : 190,
+										// labelWidth : 90,
+										// margin : '0 0 0 0',
+										decimalPrecision : 4,
+										reference : 'payUnitsField',
+										name : 'payUnits',
+										listeners : {
+											change : 'calculateAmount'
+										}
+									}, {
 										xtype : 'textfield',
 										fieldLabel : 'Pay Type',
 										margin : '0 0 0 10',
@@ -512,7 +625,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										listeners : {
 											click : 'onFindPayTypeBtnClick'
 										}
-									},{
+									}, {
 										xtype : 'displayfield',
 										margin : '5 0 0 10',
 										width : 150,
@@ -520,138 +633,56 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										fieldCls : 'displayfield-hourcard',
 										reference : 'payTypeDescription',
 										name : 'payTypeDescription'
-									},{
+									}, {
 										xtype : 'hiddenfield',
 										name : 'payTypeCodeDescription',// 'payTypeCode',
 										reference : 'formPayTypeCodeDescription'
-									}]
-								},{
-									xtype: 'fieldcontainer',
-									layout: 'hbox',
-									width: 700,
-									defaults: {
-										labelSeparator: ''
-									},
-									items: [{
-										xtype: 'combo',
-										fieldLabel: 'Job Title',
-										selectOnFocus: true,
-										allowBlank: false,
-										forceSelection: true,
-										reference: 'jobTitleCombo',
-										width: 420,
-										bind: {
-											store: '{jobTitleComboList}'
-										},
-										valueField: 'contractUnionScheduleOccupationId',
-										displayField: 'description',
-										queryMode: 'local',
-										name: 'contractUnionScheduleOccupationId',
-										listeners: {
-											select: 'onJobTitleSelect'
-										},
-										margin: '0 10 0 0' // Adds right margin for spacing
 									}, {
-										xtype: 'container',
-										layout: {
-											type: 'hbox',
-											align: 'middle'
-										},
-										items: [
-											{
-												xtype: 'displayfield',
-												value: 'AM/PM:',
-												margin: '0 10 0 0',
-												width: 50,
-												reference: 'ampmLabel',
-												style: {
-													'font-weight': 'bold'
-												}
-											},
-											{
-												xtype: 'numberfield',
-												name: 'mp1Units',
-												reference: 'mp1Units',
-												hideTrigger: true,
-												keyNavEnabled: false,
-												mouseWheelEnabled: false,
-												allowNegative: false,
-												allowDecimals: false,
-												maxValue: 99,
-												value: '',
-												width: 35
-											},
-											{
-												xtype: 'numberfield',
-												name: 'mp2Units',
-												reference: 'mp2Units',
-												hideTrigger: true,
-												keyNavEnabled: false,
-												mouseWheelEnabled: false,
-												allowNegative: false,
-												allowDecimals: false,
-												maxValue: 99,
-												value: '',
-												width: 35,
-												margin: '0 0 0 10'
-											}
-										]
+										xtype: 'displayfield',
+										value: 'AM/PM:',
+										margin: '0 10 0 0',
+										width: 50,
+										reference: 'ampmLabel',
+										style: {
+											'font-weight': 'bold'
+										}
+									}, {
+										xtype: 'numberfield',
+										name: 'mp1Units',
+										reference: 'mp1Units',
+										hideTrigger: true,
+										keyNavEnabled: false,
+										mouseWheelEnabled: false,
+										allowNegative: false,
+										allowDecimals: false,
+										maxValue: 99,
+										value: '',
+										width: 35,
+										focusable: true
+									}, {
+										xtype: 'numberfield',
+										name: 'mp2Units',
+										reference: 'mp2Units',
+										hideTrigger: true,
+										keyNavEnabled: false,
+										mouseWheelEnabled: false,
+										allowNegative: false,
+										allowDecimals: false,
+										maxValue: 99,
+										value: '',
+										width: 35,
+										margin: '0 0 0 10',
+										focusable: true
 									}]
 								}, {
 									xtype : 'fieldcontainer',
 									layout : 'hbox',
-									width : 750,
 									defaults : {
 										labelSeparator : ''
 									},
 									items : [{
 										xtype : 'customnumberfield',
-										fieldLabel : 'Calc. Rate',
-										width : 205,
-										maxValue : 999999999,
-										decimalPrecision : 4,
-										name : 'payRate',
-										reference : 'calculateRateField',
-										listeners : {
-											change : 'calculateAmount'
-										}
-									}, {
-										xtype : 'customnumberfield',
-										fieldLabel : 'Pay Units',
 										width : 190,
-										labelWidth : 90,
-										labelPad: 0,
-										margin : '0 0 0 10',
-										decimalPrecision : 4,
-										reference : 'payUnitsField',
-										name : 'payUnits',
-										listeners : {
-											change : 'calculateAmount'
-										}
-									},{
-										xtype : 'checkbox',
-										margin : '0 0 0 10',
-										width : 165,
-										labelWidth : 140,
-										fieldLabel : 'Override Sick Time Hours',
-										inputValue : 1,
-										uncheckedValue : 0,
-										name : 'isOverrideSickTimeHours',
-										reference : 'overrideSickTimeHours',
-										listeners : {
-											change : 'onOverrideSickTimeHoursChange'
-										}
-
-									}]
-								},{
-									xtype : 'fieldcontainer',
-									layout : 'hbox',
-									defaults : {
-										labelSeparator : ''
-									},
-									items : [{
-										xtype : 'customnumberfield',
-										width : 205,
 										fieldLabel : 'Scale',
 										name : 'scale',
 										readOnly : true,
@@ -672,6 +703,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										reference : 'payAmountField',
 										listeners : {
 											change : 'calculateAmount'
+										}
+									}, {
+										xtype : 'checkbox',
+										width : 120,
+										//labelWidth : 100,
+										margin : '0 0 0 10',
+										fieldLabel : 'Override Amount',
+										name : 'isOverridePayAmount',
+										reference : 'overrideAmountCheckBox',
+										inputValue : 1,
+										uncheckedValue : 0,
+										listeners : {
+											change : 'onOverrideAmountChange'
 										}
 									}, {
 										xtype : 'customnumberfield',
@@ -698,15 +742,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										name : 'pensionGross'
 									}, {
 										xtype : 'customnumberfield',
-										fieldLabel : 'Pension Units',
-										reference : 'pensionUnitsField',
-										disabled : true,
-										margin : '0 0 0 10',
-										width : 150,
-										labelWidth : 80,
-										name : 'pensionUnits'
-									}, {
-										xtype : 'customnumberfield',
 										margin : '0 0 0 0',
 										width : 150,
 										labelWidth : 100,
@@ -723,60 +758,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										maxLength : 50,
 										reference : 'expenseLocationField',
 										name : 'expenseLocation'
+									}, {
+										xtype : 'customnumberfield',
+										fieldLabel : 'Pension Units',
+										reference : 'pensionUnitsField',
+										disabled : true,
+										margin : '0 0 0 10',
+										width : 150,
+										labelWidth : 80,
+										name : 'pensionUnits'
 									}]
 								}, {
-									xtype : 'fieldcontainer',
-									layout : 'hbox',
-									defaults : {
-										labelSeparator : ''
-									},
-									items : [{
-										xtype : 'checkbox',
-										// margin : '0 0 0 0',
-										width : 60,
-										fieldLabel : 'Hide Rate',
-										inputValue : 1,
-										uncheckedValue : 0,
-										name : 'isHideRate',
-										reference : 'hideRateCheckBox',
-										listeners : {
-											change : 'onHideRateChange'
-										}
-									}, {
-										xtype : 'checkbox',
-										width : 120,
-										labelWidth : 100,
-										margin : '0 0 0 70',
-										fieldLabel : 'Override Amount',
-										name : 'isOverridePayAmount',
-										reference : 'overrideAmountCheckBox',
-										inputValue : 1,
-										uncheckedValue : 0,
-										listeners : {
-											change : 'onOverrideAmountChange'
-										}
-									}, {
-										xtype : 'checkbox',
-										margin : '0 0 0 20',
-										width : 100,
-										labelWidth : 80,
-										fieldLabel : 'CFWT Exempt',
-										inputValue : 1,
-										uncheckedValue : 0,
-										reference : 'isCwftExemptCheckBox',
-										name : 'isCwftExempt'
-									}, {
-										xtype : 'checkbox',
-										margin : '0 30 0 15',
-										width : 110,
-										fieldLabel : 'Sick Time Accrual',
-										inputValue : 1,
-										uncheckedValue : 0,
-										reference : 'sickTimeAccrualCheckBox',
-										name : 'isSickTimeAccrual',
-										hidden : true,
-									}]
-								},{
 									xtype : 'form',
 									layout : 'vbox',
 									items : [{

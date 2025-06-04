@@ -2410,7 +2410,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						if (payTypeRecord[0].isMealPenalty == 1 && unionLocalCombo=='399' && isDisplayMp == 1) {
 							me.lookupReference('mp1Units').show();
 							me.lookupReference('mp2Units').show();
-							me.lookupReference('ampmLabel').show;
+							me.lookupReference('ampmLabel').show();
 						} else {
 							me.lookupReference('mp1Units').hide();
 							me.lookupReference('mp1Units').reset();
