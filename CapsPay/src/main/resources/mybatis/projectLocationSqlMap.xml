@@ -448,6 +448,7 @@
 	<select id="getProjectLocationByProjectLocationId" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
 
 		SELECT
+			proj_loc.Project_Location_Id AS projectLocationId,
 			CONCAT(loc.loc_code, ' - ', COALESCE(proj_loc.zip, loc.zip)) AS locationCode,
 			proj_loc.location_id AS locationId ,
 			proj_loc.state AS state ,
@@ -457,7 +458,10 @@
 		FROM   capspay.cl_project_location proj_loc WITH (NOLOCK)
             INNER JOIN capspay.su_location loc  WITH (NOLOCK) ON proj_loc.location_id = loc.location_id
 		WHERE  proj_loc.is_deleted = 0
-		  AND proj_loc.project_location_id = #{projectLocationId};
+		  AND (proj_loc.Project_Id = #{projectId})
+		  AND (#{projectLocationId} IS NULL or proj_loc.project_location_id = #{projectLocationId})
+		  AND (#{zip} IS NULL or proj_loc.zip = #{zip})
+		  AND (#{locationCode} IS NULL or loc.loc_code = #{locationCode});
 
 
 	</select>
