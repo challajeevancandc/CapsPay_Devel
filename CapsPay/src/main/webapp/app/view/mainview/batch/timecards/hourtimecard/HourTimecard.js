@@ -1002,7 +1002,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								{
 									xtype: 'noteschatpanel', // Appears to the right of the grid
 									width: 460,
-									height: 220,
+									height: 140,
 									flex: 1,
 									border : true,
 									reference: 'chatPanel',

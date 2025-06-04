@@ -1083,19 +1083,19 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					this.hourTimecardDao.updateTimecardAdjustment(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getTimecardHeaderOverridenFromId(), hourTimecardDto.getUpdateUser());
 				}
 				if (!firstCompute) {
-					if (hourTimecardDto.getNotesData()!= null && !hourTimecardDto.getNotesData().isEmpty()) {
-						// Save Notes
-						for (NoteDto note : hourTimecardDto.getNotesData()) {
-							note.setParentTable(note.getParentTable());
-							note.setParentKey(note.getParentKey());
-							note.setNote(note.getNote());
-							note.setUpdateDatetime(note.getUpdateDatetime());
-							note.setUpdateUser(note.getUpdateUser());
-							note.setUserId(note.getUserId());
-							note.setDeleted(0);
-							noteService.saveOrUpdateNote(note);
-						}
-					}
+//					if (hourTimecardDto.getNotesData()!= null && !hourTimecardDto.getNotesData().isEmpty()) {
+//						// Save Notes
+//						for (NoteDto note : hourTimecardDto.getNotesData()) {
+//							note.setParentTable(note.getParentTable());
+//							note.setParentKey(note.getParentKey());
+//							note.setNote(note.getNote());
+//							note.setUpdateDatetime(note.getUpdateDatetime());
+//							note.setUpdateUser(note.getUpdateUser());
+//							note.setUserId(note.getUserId());
+//							note.setDeleted(0);
+//							noteService.saveOrUpdateNote(note);
+//						}
+//					}
 					if (hourTimecardDto.getImportTimecardMessageList()!= null && !hourTimecardDto.getImportTimecardMessageList().isEmpty()) {
 						this.resolveHourtimecardWarnings(hourTimecardDto.getImportTimecardMessageList());
 					}
