@@ -68,13 +68,13 @@ public class AutomateExcelImportExceptions {
 
             //Calling Excel Import Exceptions Report
             LocalDate toDate = LocalDate.now();
-            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyyMMdd HHmmss");
             LocalDate fromDate = toDate.minusDays(1);
             if(toDate.getDayOfWeek() == DayOfWeek.MONDAY) {
                 fromDate = toDate.minusDays(3); // If today is Monday, go back to Friday
             }
 
             ReportParamSubmitReport reportParams = new ReportParamSubmitReport();
+            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyyMMdd");
 
             reportParams = prepareExcelExceptionParams(reportParams, fromDate.format(dateFormatter), toDate.format(dateFormatter));
 
