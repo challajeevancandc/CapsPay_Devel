@@ -422,6 +422,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				} else if (btn === 'no') {
 					me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
 					me.lookupReference('eorEmployeeDataForm').loadRecord(me.eorEmployeeDataDetail);
+					me.lookupReference('tfClientEmployeeAlternateID').setValue('').disable();
 				} else {
 						me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
 					}
