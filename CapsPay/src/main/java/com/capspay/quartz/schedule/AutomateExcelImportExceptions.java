@@ -68,13 +68,13 @@ public class AutomateExcelImportExceptions {
 
             //Calling Excel Import Exceptions Report
             LocalDate toDate = LocalDate.now();
-            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyyMMdd HHmmss");
             LocalDate fromDate = toDate.minusDays(1);
             if(toDate.getDayOfWeek() == DayOfWeek.MONDAY) {
                 fromDate = toDate.minusDays(3); // If today is Monday, go back to Friday
             }
 
             ReportParamSubmitReport reportParams = new ReportParamSubmitReport();
+            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyyMMdd");
 
             reportParams = prepareExcelExceptionParams(reportParams, fromDate.format(dateFormatter), toDate.format(dateFormatter));
 
@@ -87,7 +87,7 @@ public class AutomateExcelImportExceptions {
                 commonDao.saveAPILog(methodName, scheduleJob, "Excel Import Exceptions schedule report has an issue with the error " + reportDetaisl.get("ERROR"), "");
             } else {
                 String folderPath = environment.getProperty("FILESERVER_OUTPATH");
-                String fileName =reportDetaisl.get("fileName") + ".xlsx";
+                String fileName =reportDetaisl.get("fileName") + ".xls";
                 commonDao.saveAPILog(methodName, scheduleJob, "Excel Import Exceptions schedule report successfully executed File Name is :  - " + fileName, "");
 
                 FileAttachmentDto fileAttachDto = new FileAttachmentDto();
@@ -95,6 +95,10 @@ public class AutomateExcelImportExceptions {
                 fileAttachDto.setFile(new File(folderPath+ File.separator +fileName));
                 List<FileAttachmentDto> fileAttachList = new ArrayList<>();
                 fileAttachList.add(fileAttachDto);
+                if(fileAttachDto != null && fileAttachDto.getFile() != null && fileAttachDto.getFile().exists() && fileAttachDto.getFile().length() > 0)
+                {
+                    commonDao.saveAPILog(methodName, "File attached", "Excel Import Exceptions schedule report FIle Attachment Length :  - " + fileAttachDto.getFile().length(), "");
+                }
 
                 ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
                 String serverEnvironment = resource.getString("serverEnvironment");
