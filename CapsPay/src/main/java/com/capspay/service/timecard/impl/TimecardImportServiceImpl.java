@@ -301,10 +301,15 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
             // get Location details
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
-                if (hourTimecardGross.getProjectLocationId() != null ) {
+                boolean isHomeStateRequired = true;
+                if ( hourTimecardGross.getProjectLocationId() != null
+                        || !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode()))
+                        || ( !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))
+                                &&  !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode())) ) ) {
                     ProjectLocationDto projectLocation = new ProjectLocationDto();
-                    projectLocation = projectLocationService.getProjectLocationByProjectLocationId(hourTimecardGross.getProjectLocationId());
-                    if (hourTimecardGross.getProjectLocationId() != null && hourTimecardGross.getProjectLocationId() > 0) {
+                    projectLocation = projectLocationService.getProjectLocationByProjectLocationId(hourTimecardGross.getProjectLocationId(), hourTimecardDto.getProjectId(),
+                            hourTimecardGross.getLocationCode(), hourTimecardGross.getLocationZipCode());
+                    if (projectLocation != null && projectLocation.getProjectLocationId() > 0) {
                         hourTimecardGross.setLocationId(projectLocation.getLocationId());
                         hourTimecardGross.setLocationZipCode(projectLocation.getZip());
                         hourTimecardGross.setLocationCode(projectLocation.getLocationCode());
@@ -314,11 +319,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.setWorkState(projectLocation.getState());
                         hourTimecardGross.setWorkCountry(projectLocation.getCountry());
 
-                    } else {
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, "Project location ID is invalid for project: " + hourTimecardDto.getProjectId()));
+                        isHomeStateRequired = false;
                     }
-
-                } else if( hourTimecardGross.getLocationZipCode() != null || hourTimecardGross.getLocationCode() != null) {
+                }
+                if( isHomeStateRequired ) {
                     HomeStateForBDDto homeStateDto = new HomeStateForBDDto();
                     homeStateDto.setProjectId(hourTimecardDto.getProjectId());
                     homeStateDto.setZip(hourTimecardGross.getLocationZipCode());

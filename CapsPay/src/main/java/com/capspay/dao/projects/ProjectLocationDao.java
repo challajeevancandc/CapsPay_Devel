@@ -52,5 +52,5 @@ public interface ProjectLocationDao {
 
 	List<Map<String,Object>> getProjectLocationsByParams(Integer projectId,String searchString);
 
-	ProjectLocationDto getProjectLocationByProjectLocationId(Integer projectLocationId) throws Exception;
+	ProjectLocationDto getProjectLocationByProjectLocationId(Integer projectLocationId, Integer projectId, String locationCode, String zip) throws Exception;
 }
