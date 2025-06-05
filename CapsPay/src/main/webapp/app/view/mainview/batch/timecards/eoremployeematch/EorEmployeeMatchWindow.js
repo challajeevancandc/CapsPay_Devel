@@ -269,7 +269,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Alternate ID',
-				name : 'alternateEmployeeId'
+				name : 'alternateEmployeeId',
+				renderer: function(value) {
+					return (value == 0 || value == null) ? '' : value;
+				}
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'State',
