@@ -3841,9 +3841,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var batchIdVal = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		//var selectedTimecard = me.lookupReference('timecardGrid').getSelection()[0];
 		var timecardHeaderId = null;
-		/*if (selectedTimecard != undefined && selectedTimecard.get('timecardHeaderId') != undefined) {
-			timecardHeaderId = selectedTimecard.get('timecardHeaderId');
-		}*/
+		if (me.hourcardHeaderDetail.data.timecardHeaderId != undefined) {
+			timecardHeaderId = me.hourcardHeaderDetail.data.timecardHeaderId;
+		}
 		//matchViewController.lookupReference('tfTimecardHeaderId').setValue(timecardHeaderId);
 		matchViewController.lookupReference('tfFirstName').setValue(firstName);
 		matchViewController.lookupReference('tfLastName').setValue(lastName);
@@ -3856,6 +3856,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		matchViewController.lookupReference('tfOldEorEmployeeId').setValue(me.hourcardHeaderDetail.data.eorEmployeeId);
 		matchViewController.lookupReference('tfClientId').setValue(Helper.getClientId());
+
+		matchViewController.lookupReference('tfTimecardHeaderId').setValue(timecardHeaderId);
 		matchViewController.parentViewController = me;
 		matchView.show();
 	},
