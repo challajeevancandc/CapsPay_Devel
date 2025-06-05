@@ -1171,7 +1171,7 @@ INSERT INTO #stt_fringes
                    effective_date,
                    idcost_group)
 */
-      EXEC [CapsPay].[rp_stt_fringes_new]
+      EXEC [CapsPay].[rp_stt_fringes_new_v2]
         @V_Eor_Id,
         @V_Invoice_Group_Id_From,
         @V_Invoice_Group_Id_To,
@@ -1187,19 +1187,10 @@ INSERT INTO #stt_fringes
         @V_Office_Id, --@P_Process_Center_Name_To
         @V_Client_Id,
         @V_Project_Id,
-        NULL, --@P_Union_Local_Id_From
-        NULL, --@P_Union_Local_Id_To
-        NULL, --@P_Union_Id_From
-        NULL, --@P_Union_Id_To
-        NULL, --@P_Contract_Id_From
-        NULL, --@P_Contract_Id_To
-        NULL, --@P_Contract_Name_From
-        NULL, --@P_Contract_Name_To
         @V_Invoice_Date_From,
         @V_Invoice_Date_To,
         NULL, --@P_Check_Date_From
-        NULL,  --@P_Check_Date_To
-		@V_Is_Gtn_Process
+        NULL  --@P_Check_Date_To
 
 
       --CREATE INDEX Ix_stt_fringes_idpay_sheet
