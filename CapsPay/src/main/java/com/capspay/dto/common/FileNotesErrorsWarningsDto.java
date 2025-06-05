@@ -15,4 +15,6 @@ public class FileNotesErrorsWarningsDto {
     private String notes;
     private String errors;
     private String warnings;
+    private String workSheetName;
+    private String fileFormat;
 }

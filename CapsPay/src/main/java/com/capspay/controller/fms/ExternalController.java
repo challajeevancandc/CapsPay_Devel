@@ -2825,7 +2825,8 @@ public class ExternalController extends ErrorHandlingController {
                 fileNotesErrorsWarningsDto.setNotes(batchDto.getNotes());
                 fileNotesErrorsWarningsDto.setErrors(batchDto.getErrorMessage());
                 fileNotesErrorsWarningsDto.setWarnings(batchDto.getWarnings());
-
+                fileNotesErrorsWarningsDto.setWorkSheetName(batchDto.getWorkSheetName());
+                fileNotesErrorsWarningsDto.setFileFormat(batchDto.getFileFormat());
                 fileNotesErrorsWarningsService.saveFileNotesErrorsWarnings(fileNotesErrorsWarningsDto);
 
             }
