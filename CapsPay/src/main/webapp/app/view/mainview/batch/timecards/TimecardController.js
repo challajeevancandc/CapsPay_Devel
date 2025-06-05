@@ -3750,6 +3750,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			Helper.showMessage("Error", "This batch has no Due Date.  You must update this before running billing.", null, Ext.MessageBox.ERROR);
 			return;
 		}
+		me.batchStatusText.replace('< / RUNNING','');
 		me.batchStatusText = me.batchStatusText + "<span class='required-cls'>< / RUNNING</span>";
 		var srcTxt = !Ext.isEmpty(me.sourceText)?me.sourceText:'';
 		var clntOutstndVal = !Ext.isEmpty(me.clientOutStandingValue)?me.clientOutStandingValue:'';
