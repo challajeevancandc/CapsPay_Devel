@@ -32,6 +32,7 @@ import com.capspay.dto.batch.*;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
+import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.combo.ContractComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.ContractUnionComboDto;
@@ -112,6 +113,7 @@ import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.FileNotesErrorsWarningsService;
 import com.capspay.service.common.NoteService;
+import com.capspay.utils.ParamsEnum;
 import com.capspay.utils.SourceContext;
 import com.capspay.service.eor.EmployeeOnboardingService;
 import com.capspay.service.eor.EorEmployeeService;
@@ -202,6 +204,7 @@ import com.capspay.utils.ParamsEnum.ParentClientParams;
 import com.capspay.utils.ParamsEnum.GetContractUnionScheduleOccupationListByPrams;
 import com.capspay.utils.ParamsEnum.GetContractWorkLocationListByPrams;
 import com.capspay.utils.ParamsEnum.GetPaymentTypeList;
+import com.capspay.utils.ParamsEnum.GetArrivalMethodDetails;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -2766,7 +2769,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setPayrollInputType(step);
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(0);
-
+            payrollInput.setProjectId(batchDto.getProjectId());
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
             batchDto.setPayrollInputId(payrollInput.getPayrollInputId());
 
@@ -2839,6 +2842,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
             payrollInput.setIsProcessed(1);
             payrollInput.setIsErrored(0);
+            payrollInput.setBatchId(response.getBatchId());
         } catch (Exception e) {
             response.setIsSuccess(0);
             response.setMessage(e.getMessage() != null && !e.getMessage().toString().contains("exception") ? e.getMessage() : ApplicationConstants.INTERNAL_ERROR);
@@ -2846,6 +2850,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setIsProcessed(0);
             payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
             payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInput.setBatchId(response.getBatchId());
         }
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
         if (!CapsPayOneSource.equalsIgnoreCase(source)) {
@@ -3671,11 +3676,15 @@ public class ExternalController extends ErrorHandlingController {
             timecardDetailsResponseDto.put("isSuccess", 1);
             timecardDetailsResponseDto.put("timecardDetails", details);
             String fpsWarnings = timecardService.getFpsTimecardWarningMessages(timecardHeaderId.intValue());
-            if(fpsWarnings != null && !fpsWarnings.isEmpty()){
+            if(StringUtils.isNotEmpty(fpsWarnings)){
                 timecardDetailsResponseDto.put("warnings", fpsWarnings);
             }
+            List<TimeCardMessageDto> fringeErrorList = fringeService.getTimecardMessagesList(timecardHeaderId.intValue());
+            String errors = getFringeErrorMessage(fringeErrorList);
+            if(StringUtils.isNotEmpty(errors)){
+                timecardDetailsResponseDto.put("errors",errors);
+            }
             timecardDetailsResponseDto.put("message", "Timecard Details retrieved successfully");
-
         } catch (Exception e) {
             timecardDetailsResponseDto.put("isSuccess", 0);
             timecardDetailsResponseDto.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
@@ -7377,6 +7386,9 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setPayrollInputType("ImportHourTimecardAPI");
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(0);
+            payrollInput.setPackageTrackingId(importTimecardDto.getPackageTrackingId());
+            payrollInput.setBatchId(Long.valueOf(importTimecardDto.getBatchId()));
+            payrollInput.setEorEmployeeId(importTimecardDto.getEorEmployeeId());
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, importTimecardDto.getUpdateUser());
             HourTimecardDto hourTimecard = timecardImportService.saveHourTimecard(importTimecardDto);
             payrollInput.setIsProcessed(1);
@@ -7390,5 +7402,44 @@ public class ExternalController extends ErrorHandlingController {
         if(payrollInput.getPayrollInputId() != null) {
             payrollInputDao.saveOrUpdatePayrollInput(payrollInput, importTimecardDto.getUpdateUser());
         }
+    }
+
+    @PostMapping(value = "/externalController/getArrivalMethodDetails", headers = "Accept=application/json")
+    public Map<String, Object> getArrivalMethodDetails(@RequestBody Map<String, Object> requestParams) {
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            GetArrivalMethodDetails[] validParams = GetArrivalMethodDetails.values();
+            validateInputParams(requestParams, validParams);
+            String source = null;
+            Integer updateUser = null;
+            try {
+                source = requestParams.get(GetArrivalMethodDetails.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(GetArrivalMethodDetails.userId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            List<ArrivalMethodDto> responseList = batchService.getArrivalMethodComboList();
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Arrival Method Details found");
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Arrival Method Details retrieved successfully");
+                responseParams.put("paymentTypes", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getAllPaymentTypes", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "No Arrival Method Details found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return responseParams;
     }
 }

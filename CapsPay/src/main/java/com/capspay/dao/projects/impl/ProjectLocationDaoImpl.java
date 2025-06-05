@@ -226,8 +226,13 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 	}
 
 	@Override
-	public ProjectLocationDto getProjectLocationByProjectLocationId(Integer projectLocationId) throws Exception{
-		return externalRSessionTemplate.selectOne("projectLocationSqlMap.getProjectLocationByProjectLocationId", projectLocationId);
+	public ProjectLocationDto getProjectLocationByProjectLocationId(Integer projectLocationId, Integer projectId, String locationCode, String zip) throws Exception{
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectLocationId", projectLocationId);
+		params.put("projectId", projectId);
+		params.put("locationCode", locationCode);
+		params.put("zip", zip);
+		return externalRSessionTemplate.selectOne("projectLocationSqlMap.getProjectLocationByProjectLocationId", params);
 	}
 
 }

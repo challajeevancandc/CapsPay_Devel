@@ -23,12 +23,11 @@ public class ImportTimecardDetailsDto {
     private String costCode;
     private String costCodeDescription;
     private BigDecimal rate;
-    private Integer payTypeUnits;
+    private BigDecimal payTypeUnits;
     private Integer payTypeId;
     private String payTypeCode;
     private String payTypeCodeDescription;
     private String payType;
-    private String notes;
     private BigDecimal payAmount;
     private List<ImportTimecardMessageDto> errors;
     private List<ImportTimecardMessageDto> warnings;

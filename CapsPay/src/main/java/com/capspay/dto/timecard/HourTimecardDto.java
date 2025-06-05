@@ -203,6 +203,11 @@ public class HourTimecardDto implements Serializable {
 	private String importFileReference;
 	private List<NoteDto> notesData;
 	private List<ImportTimecardMessageDto> importTimecardMessageList;
+	private Integer trackingKeySetId;
+	private Integer isPEDraft;
+	private Integer isCEDraft;
+
+	private String externalReferenceId;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1463,5 +1468,37 @@ public class HourTimecardDto implements Serializable {
 
 	public void setImportTimecardMessageList(List<ImportTimecardMessageDto> importTimecardMessageList) {
 		this.importTimecardMessageList = importTimecardMessageList;
+	}
+
+	public Integer getTrackingKeySetId() {
+		return trackingKeySetId;
+	}
+
+	public void setTrackingKeySetId(Integer trackingKeySetId) {
+		this.trackingKeySetId = trackingKeySetId;
+	}
+
+	public Integer getIsPEDraft() {
+		return isPEDraft;
+	}
+
+	public void setIsPEDraft(Integer isPEDraft) {
+		this.isPEDraft = isPEDraft;
+	}
+
+	public Integer getIsCEDraft() {
+		return isCEDraft;
+	}
+
+	public void setIsCEDraft(Integer isCEDraft) {
+		this.isCEDraft = isCEDraft;
+	}
+
+	public String getExternalReferenceId() {
+		return externalReferenceId;
+	}
+
+	public void setExternalReferenceId(String externalReferenceId) {
+		this.externalReferenceId = externalReferenceId;
 	}
 }

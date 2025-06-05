@@ -243,6 +243,9 @@ public class TimecardHeader implements Serializable {
 	@Column(name = "Payroll_Source")
 	private String payrollSource;
 
+	@Column(name = "HTG_External_Ref_Id")
+	private String externalReferenceId;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -839,5 +842,13 @@ public class TimecardHeader implements Serializable {
 
 	public void setPayrollSource(String payrollSource) {
 		this.payrollSource = payrollSource;
+	}
+
+	public String getExternalReferenceId() {
+		return externalReferenceId;
+	}
+
+	public void setExternalReferenceId(String externalReferenceId) {
+		this.externalReferenceId = externalReferenceId;
 	}
 }

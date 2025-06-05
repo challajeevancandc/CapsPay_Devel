@@ -140,8 +140,8 @@ AS
                    OR (ig.office_id >= '+CONVERT(VARCHAR,@P_Office_Id_From)+'
                        AND ig.office_id <= '+CONVERT(VARCHAR,@P_Office_Id_To)+'))
              AND ('+CONVERT(VARCHAR,@P_Process_Center_Name_From)+'  = -1
-                   OR (ofc.process_center_name >= '+CONVERT(VARCHAR,@P_Process_Center_Name_From)+'
-                       AND ofc.process_center_name <= '+CONVERT(VARCHAR,@P_Process_Center_Name_To)+'))
+                   OR (ofc.process_center_name >= CAST('+CONVERT(VARCHAR,@P_Process_Center_Name_From)+' AS VARCHAR)
+                       AND ofc.process_center_name <= CAST('+CONVERT(VARCHAR,@P_Process_Center_Name_To)+' AS VARCHAR)))
              AND ('''+CONVERT(VARCHAR,@P_Check_Date_From)+'''  =''1900-01-01''
                    OR (ps.pay_date >= '''+CONVERT(VARCHAR,@P_Check_Date_From)+'''
                        AND ps.pay_date <= '''+CONVERT(VARCHAR,@P_Check_Date_To)+'''))

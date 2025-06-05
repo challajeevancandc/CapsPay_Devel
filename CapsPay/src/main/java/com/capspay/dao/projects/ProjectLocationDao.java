@@ -52,5 +52,5 @@ public interface ProjectLocationDao {
 
 	Integer isProjectLocationAvaliable (Integer projectId, Integer projectlocationId);
 
-	ProjectLocationDto getProjectLocationByProjectLocationId(Integer projectLocationId) throws Exception;
+	ProjectLocationDto getProjectLocationByProjectLocationId(Integer projectLocationId, Integer projectId, String locationCode, String zip) throws Exception;
 }

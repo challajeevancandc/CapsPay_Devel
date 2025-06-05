@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				'CapsPay.model.timecard.HourTimecard', 'CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow',
 				'CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow' ,'CapsPay.view.timecard.fringe.FringeErrorWindow',
 				'CapsPay.model.eor.Agent', 'Ext.data.Store','CapsPay.view.mainview.batch.timecards.MessagesListStore',
-				'CapsPay.view.common.NotesChatPanel','CapsPay.store.NotesStore'],
+				'CapsPay.view.common.noteschatpanel.NotesChatPanel','CapsPay.store.NotesStore'],
 	hourcardHeaderDetail : null,
 	modifiedRecords : [],
 	isEnableFringes : true,
@@ -31,7 +31,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	isForeignLocation : null,
 	modifiedHourscardTk : [],
 	copyEntrieRecords : [],
-
+	// control: {
+	// 	'noteschatpanel button[reference=sendButton]': {
+	// 		click: 'onNotesSendButtonClick'
+	// 	}
+	// },
 	renderColor : function() {
 		var me = this;
 		var record = me.lookupReference('hourcardGrid').getStore();
@@ -295,7 +299,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					} else {
 						gridStore.loadData([]);
 					}
-					var chatPanel = me.lookupReference('chatPanel');
+					// var chatPanel = me.lookupReference('chatPanel');
+                    // if (hourcardDetail.timecardHeaderId) {
+                    //     chatPanel.setParentKey(hourcardDetail.timecardHeaderId);
+                    // }
 					var notesPanelStore = me.lookupReference('chatPanel').lookupReference('chatView').getStore();
 					//var notesPanelStore1 = me.lookupReference('chatPanel').down('dataview[reference=chatView]').getStore();
 					if (Ext.isArray(hourcardDetail.notesData)) {
@@ -1589,21 +1596,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
 		if (hourcardGrossStore.getCount() > 1) {
-				for (var i = 0; i < hourcardGrossStore.getCount(); i++ ) {
-					for(var j = i+1; j  < hourcardGrossStore.getCount(); j++ ){
-						if(!hourcardGrossStore.getAt(i).get('payTypeCode').startsWith('FR') && !hourcardGrossStore.getAt(j).get('payTypeCode').startsWith('FR') && (hourcardGrossStore.getAt(i).get('contractId') != hourcardGrossStore.data.getAt(j).get('contractId'))){
-							Ext.Msg.show({
-				            title : 'Error',
-				            msg : 'There is more than one contract within this hourcard. Please key only one contract per hourcard.',
-				            icon : Ext.Msg.INFO,
-				            buttons : Ext.Msg.OK
-			                });
-			                return;
+			for (var i = 0; i < hourcardGrossStore.getCount(); i++) {
+				for (var j = i + 1; j < hourcardGrossStore.getCount(); j++) {
+					if (!hourcardGrossStore.getAt(i).get('payTypeCode').startsWith('FR') && !hourcardGrossStore.getAt(j).get('payTypeCode').startsWith('FR') && (hourcardGrossStore.getAt(i).get('contractId') != hourcardGrossStore.data.getAt(j).get('contractId'))) {
+						if (!hourcardGrossStore.getAt(i).get('timecardHeaderId') || !hourcardGrossStore.getAt(j).get('timecardHeaderId')) {
+						  //convert msg to list
+							me.setMessageListValues("There is more than one contract within this hourcard. Please key only one contract per hourcard.");
+							return;
 						}
 					}
-									
 				}
+
 			}
+		}
 		if (me.isOverride) {
 			var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
 			me.modifiedRecords = [];
@@ -1619,13 +1624,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (me.hourcardHeaderDetail != null) {
 			me.hourcardHeaderDetail.set('firstName', me.lookupReference('firstNameField').getValue());
 			me.hourcardHeaderDetail.set('lastName', me.lookupReference('lastNameField').getValue());
-			if (Ext.isEmpty(me.hourcardHeaderDetail.get('firstName'))) {
-				Helper.showMessage('Error', "First Name cannot be blank.", null, Ext.MessageBox.ERROR);
-				return;
-			}
-			if (Ext.isEmpty(me.hourcardHeaderDetail.get('lastName'))) {
-				Helper.showMessage('Error', "Last Name cannot be blank.", null, Ext.MessageBox.ERROR);
-				return;
+			if(Ext.isEmpty(me.hourcardHeaderDetail.get('timecardHeaderId')) || me.hourcardHeaderDetail.get('timecardHeaderId') <= 0) {
+				if (Ext.isEmpty(me.hourcardHeaderDetail.get('firstName'))) {
+					//convert msg to list
+					me.setMessageListValues("First Name cannot be blank.");
+					return;
+				}
+				if (Ext.isEmpty(me.hourcardHeaderDetail.get('lastName'))) {
+					//convert msg to list
+					me.setMessageListValues("Last Name cannot be blank.");
+					return;
+				}
+
 			}
 		}
 		var hourTimecardDto = {};
@@ -1744,22 +1754,27 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         while(me.copyEntrieRecords.length > 0) {
 			me.copyEntrieRecords.pop();
 		}
-		var chatPanel = me.lookupReference('chatPanel');
-		if (chatPanel) {
-			var allMessages = chatPanel.getMessages();
-			var newMessages = Ext.Array.filter(allMessages, function(msg) {
-				return msg.textId == null; // Only unsaved messages
-			});
-			// Set parentKey (timecardHeaderId) for each new note
-			if (newMessages.length > 0) {
-				Ext.Array.forEach(newMessages, function(msg) {
-					msg.parentKey = hourTimecardDto.timecardHeaderId;
-				});
-				hourTimecardDto.notesData = newMessages;
-			} else {
-				hourTimecardDto.notesData = [];
-			}
-		}
+		// var chatPanel = me.lookupReference('chatPanel');
+		// if (chatPanel) {
+		// 	var chatPanelController = chatPanel.getController();
+		// 	if (chatPanelController && Ext.isFunction(chatPanelController.getMessages)) {
+		// 		var allMessages = chatPanelController.getMessages();
+		// 		var newMessages = Ext.Array.filter(allMessages, function(msg) {
+		// 			return msg.textId == null; // Only unsaved messages
+		// 		});
+		// 		// Set parentKey (timecardHeaderId) for each new note
+		// 		if (newMessages.length > 0) {
+		// 			Ext.Array.forEach(newMessages, function(msg) {
+		// 				msg.parentKey = hourTimecardDto.timecardHeaderId;
+		// 			});
+		// 			hourTimecardDto.notesData = newMessages;
+		// 		} else {
+		// 			hourTimecardDto.notesData = [];
+		// 		}
+		// 	} else {
+		// 	  hourTimecardDto.notesData = [];
+		// 	}
+		// }
 
 		// Handle messages grid (import errors/warnings)
 		var grid = me.lookupReference('messagesListGrid');
@@ -1770,34 +1785,32 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			store.each(function (record) {
 				var selected = record.get('selected');
 				var isResolved = record.get('isResolved');
-				var type = record.get('type');
+				var severity = record.get('severity');
 				var isImportError = record.get('isImportError');
 
 				// Business Rule: if selected, unresolved, and error => resolve it
 				if (isImportError === 1) {
-					if (type === 'E' && isResolved === 0) {
+					if (severity === 'E' && isResolved === 0) {
 						isResolved = 1;
 						messages.push({
-							type: type,
 							message: record.get('message'),
 							isResolved: isResolved,
 							sourceId: record.get('sourceId'),
 							importErrorId: record.get('importErrorId'),
 							isImportError: record.get('isImportError'),
-							severity: record.get('severity'),
+							severity: severity,
 							updateUser: Helper.getLoginUserId()
 						});
 					}
-					if (selected && type === 'W' && isResolved === 0) {
+					if (selected && severity === 'W' && isResolved === 0) {
 						isResolved = 1;
 						messages.push({
-							type: type,
 							message: record.get('message'),
 							isResolved: isResolved,
 							sourceId: record.get('sourceId'),
 							importErrorId: record.get('importErrorId'),
 							isImportError: record.get('isImportError'),
-							severity: record.get('severity'),
+							severity: severity,
 							updateUser: Helper.getLoginUserId()
 						});
 					}
@@ -1842,6 +1855,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			jsonData : formValues,
 			success : function(response) {
 				try {
+					if(response.responseText.headerErrors!=null){
+						//reload message grid list store
+						var messageGrid = me.lookupReference('messagesListGrid');
+						if (messageGrid) {
+							var messageStore = messageGrid.getStore();
+							messageStore.loadData(response.responseText.headerErrors);
+						}
+						Helper.setComputeFlag(false);
+						// Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+					}
+
 					// set compute flag to auto refresh timecard screen
 					Helper.setComputeFlag(true);
 					// reseting the modified records on save
@@ -2417,7 +2442,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						if (payTypeRecord[0].isMealPenalty == 1 && unionLocalCombo=='399' && isDisplayMp == 1) {
 							me.lookupReference('mp1Units').show();
 							me.lookupReference('mp2Units').show();
-							me.lookupReference('ampmLabel').show;
+							me.lookupReference('ampmLabel').show();
 						} else {
 							me.lookupReference('mp1Units').hide();
 							me.lookupReference('mp1Units').reset();
@@ -3910,11 +3935,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var warningMessages = [];
 
 		store.each(function (record) {
-			if (record.get('type') === 'W' && record.get('isResolved') === 0 && record.get('isImportError') === 1) {
+			if (record.get('severity') === 'W' && record.get('isResolved') === 0 && record.get('isImportError') === 1) {
 				record.set('isResolved', 1);
 				record.set('selected', true);
 				warningMessages.push({
-					type: record.get('type'),
 					message: record.get('message'),
 					isResolved: 1,
 					sourceId: record.get('sourceId'),
@@ -3948,6 +3972,26 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					Ext.Msg.alert('Error', response.responseText || 'Failed to resolve warnings.');
 				}
 			});
+		}
+	},
+	// onNotesSendButtonClick: function (btn) {
+	// 	var me = this;
+	// 	var chatPanel = btn.up('noteschatpanel');
+	// 	var chatPanelController = chatPanel.getController();
+	// 	var parentKey = me.timecardHeaderId != null ? me.timecardHeaderId : null;
+	// 	if (chatPanelController && Ext.isFunction(chatPanelController.sendMessage)) {
+	// 		chatPanelController.sendMessage(parentKey);
+	// 	}
+	// },
+	setMessageListValues: function (msg){
+		var me = this;
+		var msgList = [];
+		var errorObj ={"type": "E","message": msg,"isResolved":false,"selected":1,"disabled":false,"sourceId":null,"importErrorId":null,"isImportError":1, "severity": "E"};
+		msgList.push(errorObj);
+		var messageGrid = me.lookupReference('messagesListGrid').getStore();
+		if (messageGrid) {
+			messageGrid.loadData(msgList);
+			me.onMessagesLoad(messageGrid, messageGrid.getRange());
 		}
 	}
 });
