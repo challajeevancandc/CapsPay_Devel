@@ -6,12 +6,14 @@ import lombok.Setter;
 import javax.persistence.*;
 import java.io.Serializable;
 import java.util.Date;
+import lombok.ToString;
 
 
 @Entity
 @Table(name = "File_Input")
 @Setter
 @Getter
+@ToString
 public class FileInput implements Serializable{
 	
 	private static final long serialVersionUID = 1L;
@@ -66,25 +68,10 @@ public class FileInput implements Serializable{
 	@Column(name = "Package_Tracking_Id")
 	private String packageTrackingId;
 
-	@Override
-	public String toString() {
-		return "FileInput{" +
-				"fileInputId=" + fileInputId +
-				", batchId=" + batchId +
-				", uploadFileName='" + uploadFileName + '\'' +
-				", fileReferenceId='" + fileReferenceId + '\'' +
-				", isReviewed=" + isReviewed +
-				", fileType='" + fileType + '\'' +
-				", createdOn=" + createdOn +
-				", createdBy=" + createdBy +
-				", updatedOn=" + updatedOn +
-				", updatedBy=" + updatedBy +
-				", isDeleted=" + isDeleted +
-				", fileInputReceived='" + fileInputReceived + '\'' +
-				", isFileUploadInProgress=" + isFileUploadInProgress +
-				", isReceivedEmptyInput=" + isReceivedEmptyInput +
-				", projectId=" + projectId +
-				", packageTrackingId='" + packageTrackingId + '\'' +
-				'}';
-	}
+    @Column(name = "Work_Sheet_Name")
+	private String workSheetName;
+
+	@Column(name = "File_Format")
+	private String fileFormat;
+
 }

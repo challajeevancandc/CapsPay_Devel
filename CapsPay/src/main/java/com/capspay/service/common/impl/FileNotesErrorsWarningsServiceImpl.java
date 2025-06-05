@@ -59,6 +59,8 @@ public class FileNotesErrorsWarningsServiceImpl implements FileNotesErrorsWarnin
                     fileInput.setCreatedBy(fileNotesErrorsWarningsDto.getUpdateUser());
                     fileInput.setCreatedOn(new Date());
                     fileInput.setIsDeleted(0);
+                    fileInput.setWorkSheetName(fileNotesErrorsWarningsDto.getWorkSheetName());
+                    fileInput.setFileFormat(fileNotesErrorsWarningsDto.getFileFormat());
                     fileInput = commonDao.saveFileInputData(fileInput);
                     fileInputId = fileInput.getFileInputId();
                 }
