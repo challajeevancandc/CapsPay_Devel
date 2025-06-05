@@ -177,6 +177,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 
 	onEorEmployeeMatchBtnClick : function(btn) {
 		var me = this;
+		var hourtimecard = me.hourcardHeaderDetail;
+		var timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var timecardHeaderId = me.lookupReference('tfTimecardHeaderId').getValue();
 		var eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
@@ -207,6 +209,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 
 	sendAjaxRequestForEorEmployeeMatch : function(serviceUrl, paramsObject) {
 		var me = this;
+		var ssn = me.lookupReference('dfSSN').getValue();
+		var timecardHeaderId = me.lookupReference('tfTimecardHeaderId').getValue();
 		Ext.Ajax.request({
 			url : serviceUrl,
 			timeout : 360000,
@@ -220,12 +224,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 						var timecardController = timecardView.getController();
 						timecardController.onRefreshBtnClick();
 					}
-					
-					/*var unmatchedEmployeeList = me.lookupReference('unmatchedEmployeeList');
-					if (unmatchedEmployeeList) {
-						var unmatchedEmpStore = unmatchedEmployeeList.getStore();
-						unmatchedEmpStore.reload();
-					}*/
+                    var hourtimecardView =  Ext.ComponentQuery.query('batch-hourtimecard')[0];
+                    if (hourtimecardView != undefined) {
+                        var hourtimecardController = hourtimecardView.getController();
+						if (timecardHeaderId != undefined && timecardHeaderId != null && timecardHeaderId != 0) {
+							hourtimecardController.loadHourcard(timecardHeaderId, "Open", hourtimecardView.getController())
+						}
+                    }
+
 					var eorEmployeeDetail = me.lookupReference('eorEmployeeDetail');
 					if (eorEmployeeDetail) {
 						eorEmployeeDetail.reset();
