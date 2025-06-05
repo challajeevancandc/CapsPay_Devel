@@ -896,7 +896,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
 					Helper.showMessage(" ", "Pre-invoice run submitted - when processing is completed the batch will appear in the Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
 				}
-				me.batchStatusText = me.batchStatusText + "<span class='required-cls'>< / RUNNING</span>";
+				var batcStus = me.batchStatusText.replace('< / RUNNING','');
+				me.batchStatusText = batcStus + "<span class='required-cls'>< / RUNNING</span>";
 				var srcTxt = !Ext.isEmpty(me.sourceText)?me.sourceText:'';
 				var clntOutstndVal = !Ext.isEmpty(me.clientOutStandingValue)?me.clientOutStandingValue:'';
 				var batErr = this.showBatchErrors();
@@ -3750,8 +3751,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			Helper.showMessage("Error", "This batch has no Due Date.  You must update this before running billing.", null, Ext.MessageBox.ERROR);
 			return;
 		}
-		me.batchStatusText.replace('< / RUNNING','');
-		me.batchStatusText = me.batchStatusText + "<span class='required-cls'>< / RUNNING</span>";
+		var batStus = me.batchStatusText.replace('< / RUNNING','');
+		me.batchStatusText = batStus + "<span class='required-cls'>< / RUNNING</span>";
 		var srcTxt = !Ext.isEmpty(me.sourceText)?me.sourceText:'';
 		var clntOutstndVal = !Ext.isEmpty(me.clientOutStandingValue)?me.clientOutStandingValue:'';
 		var batErr = this.showBatchErrors();
