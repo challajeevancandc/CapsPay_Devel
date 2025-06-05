@@ -3810,6 +3810,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							}
 							me.errorList = errorList;
 							me.showErrors(errorList);
+							me.onRefreshBtnClick();
 							me.enableOrDisableAllButtons(false);
 						} else {
 							Ext.MessageBox.hide();
