@@ -3769,7 +3769,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					me.errorList = null;
 					var result = Ext.decode(response.responseText);
 					if(result != null && result.errorList != null && result.errorList.length > 0) {
-						me.lookupReference('batchStatusInfo').setText(textTitle.replace('/ RUNNING', ''));
+						me.lookupReference('batchStatusInfo').setText(me.batchStatusText.replace('/ RUNNING', ''));
 						result = result.errorList;
 						/*if (result != null) {
 							for (var i = 0; i < result.length; i++ ) {
