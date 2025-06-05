@@ -175,6 +175,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 				payrollInput.setException(ExceptionUtils.getStackTrace(e));
 				payrollInput.setIsErrored(1);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
+				return "User is not associated with the given client " + venueInterfaceBatchDto.getClientName();
 			}
 
 			try {
