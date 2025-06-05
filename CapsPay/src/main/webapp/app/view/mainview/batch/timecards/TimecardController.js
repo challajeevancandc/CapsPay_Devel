@@ -3819,6 +3819,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						}
 					} else {
 						try {
+							me.batchStatusText.replace('< / RUNNING','');
 							var result = Ext.decode(response.responseText);
 							me.lookupReference('bottomToolbar').setDisabled(false);
 							var preInvoiceView = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0];
