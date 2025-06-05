@@ -87,7 +87,7 @@ public class AutomateExcelImportExceptions {
                 commonDao.saveAPILog(methodName, scheduleJob, "Excel Import Exceptions schedule report has an issue with the error " + reportDetaisl.get("ERROR"), "");
             } else {
                 String folderPath = environment.getProperty("FILESERVER_OUTPATH");
-                String fileName =reportDetaisl.get("fileName") + ".xlsx";
+                String fileName =reportDetaisl.get("fileName") + ".xls";
                 commonDao.saveAPILog(methodName, scheduleJob, "Excel Import Exceptions schedule report successfully executed File Name is :  - " + fileName, "");
 
                 FileAttachmentDto fileAttachDto = new FileAttachmentDto();
@@ -95,6 +95,10 @@ public class AutomateExcelImportExceptions {
                 fileAttachDto.setFile(new File(folderPath+ File.separator +fileName));
                 List<FileAttachmentDto> fileAttachList = new ArrayList<>();
                 fileAttachList.add(fileAttachDto);
+                if(fileAttachDto != null && fileAttachDto.getFile() != null && fileAttachDto.getFile().exists() && fileAttachDto.getFile().length() > 0)
+                {
+                    commonDao.saveAPILog(methodName, "File attached", "Excel Import Exceptions schedule report FIle Attachment Length :  - " + fileAttachDto.getFile().length(), "");
+                }
 
                 ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
                 String serverEnvironment = resource.getString("serverEnvironment");
