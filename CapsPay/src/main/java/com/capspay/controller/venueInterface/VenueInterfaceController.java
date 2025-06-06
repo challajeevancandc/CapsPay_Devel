@@ -175,6 +175,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 				payrollInput.setException(ExceptionUtils.getStackTrace(e));
 				payrollInput.setIsErrored(1);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
+				return "User is not associated with the given client " + venueInterfaceBatchDto.getClientName();
 			}
 
 			try {
@@ -288,7 +289,6 @@ public class VenueInterfaceController extends ErrorHandlingController {
 				commonDao.saveAPILog("venueInterfaceProcess", "processVenueInterfaceJob", "Timecards Imported Successfully in batch # " + job.getVenueBatch().getBatchId(), venueInterfaceBatchDto.getUserId());
 				return successMessage;
 			} catch (Exception e) {
-				logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + ExceptionUtils.getStackTrace(e));
 				commonDao.saveAPILog("venueInterfaceProcess", "processVenueInterfaceJob in Exception Block", "Timecards not imported because of Exceptions " +  ExceptionUtils.getStackTrace(e), venueInterfaceBatchDto.getUserId());
 				payrollInput.setException(ExceptionUtils.getStackTrace(e));
 				payrollInput.setIsErrored(1);
@@ -297,7 +297,6 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			}
 
 		} catch (Exception e) {
-			logger.error("Exception in Class : "  + ExceptionUtils.getStackTrace(e));
 			commonDao.saveAPILog("venueInterfaceProcess", "processVenueInterfaceJob in Exception Block", "Timecards not imported because of Exceptions : "  + ExceptionUtils.getStackTrace(e), venueInterfaceBatchDto.getUserId());
 			payrollInput.setException(ExceptionUtils.getStackTrace(e));
 			payrollInput.setIsErrored(1);
