@@ -363,23 +363,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					hidden : true,
 					reference : 'workLocationComboDspField'
 				}, {
-					xtype : 'fieldcontainer',
-					layout : 'vbox',
-					fieldLabel : 'importFile',
-					reference : 'importField',
-					labelStyle : 'visibility:hidden;',
-					margin: '-5 0 0 0',
-					items : [{
-						xtype : 'button',
-						margin : '0 0 0 5',
-						text : 'Review Uploaded File',
-						iconCls: 'x-fa fa-download',
-						hidden : true,
-						reference : 'importFileBtn',
-						itemId : 'isimportFileBtn',
-						handler : 'onimportFileBtnClick'
-					 }]
-				 }, {
 					xtype : 'checkbox',
 					margin : '0 0 0 5',
 					width : 100,
