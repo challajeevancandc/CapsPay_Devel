@@ -307,6 +307,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					//var notesPanelStore1 = me.lookupReference('chatPanel').down('dataview[reference=chatView]').getStore();
 					if (Ext.isArray(hourcardDetail.notesData)) {
 						notesPanelStore.loadData(hourcardDetail.notesData);
+						// Expand the Notes fieldset if data exists
+						var notesFieldset = me.lookupReference('notesFieldset');
+						if (notesFieldset) {
+							notesFieldset.expand();
+						}
 					}
 				}
 			}

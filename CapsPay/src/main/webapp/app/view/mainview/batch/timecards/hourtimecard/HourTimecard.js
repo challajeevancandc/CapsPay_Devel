@@ -1000,13 +1000,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 							},
 							items: [
 								{
-									xtype: 'noteschatpanel', // Appears to the right of the grid
+									xtype: 'fieldset',
+									title: 'Notes',
+									reference: 'notesFieldset',
+									layout: 'fit',
+									margin: '0 0 0 0',
 									width: 460,
-									height: 140,
-									flex: 1,
-									border : true,
-									reference: 'chatPanel',
-									margin: '0 0 10 0'
+									height: 120,
+									collapsible : true,
+									collapsed : true,
+									items: [{
+										xtype: 'noteschatpanel',
+										reference: 'chatPanel',
+									}]
 								},{
 									xtype: 'grid',
 									itemId: 'messageGrid',

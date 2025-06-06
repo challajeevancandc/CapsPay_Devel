@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.common.noteschatpanel.NotesChatPanel', {
     ],
 
     controller: 'noteschatpanel',
-    title: 'Notes',
+    //title: 'Notes',
     layout: {
         type: 'vbox',
         align: 'stretch'
