@@ -42,7 +42,8 @@ AS
                                 AND coord.Coordinator_Type = 'M'
                                 AND coord.Coordinator_User_Id = urs.Security_User_Id
                     )
-                        );
+                        )
+					ORDER BY userId;
             END;
         END TRY
         BEGIN CATCH
