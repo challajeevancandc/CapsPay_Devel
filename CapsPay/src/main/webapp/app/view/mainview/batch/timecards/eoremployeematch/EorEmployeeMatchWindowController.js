@@ -177,8 +177,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 
 	onEorEmployeeMatchBtnClick : function(btn) {
 		var me = this;
-		var hourtimecard = me.hourcardHeaderDetail;
-		var timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var timecardHeaderId = me.lookupReference('tfTimecardHeaderId').getValue();
 		var eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
