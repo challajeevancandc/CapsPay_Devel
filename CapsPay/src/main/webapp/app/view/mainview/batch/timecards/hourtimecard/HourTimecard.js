@@ -742,6 +742,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										name : 'pensionGross'
 									}, {
 										xtype : 'customnumberfield',
+										fieldLabel : 'Pension Units',
+										reference : 'pensionUnitsField',
+										disabled : true,
+										margin : '0 0 0 10',
+										width : 150,
+										labelWidth : 80,
+										name : 'pensionUnits'
+									}, {
+										xtype : 'customnumberfield',
 										margin : '0 0 0 0',
 										width : 150,
 										labelWidth : 100,
@@ -758,15 +767,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										maxLength : 50,
 										reference : 'expenseLocationField',
 										name : 'expenseLocation'
-									}, {
-										xtype : 'customnumberfield',
-										fieldLabel : 'Pension Units',
-										reference : 'pensionUnitsField',
-										disabled : true,
-										margin : '0 0 0 10',
-										width : 150,
-										labelWidth : 80,
-										name : 'pensionUnits'
 									}]
 								}, {
 									xtype : 'form',
