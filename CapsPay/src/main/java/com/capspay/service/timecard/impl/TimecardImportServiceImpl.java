@@ -275,6 +275,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardDto.getMessageList().add(new MessageDto(1, "Pay type details not found for pay type: " + hourTimecardGross.getPayType()));
                     }
                 }
+                if(hourTimecardGross.getPayType() != null && hourTimecardGross.getPayType().length() > 20) {
+                    hourTimecardGross.setPayType(hourTimecardGross.getPayType().substring(0, 20));
+                }
                 if(CommonUtil.nullCheck(hourTimecardGross.getMultiplier()) == BigDecimal.ZERO.setScale(2)){
                     hourTimecardGross.setMultiplier(new BigDecimal(100));
                 }
@@ -380,11 +383,14 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             }
 
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
-                if (hourTimecardGross.getWorkStartDate() == null) {
-                    hourTimecardDto.getMessageList().add(new MessageDto(1, CommonUtil.nullCheck(CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()))+" - "+"Work start date is required."));
+                if( EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()))) {
+                    hourTimecardGross.setWorkStartDate("");
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate())+" - "+"Work start date is required."));
                 }
-                if (hourTimecardGross.getWorkEndDate() == null) {
-                    hourTimecardDto.getMessageList().add(new MessageDto(1, CommonUtil.nullCheck(CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()))+" - "+"Work end date is required."));
+
+                if( EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkEndDate()))) {
+                    hourTimecardGross.setWorkEndDate("");
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate())+" - "+"Work end date is required."));
                 }
                 if (hourTimecardGross.getProjectLocationId() == null && hourTimecardGross.getLocationZipCode() == null && hourTimecardGross.getLocationCode() == null) {
                     hourTimecardDto.getMessageList().add(new MessageDto(1, CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate())+" - "+"Project location detail is required."));
@@ -399,6 +405,15 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     hourTimecardDto.getMessageList().add(new MessageDto(1, CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate())+" - "+"Pay type is required."));
                 }
 
+                if(CommonUtil.nullCheck(hourTimecardGross.getPayRate()).compareTo(BigDecimal.ZERO.setScale(2)) <= 0) {
+                    hourTimecardGross.setPayRate(BigDecimal.ZERO);
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate())+" - "+"Pay rate must be greater than zero."));
+                }
+
+                if (CommonUtil.nullCheck(hourTimecardGross.getPayUnits()).compareTo(BigDecimal.ZERO.setScale(2)) <= 0) {
+                    hourTimecardGross.setPayUnits(BigDecimal.ZERO);
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate())+" - "+"Pay units must be greater than zero."));
+                }
             }
 
             // js validations
@@ -420,7 +435,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
 
-                if(CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()) != null && hourTimecardGross.getWorkEndDate() != null) {
+                if(!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()))  && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkEndDate()))) {
                     Date start = null;
                     Date end = null;
                     LocalDate sixMonthsFuture = LocalDate.now().plusMonths(6);
