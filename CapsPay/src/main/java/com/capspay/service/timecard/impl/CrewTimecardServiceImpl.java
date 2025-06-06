@@ -380,7 +380,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					crewTimecardDto.setAgentName(crewTimecardHeaderDto.getAgentName());
 					crewTimecardDto.setAgentAddress(crewTimecardHeaderDto.getAgentAddress());
 					crewTimecardDto.setClientEmployeeAlternateId(crewTimecardHeaderDto.getClientEmployeeAlternateId());
-					crewTimecardDto.setImportFileReference(crewTimecardHeaderDto.getImportFileReference());
 					break;
 				}
 			} else {
