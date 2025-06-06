@@ -44,6 +44,7 @@ import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
+import com.capspay.dto.timecard.ImportTimecardMessageDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
@@ -287,6 +288,24 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecardDto.setBatchFlaggedCount(timecardHeaderDetailsDto.getBatchFlaggedCount());
 				timecardDto.setBatchErrorCount(timecardHeaderDetailsDto.getBatchErrorCount());
 				timecardDto.setImportFileReference(timecardHeaderDetailsDto.getImportFileReference());
+				List<Long> timecardHeaderIds = hourTimecardDao.getTimecardHeaderIdList(batchId);
+				Integer warningMessagesCount = 0;
+				for (Long timecardHeaderId : timecardHeaderIds) {
+					Integer messagesCount = 0;
+					List<ImportTimecardMessageDto> importTimecardMessageDtos = hourTimecardDao.getHourTimecardIssues(timecardHeaderId);
+					if (importTimecardMessageDtos != null) {
+						if (importTimecardMessageDtos.size() > 0) {
+							for (ImportTimecardMessageDto importTimecardMessageDto : importTimecardMessageDtos) {
+								if (importTimecardMessageDto.getSeverity() != null && importTimecardMessageDto.getSeverity().equalsIgnoreCase("W") && importTimecardMessageDto.getIsResolved() == 0) {
+									if (messagesCount < 1)
+										messagesCount++;
+								}
+							}
+						}
+					}
+					warningMessagesCount += messagesCount;
+				}
+				timecardDto.setBatchWarningCount(warningMessagesCount);
 			}
 			return timecardDto;
 		} catch (Exception e) {

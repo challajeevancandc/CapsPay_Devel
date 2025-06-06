@@ -104,6 +104,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				fieldLabel : 'Errors',
 				reference : 'dspErrors'
 			}, {
+				fieldLabel : 'Warnings',
+				reference : 'dspWarnings'
+			}, {
 				fieldLabel : 'Total Gross',
 				reference : 'dspTotalGross'
 			}, {

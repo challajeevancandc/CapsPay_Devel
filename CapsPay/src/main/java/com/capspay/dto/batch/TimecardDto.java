@@ -94,6 +94,8 @@ public class TimecardDto implements Serializable {
 
 	private String  importFileReference;
 
+	private Integer batchWarningCount;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -696,5 +698,13 @@ public class TimecardDto implements Serializable {
 
 	public void setImportFileReference(String importFileReference) {
 		this.importFileReference = importFileReference;
+	}
+
+	public Integer getBatchWarningCount() {
+		return batchWarningCount;
+	}
+
+	public void setBatchWarningCount(Integer batchWarningCount) {
+		this.batchWarningCount = batchWarningCount;
 	}
 }

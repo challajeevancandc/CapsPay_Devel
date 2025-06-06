@@ -2796,6 +2796,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							me.lookupReference('dspTotalEstimated').setValue(Ext.util.Format.number((timecardDetail.batchTotalEstimatedGross == null ? 0 : timecardDetail.batchTotalEstimatedGross), '0,000.00'));
 							me.lookupReference('dspFlagged').setValue((timecardDetail.batchFlaggedCount == null ? 0 : timecardDetail.batchFlaggedCount));
 							me.lookupReference('dspErrors').setValue((timecardDetail.batchErrorCount == null ? 0 : timecardDetail.batchErrorCount));
+							me.lookupReference('dspWarnings').setValue((timecardDetail.batchWarningCount == null ? 0 : timecardDetail.batchWarningCount));
 							me.lookupReference('dspDueDate').setValue(dueDate);
 							me.lookupReference('dspCreatedDate').setValue(Ext.util.Format.date(new Date(timecardDetail.createdDate), 'm/d/Y'));
 						//	me.lookupReference('dsppayrollSource').setValue(timecardDetail.payrollSourceId);
@@ -3278,6 +3279,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('cbFlagged').show();
 			me.lookupReference('cbErrors').show();
 			me.lookupReference('dspFlagged').show();
+			me.lookupReference('dspWarnings').show();
 			me.lookupReference('dspErrors').show();
 			me.lookupReference('dspTotalEstimated').show();
 			me.lookupReference('dspDueDate').show();
@@ -3288,6 +3290,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('cbErrors').hide();
 			me.lookupReference('dspFlagged').hide();
 			me.lookupReference('dspErrors').hide();
+			me.lookupReference('dspWarnings').show();
 			me.lookupReference('dspDueDate').hide();
 			me.lookupReference('dspTotalEstimated').hide();
 

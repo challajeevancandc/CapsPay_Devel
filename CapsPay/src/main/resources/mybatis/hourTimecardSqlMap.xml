@@ -782,4 +782,9 @@
 			 ) AS combined
 		ORDER BY latestDate DESC;
 	</select>
+
+	<select id="getTimecardHeaderIdList" parameterType="java.lang.Long" resultType="java.lang.Long">
+			SELECT
+				tch.Timecard_Header_Id AS timecardHeaderId FROM CapsPay.Tc_Timecard_Header tch where tch.Batch_Id = #{batchId} AND tch.Is_Deleted = 0
+	</select>
 </mapper>
