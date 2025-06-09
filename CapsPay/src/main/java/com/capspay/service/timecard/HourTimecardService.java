@@ -43,5 +43,5 @@ public interface HourTimecardService {
 
 	BigDecimal calculateSickTimeHours(String workStartDate, String workEndDate, String occDesc, BigDecimal payUnits, Integer eorId);
 
-	void resolveHourtimecardWarnings (List<ImportTimecardMessageDto> warningMessageDto) throws Exception;
+	void resolveHourtimecardErrorsAndWarnings (List<ImportTimecardMessageDto> warningMessageDto) throws Exception;
 }

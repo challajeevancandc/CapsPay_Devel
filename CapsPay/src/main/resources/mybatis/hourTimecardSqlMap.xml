@@ -770,7 +770,7 @@
 
 				 SELECT DISTINCT
 					 tc_msg.Compute_Msg AS message,
-					 0 AS isResolved,
+					 ISNULL(tc_msg.Is_Resolved, 0) AS isResolved,
 					 tc_msg.Timecard_Header_Id AS sourceId,
 					 tc_msg.Message_Id AS importErrorId,
 					 tc_msg.Created_On AS latestDate,

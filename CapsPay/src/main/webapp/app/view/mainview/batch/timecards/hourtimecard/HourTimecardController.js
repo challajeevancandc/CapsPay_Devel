@@ -1764,39 +1764,42 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (grid) {
 			var store = grid.getStore();
 			var messages = [];
-
 			store.each(function (record) {
 				var selected = record.get('selected');
 				var isResolved = record.get('isResolved');
 				var severity = record.get('severity');
 				var isImportError = record.get('isImportError');
-
-				// Business Rule: if selected, unresolved, and error => resolve it
-				if (isImportError === 1) {
-					if (severity === 'E' && isResolved === 0) {
-						isResolved = 1;
-						messages.push({
-							message: record.get('message'),
-							isResolved: isResolved,
-							sourceId: record.get('sourceId'),
-							importErrorId: record.get('importErrorId'),
-							isImportError: record.get('isImportError'),
-							severity: severity,
-							updateUser: Helper.getLoginUserId()
-						});
-					}
-					if (selected && severity === 'W' && isResolved === 0) {
-						isResolved = 1;
-						messages.push({
-							message: record.get('message'),
-							isResolved: isResolved,
-							sourceId: record.get('sourceId'),
-							importErrorId: record.get('importErrorId'),
-							isImportError: record.get('isImportError'),
-							severity: severity,
-							updateUser: Helper.getLoginUserId()
-						});
-					}
+				// Business Rule: if selected, unresolved, and error or warning => resolve it
+				if (isImportError === 1 && severity === 'E' && isResolved === 0) {
+					messages.push({
+						message: record.get('message'),
+						isResolved: 1,
+						sourceId: record.get('sourceId'),
+						importErrorId: record.get('importErrorId'),
+						isImportError: record.get('isImportError'),
+						severity: severity,
+						updateUser: Helper.getLoginUserId()
+					});
+				} else if (isImportError === 0 && selected && severity === 'E' && isResolved === 0) {
+					messages.push({
+						message: record.get('message'),
+						isResolved: 1,
+						sourceId: record.get('sourceId'),
+						importErrorId: record.get('importErrorId'),
+						isImportError: record.get('isImportError'),
+						severity: severity,
+						updateUser: Helper.getLoginUserId()
+					});
+				} else if (selected && severity === 'W' && isResolved === 0) {
+					messages.push({
+						message: record.get('message'),
+						isResolved: 1,
+						sourceId: record.get('sourceId'),
+						importErrorId: record.get('importErrorId'),
+						isImportError: record.get('isImportError'),
+						severity: severity,
+						updateUser: Helper.getLoginUserId()
+					});
 				}
 			});
 
@@ -3907,7 +3910,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var warningMessages = [];
 
 		store.each(function (record) {
-			if (record.get('severity') === 'W' && record.get('isResolved') === 0 && record.get('isImportError') === 1) {
+			if (record.get('severity') === 'W' && record.get('isResolved') === 0) {
 				record.set('isResolved', 1);
 				record.set('selected', true);
 				warningMessages.push({
