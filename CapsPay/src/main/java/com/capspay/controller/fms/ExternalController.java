@@ -4352,7 +4352,6 @@ public class ExternalController extends ErrorHandlingController {
                         }
                     }
 
-
                     String newline = System.getProperty("line.separator");
                     String warning = "";
                     if (!CollectionUtils.isEmpty(htgWarningMessageList)) {
@@ -4362,9 +4361,7 @@ public class ExternalController extends ErrorHandlingController {
                     }
                     timecardResponse.put("isSuccess", isSuccess ? 1 : 0);
                     timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
-                    if(isSuccess) {
-                        timecardResponse.put("message", "Timecard computed successfully.");
-                    }
+                    timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : "Timecard calculation failed.");
                     if (StringUtils.isNotEmpty(warning)) {
                         timecardResponse.put("warning", warning);
                     }
@@ -4375,7 +4372,7 @@ public class ExternalController extends ErrorHandlingController {
                         timecardMessage.setUpdateUser(updateUser);
                         timecardMessage.setTimecardHeaderId(tchId);
                         timecardMessage.setSSN(timecardHeaderDto.getSsn());
-                        timecardMessage.setComputeMessage(timecardResponse.get("message").toString());
+                        timecardMessage.setComputeMessage(warning);
                         timecardMessage.setProcessType("FPSERRORS");
                         timecardMessage.setIsDeleted(0);
                         timecardMessage.setCreatedOn(new Date());
