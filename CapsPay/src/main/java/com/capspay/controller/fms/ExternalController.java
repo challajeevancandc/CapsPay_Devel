@@ -4362,9 +4362,11 @@ public class ExternalController extends ErrorHandlingController {
                     }
                     timecardResponse.put("isSuccess", isSuccess ? 1 : 0);
                     timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
-                    timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : warning);
-                    if(isSuccess && !"".equals(CommonUtil.nullCheck(warning))){
-                        timecardResponse.put("warning",warning);
+                    if(isSuccess) {
+                        timecardResponse.put("message", "Timecard computed successfully.");
+                    }
+                    if (StringUtils.isNotEmpty(warning)) {
+                        timecardResponse.put("warning", warning);
                     }
                     if(!isSuccess) {
                         TimecardMessage timecardMessage = new TimecardMessage();
