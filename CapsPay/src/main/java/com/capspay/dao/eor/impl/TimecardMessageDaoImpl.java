@@ -7,6 +7,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +32,7 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 	@Override
 	public TimecardMessage insertTimecardMessageData(TimecardMessage timecardMessage) {
 		logger.info("TimecardMessageDaoImpl -> insertTimecardMessageData");
+		timecardMessage.setIsResolved(CommonUtil.nullCheck(timecardMessage.getIsResolved()));
 		timecardMessage = entityManager.merge(timecardMessage);
 		entityManager.flush();
 		return timecardMessage;

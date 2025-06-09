@@ -146,6 +146,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Autowired
 	private NoteDao noteDao;
 
+	@Autowired
+	private TimecardMessageDao timecardMessageDao;
+
 	Integer isProjectLocationCreated = 0;
 
 	ProjectLocationDto projectLocationCreatedDto = new ProjectLocationDto();
@@ -1090,7 +1093,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 //						}
 //					}
 					if (hourTimecardDto.getImportTimecardMessageList()!= null && !hourTimecardDto.getImportTimecardMessageList().isEmpty()) {
-						this.resolveHourtimecardWarnings(hourTimecardDto.getImportTimecardMessageList());
+						this.resolveHourtimecardErrorsAndWarnings(hourTimecardDto.getImportTimecardMessageList());
 					}
 				}
 				timecardHeaderDto = this.getHourTimecardHeaderDetail(timecardHeader.getTimecardHeaderId(), false);
@@ -2304,26 +2307,44 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public void resolveHourtimecardWarnings (List<ImportTimecardMessageDto> warningMessageDto) throws Exception {
-		Integer updateUser = warningMessageDto.get(0).getUpdateUser();
+	public void resolveHourtimecardErrorsAndWarnings (List<ImportTimecardMessageDto> errorwarningMessageDto) throws Exception {
+		Integer updateUser = errorwarningMessageDto.get(0).getUpdateUser();
 		try{
-			Set<Long> uniqueImportErrorIds = warningMessageDto.stream().filter(msg -> msg.getImportErrorId() != null)
-					.map(ImportTimecardMessageDto::getImportErrorId)
+			Set<String> uniqueImportErrorPairs = errorwarningMessageDto.stream()
+					.filter(msg -> msg.getImportErrorId() != null)
+					.map(msg -> msg.getImportErrorId() + "-" + msg.getIsImportError())
 					.collect(Collectors.toSet());
 
-			for (Long importErrorId : uniqueImportErrorIds) {
-				ImportErrors importError = commonDao.getEntityById(ImportErrors.class, importErrorId);
-				if (importError != null) {
-					importError.setIsResolved(1); // Set resolved flag
-					importError.setUpdatedBy(updateUser);
-					importError.setUpdatedOn(new Date());
-					importError.setUpdateCount(CommonUtil.nullCheck(importError.getUpdateCount()) + 1);
-					commonDao.saveOrUpdateImportErrors(importError);
-				} else {
-					commonDao.saveAPILog("resolveHourtimecardWarnings",
-							"resolve Hourtimecard Warnings",
-							"Import Error ID not found: " + importErrorId,
-							updateUser.toString());
+			for (String pair : uniqueImportErrorPairs) {
+				String[] parts = pair.split("-");
+				Long importErrorId = Long.valueOf(parts[0]);
+				Integer isImportError = Integer.valueOf(parts[1]);
+				if (isImportError == 1) {
+					ImportErrors importError = commonDao.getEntityById(ImportErrors.class, importErrorId);
+					if (importError != null) {
+						importError.setIsResolved(1); // Set resolved flag
+						importError.setUpdatedBy(updateUser);
+						importError.setUpdatedOn(new Date());
+						importError.setUpdateCount(CommonUtil.nullCheck(importError.getUpdateCount()) + 1);
+						commonDao.saveOrUpdateImportErrors(importError);
+					} else {
+						commonDao.saveAPILog("resolveHourtimecardWarnings",
+								"resolve Hourtimecard Errors & Warnings",
+								"Import Error ID not found: " + importErrorId,
+								updateUser.toString());
+					}
+				} else if (isImportError == 0) {
+					TimecardMessage timecardMessage = commonDao.getEntityById(TimecardMessage.class, importErrorId);
+					if (timecardMessage != null) {
+						timecardMessage.setIsResolved(1); // Set resolved flag
+						timecardMessage.setUpdateUser(updateUser);
+						timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+					} else {
+						commonDao.saveAPILog("resolveHourtimecardWarnings",
+								"resolve Hourtimecard Errors & Warnings",
+								"Timecard Message ID not found: " + importErrorId,
+								updateUser.toString());
+					}
 				}
 			}
 		} catch (Exception e) {
