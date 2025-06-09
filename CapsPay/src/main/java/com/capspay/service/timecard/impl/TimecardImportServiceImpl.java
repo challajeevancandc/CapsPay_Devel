@@ -286,7 +286,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 }
                 hourTimecardGross.setPayAmount(CommonUtil.nullCheck(payAmmount));
                 hourTimecardGross.setHourlyPayRate(hourTimecardGross.getPayRate());
-                totalGross = totalGross.add(CommonUtil.nullCheck(payAmmount));
+                totalGross = totalGross.add(CommonUtil.nullCheck(payAmmount).setScale(2, 0));
             }
             hourTimecardDto.setTotalGross(CommonUtil.nullCheck(totalGross));
 

@@ -1325,8 +1325,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
     	if (timecardGross.getTcFringePayoutId() == null || timecardGross.getTcFringePayoutId() == 0) {
     		timecardGross.setTcFringePayoutId(null);
     	}
-    	
-    	
+    	BigDecimal calcTimecardGross = timecardGross.getGross() == null ? BigDecimal.ZERO : timecardGross.getGross().setScale(2, 0);
+		timecardGross.setGross(calcTimecardGross);
 		hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
 	}
 
