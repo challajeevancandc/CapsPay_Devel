@@ -41,14 +41,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 				'alternateEmployeeId' : alternateIdField.getValue()
 			});	
 			
-			eorEmployeeSearchStore.load(function(records, operation, success) {
+			/*eorEmployeeSearchStore.load(function(records, operation, success) {
 				if (success) {
 					possibleEorEmployeeMatchGrid.updateLayout();					
 					if (eorEmployeeSearchStore.getCount() == 0) {
 						Helper.showMessage('Error', 'No Employee found for this criteria.', me, Ext.MessageBox.ERROR);
 					}
 				}
-			});
+			});*/
 		}
 			
 		if (unmatchedEorEmployeeMatchStore) {
