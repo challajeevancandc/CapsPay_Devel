@@ -914,7 +914,7 @@ insert into #stt_earnings
                          is_sent_to_accounting,
                          invoice_group_finalized_date)
 */
-      EXECUTE [CapsPay].[rp_stt_earnings_new]
+      EXECUTE [CapsPay].[rp_stt_earnings_new_v2]
         @V_Eor_Id,
         @V_Invoice_Group_Id_From,
         @V_Invoice_Group_Id_To,
@@ -930,14 +930,6 @@ insert into #stt_earnings
         @V_Office_Id, --@P_Process_Center_Name_To
         @V_Client_Id,
         @V_Project_Id,
-        NULL, --@P_Union_Local_Id_From
-        NULL, --@P_Union_Local_Id_To
-        NULL, --@P_Union_Id_From
-        NULL, --@P_Union_Id_To
-        NULL, --@P_Contract_Id_From
-        NULL, --@P_Contract_Id_To
-        NULL, --@P_Contract_Name_From
-        NULL, --@P_Contract_Name_To
         @V_Invoice_Date_From,
         @V_Invoice_Date_To,
 	   NULL, --@P_Check_Date_From
@@ -945,8 +937,7 @@ insert into #stt_earnings
         @V_Work_Date_From,
         @V_Work_Date_To,
         @V_Work_State_From,
-        @V_Work_State_From,
-	    @V_Is_Gtn_Process
+        @V_Work_State_From
 
       --CREATE INDEX Ix_stt_earnings_idpay_card
       --  ON #stt_earnings (idpay_card)
