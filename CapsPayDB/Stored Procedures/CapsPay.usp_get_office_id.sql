@@ -43,7 +43,7 @@ AS
                                 AND coord.Coordinator_User_Id = urs.Security_User_Id
                     )
                         )
-					ORDER BY userId;
+					ORDER BY userId DESC;
             END;
         END TRY
         BEGIN CATCH
