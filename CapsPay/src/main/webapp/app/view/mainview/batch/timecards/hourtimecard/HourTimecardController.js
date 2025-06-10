@@ -1067,11 +1067,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						hourcardGross.set('pensionUnits', me.lookupReference('pensionUnitsField').getValue());
 					}
 				}
-				var calculatedRate = 0;
-				calculatedRate = parseFloat(me.lookupReference('calculateRateField').getValue());
-				hourcardGross.set('payRate', calculatedRate.toFixed(2));
+				hourcardGross.set('payRate', me.lookupReference('calculateRateField').getValue());
 				hourcardGross.set('payAmount', me.lookupReference('payAmountField').getValue());
-				hourcardGross.set('hourlyPayRate', calculatedRate.toFixed(2));
+				hourcardGross.set('hourlyPayRate', me.lookupReference('calculateRateField').getValue());
 				hourcardGross.set('mp1Units', me.lookupReference('mp1Units').getValue());
 				hourcardGross.set('mp2Units', me.lookupReference('mp2Units').getValue());
 				hourcardGross.set('multiplier', parseInt(parseFloat(me.lookupReference('scaleField').getValue()) * 100));
@@ -1160,7 +1158,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				}
 
 				Ext.apply(hourcardGross.data, form.getValues());
-				hourcardGross.set('payRate', calculatedRate.toFixed(2));
+
 				var contractComboDetail = me.lookupReference('contractCombo').getSelectedRecord();
 				var isOverrideSickTimeHours = me.lookupReference('overrideSickTimeHours').getValue();
 				var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
