@@ -11,9 +11,6 @@ AS
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-        SET NOCOUNT ON;
-        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
         BEGIN TRY
 
             DROP TABLE IF EXISTS #tmp_billingkeys;
@@ -22,6 +19,9 @@ AS
                     Tcbillingkey_id BIGINT,
                     Line_Type       VARCHAR(10)
                 );
+
+            CREATE NONCLUSTERED INDEX Ix_tmp_billingkeys_Tcbillingkey_id
+                ON #tmp_billingkeys (Tcbillingkey_id);
 
 
             INSERT INTO #tmp_billingkeys
@@ -36,22 +36,22 @@ AS
                                 CapsPay.Pr_Invoice              inv
                             INNER JOIN
                                 CapsPay.Pr_Invoice_Group        invg
-                                    ON inv.invoice_group_id = invg.invoice_group_id
-                                       AND invg.is_deleted = 0
+                                    ON inv.Invoice_Group_Id = invg.Invoice_Group_Id
+                                       AND invg.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Ps_Pay_Sheet            ps
-                                    ON ps.Invoice_Group_Id = ps.Invoice_Group_Id
-                                       AND ps.is_deleted = 0
+                                    ON ps.Invoice_Group_Id = invg.Invoice_Group_Id
+                                       AND ps.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Tc_Timecard_Header      tch
                                     ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-                                       AND tch.is_deleted = 0
+                                       AND tch.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Tc_Timecard_Billing_Tax btax
-                                    ON tch.timecard_header_id = btax.timecard_header_id
-                                       AND btax.is_deleted = 0
+                                    ON tch.Timecard_Header_Id = btax.Timecard_Header_Id
+                                       AND btax.Is_Deleted = 0
                         WHERE
-                                inv.is_deleted = 0
+                                inv.Is_Deleted = 0
                                 AND invg.Eor_Id = @P_Eor_Id
                                 AND inv.Invoice_Num = @P_Invoice_Number_From;
 
@@ -67,22 +67,22 @@ AS
                                 CapsPay.Pr_Invoice              inv
                             INNER JOIN
                                 CapsPay.Pr_Invoice_Group        invg
-                                    ON inv.invoice_group_id = invg.invoice_group_id
-                                       AND invg.is_deleted = 0
+                                    ON inv.Invoice_Group_Id = invg.Invoice_Group_Id
+                                       AND invg.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Ps_Pay_Sheet            ps
-                                    ON ps.Invoice_Group_Id = ps.Invoice_Group_Id
-                                       AND ps.is_deleted = 0
+                                    ON ps.Invoice_Group_Id = invg.Invoice_Group_Id
+                                       AND ps.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Tc_Timecard_Header      tch
                                     ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-                                       AND tch.is_deleted = 0
+                                       AND tch.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Tc_Timecard_Billing_Fee btax
-                                    ON tch.timecard_header_id = btax.timecard_header_id
-                                       AND btax.is_deleted = 0
+                                    ON tch.Timecard_Header_Id = btax.Timecard_Header_Id
+                                       AND btax.Is_Deleted = 0
                         WHERE
-                                inv.is_deleted = 0
+                                inv.Is_Deleted = 0
                                 AND invg.Eor_Id = @P_Eor_Id
                                 AND inv.Invoice_Num = @P_Invoice_Number_From;
 
@@ -98,22 +98,22 @@ AS
                                 CapsPay.Pr_Invoice                       inv
                             INNER JOIN
                                 CapsPay.Pr_Invoice_Group                 invg
-                                    ON inv.invoice_group_id = invg.invoice_group_id
-                                       AND invg.is_deleted = 0
+                                    ON inv.Invoice_Group_Id = invg.Invoice_Group_Id
+                                       AND invg.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Ps_Pay_Sheet                     ps
-                                    ON ps.Invoice_Group_Id = ps.Invoice_Group_Id
-                                       AND ps.is_deleted = 0
+                                    ON ps.Invoice_Group_Id = invg.Invoice_Group_Id
+                                       AND ps.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Tc_Timecard_Header               tch
                                     ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-                                       AND tch.is_deleted = 0
+                                       AND tch.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Tc_Timecard_Billing_Workers_Comp btax
-                                    ON tch.timecard_header_id = btax.timecard_header_id
-                                       AND btax.is_deleted = 0
+                                    ON tch.Timecard_Header_Id = btax.Timecard_Header_Id
+                                       AND btax.Is_Deleted = 0
                         WHERE
-                                inv.is_deleted = 0
+                                inv.Is_Deleted = 0
                                 AND invg.Eor_Id = @P_Eor_Id
                                 AND inv.Invoice_Num = @P_Invoice_Number_From;
 
@@ -129,24 +129,26 @@ AS
                                 CapsPay.Pr_Invoice                    inv
                             INNER JOIN
                                 CapsPay.Pr_Invoice_Group              invg
-                                    ON inv.invoice_group_id = invg.invoice_group_id
-                                       AND invg.is_deleted = 0
+                                    ON inv.Invoice_Group_Id = invg.Invoice_Group_Id
+                                       AND invg.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Ps_Pay_Sheet                  ps
-                                    ON ps.Invoice_Group_Id = ps.Invoice_Group_Id
-                                       AND ps.is_deleted = 0
+                                    ON ps.Invoice_Group_Id = invg.Invoice_Group_Id
+                                       AND ps.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Tc_Timecard_Header            tch
                                     ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-                                       AND tch.is_deleted = 0
+                                       AND tch.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Tc_Timecard_Billing_Deduction btax
-                                    ON tch.timecard_header_id = btax.timecard_header_id
-                                       AND btax.is_deleted = 0
+                                    ON tch.Timecard_Header_Id = btax.Timecard_Header_Id
+                                       AND btax.Is_Deleted = 0
                         WHERE
-                                inv.is_deleted = 0
+                                inv.Is_Deleted = 0
                                 AND invg.Eor_Id = @P_Eor_Id
                                 AND inv.Invoice_Num = @P_Invoice_Number_From;
+
+
 
             INSERT INTO #stt_billings
                 (
@@ -248,57 +250,57 @@ AS
                     is_sent_to_accounting
                 )
                         SELECT
-                                btax.timecard_billing_tax_id     AS timecard_billing_id,
-                                tch.timecard_header_id,
-                                ps.pay_sheet_id,
-                                ps.pay_date                      AS pay_sheet_pay_date,
-                                invg.invoice_group_id,
-                                tch.timecard_header_id           AS pay_card_id,
-                                pb.batch_id,
-                                inv.invoice_id,
-                                inv.invoice_num,
-                                invg.pay_date                    AS invoice_date,
-                                TRIM(btax.tk1_val)               AS TK1_val,
-                                TRIM(btax.tk2_val)               AS tk2_val,
-                                TRIM(btax.tk3_val)               AS tk3_val,
-                                TRIM(btax.tk4_val)               AS tk4_val,
-                                TRIM(btax.tk5_val)               AS tk5_val,
-                                TRIM(btax.tk6_val)               AS tk6_val,
-                                TRIM(btax.tk7_val)               AS tk7_val,
-                                TRIM(btax.tk8_val)               AS tk8_val,
-                                TRIM(btax.tk9_val)               AS tk9_val,
-                                TRIM(btax.tk10_val)              AS tk10_val,
-                                TRIM(btax.tk1_val_fringe)        AS tk1_val_fringe,
-                                TRIM(hgsch_occ.occ_code),
-                                TRIM(hgsch_occ.description)      AS occ_description,
+                                btax.Timecard_Billing_Tax_Id     AS timecard_billing_id,
+                                tch.Timecard_Header_Id,
+                                ps.Pay_Sheet_Id,
+                                ps.Pay_Date                      AS pay_sheet_pay_date,
+                                invg.Invoice_Group_Id,
+                                tch.Timecard_Header_Id           AS pay_card_id,
+                                pb.Batch_Id,
+                                inv.Invoice_Id,
+                                inv.Invoice_Num,
+                                invg.Pay_Date                    AS invoice_date,
+                                TRIM(btax.Tk1_Val)               AS TK1_val,
+                                TRIM(btax.Tk2_Val)               AS tk2_val,
+                                TRIM(btax.Tk3_Val)               AS tk3_val,
+                                TRIM(btax.Tk4_Val)               AS tk4_val,
+                                TRIM(btax.Tk5_Val)               AS tk5_val,
+                                TRIM(btax.Tk6_Val)               AS tk6_val,
+                                TRIM(btax.Tk7_Val)               AS tk7_val,
+                                TRIM(btax.Tk8_Val)               AS tk8_val,
+                                TRIM(btax.Tk9_Val)               AS tk9_val,
+                                TRIM(btax.Tk10_Val)              AS tk10_val,
+                                TRIM(btax.Tk1_Val_Fringe)        AS tk1_val_fringe,
+                                TRIM(hgsch_occ.Occ_Code),
+                                TRIM(hgsch_occ.Description)      AS occ_description,
                                 NULL                             AS idFeeType,
                                 NULL                             AS fee_type,
                                 NULL                             AS fee_description,
                                 NULL                             AS idoverhead_type,
                                 CASE
-                                    WHEN Pr_Tax_Type.mastertax_code LIKE '%WA II%'
+                                    WHEN Pr_Tax_Type.Mastertax_Code LIKE '%WA II%'
                                         THEN
                                         NULL
                                     ELSE
-                                        btax.tax_type_id
+                                        btax.Tax_Type_Id
                                 END                              AS idTax_type,
-                                Pr_Tax_Type.tax_type,
+                                Pr_Tax_Type.Tax_Type,
                                 CASE
-                                    WHEN Pr_Tax_Type.mastertax_code LIKE '%WA II%'
+                                    WHEN Pr_Tax_Type.Mastertax_Code LIKE '%WA II%'
                                         THEN
                                         'WC'
                                     ELSE
-                                        Pr_Tax_Type.overhead_type
+                                        Pr_Tax_Type.Overhead_Type
                                 END                              AS tax_type_overhead_type,
-                                TRIM(Pr_Tax_Type.mastertax_code) AS tax_type_mastertax_code,
-                                TRIM(Pr_Tax_Type.description)    AS tax_type_description,
-                                TRIM(Pr_Tax_Type.state)          AS tax_type_state,
-                                Pr_Tax_Type.is_employer          AS tax_type_is_employer,
-                                Pr_Tax_Type.is_fed               AS tax_type_is_fed,
-                                Pr_Tax_Type.is_state             AS tax_type_is_state,
-                                Pr_Tax_Type.is_local             AS tax_type_is_local,
+                                TRIM(Pr_Tax_Type.Mastertax_Code) AS tax_type_mastertax_code,
+                                TRIM(Pr_Tax_Type.Description)    AS tax_type_description,
+                                TRIM(Pr_Tax_Type.State)          AS tax_type_state,
+                                Pr_Tax_Type.Is_Employer          AS tax_type_is_employer,
+                                Pr_Tax_Type.Is_Fed               AS tax_type_is_fed,
+                                Pr_Tax_Type.Is_State             AS tax_type_is_state,
+                                Pr_Tax_Type.Is_Local             AS tax_type_is_local,
                                 CASE
-                                    WHEN Pr_Tax_Type.mastertax_code LIKE '%WA II%'
+                                    WHEN Pr_Tax_Type.Mastertax_Code LIKE '%WA II%'
                                         THEN
                                         0
                                     ELSE
@@ -307,27 +309,27 @@ AS
                                 0                                AS deduction_type_id,
                                 NULL                             AS deduction_type,
                                 ''                               AS deduction_type_description,
-                                btax.work_date                   AS work_date,
-                                TRIM(btax.work_state)            AS work_state,
+                                btax.Work_Date                   AS work_date,
+                                TRIM(btax.Work_State)            AS work_state,
                                 CASE
-                                    WHEN Pr_Tax_Type.mastertax_code LIKE '%WA II%'
+                                    WHEN Pr_Tax_Type.Mastertax_Code LIKE '%WA II%'
                                         THEN
                                         'W'
                                     ELSE
                                         CASE
-                                            WHEN btax.timecard_billing_tax_id IS NOT NULL
+                                            WHEN btax.Timecard_Billing_Tax_Id IS NOT NULL
                                                 THEN
                                                 'T'
                                         END
                                 END                              AS line_type,
-                                TRIM(btax.description)           AS billing_description,
-                                btax.amount                      AS amount,
+                                TRIM(btax.Description)           AS billing_description,
+                                btax.Amount                      AS amount,
                                 0                                AS fee_amount,
                                 (CASE
-                                     WHEN btax.tax_type_id IS NOT NULL
-                                          AND ISNULL(Pr_Tax_Type.mastertax_code, '')NOT LIKE '%WA II%'
+                                     WHEN btax.Tax_Type_Id IS NOT NULL
+                                          AND ISNULL(Pr_Tax_Type.Mastertax_Code, '')NOT LIKE '%WA II%'
                                          THEN
-                                         ISNULL(btax.amount, 0)
+                                         ISNULL(btax.Amount, 0)
                                      ELSE
                                          0
                                  END
@@ -335,206 +337,206 @@ AS
                                 0                                AS wc_amount,
                                 0                                AS deduction_amount,
                                 (CASE
-                                     WHEN btax.tax_type_id IS NOT NULL
-                                          AND Pr_Tax_Type.is_employer = 1
-                                          AND Pr_Tax_Type.tax_type LIKE '%FICA%'
+                                     WHEN btax.Tax_Type_Id IS NOT NULL
+                                          AND Pr_Tax_Type.Is_Employer = 1
+                                          AND Pr_Tax_Type.Tax_Type LIKE '%FICA%'
                                          THEN
-                                         ISNULL(btax.amount, 0)
+                                         ISNULL(btax.Amount, 0)
                                      ELSE
                                          0
                                  END
                                 )                                AS er_fica,
                                 (CASE
-                                     WHEN btax.tax_type_id IS NOT NULL
-                                          AND Pr_Tax_Type.is_employer = 1
-                                          AND Pr_Tax_Type.tax_type LIKE '%MEDI%'
+                                     WHEN btax.Tax_Type_Id IS NOT NULL
+                                          AND Pr_Tax_Type.Is_Employer = 1
+                                          AND Pr_Tax_Type.Tax_Type LIKE '%MEDI%'
                                          THEN
-                                         ISNULL(btax.amount, 0)
+                                         ISNULL(btax.Amount, 0)
                                      ELSE
                                          0
                                  END
                                 )                                AS er_medicare,
                                 (CASE
-                                     WHEN btax.tax_type_id IS NOT NULL
-                                          AND ISNULL(Pr_Tax_Type.is_employer, 0) <> 1
-                                          AND Pr_Tax_Type.tax_type LIKE '%FICA%'
+                                     WHEN btax.Tax_Type_Id IS NOT NULL
+                                          AND ISNULL(Pr_Tax_Type.Is_Employer, 0) <> 1
+                                          AND Pr_Tax_Type.Tax_Type LIKE '%FICA%'
                                          THEN
-                                         ISNULL(btax.amount, 0)
+                                         ISNULL(btax.Amount, 0)
                                      ELSE
                                          0
                                  END
                                 )                                AS ee_fica,
                                 (CASE
-                                     WHEN btax.tax_type_id IS NOT NULL
-                                          AND ISNULL(Pr_Tax_Type.is_employer, 0) <> 1
-                                          AND Pr_Tax_Type.tax_type LIKE '%MEDI%'
+                                     WHEN btax.Tax_Type_Id IS NOT NULL
+                                          AND ISNULL(Pr_Tax_Type.Is_Employer, 0) <> 1
+                                          AND Pr_Tax_Type.Tax_Type LIKE '%MEDI%'
                                          THEN
-                                         ISNULL(btax.amount, 0)
+                                         ISNULL(btax.Amount, 0)
                                      ELSE
                                          0
                                  END
                                 )                                AS ee_fica,
                                 (CASE
-                                     WHEN btax.tax_type_id IS NOT NULL
-                                          AND Pr_Tax_Type.is_employer = 1
-                                          AND Pr_Tax_Type.tax_type LIKE '%FUTA%'
+                                     WHEN btax.Tax_Type_Id IS NOT NULL
+                                          AND Pr_Tax_Type.Is_Employer = 1
+                                          AND Pr_Tax_Type.Tax_Type LIKE '%FUTA%'
                                          THEN
-                                         ISNULL(btax.amount, 0)
+                                         ISNULL(btax.Amount, 0)
                                      ELSE
                                          0
                                  END
                                 )                                AS er_futa,
                                 (CASE
-                                     WHEN btax.tax_type_id IS NOT NULL
-                                          AND Pr_Tax_Type.is_employer = 1
-                                          AND Pr_Tax_Type.tax_type LIKE '%SUTA%'
+                                     WHEN btax.Tax_Type_Id IS NOT NULL
+                                          AND Pr_Tax_Type.Is_Employer = 1
+                                          AND Pr_Tax_Type.Tax_Type LIKE '%SUTA%'
                                          THEN
-                                         ISNULL(btax.amount, 0)
+                                         ISNULL(btax.Amount, 0)
                                      ELSE
                                          0
                                  END
                                 )                                AS er_suta,
                                 (CASE
-                                     WHEN btax.tax_type_id IS NOT NULL
-                                          AND ISNULL(Pr_Tax_Type.is_employer, 0) <> 1
-                                          AND Pr_Tax_Type.tax_type LIKE '%FUTA%'
+                                     WHEN btax.Tax_Type_Id IS NOT NULL
+                                          AND ISNULL(Pr_Tax_Type.Is_Employer, 0) <> 1
+                                          AND Pr_Tax_Type.Tax_Type LIKE '%FUTA%'
                                          THEN
-                                         ISNULL(btax.amount, 0)
+                                         ISNULL(btax.Amount, 0)
                                      ELSE
                                          0
                                  END
                                 )                                AS ee_futa,
                                 (CASE
-                                     WHEN btax.tax_type_id IS NOT NULL
-                                          AND ISNULL(Pr_Tax_Type.is_employer, 0) <> 1
-                                          AND Pr_Tax_Type.tax_type LIKE '%SUTA%'
+                                     WHEN btax.Tax_Type_Id IS NOT NULL
+                                          AND ISNULL(Pr_Tax_Type.Is_Employer, 0) <> 1
+                                          AND Pr_Tax_Type.Tax_Type LIKE '%SUTA%'
                                          THEN
-                                         ISNULL(btax.amount, 0)
+                                         ISNULL(btax.Amount, 0)
                                      ELSE
                                          0
                                  END
                                 )                                AS ee_suta,
-                                ulocal.union_local_id            AS idUnionLocal,
-                                ulocal.union_id,
-                                TRIM(ulocal.description)         AS union_description,
-                                con.contract_id,
-                                TRIM(con.contract_name),
-                                TRIM(con.description)            AS contract_description,
-                                TRIM(cont_type.contract_type),
-                                ps.project_employee_id           AS idproject_employee,
-                                ps.eor_employee_id               AS ideor_employee,
-                                CASE ISNULL(eor_corp.eor_loan_out_corp_id, 0)
+                                ulocal.Union_Local_Id            AS idUnionLocal,
+                                ulocal.Union_Id,
+                                TRIM(ulocal.Description)         AS union_description,
+                                con.Contract_Id,
+                                TRIM(con.Contract_Name),
+                                TRIM(con.Description)            AS contract_description,
+                                TRIM(cont_type.Contract_Type),
+                                ps.Project_Employee_Id           AS idproject_employee,
+                                ps.Eor_Employee_Id               AS ideor_employee,
+                                CASE ISNULL(eor_corp.Eor_Loan_Out_Corp_Id, 0)
                                     WHEN 0
                                         THEN
                                         0
                                     ELSE
                                         1
                                 END                              AS pay_card_is_corp,
-                                TRIM(emp_master.last_name)       AS eor_employee_last_name,
-                                TRIM(emp_master.first_name)      AS eor_employee_first_name,
-                                TRIM(emp_master.middle_initial)  AS eor_employee_middle_initial,
-                                TRIM(emp_master.ssn)             AS eor_employee_ssn,
-                                TRIM(eor_corp.corp_name)         AS eor_loan_out_corp_name,
-                                TRIM(eor_corp.fed_id)            AS eor_loan_out_corp_fed_id,
-                                TRIM(em.am_employee_num)         AS am_employee_num,
-                                invg.eor_id,
-                                TRIM(eor.corp_code)              AS eor_corp_code,
-                                TRIM(eor.corp_name)              AS eor_corp_name,
-                                invg.office_id,
-                                TRIM(ofce.process_center_name),
-                                TRIM(ofce.process_center_name)   AS office_process_center_name,
-                                TRIM(ofce.addr_line_1)           AS office_addr_line_1,
-                                TRIM(ofce.addr_line_2)           AS office_addr_line_2,
-                                TRIM(ofce.addr_city)             AS office_addr_city,
-                                TRIM(ofce.addr_state)            AS office_addr_state,
-                                TRIM(ofce.addr_zip)              AS office_addr_zip,
-                                TRIM(ofce.addr_country)          AS office_addr_country,
-                                TRIM(ofce.phone)                 AS office_phone,
-                                invg.client_id,
-                                TRIM(cli.client_name),
-                                invg.project_id,
-                                TRIM(proj.proj_name),
-                                TRIM(proj.job_number),
-                                cpjn.client_prod_job_num_id      AS client_prod_job_num,
-                                invg.is_checks_printed,
-                                invg.is_sent_to_accounting
+                                TRIM(emp_master.Last_Name)       AS eor_employee_last_name,
+                                TRIM(emp_master.First_Name)      AS eor_employee_first_name,
+                                TRIM(emp_master.Middle_Initial)  AS eor_employee_middle_initial,
+                                TRIM(emp_master.SSN)             AS eor_employee_ssn,
+                                TRIM(eor_corp.Corp_Name)         AS eor_loan_out_corp_name,
+                                TRIM(eor_corp.Fed_Id)            AS eor_loan_out_corp_fed_id,
+                                TRIM(em.Am_Employee_Num)         AS am_employee_num,
+                                invg.Eor_Id,
+                                TRIM(eor.Corp_Code)              AS eor_corp_code,
+                                TRIM(eor.Corp_Name)              AS eor_corp_name,
+                                invg.Office_Id,
+                                TRIM(ofce.Process_Center_Name),
+                                TRIM(ofce.Process_Center_Name)   AS office_process_center_name,
+                                TRIM(ofce.Addr_Line_1)           AS office_addr_line_1,
+                                TRIM(ofce.Addr_Line_2)           AS office_addr_line_2,
+                                TRIM(ofce.Addr_City)             AS office_addr_city,
+                                TRIM(ofce.Addr_State)            AS office_addr_state,
+                                TRIM(ofce.Addr_Zip)              AS office_addr_zip,
+                                TRIM(ofce.Addr_Country)          AS office_addr_country,
+                                TRIM(ofce.Phone)                 AS office_phone,
+                                invg.Client_Id,
+                                TRIM(cli.Client_Name),
+                                invg.Project_Id,
+                                TRIM(proj.Proj_Name),
+                                TRIM(proj.Job_Number),
+                                cpjn.Client_Prod_Job_Num_Id      AS client_prod_job_num,
+                                invg.Is_Checks_Printed,
+                                invg.Is_Sent_To_Accounting
                         FROM
                                 #tmp_billingkeys                bkey
                             INNER JOIN
                                 CapsPay.Tc_Timecard_Billing_Tax btax
-                                    ON bkey.billingkey_Id = btax.Timecard_Billing_Tax_Id
-                                       AND btax.is_deleted = 0
+                                    ON bkey.Tcbillingkey_id = btax.Timecard_Billing_Tax_Id
+                                       AND btax.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Tc_Timecard_Header      tch
-                                    ON tch.timecard_header_id = btax.timecard_header_id
-                                       AND tch.is_deleted = 0
+                                    ON tch.Timecard_Header_Id = btax.Timecard_Header_Id
+                                       AND tch.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Ps_Pay_Sheet            ps
-                                    ON tch.pay_sheet_id = ps.pay_sheet_id
-                                       AND ps.is_deleted = 0
+                                    ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                                       AND ps.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Pa_Batch                pb
-                                    ON pb.batch_id = tch.batch_id
-                                       AND pb.is_deleted = 0
+                                    ON pb.Batch_Id = tch.Batch_Id
+                                       AND pb.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Cl_Project              proj
-                                    ON pb.project_id = proj.project_id
+                                    ON pb.Project_Id = proj.Project_Id
                             INNER JOIN
                                 CapsPay.Cl_Client               cli
-                                    ON proj.client_id = cli.client_id
+                                    ON proj.Client_Id = cli.Client_Id
                             INNER JOIN
                                 CapsPay.Pr_Invoice              inv
-                                    ON pb.invoice_id = inv.invoice_id
-                                       AND inv.is_deleted = 0
+                                    ON pb.Invoice_Id = inv.Invoice_Id
+                                       AND inv.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Pr_Invoice_Group        invg
-                                    ON inv.invoice_group_id = invg.invoice_group_id
-                                       AND invg.is_deleted = 0
+                                    ON inv.Invoice_Group_Id = invg.Invoice_Group_Id
+                                       AND invg.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Aa_Eor                  eor
-                                    ON invg.eor_id = eor.eor_id
+                                    ON invg.Eor_Id = eor.Eor_Id
                             LEFT JOIN
                                 CapsPay.Hg_Schedule_Occupation  hgsch_occ
-                                    ON hgsch_occ.schedule_occupation_id = btax.schedule_occupation_id
+                                    ON hgsch_occ.Schedule_Occupation_Id = btax.Schedule_Occupation_Id
                             LEFT JOIN
                                 CapsPay.Hg_Schedule             hg_sch
-                                    ON hg_sch.schedule_id = hgsch_occ.schedule_id
+                                    ON hg_sch.Schedule_Id = hgsch_occ.Schedule_Id
                             LEFT JOIN
                                 CapsPay.Hg_Union_Contract       hgUnCon
-                                    ON hgUnCon.union_contract_id = hg_sch.union_contract_id
+                                    ON hgUnCon.Union_Contract_Id = hg_sch.Union_Contract_Id
                             LEFT JOIN
                                 CapsPay.Ax_Union_Local          ulocal
-                                    ON ulocal.union_local_id = hgUnCon.union_local_id
+                                    ON ulocal.Union_Local_Id = hgUnCon.Union_Local_Id
                             INNER JOIN
                                 CapsPay.Pr_Tax_Type
-                                    ON Pr_Tax_Type.tax_type_id = btax.tax_type_id
+                                    ON Pr_Tax_Type.Tax_Type_Id = btax.Tax_Type_Id
                             LEFT JOIN
                                 CapsPay.Hg_Contract             con
-                                    ON con.contract_id = hgUnCon.contract_id
+                                    ON con.Contract_Id = hgUnCon.Contract_Id
                             LEFT JOIN
                                 CapsPay.Hg_Contract_Type        cont_type
-                                    ON con.contract_type_id = cont_type.contract_type_id
+                                    ON con.Contract_Type_Id = cont_type.Contract_Type_Id
                             INNER JOIN
                                 CapsPay.Ax_Office               ofce
-                                    ON invg.Invoice_Office_Id = ofce.office_id
+                                    ON invg.Invoice_Office_Id = ofce.Office_Id
                             INNER JOIN
                                 CapsPay.Eo_Eor_Employee         emp
-                                    ON ps.eor_employee_id = emp.eor_employee_id
+                                    ON ps.Eor_Employee_Id = emp.Eor_Employee_Id
                             INNER JOIN
                                 CapsPay.Eo_Eor_Employee_Master  emp_master
-                                    ON emp.eor_employee_master_id = emp_master.eor_employee_master_id
+                                    ON emp.Eor_Employee_Master_Id = emp_master.Eor_Employee_Master_Id
                             INNER JOIN
                                 CapsPay.Em_Project_Employee     proj_emp
-                                    ON tch.project_employee_id = proj_emp.project_employee_id
+                                    ON tch.Project_Employee_Id = proj_emp.Project_Employee_Id
                             INNER JOIN
                                 CapsPay.Em_Employee             em
-                                    ON em.employee_id = proj_emp.employee_id
+                                    ON em.Employee_Id = proj_emp.Employee_Id
                             LEFT JOIN
                                 CapsPay.Eo_Eor_Loan_Out_Corp    eor_corp
-                                    ON ps.eor_loan_out_corp_id = eor_corp.eor_loan_out_corp_id
+                                    ON ps.Eor_Loan_Out_Corp_Id = eor_corp.Eor_Loan_Out_Corp_Id
                             LEFT JOIN
                                 CapsPay.Cl_Client_Prod_Job_Num  cpjn
-                                    ON cpjn.client_prod_job_num_id = btax.client_prod_job_num_id
+                                    ON cpjn.Client_Prod_Job_Num_Id = btax.Client_Prod_Job_Num_Id
                         WHERE
                                 bkey.Line_Type = 'T';
 
@@ -639,33 +641,33 @@ AS
                     is_sent_to_accounting
                 )
                         SELECT
-                                bfee.timecard_billing_fee_id    AS timecard_billing_id,
-                                tch.timecard_header_id,
-                                ps.pay_sheet_id,
-                                ps.pay_date                     AS pay_sheet_pay_date,
-                                invg.invoice_group_id,
-                                tch.timecard_header_id          AS pay_card_id,
-                                pb.batch_id,
-                                inv.invoice_id,
-                                inv.invoice_num,
-                                invg.pay_date                   AS invoice_date,
-                                TRIM(bfee.tk1_val)              AS TK1_val,
-                                TRIM(bfee.tk2_val)              AS tk2_val,
-                                TRIM(bfee.tk3_val)              AS tk3_val,
-                                TRIM(bfee.tk4_val)              AS tk4_val,
-                                TRIM(bfee.tk5_val)              AS tk5_val,
-                                TRIM(bfee.tk6_val)              AS tk6_val,
-                                TRIM(bfee.tk7_val)              AS tk7_val,
-                                TRIM(bfee.tk8_val)              AS tk8_val,
-                                TRIM(bfee.tk9_val)              AS tk9_val,
-                                TRIM(bfee.tk10_val)             AS tk10_val,
-                                TRIM(bfee.tk1_val_fringe)       AS tk1_val_fringe,
-                                TRIM(hgsch_occ.occ_code),
-                                TRIM(hgsch_occ.description)     AS occ_description,
-                                bfee.fee_type_id                AS idFeeType,
-                                TRIM(Cf_Fee_Type.fee_type),
-                                TRIM(Cf_Fee_Type.description)   AS fee_description,
-                                Cf_Fee_Type.overhead_type_id    AS idoverhead_type,
+                                bfee.Timecard_Billing_Fee_Id    AS timecard_billing_id,
+                                tch.Timecard_Header_Id,
+                                ps.Pay_Sheet_Id,
+                                ps.Pay_Date                     AS pay_sheet_pay_date,
+                                invg.Invoice_Group_Id,
+                                tch.Timecard_Header_Id          AS pay_card_id,
+                                pb.Batch_Id,
+                                inv.Invoice_Id,
+                                inv.Invoice_Num,
+                                invg.Pay_Date                   AS invoice_date,
+                                TRIM(bfee.Tk1_Val)              AS TK1_val,
+                                TRIM(bfee.Tk2_Val)              AS tk2_val,
+                                TRIM(bfee.Tk3_Val)              AS tk3_val,
+                                TRIM(bfee.Tk4_Val)              AS tk4_val,
+                                TRIM(bfee.Tk5_Val)              AS tk5_val,
+                                TRIM(bfee.Tk6_Val)              AS tk6_val,
+                                TRIM(bfee.Tk7_Val)              AS tk7_val,
+                                TRIM(bfee.Tk8_Val)              AS tk8_val,
+                                TRIM(bfee.Tk9_Val)              AS tk9_val,
+                                TRIM(bfee.Tk10_Val)             AS tk10_val,
+                                TRIM(bfee.Tk1_Val_Fringe)       AS tk1_val_fringe,
+                                TRIM(hgsch_occ.Occ_Code),
+                                TRIM(hgsch_occ.Description)     AS occ_description,
+                                bfee.Fee_Type_Id                AS idFeeType,
+                                TRIM(Cf_Fee_Type.Fee_Type),
+                                TRIM(Cf_Fee_Type.Description)   AS fee_description,
+                                Cf_Fee_Type.Overhead_Type_Id    AS idoverhead_type,
                                 0                               AS idTax_type,
                                 NULL                            AS tax_type,
                                 NULL                            AS tax_type_overhead_type,
@@ -680,15 +682,15 @@ AS
                                 NULL                            AS deduction_type_id,
                                 NULL                            AS deduction_type,
                                 NULL                            AS deduction_type_description,
-                                bfee.work_date                  AS work_date,
-                                TRIM(bfee.work_state)           AS work_state,
+                                bfee.Work_Date                  AS work_date,
+                                TRIM(bfee.Work_State)           AS work_state,
                                 'F'                             AS line_type,
-                                TRIM(bfee.description)          AS billing_description,
-                                bfee.amount                     AS amount,
+                                TRIM(bfee.Description)          AS billing_description,
+                                bfee.Amount                     AS amount,
                                 (CASE
-                                     WHEN bfee.fee_type_id IS NOT NULL
+                                     WHEN bfee.Fee_Type_Id IS NOT NULL
                                          THEN
-                                         ISNULL(bfee.amount, 0)
+                                         ISNULL(bfee.Amount, 0)
                                      ELSE
                                          0
                                  END
@@ -704,127 +706,130 @@ AS
                                 0                               er_suta,
                                 0                               AS ee_futa,
                                 0                               AS ee_suta,
-                                ulocal.union_local_id           AS idUnionLocal,
-                                ulocal.union_id,
-                                TRIM(ulocal.description)        AS union_description,
-                                con.contract_id,
-                                TRIM(con.contract_name),
-                                TRIM(con.description)           AS contract_description,
-                                TRIM(cont_type.contract_type),
-                                ps.project_employee_id          AS idproject_employee,
-                                ps.eor_employee_id              AS ideor_employee,
-                                CASE ISNULL(eor_corp.eor_loan_out_corp_id, 0)
+                                ulocal.Union_Local_Id           AS idUnionLocal,
+                                ulocal.Union_Id,
+                                TRIM(ulocal.Description)        AS union_description,
+                                con.Contract_Id,
+                                TRIM(con.Contract_Name),
+                                TRIM(con.Description)           AS contract_description,
+                                TRIM(cont_type.Contract_Type),
+                                ps.Project_Employee_Id          AS idproject_employee,
+                                ps.Eor_Employee_Id              AS ideor_employee,
+                                CASE ISNULL(eor_corp.Eor_Loan_Out_Corp_Id, 0)
                                     WHEN 0
                                         THEN
                                         0
                                     ELSE
                                         1
                                 END                             AS pay_card_is_corp,
-                                TRIM(emp_master.last_name)      AS eor_employee_last_name,
-                                TRIM(emp_master.first_name)     AS eor_employee_first_name,
-                                TRIM(emp_master.middle_initial) AS eor_employee_middle_initial,
-                                TRIM(emp_master.ssn)            AS eor_employee_ssn,
-                                TRIM(eor_corp.corp_name)        AS eor_loan_out_corp_name,
-                                TRIM(eor_corp.fed_id)           AS eor_loan_out_corp_fed_id,
-                                TRIM(em.am_employee_num)        AS am_employee_num,
-                                invg.eor_id,
-                                TRIM(eor.corp_code)             AS eor_corp_code,
-                                TRIM(eor.corp_name)             AS eor_corp_name,
-                                invg.office_id,
-                                TRIM(ofce.process_center_name),
-                                TRIM(ofce.process_center_name)  AS office_process_center_name,
-                                TRIM(ofce.addr_line_1)          AS office_addr_line_1,
-                                TRIM(ofce.addr_line_2)          AS office_addr_line_2,
-                                TRIM(ofce.addr_city)            AS office_addr_city,
-                                TRIM(ofce.addr_state)           AS office_addr_state,
-                                TRIM(ofce.addr_zip)             AS office_addr_zip,
-                                TRIM(ofce.addr_country)         AS office_addr_country,
-                                TRIM(ofce.phone)                AS office_phone,
-                                invg.client_id,
-                                TRIM(cli.client_name),
-                                invg.project_id,
-                                TRIM(proj.proj_name),
-                                TRIM(proj.job_number),
-                                cpjn.client_prod_job_num_id     AS client_prod_job_num,
-                                invg.is_checks_printed,
-                                invg.is_sent_to_accounting
+                                TRIM(emp_master.Last_Name)      AS eor_employee_last_name,
+                                TRIM(emp_master.First_Name)     AS eor_employee_first_name,
+                                TRIM(emp_master.Middle_Initial) AS eor_employee_middle_initial,
+                                TRIM(emp_master.SSN)            AS eor_employee_ssn,
+                                TRIM(eor_corp.Corp_Name)        AS eor_loan_out_corp_name,
+                                TRIM(eor_corp.Fed_Id)           AS eor_loan_out_corp_fed_id,
+                                TRIM(em.Am_Employee_Num)        AS am_employee_num,
+                                invg.Eor_Id,
+                                TRIM(eor.Corp_Code)             AS eor_corp_code,
+                                TRIM(eor.Corp_Name)             AS eor_corp_name,
+                                invg.Office_Id,
+                                TRIM(ofce.Process_Center_Name),
+                                TRIM(ofce.Process_Center_Name)  AS office_process_center_name,
+                                TRIM(ofce.Addr_Line_1)          AS office_addr_line_1,
+                                TRIM(ofce.Addr_Line_2)          AS office_addr_line_2,
+                                TRIM(ofce.Addr_City)            AS office_addr_city,
+                                TRIM(ofce.Addr_State)           AS office_addr_state,
+                                TRIM(ofce.Addr_Zip)             AS office_addr_zip,
+                                TRIM(ofce.Addr_Country)         AS office_addr_country,
+                                TRIM(ofce.Phone)                AS office_phone,
+                                invg.Client_Id,
+                                TRIM(cli.Client_Name),
+                                invg.Project_Id,
+                                TRIM(proj.Proj_Name),
+                                TRIM(proj.Job_Number),
+                                cpjn.Client_Prod_Job_Num_Id     AS client_prod_job_num,
+                                invg.Is_Checks_Printed,
+                                invg.Is_Sent_To_Accounting
                         FROM
                                 #tmp_billingkeys                bkey
                             INNER JOIN
                                 CapsPay.Tc_Timecard_Billing_Fee bfee
-                                    ON bkey.billingkey_Id = bfee.Timecard_Billing_Fee_Id
-                                       AND bfee.is_deleted = 0
+                                    ON bkey.Tcbillingkey_id = bfee.Timecard_Billing_Fee_Id
+                                       AND bfee.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Tc_Timecard_Header      tch
-                                    ON tch.timecard_header_id = bfee.timecard_header_id
-                                       AND tch.is_deleted = 0
+                                    ON tch.Timecard_Header_Id = bfee.Timecard_Header_Id
+                                       AND tch.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Ps_Pay_Sheet            ps
-                                    ON tch.pay_sheet_id = ps.pay_sheet_id
-                                       AND ps.is_deleted = 0
+                                    ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                                       AND ps.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Pa_Batch                pb
-                                    ON pb.batch_id = tch.batch_id
-                                       AND pb.is_deleted = 0
+                                    ON pb.Batch_Id = tch.Batch_Id
+                                       AND pb.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Cl_Project              proj
-                                    ON pb.project_id = proj.project_id
+                                    ON pb.Project_Id = proj.Project_Id
                             INNER JOIN
                                 CapsPay.Cl_Client               cli
-                                    ON proj.client_id = cli.client_id
+                                    ON proj.Client_Id = cli.Client_Id
                             INNER JOIN
                                 CapsPay.Pr_Invoice              inv
-                                    ON pb.invoice_id = inv.invoice_id
-                                       AND inv.is_deleted = 0
+                                    ON pb.Invoice_Id = inv.Invoice_Id
+                                       AND inv.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Pr_Invoice_Group        invg
-                                    ON inv.invoice_group_id = invg.invoice_group_id
-                                       AND invg.is_deleted = 0
+                                    ON inv.Invoice_Group_Id = invg.Invoice_Group_Id
+                                       AND invg.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Aa_Eor                  eor
-                                    ON invg.eor_id = eor.eor_id
+                                    ON invg.Eor_Id = eor.Eor_Id
                             LEFT JOIN
                                 CapsPay.Hg_Schedule_Occupation  hgsch_occ
-                                    ON hgsch_occ.schedule_occupation_id = bfee.schedule_occupation_id
+                                    ON hgsch_occ.Schedule_Occupation_Id = bfee.Schedule_Occupation_Id
                             LEFT JOIN
                                 CapsPay.Hg_Schedule             hg_sch
-                                    ON hg_sch.schedule_id = hgsch_occ.schedule_id
+                                    ON hg_sch.Schedule_Id = hgsch_occ.Schedule_Id
                             LEFT JOIN
                                 CapsPay.Hg_Union_Contract       hgUnCon
-                                    ON hgUnCon.union_contract_id = hg_sch.union_contract_id
+                                    ON hgUnCon.Union_Contract_Id = hg_sch.Union_Contract_Id
                             LEFT JOIN
                                 CapsPay.Ax_Union_Local          ulocal
-                                    ON ulocal.union_local_id = hgUnCon.union_local_id
-                            INNER JOIN
-                                CapsPay.Pr_Tax_Type
-                                    ON Pr_Tax_Type.tax_type_id = bfee.tax_type_id
+                                    ON ulocal.Union_Local_Id = hgUnCon.Union_Local_Id
+                            LEFT JOIN
+                                CapsPay.Cf_Fee_Type
+                                    ON Cf_Fee_Type.Fee_Type_Id = bfee.Fee_Type_Id
+                            --INNER JOIN
+                            --    CapsPay.Pr_Tax_Type
+                            --        ON Pr_Tax_Type.tax_type_id = bfee.tax_type_id
                             LEFT JOIN
                                 CapsPay.Hg_Contract             con
-                                    ON con.contract_id = hgUnCon.contract_id
+                                    ON con.Contract_Id = hgUnCon.Contract_Id
                             LEFT JOIN
                                 CapsPay.Hg_Contract_Type        cont_type
-                                    ON con.contract_type_id = cont_type.contract_type_id
+                                    ON con.Contract_Type_Id = cont_type.Contract_Type_Id
                             INNER JOIN
                                 CapsPay.Ax_Office               ofce
-                                    ON invg.Invoice_Office_Id = ofce.office_id
+                                    ON invg.Invoice_Office_Id = ofce.Office_Id
                             INNER JOIN
                                 CapsPay.Eo_Eor_Employee         emp
-                                    ON ps.eor_employee_id = emp.eor_employee_id
+                                    ON ps.Eor_Employee_Id = emp.Eor_Employee_Id
                             INNER JOIN
                                 CapsPay.Eo_Eor_Employee_Master  emp_master
-                                    ON emp.eor_employee_master_id = emp_master.eor_employee_master_id
+                                    ON emp.Eor_Employee_Master_Id = emp_master.Eor_Employee_Master_Id
                             INNER JOIN
                                 CapsPay.Em_Project_Employee     proj_emp
-                                    ON tch.project_employee_id = proj_emp.project_employee_id
+                                    ON tch.Project_Employee_Id = proj_emp.Project_Employee_Id
                             INNER JOIN
                                 CapsPay.Em_Employee             em
-                                    ON em.employee_id = proj_emp.employee_id
+                                    ON em.Employee_Id = proj_emp.Employee_Id
                             LEFT JOIN
                                 CapsPay.Eo_Eor_Loan_Out_Corp    eor_corp
-                                    ON ps.eor_loan_out_corp_id = eor_corp.eor_loan_out_corp_id
+                                    ON ps.Eor_Loan_Out_Corp_Id = eor_corp.Eor_Loan_Out_Corp_Id
                             LEFT JOIN
                                 CapsPay.Cl_Client_Prod_Job_Num  cpjn
-                                    ON cpjn.client_prod_job_num_id = bfee.client_prod_job_num_id
+                                    ON cpjn.Client_Prod_Job_Num_Id = bfee.Client_Prod_Job_Num_Id
                         WHERE
                                 bkey.Line_Type = 'F';
 
@@ -929,29 +934,29 @@ AS
                     is_sent_to_accounting
                 )
                         SELECT
-                                bwc.timecard_billing_workers_comp_id                                                 AS timecard_billing_id,
-                                tch.timecard_header_id,
-                                ps.pay_sheet_id,
-                                ps.pay_date                                                                          AS pay_sheet_pay_date,
-                                invg.invoice_group_id,
-                                tch.timecard_header_id                                                               AS pay_card_id,
-                                pb.batch_id,
-                                inv.invoice_id,
-                                inv.invoice_num,
-                                invg.pay_date                                                                        AS invoice_date,
-                                TRIM(bwc.tk1_val)                                                                    AS TK1_val,
-                                TRIM(bwc.tk2_val)                                                                    AS tk2_val,
-                                TRIM(bwc.tk3_val)                                                                    AS tk3_val,
-                                TRIM(bwc.tk4_val)                                                                    AS tk4_val,
-                                TRIM(bwc.tk5_val)                                                                    AS tk5_val,
-                                TRIM(bwc.tk6_val)                                                                    AS tk6_val,
-                                TRIM(bwc.tk7_val)                                                                    AS tk7_val,
-                                TRIM(bwc.tk8_val)                                                                    AS tk8_val,
-                                TRIM(bwc.tk9_val)                                                                    AS tk9_val,
-                                TRIM(bwc.tk10_val)                                                                   AS tk10_val,
-                                TRIM(bwc.tk1_val_fringe)                                                             AS tk1_val_fringe,
-                                TRIM(hgsch_occ.occ_code),
-                                TRIM(hgsch_occ.description)                                                          AS occ_description,
+                                bwc.Timecard_Billing_Workers_Comp_Id                                                 AS timecard_billing_id,
+                                tch.Timecard_Header_Id,
+                                ps.Pay_Sheet_Id,
+                                ps.Pay_Date                                                                          AS pay_sheet_pay_date,
+                                invg.Invoice_Group_Id,
+                                tch.Timecard_Header_Id                                                               AS pay_card_id,
+                                pb.Batch_Id,
+                                inv.Invoice_Id,
+                                inv.Invoice_Num,
+                                invg.Pay_Date                                                                        AS invoice_date,
+                                TRIM(bwc.Tk1_Val)                                                                    AS TK1_val,
+                                TRIM(bwc.Tk2_Val)                                                                    AS tk2_val,
+                                TRIM(bwc.Tk3_Val)                                                                    AS tk3_val,
+                                TRIM(bwc.Tk4_Val)                                                                    AS tk4_val,
+                                TRIM(bwc.Tk5_Val)                                                                    AS tk5_val,
+                                TRIM(bwc.Tk6_Val)                                                                    AS tk6_val,
+                                TRIM(bwc.Tk7_Val)                                                                    AS tk7_val,
+                                TRIM(bwc.Tk8_Val)                                                                    AS tk8_val,
+                                TRIM(bwc.Tk9_Val)                                                                    AS tk9_val,
+                                TRIM(bwc.Tk10_Val)                                                                   AS tk10_val,
+                                TRIM(bwc.Tk1_Val_Fringe)                                                             AS tk1_val_fringe,
+                                TRIM(hgsch_occ.Occ_Code),
+                                TRIM(hgsch_occ.Description)                                                          AS occ_description,
                                 NULL                                                                                 AS idFeeType,
                                 ''                                                                                   AS fee_type,
                                 ''                                                                                   AS fee_description,
@@ -966,18 +971,18 @@ AS
                                 0                                                                                    AS tax_type_is_fed,
                                 0                                                                                    AS tax_type_is_state,
                                 0                                                                                    AS tax_type_is_local,
-                                bwc.wc_code_id                                                                       AS idwc_code,
+                                bwc.Wc_Code_Id                                                                       AS idwc_code,
                                 NULL                                                                                 AS deduction_type_id,
                                 ''                                                                                   AS deduction_type,
                                 ''                                                                                   AS deduction_type_description,
-                                COALESCE(bwc.work_date, pb.work_start_date)                                          AS work_date,
-                                TRIM(COALESCE(bwc.work_state, ''))                                                   AS work_state,
+                                COALESCE(bwc.Work_Date, pb.Work_Start_Date)                                          AS work_date,
+                                TRIM(COALESCE(bwc.Work_State, ''))                                                   AS work_state,
                                 'W'                                                                                  AS line_type,
-                                TRIM(IIF(LEN(RTRIM(LTRIM(ISNULL(bwc.description, '')))) = 0, 'WC', bwc.description)) AS billing_description,
-                                COALESCE(bwc.amount, 0)                                                              AS amount,
+                                TRIM(IIF(LEN(RTRIM(LTRIM(ISNULL(bwc.Description, '')))) = 0, 'WC', bwc.Description)) AS billing_description,
+                                COALESCE(bwc.Amount, 0)                                                              AS amount,
                                 0.00                                                                                 AS fee_amount,
                                 0.00                                                                                 AS tax_amount,
-                                COALESCE(bwc.amount, 0)                                                              AS wc_amount,
+                                COALESCE(bwc.Amount, 0)                                                              AS wc_amount,
                                 0.00                                                                                 AS deduction_amount,
                                 0.00                                                                                 AS er_fica,
                                 0.00                                                                                 AS er_medicare,
@@ -987,127 +992,127 @@ AS
                                 0.00                                                                                 AS er_suta,
                                 0.00                                                                                 AS ee_futa,
                                 0.00                                                                                 AS ee_suta,
-                                ulocal.union_local_id                                                                AS idUnionLocal,
-                                ulocal.union_id,
-                                TRIM(ulocal.description)                                                             AS union_description,
-                                con.contract_id,
-                                TRIM(con.contract_name),
-                                TRIM(con.description)                                                                AS contract_description,
-                                TRIM(cont_type.contract_type),
-                                ps.project_employee_id                                                               AS idproject_employee,
-                                ps.eor_employee_id                                                                   AS ideor_employee,
-                                CASE ISNULL(eor_corp.eor_loan_out_corp_id, 0)
+                                ulocal.Union_Local_Id                                                                AS idUnionLocal,
+                                ulocal.Union_Id,
+                                TRIM(ulocal.Description)                                                             AS union_description,
+                                con.Contract_Id,
+                                TRIM(con.Contract_Name),
+                                TRIM(con.Description)                                                                AS contract_description,
+                                TRIM(cont_type.Contract_Type),
+                                ps.Project_Employee_Id                                                               AS idproject_employee,
+                                ps.Eor_Employee_Id                                                                   AS ideor_employee,
+                                CASE ISNULL(eor_corp.Eor_Loan_Out_Corp_Id, 0)
                                     WHEN 0
                                         THEN
                                         0
                                     ELSE
                                         1
                                 END                                                                                  AS pay_card_is_corp,
-                                TRIM(emp_master.last_name)                                                           AS eor_employee_last_name,
-                                TRIM(emp_master.first_name)                                                          AS eor_employee_first_name,
-                                TRIM(emp_master.middle_initial)                                                      AS eor_employee_middle_initial,
-                                TRIM(emp_master.ssn)                                                                 AS eor_employee_ssn,
-                                TRIM(eor_corp.corp_name)                                                             AS eor_loan_out_corp_name,
-                                eor_corp.fed_id                                                                      AS eor_loan_out_corp_fed_id,
-                                TRIM(em.am_employee_num)                                                             AS am_employee_num,
-                                invg.eor_id,
-                                TRIM(eor.corp_code)                                                                  AS eor_corp_code,
-                                TRIM(eor.corp_name)                                                                  AS eor_corp_name,
-                                invg.office_id,
-                                TRIM(ofce.process_center_name),
-                                TRIM(ofce.process_center_name)                                                       AS office_process_center_name,
-                                TRIM(ofce.addr_line_1)                                                               AS office_addr_line_1,
-                                TRIM(ofce.addr_line_2)                                                               AS office_addr_line_2,
-                                TRIM(ofce.addr_city)                                                                 AS office_addr_city,
-                                TRIM(ofce.addr_state)                                                                AS office_addr_state,
-                                TRIM(ofce.addr_zip)                                                                  AS office_addr_zip,
-                                TRIM(ofce.addr_country)                                                              AS office_addr_country,
-                                TRIM(ofce.phone)                                                                     AS office_phone,
-                                invg.client_id,
-                                TRIM(cli.client_name),
-                                invg.project_id,
-                                TRIM(proj.proj_name),
-                                TRIM(proj.job_number),
-                                cpjn.client_prod_job_num_id                                                          AS client_prod_job_num,
-                                invg.is_checks_printed,
-                                invg.is_sent_to_accounting
+                                TRIM(emp_master.Last_Name)                                                           AS eor_employee_last_name,
+                                TRIM(emp_master.First_Name)                                                          AS eor_employee_first_name,
+                                TRIM(emp_master.Middle_Initial)                                                      AS eor_employee_middle_initial,
+                                TRIM(emp_master.SSN)                                                                 AS eor_employee_ssn,
+                                TRIM(eor_corp.Corp_Name)                                                             AS eor_loan_out_corp_name,
+                                eor_corp.Fed_Id                                                                      AS eor_loan_out_corp_fed_id,
+                                TRIM(em.Am_Employee_Num)                                                             AS am_employee_num,
+                                invg.Eor_Id,
+                                TRIM(eor.Corp_Code)                                                                  AS eor_corp_code,
+                                TRIM(eor.Corp_Name)                                                                  AS eor_corp_name,
+                                invg.Office_Id,
+                                TRIM(ofce.Process_Center_Name),
+                                TRIM(ofce.Process_Center_Name)                                                       AS office_process_center_name,
+                                TRIM(ofce.Addr_Line_1)                                                               AS office_addr_line_1,
+                                TRIM(ofce.Addr_Line_2)                                                               AS office_addr_line_2,
+                                TRIM(ofce.Addr_City)                                                                 AS office_addr_city,
+                                TRIM(ofce.Addr_State)                                                                AS office_addr_state,
+                                TRIM(ofce.Addr_Zip)                                                                  AS office_addr_zip,
+                                TRIM(ofce.Addr_Country)                                                              AS office_addr_country,
+                                TRIM(ofce.Phone)                                                                     AS office_phone,
+                                invg.Client_Id,
+                                TRIM(cli.Client_Name),
+                                invg.Project_Id,
+                                TRIM(proj.Proj_Name),
+                                TRIM(proj.Job_Number),
+                                cpjn.Client_Prod_Job_Num_Id                                                          AS client_prod_job_num,
+                                invg.Is_Checks_Printed,
+                                invg.Is_Sent_To_Accounting
                         FROM
                                 #tmp_billingkeys                         bkey
                             INNER JOIN
                                 CapsPay.Tc_Timecard_Billing_Workers_Comp bwc
-                                    ON bkey.billingkey_Id = bwc.Timecard_Billing_Workers_Comp_Id
-                                       AND bwc.is_deleted = 0
+                                    ON bkey.Tcbillingkey_id = bwc.Timecard_Billing_Workers_Comp_Id
+                                       AND bwc.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Tc_Timecard_Header               tch
-                                    ON tch.timecard_header_id = bwc.timecard_header_id
-                                       AND tch.is_deleted = 0
+                                    ON tch.Timecard_Header_Id = bwc.Timecard_Header_Id
+                                       AND tch.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Ps_Pay_Sheet                     ps
-                                    ON tch.pay_sheet_id = ps.pay_sheet_id
-                                       AND ps.is_deleted = 0
+                                    ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                                       AND ps.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Pa_Batch                         pb
-                                    ON pb.batch_id = tch.batch_id
-                                       AND pb.is_deleted = 0
+                                    ON pb.Batch_Id = tch.Batch_Id
+                                       AND pb.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Cl_Project                       proj
-                                    ON pb.project_id = proj.project_id
+                                    ON pb.Project_Id = proj.Project_Id
                             INNER JOIN
                                 CapsPay.Cl_Client                        cli
-                                    ON proj.client_id = cli.client_id
+                                    ON proj.Client_Id = cli.Client_Id
                             INNER JOIN
                                 CapsPay.Pr_Invoice                       inv
-                                    ON pb.invoice_id = inv.invoice_id
-                                       AND inv.is_deleted = 0
+                                    ON pb.Invoice_Id = inv.Invoice_Id
+                                       AND inv.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Pr_Invoice_Group                 invg
-                                    ON inv.invoice_group_id = invg.invoice_group_id
-                                       AND invg.is_deleted = 0
+                                    ON inv.Invoice_Group_Id = invg.Invoice_Group_Id
+                                       AND invg.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Aa_Eor                           eor
-                                    ON invg.eor_id = eor.eor_id
+                                    ON invg.Eor_Id = eor.Eor_Id
                             LEFT JOIN
                                 CapsPay.Hg_Schedule_Occupation           hgsch_occ
-                                    ON hgsch_occ.schedule_occupation_id = bwc.schedule_occupation_id
+                                    ON hgsch_occ.Schedule_Occupation_Id = bwc.Schedule_Occupation_Id
                             LEFT JOIN
                                 CapsPay.Hg_Schedule                      hg_sch
-                                    ON hg_sch.schedule_id = hgsch_occ.schedule_id
+                                    ON hg_sch.Schedule_Id = hgsch_occ.Schedule_Id
                             LEFT JOIN
                                 CapsPay.Hg_Union_Contract                hgUnCon
-                                    ON hgUnCon.union_contract_id = hg_sch.union_contract_id
+                                    ON hgUnCon.Union_Contract_Id = hg_sch.Union_Contract_Id
                             LEFT JOIN
                                 CapsPay.Ax_Union_Local                   ulocal
-                                    ON ulocal.union_local_id = hgUnCon.union_local_id
-                            INNER JOIN
-                                CapsPay.Pr_Tax_Type
-                                    ON Pr_Tax_Type.tax_type_id = bwc.tax_type_id
+                                    ON ulocal.Union_Local_Id = hgUnCon.Union_Local_Id
+                            --INNER JOIN
+                            --    CapsPay.Pr_Tax_Type
+                            --        ON Pr_Tax_Type.tax_type_id = bwc.tax_type_id
                             LEFT JOIN
                                 CapsPay.Hg_Contract                      con
-                                    ON con.contract_id = hgUnCon.contract_id
+                                    ON con.Contract_Id = hgUnCon.Contract_Id
                             LEFT JOIN
                                 CapsPay.Hg_Contract_Type                 cont_type
-                                    ON con.contract_type_id = cont_type.contract_type_id
+                                    ON con.Contract_Type_Id = cont_type.Contract_Type_Id
                             INNER JOIN
                                 CapsPay.Ax_Office                        ofce
-                                    ON invg.Invoice_Office_Id = ofce.office_id
+                                    ON invg.Invoice_Office_Id = ofce.Office_Id
                             INNER JOIN
                                 CapsPay.Eo_Eor_Employee                  emp
-                                    ON ps.eor_employee_id = emp.eor_employee_id
+                                    ON ps.Eor_Employee_Id = emp.Eor_Employee_Id
                             INNER JOIN
                                 CapsPay.Eo_Eor_Employee_Master           emp_master
-                                    ON emp.eor_employee_master_id = emp_master.eor_employee_master_id
+                                    ON emp.Eor_Employee_Master_Id = emp_master.Eor_Employee_Master_Id
                             INNER JOIN
                                 CapsPay.Em_Project_Employee              proj_emp
-                                    ON tch.project_employee_id = proj_emp.project_employee_id
+                                    ON tch.Project_Employee_Id = proj_emp.Project_Employee_Id
                             INNER JOIN
                                 CapsPay.Em_Employee                      em
-                                    ON em.employee_id = proj_emp.employee_id
+                                    ON em.Employee_Id = proj_emp.Employee_Id
                             LEFT JOIN
                                 CapsPay.Eo_Eor_Loan_Out_Corp             eor_corp
-                                    ON ps.eor_loan_out_corp_id = eor_corp.eor_loan_out_corp_id
+                                    ON ps.Eor_Loan_Out_Corp_Id = eor_corp.Eor_Loan_Out_Corp_Id
                             LEFT JOIN
                                 CapsPay.Cl_Client_Prod_Job_Num           cpjn
-                                    ON cpjn.client_prod_job_num_id = COALESCE(bwc.client_prod_job_num_id, NULL)
+                                    ON cpjn.Client_Prod_Job_Num_Id = COALESCE(bwc.Client_Prod_Job_Num_Id, NULL)
                         WHERE
                                 bkey.Line_Type = 'W';
 
@@ -1214,28 +1219,28 @@ AS
                 )
                         SELECT
                                 ded.Timecard_Billing_Deduction_Id                                                           AS timecard_billing_id,
-                                tch.timecard_header_id,
-                                ps.pay_sheet_id,
-                                ps.pay_date                                                                                 AS pay_sheet_pay_date,
-                                invg.invoice_group_id,
-                                tch.timecard_header_id                                                                      AS pay_card_id,
-                                pb.batch_id,
-                                inv.invoice_id,
-                                inv.invoice_num,
-                                invg.pay_date                                                                               AS invoice_date,
-                                TRIM(ded.tk1_val)                                                                           AS TK1_val,
-                                TRIM(ded.tk2_val)                                                                           AS tk2_val,
-                                TRIM(ded.tk3_val)                                                                           AS tk3_val,
-                                TRIM(ded.tk4_val)                                                                           AS tk4_val,
-                                TRIM(ded.tk5_val)                                                                           AS tk5_val,
-                                TRIM(ded.tk6_val)                                                                           AS tk6_val,
-                                TRIM(ded.tk7_val)                                                                           AS tk7_val,
-                                TRIM(ded.tk8_val)                                                                           AS tk8_val,
-                                TRIM(ded.tk9_val)                                                                           AS tk9_val,
-                                TRIM(ded.tk10_val)                                                                          AS tk10_val,
-                                TRIM(COALESCE(ded.tk1_val, ded.tk1_val_fringe))                                             AS tk1_val_fringe,
-                                TRIM(hgsch_occ.occ_code),
-                                TRIM(hgsch_occ.description)                                                                 AS occ_description,
+                                tch.Timecard_Header_Id,
+                                ps.Pay_Sheet_Id,
+                                ps.Pay_Date                                                                                 AS pay_sheet_pay_date,
+                                invg.Invoice_Group_Id,
+                                tch.Timecard_Header_Id                                                                      AS pay_card_id,
+                                pb.Batch_Id,
+                                inv.Invoice_Id,
+                                inv.Invoice_Num,
+                                invg.Pay_Date                                                                               AS invoice_date,
+                                TRIM(ded.Tk1_Val)                                                                           AS TK1_val,
+                                TRIM(ded.Tk2_Val)                                                                           AS tk2_val,
+                                TRIM(ded.Tk3_Val)                                                                           AS tk3_val,
+                                TRIM(ded.Tk4_Val)                                                                           AS tk4_val,
+                                TRIM(ded.Tk5_Val)                                                                           AS tk5_val,
+                                TRIM(ded.Tk6_Val)                                                                           AS tk6_val,
+                                TRIM(ded.Tk7_Val)                                                                           AS tk7_val,
+                                TRIM(ded.Tk8_Val)                                                                           AS tk8_val,
+                                TRIM(ded.Tk9_Val)                                                                           AS tk9_val,
+                                TRIM(ded.Tk10_Val)                                                                          AS tk10_val,
+                                TRIM(COALESCE(ded.Tk1_Val, ded.Tk1_Val_Fringe))                                             AS tk1_val_fringe,
+                                TRIM(hgsch_occ.Occ_Code),
+                                TRIM(hgsch_occ.Description)                                                                 AS occ_description,
                                 NULL                                                                                        AS idFeeType,
                                 ''                                                                                          AS fee_type,
                                 ''                                                                                          AS fee_description,
@@ -1254,15 +1259,15 @@ AS
                                 ded_type.Deduction_Type_Id                                                                  AS deduction_type_id,
                                 TRIM(ded_type.Deduction_Type)                                                               AS deduction_type,
                                 TRIM(ded_type.Description)                                                                  AS deduction_type_description,
-                                COALESCE(ded.work_date, pb.work_start_date)                                                 AS work_date,
-                                TRIM(COALESCE(ded.work_state, ''))                                                          AS work_state,
+                                COALESCE(ded.Work_Date, pb.Work_Start_Date)                                                 AS work_date,
+                                TRIM(COALESCE(ded.Work_State, ''))                                                          AS work_state,
                                 'D'                                                                                         AS line_type,
                                 TRIM(IIF(LEN(RTRIM(LTRIM(ISNULL(ded.Description, '')))) = 0, 'DEDUCTION', ded.Description)) AS billing_description,
-                                COALESCE(ded.amount, 0)                                                                     AS amount,
+                                COALESCE(ded.Amount, 0)                                                                     AS amount,
                                 0.00                                                                                        AS fee_amount,
                                 0.00                                                                                        AS tax_amount,
                                 0.00                                                                                        AS wc_amount,
-                                COALESCE(ded.amount, 0)                                                                     AS deduction_amount,
+                                COALESCE(ded.Amount, 0)                                                                     AS deduction_amount,
                                 0.00                                                                                        AS er_fica,
                                 0.00                                                                                        AS er_medicare,
                                 0.00                                                                                        AS ee_fica,
@@ -1271,127 +1276,130 @@ AS
                                 0.00                                                                                        AS er_suta,
                                 0.00                                                                                        AS ee_futa,
                                 0.00                                                                                        AS ee_suta,
-                                ulocal.union_local_id                                                                       AS idUnionLocal,
-                                ulocal.union_id,
-                                TRIM(ulocal.description)                                                                    AS union_description,
-                                con.contract_id,
-                                TRIM(con.contract_name),
-                                TRIM(con.description)                                                                       AS contract_description,
-                                TRIM(cont_type.contract_type),
-                                ps.project_employee_id                                                                      AS idproject_employee,
-                                ps.eor_employee_id                                                                          AS ideor_employee,
-                                CASE ISNULL(eor_corp.eor_loan_out_corp_id, 0)
+                                ulocal.Union_Local_Id                                                                       AS idUnionLocal,
+                                ulocal.Union_Id,
+                                TRIM(ulocal.Description)                                                                    AS union_description,
+                                con.Contract_Id,
+                                TRIM(con.Contract_Name),
+                                TRIM(con.Description)                                                                       AS contract_description,
+                                TRIM(cont_type.Contract_Type),
+                                ps.Project_Employee_Id                                                                      AS idproject_employee,
+                                ps.Eor_Employee_Id                                                                          AS ideor_employee,
+                                CASE ISNULL(eor_corp.Eor_Loan_Out_Corp_Id, 0)
                                     WHEN 0
                                         THEN
                                         0
                                     ELSE
                                         1
                                 END                                                                                         AS pay_card_is_corp,
-                                TRIM(emp_master.last_name)                                                                  AS eor_employee_last_name,
-                                TRIM(emp_master.first_name)                                                                 AS eor_employee_first_name,
-                                TRIM(emp_master.middle_initial)                                                             AS eor_employee_middle_initial,
-                                TRIM(emp_master.ssn)                                                                        AS eor_employee_ssn,
-                                TRIM(eor_corp.corp_name)                                                                    AS eor_loan_out_corp_name,
-                                TRIM(eor_corp.fed_id)                                                                       AS eor_loan_out_corp_fed_id,
-                                TRIM(em.am_employee_num)                                                                    AS am_employee_num,
-                                invg.eor_id,
-                                TRIM(eor.corp_code)                                                                         AS eor_corp_code,
-                                TRIM(eor.corp_name)                                                                         AS eor_corp_name,
-                                invg.office_id,
-                                TRIM(ofce.process_center_name),
-                                TRIM(ofce.process_center_name)                                                              AS office_process_center_name,
-                                TRIM(ofce.addr_line_1)                                                                      AS office_addr_line_1,
-                                TRIM(ofce.addr_line_2)                                                                      AS office_addr_line_2,
-                                TRIM(ofce.addr_city)                                                                        AS office_addr_city,
-                                TRIM(ofce.addr_state)                                                                       AS office_addr_state,
-                                TRIM(ofce.addr_zip)                                                                         AS office_addr_zip,
-                                TRIM(ofce.addr_country)                                                                     AS office_addr_country,
-                                TRIM(ofce.phone)                                                                            AS office_phone,
-                                invg.client_id,
-                                TRIM(cli.client_name),
-                                invg.project_id,
-                                TRIM(proj.proj_name),
-                                TRIM(proj.job_number),
-                                cpjn.client_prod_job_num_id                                                                 AS client_prod_job_num,
-                                invg.is_checks_printed,
-                                invg.is_sent_to_accounting
+                                TRIM(emp_master.Last_Name)                                                                  AS eor_employee_last_name,
+                                TRIM(emp_master.First_Name)                                                                 AS eor_employee_first_name,
+                                TRIM(emp_master.Middle_Initial)                                                             AS eor_employee_middle_initial,
+                                TRIM(emp_master.SSN)                                                                        AS eor_employee_ssn,
+                                TRIM(eor_corp.Corp_Name)                                                                    AS eor_loan_out_corp_name,
+                                TRIM(eor_corp.Fed_Id)                                                                       AS eor_loan_out_corp_fed_id,
+                                TRIM(em.Am_Employee_Num)                                                                    AS am_employee_num,
+                                invg.Eor_Id,
+                                TRIM(eor.Corp_Code)                                                                         AS eor_corp_code,
+                                TRIM(eor.Corp_Name)                                                                         AS eor_corp_name,
+                                invg.Office_Id,
+                                TRIM(ofce.Process_Center_Name),
+                                TRIM(ofce.Process_Center_Name)                                                              AS office_process_center_name,
+                                TRIM(ofce.Addr_Line_1)                                                                      AS office_addr_line_1,
+                                TRIM(ofce.Addr_Line_2)                                                                      AS office_addr_line_2,
+                                TRIM(ofce.Addr_City)                                                                        AS office_addr_city,
+                                TRIM(ofce.Addr_State)                                                                       AS office_addr_state,
+                                TRIM(ofce.Addr_Zip)                                                                         AS office_addr_zip,
+                                TRIM(ofce.Addr_Country)                                                                     AS office_addr_country,
+                                TRIM(ofce.Phone)                                                                            AS office_phone,
+                                invg.Client_Id,
+                                TRIM(cli.Client_Name),
+                                invg.Project_Id,
+                                TRIM(proj.Proj_Name),
+                                TRIM(proj.Job_Number),
+                                cpjn.Client_Prod_Job_Num_Id                                                                 AS client_prod_job_num,
+                                invg.Is_Checks_Printed,
+                                invg.Is_Sent_To_Accounting
                         FROM
                                 #tmp_billingkeys                      bkey
                             INNER JOIN
                                 CapsPay.Tc_Timecard_Billing_Deduction ded
-                                    ON bkey.billingkey_Id = ded.Timecard_Billing_Deduction_Id
-                                       AND ded.is_deleted = 0
+                                    ON bkey.Tcbillingkey_id = ded.Timecard_Billing_Deduction_Id
+                                       AND ded.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Tc_Timecard_Header            tch
-                                    ON tch.timecard_header_id = ded.timecard_header_id
-                                       AND tch.is_deleted = 0
+                                    ON tch.Timecard_Header_Id = ded.Timecard_Header_Id
+                                       AND tch.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Ps_Pay_Sheet                  ps
-                                    ON tch.pay_sheet_id = ps.pay_sheet_id
-                                       AND ps.is_deleted = 0
+                                    ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                                       AND ps.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Pa_Batch                      pb
-                                    ON pb.batch_id = tch.batch_id
-                                       AND pb.is_deleted = 0
+                                    ON pb.Batch_Id = tch.Batch_Id
+                                       AND pb.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Cl_Project                    proj
-                                    ON pb.project_id = proj.project_id
+                                    ON pb.Project_Id = proj.Project_Id
                             INNER JOIN
                                 CapsPay.Cl_Client                     cli
-                                    ON proj.client_id = cli.client_id
+                                    ON proj.Client_Id = cli.Client_Id
                             INNER JOIN
                                 CapsPay.Pr_Invoice                    inv
-                                    ON pb.invoice_id = inv.invoice_id
-                                       AND inv.is_deleted = 0
+                                    ON pb.Invoice_Id = inv.Invoice_Id
+                                       AND inv.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Pr_Invoice_Group              invg
-                                    ON inv.invoice_group_id = invg.invoice_group_id
-                                       AND invg.is_deleted = 0
+                                    ON inv.Invoice_Group_Id = invg.Invoice_Group_Id
+                                       AND invg.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Aa_Eor                        eor
-                                    ON invg.eor_id = eor.eor_id
+                                    ON invg.Eor_Id = eor.Eor_Id
                             LEFT JOIN
                                 CapsPay.Hg_Schedule_Occupation        hgsch_occ
-                                    ON hgsch_occ.schedule_occupation_id = ded.schedule_occupation_id
+                                    ON hgsch_occ.Schedule_Occupation_Id = ded.Schedule_Occupation_Id
                             LEFT JOIN
                                 CapsPay.Hg_Schedule                   hg_sch
-                                    ON hg_sch.schedule_id = hgsch_occ.schedule_id
+                                    ON hg_sch.Schedule_Id = hgsch_occ.Schedule_Id
                             LEFT JOIN
                                 CapsPay.Hg_Union_Contract             hgUnCon
-                                    ON hgUnCon.union_contract_id = hg_sch.union_contract_id
+                                    ON hgUnCon.Union_Contract_Id = hg_sch.Union_Contract_Id
                             LEFT JOIN
                                 CapsPay.Ax_Union_Local                ulocal
-                                    ON ulocal.union_local_id = hgUnCon.union_local_id
+                                    ON ulocal.Union_Local_Id = hgUnCon.Union_Local_Id
+                            --INNER JOIN
+                            --    CapsPay.Pr_Tax_Type
+                            --        ON Pr_Tax_Type.tax_type_id = ded.tax_type_id
                             INNER JOIN
-                                CapsPay.Pr_Tax_Type
-                                    ON Pr_Tax_Type.tax_type_id = ded.tax_type_id
+                                CapsPay.Pr_Deduction_Type             ded_type
+                                    ON ded_type.Deduction_Type_Id = ded.Deduction_Type_Id
                             LEFT JOIN
                                 CapsPay.Hg_Contract                   con
-                                    ON con.contract_id = hgUnCon.contract_id
+                                    ON con.Contract_Id = hgUnCon.Contract_Id
                             LEFT JOIN
                                 CapsPay.Hg_Contract_Type              cont_type
-                                    ON con.contract_type_id = cont_type.contract_type_id
+                                    ON con.Contract_Type_Id = cont_type.Contract_Type_Id
                             INNER JOIN
                                 CapsPay.Ax_Office                     ofce
-                                    ON invg.Invoice_Office_Id = ofce.office_id
+                                    ON invg.Invoice_Office_Id = ofce.Office_Id
                             INNER JOIN
                                 CapsPay.Eo_Eor_Employee               emp
-                                    ON ps.eor_employee_id = emp.eor_employee_id
+                                    ON ps.Eor_Employee_Id = emp.Eor_Employee_Id
                             INNER JOIN
                                 CapsPay.Eo_Eor_Employee_Master        emp_master
-                                    ON emp.eor_employee_master_id = emp_master.eor_employee_master_id
+                                    ON emp.Eor_Employee_Master_Id = emp_master.Eor_Employee_Master_Id
                             INNER JOIN
                                 CapsPay.Em_Project_Employee           proj_emp
-                                    ON tch.project_employee_id = proj_emp.project_employee_id
+                                    ON tch.Project_Employee_Id = proj_emp.Project_Employee_Id
                             INNER JOIN
                                 CapsPay.Em_Employee                   em
-                                    ON em.employee_id = proj_emp.employee_id
+                                    ON em.Employee_Id = proj_emp.Employee_Id
                             LEFT JOIN
                                 CapsPay.Eo_Eor_Loan_Out_Corp          eor_corp
-                                    ON ps.eor_loan_out_corp_id = eor_corp.eor_loan_out_corp_id
+                                    ON ps.Eor_Loan_Out_Corp_Id = eor_corp.Eor_Loan_Out_Corp_Id
                             LEFT JOIN
                                 CapsPay.Cl_Client_Prod_Job_Num        cpjn
-                                    ON cpjn.client_prod_job_num_id = COALESCE(ded.client_prod_job_num_id, NULL)
+                                    ON cpjn.Client_Prod_Job_Num_Id = COALESCE(ded.Client_Prod_Job_Num_Id, NULL)
                         WHERE
                                 bkey.Line_Type = 'D';
 
