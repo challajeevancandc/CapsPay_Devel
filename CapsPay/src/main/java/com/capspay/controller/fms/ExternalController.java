@@ -2822,7 +2822,7 @@ public class ExternalController extends ErrorHandlingController {
                 fileNotesErrorsWarningsDto.setSourceType("BATCH");
                 fileNotesErrorsWarningsDto.setSourceId(batchDto.getBatchId());
                 fileNotesErrorsWarningsDto.setParentTable("BAT");
-                fileNotesErrorsWarningsDto.setNotes(batchDto.getNotes());
+                fileNotesErrorsWarningsDto.getNotes().add(batchDto.getNotes());
                 fileNotesErrorsWarningsDto.setErrors(batchDto.getErrorMessage());
                 fileNotesErrorsWarningsDto.setWarnings(batchDto.getWarnings());
                 fileNotesErrorsWarningsDto.setWorkSheetName(batchDto.getWorkSheetName());
