@@ -19,31 +19,34 @@ AS
                     batch_billing_key BIGINT
                 );
 
+            CREATE NONCLUSTERED INDEX Ix_tmp_batch_billing_key_batch_billing_key
+                ON #tmp_batch_billing_key (batch_billing_key);
 
             INSERT INTO #tmp_batch_billing_key
                 (
                     batch_billing_key
                 )
-                        SELECT  DISTINCT
+                        SELECT
                                 Batch_Billing_Id
                         FROM
+                                CapsPay.Pr_Invoice       inv
+                            INNER JOIN
+                                CapsPay.Pr_Invoice_Group invg
+                                    ON inv.Invoice_Group_Id = invg.Invoice_Group_Id
+                                       AND invg.Is_Deleted = 0
+                            INNER JOIN
                                 CapsPay.Pa_Batch         pb
+                                    ON pb.Invoice_Id = inv.Invoice_Id
+                                       AND inv.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Pa_Batch_Billing billing
                                     ON pb.Batch_Id = billing.Batch_Id
                                        AND pb.Is_Deleted = 0
                                        AND billing.Is_Deleted = 0
-                            INNER JOIN
-                                CapsPay.Pr_Invoice       inv
-                                    ON pb.Invoice_Id = inv.Invoice_Id
-                                       AND inv.Is_Deleted = 0
-                            INNER JOIN
-                                CapsPay.Pr_Invoice_Group invg
-                                    ON inv.Invoice_Group_Id = invg.Invoice_Group_Id
-                                       AND invg.Is_Deleted = 0
                         WHERE
                                 invg.Eor_Id = @P_Eor_Id
                                 AND inv.Invoice_Num = @P_Invoice_Number_From;
+
 
             INSERT INTO #stt_batch_billings
                 (
