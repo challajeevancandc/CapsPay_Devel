@@ -1032,6 +1032,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											xtype: 'checkcolumn',
 											dataIndex: 'selected',
 											width: 30,
+											hideable: false,
 											stopSelection: false, // Optional: allow row selection even if checkbox is disabled
 											processEvent: function(type, view, cell, recordIndex, cellIndex, e, record, row) {
 												if (record.get('disabled')) {
@@ -1052,16 +1053,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											flex: 1,
 											tdCls: 'wrap-text',
 											renderer: 'renderMessageColumn'
-										},{
-											dataIndex: 'sourceId',
-											text: 'Source Id',
-											hidden: true,
-											width: 50
-										}, {
-											dataIndex: 'importErrorId',
-											text: 'Import Error Id',
-											hidden: true,
-											width: 50
 										}
 									],
 									tbar: [{
