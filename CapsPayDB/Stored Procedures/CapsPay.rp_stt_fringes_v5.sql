@@ -20,43 +20,38 @@ AS
                     Fringe_Id BIGINT
                 );
 
+            CREATE NONCLUSTERED INDEX Ix_tmp_fringe_Id_Fringe_Id
+                ON #tmp_fringe_Id (Fringe_Id);
+
+
             INSERT INTO #tmp_fringe_Id
                 (
                     Fringe_Id
                 )
-                        SELECT  DISTINCT
+                        SELECT
                                 tcf.Tc_Fringe_Id
                         FROM
+                                CapsPay.Pr_Invoice         inv
+                            INNER JOIN
                                 CapsPay.Pr_Invoice_Group   ig
+                                    ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+                                       AND inv.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Ps_Pay_Sheet       ps
                                     ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
                                        AND ps.Is_Deleted = 0
                             INNER JOIN
-                                CapsPay.Pr_Invoice         inv
-                                    ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
-                                       AND inv.Is_Deleted = 0
-                            INNER JOIN
-                                CapsPay.Pa_Batch           pb
-                                    ON pb.Invoice_Id = inv.Invoice_Id
-                                       AND pb.Is_Deleted = 0
-                            INNER JOIN
-                                CapsPay.Ax_Office          ofc
-                                    ON ig.Invoice_Office_Id = ofc.Office_Id
-                            INNER JOIN
                                 CapsPay.Tc_Timecard_Header tch
                                     ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-                                       AND pb.Batch_Id = tch.Batch_Id
                                        AND tch.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Tc_Fringe          tcf
                                     ON tch.Timecard_Header_Id = tcf.Timecard_Header_Id
                                        AND tcf.Is_Deleted = 0
                         WHERE
-                                inv.Is_Deleted = 0
+                                ig.Is_Deleted = 0
                                 AND ig.Eor_Id = @P_Eor_Id
                                 AND inv.Invoice_Num = @P_Invoice_Number_From;
-
 
             INSERT INTO #stt_fringes
                 (
