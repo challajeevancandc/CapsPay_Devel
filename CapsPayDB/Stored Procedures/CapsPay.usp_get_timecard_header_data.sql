@@ -118,7 +118,7 @@ AS
 		   WHERE un_cont.is_deleted=0
 		   )
 
-       SELECT  tch.timecard_header_id AS timecardHeaderId,
+       SELECT DISTINCT tch.timecard_header_id AS timecardHeaderId,
                tch.Timecard_Header_Overriden_From_Id AS timecardHeaderOverridenFromId,
                tch.batch_id AS batchId,
                proj.project_id AS projectId,
