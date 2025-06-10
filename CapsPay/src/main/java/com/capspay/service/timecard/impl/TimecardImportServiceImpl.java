@@ -204,7 +204,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     hourTimecardDto.setSsn(employeeDetails.get(0).get("ssn") == null ? null : employeeDetails.get(0).get("ssn").toString());
                     hourTimecardDto.setLastName(employeeDetails.get(0).get("lastName") == null ? null : employeeDetails.get(0).get("lastName").toString());
                     hourTimecardDto.setFirstName(employeeDetails.get(0).get("firstName") == null ? null : employeeDetails.get(0).get("firstName").toString());
-                    hourTimecardDto.setClientEmployeeId(employeeDetails.get(0).get("clientEmployeeAlternateId") == null ? null : Integer.parseInt(employeeDetails.get(0).get("clientEmployeeAlternateId").toString()));
+                    hourTimecardDto.setClientEmployeeAlternateID(employeeDetails.get(0).get("clientEmployeeAlternateId") == null ? null : Integer.parseInt(employeeDetails.get(0).get("clientEmployeeAlternateId").toString()));
                     hourTimecardDto.setEmployeeTypeId(employeeDetails.get(0).get("employeeTypeId") == null ? null : Integer.parseInt(employeeDetails.get(0).get("employeeTypeId").toString()));
                     hourTimecardDto.setClientEmployeeId(employeeDetails.get(0).get("clientEmployeeId") == null ? null : Integer.parseInt(employeeDetails.get(0).get("clientEmployeeId").toString()));
                 } else {

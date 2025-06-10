@@ -291,7 +291,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				hourTimecardGrossDto.setBatchId(hourTimecardDto.getBatchId());
 				hourTimecardGrossDto.setBatchType(hourTimecardDto.getBatchType());
 				hourTimecardGrossDto.setEorEmployeeId(hourTimecardDto.getEorEmployeeId());
-				
+				hourTimecardGrossDto.setClientEmployeeAlternateID(hourTimecardDto.getClientEmployeeAlternateID());
+				hourTimecardGrossDto.setClientEmployeeId(hourTimecardDto.getClientEmployeeId());
+				hourTimecardGrossDto.setProjectEmployeeId(hourTimecardDto.getProjectEmployeeId());
 				hourTimecardGrossDto.setSsn(hourTimecardDto.getSsn());
 				hourTimecardGrossDto.setLastName(hourTimecardDto.getLastName());
 				hourTimecardGrossDto.setFirstName(hourTimecardDto.getFirstName());
@@ -310,6 +312,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					clientEmployee.setAmEmployeeNumber(hourTimecardDto.getSsn());
 					clientEmployee.setIsCorpInd(0);
 					clientEmployee.setUpdateCount(0);
+					clientEmployee.setClientEmployeeAlternateId(hourTimecardDto.getClientEmployeeAlternateID());
 					
 					if (clientEmployee.getEorEmployeeId() == null || clientEmployee.getEorEmployeeId() == 0) {
 						clientEmployee.setEorEmployeeId(null);
@@ -317,6 +320,16 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					clientEmployee.setSource(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
 					clientEmployee = hourTimecardDao.saveOrUpdateClientEmployee(clientEmployee);
 					hourTimecardDto.setClientEmployeeId(clientEmployee.getClientEmployeeId());
+				}else{
+					// Update existing ClientEmployee
+					clientEmployee = getEntityById(ClientEmployee.class, hourTimecardDto.getClientEmployeeId());
+					if (clientEmployee != null && clientEmployee.getClientEmployeeAlternateId()==null && hourTimecardDto.getClientEmployeeAlternateID()!=null) {
+						clientEmployee.setUpdateCount(CommonUtil.nullCheck(clientEmployee.getUpdateCount()) + 1);
+						clientEmployee.setUpdateDatetime(new Date());
+						clientEmployee.setClientEmployeeAlternateId(hourTimecardDto.getClientEmployeeAlternateID());
+
+						hourTimecardDao.saveOrUpdateClientEmployee(clientEmployee);
+					}
 				}
 				
 				if(CommonUtil.nullCheck(hourTimecardDto.getContractUnionScheduleOccupationId()) != 0){

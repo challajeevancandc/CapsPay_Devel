@@ -133,6 +133,8 @@ public class HourTimecardGrossDto implements Serializable {
 	private String notes;
 	private boolean isSkipDayTC = false;
 
+	private Integer clientEmployeeId;
+
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -1081,6 +1083,13 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setSkipDayTC(boolean skipDayTC) {
 		isSkipDayTC = skipDayTC;
+	}
+	public Integer getClientEmployeeId() {
+		return clientEmployeeId;
+	}
+
+	public void setClientEmployeeId(Integer clientEmployeeId) {
+		this.clientEmployeeId = clientEmployeeId;
 	}
 }
 
