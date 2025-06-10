@@ -206,6 +206,7 @@ public class HourTimecardDto implements Serializable {
 	private Integer trackingKeySetId;
 	private Integer isPEDraft;
 	private Integer isCEDraft;
+	private List<String> noteList = new ArrayList<>();
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1489,5 +1490,13 @@ public class HourTimecardDto implements Serializable {
 
 	public void setIsCEDraft(Integer isCEDraft) {
 		this.isCEDraft = isCEDraft;
+	}
+
+	public List<String> getNoteList() {
+		return noteList;
+	}
+
+	public void setNoteList(List<String> noteList) {
+		this.noteList = noteList;
 	}
 }

@@ -706,6 +706,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			if(!"CapsPayOne".equalsIgnoreCase(batchDto.getSource())){
 				Integer userId = officeList.get(0).get("userId") != null ? Integer.parseInt(officeList.get(0).get("userId").toString()) : 0;
 				batchDto.setUpdateUser(userId);
+				batchDto.setCreatedUser(userId);
 			}
 		} else {
 			batchDto.setIsErrored(1);

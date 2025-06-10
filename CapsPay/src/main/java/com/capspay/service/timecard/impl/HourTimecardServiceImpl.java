@@ -618,7 +618,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					fileNotesErrorsWarningsDto.setSourceType("TIMECARD_HEADER");
 					fileNotesErrorsWarningsDto.setSourceId(timecardHeader.getTimecardHeaderId());
 					fileNotesErrorsWarningsDto.setParentTable("TCH");
-					fileNotesErrorsWarningsDto.setNotes(hourTimecardDto.getNotes());
+					fileNotesErrorsWarningsDto.getNotes().addAll( hourTimecardDto.getNoteList());
 					if(hourTimecardDto.getHeaderErrors() != null && hourTimecardDto.getHeaderErrors().size() > 0) {
 						fileNotesErrorsWarningsDto.setErrors(mapper.writeValueAsString(hourTimecardDto.getHeaderErrors()));
 					}
@@ -640,6 +640,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						HourTimecardGrossDto hourTimecardGross = new HourTimecardGrossDto();
 						ProjectEmployeeOccupationDto detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
 						hourTimecardGross = hourTimecardDto.getHourTimecardGrossList().get(i);
+
+						if(hourTimecardGross.isSkipDayTC()) {
+							continue; // Skip this day for Excel Imports logic
+						}
 						// Check Existing time card day record with same work start date
 						existingRecord = hourTimecardDao.getExistingTimecardDetails(timecardHeader.getTimecardHeaderId(), hourTimecardGross.getWorkStartDate());
 						boolean existingRecourdFound = false;
@@ -1063,7 +1067,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								fileNotesErrorsWarningsDto.setSourceType("TIMECARD_DAY");
 								fileNotesErrorsWarningsDto.setSourceId(timecardGross.getTimecardDayId());
 								fileNotesErrorsWarningsDto.setParentTable("TCD");
-								fileNotesErrorsWarningsDto.setNotes(timecardGrossDto.getNotes());
+								fileNotesErrorsWarningsDto.getNotes().add(timecardGrossDto.getNotes());
 								if(hourTimecardGross.getGrossErrors() != null && hourTimecardGross.getGrossErrors().size() > 0) {
 									fileNotesErrorsWarningsDto.setErrors(mapper.writeValueAsString(hourTimecardGross.getGrossErrors()));
 								}
