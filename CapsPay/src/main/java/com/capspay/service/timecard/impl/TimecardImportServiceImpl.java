@@ -92,6 +92,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             this.setDefaultValues(hourTimecardDto);
             // field Validation
             fieldValidation(hourTimecardDto);
+            hourTimecardDto.setExternalReferenceId(importTimecardDto.getExternalReferenceId());
             hourTimecardDto =  hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
             return hourTimecardDto;
         } catch (Exception ex) {
