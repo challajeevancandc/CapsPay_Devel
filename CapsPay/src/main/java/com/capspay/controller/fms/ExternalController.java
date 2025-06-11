@@ -2759,7 +2759,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setPayrollInputType(step);
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(0);
-
+            payrollInput.setProjectId(batchDto.getProjectId());
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
             batchDto.setPayrollInputId(payrollInput.getPayrollInputId());
 
@@ -2833,6 +2833,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
             payrollInput.setIsProcessed(1);
             payrollInput.setIsErrored(0);
+            payrollInput.setBatchId(response.getBatchId());
         } catch (Exception e) {
             response.setIsSuccess(0);
             response.setMessage(e.getMessage() != null && !e.getMessage().toString().contains("exception") ? e.getMessage() : ApplicationConstants.INTERNAL_ERROR);
@@ -2840,6 +2841,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setIsProcessed(0);
             payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
             payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInput.setBatchId(response.getBatchId());
         }
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
         if (!CapsPayOneSource.equalsIgnoreCase(source)) {
@@ -7306,6 +7308,9 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setPayrollInputType("ImportHourTimecardAPI");
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(0);
+            payrollInput.setPackageTrackingId(importTimecardDto.getPackageTrackingId());
+            payrollInput.setBatchId(Long.valueOf(importTimecardDto.getBatchId()));
+            payrollInput.setEorEmployeeId(importTimecardDto.getEorEmployeeId());
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, importTimecardDto.getUpdateUser());
             HourTimecardDto hourTimecard = timecardImportService.saveHourTimecard(importTimecardDto);
             payrollInput.setIsProcessed(1);
