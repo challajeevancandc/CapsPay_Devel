@@ -10,6 +10,7 @@ import java.nio.channels.ReadableByteChannel;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -971,12 +972,14 @@ public class TimecardController extends ErrorHandlingController {
 			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored,
 					isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filter);
 			timecardDto = timecardsList.get(timecardsList.size() - 1);
-			for (final TimecardDto timecard : timecardsList) {
+			Iterator<TimecardDto> iterator = timecardsList.iterator();
+			while (iterator.hasNext()) {
+				TimecardDto timecard = iterator.next();
 				if (timecard.getEorEmployeeId() == 0
-						|| eorEmployeeId != null && eorEmployeeId.equals(timecard.getEorEmployeeId())) {
+						|| (eorEmployeeId != null && eorEmployeeId.equals(timecard.getEorEmployeeId()))) {
 					continue;
 				}
-				timecardsList.remove(timecard);
+				iterator.remove(); // ✅ Safe removal during iteration
 			}
 			timecardsList.remove(timecardsList.size() - 1);
 			totalRecords = timecardDto.getOffsetRecordCount();
