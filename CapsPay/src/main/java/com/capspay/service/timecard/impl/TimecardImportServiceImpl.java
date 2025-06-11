@@ -337,6 +337,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         isHomeStateRequired = false;
                     }
                 }
+                if(isHomeStateRequired && CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) == 0 && "Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Please add the Employee to CAPS and then select their Home State for this timecard"));
+                    isHomeStateRequired = false;
+                }
                 if (isHomeStateRequired) {
                     HomeStateForBDDto homeStateDto = new HomeStateForBDDto();
                     homeStateDto.setProjectId(hourTimecardDto.getProjectId());
