@@ -250,7 +250,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 		}
 		if(searchType == 'clientEmployeeAlternateID') {
 			var clientEmployeeAlternateID = me.lookupReference('txtEmployee').getValue();
-			if(clientEmployeeAlternateID == null || clientEmployeeAlternateID.trim() == '' || clientEmployeeAlternateID == undefine) {
+			if(clientEmployeeAlternateID == null || clientEmployeeAlternateID.trim() == '') {
 				Helper.showMessage('Info', "A valid Alternate ID is required.", null, Ext.MessageBox.INFO);
 				return false;
 			}
