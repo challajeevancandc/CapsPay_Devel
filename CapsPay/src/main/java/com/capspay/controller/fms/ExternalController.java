@@ -769,7 +769,7 @@ public class ExternalController extends ErrorHandlingController {
 
             if (eorEmployeeDataDto.getSource().equalsIgnoreCase("MYCNC")) {
                 eorEmployeeDataDto.setPermanentAddressIsLatest(1);
-                eorEmployeeDataDto.setMailingAddressIsLatest(0);
+                eorEmployeeDataDto.setMailingAddressIsLatest(1);
                 eorEmployeeDataDto.setW4FederalIsLatest(0);
                 eorEmployeeDataDto.setCurrentW4FederalIsLatest(0);
                 eorEmployeeDataDto.setIsCompletedI9Received(0);
