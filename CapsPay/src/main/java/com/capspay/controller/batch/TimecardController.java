@@ -1100,6 +1100,7 @@ public class TimecardController extends ErrorHandlingController {
 			commonDao.saveFileInputData(fileInput); // Saving into File_Input table
 			batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.FileUploadInitiated.getStatus(), batchId.toString(), FileStatusEnum.Batch.getStatus(), createdBy);
 			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(newFileName) + escapeHtml(".pdf"));
+			commonDao.saveAPILog(methodName, "URTF","File Initiated with the result file name :  " +resultFile, CommonUtil.nullCheck(createdBy).toString());
 			// Ensure the file is created
 			if (!resultFile.createNewFile()) {
 				throw new IOException("Failed to create new file: " + resultFile.getAbsolutePath());
