@@ -1408,7 +1408,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				timecardHeaderDto.setImportTimecardMessageList(messageDtoList.isEmpty() ? null : messageDtoList);
 			}
-			List<NoteDto> noteList = noteDao.getNoteList("TCH", Math.toIntExact(timecardHeaderId));
+			List<NoteDto> noteList = noteDao.getHourcardNoteList(Math.toIntExact(timecardHeaderId));
 			if (noteList != null && !noteList.isEmpty()) {
 				timecardHeaderDto.setNotesData(noteList);
 			} else {
