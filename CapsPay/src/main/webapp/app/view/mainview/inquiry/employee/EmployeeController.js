@@ -546,6 +546,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 			Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
 			return false;
 		}
+		if(searchType == 'clientEmployeeAlternateID') {
+			var clientEmployeeAlternateID = me.lookupReference('txtEmployee').getValue();
+			if(clientEmployeeAlternateID == null || clientEmployeeAlternateID.trim() == '' || clientEmployeeAlternateID == undefine) {
+				Helper.showMessage('Info', "A valid Alternate ID is required.", null, Ext.MessageBox.INFO);
+				return false;
+			}
+		}
 		if(searchType == 'clientEmployeeAlternateID' && (Helper.getClientId() == null || Helper.getClientId() == '' || Helper.getClientId() == undefined || Helper.getClientId() == 0)) {
 			Helper.showMessage('Info', "Please select a client on the header to search by Alternate ID.", null, Ext.MessageBox.INFO);
 			return false;
