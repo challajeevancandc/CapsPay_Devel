@@ -1185,11 +1185,11 @@ INSERT INTO #tc_list
                             CapsPay.Em_Employee                   cl_emp
                                 ON cl_emp.Employee_Id                          = proj_emp.Employee_Id
                                    AND  cl_emp.Is_Deleted                      = 0
-                        LEFT OUTER JOIN
+                        INNER  JOIN
                             CapsPay.Pa_Batch                      pb
                                 ON pb.Batch_Id                                 = tch.Batch_Id
                                    AND  pb.Is_Deleted                          = 0
-                        LEFT  OUTER JOIN
+                        INNER  JOIN
                             CapsPay.Cl_Project                    proj
                                 ON pb.Project_Id                               = proj.Project_Id
                                    AND  proj.Is_Deleted                        = 0
