@@ -74,7 +74,7 @@ public class AutomateExcelImportExceptions {
             }
 
             ReportParamSubmitReport reportParams = new ReportParamSubmitReport();
-            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
             reportParams = prepareExcelExceptionParams(reportParams, fromDate.format(dateFormatter), toDate.format(dateFormatter));
 
@@ -150,13 +150,15 @@ public class AutomateExcelImportExceptions {
         reportParams.setPBatch_to(null);
         reportParams.setPWorkState_from(null);
         reportParams.setPResState(null);
-        reportParams.setPInvoiceDate_from(fromDate);
-        reportParams.setPInvoiceDate_to(toDate);
+        reportParams.setPInvoiceDate_from(null);
+        reportParams.setPInvoiceDate_to(null);
         reportParams.setPWorkDate_from(null);
         reportParams.setPWorkDate_to(null);
         reportParams.setPAggregateBy(null);
         reportParams.setPPrintParams("true");
         reportParams.setPRptFmt("xlsx");
+        reportParams.setPCreatedDate_from(fromDate);
+        reportParams.setPCreatedDate_to(toDate);
         reportParams.setReportId(reportID);
         reportParams.setIsCrystal(0);
         reportParams.setPdfOnly(0);
