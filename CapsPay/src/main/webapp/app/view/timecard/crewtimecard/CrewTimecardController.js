@@ -333,9 +333,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (Helper.isInternalUser()) {
 			me.lookupReference('taxFrequencyCombo').show();
 			me.lookupReference('timecardPayrollSource').show();
+			me.lookupReference('clientEmployeeAlternateIDField').show();
 		} else {
 			me.lookupReference('taxFrequencyCombo').hide();
 			me.lookupReference('timecardPayrollSource').hide();
+			me.lookupReference('clientEmployeeAlternateIDField').hide();
 		}
 
 		if ((Helper.getClientType() != "COMMERCIAL" && Helper.getClientType() != "VENUE")) {
@@ -2816,6 +2818,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('agentNameField').hide();
 				me.lookupReference('agentAddressField').hide();
 				me.lookupReference('timecardPayrollSource').hide();
+				me.lookupReference('clientEmployeeAlternateIDField').hide();
 			}
 			if (me.isExternalUser == 1) {
 				if (me.getStore('eorEmpolyeeExternalSearchList').count() == 0) {
