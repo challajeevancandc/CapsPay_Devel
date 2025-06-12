@@ -200,7 +200,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             // get employee details
             if (CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) != 0 || CommonUtil.nullCheck(hourTimecardDto.getClientEmployeeAlternateID()) != 0) {
                 List<Map<String, Object>> employeeDetails = eorEmployeeDao.getEmployeeDetailsByEorEmployeeId(hourTimecardDto.getEorEmployeeId(),
-                        hourTimecardDto.getClientId(), hourTimecardDto.getClientEmployeeAlternateID());
+                        hourTimecardDto.getClientId(), hourTimecardDto.getClientEmployeeAlternateID(), hourTimecardDto.getEorId());
                 if (employeeDetails != null && !employeeDetails.isEmpty()) {
                     hourTimecardDto.setSsn(employeeDetails.get(0).get("ssn") == null ? null : employeeDetails.get(0).get("ssn").toString());
                     hourTimecardDto.setLastName(employeeDetails.get(0).get("lastName") == null ? null : employeeDetails.get(0).get("lastName").toString());

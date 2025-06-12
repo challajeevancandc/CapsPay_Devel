@@ -1563,7 +1563,7 @@
 
 
 	<select id="getEmployeeDetailsByEorEmployeeId" parameterType="java.util.Map" resultType="java.util.Map">
-		EXEC CapsPay.usp_get_employee_details_by_eor_employee_id #{clientId}, #{eorEmployeeId}, #{clientAlternativeId};
+		EXEC CapsPay.usp_get_employee_details_by_eor_employee_id #{clientId}, #{eorEmployeeId}, #{clientAlternativeId}, #{eorId};
 	</select>
 
 </mapper>
