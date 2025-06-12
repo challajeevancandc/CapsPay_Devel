@@ -24,38 +24,6 @@ AS
             CREATE NONCLUSTERED INDEX Ix_tmp_earningsId_Tcearning_Id
                 ON #tmp_earningsId (Tcearning_Id);
 
-
-            INSERT INTO #tmp_earningsId
-                (
-                    Tcearning_Id,
-                    Line_Type
-                )
-                        SELECT
-                                tcd.Timecard_Day_Id,
-                                'D' AS Line_Type                        
-                        FROM
-                                CapsPay.Pr_Invoice         inv
-                            INNER JOIN
-                                CapsPay.Pr_Invoice_Group   invg
-                                    ON inv.Invoice_Group_Id = invg.Invoice_Group_Id
-                                       AND invg.Is_Deleted = 0
-                            INNER JOIN
-                                CapsPay.Ps_Pay_Sheet       ps
-                                    ON ps.Invoice_Group_Id = invg.Invoice_Group_Id
-                                       AND ps.Is_Deleted = 0
-                            INNER JOIN
-                                CapsPay.Tc_Timecard_Header tch
-                                    ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-                                       AND tch.Is_Deleted = 0
-                            INNER JOIN
-                                [CapsPay].Tc_Timecard_Day  tcd
-                                    ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
-                                       AND tcd.Is_Deleted = 0
-                        WHERE
-                                tch.Is_Deleted = 0
-                                AND invg.Eor_Id = @P_Eor_Id
-                                AND inv.Invoice_Num = @P_Invoice_Number_From;
-
             INSERT INTO #tmp_earningsId
                 (
                     Tcearning_Id,
@@ -63,7 +31,7 @@ AS
                 )
                         SELECT
                                 tcg.Timecard_Gross_Id,
-                                'G' AS Line_Type                       
+                                'G' AS Line_Type
                         FROM
                                 CapsPay.Pr_Invoice           inv
                             INNER JOIN
@@ -78,10 +46,6 @@ AS
                                 CapsPay.Tc_Timecard_Header   tch
                                     ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                                        AND tch.Is_Deleted = 0
-                            INNER JOIN
-                                [CapsPay].Tc_Timecard_Day    tcd
-                                    ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
-                                       AND tcd.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.vw_Tc_Timecard_Gross tcg
                                     ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -99,7 +63,7 @@ AS
                 )
                         SELECT
                                 tce.Timecard_Expense_Id,
-                                'E' AS Line_Type                        
+                                'E' AS Line_Type
                         FROM
                                 CapsPay.Pr_Invoice         inv
                             INNER JOIN
@@ -114,10 +78,6 @@ AS
                                 CapsPay.Tc_Timecard_Header tch
                                     ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                                        AND tch.Is_Deleted = 0
-                            INNER JOIN
-                                [CapsPay].Tc_Timecard_Day  tcd
-                                    ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
-                                       AND tcd.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Tc_Expense         tce
                                     ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -149,10 +109,6 @@ AS
                                 CapsPay.Tc_Timecard_Header tch
                                     ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                                        AND tch.Is_Deleted = 0
-                            INNER JOIN
-                                [CapsPay].Tc_Timecard_Day  tcd
-                                    ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
-                                       AND tcd.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Tc_Other_Pay       tco
                                     ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -437,18 +393,18 @@ AS
                         FROM
                                 #tmp_earningsId                       t
                             INNER JOIN
+                                CapsPay.vw_Tc_Timecard_Gross          tcg
+                                    ON tcg.Timecard_Gross_Id = t.Tcearning_Id
+                                       AND tcg.Is_Deleted = 0
+                            INNER JOIN
                                 [CapsPay].Tc_Timecard_Day             tcd
-                                    ON tcd.Timecard_Day_Id = t.Tcearning_Id
+                                    ON tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+                                       AND tcd.Timecard_Header_Id = tcg.Timecard_Header_Id
                                        AND tcd.Is_Deleted = 0
                             INNER JOIN
                                 [CapsPay].Tc_Timecard_Header          tch
-                                    ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-                                       AND tch.Is_Deleted = 0
-                            INNER JOIN
-                                CapsPay.vw_Tc_Timecard_Gross          tcg
                                     ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-                                       AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
-                                       AND tcg.Is_Deleted = 0
+                                       AND tch.Is_Deleted = 0
                             INNER JOIN
                                 [CapsPay].Ps_Pay_Sheet                ps
                                     ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -538,7 +494,7 @@ AS
                                     ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                                        AND tcha.Is_Deleted = 0
                         WHERE
-                                t.Line_Type = 'D'
+                                t.Line_Type = 'G'
                         UNION ALL
                         SELECT
                                 tcg.Timecard_Gross_Id                        AS Pay_card_gross_id,
@@ -1348,7 +1304,7 @@ AS
                                     ON loc.Location_Id = tch.Location_Id
                                        AND loc.Is_Deleted = 0
                         WHERE
-                                t.Line_Type = 'E';
+                                t.Line_Type = 'O';
 
 
 
