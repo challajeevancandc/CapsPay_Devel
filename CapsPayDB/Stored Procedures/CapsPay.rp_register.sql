@@ -46,7 +46,15 @@ BEGIN
 	  
 	  IF @P_Client_Prod_Job_Num_Id = ''
 	   SET @P_Client_Prod_Job_Num_Id = NULL
-
+	  
+	  SET @P_Invoice_Group_To = ISNULL(@P_Invoice_Group_To, @P_Invoice_Group_From )
+	  SET @P_Invoice_To = ISNULL(@P_Invoice_To, @P_Invoice_From)
+	  SET @P_Batch_To = ISNULL(@P_Batch_To, @P_Batch_From)
+	  SET @P_Ssn_To = ISNULL(@P_Ssn_To, @P_Ssn_From)
+	  SET @P_Invoice_Date_To = ISNULL(@P_Invoice_Date_To, @P_Invoice_Date_From)
+	  SET @P_Work_Date_To = ISNULL(@P_Work_Date_To, @P_Work_Date_From)
+	  SET @P_Check_Date_To = ISNULL(@P_Check_Date_To, @P_Check_Date_From)                                 
+                                     
       IF ISNULL(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from dev IDE, not Application
         BEGIN
             SET @P_Office = NULL
