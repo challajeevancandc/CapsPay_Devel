@@ -216,6 +216,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					reference : 'ssnTextField'
 				}, {
 					xtype : 'displayfield',
+					fieldLabel : 'Alternate ID',
+					width : 80,
+					labelClsExtra : 'timecardCls',
+					name : 'clientEmployeeAlternateId',
+					reference : 'clientEmployeeAlternateIDField'
+				}, {
+					xtype : 'displayfield',
 					fieldLabel : 'Last Name',
 					width : 150,
 					name : 'lastName',
