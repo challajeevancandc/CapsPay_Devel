@@ -539,4 +539,14 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		projectLocationDao.insertAllLocations(projectId,updateUser,source);
 	}
 
+	@Override
+	public List<Map<String,Object>> getProjectLocationsByParams(Integer projectId, String searchString) throws Exception {
+		logger.info("ProjectLocationServiceImpl -> getProjectLocationsByParams projectId: "+projectId+" searchString: "+searchString);
+		return projectLocationDao.getProjectLocationsByParams(projectId, searchString);
+	}
+
+	@Override
+	public ProjectLocationDto getProjectLocationByProjectLocationId(Integer projectLocationId, Integer projectId, String locationCode, String zip) throws Exception{
+		return projectLocationDao.getProjectLocationByProjectLocationId(projectLocationId, projectId, locationCode, zip);
+	}
 }

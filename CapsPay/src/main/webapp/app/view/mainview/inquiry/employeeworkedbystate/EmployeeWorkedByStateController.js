@@ -191,6 +191,17 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							employeeSearchView.destroy();
 						}
 						Ext.MessageBox.hide();
+						for(var i=0; i<employeeWorkedByStateListStore.getCount(); i++) {
+							if(employeeWorkedByStateListStore.getAt(i).get('clientEmployeeAlternateID') == null || employeeWorkedByStateListStore.getAt(i).get('clientEmployeeAlternateID') == 0) {
+								var index = employeeWorkedByStateListStore.findBy(function (record, id) {
+									return record.get('eorEmployeeId') == employeeWorkedByStateListStore.getAt(i).get('eorEmployeeId');
+								});
+								if (index >= 0) {
+									employeeWorkedByStateListStore.getAt(index).data.clientEmployeeAlternateID = '';
+									employeeWorkedByStateListStore.getAt(index).commit();
+								}
+							}
+						}
 						var result = Ext.decode(operation._response.responseText);
 						me.lookupReference('dspTotalUnits').setValue(result.totalsData.payUnits);
 						me.lookupReference('dspGross').setValue(result.totalsData.grossAmount);
@@ -225,11 +236,15 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			me.lookupReference('txtEmployee1').show();
 			me.lookupReference('txtEmployee').reset();
 			me.lookupReference('txtEmployee1').reset();
-		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'AlternateEmployeeID') {
+		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'ETCEmployeeID' || empSearch == 'clientEmployeeAlternateID') {
 			me.lookupReference('txtSSN').hide();
 			me.lookupReference('txtEmployee').show();
 			me.lookupReference('txtEmployee1').hide();
 			me.lookupReference('txtEmployee').reset();
+		}
+		if(empSearch == 'clientEmployeeAlternateID' && (Helper.getClientId() == null || Helper.getClientId() == '' || Helper.getClientId() == undefined || Helper.getClientId() == 0)) {
+			Helper.showMessage('Info', "Please select a client on the header to search by Alternate ID.", null, Ext.MessageBox.INFO);
+			return false;
 		}
 	},
 
@@ -245,11 +260,17 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var employeeSearchCombo = me.lookupReference('empSearchCombo');
 		var searchType = employeeSearchCombo.getValue();
+		var clientId = Helper.getClientId();
 		var params = {
 			'eorId' : eorId,
 			'searchType' : searchType,
-			'searchBy' : ''
+			'searchBy' : '',
+			'clientId' : clientId
 		};
+		if(searchType == 'clientEmployeeAlternateID' && (Helper.getClientId() == null || Helper.getClientId() == '' || Helper.getClientId() == undefined || Helper.getClientId() == 0)) {
+			Helper.showMessage('Info', "Please select a client on the header to search by Alternate ID.", null, Ext.MessageBox.INFO);
+			return false;
+		}
 		if (employeeSearchCombo.getRawValue().trim().length < 0) {
 			Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
 			return false;
@@ -264,9 +285,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			}
 			params.searchBy = ssn;
 			me.getEorEmployeeList(params);
-		} else if (searchType == "AlternateEmployeeID") {
+		} else if (searchType == "ETCEmployeeID") {
 			var alternateEmployeeID = me.lookupReference('txtEmployee').getValue();
 			params.searchBy = alternateEmployeeID;
+			me.getEorEmployeeList(params);
+		} else if (searchType == "clientEmployeeAlternateID") {
+			var clientEmployeeAlternateID = me.lookupReference('txtEmployee').getValue();
+			params.searchBy = clientEmployeeAlternateID;
 			me.getEorEmployeeList(params);
 		} else if (searchType == "SSN4LastName") {
 			var ssn = me.lookupReference('txtEmployee').getValue();
@@ -332,7 +357,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 				Helper.showMessage('Invalid Search', "Search must be the last 4 digits of the SSN with or without a partial or whole Last name.", null, Ext.MessageBox.INFO);
 				return false;
 			}
-		} else if (searchType == "Phone" || searchType == "Corp" || searchType == "CorpFedId" || searchType == "AlternateEmployeeID") {
+		} else if (searchType == "Phone" || searchType == "Corp" || searchType == "CorpFedId" || searchType == "ETCEmployeeID" || empSearch == 'clientEmployeeAlternateID') {
 			var param1Value = me.lookupReference('txtEmployee').getValue();
 			if ((param1Value == null || param1Value == "")) {
 				Helper.showMessage('Error', "You must enter an SSN.", null, Ext.MessageBox.ERROR);
@@ -369,7 +394,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					eorEmployeeWorkedSearchWindow.destroy();
 					if (searchType == "SSN") {
 						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
-					} else if (searchType == "AlternateEmployeeID") {
+					} else if (searchType == "ETCEmployeeID") {
 						Helper.showMessage('No Employee', 'No Employee with this Alternate Employee ID ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "SSN4LastName") {
 						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.', null, Ext.MessageBox.ERROR);
@@ -381,6 +406,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						Helper.showMessage('No Employee', 'No Employee with Corp Name like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "CorpFedId") {
 						Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (searchType == "clientEmployeeAlternateID") {
+						Helper.showMessage('No Employee', 'No Employee with this Client Employee Alternate ID ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
 					}
 				} else if (eorEmployeeWorkedSearchStore.getCount() == 1) {
 					var ssn = me.lookupReference('txtSSN').getValue();
@@ -407,7 +434,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						if (params.searchType == "SSN4LastName") {
 							eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
 							eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
-						} else if (params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == "AlternateEmployeeID") {
+						} else if (params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == "ETCEmployeeID" || params.searchType == "clientEmployeeAlternateID") {
 							eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
 						} else {
 							eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());

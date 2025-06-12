@@ -434,6 +434,12 @@ public class BatchDaoImpl implements BatchDao {
 		logger.info("BatchDaoImpl -> getBatchType");
 		return sessionTemplate.selectOne("batchSqlMap.getBatchTypeByInvoiceGroupId", invoiceGroupId);
 	}
+
+	@Override
+	public List<Long> getBatchIdsByInvoiceGroupId(Long invoiceGroupId) throws Exception {
+		return sessionTemplate.selectList("batchSqlMap.getBatchIdsByInvoiceGroupId", invoiceGroupId);
+	}
+
 	@Override
 	public void updateFileRefIdByFileInputId(Integer fileInputId, String fileRefId,Integer updateUser) {
 		logger.info("BatchDaoImpl -> updateFileRefId" + fileRefId);
@@ -483,9 +489,12 @@ public class BatchDaoImpl implements BatchDao {
 	}
 
 	@Override
-	public Integer getFileInputIdByFileReferenceId (String fileReferenceId) {
+	public Integer getFileInputIdByFileReferenceId (String fileReferenceId, String fileType) {
 		Integer fileInputId = 0;
-		fileInputId =  sessionTemplate.selectOne("batchSqlMap.getFileInputIdByFileReferenceId", fileReferenceId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("fileReferenceId", fileReferenceId);
+		params.put("fileType", fileType);
+		fileInputId =  sessionTemplate.selectOne("batchSqlMap.getFileInputIdByFileReferenceId", params);
 		return fileInputId;
 	}
 	
@@ -627,5 +636,24 @@ public class BatchDaoImpl implements BatchDao {
 		List<ArrivalMethodDto> arrivalMethodDtoList = new ArrayList<ArrivalMethodDto>();
 		arrivalMethodDtoList = sessionTemplate.selectList("batchSqlMap.getArrivalMethodComboList");
 		return arrivalMethodDtoList;
+	}
+
+	@Override
+	public List<BatchDto> getBatchDefaultSetting(Integer projectId) throws Exception {
+		logger.info("BatchDaoImpl -> getBatchDefaultSetting");
+		List<BatchDto> batchDtoList = new ArrayList<BatchDto>();
+		batchDtoList = sessionTemplate.selectList("batchSqlMap.getBatchDefaultSetting", projectId);
+		return batchDtoList;
+	}
+
+	@Override
+	public List<Map<String, Object>> getOfficeId(Integer clientId, String email) throws Exception {
+		logger.info("BatchDaoImpl -> getOfficeId");
+		List<Map<String, Object>> officeIdList = new ArrayList<Map<String, Object>>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("email", "".equals(CommonUtil.nullCheck(email)) ? null : email);
+		officeIdList = sessionTemplate.selectList("batchSqlMap.getOfficeId", params);
+		return officeIdList;
 	}
 }

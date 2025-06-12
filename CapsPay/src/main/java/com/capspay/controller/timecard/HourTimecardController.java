@@ -132,13 +132,13 @@ public class HourTimecardController extends ErrorHandlingController {
 		Map<String, Object> params = new HashMap<String, Object>();
 		try {
 			hourTimecardDto = encodeClass(HourTimecardDto.class, hourTimecardDto);
-			if (hourTimecardDto.getTimecardHeaderId() != null  && hourTimecardDto.getTimecardHeaderId() != 0) {
-				// Delete all error or warning message
-				params = new HashMap<String, Object>();
-				params.put("timecardHeaderId", hourTimecardDto.getTimecardHeaderId());
-				params.put("updateUser", hourTimecardDto.getUpdateUser());
-				hourTimecardService.deleteTimecardMessages(params);	
-			}
+//			if (hourTimecardDto.getTimecardHeaderId() != null  && hourTimecardDto.getTimecardHeaderId() != 0) {
+//				// Delete all error or warning message
+//				params = new HashMap<String, Object>();
+//				params.put("timecardHeaderId", hourTimecardDto.getTimecardHeaderId());
+//				params.put("updateUser", hourTimecardDto.getUpdateUser());
+//				hourTimecardService.deleteTimecardMessages(params);
+//			}
 			
 			if (hourTimecardDto.getIsOverride() == 1) {
 				timecardService.deleteTimecards(hourTimecardDto.getUpdateUser(), hourTimecardDto.getTimecardHeaderOverridenFromId().toString(), hourTimecardDto.getIsOverride(), ApplicationConstants.EMPTY_SOURCE);
@@ -165,10 +165,10 @@ public class HourTimecardController extends ErrorHandlingController {
 				}
 			}
 
-			Map<String, Object> paramsObj = new HashMap<String, Object>();
-			paramsObj = new HashMap<String, Object>();
-			paramsObj.put("timecardHeaderId", hourTimecardDto.getTimecardHeaderId());
-			hourTimecardService.deleteTimecardMessages(paramsObj);
+//			Map<String, Object> paramsObj = new HashMap<String, Object>();
+//			paramsObj = new HashMap<String, Object>();
+//			paramsObj.put("timecardHeaderId", hourTimecardDto.getTimecardHeaderId());
+//			hourTimecardService.deleteTimecardMessages(paramsObj);
 
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
@@ -376,5 +376,17 @@ public class HourTimecardController extends ErrorHandlingController {
 		timecardHeaderIds = unescapeHtml(timecardHeaderIds);
 		List<TimecardHeaderStatusDto> timecardHeaderDto = hourTimecardService.getTimeCardHeaderStatusData(timecardHeaderIds);
 		return timecardHeaderDto;
+	}
+
+	@RequestMapping(value = "/hourTimecardController/resolveHourtimecardWarnings", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	void resolveHourtimecardErrorsAndWarnings(@RequestBody List<ImportTimecardMessageDto> warningMessageDto) throws Exception {
+		try {
+			if (warningMessageDto != null && !warningMessageDto.isEmpty()) {
+				hourTimecardService.resolveHourtimecardErrorsAndWarnings(warningMessageDto);
+			}
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 }

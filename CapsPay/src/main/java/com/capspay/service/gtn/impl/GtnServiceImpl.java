@@ -4,19 +4,16 @@ import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.dto.batch.BatchEventDto;
+import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.utils.CommonUtil;
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -112,6 +109,9 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 
 	@Autowired
 	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
+
+	@Autowired
+	InvoiceGroupService invoiceGroupService;
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
@@ -231,6 +231,8 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		}
 		
 		batchDao.saveOrUpdateBatch(pb);
+		BatchEventDto batchEventDto = new BatchEventDto(batchId);
+		this.batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 		
 		batchInfo.setInvoiceGroupId(invoiceGroupId);
 		logger.info("createInvoiceGroup - Completed");
@@ -272,8 +274,9 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				}
 				
 				batchDao.saveOrUpdateBatch(pb);
+				BatchEventDto batchEventDto = new BatchEventDto(batchId);
+				this.batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 			}
-			batchEventProducerFPSProxy.sendEvent(new BatchEventDto(batchId), ActionType.UPDATE);
 		}
 		logger.info("createInvoiceGroupForConsolidatedBatches - Completed");
 		return batchInfo;
@@ -460,7 +463,8 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		
 		if (ig.getIsAdjustedPreCloseW2() == null ||  ig.getIsAdjustedPreCloseW2() == 0 || StringUtils.isBlank(ig.getPayDate())) {
 			ig.setPayDate(payDate);
-		} 
+		}
+		Integer igIsfinalizedBeforeChanged = ig.getIsFinalized();
 		ig.setIsFinalized(isFinalized);
 		
 		if (isFinalized == 1) {
@@ -490,7 +494,12 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			ig.setWcGroupId(null);
 		}
 		preInvoiceAuditDao.saveOrUpdateInvoiceGroup(ig);
-	}catch(Exception e){
+		if (Objects.equals(ig.getIsFinalized(), igIsfinalizedBeforeChanged)) {
+			invoiceGroupService.sendEventOnInvoiceGroupStatusChange(invoiceGroupId, status);
+		} else {
+			invoiceGroupService.sendEventOnInvoiceGroupChange(invoiceGroupId);
+		}
+		}catch(Exception e){
 		commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
 		throw e;
 		

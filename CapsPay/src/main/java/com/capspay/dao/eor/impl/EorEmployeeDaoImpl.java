@@ -5,6 +5,7 @@ import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.common.ExternalRequestDto;
+import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.eor.*;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.*;
@@ -55,7 +56,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 
     @Override
-    public List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer startIndex, Integer pageSize, String sortParams, Integer isClone) {
+    public List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer startIndex, Integer pageSize, String sortParams, Integer isClone,Integer clientId) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeSearchByParams");
 	
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -66,10 +67,16 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		} else {
 			params.put("searchBy", searchBy);
 		}
+		if ("clientEmployeeAlternateID".equalsIgnoreCase(searchType) && StringUtils.isEmpty(searchBy)) {
+			params.put("searchBy", null);
+		} else {
+			params.put("searchBy", searchBy);
+		}
 		params.put("sortParams", sortParams);
 		params.put("startIndex", startIndex);
 		params.put("pageSize", pageSize);
 		params.put("isClone", isClone);
+		params.put("clientId", clientId);
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeSearchByParams", params);
     }
     
@@ -536,7 +543,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 
 	@Override
-	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId) {
+	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId, String alternateClientEmployeeId, int clientId) {
 		logger.info("EorEmployeeDaoImpl -> getPossibleEorEmployeeMatchList");
 
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -544,6 +551,8 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("ssn", sscn);
 		params.put("firstName", firstName);
 		params.put("lastName", lastName);
+		params.put("alternateEmployeeId", alternateClientEmployeeId);
+		params.put("clientId", clientId);
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getPossibleEorEmployeeMatchList", params);
 	}
 	
@@ -980,5 +989,36 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		}else {
 			return list.get(0);
 		}
+	}
+
+	@Override
+	public List<Map<String, Object>> getEmployeeDataByParams(Integer eorId, String ssn, String lastFourSsn, Integer clientId, String lastName, Integer clientAlternateId) throws Exception{
+		logger.info("EorEmployeeDaoImpl -> getEmployeeDataByParams");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("ssn", ssn);
+		params.put("lastFourSsn", lastFourSsn);
+		params.put("clientId", clientId);
+		params.put("lastName", lastName);
+		params.put("clientAlternateId", clientAlternateId);
+		List<Map<String, Object>> result = rptSessionTemplate.selectList("eorEmployeeSqlMap.getEmployeeDataByParams", params);
+		return result;
+	}
+
+	@Override
+	public List<Map<String, Object>> getEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId){
+		List<Map<String, Object>> result = rptSessionTemplate.selectList("eorEmployeeSqlMap.getEmployeeDeductionByEorEmployeeId", eorEmployeeId);
+		return result;
+	}
+
+	@Override
+	public List<Map<String, Object>> getEmployeeDetailsByEorEmployeeId(Integer eorEmployeeId, Integer clientId, Integer clientAlternativeId) throws Exception{
+		logger.info("EorEmployeeDaoImpl -> getEmployeeDetailsByEorEmployeeId");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("clientId", clientId);
+		params.put("clientAlternativeId", clientAlternativeId);
+		List<Map<String, Object>> result = rptSessionTemplate.selectList("eorEmployeeSqlMap.getEmployeeDetailsByEorEmployeeId", params);
+		return result;
 	}
 }

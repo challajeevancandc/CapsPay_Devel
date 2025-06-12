@@ -63,9 +63,20 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 		return sessionTemplate.selectOne("paymentTypeSqlMap.isPaymentTypeInUse", payTypeId);
 	}
 
-	public List<Map<String, Object>> getPaymentTypes(String paymentType) throws Exception {
+	public List<Map<String, Object>> getPaymentTypes(String paymentType,String description) throws Exception {
 		logger.info("PaymentTypeDaoImpl -> getPaymentTypes paymentType: " + paymentType);
-		return sessionTemplate.selectList("paymentTypeSqlMap.getPaymentTypes", paymentType);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("paymentType", paymentType);
+		params.put("description", description);
+		return sessionTemplate.selectList("paymentTypeSqlMap.getPaymentTypes", params);
+	}
+
+
+	public List<Map<String, Object>> getPaymentTypesList(String searchstring) {
+		logger.info("PaymentTypeDaoImpl -> getPaymentTypesList searchstring: " + searchstring);
+		Map<String, Object> params = new HashMap<>();
+		params.put("searchstring", searchstring);
+		return sessionTemplate.selectList("paymentTypeSqlMap.getPaymentTypesList", params);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

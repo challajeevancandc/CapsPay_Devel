@@ -114,6 +114,11 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
+			text : 'Client Number',
+			dataIndex : 'clientNumber',
+			width : 120,
+			flex : 1
+		}, {
 			text : 'Last Name',
 			dataIndex : 'lastName',
 			width : 120,
@@ -124,12 +129,23 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 			flex : 1,
 			width : 110
 		}, {
-			text : 'SSN',
-			dataIndex : 'ssn',
-			flex : 1,
-			width : 90
+			text: 'SSN',
+			dataIndex: 'ssn',
+			flex: 1,
+			width: 90
 		}, {
 			text : 'Alternate ID',
+			dataIndex : 'clientEmployeeAlternateID',
+			flex : 1,
+			width : 90,
+			renderer: function(value, metaData, record) {
+				if (value == null || value == 0) {
+					return '';
+				}
+				return value;
+			}
+		}, {
+			text : 'ETCEmployeeID',
 			dataIndex : 'alternateEmployeeID',
 			flex : 1,
 			width : 90
@@ -158,7 +174,19 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 			store : '{eorEmpolyeeSearchList}'
 		},
 		listeners : {
-			itemdblclick : 'onGridRecordSelect'
+			itemdblclick : 'onGridRecordSelect',
+			headerclick : function(header, column, value,reecord, cell, rowIndex, e, eOpts,grid, headerCt, eOpts) {
+				if( column.dataIndex == 'clientEmployeeAlternateID') {
+					var store = header.up('grid').getStore();
+					store.each(function(record) {
+						if (record.get('clientEmployeeAlternateID') == 0 || record.get('clientEmployeeAlternateID') == null) {
+							record.set('clientEmployeeAlternateID', '');
+						}
+					});
+
+				}
+
+			}
 		},
 		dockedItems : [{
 			xtype : 'pagingtoolbar',

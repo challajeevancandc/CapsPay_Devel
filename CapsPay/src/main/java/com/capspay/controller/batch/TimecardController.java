@@ -10,6 +10,7 @@ import java.nio.channels.ReadableByteChannel;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +38,7 @@ import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.batch.FileInput;
+import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.utils.*;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
@@ -153,11 +155,16 @@ public class TimecardController extends ErrorHandlingController {
 	@Autowired
 	BatchDao batchDao;
 
+
 	@Autowired
 	private TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
 
 	@Autowired
 	private BatchEventProducerFPSProxy batchEventProducerFPSProxy;
+
+	@Autowired
+	StudioPlusOrganizationService studioPlusOrganizationService;
+
 
 	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -165,10 +172,12 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> approveBatch");
 		List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
 		errorList = timecardService.approveBatch(batchId, userId);
+
 		if (errorList == null || errorList.isEmpty() || errorList.size() == 0) {
 			BatchEventDto batchEventDto = new BatchEventDto(batchId);
 			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 		}
+
 		return errorList;
 	}
 
@@ -384,8 +393,6 @@ public class TimecardController extends ErrorHandlingController {
 				final String batchStatus = crewTimecardDtoList.get(0).getBatchStatus();
 				// Update batch status to block multiple batch compute.
 				timecardService.updateBatchStatus(batchId, userId, "Running");
-				BatchEventDto batchEventDto = new BatchEventDto(batchId);
-				batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 				Long timecardHeaderId = null;
 				for (final CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
 					timecardHeaderId = crewTimecardDto.getTimecardHeaderId();
@@ -424,6 +431,7 @@ public class TimecardController extends ErrorHandlingController {
 										resultCrewTimecardDto = crewTimecardService
 												.saveOrUpdateCrewTimecard(crewTimecardDto);
 										if(resultCrewTimecardDto.getMessageList().isEmpty()) {
+
 											TimecardEventDto timecardEventDto = new TimecardEventDto(resultCrewTimecardDto.getTimecardHeaderId());
 											timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
 										}
@@ -597,8 +605,9 @@ public class TimecardController extends ErrorHandlingController {
 					}
 				}
 				timecardService.updateBatchStatus(batchId, userId, batchStatus);
-				batchEventDto = new BatchEventDto(batchId);
+				BatchEventDto batchEventDto = new BatchEventDto(batchId);
 				batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
+
 			}
 		} catch (final Exception e) {
 			commonDao.saveAPILog(methodName, "Compute Batch", "Exception in Compute Batch : " + ExceptionUtils.getStackTrace(e),updatedUser);
@@ -792,7 +801,7 @@ public class TimecardController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId) throws Exception {
+	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId, Integer alternateEmployeeId, int clientId) throws Exception {
 		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
 		try {
 			firstName = escapeHtml(firstName);
@@ -800,7 +809,7 @@ public class TimecardController extends ErrorHandlingController {
 			sscn = escapeHtml(sscn);
 			firstName = unescapeHtml(firstName);
 			lastName = unescapeHtml(lastName);
-			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId);
+			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateEmployeeId, clientId);
 		} catch (Exception e){
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
@@ -963,12 +972,14 @@ public class TimecardController extends ErrorHandlingController {
 			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored,
 					isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filter);
 			timecardDto = timecardsList.get(timecardsList.size() - 1);
-			for (final TimecardDto timecard : timecardsList) {
+			Iterator<TimecardDto> iterator = timecardsList.iterator();
+			while (iterator.hasNext()) {
+				TimecardDto timecard = iterator.next();
 				if (timecard.getEorEmployeeId() == 0
-						|| eorEmployeeId != null && eorEmployeeId.equals(timecard.getEorEmployeeId())) {
+						|| (eorEmployeeId != null && eorEmployeeId.equals(timecard.getEorEmployeeId()))) {
 					continue;
 				}
-				timecardsList.remove(timecard);
+				iterator.remove(); // ✅ Safe removal during iteration
 			}
 			timecardsList.remove(timecardsList.size() - 1);
 			totalRecords = timecardDto.getOffsetRecordCount();
@@ -1040,11 +1051,11 @@ public class TimecardController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/timecardController/ssnCloneTimecardSearch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
-	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String sscn) throws Exception {
+	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String sscn,Integer clientId) throws Exception {
 		logger.info("TimecardController -> ssnCloneTimecardSearch");
 		sscn = escapeHtml(sscn);
 		List<EorEmployeeCloneSSNListDto> eorEmployeeCloneSSNList = null;
-		eorEmployeeCloneSSNList = timecardService.ssnCloneTimecardSearch(eorId, sscn);
+		eorEmployeeCloneSSNList = timecardService.ssnCloneTimecardSearch(eorId, sscn,clientId);
 		return eorEmployeeCloneSSNList;
 	}
 
@@ -1266,4 +1277,26 @@ public class TimecardController extends ErrorHandlingController {
 			throw new Exception("Error while saving file details");
 		}
 	}
+
+	@RequestMapping(value = "/timecardController/getImportFileByBatchId", method = RequestMethod.POST,headers = "Accept=application/json")
+		@ResponseBody
+		public String getImportFileByBatchId(@RequestBody Map<String, Object> fileReference ) throws Exception {
+
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			String presignedUrl="";
+			String referenceString = fileReference.get("importFileReference")+"";
+
+			
+			try {
+              presignedUrl =  studioPlusOrganizationService.getPresinedURL(referenceString);
+            if(presignedUrl == null || "".equals(presignedUrl)){
+                commonDao.saveAPILog(methodName, "Exception", "Recieved empty presigned url from Studio+.",null);
+                throw new Exception("File is not available in Studio+.");
+         	   }
+       		 } catch (Exception e) {
+            commonDao.saveAPILog(methodName, "Exception", "Exception in Class : "+ExceptionUtils.getStackTrace(e),null);
+                throw new Exception("Unable to import file from Studio+.");
+      			  			}
+			return presignedUrl;
+	}	
 }

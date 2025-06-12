@@ -21,6 +21,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	isClientProdJobNumSetupExists : 0,
 	workDates:[],
 	saveDateValue:0,
+	negativeQuantityValue:null,
 	onExpenseViewRender : function() {
 		var me = this;
 		if (!Helper.isInternalUser() || me.isClientProdJobNumSetupExists != 1) {
@@ -48,6 +49,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 
 	onExpenseRecordSelect: function (view, selectedRecord, item, index, event) {
 		var me = this;
+		me.negativeQuantityValue = null;
 		var isFinalized = Helper.getInvoiceGroupFinalizeStatusByBatchId(Helper.getBatchId());
 		if (selectedRecord != undefined) {
 			if (selectedRecord.getData().isActive == 1) {
@@ -71,6 +73,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				}
 			}
 			if (Helper.getEorId() != null && Helper.getEorId() == 1) {
+				me.negativeQuantityValue = selectedRecord.data.expenseQuantity < 0 ? selectedRecord.data.expenseQuantity : null;
 				// Load workDates checkboxes and base UI
 				me.loadWorkDates(selectedRecord.getData().expenseCode);
 				// Restore rentalDays (work dates or other dates)
@@ -162,7 +165,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 
 										var qtyField = me.lookupReference('expenseQuantityField');
 										if (qtyField) {
-											qtyField.setValue(selectedCount);
+											qtyField.setValue(me.negativeQuantityValue == null ? selectedCount : me.negativeQuantityValue);
 											qtyField.setReadOnly(true);
 										}
 									}
@@ -429,6 +432,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		formFieldValues.timecardHeaderId = me.timecardHeaderId;
 		formFieldValues.batchId = Helper.getBatchId();
 		formFieldValues.projectId = Helper.getProjectId();
+
 		if (me.isOneDaySag != 1) {
 			formFieldValues.eorEmployeeId = me.crewTimecardController.crewTimecardData.eorEmployeeId;
 		} else {
@@ -1001,7 +1005,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 						Ext.Msg.alert('Error', response.responseText);
 					}
 				}			
-			});
+			});		
 	},
 	loadWorkDates: function(expenseCode) {
 		var me = this;
@@ -1177,7 +1181,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 
 		if (selectedCount > 0) {
-			quantityField.setValue(selectedCount);
+			quantityField.setValue(me.negativeQuantityValue == null ? selectedCount : me.negativeQuantityValue);
 			quantityField.setReadOnly(true);
 			if (rateField) {
 				var total = selectedCount * rateField.getValue();
@@ -1323,7 +1327,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 							var amtField = me.lookupReference('expenseTaxableField');
                             if (qtyField) {
                                 if (anyChecked) {
-                                    qtyField.setValue(selectedCount);
+                                    qtyField.setValue(me.negativeQuantityValue == null ? selectedCount : me.negativeQuantityValue);
                                     qtyField.setReadOnly(true);
 									if (rateField) {
 										var total = selectedCount * rateField.getValue();

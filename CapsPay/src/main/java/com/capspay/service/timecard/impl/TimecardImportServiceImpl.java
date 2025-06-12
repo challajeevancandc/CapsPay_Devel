@@ -1,0 +1,558 @@
+package com.capspay.service.timecard.impl;
+
+import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dao.timecard.HourTimecardDao;
+import com.capspay.dao.timecard.PayTypeDao;
+import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.dto.projects.ProjectLocationDto;
+import com.capspay.dto.system.LocationDto;
+import com.capspay.dto.timecard.HomeStateForBDDto;
+import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.dto.timecard.HourTimecardGrossDto;
+import com.capspay.dto.timecard.ImportTimecardDto;
+import com.capspay.dto.timecard.ImportTimecardMessageDto;
+import com.capspay.dto.timecard.PayTypeDto;
+import com.capspay.mapper.HourTimecardMapper;
+import com.capspay.service.projects.ProjectLocationService;
+import com.capspay.service.setup.ContractUnionScheduleOccupationService;
+import com.capspay.service.timecard.HourTimecardService;
+import com.capspay.service.timecard.TimecardImportService;
+import com.capspay.utils.CommonUtil;
+import com.capspay.utils.SourceUtil;
+import org.apache.commons.lang.exception.ExceptionUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
+@Service
+public class TimecardImportServiceImpl implements TimecardImportService {
+
+    private final HourTimecardMapper hourTimecardMapper;
+    private final HourTimecardService hourTimecardService;
+    @Autowired
+    private ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
+
+    @Autowired
+    private ProjectDao projectDao;
+
+    @Autowired
+    private EorEmployeeDao eorEmployeeDao;
+
+    @Autowired
+    private PayTypeDao payTypeDao;
+
+    @Autowired
+    ProjectLocationService projectLocationService;
+
+    @Autowired
+    private CommonDao commonDao;
+
+    @Autowired
+    private HourTimecardDao hourTimecardDao;
+
+    public TimecardImportServiceImpl(HourTimecardMapper hourTimecardMapper, HourTimecardService hourTimecardService) {
+        this.hourTimecardMapper = hourTimecardMapper;
+        this.hourTimecardService = hourTimecardService;
+    }
+
+    @Override
+    public HourTimecardDto saveHourTimecard(ImportTimecardDto importTimecardDto) throws Exception {
+        try {
+            HourTimecardDto hourTimecardDto = hourTimecardMapper.mapToHourTimecardDto(importTimecardDto);
+            this.setDefaultValues(hourTimecardDto);
+            return hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+        } catch (Exception ex) {
+            throw new Exception("Error saving hour timecard: " + ex.getMessage(), ex);
+        }
+    }
+
+
+    public void setDefaultValues(HourTimecardDto hourTimecardDto) {
+        try {
+            BigDecimal totalGross = BigDecimal.ZERO;
+            ImportTimecardMessageDto error;
+
+            // field Validation
+            fieldValidation(hourTimecardDto);
+
+            // get contract union schedule occupation details
+            for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
+                if (CommonUtil.nullCheck(hourTimecardGross.getContractUnionScheduleOccupationId()) != 0) {
+                    List<Map<String, Object>> defaultValues = contractUnionScheduleOccupationService.getContractUnionScheduleByScheduleOccupationId(hourTimecardGross.getContractUnionScheduleOccupationId());
+                    if (defaultValues != null && !defaultValues.isEmpty()) {
+                        Map<String, Object> defaultValue = defaultValues.get(0);
+                        hourTimecardGross.setContractId(Integer.parseInt(defaultValue.get("contractId").toString()));
+                        hourTimecardGross.setContractUnionScheduleId(Integer.parseInt(defaultValue.get("contractUnionscheduleId").toString()));
+                        hourTimecardGross.setContractUnionId(Integer.parseInt(defaultValue.get("contractUnionId").toString()));
+                        hourTimecardGross.setUnionId(defaultValue.get("unionId").toString());
+                        hourTimecardGross.setUnionLocalId(Integer.parseInt(defaultValue.get("unionLocalId").toString()));
+                        if(defaultValue.get("isSickTimeAccrual") != null) {
+                            Boolean isSickTimeAccrual = Boolean.parseBoolean(defaultValue.get("isSickTimeAccrual").toString());
+                            hourTimecardGross.setIsSickTimeAccrual(isSickTimeAccrual ? 1 : 0);
+                        }
+                        hourTimecardGross.setOccupationCode(defaultValue.get("occupationCode").toString());
+                        hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString());
+
+                    } else {
+                        error = setErrorWarning("Contract union schedule occupation not found for ID: " + hourTimecardGross.getContractUnionScheduleOccupationId(), "E", "contractUnionScheduleOccupationId", 1);
+                        hourTimecardGross.getGrossErrors().add(error);
+
+                        hourTimecardGross.setContractId(0);
+                        hourTimecardGross.setContractUnionScheduleId(0);
+                        hourTimecardGross.setContractUnionId(0);
+                        hourTimecardGross.setUnionId("");
+                        hourTimecardGross.setUnionLocalId(0);
+                        hourTimecardGross.setIsSickTimeAccrual(0);
+                        hourTimecardGross.setOccupationDescription("");
+                    }
+                } else{
+                    hourTimecardGross.setContractId(0);
+                    hourTimecardGross.setContractUnionScheduleId(0);
+                    hourTimecardGross.setContractUnionId(0);
+                    hourTimecardGross.setUnionId("");
+                    hourTimecardGross.setUnionLocalId(0);
+                    hourTimecardGross.setIsSickTimeAccrual(0);
+                    hourTimecardGross.setOccupationDescription("");
+                }
+            }
+            HourTimecardGrossDto hourTimecardGrossDto = null;
+
+            List<HourTimecardGrossDto> grossList = hourTimecardDto.getHourTimecardGrossList();
+
+            if (grossList != null && !grossList.isEmpty()) {
+                if (grossList.size() > 1) {
+                    hourTimecardGrossDto = grossList.stream()
+                            .filter(gross -> gross.getContractUnionScheduleOccupationId() != null &&
+                                    gross.getContractUnionScheduleOccupationId() > 0)
+                            .findFirst()
+                            .orElse(grossList.get(0));
+                } else {
+                    hourTimecardGrossDto = grossList.get(0);
+                }
+            }
+
+            if (hourTimecardGrossDto != null) {
+                hourTimecardDto.setContractId(hourTimecardGrossDto.getContractId() != null ? hourTimecardGrossDto.getContractId() : 0);
+                hourTimecardDto.setContractUnionScheduleId(hourTimecardGrossDto.getContractUnionScheduleId() != null ? hourTimecardGrossDto.getContractUnionScheduleId() : 0);
+                hourTimecardDto.setContractUnionId(hourTimecardGrossDto.getContractUnionId() != null ? hourTimecardGrossDto.getContractUnionId() : 0);
+                hourTimecardDto.setUnionId(hourTimecardGrossDto.getUnionId() != null ? hourTimecardGrossDto.getUnionId() : "");
+                hourTimecardDto.setUnionLocalId(hourTimecardGrossDto.getUnionLocalId() != null ? hourTimecardGrossDto.getUnionLocalId() : 0);
+                hourTimecardDto.setOccupationCode(hourTimecardGrossDto.getOccupationCode() != null ? hourTimecardGrossDto.getOccupationCode() : "");
+                hourTimecardDto.setOccupationDescription(hourTimecardGrossDto.getOccupationDescription() != null ? hourTimecardGrossDto.getOccupationDescription() : "");
+            }
+
+
+            // get project client details
+            if (CommonUtil.nullCheck(hourTimecardDto.getBatchId()) != 0) {
+                Map<String, Object> details = projectDao.getProjectDetailsByBatchId(hourTimecardDto.getBatchId());
+                if (details != null) {
+                    if("".equalsIgnoreCase(CommonUtil.nullCheck(details.get("batchStatus").toString()))){
+                        error = setErrorWarning("Batch is in OPEN status, cannot process timecard for batch ID: " + hourTimecardDto.getBatchId(), "E", "batchStatus", 1);
+                        hourTimecardDto.getHeaderErrors().add(error);
+                    }
+                    hourTimecardDto.setClientId((Integer) details.get("clientId"));
+                    hourTimecardDto.setProjectId((Integer) details.get("projectId"));
+                    hourTimecardDto.setEorId((Integer) details.get("eorId"));
+                    hourTimecardDto.setContractType((String) details.get("contractType"));
+                    hourTimecardDto.setBatchStatus((String) details.get("batchStatus"));
+                    hourTimecardDto.setWorkStartWeek((String) details.get("workStartDate"));
+                    hourTimecardDto.setDueDate((String) details.get("dueDate"));
+                    for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
+                        hourTimecardGross.setContractType((String) details.get("contractType"));
+                    }
+                } else {
+                    error = setErrorWarning("Project & Client details not found for batch ID: " + hourTimecardDto.getBatchId(), "E", "batchId", 1);
+                    hourTimecardDto.getHeaderErrors().add(error);
+                }
+            }
+
+            // get employee details
+            if (CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) != 0 || CommonUtil.nullCheck(hourTimecardDto.getClientEmployeeAlternateID()) != 0) {
+                List<Map<String, Object>> employeeDetails = eorEmployeeDao.getEmployeeDetailsByEorEmployeeId(hourTimecardDto.getEorEmployeeId(),
+                        hourTimecardDto.getClientId(), hourTimecardDto.getClientEmployeeAlternateID());
+                if (employeeDetails != null && !employeeDetails.isEmpty()) {
+                    hourTimecardDto.setSsn(employeeDetails.get(0).get("ssn") == null ? null : employeeDetails.get(0).get("ssn").toString());
+                    hourTimecardDto.setLastName(employeeDetails.get(0).get("lastName") == null ? null : employeeDetails.get(0).get("lastName").toString());
+                    hourTimecardDto.setFirstName(employeeDetails.get(0).get("firstName") == null ? null : employeeDetails.get(0).get("firstName").toString());
+                    hourTimecardDto.setClientEmployeeId(employeeDetails.get(0).get("clientEmployeeAlternateId") == null ? null : Integer.parseInt(employeeDetails.get(0).get("clientEmployeeAlternateId").toString()));
+                    hourTimecardDto.setEmployeeTypeId(employeeDetails.get(0).get("employeeTypeId") == null ? null : Integer.parseInt(employeeDetails.get(0).get("employeeTypeId").toString()));
+                    hourTimecardDto.setClientEmployeeId(employeeDetails.get(0).get("clientEmployeeId") == null ? null : Integer.parseInt(employeeDetails.get(0).get("clientEmployeeId").toString()));
+                } else {
+                    StringBuilder errorMessage = new StringBuilder();
+                    String fieldname = EMPTY_STRING;
+                    if (hourTimecardDto.getEorEmployeeId() != null && hourTimecardDto.getClientEmployeeAlternateID() != null) {
+                        errorMessage.append("Employee not found for EOR Employee ID: ").append(hourTimecardDto.getEorEmployeeId()).append("and Client Alternate ID").append(hourTimecardDto.getClientEmployeeAlternateID());
+                        fieldname = "eorEmployeeId & clientAlternateID";
+                    } else if (hourTimecardDto.getEorEmployeeId() != null) {
+                        errorMessage.append("Employee not found for EOR Employee ID: ").append(hourTimecardDto.getEorEmployeeId());
+                        fieldname = "eorEmployeeId";
+                    } else if (hourTimecardDto.getClientEmployeeAlternateID() != null) {
+                        errorMessage.append("Employee not found for Client Alternate ID: ").append(hourTimecardDto.getClientEmployeeAlternateID());
+                        fieldname = "clientAlternateID";
+                    }
+                    errorMessage.append(" created new client employee with given information SSN, First Name, Last Name");
+                    error = setErrorWarning(errorMessage.toString(), "W", fieldname, 0);
+                    hourTimecardDto.getHeaderWarnings().add(error);
+
+                    hourTimecardDto.setIsPEDraft(1);
+                    hourTimecardDto.setIsCEDraft(1);
+                    hourTimecardDto.setEorEmployeeId(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) > 0 ? hourTimecardDto.getEorEmployeeId() : null);
+                    hourTimecardDto.setClientEmployeeAlternateID(CommonUtil.nullCheck(hourTimecardDto.getClientEmployeeAlternateID()) > 0 ? hourTimecardDto.getClientEmployeeAlternateID() : null);
+                    hourTimecardDto.setSsn(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn())) ? "" : hourTimecardDto.getSsn());
+                    hourTimecardDto.setLastName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLastName())) ? "" : hourTimecardDto.getLastName());
+                    hourTimecardDto.setFirstName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName())) ? "" : hourTimecardDto.getFirstName());
+                    hourTimecardDto.setEmployeeTypeId(1);
+                }
+            }else{
+                hourTimecardDto.setIsPEDraft(1);
+                hourTimecardDto.setIsCEDraft(1);
+                hourTimecardDto.setEorEmployeeId(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) > 0 ? hourTimecardDto.getEorEmployeeId() : null);
+                hourTimecardDto.setClientEmployeeAlternateID(CommonUtil.nullCheck(hourTimecardDto.getClientEmployeeAlternateID()) > 0 ? hourTimecardDto.getClientEmployeeAlternateID() : null);
+                hourTimecardDto.setSsn(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn())) ? "" : hourTimecardDto.getSsn());
+                hourTimecardDto.setLastName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLastName())) ? "" : hourTimecardDto.getLastName());
+                hourTimecardDto.setFirstName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName())) ? "" : hourTimecardDto.getFirstName());
+                hourTimecardDto.setEmployeeTypeId(1);
+
+            }
+
+
+            // get pay type details from pay type Id
+            for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
+                BigDecimal payAmmount = BigDecimal.ZERO;
+                payAmmount = CommonUtil.nullCheck(hourTimecardGross.getPayRate()).multiply(CommonUtil.nullCheck(hourTimecardGross.getPayUnits()));
+                if (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getPayType()))) {
+                    List<PayTypeDto> payTypeDetailsList = payTypeDao.getPayTypeDetailByPayType(hourTimecardGross.getPayType());
+                    if (!payTypeDetailsList.isEmpty()) {
+                        hourTimecardMapper.mapPayTypeDetails(hourTimecardGross, payTypeDetailsList.get(0));
+
+                        hourTimecardGross.setMultiplier(CommonUtil.nullCheck(payTypeDetailsList.get(0).getScale()).multiply(new BigDecimal(100)));
+
+                        payAmmount = payAmmount.multiply(CommonUtil.nullCheck(payTypeDetailsList.get(0).getScale()));
+
+                        hourTimecardGross.setPayAmount(CommonUtil.nullCheck(payAmmount));
+
+                        if(hourTimecardGross.getIsFringeable() == 1){
+                            hourTimecardGross.setPensionHours(CommonUtil.nullCheck(hourTimecardGross.getPayUnits()));
+                        }else{
+                            hourTimecardGross.setPensionHours(new BigDecimal(0.00));
+                        }
+
+                        if (hourTimecardGross.getIsHoliday() == 1 || hourTimecardGross.getIsVacation() == 1) {
+                            hourTimecardGross.setPayTypeCode("FR-");
+                            hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
+                        } else {
+                            hourTimecardGross.setPayTypeCode(payTypeDetailsList.get(0).getDescription());
+                            hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
+                        }
+                        hourTimecardGross.setPayTypeId(payTypeDetailsList.get(0).getPayTypeId());
+
+                    } else {
+                        error = setErrorWarning("Pay type not found for pay type: " + hourTimecardGross.getPayTypeId(), "E", "payTypeId", 1);
+                        hourTimecardGross.getGrossErrors().add(error);
+                    }
+                }
+                if(CommonUtil.nullCheck(hourTimecardGross.getMultiplier()) == BigDecimal.ZERO.setScale(2)){
+                    hourTimecardGross.setMultiplier(new BigDecimal(100));
+                }
+                if(CommonUtil.nullCheck(hourTimecardGross.getScale()) == BigDecimal.ZERO.setScale(2)){
+                    hourTimecardGross.setScale(new BigDecimal(1.00));
+                }
+                hourTimecardGross.setPayAmount(CommonUtil.nullCheck(payAmmount));
+                hourTimecardGross.setHourlyPayRate(hourTimecardGross.getPayRate());
+                totalGross = totalGross.add(CommonUtil.nullCheck(payAmmount));
+            }
+            hourTimecardDto.setTotalGross(CommonUtil.nullCheck(totalGross));
+
+            // get sick time hours
+            for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
+                if (hourTimecardGross.getIsSickTimeAccrual() != null && hourTimecardGross.getIsSickTimeAccrual() == 0 && hourTimecardGross.getSickTimeHours() == null) {
+
+                    hourTimecardGross.setSickTimeHours(new BigDecimal(0.00));
+                } else {
+                    hourTimecardGross.setSickTimeHours(hourTimecardService.calculateSickTimeHours(
+                            hourTimecardGross.getWorkStartDate(), hourTimecardGross.getWorkEndDate(),
+                            hourTimecardGross.getOccupationDescription(), hourTimecardGross.getPayUnits(), hourTimecardDto.getEorId()));
+                }
+            }
+
+            // get Location details
+            for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
+                boolean isHomeStateRequired = true;
+                if ( hourTimecardGross.getProjectLocationId() != null
+                        || !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode()))
+                        || ( !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))
+                                &&  !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode())) ) ) {
+                    ProjectLocationDto projectLocation = new ProjectLocationDto();
+                    projectLocation = projectLocationService.getProjectLocationByProjectLocationId(hourTimecardGross.getProjectLocationId(), hourTimecardDto.getProjectId(),
+                            hourTimecardGross.getLocationCode(), hourTimecardGross.getLocationZipCode());
+                    if (projectLocation != null && projectLocation.getProjectLocationId() > 0) {
+                        hourTimecardGross.setLocationId(projectLocation.getLocationId());
+                        hourTimecardGross.setLocationZipCode(projectLocation.getZip());
+                        hourTimecardGross.setLocationCode(projectLocation.getLocationCode());
+                        hourTimecardGross.setProjectLocationId(projectLocation.getProjectLocationId());
+                        hourTimecardGross.setGeoCode(projectLocation.getGeocode());
+                        hourTimecardGross.setWorkLocation(projectLocation.getLocationCode());
+                        hourTimecardGross.setWorkState(projectLocation.getState());
+
+                        isHomeStateRequired = false;
+
+                    }
+                }
+                if( isHomeStateRequired ) {
+                    HomeStateForBDDto homeStateDto = new HomeStateForBDDto();
+                    homeStateDto.setProjectId(hourTimecardDto.getProjectId());
+                    homeStateDto.setZip(hourTimecardGross.getLocationZipCode());
+                    homeStateDto.setLocationCode(hourTimecardGross.getLocationCode());
+                    homeStateDto.setEorEmployeeId(hourTimecardDto.getEorEmployeeId());
+                    homeStateDto.setEorId(hourTimecardDto.getEorId());
+                    homeStateDto.setContractId(hourTimecardGross.getContractId());
+                    homeStateDto.setUpdateUser(CommonUtil.nullCheck(hourTimecardDto.getUpdateUser()));
+                    homeStateDto = this.validateHomeStateForBatchDefault(homeStateDto);
+
+                    if (homeStateDto.getIsError() == 1) {
+                        error = setErrorWarning(homeStateDto.getErrorMessage(), "E", "projectLocation", 1);
+                        hourTimecardGross.getGrossErrors().add(error);
+                    } else {
+                        hourTimecardGross.setLocationId(homeStateDto.getLocationId());
+                        hourTimecardGross.setLocationZipCode(homeStateDto.getZip());
+                        hourTimecardGross.setLocationCode(homeStateDto.getEmployeeLocation());
+                        hourTimecardGross.setProjectLocationId(homeStateDto.getProjectLocationId());
+                        hourTimecardGross.setGeoCode(homeStateDto.getGeoCode());
+                        hourTimecardGross.setWorkLocation(homeStateDto.getEmployeeLocation());
+                        hourTimecardGross.setWorkState(homeStateDto.getState());
+                    }
+                }
+            }
+
+            hourTimecardDto.setLocationId(hourTimecardDto.getHourTimecardGrossList().get(0).getLocationId());
+            hourTimecardDto.setResidentGeoCode(hourTimecardDto.getHourTimecardGrossList().get(0).getGeoCode());
+            hourTimecardDto.setProjectLocationId(hourTimecardDto.getHourTimecardGrossList().get(0).getProjectLocationId());
+
+        } catch (Exception ex) {
+            throw new RuntimeException("Error setting default values: " + ex.getMessage(), ex);
+        }
+    }
+
+    public void fieldValidation(HourTimecardDto hourTimecardDto) {
+        try{
+            ImportTimecardMessageDto error;
+
+            if (hourTimecardDto.getBatchId() == null) {
+                error = setErrorWarning("Batch ID is null", "E", "batchId", 1);
+                hourTimecardDto.getHeaderErrors().add(error);
+            }
+
+            if (hourTimecardDto.getSource() == null || hourTimecardDto.getSource().isEmpty()) {
+                error = setErrorWarning("Source is null", "E", "source", 0);
+                hourTimecardDto.getHeaderErrors().add(error);
+            }
+
+            if (hourTimecardDto.getUpdateUser() == null) {
+                error = setErrorWarning("Update user is null", "E", "updateUser", 0);
+                hourTimecardDto.getHeaderErrors().add(error);
+            }
+
+            for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
+                if (hourTimecardGross.getWorkStartDate() == null) {
+                    error = setErrorWarning("Work start date is null", "E", "workStartDate", 1);
+                    hourTimecardGross.getGrossErrors().add(error);
+                }
+                if (hourTimecardGross.getWorkEndDate() == null) {
+                    error = setErrorWarning("Work end date is null", "E", "workEndDate", 1);
+                    hourTimecardGross.getGrossErrors().add(error);
+                }
+                if (hourTimecardGross.getProjectLocationId() == null && hourTimecardGross.getLocationZipCode() == null && hourTimecardGross.getLocationCode() == null) {
+                    error = setErrorWarning("Project location detail is null", "E", "projectLocation", 1);
+                    hourTimecardGross.getGrossErrors().add(error);
+                }
+                if (hourTimecardGross.getContractUnionScheduleOccupationId() == null) {
+                    error = setErrorWarning("Contract union schedule occupation ID is null", "E", "contractUnionScheduleOccupationId", 1);
+                    hourTimecardGross.getGrossErrors().add(error);
+                }
+            }
+        } catch (Exception ex) {
+            throw new RuntimeException("Error in field validation: " + ex.getMessage(), ex);
+        }
+    }
+
+    public ImportTimecardMessageDto setErrorWarning(String message, String type, String fieldName, Integer isMappingError) {
+        ImportTimecardMessageDto errorWarning = new ImportTimecardMessageDto();
+        errorWarning.setMessage(message);
+        errorWarning.setType(type);
+        errorWarning.setFieldName(fieldName);
+        errorWarning.setIsMappingError(isMappingError);
+
+        return errorWarning;
+    }
+
+    public HomeStateForBDDto validateHomeStateForBatchDefault(HomeStateForBDDto homeState) throws Exception {
+        commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Method Started "+ homeState.getEorEmployeeId(), homeState.getUpdateUser().toString());
+        HomeStateForBDDto homeStateDto = new HomeStateForBDDto();
+        Integer projectLocationValueExists = 0;
+        Integer isProjectLocationCreated = 0;
+        ProjectLocationDto projectLocationCreatedDto = new ProjectLocationDto();
+        try {
+            if (CommonUtil.nullCheck(homeState.getEorEmployeeId()) > 0) {
+                homeStateDto = hourTimecardDao.getHomeStateLocationIdforBD(homeState.getProjectId(), homeState.getEorEmployeeId(), homeState.getZip(), homeState.getLocationCode());
+                if (homeStateDto != null && homeStateDto.getEmployeeLocation() != null) {
+                    homeState.setEmployeeLocation(homeStateDto.getEmployeeLocation());
+                }
+                if (homeStateDto != null && homeStateDto.getProjectLocationId() != null) {
+                    homeState.setProjectLocationId(homeStateDto.getProjectLocationId());
+                    homeState.setLocationId(homeStateDto.getLocationId());
+                    homeState.setState(homeStateDto.getState());
+                    homeState.setGeoCode(homeStateDto.getGeoCode());
+                    homeState.setCountry(homeStateDto.getCountry());
+                    homeState.setZip(homeStateDto.getZip());
+                    homeState.setIsError(0);
+                } else {
+                    List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeDao.getEorEmployeeDataDetails(homeState.getEorId(), homeState.getEorEmployeeId());
+                    if (!eorEmployeeDataDtos.isEmpty() && isProjectLocationCreated == 0) {
+                        EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
+                        if (!CommonUtil.nullCheck(eorEmployeeData.getpCountry()).equalsIgnoreCase("US")) {
+                            if (!CommonUtil.nullCheck(eorEmployeeData.getCurrentW4FederalSuiState()).isEmpty()) {
+                                List<LocationDto> locationDto = hourTimecardDao.getLocationDetailsByState(eorEmployeeData.getCurrentW4FederalSuiState());
+                                if (!locationDto.isEmpty() && locationDto.size() == 1) {
+                                    List<ProjectLocationDto> projectLocationDto = hourTimecardDao.getProjectLocationIdByZipCode(homeState.getProjectId(), locationDto.get(0).getZip());
+                                    if (!projectLocationDto.isEmpty()) {
+                                        if (projectLocationDto.size() == 0) {
+                                            homeState.setState(locationDto.get(0).getLocationState());
+                                            homeState.setCity(locationDto.get(0).getCity());
+                                            homeState.setCountry(locationDto.get(0).getCountry());
+                                            homeState.setZip(locationDto.get(0).getZip());
+                                            homeState.setGeoCode(locationDto.get(0).getGeocode());
+                                            homeState.setLocationId(locationDto.get(0).getLocationId());
+                                            homeState.setIsError(0);
+                                        } else if (projectLocationDto.size() == 1) {
+                                            homeState.setLocationId(projectLocationDto.get(0).getLocationId());
+                                            homeState.setProjectLocationId(projectLocationDto.get(0).getProjectLocationId());
+                                            homeState.setCity(projectLocationDto.get(0).getCity());
+                                            homeState.setState(projectLocationDto.get(0).getState());
+                                            homeState.setGeoCode(projectLocationDto.get(0).getGeocode());
+                                            homeState.setCountry(projectLocationDto.get(0).getCountry());
+                                            homeState.setZip(projectLocationDto.get(0).getZip());
+                                            homeState.setIsError(0);
+                                            projectLocationValueExists = 1;
+                                        } else {
+                                            homeState.setIsError(1);
+                                            homeState.setErrorMessage("There are multiple project locations for this zip : " + locationDto.get(0).getZip());
+                                        }
+                                    } else {
+                                        homeState.setState(locationDto.get(0).getLocationState());
+                                        homeState.setCity(locationDto.get(0).getCity());
+                                        homeState.setCountry(locationDto.get(0).getCountry());
+                                        homeState.setZip(locationDto.get(0).getZip());
+                                        homeState.setGeoCode(locationDto.get(0).getGeocode());
+                                        homeState.setLocationId(locationDto.get(0).getLocationId());
+                                        homeState.setIsError(0);
+                                    }
+                                } else {
+                                    String errMsg = locationDto.isEmpty() || locationDto.size() == 0 ? "No location data found for this state " + eorEmployeeData.getCurrentW4FederalSuiState() : "Multiple state data found for Sui State : " + eorEmployeeData.getCurrentW4FederalSuiState();
+                                    homeState.setIsError(1);
+                                    homeState.setErrorMessage(errMsg);
+                                }
+                            } else {
+                                homeState.setIsError(1);
+                                homeState.setErrorMessage("No Sui State found for this Eor Employee : " + homeState.getEorEmployeeId());
+                            }
+                        } else {
+                            homeState.setState(eorEmployeeData.getpState());
+                            homeState.setCity(eorEmployeeData.getpCity());
+                            homeState.setCountry(eorEmployeeData.getpCountry());
+                            homeState.setZip(eorEmployeeData.getpZip().substring(0, 5));
+                            homeState.setGeoCode(eorEmployeeData.getpAddressGeocode());
+                            homeState.setIsError(0);
+                        }
+                        if (CommonUtil.nullCheck(homeState.getIsError()) == 0 && projectLocationValueExists == 0) {
+                            List<Integer> locationId = new ArrayList<>();
+                            if (CommonUtil.nullCheck(homeState.getLocationId()) > 0) {
+                                locationId.add(homeState.getLocationId());
+                            } else {
+                                locationId = hourTimecardDao.getLocationIdByZipCode(homeState.getZip());
+                            }
+                            // Saving Project Location
+                            if (!locationId.isEmpty()) {
+                                if (locationId.size() == 1) {
+                                    // Checking if location exists in contract work location
+                                    Map<String, Object> isLocationExistsInContractWorkLocation = hourTimecardDao.isLocationExistsInContractWorkLocation(homeState.getProjectId(), homeState.getContractId(), locationId.get(0));
+                                    if (isLocationExistsInContractWorkLocation != null && !isLocationExistsInContractWorkLocation.isEmpty()) {
+                                        Integer setupExists = (Integer) isLocationExistsInContractWorkLocation.get("setupExists");
+                                        String locationCode = (String) isLocationExistsInContractWorkLocation.get("locationCode");
+                                        if (setupExists == 0) {
+                                            homeState.setIsError(1);
+                                            homeState.setErrorMessage("This Location '"+locationCode+"' is not part of Contract Work Location");
+                                        } else {
+                                            ProjectLocationDto projectLocationDto = new ProjectLocationDto();
+                                            projectLocationDto.setState(homeState.getState());
+                                            projectLocationDto.setCity(homeState.getCity());
+                                            projectLocationDto.setLocationId(locationId.get(0));
+                                            projectLocationDto.setCountry(homeState.getCountry());
+                                            projectLocationDto.setZip(homeState.getZip());
+                                            projectLocationDto.setProjectId(homeState.getProjectId());
+                                            projectLocationDto.setUpdateUser(homeState.getUpdateUser());
+                                            projectLocationDto.setSource(SourceUtil.getSourceByValue(11));
+                                            projectLocationDto.setDeleted(0);
+                                            projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+                                            projectLocationCreatedDto = projectLocationDto;
+                                            commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Project location created "+ projectLocationDto.getProjectLocationId(), homeState.getUpdateUser().toString());
+                                            if (!CommonUtil.nullCheck(projectLocationDto.getMessage()).isEmpty()) {
+                                                homeState.setIsError(1);
+                                                homeState.setErrorMessage(projectLocationDto.getMessage());
+                                            } else {
+                                                homeState.setLocationId(projectLocationDto.getLocationId());
+                                                homeState.setProjectLocationId(projectLocationDto.getProjectLocationId());
+                                                homeState.setState(projectLocationDto.getState());
+                                                homeState.setGeoCode(projectLocationDto.getGeocode());
+                                                homeState.setCountry(projectLocationDto.getCountry());
+                                                homeState.setZip(projectLocationDto.getZip());
+                                                homeState.setIsError(0);
+                                                isProjectLocationCreated = 1;
+                                            }
+                                        }
+                                    } else {
+                                        homeState.setIsError(1);
+                                        homeState.setErrorMessage("No Contract Work Location found for this project : " + homeState.getProjectId());
+                                    }
+                                } else {
+                                    homeState.setIsError(1);
+                                    homeState.setErrorMessage("There are multiple location Ids for this zip : " + homeState.getZip());
+                                }
+                            } else {
+                                homeState.setIsError(1);
+                                homeState.setErrorMessage("No location data found for this zip code " + homeState.getZip());
+                            }
+                        }
+                    } else if (isProjectLocationCreated == 0) {
+                        homeState.setIsError(1);
+                        homeState.setErrorMessage("No Eor Employee record found for this eorEmployeeId : " + homeState.getEorEmployeeId());
+                    } else if (isProjectLocationCreated == 1 && projectLocationCreatedDto != null) {
+                        homeState.setLocationId(projectLocationCreatedDto.getLocationId());
+                        homeState.setProjectLocationId(projectLocationCreatedDto.getProjectLocationId());
+                        homeState.setState(projectLocationCreatedDto.getState());
+                        homeState.setGeoCode(projectLocationCreatedDto.getGeocode());
+                        homeState.setCountry(projectLocationCreatedDto.getCountry());
+                        homeState.setZip(projectLocationCreatedDto.getZip());
+                        homeState.setIsError(0);
+                    }
+                }
+            } else {
+                homeState.setIsError(1);
+                homeState.setErrorMessage("No Eor Employee record exist to match Home state location.");
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Exception in Class : "+ ExceptionUtils.getStackTrace(e), homeState.getUpdateUser().toString());
+            homeState.setIsError(1);
+            homeState.setErrorMessage(e.getMessage());
+        }
+        return homeState;
+    }
+}

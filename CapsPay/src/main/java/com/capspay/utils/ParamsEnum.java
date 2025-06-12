@@ -127,14 +127,82 @@ public enum ParamsEnum {
 		ssn,eorId,employeeTypeId, userId, source;
  	}
 	public enum ClientParams{
-		eorId, userId, source;
+		eorId,parentClientId,clientId,searchString, userId, source;
 	}
 
 	public enum PaymentTypeParams{
-		paymentType, userId, source;
+		paymentTypeCode, paymentTypeDescription,userId, source;
 	}
 
-	public enum GetEorIdByClientId{
+	public enum GetEorIdByClientId {
 		clientId, userId, source;
+	}
+	public enum UserParams{
+		clientId,email, userId, source;
+	}
+
+
+	public enum getEmployeeDeductionByEorEmployeeId{
+		eorEmployeeId, userId, source;
+	}
+
+	public enum DeductionParams{
+		deduction, userId, source;
+	}
+
+	public enum GetProjectDetailsByParams {
+		clientId, searchString, userId, source;
+	}
+
+	public enum GetEmployeeDataByParams {
+		eorId, ssn, lastFourSsn, clientId, lastName, clientAlternateId, userId, source;
+	}
+
+	public enum GetlocationlistByParams {
+		eorId, searchString, userId, source;
+	}
+
+
+	public enum GetOccupationListByParams{
+		eorId, projectId, searchString, userId, source;
+	}
+
+	public enum CostCodeWithoutProjectParams{
+		eorId,costCode,costCodeDescription,userId, source;
+	}
+
+	public enum CostCodeParams{
+		projectId,costCode,costCodeDescription, userId, source;
+	}
+
+	public enum GetOccupationListByClientParentId{
+		clientParentId, clientId, projectId, searchString, userId, source;
+	}
+
+	public enum ParentClientParams{
+		eorId,searchString, userId, source;
+	}
+
+
+	public enum GetContractUnionScheduleOccupationListByPrams{
+		occupationCode, projectId,locationCode,zipCode,eorEmployeeId, userId, source;
+	}
+
+	public enum GetContractWorkLocationListByPrams{
+		clientParentId, clientId, searchString,userId, source;
+	}
+
+
+	public enum ProjectLocationParams{
+		projectId,searchString,userId, source;
+	}
+
+
+	public enum GetPaymentTypeList{
+		searchString, userId, source;
+	}
+
+	public enum GetArrivalMethodDetails{
+		userId, source;
 	}
 }

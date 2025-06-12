@@ -1135,3 +1135,16 @@ input[role=combobox] + div.saki-gms-clear {
 .custom-fieldset .x-component, .x-container {
     position: static;
 }
+
+.error-icon {
+	color: red;
+}
+.warning-icon {
+	color: orange;
+}
+
+.wrap-text .x-grid-cell-inner {
+	white-space: normal !important;
+	word-wrap: break-word;
+	line-height: 1.4em;
+}

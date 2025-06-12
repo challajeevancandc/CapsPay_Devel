@@ -28,7 +28,12 @@
 			   acc.is_Active as isActive,
 			   DATEADD(MINUTE, DATEDIFF(MINUTE, GETUTCDATE(), GETDATE()), acc.Valid_From) as updateDatetime,
 			   t2.User_Id  AS updateUser,
-			   acc.Update_Count as updateCount
+			   acc.Update_Count as updateCount,
+			   acc.Is_Override as isOverride,
+			   acc.Band1_Override_Accrual_Rate as band1OverrideAccrualRate,
+			   acc.Band2_Override_Accrual_Rate as band2OverrideAccrualRate,
+			   acc.Band3_Override_Accrual_Rate as band3OverrideAccrualRate,
+			   acc.Band4_Override_Accrual_Rate as band4OverrideAccrualRate
 		from CapsPay.Vacation_Accrual acc  WITH ( NOLOCK )
          LEFT JOIN capspay.sys_security_user t2 WITH ( NOLOCK ) ON acc.updated_by = t2.security_user_id
 		where acc.client_id =#{clientId} and acc.is_deleted = 0;

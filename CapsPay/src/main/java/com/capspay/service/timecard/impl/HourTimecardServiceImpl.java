@@ -3,6 +3,7 @@ package com.capspay.service.timecard.impl;
 import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.projects.BatchDao;
@@ -14,7 +15,9 @@ import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.ContractUnionComboDto;
+import com.capspay.dto.common.FileNotesErrorsWarningsDto;
 import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.projects.BatchDefaultsDto;
@@ -22,23 +25,10 @@ import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.system.LocationDto;
-import com.capspay.dto.timecard.CrewTimecardHeaderDto;
-import com.capspay.dto.timecard.HomeStateDto;
-import com.capspay.dto.timecard.HomeStateForBDDto;
-import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.HourTimecardGrossDto;
-import com.capspay.dto.timecard.HourTimecardTrackingKeysDto;
-import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
-import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
-import com.capspay.dto.timecard.TaxOverrideDto;
-import com.capspay.dto.timecard.TimecardDayDto;
-import com.capspay.dto.timecard.TimecardGrossDto;
-import com.capspay.dto.timecard.TimecardHeaderDto;
-import com.capspay.dto.timecard.TimecardHeaderStatusDto;
-import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
-import com.capspay.dto.timecard.TimecardTrackingKeysDto;
+import com.capspay.dto.timecard.*;
 import com.capspay.model.batch.TaxOverride;
 import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.common.ImportErrors;
 import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.ProjectEmployee;
@@ -51,6 +41,8 @@ import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.common.FileNotesErrorsWarningsService;
+import com.capspay.service.common.NoteService;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.timecard.CrewTimecardService;
@@ -59,21 +51,22 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
+
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.FILE_TYPE_EXCEL_IMPORTS;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 import com.capspay.utils.SourceUtil;
 import com.capspay.utils.TimecardHeaderStatusUtils;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
 import java.util.stream.Collectors;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -144,6 +137,18 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Autowired
 	EorEmployeeDao eorEmployeeDao;
 
+	@Autowired
+	FileNotesErrorsWarningsService fileNotesErrorsWarningsService;
+
+	@Autowired
+	private NoteService noteService;
+
+	@Autowired
+	private NoteDao noteDao;
+
+	@Autowired
+	private TimecardMessageDao timecardMessageDao;
+
 	Integer isProjectLocationCreated = 0;
 
 	ProjectLocationDto projectLocationCreatedDto = new ProjectLocationDto();
@@ -166,7 +171,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				hourTimecardDto.setHomeDivision(hourTimecardDtoObj.getHomeDivision());
 				hourTimecardDto.setFullAddress(hourTimecardDtoObj.getFullAddress());
 				hourTimecardDto.setCorporationName(hourTimecardDtoObj.getCorporationName());
-
+				hourTimecardDto.setClientEmployeeAlternateID(hourTimecardDtoObj.getClientEmployeeAlternateID());
+				hourTimecardDto.setImportFileReference(hourTimecardDtoObj.getImportFileReference());
 				if (clientId.equals(hourTimecardDtoObj.getClientId())) {
 					hourTimecardDto.setClientEmployeeId(hourTimecardDtoObj.getClientEmployeeId());
 					hourTimecardDto.setIsCorp(hourTimecardDtoObj.getIsCorp());
@@ -227,7 +233,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String updatedUser =hourTimecardDto.getUpdateUser()+"";
-		
+		Boolean firstCompute = false;
 		if (hourTimecardDto.getTimecardTypeId() == null) {
 			hourTimecardDto.setTimecardTypeId(5); // Hour card
 		}
@@ -257,10 +263,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		HourTimecardGrossDto hourTimecardGrossDto = new HourTimecardGrossDto();
 		Integer contractId = hourTimecardDto.getContractId();
 		ProjectEmployeeForTimecardDto projectEmployeeForTimecardDto = new ProjectEmployeeForTimecardDto();
+		List<FileNotesErrorsWarningsDto> fileNotesErrorsWarningsList = new ArrayList<FileNotesErrorsWarningsDto>();
 		
 		TimecardHeaderDto timecardOverride = new TimecardHeaderDto();
 
-		// calculateHourlyPayRateForHourTimecard(hourTimecardDto);
+		calculateHourlyPayRateForHourTimecard(hourTimecardDto);
 
 	Map<String, Integer> saveProjectEmployeeMap = new HashMap<String, Integer>();
 
@@ -300,7 +307,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (clientEmployee.getEorEmployeeId() == null || clientEmployee.getEorEmployeeId() == 0) {
 						clientEmployee.setEorEmployeeId(null);
 					}
-					clientEmployee.setSource(ApplicationConstants.HRC);
+					clientEmployee.setSource(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
 					clientEmployee = hourTimecardDao.saveOrUpdateClientEmployee(clientEmployee);
 					hourTimecardDto.setClientEmployeeId(clientEmployee.getClientEmployeeId());
 				}
@@ -323,7 +330,13 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (projectEmployee.getContractId() == null || projectEmployee.getContractId() == 0) {
 						projectEmployee.setContractId(null);
 					}
-					projectEmployee.setSource(ApplicationConstants.HRC);
+					if (projectEmployee.getContractUnionId() == null || projectEmployee.getContractUnionId() == 0) {
+						projectEmployee.setContractUnionId(null);
+					}
+					if (projectEmployee.getContractUnionScheduleId() == null || projectEmployee.getContractUnionScheduleId() == 0) {
+						projectEmployee.setContractUnionScheduleId(null);
+					}
+					clientEmployee.setSource(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
 					projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 					hourTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 					
@@ -402,6 +415,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardHeaderDto.setTimecardHeaderId(null);
 					timecardHeaderDto.setCreatedBy(hourTimecardDto.getUpdateUser());
 					timecardHeaderDto.setUpdateCount(0);
+					firstCompute = true;
 				} else {
 					timecardHeaderDto.setUpdateCount(hourTimecardDto.getUpdateCount() + 1);
 				}
@@ -557,6 +571,15 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						grossMultiplierScales = grossMultiplierScales.add(hourTimecardDto.getHourTimecardGrossList().get(i).getScale().
 								multiply(hourTimecardDto.getHourTimecardGrossList().get(i).getPayUnits().setScale(4, 0)));
 				}
+				if(hourTimecardDto.getEstimatedGross() != null ){
+				BigDecimal totalExpenses= hourTimecardDto.getTotalExpenses()==null? BigDecimal.ZERO : hourTimecardDto.getTotalExpenses();
+				if (hourTimecardDto.getEstimatedGross().compareTo(BigDecimal.ZERO) > 0 && hourTimecardDto.getEstimatedGross().compareTo(hourTimecardDto.getTotalGross().add(totalExpenses)) != 0) {
+					timecardHeader.setIsFlagged(1);
+					hourTimecardDto.getMessageList().add(new MessageDto(0, "Estimated Gross does not match Calculated Gross, Time Card Flag has been set"));
+				} else {
+					timecardHeader.setIsFlagged(0);
+				}
+				}
 				if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
 					if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0 && timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
 						if (grossMultiplierScales.compareTo(BigDecimal.ZERO) > 0) {
@@ -573,8 +596,32 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 				timecardHeader.setIsBatchDefault(hourTimecardDto.getIsBatchDefault());
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+				if(CommonUtil.nullCheck(timecardHeader.getTimecardHeaderId()) != 0) {
+					ObjectMapper mapper = new ObjectMapper();
+					FileNotesErrorsWarningsDto fileNotesErrorsWarningsDto = new FileNotesErrorsWarningsDto();
+
+					fileNotesErrorsWarningsDto.setFileName(null);
+					fileNotesErrorsWarningsDto.setFileReferenceId(null);
+					fileNotesErrorsWarningsDto.setBatchId(hourTimecardDto.getBatchId());
+					fileNotesErrorsWarningsDto.setProjectId(hourTimecardDto.getProjectId());
+					fileNotesErrorsWarningsDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+					fileNotesErrorsWarningsDto.setFileType(FILE_TYPE_EXCEL_IMPORTS);
+					fileNotesErrorsWarningsDto.setSourceType("TIMECARD_HEADER");
+					fileNotesErrorsWarningsDto.setSourceId(timecardHeader.getTimecardHeaderId());
+					fileNotesErrorsWarningsDto.setParentTable("TCH");
+					fileNotesErrorsWarningsDto.setNotes(hourTimecardDto.getNotes());
+					if(hourTimecardDto.getHeaderErrors() != null && hourTimecardDto.getHeaderErrors().size() > 0) {
+						fileNotesErrorsWarningsDto.setErrors(mapper.writeValueAsString(hourTimecardDto.getHeaderErrors()));
+					}
+
+					if(hourTimecardDto.getHeaderWarnings() != null && hourTimecardDto.getHeaderWarnings().size() > 0) {
+						fileNotesErrorsWarningsDto.setWarnings(mapper.writeValueAsString(hourTimecardDto.getHeaderWarnings()));
+					}
+
+					fileNotesErrorsWarningsList.add(fileNotesErrorsWarningsDto);
+				}
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
-				BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
+				BeanUtils.copyProperties(timecardHeader, hourTimecardDto, "contractId", "contractUnionId", "contractUnionScheduleId", "contractUnionScheduleOccupationId");
 				BigDecimal totalGrossLineAmount = BigDecimal.ZERO;
 				if (timecardHeader != null) {
 					List<TimecardDay> timecardDayList = new ArrayList<TimecardDay>();
@@ -820,9 +867,16 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									if (detailPrjEmployee.getDepartmentId() == null || detailPrjEmployee.getDepartmentId() == 0) {
 										detailPrjEmployee.setDepartmentId(null);
 									}
-									detailPrjEmployee.setContractUnionId(hourTimecardGross.getContractUnionId());
-									detailPrjEmployee.setContractUnionScheduleId(hourTimecardGross.getContractUnionScheduleId());
-									detailPrjEmployee.setSource(ApplicationConstants.HRC);
+									if (hourTimecardGross.getContractId() == null || hourTimecardGross.getContractId() == 0) {
+										detailPrjEmployee.setContractId(null);
+									}
+									if (hourTimecardGross.getContractUnionId() == null || hourTimecardGross.getContractUnionId() == 0) {
+										detailPrjEmployee.setContractUnionId(null);
+									}
+									if (hourTimecardGross.getContractUnionScheduleId() == null || hourTimecardGross.getContractUnionScheduleId() == 0) {
+										detailPrjEmployee.setContractUnionScheduleId(null);
+									}
+									detailPrjEmployee.setSource(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
 									detailPrjEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(detailPrjEmployee);
 									if (detailPrjEmployee.getProjectEmployeeId() != null) {
 										saveProjectEmployeeMap.put(projectEmployeeKey, detailPrjEmployee.getProjectEmployeeId());
@@ -984,6 +1038,36 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							} else {
 								saveOrUpdateTimecardGross(timecardGross);
 							}
+							if(CommonUtil.nullCheck(timecardGross.getTimecardDayId()) != 0) {
+								ObjectMapper mapper = new ObjectMapper();
+								FileNotesErrorsWarningsDto fileNotesErrorsWarningsDto = new FileNotesErrorsWarningsDto();
+
+								fileNotesErrorsWarningsDto.setFileName(null);
+								fileNotesErrorsWarningsDto.setFileReferenceId(null);
+								fileNotesErrorsWarningsDto.setBatchId(hourTimecardDto.getBatchId());
+								fileNotesErrorsWarningsDto.setProjectId(hourTimecardDto.getProjectId());
+								fileNotesErrorsWarningsDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+								fileNotesErrorsWarningsDto.setFileType(FILE_TYPE_EXCEL_IMPORTS);
+								fileNotesErrorsWarningsDto.setSourceType("TIMECARD_DAY");
+								fileNotesErrorsWarningsDto.setSourceId(timecardGross.getTimecardDayId());
+								fileNotesErrorsWarningsDto.setParentTable("TCD");
+								fileNotesErrorsWarningsDto.setNotes(null);
+								if(hourTimecardGross.getGrossErrors() != null && hourTimecardGross.getGrossErrors().size() > 0) {
+									fileNotesErrorsWarningsDto.setErrors(mapper.writeValueAsString(hourTimecardGross.getGrossErrors()));
+								}
+
+								if(hourTimecardGross.getGrossWarnings() != null && hourTimecardGross.getGrossWarnings().size() > 0) {
+									fileNotesErrorsWarningsDto.setWarnings(mapper.writeValueAsString(hourTimecardGross.getGrossWarnings()));
+								}
+
+								fileNotesErrorsWarningsList.add(fileNotesErrorsWarningsDto);
+							}
+						}
+					}
+					// Save file Notes Error Warning List
+					if(fileNotesErrorsWarningsList != null && fileNotesErrorsWarningsList.size() > 0 && firstCompute) {
+						for(FileNotesErrorsWarningsDto fileNotesErrorsWarningsDto : fileNotesErrorsWarningsList) {
+							fileNotesErrorsWarningsService.saveFileNotesErrorsWarnings(fileNotesErrorsWarningsDto);
 						}
 					}
 				}
@@ -993,6 +1077,24 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				if (hourTimecardDto.getIsOverride() != null && hourTimecardDto.getIsOverride() == 1) {
 					this.hourTimecardDao.updateTimecardAdjustment(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getTimecardHeaderOverridenFromId(), hourTimecardDto.getUpdateUser());
+				}
+				if (!firstCompute) {
+//					if (hourTimecardDto.getNotesData()!= null && !hourTimecardDto.getNotesData().isEmpty()) {
+//						// Save Notes
+//						for (NoteDto note : hourTimecardDto.getNotesData()) {
+//							note.setParentTable(note.getParentTable());
+//							note.setParentKey(note.getParentKey());
+//							note.setNote(note.getNote());
+//							note.setUpdateDatetime(note.getUpdateDatetime());
+//							note.setUpdateUser(note.getUpdateUser());
+//							note.setUserId(note.getUserId());
+//							note.setDeleted(0);
+//							noteService.saveOrUpdateNote(note);
+//						}
+//					}
+					if (hourTimecardDto.getImportTimecardMessageList()!= null && !hourTimecardDto.getImportTimecardMessageList().isEmpty()) {
+						this.resolveHourtimecardErrorsAndWarnings(hourTimecardDto.getImportTimecardMessageList());
+					}
 				}
 				timecardHeaderDto = this.getHourTimecardHeaderDetail(timecardHeader.getTimecardHeaderId(), false);
 				if (timecardHeaderDto != null) {
@@ -1205,6 +1307,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
 			timecardHeaderDto = this.hourTimecardDao.getTimecardHeaderDetail(timecardHeaderId);
+			if(timecardHeaderDto == null) {
+				return null;
+			}
 			List<HourTimecardGrossDto> grossList = new ArrayList<HourTimecardGrossDto>();
 			if (isOverride) {
 				grossList = hourTimecardDao.getHourTimecardHeaderOverrideDetail(timecardHeaderId);
@@ -1215,7 +1320,54 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			if (timecardHeaderDto != null && grossList != null) {
 				timecardHeaderDto.setHourTimecardGrossList(grossList);
 			}
-			
+			List<ImportTimecardMessageDto> importTimecardMessageList = hourTimecardDao.getHourTimecardIssues(timecardHeaderId);
+			if (importTimecardMessageList != null && !importTimecardMessageList.isEmpty()) {
+				ObjectMapper mapper = new ObjectMapper();
+				List<ImportTimecardMessageDto> messageDtoList = new ArrayList<>();
+				for (int i = 0; i < importTimecardMessageList.size(); i++) {
+					ImportTimecardMessageDto currentDto = importTimecardMessageList.get(i);
+					if (currentDto == null) {
+						continue;
+					}
+					String msgJsonArray = currentDto.getMessage();
+					Integer isResolved = currentDto.getIsResolved();
+					Long sourceId = currentDto.getSourceId();
+					Long importErrorId = currentDto.getImportErrorId();
+					String severity = currentDto.getSeverity();
+					Integer isImportError = currentDto.getIsImportError();
+                    if (msgJsonArray != null && !msgJsonArray.trim().isEmpty()) {
+                        if (isImportError != null && isImportError == 1) {
+                            List<ImportTimecardMessageDto> individualMessages = mapper.readValue(
+                                    msgJsonArray, new TypeReference<List<ImportTimecardMessageDto>>() {}
+                            );
+                            for (ImportTimecardMessageDto msg : individualMessages) {
+                                msg.setIsResolved(isResolved);
+                                msg.setSourceId(sourceId);
+                                msg.setImportErrorId(importErrorId);
+                                msg.setSeverity(severity);
+                                msg.setIsImportError(isImportError);
+                                messageDtoList.add(msg);
+                            }
+                        } else if (isImportError != null && isImportError == 0) {
+                            ImportTimecardMessageDto timecardMessagesDto = new ImportTimecardMessageDto();
+                            timecardMessagesDto.setMessage(msgJsonArray);
+                            timecardMessagesDto.setIsResolved(isResolved);
+                            timecardMessagesDto.setSourceId(sourceId);
+                            timecardMessagesDto.setImportErrorId(importErrorId);
+                            timecardMessagesDto.setSeverity(severity);
+                            timecardMessagesDto.setIsImportError(isImportError);
+                            messageDtoList.add(timecardMessagesDto);
+                        }
+                    }
+				}
+				timecardHeaderDto.setImportTimecardMessageList(messageDtoList.isEmpty() ? null : messageDtoList);
+			}
+			List<NoteDto> noteList = noteDao.getNoteList("TCH", Math.toIntExact(timecardHeaderId));
+			if (noteList != null && !noteList.isEmpty()) {
+				timecardHeaderDto.setNotesData(noteList);
+			} else {
+				timecardHeaderDto.setNotesData(null);
+			}
 			return timecardHeaderDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -1476,27 +1628,28 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						}else{
 							hourTimecardGrossDto.setActualWorkHours(batchGrossDefaultHeaderDto.getUnits());
 						}
-						hourTimecardGrossDto.setIsActualWork(0); // why it is zero, check
-						hourTimecardGrossDto.setIsBillable(0); // ?
-						hourTimecardGrossDto.setIsCommissionable(paymentType.getIsCommissionable()); // paytype
-						hourTimecardGrossDto.setIsCompable(paymentType.getIsCompable()); // paytype
-						hourTimecardGrossDto.setIsCwftExempt(batch.getIsCfwtExempt()); // to do check
-						hourTimecardGrossDto.setIsExpense(paymentType.getIsExpense()); // paytype
-						hourTimecardGrossDto.setIsFeesable(paymentType.getIsFeesable()); // paytype
+						hourTimecardGrossDto.setIsActualWork(0);
+						hourTimecardGrossDto.setIsBillable(0);
+						hourTimecardGrossDto.setIsCommissionable(paymentType.getIsCommissionable());
+						hourTimecardGrossDto.setIsCompable(paymentType.getIsCompable());
+						hourTimecardGrossDto.setIsCwftExempt(batch.getIsCfwtExempt());
+						hourTimecardGrossDto.setIsExpense(paymentType.getIsExpense());
+						hourTimecardGrossDto.setIsFeesable(paymentType.getIsFeesable());
 						hourTimecardGrossDto.setIsHideRate(0);
-						hourTimecardGrossDto.setIsHoliday(paymentType.getIsHoliday()); // paytype
+						hourTimecardGrossDto.setIsHoliday(paymentType.getIsHoliday());
 
-						hourTimecardGrossDto.setIsMisc(paymentType.getIsMisc()); // paytype
-						hourTimecardGrossDto.setIsMultiple(paymentType.getIsMultiple()); // paytype
+						hourTimecardGrossDto.setIsMisc(paymentType.getIsMisc());
+						hourTimecardGrossDto.setIsMultiple(paymentType.getIsMultiple());
 						hourTimecardGrossDto.setIsOverridePayAmount(0);
 						hourTimecardGrossDto.setIsOverrideSickTimeHours(0);
-						hourTimecardGrossDto.setIsProduction(0); // ?
+						hourTimecardGrossDto.setIsProduction(0);
 						hourTimecardGrossDto.setIsSession(paymentType.getIsSession());
-						hourTimecardGrossDto.setIsSickTimeAccrual(paymentType.getIsSickTimeAccrual()); // paytype
-						hourTimecardGrossDto.setIsSupplementalPay(paymentType.getIsSupplementalPay()); // paytype
-						hourTimecardGrossDto.setIsTaxable(paymentType.getIsTaxable()); // paytype
-						hourTimecardGrossDto.setIsUsage(paymentType.getIsUsage()); // paytype
-						hourTimecardGrossDto.setIsVacation(paymentType.getIsVacation()); // paytype
+						hourTimecardGrossDto.setIsSickTimeAccrual(paymentType.getIsSickTimeAccrual());
+						hourTimecardGrossDto.setIsSupplementalPay(paymentType.getIsSupplementalPay());
+						hourTimecardGrossDto.setIsTaxable(paymentType.getIsTaxable());
+						hourTimecardGrossDto.setIsUsage(paymentType.getIsUsage());
+						hourTimecardGrossDto.setIsVacation(paymentType.getIsVacation());
+						hourTimecardGrossDto.setIsRegularPay(paymentType.getIsRegularPay());
 						hourTimecardGrossDto.setLocationCode("");
 						if (batchGrossDefaultHeaderDto.getIsHomeState() != 1) {
 							Integer locationId = expensesDao.getLocationId(batchGrossDefaultHeaderDto.getProjectLocationId());
@@ -1510,8 +1663,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						hourTimecardGrossDto.setOccupationCode(projectEmp.getOccupationCode());
 						hourTimecardGrossDto.setOccupationDescription(projectEmp.getDescription());
 						hourTimecardGrossDto.setPayAmount(batchGrossDefaultHeaderDto.getAmount());
-						hourTimecardGrossDto.setPayTypeCode(paymentType.getDescription()); // what is this
-						hourTimecardGrossDto.setPayTypeCodeDescription(paymentType.getPaymentType() + " - " + paymentType.getDescription()); // what is this
+						hourTimecardGrossDto.setPayTypeCode(paymentType.getDescription());
+						hourTimecardGrossDto.setPayTypeCodeDescription(paymentType.getPaymentType() + " - " + paymentType.getDescription());
 						hourTimecardGrossDto.setPayTypeDescription(paymentType.getDescription());
 						hourTimecardGrossDto.setPayType(batchGrossDefaultHeaderDto.getPayType());
 						hourTimecardGrossDto.setPayTypeId(batchGrossDefaultHeaderDto.getPaymentTypeId());
@@ -1575,12 +1728,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							if (homeStateDto.getIsError() == 1) {
 								isEscapeHourtimecard = 1;
 								String message = homeStateDto.getErrorMessage();
-//								if (homeStateDto.getEmployeeLocation() != null) {
-//									message = "Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.";
-//								} else {
-//									message = "EOR Employee does not exist to match Home state location.";
-//								}
-								// message = "Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.";
 								hourTimecardDto.getMessageList().add(new MessageDto(1, message));
 								message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + message;
 								timecardMessage.setBatchId(hourTimecardDto.getBatchId());
@@ -1606,8 +1753,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						hourTimecardGrossList.add(hourTimecardGrossDto);
 					}
 				}
-//				BigDecimal diff = timecardHeaderDto.getPaidGross().subtract(sumOfWorkedAmount);
-//				hourTimecardGrossList.get(hourTimecardGrossList.size()-1).setPayAmount(hourTimecardGrossList.get(hourTimecardGrossList.size()-1).getPayAmount().subtract(diff));
 				if (totalNonWorkedHoursAmount.compareTo(BigDecimal.ZERO) == 0 && checkIfWorkedhours == 0) {
 					// to do
 					String message = "Expense pay type must have amount or atleast one worked hour pay type should be added in batch default";
@@ -1663,22 +1808,23 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		return timecardHeaderDtos;
 	}
 
-	public HourTimecardDto calculateHourlyPayRateForHourTimecard(HourTimecardDto hourTimecardDto) throws ParseException {
+	public HourTimecardDto calculateHourlyPayRateForHourTimecard(HourTimecardDto hourTimecardDto) throws Exception {
 		BigDecimal minimumStateRate = BigDecimal.ZERO;
 		BigDecimal dailyMinWageExempt = BigDecimal.ZERO;
 		BigDecimal weeklyMinWageExempt = BigDecimal.ZERO;
 		if (hourTimecardDto.getIsPaidGrossFlow() == null) {
 			hourTimecardDto.setIsPaidGrossFlow(0);
 		}
+		try {
 		if (hourTimecardDto.getHourTimecardGrossList().size() == 1) {
 			HourTimecardGrossDto hourTimecardGrossDto = hourTimecardDto.getHourTimecardGrossList().get(0);
 			List<Date> dateList = new ArrayList<>();
 			SimpleDateFormat formatter;
-//			if (hourTimecardDto.getIsPaidGrossFlow() == 1) {
-//				formatter = new SimpleDateFormat("MM/dd/yyyy");
-//			} else {
-			formatter = new SimpleDateFormat("yyyy-MM-dd");
-			//}
+			if (hourTimecardDto.getIsPaidGrossFlow() == 1) {
+				formatter = new SimpleDateFormat("MM/dd/yyyy");
+			} else {
+				formatter = new SimpleDateFormat("yyyy-MM-dd");
+			}
 			dateList.add(formatter.parse(hourTimecardGrossDto.getWorkStartDate()));
 			dateList.add(formatter.parse(hourTimecardGrossDto.getWorkEndDate()));
 			boolean isEqual = areDatesareEqual(dateList);
@@ -1716,7 +1862,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								} else {
 									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State " + hourTimecardGrossDto.getLocationCode() + " Minimum Wage of " + minimumStateRate));
 								}
-							} else if(hourTimecardDto.getEorId() == 3 && hourTimecardGrossDto.getPayAmount().compareTo(dailyMinWageExempt) < 0) {
+							} else if (hourTimecardDto.getEorId() == 3 && hourTimecardGrossDto.getPayAmount().compareTo(dailyMinWageExempt) < 0) {
 								hourTimecardDto.setIsMinWageError(1);
 								if (locationId > 0) {
 									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location " + hourTimecardGrossDto.getLocationCode() + " Minimum Wage of " + dailyMinWageExempt));
@@ -1781,11 +1927,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			for (Map.Entry<Integer, List<HourTimecardGrossDto>> entry : hourTimecardGrossMap.entrySet()) {
 				List<Date> dateList = new ArrayList<>();
 				SimpleDateFormat formatter;
-				/*if (hourTimecardDto.getIsPaidGrossFlow() == 1) {
+				if (hourTimecardDto.getIsPaidGrossFlow() == 1) {
 					formatter = new SimpleDateFormat("MM/dd/yyyy");
-				} else {*/
-				formatter = new SimpleDateFormat("yyyy-MM-dd");
-				//}
+				} else {
+					formatter = new SimpleDateFormat("yyyy-MM-dd");
+				}
 				boolean isSameDate = true;
 				boolean isEqual = false;
 				for (HourTimecardGrossDto hourTimecardGrossDto : entry.getValue()) {
@@ -1935,6 +2081,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		}
+	} catch (Exception e) {
+			commonDao.saveAPILog("calculateHourlyPayRateForHourTimecard", "Calculate Min Wage", "Exception in Class : "+ExceptionUtils.getStackTrace(e), "");
+	  }
 		return hourTimecardDto;
 	}
 
@@ -1960,7 +2109,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		Integer projectLocationValueExists = 0;
 		try {
 			if (CommonUtil.nullCheck(homeState.getEorEmployeeId()) > 0) {
-				homeStateDto = hourTimecardDao.getHomeStateLocationIdforBD(homeState.getProjectId(), homeState.getEorEmployeeId());
+				homeStateDto = hourTimecardDao.getHomeStateLocationIdforBD(homeState.getProjectId(), homeState.getEorEmployeeId(), homeState.getZip(), homeState.getLocationCode());
 				if (homeStateDto != null && homeStateDto.getEmployeeLocation() != null) {
 					homeState.setEmployeeLocation(homeStateDto.getEmployeeLocation());
 				}
@@ -2125,6 +2274,83 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				taxOverride.setIsDeleted(0);
 				hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride);
 			}
+		}
+	}
+
+	@Override
+	public BigDecimal calculateSickTimeHours(String workStartDate, String workEndDate,String occDesc, BigDecimal payUnits, Integer eorId) {
+		try{
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+			LocalDate startDate = LocalDate.parse(workStartDate, formatter);
+			LocalDate endDate = LocalDate.parse(workEndDate, formatter);
+
+			BigDecimal eight = BigDecimal.valueOf(8);
+
+			if ((occDesc != null && occDesc.contains("EXEMPT") && !occDesc.contains("NON EXEMPT"))
+					|| eorId == 3) {
+
+				long daysBetween = Math.abs(ChronoUnit.DAYS.between(startDate, endDate));
+
+				if (daysBetween > 0 && payUnits.compareTo(BigDecimal.valueOf(1.00)) == 0) {
+					return eight.multiply(BigDecimal.valueOf(daysBetween + 1));
+				} else if (payUnits.compareTo(BigDecimal.valueOf(1.00)) <= 0) {
+					return payUnits.multiply(eight);
+				} else {
+					return payUnits;
+				}
+			}
+			return payUnits;
+		} catch (Exception e) {
+			commonDao.saveAPILog("calculateSickTimeHours", "Exception", "Exception in Class : "+ExceptionUtils.getStackTrace(e), "");
+			return new BigDecimal(0.00);
+		}
+	}
+
+	@Override
+	public void resolveHourtimecardErrorsAndWarnings (List<ImportTimecardMessageDto> errorwarningMessageDto) throws Exception {
+		Integer updateUser = errorwarningMessageDto.get(0).getUpdateUser();
+		try{
+			Set<String> uniqueImportErrorPairs = errorwarningMessageDto.stream()
+					.filter(msg -> msg.getImportErrorId() != null)
+					.map(msg -> msg.getImportErrorId() + "-" + msg.getIsImportError())
+					.collect(Collectors.toSet());
+
+			for (String pair : uniqueImportErrorPairs) {
+				String[] parts = pair.split("-");
+				Long importErrorId = Long.valueOf(parts[0]);
+				Integer isImportError = Integer.valueOf(parts[1]);
+				if (isImportError == 1) {
+					ImportErrors importError = commonDao.getEntityById(ImportErrors.class, importErrorId);
+					if (importError != null) {
+						importError.setIsResolved(1); // Set resolved flag
+						importError.setUpdatedBy(updateUser);
+						importError.setUpdatedOn(new Date());
+						importError.setUpdateCount(CommonUtil.nullCheck(importError.getUpdateCount()) + 1);
+						commonDao.saveOrUpdateImportErrors(importError);
+					} else {
+						commonDao.saveAPILog("resolveHourtimecardWarnings",
+								"resolve Hourtimecard Errors & Warnings",
+								"Import Error ID not found: " + importErrorId,
+								updateUser.toString());
+					}
+				} else if (isImportError == 0) {
+					TimecardMessage timecardMessage = commonDao.getEntityById(TimecardMessage.class, importErrorId);
+					if (timecardMessage != null) {
+						timecardMessage.setIsResolved(1); // Set resolved flag
+						timecardMessage.setUpdateUser(updateUser);
+						timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+					} else {
+						commonDao.saveAPILog("resolveHourtimecardWarnings",
+								"resolve Hourtimecard Errors & Warnings",
+								"Timecard Message ID not found: " + importErrorId,
+								updateUser.toString());
+					}
+				}
+			}
+		} catch (Exception e) {
+			commonDao.saveAPILog("resolveHourtimecardWarnings", "resolve Hourtimecard Warnings",
+					"Exception in Class : "+ExceptionUtils.getStackTrace(e), updateUser.toString());
+			throw new Exception("Error resolving hourtimecard warnings");
 		}
 	}
 }

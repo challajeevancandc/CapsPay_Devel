@@ -13,6 +13,7 @@ import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.security.SecurityUserHistory;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
+import java.util.Map;
 
 /**
  * @author apuppala
@@ -65,4 +66,6 @@ public interface UserDao {
 	Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId);
 
 	String getUserNameByUserId(Integer securityUserId);
+
+	List<Map<String, Object>> getUserDetails(Integer clientId, String email) throws Exception;
 }

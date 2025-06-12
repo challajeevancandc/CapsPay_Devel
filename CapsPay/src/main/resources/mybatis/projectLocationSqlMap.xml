@@ -416,6 +416,25 @@
 		where Project_Location_Id=#{projectLocationId}
     </update>
 
+	<select id="getProjectLocationsByParams" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT DISTINCT
+			loc.Loc_Code AS locationCode,
+			COALESCE(proj_loc.Zip, loc.Zip) AS zipCode
+		FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+		JOIN CapsPay.Cl_Project_Location proj_loc WITH (NOLOCK)
+			ON proj_loc.Is_Deleted = 0
+			    AND proj_loc.Project_Id = proj.Project_Id
+		INNER JOIN CapsPay.Su_Location loc WITH (NOLOCK)
+			ON proj_loc.Location_Id = loc.Location_Id
+			    AND loc.Is_Deleted = 0
+		WHERE proj.project_Id = proj_loc.project_Id
+		  AND proj.Is_Deleted = 0
+		  AND proj.Is_Active = 1
+		  AND proj.Project_Id = #{projectId}
+		  AND (#{searchString} IS NULL OR loc.Loc_Code like  #{searchString} + '%' OR proj_loc.zip like  #{searchString} + '%' )
+		ORDER BY locationCode;
+	</select>
+
 	<select id="isProjectLocationAvaliable" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT 1
 		FROM CapsPay.Cl_Project_Location proj_loc WITH (NOLOCK)
@@ -425,5 +444,26 @@
 		  AND proj.Project_Id = #{projectId}
 		  AND proj_loc.Project_Location_Id = #{projectLocationId}
 	</select>
+
+	<select id="getProjectLocationByProjectLocationId" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
+
+		SELECT
+			proj_loc.Project_Location_Id AS projectLocationId,
+			CONCAT(loc.loc_code, ' - ', COALESCE(proj_loc.zip, loc.zip)) AS locationCode,
+			proj_loc.location_id AS locationId ,
+			proj_loc.state AS state ,
+			COALESCE(proj_loc.zip, loc.zip) AS zip ,
+			COALESCE(proj_loc.geocode, loc.geocode) AS geocode
+		FROM   capspay.cl_project_location proj_loc WITH (NOLOCK)
+            INNER JOIN capspay.su_location loc  WITH (NOLOCK) ON proj_loc.location_id = loc.location_id
+		WHERE  proj_loc.is_deleted = 0
+		  AND (proj_loc.Project_Id = #{projectId})
+		  AND (#{projectLocationId} IS NULL or proj_loc.project_location_id = #{projectLocationId})
+		  AND (#{zip} IS NULL or proj_loc.zip = #{zip})
+		  AND (#{locationCode} IS NULL or loc.loc_code = #{locationCode});
+
+
+	</select>
+
 	
 </mapper>

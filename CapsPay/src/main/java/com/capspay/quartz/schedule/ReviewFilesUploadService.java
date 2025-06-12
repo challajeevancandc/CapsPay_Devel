@@ -274,7 +274,8 @@ public class ReviewFilesUploadService {
 					sendErrorEmail(subject, msg.toString());
 					msg.setLength(0);
 				}
-				batchEventProducerFPSProxy.sendEvent(new BatchEventDto(batchId), ActionType.UPDATE);
+				BatchEventDto batchEventDto = new BatchEventDto(batchId);
+				batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 			}
 			try {
 				//code to upload files to FMS

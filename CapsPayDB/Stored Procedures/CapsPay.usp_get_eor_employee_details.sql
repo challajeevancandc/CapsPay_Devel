@@ -160,7 +160,8 @@ BEGIN
 		   corp.State AS corpState,
 		   corp.Country AS corpCountry,
 		   corp.Zip AS corpZip,
-		   ISNULL(Emp_m.Is_Non_Binary,0) AS isNonBinary
+		   ISNULL(Emp_m.Is_Non_Binary,0) AS isNonBinary,
+		   eo_emp_cl.Client_Employee_Alternate_Id AS clientEmployeeAlternateID
     FROM CapsPay.Eo_Eor_Employee_Master Emp_m
         INNER JOIN CapsPay.Eo_Eor_Employee Emp
             ON Emp.Eor_Employee_Master_Id = Emp_m.Eor_Employee_Master_Id
@@ -222,6 +223,8 @@ BEGIN
         LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp corp
 		ON corp.Eor_Loan_Out_Corp_Id = Emp.Eor_Loan_Out_Corp_Id
 		 AND corp.Is_Deleted=0 
+		 LEFT JOIN CapsPay.Eo_Eor_Employee_Client eo_emp_cl WITH (NOLOCK) ON eo_emp_cl.eor_employee_id = emp.eor_employee_id
+												 AND eo_emp_cl.is_deleted = 0 
     WHERE Emp.Eor_Id = @P_Eor_Id
           AND Emp.Eor_Employee_Id = @P_Eor_Employee_Id
           AND Emp_m.Is_Deleted = 0;

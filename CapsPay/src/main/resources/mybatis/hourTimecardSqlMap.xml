@@ -88,7 +88,9 @@
 								COALESCE(empag.[State], ''),
 								' ',
 								COALESCE(empag.Zip, '')
-							)) AS agentAddress
+							)) AS agentAddress,
+		ISNULL(cl_emp.Client_Employee_Alternate_Id, eo_emp_cl.Client_Employee_Alternate_Id) AS clientEmployeeAlternateID,
+		fi.File_Reference_Id AS importFileReference
 		FROM    CapsPay.em_employee cl_emp WITH ( NOLOCK )
 		        INNER JOIN CapsPay.cl_client cl WITH (NOLOCK) ON cl.client_id = cl_emp.client_id
 		                                                           AND cl.is_deleted = 0
@@ -147,8 +149,17 @@
 		                                                              AND eor_loc.is_deleted = 0
                 LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = proj_emp.Agent_Id AND ag.Is_Deleted=0 AND ag.Is_Active=1 
 		                      AND ISNULL(proj_emp.Is_Pay_To_Agent,0)=1 
-		   LEFT JOIN CapsPay.Ax_Agent empag ON empag.Agent_Id = emp.Agent_Id AND empag.Is_Deleted=0 AND empag.Is_Active=1 
-		                     AND ISNULL(emp.Is_Pay_To_Agent,0)=1 
+		   		LEFT JOIN CapsPay.Ax_Agent empag ON empag.Agent_Id = emp.Agent_Id AND empag.Is_Deleted=0 AND empag.Is_Active=1
+		                     AND ISNULL(emp.Is_Pay_To_Agent,0)=1
+				LEFT OUTER JOIN
+				CapsPay.Eo_Eor_Employee_Client      eo_emp_cl
+				ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
+				AND eo_emp_cl.client_id                   = cl_emp.client_id
+				AND  eo_emp_cl.Is_Deleted                     = 0
+				LEFT JOIN CapsPay.File_Input fi ON fi.batch_id = #{batchId}
+		        AND  fi.File_Reference_Id IS NOT NULL
+		        AND  fi.file_type = 'EXCEL_IMPORTS'
+		        AND  fi.is_deleted=0
 		WHERE   cl_emp.is_deleted = 0 AND Sched_occ.is_active = 1
 		        AND cl_emp.ssn = #{ssn}
 		        AND cl_emp.eor_employee_id = #{eorEmployeeId}
@@ -541,23 +552,30 @@
 	</select>
 
 	<select id="getHomeStateLocationIdforBD" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HomeStateForBDDto">
-		SELECT    TOP 1 cpl.project_location_id AS projectLocationId,
+		SELECT TOP 1
+				cpl.project_location_id AS projectLocationId,
 				cpl.location_id AS locationId,
-				  CONCAT(addrs.state, ' - ', SUBSTRING(addrs.zip, 0, 6)) AS employeeLocation,
-				  ISNULL(cpl.state, addrs.state) AS state,
-				  ISNULL(cpl.Country, addrs.country) AS country,
-				  ISNULL(cpl.Geocode, addrs.Addr_Geocode) As geoCode,
-				  ISNULL(cpl.zip, addrs.Zip) As zip
+				CONCAT(addrs.state, ' - ', SUBSTRING(addrs.zip, 0, 6)) AS employeeLocation,
+				ISNULL(cpl.state, addrs.state) AS state,
+				ISNULL(cpl.Country, addrs.country) AS country,
+				ISNULL(cpl.Geocode, addrs.Addr_Geocode) As geoCode,
+				ISNULL(cpl.zip, addrs.Zip) As zip
 		FROM      CapsPay.Eo_Eor_Employee_Address addrs WITH (NOLOCK)
-					  INNER JOIN CapsPay.Cl_Project_Location cpl WITH (Nolock) ON SUBSTRING(addrs.zip, 0, 6) = ISNULL(cpl.zip, 0)
+		INNER JOIN CapsPay.Cl_Project_Location cpl WITH (Nolock)
+		ON SUBSTRING(addrs.zip, 0, 6) = ISNULL(cpl.zip, 0)
 			AND cpl.project_id = #{projectId}
 			AND cpl.is_deleted = 0
+			INNER JOIN CapsPay.Su_Location loc WITH (NOLOCK)
+		ON loc.Location_Id = cpl.Location_Id
+			AND loc.Is_Deleted = 0
+
 		WHERE     addrs.eor_employee_id = #{eorEmployeeId}
 		  AND addrs.is_deleted = 0
 		  AND addrs.addr_type = 'P'
 		  AND addrs.is_latest = 1
-		ORDER     BY
-			zip;
+		  AND (#{zip} IS NULL or cpl.zip = #{zip})
+		  AND (#{LocationCode} IS NULL or loc.Loc_Code = #{LocationCode})
+		ORDER BY zip;
 	</select>
 
 	<select id="getLocationIdByZipCode" parameterType="java.lang.String" resultType="java.lang.Integer">
@@ -698,5 +716,70 @@
 			Is_Batch_Default AS isBatchDefault
 		FROM CapsPay.tc_timecard_header WITH (NOLOCK)
 		WHERE Timecard_Header_Id = #{timecardHeaderId} AND Is_Deleted = 0
+	</select>
+
+	<select id ="getHourTimecardIssues" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.ImportTimecardMessageDto">
+		<!-- This query retrieves all messages related to a specific timecard header, including import errors and timecard messages -->
+		SELECT message, isResolved, sourceId, importErrorId, severity, isImportError
+		FROM (
+				 SELECT DISTINCT
+					 ie.Msg AS message,
+					 ie.Is_Resolved AS isResolved,
+					 ie.Source_Id AS sourceId,
+					 ie.Import_Error_Id AS importErrorId,
+					 CASE
+						 WHEN ie.Updated_On IS NULL then ie.created_on
+						 WHEN ie.Created_on >= ie.Updated_on THEN ie.Created_on
+						 ELSE ie.Updated_on
+						 END AS latestDate,
+					 ie.Severity AS severity,
+					 1 AS isImportError
+				 FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+						  LEFT JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
+									ON tch.Timecard_Header_Id = ie.Source_Id
+										AND ie.Source_Type = 'TIMECARD_HEADER'
+										AND ie.Msg IS NOT NULL
+										AND ie.Is_Deleted = 0
+				 WHERE tch.Is_Deleted = 0
+				   AND tch.Timecard_Header_Id = #{timecardHeaderId}
+
+				 UNION ALL
+
+				 SELECT DISTINCT
+					 ie.Msg AS message,
+					 ie.Is_Resolved AS isResolved,
+					 ie.Source_Id AS sourceId,
+					 ie.Import_Error_Id AS importErrorId,
+					 CASE
+						WHEN ie.Updated_On IS NULL then ie.created_on
+						WHEN ie.Created_on >= ie.Updated_on THEN ie.Created_on
+						ELSE ie.Updated_on
+						END AS latestDate,
+					 ie.Severity AS severity,
+					 1 AS isImportError
+				 FROM CapsPay.Tc_Timecard_Day tcd WITH (NOLOCK)
+						  LEFT JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
+									ON tcd.Timecard_Day_Id = ie.Source_Id
+										AND ie.Source_Type = 'TIMECARD_DAY'
+										AND ie.Msg IS NOT NULL
+										AND ie.Is_Deleted = 0
+				 WHERE tcd.Is_Deleted = 0
+				   AND tcd.Timecard_Header_Id = #{timecardHeaderId}
+
+				 UNION ALL
+
+				 SELECT DISTINCT
+					 tc_msg.Compute_Msg AS message,
+					 ISNULL(tc_msg.Is_Resolved, 0) AS isResolved,
+					 tc_msg.Timecard_Header_Id AS sourceId,
+					 tc_msg.Message_Id AS importErrorId,
+					 tc_msg.Created_On AS latestDate,
+					 tc_msg.Severity AS severity,
+					 0 AS isImportError
+				 FROM CapsPay.Tc_Timecard_Msgs tc_msg WITH (NOLOCK)
+				 WHERE tc_msg.Is_Deleted = 0
+				   AND tc_msg.Timecard_Header_Id = #{timecardHeaderId}
+			 ) AS combined
+		ORDER BY latestDate DESC;
 	</select>
 </mapper>

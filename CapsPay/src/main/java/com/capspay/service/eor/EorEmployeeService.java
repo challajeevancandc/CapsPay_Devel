@@ -11,6 +11,7 @@ import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.projects.PayrollInput;
+import org.springframework.web.bind.annotation.RequestBody;
 
 public interface EorEmployeeService {
 
@@ -24,7 +25,7 @@ public interface EorEmployeeService {
 	List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId,
 			String searchType, String searchBy, Integer page,
 			Integer startIndex, Integer pageSize, String sortColumn,
-			String sortDirection) throws Exception;
+			String sortDirection,Integer clientId) throws Exception;
 
 	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN) throws Exception;
 	
@@ -80,7 +81,7 @@ public interface EorEmployeeService {
 	
 	EorEmployeeI9Dto getEmployeeI9List(Integer eorEmployeeId) throws Exception;
 
-	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId);
+	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId, Integer alternateEmployeeId, int clientId);
 	
 	List<EorEmployeeHeadTaxOptOutDto> getEorEmployeeHeadTaxOptOutList(Integer eorEmployeeId) throws Exception;
 	
@@ -143,4 +144,8 @@ public interface EorEmployeeService {
 	String saveOrUpdateDDByForm(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto, PayrollInput payrollInput, String packageTrackingId) throws Exception;
 
 	public EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId);
+
+	List<Map<String, Object>> getEmployeeDataByParams(Integer eorId, String ssn, String lastFourSsn, Integer clientId, String lastName, Integer clientAlternateId) throws Exception;
+
+	List<Map<String, Object>> getEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId);
 }

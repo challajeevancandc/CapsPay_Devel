@@ -215,4 +215,23 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 			return isProjectLocationAvaliable;
 		}
 	}
+
+	@Override
+	public List<Map<String,Object>> getProjectLocationsByParams(Integer projectId,String searchString) {
+		logger.info("ProjectLocationDaoImpl -> getProjectLocationList projectId: "+projectId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("searchString", searchString);
+		return externalRSessionTemplate.selectList("projectLocationSqlMap.getProjectLocationsByParams", params);
+	}
+
+	public ProjectLocationDto getProjectLocationByProjectLocationId(Integer projectLocationId, Integer projectId, String locationCode, String zip) throws Exception{
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectLocationId", projectLocationId);
+		params.put("projectId", projectId);
+		params.put("locationCode", locationCode);
+		params.put("zip", zip);
+		return externalRSessionTemplate.selectOne("projectLocationSqlMap.getProjectLocationByProjectLocationId", params);
+	}
+
 }

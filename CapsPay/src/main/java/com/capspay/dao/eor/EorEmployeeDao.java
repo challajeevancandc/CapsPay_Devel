@@ -20,7 +20,7 @@ public interface EorEmployeeDao {
 			
 	List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId,
 			String searchType, String searchBy, Integer startIndex,
-			Integer pageSize, String sortParams, Integer isClone);
+			Integer pageSize, String sortParams, Integer isClone,Integer clientId);
 	
 	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSCN);
 	
@@ -118,7 +118,7 @@ public interface EorEmployeeDao {
 	
 	EorEmployeeI9Dto getI9DocumentsLIst(Integer eorEmployeeId);
 
-	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId);
+	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId, String alternateClientEmployeeId, int clientId);
 	
 	void updateClientEmployee(ClientEmployee clientEmployee);
 	
@@ -221,4 +221,11 @@ public interface EorEmployeeDao {
 	Integer checkDeductionInUse(EorEmployeeDeductionDto eorEmployeeDeductionDto);
 
 	EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId);
+
+	List<Map<String, Object>> getEmployeeDataByParams(Integer eorId, String ssn, String lastFourSsn, Integer clientId, String lastName, Integer clientAlternateId) throws Exception;
+
+	List<Map<String, Object>> getEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId);
+
+	List<Map<String, Object>> getEmployeeDetailsByEorEmployeeId(Integer eorEmployeeId, Integer clientId, Integer clientAlternativeId) throws Exception;
+
 }

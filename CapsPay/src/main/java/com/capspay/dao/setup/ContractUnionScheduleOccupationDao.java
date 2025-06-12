@@ -1,6 +1,7 @@
 package com.capspay.dao.setup;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
@@ -28,4 +29,12 @@ public interface ContractUnionScheduleOccupationDao {
 	List<TimecardOccupationComboDto> getJobTitlesByParams(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules);
 
 	List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationListByScheduleId(Integer contractUnionScheduleId, String occupationCode) throws Exception;
+
+	List<Map<String,Object>> getOccupationListByParams(Integer eorId, Integer projectId, String searchString) throws Exception;
+
+	List<Map<String,Object>> getOccupationListByClientParentId(Integer clientParentId, Integer clientId, Integer projectId, String searchString) throws Exception;
+
+	List<Map<String,Object>> getContractUnionScheduleOccupationListByPrams(String occCode,Integer projectId,String locationCode,String zipCode,Integer eorEmployeeId) throws Exception;
+
+	List<Map<String,Object>> getContractUnionScheduleByScheduleOccupationId(Integer scheduleOccupationId) throws Exception;
 }

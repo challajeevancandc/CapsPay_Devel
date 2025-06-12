@@ -15,6 +15,7 @@ import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.UploadTypeEnum;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.google.gson.Gson;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -29,6 +30,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+
 
 import java.io.File;
 import java.net.URLEncoder;
@@ -461,6 +463,55 @@ public class StudioPlusOrganizationService {
 		studioPlusMap.put("MetaAttributes", metaAttributes);
 		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
 		return fileDataVO;
+	}
+
+	public String getPresinedURL(String fileKey) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+		try {
+			commonDao.saveAPILog(methodName, "Starting Excel Import fileKey", fileKey, null);
+			// GraphQL Query
+			String query = "query($input: FileKeyUrlInput) { API_getFileUrl(input: $input) { fileUrl } }";
+			logger.info("GraphQL Query: " + query);
+			// JSON Variables for GraphQL
+			String variables = String.format("{\"input\": {\"fileKey\": \"%s\", \"APICode\": \"caps\"}}", fileKey);
+			logger.info("GraphQL Variables: " + variables);
+			commonDao.saveAPILog(methodName, "GraphQL Query & Variables", "Query: "+query+", Variables: "+ variables, null);
+			// Call the API
+			CloseableHttpResponse response = GraphQLUtil.callPostAPI(query, variables, token, environment.getProperty("STUDIO_PLUS_URL"));
+			logger.info("GraphQL Response: " + response);
+
+			int statusCode = response.getStatusLine().getStatusCode();
+			logger.info("GraphQL Response status: " + statusCode);
+
+			if (statusCode == 200) {
+			// Parse the response to extract the file URL
+				String jsonResponse = EntityUtils.toString(response.getEntity());
+				logger.info("Response from API: " + jsonResponse);
+				// Parse the response JSON to get the fileUrl
+				ObjectMapper objectMapper = new ObjectMapper();
+				JsonNode rootNode = objectMapper.readTree(jsonResponse);
+				JsonNode dataNode = rootNode.path("data");
+				logger.info("GraphQL Response dataNode : "+dataNode);
+				JsonNode fileUrlNode = dataNode.path("API_getFileUrl").path("fileUrl");
+				logger.info("GraphQL Response fileUrlNode : "+fileUrlNode);
+				commonDao.saveAPILog(methodName, "GraphQL Response ", jsonResponse, null);
+				if (fileUrlNode != null && !fileUrlNode.isMissingNode()) {
+					logger.info("GraphQL Response Return : "+fileUrlNode.asText());
+					return fileUrlNode.asText(); // Return the file URL
+				}
+			}
+			else {
+				logger.error("Error: Received non-OK status code " + statusCode);
+				commonDao.saveAPILog(methodName, "Error: Received non-OK status code", String.valueOf(statusCode), null);
+				throw new Exception("Failed to retrieve excel input file URL: HTTP Status Code: " +statusCode );
+			}
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "Studio", "Exception message:" + ExceptionUtils.getStackTrace(e), null);
+			throw new Exception("Error while getting the presigned URL: " +e.getMessage(), e);
+		}
+		commonDao.saveAPILog(methodName, "Import File Not exist for the FileKey : ", fileKey, null);
+		return null;
 	}
 
 }

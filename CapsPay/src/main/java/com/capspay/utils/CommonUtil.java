@@ -393,4 +393,39 @@ public class CommonUtil {
 			throw new Exception(ApplicationConstants.CONCURRENCY_ERROR);
 		}
 	}
+
+
+	public static String encryptData(String str) {
+		str = (str == null) ? "" : str;
+		try {
+			int key = 146;
+			int pos = 0;
+			String ostr = "";
+			while (pos < str.length()) {
+				ostr = ostr + fromCharCode(str.charAt(pos) ^ key);
+				pos += 1;
+			}
+
+			return ostr;
+		} catch (Exception ex) {
+			logger.error("Error in encryptData : " + ex.getMessage());
+			return "";
+		}
+	}
+
+
+	// Safe method with type checking and casting
+	public static <T> T handleNull(Object value, Class<T> clazz) {
+		if (value == null) {
+			return null;  // If value is null, return null
+		}
+
+		if (clazz.isInstance(value)) {
+			return clazz.cast(value);  // Safely cast to the desired type
+		} else {
+			throw new IllegalArgumentException("Expected value of type " + clazz.getName() + " but got " + value.getClass().getName());
+		}
+	}
+
+
 }

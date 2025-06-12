@@ -556,4 +556,29 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.selectList("projectSqlMap.getAllProjects", param);
 	}
 
+	public List<Map<String, Object>> getProjectDetailsByParams(Integer clientId, String searchString) throws Exception{
+		Map<String, Object> param = new LinkedHashMap<>();
+		param.put("clientId", clientId);
+		param.put("searchString", (searchString!=null && searchString.length()>45)? searchString.substring(0, 45):searchString);
+		return sessionTemplate.selectList("projectSqlMap.getProjectDetailsByParams", param);
+	}
+
+	public List<Map<String, Object>> getCostCodesByEOR(Integer eorId,String costCode,String description) throws Exception {
+		logger.info("projectDaoImpl -> getCostCodesByEOR eorId : "+eorId);
+		Map<String, Object> param = new LinkedHashMap<>();
+		param.put("eorId", eorId);
+		param.put("costCode", costCode);
+		param.put("description", description);
+		return sessionTemplate.selectList("projectSqlMap.getCostCodeDetailsByEOR", param);
+	}
+
+	public List<Map<String, Object>> getCostCodes(Integer projectId,String costCode,String description) throws Exception {
+		logger.info("projectDaoImpl -> getCostCodes projectId : "+projectId+" costCode : "+costCode+" description : "+description);
+		Map<String, Object> param = new LinkedHashMap<>();
+		param.put("projectId", projectId);
+		param.put("costCode", costCode);
+		param.put("description", description);
+		return sessionTemplate.selectList("projectSqlMap.getCostCodeDetails", param);
+	}
+
 }

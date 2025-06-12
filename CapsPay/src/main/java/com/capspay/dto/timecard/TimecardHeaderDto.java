@@ -1,5 +1,7 @@
 package com.capspay.dto.timecard;
 
+import com.capspay.dto.common.NoteDto;
+
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -113,6 +115,14 @@ public class TimecardHeaderDto implements Serializable {
 	private Integer batchErrorCount;
 
 	private Integer isBatchDefault = 0;
+
+	private Integer clientEmployeeAlternateID;
+
+	private String importFileReference;
+	private String timeCardTrackingId;
+	private List<ImportTimecardMessageDto> importTimecardMessageList;
+	private List<NoteDto> notesData;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -870,5 +880,45 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setIsBatchDefault(Integer isBatchDefault) {
 		this.isBatchDefault = isBatchDefault;
+	}
+
+	public Integer getClientEmployeeAlternateID() {
+		return clientEmployeeAlternateID;
+	}
+
+	public void setClientEmployeeAlternateID(Integer clientEmployeeAlternateID) {
+		this.clientEmployeeAlternateID = clientEmployeeAlternateID;
+	}
+
+	public String getImportFileReference() {
+		return importFileReference;
+	}
+
+	public void setImportFileReference(String importFileReference) {
+		this.importFileReference = importFileReference;
+	}
+
+	public String getTimeCardTrackingId() {
+		return timeCardTrackingId;
+	}
+
+	public void setTimeCardTrackingId(String timeCardTrackingId) {
+		this.timeCardTrackingId = timeCardTrackingId;
+	}
+
+	public List<ImportTimecardMessageDto> getImportTimecardMessageList() {
+		return importTimecardMessageList;
+	}
+
+	public void setImportTimecardMessageList(List<ImportTimecardMessageDto> importTimecardMessageList) {
+		this.importTimecardMessageList = importTimecardMessageList;
+	}
+
+	public List<NoteDto> getNotesData() {
+		return notesData;
+	}
+
+	public void setNotesData(List<NoteDto> notesData) {
+		this.notesData = notesData;
 	}
 }

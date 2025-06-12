@@ -1,6 +1,7 @@
 package com.capspay.dto.timecard;
 
 import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.common.NoteDto;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -192,6 +193,18 @@ public class HourTimecardDto implements Serializable {
 	private Integer mp1Units;
 
 	private Integer mp2Units;
+
+	private Integer clientEmployeeAlternateID;
+	private String notes;
+	private List<ImportTimecardMessageDto> headerErrors = new ArrayList<>();
+	private List<ImportTimecardMessageDto> headerWarnings = new ArrayList<>();
+	private String timeCardTrackingId;
+	private String packageTrackingId;
+	private String importFileReference;
+	private List<NoteDto> notesData;
+	private List<ImportTimecardMessageDto> importTimecardMessageList;
+	private Integer isPEDraft;
+	private Integer isCEDraft;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1383,4 +1396,89 @@ public class HourTimecardDto implements Serializable {
 		this.mp2Units = mp2Units;
 	}
 
+	public Integer getClientEmployeeAlternateID() {
+		return clientEmployeeAlternateID;
+	}
+
+	public void setClientEmployeeAlternateID(Integer clientEmployeeAlternateID) {
+		this.clientEmployeeAlternateID = clientEmployeeAlternateID;
+	}
+	public String getNotes() {
+		return notes;
+	}
+
+	public void setNotes(String notes) {
+		this.notes = notes;
+	}
+
+	public List<ImportTimecardMessageDto> getHeaderErrors() {
+		return headerErrors;
+	}
+
+	public void setHeaderErrors(List<ImportTimecardMessageDto> headerErrors) {
+		this.headerErrors = headerErrors;
+	}
+
+	public List<ImportTimecardMessageDto> getHeaderWarnings() {
+		return headerWarnings;
+	}
+
+	public void setHeaderWarnings(List<ImportTimecardMessageDto> headerWarnings) {
+		this.headerWarnings = headerWarnings;
+	}
+
+	public String getTimeCardTrackingId() {
+		return timeCardTrackingId;
+	}
+
+	public void setTimeCardTrackingId(String timeCardTrackingId) {
+		this.timeCardTrackingId = timeCardTrackingId;
+	}
+
+	public String getPackageTrackingId() {
+		return packageTrackingId;
+	}
+
+	public void setPackageTrackingId(String packageTrackingId) {
+		this.packageTrackingId = packageTrackingId;
+	}
+
+	public String getImportFileReference() {
+		return importFileReference;
+	}
+	public void setImportFileReference(String importFileReference) {
+		this.importFileReference = importFileReference;
+	}
+
+	public List<NoteDto> getNotesData() {
+		return notesData;
+	}
+
+	public void setNotesData(List<NoteDto> notesData) {
+		this.notesData = notesData;
+	}
+
+	public List<ImportTimecardMessageDto> getImportTimecardMessageList() {
+			return importTimecardMessageList;
+		}
+
+	public void setImportTimecardMessageList(List<ImportTimecardMessageDto> importTimecardMessageList) {
+		this.importTimecardMessageList = importTimecardMessageList;
+	}
+
+	public Integer getIsPEDraft() {
+		return isPEDraft;
+	}
+
+	public void setIsPEDraft(Integer isPEDraft) {
+		this.isPEDraft = isPEDraft;
+	}
+
+	public Integer getIsCEDraft() {
+		return isCEDraft;
+	}
+
+	public void setIsCEDraft(Integer isCEDraft) {
+		this.isCEDraft = isCEDraft;
+	}
 }

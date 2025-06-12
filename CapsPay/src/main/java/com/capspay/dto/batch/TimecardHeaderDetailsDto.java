@@ -31,6 +31,7 @@ public class TimecardHeaderDetailsDto implements Serializable {
 	private Integer isPensionAdjustment;
 	private Integer payrollSourceId;
 	private String payrollSource;
+	private String  importFileReference;
 
 	public Integer getTimecardCount() {
 		return timecardCount;
@@ -215,4 +216,14 @@ public class TimecardHeaderDetailsDto implements Serializable {
 	public void setPayrollSource(String payrollSource) {
 		this.payrollSource = payrollSource;
 	}
+
+
+	public String getImportFileReference() {
+		return importFileReference;
+	}
+
+	public void setImportFileReference(String importFileReference) {
+		this.importFileReference = importFileReference;
+	}
+
 }

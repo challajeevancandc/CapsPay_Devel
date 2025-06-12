@@ -122,7 +122,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 	@Override
 	public List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy,
-			Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection)
+			Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection,Integer clientId)
 			throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeSearchByParams");
 		try {
@@ -141,6 +141,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				sortParams = "ssn " + sortDirection;
 			} else if("alternateEmployeeID".equalsIgnoreCase(sortColumn)) {
 				sortParams = "alternateEmployeeID " + sortDirection;
+			} else if("clientEmployeeAlternateID".equalsIgnoreCase(sortColumn)) {
+				sortParams = "clientEmployeeAlternateID " + sortDirection;
 			} else if("employeeType".equalsIgnoreCase(sortColumn)) {
 				sortParams = "employeeType " + sortDirection;
 			} else if("state".equalsIgnoreCase(sortColumn)) {
@@ -151,7 +153,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			    sortParams = "corporationName " + sortDirection;
 		    }
 					
-			return eorEmployeeDao.getEorEmployeeSearchByParams(eorId, searchType, searchBy, startIndex, pageSize, sortParams, 0);
+			return eorEmployeeDao.getEorEmployeeSearchByParams(eorId, searchType, searchBy, startIndex, pageSize, sortParams, 0,clientId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -1651,13 +1653,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 
 	@Override
-	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId) {
+	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId, Integer alternateEmployeeId, int clientId) {
 		logger.info("EorEmployeeServiceImpl -> getPossibleEorEmployeeMatchList");
 		try {
 			firstName = firstName != null ? firstName + "%" : "%";
 			lastName = lastName != null ? lastName + "%" : "%";
 			sscn = sscn != null ? sscn + "%" : "%";
-			return eorEmployeeDao.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId);
+			String alternateClientEmployeeId = alternateEmployeeId != null ? alternateEmployeeId + "%" : "%";
+			return eorEmployeeDao.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateClientEmployeeId, clientId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -3781,7 +3784,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		String errorMessage = "";
 		String ssn = onBoardingDirectDepositDto.getSsn();
 		List<OnboardingDirectDepositDetailsDto> onboardingEmployeeDirectDepositDto = onBoardingDirectDepositDto.getDirectDeposits();
-		Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(onBoardingDirectDepositDto.getFileReferenceId());
+		Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(onBoardingDirectDepositDto.getFileReferenceId(), TIMECARD_REVIEW);
 		String trackingId = CommonUtil.nullCheck(onBoardingDirectDepositDto.getBatchId()) == 0 ? packageTrackingId : String.valueOf(onBoardingDirectDepositDto.getBatchId());
 		String sourceValue = CommonUtil.nullCheck(onBoardingDirectDepositDto.getBatchId()) == 0 ? "Package Tracking Id" : FileStatusEnum.Batch.getStatus();
 		try {
@@ -3862,5 +3865,18 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId) {
 		EorEmployeeClientRehire eorEmployeeClientRehire = eorEmployeeDao.getEorEmployeeClientRehireData(clientId, eorEmployeeId);
 		return eorEmployeeClientRehire;
+	}
+
+	@Override
+	public List<Map<String, Object>> getEmployeeDataByParams(Integer eorId, String ssn, String lastFourSsn, Integer clientId, String lastName, Integer clientAlternateId) throws Exception{
+		List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
+		result = eorEmployeeDao.getEmployeeDataByParams(eorId, ssn, lastFourSsn, clientId, lastName, clientAlternateId);
+		return result;
+	}
+
+	@Override
+	public List<Map<String, Object>> getEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId){
+		List<Map<String, Object>> result = eorEmployeeDao.getEmployeeDeductionByEorEmployeeId(eorEmployeeId);
+		return result;
 	}
 }
