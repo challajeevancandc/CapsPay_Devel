@@ -363,6 +363,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'clientEmployeeAlternateID',
+			reference : 'clientEmpAlternateIDColumn',
 			filterField : true
 		}, {
 			text : 'Pay Freq',
