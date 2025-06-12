@@ -8,13 +8,12 @@ AS
        SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	BEGIN
-    
 	;with importFileReference
                     AS(
                         SELECT  fip.file_reference_id ,fip.batch_id
                         from Capspay.file_input fip 
 						JOIN CapsPay.tc_timecard_header tch ON tch.Batch_Id = fip.Batch_Id AND tch.Is_Deleted=0
-						where tch.timecard_header_id = @P_timecardHeaderId
+						where tch.timecard_header_id =@P_timecardHeaderId
                         AND fip.file_type='EXCEL_IMPORTS'
                         AND fip.file_reference_id IS NOT NULL
 						AND fip.is_deleted=0
@@ -267,10 +266,10 @@ AS
                LEFT JOIN hgContract cont ON cont.contract_id = tch.contract_id 
                LEFT JOIN unionLocal un  ON tch.union_local_id = un.union_local_id
                LEFT JOIN unionContract un_cont  ON un_cont.union_contract_id = sched.union_contract_id
-               INNER JOIN CapsPay.pa_batch pb WITH (NOLOCK) ON pb.batch_id = tch.batch_id
-               INNER JOIN CapsPay.cl_client cl WITH (NOLOCK) ON cl.client_id = cl_emp.client_id
+               LEFT JOIN CapsPay.pa_batch pb WITH (NOLOCK) ON pb.batch_id = tch.batch_id
+               LEFT JOIN CapsPay.cl_client cl WITH (NOLOCK) ON cl.client_id = cl_emp.client_id
                LEFT OUTER JOIN CapsPay.su_tracking_key_set tk_set WITH (NOLOCK) ON tk_set.tracking_key_set_id = cl.tracking_key_set_id
-               INNER JOIN CapsPay.cl_project proj WITH (NOLOCK) ON proj_emp.project_id = proj.project_id
+               LEFT JOIN CapsPay.cl_project proj WITH (NOLOCK) ON proj_emp.project_id = proj.project_id
                LEFT OUTER JOIN CapsPay.su_tracking_key_set tk_set_proj WITH (NOLOCK) ON proj.tracking_key_set_id = tk_set_proj.tracking_key_set_id
                LEFT OUTER JOIN CapsPay.eo_eor_employee emp WITH (NOLOCK) ON cl_emp.eor_employee_id = emp.eor_employee_id
                LEFT OUTER JOIN CapsPay.eo_eor_employee_master emp_m WITH (NOLOCK) ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
