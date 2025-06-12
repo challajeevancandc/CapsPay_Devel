@@ -3400,10 +3400,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 		if (Helper.isClientUser()) {
 			me.lookupReference('notesColumn').setHidden(true);
-			//me.lookupReference('paidGrossNonEditable').setHidden(false);
+			me.lookupReference('clientEmpAlternateIDColumn').setHidden(true);
 		} else {
 			me.lookupReference('notesColumn').setHidden(false);
-			//me.lookupReference('paidGrossEditable').setHidden(true);
+			me.lookupReference('clientEmpAlternateIDColumn').setHidden(false);
 		}
 		me.setButtonsDisabled();
 		me.getTimecardList();
