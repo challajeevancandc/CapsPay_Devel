@@ -509,6 +509,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private String timecardPayrollSource;
 
+	private String clientEmployeeAlternateId;
+
 	public int getIsMinWageError() {
 		return isMinWageError;
 	}
@@ -2441,6 +2443,14 @@ public void setStateMinCallHours(BigDecimal stateMinCallHours) {
 
 	public void setTimecardPayrollSource(String timecardPayrollSource) {
 		this.timecardPayrollSource = timecardPayrollSource;
+	}
+
+	public String getClientEmployeeAlternateId() {
+		return clientEmployeeAlternateId;
+	}
+
+	public void setClientEmployeeAlternateId(String clientEmployeeAlternateId) {
+		this.clientEmployeeAlternateId = clientEmployeeAlternateId;
 	}
 
 }
