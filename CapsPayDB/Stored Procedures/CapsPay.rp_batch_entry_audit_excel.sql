@@ -716,7 +716,8 @@ BEGIN
            IIF(ded_amount = 0, '', CONVERT(VARCHAR, ded_amount)) AS ded_amount
     FROM #tmp_sum_results
     ORDER BY RECORDNUM;
-
+	if @P_Rpt_Fmt='CSV' 
+	Begin 
     DROP TABLE IF EXISTS #tExport;
     CREATE TABLE #tExport
     (
@@ -810,7 +811,31 @@ BEGIN
     FROM #tExport
     ORDER BY record_order,
              rec_id;
+	End	
+	else 
+	Begin
+	Select 
+	Proj_Name AS 'Project Name', 
+	emp_Name AS 'Name',
+	SSN AS 'SSN',
+	batches AS 'Batch Num',	
+	work_state AS 'Work Loc',
+	zip AS 'Work ZIP',
+	Union_Id AS 'Union',	
+	occ_description AS'Occupation',
+	cost_code AS 'Cost Code',
+	cost_code_hdr AS 'Cost Code Description',
+	work_start_date AS 'Work Start Date',
+	work_end_date AS 'Work End Dates',
+	payment_type AS'Pay Type Description',
+	units AS 'Units',
+	pay_rate AS 'Pay rate',
+	wages AS'Pay Amount',
+	ded_type AS 'Ded Type Desc',
+	ded_amount AS 'Ded Amount'
 
+	 from #tmp_result
+	End
     DROP TABLE IF EXISTS #beakeys;
     DROP TABLE IF EXISTS #beatx;
     DROP TABLE IF EXISTS #tmp_results;
