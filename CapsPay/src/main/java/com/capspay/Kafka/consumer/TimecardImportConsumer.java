@@ -3,11 +3,13 @@ package com.capspay.Kafka.consumer;
 import com.capspay.processor.TimecardImportProcessor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Component;
 
 @Component
+@ConditionalOnExpression("!('${CAPSPAY_HOUR_TIMECARD_IMPORT_TOPIC}' == null || '${CAPSPAY_HOUR_TIMECARD_IMPORT_TOPIC}' == 'capspayHourTimecardImportTopic')")
 public class TimecardImportConsumer {
 
     private static final Logger logger = LoggerFactory.getLogger(TimecardImportConsumer.class);
