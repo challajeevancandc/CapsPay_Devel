@@ -1085,7 +1085,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			if(selectedRecord.data.invoiceNum ===0){
 				me.lookupReference('invoiceNum').setValue(null);
 			}
-
+			if (me.lookupReference('payrollSourceCmb')) {
+				me.lookupReference('payrollSourceCmb').disable();
+			} else {
+				me.lookupReference('payrollSourceCmb').enable();
+			}
 		}
 	},
 
