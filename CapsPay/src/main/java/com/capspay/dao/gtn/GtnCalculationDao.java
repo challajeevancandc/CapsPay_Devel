@@ -13,6 +13,7 @@ import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.*;
 import com.capspay.model.reports.ReportAudit;
 import com.capspay.model.reports.SubmitReportAudit;
+import com.capspay.model.timecard.TimecardHeader;
 
 public interface GtnCalculationDao {
 
@@ -216,4 +217,8 @@ public interface GtnCalculationDao {
 	boolean isCustomException(Long invoiceGroupId) throws Exception;
 
 	List<GtnFcrBCRData> getBillingFcrBCRList(Long invoiceGroupId, String payDate);
+
+	BigDecimal getTotalGross(Long timecardHeaderId);
+
+	void saveTimeCardGross(TimecardHeader tch);
 }
