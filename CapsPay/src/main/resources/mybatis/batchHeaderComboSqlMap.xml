@@ -178,7 +178,8 @@
                          ISNULL(cl.Is_Studio_Plus_Folder_Created,0) as isClientOnboardedToStudioPlus,
                          IIF(pr.Is_Studio_Plus_Folder_Created=1, 1, 0) AS isWhitelistedForVerification,
 					     ISNULL(t1.Is_Pay_Sheet_Per_Timecard,0) AS isPaySheetPerTimecard,
-					     ISNULL(be.errorMsgs,'') AS batchErrors
+					     ISNULL(be.errorMsgs,'') AS batchErrors,
+					     ISNULL(t1.Arrival_Method_Id, 0) AS arrivalMethodId
               FROM   capspay.pa_batch t1 WITH (NOLOCK)
                INNER JOIN capspay.cl_project pr  WITH (NOLOCK) ON t1.project_id = pr.project_id
               INNER JOIN capspay.cl_client cl WITH (NOLOCK)  ON pr.client_id = cl.client_id
