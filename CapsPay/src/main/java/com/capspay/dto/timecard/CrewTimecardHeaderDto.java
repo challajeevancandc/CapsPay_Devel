@@ -508,7 +508,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private String timecardPayrollSource;
 
-	private String clientEmployeeAlternateId;
+	private Integer clientEmployeeAlternateId;
 
 	public int getIsMinWageError() {
 		return isMinWageError;
