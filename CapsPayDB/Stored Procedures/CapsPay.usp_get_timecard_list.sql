@@ -302,13 +302,13 @@ AS
         --;WITH Tc_notes
         --    (timecard_header_id, nt_count)
         --AS (  
-		
+		DROP TABLE IF EXISTS #Tc_notes_detail
 		DROP TABLE IF EXISTS #Tc_notes
 		SELECT
                         Parent_Key AS Timecard_Header_Id,
                         COUNT(*)   AS notes
 
-               INTO #Tc_notes
+               INTO #Tc_notes_detail
 			   
 			   FROM
                         CapsPay.Su_Text            txt
@@ -323,6 +323,37 @@ AS
                         AND txt.Comment <> ''
                GROUP BY
                         txt.Parent_Key
+
+		UNION ALL
+
+		 SELECT
+                        tch.Timecard_Header_Id AS Timecard_Header_Id,
+                        COUNT(*)   AS notes
+			   
+			   FROM
+                        CapsPay.Su_Text            txt
+				   JOIN 
+						CapsPay.Tc_Timecard_Day tcd
+							ON tcd.Timecard_Day_Id = txt.Parent_Key
+							AND  txt.Parent_Table  = 'TCD'
+                   JOIN
+                        CapsPay.Tc_Timecard_Header tch
+                            ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
+                               AND  tch.Batch_Id      = @P_Batch_Id
+               WHERE
+                        txt.Is_Deleted  = 0
+                        AND txt.Comment IS NOT NULL
+                        AND txt.Comment <> ''
+               GROUP BY
+                        tch.Timecard_Header_Id
+
+		DROP TABLE IF EXISTS #Tc_notes
+		SELECT 			Timecard_Header_Id, 
+					   COUNT(*) AS notes 
+					   INTO #Tc_notes 
+				FROM #Tc_notes_detail 
+				GROUP BY Timecard_Header_Id
+						
         --      Tc_work_loc
         --    (timecard_header_id, work_loc)
         --AS (  
