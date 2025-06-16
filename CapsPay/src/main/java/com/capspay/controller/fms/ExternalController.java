@@ -769,7 +769,7 @@ public class ExternalController extends ErrorHandlingController {
 
             if (eorEmployeeDataDto.getSource().equalsIgnoreCase("MYCNC")) {
                 eorEmployeeDataDto.setPermanentAddressIsLatest(1);
-                eorEmployeeDataDto.setMailingAddressIsLatest(0);
+                eorEmployeeDataDto.setMailingAddressIsLatest(1);
                 eorEmployeeDataDto.setW4FederalIsLatest(0);
                 eorEmployeeDataDto.setCurrentW4FederalIsLatest(0);
                 eorEmployeeDataDto.setIsCompletedI9Received(0);
@@ -2759,7 +2759,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setPayrollInputType(step);
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(0);
-
+            payrollInput.setProjectId(batchDto.getProjectId());
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
             batchDto.setPayrollInputId(payrollInput.getPayrollInputId());
 
@@ -2822,16 +2822,18 @@ public class ExternalController extends ErrorHandlingController {
                 fileNotesErrorsWarningsDto.setSourceType("BATCH");
                 fileNotesErrorsWarningsDto.setSourceId(batchDto.getBatchId());
                 fileNotesErrorsWarningsDto.setParentTable("BAT");
-                fileNotesErrorsWarningsDto.setNotes(batchDto.getNotes());
+                fileNotesErrorsWarningsDto.getNotes().add(batchDto.getNotes());
                 fileNotesErrorsWarningsDto.setErrors(batchDto.getErrorMessage());
                 fileNotesErrorsWarningsDto.setWarnings(batchDto.getWarnings());
-
+                fileNotesErrorsWarningsDto.setWorkSheetName(batchDto.getWorkSheetName());
+                fileNotesErrorsWarningsDto.setFileFormat(batchDto.getFileFormat());
                 fileNotesErrorsWarningsService.saveFileNotesErrorsWarnings(fileNotesErrorsWarningsDto);
 
             }
             payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
             payrollInput.setIsProcessed(1);
             payrollInput.setIsErrored(0);
+            payrollInput.setBatchId(response.getBatchId());
         } catch (Exception e) {
             response.setIsSuccess(0);
             response.setMessage(e.getMessage() != null && !e.getMessage().toString().contains("exception") ? e.getMessage() : ApplicationConstants.INTERNAL_ERROR);
@@ -2839,6 +2841,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setIsProcessed(0);
             payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
             payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInput.setBatchId(response.getBatchId());
         }
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
         if (!CapsPayOneSource.equalsIgnoreCase(source)) {
@@ -3664,11 +3667,15 @@ public class ExternalController extends ErrorHandlingController {
             timecardDetailsResponseDto.put("isSuccess", 1);
             timecardDetailsResponseDto.put("timecardDetails", details);
             String fpsWarnings = timecardService.getFpsTimecardWarningMessages(timecardHeaderId.intValue());
-            if(fpsWarnings != null && !fpsWarnings.isEmpty()){
+            if(StringUtils.isNotEmpty(fpsWarnings)){
                 timecardDetailsResponseDto.put("warnings", fpsWarnings);
             }
+            List<TimeCardMessageDto> fringeErrorList = fringeService.getTimecardMessagesList(timecardHeaderId.intValue());
+            String errors = getFringeErrorMessage(fringeErrorList);
+            if(StringUtils.isNotEmpty(errors)){
+                timecardDetailsResponseDto.put("errors",errors);
+            }
             timecardDetailsResponseDto.put("message", "Timecard Details retrieved successfully");
-
         } catch (Exception e) {
             timecardDetailsResponseDto.put("isSuccess", 0);
             timecardDetailsResponseDto.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
@@ -4347,7 +4354,6 @@ public class ExternalController extends ErrorHandlingController {
                         }
                     }
 
-
                     String newline = System.getProperty("line.separator");
                     String warning = "";
                     if (!CollectionUtils.isEmpty(htgWarningMessageList)) {
@@ -4357,9 +4363,9 @@ public class ExternalController extends ErrorHandlingController {
                     }
                     timecardResponse.put("isSuccess", isSuccess ? 1 : 0);
                     timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
-                    timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : warning);
-                    if(isSuccess && !"".equals(CommonUtil.nullCheck(warning))){
-                        timecardResponse.put("warning",warning);
+                    timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : "Timecard calculation failed.");
+                    if (StringUtils.isNotEmpty(warning)) {
+                        timecardResponse.put("warning", warning);
                     }
                     if(!isSuccess) {
                         TimecardMessage timecardMessage = new TimecardMessage();
@@ -4368,7 +4374,7 @@ public class ExternalController extends ErrorHandlingController {
                         timecardMessage.setUpdateUser(updateUser);
                         timecardMessage.setTimecardHeaderId(tchId);
                         timecardMessage.setSSN(timecardHeaderDto.getSsn());
-                        timecardMessage.setComputeMessage(timecardResponse.get("message").toString());
+                        timecardMessage.setComputeMessage(warning);
                         timecardMessage.setProcessType("FPSERRORS");
                         timecardMessage.setIsDeleted(0);
                         timecardMessage.setCreatedOn(new Date());
@@ -7302,6 +7308,9 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setPayrollInputType("ImportHourTimecardAPI");
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(0);
+            payrollInput.setPackageTrackingId(importTimecardDto.getPackageTrackingId());
+            payrollInput.setBatchId(Long.valueOf(importTimecardDto.getBatchId()));
+            payrollInput.setEorEmployeeId(importTimecardDto.getEorEmployeeId());
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, importTimecardDto.getUpdateUser());
             HourTimecardDto hourTimecard = timecardImportService.saveHourTimecard(importTimecardDto);
             payrollInput.setIsProcessed(1);

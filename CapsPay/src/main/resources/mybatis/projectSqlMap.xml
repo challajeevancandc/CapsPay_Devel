@@ -368,6 +368,7 @@
 	<select id="getProjectDetailsByBatchId" parameterType="java.lang.Long" resultType="java.util.Map">
 		Select
 			proj.project_id AS projectId,
+			proj.tracking_key_set_id AS trackingKeySetId,
 			cli.Eor_Id AS eorId,
 			cli.client_id AS clientId,
 			ISNULL(ct.Contract_Type, '') AS contractType,

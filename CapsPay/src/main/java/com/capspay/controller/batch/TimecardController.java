@@ -155,7 +155,6 @@ public class TimecardController extends ErrorHandlingController {
 	@Autowired
 	BatchDao batchDao;
 
-
 	@Autowired
 	private TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
 
@@ -172,12 +171,6 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> approveBatch");
 		List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
 		errorList = timecardService.approveBatch(batchId, userId);
-
-		if (errorList == null || errorList.isEmpty() || errorList.size() == 0) {
-			BatchEventDto batchEventDto = new BatchEventDto(batchId);
-			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
-		}
-
 		return errorList;
 	}
 
@@ -431,7 +424,6 @@ public class TimecardController extends ErrorHandlingController {
 										resultCrewTimecardDto = crewTimecardService
 												.saveOrUpdateCrewTimecard(crewTimecardDto);
 										if(resultCrewTimecardDto.getMessageList().isEmpty()) {
-
 											TimecardEventDto timecardEventDto = new TimecardEventDto(resultCrewTimecardDto.getTimecardHeaderId());
 											timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
 										}
@@ -607,7 +599,6 @@ public class TimecardController extends ErrorHandlingController {
 				timecardService.updateBatchStatus(batchId, userId, batchStatus);
 				BatchEventDto batchEventDto = new BatchEventDto(batchId);
 				batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
-
 			}
 		} catch (final Exception e) {
 			commonDao.saveAPILog(methodName, "Compute Batch", "Exception in Compute Batch : " + ExceptionUtils.getStackTrace(e),updatedUser);
@@ -999,18 +990,10 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			String response = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projectEmployeeId, clientEmployeeId, newEorEmployeeId, updateUser);
 			if (response.equals("Success")) {
-			Map<String, Object> input = new HashMap<String, Object>();
-				input.put("employee_id", newEorEmployeeId);
-				input.put("userId", updateUser);
-				input.put("action", "Update");
-				input.put("batchId_emp", batchId);
-				CompletableFuture.runAsync(() -> {
-					try {
-						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-					} catch (Exception e) {
-						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-					}
-				});
+				TimecardEventDto timecardEventDto = new TimecardEventDto(timecardHeaderId);
+				timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
+				BatchEventDto sourceBatchEventDto = new BatchEventDto(batchId);
+				batchEventProducerFPSProxy.sendEvent(sourceBatchEventDto, ActionType.UPDATE);
 			}
 			return response;
 		} catch (Exception e){
@@ -1117,6 +1100,7 @@ public class TimecardController extends ErrorHandlingController {
 			commonDao.saveFileInputData(fileInput); // Saving into File_Input table
 			batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.FileUploadInitiated.getStatus(), batchId.toString(), FileStatusEnum.Batch.getStatus(), createdBy);
 			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(newFileName) + escapeHtml(".pdf"));
+			commonDao.saveAPILog(methodName, "URTF","File Initiated with the result file name :  " +resultFile, CommonUtil.nullCheck(createdBy).toString());
 			// Ensure the file is created
 			if (!resultFile.createNewFile()) {
 				throw new IOException("Failed to create new file: " + resultFile.getAbsolutePath());

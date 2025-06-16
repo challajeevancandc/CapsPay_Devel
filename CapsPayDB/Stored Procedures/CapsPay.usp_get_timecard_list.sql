@@ -16,17 +16,53 @@ CREATE PROCEDURE [CapsPay].[usp_get_timecard_list]
         @P_Filter_Param   VARCHAR(200)
     )
 AS
+
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
     BEGIN
+
+	/*
+	--enable only for troubleshooting
+
+	INSERT INTO CapsPay.API_Log
+	    (
+	        Method_Name,
+	        Step,
+	        Msg,
+	        Created_On,
+	        Created_By
+	    )
+	VALUES
+	    (
+	        'usp_get_timecard_list', -- Method_Name - varchar(1000)
+	        'start', -- Step - varchar(1000)
+	        CONCAT(CONVERT(VARCHAR(100),@P_Batch_Id)       ,'|',
+        CONVERT(VARCHAR(100),@P_Last_Name),      '|',
+        CONVERT(VARCHAR(100),@P_Show_Flagged) ,  '|',
+        CONVERT(VARCHAR(100),@P_Show_Errors) ,   '|',
+        CONVERT(VARCHAR(100),@P_Show_Notes) ,    '|',
+        CONVERT(VARCHAR(100),@P_Order_By) ,      '|',
+        CONVERT(VARCHAR(100),@P_Is_Client_User), '|',
+        CONVERT(VARCHAR(100),@P_Pageoffset) ,    '|',
+        CONVERT(VARCHAR(100),@P_Pagelimit),      '|',
+        CONVERT(VARCHAR(100),@P_Filter_Param),   '|'),
+	        GETDATE(), -- Created_On - datetime
+	        10347  -- Created_By - varchar(50)
+	    )
+
+		*/
         DECLARE @Sql NVARCHAR(4000);
         DECLARE @payroll_source VARCHAR(100);
         DROP TABLE IF EXISTS #tmp_scale_rate_exists;
         DROP TABLE IF EXISTS #tmp_eff_scale_rate_msg;
         DROP TABLE IF EXISTS #tc_list;
         DROP TABLE IF EXISTS #tmp_results;
+		DROP TABLE IF EXISTS #tmp_results_fnl
 
+		SET @P_Pageoffset=ISNULL(@P_Pageoffset,0);
+		SET @P_Pagelimit=ISNULL(@P_Pagelimit,200);
+		SET @P_Filter_Param=ISNULL(@P_Filter_Param,'');
 	BEGIN TRY
         SELECT
             @payroll_source = Payroll_Soruce_Id
@@ -36,10 +72,13 @@ AS
             Batch_Id       = @P_Batch_Id
             AND Is_Deleted = 0;
 
+
 		IF (@P_Is_Client_User = 1 OR @payroll_source is NULL)
 		BEGIN
 		SET @payroll_source = 1
 		END 
+
+ DECLARE @tc_count INT = (SELECT COUNT(*) FROM CapsPay.Tc_Timecard_Header WHERE Batch_Id=@P_Batch_Id AND Is_Deleted=0)
 
         CREATE TABLE #tc_list
             (
@@ -495,11 +534,10 @@ AS
                                     ''
                             END    ,
 							tch.Payroll_Source AS timecardPayrollSource,
-							ISNULL(cl_emp.Client_Employee_Alternate_Id, eo_emp_cl.Client_Employee_Alternate_Id)                        AS   clientEmployeeAlternateID
-                    --INTO            #tc_list
+							ISNULL(cl_emp.Client_Employee_Alternate_Id, eo_emp_cl.Client_Employee_Alternate_Id) AS   clientEmployeeAlternateID
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
-                        INNER JOIN
+                       INNER JOIN
                             CapsPay.Em_Project_Employee           proj_emp
                                 ON proj_emp.Project_Employee_Id                = tch.Project_Employee_Id
                                    AND  proj_emp.Is_Deleted                    = 0
@@ -531,7 +569,6 @@ AS
                             CapsPay.Eo_Eor_Employee               emp
                                 ON emp.Eor_Employee_Id                         = cl_emp.Eor_Employee_Id
                                    AND  emp.Is_Deleted                         = 0
-                                 --  AND  emp.[Status]                           = 'A'
                       LEFT OUTER JOIN
                             CapsPay.Eo_Eor_Loan_Out_Corp               eorcorp
                                 ON eorcorp.Eor_Loan_Out_Corp_Id                         = emp.Eor_Loan_Out_Corp_Id
@@ -624,6 +661,9 @@ AS
                             AND IIF(@payroll_source = 10 AND ISNULL(tch.Is_Calc_Error, 0) = 0,
                                 1,
                                 IIF(@payroll_source != 10, 1, 0))         = 1;
+
+
+
         INSERT INTO #tc_list
                     SELECT  DISTINCT
                             ISNULL(cl_emp.Last_Name, '')                                                               AS lastName,
@@ -821,11 +861,11 @@ AS
 							ISNULL(cl_emp.Client_Employee_Alternate_Id, eo_emp_cl.Client_Employee_Alternate_Id)                        AS   clientEmployeeAlternateID
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
-                        LEFT JOIN
+                      LEFT JOIN
                             CapsPay.Em_Project_Employee           proj_emp
                                 ON proj_emp.Project_Employee_Id                = tch.Project_Employee_Id
                                    AND  proj_emp.Is_Deleted                    = 0
-                        LEFT JOIN
+                       LEFT JOIN
                             CapsPay.Em_Employee                   cl_emp
                                 ON cl_emp.Employee_Id                          = proj_emp.Employee_Id
                                    AND  cl_emp.Is_Deleted                      = 0
@@ -939,26 +979,358 @@ AS
                                         )
                                 );
 
-        SELECT  TOP 0
+DECLARE @tclistcont INT=(SELECT COUNT(*) FROM #tc_list)
+IF (@tc_count<> @tclistcont)
+begin
+
+INSERT INTO #tc_list
+                    SELECT  distinct
+                            cl_emp.Last_Name                                                                           AS lastName,
+                            cl_emp.First_Name                                                                          AS firstName,
+                            cl_emp.Ssn                                                                                 AS ssn,
+                            ISNULL(tch.Start_Of_Week, pb.Work_Start_Date)                                              AS startOfWeek,
+                            ISNULL(Tc_occ_code.occ_code, '***')                                                        AS occupationCode,
+                            ISNULL(Tc_occ_desc.occ_desc, '***')                                                        AS jobTitle,
+                            ISNULL(tch.Total_Gross, 0) + ISNULL(tch.Total_Expenses, 0) + ISNULL(tch.Total_Otherpay, 0) AS totalGross,
+                            ISNULL(tch.Estimated_Gross, 0)                                                             AS estimatedGross,
+							ISNULL(tch.Paid_Gross,0)																   AS PaidGross,
+                            ISNULL(tc_type.Timecard_Type, '')                                                          AS timecardType,
+                            ISNULL(prev_tc_type.Timecard_Type, '')                                                     AS previousTimecardType,
+                            tch.Batch_Id                                                                               AS batchId,
+                            tch.Project_Employee_Id                                                                    AS projectEmployeeId,
+                            tch.Occupation_Id                                                                          AS occupationId,
+                            tch.Timecard_Header_Id                                                                     AS timecardHeaderId,
+                            tch.Is_Deleted                                                                             AS deleted,
+                            tch.Update_Count                                                                           AS updateCount,
+                            tch.Updated_By                                                                             AS updateUser,
+                            tch.Is_Flagged                                                                             AS isFlagged,
+                            tch.Check_Memo                                                                             AS checkMemo,
+                            IIF(@P_Is_Client_User = 1, NULL, ISNULL(tch_adj_from.Batch_Id, ''))                        AS batchAdjustedFrom,
+                            IIF(@P_Is_Client_User = 1, NULL, ISNULL(tch_adj_to.Batch_Id, ''))                          AS batchAdjustedTo,
+                            IIF(@P_Is_Client_User = 1, NULL, ISNULL(tc_n.notes, 0))                                 AS notes,
+                            IIF(@P_Is_Client_User = 1, NULL, ISNULL(tch.Eor_Employee_Id, ''))                          AS eorEmployeeId,
+                            IIF(@P_Is_Client_User = 1,
+                                NULL,
+                                COALESCE(
+                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
+                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency), emp.Pay_Frequency, ''
+                                        ))                                                                             AS payFrequency,
+                            IIF(@P_Is_Client_User = 1,
+                                NULL,
+                                CASE
+                                    WHEN COALESCE(
+                                                     IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
+                                                     IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                                                     emp.Pay_Frequency, ''
+                                                 ) = 'W'
+                                        THEN
+                                        ISNULL(tch.Work_Period_W, 0)
+                                    WHEN COALESCE(
+                                                     IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
+                                                     IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                                                     emp.Pay_Frequency, ''
+                                                 ) = 'BW'
+                                        THEN
+                                        ISNULL(tch.Work_Period_Bw, 0)
+                                    WHEN COALESCE(
+                                                     IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
+                                                     IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                                                     emp.Pay_Frequency, ''
+                                                 ) = 'M'
+                                        THEN
+                                        ISNULL(tch.Work_Period_M, 0)
+                                    WHEN COALESCE(
+                                                     IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
+                                                     IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                                                     emp.Pay_Frequency, ''
+                                                 ) = 'SM'
+                                        THEN
+                                        ISNULL(tch.Work_Period_Sm, 0)
+                                    WHEN COALESCE(
+                                                     IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
+                                                     IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                                                     emp.Pay_Frequency, ''
+                                                 ) = 'D'
+                                        THEN
+                                        ISNULL(tch.Work_Period_D, 0)
+                                    WHEN COALESCE(
+                                                     IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
+                                                     IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                                                     emp.Pay_Frequency, ''
+                                                 ) = 'Q'
+                                        THEN
+                                        ISNULL(tch.Work_Period_Q, 0)
+                                    WHEN COALESCE(
+                                                     IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
+                                                     IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                                                     emp.Pay_Frequency, ''
+                                                 ) = 'A'
+                                        THEN
+                                        ISNULL(tch.Work_Period_A, 0)
+                                    WHEN COALESCE(
+                                                     IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
+                                                     IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                                                     emp.Pay_Frequency, ''
+                                                 ) = 'SA'
+                                        THEN
+                                        ISNULL(tch.Work_Period_Sa, 0)
+                                    ELSE
+                                        0
+                                END)                                                                                   AS workPeriod,
+                            IIF(@P_Is_Client_User = 1, NULL, tch_adj.Adjustment_Type)                                  AS adjustmentType,
+                            IIF(@P_Is_Client_User = 1, NULL, tch_adj.Void_Type)                                        AS voidType,
+                            tc_u.unions                                                                                AS unions,
+                            NULL                                                                                       AS offsetRecordCount,
+                            pb.Batch_Type                                                                              AS batchType,
+                            ig.Is_Checks_Printed                                                                       AS isChecksPrinted,
+                            CASE
+                                WHEN @P_Is_Client_User = 1
+                                     AND pb.Is_Rxd_From_Client = 1
+                                     AND pb.Batch_Status = 'Open'
+                                    THEN
+                                    'Submitted'
+                                WHEN ig.Is_Finalized IS NULL
+                                    THEN
+                                    pb.Batch_Status
+                                WHEN ig.Is_Finalized = 0
+                                    THEN
+                                    'Pre-Invoiced'
+                                WHEN ig.Is_Sent_To_Accounting = 1
+                                    THEN
+                                    'Sent to GL'
+                                WHEN ig.Is_Check_Numbers_Assigned = 1
+                                    THEN
+                                    'Invoiced-cp'
+                                WHEN ig.Is_Finalized = 1
+                                    THEN
+                                    'Invoiced'
+                                ELSE
+                                    ig.Status
+                            END                                                                                        AS batchStatus,
+                            ig.Invoice_Group_Id                                                                        AS invoiceGroupId,
+                            IIF(
+                                ISNULL(pb.Batch_Status, '') NOT IN (
+                                                                       'Open', 'InReview', 'Submitted'
+                                                                   ),
+                                1,
+                                IIF(#tmp_scale_rate_exists.Timecard_Header_Id IS NULL, 0, 1))                          AS isScaleRateExists,
+                            IIF(
+                                ISNULL(pb.Batch_Status, '') NOT IN (
+                                                                       'Open', 'InReview', 'Submitted'
+                                                                   ),
+                                NULL,
+                                #tmp_eff_scale_rate_msg.eff_scale_rate_msg)                                            AS effectiveScaleRateMessage,
+                            '02-details'                                                                               AS detail_type,
+                            cl_emp.Employee_Id                                                                         AS clientEmployeeId,
+                            Tc_work_loc.work_loc                                                                       AS workLocation,
+                            ISNULL(tch_adj.Is_Do_Not_ReCalculate_Employer_Taxes, 0)                                    AS isDoNotReCalculateEmployerTaxes,
+                            ISNULL(tch_adj.Is_Do_Not_ReCalculate_Employee_Taxes, 0)                                    AS isDoNotReCalculateEmployeeTaxes,
+                            ISNULL(tch_adj.Is_Do_Not_ReCalculate_Workers_Comp, 0)                                      AS isDoNotReCalculateWorkersComp,
+                            ISNULL(tch_adj.Is_Do_Not_ReCalculate_Handling_Fees, 0)                                     AS isDoNotReCalculateHandlingFees,
+                            ISNULL(tch.Is_Reduce_Fwt_To_Avoid_Recoup, 0)                                               AS isReduceFWT,
+                            ISNULL(tch.Is_Reduce_Swt_To_Avoid_Recoup, 0)                                               AS isReduceSWT,
+                            ISNULL(tch_adj.Is_Adjust_Orig_Geocode, 0)                                                  AS isResidentAddress,
+                            ISNULL(tch_adj.Is_Adjust_Orig_Fed_State_W4, 0)                                             AS isFederalStateW4s,
+                            ISNULL(tch_adj.Is_Force_Mtf_Refund, 0)                                                     AS isForceMTFRefund,
+                            ISNULL(tch_adj.Is_Force_Garnishments_Refund, 0)                                            AS isForceGarnRefund,
+                            ISNULL(tch_adj.Adjustment_Reason, '')                                                      AS adjustmentReason,
+                            ISNULL(tch.Is_Calc_Error, 0)                                                               AS isErrored,
+                            ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId,
+							tch.Is_Batch_Default 														   			   AS isBatchDefault,
+							IIF(ISNULL(tch.status,0)=0,'',IIF(tch.Status=1,'QUEUE',
+							IIF(tch.Status=2,'RUNNING', IIF(tch.Status=3,'PROCESSED',
+							IIF(tch.Status=4,'ERRORED',''))))) AS status,
+							ISNULL(eorcorp.corp_name,'') AS corpName,
+							 CASE
+                                WHEN emp.[Status] = 'A'
+                                    THEN
+                                    'Active'
+                                WHEN emp.[Status] = 'N'
+                                    THEN
+                                    'Do not use'
+                                WHEN emp.[Status] = 'I'
+                                    THEN
+                                    'Inactive'
+                                WHEN emp.[Status]='T'
+                                    THEN
+                                    'Terminated'
+                                WHEN  emp.[Status]='D'
+                                    THEN
+                                    'Draft'
+                                WHEN emp.[Status]='P'
+                                    THEN
+                                    'Pending'
+							    WHEN emp.[Status]='E'
+                                    THEN
+                                    'Deceased'
+							    WHEN emp.[Status]='X'
+                                    THEN
+                                    'SSN Invalid'
+								WHEN emp.[Status]='M'
+                                    THEN
+                                    'SSN Mismatch'
+                                ELSE
+                                    ''
+                            END    ,
+							tch.Payroll_Source AS timecardPayrollSource,
+							ISNULL(cl_emp.Client_Employee_Alternate_Id, eo_emp_cl.Client_Employee_Alternate_Id)  AS   clientEmployeeAlternateID
+                  
+                    FROM
+                            CapsPay.Tc_Timecard_Header            tch
+                        LEFT OUTER JOIN
+                            CapsPay.Em_Project_Employee           proj_emp
+                                ON proj_emp.Project_Employee_Id                = tch.Project_Employee_Id
+                                   AND  proj_emp.Is_Deleted                    = 0
+                        LEFT OUTER JOIN
+                            CapsPay.Em_Employee                   cl_emp
+                                ON cl_emp.Employee_Id                          = proj_emp.Employee_Id
+                                   AND  cl_emp.Is_Deleted                      = 0
+                        INNER  JOIN
+                            CapsPay.Pa_Batch                      pb
+                                ON pb.Batch_Id                                 = tch.Batch_Id
+                                   AND  pb.Is_Deleted                          = 0
+                        INNER  JOIN
+                            CapsPay.Cl_Project                    proj
+                                ON pb.Project_Id                               = proj.Project_Id
+                                   AND  proj.Is_Deleted                        = 0
+                        LEFT OUTER JOIN
+                            CapsPay.Tc_Timecard_Header            tch_adj_from
+                                ON tch_adj_from.Timecard_Header_Id             = tch.Timecard_Header_Adjusted_From_Id
+                                   AND  tch_adj_from.Is_Deleted                = 0
+                        LEFT OUTER JOIN
+                            CapsPay.Tc_Timecard_Header            tch_adj_to
+                                ON tch_adj_to.Timecard_Header_Adjusted_From_Id = tch.Timecard_Header_Id
+                                   AND  tch_adj_to.Is_Deleted                  = 0
+                        LEFT OUTER JOIN
+                            CapsPay.Tc_Timecard_Header_Adjustment tch_adj
+                                ON tch_adj.Timecard_Header_Id                  = tch.Timecard_Header_Id
+                                   AND  tch_adj.Is_Deleted                     = 0
+                        LEFT OUTER JOIN
+                            CapsPay.Eo_Eor_Employee               emp
+                                ON emp.Eor_Employee_Id                         = cl_emp.Eor_Employee_Id
+                                   AND  emp.Is_Deleted                         = 0
+                                   AND  emp.[Status]                           = 'A'
+                         LEFT OUTER JOIN
+                            CapsPay.Eo_Eor_Loan_Out_Corp               eorcorp
+                                ON eorcorp.Eor_Loan_Out_Corp_Id                         = emp.Eor_Loan_Out_Corp_Id
+                                   AND  eorcorp.Is_Deleted                         = 0
+                         LEFT OUTER JOIN
+                            CapsPay.Eo_Eor_Employee_Client eo_emp_cl
+                                ON eo_emp_cl.eor_employee_id              = emp.eor_employee_id
+								AND eo_emp_cl.client_id                   = cl_emp.client_id
+                                   AND  eo_emp_cl.Is_Deleted                     = 0
+
+                        LEFT OUTER JOIN
+                            CapsPay.Pr_Invoice                    inv
+                                ON inv.Invoice_Id                              = pb.Invoice_Id
+                                   AND  inv.Is_Deleted                         = 0
+                        LEFT OUTER JOIN
+                            CapsPay.Tc_Timecard_Type              prev_tc_type
+                                ON prev_tc_type.Timecard_Type_Id               = tch.Prev_Timecard_Type_Id
+                                   AND  prev_tc_type.Is_Deleted                = 0
+                        LEFT OUTER JOIN
+                            CapsPay.Tc_Timecard_Type              tc_type
+                                ON tc_type.Timecard_Type_Id                    = tch.Timecard_Type_Id
+                                   AND  tc_type.Is_Deleted                     = 0
+                        LEFT OUTER JOIN
+                            CapsPay.Pr_Invoice_Group              ig
+                                ON ig.Invoice_Group_Id                         = inv.Invoice_Group_Id
+                                   AND  ig.Is_Deleted                          = 0
+                        LEFT OUTER JOIN
+                            #Tc_notes                              tc_n
+                                ON tc_n.timecard_header_id                     = tch.Timecard_Header_Id
+                        LEFT OUTER JOIN
+                            #Tc_unions                            tc_u
+                                ON tc_u.Timecard_Header_Id                     = tch.Timecard_Header_Id
+                        LEFT OUTER JOIN
+                            #Tc_occ_code                          Tc_occ_code
+                                ON Tc_occ_code.Timecard_Header_Id              = tch.Timecard_Header_Id
+                        LEFT OUTER JOIN
+                            #Tc_occ_desc                          Tc_occ_desc
+                                ON Tc_occ_desc.Timecard_Header_Id              = tch.Timecard_Header_Id
+                        LEFT OUTER JOIN
+                            #tmp_scale_rate_exists
+                                ON #tmp_scale_rate_exists.Timecard_Header_Id   = tch.Timecard_Header_Id
+                        LEFT OUTER JOIN
+                            #tmp_eff_scale_rate_msg
+                                ON #tmp_eff_scale_rate_msg.Timecard_Header_Id  = tch.Timecard_Header_Id
+                        LEFT OUTER JOIN
+                            #Tc_work_loc AS Tc_work_loc
+                                ON Tc_work_loc.timecard_header_id              = tch.Timecard_Header_Id
+                    WHERE
+                            tch.Batch_Id                                  = @P_Batch_Id
+                            AND
+                                (
+                                    @P_Last_Name IS NULL
+									OR  @P_Last_Name                      = '%'
+                                    OR  cl_emp.Last_Name LIKE '%' + @P_Last_Name + '%'
+                                )
+                            AND tch.Is_Deleted                            = 0
+                            AND
+                                (
+                                    @P_Show_Notes IS NULL
+                                    OR
+                                        (
+                                            @P_Show_Notes                 = 1
+                                            AND tc_n.notes            >= 1
+                                        )
+                                )
+                            AND
+                                (
+                                    @P_Show_Errors IS NULL
+                                    OR  tch.Is_Calc_Error                 = @P_Show_Errors
+                                )
+                            AND
+                                (
+                                    @P_Show_Flagged IS NULL
+                                    OR  tch.Is_Flagged                    = @P_Show_Flagged
+                                )
+                            AND
+                                (
+                                    @P_Is_Client_User                     = 0
+                                    OR  @P_Is_Client_User IS NULL
+                                    OR  pb.Is_Internal_Use                <> @P_Is_Client_User
+                                )
+                            AND
+                                (
+                                    @P_Is_Client_User                     = 0
+                                    OR
+                                        (
+                                            @P_Is_Client_User             = 1
+                                            AND (tc_type.Timecard_Type_Id != 5)
+                                        )
+                                )
+                            AND IIF(@payroll_source = 10 AND ISNULL(tch.Is_Calc_Error, 0) = 0,
+                                1,
+                                IIF(@payroll_source != 10, 1, 0))         = 1
+								AND NOT EXISTS(SELECT 1
+								FROM #tc_list it
+								WHERE it.timecardHeaderId=tch.Timecard_Header_Id)
+
+
+
+ 
+END
+
+  SELECT  TOP 0
                 *
         INTO
                 #tmp_results
-        FROM
-                #tc_list;
+				FROM #tc_list
 
         ALTER TABLE #tmp_results
         ADD
             id INT IDENTITY;
 
 
-
-        SET @Sql
+         SET @Sql
             = N'INSERT INTO #tmp_results Select * From #tc_list Where 1=1 ' + @P_Filter_Param + N' ORDER BY '
               + ISNULL(@P_Order_By, 'timecardHeaderId') + N' OFFSET ' + CONVERT(VARCHAR, @P_Pageoffset)
               + N' ROWS FETCH NEXT ' + CONVERT(VARCHAR, @P_Pagelimit) + N' ROWS ONLY';
-        PRINT @Sql;
+      
         EXEC sp_executesql
             @Sql;
+
 
         INSERT INTO #tmp_results
                     SELECT
@@ -1023,14 +1395,18 @@ AS
                     FROM
                         #tc_list;
 
-		
-
+						UPDATE #tmp_results
+						SET firstName=ISNULL(firstName,''),
+						lastName=ISNULL(lastName,''),
+						ssn=ISNULL(ssn,'')
+	
         SELECT
             *
         FROM
             #tmp_results
         ORDER BY
             id;
+
 		END TRY
 		BEGIN CATCH
 		            DECLARE @ErrorMessage NVARCHAR(4000);
@@ -1051,4 +1427,3 @@ AS
 
 
 GO
-

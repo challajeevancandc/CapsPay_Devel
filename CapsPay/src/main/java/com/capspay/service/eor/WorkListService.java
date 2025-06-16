@@ -18,4 +18,6 @@ public interface WorkListService {
 	public List<BatchCoverSheetDto> getBatchCoverSheetDataByBatchId(Integer batchId, Integer updatedBy) throws Exception;
 	
 	public BatchCoverSheetDto updateBatchCoverSheet(BatchCoverSheetDto coverSheetDto) throws Exception;
+
+	String isPayrollCoordinator(Integer securityUserId);
 }

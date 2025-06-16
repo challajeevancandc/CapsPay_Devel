@@ -20,15 +20,17 @@ AS
     BEGIN
         DECLARE @temp INT = 0;
         DECLARE @isGarnishmentExists BIT;
+
         IF OBJECT_ID('tempdb..#tmp_emp_details') IS NOT NULL
             DROP TABLE #tmp_emp_details;
+			
         SELECT @isGarnishmentExists = 1
               WHERE  EXISTS(SELECT  1
               FROM   capspay.Eo_Eor_Employee_Garnishment empgarn 
               WHERE  empgarn.Eor_Employee_Id = @P_Eor_Employee_Id
                      AND empgarn.Is_Active = 1
                      AND empgarn.Effective_Date <= GETDATE()
-                     AND empgarn.Is_Deleted = 0) 
+                     AND empgarn.Is_Deleted = 0)
         IF @P_Eor_Employee_Id > 1
             AND ISNULL(@P_Eor_Employee_Id, 0) != 0
         /*Below query is when eor employee exists*/
@@ -93,7 +95,7 @@ AS
 								COALESCE(empag.Zip, '')
 							)) AS agentAddress,
 							 ISNULL(@isGarnishmentExists, 0)  AS isGarnishmentExists,
-                             ISNULL(eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
+							COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
             FROM    Capspay.Eo_Eor_Employee eo
                     INNER JOIN Capspay.Eo_Eor_Employee_Master eomaster ON eomaster.eor_employee_master_id = eo.eor_employee_master_id
                                                               AND eomaster.is_deleted = 0
@@ -135,7 +137,7 @@ AS
                     LEFT JOIN Capspay.Aa_Employee_Type et ON et.employee_type_id = eo.employee_type_id
                     LEFT JOIN Capspay.Eo_Eor_Loan_Out_Corp eo_corp ON eo_corp.eor_loan_out_corp_id = eo.eor_loan_out_corp_id
                                                               AND eo_corp.is_deleted = 0
-                    LEFT JOIN CapsPay.Cl_Client_Type cct ON cct.client_type_id = cl.client_ type_id
+                    LEFT JOIN CapsPay.Cl_Client_Type cct ON cct.client_type_id = cl.client_type_id
                                                             AND cct.is_deleted = 0
                        LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = epe.Agent_Id
 		   AND ag.Is_Deleted=0 AND ag.Is_Active=1 
@@ -221,7 +223,7 @@ AS
 								' ',
 								COALESCE(empag.Zip, '')
 							)) AS agentAddress,
-                            ISNULL(eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
+							 COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
                 INTO    #tmp_emp_details
                 FROM    Capspay.Em_Employee em
                         INNER JOIN Capspay.Em_Project_Employee epe ON epe.employee_id = em.employee_id
@@ -330,7 +332,7 @@ AS
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-                            ISNULL(eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
+					COALESCE(eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
                 FROM    Capspay.Eo_Eor_Employee_Master Eomaster
                         INNER JOIN Capspay.Eo_Eor_Employee Eo ON Eo.eor_employee_master_id = Eomaster.eor_employee_master_id
                                                               AND Eo.is_deleted = 0
@@ -428,7 +430,7 @@ AS
 								' ',
 								COALESCE(empag.Zip, '')
 							)) AS agentAddress,
-                            eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID
+					 COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
             FROM    Capspay.Em_Employee em
                     LEFT JOIN Capspay.Em_Project_Employee epe ON epe.employee_id = em.employee_id
                     INNER JOIN Capspay.Cl_Client cl ON cl.client_id = em.client_id
@@ -479,7 +481,7 @@ AS
                      ON eo_emp_cl.eor_employee_id              = eo.eor_employee_id
 					   AND eo_emp_cl.client_id                   = @P_Client_Id
                        AND  eo_emp_cl.Is_Deleted                     = 0
-            WHERE   em.is_deleted = 0
+			WHERE   em.is_deleted = 0
                     AND cl.is_deleted = 0
                     AND cl.eor_id = @P_Eor_Id
                     AND cl.client_id = @P_Client_Id

@@ -50,6 +50,7 @@ public interface HourTimecardMapper {
     @Mapping(constant = "0", target = "deleted")
     @Mapping(source = "errors", target = "grossErrors")
     @Mapping(source = "warnings", target = "grossWarnings")
+    @Mapping(source = "notes", target = "notes")
     HourTimecardGrossDto maptoHourTimecardGrossDto(ImportTimecardDetailsDto importTimecardDetailsDto);
 
     @Mapping(target = "updateCount", ignore = true)

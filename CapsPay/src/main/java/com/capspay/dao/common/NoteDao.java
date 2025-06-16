@@ -10,4 +10,6 @@ public interface NoteDao {
 	List<NoteDto> getNoteList(String parentTable, Integer parentKey);
 	
 	Note saveOrUpdateNote(Note Note);
+
+	List<NoteDto> getHourcardNoteList (Integer parentKey);
 }

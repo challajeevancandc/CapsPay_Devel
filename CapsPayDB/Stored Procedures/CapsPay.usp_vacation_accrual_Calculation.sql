@@ -75,28 +75,33 @@ AS
                 vacacc.Client_Id,
                 vacemp.Eor_Employee_Id,
                 CASE
-				     WHEN vacacc.Band5_Duration > 0
-                         AND vacacc.Band5_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+				     WHEN (vacacc.Band5_Duration = 0
+                         OR( vacacc.Band5_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())))
                          AND vacacc.Band4_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+						 and ISNULL(vacacc.Band5_Accrual_Rate,0)>0
                         THEN
                         5
-                    WHEN vacacc.Band4_Duration > 0
-                         AND vacacc.Band4_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+                    WHEN (vacacc.Band4_Duration = 0
+                         OR ( vacacc.Band4_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())))
                          AND vacacc.Band3_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+						 and ISNULL(vacacc.Band4_Accrual_Rate,0)>0
                         THEN
                         4
-                    WHEN vacacc.Band3_Duration > 0
-                         AND vacacc.Band3_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+                    WHEN (vacacc.Band3_Duration = 0
+                         OR ( vacacc.Band3_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())))
                          AND vacacc.Band2_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+						 and ISNULL(vacacc.Band3_Accrual_Rate,0)>0
                         THEN
                         3
-                    WHEN vacacc.Band2_Duration > 0
-                         AND vacacc.Band2_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+                    WHEN (vacacc.Band2_Duration = 0
+                         OR ( vacacc.Band2_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())))
                          AND vacacc.Band1_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+						 and ISNULL(vacacc.Band2_Accrual_Rate,0)>0
                         THEN
                         2
-                    WHEN vacacc.Band1_Duration > 0
-                         AND vacacc.Band1_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+                    WHEN (vacacc.Band1_Duration = 0
+                         OR ( vacacc.Band1_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())))
+						 and ISNULL(vacacc.Band1_Accrual_Rate,0)>0
                         THEN
                         1
                     ELSE
@@ -189,7 +194,8 @@ AS
                     ON vs.Client_Id            = wh.Client_Id
                        AND  vs.Eor_Employee_Id = wh.Eor_Employee_Id;
 
-        UPDATE
+        
+		UPDATE
                 vacemp
         SET
                 vacemp.Last_Paysheet_Id = cal.Pay_Sheet_Id,
@@ -223,6 +229,6 @@ AS
                     ON cal.Client_Id            = vacemp.Client_Id
                        AND  cal.Eor_Employee_Id = vacemp.Eor_Employee_Id
 					   WHERE vacemp.Is_Exclude_From_Calculation=0;
-
     END;
 	GO
+

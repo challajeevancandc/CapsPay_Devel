@@ -420,6 +420,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				} else if (btn === 'no') {
 					me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
 					me.lookupReference('eorEmployeeDataForm').loadRecord(me.eorEmployeeDataDetail);
+					me.lookupReference('tfClientEmployeeAlternateID').setValue('').disable();
 				} else {
 						me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
 					}
@@ -689,6 +690,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			if(searchType == 'clientEmployeeAlternateID' && (Helper.getClientId() == null || Helper.getClientId() == '' || Helper.getClientId() == undefined || Helper.getClientId() == 0)) {
 				Helper.showMessage('Info', "Please select a client on the header to search by Alternate ID.", null, Ext.MessageBox.INFO);
 				return false;
+			}
+			if(searchType == 'clientEmployeeAlternateID') {
+				var clientEmployeeAlternateID = txtEmployee.getValue();
+				if(clientEmployeeAlternateID == null || clientEmployeeAlternateID.trim() == '') {
+					Helper.showMessage('Info', "A valid Alternate ID is required.", null, Ext.MessageBox.INFO);
+					return false;
+				}
 			}
 			if (searchType == "SSN") {
 				var ssnField = me.lookupReference('txtSSN');

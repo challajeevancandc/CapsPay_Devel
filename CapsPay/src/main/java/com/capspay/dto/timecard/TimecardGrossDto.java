@@ -104,6 +104,8 @@ public class TimecardGrossDto implements Serializable {
 	private Integer isExemptIndicator;
 
 	private Integer isRegularPay;
+
+	private String notes;
 	
 	public Integer getIsCfwtExempt() {
 		return isCfwtExempt;
@@ -824,5 +826,13 @@ public class TimecardGrossDto implements Serializable {
 
 	public void setIsExemptIndicator(Integer isExemptIndicator) {
 		this.isExemptIndicator = isExemptIndicator;
+	}
+
+	public String getNotes() {
+		return notes;
+	}
+
+	public void setNotes(String notes) {
+		this.notes = notes;
 	}
 }

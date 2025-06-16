@@ -116,12 +116,14 @@ public class TimecardHeaderDto implements Serializable {
 
 	private Integer isBatchDefault = 0;
 
+
 	private Integer clientEmployeeAlternateID;
 
 	private String importFileReference;
 	private String timeCardTrackingId;
 	private List<ImportTimecardMessageDto> importTimecardMessageList;
 	private List<NoteDto> notesData;
+	private String externalReferenceId;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -882,6 +884,7 @@ public class TimecardHeaderDto implements Serializable {
 		this.isBatchDefault = isBatchDefault;
 	}
 
+
 	public Integer getClientEmployeeAlternateID() {
 		return clientEmployeeAlternateID;
 	}
@@ -920,5 +923,13 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setNotesData(List<NoteDto> notesData) {
 		this.notesData = notesData;
+	}
+
+	public String getExternalReferenceId() {
+		return externalReferenceId;
+	}
+
+	public void setExternalReferenceId(String externalReferenceId) {
+		this.externalReferenceId = externalReferenceId;
 	}
 }

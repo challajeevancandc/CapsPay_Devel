@@ -25,6 +25,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			}
 		});
 		me.getCoordinatorList();
+		me.isPayrollCoordinator(Helper.getLoginData().securityUserId)
 	//	me.getBatchesLastUpdatedByList();
 		me.enableOrDisableGridColumns();
 		me.getClientParentList(eorCmb.getValue());
@@ -318,7 +319,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			} else {
 				me.lookupReference('dspSearchMessage').setValue();
 			}
-		
+		     if(!Ext.isEmpty(me.lookupReference('coordinator').getValue())) {
+				currentForm.securityUserId = (currentForm.securityUserId==null || isNaN(currentForm.securityUserId) || currentForm.securityUserId == '')?Helper.getLoginData().securityUserId:currentForm.securityUserId;
+			 }
 			var workListStore = me.getStore('workListDetails');
 			workListStore.getProxy().setExtraParams({
 				'eorId' : Helper.getEorId(),
@@ -765,6 +768,37 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 					batchCoverSheetViewController.lookupReference('batchCoverSheetSaveBtn').enable();
 					batchCoverSheetViewController.lookupReference('batchCoverSheetRefreshBtn').enable();
 					batchCoverSheetViewController.lookupReference('batchCoverSheetGenerateReportBtn').enable();
+				}
+			}
+		});
+	},
+
+	isPayrollCoordinator: function (securityUserId) {
+		var me = this;
+		var paramsObject = {
+			securityUserId: securityUserId
+		};
+		Ext.Ajax.request({
+			url: 'workListController/isPayrollCoordinator',
+			timeout: 320000,
+			method: 'GET',
+			params: paramsObject,
+			success: function (response) {
+				try {
+					if (response.responseText != undefined && response.responseText != '') {
+						me.lookupReference('coordinator').setValue(response.responseText);
+						me.fetchWorkListDetails();
+					}
+				} catch (ex) {
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure: function (response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
 				}
 			}
 		});

@@ -1132,7 +1132,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 						<bottomPen lineWidth="0.25" lineColor="#999900"/>
 						<rightPen lineWidth="0.25" lineColor="#999900"/>
 					</box>
-					<textElement textAlignment="Center" verticalAlignment="Middle">
+					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="6"/>
 					</textElement>
 					<text><![CDATA[CPJN]]></text>

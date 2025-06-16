@@ -75,4 +75,16 @@
 		WHERE  Batch_Id = #{batchId}
 		       AND Is_Deleted = 0;
     </update>
+
+	<select id="isPayrollCoordinator" parameterType="java.lang.Integer" resultType="java.lang.String">
+		SELECT   DISTINCT CONCAT(sec_user.last_name, ' ', sec_user.first_name) AS clientCoordinatorName
+		FROM       CapsPay.Sys_Security_Department dep WITH(NOLOCK)
+		INNER JOIN CapsPay.Sys_Security_User sec_user WITH(NOLOCK) ON sec_user.security_user_id = dep.security_user_id
+			AND sec_user.is_deleted = 0
+			AND sec_user.Is_Active = 1
+			INNER JOIN CapsPay.Sys_Security_Titles st WITH(NOLOCK) ON st.title_id = dep.title_id
+		WHERE      dep.is_deleted = 0
+		  and st.title_name='Coordinator'
+		  and sec_user.security_user_id=#{securityUserId}
+	</select>
 </mapper>
