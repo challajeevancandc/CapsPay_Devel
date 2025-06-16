@@ -801,20 +801,25 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Override
 	public void changeLocation(String timecardHeaderIds, Integer targetLocationId, Integer targetProjectLocationId, String targetWorkState, Integer updateUser) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		logger.info("TimecardServiceImpl -> changeLocation");
 		timecardDao.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, targetWorkState, updateUser);
 		Long firstTimecardHeaderId = null;
-		if(StringUtils.isNotEmpty(timecardHeaderIds)){
-            for (String timecardHeaderId : timecardHeaderIds.split(",")) {
-				long headerId = Long.parseLong(timecardHeaderId);
-				timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(headerId), ActionType.UPDATE);
-				if(LongUtils.isNullOrZero(firstTimecardHeaderId) && LongUtils.isPositive(headerId)) {
-					firstTimecardHeaderId = headerId;
+		try {
+			if (StringUtils.isNotEmpty(timecardHeaderIds)) {
+				for (String timecardHeaderId : timecardHeaderIds.split(",")) {
+					long headerId = Long.parseLong(timecardHeaderId.replace("'", "").trim());
+					timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(headerId), ActionType.UPDATE);
+					if (LongUtils.isNullOrZero(firstTimecardHeaderId) && LongUtils.isPositive(headerId)) {
+						firstTimecardHeaderId = headerId;
+					}
 				}
+				TimecardHeader timecardHeaderById = timecardDao.getTimecardHeaderById(firstTimecardHeaderId);
+				BatchEventDto batchEventDto = new BatchEventDto(timecardHeaderById.getBatchId());
+				batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 			}
-			TimecardHeader timecardHeaderById = timecardDao.getTimecardHeaderById(firstTimecardHeaderId);
-			BatchEventDto batchEventDto = new BatchEventDto(timecardHeaderById.getBatchId());
-			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "Exception", "Exception in Class : " + ExceptionUtils.getStackTrace(e), updateUser + "");
 		}
 	}
 
