@@ -298,6 +298,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 totalGross = totalGross.add(CommonUtil.nullCheck(payAmmount).setScale(2, 0));
             }
             hourTimecardDto.setTotalGross(CommonUtil.nullCheck(totalGross));
+            hourTimecardDto.setEstimatedGross(hourTimecardDto.getEstimatedGross() != null ? hourTimecardDto.getEstimatedGross().setScale(2,0) : BigDecimal.ZERO.setScale(2));
 
             // get sick time hours
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
