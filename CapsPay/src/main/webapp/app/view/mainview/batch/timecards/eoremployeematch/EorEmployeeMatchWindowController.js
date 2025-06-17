@@ -24,9 +24,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		var lastNameField = controller.lookupReference('tfLastName');
 		var ssnField = controller.lookupReference('tfSsn');
 		var batchIdField = controller.lookupReference('tfBatchId');
+		clientIdField = controller.lookupReference('tfClientId');
 		if (controller.lookupReference('tfAlternateEmployeeId') != undefined && controller.lookupReference('tfAlternateEmployeeId') != 0) {
 			alternateIdField = controller.lookupReference('tfAlternateEmployeeId');
-			clientIdField = controller.lookupReference('tfClientId');
 		}
 		var unmatchedEmployeeList = controller.lookupReference('unmatchedEmployeeList');
 		var possibleEorEmployeeMatchGrid = controller.lookupReference('possibleEorEmployeeMatchGrid');
@@ -123,9 +123,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			isChecked = me.isValidValue('tfAlternateEmployeeId', "Alternate ID", btn);
 			if (isChecked) {
 				alternateId = me.lookupReference('tfAlternateEmployeeId').getValue();
-				clientId = me.lookupReference('tfClientId').getValue();
 			}
 		}
+		clientId = me.lookupReference('tfClientId').getValue();
 		if (!isChecked) {
 			me.lookupReference('refreshBtn').enable();
 			Helper.showMessage("Information", "At least one parameter must be selected and its value cannot be blank.", me, Ext.MessageBox.INFO);
