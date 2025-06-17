@@ -274,6 +274,7 @@ public class TimecardGross implements Serializable {
 	
 	@Column(name = "Location_Id")
 	private Integer locationId;
+
 	@Column(name = "G_Pension_Gross")
 	private BigDecimal pensionGross;
 	
@@ -283,6 +284,8 @@ public class TimecardGross implements Serializable {
 	@Column(name = "Is_Cfwt_Exempt")
     private Integer isCfwtExempt;
 
+	@Column(name = "Created_On")
+	private Date createdOn;
 
 	public Integer getIsCfwtExempt() {
 		return isCfwtExempt;
@@ -986,5 +989,13 @@ public class TimecardGross implements Serializable {
 
 	public void setPensionUnits(BigDecimal pensionUnits) {
 		this.pensionUnits = pensionUnits;
+	}
+
+	public Date getCreatedOn() {
+		return createdOn;
+	}
+
+	public void setCreatedOn(Date createdOn) {
+		this.createdOn = createdOn;
 	}
 }
