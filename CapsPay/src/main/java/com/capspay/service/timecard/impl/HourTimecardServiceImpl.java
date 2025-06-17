@@ -2408,7 +2408,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			newcontractList.addAll(existingcontractIdList);
 			newcontractList = newcontractList.stream().distinct().collect(Collectors.toList());
 			if (newcontractList != null && newcontractList.size() > 1) {
-				saveTimeCardMessage("There is more than one contract within this hourcard. Please key only one contract per hourcard.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList);
+				saveTimeCardMessage("There is more than one contract within this hourcard. Please key only one contract per hourcard.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "W", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList);
 			}
 
 			if (hourTimecardDto.getLastName() == null || hourTimecardDto.getLastName().isEmpty()) {
