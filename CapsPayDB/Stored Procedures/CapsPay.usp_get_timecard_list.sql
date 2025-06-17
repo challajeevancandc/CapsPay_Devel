@@ -302,13 +302,12 @@ AS
         --;WITH Tc_notes
         --    (timecard_header_id, nt_count)
         --AS (  
-		DROP TABLE IF EXISTS #Tc_notes_detail
 		DROP TABLE IF EXISTS #Tc_notes
 		SELECT
                         Parent_Key AS Timecard_Header_Id,
                         COUNT(*)   AS notes
 
-               INTO #Tc_notes_detail
+               INTO #Tc_notes
 			   
 			   FROM
                         CapsPay.Su_Text            txt
@@ -346,13 +345,6 @@ AS
                         AND txt.Comment <> ''
                GROUP BY
                         tch.Timecard_Header_Id
-
-		DROP TABLE IF EXISTS #Tc_notes
-		SELECT 			Timecard_Header_Id, 
-					   COUNT(*) AS notes 
-					   INTO #Tc_notes 
-				FROM #Tc_notes_detail 
-				GROUP BY Timecard_Header_Id
 						
         --      Tc_work_loc
         --    (timecard_header_id, work_loc)
