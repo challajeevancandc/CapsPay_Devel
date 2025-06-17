@@ -43,6 +43,9 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -1656,17 +1659,24 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId, Integer alternateEmployeeId, int clientId) {
 		logger.info("EorEmployeeServiceImpl -> getPossibleEorEmployeeMatchList");
 		try {
+			List<EorEmployeeDto> eorEmployeeDtoList = new ArrayList<EorEmployeeDto>();
 			firstName = firstName != null ? firstName + "%" : "%";
 			lastName = lastName != null ? lastName + "%" : "%";
 			sscn = sscn != null ? sscn + "%" : "%";
 			String alternateClientEmployeeId = alternateEmployeeId != null ? alternateEmployeeId + "%" : "%";
-			return eorEmployeeDao.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateClientEmployeeId, clientId);
+
+			eorEmployeeDtoList = eorEmployeeDao.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateClientEmployeeId, clientId);
+			List<EorEmployeeDto> employeeDistinctList = eorEmployeeDtoList.stream()
+					.filter(distinctByKey(EorEmployeeDto::getSsn))
+					.collect(Collectors.toList());
+			return employeeDistinctList;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
-	
+
+
 	@Override
 	public List<EorEmployeeHeadTaxOptOutDto> getEorEmployeeHeadTaxOptOutList(Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeHeadTaxOptOutList");
@@ -3879,4 +3889,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		List<Map<String, Object>> result = eorEmployeeDao.getEmployeeDeductionByEorEmployeeId(eorEmployeeId);
 		return result;
 	}
+
+	public static <T> Predicate<T> distinctByKey(Function<? super T, ?> keyExtractor) {
+		Set<Object> seen = ConcurrentHashMap.newKeySet();
+		return t -> seen.add(keyExtractor.apply(t));
+	}
+
 }
