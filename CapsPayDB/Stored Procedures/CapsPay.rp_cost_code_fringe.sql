@@ -770,39 +770,32 @@ AS
 
       -- CALL rp_stt_earnings(peor, pInvoiceGroup_from, pInvoiceGroup_to, NULL, NULL, pInvoice_from, pInvoice_to, pBatch_from , pBatch_to, NULL, NULL, pOffice, pOffice, NULL, NULL, pClient_from, pClient_to, NULL, NULL, pProject_from, pProject_to, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)
       -- ;
-      EXECUTE Capspay.rp_stt_earnings_v2
-        @P_Eor,
-        @P_Invoice_Group_Id_From,
-        @P_Invoice_Group_Id_To,
-        NULL,--@P_Invoice_Id_From
-        NULL,--@P_Invoice_Id_To
-        @P_Invoice_Id_From,
-        @P_Invoice_Id_To,
-        @P_Batch_Id_From,
-        @P_Batch_Id_To,
-        @P_Office_Id,
-        @P_Office_Id,
-        NULL,--@P_Process_Center_Name_From
-        NULL,--@P_Process_Center_Name_To
-        @P_Client_Id,
-        @P_Project_Id,
-        NULL,--@P_Union_Local_Id_From
-        NULL,--@P_Union_Local_Id_To
-        NULL,--@P_Union_Id_From
-        NULL,--@P_Union_Id_To
-        NULL,--@P_Contract_Id_From
-        NULL,--@P_Contract_Id_To
-        NULL,--@P_Contract_Name_From
-        NULL,--@P_Contract_Name_To
-        @P_Invoice_Date_From,
-        @P_Invoice_Date_To,
-        NULL,--@P_Check_Date_From
-        NULL,--@P_Check_Date_To
-        @P_Work_Start_Date_From,
-        @P_Work_Start_Date_To,
-        @P_Work_State,
-        @P_Res_State,
-		@P_Is_Gtn_Process
+      EXECUTE Capspay.rp_stt_earnings_v2_newv
+		@P_Eor,
+		@P_Invoice_Group_Id_From,
+		@P_Invoice_Group_Id_To,
+		NULL,--@P_Invoice_Id_From
+		NULL,--@P_Invoice_Id_To
+		@P_Invoice_Id_From,
+		@P_Invoice_Id_To,
+		@P_Batch_Id_From,
+		@P_Batch_Id_To,
+		@P_Office_Id,
+		@P_Office_Id,
+		@P_Client_Id,
+		@P_Project_Id,
+		NULL,--@P_Union_Local_Id_From
+		NULL,--@P_Union_Local_Id_To
+		NULL,--@P_Contract_Id_From
+		NULL,--@P_Contract_Id_To
+		@P_Invoice_Date_From,
+		@P_Invoice_Date_To,
+		NULL,--@P_Check_Date_From
+		NULL,--@P_Check_Date_To
+		@P_Work_Start_Date_From,
+		@P_Work_Start_Date_To,
+		@P_Work_State,
+		@P_Res_State
 
       EXECUTE Capspay.rp_stt_billings_v2
         @P_Eor,

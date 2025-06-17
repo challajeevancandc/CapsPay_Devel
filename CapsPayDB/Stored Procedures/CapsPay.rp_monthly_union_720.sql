@@ -802,39 +802,32 @@ AS
         )
 
 
-      EXECUTE CapsPay.rp_stt_earnings_v2
-        @peor,
-        @pInvoiceGroup_from,
-        @pInvoiceGroup_to,
-        NULL,
-        NULL,
-        @pInvoice_from,
-        @pInvoice_to,
-        @pBatch_from,
-        @pBatch_to,
-        @pOffice,
-        @pOffice,
-        NULL,
-        NULL,
-        @pClient_from,
-        @pProject_from,
-        @pUnion_from,
-        @pUnion_to,
-        NULL,
-        NULL,
-        @pContract_from,
-        @pContract_to,
-        NULL,
-        NULL,
-        @pInvoiceDate_from,
-        @pInvoiceDate_to,
-        @pCheckDate_from,
-        @pCheckDate_to,
-        @pWorkDate_from,
-        @pWorkDate_to,
-        @pWorkState_from,
-        @pWorkState_to,
-		0
+      EXECUTE CapsPay.rp_stt_earnings_v2_newv
+		@peor,
+		@pInvoiceGroup_from,
+		@pInvoiceGroup_to,
+		NULL,
+		NULL,
+		@pInvoice_from,
+		@pInvoice_to,
+		@pBatch_from,
+		@pBatch_to,
+		@pOffice,
+		@pOffice,
+		@pClient_from,
+		@pProject_from,
+		@pUnion_from,
+		@pUnion_to,
+		@pContract_from,
+		@pContract_to,
+		@pInvoiceDate_from,
+		@pInvoiceDate_to,
+		@pCheckDate_from,
+		@pCheckDate_to,
+		@pWorkDate_from,
+		@pWorkDate_to,
+		@pWorkState_from,
+		@pWorkState_to
 
 
       INSERT INTO #tEarnings
@@ -984,38 +977,32 @@ AS
       TRUNCATE TABLE #stt_earnings;
 
       -- To Pickup all GROSS
-      EXECUTE [CapsPay].rp_stt_earnings_v2
-        @peor,
-        @pInvoiceGroup_from,
-        @pInvoiceGroup_to,
-        NULL,
-        NULL,
-        @pInvoice_from,
-        @pInvoice_to,
-        @pBatch_from,
-        @pBatch_to,
-        @pOffice,
-        @pOffice,
-        NULL,
-        NULL,
-        @pClient_from,
-        @pProject_from,
-        NULL,-- union local
-        NULL,
-        NULL,-- union id
-        NULL,
-        NULL,-- contract id
-        NULL,
-        NULL,-- contract name
-        NULL,
-        @pInvoiceDate_from,-- invoice_date
-        @pInvoiceDate_to,
-        @pCheckDate_from,-- check date
-        @pCheckDate_to,
-        @pWorkDate_from,-- work start date
-        @pWorkDate_to,
-        @pWorkState_from,-- work state
-        @pWorkState_to
+      EXECUTE [CapsPay].rp_stt_earnings_v2_newv
+		@peor,
+		@pInvoiceGroup_from,
+		@pInvoiceGroup_to,
+		NULL,
+		NULL,
+		@pInvoice_from,
+		@pInvoice_to,
+		@pBatch_from,
+		@pBatch_to,
+		@pOffice,
+		@pOffice,
+		@pClient_from,
+		@pProject_from,
+		NULL,-- union local
+		NULL,
+		NULL,-- contract id
+		NULL,
+		@pInvoiceDate_from,-- invoice_date
+		@pInvoiceDate_to,
+		@pCheckDate_from,-- check date
+		@pCheckDate_to,
+		@pWorkDate_from,-- work start date
+		@pWorkDate_to,
+		@pWorkState_from,-- work state
+		@pWorkState_to
 
 
       INSERT INTO #tEarningsAllGross
