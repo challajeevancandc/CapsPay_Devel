@@ -3967,9 +3967,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	// },
 	setMessageListValues: function (msg){
 		var me = this;
-		var msgList = [];
-		var errorObj ={"type": "E","message": msg,"isResolved":false,"selected":1,"disabled":false,"sourceId":null,"importErrorId":null,"isImportError":1, "severity": "E"};
-		msgList.push(errorObj);
+		var isWarning = msg === "There is more than one contract within this hourcard. Please key only one contract per hourcard.";
+		var severity = isWarning ? "W" : "E";
+		var msgList = [{
+			type: severity,
+			message: msg,
+			isResolved: false,
+			selected: 1,
+			disabled: false,
+			sourceId: null,
+			importErrorId: null,
+			isImportError: 1,
+			severity: severity
+		}];
 		var messageGrid = me.lookupReference('messagesListGrid').getStore();
 		if (messageGrid) {
 			messageGrid.loadData(msgList);
