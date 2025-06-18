@@ -321,7 +321,7 @@ BEGIN
                 ON sched_occ.Schedule_Occupation_Id = occ.Schedule_Occupation_Id
                    AND sched_occ.Is_Deleted = 0
             INNER JOIN CapsPay.Cl_Project_Location proj_loc
-                ON proj_loc.Project_Location_Id = tch.Project_Location_Id
+                ON proj_loc.Project_Location_Id = tcg.Project_Location_Id
                    AND proj_loc.Is_Deleted = 0
             INNER JOIN CapsPay.Su_Location loc
                 ON loc.Location_Id = COALESCE(tcg.Location_Id, tch.Location_Id)
@@ -360,7 +360,7 @@ BEGIN
                 ON sched_occ.Schedule_Occupation_Id = occ.Schedule_Occupation_Id
                    AND sched_occ.Is_Deleted = 0
             INNER JOIN CapsPay.Cl_Project_Location proj_loc
-                ON proj_loc.Project_Location_Id = tch.Project_Location_Id
+                ON proj_loc.Project_Location_Id = tcg.Project_Location_Id
                    AND proj_loc.Is_Deleted = 0
             INNER JOIN CapsPay.Su_Location loc
                 ON loc.Location_Id = COALESCE(tcg.Location_Id, tch.Location_Id)
@@ -566,8 +566,8 @@ BEGIN
         t1.Union_Id = tcg.Union_Id
     FROM #beatx t1
         JOIN #tmp_gross_lines tcg
-            ON tcg.Timecard_Header_Id = t1.timecard_header_id;
-
+           ON tcg.Timecard_Header_Id = t1.timecard_header_id
+		    AND tcg.work_state=t1.work_state
     SELECT Proj_Name AS Proj_Name,
            #beakeys.batch_id AS batches,
            emp_keys.Eor_Last_Name,
