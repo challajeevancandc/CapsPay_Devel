@@ -2733,12 +2733,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('dspTimecards').setValue(timecardDetail.timecardCount);
 					}
 					var totalGross = "";
-					me.isPensionAdjustment = timecardDetail.isPensionAdjustment; 
-					me.lookupReference('batchTotalGross').setValue(0);
-					me.lookupReference('batchTotalEstimatedGross').setValue(0);
+					me.isPensionAdjustment = timecardDetail.isPensionAdjustment;
+					if(me.lookupReference('batchTotalGross')!=undefined && me.lookupReference('batchTotalGross')!=null && me.lookupReference('batchTotalEstimatedGross')!=undefined && me.lookupReference('batchTotalEstimatedGross')!=null) {
+						me.lookupReference('batchTotalGross').setValue(0);
+						me.lookupReference('batchTotalEstimatedGross').setValue(0);
+					}
 					if (timecardDetail.batchTotalGross != null && timecardDetail.batchTotalEstimatedGross != null) {
-						me.lookupReference('batchTotalGross').setValue(parseFloat(timecardDetail.batchTotalGross));
-						me.lookupReference('batchTotalEstimatedGross').setValue(parseFloat(timecardDetail.batchTotalEstimatedGross));
+						if(me.lookupReference('batchTotalGross')!=undefined && me.lookupReference('batchTotalGross')!=null && me.lookupReference('batchTotalEstimatedGross')!=undefined && me.lookupReference('batchTotalEstimatedGross')!=null) {
+							me.lookupReference('batchTotalGross').setValue(parseFloat(timecardDetail.batchTotalGross));
+							me.lookupReference('batchTotalEstimatedGross').setValue(parseFloat(timecardDetail.batchTotalEstimatedGross));
+						}
 						if (parseFloat(timecardDetail.batchTotalGross) == parseFloat(timecardDetail.batchTotalEstimatedGross)) {
 							totalGross = Ext.util.Format.number(timecardDetail.batchTotalGross, '0,000.00') + "     " + "=";
 						} else {
