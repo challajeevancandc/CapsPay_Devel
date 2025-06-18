@@ -85,6 +85,7 @@ import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.common.Country;
 import com.capspay.model.eor.EorEmployeeClientRehire;
+import com.capspay.model.eor.EorEmployeeCorporation;
 import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
@@ -1078,7 +1079,6 @@ public class ExternalController extends ErrorHandlingController {
                     EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
                     eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEmployeeTypeId());
                     if (eorEmpMappingDto != null) {
-
                         if ((CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeMasterId()) != 0 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeMasterId()) != 0)
                                 && (!(CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeMasterId()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeMasterId()))))) {
                             throw new Exception(ApplicationConstants.EOR_MASTERID_NOTMATCHING);
@@ -1105,25 +1105,36 @@ public class ExternalController extends ErrorHandlingController {
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getDeleted()));
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive() == null ? 1 : eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive());
                             verifyAndUpdateCorpStateDetails(eorEmployeeDataDto);
-
+                            if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getUpdateCount()) == 0) {
+                                EorEmployeeCorporation eorEmployeeCorporation = commonDao.getEntityById(EorEmployeeCorporation.class, eorEmpMappingDto.getEorEmployeeCorporationId());
+                                if (eorEmployeeCorporation != null) {
+                                    //eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationId(eorEmployeeCorporation.getEorEmployeeCorporationId());
+                                    eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(eorEmployeeCorporation.getUpdateCount());
+                                }
+                            }
                         }
                         if(!"".equals(eorEmpMappingDto.getSource())){
                             eorEmployeeDataDto.setSource(eorEmpMappingDto.getSource());
                         }
-                        /*addressId mapping*/
+                        // Checking Id's are not null or 0
                         if (CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeId()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()))) {
+                            // Permanent Address Id
                             if (CommonUtil.nullCheck(eorEmployeeDataDto.getpEorEmployeeAddressId()) == 0) {
                                 eorEmployeeDataDto.setpEorEmployeeAddressId(eorEmpMappingDto.getpEorEmployeeAddressId());
                             }
+                            // Mailing Address Id
                             if (CommonUtil.nullCheck(eorEmployeeDataDto.getMailingEorEmployeeAddressId()) == 0) {
                                 eorEmployeeDataDto.setMailingEorEmployeeAddressId(eorEmpMappingDto.getMailingEorEmployeeAddressId());
                             }
-
-                            //for fedid
+                            //W4 Federal Id
                             if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId()) == 0) {
                                 eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId((eorEmpMappingDto.getEorEmployeeW4FederalId()));
                             }
-                            //for emegency contact
+                            // Corporation Id
+                            if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationId()) == 0) {
+                                eorEmployeeDataDto.setEorEmployeeCorporationId(eorEmpMappingDto.getEorEmployeeCorporationId());
+                            }
+                            //Emergency Contact Id
                             if (eorEmployeeDataDto.getEorEmployeeEmergencyContactDto() != null) {
                                 if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getEorEmployeeEmergencyContactId()) == 0) {
                                     eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().setEorEmployeeEmergencyContactId(eorEmpMappingDto.getEorEmployeeEmergencyContactId());
