@@ -633,18 +633,26 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			hidden : false,
 			dataIndex : 'numberOfTimecards'
 		}, {
-			text : 'Notes',
-			width : 175,
-			hidden : false,
-			dataIndex : 'notes',
-			reference : 'notesColumn',
-			editor : {
-				xtype : 'textareafield',
-				name : 'notes',
-				height : 20,
-				maxLength : 200
+			text: 'Notes',
+			width: 175,
+			hidden: false,
+			dataIndex: 'notes',
+			reference: 'notesColumn',
+			editor: {
+				xtype: 'textareafield',
+				name: 'notes',
+				height: 20,
+				maxLength: 25,
+				enforceMaxLength: true, // Strongly enforce it
+				listeners: {
+					change: function (field, newValue) {
+						if (newValue.length > 25) {
+							field.setValue(newValue.substring(0, 25));
+						}
+					}
+				}
 			}
-		}, {
+		},{
 			text : 'Check Print Date',
 			width : 110,
 			hidden : false,
