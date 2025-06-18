@@ -244,6 +244,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					filterParams.append(" AND jobTitle LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("timecardHeaderId".equals(filter.getProperty())) {
 					filterParams.append(" AND timecardHeaderId LIKE '%" ).append(filter.getValue()).append("%'");
+				}else if ("clientEmployeeAlternateID".equals(filter.getProperty())) {
+					filterParams.append(" AND clientEmployeeAlternateID LIKE '%" ).append(filter.getValue()).append("%'");
 				}
 			}
 		} else {
