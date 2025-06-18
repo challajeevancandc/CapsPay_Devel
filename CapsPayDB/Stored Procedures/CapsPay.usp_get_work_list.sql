@@ -24,6 +24,9 @@ AS
     BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+		BEGIN TRY
+
         DECLARE @office VARCHAR(30);
 		DECLARE @clientIds VARCHAR(500);
 		
@@ -644,9 +647,22 @@ FROM (
 		FROM   worklistresults
 )
 AS finalresults
-ORDER BY 
+ORDER BY
+CASE WHEN detailType='03-Totals' THEN 99
+	 WHEN detailType='02-History' THEN 98 ELSE 0 END,
 dueDate asc,	
 batchArrivalDate ASC,
 CASE WHEN batchStatus='Open' THEN 1 ELSE 99 END,
 batchStatus asc
+
+ END TRY
+        BEGIN CATCH
+            SELECT
+                ERROR_NUMBER()    AS Errornumber,
+                ERROR_SEVERITY()  AS Errorseverity,
+                ERROR_STATE()     AS Errorstate,
+                ERROR_PROCEDURE() AS Errorprocedure,
+                ERROR_LINE()      AS Errorline,
+                ERROR_MESSAGE()   AS Errormessage;
+        END CATCH;
 END;
