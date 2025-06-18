@@ -87,8 +87,8 @@
 				  AS(
 				SELECT empcl.Client_Id,empcl.Eor_Employee_Id,empcl.Client_Employee_Alternate_Id
 				FROM CapsPay.Eo_Eor_Employee_Client empcl
-				WHERE empcl.Client_Id= #{clientId}
-				  AND Client_Employee_Alternate_Id like #{alternateEmployeeId}
+				WHERE empcl.Client_Id = #{clientId}
+				  AND Client_Employee_Alternate_Id like #{alternateEmployeeId}  AND Is_Deleted = 0
 			)
 
 		 SELECT DISTINCT t1.eor_id AS eorId,
