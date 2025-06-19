@@ -34,6 +34,8 @@ AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 BEGIN
+    
+	BEGIN TRY
       DECLARE @V_User_Name VARCHAR(250)
       DECLARE @V_Eor VARCHAR(45)
       DECLARE @V_Pay_Sheets INT
@@ -488,11 +490,11 @@ BEGIN
 					JOIN       CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = #tmp.timecard_header_id
 																  AND tcd.timecard_day_id = tcg.timecard_day_id
 																  AND tcd.is_deleted = 0                    
-                    INNER JOIN CapsPay.Em_Occupation occ (NOLOCK) ON occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
+                    INNER JOIN CapsPay.Em_Occupation occ (NOLOCK) ON occ.occupation_id = COALESCE(tcg.occupation_id, tcd.occupation_id)
                                                                      AND occ.is_deleted = 0
                     INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ (NOLOCK) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                                     AND sched_occ.is_deleted = 0
-                    LEFT JOIN  Capspay.Cl_Project_Location proj_loc (NOLOCK) ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id)
+                    LEFT JOIN  Capspay.Cl_Project_Location proj_loc (NOLOCK) ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id)
                                                                                 AND proj_loc.is_deleted = 0
                     INNER JOIN Capspay.Su_Location loc (NOLOCK) ON loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id)
                                                                    AND loc.is_deleted = 0
@@ -2521,6 +2523,17 @@ BEGIN
 
 	  DROP TABLE IF EXISTS #tmp_consolidated_group
   ----------------------------------------------------------------------------------------------------
+
+    END TRY
+        BEGIN CATCH
+            SELECT
+                ERROR_NUMBER()    AS Errornumber,
+                ERROR_SEVERITY()  AS Errorseverity,
+                ERROR_STATE()     AS Errorstate,
+                ERROR_PROCEDURE() AS Errorprocedure,
+                ERROR_LINE()      AS Errorline,
+                ERROR_MESSAGE()   AS Errormessage;
+        END CATCH;
   END
 
 GO
