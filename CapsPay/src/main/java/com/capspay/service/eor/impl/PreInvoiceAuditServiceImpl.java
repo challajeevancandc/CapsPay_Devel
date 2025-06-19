@@ -22,6 +22,7 @@ import java.util.stream.Collectors;
 
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
+import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
@@ -153,6 +154,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Autowired
 	InvoiceGroupService invoiceGroupService;
+
+	@Autowired
+	TimecardDao timecardDao;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -943,7 +947,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 						tch.setTotalGross(totalGross);
 						tch.setUpdateUser(updateUser);
 						tch.setUpdateDatetime(new Date());
-						gtnCalculationDao.saveTimeCardGross(tch);
+						timecardDao.saveOrUpdateTimecardHeader(tch);
 					}
 				}
 			}
