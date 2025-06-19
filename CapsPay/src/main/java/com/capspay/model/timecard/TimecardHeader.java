@@ -235,6 +235,15 @@ public class TimecardHeader implements Serializable {
 	@Column(name = "External_Reference_Id")
 	private String externalReferenceId;
 
+	@Column(name = "ssn")
+	private String ssn;
+
+	@Column(name = "First_Name")
+	private String firstName;
+
+	@Column(name = "Last_Name")
+	private String lastName;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -808,5 +817,29 @@ public class TimecardHeader implements Serializable {
 
 	public void setExternalReferenceId(String externalReferenceId) {
 		this.externalReferenceId = externalReferenceId;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
 	}
 }
