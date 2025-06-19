@@ -16,7 +16,7 @@ AS
                 SELECT
                     urs.Office_Id AS officeId,
 					urs.Security_User_Id AS userId,
-                    urs.Email
+                    urs.Email AS email
                 FROM
                     CapsPay.Sys_Security_User urs
                 WHERE
