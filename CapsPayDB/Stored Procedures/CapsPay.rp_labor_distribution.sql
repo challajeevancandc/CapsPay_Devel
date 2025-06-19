@@ -772,7 +772,7 @@ AS
 
       -- CALL rp_stt_billings(peor, pInvoiceGroup_from, pInvoiceGroup_to, NULL, NULL, pInvoice_from, pInvoice_to, pBatch_from , pBatch_to, NULL, NULL, pOffice, pOffice, NULL, NULL, pClient_from, pClient_to, NULL, NULL, pProject_from, pProject_to, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)
       -- ;
-      EXECUTE Capspay.rp_stt_billings_v2
+      EXECUTE Capspay.rp_stt_billings_v2_newv
         @Peor,
         @Pinvoicegroup_From,
         @Pinvoicegroup_To,
@@ -784,18 +784,12 @@ AS
         @Pbatch_To,
         @Poffice,
         @Poffice,
-        NULL,--@P_Process_Center_Name_From 
-        NULL,--@P_Process_Center_Name_To
         @Pclient_From,
         @Pproject_From,
         NULL,--@P_Union_Local_Id_From 
         NULL,--@P_Union_Local_Id_To 
-        NULL,--@P_Union_Id_From 
-        NULL,--@P_Union_Id_To
         NULL,--@P_Contract_Id_From 
         NULL,--@P_Contract_Id_To
-        NULL,--@P_Contract_Name_From 
-        NULL,--@P_Contract_Name_To 
         @Pinvoicedate_From,
         @Pinvoicedate_To,
         NULL,--@P_Check_Date_From
