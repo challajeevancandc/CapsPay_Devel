@@ -1,8 +1,8 @@
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
-CREATE PROCEDURE [CapsPay].[rp_excel_import_exception_report] @P_Created_Date_From DATE,
-                                                              @P_Created_Date_To DATE
+CREATE PROCEDURE [CapsPay].[rp_excel_import_exception_report]  @P_Created_Date_From DATE,
+                                                               @P_Created_Date_To DATE
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -11,6 +11,7 @@ BEGIN
 	SET @P_Created_Date_To=DATEADD(d,1,ISNULL(@P_Created_Date_To,@P_Created_Date_From))
 
     BEGIN TRY
+
         DROP TABLE IF EXISTS #tmpresults;
         CREATE TABLE #tmpresults
             (
@@ -35,6 +36,7 @@ BEGIN
             );
 
         DROP TABLE IF EXISTS #tmpkeys;
+		DROP TABLE IF EXISTS #tmpkeys1;
 
         SELECT
             ie.Source_Id,
@@ -52,6 +54,27 @@ BEGIN
             AND ie.Severity = 'E';
 
 
+SELECT 
+    pin.Source_Id,
+    pin.Source_Type,
+    pin.Msg,
+    pin.File_Input_Id,
+    jsn.message_text,
+    jsn.field_name,
+    jsn.isMappingError
+	INTO #tmpkeys1
+FROM CapsPay.Import_Errors pin
+CROSS APPLY OPENJSON(pin.msg)
+WITH (
+    message_text NVARCHAR(MAX) '$.message',
+    field_name   NVARCHAR(100) '$.fieldName',
+    isMappingError INT '$.isMappingError'
+) jsn
+WHERE 
+    pin.Created_On BETWEEN @P_Created_Date_From  AND @P_Created_Date_To
+    AND pin.Is_Deleted = 0
+    AND pin.Severity = 'E'
+    AND LEFT(LTRIM(pin.msg), 1) = '['  ;
 
         INSERT INTO #tmpresults
             (
@@ -74,7 +97,7 @@ BEGIN
                 packageid,
                 external_referenceid
             )
-                    SELECT
+                    SELECT DISTINCT 
                             eor.Corp_Name,
                             ISNULL(pcl.Am_Customer_Num, ''),
                             ISNULL(pcl.Client_Name, ''),
@@ -125,8 +148,9 @@ BEGIN
                                    AND usr.Is_Deleted = 0
                     WHERE
                             tk.Source_Type = 'BATCH'
+
                     UNION ALL
-                    SELECT
+                    SELECT DISTINCT
                             eor.Corp_Name,
                             ISNULL(pcl.Am_Customer_Num, ''),
                             ISNULL(pcl.Client_Name, ''),
@@ -139,14 +163,14 @@ BEGIN
                             tk.Msg,
                             '',
                             '',
-                            CONCAT(usr.Last_Name, '-', usr.First_Name) AS employee_name,
+                            CONCAT(usr.Last_Name, '-', usr.First_Name),
                             pb.Created_On,
                             ISNULL(fip.Upload_File_Name,'') AS excel_file_name,
                             ISNULL(fip.Work_Sheet_Name,'') AS worksheet_name,
                             ISNULL(fip.Package_Tracking_Id ,'')                 AS packageid,
                             ISNULL(tch.Tc_Automation_Tracking_Id, '') AS external_referenceid
                     FROM
-                            #tmpkeys                   tk
+                            #tmpkeys1                   tk
                         JOIN
                             CapsPay.Tc_Timecard_Header tch
                                 ON tk.Source_Id = tch.Timecard_Header_Id
@@ -181,8 +205,11 @@ BEGIN
                                    AND usr.Is_Deleted = 0
                     WHERE
                             tk.Source_Type = 'TIMECARD_HEADER'
+
+							AND tk.isMappingError=1
+
                     UNION ALL
-                    SELECT
+                    SELECT DISTINCT
                             eor.Corp_Name,
                             ISNULL(pcl.Am_Customer_Num, ''),
                             ISNULL(pcl.Client_Name, ''),
@@ -202,7 +229,7 @@ BEGIN
                             ISNULL(fip.Package_Tracking_Id, '')       AS packageid,
                             ISNULL(tch.Tc_Automation_Tracking_Id, '') AS external_referenceid
                     FROM
-                            #tmpkeys                   tk
+                            #tmpkeys1                   tk
                         JOIN
                             CapsPay.Tc_Timecard_Day    tcd
                                 ON tk.Source_Id = tcd.Timecard_Day_Id
@@ -244,8 +271,9 @@ BEGIN
                                 ON usr.Security_User_Id = pb.Created_By
                                    AND usr.Is_Deleted = 0
                     WHERE
-                            tk.Source_Type = 'TIMECARD_DAY';
-
+                            tk.Source_Type = 'TIMECARD_DAY'
+							AND tk.isMappingError=1;
+                  
         SELECT
             *
         FROM
@@ -258,8 +286,7 @@ BEGIN
             employee_name;
 
 
-
-    END TRY
+END TRY
     BEGIN CATCH
         DECLARE @ErrorMessage NVARCHAR(4000);
         DECLARE @ErrorSeverity INT;
@@ -278,5 +305,8 @@ BEGIN
 
 END;
 GO
+
+
+
 
 
