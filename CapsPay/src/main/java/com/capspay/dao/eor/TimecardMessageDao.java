@@ -18,4 +18,5 @@ public interface TimecardMessageDao {
 
 	String getFpsTimecardWarningMessages(Integer timecardHeaderId);
 
+	List<String> checkUnresolvedMsgExists (Long timecardHeaderId, List<String> computeMessages);
 }

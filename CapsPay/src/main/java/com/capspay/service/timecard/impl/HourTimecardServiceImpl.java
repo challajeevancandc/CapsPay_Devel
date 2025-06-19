@@ -1232,18 +1232,24 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}*/
 
 			if(CommonUtil.nullCheck(hourTimecardDto.getTimecardHeaderId()) != 0 && hourTimecardDto.getMessageList() != null && !hourTimecardDto.getMessageList().isEmpty()) {
+				List<String> incomingMessages = hourTimecardDto.getMessageList().stream()
+						.map(MessageDto::getMessage)
+						.distinct()
+						.collect(Collectors.toList());
+				List<String> unresolvedMsgs = timecardMsgeDao.checkUnresolvedMsgExists(hourTimecardDto.getTimecardHeaderId(), incomingMessages);
 				for(MessageDto message : hourTimecardDto.getMessageList()) {
-					TimecardMessage timecardMessage = new TimecardMessage();
-					timecardMessage.setBatchId(hourTimecardDto.getBatchId());
-					timecardMessage.setComputeMessage(message.getMessage());
-					timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-					timecardMessage.setSeverity(message.getIsError() == 1 ? "E" : "W");
-					timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
-					timecardMessage.setIsDeleted(0);
-					timecardMessage.setCreatedOn(DateUtil.getFullDate());
-					timecardMessage.setProcessType("HTG");
-
-					timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+					if (!unresolvedMsgs.contains(message.getMessage())) {
+						TimecardMessage timecardMessage = new TimecardMessage();
+						timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+						timecardMessage.setComputeMessage(message.getMessage());
+						timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+						timecardMessage.setSeverity(message.getIsError() == 1 ? "E" : "W");
+						timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
+						timecardMessage.setIsDeleted(0);
+						timecardMessage.setCreatedOn(DateUtil.getFullDate());
+						timecardMessage.setProcessType("HTG");
+						timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+					}
 				}
 			}
 

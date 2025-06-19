@@ -46,5 +46,15 @@
 		  AND tc_msgs.Process_Type='FPSERRORS'
 		ORDER BY computeMessage;
 	</select>
-
+	<select id = "checkUnresolvedMsgExists" parameterType="java.util.Map" resultType="java.lang.String">
+		SELECT Compute_Msg
+		FROM CapsPay.Tc_Timecard_Msgs WITH (NOLOCK)
+		WHERE Timecard_Header_Id = #{timecardHeaderId}
+			AND Compute_Msg IN
+			<foreach item="msg" collection="computeMessages" open="(" separator="," close=")">
+				#{msg}
+			</foreach>
+			AND Is_Resolved = 0
+			AND Is_Deleted = 0
+	</select>
 </mapper>
