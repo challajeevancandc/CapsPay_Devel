@@ -220,5 +220,4 @@ public interface GtnCalculationDao {
 
 	BigDecimal getTotalGross(Long timecardHeaderId);
 
-	void saveTimeCardGross(TimecardHeader tch);
 }

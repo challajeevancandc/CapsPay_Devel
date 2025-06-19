@@ -993,9 +993,4 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		totalGross = sessionTemplate.selectOne("gtnCalculationSqlMap.fetchTotalGross",timecardHeaderId);
 		return totalGross;
 	}
-	@Override
-	public void saveTimeCardGross(TimecardHeader tch){
-		entityManager.merge(tch);
-	}
-
 }
