@@ -1,24 +1,25 @@
-CREATE PROCEDURE [CapsPay].[rp_timecard_gtn_errors] @P_Client_Id              VARCHAR(MAX),
-                                                    @P_Project_Id             VARCHAR(MAX),
-                                                    @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
-                                                    @P_Invoice_Group_Id_From  BIGINT,
-                                                    @P_Invoice_Group_Id_To    BIGINT,
-                                                    @P_Invoice_Num_From       BIGINT,
-                                                    @P_Invoice_Num_To         BIGINT,
-                                                    @P_Batch_Id_From          BIGINT,
-                                                    @P_Batch_Id_To            BIGINT,
-                                                    @P_Ssn_From               VARCHAR(10),
-                                                    @P_Ssn_To                 VARCHAR(10),
-                                                    @P_Invoice_Date_From      DATE,
-                                                    @P_Invoice_Date_To        DATE,
-                                                    @P_Eor_Id                 TINYINT,
-                                                    @P_User_Id                INT,
-                                                    @P_Is_Gtn_Process         BIT
+CREATE PROCEDURE [CapsPay].[rp_timecard_gtn_errors] 
+	@P_Client_Id              VARCHAR(MAX),
+	@P_Project_Id             VARCHAR(MAX),
+	@P_Client_Prod_Job_Num_Id VARCHAR(MAX),
+	@P_Invoice_Group_Id_From  BIGINT,
+	@P_Invoice_Group_Id_To    BIGINT,
+	@P_Invoice_Num_From       BIGINT,
+	@P_Invoice_Num_To         BIGINT,
+	@P_Batch_Id_From          BIGINT,
+	@P_Batch_Id_To            BIGINT,
+	@P_Ssn_From               VARCHAR(10),
+	@P_Ssn_To                 VARCHAR(10),
+	@P_Invoice_Date_From      DATE,
+	@P_Invoice_Date_To        DATE,
+	@P_Eor_Id                 TINYINT,
+	@P_User_Id                INT,
+	@P_Is_Gtn_Process         BIT
 AS
  BEGIN
       DECLARE @Sql NVARCHAR(MAX);
 
-      SET @P_Is_Gtn_Process=isnull(@P_Is_Gtn_Process, 0);
+      SET @P_Is_Gtn_Process=ISNULL(@P_Is_Gtn_Process, 0);
 	  
 	  SET @P_Invoice_Num_To = ISNULL(@P_Invoice_Num_To,@P_Invoice_Num_From);
 	  SET @P_Invoice_Group_Id_To = ISNULL(@P_Invoice_Group_Id_To, @P_Invoice_Group_Id_From);
@@ -26,48 +27,45 @@ AS
 	  SET @P_Ssn_To = ISNULL(@P_Ssn_To,@P_Ssn_From);
 	  SET @P_Invoice_Date_To = ISNULL(@P_Invoice_Date_To,@P_Invoice_Date_From);
 
-      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-        DROP TABLE #tmp_client_id
+      DROP TABLE IF EXISTS #tmp_client_id;
 
-      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
-        DROP TABLE #tmp_project_id
+      DROP TABLE IF EXISTS #tmp_project_id;
 
-      IF OBJECT_ID('tempdb..#tmp_Client_Prod_Job_Num_Id') IS NOT NULL
-        DROP TABLE #tmp_client_prod_job_num_id
+      DROP TABLE IF EXISTS #tmp_client_prod_job_num_id;
 
       CREATE TABLE #tmp_client_id
         (
            client_id INT
-        )
+        );
 
       SET @Sql='INSERT INTO #tmp_client_id Select '
-               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ');
 
       EXEC sp_executesql
-        @Sql
+        @Sql;
 
       CREATE TABLE #tmp_project_id
         (
            project_id INT
-        )
+        );
 
       SET @Sql='INSERT INTO #tmp_project_id Select '
-               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ');
 
       EXEC sp_executesql
-        @Sql
+        @Sql;
 
       CREATE TABLE #tmp_client_prod_job_num_id
         (
            client_prod_job_num_id VARCHAR(15)
-        )
+        );
 
     SET @Sql = N'INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '''   
               + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ''' UNION ALL Select ''')   
               + '''';
 
       EXEC sp_executesql
-        @Sql
+        @Sql;
 
       IF (@P_Is_Gtn_Process = 0)
         BEGIN
@@ -285,7 +283,7 @@ AS
                    AND invg.eor_id = @P_Eor_Id
                    AND gtn_msg1.is_deleted = 0
                    AND gtn_msg1.severity IN ('E','W')) b
-        END
+        END;
   END;
 
 GO 
