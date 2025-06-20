@@ -878,7 +878,7 @@ AS
         @P_Work_State,
 		0
 
-      EXECUTE Capspay.rp_stt_billings_v2
+      EXECUTE Capspay.rp_stt_billings_v2_newv
         @P_Eor_Id,
         @P_Invoice_Group_From,
         @P_Invoice_Group_To,
@@ -890,22 +890,17 @@ AS
         @P_Batch_Id_To,
         @P_Office,
         @P_Office,
-        NULL,--@P_Process_Center_Name_From
-        NULL,--@P_Process_Center_Name_To
         @P_Client_Id,
         @P_Project_Id,
         NULL,--@P_Union_Local_Id_From,
         NULL,--@P_Union_Local_Id_To,
-        NULL,--@P_Union_Id_From,
-        NULL,--@P_Union_Id_To,
         NULL,--@P_Contract_Id_From,
         NULL,--@P_Contract_Id_To,
-        NULL,--@P_Contract_Name_From,
-        NULL,--@P_Contract_Name_To,
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
         NULL,--@P_Check_Date_From
         NULL--@P_Check_Date_To
+
       EXECUTE Capspay.rp_stt_fringes_v2
         @P_Eor_Id,
         @P_Invoice_Group_From,
