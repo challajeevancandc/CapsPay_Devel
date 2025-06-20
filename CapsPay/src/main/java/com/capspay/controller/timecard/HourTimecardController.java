@@ -4,6 +4,7 @@ import static com.capspay.utils.HtgConstants.HTG;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -199,7 +200,6 @@ public class HourTimecardController extends ErrorHandlingController {
 							hourTimecardDto.getEorEmployeeId());
 					if (isHomePlanPaid !=null && isHomePlanPaid == 1) {
 						timecardIoService.insertTimecardMessage(hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),hourTimecardDto.getTimecardHeaderId(),hourTimecardDto.getUpdateUser());
-						hourTimecardDto.setMessage("(W)Employee was paid under home plan contract before for this union, please verify the contract");
 					}
 				}
 				//Updating the Employee Gross value with Rounded Gross
@@ -261,6 +261,17 @@ public class HourTimecardController extends ErrorHandlingController {
 			if (CommonUtil.nullCheck(occupationId) > 0) {
 				hourTimecardDto.setOccupationId(occupationId);
 				timecardService.updateTchOccupationId(hourTimecardDto.getTimecardHeaderId(),occupationId);
+			}
+			if(hourTimecardDto.getMessage()!=null && !hourTimecardDto.getMessage().isEmpty()){
+				TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
+				timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+				timecardMessage.setComputeMessage(homeStateDto.getErrorMessage());
+				timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+				timecardMessage.setSeverity("E");
+				timecardMessage.setUpdateUser(homeStateDto.getUpdateUser());
+				timecardMessage.setDeleted(0);
+				timecardMessage.setCreatedOn(DateUtil.getFullDate());
+				timecardService.insertHtgMessages(Arrays.asList(timecardMessage));
 			}
 			return hourTimecardDto;
 		} catch (Exception e) {
