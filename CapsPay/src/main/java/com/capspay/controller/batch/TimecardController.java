@@ -985,10 +985,10 @@ public class TimecardController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/timecardController/matchEorEmployee", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	String matchEorEmployee(int eorId, Long batchId, Long timecardHeaderId, Integer projectEmployeeId, Integer clientEmployeeId, Integer newEorEmployeeId, Integer updateUser) throws Exception {
+	String matchEorEmployee(int eorId, Long batchId, Long timecardHeaderId, Integer projectEmployeeId, Integer clientEmployeeId, Integer newEorEmployeeId, Integer updateUser, Integer clientId) throws Exception {
 		logger.info("TimecardController -> matchEorEmployee");
 		try {
-			String response = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projectEmployeeId, clientEmployeeId, newEorEmployeeId, updateUser);
+			String response = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projectEmployeeId, clientEmployeeId, newEorEmployeeId, updateUser, clientId);
 			if (response.equals("Success")) {
 				TimecardEventDto timecardEventDto = new TimecardEventDto(timecardHeaderId);
 				timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);

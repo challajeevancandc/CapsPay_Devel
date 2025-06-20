@@ -6,7 +6,8 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_get_eor_employee_details]
 (
     @P_Eor_Id TINYINT,
-    @P_Eor_Employee_Id INT
+    @P_Eor_Employee_Id INT,
+	@clientId INT
 )
 AS
 SET NOCOUNT ON;
@@ -224,7 +225,7 @@ BEGIN
 		ON corp.Eor_Loan_Out_Corp_Id = Emp.Eor_Loan_Out_Corp_Id
 		 AND corp.Is_Deleted=0 
 		 LEFT JOIN CapsPay.Eo_Eor_Employee_Client eo_emp_cl WITH (NOLOCK) ON eo_emp_cl.eor_employee_id = emp.eor_employee_id
-												 AND eo_emp_cl.is_deleted = 0 
+												 AND eo_emp_cl.is_deleted = 0 AND (@clientId IS NULL OR eo_emp_cl.client_id = @clientId)
     WHERE Emp.Eor_Id = @P_Eor_Id
           AND Emp.Eor_Employee_Id = @P_Eor_Employee_Id
           AND Emp_m.Is_Deleted = 0;
