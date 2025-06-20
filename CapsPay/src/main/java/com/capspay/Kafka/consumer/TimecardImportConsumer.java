@@ -27,7 +27,7 @@ public class TimecardImportConsumer {
 
         ack.acknowledge();
         try {
-            processor.processTimecardImportMessage(message);
+            //processor.processTimecardImportMessage(message);
         } catch (Exception e) {
             logger.error("error processing timecard import message: {}", e.getMessage());
         }

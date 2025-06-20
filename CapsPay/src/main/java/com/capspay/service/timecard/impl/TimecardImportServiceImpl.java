@@ -171,6 +171,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 hourTimecardDto.setUnionLocalId(hourTimecardGrossDto.getUnionLocalId() != null ? hourTimecardGrossDto.getUnionLocalId() : 0);
                 hourTimecardDto.setOccupationCode(hourTimecardGrossDto.getOccupationCode() != null ? hourTimecardGrossDto.getOccupationCode() : "");
                 hourTimecardDto.setOccupationDescription(hourTimecardGrossDto.getOccupationDescription() != null ? hourTimecardGrossDto.getOccupationDescription() : "");
+                hourTimecardDto.setIsSickTimeAccrual(hourTimecardGrossDto.getIsSickTimeAccrual() != null ? hourTimecardGrossDto.getIsSickTimeAccrual() : 0);
+                hourTimecardDto.setContractUnionScheduleOccupationId(hourTimecardGrossDto.getContractUnionScheduleOccupationId() != null ? hourTimecardGrossDto.getContractUnionScheduleOccupationId() : 0);
             }
 
 
@@ -189,6 +191,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     hourTimecardDto.setWorkStartWeek((String) details.get("workStartDate"));
                     hourTimecardDto.setDueDate((String) details.get("dueDate"));
                     hourTimecardDto.setTrackingKeySetId((Integer) details.get("trackingKeySetId"));
+                    if (details.get("isSickTimeAccrual") != null) {
+                        Boolean isSickTimeAccrual = Boolean.parseBoolean(details.get("isSickTimeAccrual").toString());
+                        hourTimecardDto.setIsSickTimeAccrualForProject(isSickTimeAccrual ? 1 : 0);
+                    }
                     for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
                         hourTimecardGross.setContractType((String) details.get("contractType"));
                     }

@@ -369,6 +369,7 @@
 		Select
 			proj.project_id AS projectId,
 			proj.tracking_key_set_id AS trackingKeySetId,
+			proj.is_sick_time_accrual AS isSickTimeAccrual,
 			cli.Eor_Id AS eorId,
 			cli.client_id AS clientId,
 			ISNULL(ct.Contract_Type, '') AS contractType,
