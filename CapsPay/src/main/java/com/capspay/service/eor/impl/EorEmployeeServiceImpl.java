@@ -178,7 +178,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeDataDetails");
 		try {
-			return eorEmployeeDao.getEorEmployeeDataDetails(eorId, eorEmployeeId);
+			return eorEmployeeDao.getEorEmployeeDataDetails(eorId, eorEmployeeId, null);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;

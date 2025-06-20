@@ -184,6 +184,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		var projectEmployeeId = me.lookupReference('tfProjectEmployeeId').getValue();
 		var batchId = me.lookupReference('tfBatchId').getValue();
 		var oldEorEmployeeId = me.lookupReference('tfOldEorEmployeeId').getValue();
+		var clientId = me.lookupReference('tfClientId').getValue();
 
 		if (oldEorEmployeeId == undefined || oldEorEmployeeId == 0 || oldEorEmployeeId != eorEmployeeId) {
 			var paramsObject = {
@@ -193,7 +194,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 				clientEmployeeId : clientEmployeeId,
 				newEorEmployeeId : eorEmployeeId,
 				batchId : batchId,
-				updateUser : Helper.getLoginUserId()
+				updateUser : Helper.getLoginUserId(),
+				clientId : clientId
 			};
 			me.sendAjaxRequestForEorEmployeeMatch('timecardController/matchEorEmployee', paramsObject);
 		} else {
