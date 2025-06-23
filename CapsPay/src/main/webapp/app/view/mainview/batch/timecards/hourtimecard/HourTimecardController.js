@@ -1697,7 +1697,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				if (employeeTypeField != 'W2' && employeeTypeField != 'CORP' && Helper.getEorId() == 1) {
 					
 					if (hourcardGross.workCountry != 'US') {
-						me.setMessageListValues("NRA Employees with Foreign Location is not allowed", 'W');
+						me.isForeignLocation = 'NRA Employees with Foreign Location is not allowed';
 					}
 					if ((hourcardGross.occupationDescription != null && hourcardGross.occupationDescription.indexOf("FOREIGN") != -1)) {
 						me.isForeignTitle = 'NRA Employees with Foreign Title is not allowed';

@@ -556,7 +556,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 }
             }
 
-            if (hourTimecardDto.getMessageList() != null && !hourTimecardDto.getMessageList().isEmpty()) {
+            if (hourTimecardDto.getMessageList() != null && !hourTimecardDto.getMessageList().isEmpty()
+                    && hourTimecardDto.getMessageList().stream().anyMatch(message -> message.getIsError() == 1)) {
                 hourTimecardDto.setCalcError(1);
             }
 
