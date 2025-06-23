@@ -9,6 +9,7 @@ import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.io.File;
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -25,6 +26,7 @@ import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
+import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.model.gtn.InvoiceGroup;
@@ -940,13 +942,14 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				for ( Long timecardHeaderId : fringe401KSet) {
 					Integer fringeResult = fringeService.calculateFringes(timecardHeaderId, updateUser, true, true);
 					BigDecimal totalGross = gtnCalculationDao.getTotalGross(timecardHeaderId);
-					if(CommonUtil.nullCheck(totalGross).compareTo(BigDecimal.ZERO)>0) {
+					if (CommonUtil.nullCheck(totalGross).compareTo(BigDecimal.ZERO) > 0) {
 						TimecardHeader tch = commonDao.getEntityById(TimecardHeader.class, timecardHeaderId);
 						tch.setTotalGross(totalGross);
 						tch.setUpdateUser(updateUser);
 						tch.setUpdateDatetime(new Date());
 						timecardDao.saveOrUpdateTimecardHeader(tch);
-					}				
+					}
+				}
 			}
 			
 			Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData = gtnService.getMtdLocalTaxLimitList();
