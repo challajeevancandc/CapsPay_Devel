@@ -20,8 +20,9 @@ import org.springframework.kafka.listener.ContainerProperties;
 import java.util.HashMap;
 import java.util.Map;
 
-@Configuration
-@EnableKafka
+//Disabling Kafka
+//@Configuration
+//@EnableKafka
 public class KafkaConfig {
 
     private final String BOOTSTRAP_SERVER_ENV_VAR = "KAFKA_BOOTSTRAP_SERVERS";
