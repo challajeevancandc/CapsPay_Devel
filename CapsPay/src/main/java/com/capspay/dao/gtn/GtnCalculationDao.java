@@ -216,4 +216,6 @@ public interface GtnCalculationDao {
 	boolean isCustomException(Long invoiceGroupId) throws Exception;
 
 	List<GtnFcrBCRData> getBillingFcrBCRList(Long invoiceGroupId, String payDate);
+
+	BigDecimal getTotalGross(Long timecardHeaderId);
 }
