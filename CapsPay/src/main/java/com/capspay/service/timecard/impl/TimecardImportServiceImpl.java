@@ -32,6 +32,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -295,7 +296,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 }
                 hourTimecardGross.setPayAmount(CommonUtil.nullCheck(payAmmount));
                 hourTimecardGross.setHourlyPayRate(hourTimecardGross.getPayRate());
-                totalGross = totalGross.add(CommonUtil.nullCheck(payAmmount).setScale(2, 0));
+                totalGross = totalGross.add(CommonUtil.nullCheck(payAmmount).setScale(2, RoundingMode.HALF_UP));
             }
             hourTimecardDto.setTotalGross(CommonUtil.nullCheck(totalGross));
             hourTimecardDto.setEstimatedGross(hourTimecardDto.getEstimatedGross() != null ? hourTimecardDto.getEstimatedGross().setScale(2,0) : BigDecimal.ZERO.setScale(2));
