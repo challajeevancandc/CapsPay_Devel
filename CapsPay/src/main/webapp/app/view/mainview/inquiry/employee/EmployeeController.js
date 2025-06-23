@@ -576,10 +576,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 				var clientEmployeeAlternateID = me.lookupReference('txtEmployee').getValue();
 				params.searchBy = clientEmployeeAlternateID;
 				me.getEorEmployeeList(params);
-		}else if (searchType == "clientEmployeeAlternateID") {
-				var clientEmployeeAlternateID = me.lookupReference('txtEmployee').getValue();
-				params.searchBy = clientEmployeeAlternateID;
-				me.getEorEmployeeList(params);
 		}  else if (searchType == "SSN4LastName") {
 			var ssn = me.lookupReference('txtEmployee').getValue();
 			var lastName = me.lookupReference('txtEmployee1').getValue();
