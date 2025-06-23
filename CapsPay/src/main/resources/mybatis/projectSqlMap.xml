@@ -375,7 +375,8 @@
 			ISNULL(ct.Contract_Type, '') AS contractType,
 			pb.Batch_Status AS batchStatus,
 			pb.Work_Start_Date AS workStartDate,
-			pb.Due_Date AS dueDate
+			pb.Due_Date AS dueDate,
+			pb.Created_By AS updateUser
 		FROM CapsPay.Pa_Batch pb WITH (NOLOCK)
 				 JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
 					  ON proj.Project_Id = pb.Project_Id

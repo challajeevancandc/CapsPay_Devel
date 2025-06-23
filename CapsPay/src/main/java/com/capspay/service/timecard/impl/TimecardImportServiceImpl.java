@@ -199,6 +199,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
                         hourTimecardGross.setContractType((String) details.get("contractType"));
                     }
+                    hourTimecardDto.setUpdateUser((Integer) details.get("updateUser"));
                 } else {
                     hourTimecardDto.getMessageList().add(new MessageDto(1, "Project & Client details not found for batch ID: " + hourTimecardDto.getBatchId()));
                 }
