@@ -1613,6 +1613,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (!Helper.isClientUser()) {
 			var me = this;
 			me.lookupReference('payrollSourceCmb').setValue(14);
+			me.lookupReference('payrollSourceCmb').disable();
 		}
 	}
 });
