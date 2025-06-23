@@ -14,6 +14,7 @@ AS
             IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
                 DROP TABLE #tmp;
 
+
             DROP TABLE IF EXISTS #tmp;
             SELECT
                     tch.Timecard_Header_Id,
@@ -53,7 +54,8 @@ AS
                         ELSE
                             0
                     END                          isSickTimeCalc,
-                    tcg.Actual_Work_Hours
+                    tcg.Actual_Work_Hours,
+					hgs.Is_Exempt_Ind
             INTO
                     #tmp
             FROM
@@ -89,6 +91,10 @@ AS
                                                                         tcg.Schedule_Occupation_Id,
                                                                         tcd.Schedule_Occupation_Id
                                                                     )
+                INNER JOIN Capspay.hg_schedule hgs 
+			             ON hgs.Schedule_Id = sched_occ.Schedule_Id 
+			                  AND hgs.is_deleted=0
+
                 LEFT JOIN
                     CapsPay.Tc_Timecard_Header_Adjustment tcha
                         ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -98,6 +104,9 @@ AS
                     AND pb.Is_Deleted = 0
                     AND tch.Is_Sick_Time_Processed = 0
                     AND pb.Batch_Id = @P_Batch_Id;
+
+
+
 
             DROP TABLE IF EXISTS #tmp_emp_greater_1_pay;
             SELECT
@@ -128,6 +137,9 @@ AS
                 AND Eor_Id != 3
                 AND isSickTimeCalc = 1;
 
+
+
+
             UPDATE
                     #tmp
             SET
@@ -146,6 +158,16 @@ AS
                     )
                     AND IsCalculated = 0
                     AND isSickTimeCalc = 1;
+
+
+--calculate actual work hours when zero 
+            UPDATE t
+	          SET t.Actual_Work_Hours=G_Hours
+	          FROM #tmp t
+	               WHERE t.Actual_Work_Hours=0
+	               AND t.Is_Exempt_Ind=1
+
+
 
             UPDATE
                 #tmp
@@ -175,6 +197,9 @@ AS
                 AND IsCalculated = 0
                 AND G_Hours <= 1;
 
+
+
+
             UPDATE
                     tcg
             SET
@@ -200,6 +225,8 @@ AS
             WHERE
                     ISNULL(tcg.Exempt_Hours, 0.00) != ISNULL(#tmp.ExemptHours, 0.00);
 
+
+
             UPDATE
                     tcg
             SET
@@ -212,6 +239,9 @@ AS
             WHERE
                     ISNULL(tcg.Exempt_Hours, 0.00) = 0.00
                     AND #tmp.ExemptHours IS NULL;
+
+
+
             -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
             DROP TABLE IF EXISTS #tmp_emp_greater_1_pay_range;
             SELECT
@@ -295,6 +325,8 @@ AS
                            AND pmu.Work_Start_Date = i.Work_Start_Date
             WHERE
                     tcg.Exempt_Hours IS NOT NULL;
+
+
         END TRY
         BEGIN CATCH
 
