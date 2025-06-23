@@ -9,7 +9,6 @@ import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.io.File;
-import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -22,11 +21,9 @@ import java.util.stream.Collectors;
 
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
-import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
-import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.model.gtn.InvoiceGroup;
@@ -154,9 +151,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Autowired
 	InvoiceGroupService invoiceGroupService;
-
-	@Autowired
-	TimecardDao timecardDao;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -937,18 +931,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				return ERRORED;
 			}
 			
-			if (!deductionList.isEmpty()) {				
+			if (!deductionList.isEmpty()) {
 				Set<Long> fringe401KSet = deductionList.values().stream().flatMap(e->e.stream()).filter(e->e.getDeductionClass().contains("401K")).map(e->e.getTimecardHeaderId()).collect(Collectors.toSet());
 				for ( Long timecardHeaderId : fringe401KSet) {
 					Integer fringeResult = fringeService.calculateFringes(timecardHeaderId, updateUser, true, true);
-					BigDecimal totalGross = gtnCalculationDao.getTotalGross(timecardHeaderId);
-					if (CommonUtil.nullCheck(totalGross).compareTo(BigDecimal.ZERO) > 0) {
-						TimecardHeader tch = commonDao.getEntityById(TimecardHeader.class, timecardHeaderId);
-						tch.setTotalGross(totalGross);
-						tch.setUpdateUser(updateUser);
-						tch.setUpdateDatetime(new Date());
-						timecardDao.saveOrUpdateTimecardHeader(tch);
-					}
 				}
 			}
 			
