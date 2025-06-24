@@ -1664,7 +1664,7 @@ AS
            idcat_type2                 BIGINT
         )
 
-      EXECUTE [CapsPay].rp_stt_fringes_v2
+      EXECUTE [CapsPay].rp_stt_fringes_v2_newv
         @peor,
         @pInvoiceGroup_from,
         @pInvoiceGroup_to,
@@ -1676,18 +1676,12 @@ AS
         @pBatch_to,
         @pOffice,
         @pOffice,
-        NULL,
-        NULL,
         @pClient_from,
         @pProject_from,
         @pUnion_from,
         @pUnion_to,
-        NULL,
-        NULL,
         @pContract_from,
         @pContract_to,
-        NULL,
-        NULL,
         @pInvoiceDate_from,
         @pInvoiceDate_to,
         @pCheckDate_from,
