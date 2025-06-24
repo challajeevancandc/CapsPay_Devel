@@ -142,13 +142,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                         AND cl.Client_Sick_Time_Pool_Id IS NULL
                         AND cl.Is_Deleted = 0
                         AND s_data.is_deleted = 0
-						AND (s_data.rule_id NOT IN (SELECT rule_id FROM #tmp_Hollywood_sick_accrual_rule) OR 
-				      	EXISTS (SELECT 1 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp1
-					      JOIN CapsPay.Client_Employee_Sick_Time_Accrual csp
-						  ON csp.Client_Id = sp1.Client_Id
-						  AND csp.Eor_Employee_Id = sp1.Eor_Employee_Id
-						  AND csp.Is_Deleted=0 AND sp1.is_deleted=0
-						  AND csp.Is_Apply_Sick_Time=1))    
+						AND s_data.rule_id NOT IN (SELECT rule_id FROM #tmp_Hollywood_sick_accrual_rule)
                         AND emp.Eor_Id = @P_Eor_Id
                         AND ( ( @P_Client_Ids IS NULL
                                 AND @P_Client_Sick_Time_Pool_Ids IS NULL
