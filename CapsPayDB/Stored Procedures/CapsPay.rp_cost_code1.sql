@@ -901,7 +901,7 @@ AS
         NULL,--@P_Check_Date_From
         NULL--@P_Check_Date_To
 
-      EXECUTE Capspay.rp_stt_fringes_v2
+      EXECUTE Capspay.rp_stt_fringes_v2_newv
         @P_Eor_Id,
         @P_Invoice_Group_From,
         @P_Invoice_Group_To,
@@ -913,22 +913,17 @@ AS
         @P_Batch_Id_To,
         @P_Office,
         @P_Office,
-        NULL,--@P_Process_Center_Name_From VARCHAR(50),
-        NULL,--@P_Process_Center_Name_To   VARCHAR(50),
         @P_Client_Id,
         @P_Project_Id,
         NULL,--@P_Union_Local_From        VARCHAR(50),
         NULL,--@P_Union_Local_To          VARCHAR(50),
-        NULL,--@P_Union_Id_From            BIGINT,
-        NULL,--@P_Union_Id_To              BIGINT,
         NULL,--@P_Contract_Id_From          BIGINT,
         NULL,--@P_Contract_Id_To           BIGINT,
-        NULL,--@P_Contract_Name_From       VARCHAR(50),
-        NULL,--@P_Contract_Name_To         VARCHAR(50),
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
         NULL,--@P_Check_Date_From           DATE,
         NULL--@P_Check_Date_To             DATE
+
       EXECUTE Capspay.rp_stt_batch_billings_v2
         @P_Eor_Id,
         @P_Invoice_Group_From,

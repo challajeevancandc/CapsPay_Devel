@@ -700,15 +700,15 @@ exec rp_cost_code_fringe
             @pInvoiceDate_from, @pInvoiceDate_to, 
 			NULL, NULL;
 
-        EXECUTE CapsPay.rp_stt_fringes_v2 @peor, 
+        EXECUTE CapsPay.rp_stt_fringes_v2_newv @peor, 
 		    @pInvoiceGroup_from, @pInvoiceGroup_to, 
 			NULL, NULL, 
 			@pInvoice_from, @pInvoice_to,
             @pBatch_from, @pBatch_to, 
-			 @pOffice, @pOffice, NULL, NULL,
+			 @pOffice, @pOffice, 
 			@pClient_from, @pProject_from,
-            NULL, NULL, NULL, NULL, 
-			NULL, NULL, NULL, NULL,
+            NULL, NULL,
+			NULL, NULL, 
             @pInvoiceDate_from, @pInvoiceDate_to, 
 			NULL, NULL;
 
