@@ -59,15 +59,15 @@ SELECT
     pin.Source_Type,
     pin.Msg,
     pin.File_Input_Id,
-    jsn.message_text,
-    jsn.field_name,
+    jsn.message,
+    jsn.fieldname,
     jsn.isMappingError
 	INTO #tmpkeys1
 FROM CapsPay.Import_Errors pin
 CROSS APPLY OPENJSON(pin.msg)
 WITH (
-    message_text NVARCHAR(MAX) '$.message',
-    field_name   NVARCHAR(100) '$.fieldName',
+    message NVARCHAR(MAX) '$.message',
+    fieldname   NVARCHAR(100) '$.fieldName',
     isMappingError INT '$.isMappingError'
 ) jsn
 WHERE 
@@ -160,7 +160,8 @@ WHERE
                             pb.Batch_Id,
                             tch.Timecard_Header_Id,
                             CONCAT(tch.Last_Name, '-', tch.First_Name),
-                            tk.Msg,
+                           -- tk.Msg,
+						   CONCAT('Field Name is :',tk.fieldname,', error message is :',tk.message),
                             '',
                             '',
                             CONCAT(usr.Last_Name, '-', usr.First_Name),
@@ -219,7 +220,8 @@ WHERE
                             pb.Batch_Id,
                             tch.Timecard_Header_Id,
                             CONCAT(tch.Last_Name, '-', tch.First_Name),
-                            tk.Msg,
+                           -- tk.Msg,
+						    CONCAT('Field Name is :',tk.fieldname,', error message is :',tk.message),
                             tcg.Work_Start_Date,
                             tcg.Work_End_Date,
                             CONCAT(usr.Last_Name, '-', usr.First_Name),
