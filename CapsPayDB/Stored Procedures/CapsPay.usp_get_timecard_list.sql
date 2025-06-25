@@ -1008,9 +1008,9 @@ begin
 
 INSERT INTO #tc_list
                     SELECT  distinct
-                            cl_emp.Last_Name                                                                           AS lastName,
-                            cl_emp.First_Name                                                                          AS firstName,
-                            cl_emp.Ssn                                                                                 AS ssn,
+                            ISNULL(cl_emp.Last_Name,tch.Last_Name)                                                     AS lastName,
+                            ISNULL(cl_emp.First_Name,tch.First_Name)                                                   AS firstName,
+                            ISNULL(cl_emp.Ssn,tch.Ssn)                                                                 AS ssn,
                             ISNULL(tch.Start_Of_Week, pb.Work_Start_Date)                                              AS startOfWeek,
                             ISNULL(Tc_occ_code.occ_code, '***')                                                        AS occupationCode,
                             ISNULL(Tc_occ_desc.occ_desc, '***')                                                        AS jobTitle,
