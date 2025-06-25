@@ -1697,7 +1697,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				if (employeeTypeField != 'W2' && employeeTypeField != 'CORP' && Helper.getEorId() == 1) {
 					
 					if (hourcardGross.workCountry != 'US') {
-						me.setMessageListValues("NRA Employees with Foreign Location is not allowed", 'W');
+						me.isForeignLocation = 'NRA Employees with Foreign Location is not allowed';
 					}
 					if ((hourcardGross.occupationDescription != null && hourcardGross.occupationDescription.indexOf("FOREIGN") != -1)) {
 						me.isForeignTitle = 'NRA Employees with Foreign Title is not allowed';
@@ -1837,18 +1837,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			jsonData : formValues,
 			success : function(response) {
 				try {
-					if(response.responseText.headerErrors!=null){
-						//reload message grid list store
-						var messageGrid = me.lookupReference('messagesListGrid');
-						if (messageGrid) {
-							var messageStore = messageGrid.getStore();
-							messageStore.loadData(response.responseText.headerErrors);
+					if (response != null) {
+						var hourcardDetail = Ext.decode(response.responseText);
+						if (hourcardDetail != null && hourcardDetail.headerErrors != null && hourcardDetail.headerErrors.length > 0) {
+							//reload message grid list store
+							var messageGrid = me.lookupReference('messagesListGrid').getStore();
+							if (messageGrid) {
+								messageGrid.loadData(hourcardDetail.headerErrors);
+								me.onMessagesLoad(messageGrid, messageGrid.getRange());
+							}
+							Helper.setComputeFlag(false);
+							// Hide the progress bar upon success of operation
+							Ext.MessageBox.hide();
+							return;
 						}
-						Helper.setComputeFlag(false);
-						// Hide the progress bar upon success of operation
-						Ext.MessageBox.hide();
 					}
-
 					// set compute flag to auto refresh timecard screen
 					Helper.setComputeFlag(true);
 					// reseting the modified records on save
@@ -1867,7 +1870,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						}
 						me.prevTypeCardTypeId = null;
 						me.rateUnits = '';
-						
+
 						Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me.batchStatus, me));
 
 						//Refreshing worklist data
