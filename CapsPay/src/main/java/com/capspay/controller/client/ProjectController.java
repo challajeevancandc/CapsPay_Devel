@@ -170,6 +170,7 @@ public class ProjectController extends ErrorHandlingController {
 					return projectDto;
 				}
 			}
+			projectDto.setIpcpAssessmentType(2);
 			Integer isNewProject = 0;
 			if(projectDto.getProjectId() == null) {
 				isNewProject = 1;
