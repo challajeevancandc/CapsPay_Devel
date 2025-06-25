@@ -271,7 +271,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		if(formFieldValues.ipcpAssessmentType == undefined){
 			projSelected=me.lookupReference('projectsGrid').getSelectionModel().getSelection();
 			if(projSelected.length > 0){
-				formFieldValues.ipcpAssessmentType=projSelected[0].data.ipcpAssessmentType;
+				formFieldValues.ipcpAssessmentType=2; // We will only allow IPCP Assessment Type 1 for now
 			}
 		}
 		var isNull;
@@ -281,10 +281,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			isNull = false;
 		}
 		if(formFieldValues.isOnboardedToStudioPlus == 1){	
-			if((!isNull && formFieldValues.isWhiteListedInIPCP == 0)||(isNull && formFieldValues.isWhiteListedInIPCP != 0)){
+			/*if((!isNull && formFieldValues.isWhiteListedInIPCP == 0)||(isNull && formFieldValues.isWhiteListedInIPCP != 0)){
 				Helper.showMessage('Info', 'Please select both Onboard To IPCP & Assessment Type', Ext.MessageBox.OK, Ext.MessageBox.INFO);
 				return;
-			}
+			}*/
 		}
 		formFieldValues.tenantId = me.lookupReference('tenantId').getValue();
 		if(Helper.isClientUser() == 0 && formFieldValues.contractTypeId == 7 && formFieldValues.extrasProjectTypeId == ""){
