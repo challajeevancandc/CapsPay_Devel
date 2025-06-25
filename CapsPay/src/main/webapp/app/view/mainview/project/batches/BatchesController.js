@@ -1090,6 +1090,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			} else {
 				me.lookupReference('payrollSourceCmb').enable();
 			}
+			if (me.lookupReference('arrivalMethodCmb')) {
+				me.lookupReference('arrivalMethodCmb').disable();
+			} else {
+				me.lookupReference('arrivalMethodCmb').enable();
+			}
 		}
 	},
 
@@ -1546,6 +1551,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('txtSubmittedDate').enable();
 		} else {
 			me.lookupReference('txtSubmittedDate').disable();
+		}
+		if (cmb.getValue() == 'Adjustment') {
+			if (!Helper.isClientUser()) {
+				me.lookupReference('arrivalMethodCmb').setValue(7);
+				me.lookupReference('arrivalMethodCmb').disable();
+			}
 		}
 	},
 	onArrivalDateChange :function() {
