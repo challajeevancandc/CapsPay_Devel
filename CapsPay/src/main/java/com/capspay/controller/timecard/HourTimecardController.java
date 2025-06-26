@@ -273,6 +273,7 @@ public class HourTimecardController extends ErrorHandlingController {
 				timecardMessage.setCreatedOn(DateUtil.getFullDate());
 				timecardService.insertHtgMessages(Arrays.asList(timecardMessage));
 			}
+			resolveCalcError(hourTimecardDto.getTimecardHeaderId());
 			return hourTimecardDto;
 		} catch (Exception e) {
 			TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
@@ -401,6 +402,20 @@ public class HourTimecardController extends ErrorHandlingController {
 			}
 		} catch (Exception e) {
 			throw e;
+		}
+	}
+
+	private void resolveCalcError(Long timecardHeaderId) {
+		if (timecardHeaderId != null) {
+			TimecardHeader timecardHeader = commonDao.getEntityById(TimecardHeader.class, timecardHeaderId);
+			List<ImportTimecardMessageDto> errorList = hourTimecardService.getHourTimecardIssues(timecardHeader.getTimecardHeaderId());
+			if (errorList != null && !errorList.isEmpty()) {
+				boolean isErrorResolved = errorList.stream().filter(error -> "E".equalsIgnoreCase(error.getSeverity())).allMatch(data -> CommonUtil.nullCheck(data.getIsResolved()).compareTo(1) == 0);
+				if (isErrorResolved) {
+					timecardHeader.setCalcError(0);
+					hourTimecardService.saveOrUpdateTimecardHeader(timecardHeader);
+				}
+			}
 		}
 	}
 }
