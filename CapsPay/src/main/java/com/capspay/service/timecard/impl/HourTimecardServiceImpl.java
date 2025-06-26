@@ -2400,22 +2400,21 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 	}
 
-	private List<ImportTimecardMessageDto> validateHourTimecard(HourTimecardDto hourTimecardDto) {
-		List<ImportTimecardMessageDto> errorMsgList = new ArrayList<>();
-		if (hourTimecardDto != null) {
-			List<Long> existingcontractIdList = hourTimecardDao.getContractIdList(hourTimecardDto.getTimecardHeaderId());
-			List<Long> newcontractList = hourTimecardDto.getHourTimecardGrossList().stream().filter(hourcard -> !hourcard.getPayTypeCode().startsWith("FR")).map(HourTimecardGrossDto::getContractId).map(Long::valueOf).distinct().collect(Collectors.toList());
-			newcontractList.addAll(existingcontractIdList);
-			newcontractList = newcontractList.stream().distinct().filter(Objects::nonNull).collect(Collectors.toList());
-			if (newcontractList != null && newcontractList.size() > 1) {
-				saveTimeCardMessage("There is more than one contract within this hourcard. Please key only one contract per hourcard.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "W", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList);
-			}
 
-			if (hourTimecardDto.getLastName() == null || hourTimecardDto.getLastName().isEmpty()) {
-				saveTimeCardMessage("Last Name cannot be blank.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList);
+	private List<ImportTimecardMessageDto> validateHourTimecard(HourTimecardDto hourTimecardDto){
+		List<ImportTimecardMessageDto> errorMsgList=new ArrayList<>();
+		if(hourTimecardDto!=null){
+			if (hourTimecardDto.getHourTimecardGrossList().size() > 1) {
+				List<Integer> contractList= hourTimecardDto.getHourTimecardGrossList().stream().filter(hourcard->!hourcard.getPayTypeCode().startsWith("FR")).map(HourTimecardGrossDto::getContractId).distinct().collect(Collectors.toList());
+				if(contractList!=null && contractList.size()>1){
+					saveTimeCardMessage("There is more than one contract within this hourcard. Please key only one contract per hourcard.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E",hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),errorMsgList);
+				}
 			}
-			if (hourTimecardDto.getFirstName() == null || hourTimecardDto.getFirstName().isEmpty()) {
-				saveTimeCardMessage("First Name cannot be blank.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList);
+			if(hourTimecardDto.getLastName()==null || hourTimecardDto.getLastName().isEmpty()){
+				saveTimeCardMessage("Last Name cannot be blank.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E",hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),errorMsgList);
+			}
+			if(hourTimecardDto.getFirstName()==null || hourTimecardDto.getFirstName().isEmpty()){
+				saveTimeCardMessage("First Name cannot be blank.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E",hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),errorMsgList);
 			}
 		}
 		return errorMsgList;
