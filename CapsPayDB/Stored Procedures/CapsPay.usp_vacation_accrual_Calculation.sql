@@ -15,7 +15,7 @@ AS
         SELECT
                 tch.Timecard_Header_Id,
                 tcg.Pay_Type,
-                IIF(ISNULL(tcg.Exempt_Hours,0.00)=0.00,tcg.G_Hours,tcg.Exempt_Hours) as Units
+                IIF(ISNULL(tcg.Exempt_Hours,0.00)=0.00,(tcg.G_Hours*8),tcg.Exempt_Hours) as Units
       
         INTO    #tmp
         FROM
