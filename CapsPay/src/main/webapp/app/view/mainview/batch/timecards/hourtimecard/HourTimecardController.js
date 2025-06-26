@@ -1606,15 +1606,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			Helper.showMessage('Warning', "No changes have been made to the HourCard.", null, Ext.MessageBox.WARNING);
 			return;
 		}
+		var hourTimecardDto = {};
 		var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
 		if (hourcardGrossStore.getCount() > 1) {
 			for (var i = 0; i < hourcardGrossStore.getCount(); i++) {
 				for (var j = i + 1; j < hourcardGrossStore.getCount(); j++) {
 					if (!hourcardGrossStore.getAt(i).get('payTypeCode').startsWith('FR') && !hourcardGrossStore.getAt(j).get('payTypeCode').startsWith('FR') && (hourcardGrossStore.getAt(i).get('contractId') != hourcardGrossStore.data.getAt(j).get('contractId'))) {
 						if (!hourcardGrossStore.getAt(i).get('timecardHeaderId') || !hourcardGrossStore.getAt(j).get('timecardHeaderId')) {
-						  //convert msg to list
+							//convert msg to list
 							me.setMessageListValues("There is more than one contract within this hourcard. Please key only one contract per hourcard.","W");
 							return;
+						} else {
+							hourTimecardDto.isContractError = 1;
 						}
 					}
 				}
@@ -1650,7 +1653,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 			}
 		}
-		var hourTimecardDto = {};
 		var wComp = "";
 		if ((Helper.getCurrentClientData() != null) && (Helper.getCurrentClientData().wcompTypeCode != null)) {
 			wComp = Helper.getCurrentClientData().wcompTypeCode;
@@ -1675,6 +1677,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.hourcardHeaderDetail.set('roundedGross', me.lookupReference('grossRoundValue').getValue());
 		me.hourcardHeaderDetail.set('isBatchDefault', me.lookupReference('isBatchDefaultField').getValue());
 		me.hourcardHeaderDetail.set('estimatedGross', me.lookupReference('estimatedGrossField').getValue());
+		me.hourcardHeaderDetail.set('isContractError',hourTimecardDto.isContractError == undefined ? 0 : hourTimecardDto.isContractError);
 		var hourcardGrossList = [];
 		var count = me.modifiedRecords.length;
 		var isHomeState = 0;

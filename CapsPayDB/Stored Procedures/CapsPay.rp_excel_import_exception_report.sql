@@ -140,7 +140,7 @@ WHERE
                                    AND eor.Is_Deleted = 0
                         LEFT JOIN
                             CapsPay.File_Input        fip
-                                ON fip.File_Input_Id = tk.File_Input_Id
+                                ON fip.Batch_Id = pb.Batch_Id
                                    AND fip.Is_Deleted = 0
                         LEFT JOIN
                             CapsPay.Sys_Security_User usr
@@ -198,7 +198,7 @@ WHERE
                                    AND eor.Is_Deleted = 0
                         LEFT JOIN
                             CapsPay.File_Input         fip
-                                ON fip.File_Input_Id = tk.File_Input_Id
+                                ON fip.Batch_Id = pb.Batch_Id
                                    AND fip.Is_Deleted = 0
                         LEFT JOIN
                             CapsPay.Sys_Security_User  usr

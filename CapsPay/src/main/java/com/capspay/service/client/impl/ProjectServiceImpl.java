@@ -899,7 +899,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 			}
 			
-			if(projectInfo != null && !projectDto.getIsDataMigration()) {
+			/*if(projectInfo != null && !projectDto.getIsDataMigration()) { // Removed sending API as requirement mentioned in CPY-86
 				commonDao.saveAPILog(methodName, "Studio", "- Params for White Listing in IPCP for project id " + projectDto.getProjectId()+" ,IsEnabledForAutomation()" +projectInfo.getIsEnabledForAutomation()+" ,IsOnboardedToStudioPlus(): "+projectDto.getIsOnboardedToStudioPlus()+" ,IsWhiteListedInIPCP(): "+projectDto.getIsWhiteListedInIPCP(), projectDto.getUpdateUser() + "");
 				if(CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) == 1) {
 					if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1 
@@ -947,7 +947,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						throw new Exception("Client is not Enabled for Automation for project id : "+projectDto.getProjectId());
 					}
 				}
-			}
+			}*/
 		}else {
 			logger.info("Studio Plus Properties are not configured for project id : "+projectDto.getProjectId());
 			commonDao.saveAPILog(methodName, "Studio", "Client is not Enabled for Automation for project id " + projectDto.getProjectId(), projectDto.getUpdateUser() + "");
