@@ -2381,11 +2381,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	private List<ImportTimecardMessageDto> validateHourTimecard(HourTimecardDto hourTimecardDto) {
 		List<ImportTimecardMessageDto> errorMsgList = new ArrayList<>();
 		if (hourTimecardDto != null) {
-			List<Long> existingcontractIdList = hourTimecardDao.getContractIdList(hourTimecardDto.getTimecardHeaderId());
-			List<Long> newcontractList = hourTimecardDto.getHourTimecardGrossList().stream().filter(hourcard -> !hourcard.getPayTypeCode().startsWith("FR")).map(HourTimecardGrossDto::getContractId).map(Long::valueOf).distinct().collect(Collectors.toList());
-			newcontractList.addAll(existingcontractIdList);
-			newcontractList = newcontractList.stream().distinct().filter(Objects::nonNull).collect(Collectors.toList());
-			if (newcontractList != null && newcontractList.size() > 1) {
+			if (hourTimecardDto.getIsContractError()!=null && hourTimecardDto.getIsContractError().compareTo(1)==0) {
 				saveTimeCardMessage("There is more than one contract within this hourcard. Please key only one contract per hourcard.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "W", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList);
 			}
 			if (hourTimecardDto.getLastName() == null || hourTimecardDto.getLastName().isEmpty()) {

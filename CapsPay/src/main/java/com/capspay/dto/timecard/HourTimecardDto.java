@@ -212,6 +212,8 @@ public class HourTimecardDto implements Serializable {
 
 	private String payrollSource;
 
+	private Integer isContractError;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -1517,5 +1519,13 @@ public class HourTimecardDto implements Serializable {
 
 	public void setPayrollSource(String payrollSource) {
 		this.payrollSource = payrollSource;
+	}
+
+	public Integer getIsContractError() {
+		return isContractError;
+	}
+
+	public void setIsContractError(Integer isContractError) {
+		this.isContractError = isContractError;
 	}
 }
