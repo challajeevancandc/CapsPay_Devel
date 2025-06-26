@@ -91,11 +91,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 
     @Override
-    public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId) {
+    public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId, Integer clientId) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeDataDetails");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("clientId", clientId);
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDataDetails", params);
     }
 

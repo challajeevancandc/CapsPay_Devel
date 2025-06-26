@@ -123,6 +123,7 @@ public class TimecardHeaderDto implements Serializable {
 	private List<ImportTimecardMessageDto> importTimecardMessageList;
 	private List<NoteDto> notesData;
 	private String externalReferenceId;
+	private String payrollSource;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -929,5 +930,13 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setExternalReferenceId(String externalReferenceId) {
 		this.externalReferenceId = externalReferenceId;
+	}
+
+	public String getPayrollSource() {
+		return payrollSource;
+	}
+
+	public void setPayrollSource(String payrollSource) {
+		this.payrollSource = payrollSource;
 	}
 }

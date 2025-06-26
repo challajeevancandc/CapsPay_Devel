@@ -37,7 +37,7 @@ public interface TimecardService {
 	
 	Map<String, String> generateTcReport(Map<String, String> parameters) throws Exception;
 
-	public String matchEorEmployeeToTimecard(int eorId, Long batchId, Long timecardHeaderId, Integer projectEmployeeId, Integer clientEmployeeId, Integer eorEmployeeId, Integer updateUser) throws Exception;
+	public String matchEorEmployeeToTimecard(int eorId, Long batchId, Long timecardHeaderId, Integer projectEmployeeId, Integer clientEmployeeId, Integer eorEmployeeId, Integer updateUser, Integer clientId) throws Exception;
 	
 	public String moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser) throws Exception;
 	
@@ -127,6 +127,6 @@ public interface TimecardService {
 	public List<Integer> getTimecardHeaderIdByBatchId(Long batchId);
 
 	void insertFpsMessages(TimecardMessage timecardMessage) throws Exception;
-	String getFpsTimecardWarningMessages(Integer timecardHeaderId);
 
+	List<String> getFpsTimecardWarningMessages(Integer timecardHeaderId);
 }

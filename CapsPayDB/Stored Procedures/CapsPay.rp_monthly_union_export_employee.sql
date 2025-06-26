@@ -958,7 +958,7 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
         @P_Check_Date_To
 
 
-      EXECUTE CapsPay.rp_stt_fringes_v2
+      EXECUTE CapsPay.rp_stt_fringes_v2_newv
         @P_Eor_Id,
         @P_Invoice_Group_From,
         @P_Invoice_Group_To,
@@ -970,18 +970,12 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
         @P_Batch_Id_to,
         @P_Office_Id,
         @P_Office_Id,
-        NULL,
-        NULL,
         @P_Client_Id,
         @P_Project_Id,
         @P_Union_From,
         @P_Union_From,
-        NULL,
-        NULL,
         @P_Contract_From,
         @P_Contract_From,
-        NULL,
-        NULL,
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
         @P_Check_Date_From,

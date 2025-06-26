@@ -3677,9 +3677,10 @@ public class ExternalController extends ErrorHandlingController {
             }
             timecardDetailsResponseDto.put("isSuccess", 1);
             timecardDetailsResponseDto.put("timecardDetails", details);
-            String fpsWarnings = timecardService.getFpsTimecardWarningMessages(timecardHeaderId.intValue());
-            if(StringUtils.isNotEmpty(fpsWarnings)){
-                timecardDetailsResponseDto.put("warnings", fpsWarnings);
+            List <String> fpsWarningsList = timecardService.getFpsTimecardWarningMessages(timecardHeaderId.intValue());
+            String fpsWarningsString = joinWarnings(fpsWarningsList, "\n");
+            if(StringUtils.isNotEmpty(fpsWarningsString)){
+                timecardDetailsResponseDto.put("warnings", fpsWarningsString);
             }
             List<TimeCardMessageDto> fringeErrorList = fringeService.getTimecardMessagesList(timecardHeaderId.intValue());
             String errors = getFringeErrorMessage(fringeErrorList);
@@ -4365,19 +4366,16 @@ public class ExternalController extends ErrorHandlingController {
                         }
                     }
 
-                    String newline = System.getProperty("line.separator");
-                    String warning = "";
-                    if (!CollectionUtils.isEmpty(htgWarningMessageList)) {
-                        for (String warnMessage : htgWarningMessageList) {
-                            warning += warnMessage + newline;
-                        }
-                    }
                     timecardResponse.put("isSuccess", isSuccess ? 1 : 0);
                     timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
                     timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : "Timecard calculation failed.");
-                    if (StringUtils.isNotEmpty(warning)) {
-                        timecardResponse.put("warning", warning);
+
+                    String newline = System.getProperty("line.separator");
+                    String warningsString = joinWarnings(htgWarningMessageList, newline);
+                    if (StringUtils.isNotEmpty(warningsString)) {
+                        timecardResponse.put("warnings", warningsString);
                     }
+
                     if(!isSuccess) {
                         TimecardMessage timecardMessage = new TimecardMessage();
                         timecardMessage.setSeverity("V");
@@ -4385,7 +4383,7 @@ public class ExternalController extends ErrorHandlingController {
                         timecardMessage.setUpdateUser(updateUser);
                         timecardMessage.setTimecardHeaderId(tchId);
                         timecardMessage.setSSN(timecardHeaderDto.getSsn());
-                        timecardMessage.setComputeMessage(warning);
+                        timecardMessage.setComputeMessage(warningsString);
                         timecardMessage.setProcessType("FPSERRORS");
                         timecardMessage.setIsDeleted(0);
                         timecardMessage.setCreatedOn(new Date());
@@ -4879,9 +4877,10 @@ public class ExternalController extends ErrorHandlingController {
                 responseParams.put("message", "Timecard details retrieved successfully");
                 responseParams.put("timecardDetails", responses);
 
-                String fpsWarnings = timecardService.getFpsTimecardWarningMessages(timecardHeaderId.intValue());
-                if(StringUtils.isNotEmpty(fpsWarnings)){
-                    responseParams.put("warnings", fpsWarnings);
+                List <String> fpsWarningsList = timecardService.getFpsTimecardWarningMessages(timecardHeaderId.intValue());
+                String fpsWarningsString = joinWarnings(fpsWarningsList, "\n");
+                if(StringUtils.isNotEmpty(fpsWarningsString)){
+                    responseParams.put("warnings", fpsWarningsString);
                 }
 
                 List<TimeCardMessageDto> fringeErrorList = fringeService.getTimecardMessagesList(timecardHeaderId.intValue());
@@ -4896,6 +4895,13 @@ public class ExternalController extends ErrorHandlingController {
             responseParams.put("timecardDetails", null);
         }
         return responseParams;
+    }
+
+    private String joinWarnings(List<String> errorList, String delimiter) {
+        return Optional.ofNullable(errorList)
+                .filter(list -> !list.isEmpty())
+                .map(list -> list.stream().collect(Collectors.joining(delimiter)))
+                .orElse("");
     }
 
     private String getFringeErrorMessage(List<TimeCardMessageDto> fringeErrorList) {

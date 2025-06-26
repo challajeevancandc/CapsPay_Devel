@@ -797,7 +797,7 @@ AS
 		@P_Work_State,
 		@P_Res_State
 
-      EXECUTE Capspay.rp_stt_billings_v2
+      EXECUTE Capspay.rp_stt_billings_v2_newv
         @P_Eor,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
@@ -809,23 +809,18 @@ AS
         @P_Batch_Id_To,
         @P_Office_Id,--@P_Office_Id_From
         @P_Office_Id,--@P_Office_Id_To
-        NULL,--@P_Process_Center_Name_From
-        NULL,--@P_Process_Center_Name_To
         @P_Client_Id,
         @P_Project_Id,
         NULL,--@P_Union_Local_Id_From
         NULL,--@P_Union_Local_Id_To
-        NULL,--@P_Union_Id_From
-        NULL,--@P_Union_Id_To
         NULL,--@P_Contract_Id_From
         NULL,--@P_Contract_Id_To
-        NULL,--@P_Contract_Name_From
-        NULL,--@P_Contract_Name_To
         @P_Invoice_Date_From,--@P_Invoice_Date_From
         @P_Invoice_Date_To,--@P_Invoice_Date_To
         NULL,--@P_Check_Date_From
         NULL--@P_Check_Date_To
-      EXECUTE Capspay.rp_stt_fringes_v2
+
+      EXECUTE Capspay.rp_stt_fringes_v2_newv
         @P_Eor,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
@@ -837,22 +832,17 @@ AS
         @P_Batch_Id_To,
         @P_Office_Id,--@P_Office_Id_From
         @P_Office_Id,--@P_Office_Id_To
-        NULL,--@P_Process_Center_Name_From
-        NULL,--@P_Process_Center_Name_To
         @P_Client_Id,
         @P_Project_Id,
         NULL,--@P_Union_Local_From
         NULL,--@P_Union_Local_To
-        NULL,--@P_Union_Id_From
-        NULL,--@P_Union_Id_To
         NULL,--@P_Contract_Id_From
         NULL,--@P_Contract_Id_To
-        NULL,--@P_Contract_Name_From
-        NULL,--@P_Contract_Name_To
         @P_Invoice_Date_From,--@P_Invoice_Date_From
         @P_Invoice_Date_To,--@P_Invoice_Date_To
         NULL,--@P_Check_Date_From
         NULL--@P_Check_Date_To
+
       EXECUTE Capspay.rp_stt_batch_billings
         @P_Eor,
         @P_Invoice_Group_Id_From,

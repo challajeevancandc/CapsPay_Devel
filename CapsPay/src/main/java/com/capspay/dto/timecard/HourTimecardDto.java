@@ -210,6 +210,8 @@ public class HourTimecardDto implements Serializable {
 
 	private String externalReferenceId;
 
+	private String payrollSource;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -1507,5 +1509,13 @@ public class HourTimecardDto implements Serializable {
 
 	public void setExternalReferenceId(String externalReferenceId) {
 		this.externalReferenceId = externalReferenceId;
+	}
+
+	public String getPayrollSource() {
+		return payrollSource;
+	}
+
+	public void setPayrollSource(String payrollSource) {
+		this.payrollSource = payrollSource;
 	}
 }

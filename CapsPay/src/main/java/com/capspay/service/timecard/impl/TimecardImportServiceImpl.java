@@ -32,6 +32,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -171,6 +172,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 hourTimecardDto.setUnionLocalId(hourTimecardGrossDto.getUnionLocalId() != null ? hourTimecardGrossDto.getUnionLocalId() : 0);
                 hourTimecardDto.setOccupationCode(hourTimecardGrossDto.getOccupationCode() != null ? hourTimecardGrossDto.getOccupationCode() : "");
                 hourTimecardDto.setOccupationDescription(hourTimecardGrossDto.getOccupationDescription() != null ? hourTimecardGrossDto.getOccupationDescription() : "");
+                hourTimecardDto.setIsSickTimeAccrual(hourTimecardGrossDto.getIsSickTimeAccrual() != null ? hourTimecardGrossDto.getIsSickTimeAccrual() : 0);
+                hourTimecardDto.setContractUnionScheduleOccupationId(hourTimecardGrossDto.getContractUnionScheduleOccupationId() != null ? hourTimecardGrossDto.getContractUnionScheduleOccupationId() : 0);
             }
 
 
@@ -189,9 +192,14 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     hourTimecardDto.setWorkStartWeek((String) details.get("workStartDate"));
                     hourTimecardDto.setDueDate((String) details.get("dueDate"));
                     hourTimecardDto.setTrackingKeySetId((Integer) details.get("trackingKeySetId"));
+                    if (details.get("isSickTimeAccrual") != null) {
+                        Boolean isSickTimeAccrual = Boolean.parseBoolean(details.get("isSickTimeAccrual").toString());
+                        hourTimecardDto.setIsSickTimeAccrualForProject(isSickTimeAccrual ? 1 : 0);
+                    }
                     for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
                         hourTimecardGross.setContractType((String) details.get("contractType"));
                     }
+                    hourTimecardDto.setUpdateUser((Integer) details.get("updateUser"));
                 } else {
                     hourTimecardDto.getMessageList().add(new MessageDto(1, "Project & Client details not found for batch ID: " + hourTimecardDto.getBatchId()));
                 }
@@ -234,6 +242,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     hourTimecardDto.setEmployeeTypeId(1);
                 }
             } else {
+                hourTimecardDto.getMessageList().add(new MessageDto(0, "Neither EOR Employee ID nor Client Alternate ID is provided"));
                 hourTimecardDto.setIsPEDraft(1);
                 hourTimecardDto.setIsCEDraft(1);
                 hourTimecardDto.setEorEmployeeId(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) > 0 ? hourTimecardDto.getEorEmployeeId() : null);
@@ -295,7 +304,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 }
                 hourTimecardGross.setPayAmount(CommonUtil.nullCheck(payAmmount));
                 hourTimecardGross.setHourlyPayRate(hourTimecardGross.getPayRate());
-                totalGross = totalGross.add(CommonUtil.nullCheck(payAmmount).setScale(2, 0));
+                totalGross = totalGross.add(CommonUtil.nullCheck(payAmmount).setScale(2, RoundingMode.HALF_UP));
             }
             hourTimecardDto.setTotalGross(CommonUtil.nullCheck(totalGross));
             hourTimecardDto.setEstimatedGross(hourTimecardDto.getEstimatedGross() != null ? hourTimecardDto.getEstimatedGross().setScale(2,0) : BigDecimal.ZERO.setScale(2));
@@ -486,6 +495,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
             }
 
+            if(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn()))) {
+                hourTimecardDto.getMessageList().add(new MessageDto(1, "SSN cannot be blank"));
+            }
+
             if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName()))) {
                 hourTimecardDto.getMessageList().add(new MessageDto(1, "First Name cannot be blank"));
 
@@ -550,7 +563,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 }
             }
 
-            if (hourTimecardDto.getMessageList() != null && !hourTimecardDto.getMessageList().isEmpty()) {
+            if (hourTimecardDto.getMessageList() != null && !hourTimecardDto.getMessageList().isEmpty()
+                    && hourTimecardDto.getMessageList().stream().anyMatch(message -> message.getIsError() == 1)) {
                 hourTimecardDto.setCalcError(1);
             }
 
@@ -584,7 +598,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     homeState.setZip(homeStateDto.getZip());
                     homeState.setIsError(0);
                 } else {
-                    List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeDao.getEorEmployeeDataDetails(homeState.getEorId(), homeState.getEorEmployeeId());
+                    List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeDao.getEorEmployeeDataDetails(homeState.getEorId(), homeState.getEorEmployeeId(), null);
                     if (!eorEmployeeDataDtos.isEmpty() && isProjectLocationCreated == 0) {
                         EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
                         if (!CommonUtil.nullCheck(eorEmployeeData.getpCountry()).equalsIgnoreCase("US")) {

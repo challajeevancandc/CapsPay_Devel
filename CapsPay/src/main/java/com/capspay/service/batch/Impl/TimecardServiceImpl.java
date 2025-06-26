@@ -628,7 +628,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	 */
 	@Override
 	public String matchEorEmployeeToTimecard(int eorId, Long batchId, Long timecardHeaderId, Integer projectEmployeeId,
-			Integer clientEmployeeId, Integer newEorEmployeeId, Integer updateUser) throws Exception {
+			Integer clientEmployeeId, Integer newEorEmployeeId, Integer updateUser, Integer clientId) throws Exception {
 		logger.info("TimecardServiceImpl -> matchEorEmployeeToTimecard");
 		try {
 			ProjectEmployeeDto oldProjectEmployeeDto = null;
@@ -640,7 +640,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			List<ProjectEmployeeOccupationDto> projectEmployeeOccupationList = projectEmployeeDao.getProjectEmployeeOccupationList(projectEmployeeId);
 			oldProjectEmployeeDto = projectEmployeeDao.getProjectEmployeeById(projectEmployeeId);
 			
-			newEorEmployeeDto = eorEmployeeDao.getEorEmployeeDataDetails(eorId, newEorEmployeeId).get(0);
+			newEorEmployeeDto = eorEmployeeDao.getEorEmployeeDataDetails(eorId, newEorEmployeeId, clientId).get(0);
 			newClientEmployeeDto = clientEmployeeDao.getClientEmployeeByClientIdAndEorEmployeeId(oldProjectEmployeeDto.getClientId(), newEorEmployeeId);
 			
 			if (newClientEmployeeDto == null) {
@@ -1841,7 +1841,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		timecardMsgeDao.insertTimecardMessageData(timecardMessage);
 	}
 	@Override
-	public String getFpsTimecardWarningMessages(Integer timecardHeaderId){
+	public List<String> getFpsTimecardWarningMessages(Integer timecardHeaderId){
 		return timecardMsgeDao.getFpsTimecardWarningMessages(timecardHeaderId);
 	}
 
