@@ -2,8 +2,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
---CREATE PROCEDURE [CapsPay].[rp_timecard_gtn_errors] 
-CREATE OR ALTER PROCEDURE [CapsPay].[rp_timecard_gtn_errors_CPY_215] 
+CREATE PROCEDURE [CapsPay].[rp_timecard_gtn_errors] 
 	@P_Client_Id              VARCHAR(MAX),
 	@P_Project_Id             VARCHAR(MAX),
 	@P_Client_Prod_Job_Num_Id VARCHAR(MAX),
