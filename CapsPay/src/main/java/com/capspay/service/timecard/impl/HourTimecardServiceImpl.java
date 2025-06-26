@@ -2426,4 +2426,13 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		return null;
 	}
+
+
+	public List<ImportTimecardMessageDto> getHourTimecardIssues (Long timecardHeaderId) {
+		return hourTimecardDao.getHourTimecardIssues(timecardHeaderId);
+	}
+
+	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader) {
+		return hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+	}
   }
