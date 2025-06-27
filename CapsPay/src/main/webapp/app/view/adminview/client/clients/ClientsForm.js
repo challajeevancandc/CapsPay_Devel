@@ -557,6 +557,16 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				listeners: {
 					afterRender: function (field) {
 						field.setValue('Weekly');
+					},
+					change: function (combo, newValue) {
+						var form = combo.up('form');
+						var startDateField = form.down('[reference=payPeriodStartDate]');
+						if (!Ext.isEmpty(newValue) && newValue.toLowerCase() === 'Semi-monthly'.toLowerCase()) {
+							startDateField.setValue('');
+							startDateField.setDisabled(true);
+						} else {
+							startDateField.setDisabled(false);
+						}
 					}
 				}
 			},
