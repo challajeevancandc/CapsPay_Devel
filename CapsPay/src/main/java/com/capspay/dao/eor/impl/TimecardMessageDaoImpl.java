@@ -86,8 +86,8 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 	}
 
 	@Override
-	public String getFpsTimecardWarningMessages(Integer timecardHeaderId){
-		return sessionTemplate.selectOne("timecardMessageSqlMap.getFpsTimecardWarningMessages", timecardHeaderId);
+	public List<String> getFpsTimecardWarningMessages(Integer timecardHeaderId){
+		return sessionTemplate.selectList("timecardMessageSqlMap.getFpsTimecardWarningMessages", timecardHeaderId);
 	}
 
 }

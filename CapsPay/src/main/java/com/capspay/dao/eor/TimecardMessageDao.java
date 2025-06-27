@@ -16,6 +16,6 @@ public interface TimecardMessageDao {
 
 	boolean deleteTimecardFringeMessage(Map<String, Object> params);
 
-	String getFpsTimecardWarningMessages(Integer timecardHeaderId);
+	List<String> getFpsTimecardWarningMessages(Integer timecardHeaderId);
 
 }

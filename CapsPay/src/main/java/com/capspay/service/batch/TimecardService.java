@@ -127,6 +127,6 @@ public interface TimecardService {
 	public List<Integer> getTimecardHeaderIdByBatchId(Long batchId);
 
 	void insertFpsMessages(TimecardMessage timecardMessage) throws Exception;
-	String getFpsTimecardWarningMessages(Integer timecardHeaderId);
 
+	List<String> getFpsTimecardWarningMessages(Integer timecardHeaderId);
 }
