@@ -103,6 +103,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"corpType" : "P",
 				"corporationTypeValue" : "Partnership (LP or GP)"
+			}, {
+				"corpType" : "LC",
+				"corporationTypeValue" : "LLC Taxed as C corporation"
+			}, {
+				"corpType" : "LS",
+				"corporationTypeValue" : "LLC Taxed as S corporation"
 			}]
 		},
 		// For Employee Pay Frequency Combo List
