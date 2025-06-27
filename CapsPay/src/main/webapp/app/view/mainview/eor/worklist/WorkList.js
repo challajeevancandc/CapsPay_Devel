@@ -593,15 +593,15 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			hidden : false,
 			dataIndex : 'batchId'
 		}, {
-			text : 'Batch Source',
-			width : 140,
-			hidden : false,
-			dataIndex : 'batchSource'
-		}, {
 			text : 'Batch Description',
 			width : 200,
 			hidden : true,
 			dataIndex : 'batchDescription'
+		}, {
+			text : 'Batch Source',
+			width : 140,
+			hidden : false,
+			dataIndex : 'batchSource'
 		}, {
 			text : 'Coordinator',
 			width : 120,
