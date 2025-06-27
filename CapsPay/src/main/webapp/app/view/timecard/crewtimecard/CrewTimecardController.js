@@ -5519,7 +5519,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 				if(!Ext.isEmpty(Helper.getCurrentClientData().hasPayPeriod) && Helper.getCurrentClientData().hasPayPeriod === 1
 					&& !Ext.isEmpty(Helper.getCurrentClientData().payPeriodSOW) && Helper.getCurrentClientData().payPeriodSOW.toLowerCase() === 'Semi-monthly'.toLowerCase()) {
-					var gridDates = timecardDayList.filter(p => p.deleted !== 1).map(p => p.gridDate);
+					var gridDates = timecardDayList.filter(function(p) { return p.deleted !== 1; }).map(function(p) { return p.gridDate; });
 					if (!Ext.isEmpty(gridDates) && gridDates.length > 1) {
 						var result = me.validateTimecardDates(gridDates);
 						if (!Ext.isEmpty(result) && !result.isValid) {
