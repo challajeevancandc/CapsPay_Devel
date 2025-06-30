@@ -1622,11 +1622,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		var hourTimecardDto = {};
 		var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
-		if (hourcardGrossStore.getCount() > 1) {
-			for (var i = 0; i < hourcardGrossStore.getCount(); i++) {
-				for (var j = i + 1; j < hourcardGrossStore.getCount(); j++) {
-					if (!hourcardGrossStore.getAt(i).get('payTypeCode').startsWith('FR') && !hourcardGrossStore.getAt(j).get('payTypeCode').startsWith('FR') && (hourcardGrossStore.getAt(i).get('contractId') != hourcardGrossStore.data.getAt(j).get('contractId'))) {
-						if (!hourcardGrossStore.getAt(i).get('timecardHeaderId') || !hourcardGrossStore.getAt(j).get('timecardHeaderId')) {
+
+       // Get all records as an array
+		var allRecords = hourcardGrossStore.getRange();
+
+       // Filter the array without changing the store
+		var filteredRecords = allRecords.filter(function (record) {
+			var contractId = record.get('contractId');
+			return contractId !== null && contractId !== undefined && contractId !== '' && contractId !== 0;
+		});
+
+
+		if (filteredRecords.length > 1) {
+			for (var i = 0; i < filteredRecords.length; i++) {
+				for (var j = i + 1; j < filteredRecords.length; j++) {
+					if (!filteredRecords[i].data.payTypeCode.startsWith('FR') && !filteredRecords[j].data.payTypeCode.startsWith('FR') && (filteredRecords[i].data.contractId != filteredRecords[j].data.contractId)) {
+						if (!filteredRecords[i].data.timecardHeaderId || !filteredRecords[j].data.timecardHeaderId) {
 							//convert msg to list
 							me.setMessageListValues("There is more than one contract within this hourcard. Please key only one contract per hourcard.","W");
 							return;
@@ -1775,27 +1786,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         while(me.copyEntrieRecords.length > 0) {
 			me.copyEntrieRecords.pop();
 		}
-		// var chatPanel = me.lookupReference('chatPanel');
-		// if (chatPanel) {
-		// 	var chatPanelController = chatPanel.getController();
-		// 	if (chatPanelController && Ext.isFunction(chatPanelController.getMessages)) {
-		// 		var allMessages = chatPanelController.getMessages();
-		// 		var newMessages = Ext.Array.filter(allMessages, function(msg) {
-		// 			return msg.textId == null; // Only unsaved messages
-		// 		});
-		// 		// Set parentKey (timecardHeaderId) for each new note
-		// 		if (newMessages.length > 0) {
-		// 			Ext.Array.forEach(newMessages, function(msg) {
-		// 				msg.parentKey = hourTimecardDto.timecardHeaderId;
-		// 			});
-		// 			hourTimecardDto.notesData = newMessages;
-		// 		} else {
-		// 			hourTimecardDto.notesData = [];
-		// 		}
-		// 	} else {
-		// 	  hourTimecardDto.notesData = [];
-		// 	}
-		// }
+
 
 		// Handle messages grid (import errors/warnings)
 		var grid = me.lookupReference('messagesListGrid');
