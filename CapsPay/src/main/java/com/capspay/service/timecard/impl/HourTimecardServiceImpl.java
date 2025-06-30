@@ -1189,7 +1189,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						hourTimecardDto.setCalcError(1);
 					}
 				}
-				timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
 			}
 			if(timecardHeader.getPaidGross() == null) {
 				timecardHeader.setPaidGross(BigDecimal.ZERO);
