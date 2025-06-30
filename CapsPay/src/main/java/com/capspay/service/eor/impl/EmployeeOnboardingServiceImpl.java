@@ -1817,6 +1817,18 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
                     batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: CORP employee is skipped due to, there was no CORP information provided" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, trackingId, sourceValue, w9FormData.getUpdateUser());
                     return;
                 }
+                if (w9FormData.getIsLOIReceived() == 1) {
+                    Calendar cal = Calendar.getInstance();
+                    eorEmployeeDataDto.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(cal.getTime()));
+                    eorEmployeeDataDto.setIsLOIReceivedDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
+                    cal.add(Calendar.YEAR, 1);
+                    eorEmployeeDataDto.setIsLOIExpiryDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
+                    eorEmployeeDataDto.setIsLOIReceived(1);
+                    eorEmployeeDataDto.setIsW9Received(1);
+                    eorEmployeeDataDto.setLastW9VerifiedDate(effectiveDate);
+                    eorEmployeeDataDto.setLoiUpdatedBy(w9FormData.getUpdateUser());
+                }
+
                 String errorMessage = this.w9EmployeeValidation(eorEmployeeDataDto);
                 if (!emptyString.equals(errorMessage)) {
                     batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: |" + errorMessage + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, trackingId, sourceValue, w9FormData.getUpdateUser());
@@ -1875,6 +1887,14 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setZip(w9FormData.getOnboardingEorEmployeeCorporationDto().getZip());
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateUser(w9FormData.getUpdateUser());
                             eorEmployeeDataDto.setUpdateUser(w9FormData.getUpdateUser());
+                        }
+                        if (eorEmployeeDataDto.getIsLOIReceived() == 1 && w9FormData.getIsLOIReceived() == 1) {
+                            Calendar cal = Calendar.getInstance();
+                            eorEmployeeDataDto.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(cal.getTime()));
+                            eorEmployeeDataDto.setIsLOIReceivedDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
+                            cal.add(Calendar.YEAR, 1);
+                            eorEmployeeDataDto.setIsLOIExpiryDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
+                            eorEmployeeDataDto.setLoiUpdatedBy(w9FormData.getUpdateUser());
                         }
                         if (i9FormData != null) {
                             if (CommonUtil.nullCheck(i9FormData.getCountry()).length() > 2) {
