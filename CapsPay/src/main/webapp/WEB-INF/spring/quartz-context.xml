@@ -162,6 +162,16 @@
         </property>
         <property name="durability" value="true" />
     </bean>
+
+    <bean name="mountDrives" class="org.springframework.scheduling.quartz.JobDetailFactoryBean" lazy-init="true">
+        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleMountDrivesPing" />
+        <property name="jobDataMap">
+            <map>
+                <entry key="mountDrivesPing" value-ref="mountDrivesPing" />
+            </map>
+        </property>
+        <property name="durability" value="true" />
+    </bean>
     
      <!-- Run the job every day 10AM -->
     <bean id="cronTrigger10AM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
@@ -279,6 +289,12 @@
         <property name="cronExpression" value="0 0 6 ? * MON-FRI *" />
     </bean>
 
+    <!-- Run the job every day 5 minutes -->
+    <bean id="cronTriggermountDrivesPing" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="mountDrives" />
+        <property name="cronExpression" value="0 0/5 * 1/1 * ? *" />
+    </bean>
+
     <!-- Scheduler factory bean to glue together jobDetails and triggers to Configure Quartz Scheduler -->
     <bean  class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
         <property name="jobDetails">
@@ -299,7 +315,8 @@
                  <ref bean="printedChecksUploadService"/> 
                 <ref bean="createOrUpdateFMSOrg"/>
                 <ref bean="generateExcelImportExceptionRpt"/>
-                 
+                <ref bean="mountDrives"/>
+
             </list>
         </property>
  
@@ -324,6 +341,7 @@
                 <ref bean="cronTriggerGenerateExperianExportFiles"/>
                 <ref bean="cronTriggercreateOrUpdateFMSOrg"/>
                 <ref bean="cronTriggergenerateExcelImportExceptionRpt"/>
+                <ref bean="cronTriggermountDrivesPing"/>
             </list>
         </property>
         <property name="quartzProperties">

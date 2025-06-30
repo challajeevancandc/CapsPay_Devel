@@ -14,7 +14,6 @@ AS
             IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
                 DROP TABLE #tmp;
 
-
             DROP TABLE IF EXISTS #tmp;
             SELECT
                     tch.Timecard_Header_Id,
@@ -91,9 +90,9 @@ AS
                                                                         tcg.Schedule_Occupation_Id,
                                                                         tcd.Schedule_Occupation_Id
                                                                     )
-                INNER JOIN Capspay.hg_schedule hgs 
-			             ON hgs.Schedule_Id = sched_occ.Schedule_Id 
-			                  AND hgs.is_deleted=0
+               INNER JOIN Capspay.hg_schedule hgs 
+			            ON hgs.Schedule_Id = sched_occ.Schedule_Id 
+			                AND hgs.is_deleted=0
 
                 LEFT JOIN
                     CapsPay.Tc_Timecard_Header_Adjustment tcha
@@ -161,11 +160,11 @@ AS
 
 
 --calculate actual work hours when zero 
-            UPDATE t
-	          SET t.Actual_Work_Hours=G_Hours
-	          FROM #tmp t
-	               WHERE t.Actual_Work_Hours=0
-	               AND t.Is_Exempt_Ind=1
+     UPDATE t
+	 SET t.Actual_Work_Hours=G_Hours
+	 FROM #tmp t
+	 WHERE t.Actual_Work_Hours=0
+	 AND t.Is_Exempt_Ind=1
 
 
 

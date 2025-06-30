@@ -228,7 +228,6 @@ public class TimecardHeader implements Serializable {
 	@Column(name = "Is_Batch_Default")
 	private Integer isBatchDefault;
 
-
 	@Column(name = "Payroll_Source")
 	private String payrollSource;
 
@@ -801,7 +800,6 @@ public class TimecardHeader implements Serializable {
 	public void setStatus(Integer status) {
 		this.status = status;
 	}
-
 
 	public String getPayrollSource() {
 		return payrollSource;

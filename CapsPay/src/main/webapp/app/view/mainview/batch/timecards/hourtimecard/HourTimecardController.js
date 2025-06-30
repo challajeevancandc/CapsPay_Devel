@@ -1196,6 +1196,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				} else {
 					hourcardGross.set('pensionHours', "0.00");
 				}
+				if(!Ext.isEmpty(Helper.getCurrentClientData().hasPayPeriod) && Helper.getCurrentClientData().hasPayPeriod === 1
+					&& !Ext.isEmpty(Helper.getCurrentClientData().payPeriodSOW) && Helper.getCurrentClientData().payPeriodSOW.toLowerCase() === 'Semi-monthly'.toLowerCase()) {
+					var dateList =
+						[{
+							workStartDate: hourcardGross.data.workStartDate,
+							workEndDate: hourcardGross.data.workEndDate
+						}];
+
+					var result = me.validateTimecardDates(dateList);
+					if (!Ext.isEmpty(result) && !result.isValid) {
+						me.setMessageListValues(result.message,"E");
+						return;
+					}
+				}
 				hourcardGross.commit();
 				me.validateWorkStartAndEndDate(hourcardGross, isUpdateClick, isSaveAsNewClick);
 				me.renderColor();
@@ -1606,15 +1620,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			Helper.showMessage('Warning', "No changes have been made to the HourCard.", null, Ext.MessageBox.WARNING);
 			return;
 		}
+		var hourTimecardDto = {};
 		var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
 		if (hourcardGrossStore.getCount() > 1) {
 			for (var i = 0; i < hourcardGrossStore.getCount(); i++) {
 				for (var j = i + 1; j < hourcardGrossStore.getCount(); j++) {
 					if (!hourcardGrossStore.getAt(i).get('payTypeCode').startsWith('FR') && !hourcardGrossStore.getAt(j).get('payTypeCode').startsWith('FR') && (hourcardGrossStore.getAt(i).get('contractId') != hourcardGrossStore.data.getAt(j).get('contractId'))) {
 						if (!hourcardGrossStore.getAt(i).get('timecardHeaderId') || !hourcardGrossStore.getAt(j).get('timecardHeaderId')) {
-						  //convert msg to list
-							me.setMessageListValues("There is more than one contract within this hourcard. Please key only one contract per hourcard.");
+							//convert msg to list
+							me.setMessageListValues("There is more than one contract within this hourcard. Please key only one contract per hourcard.","W");
 							return;
+						} else {
+							hourTimecardDto.isContractError = 1;
 						}
 					}
 				}
@@ -1639,18 +1656,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			if(Ext.isEmpty(me.hourcardHeaderDetail.get('timecardHeaderId')) || me.hourcardHeaderDetail.get('timecardHeaderId') <= 0) {
 				if (Ext.isEmpty(me.hourcardHeaderDetail.get('firstName'))) {
 					//convert msg to list
-					me.setMessageListValues("First Name cannot be blank.");
+					me.setMessageListValues("First Name cannot be blank.","E");
 					return;
 				}
 				if (Ext.isEmpty(me.hourcardHeaderDetail.get('lastName'))) {
 					//convert msg to list
-					me.setMessageListValues("Last Name cannot be blank.");
+					me.setMessageListValues("Last Name cannot be blank.","E");
 					return;
 				}
 
 			}
 		}
-		var hourTimecardDto = {};
 		var wComp = "";
 		if ((Helper.getCurrentClientData() != null) && (Helper.getCurrentClientData().wcompTypeCode != null)) {
 			wComp = Helper.getCurrentClientData().wcompTypeCode;
@@ -1675,7 +1691,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.hourcardHeaderDetail.set('roundedGross', me.lookupReference('grossRoundValue').getValue());
 		me.hourcardHeaderDetail.set('isBatchDefault', me.lookupReference('isBatchDefaultField').getValue());
 		me.hourcardHeaderDetail.set('estimatedGross', me.lookupReference('estimatedGrossField').getValue());
+		me.hourcardHeaderDetail.set('isContractError',hourTimecardDto.isContractError == undefined ? 0 : hourTimecardDto.isContractError);
 		var hourcardGrossList = [];
+		var hourDateList	= [];
 		var count = me.modifiedRecords.length;
 		var isHomeState = 0;
 		
@@ -1709,6 +1727,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.hourcardHeaderDetail.set('contractId', me.modifiedRecords[0].getData().contractId);
 			
 			hourcardGrossList.push(hourcardGross);
+		}
+		if(!Ext.isEmpty(Helper.getCurrentClientData().hasPayPeriod) && Helper.getCurrentClientData().hasPayPeriod === 1
+			&& !Ext.isEmpty(Helper.getCurrentClientData().payPeriodSOW) && Helper.getCurrentClientData().payPeriodSOW.toLowerCase() === 'Semi-monthly'.toLowerCase()) {
+			for(var i = 0; i < hourcardGrossStore.data.items.length; i++) {
+				hourDateList.push(hourcardGrossStore.data.items[i].data);
+			}
+			if(hourDateList.length> 1){
+				var result = me.validateTimecardDates(hourDateList);
+				if (!Ext.isEmpty(result) && !result.isValid) {
+					me.setMessageListValues(result.message,"E");
+					return;
+				}
+			}
 		}
 		var hourcardGrossStoreItems = Ext.ComponentQuery.query('#hourcardGrid')[0].getStore().data.items;
 		var workedHoursTotal = 0;
@@ -1819,7 +1850,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.saveHourTimecard(hourTimecardDto, false, "hourTimecardController/saveOrUpdateHourTimecard");
 },
 	saveHourTimecard : function(formValues, isPaidGrossFlow, url) {
-		var me = this;
 		// write code here to save hour card
 		var me = this;
 		var isClientUser = Helper.isClientUser() == true ? 1 : 0;
@@ -1838,18 +1868,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			jsonData : formValues,
 			success : function(response) {
 				try {
-					if(response.responseText.headerErrors!=null){
-						//reload message grid list store
-						var messageGrid = me.lookupReference('messagesListGrid');
-						if (messageGrid) {
-							var messageStore = messageGrid.getStore();
-							messageStore.loadData(response.responseText.headerErrors);
+					if (response != null) {
+						var hourcardDetail = Ext.decode(response.responseText);
+						if (hourcardDetail != null && hourcardDetail.headerErrors != null && hourcardDetail.headerErrors.length > 0) {
+							//reload message grid list store
+							var messageGrid = me.lookupReference('messagesListGrid').getStore();
+							if (messageGrid) {
+								messageGrid.loadData(hourcardDetail.headerErrors);
+								me.onMessagesLoad(messageGrid, messageGrid.getRange());
+							}
+							Helper.setComputeFlag(false);
+							// Hide the progress bar upon success of operation
+							Ext.MessageBox.hide();
+							return;
 						}
-						Helper.setComputeFlag(false);
-						// Hide the progress bar upon success of operation
-						Ext.MessageBox.hide();
 					}
-
 					// set compute flag to auto refresh timecard screen
 					Helper.setComputeFlag(true);
 					// reseting the modified records on save
@@ -1857,9 +1890,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					while(me.copyEntrieRecords.length > 0) {
 						me.copyEntrieRecords.pop();
 					}
-                    var minWageMessage = 'MINIMUM WAGE RATES MAY NOT MEET GUIDELINES (SUCH RATES DIFFER BASED ON EMPLOYER SIZE AND SPECIFIC WORK LOCATION). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM WAGE RATES ARE PAID.'
-                        + '\n' + 'PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.';
-					var errorList = [];
 					if (response != undefined) {
 						var hourcardDetail = Ext.decode(response.responseText);
 						if (hourcardDetail.hourTimecardGrossList != null) {
@@ -1871,87 +1901,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						}
 						me.prevTypeCardTypeId = null;
 						me.rateUnits = '';
-						
-						Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me.batchStatus, me));
-						if (hourcardDetail.messageList != "" && hourcardDetail.messageList != null) {
-							Ext.MessageBox.hide();
-							isMsgBoxHidden = true;
-							for (var i = 0; i < hourcardDetail.messageList.length; i++ ) {
-								errorList.push(hourcardDetail.messageList[i].message);
-							}
 
-							if (hourcardDetail.message != undefined && hourcardDetail.message != '') {
-								errorList.push(hourcardDetail.message);
-							}
-							if (me.isForeignLocation != null) {
-								errorList.push(me.isForeignLocation);
-								me.isForeignLocation = null;
-							}
-							if (me.isForeignTitle != null) {
-								errorList.push(me.isForeignTitle);
-								me.isForeignTitle = null;
-							}
-							if (hourcardDetail.isMinWageError != null && hourcardDetail.isMinWageError == 1) {
-								errorList.push(minWageMessage);
-								hourcardDetail.isMinWageError = 0;
-							}
-							me.showErrors(errorList, false);
-						} else {
-							if (me.keepHourcardGrossList == true && Helper.getEorId() == 1) {
-								if (me.isForeignLocation != null || me.isForeignTitle != null) {
-									if (me.isForeignLocation != null) {
-										errorList.push(me.isForeignLocation);
-										me.isForeignLocation = null;
-									}
-									if (me.isForeignTitle != null) {
-										errorList.push(me.isForeignTitle);
-										me.isForeignTitle = null;
-									}
-									if (me.isMinWageError != null) {
-										errorList.push(minWageMessage);
-										me.isMinWageError = null;
-									}
-								}
-							}
-							if(!Helper.isClientUser() && hourcardDetail.coiExpireWarningMsg != undefined && hourcardDetail.coiExpireWarningMsg != null && hourcardDetail.coiExpireWarningMsg != ''){
-								errorList.push(hourcardDetail.coiExpireWarningMsg);
-							}
-							if(errorList.length >0){
-								me.showErrors(errorList, true);
-							}
-							
-						}
-						if (hourcardDetail.fringeStatus == 'fringeError' || hourcardDetail.fringeStatus == 'fringeWarnings') {
-							Ext.MessageBox.hide();
-							var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
-							var fringeErrorViewController = fringeErrorWindow.getController();
-							if(hourcardDetail.fringeStatus == 'HomePlan'){
-								fringeErrorWindow.setTitle('Warnings');
-							}
-							var fringeErrorStore = fringeErrorViewController.getStore('fringeErrorList');
-							fringeErrorStore.getProxy().setExtraParams({
-								'timecardHeaderId' : hourcardDetail.timecardHeaderId
-							});
-							fringeErrorStore.load(function(records, operation, success) {
-                                if (success) {
-                                    if (fringeErrorStore.getCount() > 0) {
-                                        for (var i=0; i<fringeErrorStore.data.length; i++) {
-                                            if (fringeErrorStore.getAt(i).get('computeMessage').indexOf('home plan') > 0) {
-                                                fringeErrorStore.splice(i,1);
-                                            }                                             
-			                                 if (fringeErrorStore.data.items[i].get('computeMessage').indexOf('is expired. Please select another job title') > 0) {
-		                                        fringeErrorStore.data.splice(i,1);
-		                                        i--;
-			                                 }                                          
-                                        }                                         
-                                    }
-                                }
-                            });
-						} else {
-							me.isOverride = false;
-							me.keepHourcardGrossList = null;
-						}
-						
+						Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me.batchStatus, me));
+
 						//Refreshing worklist data
 						var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
 						if (workListView != undefined) {
@@ -3965,10 +3917,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	// 		chatPanelController.sendMessage(parentKey);
 	// 	}
 	// },
-	setMessageListValues: function (msg){
+	setMessageListValues: function (msg,severity){
 		var me = this;
-		var isWarning = msg === "There is more than one contract within this hourcard. Please key only one contract per hourcard.";
-		var severity = isWarning ? "W" : "E";
 		var msgList = [{
 			type: severity,
 			message: msg,
@@ -3985,5 +3935,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			messageGrid.loadData(msgList);
 			me.onMessagesLoad(messageGrid, messageGrid.getRange());
 		}
+	},
+
+	validateTimecardDates : function(timecardDTOs) {
+		var me = this;
+		var firstPeriod = me.getPayPeriod(timecardDTOs[0].workStartDate);
+
+		for (var i = 0; i < timecardDTOs.length; i++) {
+			var dto = timecardDTOs[i];
+			var startPeriod = me.getPayPeriod(dto.workStartDate);
+			var endPeriod = me.getPayPeriod(dto.workEndDate);
+
+			if (startPeriod !== firstPeriod || endPeriod !== firstPeriod) {
+				return {
+					isValid: false,
+					message: "Work date must be within the semi-monthly pay period of either 1-15 or 16-EOM."
+				};
+			}
+		}
+		return { isValid: true };
+	},
+
+	getPayPeriod : function(date) {
+		var date = new Date(date);
+		var day = date.getDate();
+		return day <= 15 ? '1-15' : '16-EOM';
 	}
 });

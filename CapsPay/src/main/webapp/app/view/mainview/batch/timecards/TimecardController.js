@@ -1120,6 +1120,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		if (me.checkBatchSelectedOrNot()) {
 			if (me.checkStatusToApprove()) {
 				var timecardGrid = me.lookupReference('timecardGrid').store.data.items;
+				var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+				var record = Helper.getCurrentBatchDetailByBatchId(batchId);
+				if (record[0].arrivalMethodId == 0 || record[0].arrivalMethodId == null || record[0].arrivalMethodId == undefined) {
+					Helper.showMessage('Error', 'Please select the Batch Arrival Method.', Ext.MessageBox.OK, Ext.MessageBox.ERROR);
+					return;
+				}
 				if(Helper.getCurrentBatchData().batchStatus == 'Completed-ING'){
 					for(var i=0; i<timecardGrid.length; i++){
 						if(timecardGrid[i].data.isErrored == 1){
@@ -3717,6 +3723,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var record = Helper.getCurrentBatchDetailByBatchId(batchId);
 		var timecardGrid = me.lookupReference('timecardGrid').store.data.items;
+		if (record[0].arrivalMethodId == 0 || record[0].arrivalMethodId == null || record[0].arrivalMethodId == undefined) {
+			Helper.showMessage('Error', 'Please select the Batch Arrival Method.', Ext.MessageBox.OK, Ext.MessageBox.ERROR);
+			return;
+		}
 		if(record[0].batchStatus == 'Completed-ING'){
 			for(var i=0; i<timecardGrid.length; i++){
 				if(timecardGrid[i].data.isErrored == 1){

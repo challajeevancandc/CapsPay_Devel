@@ -718,7 +718,6 @@
 		WHERE Timecard_Header_Id = #{timecardHeaderId} AND Is_Deleted = 0
 	</select>
 
-
 	<select id ="getHourTimecardIssues" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.ImportTimecardMessageDto">
 		<!-- This query retrieves all messages related to a specific timecard header, including import errors and timecard messages -->
 		SELECT message, isResolved, sourceId, importErrorId, severity, isImportError
@@ -787,5 +786,9 @@
 	<select id="getTimecardHeaderIdList" parameterType="java.lang.Long" resultType="java.lang.Long">
 			SELECT
 				tch.Timecard_Header_Id AS timecardHeaderId FROM CapsPay.Tc_Timecard_Header tch where tch.Batch_Id = #{batchId} AND tch.Is_Deleted = 0
+	</select>
+
+	<select id="getContractIdList" parameterType="java.lang.Long" resultType="java.lang.Long">
+		select distinct Contract_Id from Capspay.Tc_Timecard_Header with(NOLOCK) where Timecard_Header_Id=#{timecardHeaderId} and Is_Deleted=0
 	</select>
 </mapper>

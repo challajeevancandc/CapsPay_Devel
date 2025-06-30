@@ -1085,7 +1085,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			if(selectedRecord.data.invoiceNum ===0){
 				me.lookupReference('invoiceNum').setValue(null);
 			}
-
+			if (me.lookupReference('payrollSourceCmb').getValue() != null) {
+				me.lookupReference('payrollSourceCmb').disable();
+			} else {
+				me.lookupReference('payrollSourceCmb').enable();
+			}
+			if (me.lookupReference('arrivalMethodCmb').getValue() != null) {
+				me.lookupReference('arrivalMethodCmb').disable();
+			} else {
+				me.lookupReference('arrivalMethodCmb').enable();
+			}
 		}
 	},
 
@@ -1386,6 +1395,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var txtArrivalDate = me.lookupReference('txtArrivalDate');
 		var payrollSourceCmb = me.lookupReference('payrollSourceCmb');
 		var txtArrivalTime = me.lookupReference('txtArrivalTime');
+		var arrivalMethodCmb;
+		if (me.lookupReference('arrivalMethodCmb') != undefined || me.lookupReference('arrivalMethodCmb') != null) {
+			arrivalMethodCmb = me.lookupReference('arrivalMethodCmb');
+		}
 		var timestamp = new Date(new Date());
 		if (!Helper.isClientUser()) {
 			if (txtDueDate.getRawValue().length < 10) {
@@ -1456,6 +1469,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				Helper.showMessage('Error', 'You must select a payroll source', null, Ext.MessageBox.ERROR);
 				payrollSourceCmb.focus();
 				return false;
+			}
+			if (arrivalMethodCmb != undefined || arrivalMethodCmb != null) {
+				if (Ext.isEmpty(arrivalMethodCmb.getValue())) {
+					Helper.showMessage('Error', 'You must select a Arrival Method', null, Ext.MessageBox.ERROR);
+					arrivalMethodCmb.focus();
+					return false;
+				}
 			}
 		}
 		else {
@@ -1532,6 +1552,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		} else {
 			me.lookupReference('txtSubmittedDate').disable();
 		}
+		if (cmb.getValue() == 'Adjustment') {
+			if (!Helper.isClientUser()) {
+				me.lookupReference('arrivalMethodCmb').setValue(7);
+				me.lookupReference('arrivalMethodCmb').disable();
+			}
+		}
 	},
 	onArrivalDateChange :function() {
 		var me = this;
@@ -1598,6 +1624,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (!Helper.isClientUser()) {
 			var me = this;
 			me.lookupReference('payrollSourceCmb').setValue(14);
+			me.lookupReference('payrollSourceCmb').disable();
 		}
 	}
 });

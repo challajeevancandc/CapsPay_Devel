@@ -80,8 +80,9 @@ public class ClientHeaderComboDto implements Serializable {
 	private Integer projectCategoryId;
 	private Integer isEnabledForAutomation;
 	private Integer isUseNondiscretionaryPaycodes;
-
 	private Integer isPaySheetPerTimecard;
+	private Integer hasPayPeriod;
+	private String payPeriodSOW;
 	
 	public Integer getIsAllowSpecialCharacterTKValues() {
 		return isAllowSpecialCharacterTKValues;
@@ -662,5 +663,21 @@ public class ClientHeaderComboDto implements Serializable {
 
 	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
 		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
+	}
+
+	public String getPayPeriodSOW() {
+		return payPeriodSOW;
+	}
+
+	public void setPayPeriodSOW(String payPeriodSOW) {
+		this.payPeriodSOW = payPeriodSOW;
+	}
+
+	public Integer getHasPayPeriod() {
+		return hasPayPeriod;
+	}
+
+	public void setHasPayPeriod(Integer hasPayPeriod) {
+		this.hasPayPeriod = hasPayPeriod;
 	}
 }

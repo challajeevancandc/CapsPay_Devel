@@ -1,12 +1,9 @@
 package com.capspay.Kafka.consumer;
 
-import com.capspay.dao.common.CommonDao;
 import com.capspay.processor.TimecardImportProcessor;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
-import org.springframework.core.env.Environment;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Component;
@@ -17,13 +14,9 @@ public class TimecardImportConsumer {
 
     private static final Logger logger = LoggerFactory.getLogger(TimecardImportConsumer.class);
     private final TimecardImportProcessor processor;
-    private final CommonDao commonDao;
-    private final Environment environment;
 
-    public TimecardImportConsumer(TimecardImportProcessor processor, CommonDao commonDao, Environment environment) {
+    public TimecardImportConsumer(TimecardImportProcessor processor) {
         this.processor = processor;
-        this.commonDao = commonDao;
-        this.environment = environment;
     }
 
     @KafkaListener(id = "hourTimecardImportConsumer",
@@ -34,9 +27,6 @@ public class TimecardImportConsumer {
 
         ack.acknowledge();
         try {
-            String userLoginType = environment.getProperty("USER_LOGIN_TYPE");
-
-            commonDao.saveAPILog("kafka listen","ENV", "{\"loginUserType\": \"" + userLoginType + "\", \" message\": " + message + "}","");
             processor.processTimecardImportMessage(message);
         } catch (Exception e) {
             logger.error("error processing timecard import message: {}", e.getMessage());

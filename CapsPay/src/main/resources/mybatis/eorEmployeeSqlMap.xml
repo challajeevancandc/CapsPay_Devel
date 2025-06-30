@@ -232,7 +232,7 @@
     </select>
     
     <select id="getEorEmployeeDataDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDataDto">
-    	EXEC capspay.usp_get_eor_employee_details #{eorId}, #{eorEmployeeId} 
+	EXEC capspay.usp_get_eor_employee_details #{eorId}, #{eorEmployeeId}, #{clientId}
     </select>
     
     <select id="getEorEmployeeClientRehireList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeClientRehireDto">

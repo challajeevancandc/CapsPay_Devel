@@ -29,6 +29,7 @@ public interface HourTimecardMapper {
     @Mapping(source = "clientAlternativeId", target = "clientEmployeeAlternateID")
     @Mapping(constant = "0.00", target = "totalGross")
     @Mapping(source = "externalReferenceId", target = "timeCardTrackingId")
+    @Mapping(constant = "EXCEL IMPORT", target = "payrollSource")
     HourTimecardDto mapToHourTimecardDto(ImportTimecardDto importTimecardDto);
 
     // === Mapping for ImportTimecardDetailsDto to HourTimecardGrossDto ===
@@ -51,6 +52,14 @@ public interface HourTimecardMapper {
     @Mapping(source = "errors", target = "grossErrors")
     @Mapping(source = "warnings", target = "grossWarnings")
     @Mapping(source = "notes", target = "notes")
+    @Mapping(constant = "1", target = "day")
+    @Mapping(constant = "0", target = "isActualWork")
+    @Mapping(constant = "0", target = "isBillable")
+    @Mapping(constant = "0", target = "isOverridePayAmount")
+    @Mapping(constant = "", target = "voucherNumber")
+    @Mapping(constant = "", target = "workZone")
+    @Mapping(constant = "", target = "workStatus")
+    @Mapping(constant = "", target = "expenseLocation")
     HourTimecardGrossDto maptoHourTimecardGrossDto(ImportTimecardDetailsDto importTimecardDetailsDto);
 
     @Mapping(target = "updateCount", ignore = true)

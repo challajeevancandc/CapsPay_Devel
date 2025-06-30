@@ -418,4 +418,10 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		timecardHeaderIdList = sessionTemplate.selectList("hourTimecardSqlMap.getTimecardHeaderIdList", BatchId);
 		return timecardHeaderIdList;
 	}
+
+	@Override
+	public List<Long> getContractIdList(Long timecardHeaderId) {
+		logger.info("HourTimecardDaoImpl -> getContractIdList timecardHeaderId: " + timecardHeaderId);
+		return sessionTemplate.selectList("hourTimecardSqlMap.getContractIdList", timecardHeaderId);
+	}
 }

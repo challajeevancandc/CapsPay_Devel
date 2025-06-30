@@ -899,7 +899,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 			}
 			
-			if(projectInfo != null && !projectDto.getIsDataMigration()) {
+			/*if(projectInfo != null && !projectDto.getIsDataMigration()) { // Removed sending API as requirement mentioned in CPY-86
 				commonDao.saveAPILog(methodName, "Studio", "- Params for White Listing in IPCP for project id " + projectDto.getProjectId()+" ,IsEnabledForAutomation()" +projectInfo.getIsEnabledForAutomation()+" ,IsOnboardedToStudioPlus(): "+projectDto.getIsOnboardedToStudioPlus()+" ,IsWhiteListedInIPCP(): "+projectDto.getIsWhiteListedInIPCP(), projectDto.getUpdateUser() + "");
 				if(CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) == 1) {
 					if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1 
@@ -947,7 +947,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						throw new Exception("Client is not Enabled for Automation for project id : "+projectDto.getProjectId());
 					}
 				}
-			}
+			}*/
 		}else {
 			logger.info("Studio Plus Properties are not configured for project id : "+projectDto.getProjectId());
 			commonDao.saveAPILog(methodName, "Studio", "Client is not Enabled for Automation for project id " + projectDto.getProjectId(), projectDto.getUpdateUser() + "");
@@ -1508,8 +1508,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				 return CommonUtil.invalidParams.getMessage();
 			 } else if (projectUser.getEmail()!=null && projectUser.getEmail().length() > 100) {
 				 return "Email should not exceed 100 characters";
-			 } else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {
-				 return "Email can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com";
+			 } else if (!EmailValidatorUtil.isValidEmail(projectUser.getEmail())) {
+				 return "Email can accept only characters A–Z, a–z, 0–9,!#$%&'*+/=?^_{|}~\". This field should be an email address in the format : user_name@example.co.uk, user-name@example.travel. \"user@name\"@example.com , user%example.com@example.org, customer/department=shipping@example.com";
 			 }
 			 if (projectUser.getFirstName()!=null && !projectUser.getFirstName().isEmpty() && projectUser.getFirstName().length() > 100) {
 				 return "First Name should not exceed 100 characters";

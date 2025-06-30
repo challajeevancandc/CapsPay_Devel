@@ -194,7 +194,6 @@ public class HourTimecardDto implements Serializable {
 
 	private Integer mp2Units;
 
-
 	private Integer clientEmployeeAlternateID;
 	private String notes;
 	private List<ImportTimecardMessageDto> headerErrors = new ArrayList<>();
@@ -210,6 +209,12 @@ public class HourTimecardDto implements Serializable {
 	private List<String> noteList = new ArrayList<>();
 
 	private String externalReferenceId;
+
+	private String payrollSource;
+
+	private Integer isContractError;
+	private Integer hasPayPeriod;
+	private String payPeriodSOW;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1401,7 +1406,6 @@ public class HourTimecardDto implements Serializable {
 		this.mp2Units = mp2Units;
 	}
 
-
 	public Integer getClientEmployeeAlternateID() {
 		return clientEmployeeAlternateID;
 	}
@@ -1509,5 +1513,37 @@ public class HourTimecardDto implements Serializable {
 
 	public void setExternalReferenceId(String externalReferenceId) {
 		this.externalReferenceId = externalReferenceId;
+	}
+
+	public String getPayrollSource() {
+		return payrollSource;
+	}
+
+	public void setPayrollSource(String payrollSource) {
+		this.payrollSource = payrollSource;
+	}
+
+	public Integer getIsContractError() {
+		return isContractError;
+	}
+
+	public void setIsContractError(Integer isContractError) {
+		this.isContractError = isContractError;
+	}
+
+	public Integer getHasPayPeriod() {
+		return hasPayPeriod;
+	}
+
+	public void setHasPayPeriod(Integer hasPayPeriod) {
+		this.hasPayPeriod = hasPayPeriod;
+	}
+
+	public String getPayPeriodSOW() {
+		return payPeriodSOW;
+	}
+
+	public void setPayPeriodSOW(String payPeriodSOW) {
+		this.payPeriodSOW = payPeriodSOW;
 	}
 }

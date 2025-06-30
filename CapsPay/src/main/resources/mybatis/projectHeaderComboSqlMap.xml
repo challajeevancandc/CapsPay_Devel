@@ -15,7 +15,7 @@
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser,
 		        IIF(t1.Is_Studio_Plus_Folder_Created=1 and cl.Is_Studio_Plus_Folder_Created=1,1,0) as isOnboardedToStudioPlus,
-				IIF(t1.Is_Studio_Plus_Folder_Created=1 and t1.Is_White_Listed_In_IPCP=1 and t1.IPCP_Assessment_Type=2,1,0) AS isWhitelistedForVerification,
+		        IIF(t1.Is_Studio_Plus_Folder_Created=1,1,0) AS isWhitelistedForVerification,
 				COALESCE(t1.report_group_id, cl.report_group_id) AS reportGroupId
 				FROM    capspay.cl_project t1 WITH (NOLOCK) 
 		        INNER JOIN capspay.cl_client cl with (nolock) on t1.client_id=cl.client_id and cl.is_deleted=0
@@ -56,7 +56,7 @@
 		                proj.update_count AS updateCount,
 		                proj.updated_by AS updateUser,
 		                IIF(proj.Is_Studio_Plus_Folder_Created=1 and cl.Is_Studio_Plus_Folder_Created=1,1,0) as isOnboardedToStudioPlus,
-						IIF(proj.Is_Studio_Plus_Folder_Created=1 and proj.Is_White_Listed_In_IPCP=1 and proj.IPCP_Assessment_Type=2,1,0) AS isWhitelistedForVerification,
+		                IIF(proj.Is_Studio_Plus_Folder_Created=1,1,0) AS isWhitelistedForVerification,
 						COALESCE(proj.report_group_id, cl.report_group_id) AS reportGroupId
 		FROM            capspay.cl_project proj
 		INNER JOIN 		capspay.cl_client cl with (nolock) on proj.client_id=cl.client_id and cl.is_deleted=0
