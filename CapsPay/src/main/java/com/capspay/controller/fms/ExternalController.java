@@ -6973,7 +6973,7 @@ public class ExternalController extends ErrorHandlingController {
     }
 
 
-
+  /*
     @RequestMapping(value = "/externalController/saveOrUpdateDirectDepositMultipleProfiles", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     String saveOrUpdateDirectDepositMultipleProfiles(@RequestBody ExternalDirectDepositDto externalDirectDepositDto) throws Exception {
@@ -7022,7 +7022,7 @@ public class ExternalController extends ErrorHandlingController {
             return finalResponse;
         }
 
-    }
+    }*/
 
 
     @PostMapping(value = "/externalController/getParentClients", headers = "Accept=application/json")
