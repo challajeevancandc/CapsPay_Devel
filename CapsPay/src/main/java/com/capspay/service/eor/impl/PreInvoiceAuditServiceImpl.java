@@ -942,12 +942,15 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				for ( Long timecardHeaderId : fringe401KSet) {
 					Integer fringeResult = fringeService.calculateFringes(timecardHeaderId, updateUser, true, true);
 					BigDecimal totalGross = gtnCalculationDao.getTotalGross(timecardHeaderId);
+					commonDao.saveAPILog("runGtn()","VerifyTCGross", timecardHeaderId+" - Gross from tcg : "+ totalGross,null);
 					if(CommonUtil.nullCheck(totalGross).compareTo(BigDecimal.ZERO)>0) {
 						TimecardHeader tch = commonDao.getEntityById(TimecardHeader.class, timecardHeaderId);
+						commonDao.saveAPILog("runGtn()","VerifyTCHGross", timecardHeaderId+" - Gross from tch : "+ tch.getTotalGross(),null);
 						tch.setTotalGross(totalGross);
 						tch.setUpdateUser(updateUser);
 						tch.setUpdateDatetime(new Date());
 						timecardDao.saveOrUpdateTimecardHeader(tch);
+						commonDao.saveAPILog("runGtn()","VerifyTCGross", timecardHeaderId+" - updated TCG Gross to tch : "+ totalGross,null);
 					}
 				}
 			}
