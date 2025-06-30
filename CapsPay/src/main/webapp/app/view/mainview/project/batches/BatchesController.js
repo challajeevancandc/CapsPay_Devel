@@ -1085,12 +1085,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			if(selectedRecord.data.invoiceNum ===0){
 				me.lookupReference('invoiceNum').setValue(null);
 			}
-			if (me.lookupReference('payrollSourceCmb')) {
+			if (me.lookupReference('payrollSourceCmb').getValue() != null) {
 				me.lookupReference('payrollSourceCmb').disable();
 			} else {
 				me.lookupReference('payrollSourceCmb').enable();
 			}
-			if (me.lookupReference('arrivalMethodCmb')) {
+			if (me.lookupReference('arrivalMethodCmb').getValue() != null) {
 				me.lookupReference('arrivalMethodCmb').disable();
 			} else {
 				me.lookupReference('arrivalMethodCmb').enable();
