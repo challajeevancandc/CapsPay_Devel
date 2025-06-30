@@ -104,10 +104,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				"corpType" : "P",
 				"corporationTypeValue" : "Partnership (LP or GP)"
 			}, {
-				"corpType" : "LC",
+				"corpType" : "Y",
 				"corporationTypeValue" : "LLC Taxed as C corporation"
 			}, {
-				"corpType" : "LS",
+				"corpType" : "Z",
 				"corporationTypeValue" : "LLC Taxed as S corporation"
 			}]
 		},
