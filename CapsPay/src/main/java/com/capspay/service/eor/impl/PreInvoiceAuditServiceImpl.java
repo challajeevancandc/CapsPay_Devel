@@ -949,8 +949,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 						tch.setTotalGross(totalGross);
 						tch.setUpdateUser(updateUser);
 						tch.setUpdateDatetime(new Date());
-						timecardDao.saveOrUpdateTimecardHeader(tch);
-						commonDao.saveAPILog("runGtn()","VerifyTCGross", timecardHeaderId+" - updated TCG Gross to tch : "+ totalGross,null);
+						TimecardHeader tch2 = timecardDao.saveOrUpdateTimecardHeader(tch);
+						commonDao.saveAPILog("runGtn()","VerifyTCGross", timecardHeaderId+" - updated TCG Gross to tch : "+ tch2.getTotalGross(),null);
 					}
 				}
 			}
