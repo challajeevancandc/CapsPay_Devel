@@ -1666,10 +1666,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			String alternateClientEmployeeId = alternateEmployeeId != null ? alternateEmployeeId + "%" : "%";
 
 			eorEmployeeDtoList = eorEmployeeDao.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateClientEmployeeId, clientId);
-			List<EorEmployeeDto> employeeDistinctList = eorEmployeeDtoList.stream()
-					.filter(distinctByKey(EorEmployeeDto::getSsn))
-					.collect(Collectors.toList());
-			return employeeDistinctList;
+			return eorEmployeeDtoList;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
