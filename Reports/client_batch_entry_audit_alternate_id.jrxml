@@ -1125,20 +1125,21 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</textElement>
 					<text><![CDATA[Location]]></text>
 				</staticText>
-				<staticText>
-					<reportElement uuid="6548d3a6-72d5-4ab8-9a8c-f6c04a87b633" key="staticText-42" stretchType="RelativeToTallestObject" mode="Opaque" x="259" y="0" width="167" height="11" backcolor="#FFFF99"/>
-					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-						<pen lineWidth="0.25" lineColor="#999900"/>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement uuid="ae33440d-39a4-4646-a706-8fc91af22050" key="staticText-39" stretchType="RelativeToTallestObject" mode="Opaque" x="259" y="0" width="167" height="11" backcolor="#FFFF99"/>
+					<box>
+						<pen lineWidth="0.25"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
 						<leftPen lineWidth="0.25" lineColor="#999900"/>
 						<bottomPen lineWidth="0.25" lineColor="#999900"/>
 						<rightPen lineWidth="0.25" lineColor="#999900"/>
 					</box>
-					<textElement verticalAlignment="Middle">
+					<textElement verticalAlignment="Middle" markup="none">
 						<font fontName="Arial" size="6"/>
 					</textElement>
-					<text><![CDATA[CPJN]]></text>
-				</staticText>
+					<textFieldExpression><![CDATA[$F{prod_job_num} != null && !$F{prod_job_num}.isEmpty() &&
+$F{prod_job_desc} != null && !$F{prod_job_desc}.isEmpty() ? "CPJN" : ""]]></textFieldExpression>
+				</textField>
 			</band>
 			<band height="12">
 				<printWhenExpression><![CDATA[$F{other_stateTaxFiling} == null || $F{other_stateTaxFiling}.equals("") ? new Boolean(false) : new Boolean(false)]]></printWhenExpression>
@@ -1534,7 +1535,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="ca975069-7a98-4eea-b104-ae39e3e3fbd9" key="textField" x="259" y="0" width="167" height="10">
-					<printWhenExpression><![CDATA[new Boolean($F{occ_description} != null)]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!($F{prod_job_num} == null || $F{prod_job_num}.trim().isEmpty() ||
+  $F{prod_job_desc} == null ||$F{prod_job_desc}.trim().isEmpty())
+  ]]></printWhenExpression>
 				</reportElement>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
