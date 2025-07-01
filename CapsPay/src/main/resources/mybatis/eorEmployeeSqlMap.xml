@@ -90,8 +90,9 @@
 				WHERE empcl.Client_Id = #{clientId}
 				  AND Client_Employee_Alternate_Id like #{alternateEmployeeId}  AND Is_Deleted = 0
 			)
-
-		 SELECT DISTINCT t1.eor_id AS eorId,
+		 SELECT DISTINCT  *
+		 FROM (
+		 SELECT  t1.eor_id AS eorId,
 						 t1.eor_employee_id AS eorEmployeeId,
 						 emp.last_name AS lastName,
 						 emp.first_name AS firstName,
@@ -161,7 +162,7 @@
 		   AND #{alternateEmployeeId} = '%'
 
 		 UNION ALL
-		SELECT DISTINCT t1.eor_id AS eorId,
+		SELECT  t1.eor_id AS eorId,
 						t1.eor_employee_id AS eorEmployeeId,
 						emp.last_name AS lastName,
 						emp.first_name AS firstName,
@@ -227,8 +228,8 @@
 		  AND emp.ssn LIKE #{ssn}
 		  AND emp.first_name LIKE #{firstName}
 		  AND emp.last_name LIKE #{lastName}
-		  AND t1.status = 'A'
-		ORDER BY emp.ssn;
+		  AND t1.status = 'A') AS a
+		ORDER BY a.ssn;
     </select>
     
     <select id="getEorEmployeeDataDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDataDto">
