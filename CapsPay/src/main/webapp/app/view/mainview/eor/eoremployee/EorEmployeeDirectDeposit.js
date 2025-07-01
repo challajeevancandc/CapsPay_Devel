@@ -241,6 +241,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					valueField : 'accType',
 					displayField : 'accTypeDesc',
 					queryMode : 'local',
+					allowBlank : false,
 					forceSelection : true,
 					reference : 'accType',
 					// anchor : '25%',
@@ -248,6 +249,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					bind : {
 						store : '{accountTypeList}'
 					},
+					value: 'C',
 					name : 'accountType'
 				}]
 			}, {
