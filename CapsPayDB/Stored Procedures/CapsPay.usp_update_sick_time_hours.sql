@@ -143,6 +143,7 @@ AS
                     #tmp
             SET
                     Sick_Time_Hours = G_Hours,
+					ExemptHours=G_Hours,
                     IsCalculated = 1
             FROM
                     #tmp
@@ -229,15 +230,14 @@ AS
             UPDATE
                     tcg
             SET
-                    tcg.Exempt_Hours = #tmp.ExemptHours
+                    tcg.Exempt_Hours = #tmp.ExemptHours*8
             FROM
                     CapsPay.Tc_Timecard_Gross tcg
                 JOIN
                     #tmp
                         ON #tmp.Timecard_Gross_Id = tcg.Timecard_Gross_Id
-            WHERE
-                    ISNULL(tcg.Exempt_Hours, 0.00) = 0.00
-                    AND #tmp.ExemptHours IS NULL;
+              WHERE
+                   #tmp.ExemptHours=1;
 
 
 
@@ -323,7 +323,8 @@ AS
                         ON pmu.Eor_Employee_Id = i.Eor_Employee_Id
                            AND pmu.Work_Start_Date = i.Work_Start_Date
             WHERE
-                    tcg.Exempt_Hours IS NOT NULL;
+                    tcg.Exempt_Hours IS NOT NULL
+					AND i.isSickTimeCalc=0;
 
 
         END TRY
