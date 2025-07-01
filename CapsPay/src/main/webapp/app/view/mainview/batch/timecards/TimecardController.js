@@ -2448,7 +2448,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var targetBatchStore = changeLocationViewController.getStore('targetedLocationComboList');
 					targetBatchStore.getProxy().setExtraParams({
 						'projectId' : Helper.getProjectId(),
-						'isClientUser' : Helper.isClientUser() ? 1 : 0
+						'isExternalUser' : Helper.isClientUser() ? 1 : 0
 					});
 					targetBatchStore.load();
 
