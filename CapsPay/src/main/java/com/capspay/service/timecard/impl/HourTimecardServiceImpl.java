@@ -2382,23 +2382,25 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	private List<ImportTimecardMessageDto> validateHourTimecard(HourTimecardDto hourTimecardDto) {
 		List<ImportTimecardMessageDto> errorMsgList = new ArrayList<>();
+		List<ImportTimecardMessageDto> timecardMsgList = new ArrayList<>();
 		if (hourTimecardDto != null) {
+			timecardMsgList=hourTimecardDao.getHourTimecardIssues(hourTimecardDto.getTimecardHeaderId());
 			if (hourTimecardDto.getIsContractError()!=null && hourTimecardDto.getIsContractError().compareTo(1)==0) {
-				saveTimeCardMessage("There is more than one contract within this hourcard. Please key only one contract per hourcard.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "W", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList);
+				saveTimeCardMessage("There is more than one contract within this hourcard. Please key only one contract per hourcard.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "W", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList,timecardMsgList);
 			}
 			if (hourTimecardDto.getLastName() == null || hourTimecardDto.getLastName().isEmpty()) {
-				saveTimeCardMessage("Last Name cannot be blank.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList);
+				saveTimeCardMessage("Last Name cannot be blank.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList,timecardMsgList);
 			}
 			if (hourTimecardDto.getFirstName() == null || hourTimecardDto.getFirstName().isEmpty()) {
-				saveTimeCardMessage("First Name cannot be blank.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList);
+				saveTimeCardMessage("First Name cannot be blank.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList,timecardMsgList);
 			}
 		}
 		return errorMsgList;
 	}
 
-	private List<ImportTimecardMessageDto> saveTimeCardMessage(String msg, Long timecardHeaderId, Integer updateUser, String severity,Long batchId,String sscn,List<ImportTimecardMessageDto> errorMsgList)  {
+	private List<ImportTimecardMessageDto> saveTimeCardMessage(String msg, Long timecardHeaderId, Integer updateUser, String severity,Long batchId,String sscn,List<ImportTimecardMessageDto> errorMsgList,List<ImportTimecardMessageDto> timecardMsgList)  {
 		try {
-			if (timecardHeaderId != null && timecardHeaderId > 0) {
+			if (timecardHeaderId != null && timecardHeaderId > 0 && !timecardMsgList.stream().anyMatch(data->msg.equalsIgnoreCase(data.getMessage()) && CommonUtil.nullCheck(data.getIsResolved())==0)) {
 				TimecardMessage timecardMessage = new TimecardMessage();
 				timecardMessage.setComputeMessage(msg);
 				timecardMessage.setTimecardHeaderId(timecardHeaderId);
@@ -2409,15 +2411,16 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardMessage.setSSN(sscn);
 				timecardMessage.setIsDeleted(0);
 				timecardMessage.setProcessType("HTG");
-				timecardMsgDao.insertTimecardMessageData(timecardMessage);
 				ImportTimecardMessageDto importTimecardMessageDto = new ImportTimecardMessageDto();
 				importTimecardMessageDto.setMessage(msg);
 				importTimecardMessageDto.setImportErrorId(timecardHeaderId);
 				importTimecardMessageDto.setUpdateUser(updateUser);
 				importTimecardMessageDto.setSeverity(severity);
 				errorMsgList.add(importTimecardMessageDto);
-				return errorMsgList;
+				timecardMsgDao.insertTimecardMessageData(timecardMessage);
 			}
+			errorMsgList.addAll(timecardMsgList.stream().filter(data->data.getMessage()!=null).collect(Collectors.toList()));
+			return errorMsgList;
 		}
 		catch (Exception e) {
 			commonDao.saveAPILog("saveTimeCardMessage", "Save Timecard Message", "Exception in Class : "+ExceptionUtils.getStackTrace(e), updateUser.toString());
