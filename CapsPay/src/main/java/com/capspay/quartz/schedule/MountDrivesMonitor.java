@@ -11,10 +11,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
-@Component("mountDrivesPing")
-public class MountDrivesPing {
+@Component("mountDrivesMonitor")
+public class MountDrivesMonitor {
 
-    private static final Logger logger = LoggerFactory.getLogger(MountDrivesPing.class);
+    private static final Logger logger = LoggerFactory.getLogger(MountDrivesMonitor.class);
 
     @Autowired
     private Environment environment;
@@ -24,8 +24,7 @@ public class MountDrivesPing {
 
 
 
-    public void mountDrivesPing() throws IOException {
-        String methodName = new Throwable().getStackTrace()[0].getMethodName();
+    public void mountDrivesMonitor(){
         try{
            String path= environment.getProperty("MOUNT_PATH");
             File mountFolder = new File(path);

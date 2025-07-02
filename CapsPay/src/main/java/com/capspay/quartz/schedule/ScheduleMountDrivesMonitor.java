@@ -7,32 +7,32 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.quartz.QuartzJobBean;
 
 
-public class ScheduleMountDrivesPing extends QuartzJobBean {
-    private static final Logger logger = LoggerFactory.getLogger(ScheduleMountDrivesPing.class);
+public class ScheduleMountDrivesMonitor extends QuartzJobBean {
+    private static final Logger logger = LoggerFactory.getLogger(ScheduleMountDrivesMonitor.class);
 
-    private MountDrivesPing mountDrivesPing;
+    private MountDrivesMonitor mountDrivesMonitor;
 
 
-    public void setMountDrivesPing(MountDrivesPing mountDrivesPing) {
-        this.mountDrivesPing = mountDrivesPing;
-    }
 
     @Override
     protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
         try {
-            mountDrivesPing.mountDrivesPing();
+            mountDrivesMonitor.mountDrivesMonitor();
         } catch (Exception e) {
-            logger.error("Error message : " + e.getStackTrace());
+            logger.error("Error message : " + e.getMessage());
         } finally {
             System.gc();
             Runtime.getRuntime().gc();
             try {
                 Thread.sleep(10000);
             } catch (InterruptedException e) {
-                logger.error("Error message : " + e.getStackTrace());
+                logger.error("Error message : " + e.getMessage());
             }
         }
     }
 
 
+    public void setMountDrivesMonitor(MountDrivesMonitor mountDrivesMonitor) {
+        this.mountDrivesMonitor = mountDrivesMonitor;
+    }
 }
