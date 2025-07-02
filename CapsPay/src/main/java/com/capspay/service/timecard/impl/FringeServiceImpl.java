@@ -2326,10 +2326,4 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 		return result;
 	}
-
-	@Override
-	public void updateTCHTotalGrossAfterFringeCalculation(long timecardHeaderId, BigDecimal totalGross){
-		fringeDao.updateTCHTotalGrossAfterFringeCalculation(timecardHeaderId,totalGross);
-	}
-
 }

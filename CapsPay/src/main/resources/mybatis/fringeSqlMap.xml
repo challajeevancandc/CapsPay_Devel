@@ -471,10 +471,4 @@
 		EXEC capspay.usp_get_welfare_days_by_timecard_header_id #{timecardHeaderId},#{fringeLineId};
 	</select>
 
-	<select id="updateTCHTotalGrossAfterFringeCalculation" parameterType="java.util.Map">
-		UPDATE  CapsPay.tc_timecard_header
-		SET     total_gross =  #{totalGross}, updated_on = #{updatedOn}
-		WHERE   Timecard_Header_Id = #{timecardHeaderId}
-		  AND   Is_Deleted = 0;
-	</select>
 </mapper>

@@ -1,7 +1,10 @@
 package com.capspay.dao.timecard.impl;
 
 import java.math.BigDecimal;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -295,16 +298,5 @@ public class FringeDaoImpl implements FringeDao {
 		result = sessionTemplate.selectList("fringeSqlMap.getWelfareDaysByTimecard", params);
 		return result;
 	}
-
-	@Override
-	public void updateTCHTotalGrossAfterFringeCalculation(long timecardHeaderId, BigDecimal totalGross){
-		Date updatedOn = new Date();
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("timecardHeaderId", timecardHeaderId);
-		params.put("totalGross", totalGross);
-		params.put("updatedOn", updatedOn);
-		sessionTemplate.update("fringeSqlMap.updateTCHTotalGrossAfterFringeCalculation", params);
-	}
-
 
 }
