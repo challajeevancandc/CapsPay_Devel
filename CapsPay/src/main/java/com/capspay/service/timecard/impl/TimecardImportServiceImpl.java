@@ -761,20 +761,33 @@ public class TimecardImportServiceImpl implements TimecardImportService {
         try{
             if (hourTimecardGrossList != null && !hourTimecardGrossList.isEmpty()) {
 
-                String firstPeriod = getPayPeriod(hourTimecardGrossList.stream()
+                HourTimecardGrossDto firstDto = hourTimecardGrossList.stream()
                         .filter(dto -> dto.getWorkStartDate() != null && !dto.getWorkStartDate().isEmpty())
                         .findFirst()
-                        .map(HourTimecardGrossDto::getWorkStartDate)
-                        .orElse(""));
+                        .orElse(null);
 
-                if( !firstPeriod.isEmpty()) {
+                if (firstDto != null) {
+                    String firstPeriod = getPayPeriod(firstDto.getWorkStartDate());
+                    Date firstDate = new SimpleDateFormat("yyyy-MM-dd").parse(firstDto.getWorkStartDate());
+                    int firstMonth = firstDate.getMonth();
+                    int firstYear = firstDate.getYear();
+
                     for (HourTimecardGrossDto dto : hourTimecardGrossList) {
+                        Date startDate = new SimpleDateFormat("yyyy-MM-dd").parse(dto.getWorkStartDate());
+                        Date endDate = new SimpleDateFormat("yyyy-MM-dd").parse(dto.getWorkEndDate());
+
                         String startPeriod = getPayPeriod(dto.getWorkStartDate());
                         String endPeriod = getPayPeriod(dto.getWorkEndDate());
 
-                        if (!startPeriod.equals(firstPeriod) || !endPeriod.equals(firstPeriod)) {
+                        if (startDate.getMonth() != endDate.getMonth() ||
+                                startDate.getYear() != endDate.getYear() ||
+                                startPeriod == null || !startPeriod.equals(firstPeriod) ||
+                                endPeriod == null || !endPeriod.equals(firstPeriod) ||
+                                startDate.getMonth() != firstMonth ||
+                                startDate.getYear() != firstYear) {
+
                             result.put("isValid", false);
-                            result.put("error", "Work date must be within the semi-monthly pay period of either 1-15 or 16-EOM.");
+                            result.put("error", "Work dates must be within the same semi-monthly pay period (1–15 or 16–EOM).");
                             return result;
                         }
                     }
