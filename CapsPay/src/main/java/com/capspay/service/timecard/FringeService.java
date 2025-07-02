@@ -22,4 +22,5 @@ public interface FringeService {
 
 	Integer calculateFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals) throws Exception;
 
+	void updateTCHTotalGrossAfterFringeCalculation(long timecardHeaderId, BigDecimal totalGross);
 }
