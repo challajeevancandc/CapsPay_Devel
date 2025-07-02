@@ -2439,28 +2439,44 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			errorMsg += errorMsg.length()>0 ? " | 'firstName' is a required field" : "'firstName' is a required field" ;
 		} else if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", eorEmployeeDataDto.getFirstName().trim())) {
 			errorMsg += errorMsg.length()>0 ? " | 'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
-		} else if (eorEmployeeDataDto.getFirstName().length() > 50) {
-			errorMsg += errorMsg.length()>0 ? " | 'firstName' shouldn't exceed 50 characters" : "'firstName' shouldn't exceed 50 characters" ;
+		} else if (eorEmployeeDataDto.getFirstName().length() > 45) {
+			errorMsg += errorMsg.length()>0 ? " | 'firstName' shouldn't exceed 45 characters" : "'firstName' shouldn't exceed 45 characters" ;
 		}
 		
 		if (StringUtils.isBlank(eorEmployeeDataDto.getLastName())) {
 			errorMsg += errorMsg.length()>0 ? " | 'lastName' is a required field" : "'lastName' is a required field" ;
 		} else if (!Pattern.matches("^[-_a-zA-Z.\\-\']+(\\s+[-_a-zA-Z.\\-\']+)*$", eorEmployeeDataDto.getLastName().trim())) {
 			errorMsg += errorMsg.length()>0 ? " | 'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
-		} else if (eorEmployeeDataDto.getLastName().length() > 50) {
-			errorMsg += errorMsg.length()>0 ? " | 'lastName' shouldn't exceed 50 characters" : "'lastName' shouldn't exceed 50 characters" ;
+		} else if (eorEmployeeDataDto.getLastName().length() > 45) {
+			errorMsg += errorMsg.length()>0 ? " | 'lastName' shouldn't exceed 45 characters" : "'lastName' shouldn't exceed 45 characters" ;
 		}
 
 		if (CommonUtil.nullCheck(eorEmployeeDataDto.getMiddleInitial()).length()>2) {
 			errorMsg += errorMsg.length()>0 ? " | 'Middle Initial' shouldn't exceed two characters" : "'Middle Initial' shouldn't exceed two characters" ;
 		}
-		
+
 		if(StringUtils.isBlank(eorEmployeeDataDto.getGender())) {
 			errorMsg += errorMsg.length()>0 ? " | 'Gender' is a required field" : "'Gender' is a required field" ;
 		}else if (!Pattern.matches("[M|F|N]", eorEmployeeDataDto.getGender().trim())) {
 			errorMsg += errorMsg.length()>0 ? " | 'Gender' can accept only M or F or N" : "Gender' can accept only M or F or N" ;
 		}
-		
+
+		if (CommonUtil.nullCheck(eorEmployeeDataDto.getPhone1()).length() > 20) {
+			errorMsg += errorMsg.length()>0 ? " | 'Phone 1' shouldn't exceed 20 characters" : "'Phone 1' shouldn't exceed 20 characters" ;
+		}
+
+		if (CommonUtil.nullCheck(eorEmployeeDataDto.getPhone2()).length() > 20) {
+			errorMsg += errorMsg.length()>0 ? " | 'Phone 2' shouldn't exceed 20 characters" : "'Phone 2' shouldn't exceed 20 characters" ;
+		}
+
+		if (!CommonUtil.nullCheck(eorEmployeeDataDto.getEmail()).isEmpty()) {
+			if (eorEmployeeDataDto.getEmail().length() > 100) {
+				errorMsg += errorMsg.length()>0 ? " | 'Email' shouldn't exceed 100 characters" : "'Email' shouldn't exceed 100 characters" ;
+			} else if (!Pattern.matches("^([a-zA-Z0-9!#$%&'*+/=?^_`{|}~.\\-]+|\\\"[^\\\"]+\\\")@([a-zA-Z0-9\\-]+\\.)+[a-zA-Z]{2,}$", eorEmployeeDataDto.getEmail().trim())) {
+				errorMsg += errorMsg.length()>0 ? " | 'Email' is not valid" : "'Email' is not valid" ;
+			}
+		}
+
 		if(StringUtils.isBlank(eorEmployeeDataDto.getCitizenStatus())) {
 			errorMsg += errorMsg.length()>0 ? " | 'citizenStatus' is a required field" : "'citizenStatus' is a required field" ;
 		}else {
@@ -2597,25 +2613,40 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().split("-")[0]) :
 					!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip())))) {
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact zip code should be at least of 5 digits" : "Emergency contact zip code should be at least of 5 digits";
+			} else if (eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().length() > 10) {
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact zip code shouldn't exceed 10 characters" : "Emergency contact zip code shouldn't exceed 10 characters";
 			}
 
 			if ("".equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName()))) {
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact Name cannot be blank" : "Emergency contact Name cannot be blank";
+			} else if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName().trim())) {
+				errorMsg += errorMsg.length()>0 ? " | 'Emergency Contact Name' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'Emergency Contact Name' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
+			} else if (eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName().length() > 30) {
+				errorMsg += errorMsg.length()>0 ? " | 'Emergency Contact Name' shouldn't exceed 30 characters" : "'Emergency Contact Name' shouldn't exceed 30 characters" ;
 			}
-			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1()).length() > 50) {
-				errorMsg += errorMsg.length()>0 ? " | Emergency contact Address Line 1 shouldn't exceed 50 characters" : "Emergency contact Address Line 1 shouldn't exceed 50 characters";
+			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1()).length() > 30) {
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact Address Line 1 shouldn't exceed 30 characters" : "Emergency contact Address Line 1 shouldn't exceed 30 characters";
 			}
-			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress2()).length() > 50) {
-				errorMsg += errorMsg.length()>0 ? " | Emergency contact Address Line 2 shouldn't exceed 50 characters" : "Emergency contact Address Line 2 shouldn't exceed 50 characters";
+			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress2()).length() > 30) {
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact Address Line 2 shouldn't exceed 30 characters" : "Emergency contact Address Line 2 shouldn't exceed 30 characters";
 			}
-			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCity()).length() > 50) {
-				errorMsg += errorMsg.length()>0 ? " | Emergency contact City shouldn't exceed 50 characters" : "Emergency contact City shouldn't exceed 50 characters";
+			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCity()).length() > 20) {
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact City shouldn't exceed 20 characters" : "Emergency contact City shouldn't exceed 20 characters";
 			}
 			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getState()).length() > 2) {
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact State must be of two characters" : "Emergency contact State must be of two characters";
 			}
 			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCountry()).length() > 2) {
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact Country must be of two characters" : "Emergency contact Country must be of two characters";
+			}
+			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getDayphone()).length() > 20) {
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact Day Phone shouldn't exceed 20 characters" : "Emergency contact Day Phone shouldn't exceed 20 characters";
+			}
+			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getHomephone()).length() > 20) {
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact Home Phone shouldn't exceed 20 characters" : "Emergency contact Home Phone shouldn't exceed 20 characters";
+			}
+			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getMobilephone()).length() > 20) {
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact Mobile Phone shouldn't exceed 20 characters" : "Emergency contact Mobile Phone shouldn't exceed 20 characters";
 			}
 		}
 		
