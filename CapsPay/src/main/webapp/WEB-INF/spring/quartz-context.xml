@@ -163,11 +163,11 @@
         <property name="durability" value="true" />
     </bean>
 
-    <bean name="mountDrives" class="org.springframework.scheduling.quartz.JobDetailFactoryBean" lazy-init="true">
-        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleMountDrivesPing" />
+    <bean name="monitorMountDrives" class="org.springframework.scheduling.quartz.JobDetailFactoryBean" lazy-init="true">
+        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleMountDrivesMonitor" />
         <property name="jobDataMap">
             <map>
-                <entry key="mountDrivesPing" value-ref="mountDrivesPing" />
+                <entry key="mountDrivesMonitor" value-ref="mountDrivesMonitor" />
             </map>
         </property>
         <property name="durability" value="true" />
@@ -290,8 +290,8 @@
     </bean>
 
     <!-- Run the job every day 5 minutes -->
-    <bean id="cronTriggermountDrivesPing" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
-        <property name="jobDetail" ref="mountDrives" />
+    <bean id="cronTriggerMountDrivesMonitor" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="monitorMountDrives" />
         <property name="cronExpression" value="0 0/5 * 1/1 * ? *" />
     </bean>
 
@@ -315,7 +315,7 @@
                  <ref bean="printedChecksUploadService"/> 
                 <ref bean="createOrUpdateFMSOrg"/>
                 <ref bean="generateExcelImportExceptionRpt"/>
-                <ref bean="mountDrives"/>
+                <ref bean="monitorMountDrives"/>
 
             </list>
         </property>
@@ -341,7 +341,7 @@
                 <ref bean="cronTriggerGenerateExperianExportFiles"/>
                 <ref bean="cronTriggercreateOrUpdateFMSOrg"/>
                 <ref bean="cronTriggergenerateExcelImportExceptionRpt"/>
-                <ref bean="cronTriggermountDrivesPing"/>
+                <ref bean="cronTriggerMountDrivesMonitor"/>
             </list>
         </property>
         <property name="quartzProperties">
