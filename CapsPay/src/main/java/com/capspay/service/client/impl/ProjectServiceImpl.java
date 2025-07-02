@@ -1577,8 +1577,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	@Override
-	@Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
 	public String saveOrUpdateProject(ProjectDto projectDto, List<SecurityUserDto> projectUser, List<LocationDto> projectLocationList) throws Exception {
+		logger.info("Project ServiceImpl -> saveOrUpdateProject");
+		return this.saveOrUpdateProject(projectDto, projectUser, projectLocationList, ApplicationConstants.EMPTY_STRING);
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
+	public String saveOrUpdateProject(ProjectDto projectDto, List<SecurityUserDto> projectUser, List<LocationDto> projectLocationList, String requestSource) throws Exception {
 		ProjectResponse responseListVo = new ProjectResponse();
 		List<ProjectLocationResponse> responseListVo1 = null;
 		Integer projectId = null;
@@ -1714,7 +1720,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					throw new Exception("Job number cannot be duplicated.");
 
 				} else {
-					BeanUtils.copyProperties(projectDto, project, "contactEmail", "contactName", "contactPhone");
+					if (CapsPayOneSource.equalsIgnoreCase(requestSource)) {
+						BeanUtils.copyProperties(projectDto, project, "contactEmail", "contactName", "contactPhone", "costGroupId");
+					} else {
+						BeanUtils.copyProperties(projectDto, project, "contactEmail", "contactName", "contactPhone");
+					}
+
 					project.setUpdateCount(projectDto.getUpdateCount() + 1);
 					project.setUpdateDatetime(new Date());
 					whileListProject(projectDto, project);
