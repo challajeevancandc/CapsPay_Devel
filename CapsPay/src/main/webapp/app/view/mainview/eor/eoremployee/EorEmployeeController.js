@@ -1176,7 +1176,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			pAddressLine1 : record.pAddressLine1,
 			pAddressLine2 : record.pAddressLine2,
 			pCity : record.pCity,
-			pState : record.pState,
+			pState : (me.lookupReference('pCountry').getValue() != 'US' && me.lookupReference('stateCombo').getValue() == null) ? null : record.pState,
 			pCountry : record.pCountry,
 			pZip : record.pZip
 		};
