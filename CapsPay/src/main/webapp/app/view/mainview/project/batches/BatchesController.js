@@ -1091,7 +1091,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('payrollSourceCmb').enable();
 			}
 			if (me.lookupReference('arrivalMethodCmb').getValue() != null) {
-				if (selectedRecord.get('source') != 'CapsPay' && selectedRecord.get('payrollSourceId') != 1) {
+				if (selectedRecord.get('source') != 'CapsPay' || selectedRecord.get('payrollSourceId') == 1) {
 					me.lookupReference('arrivalMethodCmb').disable();
 				}
 			} else {
