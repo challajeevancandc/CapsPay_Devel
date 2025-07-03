@@ -2664,6 +2664,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			Helper.showMessage('Employee Data Error', "Pending status is only allowed for CORP.", null, Ext.MessageBox.INFO);
 			return false;
 		}
+		if (eorEmployeeType.getValue() == 2 && !me.validateCorpType()) {
+			var corpTypeCmb = me.lookupReference('corpType');
+			corpTypeCmb.markInvalid('Invalid selection');
+			return false;
+		}
 		return true;
 	},
 	
@@ -3047,6 +3052,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.prevCurrentW4Federal = null;
 		me.eorEmployeeDataDetail = null;
 		me.prevLOIData = null;
+		me.prevEorEmployeeData = null;
 		me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
 		me.lookupReference('tbDeleteBtn').setDisabled(true);
 		me.getStore('eorEmployeeDataNoteList').removeAll();
@@ -7268,5 +7274,35 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 		// If today is before the 18th birthday, person is still minor
 		return today < majorityDate;
+	},
+
+	onCorpTypeComboSelect : function(cmb, record, eOpts) {
+		var me = this;
+		var corpType = '';
+		var employeeTypeId = null;
+		var showInvalidLLCMessage = function() {
+			Ext.Msg.alert('Error', 'This option is not available for selection. Please select either "LLC Taxed as S Corporation" or "LLC Taxed as C Corporation".');
+			//cmb.setValue(null);
+			cmb.markInvalid('Invalid selection');
+		};
+        if (cmb.getSelectedRecord()) {
+			if (!me.validateCorpType()) {
+				showInvalidLLCMessage();
+			}
+        }
+	},
+	validateCorpType: function () {
+		var me = this;
+		var corpType = me.lookupReference('corpType').getSelectedRecord().get('corpType');
+		var employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeTypeId');
+		if (me.prevEorEmployeeData != null) {
+			if ((me.prevEorEmployeeData.employeeTypeId === 2 && employeeTypeId === 2 && me.prevEorEmployeeData.corpType != 'L' && corpType === 'L') ||
+				(me.prevEorEmployeeData.employeeTypeId != 2 && employeeTypeId === 2 && corpType === 'L')) {
+				return false;
+			}
+		} else if (me.prevEorEmployeeData == null && employeeTypeId === 2 && corpType === 'L') {
+			return false;
+		}
+		return true;
 	}
 });

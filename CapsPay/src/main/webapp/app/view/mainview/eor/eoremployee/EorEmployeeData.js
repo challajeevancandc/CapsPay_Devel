@@ -590,7 +590,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							fieldLabel : 'Corporation Type',
 							margin : '0 0 0 10',
 							hidden : true,
-							//forceSelection : true,
+							forceSelection : true,
+							allowBlank : false,
 							labelWidth: 120,
 							width : 295,
 							bind : {
@@ -601,7 +602,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							queryMode : 'local',
 							reference : 'corpType',
 							name : 'corpType',
-							tabIndex : 4
+							tabIndex : 4,
+							listeners : {
+								select : 'onCorpTypeComboSelect'
+							}
 						}]
 					}, {
 					xtype : 'container',
