@@ -358,7 +358,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Please add the Employee to CAPS and then select their Home State for this timecard"));
                     isHomeStateRequired = false;
                 }
-                if (isHomeStateRequired) {
+                if (isHomeStateRequired && "Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
                     HomeStateForBDDto homeStateDto = new HomeStateForBDDto();
                     homeStateDto.setProjectId(hourTimecardDto.getProjectId());
                     homeStateDto.setZip(hourTimecardGross.getLocationZipCode());
