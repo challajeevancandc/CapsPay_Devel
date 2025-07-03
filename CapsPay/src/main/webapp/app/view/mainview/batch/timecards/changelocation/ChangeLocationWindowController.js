@@ -14,24 +14,28 @@ Ext.define('CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationW
 
 	onChangeLocationBtnClick : function(btn) {
 		var me = this;
-		var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-		var targetLocationId = me.lookupReference('targetLocationCombo').selection.data.locationId;
-		var targetProjectLocationId = me.lookupReference('targetLocationCombo').selection.data.projectLocationId;
-		var targetWorkState = me.lookupReference('targetLocationCombo').selection.data.locationState;
+		//var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+		var targetLocationCombo = me.lookupReference('targetLocationCombo');
+		if (targetLocationCombo && targetLocationCombo.getSelection()) {
+			var selection = targetLocationCombo.getSelection();
+			var targetLocationId = selection.data.locationId;
+			var targetProjectLocationId = selection.data.projectLocationId;
+			var targetWorkState = selection.data.locationState;
 
-		if (targetLocationId == null) {
-			Helper.showMessage("Error", 'You must select a project location to set on the cards', btn, Ext.MessageBox.ALERT);
-			me.lookupReference('targetLocationCombo').focus();
-			return;
+			if (targetLocationId == null) {
+				Helper.showMessage("Error", 'You must select a project location to set on the cards', btn, Ext.MessageBox.ALERT);
+				me.lookupReference('targetLocationCombo').focus();
+				return;
+			}
+			var paramsObject = {
+				timecardHeaderIds : me.timecardHeaderIds,
+				targetLocationId : targetLocationId,
+				targetProjectLocationId : targetProjectLocationId,
+				targetWorkState : targetWorkState,
+				updateUser : Helper.getLoginUserId()
+			};
+			me.sendAjaxRequestForEorEmployeeMatch('timecardController/changeLocation', paramsObject);
 		}
-		var paramsObject = {
-			timecardHeaderIds : me.timecardHeaderIds,
-			targetLocationId : targetLocationId,
-			targetProjectLocationId : targetProjectLocationId,
-			targetWorkState : targetWorkState,
-			updateUser : Helper.getLoginUserId()
-		};
-		me.sendAjaxRequestForEorEmployeeMatch('timecardController/changeLocation', paramsObject);
 	},
 
 	sendAjaxRequestForEorEmployeeMatch : function(serviceUrl, paramsObject) {
