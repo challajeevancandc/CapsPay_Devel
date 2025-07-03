@@ -2658,7 +2658,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						&& isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName())){
 					errorMsg += errorMsg.length()>0 ? " | Emergency contact Name cannot be blank" : "Emergency contact Name cannot be blank";
 				}
-				if(!EmergencyContactValidatorUtil.areAddressPropertiesEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto())){
+				if(!EmergencyContactValidatorUtil.areMandatoryAddressPropertiesEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto())){
 					if(isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1())){
 						errorMsg += errorMsg.length()>0 ? " | Emergency contact Address Line 1 cannot be blank" : "Emergency contact Address Line 1 cannot be blank";
 					}

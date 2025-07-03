@@ -9,15 +9,15 @@ public class EmergencyContactValidatorUtil {
     public static boolean arePropertiesEmpty(EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto) {
         return isEmpty(eorEmployeeEmergencyContactDto.getName())
                 && isEmpty(eorEmployeeEmergencyContactDto.getRelationship())
-
-                && areAddressPropertiesEmpty(eorEmployeeEmergencyContactDto)
-
+                && areMandatoryAddressPropertiesEmpty(eorEmployeeEmergencyContactDto)
+                && isEmpty(eorEmployeeEmergencyContactDto.getAddress2())
+                && isEmpty(eorEmployeeEmergencyContactDto.getCountry())
                 && isEmpty(eorEmployeeEmergencyContactDto.getHomephone())
                 && isEmpty(eorEmployeeEmergencyContactDto.getMobilephone())
                 && isEmpty(eorEmployeeEmergencyContactDto.getDayphone());
     }
 
-    public static boolean areAddressPropertiesEmpty(EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto) {
+    public static boolean areMandatoryAddressPropertiesEmpty(EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto) {
         return isEmpty(eorEmployeeEmergencyContactDto.getAddress1())
                 && isEmpty(eorEmployeeEmergencyContactDto.getCity())
                 && isEmpty(eorEmployeeEmergencyContactDto.getState())
