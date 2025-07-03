@@ -25,8 +25,6 @@ public interface EorEmployeeDao {
 	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSCN);
 	
 	List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId, Integer clientId);
-
-	List<EorEmployeeW4StateDto> getEorEmployeeW4StateDataDetails(Integer eorEmployeeId);
 	
 	List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId);
 	

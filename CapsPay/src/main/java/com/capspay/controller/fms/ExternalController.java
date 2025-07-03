@@ -44,7 +44,29 @@ import com.capspay.dto.combo.TrackingKey;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.common.*;
-import com.capspay.dto.eor.*;
+import com.capspay.dto.eor.EmployeeFormDataDto;
+import com.capspay.dto.eor.EorEmployeeCorporationDto;
+import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
+import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.dto.eor.EorEmployeeDeductionDto;
+import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
+import com.capspay.dto.eor.EorEmployeeMappingDataDto;
+import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
+import com.capspay.dto.eor.EorEmployeeSearchDto;
+import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
+import com.capspay.dto.eor.ExternalDirectDepositDto;
+import com.capspay.dto.eor.FMSW4StateParamDto;
+import com.capspay.dto.eor.I9FormDto;
+import com.capspay.dto.eor.OnboardingEmployeeDirectDepositFormDto;
+import com.capspay.dto.eor.PackageTrackingDetailsDto;
+import com.capspay.dto.eor.PaperlessW2Dto;
+import com.capspay.dto.eor.PerformGtnNewBatchDto;
+import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.eor.SearchEmployeeDetailsDto;
+import com.capspay.dto.eor.SearchProjectEmployeeDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.eor.W4FormDto;
+import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.*;
@@ -83,7 +105,6 @@ import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.FileNotesErrorsWarningsService;
 import com.capspay.service.common.NoteService;
-import com.capspay.service.eor.impl.EorEmployeeDataFacade;
 import com.capspay.utils.ParamsEnum;
 import com.capspay.utils.SourceContext;
 import com.capspay.service.eor.EmployeeOnboardingService;
@@ -465,9 +486,6 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     FileNotesErrorsWarningsService fileNotesErrorsWarningsService;
-
-    @Autowired
-    EorEmployeeDataFacade eorEmployeeDataFacade;
 
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -2324,7 +2342,7 @@ public class ExternalController extends ErrorHandlingController {
      */
     @RequestMapping(value = "/fmsController/getSearchEmployeeDetailsByParams", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-    List<EorEmployeeDetailedDataDto> getSearchEmployeeDetailsByParams(@RequestBody SearchEmployeeDetailsDto searchEmployeeDetailsDto) throws Exception {
+    List<EorEmployeeDataDto> getSearchEmployeeDetailsByParams(@RequestBody SearchEmployeeDetailsDto searchEmployeeDetailsDto) throws Exception {
         logger.info("FMS Controller -> getSearchEmployeeDetailsByParams");
 	    String ssn = searchEmployeeDetailsDto.getSsn();
 	    String firstName = searchEmployeeDetailsDto.getFirstName();
@@ -2336,7 +2354,7 @@ public class ExternalController extends ErrorHandlingController {
 	    lastName = escapeHtml(lastName);
 	    last4SSN = escapeHtml(last4SSN);
 	    Integer eorEmployeeId = 0;
-	    List<EorEmployeeDetailedDataDto> eorEmployeeDataDtos = null;
+	    List<EorEmployeeDataDto> eorEmployeeDataDtos = null;
 	    EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
 	    if (CommonUtil.nullCheck(searchEmployeeDetailsDto.getEorId()) == 0) {
 	        throw new Exception("'eorId' is a required field");
@@ -2361,7 +2379,7 @@ public class ExternalController extends ErrorHandlingController {
 	        eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, searchEmployeeDetailsDto.getEorId(), searchEmployeeDetailsDto.getEmployeeTypeId());
 	        if (eorEmpMappingDto != null) {
 	            eorEmployeeId = eorEmpMappingDto.getEorEmployeeId();
-	            eorEmployeeDataDtos = eorEmployeeDataFacade.getEorEmployeeDetailedData(searchEmployeeDetailsDto.getEorId(), eorEmployeeId);
+	            eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(searchEmployeeDetailsDto.getEorId(), eorEmployeeId);
 	        } else {
 	            throw new Exception(ApplicationConstants.Invalid_SSN);
 	        }
@@ -6286,7 +6304,7 @@ public class ExternalController extends ErrorHandlingController {
         logger.info("External controller->getSearchEmployeeDetailsByParams2");
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            List<EorEmployeeDetailedDataDto> eorEmployeeDataDtoList = getSearchEmployeeDetailsByParams(searchEmployeeDetailsDto);
+            List<EorEmployeeDataDto> eorEmployeeDataDtoList = getSearchEmployeeDetailsByParams(searchEmployeeDetailsDto);
             if (eorEmployeeDataDtoList != null && eorEmployeeDataDtoList.size() == 1) {
                 response.put("isSuccess", 1);
                 response.put("message", "Eor Employee Data retrieved successfully");

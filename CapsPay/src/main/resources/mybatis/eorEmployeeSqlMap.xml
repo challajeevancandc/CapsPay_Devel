@@ -235,25 +235,6 @@
     <select id="getEorEmployeeDataDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDataDto">
 	EXEC capspay.usp_get_eor_employee_details #{eorId}, #{eorEmployeeId}, #{clientId}
     </select>
-
-	<select id="getEorEmployeeW4StateDataDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeW4StateDto">
-	SELECT
-		Eor_Employee_W4_State_Id as eorEmployeeW4StateId,
-		Eor_Employee_Id as eorEmployeeId,
-		State as  state,
-		Effective_Date as effectiveDate,
-		Internal_Param_Name as internalParamName,
-		Value as paramValue,
-		Is_Deleted as deleted,
-		Update_Count as  updateCount,
-		Updated_By as updateUser,
-		Updated_On as updateDatetime,
-		Created_On as createDatetime,
-		Is_Current_State_W4 as isCurrentStateW4,
-		Last_Payroll_Input_Id as lastPayrollInputId
-	from Capspay.Eo_Eor_Employee_W4_State WITH (NOLOCK)
-	WHERE Eor_Employee_Id = #{eorEmployeeId}
-	</select>
     
     <select id="getEorEmployeeClientRehireList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeClientRehireDto">
     	SELECT    DISTINCT
