@@ -2,9 +2,9 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Batch Entry Audit" pageWidth="792" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="c0483953-92d3-467f-89dd-61ffccf28ef5">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="2.4793388429752063"/>
-	<property name="ireport.x" value="142"/>
-	<property name="ireport.y" value="574"/>
+	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -18,15 +18,15 @@
 	<parameter name="pCPJob_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_from" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pInvoiceGroup_from" class="java.lang.Long">
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_to" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pInvoiceGroup_to" class="java.lang.Long">
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_from" class="java.lang.Long">
+	<parameter name="pInvoice_from" class="java.lang.Long" isForPrompting="false">
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -34,11 +34,11 @@
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_from" class="java.lang.String">
+	<parameter name="pBatch_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_to" class="java.lang.String">
+	<parameter name="pBatch_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -59,7 +59,7 @@
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pWorkState" class="java.lang.String" isForPrompting="false"/>
-	<parameter name="pAggregateBy" class="java.lang.String" isForPrompting="false">
+	<parameter name="pAggregateBy" class="java.lang.String">
 		<defaultValueExpression><![CDATA[new String("Batch")]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pRadioButton" class="java.lang.String" isForPrompting="false">
@@ -71,7 +71,7 @@
 	<parameter name="pUserId" class="java.lang.Long" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pPrintParams" class="java.lang.Boolean" isForPrompting="false">
+	<parameter name="pPrintParams" class="java.lang.Boolean">
 		<parameterDescription><![CDATA[Print list of parameters at bottom of report?]]></parameterDescription>
 		<defaultValueExpression><![CDATA[true]]></defaultValueExpression>
 	</parameter>
@@ -152,8 +152,8 @@ $P{pIsGTN},391
 	<field name="exempt_expiry" class="java.lang.String"/>
 	<field name="res_state" class="java.lang.String"/>
 	<field name="pay_frequency" class="java.lang.String"/>
-	<field name="res_statetaxfiling" class="java.sql.Clob"/>
-	<field name="other_statetaxfiling" class="java.sql.Clob"/>
+	<field name="res_statetaxfiling" class="java.lang.String"/>
+	<field name="other_statetaxfiling" class="java.lang.String"/>
 	<field name="sui_state" class="java.lang.String"/>
 	<field name="idinvoice_group" class="java.lang.Long"/>
 	<field name="invoice_num" class="java.lang.String"/>
@@ -174,8 +174,8 @@ $P{pIsGTN},391
 	<field name="sort_order" class="java.lang.String"/>
 	<field name="occ_code" class="java.lang.String"/>
 	<field name="occ_description" class="java.lang.String"/>
-	<field name="ac_ln1" class="java.sql.Clob"/>
-	<field name="ac_ln2" class="java.sql.Clob"/>
+	<field name="ac_ln1" class="java.lang.String"/>
+	<field name="ac_ln2" class="java.lang.String"/>
 	<field name="tk1_val" class="java.lang.String"/>
 	<field name="tk2_val" class="java.lang.String"/>
 	<field name="tk3_val" class="java.lang.String"/>
@@ -209,7 +209,7 @@ $P{pIsGTN},391
 	<field name="hour_units" class="java.math.BigDecimal"/>
 	<field name="sort_by_aggregate" class="java.lang.String"/>
 	<field name="start_of_week" class="java.lang.String"/>
-	<field name="Params" class="java.sql.Clob"/>
+	<field name="Params" class="java.lang.String"/>
 	<field name="errors_count" class="java.lang.Integer"/>
 	<field name="Is_Multiple_Jobs" class="java.lang.Boolean"/>
 	<field name="Dependent_Amounts" class="java.math.BigDecimal"/>
