@@ -279,7 +279,7 @@
 		WHERE ig.invoice_group_id IN (${invoiceGroupIds});
 	</select>
 
-	<select id="checkForErroredInvoiceGroup" resultType="java.lang.Integer" parameterType="java.lang.Long">
+	<select id="checkForErroredInvoiceGroup" resultType="java.lang.Long" parameterType="java.lang.Long">
 		SELECT pri.invoice_group_id
 		FROM CapsPay.Pr_Invoice_Messages pim
 		JOIN capspay.pr_invoice_group pri on pri.Invoice_Group_Id=pim.Invoice_Group_Id and pri.Is_Deleted=0
