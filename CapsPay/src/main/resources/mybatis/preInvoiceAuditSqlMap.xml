@@ -279,13 +279,17 @@
 		WHERE ig.invoice_group_id IN (${invoiceGroupIds});
 	</select>
 
-	<select id="checkForErroredInvoiceGroup" resultType="java.lang.Long" parameterType="java.lang.Long">
-		SELECT pri.invoice_group_id
-		FROM CapsPay.Pr_Invoice_Messages pim
-		JOIN capspay.pr_invoice_group pri on pri.Invoice_Group_Id=pim.Invoice_Group_Id and pri.Is_Deleted=0
-		WHERE pim.Is_Deleted = 0
-		  AND pim.Message LIKE '%which is finalized but checks are not printed.  This can cause YTD problems%'
-		  AND pri.status='Errored';
-	</select>
+	<select id="checkForErroredInvoiceGroup" resultType="java.lang.Integer" parameterType="java.lang.Long">
+		;WITH igErrorCreatedOn
+		AS
+		(
+		SELECT MAX(Created_On) AS createdOn
+		FROM CapsPay.Pr_Invoice_Messages
+		WHERE Invoice_Group_Id = #{invoiceGroupId}
+		AND Is_Deleted = 0
+		AND Message LIKE '%which is finalized but checks are not printed.  This can cause YTD problems%')
 
+		SELECT IIF(DATEDIFF(MINUTE, igErrorCreatedOn.createdOn, GETDATE()) &lt; 5, 1, 0) AS reruninvoice
+		FROM igErrorCreatedOn
+	</select>
 </mapper>
