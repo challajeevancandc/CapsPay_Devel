@@ -93,5 +93,5 @@ public interface PreInvoiceAuditDao {
 
 	List<InvoiceGroupStatusDto> checkForFinalizeAndApprovalStatus(String invoiceGroups);
 
-	Integer checkForErroredInvoiceGroup(Long invoiceGroupId) throws Exception;
+	public List<Long> checkForErroredInvoiceGroup() throws Exception;
 }
