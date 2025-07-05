@@ -74,145 +74,151 @@ public class AutomateChecksPrintService {
 	//private static final Logger logger = LoggerFactory.getLogger(AutomateChecksPrintService.class);
 	
 	public void processAutoChecksPrint(Long invoiceGroupId) {
-		paramId=invoiceGroupId == null ? null :invoiceGroupId+"";
-		try {
-			String queueStatus = environment.getProperty("QUEUE_ENABLED");
-			int isCheckIntervalEnabled = 0;
-			String scheduleStatus = environment.getProperty("AUTO_CHECKS_PRINT");
-			Integer updateUser = Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim());
-			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
-			//logger.debug("Entry into Auto Checks Print process  scheduleStatus : " + scheduleStatus);
-			commonDao.saveScheduleJobLog(paramId, jobType, "Entry into Auto Checks Print process  scheduleStatus : " + scheduleStatus);
-			if(scheduleStatus != null && scheduleStatus.equals("true")) {
-				String scheduleJob = ScheduleErrorLog.AUTO_CHECKS_PRINT_SCHEDULE_JOB;
-				isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
-				if (isCheckIntervalEnabled == 0) {
-					commonDao.saveScheduleJobLog(paramId, jobType, "Schedule is not enabled at "+interval);
-				}
-			}
-			if(isCheckIntervalEnabled == 1 || invoiceGroupId != null) {
-				commonDao.saveScheduleJobLog(paramId, jobType, "ChecksPrint process START with Schedule job enabled = "+isCheckIntervalEnabled+" and invoice Group Id = "+invoiceGroupId);
-				//logger.debug("Retrieving Auto Check list schecduled for the run");
 
-				if (invoiceGroupId != null) {
+		List<Long> invoiceGroupIds= new ArrayList<>();
+
+		try {
+			if (invoiceGroupId != null) {
+				invoiceGroupIds.add(invoiceGroupId);
+			} else {
+				invoiceGroupIds = preInvoiceAuditDao.checkForErroredInvoiceGroup();
+			}
+			if(!invoiceGroupIds.isEmpty()){
+			for (Long invoiceId : invoiceGroupIds) {
+				paramId = invoiceId + "";
+				String queueStatus = environment.getProperty("QUEUE_ENABLED");
+				int isCheckIntervalEnabled = 0;
+				String scheduleStatus = environment.getProperty("AUTO_CHECKS_PRINT");
+				Integer updateUser = Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim());
+				String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
+				//logger.debug("Entry into Auto Checks Print process  scheduleStatus : " + scheduleStatus);
+				commonDao.saveScheduleJobLog(paramId, jobType, "Entry into Auto Checks Print process  scheduleStatus : " + scheduleStatus);
+				if (scheduleStatus != null && scheduleStatus.equals("true")) {
+					String scheduleJob = ScheduleErrorLog.AUTO_CHECKS_PRINT_SCHEDULE_JOB;
+					isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval, scheduleJob);
+					if (isCheckIntervalEnabled == 0) {
+						commonDao.saveScheduleJobLog(paramId, jobType, "Schedule is not enabled at " + interval);
+					}
+				}
+				if (isCheckIntervalEnabled == 1 || invoiceId != null) {
+					commonDao.saveScheduleJobLog(paramId, jobType, "ChecksPrint process START with Schedule job enabled = " + isCheckIntervalEnabled + " and invoice Group Id = " + invoiceGroupId);
+					//logger.debug("Retrieving Auto Check list schecduled for the run");
+
+				/*if (invoiceGroupId != null) {
 					Integer errorCreatedOn = preInvoiceAuditDao.checkForErroredInvoiceGroup(invoiceGroupId);
 					if (errorCreatedOn != null && errorCreatedOn == 0) {
 						commonDao.saveScheduleJobLog(paramId, jobType, "Invoice group "+invoiceGroupId+" is errored. Skipping the run.");
 						return;
 					}
-				}
-				List<PreInvoiceAuditDto> autoChecksLsit = preInvoiceAuditDao.getAutoChecksList(invoiceGroupId);
-				commonDao.saveScheduleJobLog(paramId, jobType, "Retrieved total "+autoChecksLsit.size()+" Auto Check list for the run");
-				List<Long> finalizeGrpIds = new ArrayList<Long>();
-				List<Long> chkPrintGrpIds = new ArrayList<Long>();
-				String chkPrintInvGrpIds = "";
-				List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
-				Integer approveStatus, autoMode;
-				//logger.debug("Retrieving Finalize list");
-				List<PreInvoiceAuditDto> finalizeList = autoChecksLsit.stream().filter(e -> e.getIsFinalized()==0)
-						.collect(Collectors.toList());
-				commonDao.saveScheduleJobLog(paramId, jobType, "Retrieved total "+finalizeList.size()+" list to Finalize");
-				
-				//logger.debug("Retrieving Checkprint list");
-				List<PreInvoiceAuditDto> checkPrintList = autoChecksLsit.stream().filter(e -> e.getIsFinalized()==1)
-						.collect(Collectors.toList()); 
-				commonDao.saveScheduleJobLog(paramId, jobType, "Retrieved total "+checkPrintList.size()+" list to Checkprint");
+				}*/
+					List<PreInvoiceAuditDto> autoChecksLsit = preInvoiceAuditDao.getAutoChecksList(invoiceId);
+					commonDao.saveScheduleJobLog(paramId, jobType, "Retrieved total " + autoChecksLsit.size() + " Auto Check list for the run");
+					List<Long> finalizeGrpIds = new ArrayList<Long>();
+					List<Long> chkPrintGrpIds = new ArrayList<Long>();
+					String chkPrintInvGrpIds = "";
+					List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
+					Integer approveStatus, autoMode;
+					//logger.debug("Retrieving Finalize list");
+					List<PreInvoiceAuditDto> finalizeList = autoChecksLsit.stream().filter(e -> e.getIsFinalized() == 0)
+							.collect(Collectors.toList());
+					commonDao.saveScheduleJobLog(paramId, jobType, "Retrieved total " + finalizeList.size() + " list to Finalize");
 
-				for(PreInvoiceAuditDto obj : autoChecksLsit) {
-					
-					obj.setUpdateUser(updateUser);
+					//logger.debug("Retrieving Checkprint list");
+					List<PreInvoiceAuditDto> checkPrintList = autoChecksLsit.stream().filter(e -> e.getIsFinalized() == 1)
+							.collect(Collectors.toList());
+					commonDao.saveScheduleJobLog(paramId, jobType, "Retrieved total " + checkPrintList.size() + " list to Checkprint");
 
-					if ((obj.getIsFinalized()==0) && (!StringUtils.isEmpty(obj.getCreditTerms()) 
-							&& ((!(((obj.getCreditTerms().equalsIgnoreCase("COD CK") || obj.getCreditTerms().equalsIgnoreCase("COD EFT"))  
-									&& obj.getIsAchDebitApproved() == 0) 
-									||(obj.getCreditTerms().equalsIgnoreCase("COD ACH") && obj.getIsAchDebit()==0))
-									&& obj.getApprovalStatus().equals("1") || obj.getApprovalStatus().equals("2"))
-									|| obj.getApprovalStatus().equals("3")
-							))) {
-						finalizeGrpIds.add(obj.getInvoiceGroupId());
-					}else {
-						chkPrintGrpIds.add(obj.getInvoiceGroupId());
-						chkPrintInvGrpIds += obj.getInvoiceGroupId()+",";
-					}
-				}
+					for (PreInvoiceAuditDto obj : autoChecksLsit) {
 
-				
-				if(finalizeList.size()>0) {
-					if (queueStatus != null && queueStatus.equals("true")) {
-						commonDao.saveScheduleJobLog(paramId, jobType, "Inserting Finalize-list into Finalize queue for Invoice groups "+StringUtils.join(finalizeGrpIds, ','));
+						obj.setUpdateUser(updateUser);
 
-						for(PreInvoiceAuditDto preInvoiceAuditDto : finalizeList) {
-							paramId = preInvoiceAuditDto.getInvoiceGroupId()+"";
-							if(StringUtils.isNotEmpty(preInvoiceAuditDto.getCreditTerms()) 
-									&& ((!(((preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT"))  
-											&& preInvoiceAuditDto.getIsAchDebitApproved() == 0) 
-											||(preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") && preInvoiceAuditDto.getIsAchDebit()==0)) 
-											&& (preInvoiceAuditDto.getApprovalStatus().equals("1") || preInvoiceAuditDto.getApprovalStatus().equals("2")))
-											|| preInvoiceAuditDto.getApprovalStatus().equals("3")
-									)) {
-								commonDao.saveScheduleJobLog(paramId, jobType, "Sending to QUEUE to invoice");
-								submitReportService.updateInvoiceStatusAsQueue(preInvoiceAuditDto.getInvoiceGroupId(), false, preInvoiceAuditDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
-								boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"", "");
-								commonDao.saveScheduleJobLog(paramId, jobType, "Send to QUEUE Status = "+status);
-								if (!status) {
-									commonDao.saveScheduleJobLog(paramId, jobType, "Run Invoice from Queue");
-									preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), 
-											updateUser, preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
-								}	
-							}
-							
-							
+						if ((obj.getIsFinalized() == 0) && (!StringUtils.isEmpty(obj.getCreditTerms())
+								&& ((!(((obj.getCreditTerms().equalsIgnoreCase("COD CK") || obj.getCreditTerms().equalsIgnoreCase("COD EFT"))
+								&& obj.getIsAchDebitApproved() == 0)
+								|| (obj.getCreditTerms().equalsIgnoreCase("COD ACH") && obj.getIsAchDebit() == 0))
+								&& obj.getApprovalStatus().equals("1") || obj.getApprovalStatus().equals("2"))
+								|| obj.getApprovalStatus().equals("3")
+						))) {
+							finalizeGrpIds.add(obj.getInvoiceGroupId());
+						} else {
+							chkPrintGrpIds.add(obj.getInvoiceGroupId());
+							chkPrintInvGrpIds += obj.getInvoiceGroupId() + ",";
 						}
-
 					}
-				}
+
+					if (finalizeList.size() > 0) {
+						if (queueStatus != null && queueStatus.equals("true")) {
+							commonDao.saveScheduleJobLog(paramId, jobType, "Inserting Finalize-list into Finalize queue for Invoice groups " + StringUtils.join(finalizeGrpIds, ','));
+
+							for (PreInvoiceAuditDto preInvoiceAuditDto : finalizeList) {
+								paramId = preInvoiceAuditDto.getInvoiceGroupId() + "";
+								if (StringUtils.isNotEmpty(preInvoiceAuditDto.getCreditTerms())
+										&& ((!(((preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT"))
+										&& preInvoiceAuditDto.getIsAchDebitApproved() == 0)
+										|| (preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") && preInvoiceAuditDto.getIsAchDebit() == 0))
+										&& (preInvoiceAuditDto.getApprovalStatus().equals("1") || preInvoiceAuditDto.getApprovalStatus().equals("2")))
+										|| preInvoiceAuditDto.getApprovalStatus().equals("3")
+								)) {
+									commonDao.saveScheduleJobLog(paramId, jobType, "Sending to QUEUE to invoice");
+									submitReportService.updateInvoiceStatusAsQueue(preInvoiceAuditDto.getInvoiceGroupId(), false, preInvoiceAuditDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
+									boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId() + "", "");
+									commonDao.saveScheduleJobLog(paramId, jobType, "Send to QUEUE Status = " + status);
+									if (!status) {
+										commonDao.saveScheduleJobLog(paramId, jobType, "Run Invoice from Queue");
+										preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(),
+												updateUser, preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
+									}
+								}
 
 
-				
-				if(checkPrintList.size()>0) {
-					paramId = invoiceGroupId+"";
-					if (queueStatus != null && queueStatus.equals("true")) {
-						//logger.debug("Inserting Checkprint-list into Checksprint queue");
-						commonDao.saveScheduleJobLog(paramId, jobType, "Inserting Checkprint-list into Checksprint queue for Invoice groups "+StringUtils.join(chkPrintGrpIds, ','));
-						boolean status = false;
-
-						for(PreInvoiceAuditDto preInvoiceAuditDto : checkPrintList) {
-							paramId=preInvoiceAuditDto.getInvoiceGroupId()+"";
-							approveStatus = Integer.parseInt(preInvoiceAuditDto.getApprovalStatus());
-							autoMode = preInvoiceAuditDto.getIsAutoMode().equalsIgnoreCase("Y") ? 1 : 0;
-
-							if(approveStatus != null && (approveStatus==1|| approveStatus==2) && autoMode==1) {
-								PrintJobDto printJobDto = new PrintJobDto();
-								printJobDto.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
-								printJobDto.setClientId(preInvoiceAuditDto.getClientId());
-								printJobDto.setEorId(preInvoiceAuditDto.getEorId());
-								printJobDto.setPayDate(preInvoiceAuditDto.getPayDate());
-								printJobDto.setIsAutoMode(preInvoiceAuditDto.getIsAutoMode());
-								printJobDto.setApprovalStatus(preInvoiceAuditDto.getApprovalStatus());
-								printJobDto.setCheckPrintDate(preInvoiceAuditDto.getCheckPrintDate());
-								printJobDto.setBankId(preInvoiceAuditDto.getBankId());
-								//logger.info("Bank Id - "+preInvoiceAuditDto.getBankId()+"set at scheduler->automateChecksPrintService before "
-										//+ "pushing to queue for invgrp Id-"+preInvoiceAuditDto.getInvoiceGroupId());
-								commonDao.saveScheduleJobLog(paramId, jobType, "Bank Id - "+preInvoiceAuditDto.getBankId()+" set at scheduler->automateChecksPrintService before "
-										+ "pushing to queue ");
-								printJobDto.setUserId(updateUser);
-
-								printJobLst.add(printJobDto);
 							}
+
 						}
-						paramId = invoiceGroupId+"";
-						commonDao.saveScheduleJobLog(paramId, jobType, "sending Checksprint to queue for Invoice groups "+chkPrintInvGrpIds);
-						submitReportService.updateInvoiceStatusAsQueue(chkPrintGrpIds, false, updateUser, ProcessTypeEnum.CHKPRINT);
-						status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, chkPrintInvGrpIds, "");
-						commonDao.saveScheduleJobLog(paramId, jobType, "Send to QUEUE Status = "+status);
-						if(!status) {
-							//failed to put into queue impl.
+					}
+
+					if (checkPrintList.size() > 0) {
+						if (queueStatus != null && queueStatus.equals("true")) {
+							//logger.debug("Inserting Checkprint-list into Checksprint queue");
+							commonDao.saveScheduleJobLog(paramId, jobType, "Inserting Checkprint-list into Checksprint queue for Invoice groups " + StringUtils.join(chkPrintGrpIds, ','));
+							boolean status = false;
+
+							for (PreInvoiceAuditDto preInvoiceAuditDto : checkPrintList) {
+								paramId = preInvoiceAuditDto.getInvoiceGroupId() + "";
+								approveStatus = Integer.parseInt(preInvoiceAuditDto.getApprovalStatus());
+								autoMode = preInvoiceAuditDto.getIsAutoMode().equalsIgnoreCase("Y") ? 1 : 0;
+
+								if (approveStatus != null && (approveStatus == 1 || approveStatus == 2) && autoMode == 1) {
+									PrintJobDto printJobDto = new PrintJobDto();
+									printJobDto.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
+									printJobDto.setClientId(preInvoiceAuditDto.getClientId());
+									printJobDto.setEorId(preInvoiceAuditDto.getEorId());
+									printJobDto.setPayDate(preInvoiceAuditDto.getPayDate());
+									printJobDto.setIsAutoMode(preInvoiceAuditDto.getIsAutoMode());
+									printJobDto.setApprovalStatus(preInvoiceAuditDto.getApprovalStatus());
+									printJobDto.setCheckPrintDate(preInvoiceAuditDto.getCheckPrintDate());
+									printJobDto.setBankId(preInvoiceAuditDto.getBankId());
+									//logger.info("Bank Id - "+preInvoiceAuditDto.getBankId()+"set at scheduler->automateChecksPrintService before "
+									//+ "pushing to queue for invgrp Id-"+preInvoiceAuditDto.getInvoiceGroupId());
+									commonDao.saveScheduleJobLog(paramId, jobType, "Bank Id - " + preInvoiceAuditDto.getBankId() + " set at scheduler->automateChecksPrintService before "
+											+ "pushing to queue ");
+									printJobDto.setUserId(updateUser);
+
+									printJobLst.add(printJobDto);
+								}
+							}
+							commonDao.saveScheduleJobLog(paramId, jobType, "sending Checksprint to queue for Invoice groups " + chkPrintInvGrpIds);
+							submitReportService.updateInvoiceStatusAsQueue(chkPrintGrpIds, false, updateUser, ProcessTypeEnum.CHKPRINT);
+							status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, chkPrintInvGrpIds, "");
+							commonDao.saveScheduleJobLog(paramId, jobType, "Send to QUEUE Status = " + status);
+							if (!status) {
+								//failed to put into queue impl.
+							}
 						}
 					}
 				}
 			}
+		}
 		} catch (Exception e) {
-			paramId = invoiceGroupId+"";
 			commonDao.saveScheduleJobLog(paramId, jobType, "Exception "+e.getMessage());
 			if (e.getMessage() != null && !e.getMessage().isEmpty()) {
 				ScheduleErrorLog autoChecksPrintErrorLog = new ScheduleErrorLog();
