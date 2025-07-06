@@ -279,7 +279,7 @@
 		WHERE ig.invoice_group_id IN (${invoiceGroupIds});
 	</select>
 
-	<select id="checkForErroredInvoiceGroup" resultType="java.lang.Integer" parameterType="java.lang.Long">
+	<select id="checkForErroredInvoiceGroup" resultType="java.lang.Long" parameterType="java.lang.Long">
 		;WITH igemployees
 				  AS (   SELECT DISTINCT
 							 ps.Eor_Employee_Id
