@@ -280,16 +280,39 @@
 	</select>
 
 	<select id="checkForErroredInvoiceGroup" resultType="java.lang.Integer" parameterType="java.lang.Long">
-		;WITH igErrorCreatedOn
-		AS
-		(
-		SELECT MAX(Created_On) AS createdOn
-		FROM CapsPay.Pr_Invoice_Messages
-		WHERE Invoice_Group_Id = #{invoiceGroupId}
-		AND Is_Deleted = 0
-		AND Message LIKE '%which is finalized but checks are not printed.  This can cause YTD problems%')
-
-		SELECT IIF(DATEDIFF(MINUTE, igErrorCreatedOn.createdOn, GETDATE()) &lt; 5, 1, 0) AS reruninvoice
-		FROM igErrorCreatedOn
+		;WITH igemployees
+				  AS (   SELECT DISTINCT
+							 ps.Eor_Employee_Id
+						 FROM
+							 CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+		 WHERE
+			 ps.Invoice_Group_Id = #{invoiceGroupId}
+		   AND ps.Is_Deleted = 0)
+		SELECT
+			DISTINCT ig.Invoice_Group_Id
+		FROM
+			igemployees              igemp
+				JOIN
+			CapsPay.Ps_Pay_Sheet     ps WITH (NOLOCK)
+		ON ps.Eor_Employee_Id = igemp.Eor_Employee_Id
+			AND ps.Is_Deleted = 0
+			JOIN
+			CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+		ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+			AND ig.Is_Deleted = 0
+			AND ig.is_auto_mode = 1
+			AND ig.Status = 'Errored'
+		WHERE
+			EXISTS
+			(
+			SELECT
+			1
+			FROM
+			CapsPay.Pr_Invoice_Messages msg WITH (NOLOCK)
+			WHERE
+			msg.Invoice_Group_Id = ig.Invoice_Group_Id
+		  AND msg.Is_Deleted = 0
+		  AND msg.Message LIKE '%which is finalized but checks are not printed.  This can cause YTD problems'
+			);
 	</select>
 </mapper>
