@@ -637,7 +637,12 @@ BEGIN
 			ON  w.Pay_Sheet_Id = agg.Pay_Sheet_Id;
 
 			UPDATE w
-			SET paysheet_percentage_wages = CASE WHEN paysheet_taxable_wages = 0 THEN 0 ELSE tc_taxable_wages / paysheet_taxable_wages END
+			SET paysheet_percentage_wages = 
+					CASE 
+						WHEN paysheet_taxable_wages = 0 THEN 0 
+						WHEN ABS(tc_taxable_wages / paysheet_taxable_wages) > 9999.99999999 THEN 9999.99999999
+						ELSE CAST(tc_taxable_wages / paysheet_taxable_wages AS DECIMAL(12,8)) 
+					END
 			FROM @tc_taxable_wages w;
 
 
