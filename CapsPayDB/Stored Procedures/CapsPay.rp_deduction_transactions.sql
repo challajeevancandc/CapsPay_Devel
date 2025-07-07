@@ -408,7 +408,7 @@ AS
             RETURN
         END
 
-      EXECUTE Capspay.rp_stt_deductions_v2_newv
+      EXECUTE Capspay.rp_stt_deductions_v2
         @P_Eor,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
@@ -420,12 +420,18 @@ AS
         @P_Batch_To,
         @P_Office,
         @P_Office,
+        NULL,--@P_Process_Center_Name_From
+        NULL,--@P_Process_Center_Name_To
         @P_Client_Id,
         @P_Project_Id,
         NULL,--@P_Union_Local_Id_From
         NULL,--@P_Union_Local_Id_To
+        NULL,--@P_Union_Id_From
+        NULL,--@P_Union_Id_To
         NULL,--@P_Contract_Id_From
         NULL,--@P_Contract_Id_To
+        NULL,--@P_Contract_Name_From
+        NULL,--@P_Contract_Name_To
         @P_Invoicedate_From,
         @P_Invoicedate_To,
         @P_Checkdate_From,
