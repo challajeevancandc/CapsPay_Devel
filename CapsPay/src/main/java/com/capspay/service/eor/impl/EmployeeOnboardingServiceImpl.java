@@ -1489,7 +1489,7 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
                         mailingSameAsPermanentAdd.setMailingCountry(eorEmployeeDataDto.getpCountry());
                         mailingSameAsPermanentAdd.setMailingZip(eorEmployeeDataDto.getpZip());
                         mailingSameAsPermanentAdd.setMailingUpdateUser(w4FormData.getUpdateUser());
-                        mailingSameAsPermanentAdd.setMailingIsLatest(0);
+                        mailingSameAsPermanentAdd.setMailingIsLatest(1);
                         mailingSameAsPermanentAdd.setMailingEffectiveDate(effectiveDate);
                         mailingSameAsPermanentAdd.setMailingDeleted(0);
                         mailingSameAsPermanentAdd.setMailingUpdateDatetime(today);
