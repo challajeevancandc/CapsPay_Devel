@@ -166,15 +166,7 @@ public class HourTimecardController extends ErrorHandlingController {
 				}
 			}
 
-//			Map<String, Object> paramsObj = new HashMap<String, Object>();
-//			paramsObj = new HashMap<String, Object>();
-//			paramsObj.put("timecardHeaderId", hourTimecardDto.getTimecardHeaderId());
-//			hourTimecardService.deleteTimecardMessages(paramsObj);
-
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
-			if(hourTimecardDto.getHeaderErrors()!=null && !hourTimecardDto.getHeaderErrors().isEmpty()) {
-			   return hourTimecardDto;
-			}
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
 			hourTimecardService.updateTimecardDayOccupation(hourTimecardDto.getTimecardHeaderId());
 			if (homeStateDto != null && homeStateDto.getErrorMessage() != null) {

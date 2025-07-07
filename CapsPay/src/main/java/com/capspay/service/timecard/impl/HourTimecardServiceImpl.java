@@ -231,12 +231,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public HourTimecardDto saveOrUpdateHourTimecard(HourTimecardDto hourTimecardDto) throws Exception {
-        if(hourTimecardDto.getTimecardHeaderId()!=null) {
-			List<ImportTimecardMessageDto> errorMessagelist = validateHourTimecard(hourTimecardDto);
-			if (errorMessagelist != null && !errorMessagelist.isEmpty()) {
-				hourTimecardDto.setHeaderErrors(errorMessagelist);
-				return hourTimecardDto;
-			}
+		if (hourTimecardDto.getTimecardHeaderId() != null) {
+			validateHourTimecard(hourTimecardDto);
 		}
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String updatedUser =hourTimecardDto.getUpdateUser()+"";
@@ -1124,19 +1120,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					this.hourTimecardDao.updateTimecardAdjustment(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getTimecardHeaderOverridenFromId(), hourTimecardDto.getUpdateUser());
 				}
 				if (!firstCompute) {
-//					if (hourTimecardDto.getNotesData()!= null && !hourTimecardDto.getNotesData().isEmpty()) {
-//						// Save Notes
-//						for (NoteDto note : hourTimecardDto.getNotesData()) {
-//							note.setParentTable(note.getParentTable());
-//							note.setParentKey(note.getParentKey());
-//							note.setNote(note.getNote());
-//							note.setUpdateDatetime(note.getUpdateDatetime());
-//							note.setUpdateUser(note.getUpdateUser());
-//							note.setUserId(note.getUserId());
-//							note.setDeleted(0);
-//							noteService.saveOrUpdateNote(note);
-//						}
-//					}
 					if (hourTimecardDto.getImportTimecardMessageList()!= null && !hourTimecardDto.getImportTimecardMessageList().isEmpty()) {
 						this.resolveHourtimecardErrorsAndWarnings(hourTimecardDto.getImportTimecardMessageList());
 					}
@@ -1240,39 +1223,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			throw e;
 		}
 	}
-	
-	/*void readOccupation(TimecardGrossDto timecardGrossDto) {
-		
-		ProjectEmployeeOccupationDto projectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
-		ProjectEmployeeOccupationDto detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
-		Integer occupationId = null;
-		
-		projectEmployeeOccupationDto = hourTimecardDao.getOccupationDetail(timecardGrossDto.getProjectEmployeeId(), timecardGrossDto.getContractUnionScheduleOccupationId());
-		
-		if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
-			timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
-			timecardGrossDto.setHourlyPayRate(projectEmployeeOccupationDto.getHourlyPayRate());
-			timecardGrossDto.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
-		} else {
-			// Create EmOccupation
-			timecardGrossDto.setOccupationId(null);
-			BeanUtils.copyProperties(timecardGrossDto, detailProjectEmployeeOccupationDto);
-			detailProjectEmployeeOccupationDto.setUpdateCount(0);
-			detailProjectEmployeeOccupationDto.setUpdateDatetime(new Date());
-			detailProjectEmployeeOccupationDto.setRateUnits(hourTimecardDto.getRateUnit());
-			detailProjectEmployeeOccupationDto.setPayRate(hourTimecardDto.getPayRate());
-			detailProjectEmployeeOccupationDto.setHourlyPayRate(hourTimecardDto.getHourlyPayRate());
-			detailProjectEmployeeOccupationDto.setEffectiveDate(hourTimecardDto.getWorkStartWeek());
-			detailProjectEmployeeOccupationDto.setDeleted(0);
-			BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, projectEmployeeOccupation);
-			occupationId = saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
-			
-			timecardGrossDto.setOccupationId(occupationId);
-			timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
-			timecardGrossDto.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
-		}
-		
-	}*/
+
 
 	private Integer saveOrUpdateProjectEmployeeOccupation(ProjectEmployeeOccupation projectEmployeeOccupation) {
 		Integer occupationId = null;
@@ -2380,54 +2331,19 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 	}
 
-	private List<ImportTimecardMessageDto> validateHourTimecard(HourTimecardDto hourTimecardDto) {
-		List<ImportTimecardMessageDto> errorMsgList = new ArrayList<>();
-		List<ImportTimecardMessageDto> timecardMsgList = new ArrayList<>();
+	private void validateHourTimecard(HourTimecardDto hourTimecardDto) {
 		if (hourTimecardDto != null) {
-			timecardMsgList=hourTimecardDao.getHourTimecardIssues(hourTimecardDto.getTimecardHeaderId());
 			if (hourTimecardDto.getIsContractError()!=null && hourTimecardDto.getIsContractError().compareTo(1)==0) {
-				saveTimeCardMessage("There is more than one contract within this hourcard. Please key only one contract per hourcard.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "W", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList,timecardMsgList);
+				hourTimecardDto.getMessageList().add(new MessageDto(1, "There is more than one contract within this hourcard. Please key only one contract per hourcard."));
 			}
 			if (hourTimecardDto.getLastName() == null || hourTimecardDto.getLastName().isEmpty()) {
-				saveTimeCardMessage("Last Name cannot be blank.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList,timecardMsgList);
+				hourTimecardDto.getMessageList().add(new MessageDto(1, "Last Name cannot be blank."));
 			}
 			if (hourTimecardDto.getFirstName() == null || hourTimecardDto.getFirstName().isEmpty()) {
-				saveTimeCardMessage("First Name cannot be blank.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList,timecardMsgList);
+				hourTimecardDto.getMessageList().add(new MessageDto(1, "First Name cannot be blank."));
 			}
 		}
-		return errorMsgList;
 	}
-
-	private List<ImportTimecardMessageDto> saveTimeCardMessage(String msg, Long timecardHeaderId, Integer updateUser, String severity,Long batchId,String sscn,List<ImportTimecardMessageDto> errorMsgList,List<ImportTimecardMessageDto> timecardMsgList)  {
-		try {
-			if (timecardHeaderId != null && timecardHeaderId > 0 && !timecardMsgList.stream().anyMatch(data->msg.equalsIgnoreCase(data.getMessage()) && CommonUtil.nullCheck(data.getIsResolved())==0)) {
-				TimecardMessage timecardMessage = new TimecardMessage();
-				timecardMessage.setComputeMessage(msg);
-				timecardMessage.setTimecardHeaderId(timecardHeaderId);
-				timecardMessage.setUpdateUser(updateUser);
-				timecardMessage.setSeverity(severity);
-				timecardMessage.setCreatedOn(new Date());
-				timecardMessage.setBatchId(batchId);
-				timecardMessage.setSSN(sscn);
-				timecardMessage.setIsDeleted(0);
-				timecardMessage.setProcessType("HTG");
-				ImportTimecardMessageDto importTimecardMessageDto = new ImportTimecardMessageDto();
-				importTimecardMessageDto.setMessage(msg);
-				importTimecardMessageDto.setImportErrorId(timecardHeaderId);
-				importTimecardMessageDto.setUpdateUser(updateUser);
-				importTimecardMessageDto.setSeverity(severity);
-				errorMsgList.add(importTimecardMessageDto);
-				timecardMsgDao.insertTimecardMessageData(timecardMessage);
-			}
-			errorMsgList.addAll(timecardMsgList.stream().filter(data->data.getMessage()!=null).collect(Collectors.toList()));
-			return errorMsgList;
-		}
-		catch (Exception e) {
-			commonDao.saveAPILog("saveTimeCardMessage", "Save Timecard Message", "Exception in Class : "+ExceptionUtils.getStackTrace(e), updateUser.toString());
-		}
-		return null;
-	}
-
 
 	public List<ImportTimecardMessageDto> getHourTimecardIssues (Long timecardHeaderId) {
 		return hourTimecardDao.getHourTimecardIssues(timecardHeaderId);
