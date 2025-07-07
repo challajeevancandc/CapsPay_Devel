@@ -1196,20 +1196,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				} else {
 					hourcardGross.set('pensionHours', "0.00");
 				}
-				if(!Ext.isEmpty(Helper.getCurrentClientData().hasPayPeriod) && Helper.getCurrentClientData().hasPayPeriod === 1
-					&& !Ext.isEmpty(Helper.getCurrentClientData().payPeriodSOW) && Helper.getCurrentClientData().payPeriodSOW.toLowerCase() === 'Semi-monthly'.toLowerCase()) {
-					var dateList =
-						[{
-							workStartDate: hourcardGross.data.workStartDate,
-							workEndDate: hourcardGross.data.workEndDate
-						}];
-
-					var result = me.validateTimecardDates(dateList);
-					if (!Ext.isEmpty(result) && !result.isValid) {
-						me.setMessageListValues(result.message,"E");
-						return;
-					}
-				}
 				hourcardGross.commit();
 				me.validateWorkStartAndEndDate(hourcardGross, isUpdateClick, isSaveAsNewClick);
 				me.renderColor();
@@ -1704,7 +1690,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.hourcardHeaderDetail.set('estimatedGross', me.lookupReference('estimatedGrossField').getValue());
 		me.hourcardHeaderDetail.set('isContractError',hourTimecardDto.isContractError == undefined ? 0 : hourTimecardDto.isContractError);
 		var hourcardGrossList = [];
-		var hourDateList	= [];
 		var count = me.modifiedRecords.length;
 		var isHomeState = 0;
 		
@@ -1738,19 +1723,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.hourcardHeaderDetail.set('contractId', me.modifiedRecords[0].getData().contractId);
 			
 			hourcardGrossList.push(hourcardGross);
-		}
-		if(!Ext.isEmpty(Helper.getCurrentClientData().hasPayPeriod) && Helper.getCurrentClientData().hasPayPeriod === 1
-			&& !Ext.isEmpty(Helper.getCurrentClientData().payPeriodSOW) && Helper.getCurrentClientData().payPeriodSOW.toLowerCase() === 'Semi-monthly'.toLowerCase()) {
-			for(var i = 0; i < hourcardGrossStore.data.items.length; i++) {
-				hourDateList.push(hourcardGrossStore.data.items[i].data);
-			}
-			if(hourDateList.length> 1){
-				var result = me.validateTimecardDates(hourDateList);
-				if (!Ext.isEmpty(result) && !result.isValid) {
-					me.setMessageListValues(result.message,"E");
-					return;
-				}
-			}
 		}
 		var hourcardGrossStoreItems = Ext.ComponentQuery.query('#hourcardGrid')[0].getStore().data.items;
 		var workedHoursTotal = 0;
@@ -3926,30 +3898,5 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			messageGrid.loadData(msgList);
 			me.onMessagesLoad(messageGrid, messageGrid.getRange());
 		}
-	},
-
-	validateTimecardDates : function(timecardDTOs) {
-		var me = this;
-		var firstPeriod = me.getPayPeriod(timecardDTOs[0].workStartDate);
-
-		for (var i = 0; i < timecardDTOs.length; i++) {
-			var dto = timecardDTOs[i];
-			var startPeriod = me.getPayPeriod(dto.workStartDate);
-			var endPeriod = me.getPayPeriod(dto.workEndDate);
-
-			if (startPeriod !== firstPeriod || endPeriod !== firstPeriod) {
-				return {
-					isValid: false,
-					message: "Work date must be within the semi-monthly pay period of either 1-15 or 16-EOM."
-				};
-			}
-		}
-		return { isValid: true };
-	},
-
-	getPayPeriod : function(date) {
-		var date = new Date(date);
-		var day = date.getDate();
-		return day <= 15 ? '1-15' : '16-EOM';
 	}
 });

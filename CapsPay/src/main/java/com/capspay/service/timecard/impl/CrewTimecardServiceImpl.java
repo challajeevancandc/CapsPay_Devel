@@ -20,7 +20,6 @@ import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
-import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.common.ProcessTimecardDto;
 import com.capspay.dto.common.TcPayrollInputDto;
 import com.capspay.dto.common.TimecardCreationDto;
@@ -568,42 +567,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				crewTimecardDto.setIsDeductionCalculated(0);
 			}
 			/*Carried JS Validation - End*/
-
-
-			try {
-				Map<String, Object> clientData = projectDao.getProjectDetailsByBatchId(crewTimecardDto.getBatchId());
-				if (clientData != null) {
-					Integer hasPayPeriod = 0;
-					String payPeriodSOW = "";
-					payPeriodSOW = (String) clientData.get("payPeriodSOW");
-					if (clientData.get("hasPayPeriod") != null) {
-						Boolean PayPeriod = Boolean.parseBoolean(clientData.get("hasPayPeriod").toString());
-						hasPayPeriod = PayPeriod ? 1 : 0;
-					}
-					if (hasPayPeriod == 1 && payPeriodSOW.equalsIgnoreCase("Semi-monthly")) {
-						List<CrewTimecardDayDto> timecardDayList = crewTimecardDto.getTimecardDayList();
-
-						List<String> gridDates = timecardDayList.stream()
-								.filter(p -> CommonUtil.nullCheck(p.getDeleted()) != 1 &&
-										(StringUtils.isNotBlank(p.getWorkStatus()) || CommonUtil.nullCheck(p.getTimeIn()).compareTo(BigDecimal.ZERO.setScale(2)) > 0
-												|| CommonUtil.nullCheck(p.getTimeOut()).compareTo(BigDecimal.ZERO.setScale(2)) > 0))
-								.map(p -> p.getGridDate())
-								.collect(Collectors.toList());
-
-						if (!gridDates.isEmpty() && gridDates.size() > 1) {
-							Map<String, Object> result = validateTimecardDates(gridDates);
-							if (!(boolean) result.get("isValid")) {
-								crewTimecardDto.getMessageList().add(new MessageDto(1, result.get("error").toString()));
-								return crewTimecardDto;
-							}
-						}
-					}
-				}
-			} catch(Exception e) {
-				commonDao.saveAPILog(methodName, "Catch Block", "Exception : "+ExceptionUtils.getStackTrace(e)+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-				throw e;
-			}
-
 
 			if (crewTimecardDto.getIsHomeState() == 1) {
 				HomeStateDto homeState = new HomeStateDto();
@@ -3151,38 +3114,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			return validationResponses;
 
 		}
-		try {
-			Map<String, Object> clientData = projectDao.getProjectDetailsByBatchId(timecardCreationDto.getBatchId());
-			if (clientData != null) {
-				Integer hasPayPeriod = 0;
-				String payPeriodSOW = "";
-				payPeriodSOW = (String) clientData.get("payPeriodSOW");
-				if (clientData.get("hasPayPeriod") != null) {
-					Boolean PayPeriod = Boolean.parseBoolean(clientData.get("hasPayPeriod").toString());
-					hasPayPeriod = PayPeriod ? 1 : 0;
-				}
-				if (hasPayPeriod == 1 && payPeriodSOW.equalsIgnoreCase("Semi-monthly")) {
-					List<PayrollInputCrewTimecardDto.TimecardDetailsDto> timecardDayList = tcPayrollInput.getTimecards().get(0).getTimecardDetails();
-					if (!timecardDayList.isEmpty() && timecardDayList.size() > 1) {
-						List<String> gridDates = timecardDayList.stream()
-								.map(p -> p.getGridDate())
-								.collect(Collectors.toList());
-
-						Map<String, Object> result = validateTimecardDates(gridDates);
-						if (!(boolean) result.get("isValid")) {
-							response.put("isSuccess", 0);
-							response.put("headerItemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
-							response.put("message", result.get("error").toString());
-							validationResponses.add(response);
-							return validationResponses;
-						}
-					}
-				}
-			}
-		} catch(Exception e) {
-			commonDao.saveAPILog("timecardValidations", "Exception", "Exception : "+ExceptionUtils.getStackTrace(e),timecardCreationDto.getUpdateUser()+"");
-			throw e;
-		}
 
 		Long payrollInputId = timecardCreationDto.getPayrollInputId();
 		Long batchId = timecardCreationDto.getBatchId();
@@ -3400,34 +3331,5 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void calculateNonDiscretionaryGrossOT(Long timecardHeaderId, Integer updatedUser) {
 		crewTimecardDao.calculateNonDiscretionaryGrossOT(timecardHeaderId,updatedUser);
-	}
-
-	public Map<String, Object> validateTimecardDates(List<String> dates) throws Exception {
-		Map<String, Object> result = new HashMap<>();
-
-		if (dates == null || dates.isEmpty()) {
-			result.put("isValid", true);
-			return result;
-		}
-
-		String payPeriod = getPayPeriod(dates.get(0));
-
-		for (String date : dates) {
-			if (!getPayPeriod(date).equals(payPeriod)) {
-				result.put("isValid", false);
-				result.put("error", "Work date must be within the semi-monthly pay period of either 1-15 or 16-EOM.");
-				return result;
-			}
-		}
-
-		result.put("isValid", true);
-		return result;
-	}
-
-	private String getPayPeriod(String dateStr) throws Exception {
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		Date date = sdf.parse(dateStr);
-		int day = date.getDate();
-		return day <= 15 ? "1-15" : "16-EOM";
 	}
 }

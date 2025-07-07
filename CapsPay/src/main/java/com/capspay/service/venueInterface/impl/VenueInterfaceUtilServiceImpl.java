@@ -2,7 +2,6 @@ package com.capspay.service.venueInterface.impl;
 
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
-import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.projects.impl.ProjectLocationDaoImpl;
@@ -13,7 +12,6 @@ import com.capspay.dao.venueInterface.VenueInterfaceTimecardDao;
 import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.combo.ProjectLocationComboDto;
-import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.setup.OfficeDto;
@@ -29,7 +27,6 @@ import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.*;
 import com.capspay.service.venueInterface.VenueInterfaceEmployeeUtilService;
 import com.capspay.service.venueInterface.VenueInterfaceUtilService;
-import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 import com.capspay.utils.SourceUtil;
@@ -98,12 +95,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 
     @Autowired
     BatchEventProducerFPSProxy batchEventProducerFPSProxy;
-
-    @Autowired
-    private TimecardImportService timecardImportService;
-
-    @Autowired
-    private ProjectDao projectDao;
 
     @Override
     public void updateBatchStatus(VenueInterfaceBatchDto batch) throws Exception {
@@ -474,25 +465,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
                     }
                 }
                 hourTimecardDto.setSource(SourceUtil.getSourceByValue(8));
-
-                Map<String, Object> details = projectDao.getProjectDetailsByBatchId(hourTimecardDto.getBatchId());
-                if (details != null) {
-                    hourTimecardDto.setPayPeriodSOW( (String) details.get("payPeriodSOW"));
-                    if (details.get("hasPayPeriod") != null) {
-                        Boolean hasPayPeriod = Boolean.parseBoolean(details.get("hasPayPeriod").toString());
-                        hourTimecardDto.setHasPayPeriod(hasPayPeriod ? 1 : 0);
-                    }
-                }
-
-                if(CommonUtil.nullCheck(hourTimecardDto.getHasPayPeriod()) == 1 && "Semi-Monthly".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardDto.getPayPeriodSOW()))) {
-                    Map<String, Object> defaultValue = timecardImportService.validateTimecardDates(hourTimecardDto.getHourTimecardGrossList());
-                    if (defaultValue != null && !defaultValue.isEmpty()) {
-                        if (defaultValue.get("isValid") != null && !(Boolean) defaultValue.get("isValid")) {
-                            hourTimecardDto.getMessageList().add(new MessageDto(1, defaultValue.get("error").toString()));
-                            hourTimecardDto.setCalcError(1);
-                        }
-                    }
-                }
                 hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
                 commonDao.saveAPILog("processVenueTimecards","Timecard Created","Timecard Created for Timecard Id : "+hourTimecardDto.getTimecardHeaderId(),job.getVenueBatch().getUpdateUser()+"");
                 if (homeStateDto != null && homeStateDto.getIsError() == 1) {
