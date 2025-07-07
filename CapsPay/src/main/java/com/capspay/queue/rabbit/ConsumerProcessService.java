@@ -459,7 +459,17 @@ public class ConsumerProcessService {
 				//logger.debug("Invoice Group Id in the Checkprint Process " + invoiceGroupId);
 				commonDao.saveAPILog(methodName, "CHKPRINT", "Invoice Group Id in the Checkprint Process " + invoiceGroupId,  null);
 				this.printChecks(printJobs);
-
+				//get depenedent invoices which are stuck with YTD error and push them into processAutoCheckPrint
+				for(PrintJobDto printJobDto : printJobs) {
+					try {
+						List<Long> invoiceGroupIds = preInvoiceAuditDao.checkForErroredInvoiceGroup(printJobDto.getInvoiceGroupId());
+						for (Long invGrpId : invoiceGroupIds) {
+							automateChecksPrintService.processAutoChecksPrint(invGrpId);
+						}
+					} catch (Exception e) {
+						commonDao.saveAPILog(methodName, "checkForErroredInvoiceGroup", "Error in checkForErroredInvoiceGroup :  " + ExceptionUtils.getStackTrace(e),  null);
+					}
+				}
 				Map<String, Object> input = new HashMap<String, Object>();
 				input.put("invoiceGroupId", invoiceGroupId);
 				input.put("action", "Update");
@@ -961,8 +971,8 @@ public class ConsumerProcessService {
 						}
 					}
 				}
-				commonDao.saveAPILog(methodName, "QueueCheck", "Entering Into ptintAutochecks for invoice group "+job.getInvoiceGroupId(),job.getUserId()+"");
-				automateChecksPrintService.processAutoChecksPrint(job.getInvoiceGroupId());
+				//commonDao.saveAPILog(methodName, "QueueCheck", "Entering Into ptintAutochecks for invoice group "+job.getInvoiceGroupId(),job.getUserId()+"");
+				//automateChecksPrintService.processAutoChecksPrint(job.getInvoiceGroupId());
 			} catch (Exception e) {
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 				commonDao.saveAPILog(methodName, "Errored", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
