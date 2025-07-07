@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	isForeignLocation : null,
 	modifiedHourscardTk : [],
 	copyEntrieRecords : [],
+	updatedHourtimecard : false,
 	// control: {
 	// 	'noteschatpanel button[reference=sendButton]': {
 	// 		click: 'onNotesSendButtonClick'
@@ -284,7 +285,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					if (hourcardDetail.hourTimecardGrossList != null) {
 						/*me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);*/
 						me.getStore('hourTimecardList').loadData(hourcardDetail.hourTimecardGrossList);
-						me.setTotals(me.getStore('hourTimecardList'), false);
+						me.setTotals(me.getStore('hourTimecardList'), false, false);
 						me.renderColor();
 					}
 					me.loadDetail(hourcardDetail);
@@ -346,7 +347,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				if (hourcardDetail != undefined) {
 					if (hourcardDetail.hourTimecardGrossList != null) {
 						me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
-						me.setTotals(me.lookupReference('hourcardGrid').getStore(), false);
+						me.setTotals(me.lookupReference('hourcardGrid').getStore(), false, false);
 						me.renderColor();
 					}
 					me.isOverride = true;
@@ -1335,9 +1336,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			}
 		}
 		// set totals
-		me.setTotals(hourcardGrossStore, true);
-
-		me.modifiedRecords.push(hourcardGross);
+		me.setTotals(hourcardGrossStore, true, isSaveAsNewClick);
+		var paidGross = me.lookupReference('paidGrossField').getValue();
+		var totalGross = me.lookupReference('totalGrossAmount').getValue();
+		var isBatchDefualt = me.lookupReference('isBatchDefaultField').getValue();
+		if (isSaveAsNewClick && isBatchDefualt == undefined) {
+			me.modifiedRecords.push(hourcardGross);
+		}
+		if (isUpdateClick || paidGross != totalGross) {
+			me.modifiedRecords.push(hourcardGross);
+		}
 		me.setDefaultValues(isUpdateClick, isSaveAsNewClick);
 		me.lookupReference('workStartDateField').focus();
 		me.lookupReference('workStartDateField').selectText();
@@ -1356,9 +1364,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 	},
 
-	setTotals : function(hourcardGrossListStore, isDeletedFlow) {
+	setTotals : function(hourcardGrossListStore, isDeletedFlow, iSaveNewFlow) {
 		var me = this;
 		var total = 0.00;
+		var totGross = 0.00;
+		if (iSaveNewFlow) {
+			totGross = parseFloat(me.lookupReference('totalGrossAmount').getValue());
+		}
 		hourcardGrossListStore.each(function(record) {
 			if (record.get('payAmount') != null) {
 				total = total + parseFloat(record.get('payAmount'));
@@ -1368,8 +1380,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.lookupReference('totalGrossField').setText('Total Gross: ' + total.toFixed(2));
 		me.lookupReference('totalGrossAmount').setValue(total.toFixed(2));
 		var paidGross = me.lookupReference('paidGrossField').getValue();
-		if (paidGross != null && parseFloat(paidGross) > 0 && isDeletedFlow != true && paidGross == total.toFixed(2)) {
-			//me.calcGrossforLine(false);
+		if (paidGross != null && parseFloat(paidGross) > 0 && isDeletedFlow == true
+			&& iSaveNewFlow == true && paidGross == totGross.toFixed(2)) {
+			me.calcGrossforLine(true, iSaveNewFlow);
 		}
 	},
 
@@ -1469,6 +1482,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	},
 	onUpdateBtnClick : function() {
 		var me = this;
+		me.updatedHourtimecard = true;
 		me.saveHourcardGross(true);
 	},
 	onDeleteBtnClick : function() {
@@ -1548,7 +1562,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			var totalCount = totalGrossCountInGrid-deleteGrossCount;
 			totalCount >0 ? me.lookupReference('saveHourcardButton').enable() : me.lookupReference('saveHourcardButton').disable();
 			me.setDefaultValues(false, false);
-			me.setTotals(hourcardGrossStore, true);
+			me.setTotals(hourcardGrossStore, true, true);
 			me.renderColor();
 
 		} else {
@@ -3288,7 +3302,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('grossRoundValue').setValue(countValue);
 			me.lookupReference('grossAddButton').enable();
 			if(countValue == -0.25)me.lookupReference('grossSubButton').disable();
-		}	
+		}
 	},
 	
 	onUpdateCCBtnClick : function(btn){
@@ -3423,29 +3437,38 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 	},
 
-	calcGrossforLine: function (onDeletedClick) {
+	calcGrossforLine: function (onDeletedClick, isSaveFlow) {
 		var me = this;
 		var paidGross = me.lookupReference('paidGrossField').getValue();
 		var timecardGrossList = me.getStore('hourTimecardList');
-		var hourcardSele = me.lookupReference('hourcardGrid').getSelection();
 		var calcRate = me.calcRateforPaidGross();
 		var total = 0.00;
+		var totalGrossLineAmount = 0.00;
 		for (var i = 0; i < timecardGrossList.getCount(); i++ ) {
 			var hourcardGross = timecardGrossList.getAt(i);
 			var scale = hourcardGross.get('scale');
+			var payUnits = hourcardGross.get('payUnits');
 			hourcardGross.set('payRate', calcRate);
 			hourcardGross.set('calcPayRate', calcRate);
 			hourcardGross.set('hourlyPayRate', calcRate);
-			var payAmount = (calcRate * scale * 8).toFixed(2);
+			var payAmount = 0;
+			payAmount = (calcRate * scale * payUnits).toFixed(2);
+			totalGrossLineAmount = totalGrossLineAmount + parseFloat(payAmount);
+			var diff = paidGross - totalGrossLineAmount;
+			if ((diff > 0 && diff < 1) || diff < 0) {
+				payAmount = parseFloat(payAmount) + parseFloat(diff.toFixed(2));
+				total = total + parseFloat(payAmount);
+			} else {
+				total = total + parseFloat(payAmount);
+			}
 			hourcardGross.set('payAmount', payAmount);
-			total = total + parseFloat(payAmount);
 			hourcardGross.commit();
 			if (onDeletedClick) {
 				me.modifiedRecords.push(hourcardGross);
 			}
 		}
-		me.lookupReference('totalGrossField').setText('Total Gross: ' + Math.round(total));
-		me.lookupReference('totalGrossAmount').setValue(Math.round(total));
+		me.lookupReference('totalGrossField').setText('Total Gross: ' + total.toFixed(2));
+		me.lookupReference('totalGrossAmount').setValue(total.toFixed(2));
 	},
 
 	calcRateforPaidGross: function () {
@@ -3455,9 +3478,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var grossMultiplierScales = 0;
 		for (var i = 0; i < hourcardGrossStoreItems.length; i++) {
 			var record = hourcardGrossStoreItems[i].data;
-			grossMultiplierScales = grossMultiplierScales + parseFloat(record.scale);
+			grossMultiplierScales = grossMultiplierScales + parseFloat(record.scale * record.payUnits);
 		}
-		var calcRate = (paidGross / (grossMultiplierScales * 8)).toFixed(2);
+		var calcRate = (paidGross / grossMultiplierScales).toFixed(2);
 		return calcRate;
 	},
 
