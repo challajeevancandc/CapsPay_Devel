@@ -340,8 +340,7 @@ BEGIN
                tce.Expense_Definition_Id AS expenseDefId,
                tce.Expense_Quantity AS expenseQuantity,
                tce.Expense_Rate AS expenseRate,
-               tce.Expense_Amount AS total,
-               tce.Expense_Tracking_Id AS expenseItemId
+               tce.Expense_Amount AS total
         FROM CapsPay.Tc_Expense tce
             JOIN CapsPay.As_Expense_Definition exp_def
                 ON exp_def.Expense_Definition_Id = tce.Expense_Definition_Id
