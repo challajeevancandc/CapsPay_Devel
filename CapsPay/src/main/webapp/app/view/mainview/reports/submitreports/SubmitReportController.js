@@ -5,7 +5,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	isSucess : false,
 	myMask : null,
 	tempParamList : null,
-	searchRangeCascade : null,
 
 	onSubmitReportDataRender : function() {
 		var me = this;
@@ -1238,11 +1237,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					disabled : true,
 					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 					value : defaultValues.from == null ? '' : defaultValues.from,
-					reference : 'searchFrom' + i,
-					listeners : {
-						blur : 'onSearchRangeBlur',
-						focus : 'onSearchRangeFocus'
-					}
+					reference : 'searchFrom' + i
 				}]
 
 			}, {
@@ -1315,11 +1310,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					disabled : true,
 					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 					value : defaultValues.from == null ? '' : defaultValues.from,
-					reference : 'searchTextFrom' + i,
-					listeners : {
-						blur : 'onSearchRangeBlur',
-						focus : 'onSearchRangeFocus'
-					}
+					reference : 'searchTextFrom' + i
 				}]
 
 			}, {
@@ -1416,11 +1407,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					disabled : true,
 					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 					value : defaultValues.from == null ? '' : defaultValues.from,
-					reference : 'searchFrom' + i,
-					listeners : {
-						blur : 'onSearchRangeBlur',
-						focus : 'onSearchRangeFocus'
-					}
+					reference : 'searchFrom' + i
 				}]
 
 			}, {
@@ -1985,51 +1972,5 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		win.show();
 		me.PostToTarget(paramsObject, "pdfiframe", serviceUrl);
 		return;
-	},
-	onSearchRangeBlur: function(field, e) {
-		var me = this;
-		var searchRangeRef = field.getReference();
-		var suffix = searchRangeRef.replace(/^searchFrom|^searchTextFrom/, '');
-		var searchToField = me.lookupReference('searchTo' + suffix);
-		var searchTextToField = me.lookupReference('searchTextTo' + suffix);
-
-		// Determine which target field to update
-		var targetField = searchToField || searchTextToField;
-
-		if (targetField) {
-			field.suspendEvents();
-			targetField.suspendEvents();
-
-			if (e && e.stopEvent) {
-				e.stopEvent();
-			}
-
-			if (me.searchRangeCascade) {
-				targetField.setValue(field.getValue());
-			}
-
-			field.resumeEvents();
-			targetField.resumeEvents();
-		}
 	}
-	,
-	onSearchRangeFocus: function(field) {
-		var me = this;
-		var searchRangeRef = field.getReference();
-		var suffix = searchRangeRef.replace(/^searchFrom|^searchTextFrom/, '');
-
-		var searchToField = me.lookupReference('searchTo' + suffix);
-		var searchTextToField = me.lookupReference('searchTextTo' + suffix);
-
-		// Safe guards for empty or undefined fields
-		var searchToVal = searchToField ? searchToField.getValue() : null;
-		var searchTextToVal = searchTextToField ? searchTextToField.getValue() : null;
-
-		// Determine if cascade should be enabled
-		me.searchRangeCascade = (
-			(Ext.isEmpty(searchToVal) || field.getValue() !== searchToVal) ||
-			(Ext.isEmpty(searchTextToVal) || field.getValue() !== searchTextToVal)
-		);
-	}
-
 });
