@@ -197,3 +197,30 @@ ALTER TABLE [CapsPay].[Tc_Timecard_Expense_Alloc] WITH NOCHECK ADD CONSTRAINT [F
 --9) create remaining indexes on the table
 --make sure enable SORT_IN_TEMPDB = ON and ONLINE = ON
 
+
+
+/*--Roll Back Plan
+
+DROP TABLE capspay.Tc_Timecard_Expense_Alloc
+
+ --5) rename table
+ EXEC sp_rename
+        
+        'Capspay.Tc_Timecard_Expense_Alloc_Bkp',
+		'Tc_Timecard_Expense_Alloc'
+		;
+
+ EXEC sp_rename
+        
+        'Capspay.FK_Tc_Timecard_Expense_Alloc_Bkp_Timecard_Expense_Id_Tc_Expense',
+		'FK_Tc_Timecard_Expense_Alloc_Timecard_Expense_Id_Tc_Expense';
+
+
+
+ EXEC sp_rename
+        
+        'Capspay.PK_Tc_Timecard_Expense_Alloc_Bkp',
+		 'PK_Tc_Timecard_Expense_Alloc';
+		 */
+      
+   
