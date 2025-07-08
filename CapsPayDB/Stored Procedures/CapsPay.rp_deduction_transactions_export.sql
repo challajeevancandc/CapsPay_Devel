@@ -357,7 +357,7 @@ AS
            is_sent_to_accounting           SMALLINT
         )
 
-      EXECUTE CapsPay.rp_stt_deductions_v2_newv
+      EXECUTE CapsPay.rp_stt_deductions_v2
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
@@ -369,12 +369,18 @@ AS
         @P_Batch_Id_To,
         @P_Office_Id,
         @P_Office_Id,
+        NULL, --@P_Process_Center_Name_From
+        NULL, --@P_Process_Center_Name_To
         NULL,--@P_Client_Id
         @P_Project_Id,--@P_Project_Id
         NULL,--@P_Union_Local_Id_From
         NULL,--@P_Union_Local_Id_To
+        NULL,--@P_Union_Id_From
+        NULL,--@P_Union_Id_To
         NULL,--@P_Contract_Id_From
         NULL,--@P_Contract_Id_To
+        NULL,--@P_Contract_Name_From
+        NULL,--@P_Contract_Name_To
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
         @P_Check_Date_From,
