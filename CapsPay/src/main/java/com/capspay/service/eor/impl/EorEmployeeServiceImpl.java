@@ -43,6 +43,9 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -175,7 +178,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeDataDetails");
 		try {
-			return eorEmployeeDao.getEorEmployeeDataDetails(eorId, eorEmployeeId);
+			return eorEmployeeDao.getEorEmployeeDataDetails(eorId, eorEmployeeId, null);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -1656,17 +1659,21 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId, Integer alternateEmployeeId, int clientId) {
 		logger.info("EorEmployeeServiceImpl -> getPossibleEorEmployeeMatchList");
 		try {
+			List<EorEmployeeDto> eorEmployeeDtoList = new ArrayList<EorEmployeeDto>();
 			firstName = firstName != null ? firstName + "%" : "%";
 			lastName = lastName != null ? lastName + "%" : "%";
 			sscn = sscn != null ? sscn + "%" : "%";
 			String alternateClientEmployeeId = alternateEmployeeId != null ? alternateEmployeeId + "%" : "%";
-			return eorEmployeeDao.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateClientEmployeeId, clientId);
+
+			eorEmployeeDtoList = eorEmployeeDao.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateClientEmployeeId, clientId);
+			return eorEmployeeDtoList;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
-	
+
+
 	@Override
 	public List<EorEmployeeHeadTaxOptOutDto> getEorEmployeeHeadTaxOptOutList(Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeHeadTaxOptOutList");
@@ -2438,6 +2445,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}else if (!Pattern.matches("^[-_a-zA-Z.\\-\']+(\\s+[-_a-zA-Z.\\-\']+)*$", eorEmployeeDataDto.getLastName().trim())) {
 			errorMsg += errorMsg.length()>0 ? " | 'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
 		}
+
+		if (CommonUtil.nullCheck(eorEmployeeDataDto.getMiddleInitial()).length()>2) {
+			errorMsg += errorMsg.length()>0 ? " | 'Middle Initial' shouldn't exceed two characters" : "'Middle Initial' shouldn't exceed two characters" ;
+		}
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getGender())) {
 			errorMsg += errorMsg.length()>0 ? " | 'Gender' is a required field" : "'Gender' is a required field" ;
@@ -2564,26 +2575,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		//Emergency contact validation
 		if(isValidNumber(eorEmployeeDataDto.getIsEmergencyContactFormEmpty(), false) 
 				&& eorEmployeeDataDto.getIsEmergencyContactFormEmpty()==0) {
-			
-			if((!StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip()) && eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().length()<5)
-					|| ((eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().contains("-") ? 
-							!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().split("-")[0]) :
-								!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip())))) {
-				errorMsg += errorMsg.length()>0 ? " | Emergency contact zip code should be at least of 5 digits" : "Emergency contact zip code should be at least of 5 digits";
-			}
-			
-			if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress2())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCity())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getState())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCountry())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getRelationship())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getHomephone())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getMobilephone())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getDayphone())){
-						
-				errorMsg += errorMsg.length()>0 ? " | Emergency contact Name cannot be blank" : "Emergency contact Name cannot be blank";
+			if (eorEmployeeDataDto.getEorEmployeeEmergencyContactDto() != null) {
+				if((!StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip()) && eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().length()<5)
+						|| ((eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().contains("-") ?
+						!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().split("-")[0]) :
+						!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip())))) {
+					errorMsg += errorMsg.length()>0 ? " | Emergency contact zip code should be at least of 5 digits" : "Emergency contact zip code should be at least of 5 digits";
+				}
+
+				if("".equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName()))) {
+					errorMsg += errorMsg.length()>0 ? " | Emergency contact Name cannot be blank" : "Emergency contact Name cannot be blank";
+				}
 			}
 		}
 		
@@ -3879,4 +3881,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		List<Map<String, Object>> result = eorEmployeeDao.getEmployeeDeductionByEorEmployeeId(eorEmployeeId);
 		return result;
 	}
+
+	public static <T> Predicate<T> distinctByKey(Function<? super T, ?> keyExtractor) {
+		Set<Object> seen = ConcurrentHashMap.newKeySet();
+		return t -> seen.add(keyExtractor.apply(t));
+	}
+
 }

@@ -420,6 +420,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				} else if (btn === 'no') {
 					me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
 					me.lookupReference('eorEmployeeDataForm').loadRecord(me.eorEmployeeDataDetail);
+					me.lookupReference('tfClientEmployeeAlternateID').setValue('').disable();
 				} else {
 						me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
 					}
@@ -689,6 +690,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			if(searchType == 'clientEmployeeAlternateID' && (Helper.getClientId() == null || Helper.getClientId() == '' || Helper.getClientId() == undefined || Helper.getClientId() == 0)) {
 				Helper.showMessage('Info', "Please select a client on the header to search by Alternate ID.", null, Ext.MessageBox.INFO);
 				return false;
+			}
+			if(searchType == 'clientEmployeeAlternateID') {
+				var clientEmployeeAlternateID = txtEmployee.getValue();
+				if(clientEmployeeAlternateID == null || clientEmployeeAlternateID.trim() == '') {
+					Helper.showMessage('Info', "A valid Alternate ID is required.", null, Ext.MessageBox.INFO);
+					return false;
+				}
 			}
 			if (searchType == "SSN") {
 				var ssnField = me.lookupReference('txtSSN');
@@ -3039,6 +3047,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.prevCurrentW4Federal = null;
 		me.eorEmployeeDataDetail = null;
 		me.prevLOIData = null;
+		me.prevEorEmployeeData = null;
 		me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
 		me.lookupReference('tbDeleteBtn').setDisabled(true);
 		me.getStore('eorEmployeeDataNoteList').removeAll();
@@ -7260,5 +7269,30 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 		// If today is before the 18th birthday, person is still minor
 		return today < majorityDate;
+	},
+
+	onCorpTypeComboSelect : function(cmb, record, eOpts) {
+		var me = this;
+		var corpType = '';
+		var employeeTypeId = null;
+		var showInvalidLLCMessage = function() {
+			Ext.Msg.alert('Error', 'This option is not available for selection. Please select either "LLC Taxed as S Corporation" or "LLC Taxed as C Corporation".');
+			cmb.setValue(null);
+			// cmb.markInvalid('Invalid selection');
+		};
+        if (cmb.getSelectedRecord()) {
+			corpType = cmb.getSelectedRecord().get('corpType');
+			var employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeTypeId');
+			if (me.prevEorEmployeeData != null) {
+				if ((me.prevEorEmployeeData.employeeTypeId === 2 && employeeTypeId === 2 && me.prevEorEmployeeData.corpType != 'L' && corpType === 'L') ||
+					(me.prevEorEmployeeData.employeeTypeId != 2 && employeeTypeId === 2 && corpType === 'L')) {
+					showInvalidLLCMessage();
+					return;
+				}
+			} else if (me.prevEorEmployeeData == null && employeeTypeId === 2 && corpType === 'L') {
+				showInvalidLLCMessage();
+				return;
+			}
+        }
 	}
 });

@@ -1,5 +1,6 @@
 package com.capspay.service.timecard;
 
+import com.capspay.model.timecard.TimecardHeader;
 import java.text.ParseException;
 import java.math.BigDecimal;
 import java.util.List;
@@ -44,4 +45,8 @@ public interface HourTimecardService {
 	BigDecimal calculateSickTimeHours(String workStartDate, String workEndDate, String occDesc, BigDecimal payUnits, Integer eorId);
 
 	void resolveHourtimecardErrorsAndWarnings (List<ImportTimecardMessageDto> warningMessageDto) throws Exception;
+
+	 List<ImportTimecardMessageDto> getHourTimecardIssues (Long timecardHeaderId);
+
+	 TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader) ;
 }

@@ -16,7 +16,7 @@ AS
                 SELECT
                     urs.Office_Id AS officeId,
 					urs.Security_User_Id AS userId,
-                    urs.Email
+                    urs.Email AS email
                 FROM
                     CapsPay.Sys_Security_User urs
                 WHERE
@@ -43,7 +43,7 @@ AS
                                 AND coord.Coordinator_User_Id = urs.Security_User_Id
                     )
                         )
-					ORDER BY userId;
+					ORDER BY userId DESC;
             END;
         END TRY
         BEGIN CATCH

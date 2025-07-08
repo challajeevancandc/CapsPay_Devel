@@ -130,6 +130,10 @@ public class HourTimecardGrossDto implements Serializable {
 	private List<ImportTimecardMessageDto> grossErrors = new ArrayList<>();
 	private List<ImportTimecardMessageDto> grossWarnings = new ArrayList<>();
 	private String locationZipCode;
+	private String notes;
+	private boolean isSkipDayTC = false;
+
+	private Integer clientEmployeeId;
 
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
@@ -1063,6 +1067,29 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setLocationZipCode(String locationZipCode) {
 		this.locationZipCode = locationZipCode;
+	}
+
+	public String getNotes() {
+		return notes;
+	}
+
+	public void setNotes(String notes) {
+		this.notes = notes;
+	}
+
+	public boolean isSkipDayTC() {
+		return isSkipDayTC;
+	}
+
+	public void setSkipDayTC(boolean skipDayTC) {
+		isSkipDayTC = skipDayTC;
+	}
+	public Integer getClientEmployeeId() {
+		return clientEmployeeId;
+	}
+
+	public void setClientEmployeeId(Integer clientEmployeeId) {
+		this.clientEmployeeId = clientEmployeeId;
 	}
 }
 

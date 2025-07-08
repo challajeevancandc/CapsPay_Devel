@@ -44,6 +44,7 @@ import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
+import com.capspay.dto.timecard.ImportTimecardMessageDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
@@ -243,6 +244,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					filterParams.append(" AND jobTitle LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("timecardHeaderId".equals(filter.getProperty())) {
 					filterParams.append(" AND timecardHeaderId LIKE '%" ).append(filter.getValue()).append("%'");
+				}else if ("clientEmployeeAlternateID".equals(filter.getProperty())) {
+					filterParams.append(" AND clientEmployeeAlternateID LIKE '%" ).append(filter.getValue()).append("%'");
 				}
 			}
 		} else {
@@ -287,6 +290,24 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecardDto.setBatchFlaggedCount(timecardHeaderDetailsDto.getBatchFlaggedCount());
 				timecardDto.setBatchErrorCount(timecardHeaderDetailsDto.getBatchErrorCount());
 				timecardDto.setImportFileReference(timecardHeaderDetailsDto.getImportFileReference());
+				List<Long> timecardHeaderIds = hourTimecardDao.getTimecardHeaderIdList(batchId);
+				Integer warningMessagesCount = 0;
+				for (Long timecardHeaderId : timecardHeaderIds) {
+					Integer messagesCount = 0;
+					List<ImportTimecardMessageDto> importTimecardMessageDtos = hourTimecardDao.getHourTimecardIssues(timecardHeaderId);
+					if (importTimecardMessageDtos != null) {
+						if (importTimecardMessageDtos.size() > 0) {
+							for (ImportTimecardMessageDto importTimecardMessageDto : importTimecardMessageDtos) {
+								if (importTimecardMessageDto.getSeverity() != null && importTimecardMessageDto.getSeverity().equalsIgnoreCase("W") && importTimecardMessageDto.getIsResolved() == 0) {
+									if (messagesCount < 1)
+										messagesCount++;
+								}
+							}
+						}
+					}
+					warningMessagesCount += messagesCount;
+				}
+				timecardDto.setBatchWarningCount(warningMessagesCount);
 			}
 			return timecardDto;
 		} catch (Exception e) {
@@ -607,7 +628,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	 */
 	@Override
 	public String matchEorEmployeeToTimecard(int eorId, Long batchId, Long timecardHeaderId, Integer projectEmployeeId,
-			Integer clientEmployeeId, Integer newEorEmployeeId, Integer updateUser) throws Exception {
+			Integer clientEmployeeId, Integer newEorEmployeeId, Integer updateUser, Integer clientId) throws Exception {
 		logger.info("TimecardServiceImpl -> matchEorEmployeeToTimecard");
 		try {
 			ProjectEmployeeDto oldProjectEmployeeDto = null;
@@ -619,7 +640,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			List<ProjectEmployeeOccupationDto> projectEmployeeOccupationList = projectEmployeeDao.getProjectEmployeeOccupationList(projectEmployeeId);
 			oldProjectEmployeeDto = projectEmployeeDao.getProjectEmployeeById(projectEmployeeId);
 			
-			newEorEmployeeDto = eorEmployeeDao.getEorEmployeeDataDetails(eorId, newEorEmployeeId).get(0);
+			newEorEmployeeDto = eorEmployeeDao.getEorEmployeeDataDetails(eorId, newEorEmployeeId, clientId).get(0);
 			newClientEmployeeDto = clientEmployeeDao.getClientEmployeeByClientIdAndEorEmployeeId(oldProjectEmployeeDto.getClientId(), newEorEmployeeId);
 			
 			if (newClientEmployeeDto == null) {
@@ -782,20 +803,25 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Override
 	public void changeLocation(String timecardHeaderIds, Integer targetLocationId, Integer targetProjectLocationId, String targetWorkState, Integer updateUser) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		logger.info("TimecardServiceImpl -> changeLocation");
 		timecardDao.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, targetWorkState, updateUser);
 		Long firstTimecardHeaderId = null;
-		if(StringUtils.isNotEmpty(timecardHeaderIds)){
-            for (String timecardHeaderId : timecardHeaderIds.split(",")) {
-				long headerId = Long.parseLong(timecardHeaderId);
-				timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(headerId), ActionType.UPDATE);
-				if(LongUtils.isNullOrZero(firstTimecardHeaderId) && LongUtils.isPositive(headerId)) {
-					firstTimecardHeaderId = headerId;
+		try {
+			if (StringUtils.isNotEmpty(timecardHeaderIds)) {
+				for (String timecardHeaderId : timecardHeaderIds.split(",")) {
+					long headerId = Long.parseLong(timecardHeaderId.replace("'", "").trim());
+					timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(headerId), ActionType.UPDATE);
+					if (LongUtils.isNullOrZero(firstTimecardHeaderId) && LongUtils.isPositive(headerId)) {
+						firstTimecardHeaderId = headerId;
+					}
 				}
+				TimecardHeader timecardHeaderById = timecardDao.getTimecardHeaderById(firstTimecardHeaderId);
+				BatchEventDto batchEventDto = new BatchEventDto(timecardHeaderById.getBatchId());
+				batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 			}
-			TimecardHeader timecardHeaderById = timecardDao.getTimecardHeaderById(firstTimecardHeaderId);
-			BatchEventDto batchEventDto = new BatchEventDto(timecardHeaderById.getBatchId());
-			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "Exception", "Exception in Class : " + ExceptionUtils.getStackTrace(e), updateUser + "");
 		}
 	}
 
@@ -1815,7 +1841,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		timecardMsgeDao.insertTimecardMessageData(timecardMessage);
 	}
 	@Override
-	public String getFpsTimecardWarningMessages(Integer timecardHeaderId){
+	public List<String> getFpsTimecardWarningMessages(Integer timecardHeaderId){
 		return timecardMsgeDao.getFpsTimecardWarningMessages(timecardHeaderId);
 	}
 

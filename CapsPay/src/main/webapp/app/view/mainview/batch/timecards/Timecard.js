@@ -104,6 +104,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				fieldLabel : 'Errors',
 				reference : 'dspErrors'
 			}, {
+				fieldLabel : 'Warnings',
+				reference : 'dspWarnings'
+			}, {
 				fieldLabel : 'Total Gross',
 				reference : 'dspTotalGross'
 			}, {
@@ -360,7 +363,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'clientEmployeeAlternateID',
-			filterField : true
+			reference : 'clientEmpAlternateIDColumn',
+			filterField : true,
+			renderer: function(value) {
+				return (value == 0 || value == null) ? '' : value;
+			}
 		}, {
 			text : 'Pay Freq',
 			minWidth : 100,

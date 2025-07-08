@@ -298,7 +298,9 @@ AS
 		Work_End_Date,
         Is_Exclude_Weekends,
         Is_Combine_To_One_Line,
-		Is_Pay_Sheet_Per_Timecard
+		Is_Pay_Sheet_Per_Timecard,
+        Arrival_Method_Id,
+        Check_Print_Date
     )
     SELECT dd.Batch_Id,
            dd.Project_Id,
@@ -398,7 +400,9 @@ AS
 		   dd.Work_End_Date,
            dd.Is_Exclude_Weekends,
            dd.Is_Combine_To_One_Line,
-		   dd.Is_Pay_Sheet_Per_Timecard
+		   dd.Is_Pay_Sheet_Per_Timecard,
+           dd.Arrival_Method_Id,
+           dd.Check_Print_Date
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Batch_Id = dd.Batch_Id
@@ -509,6 +513,8 @@ AS
               OR ISNULL(dd.Is_Exclude_Weekends, 0) != ISNULL(id.Is_Exclude_Weekends, 0)
 			  OR ISNULL(dd.Is_Combine_To_One_Line, 0) != ISNULL(id.Is_Combine_To_One_Line, 0)
 			  OR ISNULL(dd.Is_Pay_Sheet_Per_Timecard, 0) != ISNULL(id.Is_Pay_Sheet_Per_Timecard, 0)
+              OR ISNULL(dd.Arrival_Method_Id, 0) != ISNULL(id.Arrival_Method_Id, 0)
+			  OR ISNULL(dd.Check_Print_Date,'') != ISNULL(id.Check_Print_Date, '')
           );
   END 
 

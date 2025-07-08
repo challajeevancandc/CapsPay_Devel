@@ -217,7 +217,6 @@ public class TimecardHeaderDetailsDto implements Serializable {
 		this.payrollSource = payrollSource;
 	}
 
-
 	public String getImportFileReference() {
 		return importFileReference;
 	}
@@ -225,5 +224,4 @@ public class TimecardHeaderDetailsDto implements Serializable {
 	public void setImportFileReference(String importFileReference) {
 		this.importFileReference = importFileReference;
 	}
-
 }

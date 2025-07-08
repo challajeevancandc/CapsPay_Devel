@@ -131,7 +131,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			}, {
 				xtype : 'checkbox',
 				width : 18,
-				checked : true,
 				name : 'eorEmployeeMatch',
 				reference : 'cbSsn'
 			}, {

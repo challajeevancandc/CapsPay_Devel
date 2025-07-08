@@ -575,23 +575,38 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			text : 'Office',
 			width : 60,
 			reference : 'officeNameColumn',
-			dataIndex : 'officeName'
+			dataIndex : 'officeName',
+			hidden: true
 		}, {
 			text : 'Batch Status',
 			width : 100,
 			hidden : false,
 			dataIndex : 'batchStatus'
 		}, {
+			text : 'Batch Arrival Time',
+			width : 100,
+			hidden : false,
+			dataIndex : 'batchArrivalDate'
+		}, {
+			text : 'Batch',
+			width : 70,
+			hidden : false,
+			dataIndex : 'batchId'
+		}, {
+			text : 'Batch Description',
+			width : 200,
+			hidden : true,
+			dataIndex : 'batchDescription'
+		}, {
+			text : 'Batch Source',
+			width : 140,
+			hidden : false,
+			dataIndex : 'batchSource'
+		}, {
 			text : 'Coordinator',
 			width : 120,
 			reference : 'coordinatorNameColumn',
 			dataIndex : 'coordinatorName'
-		}, {
-			text : 'Client',
-			width : 180,
-//			flex : 1,
-			reference : 'clientNameColumn',
-			dataIndex : 'clientName'
 		},{
 			text : 'Client Number',
 			width : 70,
@@ -603,20 +618,10 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			reference : 'projectNameColumn',
 			dataIndex : 'projectName'
 		}, {
-			text : 'Batch',
-			width : 70,
-			hidden : false,
-			dataIndex : 'batchId'
-		}, {
 			text : 'Due Date',
 			width : 85,
 			hidden : false,
 			dataIndex : 'dueDate'
-		}, {
-			text : 'Batch Arrival Time',
-			width : 100,
-			hidden : false,
-			dataIndex : 'batchArrivalDate'
 		}, {
 			text : 'Work Start Date',
 			width : 100,
@@ -627,6 +632,29 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			width : 70,
 			hidden : false,
 			dataIndex : 'numberOfTimecards'
+		},{
+			text : 'Notes',
+			width : 175,
+			hidden : false,
+			dataIndex : 'notes',
+			reference : 'notesColumn',
+			editor : {
+				xtype : 'textareafield',
+				name : 'notes',
+				height : 20,
+				maxLength : 200
+			}
+		},{
+			text : 'Check Print Date',
+			width : 110,
+			hidden : false,
+			dataIndex : 'checkPrintDate'
+		}, {
+			text : 'Client',
+			width : 180,
+//			flex : 1,
+			reference : 'clientNameColumn',
+			dataIndex : 'clientName'
 		}, {
 			text : 'Total Gross',
 			width : 90,
@@ -763,23 +791,6 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			width : 160,
 			hidden : false,
 			dataIndex : 'approvalStatus'
-		}, {
-			text : 'Check Print Date',
-			width : 110,
-			hidden : false,
-			dataIndex : 'checkPrintDate'
-		}, {
-			text : 'Notes',
-			width : 730,
-			hidden : false,
-			dataIndex : 'notes',
-			reference : 'notesColumn',
-			editor : {
-				xtype : 'textareafield',
-				name : 'notes',
-				height : 20,
-				maxLength : 200
-			} 
 		}],
 		bind : {
 			store : '{workListDetails}'

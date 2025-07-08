@@ -1,6 +1,7 @@
 package com.capspay.dao.eor.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -86,8 +87,17 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 	}
 
 	@Override
-	public String getFpsTimecardWarningMessages(Integer timecardHeaderId){
-		return sessionTemplate.selectOne("timecardMessageSqlMap.getFpsTimecardWarningMessages", timecardHeaderId);
+	public List<String> getFpsTimecardWarningMessages(Integer timecardHeaderId){
+		return sessionTemplate.selectList("timecardMessageSqlMap.getFpsTimecardWarningMessages", timecardHeaderId);
+	}
+
+	@Override
+	public List<String> checkUnresolvedMsgExists (Long timecardHeaderId, List<String> computeMessages) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("computeMessages", computeMessages);
+		List<String> existingMessages = sessionTemplate.selectList("timecardMessageSqlMap.checkUnresolvedMsgExists", params);
+		return (existingMessages == null || existingMessages.isEmpty()) ? new ArrayList<>() : existingMessages;
 	}
 
 }

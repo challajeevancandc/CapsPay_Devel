@@ -24,6 +24,9 @@ AS
     BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+		BEGIN TRY
+
         DECLARE @office VARCHAR(30);
 		DECLARE @clientIds VARCHAR(500);
 		
@@ -139,8 +142,11 @@ AS
 						END AS approvalStatus,
 						ISNULL(FORMAT(ig.Check_Print_Date, 'yyyy-MM-dd'),FORMAT(ig.Checks_Printed_On, 'yyyy-MM-dd')) AS checkPrintDate,
 	   				    ISNULL(pb.Audit_Sent_Time,'') AS auditSentTime,
-				   cl.Am_Customer_Num AS amCustomerNum
+				   cl.Am_Customer_Num AS amCustomerNum,
+				   ISNULL(ps.Payroll_Source,'') AS  batchSource,
+				   pb.Batch_Description AS batchDescription
             FROM   CapsPay.Pa_Batch pb
+
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
                                                          AND proj.Is_Deleted = 0
                    INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id
@@ -149,12 +155,17 @@ AS
                                                                      AND coor.Is_Deleted = 0
                    INNER JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = pb.Office_Id
                                                        AND ofc.Is_Deleted = 0
+                   LEFT JOIN CapsPay.Payroll_Source ps ON ps.Payroll_Source_Id=pb.Payroll_Soruce_Id
+
+				                                           AND ps.Is_Deleted=0
                    LEFT OUTER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id
                                                              AND inv.Is_Deleted = 0
                    LEFT OUTER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
                                                                   AND ig.Is_Deleted = 0
 				   INNER JOIN CapsPay.Sys_Security_User usr ON usr.Security_User_Id=coor.Coordinator_User_Id
 															   AND usr.Office_Id = pb.Office_Id
+
+
      --LEFT JOIN CapsPay.Vi_Interface_Batch vb ON vb.Batch_Id = pb.Batch_Id AND vb.Is_Deleted=0  
             WHERE  pb.Is_Deleted = 0
 			AND cl.Client_Name NOT LIKE 'TEST%'
@@ -298,7 +309,9 @@ AS
 						FORMAT(ig.Check_Print_Date, 'yyyy-MM-dd') AS checkPrintDate,
 					
 				   ISNULL(pb.Audit_Sent_Time,'') AS auditSentTime,
-				   cl.Am_Customer_Num AS amCustomerNum
+				   cl.Am_Customer_Num AS amCustomerNum,
+				   ISNULL(ps.payroll_source,'') AS batchSource,
+				   pb.Batch_Description AS batchDescription
             FROM   CapsPay.Pa_Batch pb
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
                                                          AND proj.Is_Deleted = 0
@@ -308,6 +321,8 @@ AS
                                                                      AND coor.Is_Deleted = 0
                    INNER JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = pb.Office_Id
                                                        AND ofc.Is_Deleted = 0
+                   LEFT JOIN CapsPay.Payroll_Source ps  ON ps.Payroll_Source_Id = pb.Payroll_Soruce_Id
+                                                          AND ps.Is_Deleted = 0
                    LEFT OUTER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id
                                                              AND inv.Is_Deleted = 0
                    LEFT OUTER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
@@ -457,13 +472,16 @@ AS
 			   approvalStatus,
 			   checkPrintDate,
 			   wlh.Audit_Sent_Time as auditSentTime,
-			   '' AS amCustomerNum
+			   '' AS amCustomerNum,
+			   ISNULL(wls.BatchSource,'') AS batchSource ,
+			   ISNULL(wls.BatchDescription,'') AS batchDescription
 			   FROM CapsPay.Work_List_History wlh
 				JOIN worklist wls ON wlh.Batch_Id=wls.batchId
 				LEFT JOIN CapsPay.Sys_Security_User sys_mt ON sys_mt.Security_User_Id = wlh.Master_Filed_Updated_By
 				LEFT JOIN CapsPay.Sys_Security_User sys_ky ON sys_ky.Security_User_Id = wlh.Checked_Keyed_Updated_By
 				LEFT JOIN CapsPay.Sys_Security_User sys_qc ON sys_qc.Security_User_Id = wlh.QC_QA_Updated_By) 
-
+	SELECT *
+FROM (
 		SELECT batchId,
 			   officeId,
 			   officeName,
@@ -513,7 +531,9 @@ AS
 			   approvalStatus,
 			   checkPrintDate,
 			   auditSentTime,
-			   amCustomerNum
+			   amCustomerNum,
+			   batchSource,
+			   batchDescription
 
 		FROM   worklistresults
 		UNION ALL
@@ -566,7 +586,9 @@ AS
 			   approvalStatus,
 			   checkPrintDate,
 			   auditSentTime,
-			   amCustomerNum
+			   amCustomerNum,
+			   batchSource,
+			   batchDescription
 		FROM   worklisthistory
 		UNION ALL
 		SELECT 0 AS batchId,
@@ -613,13 +635,34 @@ AS
 			   '' AS qcqaUpdatedUser,
 			   '' AS userId,
 			   COUNT(DISTINCT worklistresults.batchId) AS totalBatches,
-			   0 AS workListHistoryId,
+			     0 AS workListHistoryId,
 			   '03-Totals' AS detailType,
 			   '' As approvalStatus,
 			   '' As checkPrintDate,
 			   '' As auditSentTime,
-			   '' AS amCustomerNum
+			   '' AS amCustomerNum,
+			   '' AS batchSource,
+			   '' AS batchDescription
+
 		FROM   worklistresults
-		ORDER BY worklistresults.detailType ASC, worklistresults.batchId DESC, worklistresults.workListHistoryId DESC;
-		
-    END;
+)
+AS finalresults
+ORDER BY
+CASE WHEN detailType='03-Totals' THEN 99
+	 WHEN detailType='02-History' THEN 98 ELSE 0 END,
+dueDate asc,	
+batchArrivalDate ASC,
+CASE WHEN batchStatus='Open' THEN 1 ELSE 99 END,
+batchStatus asc
+
+ END TRY
+        BEGIN CATCH
+            SELECT
+                ERROR_NUMBER()    AS Errornumber,
+                ERROR_SEVERITY()  AS Errorseverity,
+                ERROR_STATE()     AS Errorstate,
+                ERROR_PROCEDURE() AS Errorprocedure,
+                ERROR_LINE()      AS Errorline,
+                ERROR_MESSAGE()   AS Errormessage;
+        END CATCH;
+END;

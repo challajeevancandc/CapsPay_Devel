@@ -24,7 +24,7 @@ public interface EorEmployeeDao {
 	
 	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSCN);
 	
-	List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId);
+	List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId, Integer clientId);
 	
 	List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId);
 	
@@ -226,6 +226,6 @@ public interface EorEmployeeDao {
 
 	List<Map<String, Object>> getEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId);
 
-	List<Map<String, Object>> getEmployeeDetailsByEorEmployeeId(Integer eorEmployeeId, Integer clientId, Integer clientAlternativeId) throws Exception;
+	List<Map<String, Object>> getEmployeeDetailsByEorEmployeeId(Integer eorEmployeeId, Integer clientId, Integer clientAlternativeId, Integer eorId) throws Exception;
 
 }

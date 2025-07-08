@@ -91,11 +91,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 
     @Override
-    public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId) {
+    public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId, Integer clientId) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeDataDetails");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("clientId", clientId);
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDataDetails", params);
     }
 
@@ -1012,12 +1013,13 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 
 	@Override
-	public List<Map<String, Object>> getEmployeeDetailsByEorEmployeeId(Integer eorEmployeeId, Integer clientId, Integer clientAlternativeId) throws Exception{
+	public List<Map<String, Object>> getEmployeeDetailsByEorEmployeeId(Integer eorEmployeeId, Integer clientId, Integer clientAlternativeId, Integer eorId) throws Exception{
 		logger.info("EorEmployeeDaoImpl -> getEmployeeDetailsByEorEmployeeId");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("clientId", clientId);
 		params.put("clientAlternativeId", clientAlternativeId);
+		params.put("eorId", eorId);
 		List<Map<String, Object>> result = rptSessionTemplate.selectList("eorEmployeeSqlMap.getEmployeeDetailsByEorEmployeeId", params);
 		return result;
 	}

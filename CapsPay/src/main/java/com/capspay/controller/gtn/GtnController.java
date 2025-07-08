@@ -1,8 +1,5 @@
 package com.capspay.controller.gtn;
 
-import com.capspay.Kafka.service.ActionType;
-import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
-import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
@@ -178,9 +175,6 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@Autowired
 	CommonDao commonDao;
-
-	@Autowired
-	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 	
 	
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -899,10 +893,6 @@ public class GtnController  extends ErrorHandlingController {
 		//	logger.info("Batch already approved skipping approve process");
 		}else {
 			errorList = timecardService.approveBatch(batchId, userId);
-		}
-		if (CollectionUtils.isEmpty(errorList)) {
-			BatchEventDto batchEventDto = new BatchEventDto(batchId);
-			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 		}
 		PreInvoiceAuditDto preInvoice = null;
 		Integer errorCount =0;

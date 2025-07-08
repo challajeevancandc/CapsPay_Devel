@@ -168,6 +168,9 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	@Override
 	public TimecardGross saveOrUpdateTimecardGross(TimecardGross timecardGross) {
 		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardGross");
+		if (timecardGross.getCreatedOn() == null) {
+			timecardGross.setCreatedOn(new Date());
+		}
 		timecardGross =  entityManager.merge(timecardGross);
 		entityManager.flush();
 		return timecardGross;
@@ -406,5 +409,19 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public List<ImportTimecardMessageDto> getHourTimecardIssues (Long timecardHeaderId) {
 		List<ImportTimecardMessageDto> issues = this.sessionTemplate.selectList("hourTimecardSqlMap.getHourTimecardIssues", timecardHeaderId);
 		return issues;
+	}
+
+	@Override
+	public List<Long> getTimecardHeaderIdList(Long BatchId) {
+		logger.info("HourTimecardDaoImpl -> getTimecardHeaderIdList");
+		List<Long> timecardHeaderIdList = new ArrayList<Long>();
+		timecardHeaderIdList = sessionTemplate.selectList("hourTimecardSqlMap.getTimecardHeaderIdList", BatchId);
+		return timecardHeaderIdList;
+	}
+
+	@Override
+	public List<Long> getContractIdList(Long timecardHeaderId) {
+		logger.info("HourTimecardDaoImpl -> getContractIdList timecardHeaderId: " + timecardHeaderId);
+		return sessionTemplate.selectList("hourTimecardSqlMap.getContractIdList", timecardHeaderId);
 	}
 }

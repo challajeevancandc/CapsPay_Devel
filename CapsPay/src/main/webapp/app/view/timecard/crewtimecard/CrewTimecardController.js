@@ -105,6 +105,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
 			return false;
 		}
+		if(searchType == 'clientEmployeeAlternateID') {
+			var clientEmployeeAlternateID = me.lookupReference('txtEmployee').getValue();
+			if(clientEmployeeAlternateID == null || clientEmployeeAlternateID.trim() == '') {
+				Helper.showMessage('Info', "A valid Alternate ID is required.", null, Ext.MessageBox.INFO);
+				return false;
+			}
+		}
 		if (searchType == "SSN") {
 			var ssn = me.lookupReference('txtSSN').getValue();
 			ssn = ssn.replace(/-/g, "");
@@ -333,9 +340,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (Helper.isInternalUser()) {
 			me.lookupReference('taxFrequencyCombo').show();
 			me.lookupReference('timecardPayrollSource').show();
+			me.lookupReference('clientEmployeeAlternateIDField').show();
 		} else {
 			me.lookupReference('taxFrequencyCombo').hide();
 			me.lookupReference('timecardPayrollSource').hide();
+			me.lookupReference('clientEmployeeAlternateIDField').hide();
 		}
 
 		if ((Helper.getClientType() != "COMMERCIAL" && Helper.getClientType() != "VENUE")) {
@@ -2804,6 +2813,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			}
 			// load header detail
+			if(timecardHeaderRecord.data.clientEmployeeAlternateId != undefined && timecardHeaderRecord.data.clientEmployeeAlternateId == 0 ){
+				var clientEmployeeAlternateId = timecardHeaderRecord.get('clientEmployeeAlternateId');
+				clientEmployeeAlternateId = clientEmployeeAlternateId == 0 ? "" : clientEmployeeAlternateId;
+				timecardHeaderRecord.set('clientEmployeeAlternateId', clientEmployeeAlternateId);
+			}
 			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
 			var lastNameTextField = me.lookupReference('lastNameTextField');
 			var firstNameTextField = me.lookupReference('firstNameTextField');
@@ -2811,6 +2825,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('agentNameField').hide();
 				me.lookupReference('agentAddressField').hide();
 				me.lookupReference('timecardPayrollSource').hide();
+				me.lookupReference('clientEmployeeAlternateIDField').hide();
 			}
 			if (me.isExternalUser == 1) {
 				if (me.getStore('eorEmpolyeeExternalSearchList').count() == 0) {

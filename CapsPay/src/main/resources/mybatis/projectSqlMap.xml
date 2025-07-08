@@ -368,12 +368,15 @@
 	<select id="getProjectDetailsByBatchId" parameterType="java.lang.Long" resultType="java.util.Map">
 		Select
 			proj.project_id AS projectId,
+			proj.tracking_key_set_id AS trackingKeySetId,
+			proj.is_sick_time_accrual AS isSickTimeAccrual,
 			cli.Eor_Id AS eorId,
 			cli.client_id AS clientId,
 			ISNULL(ct.Contract_Type, '') AS contractType,
 			pb.Batch_Status AS batchStatus,
 			pb.Work_Start_Date AS workStartDate,
-			pb.Due_Date AS dueDate
+			pb.Due_Date AS dueDate,
+			pb.Created_By AS updateUser
 		FROM CapsPay.Pa_Batch pb WITH (NOLOCK)
 				 JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
 					  ON proj.Project_Id = pb.Project_Id

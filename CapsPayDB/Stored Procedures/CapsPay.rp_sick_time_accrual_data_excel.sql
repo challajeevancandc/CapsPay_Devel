@@ -88,17 +88,6 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
               + N'''';
 	
 		EXEC sp_executesql @Sql;
-		 DROP TABLE IF EXISTS #tmp_Hollywood_sick_accrual_rule;
-        SELECT sr.Rule_Id
-        INTO #tmp_Hollywood_sick_accrual_rule
-        FROM CapsPay.Sick_Time_Accrual_Rule sr
-        WHERE sr.Rule_Name IN ( 'CA WEST HOLLYWOOD COMPENSATED SICK', 'CA WEST HOLLYWOOD COMPENSATED PTO',
-                                'CA WEST HOLLYWOOD UNCOMPENSATED LEAVE','CA SB 114 VARIABLE','CA SB 114'
-								,'SF PUBLIC HEALTH EMERGENCY LEAVE','GENERAL SICK TIME'
-                              )
-              AND sr.Is_Deleted = 0
-              AND sr.Is_Active = 1;
-
 
         CREATE TABLE #tmp_employee_sick_time_data
             (
@@ -142,7 +131,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                         AND cl.Client_Sick_Time_Pool_Id IS NULL
                         AND cl.Is_Deleted = 0
                         AND s_data.is_deleted = 0
-						AND s_data.rule_id NOT IN (SELECT rule_id FROM #tmp_Hollywood_sick_accrual_rule)
+                        AND emp.Status='A'  
                         AND emp.Eor_Id = @P_Eor_Id
                         AND ( ( @P_Client_Ids IS NULL
                                 AND @P_Client_Sick_Time_Pool_Ids IS NULL
@@ -195,7 +184,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                 WHERE   emp.Is_Deleted = 0
                  --AND cl.is_deleted = 0
                         AND s_data.is_deleted = 0
-						AND s_data.rule_id NOT IN (SELECT rule_id FROM #tmp_Hollywood_sick_accrual_rule)
+                        AND emp.Status='A'
                         AND emp.Eor_Id = @P_Eor_Id
                         AND ( ( @P_Client_Ids IS NULL
                                 AND @P_Client_Sick_Time_Pool_Ids IS NULL
@@ -401,7 +390,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                 WHERE   emp.Is_Deleted = 0
                         AND s_data.is_pool = 0
                         AND cl.Is_Deleted = 0
-						AND s_data.rule_id NOT IN (SELECT rule_id FROM #tmp_Hollywood_sick_accrual_rule)
+                        AND emp.Status='A'
                 UNION ALL
                 SELECT  sick.rule_name AS ruleName,
 				        s_data.client_id AS clientId ,
@@ -449,7 +438,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                 WHERE   emp.Is_Deleted = 0
                         AND s_data.is_pool = 1
                         AND cl_sick_pool.Is_Deleted = 0
-						AND s_data.rule_id NOT IN (SELECT rule_id FROM #tmp_Hollywood_sick_accrual_rule)
+                        AND emp.Status='A'
                 ORDER BY emp_master.Last_Name ,
                         emp_master.First_Name;
 

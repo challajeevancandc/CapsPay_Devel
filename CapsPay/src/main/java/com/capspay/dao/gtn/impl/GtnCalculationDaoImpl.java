@@ -12,6 +12,7 @@ import javax.persistence.PersistenceContext;
 import com.capspay.dto.eor.BatchCoverSheetDto;
 import com.capspay.dto.gtn.*;
 import com.capspay.model.gtn.*;
+import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.utils.DateUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
@@ -984,5 +985,17 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getBillingFcrBCRList", params);
+	}
+
+	@Override
+	public BigDecimal getTotalGross(Long timecardHeaderId) {
+		BigDecimal totalGross= BigDecimal.ZERO;
+		totalGross = sessionTemplate.selectOne("gtnCalculationSqlMap.fetchTotalGross",timecardHeaderId);
+		return totalGross;
+	}
+
+	@Override
+	public void saveTimeCardGross(TimecardHeader tch){
+		entityManager.merge(tch);
 	}
 }

@@ -121,7 +121,10 @@
 		        is_rxd_from_client = 1,
 		        updated_on = GETDATE(),
 		        updated_by = #{updateUser},
-		        payroll_soruce_id = 1
+		        payroll_soruce_id = CASE
+										WHEN ISNULL(Payroll_Soruce_Id, 0) = 0 THEN 1
+										ELSE payroll_soruce_id
+									END
 		WHERE   batch_id = #{batchId}; 
 		     
      </update>
@@ -144,7 +147,10 @@
 		        is_rxd_from_client = 0,
 		        updated_on = GETDATE(),
 		        updated_by = #{updateUser},
-				payroll_soruce_id = 1
+				payroll_soruce_id = CASE
+										WHEN ISNULL(Payroll_Soruce_Id, 0) = 0 THEN 1
+										ELSE payroll_soruce_id
+									END
 		WHERE   batch_id = #{batchId}; 
 		     
      </update>

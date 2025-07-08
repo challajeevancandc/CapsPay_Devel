@@ -129,7 +129,6 @@ public interface BatchDao {
 
 	Integer getIsTimecardsAvailable(Long batchId);
 
-
 	List<Map<String, Object>> getFilesUploadedToFMS(Long batchId);
 
 	List<ArrivalMethodDto> getArrivalMethodComboList();

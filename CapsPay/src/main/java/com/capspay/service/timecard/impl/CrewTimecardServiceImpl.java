@@ -8,11 +8,13 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.setup.ContractHireLocationDao;
 import com.capspay.dao.setup.UnionDao;
+import com.capspay.dao.system.LookupDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.combo.HireLocationComboDto;
+import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
@@ -178,6 +180,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	private ProjectDao projectDao;
+
+	@Autowired
+	private LookupDao lookupDao;
 
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -379,6 +384,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					crewTimecardDto.setIsAllowPayBelowScale(crewTimecardHeaderDto.getIsAllowPayBelowScale());
 					crewTimecardDto.setAgentName(crewTimecardHeaderDto.getAgentName());
 					crewTimecardDto.setAgentAddress(crewTimecardHeaderDto.getAgentAddress());
+					crewTimecardDto.setClientEmployeeAlternateId(crewTimecardHeaderDto.getClientEmployeeAlternateId());
 					break;
 				}
 			} else {
@@ -3298,6 +3304,21 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			tch.getMessageList().add(new MessageDto(0, e.getMessage().contains("More than one min call hour setup found.") ? "Error - More than one min call hour setup found." : e.getMessage()));
 			return crewTimeCardHtgDetails;
 		}
+		List<LookupComboDto> lookupComboList = lookupDao.getLookupComboList("PROJECT-SPECIAL-RULE");
+		if (lookupComboList != null && !lookupComboList.isEmpty()) {
+			List<Map<String, Object>> result = lookupComboList.stream()
+					.map(lookup -> {
+						Map<String, Object> map = new HashMap<>();
+						map.put("projectSpecialRuleId", lookup.getLookupId());
+						map.put("projectSpecialRule", lookup.getValue());
+						map.put("projectSpecialRuleDescription", lookup.getDescription());
+						return map;
+					})
+					.collect(Collectors.toList());
+
+			crewTimeCardHtgDetails.setProjectSpecialRuleList(result);
+		}
+
 		return crewTimeCardHtgDetails;
 	}
 

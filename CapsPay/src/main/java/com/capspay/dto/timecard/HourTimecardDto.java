@@ -203,8 +203,16 @@ public class HourTimecardDto implements Serializable {
 	private String importFileReference;
 	private List<NoteDto> notesData;
 	private List<ImportTimecardMessageDto> importTimecardMessageList;
+	private Integer trackingKeySetId;
 	private Integer isPEDraft;
 	private Integer isCEDraft;
+	private List<String> noteList = new ArrayList<>();
+
+	private String externalReferenceId;
+
+	private String payrollSource;
+
+	private Integer isContractError;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1466,6 +1474,14 @@ public class HourTimecardDto implements Serializable {
 		this.importTimecardMessageList = importTimecardMessageList;
 	}
 
+	public Integer getTrackingKeySetId() {
+		return trackingKeySetId;
+	}
+
+	public void setTrackingKeySetId(Integer trackingKeySetId) {
+		this.trackingKeySetId = trackingKeySetId;
+	}
+
 	public Integer getIsPEDraft() {
 		return isPEDraft;
 	}
@@ -1480,5 +1496,36 @@ public class HourTimecardDto implements Serializable {
 
 	public void setIsCEDraft(Integer isCEDraft) {
 		this.isCEDraft = isCEDraft;
+	}
+
+	public List<String> getNoteList() {
+		return noteList;
+	}
+
+	public void setNoteList(List<String> noteList) {
+		this.noteList = noteList;
+     }
+	public String getExternalReferenceId() {
+		return externalReferenceId;
+	}
+
+	public void setExternalReferenceId(String externalReferenceId) {
+		this.externalReferenceId = externalReferenceId;
+	}
+
+	public String getPayrollSource() {
+		return payrollSource;
+	}
+
+	public void setPayrollSource(String payrollSource) {
+		this.payrollSource = payrollSource;
+	}
+
+	public Integer getIsContractError() {
+		return isContractError;
+	}
+
+	public void setIsContractError(Integer isContractError) {
+		this.isContractError = isContractError;
 	}
 }

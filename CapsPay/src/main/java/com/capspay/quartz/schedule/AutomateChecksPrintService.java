@@ -92,7 +92,7 @@ public class AutomateChecksPrintService {
 			}
 			if(isCheckIntervalEnabled == 1 || invoiceGroupId != null) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "ChecksPrint process START with Schedule job enabled = "+isCheckIntervalEnabled+" and invoice Group Id = "+invoiceGroupId);
-				//logger.debug("Retrieving Auto Check list schecduled for the run");
+				
 				List<PreInvoiceAuditDto> autoChecksLsit = preInvoiceAuditDao.getAutoChecksList(invoiceGroupId);
 				commonDao.saveScheduleJobLog(paramId, jobType, "Retrieved total "+autoChecksLsit.size()+" Auto Check list for the run");
 				List<Long> finalizeGrpIds = new ArrayList<Long>();

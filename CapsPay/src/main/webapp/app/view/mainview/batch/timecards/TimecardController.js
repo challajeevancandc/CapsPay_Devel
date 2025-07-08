@@ -1120,6 +1120,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		if (me.checkBatchSelectedOrNot()) {
 			if (me.checkStatusToApprove()) {
 				var timecardGrid = me.lookupReference('timecardGrid').store.data.items;
+				var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+				var record = Helper.getCurrentBatchDetailByBatchId(batchId);
+				if (record[0].arrivalMethodId == 0 || record[0].arrivalMethodId == null || record[0].arrivalMethodId == undefined) {
+					Helper.showMessage('Error', 'Please select the Batch Arrival Method.', Ext.MessageBox.OK, Ext.MessageBox.ERROR);
+					return;
+				}
 				if(Helper.getCurrentBatchData().batchStatus == 'Completed-ING'){
 					for(var i=0; i<timecardGrid.length; i++){
 						if(timecardGrid[i].data.isErrored == 1){
@@ -2733,12 +2739,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('dspTimecards').setValue(timecardDetail.timecardCount);
 					}
 					var totalGross = "";
-					me.isPensionAdjustment = timecardDetail.isPensionAdjustment; 
-					me.lookupReference('batchTotalGross').setValue(0);
-					me.lookupReference('batchTotalEstimatedGross').setValue(0);
+					me.isPensionAdjustment = timecardDetail.isPensionAdjustment;
+					if(me.lookupReference('batchTotalGross')!=undefined && me.lookupReference('batchTotalGross')!=null && me.lookupReference('batchTotalEstimatedGross')!=undefined && me.lookupReference('batchTotalEstimatedGross')!=null) {
+						me.lookupReference('batchTotalGross').setValue(0);
+						me.lookupReference('batchTotalEstimatedGross').setValue(0);
+					}
 					if (timecardDetail.batchTotalGross != null && timecardDetail.batchTotalEstimatedGross != null) {
-						me.lookupReference('batchTotalGross').setValue(parseFloat(timecardDetail.batchTotalGross));
-						me.lookupReference('batchTotalEstimatedGross').setValue(parseFloat(timecardDetail.batchTotalEstimatedGross));
+						if(me.lookupReference('batchTotalGross')!=undefined && me.lookupReference('batchTotalGross')!=null && me.lookupReference('batchTotalEstimatedGross')!=undefined && me.lookupReference('batchTotalEstimatedGross')!=null) {
+							me.lookupReference('batchTotalGross').setValue(parseFloat(timecardDetail.batchTotalGross));
+							me.lookupReference('batchTotalEstimatedGross').setValue(parseFloat(timecardDetail.batchTotalEstimatedGross));
+						}
 						if (parseFloat(timecardDetail.batchTotalGross) == parseFloat(timecardDetail.batchTotalEstimatedGross)) {
 							totalGross = Ext.util.Format.number(timecardDetail.batchTotalGross, '0,000.00') + "     " + "=";
 						} else {
@@ -2796,6 +2806,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							me.lookupReference('dspTotalEstimated').setValue(Ext.util.Format.number((timecardDetail.batchTotalEstimatedGross == null ? 0 : timecardDetail.batchTotalEstimatedGross), '0,000.00'));
 							me.lookupReference('dspFlagged').setValue((timecardDetail.batchFlaggedCount == null ? 0 : timecardDetail.batchFlaggedCount));
 							me.lookupReference('dspErrors').setValue((timecardDetail.batchErrorCount == null ? 0 : timecardDetail.batchErrorCount));
+							me.lookupReference('dspWarnings').setValue((timecardDetail.batchWarningCount == null ? 0 : timecardDetail.batchWarningCount));
 							me.lookupReference('dspDueDate').setValue(dueDate);
 							me.lookupReference('dspCreatedDate').setValue(Ext.util.Format.date(new Date(timecardDetail.createdDate), 'm/d/Y'));
 						//	me.lookupReference('dsppayrollSource').setValue(timecardDetail.payrollSourceId);
@@ -3278,6 +3289,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('cbFlagged').show();
 			me.lookupReference('cbErrors').show();
 			me.lookupReference('dspFlagged').show();
+			me.lookupReference('dspWarnings').show();
 			me.lookupReference('dspErrors').show();
 			me.lookupReference('dspTotalEstimated').show();
 			me.lookupReference('dspDueDate').show();
@@ -3288,6 +3300,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('cbErrors').hide();
 			me.lookupReference('dspFlagged').hide();
 			me.lookupReference('dspErrors').hide();
+			me.lookupReference('dspWarnings').show();
 			me.lookupReference('dspDueDate').hide();
 			me.lookupReference('dspTotalEstimated').hide();
 
@@ -3400,10 +3413,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 		if (Helper.isClientUser()) {
 			me.lookupReference('notesColumn').setHidden(true);
-			//me.lookupReference('paidGrossNonEditable').setHidden(false);
+			me.lookupReference('clientEmpAlternateIDColumn').setHidden(true);
 		} else {
 			me.lookupReference('notesColumn').setHidden(false);
-			//me.lookupReference('paidGrossEditable').setHidden(true);
+			me.lookupReference('clientEmpAlternateIDColumn').setHidden(false);
 		}
 		me.setButtonsDisabled();
 		me.getTimecardList();
@@ -3710,6 +3723,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var record = Helper.getCurrentBatchDetailByBatchId(batchId);
 		var timecardGrid = me.lookupReference('timecardGrid').store.data.items;
+		if (record[0].arrivalMethodId == 0 || record[0].arrivalMethodId == null || record[0].arrivalMethodId == undefined) {
+			Helper.showMessage('Error', 'Please select the Batch Arrival Method.', Ext.MessageBox.OK, Ext.MessageBox.ERROR);
+			return;
+		}
 		if(record[0].batchStatus == 'Completed-ING'){
 			for(var i=0; i<timecardGrid.length; i++){
 				if(timecardGrid[i].data.isErrored == 1){
@@ -3812,6 +3829,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							}
 							me.errorList = errorList;
 							me.showErrors(errorList);
+							me.onRefreshBtnClick();
 							me.enableOrDisableAllButtons(false);
 						} else {
 							Ext.MessageBox.hide();

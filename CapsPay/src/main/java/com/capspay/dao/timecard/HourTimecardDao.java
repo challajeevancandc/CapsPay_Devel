@@ -104,5 +104,9 @@ public interface HourTimecardDao {
 	TimecardHeaderDto getTimecardHeaderData(Long timecardHeaderId);
 
 	List<ImportTimecardMessageDto> getHourTimecardIssues (Long timecardHeaderId);
+
+	List<Long> getTimecardHeaderIdList(Long BatchId) throws Exception;
+
+	List<Long> getContractIdList(Long timecardHeaderId);
 }
  

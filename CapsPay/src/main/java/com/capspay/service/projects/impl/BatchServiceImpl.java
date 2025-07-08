@@ -54,6 +54,7 @@ import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.ApplicationConstants;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
+import static com.capspay.utils.SourceUtil.getSourceByValue;
 
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
@@ -701,16 +702,17 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 		details = detailsList.get(0);
 
-		officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId() , batchDto.getEmail());
-		if (officeList != null && !officeList.isEmpty()) {
-			if(!"CapsPayOne".equalsIgnoreCase(batchDto.getSource())){
+		if(getSourceByValue(13).equalsIgnoreCase(batchDto.getSource())) {
+			officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId(), batchDto.getEmail());
+			if (officeList != null && !officeList.isEmpty()) {
 				Integer userId = officeList.get(0).get("userId") != null ? Integer.parseInt(officeList.get(0).get("userId").toString()) : 0;
 				batchDto.setUpdateUser(userId);
+				batchDto.setCreatedUser(userId);
+			} else {
+				batchDto.setIsErrored(1);
+				batchDto.setErrorMessage("No active coordinator found");
+				return batchDto;
 			}
-		} else {
-			batchDto.setIsErrored(1);
-			batchDto.setErrorMessage("No active coordinator found");
-			return batchDto;
 		}
 
 		Integer isClientActive = CommonUtil.nullCheck(this.getClientActiveStatus(batchDto.getProjectId(), details.getClientId()));
@@ -902,7 +904,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 		if (CommonUtil.nullCheck(batchDto.getProjectId()) == 0
 				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))
-				|| (CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0 && !SourceUtil.getSourceByValue(13).equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getSource())))){
+				|| (CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0 && !getSourceByValue(13).equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getSource())))){
 			return CommonUtil.invalidParams.getMessage();
 		}
 
