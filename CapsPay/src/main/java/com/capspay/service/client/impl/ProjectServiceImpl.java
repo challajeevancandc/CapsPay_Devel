@@ -1508,8 +1508,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				 return CommonUtil.invalidParams.getMessage();
 			 } else if (projectUser.getEmail()!=null && projectUser.getEmail().length() > 100) {
 				 return "Email should not exceed 100 characters";
-			 } else if (!EmailValidatorUtil.isValidEmail(projectUser.getEmail())) {
-				 return "Email can accept only characters A–Z, a–z, 0–9,!#$%&'*+/=?^_{|}~\". This field should be an email address in the format : user_name@example.co.uk, user-name@example.travel. \"user@name\"@example.com , user%example.com@example.org, customer/department=shipping@example.com";
+			 } else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {
+				 return "Email can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com";
 			 }
 			 if (projectUser.getFirstName()!=null && !projectUser.getFirstName().isEmpty() && projectUser.getFirstName().length() > 100) {
 				 return "First Name should not exceed 100 characters";

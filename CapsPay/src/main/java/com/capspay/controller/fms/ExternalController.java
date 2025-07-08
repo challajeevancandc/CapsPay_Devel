@@ -4863,18 +4863,6 @@ public class ExternalController extends ErrorHandlingController {
                 responseParams.put("isSuccess", 1);
                 responseParams.put("message", "Timecard details retrieved successfully");
                 responseParams.put("timecardDetails", responses);
-
-                List <String> fpsWarningsList = timecardService.getFpsTimecardWarningMessages(timecardHeaderId.intValue());
-                String fpsWarningsString = joinWarnings(fpsWarningsList, "\n");
-                if(StringUtils.isNotEmpty(fpsWarningsString)){
-                    responseParams.put("warnings", fpsWarningsString);
-                }
-
-                List<TimeCardMessageDto> fringeErrorList = fringeService.getTimecardMessagesList(timecardHeaderId.intValue());
-                String errors = getFringeErrorMessage(fringeErrorList);
-                if(StringUtils.isNotEmpty(errors)){
-                    responseParams.put("errors",errors);
-                }
             }
         } catch (Exception e) {
             responseParams.put("isSuccess", 0);
