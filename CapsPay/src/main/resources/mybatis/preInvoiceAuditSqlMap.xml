@@ -312,8 +312,7 @@
 			WHERE
 			msg.Invoice_Group_Id = ig.Invoice_Group_Id
 		  AND msg.Is_Deleted = 0
-		  AND (msg.Message LIKE '%which is finalized but checks are not printed.  This can cause YTD problems'
-				OR msg.Message LIKE '%since this Adjustment was processed, Unconsolidate the Invoice Group, and re-run Pre-Invoicing when the other payroll has been completed')
+		  AND msg.Message LIKE '%which is finalized but checks are not printed.  This can cause YTD problems'
 			);
 	</select>
 </mapper>
