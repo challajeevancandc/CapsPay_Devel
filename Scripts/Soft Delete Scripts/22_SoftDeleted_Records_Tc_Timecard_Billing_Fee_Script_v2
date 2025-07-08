@@ -1,0 +1,472 @@
+/*
+1) load required keys into temp table
+2) create index on id column
+3) rename default constraints
+4) rename primary key constaint
+5) rename table
+6) create table with primary key constaint and default constaint(no indexes)
+7) insert data from backup table joined with temp table on id column
+8) verify records count
+9) create remaining indexes on the table
+10) perform smoke testing
+*/
+
+
+-- 01.1 run step 1 to 7 one go
+-- 01.2 if 02.01 is sucess , please run 7 and 8 steps
+
+/*
+provide a screen shot of below query results
+*/
+
+SELECT
+    YEAR(ISNULL(Created_On, Updated_On)) AS Created_Year,
+    Is_Deleted,
+    COUNT(*)                             AS Record_Counts
+FROM
+    CapsPay.Tc_Timecard_Billing_Fee WITH (NOLOCK)
+GROUP BY
+    YEAR(ISNULL(Created_On, Updated_On)),
+    Is_Deleted;
+
+
+
+
+BEGIN TRY
+
+    --1) load required keys into temp table
+
+    DROP TABLE IF EXISTS #tmp_keys;
+    SELECT
+        Timecard_Billing_Fee_Id AS id
+    INTO
+        #tmp_keys
+    FROM
+        CapsPay.Tc_Timecard_Billing_Fee WITH (NOLOCK)
+    WHERE
+        (
+            ISNULL(Is_Deleted, 0) <> 1
+            OR
+                (
+                    ISNULL(Is_Deleted, 0) = 1
+                    AND ISNULL(Created_On, Updated_On) >= DATEADD(YEAR, -1, GETDATE())
+                )
+        );
+
+
+
+    --2) create index on id column
+
+    CREATE INDEX id
+        ON #tmp_keys (id);
+
+    BEGIN TRAN movetablerecords;
+
+
+
+    --3) rename default constraints
+    /*
+    
+    SELECT name, SCHEMA_NAME(schema_id) AS schema_name, type_desc
+    FROM sys.objects
+    WHERE parent_object_id = (OBJECT_ID('capspay.Tc_Timecard_Billing_Fee'))
+    AND type IN ('D');
+    
+    */
+
+    EXEC sp_rename
+        'CapsPay."[DF_Tc_Timecard_Billing_Fee_Bkp_Update_Count]"',
+        '[DF_Tc_Timecard_Billing_Fee_Update_Count]';
+    EXEC sp_rename
+        'CapsPay."[DF_Tc_Timecard_Billing_Fee_Bkp_Updated_On]"',
+        '[DF_Tc_Timecard_Billing_Fee_Updated_On]';
+    EXEC sp_rename
+        'CapsPay."[DF_Tc_Timecard_Billing_Fee_Bkp_Is_Flat]"',
+        '[DF_Tc_Timecard_Billing_Fee_Is_Flat]';
+    EXEC sp_rename
+        'CapsPay."[DF_Tc_Timecard_Billing_Fee_Bkp_Country]"',
+        '[DF_Tc_Timecard_Billing_Fee_Country]';
+    EXEC sp_rename
+        'CapsPay."[DF_Tc_Timecard_Billing_Fee_Bkp_Is_Deleted]"',
+        '[DF_Tc_Timecard_Billing_Fee_Is_Deleted]';
+
+
+    --4) rename primary key constaint
+
+    /*
+    
+    SELECT name, SCHEMA_NAME(schema_id) AS schema_name, type_desc,OBJECT_ID
+    FROM sys.objects
+    WHERE parent_object_id = (OBJECT_ID('capspay.Tc_Timecard_Billing_Fee'))
+    AND type IN ('PK');
+    
+    */
+
+    EXEC sp_rename
+        'CapsPay.PK_Tc_Timecard_Billing_Fee',
+        'PK_Tc_Timecard_Billing_Fee_Bkp';
+
+
+    --5) rename table
+
+    EXEC sp_rename
+        'CapsPay.Tc_Timecard_Billing_Fee',
+        'Tc_Timecard_Billing_Fee_Bkp';
+
+
+    --6) create table with primary key constaint and default constaint(no indexes)
+    --use schema script from capspay branch( do not create any indexes)
+
+    CREATE TABLE [CapsPay].[Tc_Timecard_Billing_Fee]
+        (
+            [Timecard_Billing_Fee_Id] [BIGINT]         NOT NULL IDENTITY(1, 1)NOT FOR REPLICATION,
+            [Timecard_Header_Id]      [BIGINT]         NULL,
+            [Fee_Type_Id]             [INT]            SPARSE NULL,
+            [Wc_Code_Id]              [SMALLINT]       NULL,
+            [Wc_State_Id]             [INT]            NULL,
+            [Fr_Fringe_Line_Id]       [INT]            NULL,
+            [Line_Type]               [VARCHAR](1)     COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+            [Schedule_Occupation_Id]  [INT]            NULL,
+            [Work_Date]               [DATE]           NULL,
+            [Work_State]              [VARCHAR](2)     COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+            [Is_Flat]                 [BIT]            NULL
+                CONSTRAINT [DF_Tc_Timecard_Billing_Fee_Is_Flat]
+                    DEFAULT ((0)),
+            [Amount_Billed_On]        [DECIMAL](18, 2) NULL,
+            [Taxable_Amount]          [DECIMAL](18, 2) NULL,
+            [Tax_Rate]                [DECIMAL](16, 6) NULL,
+            [Calc_By]                 [VARCHAR](5)     COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+            [Amount]                  [DECIMAL](18, 2) NULL,
+            [Description]             [VARCHAR](50)    COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+            [Country]                 [VARCHAR](2)     COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+                CONSTRAINT [DF_Tc_Timecard_Billing_Fee_Country]
+                    DEFAULT ('US'),
+            [State]                   [VARCHAR](2)     COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+            [Client_Prod_Job_Num_Id]  [INT]            SPARSE NULL,
+            [Tk1_Val_Fringe]          [VARCHAR](20)    COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+            [Tk1_Val]                 [VARCHAR](20)    COLLATE SQL_Latin1_General_CP1_CI_AS SPARSE NULL,
+            [Tk2_Val]                 [VARCHAR](20)    COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+            [Tk3_Val]                 [VARCHAR](20)    COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+            [Tk4_Val]                 [VARCHAR](20)    COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+            [Tk5_Val]                 [VARCHAR](20)    COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+            [Tk6_Val]                 [VARCHAR](20)    COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+            [Tk7_Val]                 [VARCHAR](20)    COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+            [Tk8_Val]                 [VARCHAR](20)    COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+            [Tk9_Val]                 [VARCHAR](20)    COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+            [Tk10_Val]                [VARCHAR](20)    COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+            [Tk_Work_State]           [VARCHAR](2)     COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+            [Is_Deleted]              [SMALLINT]       NULL
+                CONSTRAINT [DF_Tc_Timecard_Billing_Fee_Is_Deleted]
+                    DEFAULT ((0)),
+            [Update_Count]            [INT]            NULL
+                CONSTRAINT [DF_Tc_Timecard_Billing_Fee_Update_Count]
+                    DEFAULT ((0)),
+            [Created_On]              [DATETIME]       NULL,
+            [Updated_On]              [DATETIME]       NOT NULL
+                CONSTRAINT [DF_Tc_Timecard_Billing_Fee_Updated_On]
+                    DEFAULT (((1990) - (1)) - (1)),
+            [Updated_By]              [INT]            NULL,
+            [Temp_Id]                 [BIGINT]         NULL,
+            CONSTRAINT [PK_Tc_Timecard_Billing_Fee]
+                PRIMARY KEY NONCLUSTERED ([Timecard_Billing_Fee_Id] ASC, [Updated_On] ASC)
+                WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON,
+                      ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF
+                     ) ON [PRIMARY]
+        ) ON [Partition_By_Year_PS] ([Updated_On]);
+
+
+
+
+    --7) insert data from backup table joined with temp table on id column
+    SET IDENTITY_INSERT CapsPay.Tc_Timecard_Billing_Fee ON;
+    INSERT INTO CapsPay.Tc_Timecard_Billing_Fee
+        (   Timecard_Billing_Fee_Id,
+            Timecard_Header_Id,
+            Fee_Type_Id,
+            Wc_Code_Id,
+            Wc_State_Id,
+            Fr_Fringe_Line_Id,
+            Line_Type,
+            Schedule_Occupation_Id,
+            Work_Date,
+            Work_State,
+            Is_Flat,
+            Amount_Billed_On,
+            Taxable_Amount,
+            Tax_Rate,
+            Calc_By,
+            Amount,
+            Description,
+            Country,
+            State,
+            Client_Prod_Job_Num_Id,
+            Tk1_Val_Fringe,
+            Tk1_Val,
+            Tk2_Val,
+            Tk3_Val,
+            Tk4_Val,
+            Tk5_Val,
+            Tk6_Val,
+            Tk7_Val,
+            Tk8_Val,
+            Tk9_Val,
+            Tk10_Val,
+            Tk_Work_State,
+            Is_Deleted,
+            Update_Count,
+            Created_On,
+            Updated_On,
+            Updated_By,
+            Temp_Id
+        )
+                SELECT bfee.Timecard_Billing_Fee_Id,
+                        bfee.Timecard_Header_Id,
+                        bfee.Fee_Type_Id,
+                        bfee.Wc_Code_Id,
+                        bfee.Wc_State_Id,
+                        bfee.Fr_Fringe_Line_Id,
+                        bfee.Line_Type,
+                        bfee.Schedule_Occupation_Id,
+                        bfee.Work_Date,
+                        bfee.Work_State,
+                        bfee.Is_Flat,
+                        bfee.Amount_Billed_On,
+                        bfee.Taxable_Amount,
+                        bfee.Tax_Rate,
+                        bfee.Calc_By,
+                        bfee.Amount,
+                        bfee.Description,
+                        bfee.Country,
+                        bfee.State,
+                        bfee.Client_Prod_Job_Num_Id,
+                        bfee.Tk1_Val_Fringe,
+                        bfee.Tk1_Val,
+                        bfee.Tk2_Val,
+                        bfee.Tk3_Val,
+                        bfee.Tk4_Val,
+                        bfee.Tk5_Val,
+                        bfee.Tk6_Val,
+                        bfee.Tk7_Val,
+                        bfee.Tk8_Val,
+                        bfee.Tk9_Val,
+                        bfee.Tk10_Val,
+                        bfee.Tk_Work_State,
+                        bfee.Is_Deleted,
+                        bfee.Update_Count,
+                        bfee.Created_On,
+                        bfee.Updated_On,
+                        bfee.Updated_By,
+                        bfee.Temp_Id
+                FROM
+                        #tmp_keys                           tkey
+                    INNER JOIN
+                        CapsPay.Tc_Timecard_Billing_Fee_Bkp bfee WITH (NOLOCK)
+                            ON tkey.id = billing.Timecard_Billing_Fee_ID;
+
+    SET IDENTITY_INSERT CapsPay.Tc_Timecard_Billing_Fee OFF;
+
+    COMMIT TRAN movetablerecords;
+END TRY
+BEGIN CATCH
+
+    ROLLBACK TRAN movetablerecords;
+
+    DECLARE @ErrorMessage NVARCHAR(4000);
+    DECLARE @ErrorSeverity INT;
+    DECLARE @ErrorState INT;
+
+    SET @ErrorMessage
+        = CONCAT(
+                    'Error occured in procedure ', ISNULL(ERROR_PROCEDURE(), 'no sproc'), ' at line number ',
+                    ISNULL(ERROR_LINE(), '0'), ' and error message is ', ERROR_MESSAGE()
+                );
+    SET @ErrorSeverity = ERROR_SEVERITY();
+    SET @ErrorState = ERROR_STATE();
+
+    RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
+
+END CATCH;
+
+
+
+
+
+--8) verify records count
+
+SELECT
+    'query1' AS queryType,
+    CASE
+        WHEN Is_Deleted = 1
+             AND ISNULL(Created_On, Updated_On) < DATEADD(YEAR, -1, GETDATE())
+            THEN
+            'No'
+        ELSE
+            'Yes'
+    END      AS Records_Qualified_To_Move,
+    COUNT(*) AS Records_Count
+FROM
+    CapsPay.Tc_Timecard_Billing_Fee_Bkp WITH (NOLOCK)
+GROUP BY
+    CASE
+        WHEN Is_Deleted = 1
+             AND ISNULL(Created_On, Updated_On) < DATEADD(YEAR, -1, GETDATE())
+            THEN
+            'No'
+        ELSE
+            'Yes'
+    END
+UNION ALL
+SELECT
+    'query2'  AS queryType,
+    'Temp ids',
+    COUNT(*)  AS Records_Qualified_To_Move
+FROM
+    #tmp_keys
+UNION ALL
+SELECT
+    'query3' AS queryType,
+    'Moved Records',
+    COUNT(*)
+FROM
+    CapsPay.Tc_Timecard_Billing_Fee WITH (NOLOCK);
+
+
+
+
+--9) create remaining indexes on the table
+--make sure enable SORT_IN_TEMPDB = ON and ONLINE = ON
+
+CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Timecard_Billing_Fee_Updated_On]
+    ON [CapsPay].[Tc_Timecard_Billing_Fee] ([Updated_On] ASC, [Timecard_Billing_Fee_Id] ASC)
+    WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = ON, IGNORE_DUP_KEY = OFF,
+          DROP_EXISTING = OFF, ONLINE = ON, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON,
+          OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF
+         )
+    ON [Partition_By_Year_PS]([Updated_On]);
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Fee_Is_Deleted]
+    ON [CapsPay].[Tc_Timecard_Billing_Fee] ([Is_Deleted])
+    INCLUDE
+    ([Amount],
+     [Amount_Billed_On],
+     [Calc_By],
+     [Client_Prod_Job_Num_Id],
+     [Country],
+     [Created_On],
+     [Description],
+     [Fee_Type_Id],
+     [Fr_Fringe_Line_Id],
+     [Is_Flat],
+     [Line_Type],
+     [Schedule_Occupation_Id],
+     [State],
+     [Tax_Rate],
+     [Taxable_Amount],
+     [Temp_Id],
+     [Timecard_Billing_Fee_Id],
+     [Timecard_Header_Id],
+     [Tk_Work_State],
+     [Tk1_Val],
+     [Tk1_Val_Fringe],
+     [Tk10_Val],
+     [Tk2_Val],
+     [Tk3_Val],
+     [Tk4_Val],
+     [Tk5_Val],
+     [Tk6_Val],
+     [Tk7_Val],
+     [Tk8_Val],
+     [Tk9_Val],
+     [Update_Count],
+     [Updated_By],
+     [Updated_On],
+     [Wc_Code_Id],
+     [Wc_State_Id],
+     [Work_Date],
+     [Work_State]
+    )
+    WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = ON, IGNORE_DUP_KEY = OFF,
+          DROP_EXISTING = OFF, ONLINE = ON, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON,
+          OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF
+         )
+    ON [PRIMARY];
+GO
+CREATE NONCLUSTERED INDEX [Ix_tc_timecard_billing_fee_timecard_header_id_is_deleted]
+    ON [CapsPay].[Tc_Timecard_Billing_Fee] ([Timecard_Header_Id], [Is_Deleted])
+    INCLUDE
+    ([Amount],
+     [Amount_Billed_On],
+     [Calc_By],
+     [Client_Prod_Job_Num_Id],
+     [Country],
+     [Created_On],
+     [Description],
+     [Fee_Type_Id],
+     [Fr_Fringe_Line_Id],
+     [Is_Flat],
+     [Line_Type],
+     [Schedule_Occupation_Id],
+     [State],
+     [Tax_Rate],
+     [Taxable_Amount],
+     [Temp_Id],
+     [Timecard_Billing_Fee_Id],
+     [Tk_Work_State],
+     [Tk1_Val],
+     [Tk1_Val_Fringe],
+     [Tk10_Val],
+     [Tk2_Val],
+     [Tk3_Val],
+     [Tk4_Val],
+     [Tk5_Val],
+     [Tk6_Val],
+     [Tk7_Val],
+     [Tk8_Val],
+     [Tk9_Val],
+     [Update_Count],
+     [Updated_By],
+     [Updated_On],
+     [Wc_Code_Id],
+     [Work_Date],
+     [Work_State]
+    )
+    WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = ON, IGNORE_DUP_KEY = OFF,
+          DROP_EXISTING = OFF, ONLINE = ON, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON,
+          OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF
+         )
+    ON [PRIMARY];
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Fee_Timecard_Header_Id_Is_Deleted_Line_Type]
+    ON [CapsPay].[Tc_Timecard_Billing_Fee] ([Timecard_Header_Id], [Is_Deleted], [Line_Type])
+    INCLUDE
+    ([Amount],
+     [Amount_Billed_On],
+     [Calc_By],
+     [Country],
+     [Description],
+     [Fee_Type_Id],
+     [Fr_Fringe_Line_Id],
+     [Is_Flat],
+     [Schedule_Occupation_Id],
+     [State],
+     [Taxable_Amount],
+     [Timecard_Billing_Fee_Id],
+     [Wc_Code_Id],
+     [Work_Date],
+     [Work_State]
+    )
+    WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = ON, IGNORE_DUP_KEY = OFF,
+          DROP_EXISTING = OFF, ONLINE = ON, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON,
+          OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF
+         )
+    ON [PRIMARY];
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Fee_Fee_Type_Id_Is_Deleted]
+    ON [CapsPay].[Tc_Timecard_Billing_Fee] ([Fee_Type_Id], [Is_Deleted])
+    INCLUDE ([Timecard_Header_Id], [Amount])
+    WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = ON, IGNORE_DUP_KEY = OFF,
+          DROP_EXISTING = OFF, ONLINE = ON, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON,
+          OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF
+         )
+    ON [PRIMARY];
+GO
