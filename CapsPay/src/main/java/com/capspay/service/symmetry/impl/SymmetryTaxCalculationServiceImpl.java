@@ -2328,6 +2328,79 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero());
 				}
 
+				// Maine Jurisdiction Data
+				if ("23".equals(stateGrossDto.getStateCode())) {
+					ste.setJurisdictionData("23-000-0000-FLI-000",
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							false,
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							JurisdictionRounding.DEFAULT,
+							false,
+							false,
+							new Rate(0),
+							Money.zero(),
+							new Rate(0),
+							Money.zero());
+
+					ste.setJurisdictionData("23-000-0000-ER_FLI-000",
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							false,
+							true,
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							JurisdictionRounding.DEFAULT,
+							false,
+							false,
+							new Rate(0),
+							Money.zero(),
+							new Rate(0),
+							Money.zero());
+				}
+				// Delaware Jurisdiction Data
+				if ("10".equals(stateGrossDto.getStateCode())) {
+					ste.setJurisdictionData("10-000-0000-FLI-000",
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							false,
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							JurisdictionRounding.DEFAULT,
+							false,
+							false,
+							new Rate(0),
+							Money.zero(),
+							new Rate(0),
+							Money.zero());
+
+					ste.setJurisdictionData("10-000-0000-ER_FLI-000",
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							false,
+							true,
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(),
+							JurisdictionRounding.DEFAULT,
+							false,
+							false,
+							new Rate(0),
+							Money.zero(),
+							new Rate(0),
+							Money.zero());
+				}
+
 				ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
 				//ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGrossDto.getStateHours()), new Money(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), Money.zero());
 
@@ -2778,6 +2851,32 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			stateW4Dto.setParmValue("True");
 			stateParmsList.add(stateW4Dto);
 		}
+		if(stateCode !=null && stateCode.equals("23")) {
+			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
+			stateW4Dto.setuTaxId("23-000-0000-ER_FLI-000");
+			stateW4Dto.setInternalParmName("EMPLOYEE_CONTRIBUTION_PERCENTAGE");
+			stateW4Dto.setParmValue("50");
+			stateParmsList.add(stateW4Dto);
+
+			GtnStateW4Dto stateW4Dto1 = new GtnStateW4Dto();
+			stateW4Dto1.setuTaxId("23-000-0000-ER_FLI-000");
+			stateW4Dto1.setInternalParmName("NUMBER_EMPLOYEES");
+			stateW4Dto1.setParmValue("25");
+			stateParmsList.add(stateW4Dto1);
+		}
+		if(stateCode !=null && stateCode.equals("10")) {
+			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
+			stateW4Dto.setuTaxId("10-000-0000-ER_FLI-000");
+			stateW4Dto.setInternalParmName("EMPLOYEE_CONTRIBUTION_PERCENTAGE");
+			stateW4Dto.setParmValue("50");
+			stateParmsList.add(stateW4Dto);
+
+			GtnStateW4Dto stateW4Dto1 = new GtnStateW4Dto();
+			stateW4Dto1.setuTaxId("10-000-0000-ER_FLI-000");
+			stateW4Dto1.setInternalParmName("NUMBER_EMPLOYEES");
+			stateW4Dto1.setParmValue("15");
+			stateParmsList.add(stateW4Dto1);
+		}
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
 
 			for (GtnStateW4Dto stateParam : stateParmsList) {
@@ -3182,12 +3281,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					if (ytdStateGrossDto != null) {
 						ytdStateTaxAmount = ytdStateGrossDto.getTaxes();
 					}
-
-					ste.setFLI(stateCode + DEFAULT_TAX_CODE,
-							getMoney(ytdStateTaxAmount),
-							null,
-							null,
-							gtnData.getIsExemptSdi() == 1);
+					if (!(stateCode.equals("23") || stateCode.equals("10"))) {
+						ste.setFLI(stateCode + DEFAULT_TAX_CODE,
+								getMoney(ytdStateTaxAmount),
+								null,
+								null,
+								gtnData.getIsExemptSdi() == 1);
+					}
 
 				} else if (localTaxCode.startsWith("-000-0000-WC")) {
 					// Employee Workers Compensation (WC)
