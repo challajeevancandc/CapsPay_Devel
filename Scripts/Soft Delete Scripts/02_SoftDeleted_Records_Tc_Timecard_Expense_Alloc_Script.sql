@@ -13,7 +13,7 @@
 
 -- 1.) provide a screen shot of below query results before running the script in reespetive instance (Line no 22 to 24)
 -- 2.) Run step 1 to 7 in one go (Line no 28 to 179 )
--- 3.) if step 2 is sucess , please run 7 and 8 steps (Line no 187 to 192 )
+-- 3.) if step 2 is sucess , please run 7 and 8 steps (Line no 187 to 192)
 
 /*
 1.) provide a screen shot of below query results before running the script in reespetive instance.
