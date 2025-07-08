@@ -3047,7 +3047,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.prevCurrentW4Federal = null;
 		me.eorEmployeeDataDetail = null;
 		me.prevLOIData = null;
-		me.prevEorEmployeeData = null;
 		me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
 		me.lookupReference('tbDeleteBtn').setDisabled(true);
 		me.getStore('eorEmployeeDataNoteList').removeAll();
@@ -7269,30 +7268,5 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 		// If today is before the 18th birthday, person is still minor
 		return today < majorityDate;
-	},
-
-	onCorpTypeComboSelect : function(cmb, record, eOpts) {
-		var me = this;
-		var corpType = '';
-		var employeeTypeId = null;
-		var showInvalidLLCMessage = function() {
-			Ext.Msg.alert('Error', 'This option is not available for selection. Please select either "LLC Taxed as S Corporation" or "LLC Taxed as C Corporation".');
-			cmb.setValue(null);
-			// cmb.markInvalid('Invalid selection');
-		};
-        if (cmb.getSelectedRecord()) {
-			corpType = cmb.getSelectedRecord().get('corpType');
-			var employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeTypeId');
-			if (me.prevEorEmployeeData != null) {
-				if ((me.prevEorEmployeeData.employeeTypeId === 2 && employeeTypeId === 2 && me.prevEorEmployeeData.corpType != 'L' && corpType === 'L') ||
-					(me.prevEorEmployeeData.employeeTypeId != 2 && employeeTypeId === 2 && corpType === 'L')) {
-					showInvalidLLCMessage();
-					return;
-				}
-			} else if (me.prevEorEmployeeData == null && employeeTypeId === 2 && corpType === 'L') {
-				showInvalidLLCMessage();
-				return;
-			}
-        }
 	}
 });

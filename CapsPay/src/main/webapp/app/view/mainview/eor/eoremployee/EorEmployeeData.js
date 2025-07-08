@@ -601,10 +601,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							queryMode : 'local',
 							reference : 'corpType',
 							name : 'corpType',
-							tabIndex : 4,
-							listeners : {
-								change : 'onCorpTypeComboSelect'
-							}
+							tabIndex : 4
 						}]
 					}, {
 					xtype : 'container',
