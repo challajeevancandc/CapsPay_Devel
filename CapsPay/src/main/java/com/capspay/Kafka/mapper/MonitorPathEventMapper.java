@@ -9,7 +9,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 @Component
-public class MountDrivesMonitorEventMapper implements EventMapper<String> {
+public class MonitorPathEventMapper implements EventMapper<String> {
     @Autowired
     private Environment environment;
 

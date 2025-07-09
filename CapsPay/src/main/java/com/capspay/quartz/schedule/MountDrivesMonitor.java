@@ -1,9 +1,7 @@
 package com.capspay.quartz.schedule;
 
 import com.capspay.Kafka.service.ActionType;
-import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
-import com.capspay.Kafka.service.MountDrivesMonitorProxy;
-import com.capspay.dto.batch.BatchEventDto;
+import com.capspay.Kafka.service.MonitorPathProxy;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import java.io.File;
@@ -27,7 +25,7 @@ public class MountDrivesMonitor {
     private EmailService emailService;
 
     @Autowired
-    private MountDrivesMonitorProxy mountDrivesMonitorProxy;
+    private MonitorPathProxy mountDrivesMonitorProxy;
 
     public void mountDrivesMonitor(){
         try{

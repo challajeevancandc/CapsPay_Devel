@@ -5,14 +5,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
-public class MountDrivesMonitorProxy implements EventProducer<String> {
+public class MonitorPathProxy implements EventProducer<String> {
 
-    private static final Logger logger = LoggerFactory.getLogger(MountDrivesMonitorProxy.class);
+    private static final Logger logger = LoggerFactory.getLogger(MonitorPathProxy.class);
 
 
-    private final MountDrivesMonitorEventProducer mountDrivesMonitorEventProducer;
+    private final MonitorPathEventProducer mountDrivesMonitorEventProducer;
 
-    public MountDrivesMonitorProxy(MountDrivesMonitorEventProducer mountDrivesMonitorEventProducer) {
+    public MonitorPathProxy(MonitorPathEventProducer mountDrivesMonitorEventProducer) {
         this.mountDrivesMonitorEventProducer = mountDrivesMonitorEventProducer;
     }
 
