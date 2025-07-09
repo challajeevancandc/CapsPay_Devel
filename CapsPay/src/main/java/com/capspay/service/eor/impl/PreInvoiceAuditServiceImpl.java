@@ -151,6 +151,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	@Autowired
 	BatchDao batchDao;
 
+	@Autowired
+	InvoiceGroupService invoiceGroupService;
+
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
 		logger.info("PreInvoiceAuditServiceImpl -> getPreInvoiceAuditList");
@@ -843,6 +846,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			//logger.debug("Finalize: invoice group id "+ invoiceGroupId+" after run reports");
 			commonDao.saveAPILog(methodName, "INVOICE", "Finalize: invoice group id "+ invoiceGroupId+" after run reports", updateUser.toString());
 			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, ERRORED);
+			invoiceGroupService.sendEventOnInvoiceGroupChange(invoiceGroupId);
 		}
 			
 		
