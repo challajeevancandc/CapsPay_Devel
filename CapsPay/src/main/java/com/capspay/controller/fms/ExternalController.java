@@ -1916,7 +1916,7 @@ public class ExternalController extends ErrorHandlingController {
                 }
             }
             // Saving project
-            String response = projectService.saveOrUpdateProject(projectDto, projectUser2, projectLocationList);
+            String response = projectService.saveOrUpdateProject(projectDto, projectUser2, projectLocationList, CapsPayOneSource);
             responseListVo = mapper.readValue(response, ProjectResponse.class);
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(1);
