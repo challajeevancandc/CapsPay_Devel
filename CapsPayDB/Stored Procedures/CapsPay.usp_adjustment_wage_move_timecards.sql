@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_adjustment_wage_move_timecards] (@P_Original_Pay_Sheet_Id BIGINT,
@@ -113,15 +116,6 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
           FROM   Capspay.Em_Employee cl_emp
           WHERE  cl_emp.eor_employee_id = @V_Eor_Employee_Id_From
                  AND cl_emp.is_deleted = 0
-
-			 UPDATE  vacemp
-			              SET vacemp.eor_employee_id=@P_Eor_Employee_Id_To
-
-           FROM CapsPay.Vacation_Accrual_Employee vacemp
-		   where vacemp.eor_employee_id=@V_Eor_Employee_Id_From
-		          AND vacemp.Is_Deleted=0
-
-
 
           UPDATE tch
           SET    tch.Eor_employee_id = @P_Eor_Employee_Id_To,
