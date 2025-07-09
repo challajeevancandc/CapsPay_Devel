@@ -3,7 +3,7 @@ package com.capspay.Kafka.builder;
 import org.springframework.stereotype.Component;
 
 @Component
-public class MountDriveMonitorEventKeyBuilder implements EventKeyBuilder<String> {
+public class MonitorPathEventKeyBuilder implements EventKeyBuilder<String> {
 
     /**
      * Builds the event key for Mount Drive Monitor events.
