@@ -266,6 +266,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 						if (!cb.getValue()) {
 							cb.setValue(null);
 						}
+					},
+					collapse: function (combo) {
+						combo.getStore().clearFilter();
+					},
+
+					beforequery: function (queryEvent) {
+						var combo = queryEvent.combo;
+						var store = combo.getStore();
+						store.clearFilter(true);
+						store.filterBy(function (record) {
+							return record.get('isActive') === 1;
+						});
 					}
 				}
 			}]

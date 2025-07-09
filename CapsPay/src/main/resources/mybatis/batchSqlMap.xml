@@ -676,9 +676,10 @@
 
 	<select id="getArrivalMethodComboList" resultType="com.capspay.dto.combo.ArrivalMethodDto">
 		SELECT Arrival_Method_Id AS arrivalMethodId,
-			   Arrival_Method AS arrivalMethod
+			   Arrival_Method AS arrivalMethod,
+			   is_active AS isActive
 		FROM   CapsPay.Arrival_Method WITH (NOLOCK)
-		WHERE  Is_Active = 1 AND Is_Deleted = 0;
+		WHERE  Is_Deleted = 0;
 	</select>
 
 	<select id="getBatchDefaultSetting"  parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.BatchDto">
