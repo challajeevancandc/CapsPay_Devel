@@ -7,6 +7,7 @@ import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.ImportTimecardDto;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.service.timecard.TimecardImportService;
+import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -42,6 +43,8 @@ public class TimecardImportProcessor {
 
             payrollInput.setPayrollInputSource(importTimecardDto.getSource());
             payrollInput.setPackageTrackingId(importTimecardDto.getPackageTrackingId());
+            payrollInput.setBatchId(CommonUtil.nullCheck(importTimecardDto.getBatchId()) == 0 ? null : Long.valueOf(importTimecardDto.getBatchId()));
+            payrollInput.setEorEmployeeId(CommonUtil.nullCheck(importTimecardDto.getEorEmployeeId()) == 0 ? null : importTimecardDto.getEorEmployeeId());
 
 
             ImportTimecardDto finalImportTimecardDto = importTimecardDto;
