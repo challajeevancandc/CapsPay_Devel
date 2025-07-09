@@ -554,12 +554,16 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Gross 1X' AS wageType,
-                            SUM(CASE
-                             WHEN ptype.Description = 'STRAIGHT-TIME'
-		                           AND ptype.is_fringeable = 1
-		                           AND tcg.scale = 1.00
-	                           THEN tcg.pay_amount						  
-		                      ELSE 0.00 END) AS payAmount,
+        --                  SUM(CASE WHEN ptype.Pay_Type = '10'
+						  --THEN 
+						  --CASE WHEN 
+						  --  tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN
+						  --CASE WHEN tcg.pay_type_code LIKE 'FR%'  THEN 0
+						  --ELSE
+						  -- tcg.Presumed_Salary
+						  --END
+        --                  ELSE tcg.pay_amount END ELSE 0.00 END) AS payAmount,
+						  SUM(tcg.pay_amount) AS payAmount,
 						  CASE WHEN tcg.pay_type_code NOT LIKE 'FR%' AND tcg.Is_Presumed_Salary=1 AND ptype.Pay_Type='10'  THEN tcg.Presumed_Salary
 						   ELSE
 						   0
