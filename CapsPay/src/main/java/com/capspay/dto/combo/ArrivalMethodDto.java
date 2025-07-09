@@ -10,5 +10,6 @@ public class ArrivalMethodDto implements Serializable {
 
     private Integer arrivalMethodId;
     private String arrivalMethod;
+    private Integer isActive = 0;
 
 }
