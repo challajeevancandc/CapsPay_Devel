@@ -1,5 +1,9 @@
 package com.capspay.quartz.schedule;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
+import com.capspay.Kafka.service.MountDrivesMonitorProxy;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import java.io.File;
@@ -22,7 +26,8 @@ public class MountDrivesMonitor {
     @Autowired
     private EmailService emailService;
 
-
+    @Autowired
+    private MountDrivesMonitorProxy mountDrivesMonitorProxy;
 
     public void mountDrivesMonitor(){
         try{
@@ -30,6 +35,7 @@ public class MountDrivesMonitor {
             File mountFolder = new File(path);
             if (!(mountFolder.exists() && mountFolder.isDirectory())) {
                 sendMail("Mount paths inaccessible: " + path, "Mount Paths Inaccessible");
+                mountDrivesMonitorProxy.sendEvent("Mount paths inaccessible: " + path, ActionType.CREATE);
                 throw new IOException("Mount paths inaccessible: " + path);
             }
         }catch (Exception e) {
