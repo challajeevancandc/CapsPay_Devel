@@ -288,7 +288,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			]
 		},
 		arrivalMethodComboList : {
-			fields : ['arrivalMethodId', 'arrivalMethod'],
+			fields : ['arrivalMethodId', 'arrivalMethod', 'isActive'],
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
