@@ -51,6 +51,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.capspay.utils.ApplicationConstants.*;
+import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 /**
  * This service class performs CRUD operation for the (eor employee) table
@@ -2451,7 +2453,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}else if (!Pattern.matches("[M|F|N]", eorEmployeeDataDto.getGender().trim())) {
 			errorMsg += errorMsg.length()>0 ? " | 'Gender' can accept only M or F or N" : "Gender' can accept only M or F or N" ;
 		}
-		
+
 		if(StringUtils.isBlank(eorEmployeeDataDto.getCitizenStatus())) {
 			errorMsg += errorMsg.length()>0 ? " | 'citizenStatus' is a required field" : "'citizenStatus' is a required field" ;
 		}else {
@@ -2510,10 +2512,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpAddressLine1())) {
-			errorMsg += errorMsg.length()>0 ? " | 'pAddressLine1' is a required field" : "'pAddressLine1' is a required field" ;		  
+			errorMsg += errorMsg.length()>0 ? " | 'pAddressLine1' is a required field" : "'pAddressLine1' is a required field" ;
 		}
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpCity())) {
-			errorMsg += errorMsg.length()>0 ? " | 'pCity' is a required field" : "'pCity' is a required field" ;		  
+			errorMsg += errorMsg.length()>0 ? " | 'pCity' is a required field" : "'pCity' is a required field" ;
 		}
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpCountry())) {
@@ -2569,28 +2571,70 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 		
 		//Emergency contact validation
-		if(isValidNumber(eorEmployeeDataDto.getIsEmergencyContactFormEmpty(), false)
-				&& eorEmployeeDataDto.getIsEmergencyContactFormEmpty()==0) {
-
-			if((!StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip()) && eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().length()<5)
-					|| ((eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().contains("-") ?
-					!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().split("-")[0]) :
-					!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip())))) {
-				errorMsg += errorMsg.length()>0 ? " | Emergency contact zip code should be at least of 5 digits" : "Emergency contact zip code should be at least of 5 digits";
+		if (eorEmployeeDataDto.getEorEmployeeEmergencyContactDto() != null && !EmergencyContactValidatorUtil.arePropertiesEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto())) {
+			if (!CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip()).isEmpty()) {
+				if((!StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip()) && eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().length()<5)
+						|| ((eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().contains("-") ?
+						!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().split("-")[0]) :
+						!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip())))) {
+					errorMsg += errorMsg.length()>0 ? " | Emergency contact zip code should be at least of 5 digits" : "Emergency contact zip code should be at least of 5 digits";
+				} else if (eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().length() > 10) {
+					errorMsg += errorMsg.length()>0 ? " | Emergency contact zip code shouldn't exceed 10 characters" : "Emergency contact zip code shouldn't exceed 10 characters";
+				}
+			}
+			if(!CapsPayOneSource.equalsIgnoreCase(eorEmployeeDataDto.getSource())) {
+				if ("".equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName()))) {
+					errorMsg += errorMsg.length() > 0 ? " | Emergency contact Name cannot be blank" : "Emergency contact Name cannot be blank";
+				} else if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName().trim())) {
+					errorMsg += errorMsg.length() > 0 ? " | 'Emergency Contact Name' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'Emergency Contact Name' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'";
+				} else if (eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName().length() > 30) {
+					errorMsg += errorMsg.length() > 0 ? " | 'Emergency Contact Name' shouldn't exceed 30 characters" : "'Emergency Contact Name' shouldn't exceed 30 characters";
+				}
+			}
+			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1()).length() > 30) {
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact Address Line 1 shouldn't exceed 30 characters" : "Emergency contact Address Line 1 shouldn't exceed 30 characters";
+			}
+			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress2()).length() > 30) {
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact Address Line 2 shouldn't exceed 30 characters" : "Emergency contact Address Line 2 shouldn't exceed 30 characters";
+			}
+			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCity()).length() > 20) {
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact City shouldn't exceed 20 characters" : "Emergency contact City shouldn't exceed 20 characters";
+			}
+			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getState()).length() > 2) {
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact State must be of two characters" : "Emergency contact State must be of two characters";
+			}
+			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCountry()).length() > 2) {
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact Country must be of two characters" : "Emergency contact Country must be of two characters";
+			}
+			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getDayphone()).length() > 20) {
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact Day Phone shouldn't exceed 20 characters" : "Emergency contact Day Phone shouldn't exceed 20 characters";
+			}
+			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getHomephone()).length() > 20) {
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact Home Phone shouldn't exceed 20 characters" : "Emergency contact Home Phone shouldn't exceed 20 characters";
+			}
+			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getMobilephone()).length() > 20) {
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact Mobile Phone shouldn't exceed 20 characters" : "Emergency contact Mobile Phone shouldn't exceed 20 characters";
 			}
 
-			if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress2())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCity())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getState())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCountry())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getRelationship())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getHomephone())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getMobilephone())
-					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getDayphone())){
-
-				errorMsg += errorMsg.length()>0 ? " | Emergency contact Name cannot be blank" : "Emergency contact Name cannot be blank";
+			if(CapsPayOneSource.equalsIgnoreCase(eorEmployeeDataDto.getSource())){
+				if(isNotBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getRelationship())
+						&& isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName())){
+					errorMsg += errorMsg.length()>0 ? " | Emergency contact Name cannot be blank" : "Emergency contact Name cannot be blank";
+				}
+				if(!EmergencyContactValidatorUtil.areMandatoryAddressPropertiesEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto())){
+					if(isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1())){
+						errorMsg += errorMsg.length()>0 ? " | Emergency contact Address Line 1 cannot be blank" : "Emergency contact Address Line 1 cannot be blank";
+					}
+					if(isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCity())){
+						errorMsg += errorMsg.length()>0 ? " | Emergency contact City cannot be blank" : "Emergency contact City cannot be blank";
+					}
+					if(isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getState())){
+						errorMsg += errorMsg.length()>0 ? " | Emergency contact State cannot be blank" : "Emergency contact State cannot be blank";
+					}
+					if(isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip())){
+						errorMsg += errorMsg.length()>0 ? " | Emergency contact Zip Code cannot be blank" : "Emergency contact Zip Code cannot be blank";
+					}
+				}
 			}
 		}
 		
@@ -2985,8 +3029,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(StringUtils.isBlank(eorEmployeeCorporationDto.getCorpName())) {
 				errorMsg += errorMsg.length()>0 ? " | 'corpName' is a required field" : "'corpName' is a required field";
 			}
-			
-			if(!StringUtils.isBlank(eorEmployeeCorporationDto.getCountry()) 
+
+			if(!StringUtils.isBlank(eorEmployeeCorporationDto.getCountry())
 					&& eorEmployeeCorporationDto.getCountry().equalsIgnoreCase("US") ) {
 				
 				if(!StringUtils.isBlank(eorEmployeeCorporationDto.getZip()) && 
