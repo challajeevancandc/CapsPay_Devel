@@ -2623,10 +2623,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(!CapsPayOneSource.equalsIgnoreCase(eorEmployeeDataDto.getSource())) {
 				if ("".equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName()))) {
 					errorMsg += errorMsg.length() > 0 ? " | Emergency contact Name cannot be blank" : "Emergency contact Name cannot be blank";
-				} else if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName().trim())) {
-					errorMsg += errorMsg.length() > 0 ? " | 'Emergency Contact Name' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'Emergency Contact Name' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'";
-				} else if (eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName().length() > 30) {
-					errorMsg += errorMsg.length() > 0 ? " | 'Emergency Contact Name' shouldn't exceed 30 characters" : "'Emergency Contact Name' shouldn't exceed 30 characters";
+				} else {
+					validateEmergencyContactNameContent(eorEmployeeDataDto, errorMsg);
 				}
 			}
 			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1()).length() > 30) {
@@ -2658,6 +2656,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if(isNotBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getRelationship())
 						&& isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName())){
 					errorMsg += errorMsg.length()>0 ? " | Emergency contact Name cannot be blank" : "Emergency contact Name cannot be blank";
+				} else if (isNotBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName())){
+					validateEmergencyContactNameContent(eorEmployeeDataDto, errorMsg);
 				}
 				if(!EmergencyContactValidatorUtil.areMandatoryAddressPropertiesEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto())){
 					if(isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1())){
@@ -2709,7 +2709,16 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 		return null;
 	}
-	
+
+	private String validateEmergencyContactNameContent(EorEmployeeDataDto eorEmployeeDataDto, String errorMsg) {
+		if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName().trim())) {
+			errorMsg += errorMsg.length() > 0 ? " | 'Emergency Contact Name' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'Emergency Contact Name' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'";
+		} else if (eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName().length() > 30) {
+			errorMsg += errorMsg.length() > 0 ? " | 'Emergency Contact Name' shouldn't exceed 30 characters" : "'Emergency Contact Name' shouldn't exceed 30 characters";
+		}
+		return errorMsg;
+	}
+
 	boolean isValidNumber(Integer x, boolean isZeroValid) {
 		Integer var = x;//new Integer(x);
 		boolean status = false;
