@@ -2874,7 +2874,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			GtnStateW4Dto stateW4Dto1 = new GtnStateW4Dto();
 			stateW4Dto1.setuTaxId("10-000-0000-ER_FLI-000");
 			stateW4Dto1.setInternalParmName("NUMBER_EMPLOYEES");
-			stateW4Dto1.setParmValue("15");
+			stateW4Dto1.setParmValue("25");
 			stateParmsList.add(stateW4Dto1);
 		}
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
