@@ -5287,16 +5287,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			crewTimecardData.roundedGross = me.lookupReference('grossRoundValue').getValue();
 			crewTimecardData.textId = me.lookupReference('textIdReference').getValue();
-			if (me.lookupReference('timecardPayrollSource').getValue() == null) {
-				if (Helper.isInternalUser()) {
-					crewTimecardData.isDeductionCalculated = 1;
-					crewTimecardData.timecardPayrollSource = "CAPS"
-				} else {
-					crewTimecardData.isDeductionCalculated = 0;
-					crewTimecardData.timecardPayrollSource = "EXT";
-				}
+			if (Helper.isInternalUser()) {
+				crewTimecardData.isDeductionCalculated = 1;
+				crewTimecardData.timecardPayrollSource = "CAPS"
 			} else {
-				crewTimecardData.timecardPayrollSource = me.lookupReference('timecardPayrollSource').getValue();
+				crewTimecardData.isDeductionCalculated = 0;
+				crewTimecardData.timecardPayrollSource = "EXT";
 			}
 			crewTimecardData.isForceNoFringeCalc = Helper.getCurrentClientData().isForceNoFringeCalc;
 			
