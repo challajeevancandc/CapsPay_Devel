@@ -19,7 +19,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var eorEmployeeSearchStore = controller.getStore('possibleEorEmployeeMatchList');
 		var unmatchedEorEmployeeMatchStore = controller.getStore('unmatchedEorEmployeeMatchList');
-		
+		var isClientUser = Helper.isClientUser() == true ? 1 : 0;
+		if(isClientUser == 1){
+			me.lookupReference('employeeTypeRef').hide();
+		} else {
+			me.lookupReference('employeeTypeRef').show();
+		}
 		var firstNameField = controller.lookupReference('tfFirstName');
 		var lastNameField = controller.lookupReference('tfLastName');
 		var ssnField = controller.lookupReference('tfSsn');
