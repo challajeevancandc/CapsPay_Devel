@@ -2624,7 +2624,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if ("".equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName()))) {
 					errorMsg += errorMsg.length() > 0 ? " | Emergency contact Name cannot be blank" : "Emergency contact Name cannot be blank";
 				} else {
-					validateEmergencyContactNameContent(eorEmployeeDataDto, errorMsg);
+					String msg = validateEmergencyContactNameContent(eorEmployeeDataDto);
+					errorMsg += errorMsg.length() > 0 ? " | " + msg : msg;
 				}
 			}
 			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1()).length() > 30) {
@@ -2657,7 +2658,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						&& isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName())){
 					errorMsg += errorMsg.length()>0 ? " | Emergency contact Name cannot be blank" : "Emergency contact Name cannot be blank";
 				} else if (isNotBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName())){
-					validateEmergencyContactNameContent(eorEmployeeDataDto, errorMsg);
+					String msg = validateEmergencyContactNameContent(eorEmployeeDataDto);
+					errorMsg += errorMsg.length() > 0 ? " | " + msg : msg;
 				}
 				if(!EmergencyContactValidatorUtil.areMandatoryAddressPropertiesEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto())){
 					if(isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1())){
@@ -2710,7 +2712,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		return null;
 	}
 
-	private String validateEmergencyContactNameContent(EorEmployeeDataDto eorEmployeeDataDto, String errorMsg) {
+	private String validateEmergencyContactNameContent(EorEmployeeDataDto eorEmployeeDataDto) {
+		String errorMsg = "";
 		if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName().trim())) {
 			errorMsg += errorMsg.length() > 0 ? " | 'Emergency Contact Name' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'Emergency Contact Name' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'";
 		} else if (eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName().length() > 30) {
