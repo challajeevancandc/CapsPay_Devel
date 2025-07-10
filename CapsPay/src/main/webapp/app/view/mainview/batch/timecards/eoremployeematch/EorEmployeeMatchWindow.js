@@ -186,6 +186,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			dataIndex : 'middleInitial',
 			minWidth : 100
 		}, {
+			text : 'Employee Type',
+			dataIndex : 'employeeType',
+			minWidth : 120,
+			reference : 'employeeTypeRef',
+			hidden : true
+		}, {
 			text : 'SSN',
 			dataIndex : 'ssn',
 			flex : 1,
