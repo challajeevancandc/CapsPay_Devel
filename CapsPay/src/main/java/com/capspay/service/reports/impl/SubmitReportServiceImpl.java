@@ -816,7 +816,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					if(report!=null && "Auto_Timecard_Review_Report".equalsIgnoreCase(report.getReportName())) {
 						contextConnection = context.lookup("java:comp/env/jdbc/capspayReport" + dbConnectionNumber);
 					} else if (report != null && "Wire Transaction Report".equalsIgnoreCase(report.getReportName())) {
-						commonDao.saveAPILog(methodName, params ,report.getReportName()+ "capspayReport" ,  null);
 						contextConnection = context.lookup("java:comp/env/jdbc/capspayReport" + dbConnectionNumber);
 					} else {
 						contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport" + dbConnectionNumber);
@@ -829,7 +828,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				if(report!=null && "Auto_Timecard_Review_Report".equalsIgnoreCase(report.getReportName())) {
 					contextConnection = context.lookup("java:comp/env/jdbc/capspayReport");
 				} else if (report != null && "Wire Transaction Report".equalsIgnoreCase(report.getReportName())) {
-					commonDao.saveAPILog(methodName, params ,report.getReportName()+ "capspayReport" ,  null);
 					contextConnection = context.lookup("java:comp/env/jdbc/capspayReport");
 				} else {
 					contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport");
