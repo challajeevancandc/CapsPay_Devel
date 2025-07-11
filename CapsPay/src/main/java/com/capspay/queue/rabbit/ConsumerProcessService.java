@@ -462,9 +462,9 @@ public class ConsumerProcessService {
 				//get depenedent invoices which are stuck with YTD error and push them into processAutoCheckPrint
 				for(PrintJobDto printJobDto : printJobs) {
 					try {
-						List<Long> invoiceGroupIds = preInvoiceAuditDao.checkForErroredInvoiceGroup(printJobDto.getInvoiceGroupId());
-						for (Long invGrpId : invoiceGroupIds) {
-							automateChecksPrintService.processAutoChecksPrint(invGrpId);
+						Long invoiceGroupIds = preInvoiceAuditDao.checkForErroredInvoiceGroup(printJobDto.getInvoiceGroupId());
+						if(invoiceGroupIds != null){
+							automateChecksPrintService.processAutoChecksPrint(invoiceGroupIds);
 						}
 					} catch (Exception e) {
 						commonDao.saveAPILog(methodName, "checkForErroredInvoiceGroup", "Error in checkForErroredInvoiceGroup :  " + ExceptionUtils.getStackTrace(e),  null);

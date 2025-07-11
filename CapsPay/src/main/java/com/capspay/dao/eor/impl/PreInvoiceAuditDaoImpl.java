@@ -506,9 +506,9 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	}
 
 	@Override
-	public List<Long> checkForErroredInvoiceGroup(Long invoiceGroupId) {
+	public Long checkForErroredInvoiceGroup(Long invoiceGroupId) {
 		logger.info("PreInvoiceAuditDaoImpl -> checkForErroredInvoiceGroup");
-		List<Long> invoiceGroupIds = sessionTemplate.selectList("preInvoiceAuditSqlMap.checkForErroredInvoiceGroup", invoiceGroupId);
+		Long invoiceGroupIds = sessionTemplate.selectOne("preInvoiceAuditSqlMap.checkForErroredInvoiceGroup", invoiceGroupId);
 		return invoiceGroupIds;
 	}
 }
