@@ -134,7 +134,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 					logger.info("===================================================");
 					
 					while (gtnTimecardBillingListDto != null && gtnTimecardBillingListDto.getEorEmployeeId() == previousEorEmployeeId) {
-						
+						if(gtnTimecardBillingListDto.getIsCheckPerTimecard() >0 && "Per Paycheck".equalsIgnoreCase(gtnTimecardBillingListDto.getRateType())){
+							gtnTimecardBillingListDto.setRateType("PER TIMECARD");
+						}	
 						if (!previousFeeTypeId.equals(gtnTimecardBillingListDto.getFeeTypeId())) {
 							
 							logger.info("===================================================");
