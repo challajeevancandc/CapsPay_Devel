@@ -79,7 +79,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
-			me.clearSsn();
+			me.clearFields();
 		}
 	},
 	clientEmployeeValid: function () {
@@ -228,6 +228,10 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		if (field.rawValue.length == 3 || field.rawValue.length == 6) {
 			me.lookupReference('txtSsn').setValue(field.rawValue + '-');
 		}
+
+		if(field.actualValue!=null && !field.actualValue.includes("X")){
+			me.pastedData= field.actualValue;
+		}
 	},
 
 	onSpecialKey : function (txtSsn, e) {
@@ -287,6 +291,10 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		}
 		if (field.rawValue.length == 3 || field.rawValue.length == 6) {
 			me.lookupReference('amEmployeeNumber').setValue(field.rawValue + '-');
+		}
+
+		if(field.actualValue!=null && !field.actualValue.includes("X")){
+			me.pastedData1= field.actualValue;
 		}
 	},
 
