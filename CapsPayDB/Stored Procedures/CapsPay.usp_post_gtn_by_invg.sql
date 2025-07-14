@@ -538,6 +538,42 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
                 SELECT @V_Show_Id_Xxxxx = @@ROWCOUNT;
 
+
+----Logic to handle Missing Payment types on the Timecard Gross records
+
+				  INSERT INTO Capspay.Pr_Invoice_Messages
+                            (invoice_id,
+                             invoice_sheet_id,
+                             message_type,-- AS Process_Type,
+                             [message],-- AS compute_msg,
+                             is_deleted,-- AS Deleted,
+                             created_on,
+                             created_by,
+                             invoice_group_id,
+                             severity)
+                SELECT      pri.invoice_id AS Invoice_id,
+                            NULL AS Invoice_sheet_id,
+                           'GTN' AS Message_type,
+						   CONCAT('Timecard header # ', CONVERT(VARCHAR, tcg.timecard_header_id), ' has a row of pay with an unmapped pay-type on ', tcg.work_start_date),
+                           0 AS Deleted,
+                           GETDATE() AS Created_on,
+                           @P_User_Id AS Created_by,
+                           @P_Invoice_Group_Id,
+                           'E' AS Severity
+              from capspay.pa_batch pb with(NOLOCK)
+              JOIN capspay.pr_invoice pri with(NOLOCK) on pri.invoice_id=pb.invoice_id and pri.is_deleted=0
+              JOIN capspay.pr_invoice_group ig with(NOLOCK) on ig.invoice_group_id = pri.invoice_group_id and ig.is_deleted=0
+              JOIN capspay.tc_timecard_header tch with(NOLOCK) on tch.batch_id= pb.batch_id and tch.is_deleted=0
+              JOIN capspay.tc_timecard_gross tcg with(NOLOCK) on tcg.timecard_header_id = tch.timecard_header_id and tcg.is_deleted=0
+			  JOIN capspay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.is_deleted=0
+
+              WHERE ig.invoice_group_id = @P_Invoice_Group_Id
+             and (isnull(tcg.pay_type,'') = '' or isnull(tcg.pay_type_code,'') = '')
+
+
+
+                SELECT @V_Show_Id_Xxxxx = @@ROWCOUNT;
+
                 --
                 -- Check Handling Fees applied to each Employee (unless no feesable gross, zero rate, or adjustment) 
                 --
@@ -620,6 +656,10 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                   AND SUM(COALESCE(Bill.amount, 0.00)) = 0;
 
                 SELECT @V_Missing_Handling_Fee_Tc_Count = @@ROWCOUNT;
+
+
+
+
 
                 -- Check for Non Corp / Non Medi Exempt Employees that don't have any Medicare
                 INSERT INTO Capspay.Pr_Invoice_Messages
