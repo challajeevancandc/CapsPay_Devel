@@ -133,14 +133,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		Map<String, Object> params = new HashMap<String, Object>();
 		try {
 			hourTimecardDto = encodeClass(HourTimecardDto.class, hourTimecardDto);
-//			if (hourTimecardDto.getTimecardHeaderId() != null  && hourTimecardDto.getTimecardHeaderId() != 0) {
-//				// Delete all error or warning message
-//				params = new HashMap<String, Object>();
-//				params.put("timecardHeaderId", hourTimecardDto.getTimecardHeaderId());
-//				params.put("updateUser", hourTimecardDto.getUpdateUser());
-//				hourTimecardService.deleteTimecardMessages(params);
-//			}
-			
+
 			if (hourTimecardDto.getIsOverride() == 1) {
 				timecardService.deleteTimecards(hourTimecardDto.getUpdateUser(), hourTimecardDto.getTimecardHeaderOverridenFromId().toString(), hourTimecardDto.getIsOverride(), ApplicationConstants.EMPTY_SOURCE);
 			}
@@ -167,6 +160,9 @@ public class HourTimecardController extends ErrorHandlingController {
 			}
 
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+			if(hourTimecardDto.getHeaderErrors()!=null && !hourTimecardDto.getHeaderErrors().isEmpty()) {
+			   return hourTimecardDto;
+			}
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
 			hourTimecardService.updateTimecardDayOccupation(hourTimecardDto.getTimecardHeaderId());
 			if (homeStateDto != null && homeStateDto.getErrorMessage() != null) {
