@@ -1652,7 +1652,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					if (!filteredRecords[i].data.payTypeCode.startsWith('FR') && !filteredRecords[j].data.payTypeCode.startsWith('FR') && (filteredRecords[i].data.contractId != filteredRecords[j].data.contractId)) {
 						if (!filteredRecords[i].data.timecardHeaderId || !filteredRecords[j].data.timecardHeaderId) {
 							//convert msg to list
-							me.setMessageListValues("There is more than one contract within this hourcard. Please key only one contract per hourcard.","E");
+							me.setMessageListValues("There is more than one contract within this hourcard. Please key only one contract per hourcard.","W");
 							return;
 						} else {
 							hourTimecardDto.isContractError = 1;
@@ -1872,6 +1872,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			jsonData : formValues,
 			success : function(response) {
 				try {
+					if (response != null) {
+						var hourcardDetail = Ext.decode(response.responseText);
+						if (hourcardDetail != null && hourcardDetail.headerErrors != null && hourcardDetail.headerErrors.length > 0) {
+							//reload message grid list store
+							var messageGrid = me.lookupReference('messagesListGrid').getStore();
+							if (messageGrid) {
+								messageGrid.loadData(hourcardDetail.headerErrors);
+								me.onMessagesLoad(messageGrid, messageGrid.getRange());
+							}
+							Helper.setComputeFlag(false);
+							// Hide the progress bar upon success of operation
+							Ext.MessageBox.hide();
+							return;
+						}
+					}
 					// set compute flag to auto refresh timecard screen
 					Helper.setComputeFlag(true);
 					// reseting the modified records on save
@@ -3906,7 +3921,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			});
 		}
 	},
-
 	setMessageListValues: function (msg,severity){
 		var me = this;
 		var msgList = [{

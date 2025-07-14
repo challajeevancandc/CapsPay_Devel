@@ -500,7 +500,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     .filter(item -> CommonUtil.nullCheck(item.getContractId()) != 0)
                     .forEach(item -> contractIds.add(item.getContractId()));
             if (contractIds.size() > 1) {
-                hourTimecardDto.getMessageList().add(new MessageDto(1, "There is more than one contract within this hourcard. Please key only one contract per hourcard."));
+                hourTimecardDto.getMessageList().add(new MessageDto(0, "There is more than one contract within this hourcard. Please key only one contract per hourcard."));
             }
 
             if(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn()))) {
