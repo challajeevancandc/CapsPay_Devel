@@ -301,6 +301,32 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				}
 			}, {
 				xtype : 'datefield',
+				fieldLabel : 'Arrival Date',
+				labelWidth : 70,
+				margin : '0 0 0 5',
+				width : '20%',
+				maxWidth : 200,
+				format : 'Y-m-d',
+				reference : 'txtArrivalDate',
+				name : 'arrivalDate',
+				listeners : {
+					change : 'onArrivalDateChange'
+				}
+			}, {
+				xtype: 'customtextfield',
+				fieldLabel : 'Arrival Time',
+				labelWidth : 70,
+				margin : '0 0 0 5',
+				width : '20%',
+				maxWidth : 120,
+				format : 'H:i',
+				reference : 'txtArrivalTime',
+				name : 'arrivalTime',
+				listeners: {
+					change: 'onArrivalDateChange'
+				}
+			}, {
+				xtype : 'datefield',
 				fieldLabel : 'Due Date',
 				labelWidth : 70,
 				margin : '0 0 0 10',
@@ -309,6 +335,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				format : Helper.getDefaultDateFormat(),
 				reference : 'txtDueDate',
 				name : 'dueDate'
+			}, {
+				xtype : 'datefield',
+				fieldLabel : 'Check Print Date',
+				labelWidth : 70,
+				margin : '0 0 0 5',
+				width : '20%',
+				maxWidth : 200,
+				format : 'Y-m-d',
+				reference : 'txtcheckPrintDate',
+				name : 'checkPrintDate'
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Created',
@@ -337,41 +373,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				},
 				reference : 'locationCmbExternal',
 				name : 'projectLocationId' // locationId
-			}, {
-				xtype : 'datefield',
-				fieldLabel : 'Submitted Date and Time',
-				labelWidth : 90,
-				margin : '0 0 0 0',
-				width : '30%',
-				maxWidth : 240,
-				format : 'Y-m-d H:i:s',
-				disabled : true,
-				reference : 'txtSubmittedDate',
-				name : 'submittedDate'
-			}, {
-				xtype : 'datefield',
-				fieldLabel : 'Arrival Date',
-				labelWidth : 70,
-				margin : '0 0 0 5',
-				width : '20%',
-				maxWidth : 200,
-				format : 'Y-m-d',
-				reference : 'txtArrivalDate',
-				name : 'arrivalDate',
-				listeners : {
-					change : 'onArrivalDateChange'
-				}
-			},{
-				xtype: 'customtextfield',
-				fieldLabel : 'Arrival Time',
-				labelWidth : 70,
-				margin : '0 0 0 5',
-				width : '20%',
-				maxWidth : 120,
-				format : 'H:i',
-				reference : 'txtArrivalTime',
-				name : 'arrivalTime'
-			}] 
+			}]
 		}, {
 			xtype : 'fieldcontainer',
 			anchor : '100%',
@@ -406,6 +408,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				uncheckedValue : 0,
 				reference : 'liveChecksOnly',
 				name : 'liveChecksOnly'
+			}, {
+				xtype : 'datefield',
+				fieldLabel : 'Submitted Date and Time',
+				labelWidth : 90,
+				margin : '0 0 0 30',
+				width : '30%',
+				maxWidth : 240,
+				format : 'Y-m-d H:i:s',
+				disabled : true,
+				reference : 'txtSubmittedDate',
+				name : 'submittedDate'
 			}]
 		}, {
 			xtype : 'fieldcontainer',

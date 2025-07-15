@@ -144,7 +144,8 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 		var me = this;
 
 		var numOfBatches = me.lookupReference('consolidateListGrid').getSelection().length;
-
+		var uniqueDates = [];
+		var batchIds = [];
 		if (numOfBatches > 0 && numOfBatches <= 50) {
 			var firstRecord = me.lookupReference('consolidateListGrid').getSelection()[0];
 			if (Array.from(new Set(me.lookupReference('consolidateListGrid').getSelection().map(function (data) {return data.get('isPaySheetPerTimecard')}))).length > 1) {
@@ -168,17 +169,112 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 					return;
 				}
 			}
-			// Add code here for generating invoice
-			if (me.lookupReference('consolidateForm').isValid()) {
-				Helper.showMessage("Success", "Pre-invoice run submitted - check Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
-				btn.disable();
-				me.lookupReference('consolidateBottomToolbar').disable();
-				me.generateInvoiceForSelectedBatches();
+			me.lookupReference('consolidateListGrid').getSelection().forEach(record => {
+				var dateKey = me.normalizeDate(record.get('batchCheckPrintDate'));
+				if (uniqueDates.indexOf(dateKey) === -1) {
+					uniqueDates.push(dateKey);
+				}
+				batchIds.push(record.get('batchId'));
+			});
+			if (uniqueDates.length > 1) {
+				var dateData = [];
+				for (var i = 0; i < uniqueDates.length; i++) {
+					dateData.push({ date: uniqueDates[i] });
+				}
+
+				var dateStore = Ext.create('Ext.data.Store', {
+					fields: ['date'],
+					data: dateData
+				});
+				var dateWindow = Ext.create('Ext.window.Window', {
+					title: 'Multiple Check Print Dates detected. Please select one Check Print Date.',
+					modal: true,
+					layout: 'vbox',
+					padding: 10,
+					width: 475,
+					height: 200,
+					layout: {
+						type: 'vbox',
+						align: 'center', // ✅ center items horizontally
+						pack: 'center'   // ✅ center items vertically
+					},
+					bodyPadding: 20,
+					items: [
+						{
+							xtype: 'combobox',
+							fieldLabel: 'Check Print Date',
+							store: dateStore,
+							displayField: 'date',
+							valueField: 'date',
+							queryMode: 'local',
+							editable: false,
+							name: 'checkPrintDate',
+							itemId: 'dateCombo',
+							margin: '10 10 10 10',
+							width: 260
+						},
+						{
+							xtype: 'button',
+							text: 'Submit',
+							margin: '10 10 10 10',
+							width: 100,
+							handler: function () {
+								var combo = dateWindow.down('#dateCombo');
+								var selectedDate = combo.getValue();
+
+								if (!selectedDate) {
+									Ext.Msg.alert('Warning', 'Please select a date.');
+									return;
+								}
+								var paramsObject = {
+									checkPrintDate : selectedDate,
+									batchIds : batchIds
+								};
+								// Perform Ajax POST to your API
+								Ext.Ajax.request({
+									url: 'consolidateController/updateCheckPrintDates', // <-- Update to your backend
+									method: 'POST',
+									timeout : 360000,
+									jsonData: {
+										checkPrintDate: selectedDate,
+										batchIds: batchIds
+									},
+									success: function (response) {
+										if (me.lookupReference('consolidateForm').isValid()) {
+											Helper.showMessage("Success", "Pre-invoice run submitted - check Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
+											btn.disable();
+											me.lookupReference('consolidateBottomToolbar').disable();
+											me.generateInvoiceForSelectedBatches();
+										}
+										dateWindow.close();
+									},
+									failure: function (response) {
+										Ext.Msg.alert('Error', 'Failed to update date.');
+									}
+								});
+							}
+						}
+					]
+				});
+				dateWindow.show();
+			} else {
+				if (me.lookupReference('consolidateForm').isValid()) {
+					Helper.showMessage("Success", "Pre-invoice run submitted - check Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
+					btn.disable();
+					me.lookupReference('consolidateBottomToolbar').disable();
+					me.generateInvoiceForSelectedBatches();
+				}
 			}
+
 		} else if (numOfBatches > 50) {
 			Helper.showMessage('Error', "You cannot select more than 50 batches for an invoice", null, Ext.MessageBox.ERROR);
 			return;
 		}
+	},
+
+	normalizeDate : function(dateStr) {
+		var date = Ext.Date.parse(dateStr, 'Y-m-d');
+		return Ext.Date.format(date, 'Y-m-d');
 	},
 
 	generateInvoiceForSelectedBatches : function(btn) {
