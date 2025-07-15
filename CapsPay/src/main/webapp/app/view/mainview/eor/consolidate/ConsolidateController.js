@@ -169,13 +169,15 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 					return;
 				}
 			}
-			me.lookupReference('consolidateListGrid').getSelection().forEach(record => {
+			var selection = me.lookupReference('consolidateListGrid').getSelection();
+			for (var i = 0; i < selection.length; i++) {
+				var record = selection[i];
 				var dateKey = me.normalizeDate(record.get('batchCheckPrintDate'));
 				if (uniqueDates.indexOf(dateKey) === -1) {
 					uniqueDates.push(dateKey);
 				}
 				batchIds.push(record.get('batchId'));
-			});
+			}
 			if (uniqueDates.length > 1) {
 				var dateData = [];
 				for (var i = 0; i < uniqueDates.length; i++) {
