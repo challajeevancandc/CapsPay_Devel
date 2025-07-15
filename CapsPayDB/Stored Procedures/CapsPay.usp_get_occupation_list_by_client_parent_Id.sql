@@ -7,7 +7,8 @@ CREATE PROCEDURE CapsPay.usp_get_occupation_list_by_client_parent_Id
         @P_Search_String		VARCHAR(100),
         @P_Client_Parent_Id     INT,
         @P_Client_Id			INT,
-		@P_Project_Id			INT
+		@P_Project_Id			INT,
+		@P_Eor_Id			    INT
     )
 AS
     BEGIN
@@ -59,8 +60,11 @@ AS
                                     CapsPay.Cl_Client          cl
                                         ON cl.Client_Id = clcont.Client_Id
                                            AND cl.Is_Deleted = 0
-                            WHERE
-                                    cl.Client_Parent_Id = @P_Client_Parent_Id
+                            WHERE	cl.Eor_Id = @P_Eor_Id
+                                    AND (
+											@P_Client_Parent_Id IS NULL
+											OR cl.Client_Parent_Id = @P_Client_Parent_Id
+										)
 									AND
 										(
 											@P_Client_Id IS NULL
@@ -90,8 +94,11 @@ AS
                                     CapsPay.Cl_Client           cl
                                         ON cl.Client_Id = proj.Client_Id
                                            AND cl.Is_Deleted = 0
-                            WHERE
-                                    cl.Client_Parent_Id = @P_Client_Parent_Id
+                            WHERE   cl.Eor_Id = @P_Eor_Id
+                                    AND (
+											@P_Client_Parent_Id IS NULL
+											OR cl.Client_Parent_Id = @P_Client_Parent_Id
+										)
 									AND
 										(
 											@P_Client_Id IS NULL
