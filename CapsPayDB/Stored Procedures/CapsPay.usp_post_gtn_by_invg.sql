@@ -198,7 +198,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 								                  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation,
 								                  tcg.Pay_Type,
 								                  tcg.Pay_Type_Code,
-								                  'Gross' AS showdescription
+								                  'Gross' AS showdescription,
+												           inv.Invoice_Group_Id
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN Capspay.Tc_Timecard_Day tcd ( NOLOCK ) ON tcd.timecard_header_id = tch.timecard_header_id
                                                                             AND tcd.is_deleted = 0
@@ -233,7 +234,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 								                  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation,
 								                  tcg.Pay_Type,
 								                  tcg.Pay_Type_Code,
-								                  'Gross' AS showdescription
+								                  'Gross' AS showdescription,
+												           inv.Invoice_Group_Id
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                               AND tcg.is_deleted = 0
@@ -268,7 +270,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 								                  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation,
 								                  NULL AS Pay_Type,
 								                  NULL AS Pay_Type_Code,
-								                 'Expense' AS showdescription
+								                 'Expense' AS showdescription,
+												          inv.Invoice_Group_Id
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN CapsPay.vw_tc_expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
                                                                        AND tce.is_deleted = 0
@@ -301,7 +304,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 								                   ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation,
 								                   NULL AS Pay_Type,
 								                   NULL AS Pay_Type_Code,
-								                  'OtherPay' AS showdescription
+								                  'OtherPay' AS showdescription,
+												           inv.Invoice_Group_Id
                         FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                         INNER JOIN CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
                                                                           AND tco.is_deleted = 0
@@ -316,6 +320,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                         WHERE      tch.is_deleted = 0
                                    AND isnull(tch.timecard_type_id, 0) != 5
                                    AND inv.invoice_group_id = @P_Invoice_Group_Id) AS a;
+
 
                 CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
                   ON #tmp_gross_lines(timecard_header_id);
@@ -365,7 +370,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                 CREATE INDEX Ix_#tmp_employee_sui_state
                   ON #tmp_employee_sui_state(eor_employee_id)
                   INCLUDE(Sui_state);
-
+				           DROP TABLE IF EXISTS #tmp_employee_gross
                 SELECT     Ps.eor_employee_id,
                            CASE
                              WHEN Ig.eor_id = 1
@@ -428,6 +433,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                 HAVING
                   SUM(Tcg.pay_amount) > 1;
 
+				          DROP TABLE IF EXISTS #tmp_employee_wc_billed
                 SELECT     Ps.eor_employee_id,
                            CASE
                              WHEN Ig.eor_id = 1 THEN
@@ -564,22 +570,19 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                              created_by,
                              invoice_group_id,
                              severity)
-                SELECT       NULL AS Invoice_id,
-                             NULL AS Invoice_sheet_id,
-                            'GTN' AS Message_type,
-						    CONCAT('Timecard header # ', CONVERT(VARCHAR, tcg.timecard_header_id), ' has a row of pay with an unmapped pay-type on ', tcg.work_start_date),
-                            0 AS Deleted,
-                            GETDATE() AS Created_on,
-                            @P_User_Id AS Created_by,
-                            @P_Invoice_Group_Id,
-                           'E' AS Severity
-              from #tmp_gross_lines tcg
+                SELECT DISTINCT    NULL AS Invoice_id,
+                                   NULL AS Invoice_sheet_id,
+                                   'GTN' AS Message_type,
+						            CONCAT('Timecard header # ', CONVERT(VARCHAR, tcg.timecard_header_id), ' has a row of pay with an unmapped pay-type on ', tcg.work_start_date),
+                                    0 AS Deleted,
+                                   GETDATE() AS Created_on,
+                                   @P_User_Id AS Created_by,
+                                   @P_Invoice_Group_Id,
+                                  'E' AS Severity
+              FROM  #tmp_gross_lines tcg
               WHERE tcg.invoice_group_id = @P_Invoice_Group_Id
               AND (isnull(tcg.pay_type,'') = '' or isnull(tcg.pay_type_code,'') = '')
 			        AND tcg.showdescription='Gross'
-
-
-
                 SELECT @V_Payment_Unmapped = @@ROWCOUNT;
 
                 --
