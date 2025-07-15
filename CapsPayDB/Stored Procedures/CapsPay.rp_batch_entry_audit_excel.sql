@@ -122,7 +122,20 @@ BEGIN
         pay_amount DECIMAL(20, 2),
         ded_type VARCHAR(20),
         ded_amount DECIMAL(18, 2),
-        Union_Id VARCHAR(20)
+        Union_Id VARCHAR(20),
+		Tkset1 VARCHAR(255),
+		Tkset2 VARCHAR(255),		
+		Tkset3 VARCHAR(255),
+		Tkset4 VARCHAR(255),
+		Tkset5 VARCHAR(255),
+		Tkset6 VARCHAR(255),
+		Tkset7 VARCHAR(255),
+		Tkset8 VARCHAR(255),
+		Tkset9 VARCHAR(255),
+		Tkset10 VARCHAR(255)
+
+
+
     );
     CREATE TABLE #tmp_client_prod_job_num_id
     (
@@ -284,6 +297,9 @@ BEGIN
           AND pb.Is_Deleted = 0;
 
 
+
+
+
     SELECT gl.*,
            DENSE_RANK() OVER (PARTITION BY Work_Start_Date,
                                            Work_End_Date,
@@ -310,28 +326,16 @@ BEGIN
                proj_loc.Zip,
                tcg.Pay_Type_Id,
                ax.Union_Id,
-			  CONCAT(
-  CASE WHEN ISNULL(Tks.tk1_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk1_name, ':', COALESCE(NULLIF(tcga.tk1_val, ''), tcg.tk1_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk2_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk2_name, ':', COALESCE(NULLIF(tcga.tk2_val, ''), tcg.tk2_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk3_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk3_name, ':', COALESCE(NULLIF(tcga.tk3_val, ''), tcg.tk3_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk4_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk4_name, ':', COALESCE(NULLIF(tcga.tk4_val, ''), tcg.tk4_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk5_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk5_name, ':', COALESCE(NULLIF(tcga.tk5_val, ''), tcg.tk5_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk6_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk6_name, ':', COALESCE(NULLIF(tcga.tk6_val, ''), tcg.tk6_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk7_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk7_name, ':', COALESCE(NULLIF(tcga.tk7_val, ''), tcg.tk7_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk8_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk8_name, ':', COALESCE(NULLIF(tcga.tk8_val, ''), tcg.tk8_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk9_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk9_name, ':', COALESCE(NULLIF(tcga.tk9_val, ''), tcg.tk9_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk10_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk10_name, ':', COALESCE(NULLIF(tcga.tk10_val, ''), tcg.tk10_val)) END
-) AS tracking_key_set
+			   CASE WHEN ISNULL(Tks.tk1_name, '') = '' THEN '' ELSE CONCAT(Tks.tk1_name, ':', COALESCE(NULLIF(tcga.tk1_val, ''), tcg.tk1_val)) END  AS Tkset1,
+			   CASE WHEN ISNULL(Tks.tk2_name, '') = '' THEN ''  ELSE CONCAT(Tks.tk2_name, ':', COALESCE(NULLIF(tcga.tk2_val, ''), tcg.tk2_val)) END  AS Tkset2,
+               CASE WHEN ISNULL(Tks.tk3_name, '') = '' THEN ''  ELSE CONCAT(Tks.tk3_name, ':', COALESCE(NULLIF(tcga.tk3_val, ''), tcg.tk3_val)) END AS Tkset3,
+			   CASE WHEN ISNULL(Tks.tk4_name, '') = '' THEN '' ELSE CONCAT(Tks.tk4_name, ':', COALESCE(NULLIF(tcga.tk4_val, ''), tcg.tk4_val)) END AS Tkset4,
+			   CASE WHEN ISNULL(Tks.tk5_name, '') = '' THEN '' ELSE CONCAT(Tks.tk5_name, ':', COALESCE(NULLIF(tcga.tk5_val, ''), tcg.tk5_val)) END AS Tkset5,
+			   CASE WHEN ISNULL(Tks.tk6_name, '') = '' THEN '' ELSE CONCAT(Tks.tk6_name, ':', COALESCE(NULLIF(tcga.tk6_val, ''), tcg.tk6_val)) END  AS Tkset6,
+			   CASE WHEN ISNULL(Tks.tk7_name, '') = '' THEN '' ELSE CONCAT(Tks.tk7_name, ':', COALESCE(NULLIF(tcga.tk7_val, ''), tcg.tk7_val)) END AS Tkset7,
+			   CASE WHEN ISNULL(Tks.tk8_name, '') = '' THEN ''  ELSE CONCAT(Tks.tk8_name, ':', COALESCE(NULLIF(tcga.tk8_val, ''), tcg.tk8_val)) END AS Tkset8,
+			   CASE WHEN ISNULL(Tks.tk9_name, '') = '' THEN '' ELSE CONCAT(Tks.tk9_name, ':', COALESCE(NULLIF(tcga.tk9_val, ''), tcg.tk9_val)) END AS Tkset9,
+			   CASE WHEN ISNULL(Tks.tk10_name, '') = '' THEN '' ELSE CONCAT(Tks.tk10_name, ':', COALESCE(NULLIF(tcga.tk10_val, ''), tcg.tk10_val)) END AS Tkset10
 
 
         FROM CapsPay.Tc_Timecard_Header tch
@@ -385,28 +389,16 @@ BEGIN
                proj_loc.Zip,
                tcg.Pay_Type_Id,
                ax.Union_Id,
-			    CONCAT(
-  CASE WHEN ISNULL(Tks.tk1_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk1_name, ':', COALESCE(NULLIF(tcga.tk1_val, ''), tcg.tk1_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk2_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk2_name, ':', COALESCE(NULLIF(tcga.tk2_val, ''), tcg.tk2_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk3_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk3_name, ':', COALESCE(NULLIF(tcga.tk3_val, ''), tcg.tk3_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk4_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk4_name, ':', COALESCE(NULLIF(tcga.tk4_val, ''), tcg.tk4_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk5_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk5_name, ':', COALESCE(NULLIF(tcga.tk5_val, ''), tcg.tk5_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk6_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk6_name, ':', COALESCE(NULLIF(tcga.tk6_val, ''), tcg.tk6_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk7_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk7_name, ':', COALESCE(NULLIF(tcga.tk7_val, ''), tcg.tk7_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk8_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk8_name, ':', COALESCE(NULLIF(tcga.tk8_val, ''), tcg.tk8_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk9_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk9_name, ':', COALESCE(NULLIF(tcga.tk9_val, ''), tcg.tk9_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk10_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk10_name, ':', COALESCE(NULLIF(tcga.tk10_val, ''), tcg.tk10_val)) END
-) AS tracking_key_set
+			   CASE WHEN ISNULL(Tks.tk1_name, '') = '' THEN '' ELSE CONCAT(Tks.tk1_name, ':', COALESCE(NULLIF(tcga.tk1_val, ''), tcg.tk1_val)) END  AS Tkset1,
+			   CASE WHEN ISNULL(Tks.tk2_name, '') = '' THEN ''  ELSE CONCAT(Tks.tk2_name, ':', COALESCE(NULLIF(tcga.tk2_val, ''), tcg.tk2_val)) END  AS Tkset2,
+               CASE WHEN ISNULL(Tks.tk3_name, '') = '' THEN ''  ELSE CONCAT(Tks.tk3_name, ':', COALESCE(NULLIF(tcga.tk3_val, ''), tcg.tk3_val)) END AS Tkset3,
+			   CASE WHEN ISNULL(Tks.tk4_name, '') = '' THEN '' ELSE CONCAT(Tks.tk4_name, ':', COALESCE(NULLIF(tcga.tk4_val, ''), tcg.tk4_val)) END AS Tkset4,
+			   CASE WHEN ISNULL(Tks.tk5_name, '') = '' THEN '' ELSE CONCAT(Tks.tk5_name, ':', COALESCE(NULLIF(tcga.tk5_val, ''), tcg.tk5_val)) END AS Tkset5,
+			   CASE WHEN ISNULL(Tks.tk6_name, '') = '' THEN '' ELSE CONCAT(Tks.tk6_name, ':', COALESCE(NULLIF(tcga.tk6_val, ''), tcg.tk6_val)) END  AS Tkset6,
+			   CASE WHEN ISNULL(Tks.tk7_name, '') = '' THEN '' ELSE CONCAT(Tks.tk7_name, ':', COALESCE(NULLIF(tcga.tk7_val, ''), tcg.tk7_val)) END AS Tkset7,
+			   CASE WHEN ISNULL(Tks.tk8_name, '') = '' THEN ''  ELSE CONCAT(Tks.tk8_name, ':', COALESCE(NULLIF(tcga.tk8_val, ''), tcg.tk8_val)) END AS Tkset8,
+			   CASE WHEN ISNULL(Tks.tk9_name, '') = '' THEN '' ELSE CONCAT(Tks.tk9_name, ':', COALESCE(NULLIF(tcga.tk9_val, ''), tcg.tk9_val)) END AS Tkset9,
+			   CASE WHEN ISNULL(Tks.tk10_name, '') = '' THEN '' ELSE CONCAT(Tks.tk10_name, ':', COALESCE(NULLIF(tcga.tk10_val, ''), tcg.tk10_val)) END AS Tkset10
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg
                 ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -459,28 +451,16 @@ BEGIN
                proj_loc.Zip,
                tce.Pay_Type_Id,
                '' AS Union_Id,
-			   CONCAT(
-  CASE WHEN ISNULL(Tks.tk1_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk1_name, ':', COALESCE(NULLIF(tcga.tk1_val, ''), tce.tk1_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk2_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk2_name, ':', COALESCE(NULLIF(tcga.tk2_val, ''), tce.tk2_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk3_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk3_name, ':', COALESCE(NULLIF(tcga.tk3_val, ''), tce.tk3_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk4_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk4_name, ':', COALESCE(NULLIF(tcga.tk4_val, ''), tce.tk4_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk5_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk5_name, ':', COALESCE(NULLIF(tcga.tk5_val, ''), tce.tk5_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk6_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk6_name, ':', COALESCE(NULLIF(tcga.tk6_val, ''), tce.tk6_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk7_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk7_name, ':', COALESCE(NULLIF(tcga.tk7_val, ''), tce.tk7_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk8_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk8_name, ':', COALESCE(NULLIF(tcga.tk8_val, ''), tce.tk8_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk9_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk9_name, ':', COALESCE(NULLIF(tcga.tk9_val, ''), tce.tk9_val)) END, ', ',
-  CASE WHEN ISNULL(Tks.tk10_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk10_name, ':', COALESCE(NULLIF(tcga.tk10_val, ''), tce.tk10_val)) END
-) AS tracking_key_set
+			   CASE WHEN ISNULL(Tks.tk1_name, '') = '' THEN '' ELSE CONCAT(Tks.tk1_name, ':', COALESCE(NULLIF(tcga.tk1_val, ''), tce.tk1_val)) END  AS Tkset1,
+			   CASE WHEN ISNULL(Tks.tk2_name, '') = '' THEN ''  ELSE CONCAT(Tks.tk2_name, ':', COALESCE(NULLIF(tcga.tk2_val, ''), tce.tk2_val)) END  AS Tkset2,
+               CASE WHEN ISNULL(Tks.tk3_name, '') = '' THEN ''  ELSE CONCAT(Tks.tk3_name, ':', COALESCE(NULLIF(tcga.tk3_val, ''), tce.tk3_val)) END AS Tkset3,
+			   CASE WHEN ISNULL(Tks.tk4_name, '') = '' THEN '' ELSE CONCAT(Tks.tk4_name, ':', COALESCE(NULLIF(tcga.tk4_val, ''), tce.tk4_val)) END AS Tkset4,
+			   CASE WHEN ISNULL(Tks.tk5_name, '') = '' THEN '' ELSE CONCAT(Tks.tk5_name, ':', COALESCE(NULLIF(tcga.tk5_val, ''), tce.tk5_val)) END AS Tkset5,
+			   CASE WHEN ISNULL(Tks.tk6_name, '') = '' THEN '' ELSE CONCAT(Tks.tk6_name, ':', COALESCE(NULLIF(tcga.tk6_val, ''), tce.tk6_val)) END  AS Tkset6,
+			   CASE WHEN ISNULL(Tks.tk7_name, '') = '' THEN '' ELSE CONCAT(Tks.tk7_name, ':', COALESCE(NULLIF(tcga.tk7_val, ''), tce.tk7_val)) END AS Tkset7,
+			   CASE WHEN ISNULL(Tks.tk8_name, '') = '' THEN ''  ELSE CONCAT(Tks.tk8_name, ':', COALESCE(NULLIF(tcga.tk8_val, ''), tce.tk8_val)) END AS Tkset8,
+			   CASE WHEN ISNULL(Tks.tk9_name, '') = '' THEN '' ELSE CONCAT(Tks.tk9_name, ':', COALESCE(NULLIF(tcga.tk9_val, ''), tce.tk9_val)) END AS Tkset9,
+			   CASE WHEN ISNULL(Tks.tk10_name, '') = '' THEN '' ELSE CONCAT(Tks.tk10_name, ':', COALESCE(NULLIF(tcga.tk10_val, ''), tce.tk10_val)) END AS Tkset10
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Expense tce
                 ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -531,29 +511,16 @@ BEGIN
                proj_loc.Zip,
                tco.Pay_Type_Id,
                '' AS Union_Id,
-			   CONCAT(
-  CASE WHEN ISNULL(Tks.tk1_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk1_name, ':',  tco.tk1_val) END, ', ',
-  CASE WHEN ISNULL(Tks.tk2_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk2_name, ':',  tco.tk2_val) END, ', ',
-  CASE WHEN ISNULL(Tks.tk3_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk3_name, ':',  tco.tk3_val) END, ', ',
-  CASE WHEN ISNULL(Tks.tk4_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk4_name, ':',  tco.tk4_val) END, ', ',
-  CASE WHEN ISNULL(Tks.tk5_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk5_name, ':',  tco.tk5_val) END, ', ',
-  CASE WHEN ISNULL(Tks.tk6_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk6_name, ':',  tco.tk6_val) END, ', ',
-  CASE WHEN ISNULL(Tks.tk7_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk7_name, ':',  tco.tk7_val) END, ', ',
-  CASE WHEN ISNULL(Tks.tk8_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk8_name, ':',  tco.tk8_val) END, ', ',
-  CASE WHEN ISNULL(Tks.tk9_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk9_name, ':',  tco.tk9_val) END, ', ',
-  CASE WHEN ISNULL(Tks.tk10_name, '') = '' THEN '' 
-       ELSE CONCAT(Tks.tk10_name, ':', tco.tk10_val) END
-) AS tracking_key_set
-
+			   CASE WHEN ISNULL(Tks.tk1_name, '') = '' THEN '' ELSE CONCAT(Tks.tk1_name, ':', tco.tk1_val) END  AS Tkset1,
+			   CASE WHEN ISNULL(Tks.tk2_name, '') = '' THEN ''  ELSE CONCAT(Tks.tk2_name, ':',tco.tk2_val) END  AS Tkset2,
+               CASE WHEN ISNULL(Tks.tk3_name, '') = '' THEN ''  ELSE CONCAT(Tks.tk3_name, ':',tco.tk3_val) END AS Tkset3,
+			   CASE WHEN ISNULL(Tks.tk4_name, '') = '' THEN '' ELSE CONCAT(Tks.tk4_name, ':', tco.tk4_val) END AS Tkset4,
+			   CASE WHEN ISNULL(Tks.tk5_name, '') = '' THEN '' ELSE CONCAT(Tks.tk5_name, ':', tco.tk5_val) END AS Tkset5,
+			   CASE WHEN ISNULL(Tks.tk6_name, '') = '' THEN '' ELSE CONCAT(Tks.tk6_name, ':', tco.tk6_val) END  AS Tkset6,
+			   CASE WHEN ISNULL(Tks.tk7_name, '') = '' THEN '' ELSE CONCAT(Tks.tk7_name, ':', tco.tk7_val) END AS Tkset7,
+			   CASE WHEN ISNULL(Tks.tk8_name, '') = '' THEN ''  ELSE CONCAT(Tks.tk8_name, ':',tco.tk8_val) END AS Tkset8,
+			   CASE WHEN ISNULL(Tks.tk9_name, '') = '' THEN '' ELSE CONCAT(Tks.tk9_name, ':', tco.tk9_val) END AS Tkset9,
+			   CASE WHEN ISNULL(Tks.tk10_name, '') = '' THEN '' ELSE CONCAT(Tks.tk10_name, ':',tco.tk10_val) END AS Tkset10
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Other_Pay tco
                 ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -584,7 +551,6 @@ BEGIN
         WHERE tch.Is_Deleted = 0
               AND ISNULL(tch.Timecard_Type_Id, 0) != 5
     ) gl;
-
     INSERT INTO #beatx
     (
         timecard_header_id,
@@ -602,7 +568,16 @@ BEGIN
         calc_rate,
         pay_amount,
         Union_Id,
-		tracking_key_set
+		Tkset1,
+		Tkset2 ,		
+		Tkset3,
+		Tkset4,
+		Tkset5,
+		Tkset6,
+		Tkset7,
+		Tkset8,
+		Tkset9,
+		Tkset10
     )
     SELECT #beakeys.timecard_header_id,
            Tcg.Work_State,
@@ -619,7 +594,16 @@ BEGIN
            Tcg.calc_rate,
            SUM(COALESCE(tcga.Split_Gross, Tcg.pay_amount, 0)) AS Pay_amount,
            '' AS Union_Id,
-		   tcg.tracking_key_set
+		  tcg.Tkset1,
+		  tcg.Tkset2 ,		
+		  tcg.Tkset3,
+		  tcg.Tkset4,
+		  tcg.Tkset5,
+		  tcg.Tkset6,
+		  tcg.Tkset7,
+		  tcg.Tkset8,
+		  tcg.Tkset9,
+		  tcg.Tkset10
     FROM #beakeys
         INNER JOIN #tmp_gross_lines Tcg
             ON #beakeys.timecard_header_id = Tcg.Timecard_Header_Id
@@ -644,8 +628,16 @@ BEGIN
              CONCAT(COALESCE(Tcg.Pay_Type_Code, Pt.Pay_Type), ' - ', Pt.[Description]),
              COALESCE(tcga.Split_Hours, Tcg.pay_units, 0),
              Tcg.calc_rate,
-			 tcg.tracking_key_set;
-
+			 tcg.Tkset1,
+		     tcg.Tkset2 ,		
+		     tcg.Tkset3,
+		     tcg.Tkset4,
+		     tcg.Tkset5,  
+		     tcg.Tkset6,
+		     tcg.Tkset7,
+		     tcg.Tkset8,
+		     tcg.Tkset9,
+		     tcg.Tkset10
 
     UPDATE bkt
     SET bkt.cost_code_hdr = cdg.Description
@@ -719,7 +711,16 @@ BEGIN
            #beatx.zip,
            Union_Id,
            #beatx.occ_description AS occ_description,
-		   #beatx.tracking_key_set,
+		   #beatx.Tkset1,
+		   #beatx.Tkset2, 
+		   #beatx.Tkset3, 
+		   #beatx.Tkset4,  
+		   #beatx.Tkset5,  
+		   #beatx.Tkset6,  
+		   #beatx.Tkset7,
+		   #beatx.Tkset8,
+		   #beatx.Tkset9,
+		   #beatx.Tkset10,
            #beatx.cost_code AS cost_code,
            cost_code_hdr,
            payment_type,
@@ -763,7 +764,16 @@ BEGIN
              payment_type,
              #beatx.calc_rate,
              #beatx.ded_type,
-			 #beatx.tracking_key_set;
+			#beatx.Tkset1,
+		   #beatx.Tkset2, 
+		   #beatx.Tkset3, 
+		   #beatx.Tkset4,  
+		   #beatx.Tkset5,  
+		   #beatx.Tkset6,  
+		   #beatx.Tkset7,
+		   #beatx.Tkset8,
+		   #beatx.Tkset9,
+		   #beatx.Tkset10;
 
     SELECT DENSE_RANK() OVER (ORDER BY Eor_Last_Name, Eor_First_Name, SSN) AS rownum,
            Proj_Name,
@@ -778,7 +788,16 @@ BEGIN
            zip,
            Union_Id,
            occ_description,
-		   tracking_key_set,
+		   Tkset1,
+		   Tkset2 ,		
+		   Tkset3,
+		   Tkset4,
+		   Tkset5,
+		   Tkset6,
+		   Tkset7,
+		   Tkset8,
+		   Tkset9,
+		   Tkset10,
            cost_code,
            payment_type,
            SUM(ISNULL(pay_units, 0)) AS pay_units,
@@ -800,7 +819,16 @@ BEGIN
              zip,
              Union_Id,
              occ_description,
-			 tracking_key_set,
+			 Tkset1,
+		     Tkset2 ,		
+		     Tkset3,
+		     Tkset4,
+		     Tkset5,
+		     Tkset6,
+		     Tkset7,
+		     Tkset8,
+		     Tkset9,
+		     Tkset10,
              cost_code,
              payment_type,
              calc_rate,
@@ -822,8 +850,16 @@ BEGIN
         zip VARCHAR(10),
         Union_Id VARCHAR(20),
         occ_description VARCHAR(255),
-	
-		tracking_key_set VARCHAR(MAX),
+		Tkset1 VARCHAR(255),
+		Tkset2 VARCHAR(255),		
+		Tkset3 VARCHAR(255),
+		Tkset4 VARCHAR(255),
+		Tkset5 VARCHAR(255),
+		Tkset6 VARCHAR(255),
+		Tkset7 VARCHAR(255),
+		Tkset8 VARCHAR(255),
+		Tkset9 VARCHAR(255),
+		Tkset10 VARCHAR(255),
         cost_code VARCHAR(50),
         cost_code_hdr VARCHAR(250),
         work_start_date VARCHAR(50),
@@ -846,7 +882,16 @@ BEGIN
            zip,
            ISNULL(Union_Id, '') AS Union_Id,
            ISNULL(occ_description, '') AS occ_description,
-		   ISNULL(tracking_key_set,'') AS set_name,
+		   ISNULL(Tkset1,'') AS Tkset1,
+		   ISNULL(Tkset2,'') AS Tkset2,
+		   ISNULL(Tkset3,'') AS Tkset3,
+		   ISNULL(Tkset4,'') AS Tkset4,
+		   ISNULL(Tkset5,'') AS Tkset5,
+		   ISNULL(Tkset6,'') AS Tkset6,
+		   ISNULL(Tkset7,'') AS Tkset7,
+		   ISNULL(Tkset8,'') AS Tkset8,
+		   ISNULL(Tkset9,'') AS Tkset9,
+		   ISNULL(Tkset10,'') AS Tkset10,
            ISNULL(cost_code, '') AS cost_code,
            ISNULL(cost_code_hdr, '') AS cost_code_hdr,
            ISNULL(CONVERT(VARCHAR, work_start_date), '') work_start_date,
@@ -873,22 +918,40 @@ BEGIN
     SELECT 1 AS Record_order,
            CONCAT(
                      'Project Name',
-                     @V_Delimiter,
+                      @V_Delimiter,
                      'Name',
-                     @V_Delimiter,
+                      @V_Delimiter,
                      'SSN',
-                     @V_Delimiter,
-                     'Batch Num',
-                     @V_Delimiter,
+                      @V_Delimiter,
+                      'Batch Num',
+                      @V_Delimiter,
                      'Work Loc',
-                     @V_Delimiter,
+                      @V_Delimiter,
                      'Work ZIP',
-                     @V_Delimiter,
+                      @V_Delimiter,
                      'Union',
-                     @V_Delimiter,
+                      @V_Delimiter,
                      'Occupation',
 					  @V_Delimiter,
-                     'tracking_key_set',
+                     'Tkset1',
+					   @V_Delimiter,
+                     'Tkset2',
+					   @V_Delimiter,
+                     'Tkset3',
+					   @V_Delimiter,
+                     'Tkset4',
+					   @V_Delimiter,
+                     'Tkset5',
+					   @V_Delimiter,
+                     'Tkset6',
+					   @V_Delimiter,
+                     'Tkset7',
+					   @V_Delimiter,
+                     'Tkset8',
+					   @V_Delimiter,
+                     'Tkset9',
+					   @V_Delimiter,
+                     'Tkset10',
                      @V_Delimiter,
                      'Cost Code',
                      @V_Delimiter,
@@ -930,7 +993,25 @@ BEGIN
                      @V_Delimiter,
                      REPLACE(occ_description, ',', ' '),
 					 @V_Delimiter,
-                     REPLACE(tracking_key_set, ',', ' '),
+                     REPLACE(Tkset1, ',', ' '),
+					 @V_Delimiter,
+                     REPLACE(Tkset2, ',', ' '),
+					 @V_Delimiter,
+                     REPLACE(Tkset3, ',', ' '),
+					 @V_Delimiter,
+                     REPLACE(Tkset4, ',', ' '),
+					 @V_Delimiter,
+                     REPLACE(Tkset5, ',', ' '),
+					 @V_Delimiter,
+                     REPLACE(Tkset6, ',', ' '),
+					 @V_Delimiter,
+                     REPLACE(Tkset7, ',', ' '),
+					 @V_Delimiter,
+                     REPLACE(Tkset8, ',', ' '),
+					 @V_Delimiter,
+                     REPLACE(Tkset9, ',', ' '),
+					 @V_Delimiter,
+                     REPLACE(Tkset10, ',', ' '),					
                      @V_Delimiter,
                      REPLACE(cost_code, ',', ' '),
                      @V_Delimiter,
@@ -970,7 +1051,16 @@ BEGIN
 	zip AS 'Work ZIP',
 	Union_Id AS 'Union',	
 	occ_description AS'Occupation',
-	tracking_key_set AS 'Tracking Key Set',
+	Tkset1 AS 'Tkset1',
+	Tkset2 AS 'Tkset2',
+	Tkset3 AS 'Tkset3',
+	Tkset4 AS 'Tkset4',
+	Tkset5 AS 'Tkset5',
+	Tkset6 AS 'Tkset6',
+	Tkset7 AS 'Tkset7',
+	Tkset8 AS 'Tkset8',
+	Tkset9 AS 'Tkset9',
+	Tkset10 AS 'Tkset10',
 	cost_code AS 'Cost Code',
 	cost_code_hdr AS 'Cost Code Description',
 	work_start_date AS 'Work Start Date',
