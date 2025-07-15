@@ -99,7 +99,8 @@ BEGIN
         batch_id BIGINT,
         pay_sheet_id BIGINT,
         timecard_header_id BIGINT,
-        client_prod_job_num_id INT
+        client_prod_job_num_id INT,
+		tracking_key_set_id  SMALLINT
     );
 
     CREATE TABLE #beatx
@@ -110,6 +111,7 @@ BEGIN
         occ_description VARCHAR(255),
         work_start_date DATETIME,
         work_end_date DATETIME,
+		tracking_key_set VARCHAR(MAX),
         cost_code VARCHAR(50),
         cost_code_hdr VARCHAR(250),
         Cost_Group_Id INT,
@@ -159,7 +161,8 @@ BEGIN
         batch_id,
         pay_sheet_id,
         timecard_header_id,
-        client_prod_job_num_id
+        client_prod_job_num_id,
+		tracking_key_set_id
     )
     SELECT DISTINCT
            ISNULL(proj.Cost_Group_Id, cl.Cost_Group_Id) AS cost_group_id,
@@ -169,7 +172,8 @@ BEGIN
            pb.Batch_Id,
            tch.Pay_Sheet_Id,
            tch.Timecard_Header_Id,
-           ISNULL(cpjn.Client_Prod_Job_Num_Id, 0) AS Client_prod_job_num_id
+           ISNULL(cpjn.Client_Prod_Job_Num_Id, 0) AS Client_prod_job_num_id,
+		   isnull(Proj.tracking_key_set_id, Cl.tracking_key_set_id) AS Tracking_key_set_id
     FROM CapsPay.Pa_Batch pb
         INNER JOIN CapsPay.Tc_Timecard_Header tch
             ON pb.Batch_Id = tch.Batch_Id
@@ -201,6 +205,10 @@ BEGIN
         LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cpjn
             ON tch.Client_Prod_Job_Num_Id = cpjn.Client_Prod_Job_Num_Id
                AND cpjn.Is_Deleted = 0
+        LEFT JOIN  Capspay.Su_Tracking_Key_Set tks 
+	        ON COALESCE(Proj.tracking_key_set_id, Cl.tracking_key_set_id) = Tks.tracking_key_set_id 
+            AND tks.Is_Deleted = 0
+
     WHERE (
               @P_Batch_Id_From IS NULL
               OR
@@ -275,6 +283,7 @@ BEGIN
           AND emp.Eor_Id = @P_Eor_Id
           AND pb.Is_Deleted = 0;
 
+
     SELECT gl.*,
            DENSE_RANK() OVER (PARTITION BY Work_Start_Date,
                                            Work_End_Date,
@@ -300,7 +309,31 @@ BEGIN
                tcg.G_Gross AS pay_amount,
                proj_loc.Zip,
                tcg.Pay_Type_Id,
-               ax.Union_Id
+               ax.Union_Id,
+			  CONCAT(
+  CASE WHEN ISNULL(Tks.tk1_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk1_name, ':', COALESCE(NULLIF(tcga.tk1_val, ''), tcg.tk1_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk2_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk2_name, ':', COALESCE(NULLIF(tcga.tk2_val, ''), tcg.tk2_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk3_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk3_name, ':', COALESCE(NULLIF(tcga.tk3_val, ''), tcg.tk3_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk4_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk4_name, ':', COALESCE(NULLIF(tcga.tk4_val, ''), tcg.tk4_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk5_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk5_name, ':', COALESCE(NULLIF(tcga.tk5_val, ''), tcg.tk5_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk6_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk6_name, ':', COALESCE(NULLIF(tcga.tk6_val, ''), tcg.tk6_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk7_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk7_name, ':', COALESCE(NULLIF(tcga.tk7_val, ''), tcg.tk7_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk8_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk8_name, ':', COALESCE(NULLIF(tcga.tk8_val, ''), tcg.tk8_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk9_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk9_name, ':', COALESCE(NULLIF(tcga.tk9_val, ''), tcg.tk9_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk10_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk10_name, ':', COALESCE(NULLIF(tcga.tk10_val, ''), tcg.tk10_val)) END
+) AS tracking_key_set
+
+
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN #beakeys
                 ON #beakeys.timecard_header_id = tch.Timecard_Header_Id
@@ -326,6 +359,12 @@ BEGIN
             INNER JOIN CapsPay.Su_Location loc
                 ON loc.Location_Id = COALESCE(tcg.Location_Id, tch.Location_Id)
                    AND loc.Is_Deleted = 0
+              LEFT JOIN  Capspay.Su_Tracking_Key_Set Tks
+			   ON #beakeys.tracking_key_set_id = Tks.tracking_key_set_id 
+			   AND tks.Is_Deleted = 0
+
+			  LEFT JOIN  CapsPay.tc_timecard_gross_Alloc tcga ON tcga.timecard_gross_id = tcg.timecard_gross_id
+                                                         AND tcga.is_deleted = 0
         WHERE tch.Is_Deleted = 0
         --Hourcard expenses with timecard day is null
         UNION ALL
@@ -345,12 +384,38 @@ BEGIN
                tcg.G_Gross AS pay_amount,
                proj_loc.Zip,
                tcg.Pay_Type_Id,
-               ax.Union_Id
+               ax.Union_Id,
+			    CONCAT(
+  CASE WHEN ISNULL(Tks.tk1_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk1_name, ':', COALESCE(NULLIF(tcga.tk1_val, ''), tcg.tk1_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk2_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk2_name, ':', COALESCE(NULLIF(tcga.tk2_val, ''), tcg.tk2_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk3_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk3_name, ':', COALESCE(NULLIF(tcga.tk3_val, ''), tcg.tk3_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk4_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk4_name, ':', COALESCE(NULLIF(tcga.tk4_val, ''), tcg.tk4_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk5_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk5_name, ':', COALESCE(NULLIF(tcga.tk5_val, ''), tcg.tk5_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk6_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk6_name, ':', COALESCE(NULLIF(tcga.tk6_val, ''), tcg.tk6_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk7_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk7_name, ':', COALESCE(NULLIF(tcga.tk7_val, ''), tcg.tk7_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk8_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk8_name, ':', COALESCE(NULLIF(tcga.tk8_val, ''), tcg.tk8_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk9_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk9_name, ':', COALESCE(NULLIF(tcga.tk9_val, ''), tcg.tk9_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk10_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk10_name, ':', COALESCE(NULLIF(tcga.tk10_val, ''), tcg.tk10_val)) END
+) AS tracking_key_set
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg
                 ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcg.Is_Deleted = 0
-            INNER JOIN CapsPay.Ax_Union_Local ax
+              INNER JOIN CapsPay.pa_batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+			  INNER JOIN capspay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+			  INNER JOIN capspay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.is_deleted=0
+
+               INNER JOIN CapsPay.Ax_Union_Local ax
                 ON ax.Union_Local_Id = ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id)
                    AND ax.Is_Deleted = 0
             INNER JOIN CapsPay.Em_Occupation occ
@@ -365,6 +430,14 @@ BEGIN
             INNER JOIN CapsPay.Su_Location loc
                 ON loc.Location_Id = COALESCE(tcg.Location_Id, tch.Location_Id)
                    AND loc.Is_Deleted = 0
+            LEFT JOIN  Capspay.Su_Tracking_Key_Set tks 
+	            ON COALESCE(Proj.tracking_key_set_id, Cl.tracking_key_set_id) = Tks.tracking_key_set_id
+			      AND tks.Is_Deleted = 0
+
+			LEFT JOIN  CapsPay.tc_timecard_gross_Alloc tcga 
+			    ON tcga.timecard_gross_id = tcg.timecard_gross_id
+                   AND tcga.is_deleted = 0
+
         WHERE tch.Is_Deleted = 0
               AND tcg.Timecard_Day_Id IS NULL
         --Expenses
@@ -385,7 +458,29 @@ BEGIN
                tce.Expense_Amount AS pay_amount,
                proj_loc.Zip,
                tce.Pay_Type_Id,
-               '' AS Union_Id
+               '' AS Union_Id,
+			   CONCAT(
+  CASE WHEN ISNULL(Tks.tk1_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk1_name, ':', COALESCE(NULLIF(tcga.tk1_val, ''), tce.tk1_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk2_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk2_name, ':', COALESCE(NULLIF(tcga.tk2_val, ''), tce.tk2_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk3_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk3_name, ':', COALESCE(NULLIF(tcga.tk3_val, ''), tce.tk3_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk4_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk4_name, ':', COALESCE(NULLIF(tcga.tk4_val, ''), tce.tk4_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk5_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk5_name, ':', COALESCE(NULLIF(tcga.tk5_val, ''), tce.tk5_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk6_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk6_name, ':', COALESCE(NULLIF(tcga.tk6_val, ''), tce.tk6_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk7_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk7_name, ':', COALESCE(NULLIF(tcga.tk7_val, ''), tce.tk7_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk8_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk8_name, ':', COALESCE(NULLIF(tcga.tk8_val, ''), tce.tk8_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk9_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk9_name, ':', COALESCE(NULLIF(tcga.tk9_val, ''), tce.tk9_val)) END, ', ',
+  CASE WHEN ISNULL(Tks.tk10_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk10_name, ':', COALESCE(NULLIF(tcga.tk10_val, ''), tce.tk10_val)) END
+) AS tracking_key_set
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Expense tce
                 ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -407,6 +502,14 @@ BEGIN
                    AND exp_def.Is_Deleted = 0
             INNER JOIN #beakeys
                 ON #beakeys.timecard_header_id = tch.Timecard_Header_Id
+
+	       LEFT JOIN  Capspay.Su_Tracking_Key_Set Tks
+			   ON #beakeys.tracking_key_set_id = Tks.tracking_key_set_id 
+			   AND tks.Is_Deleted = 0
+
+			  LEFT JOIN  CapsPay.Tc_Timecard_Expense_Alloc tcga ON tcga.Timecard_Expense_Id = tce.Timecard_Expense_Id
+                                                         AND tcga.is_deleted = 0
+
         WHERE tch.Is_Deleted = 0
               AND ISNULL(tch.Timecard_Type_Id, 0) != 5
         --Other Pay
@@ -427,7 +530,30 @@ BEGIN
                tco.Other_Pay_Total_Gross AS pay_amount,
                proj_loc.Zip,
                tco.Pay_Type_Id,
-               '' AS Union_Id
+               '' AS Union_Id,
+			   CONCAT(
+  CASE WHEN ISNULL(Tks.tk1_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk1_name, ':',  tco.tk1_val) END, ', ',
+  CASE WHEN ISNULL(Tks.tk2_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk2_name, ':',  tco.tk2_val) END, ', ',
+  CASE WHEN ISNULL(Tks.tk3_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk3_name, ':',  tco.tk3_val) END, ', ',
+  CASE WHEN ISNULL(Tks.tk4_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk4_name, ':',  tco.tk4_val) END, ', ',
+  CASE WHEN ISNULL(Tks.tk5_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk5_name, ':',  tco.tk5_val) END, ', ',
+  CASE WHEN ISNULL(Tks.tk6_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk6_name, ':',  tco.tk6_val) END, ', ',
+  CASE WHEN ISNULL(Tks.tk7_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk7_name, ':',  tco.tk7_val) END, ', ',
+  CASE WHEN ISNULL(Tks.tk8_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk8_name, ':',  tco.tk8_val) END, ', ',
+  CASE WHEN ISNULL(Tks.tk9_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk9_name, ':',  tco.tk9_val) END, ', ',
+  CASE WHEN ISNULL(Tks.tk10_name, '') = '' THEN '' 
+       ELSE CONCAT(Tks.tk10_name, ':', tco.tk10_val) END
+) AS tracking_key_set
+
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Other_Pay tco
                 ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -449,6 +575,12 @@ BEGIN
                    AND other_pay_def.Is_Deleted = 0
             INNER JOIN #beakeys
                 ON #beakeys.timecard_header_id = tch.Timecard_Header_Id
+
+				LEFT JOIN  Capspay.Su_Tracking_Key_Set Tks
+			   ON #beakeys.tracking_key_set_id = Tks.tracking_key_set_id 
+			   AND tks.Is_Deleted = 0
+
+			  
         WHERE tch.Is_Deleted = 0
               AND ISNULL(tch.Timecard_Type_Id, 0) != 5
     ) gl;
@@ -469,7 +601,8 @@ BEGIN
         pay_units,
         calc_rate,
         pay_amount,
-        Union_Id
+        Union_Id,
+		tracking_key_set
     )
     SELECT #beakeys.timecard_header_id,
            Tcg.Work_State,
@@ -485,7 +618,8 @@ BEGIN
            COALESCE(tcga.Split_Hours, Tcg.pay_units, 0) AS pay_units,
            Tcg.calc_rate,
            SUM(COALESCE(tcga.Split_Gross, Tcg.pay_amount, 0)) AS Pay_amount,
-           '' AS Union_Id
+           '' AS Union_Id,
+		   tcg.tracking_key_set
     FROM #beakeys
         INNER JOIN #tmp_gross_lines Tcg
             ON #beakeys.timecard_header_id = Tcg.Timecard_Header_Id
@@ -509,7 +643,8 @@ BEGIN
              COALESCE(tcga.Tk1_Val, Tcg.Tk1_Val, ''),
              CONCAT(COALESCE(Tcg.Pay_Type_Code, Pt.Pay_Type), ' - ', Pt.[Description]),
              COALESCE(tcga.Split_Hours, Tcg.pay_units, 0),
-             Tcg.calc_rate;
+             Tcg.calc_rate,
+			 tcg.tracking_key_set;
 
 
     UPDATE bkt
@@ -584,6 +719,7 @@ BEGIN
            #beatx.zip,
            Union_Id,
            #beatx.occ_description AS occ_description,
+		   #beatx.tracking_key_set,
            #beatx.cost_code AS cost_code,
            cost_code_hdr,
            payment_type,
@@ -620,12 +756,14 @@ BEGIN
              #beatx.work_state,
              #beatx.zip,
              Union_Id,
+			
              #beatx.occ_description,
              #beatx.cost_code,
              cost_code_hdr,
              payment_type,
              #beatx.calc_rate,
-             #beatx.ded_type;
+             #beatx.ded_type,
+			 #beatx.tracking_key_set;
 
     SELECT DENSE_RANK() OVER (ORDER BY Eor_Last_Name, Eor_First_Name, SSN) AS rownum,
            Proj_Name,
@@ -640,6 +778,7 @@ BEGIN
            zip,
            Union_Id,
            occ_description,
+		   tracking_key_set,
            cost_code,
            payment_type,
            SUM(ISNULL(pay_units, 0)) AS pay_units,
@@ -661,6 +800,7 @@ BEGIN
              zip,
              Union_Id,
              occ_description,
+			 tracking_key_set,
              cost_code,
              payment_type,
              calc_rate,
@@ -682,6 +822,8 @@ BEGIN
         zip VARCHAR(10),
         Union_Id VARCHAR(20),
         occ_description VARCHAR(255),
+	
+		tracking_key_set VARCHAR(MAX),
         cost_code VARCHAR(50),
         cost_code_hdr VARCHAR(250),
         work_start_date VARCHAR(50),
@@ -704,6 +846,7 @@ BEGIN
            zip,
            ISNULL(Union_Id, '') AS Union_Id,
            ISNULL(occ_description, '') AS occ_description,
+		   ISNULL(tracking_key_set,'') AS set_name,
            ISNULL(cost_code, '') AS cost_code,
            ISNULL(cost_code_hdr, '') AS cost_code_hdr,
            ISNULL(CONVERT(VARCHAR, work_start_date), '') work_start_date,
@@ -744,6 +887,8 @@ BEGIN
                      'Union',
                      @V_Delimiter,
                      'Occupation',
+					  @V_Delimiter,
+                     'tracking_key_set',
                      @V_Delimiter,
                      'Cost Code',
                      @V_Delimiter,
@@ -784,6 +929,8 @@ BEGIN
                      REPLACE(Union_Id, ',', ' '),
                      @V_Delimiter,
                      REPLACE(occ_description, ',', ' '),
+					 @V_Delimiter,
+                     REPLACE(tracking_key_set, ',', ' '),
                      @V_Delimiter,
                      REPLACE(cost_code, ',', ' '),
                      @V_Delimiter,
@@ -823,6 +970,7 @@ BEGIN
 	zip AS 'Work ZIP',
 	Union_Id AS 'Union',	
 	occ_description AS'Occupation',
+	tracking_key_set AS 'Tracking Key Set',
 	cost_code AS 'Cost Code',
 	cost_code_hdr AS 'Cost Code Description',
 	work_start_date AS 'Work Start Date',
@@ -849,7 +997,7 @@ BEGIN
     DROP TABLE IF EXISTS #tmpsubtotal;
     DROP TABLE IF EXISTS #tmp_pre_results;
     DROP TABLE IF EXISTS #tmp_result;
-
+   
 
 END;
 GO
