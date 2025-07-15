@@ -138,7 +138,7 @@ WHERE
                             CapsPay.Aa_Eor            eor
                                 ON eor.Eor_Id = cl.Eor_Id
                                    AND eor.Is_Deleted = 0
-                        LEFT JOIN
+                         JOIN
                             CapsPay.File_Input        fip
                                 ON fip.Batch_Id = pb.Batch_Id
                                    AND fip.Is_Deleted = 0
@@ -196,7 +196,7 @@ WHERE
                             CapsPay.Aa_Eor             eor
                                 ON eor.Eor_Id = cl.Eor_Id
                                    AND eor.Is_Deleted = 0
-                        LEFT JOIN
+                         JOIN
                             CapsPay.File_Input         fip
                                 ON fip.Batch_Id = pb.Batch_Id
                                    AND fip.Is_Deleted = 0
@@ -264,7 +264,7 @@ WHERE
                             CapsPay.Aa_Eor             eor
                                 ON eor.Eor_Id = cl.Eor_Id
                                    AND eor.Is_Deleted = 0
-                        LEFT JOIN
+                        JOIN
                             CapsPay.File_Input         fip
                                 ON fip.Batch_Id = pb.Batch_Id
                                    AND fip.Is_Deleted = 0
