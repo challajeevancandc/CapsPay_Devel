@@ -50,7 +50,8 @@ AS
            wagebaseperclient   BIT,
            reportGroupId       INT,
 		   isPaySheetPerTimecard BIT,
-		   projectType         VARCHAR(30) 
+		   projectType         VARCHAR(30),
+		   batchCheckPrintDate DATE	
         )
 
       INSERT INTO #tmp_pre_result
@@ -76,7 +77,8 @@ AS
 
                  pb.Report_Group_Id AS reportGroupId,				 
 				 ISNULL(pb.is_pay_sheet_per_timecard,0) AS isPaySheetPerTimecard,
-				 hgcon.Contract_Type AS projectType
+				 hgcon.Contract_Type AS projectType,
+				 FORMAT(Pb.Check_Print_Date, 'MM/dd/yyyy') AS  batchCheckPrintDate
       FROM       Capspay.Pa_Batch pb
       INNER JOIN Capspay.Ax_Office ofc ON Ofc.office_id = Pb.office_id
                                           AND Ofc.is_deleted = 0
@@ -152,7 +154,7 @@ AS
              0 AS Wagebaseperclient,
              COUNT(*) AS offsetRecordCount,
              0 AS reportGroupId,
-
+			 '' batchCheckPrintDate,
 			 0 AS isPaySheetPerTimecard,
              '02-Totals' AS Detail_type
       FROM   #tmp_pre_result
