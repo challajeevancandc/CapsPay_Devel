@@ -872,41 +872,34 @@ AS
       GROUP      BY
         Pr_Pay_Type_Fee_Class.pay_type_id
 
-      EXECUTE [CapsPay].rp_stt_earnings_v2
-        @P_Eor,
-        @P_Invoice_Group_From,
-        @P_Invoice_Group_To,
-        NULL,--@P_Invoice_Id_From 
-        NULL,--@P_Invoice_Id_To
-        @P_Invoice_Num_From,
-        @P_Invoice_Num_To,
-        @P_Batch_Id_From,
-        @P_Batch_Id_To,
-        @P_Office,
-        @P_Office,
-        NULL,-- @P_Process_Center_Name_From
-        NULL,-- @P_Process_Center_Name_To
-        @P_Client_Id,
-        @P_Project_Id,
-        @P_Union_From,
-        @P_Union_From,
-        NULL,-- @P_Union_Id_From 
-        NULL,-- @P_Union_Id_To
-        @P_Contract_From,
-        @P_Contract_From,
-        NULL,-- @P_Contract_Name_From
-        NULL,-- @P_Contract_Name_To
-        @P_Invoice_Date_From,
-        @P_Invoice_Date_To,
-        @P_Check_Date_From,
-        @P_Check_Date_To,
-        @P_Work_Date_From,
-        @P_Work_Date_To,
-        @P_Work_State_From,
-        @P_Work_State_From,
-		0
+      EXECUTE [CapsPay].[rp_stt_earnings_v2_newv]
+		@P_Eor,
+		@P_Invoice_Group_From,
+		@P_Invoice_Group_To,
+		NULL,--@P_Invoice_Id_From 
+		NULL,--@P_Invoice_Id_To
+		@P_Invoice_Num_From,
+		@P_Invoice_Num_To,
+		@P_Batch_Id_From,
+		@P_Batch_Id_To,
+		@P_Office,
+		@P_Office,
+		@P_Client_Id,
+		@P_Project_Id,
+		@P_Union_From,
+		@P_Union_From,
+		@P_Contract_From,
+		@P_Contract_From,
+		@P_Invoice_Date_From,
+		@P_Invoice_Date_To,
+		@P_Check_Date_From,
+		@P_Check_Date_To,
+		@P_Work_Date_From,
+		@P_Work_Date_To,
+		@P_Work_State_From,
+		@P_Work_State_From
 
-      EXECUTE [CapsPay].rp_stt_deductions_v2
+      EXECUTE [CapsPay].rp_stt_deductions_v2_newv
         @P_Eor,
         @P_Invoice_Group_From,
         @P_Invoice_Group_To,
@@ -918,18 +911,12 @@ AS
         @P_Batch_Id_To,
         @P_Office,
         @P_Office,
-        NULL,-- P_Process_Center_Name_From
-        NULL,-- @P_Process_Center_Name_To
         @P_Client_Id,
         @P_Project_Id,
         @P_Union_From,
         @P_Union_From,
-        NULL,-- @P_Union_Id_From
-        NULL,--@P_Union_Id_To
         @P_Contract_From,
         @P_Contract_From,
-        NULL,--@P_Contract_Name_From
-        NULL,--@P_Contract_Name_To
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
         @P_Check_Date_From,
