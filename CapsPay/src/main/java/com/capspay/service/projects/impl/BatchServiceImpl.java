@@ -355,6 +355,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (batchDto.getArrivalMethodId() == null || batchDto.getArrivalMethodId() == 0) {
 					batchDto.setArrivalMethodId(null);
 				}
+				if (batchDto.getCheckPrintDate() != null && batchDto.getCheckPrintDate().isEmpty()) {
+					batchDto.setCheckPrintDate(null);
+				}
+
 				Integer isExternalUser = userService.isExternalUser(batchDto.getUpdateUser(),batchDto.getClientId(), batchDto.getProjectId());
 				if (isExternalUser == 1 && !"CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
 					if (batchDto.getPayrollSourceId() == null)	{
@@ -377,7 +381,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					}
 				}
 
-				BeanUtils.copyProperties(batchDto, batch);
+				BeanUtils.copyProperties(batchDto, batch, "directDepositDate");
 				
 				if (batch.getBatchId() == null || batch.getBatchId() <= 0) {
 					// create new batch 
