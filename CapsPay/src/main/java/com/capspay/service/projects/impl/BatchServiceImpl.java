@@ -358,6 +358,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (batchDto.getCheckPrintDate() != null && batchDto.getCheckPrintDate().isEmpty()) {
 					batchDto.setCheckPrintDate(null);
 				}
+				if(!batch.getDirectDepositDate().isEmpty()) {
+					batchDto.setDirectDepositDate(batch.getDirectDepositDate());
+				}
 
 				Integer isExternalUser = userService.isExternalUser(batchDto.getUpdateUser(),batchDto.getClientId(), batchDto.getProjectId());
 				if (isExternalUser == 1 && !"CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
@@ -381,7 +384,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					}
 				}
 
-				BeanUtils.copyProperties(batchDto, batch, "directDepositDate");
+				BeanUtils.copyProperties(batchDto, batch);
 				
 				if (batch.getBatchId() == null || batch.getBatchId() <= 0) {
 					// create new batch 
