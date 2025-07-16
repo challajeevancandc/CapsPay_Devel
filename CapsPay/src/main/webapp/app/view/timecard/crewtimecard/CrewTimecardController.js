@@ -5293,7 +5293,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					crewTimecardData.timecardPayrollSource = "CAPS"
 				} else {
 					crewTimecardData.isDeductionCalculated = 0;
-					crewTimecardData.timecardPayrollSource = "EXT";
+					crewTimecardData.timecardPayrollSource = "CAPS External";
 				}
 			} else {
 				crewTimecardData.timecardPayrollSource = me.lookupReference('timecardPayrollSource').getValue();
