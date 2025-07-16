@@ -338,7 +338,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			if (oneDaySagHeaderDto.getEmployeeId() == null || oneDaySagHeaderDto.getEmployeeId() < 1) {
 				// create new Client Employee 
 				BeanUtils.copyProperties(oneDaySagHeaderDto, clientEmployee);
-				clientEmployee.setSsn(oneDaySagHeaderDto.getSsn());
+				clientEmployee.setSscn(oneDaySagHeaderDto.getSsn());
 				clientEmployee.setClientEmployeeId(null);
 				clientEmployee.setDeleted(0);
 				clientEmployee.setUpdateCount(0);
