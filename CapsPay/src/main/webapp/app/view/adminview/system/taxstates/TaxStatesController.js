@@ -88,16 +88,16 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStatesController', {
 		var me = this;
 		me.reloadGrid(me.lookupReference('taxStatesGrid'), me.lookupReference('taxStatesForm'));
 	},
-	onNonDiscretionaryClick :function(){
+	onNonDiscretionaryClick: function () {
 		var me = this;
 		var formFieldValues = me.currentForm.getValues();
-			if (formFieldValues.isNondiscretionary == 0) {
-					me.lookupReference('isAffectsMpRule').setValue(0);
-					// me.lookupReference('isAffectsOtRule').setValue(0);
-			}else if(formFieldValues.isNondiscretionary == 1){
-					  me.lookupReference('isAffectsMpRule').setValue(1);
-					  // me.lookupReference('isAffectsOtRule').setValue(1);
-			}
+		if (formFieldValues.isNondiscretionary == 0) {
+			me.lookupReference('isAffectsMpRule').setValue(0);
+			me.lookupReference('isAffectsOtRule').setValue(0);
+		} else if (formFieldValues.isNondiscretionary == 1) {
+			me.lookupReference('isAffectsMpRule').setValue(1);
+			me.lookupReference('isAffectsOtRule').setValue(1);
+		}
 	},
 	onAffectsOtRuleClick : function(){
 		var me = this;
