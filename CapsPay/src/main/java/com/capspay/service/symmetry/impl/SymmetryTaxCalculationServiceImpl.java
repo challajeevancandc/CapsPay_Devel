@@ -822,12 +822,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (ytdFliGrossDto != null) {
 			ytdFliGross = ytdFliGrossDto.getTaxes();
 		}
-
-		ste.setFLI(stateCode + DEFAULT_TAX_CODE,
-				new Money(ytdFliGross),
-				null,
-				null,
-				gtnData.getIsExemptSdi() == 1);
+		if (!(stateCode.equals("23") || stateCode.equals("10"))) {
+			ste.setFLI(stateCode + DEFAULT_TAX_CODE,
+					new Money(ytdFliGross),
+					null,
+					null,
+					gtnData.getIsExemptSdi() == 1);
+		}
 
 		// SDI
 
