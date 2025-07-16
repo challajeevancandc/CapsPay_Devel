@@ -198,7 +198,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 								                  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation,
 								                  tcg.Pay_Type,
 								                  tcg.Pay_Type_Code,
-								                  'Gross' AS showdescription
+								                  'Gross' AS showdescription,
+												           inv.Invoice_Group_Id
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN Capspay.Tc_Timecard_Day tcd ( NOLOCK ) ON tcd.timecard_header_id = tch.timecard_header_id
                                                                             AND tcd.is_deleted = 0
@@ -233,7 +234,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 								                  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation,
 								                  tcg.Pay_Type,
 								                  tcg.Pay_Type_Code,
-								                  'Gross' AS showdescription
+								                  'Gross' AS showdescription,
+												           inv.Invoice_Group_Id
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                               AND tcg.is_deleted = 0
@@ -268,7 +270,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 								                  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation,
 								                  NULL AS Pay_Type,
 								                  NULL AS Pay_Type_Code,
-								                 'Expense' AS showdescription
+								                 'Expense' AS showdescription,
+												          inv.Invoice_Group_Id
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN CapsPay.vw_tc_expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
                                                                        AND tce.is_deleted = 0
@@ -301,7 +304,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 								                   ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation,
 								                   NULL AS Pay_Type,
 								                   NULL AS Pay_Type_Code,
-								                  'OtherPay' AS showdescription
+								                  'OtherPay' AS showdescription,
+												           inv.Invoice_Group_Id
                         FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                         INNER JOIN CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
                                                                           AND tco.is_deleted = 0
