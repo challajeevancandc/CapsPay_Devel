@@ -39,6 +39,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -200,6 +201,11 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.setContractType((String) details.get("contractType"));
                     }
                     hourTimecardDto.setUpdateUser((Integer) details.get("updateUser"));
+                    hourTimecardDto.setPayPeriodSOW( (String) details.get("payPeriodSOW"));
+                    if (details.get("hasPayPeriod") != null) {
+                        Boolean hasPayPeriod = Boolean.parseBoolean(details.get("hasPayPeriod").toString());
+                        hourTimecardDto.setHasPayPeriod(hasPayPeriod ? 1 : 0);
+                    }
                 } else {
                     hourTimecardDto.getMessageList().add(new MessageDto(1, "Project & Client details not found for batch ID: " + hourTimecardDto.getBatchId()));
                 }
@@ -563,6 +569,16 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 }
             }
 
+            if(CommonUtil.nullCheck(hourTimecardDto.getHasPayPeriod()) == 1 && "Semi-Monthly".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardDto.getPayPeriodSOW()))) {
+                Map<String, Object> defaultValue = validateTimecardDates(hourTimecardDto.getHourTimecardGrossList());
+                if (defaultValue != null && !defaultValue.isEmpty()) {
+                    if (defaultValue.get("isValid") != null && !(Boolean) defaultValue.get("isValid")) {
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, defaultValue.get("error").toString()));
+                        hourTimecardDto.setCalcError(1);
+                    }
+                }
+            }
+
             if (hourTimecardDto.getMessageList() != null && !hourTimecardDto.getMessageList().isEmpty()
                     && hourTimecardDto.getMessageList().stream().anyMatch(message -> message.getIsError() == 1)) {
                 hourTimecardDto.setCalcError(1);
@@ -737,5 +753,65 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             homeState.setErrorMessage(e.getMessage());
         }
         return homeState;
+    }
+
+    @Override
+    public Map<String, Object> validateTimecardDates(List<HourTimecardGrossDto> hourTimecardGrossList) throws Exception{
+        Map<String, Object> result = new HashMap<>();
+        try{
+            if (hourTimecardGrossList != null && !hourTimecardGrossList.isEmpty()) {
+
+                HourTimecardGrossDto firstDto = hourTimecardGrossList.stream()
+                        .filter(dto -> dto.getWorkStartDate() != null && !dto.getWorkStartDate().isEmpty())
+                        .findFirst()
+                        .orElse(null);
+
+                if (firstDto != null) {
+                    String firstPeriod = getPayPeriod(firstDto.getWorkStartDate());
+                    Date firstDate = new SimpleDateFormat("yyyy-MM-dd").parse(firstDto.getWorkStartDate());
+                    int firstMonth = firstDate.getMonth();
+                    int firstYear = firstDate.getYear();
+
+                    for (HourTimecardGrossDto dto : hourTimecardGrossList) {
+                        Date startDate = new SimpleDateFormat("yyyy-MM-dd").parse(dto.getWorkStartDate());
+                        Date endDate = new SimpleDateFormat("yyyy-MM-dd").parse(dto.getWorkEndDate());
+
+                        String startPeriod = getPayPeriod(dto.getWorkStartDate());
+                        String endPeriod = getPayPeriod(dto.getWorkEndDate());
+
+                        if (startDate.getMonth() != endDate.getMonth() ||
+                                startDate.getYear() != endDate.getYear() ||
+                                startPeriod == null || !startPeriod.equals(firstPeriod) ||
+                                endPeriod == null || !endPeriod.equals(firstPeriod) ||
+                                startDate.getMonth() != firstMonth ||
+                                startDate.getYear() != firstYear) {
+
+                            result.put("isValid", false);
+                            result.put("error", "Work dates must be within the same semi-monthly pay period (1–15 or 16–EOM).");
+                            return result;
+                        }
+                    }
+                }
+            }
+        }catch (Exception e) {
+            commonDao.saveAPILog("validateTimecardDates", "Exception", "Exception in Class : "+ ExceptionUtils.getStackTrace(e), "");
+        }
+        result.put("isValid", true);
+        return result;
+    }
+
+    private String getPayPeriod(String dateStr) throws Exception {
+        try{
+            if (dateStr != null && !dateStr.isEmpty()) {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                Date date = sdf.parse(dateStr);
+                int day = date.getDate();
+                return day <= 15 ? "1-15" : "16-EOM";
+            }
+
+        } catch (Exception e) {
+            commonDao.saveAPILog("getPayPeriod", "Exception", "Exception in Class : "+ ExceptionUtils.getStackTrace(e), "");
+        }
+        return EMPTY_STRING;
     }
 }
