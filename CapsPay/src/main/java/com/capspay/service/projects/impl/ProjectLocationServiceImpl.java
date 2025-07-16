@@ -410,8 +410,8 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getCity())) && CommonUtil.nullCheck(projectLocation.getCity()).length() > 20) {
 			message = message + (message.length() > 0 ? " | " : "") + "City can not exceed 20 characters";
 		}
-		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getAddress1())) && CommonUtil.nullCheck(projectLocation.getAddress1()).length() > 40) {
-			message = message + (message.length() > 0 ? " | " : "") + "Address1 cannot exceed 40 characters";
+		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getAddress1())) && CommonUtil.nullCheck(projectLocation.getAddress1()).length() > 50) {
+			message = message + (message.length() > 0 ? " | " : "") + "Address1 cannot exceed 50 characters";
 		}
 		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip())) && CommonUtil.nullCheck(projectLocation.getZip()).length() > 10) {
 			message = message + (message.length() > 0 ? " | " : "") + "Zip cannot exceed 10 characters";
