@@ -357,6 +357,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						if (projectEmployee.getContractUnionScheduleId() == null || projectEmployee.getContractUnionScheduleId() == 0) {
 							projectEmployee.setContractUnionScheduleId(null);
 						}
+						projectEmployee.setNotes(null);
 						clientEmployee.setSource(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
 						projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 						hourTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
