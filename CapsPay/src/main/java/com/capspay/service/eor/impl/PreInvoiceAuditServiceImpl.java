@@ -10,7 +10,6 @@ import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.io.File;
 import java.math.BigDecimal;
-import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -21,8 +20,6 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-
-import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.dao.projects.BatchDao;
