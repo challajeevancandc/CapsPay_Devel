@@ -358,7 +358,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (batchDto.getCheckPrintDate() != null && batchDto.getCheckPrintDate().isEmpty()) {
 					batchDto.setCheckPrintDate(null);
 				}
-				if(!batch.getDirectDepositDate().isEmpty()) {
+				if(batch.getDirectDepositDate() != null && !batch.getDirectDepositDate().isEmpty()) {
 					batchDto.setDirectDepositDate(batch.getDirectDepositDate());
 				}
 
