@@ -683,7 +683,8 @@ From batchdefaults
 					   Is_Auto,
 					   Rounded_Gross,
 					   Source,
-					   Is_Batch_Default)
+					   Is_Batch_Default,
+					   Payroll_Source)
           SELECT          DISTINCT
                           Tch.location_id,
                           Proj_loc_new.project_location_id,
@@ -803,9 +804,14 @@ From batchdefaults
                               Tch.Is_Batch_Default
                             ELSE
                               0
-                          END AS Is_Batch_Default
+                          END AS Is_Batch_Default,
+						   CASE WHEN usr.client_id IS NULL 
+                           THEN 'CAPS' 
+                           ELSE 'EXT'
+                           END AS payroll_source
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id
+		      INNER JOIN       CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.is_deleted=0	    
           INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
           INNER JOIN      Capspay.Em_Occupation occ_new ON Occ_new.project_employee_id = Zz.project_employee_id_new
                                                            AND Occ_new.is_deleted = 0
@@ -826,6 +832,7 @@ From batchdefaults
                                                                       AND Proj_loc.zip = Proj_loc_new.zip
                                                                       AND Proj_loc_new.is_deleted = 0
           LEFT OUTER JOIN Capspay.Em_Employee cl_emp ON Cl_emp.employee_id = Zz.employee_id_new
+          LEFT JOIN       CapsPay.Sys_Security_User usr ON usr.Security_User_Id=@P_User_Id AND usr.Is_Deleted=0
           WHERE           Tch.is_deleted = 0
                           AND @V_Is_Allow_Employee_Punches = 0
                           AND Tch_new.timecard_header_id IS NULL;
