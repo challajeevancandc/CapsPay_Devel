@@ -681,7 +681,10 @@ enum JEDD {
 	ste_JEDD_Marengo_Bennington_Township = 157,
 	ste_JEDD_Orange_Township = 158,
 	ste_JEDD_Zanesville_Perry_Township = 159,
-	ste_JEDD_Aurora_Bainbridge_Township = 160
+	ste_JEDD_Aurora_Bainbridge_Township = 160,
+	ste_JEDD_Granville_Township = 161,
+	ste_JEDD_Milford_VIII_JEDD = 162,
+	ste_JEDD_Union_Twp_Village_of_Batavia_JEDD_9_Tax = 163
 };
 
 enum DAF {
