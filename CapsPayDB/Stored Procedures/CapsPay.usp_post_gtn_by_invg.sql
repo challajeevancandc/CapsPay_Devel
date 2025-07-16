@@ -33,8 +33,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       DECLARE @V_Batch_Type VARCHAR(20)= 'CREW';
       DECLARE @V_Corp_Has_401k INT = 0;
       DECLARE @V_Reissue_Batch BIT = 0;
-	    DECLARE @V_Geocode_missing BIT = 0;
-	    DECLARE @V_Payment_Unmapped BIT = 0;
+	  DECLARE @V_Geocode_missing BIT = 0;
 
       SELECT TOP 1 @V_Reissue_Batch = 1
       FROM   CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
@@ -194,11 +193,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                                   tcg.is_taxable,
                                   tcg.is_compable,
                                   tcg.is_feesable,
-								                  tcg.is_worked_hours AS is_worked_hours,
-								                  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation,
-								                  tcg.Pay_Type,
-								                  tcg.Pay_Type_Code,
-								                  'Gross' AS showdescription
+								  tcg.is_worked_hours AS is_worked_hours,
+								  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN Capspay.Tc_Timecard_Day tcd ( NOLOCK ) ON tcd.timecard_header_id = tch.timecard_header_id
                                                                             AND tcd.is_deleted = 0
@@ -229,11 +225,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                                   tcg.is_taxable,
                                   tcg.is_compable,
                                   tcg.is_feesable,
-							                    tcg.is_worked_hours AS is_worked_hours,
-								                  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation,
-								                  tcg.Pay_Type,
-								                  tcg.Pay_Type_Code,
-								                  'Gross' AS showdescription
+							      tcg.is_worked_hours AS is_worked_hours,
+								  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                               AND tcg.is_deleted = 0
@@ -264,11 +257,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                                   tce.is_taxable,
                                   tce.is_compable AS is_compable,
                                   tce.is_feesable AS is_feesable,
-								                  tce.is_worked_hours AS is_worked_hours,
-								                  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation,
-								                  NULL AS Pay_Type,
-								                  NULL AS Pay_Type_Code,
-								                 'Expense' AS showdescription
+								  tce.is_worked_hours AS is_worked_hours,
+								  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN CapsPay.vw_tc_expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
                                                                        AND tce.is_deleted = 0
@@ -297,11 +287,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                                    is_taxable AS is_taxable,
                                    is_compable AS is_compable,
                                    is_feesable AS is_feesable,
-								                   tco.is_worked_hours AS is_worked_hours,
-								                   ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation,
-								                   NULL AS Pay_Type,
-								                   NULL AS Pay_Type_Code,
-								                  'OtherPay' AS showdescription
+								   tco.is_worked_hours AS is_worked_hours,
+								   ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                         FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                         INNER JOIN CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
                                                                           AND tco.is_deleted = 0
@@ -551,37 +538,6 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
                 SELECT @V_Show_Id_Xxxxx = @@ROWCOUNT;
 
-
-----Logic to handle Missing Payment types on the Timecard Gross records
-
-				  INSERT INTO Capspay.Pr_Invoice_Messages
-                            (invoice_id,
-                             invoice_sheet_id,
-                             message_type,-- AS Process_Type,
-                             [message],-- AS compute_msg,
-                             is_deleted,-- AS Deleted,
-                             created_on,
-                             created_by,
-                             invoice_group_id,
-                             severity)
-                SELECT       NULL AS Invoice_id,
-                             NULL AS Invoice_sheet_id,
-                            'GTN' AS Message_type,
-						    CONCAT('Timecard header # ', CONVERT(VARCHAR, tcg.timecard_header_id), ' has a row of pay with an unmapped pay-type on ', tcg.work_start_date),
-                            0 AS Deleted,
-                            GETDATE() AS Created_on,
-                            @P_User_Id AS Created_by,
-                            @P_Invoice_Group_Id,
-                           'E' AS Severity
-              from #tmp_gross_lines tcg
-              WHERE tcg.invoice_group_id = @P_Invoice_Group_Id
-              AND (isnull(tcg.pay_type,'') = '' or isnull(tcg.pay_type_code,'') = '')
-			        AND tcg.showdescription='Gross'
-
-
-
-                SELECT @V_Payment_Unmapped = @@ROWCOUNT;
-
                 --
                 -- Check Handling Fees applied to each Employee (unless no feesable gross, zero rate, or adjustment) 
                 --
@@ -664,10 +620,6 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                   AND SUM(COALESCE(Bill.amount, 0.00)) = 0;
 
                 SELECT @V_Missing_Handling_Fee_Tc_Count = @@ROWCOUNT;
-
-
-
-
 
                 -- Check for Non Corp / Non Medi Exempt Employees that don't have any Medicare
                 INSERT INTO Capspay.Pr_Invoice_Messages
@@ -1188,10 +1140,8 @@ INSERT INTO Capspay.Pr_Invoice_Messages
                     + isnull(@V_Missing_Canada_Deductions, 0)
                     + isnull(@V_Show_Id_Xxxxx, 0)
                     + isnull(@V_Corp_Has_401k, 0)
-					          + ISNULL(@V_Incorrect_Employee_Id_Count,0)
-					          + ISNULL(@V_Geocode_missing,0)
-					          + ISNULL(@V_Payment_Unmapped,0)
-					         ) > 0				
+					+ ISNULL(@V_Incorrect_Employee_Id_Count,0)
+					+ ISNULL(@V_Geocode_missing,0)) > 0
                   BEGIN
                       SET @P_Return_Code = -1;
                       SET @P_Error_Message = 'Post GTN Validation Error.';
