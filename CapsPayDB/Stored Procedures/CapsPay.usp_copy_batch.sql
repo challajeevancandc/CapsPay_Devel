@@ -807,7 +807,7 @@ From batchdefaults
                           END AS Is_Batch_Default,
 						   CASE WHEN usr.client_id IS NULL 
                            THEN 'CAPS' 
-                           ELSE 'EXT'
+                           ELSE 'CAPS External'
                            END AS payroll_source
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id
