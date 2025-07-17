@@ -1328,7 +1328,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.batchStatus = me.lookupReference('batchStatus').getValue();
 		formValues.batchDescription = batchesForm1.batchDescription;
 		formValues.workStartDate = batchesForm1.workStartDate;
-		formValues.dueDate = batchesForm1.dueDate;
+		formValues.dueDate = me.lookupReference('txtDueDate').getValue();
 		formValues.payDate = me.lookupReference('payDate').getValue();
 		formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
 		formValues.submittedDate = me.lookupReference('txtSubmittedDate').getValue();
