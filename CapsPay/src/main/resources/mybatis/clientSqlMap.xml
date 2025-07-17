@@ -99,7 +99,8 @@
 		            ISNULL(t1.Is_Ot_Across_Projects, 0) as isOtAcrossProjects,
 		            t1.Is_Enabled_For_Automation as isEnabledForAutomation,
 				    t1.Is_Use_Nondiscretionary_Paycodes as isUseNondiscretionaryPaycodes,
-				    ISNULL(t1.Is_Pay_Sheet_Per_Timecard, 0) as isPaySheetPerTimecard
+				    ISNULL(t1.Is_Pay_Sheet_Per_Timecard, 0) as isPaySheetPerTimecard,
+				  	ISNULL((ccc.contCount), 0) AS contractCount
           FROM      capspay.cl_client t1 WITH ( NOLOCK )
           			LEFT JOIN capspay.cl_project_special_rule psr WITH ( NOLOCK ) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
           			LEFT JOIN capspay.cl_client_type clt WITH ( NOLOCK ) ON t1.client_type_id = clt.client_type_id AND clt.is_deleted = 0
@@ -115,7 +116,7 @@
 					LEFT JOIN CapsPay.Cl_Client pcl  WITH (NOLOCK) ON pcl.Client_Id = t1.Client_Parent_Id AND pcl.Is_Deleted = 0
                     LEFT JOIN ( SELECT  cl.client_id,
                                         COUNT(1) AS projectCount
-                                FROM    capspay.cl_project cp WITH (NOLOCK) 
+                                FROM    capspay.cl_project cp WITH (NOLOCK)
                                         INNER JOIN capspay.cl_client cl  WITH (NOLOCK) ON cl.client_id = cp.client_id
                                 WHERE   cp.is_deleted = 0
                                         AND cl.is_deleted = 0
@@ -128,12 +129,22 @@
                                 WHERE   ig.is_deleted = 0
                                 GROUP BY ig.client_id
                               ) t4 ON t4.client_id = t1.client_id
+					LEFT JOIN(
+								SELECT cc.Client_Id,
+									COUNT(1) AS contCount
+								FROM CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
+								INNER JOIN capspay.cl_client cl  WITH (NOLOCK) ON cl.client_id = cc.client_id
+								WHERE cc.Is_Deleted = 0
+								AND cl.is_deleted = 0
+								AND cl.eor_id = #{eorId}
+								GROUP BY cc.Client_Id
+							) ccc ON ccc.Client_Id = t1.Client_Id
           WHERE     t1.is_deleted = 0
                     AND t1.eor_id = #{eorId}
                     AND (#{clientId} IS NULL OR t1.Client_Id = #{clientId})
 			        ${filterParams}
 		  ORDER BY ${sortParams}
-		  OFFSET #{startIndex} ROWS      
+		  OFFSET #{startIndex} ROWS
  	      FETCH NEXT 100 ROWS ONLY;
     </select>
     

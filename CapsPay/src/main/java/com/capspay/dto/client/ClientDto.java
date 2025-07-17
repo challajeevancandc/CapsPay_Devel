@@ -113,6 +113,7 @@ public class ClientDto implements Serializable {
 	private boolean isUpdateFMSOrg;
 
 	private Integer isPaySheetPerTimecard;
+	private Integer contractCount;
 
 	public Integer getClientId() {
 		return clientId;
@@ -924,4 +925,11 @@ public class ClientDto implements Serializable {
 		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
 	}
 
+	public Integer getContractCount() {
+		return contractCount;
+	}
+
+	public void setContractCount(Integer contractCount) {
+		this.contractCount = contractCount;
+	}
 }
