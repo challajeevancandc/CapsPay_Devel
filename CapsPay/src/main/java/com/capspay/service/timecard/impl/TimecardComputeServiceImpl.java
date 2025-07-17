@@ -2990,7 +2990,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 
 		// calculate RV
-		BigDecimal invadedHours = rvRule.getDailyBand1().subtract(restTime);
+		BigDecimal invadedHoursBeforeRounding = rvRule.getDailyBand1().subtract(restTime);
+		BigDecimal invadedHoursAfterRounding = htgService.roundHoursByPunchTime(invadedHoursBeforeRounding,crewTimeCardHtgDetails.getOtRoundingMinutes());
+		BigDecimal invadedHours = invadedHoursAfterRounding;
+		
 		commonDao.saveAPILog(methodName,"Rest Violations", "invadedHours after subtracting restTime = "+invadedHours,tcd.getUpdatedBy()+"");
 		BigDecimal weeklyDuration = BigDecimal.ZERO;
 		if(isWeeklyBandApplied && weeklyBandDetails != null) {
