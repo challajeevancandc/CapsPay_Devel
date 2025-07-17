@@ -3453,6 +3453,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 	calcGrossforLine: function (onDeletedClick, isSaveFlow) {
 		var me = this;
+		me.modifiedRecords = [];
 		var paidGross = me.lookupReference('paidGrossField').getValue();
 		var timecardGrossList = me.getStore('hourTimecardList');
 		var calcRate = me.calcRateforPaidGross();
