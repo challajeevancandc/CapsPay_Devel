@@ -1335,6 +1335,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			for (EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto : eorEmployeeDirectDepositListDto) {
 				eorEmployeeDirectDepositDto.setBankAccount(eorEmployeeDirectDepositDto.getBankAccount().trim());
+				eorEmployeeDirectDepositDto.setAccountType("".equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDirectDepositDto.getAccountType())) ? "C" : eorEmployeeDirectDepositDto.getAccountType());
 				if(eorEmployeeDirectDepositDto.getBankRoute() != null) {
 					boolean validation = CommonUtil.validateBankRoutingNumber(eorEmployeeDirectDepositDto.getBankRoute().trim());
 					if(!validation) {
