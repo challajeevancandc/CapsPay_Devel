@@ -987,4 +987,15 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getBillingFcrBCRList", params);
 	}
 	
+	@Override
+	public BigDecimal getTotalGross(Long timecardHeaderId) {
+		BigDecimal totalGross= BigDecimal.ZERO;
+		totalGross = sessionTemplate.selectOne("gtnCalculationSqlMap.fetchTotalGross",timecardHeaderId);
+		return totalGross;
+	}
+
+	@Override
+	public void saveTimeCardGross(TimecardHeader tch){
+		entityManager.merge(tch);
+	}
 }

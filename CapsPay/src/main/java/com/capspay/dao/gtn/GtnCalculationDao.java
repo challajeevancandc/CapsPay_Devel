@@ -218,4 +218,7 @@ public interface GtnCalculationDao {
 
 	List<GtnFcrBCRData> getBillingFcrBCRList(Long invoiceGroupId, String payDate);
 
+	BigDecimal getTotalGross(Long timecardHeaderId);
+
+	void saveTimeCardGross(TimecardHeader tch);
 }
