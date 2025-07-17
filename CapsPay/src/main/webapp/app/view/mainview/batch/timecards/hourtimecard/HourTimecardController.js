@@ -3453,7 +3453,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 	calcGrossforLine: function (onDeletedClick, isSaveFlow) {
 		var me = this;
-		for (var k = 0; k < me.modifiedRecords.length; k++) {
+		for (var k = me.modifiedRecords.length - 1; k >= 0; k--) {
 			if (me.modifiedRecords[k].get('deleted') != 1) {
 				me.modifiedRecords.splice(k, 1);
 			}
