@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -32,6 +31,7 @@ CREATE PROCEDURE [CapsPay].[rp_union_report_dga_csv](
     @P_Eor_Id					TINYINT)
 
 AS
+
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -322,11 +322,13 @@ BEGIN
             "Training City"                    VARCHAR(50),
             "Qual-List"                        DECIMAL(16, 2),
             "Q-L City"                         VARCHAR(50),
-             Health                            DECIMAL(16, 2),     
+             Health                            DECIMAL(16, 2), 
+			 Paid_Parental_Leave               DECIMAL(16, 2), 
             "Agree Code"                       VARCHAR(128),
             "Loan Out Name"                    VARCHAR(45),
             "Loan Out Tax ID"                  VARCHAR(11),
             "Health Rate"                      DECIMAL(16, 2),
+			Paid_Parental_Leave_Rate           DECIMAL(16, 2), 
             "Original Work Start Date"         VARCHAR(50),
             "ER Pension Rate"                  DECIMAL(16, 2),
             "CIAF"                             DECIMAL(16, 2),
@@ -569,7 +571,7 @@ BEGIN
                     OVER (
                     ORDER BY timecard_header_id ) AS row_num
         FROM   (
-                --Gross : All earnings with paycode 173-DGA Completion of Assignment needs to be coded ‘C’ as Earnings Code under column M
+                --Gross : All earnings with paycode 173-DGA Completion of Assignment needs to be coded â€˜Câ€™ as Earnings Code under column M
                 SELECT     inv.invoice_num,
                             pb.batch_id,
                             proj.job_number,
@@ -2444,11 +2446,13 @@ SELECT                              tcf.timecard_header_id,
                             "Training City",               
                             "Qual-List",                         
                             "Q-L City",                          
-                            Health,                       
+                            Health, 
+							"Paid Parental Leave",
                             "Agree Code"     ,                   
                             "Loan Out Name"  ,            
                             "Loan Out Tax ID",             
                             "Health Rate",
+							"Paid Parental Leave Rate",
                             "Original Work Start Date",                 
                             "ER Pension Rate",             
                             "CIAF",                  
@@ -2482,10 +2486,12 @@ SELECT                              tcf.timecard_header_id,
                             ISNULL(diversity.fringe_amount,0) AS quallist,
                             'L',
                             ISNULL(IIF(empdtl.is_dga_vacation=0,health.fringe_amount,dgagross.fringe_amount),0) AS health,
+							ISNULL(IIF(empdtl.is_dga_vacation=0,ppl.fringe_amount,dgagross.fringe_amount),0) AS paid_parental_leave,
                             empdtl.dga_agree_code AS dga_agree_code,
                             ISNULL(REPLACE(empdtl.loan_out_corp_name,',',''),'') AS loan_out_corp_name,
                             ISNULL(empdtl.fed_id,'') AS fed_id,
                             ISNULL(IIF(empdtl.is_dga_vacation=0,health.display_rate,dgagross.display_rate),0) AS healthrate,
+							ISNULL(IIF(empdtl.is_dga_vacation=0,ppl.display_rate,dgagross.display_rate),0) AS paid_parental_leave_rate,
                             '',
                             ISNULL(erpension.display_rate,0) AS erpensionrate,
                             ISNULL(commercial.fringe_amount,0) AS ciaf,
@@ -2553,6 +2559,16 @@ SELECT                              tcf.timecard_header_id,
                     AND ISNULL(Health.union_local_id,0) = ISNULL(empdtl.union_local_id,0)
                     AND Health.record_type = '02-feedtot' AND Health.fringe_type_desc LIKE '%Health%'
 
+					LEFT JOIN #tmp_results ppl ON ISNULL(ppl.batch_id,0) = ISNULL(ppl.batch_id,0)
+                    AND ISNULL(ppl.eor_employee_id,0) = ISNULL(empdtl.eor_employee_id,0)
+                    AND ISNULL(ppl.schedule_occupation_id,0) = ISNULL(empdtl.schedule_occupation_id,0)
+                    AND ISNULL(ppl.is_dga_vacation,0) = ISNULL(empdtl.is_dga_vacation,0)
+                    AND ISNULL(ppl.rate_group,'') = ISNULL(empdtl.rate_group,'')
+                    --AND ISNULL(Health.is_negative_adjustment,0) = ISNULL(empdtl.is_negative_adjustment,0)
+                    AND ISNULL(ppl.contract_id,0) = ISNULL(empdtl.contract_id,0)
+                    AND ISNULL(ppl.union_local_id,0) = ISNULL(empdtl.union_local_id,0)
+                    AND ppl.record_type = '02-feedtot' AND ppl.fringe_type_desc LIKE '%Parental%'
+
                     LEFT JOIN #tmp_results Commercial ON ISNULL(Commercial.batch_id,0) = ISNULL(empdtl.batch_id,0)
                     AND ISNULL(Commercial.eor_employee_id,0) = ISNULL(empdtl.eor_employee_id,0)
                     AND ISNULL(Commercial.schedule_occupation_id,0) = ISNULL(empdtl.schedule_occupation_id,0)
@@ -2599,10 +2615,12 @@ SELECT                              tcf.timecard_header_id,
                             0 AS quallist,
                             'L',
                             results.fringe_amount AS health,
+							 results.fringe_amount AS paid_parental_leave,
                             ISNULL(results.dga_agree_code,'') AS dga_agree_code,
                             ISNULL(REPLACE(results.loan_out_corp_name,',',''),'') AS loan_out_corp_name ,
                             ISNULL(results.fed_id,'')  AS fed_id,
                             results.display_rate AS healthrate,
+							results.display_rate AS paid_parental_leave_rate,
                             '',
                             0 AS erpensionrate,
                             0 AS ciaf,
@@ -2633,6 +2651,10 @@ SELECT                              tcf.timecard_header_id,
                     AND ISNULL(rslts.union_local_id,0) = ISNULL(results.union_local_id,0)
 					AND rslts.record_type = '01-empdtl') 
                               
+--SELECT * FROM #tResult2
+
+
+
       
 IF ( @P_Rptfmt = 'CSV' )
     BEGIN
@@ -2680,11 +2702,13 @@ IF ( @P_Rptfmt = 'CSV' )
                                 ( 'Training City'),                           
                                 ( 'Qual-List'),                                             
                                 ( 'Q-L City'),                                              
-                                ( 'Health'),                                               
+                                ( 'Health'), 
+								( 'Paid Parental Leave'), 
                                 ( 'Agree Code'),                       
                                 ( 'Loan Out Name'),              
                                 ( 'Loan Out Tax ID'),                          
                                 ( 'Health Rate'),
+								( 'Paid Parental Leave Rate'),
                                 ( 'Original Work Start Date'),                                           
                                 ( 'ER Pension Rate'),                          
                                 ('CIAF'),                        
