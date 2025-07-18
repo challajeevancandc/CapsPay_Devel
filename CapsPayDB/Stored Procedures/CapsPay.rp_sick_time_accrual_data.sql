@@ -94,16 +94,6 @@ AS
         IF OBJECT_ID('tempdb..#tmp_employee_sick_time_data') IS NOT NULL
             DROP TABLE #tmp_employee_sick_time_data;
 
-        DROP TABLE IF EXISTS #tmp_Hollywood_sick_accrual_rule;
-        SELECT sr.Rule_Id
-        INTO #tmp_Hollywood_sick_accrual_rule
-        FROM CapsPay.Sick_Time_Accrual_Rule sr
-        WHERE sr.Rule_Name IN ( 'CA WEST HOLLYWOOD COMPENSATED SICK', 'CA WEST HOLLYWOOD COMPENSATED PTO',
-                                'CA WEST HOLLYWOOD UNCOMPENSATED LEAVE','CA SB 114 VARIABLE','CA SB 114',
-								'SF PUBLIC HEALTH EMERGENCY LEAVE','GENERAL SICK TIME'
-                              )
-              AND sr.Is_Deleted = 0
-              AND sr.Is_Active = 1;
 
         CREATE TABLE #tmp_employee_sick_time_data
             (
@@ -147,14 +137,7 @@ AS
                         AND cl.Client_Sick_Time_Pool_Id IS NULL
                         AND cl.Is_Deleted = 0
                         AND s_data.is_deleted = 0
-                        AND emp.Status='A'
-						AND (s_data.rule_id NOT IN (SELECT rule_id FROM #tmp_Hollywood_sick_accrual_rule) OR 
-					    EXISTS (SELECT 1 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp1
-					    JOIN CapsPay.Client_Employee_Sick_Time_Accrual csp
-						  ON csp.Client_Id = sp1.Client_Id
-						  AND csp.Eor_Employee_Id = sp1.Eor_Employee_Id
-						  AND csp.Is_Deleted=0 AND sp1.is_deleted=0
-						  AND csp.Is_Apply_Sick_Time=1))    
+                        AND emp.Status='A'						
                         AND emp.Eor_Id = @P_Eor_Id
                         AND ( ( @P_Client_Ids IS NULL
                                 AND @P_Client_Sick_Time_Pool_Ids IS NULL
@@ -208,7 +191,6 @@ AS
                         AND s_data.is_deleted = 0
                         AND s_data.Client_Sick_Time_Pool_Id IS NOT NULL
                         AND emp.Status='A'
-						AND s_data.rule_id NOT IN (SELECT rule_id FROM #tmp_Hollywood_sick_accrual_rule)
                         AND emp.Eor_Id = @P_Eor_Id
                         AND ( ( @P_Client_Ids IS NULL
                                 AND @P_Client_Sick_Time_Pool_Ids IS NULL
