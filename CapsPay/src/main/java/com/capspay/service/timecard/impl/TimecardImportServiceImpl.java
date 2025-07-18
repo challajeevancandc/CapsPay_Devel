@@ -4,10 +4,12 @@ import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.eor.TimecardMessageDao;
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.PayTypeDao;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.dto.system.TrackingKeySetDto;
@@ -18,17 +20,19 @@ import com.capspay.dto.timecard.ImportTimecardDto;
 import com.capspay.dto.timecard.ImportTimecardMessageDto;
 import com.capspay.dto.timecard.PayTypeDto;
 import com.capspay.mapper.HourTimecardMapper;
-import com.capspay.model.eor.TimecardMessage;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 import com.capspay.service.system.TrackingKeySetService;
+import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
+import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardImportService;
+import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.SourceUtil;
 import org.apache.commons.lang.exception.ExceptionUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -38,13 +42,13 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
@@ -54,36 +58,55 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
     private final HourTimecardMapper hourTimecardMapper;
     private final HourTimecardService hourTimecardService;
-    @Autowired
-    private ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
+    private final ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
+    private final ProjectDao projectDao;
+    private final EorEmployeeDao eorEmployeeDao;
+    private final PayTypeDao payTypeDao;
+    private final ProjectLocationService projectLocationService;
+    private final CommonDao commonDao;
+    private final HourTimecardDao hourTimecardDao;
+    private final TrackingKeySetService trackingKeySetService;
+    private final TimecardMessageDao timecardMsgeDao;
+    private final HtgDeductionService htgDeductionService;
+    private final FringeService fringeService;
+    private final TimecardIoService timecardIoService;
+    private final TimecardService timecardService;
+    private final CrewTimecardDao crewTimecardDao;
 
-    @Autowired
-    private ProjectDao projectDao;
-
-    @Autowired
-    private EorEmployeeDao eorEmployeeDao;
-
-    @Autowired
-    private PayTypeDao payTypeDao;
-
-    @Autowired
-    ProjectLocationService projectLocationService;
-
-    @Autowired
-    private CommonDao commonDao;
-
-    @Autowired
-    private HourTimecardDao hourTimecardDao;
-
-    @Autowired
-    private TrackingKeySetService trackingKeySetService;
-
-    @Autowired
-    TimecardMessageDao timecardMsgeDao;
-
-    public TimecardImportServiceImpl(HourTimecardMapper hourTimecardMapper, HourTimecardService hourTimecardService) {
+    public TimecardImportServiceImpl(
+            HourTimecardMapper hourTimecardMapper,
+            HourTimecardService hourTimecardService,
+            ContractUnionScheduleOccupationService contractUnionScheduleOccupationService,
+            ProjectDao projectDao,
+            EorEmployeeDao eorEmployeeDao,
+            PayTypeDao payTypeDao,
+            ProjectLocationService projectLocationService,
+            CommonDao commonDao,
+            HourTimecardDao hourTimecardDao,
+            TrackingKeySetService trackingKeySetService,
+            TimecardMessageDao timecardMsgeDao,
+            HtgDeductionService htgDeductionService,
+            FringeService fringeService,
+            TimecardIoService timecardIoService,
+            TimecardService timecardService,
+            CrewTimecardDao crewTimecardDao
+    ) {
         this.hourTimecardMapper = hourTimecardMapper;
         this.hourTimecardService = hourTimecardService;
+        this.contractUnionScheduleOccupationService = contractUnionScheduleOccupationService;
+        this.projectDao = projectDao;
+        this.eorEmployeeDao = eorEmployeeDao;
+        this.payTypeDao = payTypeDao;
+        this.projectLocationService = projectLocationService;
+        this.commonDao = commonDao;
+        this.hourTimecardDao = hourTimecardDao;
+        this.trackingKeySetService = trackingKeySetService;
+        this.timecardMsgeDao = timecardMsgeDao;
+        this.htgDeductionService = htgDeductionService;
+        this.fringeService = fringeService;
+        this.timecardIoService = timecardIoService;
+        this.timecardService = timecardService;
+        this.crewTimecardDao = crewTimecardDao;
     }
 
     @Override
@@ -96,6 +119,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             fieldValidation(hourTimecardDto);
             hourTimecardDto.setExternalReferenceId(importTimecardDto.getExternalReferenceId());
             hourTimecardDto =  hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+            this.calculateFringesAndDeductions(hourTimecardDto);
             return hourTimecardDto;
         } catch (Exception ex) {
             throw new Exception("Error saving hour timecard: " + ex.getMessage(), ex);
@@ -896,4 +920,52 @@ public class TimecardImportServiceImpl implements TimecardImportService {
         }
         return EMPTY_STRING;
     }
+
+    private void calculateFringesAndDeductions(HourTimecardDto hourTimecardDto) {
+        try {
+            Integer result = 1;// 1-success, 0- Has Warnings, -1-Errored
+            hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
+            hourTimecardService.updateTimecardDayOccupation(hourTimecardDto.getTimecardHeaderId());
+
+            if (hourTimecardDto != null) {
+
+                Integer isHomePlanContract = timecardService.isHomePlanContract(hourTimecardDto.getContractId());
+                if (isHomePlanContract != null && isHomePlanContract == 0) {
+                    Integer isHomePlanPaid = timecardService.getHomePlanContract(hourTimecardDto.getUnionLocalId(),
+                            hourTimecardDto.getEorEmployeeId());
+                    if (isHomePlanPaid != null && isHomePlanPaid == 1) {
+                        timecardIoService.insertTimecardMessage(hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser());
+                    }
+                }
+
+                //Calculating Fringes
+                result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true);
+
+                if (result >= 0) {
+                    timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
+                }
+                // Calculating Deductions
+                String error = htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+
+                if ((error != null && !error.isEmpty())) {
+                    hourTimecardDto.setMessage(error);
+                }
+            }
+            if (hourTimecardDto.getMessage() != null && !hourTimecardDto.getMessage().isEmpty()) {
+                TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
+                timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+                timecardMessage.setComputeMessage(hourTimecardDto.getMessage());
+                timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+                timecardMessage.setSeverity("E");
+                timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
+                timecardMessage.setDeleted(0);
+                timecardMessage.setCreatedOn(DateUtil.getFullDate());
+                timecardService.insertHtgMessages(Arrays.asList(timecardMessage));
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Error in calculating fringes and deductions: " + e.getMessage(), e);
+        }
+
+    }
+
 }
