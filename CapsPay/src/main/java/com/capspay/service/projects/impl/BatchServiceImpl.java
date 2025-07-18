@@ -686,6 +686,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 			batchDto.setIsExternalUser(CommonUtil.nullCheck(batchDto.getIsExternalUser()));
 			batchDto.setBatchStatus("Open");
+
+			if(!"".equals(CommonUtil.nullCheck(batchDto.getDirectDepositDate()))){
+				String checkPrintDate = this.calculateCheckPrintDate(batchDto.getDirectDepositDate());
+				batchDto.setCheckPrintDate(checkPrintDate);
+			}
 		}
 
 		if (batchDto.getIsExternalUser() == 1) {
@@ -1573,6 +1578,31 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			dueDateTime = arrivalDateTime.with(TemporalAdjusters.next(DayOfWeek.MONDAY)).withHour(5).withMinute(0).plusMinutes(remainingMinutes);
 		}
 		return dueDateTime.format(dateFormatter);
+	}
+
+	public String calculateCheckPrintDate(String directDepositDateStr) {
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+		LocalDate directDepositDate = LocalDate.parse(directDepositDateStr, formatter);
+		DayOfWeek dayOfWeek = directDepositDate.getDayOfWeek();
+		LocalDate checkPrintingDate;
+
+		switch (dayOfWeek) {
+			case MONDAY:
+				checkPrintingDate = directDepositDate.minusDays(3); // Friday
+				break;
+			case SATURDAY:
+				checkPrintingDate = directDepositDate.minusDays(2); // Thursday
+				break;
+			case SUNDAY:
+				checkPrintingDate = directDepositDate.minusDays(3); // Thursday
+				break;
+			default:
+				checkPrintingDate = directDepositDate.minusDays(1); // One day before
+				break;
+		}
+
+		return checkPrintingDate.format(formatter);
+
 	}
 
 	@Override
