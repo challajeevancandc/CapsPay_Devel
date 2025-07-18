@@ -1,6 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
+
 GO
 CREATE PROCEDURE [CapsPay].[rp_cost_code] (@P_Office_Id        INT,
                                            @P_Client_Id        VARCHAR(MAX),
@@ -28,8 +29,10 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code] (@P_Office_Id        INT,
 AS
 
   BEGIN
-      SET Nocount ON;
+      SET NOCOUNT ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
+
+	  BEGIN TRY
 
       DECLARE @Strsql VARCHAR(Max);
       DECLARE @V_Param_Str VARCHAR(500)
@@ -442,7 +445,7 @@ AS
            work_date                   DATE,
            work_state                  VARCHAR(20),
            line_type                   CHAR(1),
-           billing_description         VARCHAR(50),
+     billing_description         VARCHAR(50),
            amount                      DECIMAL(18, 2),
            fee_amount                  DECIMAL(18, 2),
            tax_amount                  DECIMAL(18, 2),
@@ -604,7 +607,7 @@ AS
            tk7_val                    VARCHAR(20),
            tk8_val                    VARCHAR(20),
            tk9_val                    VARCHAR(20),
-           tk10_val                   VARCHAR(20),
+           tk10_val               VARCHAR(20),
            idfee_type                 BIGINT,
            fee_type                   VARCHAR(50),
            fee_description            VARCHAR(40),
@@ -690,7 +693,7 @@ AS
            work_start_date              DATE,
            work_end_date                DATE,
            work_state                   VARCHAR(20),
-           idscheduleoccupation         BIGINT,
+           idscheduleoccupation  BIGINT,
            occ_code                     VARCHAR(20),
            occ_description              VARCHAR(128),
            idpay_type                   BIGINT,
@@ -755,7 +758,7 @@ AS
 
 
 
-      EXECUTE [CapsPay].[rp_stt_earnings]
+      EXECUTE [CapsPay].[rp_stt_earnings_v31]
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
@@ -770,15 +773,7 @@ AS
         @P_Office_Id, --@P_Process_Center_Name_From
         @P_Office_Id, --@P_Process_Center_Name_To
         @P_Client_Id,
-        @P_Project_Id,
-        NULL, --@P_Union_Local_Id_From
-        NULL, --@P_Union_Local_Id_To
-        NULL, --@P_Union_Id_From
-        NULL, --@P_Union_Id_To
-        NULL, --@P_Contract_Id_From
-        NULL, --@P_Contract_Id_To
-        NULL, --@P_Contract_Name_From
-        NULL, --@P_Contract_Name_To
+        @P_Project_Id,   
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
 	   NULL, --@P_Check_Date_From
@@ -786,8 +781,7 @@ AS
         @P_Work_Date_From,
         @P_Work_Date_To,
         @P_Work_State_From,
-        @P_Work_State_From,
-	   @P_Is_Gtn_Process
+        @P_Work_State_From
 
       CREATE INDEX Ix_stt_earnings_idpay_card
         ON #stt_earnings (idpay_card)
@@ -798,7 +792,7 @@ AS
       CREATE INDEX Ix_stt_earnings_idx1
         ON #stt_earnings(ideor, idcost_group)
 
-      EXEC [CapsPay].[rp_stt_billings]
+      EXEC [CapsPay].[rp_stt_billings_v31]
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
@@ -814,21 +808,12 @@ AS
         @P_Office_Id, --@P_Process_Center_Name_To
         @P_Client_Id,
         @P_Project_Id,
-        NULL, --@P_Union_Local_Id_From
-        NULL, --@P_Union_Local_Id_To
-        NULL, --@P_Union_Id_From
-        NULL, --@P_Union_Id_To
-        NULL, --@P_Contract_Id_From
-        NULL, --@P_Contract_Id_To
-        NULL, --@P_Contract_Name_From
-        NULL, --@P_Contract_Name_To
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
         NULL, --@P_Check_Date_From
-        NULL,  --@P_Check_Date_To
-		@P_Is_Gtn_Process
-		
-      EXEC [CapsPay].[rp_stt_fringes]
+        NULL  --@P_Check_Date_To
+
+      EXEC [CapsPay].[rp_stt_fringes_v31]
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
@@ -844,14 +829,6 @@ AS
         @P_Office_Id, --@P_Process_Center_Name_To
         @P_Client_Id,
         @P_Project_Id,
-        NULL, --@P_Union_Local_Id_From
-        NULL, --@P_Union_Local_Id_To
-        NULL, --@P_Union_Id_From
-        NULL, --@P_Union_Id_To
-        NULL, --@P_Contract_Id_From
-        NULL, --@P_Contract_Id_To
-        NULL, --@P_Contract_Name_From
-        NULL, --@P_Contract_Name_To
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
         NULL, --@P_Check_Date_From
@@ -878,7 +855,7 @@ AS
       CREATE INDEX Ix_stt_fringes_idpay_card
         ON #stt_fringes(idpay_card)
 
-      EXECUTE [CapsPay].[rp_stt_batch_billings]
+      EXECUTE [CapsPay].[rp_stt_batch_billings_v31]
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
@@ -1025,7 +1002,7 @@ AS
                    cpono,
                    ccustprdno,
                    cprddesc,
-                   ccostdesc,
+             ccostdesc,
                    cempyco,
                    cfedid,
                    process_center_name,
@@ -1123,7 +1100,7 @@ AS
                      ''
                    ELSE
                      Su_Tracking_Key_Set.tk9_name
-                 END) AS TK9_name,
+         END) AS TK9_name,
                 (CASE
                    WHEN Su_Tracking_Key_Set.tk10_name IS NULL
                          OR Su_Tracking_Key_Set.tk10_name = '' THEN
@@ -1187,7 +1164,7 @@ AS
                                                                                   ELSE
                                                                                     concat('|', e.tk9_val)
                                                                                 END), (CASE
-                                                                                         WHEN isnull(e.tk10_val, '') = '' THEN
+                                                                WHEN isnull(e.tk10_val, '') = '' THEN
                                                                                            ''
                                                                                          ELSE
                                                                                            concat('|', e.tk10_val)
@@ -1268,7 +1245,7 @@ AS
                    ELSE
                      0
                  END) AS other_unit,
-                (CASE
+              (CASE
                    WHEN e.pay_type_is_expense = 1 THEN
                      e.pay_units
                    ELSE
@@ -1423,7 +1400,7 @@ AS
                    idproject,
                    job_number,
                    invoice_date,
-                   work_date,
+    work_date,
                    work_state,
                    min_aggregateby_work_date,
                    max_aggregateby_work_date,
@@ -1532,7 +1509,7 @@ AS
                   END) AS TK3_name,
                  (CASE
                     WHEN Su_Tracking_Key_Set.tk4_name IS NULL
-                          OR Su_Tracking_Key_Set.tk4_name = '' THEN
+ OR Su_Tracking_Key_Set.tk4_name = '' THEN
                       ''
                     ELSE
                       Su_Tracking_Key_Set.tk4_name
@@ -1616,7 +1593,7 @@ AS
                                                          concat('|', b.tk5_val)
                                                      END), (CASE
                                                               WHEN isnull((b.tk6_val), '') = '' THEN
-                                                                ''
+                                                  ''
                                                               ELSE
                                                                 concat('|', b.tk6_val)
                                                             END), (CASE
@@ -1669,7 +1646,7 @@ AS
                       concat('xxx-xx-', RIGHT(b.eor_employee_ssn, 4))
                     ELSE
                       b.eor_employee_ssn
-                  END) AS social_security,
+          END) AS social_security,
                  NULL AS regular_unit,
                  NULL AS regular_amount,
                  NULL AS overtime_unit,
@@ -1893,7 +1870,7 @@ AS
                    cpono,
                    ccustprdno,
                    cprddesc,
-                   ccostdesc,
+                  ccostdesc,
                    cempyco,
                    cfedid,
                    process_center_name,
@@ -2054,7 +2031,7 @@ AS
                                                                                   ELSE
                                                                                     concat('|', f.tk9_val)
                                                                                 END), (CASE
-                                                                                         WHEN isnull((f.tk10_val), '') = '' THEN
+                                    WHEN isnull((f.tk10_val), '') = '' THEN
                                                                                            ''
                                                                                          ELSE
                                                                                            concat('|', f.tk10_val)
@@ -2134,7 +2111,7 @@ AS
                 f.office_addr_line_2 AS pc_addr_line_2,
                 f.office_addr_city AS pc_addr_city,
                 f.office_addr_state AS pc_addr_state,
-                f.office_addr_zip AS pc_addr_zip,
+       f.office_addr_zip AS pc_addr_zip,
                 f.office_addr_country AS pc_country,
                 f.office_phone AS pc_phone
       FROM      #stt_fringes f
@@ -2369,7 +2346,7 @@ AS
                      ''
                    ELSE
                      Su_Tracking_Key_Set.tk5_name
-                 END) AS TK5_name,
+END) AS TK5_name,
                 (CASE
                    WHEN Su_Tracking_Key_Set.tk6_name IS NULL
                          OR Su_Tracking_Key_Set.tk6_name = '' THEN
@@ -2449,7 +2426,7 @@ AS
                                                                     WHEN isnull((b.tk7_val), '') = '' THEN
                                                                       ''
                                                                     ELSE
-                                                                      concat('|', b.tk7_val)
+                                                              concat('|', b.tk7_val)
                                                                   END), (CASE
                                                                            WHEN isnull((b.tk8_val), '') = '' THEN
                                                                              ''
@@ -2745,7 +2722,7 @@ AS
                     other2,
                     handling_fee,
                     totalwageshours,
-                    totalwagesdollars,
+   totalwagesdollars,
                     --TotalWagesHours2,
                     --TotalWagesDollars2,
                     fringetotal,
@@ -3006,7 +2983,7 @@ AS
               tk1_val,
               tk2_val,
               concat((CASE
-                        WHEN isnull(tk1_val, '') = '' THEN
+                      WHEN isnull(tk1_val, '') = '' THEN
                           ''
                         ELSE
                           tk1_val
@@ -3292,7 +3269,7 @@ AS
                    tk2_val,
                    tk3_val,
                    tk4_val,
-                   '' AS tk5_val,
+                  '' AS tk5_val,
                    '' AS tk6_val,
                    '' AS tk7_val,
                    '' AS tk8_val,
@@ -3620,7 +3597,7 @@ AS
                                       ELSE
                                         concat('|', tk2_val)
                                     END), (CASE
-                                             WHEN isnull(tk3_val, '') = '' THEN
+                       WHEN isnull(tk3_val, '') = '' THEN
                                                ''
                                              ELSE
                                                concat('|', tk3_val)
@@ -3714,7 +3691,7 @@ AS
                                                   WHEN isnull((tk4_val), '') = '' THEN
                                                     ''
                                                   ELSE
-                                                    concat('|', tk4_val)
+  concat('|', tk4_val)
                                                 END), (CASE
                                                          WHEN isnull((tk5_val), '') = '' THEN
                                                            ''
@@ -3787,7 +3764,7 @@ AS
                        + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
                        + isnull(other_tax, 0) + isnull(phw, 0)
                        + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
+ + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0) + isnull(other2, 0)
                        + isnull(handling_fee, 0)) AS FringeTotal,
                    SUM(isnull(fica, 0) + isnull(medicare, 0)
@@ -3866,7 +3843,7 @@ AS
                                                     ELSE
                                                       concat('|', tk4_val)
                                                   END), (CASE
-                                                           WHEN isnull(tk5_val, '') = '' THEN
+                                        WHEN isnull(tk5_val, '') = '' THEN
                                                              ''
                                                            ELSE
                                                              concat('|', tk5_val)
@@ -3958,7 +3935,7 @@ AS
                                                     concat('|', tk4_val)
                                                 END), (CASE
                                                          WHEN isnull((tk5_val), '') = '' THEN
-                                                           ''
+    ''
                                                          ELSE
                                                            concat('|', tk5_val)
                                                        END), (CASE
@@ -4030,7 +4007,7 @@ AS
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS TotalWagesDollars2,
                    SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
+     + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
                        + isnull(other_tax, 0) + isnull(phw, 0)
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
@@ -4201,7 +4178,7 @@ AS
                                     ELSE
                                       concat('|', tk2_val)
                                   END), (CASE
-                                           WHEN isnull((tk3_val), '') = '' THEN
+ WHEN isnull((tk3_val), '') = '' THEN
                                              ''
                                            ELSE
                                              concat('|', tk3_val)
@@ -4342,7 +4319,7 @@ AS
               tk5_name,
               tk6_name,
               tk7_name,
-              tk8_name,
+          tk8_name,
               tk1_val,
               tk2_val,
               tk3_val,
@@ -4430,7 +4407,7 @@ AS
                     sui,
                     wc,
                     other,
-                    phw,
+             phw,
                     vacation,
                     vacation_paid,
                     holiday,
@@ -4653,7 +4630,7 @@ AS
                                                               concat('|', tk5_val)
                                                           END), (CASE
                                                                    WHEN isnull(tk6_val, '') = '' THEN
-                                                                     ''
+                                       ''
                                                                    ELSE
                                                                      concat('|', tk6_val)
                                                                  END), (CASE
@@ -4797,7 +4774,7 @@ AS
                    tk2_val,
                    tk3_val,
                    tk4_val,
-                   tk5_val,
+                  tk5_val,
                    tk6_val,
                    tk7_val,
                    tk8_val,
@@ -4946,7 +4923,7 @@ AS
                                                                      concat('|', tk6_val)
                                                                  END), (CASE
                                                                           WHEN isnull(tk7_val, '') = '' THEN
-                                                                            ''
+                           ''
                                                                           ELSE
                                                                             concat('|', tk7_val)
                                                                         END), (CASE
@@ -5033,7 +5010,7 @@ AS
                    sui,
                    wc,
                    other,
-                   phw,
+              phw,
                    vacation,
                    vacation_paid,
                    holiday,
@@ -5250,7 +5227,7 @@ AS
                    SUM(isnull(regular_amount, 0)
                        + isnull(overtime_amount, 0)
                        + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
+       + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS TotalWagesDollars2,
                    SUM(isnull(fica, 0) + isnull(medicare, 0)
@@ -5450,7 +5427,7 @@ AS
                            other2,
                            handling_fee,
                            totalwageshours,
-                           totalwagesdollars,
+                  totalwagesdollars,
                            totalwageshours2,
                            totalwagesdollars2,
                            fringetotal,
@@ -5530,6 +5507,16 @@ AS
 
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
+
+	  END TRY
+
+      BEGIN CATCH
+          SELECT error_number() AS Errornumber,
+                 error_severity() AS Errorseverity,
+                 error_state() AS Errorstate,
+                 error_procedure() AS Errorprocedure,
+                 error_line() AS Errorline,
+                 error_message() AS Errormessage;
+      END CATCH
   END
 
-GO
