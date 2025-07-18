@@ -355,6 +355,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (batchDto.getArrivalMethodId() == null || batchDto.getArrivalMethodId() == 0) {
 					batchDto.setArrivalMethodId(null);
 				}
+				if(batchDto.getDirectDepositDate() != null && batchDto.getDirectDepositDate().isEmpty()) {
+					batchDto.setDirectDepositDate(null);
+				}
+
 				Integer isExternalUser = userService.isExternalUser(batchDto.getUpdateUser(),batchDto.getClientId(), batchDto.getProjectId());
 				if (isExternalUser == 1 && !"CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
 					if (batchDto.getPayrollSourceId() == null)	{
@@ -1036,6 +1040,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 			if (arrivalDateTime.after(new Date())) {
 				return "Arrival Date/Time should not be greater than current date/time";
+			}
+		}
+
+		if(!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getDirectDepositDate()))){
+			try {
+				formatter.parse(batchDto.getDirectDepositDate());
+			} catch (ParseException e) {
+				return "Invalid Direct Deposit Date";
 			}
 		}
 
