@@ -465,6 +465,18 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						batch.setUpdateDatetime(new Date());
 						batch = batchDao.saveOrUpdateBatch(batch);
 						batchDao.updateBatchArrivalDate(batchDto.getBatchId(), batchDto.getArrivalDate(), batchDto.getArrivalTime());
+						if (batch.getCheckPrintDate() != null) {
+							List<Long> batchesList = batchDao.checkForConsolidatedBatches(batch.getBatchId());
+							if (batchesList != null && batchesList.size() > 1) {
+								for (Long batchId : batchesList) {
+									if (batchId.longValue() != batch.getBatchId().longValue()) {
+										Batch batch1 = getEntityById(Batch.class, batchId);
+										batch1.setCheckPrintDate(batch.getCheckPrintDate());
+										batchDao.saveOrUpdateBatch(batch1);
+									}
+								}
+							}
+						}
 						BeanUtils.copyProperties(batch, batchDto);
 					}
 				}
