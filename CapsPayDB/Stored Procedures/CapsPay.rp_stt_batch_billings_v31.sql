@@ -43,7 +43,7 @@ AS
 	SET @P_Invoice_Date_To			= ISNULL(@P_Invoice_Date_To,@P_Invoice_Date_From)
 	
 
-          DECLARE @Sql VARCHAR(Max);
+          DECLARE @Sql NVARCHAR(Max);
 
 
 		  DROP TABLE IF EXISTS #tmp_client_id
@@ -102,9 +102,9 @@ AS
                         FROM
                                 CapsPay.Pr_Invoice       inv
                             INNER JOIN
-                                CapsPay.Pr_Invoice_Group invg
-                                    ON inv.Invoice_Group_Id = invg.Invoice_Group_Id
-                                       AND invg.Is_Deleted = 0
+                                CapsPay.Pr_Invoice_Group ig
+                                    ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+                                       AND ig.Is_Deleted = 0
 									   AND inv.Is_Deleted = 0
                             INNER JOIN
                                 CapsPay.Pa_Batch         pb
@@ -140,10 +140,7 @@ AS
                        AND ig.pay_date <= '''+CONVERT(VARCHAR,@P_Invoice_Date_To)+'''))
              AND ('+CONVERT(VARCHAR,@P_Office_Id_From)+'  =-1
                    OR (ig.office_id >= '+CONVERT(VARCHAR,@P_Office_Id_From)+'
-                       AND ig.office_id <= '+CONVERT(VARCHAR,@P_Office_Id_To)+'))
-             AND ('+CONVERT(VARCHAR,@P_Process_Center_Name_From)+'  = -1
-                   OR (ofc.process_center_name >= CAST('+CONVERT(VARCHAR,@P_Process_Center_Name_From)+' AS VARCHAR)
-                       AND ofc.process_center_name <= CAST('+CONVERT(VARCHAR,@P_Process_Center_Name_To)+' AS VARCHAR)))         
+                       AND ig.office_id <= '+CONVERT(VARCHAR,@P_Office_Id_To)+'))     
              AND (ig.is_sent_to_accounting = 1
                    OR (('+CONVERT(VARCHAR,@P_Invoice_Group_Id_From)+' !=-1
                         AND '+CONVERT(VARCHAR,@P_Invoice_Group_Id_From)+' = '+ CONVERT(VARCHAR,@P_Invoice_Group_Id_To)+')
@@ -156,7 +153,7 @@ AS
 		 --7.set final sqltext
 		 SET @sqltext = ''
 
-		 SET @sqltext = 'INSERT INTO #tmp_billingkeys (Tcbillingkey_Id, Line_Type)
+		 SET @sqltext = 'INSERT INTO #tmp_billingkeys (Tcbillingkey_Id)
 		 '+@sqltax
 		 +@where
 
