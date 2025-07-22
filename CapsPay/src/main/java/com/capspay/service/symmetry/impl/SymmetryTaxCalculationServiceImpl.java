@@ -1593,6 +1593,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (gtnData.getIsPreTaxDeductionApplied() == 1) {
 					BigDecimal deductionGross = calculateDeductionResGross(residentStateTax, gtnData);
 					residentStateTax.setTaxGrossWages(deductionGross);
+                    residentStateTax.setTaxGrossSubjectWages(deductionGross);
+                    residentStateTax.setTaxSubjectWages(deductionGross);
 				}
 
 				// As per #7826 changes are adding
