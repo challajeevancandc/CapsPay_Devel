@@ -32,6 +32,7 @@
 		<!-- newrel version 999 is mentioned to avoid vulnerable log4j, actual version is replaced in azure pipeline -->
 		<newrelic-version>999</newrelic-version>
 		<org.mapstruct.version>1.6.3</org.mapstruct.version>
+		<org.mockito.version>4.11.0</org.mockito.version>
 	</properties>
 	<dependencies>
 		<!-- Jackson -->
@@ -230,8 +231,8 @@
 		<!-- Servlet -->
 		<dependency>
 			<groupId>javax.servlet</groupId>
-			<artifactId>servlet-api</artifactId>
-			<version>2.5</version>
+			<artifactId>javax.servlet-api</artifactId>
+			<version>4.0.1</version>
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
@@ -692,6 +693,18 @@
 			<version>1.7</version>
 		</dependency>
 
+		<!-- Testing -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<version>2.7.18</version>
+		</dependency>
+		<dependency>
+			<groupId>net.bytebuddy</groupId>
+			<artifactId>byte-buddy</artifactId>
+			<version>1.17.6</version>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 
