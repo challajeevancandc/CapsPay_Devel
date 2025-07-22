@@ -111,7 +111,7 @@ SET NOCOUNT ON
                OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
 			   OR   ISNULL(id.Is_Exclude_From_Calculation, 0) != ISNULL(dd.Is_Exclude_From_Calculation, 0)
 			   OR   ISNULL(id.Is_Front_Loaded, 0) != ISNULL(dd.Is_Front_Loaded, 0)
-			   OR   ISNULL(id.Front_Load_Hours, 0) != ISNULL(dd.Front_Load_Hours, 0))
+			   OR   ISNULL(id.Front_Load_Hours, 0) != ISNULL(dd.Front_Load_Hours, 0)
 			   OR   ISNULL(id.Excess_Hours, 0) != ISNULL(dd.Excess_Hours, 0));
 END;
 GO
