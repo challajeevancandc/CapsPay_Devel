@@ -100,8 +100,7 @@ ECAD DATE NULL,
 [Is_Combine_To_One_Line]BIT NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0)),
 [Is_Pay_Sheet_Per_Timecard] [BIT] NULL,
 [Arrival_Method_Id] [TINYINT] NULL,
-[Check_Print_Date] [DATE] NULL,
-[Direct_Deposit_Date] [DATE] NULL
+[Check_Print_Date] [DATE] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
