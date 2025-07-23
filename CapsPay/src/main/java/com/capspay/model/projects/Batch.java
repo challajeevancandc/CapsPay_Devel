@@ -217,12 +217,6 @@ public class Batch implements Serializable {
 	@Column(name = "Arrival_Method_Id")
 	private Integer arrivalMethodId;
 
-	@Column(name = "Check_Print_Date")
-	private String checkPrintDate;
-
-	@Column(name = "Direct_Deposit_Date")
-	private String directDepositDate;
-
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -742,21 +736,5 @@ public class Batch implements Serializable {
 
 	public void setArrivalMethodId(Integer arrivalMethodId) {
 		this.arrivalMethodId = arrivalMethodId;
-	}
-
-	public String getCheckPrintDate() {
-		return checkPrintDate;
-	}
-
-	public void setCheckPrintDate(String checkPrintDate) {
-		this.checkPrintDate = checkPrintDate;
-	}
-
-	public String getDirectDepositDate() {
-		return directDepositDate;
-	}
-
-	public void setDirectDepositDate(String directDepositDate) {
-		this.directDepositDate = directDepositDate;
 	}
 }

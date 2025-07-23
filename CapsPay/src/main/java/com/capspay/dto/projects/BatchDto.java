@@ -123,7 +123,6 @@ public class BatchDto implements Serializable {
 	private String email;
 	private String fileReferenceId;
 	private String arrivalMethod;
-	private String directDepositDate;
 
 	public Long getBatchId() {
 		return batchId;
@@ -939,13 +938,5 @@ public class BatchDto implements Serializable {
 
 	public void setArrivalMethod(String arrivalMethod) {
 		this.arrivalMethod = arrivalMethod;
-	}
-
-	public String getDirectDepositDate() {
-		return directDepositDate;
-	}
-
-	public void setDirectDepositDate(String directDepositDate) {
-		this.directDepositDate = directDepositDate;
 	}
 }
