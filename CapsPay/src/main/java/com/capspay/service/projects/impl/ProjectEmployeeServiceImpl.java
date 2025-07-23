@@ -307,7 +307,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 						clientEmployeeDto.setSutaState("CA");
 						clientEmployeeDto.setWorkersCompTypeCode(projectEmployeeDto.getWorkersCompensationType());
 						clientEmployeeDto.setClientId(projectEmployeeDto.getClientId());
-						clientEmployeeDto.setAmEmployeeNumber(projectEmployeeDto.getSsn());
+						clientEmployeeDto.setAmEmployeeNumber(CommonUtil.encryptData(projectEmployeeDto.getSsn()));
 						clientEmployeeDto.setUpdateUser(projectEmployeeDto.getUpdateUser());
 						clientEmployeeDto.setDeleted(0);
 						
