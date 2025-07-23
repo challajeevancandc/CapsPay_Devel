@@ -573,7 +573,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if (timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0) {
 					timecardHeader.setTimecardTypeId(null);
 				}
-				if (timecardHeader.getTimecardHeaderId() != null && hourTimecardDto.getIsPaidGrossFlow() != 1) {
+				if (timecardHeader.getTimecardHeaderId() != null) {
 					Integer messagesCount = 0;
 					List<ImportTimecardMessageDto> importTimecardMessageDtos = hourTimecardDao.getHourTimecardIssues(timecardHeader.getTimecardHeaderId());
 					if (importTimecardMessageDtos != null) {
