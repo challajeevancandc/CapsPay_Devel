@@ -154,6 +154,9 @@ public class PaymentType implements Serializable {
 	@Column(name = "Is_Daily_Pay")
 	private Integer isDailyPay;
 
+	@Column(name = "Is_Exclude_From_Vacation_Accruals")
+	private Integer isExcludeFromVacationAccruals;
+
 	public Integer getPaymentTypeId() {
 		return paymentTypeId;
 	}
@@ -497,5 +500,13 @@ public class PaymentType implements Serializable {
 
 	public void setIsDailyPay(Integer isDailyPay) {
 		this.isDailyPay = isDailyPay;
+    }
+
+	public Integer getIsExcludeFromVacationAccruals() {
+		return isExcludeFromVacationAccruals;
+	}
+
+	public void setIsExcludeFromVacationAccruals(Integer isExcludeFromVacationAccruals) {
+		this.isExcludeFromVacationAccruals = isExcludeFromVacationAccruals;
 	}
 }

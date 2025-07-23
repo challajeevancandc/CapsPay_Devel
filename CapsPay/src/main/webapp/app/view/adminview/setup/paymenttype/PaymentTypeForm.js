@@ -235,13 +235,22 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Meal Penalty',
-			labelWidth : 120,
+			labelWidth : 175,
 			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
 			name : 'isMealPenalty',
 			reference :'isMealPenalty'
 
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Daily Pay',
+			labelWidth : 60,
+			margin : '0 0 0 60',
+			width : '5%',
+			maxWidth : 40,
+			name : 'isDailyPay',
+			reference :'isDailyPay'
 		}]
 	}, {
 		xtype : 'container',
@@ -305,7 +314,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		},{
 			xtype : 'checkbox',
 			fieldLabel : 'Nondiscretionary',
-			labelWidth : 120,
+			labelWidth : 175,
 			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
@@ -368,12 +377,12 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			name : 'isFicaAndMedExempt'
 		},{
 			xtype : 'checkbox',
-			fieldLabel : 'Daily Pay',
-			labelWidth : 120,
+			fieldLabel : 'Exclude from Vacation Accruals',
+			labelWidth : 175,
 			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
-			name : 'isDailyPay'
+			name : 'isExcludeFromVacationAccruals'
 		}]
 	}, {
 		xtype : 'container',
@@ -433,7 +442,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Sick Pay',
-			labelWidth : 120,
+			labelWidth : 175,
 			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
