@@ -151,6 +151,9 @@ public class PaymentType implements Serializable {
 	@Column(name = "Is_Meal_Penalty")
 	private Integer isMealPenalty;
 
+	@Column(name = "Is_Daily_Pay")
+	private Integer isDailyPay;
+
 	public Integer getPaymentTypeId() {
 		return paymentTypeId;
 	}
@@ -488,4 +491,11 @@ public class PaymentType implements Serializable {
 		this.isMealPenalty = isMealPenalty;
 	}
 
+	public Integer getIsDailyPay() {
+		return isDailyPay;
+	}
+
+	public void setIsDailyPay(Integer isDailyPay) {
+		this.isDailyPay = isDailyPay;
+	}
 }
