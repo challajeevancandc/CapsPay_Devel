@@ -1342,7 +1342,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var isBatchDefualt = me.lookupReference('isBatchDefaultField').getValue();
 		if (isSaveAsNewClick && isBatchDefualt == undefined) {
 			me.modifiedRecords.push(hourcardGross);
-		} else if (isUpdateClick || paidGross != totalGross) {
+		}
+		if (isUpdateClick || paidGross != totalGross) {
 			me.modifiedRecords.push(hourcardGross);
 		}
 		me.setDefaultValues(isUpdateClick, isSaveAsNewClick);
