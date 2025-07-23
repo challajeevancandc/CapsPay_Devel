@@ -4339,38 +4339,26 @@ public class ExternalController extends ErrorHandlingController {
                                 "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE PROVIDED RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.";
                         htgWarningMessageList.add(exemptWageMessage);
                     }
-                    List<TimeCardMessageDto> fringeErrorList = fringeService.getTimecardMessagesList(Math.toIntExact(tchId));
-                    if (fringeErrorList != null && !fringeErrorList.isEmpty()) {
-                        for (TimeCardMessageDto fringeError : fringeErrorList) {
-                            if(fringeError.getProcessType().equalsIgnoreCase("FRINGE") && fringeError.getComputeMessage()!=null && !fringeError.getComputeMessage().isEmpty()){
-                                htgWarningMessageList.add(fringeError.getComputeMessage());
-                            }
-                        }
-                    }
 
                     timecardResponse.put("isSuccess", isSuccess ? 1 : 0);
                     timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
                     timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : "Timecard calculation failed.");
 
-                    String newline = System.getProperty("line.separator");
-                    String warningsString = joinWarnings(htgWarningMessageList, newline);
-                    if (StringUtils.isNotEmpty(warningsString)) {
-                        timecardResponse.put("warnings", warningsString);
+                    List <String> fpsWarningsList = timecardService.getFpsTimecardWarningMessages(timecardHeaderId.intValue());
+                    if (fpsWarningsList != null) {
+                        htgWarningMessageList.addAll(fpsWarningsList);
+                    }
+                    String fpsWarningsString = joinWarnings(htgWarningMessageList, "\n");
+                    if(StringUtils.isNotEmpty(fpsWarningsString)){
+                        timecardResponse.put("warnings", fpsWarningsString);
                     }
 
-                    if(!isSuccess) {
-                        TimecardMessage timecardMessage = new TimecardMessage();
-                        timecardMessage.setSeverity("V");
-                        timecardMessage.setBatchId(timecardHeaderDto.getBatchId());
-                        timecardMessage.setUpdateUser(updateUser);
-                        timecardMessage.setTimecardHeaderId(tchId);
-                        timecardMessage.setSSN(timecardHeaderDto.getSsn());
-                        timecardMessage.setComputeMessage(warningsString);
-                        timecardMessage.setProcessType("FPSERRORS");
-                        timecardMessage.setIsDeleted(0);
-                        timecardMessage.setCreatedOn(new Date());
-                        timecardService.insertFpsMessages(timecardMessage);
+                    List<TimeCardMessageDto> fringeErrorList = fringeService.getTimecardMessagesList(timecardHeaderId.intValue());
+                    String errors = getFringeErrorMessage(fringeErrorList);
+                    if(StringUtils.isNotEmpty(errors)){
+                        timecardResponse.put("errors",errors);
                     }
+
                     timecardResponses.add(timecardResponse);
                     payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
                     payrollInput.setIsProcessed(1);
