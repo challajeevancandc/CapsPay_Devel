@@ -163,7 +163,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 						labelWidth : 120,
 						margin : '-5 0 0 0',
 						name : 'currentCorporation',
-						reference : 'dspCurrentCorporation'
+						reference : 'dspCurrentCorporation',
+						fieldStyle : 'text-transform:uppercase'
 					}]
 				}]
 			}]

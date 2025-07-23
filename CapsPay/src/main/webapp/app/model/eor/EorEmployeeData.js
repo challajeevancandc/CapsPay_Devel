@@ -38,9 +38,6 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 		name : 'middleInitial',
 		type : 'string'
 	}, {
-		name : 'isW9Received',
-		type : 'int'
-	}, {
 		name : 'gender',
 		type : 'string'
 	}, {
@@ -51,9 +48,6 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 		type : 'int'
 	}, {
 		name : 'employeeType',
-		type : 'string'
-	},{
-		name : 'corpType',
 		type : 'string'
 	}, {
 		name : 'eorEmployeeCorporationId',
@@ -391,33 +385,10 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 		name : 'clientEmployeeAlternateID',
 		type : 'int'
 	}, {
-		name : 'lastW9VerifiedDate',
-		type : 'string'
-	}, {
 		name : 'paystubNotificationOptIn',
 		type : 'int'
 	}, {
 		name : 'isPaperlessW2OptIn',
-		type : 'int'
-	},
-	//Letter of Indemnification (LOI) fields
-	{
-		name : 'isLOIReceived',
-		type : 'int'
-	}, {
-		name : 'isLOIReceivedDate',
-		type : 'string'
-	}, {
-		name : 'isLOIExpiryDate',
-		type : 'string'
-	}, {
-		name : 'loiUserId',
-		type : 'string'
-	}, {
-		name : 'loiUpdateDatetime',
-		type : 'string'
-	}, {
-		name : 'loiUpdatedBy',
 		type : 'int'
 	}]
 });

@@ -23,6 +23,14 @@ CREATE TABLE [CapsPay].[Eo_Eor_Loan_Out_Corp]
 [Valid_To] [datetime2](7) NULL,-- GENERATED ALWAYS AS ROW END NOT NULL
 [Phone1] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Phone2] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Is_W9_Received] [bit] NULL,
+[Last_W9_Verified_Date] [date] NULL,
+[Is_LOI_Received] [bit] NULL,
+[LOI_Received_Date] [date] NULL,
+[LOI_Expiry_Date] [date] NULL,
+[LOI_Updated_By] [int] NULL,
+[LOI_Updated_On] [datetime] NULL,
+[Corporation_Type_Id] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 CONSTRAINT [PK_Eo_Eor_Loan_Out_Corp] PRIMARY KEY CLUSTERED
 (
 	[Eor_Loan_Out_Corp_Id] ASC

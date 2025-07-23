@@ -61,8 +61,8 @@ BEGIN TRY
 		   agentName VARCHAR(40),
 	       agentAddress VARCHAR(300),
 		   clientEmployeeAlternateID INT,
-		   clientNumber VARCHAR(50)
-		   
+		   clientNumber VARCHAR(50),
+		   fedId VARCHAR(11)
         );
       CREATE TABLE #tmp_results
         (
@@ -82,9 +82,10 @@ BEGIN TRY
            detail_type         VARCHAR(15),
            id                  INT IDENTITY PRIMARY KEY,
 		   agentName VARCHAR(40),
-	      agentAddress VARCHAR(300),
-		  clientEmployeeAlternateID INT,
-		  clientNumber  VARCHAR(50)
+	       agentAddress VARCHAR(300),
+		   clientEmployeeAlternateID INT,
+		   clientNumber  VARCHAR(50),
+		   fedId VARCHAR(11)
         )
 
 		IF (@P_Filter_Id LIKE '%&%' OR 
@@ -113,7 +114,8 @@ BEGIN TRY
 						        agentName,
 						        agentAddress,
 						        clientEmployeeAlternateID,
-								clientNumber
+								clientNumber,
+								fedId
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -132,7 +134,8 @@ BEGIN TRY
 							   '' AS agentName,
 						       '' AS agentAddress,
 							   '' AS clientEmployeeAlternateID,
-							   '' AS clientNumber
+							   '' AS clientNumber,
+							   '' AS fedId
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -163,7 +166,8 @@ BEGIN TRY
 						        agentName,
 						        agentAddress,
 						        clientEmployeeAlternateID,
-								clientNumber
+								clientNumber,
+								fedId
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -182,7 +186,8 @@ BEGIN TRY
 							   '' AS agentName,
 							   '' AS agentAddress,
 							   '' AS clientEmployeeAlternateID,
-							   '' AS clientNumber
+							   '' AS clientNumber,
+							   '' AS fedId
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -207,7 +212,8 @@ BEGIN TRY
 			        agentName,
 			        agentAddress,
 			        clientEmployeeAlternateID,
-					clientNumber
+					clientNumber,
+					fedId
 			    )
 			SELECT DISTINCT
 					emp.Eor_Employee_Id,
@@ -247,7 +253,8 @@ BEGIN TRY
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
 					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
-					cl.Am_Customer_Num AS clientNumber
+					cl.Am_Customer_Num AS clientNumber,
+					eor_locorp.Fed_Id AS fedId
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -301,7 +308,8 @@ BEGIN TRY
 						        agentName,
 						        agentAddress,
 						        clientEmployeeAlternateID,
-								clientNumber
+								clientNumber,
+								fedId
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -320,7 +328,8 @@ BEGIN TRY
 							   '' AS agentName,
 							  '' AS agentAddress,
 							  '' AS clientEmployeeAlternateID,
-							  '' AS clientNumber
+							  '' AS clientNumber,
+							  '' AS fedId
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -345,7 +354,8 @@ BEGIN TRY
 			        agentName,
 			        agentAddress,
 			        clientEmployeeAlternateID,
-					clientNumber
+					clientNumber,
+					fedId
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -385,7 +395,8 @@ BEGIN TRY
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
 					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
-					cl.Am_Customer_Num AS clientNumber
+					cl.Am_Customer_Num AS clientNumber,
+					eor_locorp.Fed_Id AS fedId
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -437,7 +448,8 @@ BEGIN TRY
 			        agentName,
 			        agentAddress,
 			        clientEmployeeAlternateID,
-					clientNumber
+					clientNumber,
+					fedId
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -477,7 +489,8 @@ BEGIN TRY
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
 					eo_emp_cl.Client_Employee_Alternate_Id  AS   clientEmployeeAlternateID,
-					cl.Am_Customer_Num AS clientNumber
+					cl.Am_Customer_Num AS clientNumber,
+					eor_locorp.Fed_Id AS fedId
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -540,7 +553,8 @@ BEGIN TRY
 						        agentName,
 						        agentAddress,
 						        clientEmployeeAlternateID,
-								clientNumber
+								clientNumber,
+								fedId
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -559,7 +573,8 @@ BEGIN TRY
 							   '' AS agentName,
 							   '' AS agentAddress,
 							   '' AS clientEmployeeAlternateID,
-							   '' AS clientNumber
+							   '' AS clientNumber,
+							   '' AS fedId
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -584,7 +599,8 @@ BEGIN TRY
 			        agentName,
 			        agentAddress,
 			        clientEmployeeAlternateID,
-					clientNumber
+					clientNumber,
+					fedId
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -624,7 +640,8 @@ BEGIN TRY
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
 					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
-					cl.Am_Customer_Num AS clientNumber
+					cl.Am_Customer_Num AS clientNumber,
+					eor_locorp.Fed_Id As fedId
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -678,7 +695,8 @@ BEGIN TRY
 						        agentName,
 						        agentAddress,
 						        clientEmployeeAlternateID,
-								clientNumber
+								clientNumber,
+								fedId
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -697,7 +715,8 @@ BEGIN TRY
 							   '' AS agentName,
 							   '' AS agentAddress,
 							   '' AS clientEmployeeAlternateID,
-							   '' AS clientNumber
+							   '' AS clientNumber,
+							   '' AS fedId
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -722,7 +741,8 @@ BEGIN TRY
 			        agentName,
 			        agentAddress,
 			        clientEmployeeAlternateID,
-					clientNumber
+					clientNumber,
+					fedId
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -762,7 +782,8 @@ BEGIN TRY
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
 				eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
-				cl.Am_Customer_Num AS clientNumber
+				cl.Am_Customer_Num AS clientNumber,
+				eor_locorp.Fed_Id AS fedId
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -816,7 +837,8 @@ BEGIN TRY
 						        agentName,
 						        agentAddress,
 						        clientEmployeeAlternateID,
-								clientNumber
+								clientNumber,
+								fedId
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -835,7 +857,8 @@ BEGIN TRY
 							   '' AS agentName,
 							   '' AS agentAddress,
 							   '' AS clientEmployeeAlternateID,
-							   '' AS clientNumber
+							   '' AS clientNumber,
+							   '' AS fedId
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -860,7 +883,8 @@ BEGIN TRY
 			        agentName,
 			        agentAddress,
 			        clientEmployeeAlternateID,
-					clientNumber
+					clientNumber,
+					fedId
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -900,7 +924,8 @@ BEGIN TRY
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
 					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
-					cl.Am_Customer_Num AS clientNumber
+					cl.Am_Customer_Num AS clientNumber,
+					eor_locorp.Fed_Id AS fedId
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -967,7 +992,8 @@ BEGIN TRY
 						        agentName,
 						        agentAddress,
 						        clientEmployeeAlternateID,
-								clientNumber
+								clientNumber,
+								fedId
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -986,7 +1012,8 @@ BEGIN TRY
 							   '' AS agentName,
 							   '' AS agentAddress,
 							   '' AS clientEmployeeAlternateID,
-							   '' AS clientNumber
+							   '' AS clientNumber,
+							   '' AS fedId
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -1011,7 +1038,8 @@ BEGIN TRY
 			        agentName,
 			        agentAddress,
 			        clientEmployeeAlternateID,
-					clientNumber
+					clientNumber,
+					fedId
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -1051,7 +1079,8 @@ BEGIN TRY
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
 						eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
-						cl.Am_Customer_Num AS clientNumber
+						cl.Am_Customer_Num AS clientNumber,
+						eor_locorp.Fed_Id AS fedId
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -1107,7 +1136,8 @@ BEGIN TRY
 						        agentName,
 						        agentAddress,
 						        clientEmployeeAlternateID,
-								clientNumber
+								clientNumber,
+								fedId
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -1126,7 +1156,8 @@ BEGIN TRY
 							   '' AS agentName,
 							   '' AS agentAddress,
 							   '' AS clientEmployeeAlternateID,
-							   '' AS clientNumber
+							   '' AS clientNumber,
+							   '' AS fedId
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -1151,8 +1182,8 @@ BEGIN TRY
 			        agentName,
 			        agentAddress,
 			        clientEmployeeAlternateID,
-					clientNumber
-				
+					clientNumber,
+					fedId				
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -1192,7 +1223,8 @@ BEGIN TRY
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
 					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
-					cl.Am_Customer_Num AS clientNumber
+					cl.Am_Customer_Num AS clientNumber,
+					eor_locorp.Fed_Id AS fedId
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -1247,7 +1279,8 @@ BEGIN TRY
 			        agentName,
 			        agentAddress,
 			        clientEmployeeAlternateID,
-					clientNumber
+					clientNumber,
+					fedId
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -1287,7 +1320,8 @@ BEGIN TRY
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
 					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
-					cl.Am_Customer_Num AS clientNumber
+					cl.Am_Customer_Num AS clientNumber,
+					eor_locorp.Fed_Id AS fedId
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -1341,7 +1375,8 @@ BEGIN TRY
 						        agentName,
 						        agentAddress,
 						        clientEmployeeAlternateID,
-								clientNumber
+								clientNumber,
+								fedId
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -1360,7 +1395,8 @@ BEGIN TRY
 							   '' AS agentName,
 							   '' AS agentAddress,
 							   '' AS clientEmployeeAlternateID,
-							   '' AS clientNumber
+							   '' AS clientNumber,
+							   '' AS fedId
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -1385,7 +1421,8 @@ BEGIN TRY
 			        agentName,
 			        agentAddress,
 			        clientEmployeeAlternateID,
-					clientNumber
+					clientNumber,
+					fedId
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -1425,7 +1462,8 @@ BEGIN TRY
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
 					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
-					cl.Am_Customer_Num AS clientNumber
+					cl.Am_Customer_Num AS clientNumber,
+					eor_locorp.Fed_Id AS fedId
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -1479,7 +1517,8 @@ BEGIN TRY
 						        agentName,
 						        agentAddress,
 						        clientEmployeeAlternateID,
-								clientNumber
+								clientNumber,
+								fedId
 						    )
 						SELECT 0 AS Eor_Employee_Id,
 							   '' AS last_name,
@@ -1498,7 +1537,8 @@ BEGIN TRY
 							   '' AS agentName,
 							   '' AS agentAddress,
 							   '' AS clientEmployeeAlternateID,
-							   '' AS clientNumber
+							   '' AS clientNumber,
+							   '' AS fedId
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -1523,7 +1563,8 @@ BEGIN TRY
 			        agentName,
 			        agentAddress,
 			        clientEmployeeAlternateID,
-					clientNumber
+					clientNumber,
+					fedId
 			    )
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
@@ -1563,7 +1604,8 @@ BEGIN TRY
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
 					eo_emp_cl.Client_Employee_Alternate_Id   AS   clientEmployeeAlternateID,
-					cl.Am_Customer_Num AS clientNumber
+					cl.Am_Customer_Num AS clientNumber,
+					eor_locorp.Fed_Id AS fedId
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -1623,7 +1665,8 @@ BEGIN TRY
 		   '' AS agentName,
 		   '' AS agentAddress,
 		   '' AS clientEmployeeAlternateID,
-		   '' AS clientNumber
+		   '' AS clientNumber,
+		   '' AS fedId
     FROM   #tmp_pre_results
 	END
 
