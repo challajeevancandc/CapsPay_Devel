@@ -131,5 +131,8 @@ Ext.define('CapsPay.model.setup.PaymentType', {
 	},{
 		name : 'isSickPay',
 		type : 'int'
+	},{
+		name : 'isExcludeFromVacationAccruals',
+		type : 'int'
 	}]
 });

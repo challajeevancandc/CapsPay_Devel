@@ -1,5 +1,6 @@
 package com.capspay.service.setup.impl;
 
+import com.capspay.utils.CommonUtil;
 import java.util.Date;
 import java.util.List;
 
@@ -110,6 +111,7 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 				paymentType.setUpdateCount(paymentTypeDto.getUpdateCount() + 1);
 			}
 			paymentType.setUpdateDatetime(new Date());
+			paymentType.setIsExcludeFromVacationAccruals(CommonUtil.nullCheck(paymentType.getIsExcludeFromVacationAccruals()));
 			paymentType = this.paymentTypeDao.saveOrUpdatePaymentType(paymentType);
 			BeanUtils.copyProperties(paymentType, paymentTypeDto);
 			return paymentTypeDto;
