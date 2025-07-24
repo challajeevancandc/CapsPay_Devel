@@ -12,7 +12,6 @@ import com.capspay.service.security.UserService;
 import com.capspay.service.timecard.*;
 import com.capspay.utils.ApplicationConstants;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -67,43 +66,41 @@ class CrewTimecardControllerTest {
         mockMvc = MockMvcBuilders.standaloneSetup(crewTimecardController).build();
     }
 
-    @Nested
-    class GetCrewTimecardHeaderDetailTest {
-        @Test
-        void getCrewTimecardHeaderDetail() throws Exception {
-            when(crewTimecardService.getCrewTimecardHeaderDetail(eq(1L), eq("SOME_TYPE"), anyBoolean()))
-                    .thenReturn(new CrewTimecardHeaderDto());
-            mockMvc.perform(get("/crewTimecardController/getCrewTimecardHeaderDetail")
-                            .param("timecardHeaderId", "1")
-                            .param("timecardType", "SOME_TYPE"))
-                    .andExpect(jsonPath("$").isNotEmpty());
 
-        }
+    @Test
+    void getCrewTimecardHeaderDetail() throws Exception {
+        when(crewTimecardService.getCrewTimecardHeaderDetail(eq(1L), eq("SOME_TYPE"), anyBoolean()))
+                .thenReturn(new CrewTimecardHeaderDto());
+        mockMvc.perform(get("/crewTimecardController/getCrewTimecardHeaderDetail")
+                        .param("timecardHeaderId", "1")
+                        .param("timecardType", "SOME_TYPE"))
+                .andExpect(jsonPath("$").isNotEmpty());
 
-        @Test
-        void getCrewTimecardHeaderDetail_exceptionThrown() throws Exception {
-            when(crewTimecardService.getCrewTimecardHeaderDetail(eq(1L), eq("SOME_TYPE"), anyBoolean()))
-                    .thenThrow(new RuntimeException("Test Exception"));
+    }
 
-            mockMvc.perform(get("/crewTimecardController/getCrewTimecardHeaderDetail")
-                            .param("timecardHeaderId", "1")
-                            .param("timecardType", "SOME_TYPE"))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(content().string(containsString(ApplicationConstants.INTERNAL_ERROR)));
-        }
+    @Test
+    void getCrewTimecardHeaderDetail_exceptionThrown() throws Exception {
+        when(crewTimecardService.getCrewTimecardHeaderDetail(eq(1L), eq("SOME_TYPE"), anyBoolean()))
+                .thenThrow(new RuntimeException("Test Exception"));
+
+        mockMvc.perform(get("/crewTimecardController/getCrewTimecardHeaderDetail")
+                        .param("timecardHeaderId", "1")
+                        .param("timecardType", "SOME_TYPE"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(containsString(ApplicationConstants.INTERNAL_ERROR)));
+    }
 
 
-        @Test
-        void getCrewTimecardHeaderDetail_unknownExceptionThrown() throws Exception {
-            when(crewTimecardService.getCrewTimecardHeaderDetail(eq(1L), eq("SOME_TYPE"), anyBoolean()))
-                    .thenThrow(new RuntimeException("unable to process request"));
+    @Test
+    void getCrewTimecardHeaderDetail_unknownExceptionThrown() throws Exception {
+        when(crewTimecardService.getCrewTimecardHeaderDetail(eq(1L), eq("SOME_TYPE"), anyBoolean()))
+                .thenThrow(new RuntimeException("unable to process request"));
 
-            mockMvc.perform(get("/crewTimecardController/getCrewTimecardHeaderDetail")
-                            .param("timecardHeaderId", "1")
-                            .param("timecardType", "SOME_TYPE"))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(content().string(containsString("unable to process request")));
-        }
+        mockMvc.perform(get("/crewTimecardController/getCrewTimecardHeaderDetail")
+                        .param("timecardHeaderId", "1")
+                        .param("timecardType", "SOME_TYPE"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(containsString("unable to process request")));
     }
 
 
