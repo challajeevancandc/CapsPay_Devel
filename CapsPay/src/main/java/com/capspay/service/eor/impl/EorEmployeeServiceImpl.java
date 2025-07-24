@@ -777,7 +777,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					Date today = Calendar.getInstance().getTime();
 					String effctiveDate = df.format(today);
 
-					if (eorEmployeeMailingAddress.getMailingEorEmployeeAddressId() != null) {
+					if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) != 0) {
 						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeDataDto.getEorEmployeeId(), "M");
 					}
 					
