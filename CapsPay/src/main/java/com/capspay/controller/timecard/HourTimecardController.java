@@ -276,7 +276,7 @@ public class HourTimecardController extends ErrorHandlingController {
 			resolveCalcError(hourTimecardDto.getTimecardHeaderId());
 			return hourTimecardDto;
 		} catch (Exception e) {
-			commonDao.saveAPILog(methodName, "UpdateHourtimecard", "Exception occurred for Timecard :"+hourTimecardDto.getTimecardHeaderId()+ " " + ExceptionUtils.getStackTrace(e), hourTimecardDto.getUpdateUser() + "");
+			commonDao.saveAPILog(methodName, "UpdateHourtimecard", hourTimecardDto.getTimecardHeaderId()+" - Exception occurred for Timecard :"+hourTimecardDto.getTimecardHeaderId()+ " " + ExceptionUtils.getStackTrace(e), hourTimecardDto.getUpdateUser() + "");
 			TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 			timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
 			timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
