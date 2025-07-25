@@ -664,7 +664,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				BigDecimal totalGrossLineAmount = BigDecimal.ZERO;
 				if (timecardHeader != null) {
 					List<TimecardDay> timecardDayList = new ArrayList<TimecardDay>();
-					for (int i = 0; i < hourTimecardDto.getHourTimecardGrossList().size(); i++) {
+					List<HourTimecardGrossDto> hourTimecardGrossList = hourTimecardDto.getHourTimecardGrossList();
+					hourTimecardGrossList.sort(Comparator.comparing(HourTimecardGrossDto::getActualWorkHours));
+					for (int i = 0; i < hourTimecardGrossList.size(); i++) {
 						TimecardDayDto existingRecord = new TimecardDayDto();
 						projectEmployeeOccupation = new ProjectEmployeeOccupation();
 						HourTimecardGrossDto hourTimecardGross = new HourTimecardGrossDto();
@@ -1053,11 +1055,24 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
 								if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0 && timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
 									if (timecardGross.getDeleted() != 1 && hourTimecardGross.getIsExpenseIndicator() == 0) {
-										BigDecimal calcRate = hourTimecardDto.getExcludedPaidGross().divide(grossMultiplierScales, 2, RoundingMode.HALF_UP);
+										BigDecimal calcRate = hourTimecardDto.getExcludedPaidGross().divide(grossMultiplierScales, 6, RoundingMode.HALF_UP);
 										timecardGross.setHourlyPayRate(calcRate);
 										timecardGross.setPayRate(calcRate);
 										timecardGross.setCalcPayRate(calcRate);
 										BigDecimal payAmount =  calcRate.multiply(timecardGrossDto.getScale().multiply(hourTimecardGross.getPayUnits())).setScale(2, RoundingMode.HALF_UP);
+										totalGrossLineAmount = totalGrossLineAmount.add(payAmount);
+										BigDecimal diff = timecardHeaderDto.getPaidGross().subtract(totalGrossLineAmount).setScale(6, RoundingMode.HALF_UP);
+										if ((diff.compareTo(BigDecimal.ZERO) > 0 && diff.compareTo(BigDecimal.ONE) < 0) || (diff.compareTo(BigDecimal.ZERO) < 0)) {
+											timecardGross.setGross(payAmount.add(diff));
+										} else {
+											timecardGross.setGross(payAmount);
+										}
+									} else if (timecardGross.getActualWorkHours().compareTo(BigDecimal.ONE) == 0) {
+										BigDecimal calcRate = hourTimecardGross.getPayAmount();
+										timecardGross.setHourlyPayRate(calcRate);
+										timecardGross.setPayRate(calcRate);
+										timecardGross.setCalcPayRate(calcRate);
+                                        BigDecimal payAmount = hourTimecardGross.getPayAmount().multiply(hourTimecardGross.getScale()).setScale(2, RoundingMode.HALF_UP);
 										totalGrossLineAmount = totalGrossLineAmount.add(payAmount);
 										BigDecimal diff = timecardHeaderDto.getPaidGross().subtract(totalGrossLineAmount).setScale(6, RoundingMode.HALF_UP);
 										if ((diff.compareTo(BigDecimal.ZERO) > 0 && diff.compareTo(BigDecimal.ONE) < 0) || (diff.compareTo(BigDecimal.ZERO) < 0)) {
@@ -1070,6 +1085,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 										timecardGross.setHourlyPayRate(calcRate);
 										timecardGross.setPayRate(calcRate);
 										timecardGross.setCalcPayRate(calcRate);
+										BigDecimal payAmount = hourTimecardGross.getPayAmount().multiply(hourTimecardGross.getScale()).setScale(2, RoundingMode.HALF_UP);
+										timecardGross.setGross(payAmount);
 									}
 									if (timecardGross.getGross().compareTo(BigDecimal.ZERO) > 0) {
 										saveOrUpdateTimecardGross(timecardGross);
@@ -1707,10 +1724,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							hourTimecardGrossDto.setPayUnits(BigDecimal.ONE);
 							if (paymentType.getIsWorkedHours() == 1) {
 								checkIfWorkedhours = 1;
-								totalExcludedPaidGross = totalExcludedPaidGross.add(batchGrossDefaultHeaderDto.getAmount());
+								totalExcludedPaidGross = totalExcludedPaidGross.add(batchGrossDefaultHeaderDto.getAmount().multiply(batchGrossDefaultHeaderDto.getScale()));
 							}  else {
 								hourTimecardGrossDto.setExpenseOnly(1);
-								totalNonWorkedHoursAmount = totalNonWorkedHoursAmount.add(batchGrossDefaultHeaderDto.getAmount());
+								totalNonWorkedHoursAmount = totalNonWorkedHoursAmount.add(batchGrossDefaultHeaderDto.getAmount().multiply(batchGrossDefaultHeaderDto.getScale()));
 							}
 						} else if (paymentType.getIsWorkedHours() == 1){
 							checkIfWorkedhours = 1;
