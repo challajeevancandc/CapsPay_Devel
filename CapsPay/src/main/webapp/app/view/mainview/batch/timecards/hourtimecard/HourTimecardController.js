@@ -1381,7 +1381,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.lookupReference('totalGrossAmount').setValue(total.toFixed(2));
 		var paidGross = me.lookupReference('paidGrossField').getValue();
 		if (paidGross != null && parseFloat(paidGross) > 0 && isDeletedFlow == true
-			&& iSaveNewFlow == true && paidGross == totGross.toFixed(2)) {
+			&& paidGross == totGross.toFixed(2)) {
 			me.calcGrossforLine(true, iSaveNewFlow);
 		}
 	},
@@ -3454,6 +3454,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 	calcGrossforLine: function (onDeletedClick, isSaveFlow) {
 		var me = this;
+		for (var k = 0; k < me.modifiedRecords.length; k++) {
+			if (me.modifiedRecords[k].get('deleted') != 1) {
+				me.modifiedRecords.splice(k, 1);
+			}
+		}
 		var paidGross = me.lookupReference('paidGrossField').getValue();
 		var timecardGrossList = me.getStore('hourTimecardList');
 		var calcRate = me.calcRateforPaidGross();
