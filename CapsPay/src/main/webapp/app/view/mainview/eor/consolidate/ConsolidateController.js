@@ -169,13 +169,21 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 					return;
 				}
 			}
-			me.lookupReference('consolidateListGrid').getSelection().forEach(record => {
+			var selection = me.lookupReference('consolidateListGrid').getSelection();
+			var nonNullDateCount = 0;
+			var commonDate = null;
+			for (var i = 0; i < selection.length; i++) {
+				var record = selection[i];
 				var dateKey = me.normalizeDate(record.get('batchCheckPrintDate'));
-				if (uniqueDates.indexOf(dateKey) === -1) {
+				if (dateKey != "" && uniqueDates.indexOf(dateKey) === -1) {
 					uniqueDates.push(dateKey);
 				}
 				batchIds.push(record.get('batchId'));
-			});
+				if (dateKey != "" && commonDate != dateKey) {
+					nonNullDateCount++;
+					commonDate = dateKey;
+				}
+			}
 			if (uniqueDates.length > 1) {
 				var dateData = [];
 				for (var i = 0; i < uniqueDates.length; i++) {
@@ -257,6 +265,27 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 					]
 				});
 				dateWindow.show();
+			} else if(nonNullDateCount == 1 && batchIds.length > 1) {
+				Ext.Ajax.request({
+					url: 'consolidateController/updateCheckPrintDates',
+					method: 'POST',
+					timeout : 360000,
+					jsonData: {
+						checkPrintDate: commonDate,
+						batchIds: batchIds
+					},
+					success: function (response) {
+						if (me.lookupReference('consolidateForm').isValid()) {
+							Helper.showMessage("Success", "Pre-invoice run submitted - check Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
+							btn.disable();
+							me.lookupReference('consolidateBottomToolbar').disable();
+							me.generateInvoiceForSelectedBatches();
+						}
+					},
+					failure: function (response) {
+						Ext.Msg.alert('Error', 'Failed to update date.');
+					}
+				});
 			} else {
 				if (me.lookupReference('consolidateForm').isValid()) {
 					Helper.showMessage("Success", "Pre-invoice run submitted - check Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
