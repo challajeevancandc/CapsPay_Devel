@@ -32,6 +32,8 @@ public class ConsolidateDto implements Serializable {
 
 	private Integer isPaySheetPerTimecard;
 
+	private String batchCheckPrintDate;
+
 	public String getBatchId() {
 		return batchId;
 	}
@@ -222,5 +224,13 @@ public class ConsolidateDto implements Serializable {
 
 	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
 		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
+	}
+
+	public String getBatchCheckPrintDate() {
+		return batchCheckPrintDate;
+	}
+
+	public void setBatchCheckPrintDate(String batchCheckPrintDate) {
+		this.batchCheckPrintDate = batchCheckPrintDate;
 	}
 }
