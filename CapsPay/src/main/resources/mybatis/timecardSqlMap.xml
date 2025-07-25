@@ -116,16 +116,27 @@
      </update>
      <update id="submitBatch" parameterType = "java.util.Map">
 
-		UPDATE  CapsPay.pa_batch
-		SET     batch_status = 'Submitted',
-		        is_rxd_from_client = 1,
-		        updated_on = GETDATE(),
-		        updated_by = #{updateUser},
-		        payroll_soruce_id = CASE
-										WHEN ISNULL(Payroll_Soruce_Id, 0) = 0 THEN 1
-										ELSE payroll_soruce_id
-									END
-		WHERE   batch_id = #{batchId}; 
+		UPDATE pb
+		SET
+			pb.batch_status = 'Submitted',
+			pb.is_rxd_from_client = 1,
+			pb.updated_on = GETDATE(),
+			pb.updated_by =  #{updateUser},
+			pb.payroll_soruce_id = CASE
+									   WHEN ISNULL(pb.Payroll_Soruce_Id, 0) = 0 THEN 1
+									   ELSE pb.payroll_soruce_id
+				END,
+			pb.Arrival_Date_Time = CASE
+									   WHEN ps.Payroll_Source = 'FPS' THEN CAST(GETDATE() AS DATE)
+									   ELSE pb.Arrival_Date_Time
+				END,
+			pb.Arrival_Time = CASE
+								  WHEN ps.Payroll_Source = 'FPS' THEN FORMAT(GETDATE(), 'HH:mm')
+								  ELSE pb.Arrival_Time
+				END
+		FROM CapsPay.pa_batch pb
+		JOIN CapsPay.Payroll_Source ps ON pb.Payroll_Soruce_Id = ps.Payroll_Source_Id
+		WHERE pb.batch_id = #{batchId};
 		     
      </update>
      
