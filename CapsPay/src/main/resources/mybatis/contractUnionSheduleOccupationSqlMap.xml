@@ -300,7 +300,7 @@
 	</select>
 
 	<select id="getOccupationListByClientParentId" parameterType="java.util.Map" resultType="java.util.Map">
-		EXEC CapsPay.usp_get_occupation_list_by_client_parent_Id #{searchString}, #{clientParentId}, #{clientId}, #{projectId}
+		EXEC CapsPay.usp_get_occupation_list_by_client_parent_Id #{searchString}, #{clientParentId}, #{clientId}, #{projectId}, #{eorId}
 	</select>
 
 

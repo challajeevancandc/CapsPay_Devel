@@ -6934,7 +6934,8 @@ public class ExternalController extends ErrorHandlingController {
         GetOccupationListByClientParentId[] valEnums = GetOccupationListByClientParentId.values();
         String searchString = null,
                 source = null;
-        Integer clientParentId = null,
+        Integer eorId = null,
+                clientParentId = null,
                 clientId = null,
                 userId = null,
                 projectId = null;
@@ -6943,6 +6944,7 @@ public class ExternalController extends ErrorHandlingController {
             validateInputParams(contractParams, valEnums);
 
             try {
+                eorId = CommonUtil.handleNull(contractParams.get(GetOccupationListByClientParentId.eorId.toString()),Integer.class);
                 clientParentId = CommonUtil.handleNull(contractParams.get(GetOccupationListByClientParentId.clientParentId.toString()),Integer.class);
                 clientId = CommonUtil.handleNull(contractParams.get(GetOccupationListByClientParentId.clientId.toString()),Integer.class);
                 userId = CommonUtil.handleNull(contractParams.get(GetOccupationListByClientParentId.userId.toString()),Integer.class);
@@ -6952,11 +6954,11 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw new Exception("Invalid request parameters");
             }
-            if (CommonUtil.nullCheck(clientParentId) == 0 || CommonUtil.nullCheck(userId) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+            if (CommonUtil.nullCheck(eorId) == 0 || CommonUtil.nullCheck(userId) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
                 throw new Exception("Invalid request parameters");
             }
 
-            resultOccupation = contractUnionScheduleOccupationService.getOccupationListByClientParentId(clientParentId, clientId, projectId, searchString);
+            resultOccupation = contractUnionScheduleOccupationService.getOccupationListByClientParentId(eorId, clientParentId, clientId, projectId, searchString);
 
             if (resultOccupation.isEmpty()) {
                 throw new Exception("No Occupation found for this combination");
