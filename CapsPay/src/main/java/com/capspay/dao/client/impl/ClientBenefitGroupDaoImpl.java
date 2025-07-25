@@ -20,7 +20,7 @@ import com.capspay.model.setup.BenefitGroup;
 public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientBenefitGroupDaoImpl.class);
-
+// test1
 	@PersistenceContext
 	private EntityManager entityManager;
 	
