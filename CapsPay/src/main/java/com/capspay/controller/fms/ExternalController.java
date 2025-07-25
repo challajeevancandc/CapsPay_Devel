@@ -539,7 +539,6 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setPayrollInputSource(paperlessW2.getUserId()+"");
         payrollInput.setPayrollInputType("PaperlessW2OptIn");
       try {
-          // testing
         if (!"".equals(CommonUtil.nullCheck(paperlessW2.getPID()))) {
             ssnCount = this.eorEmployeeDao.isSSNValid(paperlessW2.getPID());
         }
