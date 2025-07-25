@@ -406,6 +406,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('shootDaysCmb').reset();
 		me.lookupReference('isDoNotDisplayChecks').enable();
 		me.lookupReference('eCAD').enable();
+		me.lookupReference('txtDueDate').setDisabled(true);
 		if (isClear == true) {
 			me.enableOrDisableButtons(false, true, true, true, true, true, true);
 		}
@@ -1105,9 +1106,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 
 			if (me.lookupReference('txtDueDate').getValue () != null) {
-				me.lookupReference('txtDueDate').disable();
+				me.lookupReference('txtDueDate').setDisabled(false);
 			} else {
-				me.lookupReference('txtDueDate').enable();
+				me.lookupReference('txtDueDate').setDisabled(true);
 			}
 		}
 	},
