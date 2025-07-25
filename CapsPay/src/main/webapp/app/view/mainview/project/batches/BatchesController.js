@@ -888,6 +888,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('isPaySheetPerTimecard').setValue(false);
 			me.lookupReference('isPaySheetPerTimecard').setDisabled(true);
 		}
+		if (me.lookupReference('txtDueDate').getValue () != null) {
+			me.lookupReference('txtDueDate').setDisabled(false);
+		} else {
+			me.lookupReference('txtDueDate').setDisabled(true);
+		}
 		me.afterPayrollSourceCmbRender();
 	},
 
