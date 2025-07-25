@@ -713,4 +713,16 @@
 			AND Is_Deleted = 0
 	</select>
 
+	<select id="checkForConsolidatedBatches" parameterType="java.lang.Long" resultType="java.lang.Long">
+		SELECT DISTINCT pb.batch_id
+		FROM capspay.pa_batch pb WITH (NOLOCK)
+				 JOIN capspay.pr_invoice inv WITH (NOLOCK)
+					  ON inv.invoice_id = pb.invoice_id
+						  AND inv.is_deleted = 0
+				 JOIN capspay.pa_batch pb1 WITH (NOLOCK)
+					  ON pb.invoice_id = pb1.invoice_id
+						  AND pb1.batch_id = #{batchId}
+						  AND pb1.is_deleted = 0
+		WHERE pb.is_deleted = 0
+	</select>
 </mapper>
