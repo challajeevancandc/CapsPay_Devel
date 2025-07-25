@@ -1629,7 +1629,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var dateOnly = Ext.Date.format(arrivalDate, 'Y-m-d');  // returns Date object
 
 // Step 2: Split time string and set hours/minutes
-		var [hours, minutes] = arrivalTime.split(':').map(Number);
+		var timeParts = arrivalTime.split(':').map(Number);
+		var hours = timeParts[0];
+		var minutes = timeParts[1];
 		var combinedDateTime = Ext.Date.clone(dateOnly);  // avoid modifying original
 
 		combinedDateTime.setHours(hours);
