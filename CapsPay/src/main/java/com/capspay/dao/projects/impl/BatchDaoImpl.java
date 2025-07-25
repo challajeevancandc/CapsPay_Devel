@@ -656,4 +656,17 @@ public class BatchDaoImpl implements BatchDao {
 		officeIdList = sessionTemplate.selectList("batchSqlMap.getOfficeId", params);
 		return officeIdList;
 	}
+
+	@Override
+	public List<Long> checkForConsolidatedBatches(Long batchId) {
+		logger.info("BatchDaoImpl -> checkForConsolidatedBatches");
+		List<Long> batchIds = new ArrayList<>();
+		try {
+			batchIds = sessionTemplate.selectList("batchSqlMap.checkForConsolidatedBatches", batchId);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+		return batchIds;
+	}
 }
