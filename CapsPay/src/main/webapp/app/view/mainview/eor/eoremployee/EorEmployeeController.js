@@ -2259,7 +2259,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			delete currentForm.lockSSN;
 			currentForm.source = "CAPSPAY";
 			// Corporation Tab data
-			var corpStatus = "";
+			//var corpStatus = "";
 			if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
 				w4FederalIsLatest = false;
 				currentW4FederalIsLatest = false;
@@ -2273,7 +2273,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				eorEmployeeCorp.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getValue();
 				eorEmployeeCorp.loiUpdatedBy = me.lookupReference('loiUpdatedBy').getValue();
 				eorEmployeeCorp.loiUpdateDatetime = me.lookupReference('loiUpdateDate').getValue();
-				corpStatus = me.lookupReference('corpStatus').getRawValue() == "Do not use" ? "N" : me.lookupReference('corpStatus').getRawValue() == "Inactive" ? "I" : "A";
+				//corpStatus = me.lookupReference('corpStatus').getRawValue() == "Do not use" ? "N" : me.lookupReference('corpStatus').getRawValue() == "Inactive" ? "I" : "A";
 				currentForm.isW9Received = eorEmployeeCorp.isW9Received;
 				currentForm.lastW9VerifiedDate = eorEmployeeCorp.lastW9VerifiedDate;
 				currentForm.corpType = eorEmployeeCorp.corpType;
@@ -2342,7 +2342,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.lastName = me.lookupReference('txtLastName').getValue();
 				currentForm.firstName = me.lookupReference('txtFirstName').getValue();
 				currentForm.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
-				currentForm.employeeStatus = corpStatus != "" ? corpStatus : me.lookupReference('cmbEmployeeStatus').getValue();
+				currentForm.employeeStatus = me.lookupReference('cmbEmployeeStatus').getValue();
+				//currentForm.employeeStatus = corpStatus != "" ? corpStatus : me.lookupReference('cmbEmployeeStatus').getValue();
 				currentForm.employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getValue();
 				currentForm.eorHireDate = me.lookupReference('dtEorHireDate').getRawValue();
 				currentForm.employeeType = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeType');
