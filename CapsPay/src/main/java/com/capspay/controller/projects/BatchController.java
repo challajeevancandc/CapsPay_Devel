@@ -14,6 +14,7 @@ import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
+import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
@@ -23,21 +24,22 @@ import com.capspay.dto.projects.BatchGrossDefaultsDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
+import com.capspay.model.common.Note;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.CommonService;
+import com.capspay.service.common.NoteService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 import javax.servlet.http.HttpServletResponse;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -100,6 +102,9 @@ public class BatchController extends ErrorHandlingController  {
 
 	@Autowired
 	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
+
+	@Autowired
+	NoteService noteService;
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -192,6 +197,17 @@ public class BatchController extends ErrorHandlingController  {
 				return batchDto;
 			}
 			batchDto = batchService.saveOrUpdateBatch(batchDto);
+			if (batchDto.getNotes() != null && !batchDto.getNotes().isEmpty() && CommonUtil.nullCheck(batchDto.getBatchId()) != 0 && "Add".equals(action)) {
+				NoteDto note = new NoteDto();
+				note.setDeleted(0);
+				note.setNote(batchDto.getNotes());
+				note.setParentTable("BAT");
+				note.setUpdateCount(0);
+				note.setUpdateUser(batchDto.getUpdateUser());
+				note.setParentKey(batchDto.getBatchId());
+				note.setIsShowOnInvoice(1);
+				noteService.saveOrUpdateNote(note);
+			}
 			if(batchDto.getDeleted()==1){
 				action="Delete";
 			}
