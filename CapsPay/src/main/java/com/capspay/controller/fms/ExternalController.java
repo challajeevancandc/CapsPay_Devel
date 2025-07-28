@@ -7137,10 +7137,10 @@ public class ExternalController extends ErrorHandlingController {
             ParamsEnum.GetContractWorkLocationListByPrams[] validParams = ParamsEnum.GetContractWorkLocationListByPrams.values();
             validateInputParams(requestParams, validParams);
             String source = null,searchString=null;
-            Integer updateUser = null,clientParentId = null,clientId=null;
+            Integer updateUser = null,clientParentId = null,clientId=null, eorId = null;
             try {
-
-                clientParentId = Integer.valueOf(requestParams.get(GetContractWorkLocationListByPrams.clientParentId.toString()).toString());
+                eorId = CommonUtil.handleNull(requestParams.get(GetContractWorkLocationListByPrams.eorId.toString()),Integer.class);
+                clientParentId = CommonUtil.handleNull(requestParams.get(GetContractWorkLocationListByPrams.clientParentId.toString()),Integer.class);
                 clientId = CommonUtil.handleNull(requestParams.get(GetContractWorkLocationListByPrams.clientId.toString()),Integer.class);
                 searchString = CommonUtil.handleNull(requestParams.get(GetContractWorkLocationListByPrams.searchString.toString()),String.class);
 
@@ -7149,7 +7149,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(clientParentId)==0 || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()){
+            if (CommonUtil.nullCheck(eorId)==0 || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()){
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -7160,7 +7160,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid User");
             }
             //get Contract Work Locations
-            List<String> responseList = clientContractService.getContractWorkLocatList(clientParentId,clientId,searchString);
+            List<String> responseList = clientContractService.getContractWorkLocatList(eorId, clientParentId,clientId,searchString);
             if (responseList == null || responseList.isEmpty()) {
                 responseParams.put("isSuccess", 0);
                 responseParams.put("message", "No Contract Work Locations found");
