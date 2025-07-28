@@ -635,6 +635,15 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 				timecardHeader.setIsBatchDefault(hourTimecardDto.getIsBatchDefault());
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+				//Calculating payFrequency
+				if(timecardHeader.getPayFrequency() == null){
+					String payFrequency = crewTimecardDao.getPayFrequencyByTimecardHeaderId(timecardHeader.getBatchId(),timecardHeader.getEorEmployeeId(),timecardHeader.getTimecardHeaderId());
+					if (payFrequency != null && !payFrequency.isEmpty()) {
+						timecardHeader.setPayFrequency(payFrequency);
+						timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+					}
+
+				}
 				if(CommonUtil.nullCheck(timecardHeader.getTimecardHeaderId()) != 0) {
 					ObjectMapper mapper = new ObjectMapper();
 					FileNotesErrorsWarningsDto fileNotesErrorsWarningsDto = new FileNotesErrorsWarningsDto();

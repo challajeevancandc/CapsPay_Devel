@@ -78,6 +78,7 @@ AS
             WHERE
                     tcg.Timecard_Header_Id = @P_Timecard_Header_Id
                     AND tcg.Is_Actual_Work = 1
+					AND tcg.Work_State = 'CA'
             GROUP BY
                     tch.Timecard_Header_Id,
                     tcg.Timecard_Day_Id,
