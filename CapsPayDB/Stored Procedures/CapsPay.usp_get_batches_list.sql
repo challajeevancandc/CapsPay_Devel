@@ -140,7 +140,8 @@ AS
                       pb.Report_Group_Id AS reportGroupId,
 					  isnull(Pb.Is_Pay_Sheet_Per_Timecard, '0') AS isPaySheetPerTimecard,
 					  inv.Invoice_Num as invoiceNum,
-					  pb.Arrival_Method_Id as arrivalMethodId
+					  pb.Arrival_Method_Id as arrivalMethodId,
+					  format(Pb.Check_Print_Date, 'yyyy-MM-dd') AS checkPrintDate
 					  INTO #batches
       FROM            Capspay.Pa_Batch pb
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Pb.project_special_rule_id = Psr.project_special_rule_id
