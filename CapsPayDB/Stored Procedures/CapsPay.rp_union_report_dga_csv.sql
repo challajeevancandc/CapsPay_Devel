@@ -2702,16 +2702,16 @@ IF ( @P_Rptfmt = 'CSV' )
                                 ( 'Training City'),                           
                                 ( 'Qual-List'),                                             
                                 ( 'Q-L City'),                                              
-                                ( 'Health'), 
-								( 'Paid Parental Leave'), 
+                                ( 'Health'), 								
                                 ( 'Agree Code'),                       
                                 ( 'Loan Out Name'),              
                                 ( 'Loan Out Tax ID'),                          
-                                ( 'Health Rate'),
-								( 'Paid Parental Leave Rate'),
+                                ( 'Health Rate'),								
                                 ( 'Original Work Start Date'),                                           
                                 ( 'ER Pension Rate'),                          
-                                ('CIAF'),                        
+                                ('CIAF'),   
+								( 'Paid Parental Leave'),
+								( 'Paid Parental Leave Rate'),
                                 ('Invoice Date'),
                                 ('Invoice'),
                                 ('Batch');                                           
@@ -2863,3 +2863,4 @@ IF ( @P_Rptfmt = 'CSV' )
       IF OBJECT_ID('tempdb..#tmp_ded') IS NOT NULL
         DROP TABLE #tmp_ded;
 END;
+
