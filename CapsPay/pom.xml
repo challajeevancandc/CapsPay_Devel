@@ -32,7 +32,6 @@
 		<!-- newrel version 999 is mentioned to avoid vulnerable log4j, actual version is replaced in azure pipeline -->
 		<newrelic-version>999</newrelic-version>
 		<org.mapstruct.version>1.6.3</org.mapstruct.version>
-		<org.mockito.version>4.11.0</org.mockito.version>
 	</properties>
 	<dependencies>
 		<!-- Jackson -->
