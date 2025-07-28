@@ -1,0 +1,5 @@
+
+update capspay.cl_client
+set Parent_Client_Org_Id = 17549162, Updated_On=GETDATE(), Updated_By=50498
+where Client_Parent_Id = 11812
+and is_deleted=0;
