@@ -104,7 +104,8 @@ AS
             WHERE
                     tcg.Timecard_Header_Id = @P_Timecard_Header_Id
                     AND tcg.Is_Actual_Work = 1
-                    AND tcg.G_Gross > 0.00;
+                    AND tcg.G_Gross > 0.00
+					AND tcg.Work_State = 'CA';
 
             SELECT
                 Timecard_Header_Id,

@@ -1556,6 +1556,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 				timecard.setTimecardHeaderId(headerWise.get(0).get("timecardHeaderId") == null ? null : Long.parseLong(headerWise.get(0).get("timecardHeaderId").toString()));
 				timecard.setHeaderItemId(headerWise.get(0).get("headerItemId") == null ? null : headerWise.get(0).get("headerItemId").toString());
+				timecard.setTimecardType(headerWise.get(0).get("timecardType") == null ? null : headerWise.get(0).get("timecardType").toString());
 				timecard.setStartOfWeek(headerWise.get(0).get("startOfWeek") == null ? null : headerWise.get(0).get("startOfWeek").toString());
 				timecard.setProjectId(headerWise.get(0).get("projectId") == null ? null : Integer.parseInt(headerWise.get(0).get("projectId").toString()));
 				timecard.setNotes(headerWise.get(0).get("notes") == null ? null : headerWise.get(0).get("notes").toString());

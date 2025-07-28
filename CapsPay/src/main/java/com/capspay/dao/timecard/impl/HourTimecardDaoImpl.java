@@ -141,6 +141,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader) {
 		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardHeader");
 		timecardHeader = entityManager.merge(timecardHeader);
+		entityManager.flush();
 		return timecardHeader;
 	}
 	

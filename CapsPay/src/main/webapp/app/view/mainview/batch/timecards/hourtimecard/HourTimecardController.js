@@ -285,7 +285,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					if (hourcardDetail.hourTimecardGrossList != null) {
 						/*me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);*/
 						me.getStore('hourTimecardList').loadData(hourcardDetail.hourTimecardGrossList);
-						me.setTotals(me.getStore('hourTimecardList'), false, false);
+						me.setTotals(me.getStore('hourTimecardList'), false, false, []);
 						me.renderColor();
 					}
 					me.loadDetail(hourcardDetail);
@@ -347,7 +347,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				if (hourcardDetail != undefined) {
 					if (hourcardDetail.hourTimecardGrossList != null) {
 						me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
-						me.setTotals(me.lookupReference('hourcardGrid').getStore(), false, false);
+						me.setTotals(me.lookupReference('hourcardGrid').getStore(), false, false, []);
 						me.renderColor();
 					}
 					me.isOverride = true;
@@ -1336,7 +1336,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			}
 		}
 		// set totals
-		me.setTotals(hourcardGrossStore, true, isSaveAsNewClick);
+		me.setTotals(hourcardGrossStore, true, isSaveAsNewClick, []);
 		var paidGross = me.lookupReference('paidGrossField').getValue();
 		var totalGross = me.lookupReference('totalGrossAmount').getValue();
 		var isBatchDefualt = me.lookupReference('isBatchDefaultField').getValue();
@@ -1370,7 +1370,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 	},
 
-	setTotals : function(hourcardGrossListStore, isDeletedFlow, iSaveNewFlow) {
+	setTotals : function(hourcardGrossListStore, isDeletedFlow, iSaveNewFlow, deletedRecords) {
 		var me = this;
 		var total = 0.00;
 		var totGross = 0.00;
@@ -1378,6 +1378,36 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (iSaveNewFlow) {
 			totGross = parseFloat(me.lookupReference('totalGrossAmount').getValue());
 		}
+		var hasZeroWorkedHours = false;
+		var hasWorkedHours = false;
+
+		if (deletedRecords.length > 0) {
+			for (var i = 0; i < deletedRecords.length; i++) {
+				var record = deletedRecords[i];
+				var actualtWorkHours = record.get && record.get('actualWorkHours');
+
+				if (actualtWorkHours == 0) {
+					hasZeroWorkedHours = true;
+				} else if (actualtWorkHours > 1) {
+					hasWorkedHours = true;
+				}
+
+				if (hasZeroWorkedHours && hasWorkedHours) {
+					break; // Exit early once both are found
+				}
+			}
+		}
+
+		if (hasZeroWorkedHours && hasWorkedHours) {
+			for (var i = 0; i < deletedRecords.length; i++) {
+				var record = deletedRecords[i];
+				var actualtWorkHours = record.get && record.get('actualWorkHours');
+				if (actualtWorkHours == 0) {
+					totGross = totGross - parseFloat(record.get('payAmount'));
+				}
+			}
+		}
+
 		hourcardGrossListStore.each(function(record) {
 			if (record.get('payAmount') != null) {
 				total = total + parseFloat(record.get('payAmount'));
@@ -1504,6 +1534,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var totalFringeCountInGrid = 0;
 		var deleteGrossCount = 0;
 		var deleteFringeCount = 0;
+		var deletedRecords = [];
 		if (hourcardGrossSelection != null) {
 			// me.isNew = false;
 			// Remove the hourcard gross
@@ -1552,6 +1583,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.modifiedRecords.splice(modifiedRecordIndex, 1);
 					}
 					me.modifiedRecords.push(hourcardGross);
+					deletedRecords.push(hourcardGross);
 					hourcardGrossStore.remove(hourcardGross);
 				} else {
 					hourcardGrossStore.removeAt(recordIndex);
@@ -1572,7 +1604,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			var totalCount = totalGrossCountInGrid-deleteGrossCount;
 			totalCount >0 ? me.lookupReference('saveHourcardButton').enable() : me.lookupReference('saveHourcardButton').disable();
 			me.setDefaultValues(false, false);
-			me.setTotals(hourcardGrossStore, true, true);
+			me.setTotals(hourcardGrossStore, true, true, deletedRecords);
 			me.renderColor();
 
 		} else {

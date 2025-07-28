@@ -1198,6 +1198,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			// Showing the progress bar
 			me.showProgressWindow('Updating, please wait...', 'Updating...');
 		} else {
+			if(Ext.isEmpty(formFieldValues.source)){
+				var isExternalUser = (Helper.isClientUser() || Helper.isExternalUser()) ? 1 :0;
+				if(isExternalUser == 1){
+					formFieldValues.source = 'CapsPayEXT';
+				} else {
+					formFieldValues.source = 'CapsPay';
+				}
+			}
 			// Showing the progress bar
 			me.showProgressWindow('Saving, please wait...', 'Saving...');
 		}

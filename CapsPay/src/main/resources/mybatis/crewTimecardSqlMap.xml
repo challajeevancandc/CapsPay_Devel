@@ -578,4 +578,30 @@
 	<update id="calculateNonDiscretionaryGrossOT" parameterType = "java.lang.Long">
 		EXEC CapsPay.usp_htg_calc_nondiscretionary_gross_OT #{timecardHeaderId},#{updateUser};
 	</update>
+	<select id="getPayFrequencyByTimecardHeaderId" parameterType="java.util.Map" resultType="java.lang.String">
+	SELECT
+	COALESCE(
+	IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
+	IIF(ISNULL(prj.Pay_Frequency,'') = '' , NULL, prj.Pay_Frequency),
+	eor.Pay_Frequency, '') AS payFrequency
+	FROM
+	CapsPay.pa_batch pb WITH (NOLOCK)
+	JOIN
+	CapsPay.cl_project prj WITH (NOLOCK)
+	ON prj.project_id =  pb.project_id
+	AND prj.is_deleted = 0
+	JOIN
+	CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+	ON tch.Batch_Id =  pb.Batch_Id
+	AND tch.is_deleted = 0
+	JOIN
+	CapsPay.EO_EOR_Employee eor WITH (NOLOCK)
+	ON eor.eor_employee_id = tch.eor_employee_id
+	AND eor.is_deleted = 0
+	WHERE
+	pb.batch_id = #{batchId}
+	AND pb.is_deleted = 0
+	AND eor.eor_employee_id = #{eorEmployeeId}
+	AND tch.timecard_header_id = #{timecardHeaderId}
+	</select>
 </mapper>
