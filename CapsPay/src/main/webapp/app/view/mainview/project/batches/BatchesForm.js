@@ -339,9 +339,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			}, {
 				xtype : 'datefield',
 				fieldLabel : 'Check Print Date',
-				labelWidth : 70,
-				margin : '0 0 0 5',
-				width : '20%',
+				labelWidth : 90,
+				margin : '0 0 0 30',
+				width : '30%',
 				maxWidth : 200,
 				format : 'Y-m-d',
 				reference : 'txtcheckPrintDate',
