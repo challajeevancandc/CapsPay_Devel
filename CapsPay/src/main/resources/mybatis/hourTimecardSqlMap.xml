@@ -791,4 +791,8 @@
 	<select id="getContractIdList" parameterType="java.lang.Long" resultType="java.lang.Long">
 		select distinct Contract_Id from Capspay.Tc_Timecard_Header with(NOLOCK) where Timecard_Header_Id=#{timecardHeaderId} and Is_Deleted=0
 	</select>
+
+	<select id="isDailyPay" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		select ISNULL(Is_Daily_Pay,0) AS isDailyPay from CapsPay.Pr_Pay_Type with(nolock) where pay_type_id=#{payTypeId} and Is_Deleted=0;
+	</select>
 </mapper>

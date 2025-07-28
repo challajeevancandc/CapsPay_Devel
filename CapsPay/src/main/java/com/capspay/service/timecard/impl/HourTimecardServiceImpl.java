@@ -244,6 +244,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if (hourTimecardDto.getTimecardTypeId() == null) {
 			hourTimecardDto.setTimecardTypeId(5); // Hour card
 		}
+		calculateUnits(hourTimecardDto);
 		if(hourTimecardDto !=null && hourTimecardDto.getHourTimecardGrossList() != null && !hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
 			for (HourTimecardGrossDto hourTimecardGrossDto : hourTimecardDto.getHourTimecardGrossList()) {
 				if(hourTimecardGrossDto!=null) {
@@ -2422,4 +2423,32 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader) {
 		return hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 	}
-  }
+
+	private void calculateUnits(HourTimecardDto hourTimecardDto) {
+		if (hourTimecardDto == null || hourTimecardDto.getHourTimecardGrossList() == null) {
+			return;
+		}
+
+		for (HourTimecardGrossDto grossDto : hourTimecardDto.getHourTimecardGrossList()) {
+			Integer isDailyPay = hourTimecardDao.isDailyPay(grossDto.getPayTypeId());
+			Integer eorId = hourTimecardDto.getEorId();
+			if (eorId != null && eorId.compareTo(3) == 0 && isDailyPay == 1 && grossDto.getPayUnits().compareTo(BigDecimal.ONE) <= 0) {
+				applyDailyPayCalculation(grossDto);
+			} else if (eorId != null && eorId.compareTo(1) == 0 && grossDto.getPayUnits().compareTo(BigDecimal.ONE) <= 0 && (isDailyPay == 1 || grossDto.getOccupationDescription().contains("EXEMPT"))) {
+				applyDailyPayCalculation(grossDto);
+			}
+		}
+	}
+
+
+	private void applyDailyPayCalculation(HourTimecardGrossDto dto) {
+		LocalDate startDate = LocalDate.parse(dto.getWorkStartDate());
+		LocalDate endDate = LocalDate.parse(dto.getWorkEndDate());
+		long daysBetween = ChronoUnit.DAYS.between(startDate, endDate);
+
+		BigDecimal dailyHours = BigDecimal.valueOf(8);
+		BigDecimal multiplier = daysBetween > 0 ? dailyHours.multiply(BigDecimal.valueOf(daysBetween)) : dailyHours;
+
+		dto.setPayUnits(dto.getPayUnits().multiply(multiplier));
+	}
+}

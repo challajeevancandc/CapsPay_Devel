@@ -425,4 +425,9 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		logger.info("HourTimecardDaoImpl -> getContractIdList timecardHeaderId: " + timecardHeaderId);
 		return sessionTemplate.selectList("hourTimecardSqlMap.getContractIdList", timecardHeaderId);
 	}
+
+	public Integer isDailyPay(Integer payTypeId) {
+		logger.info("HourTimecardDaoImpl -> isDailyPay payTypeId: " + payTypeId);
+		return sessionTemplate.selectOne("hourTimecardSqlMap.isDailyPay", payTypeId);
+	}
 }
