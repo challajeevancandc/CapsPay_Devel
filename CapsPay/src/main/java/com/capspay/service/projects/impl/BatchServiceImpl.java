@@ -279,13 +279,15 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					return batchDto;
 				}
 
-				if (batchDto.getOfficeId() == null || batchDto.getOfficeId() < 1) {
-					batchDto.setOfficeId(6);
-				}
+				if(!"CapsPayOne".equalsIgnoreCase(batchDto.getSource())){
+					if (batchDto.getOfficeId() == null || batchDto.getOfficeId() < 1) {
+						batchDto.setOfficeId(6);
+					}
 
-				// processing office is same as invoice office.
-				if (batchDto.getOfficeInvoiceId() == null || batchDto.getOfficeInvoiceId() == 0) {
-					batchDto.setOfficeInvoiceId(batchDto.getOfficeId());
+					// processing office is same as invoice office.
+					if (batchDto.getOfficeInvoiceId() == null || batchDto.getOfficeInvoiceId() == 0) {
+						batchDto.setOfficeInvoiceId(batchDto.getOfficeId());
+					}
 				}
 
 				if("CapsPayEXT".equalsIgnoreCase(batchDto.getSource())) {
