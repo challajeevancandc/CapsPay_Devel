@@ -232,11 +232,16 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     
     @Override
     public void updateEorEmployeeAddress(Integer eorEmployeeId, String addressType) {
-		logger.info("EorEmployeeDaoImpl -> updateEorEmployeePermanentAddress");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("eorEmployeeId", eorEmployeeId);
-		params.put("addressType", addressType);
-		sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeAddress", params);
+		try{
+			logger.info("EorEmployeeDaoImpl -> updateEorEmployeePermanentAddress");
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("eorEmployeeId", eorEmployeeId);
+			params.put("addressType", addressType);
+			sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeAddress", params);
+		}catch(Exception e) {
+			logger.error("Error in updateEorEmployeeAddress: " + e.getMessage(), e);
+		}
+
     }
 
     @Override

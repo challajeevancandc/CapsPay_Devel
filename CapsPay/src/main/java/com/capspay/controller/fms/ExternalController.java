@@ -770,7 +770,14 @@ public class ExternalController extends ErrorHandlingController {
 
             if (eorEmployeeDataDto.getSource().equalsIgnoreCase("MYCNC")) {
                 eorEmployeeDataDto.setPermanentAddressIsLatest(1);
-                eorEmployeeDataDto.setMailingAddressIsLatest(1);
+                if(!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip()))
+                        || !"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingState()))
+                        || !"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCity()))
+                        || !"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1()))){
+                    eorEmployeeDataDto.setMailingAddressIsLatest(1);
+                }else{
+                    eorEmployeeDataDto.setMailingAddressIsLatest(0);
+                }
                 eorEmployeeDataDto.setW4FederalIsLatest(0);
                 eorEmployeeDataDto.setCurrentW4FederalIsLatest(0);
                 eorEmployeeDataDto.setIsCompletedI9Received(0);
