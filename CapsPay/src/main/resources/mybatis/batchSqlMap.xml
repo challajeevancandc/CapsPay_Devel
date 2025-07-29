@@ -676,9 +676,10 @@
 
 	<select id="getArrivalMethodComboList" resultType="com.capspay.dto.combo.ArrivalMethodDto">
 		SELECT Arrival_Method_Id AS arrivalMethodId,
-			   Arrival_Method AS arrivalMethod
+			   Arrival_Method AS arrivalMethod,
+			   is_active AS isActive
 		FROM   CapsPay.Arrival_Method WITH (NOLOCK)
-		WHERE  Is_Active = 1 AND Is_Deleted = 0;
+		WHERE  Is_Deleted = 0;
 	</select>
 
 	<select id="getBatchDefaultSetting"  parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.BatchDto">
@@ -712,4 +713,16 @@
 			AND Is_Deleted = 0
 	</select>
 
+	<select id="checkForConsolidatedBatches" parameterType="java.lang.Long" resultType="java.lang.Long">
+		SELECT DISTINCT pb.batch_id
+		FROM capspay.pa_batch pb WITH (NOLOCK)
+				 JOIN capspay.pr_invoice inv WITH (NOLOCK)
+					  ON inv.invoice_id = pb.invoice_id
+						  AND inv.is_deleted = 0
+				 JOIN capspay.pa_batch pb1 WITH (NOLOCK)
+					  ON pb.invoice_id = pb1.invoice_id
+						  AND pb1.batch_id = #{batchId}
+						  AND pb1.is_deleted = 0
+		WHERE pb.is_deleted = 0
+	</select>
 </mapper>

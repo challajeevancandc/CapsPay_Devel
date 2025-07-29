@@ -213,6 +213,9 @@ public class HourTimecardDto implements Serializable {
 	private String payrollSource;
 
 	private Integer isContractError;
+	private Integer hasPayPeriod;
+	private String payPeriodSOW;
+	private String last4Ssn;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1527,5 +1530,29 @@ public class HourTimecardDto implements Serializable {
 
 	public void setIsContractError(Integer isContractError) {
 		this.isContractError = isContractError;
+	}
+
+	public Integer getHasPayPeriod() {
+		return hasPayPeriod;
+	}
+
+	public void setHasPayPeriod(Integer hasPayPeriod) {
+		this.hasPayPeriod = hasPayPeriod;
+	}
+
+	public String getPayPeriodSOW() {
+		return payPeriodSOW;
+	}
+
+	public void setPayPeriodSOW(String payPeriodSOW) {
+		this.payPeriodSOW = payPeriodSOW;
+	}
+
+	public String getLast4Ssn() {
+		return last4Ssn;
+	}
+
+	public void setLast4Ssn(String last4Ssn) {
+		this.last4Ssn = last4Ssn;
 	}
 }

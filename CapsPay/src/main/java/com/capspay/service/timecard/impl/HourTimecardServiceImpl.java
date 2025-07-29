@@ -306,7 +306,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				// Insert Or Update ClientEmployee - Assign clientEmployeeId
 				if ((hourTimecardDto.getClientEmployeeId() == null || hourTimecardDto.getClientEmployeeId() < 1) && hourTimecardGrossDto.getDeleted() == 0) {
 					BeanUtils.copyProperties(hourTimecardDto, clientEmployee);
-
+					clientEmployee.setSscn(hourTimecardDto.getSsn());
 					clientEmployee.setDeleted(0);
 					clientEmployee.setUpdateDatetime(new Date());
 					clientEmployee.setAmEmployeeNumber(hourTimecardDto.getSsn());
@@ -357,6 +357,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						if (projectEmployee.getContractUnionScheduleId() == null || projectEmployee.getContractUnionScheduleId() == 0) {
 							projectEmployee.setContractUnionScheduleId(null);
 						}
+						projectEmployee.setNotes(null);
 						clientEmployee.setSource(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
 						projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 						hourTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
@@ -572,7 +573,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if (timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0) {
 					timecardHeader.setTimecardTypeId(null);
 				}
-				if (timecardHeader.getTimecardHeaderId() != null) {
+				if (timecardHeader.getTimecardHeaderId() != null && hourTimecardDto.getIsPaidGrossFlow() != 1) {
 					Integer messagesCount = 0;
 					List<ImportTimecardMessageDto> importTimecardMessageDtos = hourTimecardDao.getHourTimecardIssues(timecardHeader.getTimecardHeaderId());
 					if (importTimecardMessageDtos != null) {
@@ -663,7 +664,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				BigDecimal totalGrossLineAmount = BigDecimal.ZERO;
 				if (timecardHeader != null) {
 					List<TimecardDay> timecardDayList = new ArrayList<TimecardDay>();
-					for (int i = 0; i < hourTimecardDto.getHourTimecardGrossList().size(); i++) {
+					List<HourTimecardGrossDto> hourTimecardGrossList = hourTimecardDto.getHourTimecardGrossList();
+					hourTimecardGrossList.sort(Comparator.comparing(HourTimecardGrossDto::getActualWorkHours));
+					for (int i = 0; i < hourTimecardGrossList.size(); i++) {
 						TimecardDayDto existingRecord = new TimecardDayDto();
 						projectEmployeeOccupation = new ProjectEmployeeOccupation();
 						HourTimecardGrossDto hourTimecardGross = new HourTimecardGrossDto();
@@ -1052,11 +1055,24 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
 								if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0 && timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
 									if (timecardGross.getDeleted() != 1 && hourTimecardGross.getIsExpenseIndicator() == 0) {
-										BigDecimal calcRate = hourTimecardDto.getExcludedPaidGross().divide(grossMultiplierScales, 2, RoundingMode.HALF_UP);
+										BigDecimal calcRate = hourTimecardDto.getExcludedPaidGross().divide(grossMultiplierScales, 6, RoundingMode.HALF_UP);
 										timecardGross.setHourlyPayRate(calcRate);
 										timecardGross.setPayRate(calcRate);
 										timecardGross.setCalcPayRate(calcRate);
 										BigDecimal payAmount =  calcRate.multiply(timecardGrossDto.getScale().multiply(hourTimecardGross.getPayUnits())).setScale(2, RoundingMode.HALF_UP);
+										totalGrossLineAmount = totalGrossLineAmount.add(payAmount);
+										BigDecimal diff = timecardHeaderDto.getPaidGross().subtract(totalGrossLineAmount).setScale(6, RoundingMode.HALF_UP);
+										if ((diff.compareTo(BigDecimal.ZERO) > 0 && diff.compareTo(BigDecimal.ONE) < 0) || (diff.compareTo(BigDecimal.ZERO) < 0)) {
+											timecardGross.setGross(payAmount.add(diff));
+										} else {
+											timecardGross.setGross(payAmount);
+										}
+									} else if (timecardGross.getActualWorkHours().compareTo(BigDecimal.ONE) == 0) {
+										BigDecimal calcRate = hourTimecardGross.getPayAmount();
+										timecardGross.setHourlyPayRate(calcRate);
+										timecardGross.setPayRate(calcRate);
+										timecardGross.setCalcPayRate(calcRate);
+                                        BigDecimal payAmount = hourTimecardGross.getPayAmount().multiply(hourTimecardGross.getScale()).setScale(2, RoundingMode.HALF_UP);
 										totalGrossLineAmount = totalGrossLineAmount.add(payAmount);
 										BigDecimal diff = timecardHeaderDto.getPaidGross().subtract(totalGrossLineAmount).setScale(6, RoundingMode.HALF_UP);
 										if ((diff.compareTo(BigDecimal.ZERO) > 0 && diff.compareTo(BigDecimal.ONE) < 0) || (diff.compareTo(BigDecimal.ZERO) < 0)) {
@@ -1069,6 +1085,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 										timecardGross.setHourlyPayRate(calcRate);
 										timecardGross.setPayRate(calcRate);
 										timecardGross.setCalcPayRate(calcRate);
+										BigDecimal payAmount = hourTimecardGross.getPayAmount().multiply(hourTimecardGross.getScale()).setScale(2, RoundingMode.HALF_UP);
+										timecardGross.setGross(payAmount);
 									}
 									if (timecardGross.getGross().compareTo(BigDecimal.ZERO) > 0) {
 										saveOrUpdateTimecardGross(timecardGross);
@@ -1706,10 +1724,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							hourTimecardGrossDto.setPayUnits(BigDecimal.ONE);
 							if (paymentType.getIsWorkedHours() == 1) {
 								checkIfWorkedhours = 1;
-								totalExcludedPaidGross = totalExcludedPaidGross.add(batchGrossDefaultHeaderDto.getAmount());
+								totalExcludedPaidGross = totalExcludedPaidGross.add(batchGrossDefaultHeaderDto.getAmount().multiply(batchGrossDefaultHeaderDto.getScale()));
 							}  else {
 								hourTimecardGrossDto.setExpenseOnly(1);
-								totalNonWorkedHoursAmount = totalNonWorkedHoursAmount.add(batchGrossDefaultHeaderDto.getAmount());
+								totalNonWorkedHoursAmount = totalNonWorkedHoursAmount.add(batchGrossDefaultHeaderDto.getAmount().multiply(batchGrossDefaultHeaderDto.getScale()));
 							}
 						} else if (paymentType.getIsWorkedHours() == 1){
 							checkIfWorkedhours = 1;
@@ -2385,8 +2403,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		List<ImportTimecardMessageDto> timecardMsgList = new ArrayList<>();
 		if (hourTimecardDto != null) {
 			timecardMsgList=hourTimecardDao.getHourTimecardIssues(hourTimecardDto.getTimecardHeaderId());
-			if (hourTimecardDto.getIsContractError()!=null && hourTimecardDto.getIsContractError().compareTo(1)==0) {
-				saveTimeCardMessage("There is more than one contract within this hourcard. Please key only one contract per hourcard.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList,timecardMsgList);
+			if (hourTimecardDto.getHourTimecardGrossList().size() > 1) {
+				List<Integer> contractList= hourTimecardDto.getHourTimecardGrossList().stream().filter(hourcard->!hourcard.getPayTypeCode().startsWith("FR")).map(HourTimecardGrossDto::getContractId).distinct().collect(Collectors.toList());
+				if(contractList!=null && contractList.size()>1){
+					saveTimeCardMessage("There is more than one contract within this hourcard. Please key only one contract per hourcard.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E",hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),errorMsgList,timecardMsgList);
+				}
 			}
 			if (hourTimecardDto.getLastName() == null || hourTimecardDto.getLastName().isEmpty()) {
 				saveTimeCardMessage("Last Name cannot be blank.", hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "E", hourTimecardDto.getBatchId(), hourTimecardDto.getSsn(), errorMsgList,timecardMsgList);

@@ -176,7 +176,7 @@ public enum ParamsEnum {
 	}
 
 	public enum GetOccupationListByClientParentId{
-		clientParentId, clientId, projectId, searchString, userId, source;
+		eorId,clientParentId, clientId, projectId, searchString, userId, source;
 	}
 
 	public enum ParentClientParams{
@@ -189,7 +189,7 @@ public enum ParamsEnum {
 	}
 
 	public enum GetContractWorkLocationListByPrams{
-		clientParentId, clientId, searchString,userId, source;
+		eorId, clientParentId, clientId, searchString,userId, source;
 	}
 
 

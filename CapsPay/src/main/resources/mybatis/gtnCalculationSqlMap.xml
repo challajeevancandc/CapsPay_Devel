@@ -890,13 +890,12 @@
 	<select id="getBillingFcrBCRList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnFcrBCRData">
 		EXEC CapsPay.usp_gtn_get_billing_fcr_bcr_state_rates #{invoiceGroupId}, #{payDate};
 	</select>
-
 	<select id="fetchTotalGross" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
 		WITH totalGross
 				 AS (   SELECT
 							G_Gross AS pay_amount
 						FROM
-							CapsPay.vw_Tc_Timecard_Gross WITH (NOLOCK)
+							CapsPay.vw_Tc_Timecard_Gross
 						WHERE
 							Timecard_Header_Id =  #{timecardHeaderId}
 						  AND Is_Deleted = 0
@@ -904,7 +903,7 @@
 						SELECT
 							Expense_Amount
 						FROM
-							CapsPay.vw_Tc_Expense WITH (NOLOCK)
+							CapsPay.vw_Tc_Expense
 						WHERE
 							Timecard_Header_Id = #{timecardHeaderId}
 						  AND Is_Deleted = 0
@@ -912,7 +911,7 @@
 						SELECT
 							Other_Pay_Total_Gross
 						FROM
-							CapsPay.vw_Tc_Other_Pay WITH (NOLOCK)
+							CapsPay.vw_Tc_Other_Pay
 						WHERE
 							Timecard_Header_Id = #{timecardHeaderId}
 						  AND Is_Deleted = 0),
@@ -924,7 +923,7 @@
 		SELECT
 			payAmount AS totalGross
 		FROM
-			CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+			CapsPay.Tc_Timecard_Header tch
 				JOIN
 			aggrGross                  g
 			ON 1 = 1

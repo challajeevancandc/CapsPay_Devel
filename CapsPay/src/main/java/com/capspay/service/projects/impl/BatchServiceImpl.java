@@ -355,6 +355,13 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (batchDto.getArrivalMethodId() == null || batchDto.getArrivalMethodId() == 0) {
 					batchDto.setArrivalMethodId(null);
 				}
+				if(batchDto.getDirectDepositDate() != null && batchDto.getDirectDepositDate().isEmpty()) {
+					batchDto.setDirectDepositDate(null);
+				}
+				if (batchDto.getCheckPrintDate() != null && batchDto.getCheckPrintDate().isEmpty()) {
+					batchDto.setCheckPrintDate(null);
+				}
+
 				Integer isExternalUser = userService.isExternalUser(batchDto.getUpdateUser(),batchDto.getClientId(), batchDto.getProjectId());
 				if (isExternalUser == 1 && !"CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
 					if (batchDto.getPayrollSourceId() == null)	{
@@ -377,7 +384,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					}
 				}
 
-				BeanUtils.copyProperties(batchDto, batch);
+				BeanUtils.copyProperties(batchDto, batch, "directDepositDate");
 				
 				if (batch.getBatchId() == null || batch.getBatchId() <= 0) {
 					// create new batch 
@@ -461,6 +468,18 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						batch.setUpdateDatetime(new Date());
 						batch = batchDao.saveOrUpdateBatch(batch);
 						batchDao.updateBatchArrivalDate(batchDto.getBatchId(), batchDto.getArrivalDate(), batchDto.getArrivalTime());
+						if (batch.getCheckPrintDate() != null) {
+							List<Long> batchesList = batchDao.checkForConsolidatedBatches(batch.getBatchId());
+							if (batchesList != null && batchesList.size() > 1) {
+								for (Long batchId : batchesList) {
+									if (batchId.longValue() != batch.getBatchId().longValue()) {
+										Batch batch1 = getEntityById(Batch.class, batchId);
+										batch1.setCheckPrintDate(batch.getCheckPrintDate());
+										batchDao.saveOrUpdateBatch(batch1);
+									}
+								}
+							}
+						}
 						BeanUtils.copyProperties(batch, batchDto);
 					}
 				}
@@ -682,6 +701,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 			batchDto.setIsExternalUser(CommonUtil.nullCheck(batchDto.getIsExternalUser()));
 			batchDto.setBatchStatus("Open");
+
+			if(!"".equals(CommonUtil.nullCheck(batchDto.getDirectDepositDate()))){
+				String checkPrintDate = this.calculateCheckPrintDate(batchDto.getDirectDepositDate());
+				batchDto.setCheckPrintDate(checkPrintDate);
+			}
 		}
 
 		if (batchDto.getIsExternalUser() == 1) {
@@ -1036,6 +1060,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 			if (arrivalDateTime.after(new Date())) {
 				return "Arrival Date/Time should not be greater than current date/time";
+			}
+		}
+
+		if(!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getDirectDepositDate()))){
+			try {
+				formatter.parse(batchDto.getDirectDepositDate());
+			} catch (ParseException e) {
+				return "Invalid Direct Deposit Date";
 			}
 		}
 
@@ -1561,6 +1593,31 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			dueDateTime = arrivalDateTime.with(TemporalAdjusters.next(DayOfWeek.MONDAY)).withHour(5).withMinute(0).plusMinutes(remainingMinutes);
 		}
 		return dueDateTime.format(dateFormatter);
+	}
+
+	public String calculateCheckPrintDate(String directDepositDateStr) {
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+		LocalDate directDepositDate = LocalDate.parse(directDepositDateStr, formatter);
+		DayOfWeek dayOfWeek = directDepositDate.getDayOfWeek();
+		LocalDate checkPrintingDate;
+
+		switch (dayOfWeek) {
+			case MONDAY:
+				checkPrintingDate = directDepositDate.minusDays(3); // Friday
+				break;
+			case SATURDAY:
+				checkPrintingDate = directDepositDate.minusDays(2); // Thursday
+				break;
+			case SUNDAY:
+				checkPrintingDate = directDepositDate.minusDays(3); // Thursday
+				break;
+			default:
+				checkPrintingDate = directDepositDate.minusDays(1); // One day before
+				break;
+		}
+
+		return checkPrintingDate.format(formatter);
+
 	}
 
 	@Override

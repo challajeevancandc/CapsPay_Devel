@@ -39,6 +39,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -200,6 +201,11 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.setContractType((String) details.get("contractType"));
                     }
                     hourTimecardDto.setUpdateUser((Integer) details.get("updateUser"));
+                    hourTimecardDto.setPayPeriodSOW( (String) details.get("payPeriodSOW"));
+                    if (details.get("hasPayPeriod") != null) {
+                        Boolean hasPayPeriod = Boolean.parseBoolean(details.get("hasPayPeriod").toString());
+                        hourTimecardDto.setHasPayPeriod(hasPayPeriod ? 1 : 0);
+                    }
                 } else {
                     hourTimecardDto.getMessageList().add(new MessageDto(1, "Project & Client details not found for batch ID: " + hourTimecardDto.getBatchId()));
                 }
@@ -240,6 +246,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     hourTimecardDto.setLastName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLastName())) ? "" : hourTimecardDto.getLastName());
                     hourTimecardDto.setFirstName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName())) ? "" : hourTimecardDto.getFirstName());
                     hourTimecardDto.setEmployeeTypeId(1);
+                    if(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn())) && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLast4Ssn()))) {
+                        hourTimecardDto.setSsn(CommonUtil.nullCheck(hourTimecardDto.getLast4Ssn()));
+                    }
                 }
             } else {
                 hourTimecardDto.getMessageList().add(new MessageDto(0, "Neither EOR Employee ID nor Client Alternate ID is provided"));
@@ -251,6 +260,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 hourTimecardDto.setLastName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLastName())) ? "" : hourTimecardDto.getLastName());
                 hourTimecardDto.setFirstName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName())) ? "" : hourTimecardDto.getFirstName());
                 hourTimecardDto.setEmployeeTypeId(1);
+                if(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn())) && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLast4Ssn()))) {
+                    hourTimecardDto.setSsn(CommonUtil.nullCheck(hourTimecardDto.getLast4Ssn()));
+                }
 
             }
 
@@ -292,9 +304,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     } else {
                         hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Pay type details not found for pay type: " + hourTimecardGross.getPayType()));
                     }
-                }
-                if (hourTimecardGross.getPayType() != null && hourTimecardGross.getPayType().length() > 20) {
-                    hourTimecardGross.setPayType(hourTimecardGross.getPayType().substring(0, 20));
                 }
                 if (CommonUtil.nullCheck(hourTimecardGross.getMultiplier()) == BigDecimal.ZERO.setScale(2)) {
                     hourTimecardGross.setMultiplier(new BigDecimal(100));
@@ -470,7 +479,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Schedule is required."));
                     hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Occupation is required."));
                 }
-                if (hourTimecardGross.getPayTypeId() == null) {
+                if (hourTimecardGross.getPayType() == null) {
                     hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Pay type is required."));
                 }
 
@@ -492,7 +501,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     .forEach(item -> contractIds.add(item.getContractId()));
             if (contractIds.size() > 1) {
                 hourTimecardDto.getMessageList().add(new MessageDto(1, "There is more than one contract within this hourcard. Please key only one contract per hourcard."));
-
             }
 
             if(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn()))) {
@@ -501,7 +509,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
             if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName()))) {
                 hourTimecardDto.getMessageList().add(new MessageDto(1, "First Name cannot be blank"));
-
             }
 
             if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLastName()))) {
@@ -560,6 +567,97 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
                 if (hourTimecardGross.getGrossErrors() != null && !hourTimecardGross.getGrossErrors().isEmpty()) {
                     hourTimecardDto.setCalcError(1);
+                }
+            }
+
+            if(CommonUtil.nullCheck(hourTimecardDto.getHasPayPeriod()) == 1 && "Semi-Monthly".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardDto.getPayPeriodSOW()))) {
+                Map<String, Object> defaultValue = validateTimecardDates(hourTimecardDto.getHourTimecardGrossList());
+                if (defaultValue != null && !defaultValue.isEmpty()) {
+                    if (defaultValue.get("isValid") != null && !(Boolean) defaultValue.get("isValid")) {
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, defaultValue.get("error").toString()));
+                        hourTimecardDto.setCalcError(1);
+                    }
+                }
+            }
+
+            // Field length validation
+
+            if (hourTimecardDto.getSsn() != null ){
+                if(!hourTimecardDto.getSsn().matches("\\d+")){
+                    hourTimecardDto.setSsn(hourTimecardDto.getSsn().replaceAll("[^0-9]", "").trim());
+                }
+
+                if (hourTimecardDto.getSsn().length() > 9) {
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, "Recevied SSN is longer than 9 digits, truncated to first 9 digits."));
+                    hourTimecardDto.setSsn(hourTimecardDto.getSsn().substring(0, 9));
+                }
+            }
+
+            if (hourTimecardDto.getLastName() != null && hourTimecardDto.getLastName().length() > 45) {
+                hourTimecardDto.getMessageList().add(new MessageDto(1, "Recevied Last Name is longer than 45 characters, truncated to first 45 characters."));
+                hourTimecardDto.setLastName(hourTimecardDto.getLastName().substring(0, 45));
+            }
+
+            if(hourTimecardDto.getFirstName() != null && hourTimecardDto.getFirstName().length() > 45) {
+                hourTimecardDto.getMessageList().add(new MessageDto(1, "Recevied First Name is longer than 45 characters, truncated to first 45 characters."));
+                hourTimecardDto.setFirstName(hourTimecardDto.getFirstName().substring(0, 45));
+            }
+
+            if(hourTimecardDto.getEmployeeTypeName() != null && hourTimecardDto.getEmployeeTypeName().length() > 5) {
+                hourTimecardDto.getMessageList().add(new MessageDto(1, "Recevied Employee Type Name is longer than 5 characters, truncated to first 5 characters."));
+                hourTimecardDto.setEmployeeTypeName(hourTimecardDto.getEmployeeTypeName().substring(0, 5));
+            }
+
+            if(hourTimecardDto.getPayFrequency() != null && hourTimecardDto.getPayFrequency().length() > 10) {
+                hourTimecardDto.getMessageList().add(new MessageDto(1, "Recevied Pay Frequency is longer than 10 characters, truncated to first 10 characters."));
+                hourTimecardDto.setPayFrequency(hourTimecardDto.getPayFrequency().substring(0, 10));
+            }
+
+
+            for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
+                String workStartDate = "";
+                if (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()))) {
+                    workStartDate = hourTimecardGross.getWorkStartDate() + " - ";
+                }
+
+                if (hourTimecardGross.getOccupationCode() != null && hourTimecardGross.getOccupationCode().length() > 20) {
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Recevied Occupation Code is longer than 20 characters, truncated to first 20 characters."));
+                    hourTimecardGross.setOccupationCode(hourTimecardGross.getOccupationCode().substring(0, 20));
+                }
+
+                if (hourTimecardGross.getOccupationDescription() != null && hourTimecardGross.getOccupationDescription().length() > 255) {
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Recevied Occupation Description is longer than 255 characters, truncated to first 255 characters."));
+                    hourTimecardGross.setOccupationDescription(hourTimecardGross.getOccupationDescription().substring(0, 255));
+                }
+
+                if (hourTimecardGross.getLocationZipCode() != null && hourTimecardGross.getLocationZipCode().length() > 10) {
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Recevied Location Zip Code is longer than 10 characters, truncated to first 10 characters."));
+                    hourTimecardGross.setLocationZipCode(hourTimecardGross.getLocationZipCode().substring(0, 10));
+                }
+
+                if (hourTimecardGross.getLocationCode() != null && hourTimecardGross.getLocationCode().length() > 15) {
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Recevied Location Code is longer than 15 characters, truncated to first 15 characters."));
+                    hourTimecardGross.setLocationCode(hourTimecardGross.getLocationCode().substring(0, 15));
+                }
+
+                if (hourTimecardGross.getPayType() != null && hourTimecardGross.getPayType().length() > 20) {
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Recevied Pay Type is longer than 20 characters, truncated to first 20 characters."));
+                    hourTimecardGross.setPayType(hourTimecardGross.getPayType().substring(0, 20));
+                }
+
+                if(hourTimecardGross.getPayTypeCode() != null && hourTimecardGross.getPayTypeCode().length() > 20) {
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate +"Recevied Pay Type Code is longer than 20 characters, truncated to first 20 characters."));
+                    hourTimecardGross.setPayTypeCode(hourTimecardGross.getPayTypeCode().substring(0, 20));
+                }
+
+                if(hourTimecardGross.getPayTypeCodeDescription() != null && hourTimecardGross.getPayTypeCodeDescription().length() > 40) {
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Recevied Pay Type Code Description is longer than 40 characters, truncated to first 40 characters."));
+                    hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayTypeCodeDescription().substring(0, 40));
+                }
+
+                if (hourTimecardGross.getTk1Value() != null && hourTimecardGross.getTk1Value().length() > 20) {
+                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Recevied Cost Code is longer than 20 characters, truncated to first 20 characters."));
+                    hourTimecardGross.setTk1Value(hourTimecardGross.getTk1Value().substring(0, 20));
                 }
             }
 
@@ -737,5 +835,65 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             homeState.setErrorMessage(e.getMessage());
         }
         return homeState;
+    }
+
+    @Override
+    public Map<String, Object> validateTimecardDates(List<HourTimecardGrossDto> hourTimecardGrossList) throws Exception{
+        Map<String, Object> result = new HashMap<>();
+        try{
+            if (hourTimecardGrossList != null && !hourTimecardGrossList.isEmpty()) {
+
+                HourTimecardGrossDto firstDto = hourTimecardGrossList.stream()
+                        .filter(dto -> dto.getWorkStartDate() != null && !dto.getWorkStartDate().isEmpty())
+                        .findFirst()
+                        .orElse(null);
+
+                if (firstDto != null) {
+                    String firstPeriod = getPayPeriod(firstDto.getWorkStartDate());
+                    Date firstDate = new SimpleDateFormat("yyyy-MM-dd").parse(firstDto.getWorkStartDate());
+                    int firstMonth = firstDate.getMonth();
+                    int firstYear = firstDate.getYear();
+
+                    for (HourTimecardGrossDto dto : hourTimecardGrossList) {
+                        Date startDate = new SimpleDateFormat("yyyy-MM-dd").parse(dto.getWorkStartDate());
+                        Date endDate = new SimpleDateFormat("yyyy-MM-dd").parse(dto.getWorkEndDate());
+
+                        String startPeriod = getPayPeriod(dto.getWorkStartDate());
+                        String endPeriod = getPayPeriod(dto.getWorkEndDate());
+
+                        if (startDate.getMonth() != endDate.getMonth() ||
+                                startDate.getYear() != endDate.getYear() ||
+                                startPeriod == null || !startPeriod.equals(firstPeriod) ||
+                                endPeriod == null || !endPeriod.equals(firstPeriod) ||
+                                startDate.getMonth() != firstMonth ||
+                                startDate.getYear() != firstYear) {
+
+                            result.put("isValid", false);
+                            result.put("error", "Work dates must be within the same semi-monthly pay period (1–15 or 16–EOM).");
+                            return result;
+                        }
+                    }
+                }
+            }
+        }catch (Exception e) {
+            commonDao.saveAPILog("validateTimecardDates", "Exception", "Exception in Class : "+ ExceptionUtils.getStackTrace(e), "");
+        }
+        result.put("isValid", true);
+        return result;
+    }
+
+    private String getPayPeriod(String dateStr) throws Exception {
+        try{
+            if (dateStr != null && !dateStr.isEmpty()) {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                Date date = sdf.parse(dateStr);
+                int day = date.getDate();
+                return day <= 15 ? "1-15" : "16-EOM";
+            }
+
+        } catch (Exception e) {
+            commonDao.saveAPILog("getPayPeriod", "Exception", "Exception in Class : "+ ExceptionUtils.getStackTrace(e), "");
+        }
+        return EMPTY_STRING;
     }
 }

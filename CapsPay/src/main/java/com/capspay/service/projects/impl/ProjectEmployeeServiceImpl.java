@@ -295,7 +295,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 						employeeId = null;
 						clientEmployeeDto.setLastName(projectEmployeeDto.getLastName());
 						clientEmployeeDto.setFirstName(projectEmployeeDto.getFirstName());
-						clientEmployeeDto.setSsn(projectEmployeeDto.getSsn());
+						clientEmployeeDto.setSscn(CommonUtil.encryptData(projectEmployeeDto.getSsn()));
 						if (projectEmployeeDto.getEorEmployeeId() != null && projectEmployeeDto.getEorEmployeeId() > 0) {
 							clientEmployeeDto.setEorEmployeeId(projectEmployeeDto.getEorEmployeeId());
 						}
@@ -307,7 +307,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 						clientEmployeeDto.setSutaState("CA");
 						clientEmployeeDto.setWorkersCompTypeCode(projectEmployeeDto.getWorkersCompensationType());
 						clientEmployeeDto.setClientId(projectEmployeeDto.getClientId());
-						clientEmployeeDto.setAmEmployeeNumber(projectEmployeeDto.getSsn());
+						clientEmployeeDto.setAmEmployeeNumber(CommonUtil.encryptData(projectEmployeeDto.getSsn()));
 						clientEmployeeDto.setUpdateUser(projectEmployeeDto.getUpdateUser());
 						clientEmployeeDto.setDeleted(0);
 						

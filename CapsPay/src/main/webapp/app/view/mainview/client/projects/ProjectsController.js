@@ -1129,7 +1129,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				if (selectedRecord.get('source') == 'CapsPayOne') {
 					selectedRecord.set('source', 'FPS');
 				} else if (selectedRecord.get('source') == 'CapsPay-Ext'){
-					selectedRecord.set('source', 'EXT');
+					selectedRecord.set('source', 'CAPS External');
 				} else if (selectedRecord.get('source') == 'CapsPay-Int'){
 					selectedRecord.set('source', 'CAPS');
 				} else if (selectedRecord.get('source') == 'ETC'){

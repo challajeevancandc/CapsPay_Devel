@@ -392,8 +392,12 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
             }
 			
 			var otherDateRawValue = me.lookupReference('otherDateField').getRawValue();
-			if (otherDateRawValue !== '' && otherDateRawValue !== null) {
-				formFieldValues.expenseDate = otherDateRawValue;
+
+			if (formFieldValues.workDates.length != 0) {
+				var lastSelectedDate = formFieldValues.workDates[formFieldValues.workDates.length-1];
+				var parsedDate = Ext.Date.parse(lastSelectedDate, "m/d/y");
+				var formattedDate = Ext.Date.format(parsedDate, "Y-m-d");
+				formFieldValues.expenseDate = formattedDate;
 			}
 			// Convert selected dates to comma-separated string
 			var expenseDays = '';

@@ -1,0 +1,11 @@
+UPDATE rp
+SET rp.Report_Name = CONCAT(Report_Name, ' (DO NOT USE)'),
+    rp.Updated_On = GETDATE(),
+    rp.Updated_By = 53042
+--SELECT CONCAT(Report_Name, ' (DO NOT USE)'),*
+FROM CapsPay.Rp_Report rp
+WHERE rp.Report_Name IN ( 'Payroll Check Generic BMP', 'Payroll Check Generic Los Angeles',
+                          'Payroll Check Generic - Emeryville', 'Payroll Check Generic -Washington',
+                          'Payroll Check Generic AEGL47'
+                        )
+      AND rp.Is_Deleted = 0;

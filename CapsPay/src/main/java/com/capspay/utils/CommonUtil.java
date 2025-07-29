@@ -243,8 +243,8 @@ public class CommonUtil {
 					filterParams.append(" AND firstName LIKE '%" + filter.getValue() + "%'");
 					else
 						filterParams.append("firstName LIKE '%" + filter.getValue() + "%'");
-				} else if ("ssn".equals(filter.getProperty())) {
-					if(CommonUtil.nullCheck(filterParams+"")!="")
+				} else if ("ssn".equals(filter.getProperty()) || "maskedSsn".equals(filter.getProperty())) {
+					if(!CommonUtil.nullCheck(filterParams+"").isEmpty())
 					filterParams.append(" AND ssn LIKE '%" + filter.getValue() + "%'");
 					else
 					filterParams.append(" ssn LIKE '%" + filter.getValue() + "%'");
@@ -426,6 +426,5 @@ public class CommonUtil {
 			throw new IllegalArgumentException("Expected value of type " + clazz.getName() + " but got " + value.getClass().getName());
 		}
 	}
-
 
 }

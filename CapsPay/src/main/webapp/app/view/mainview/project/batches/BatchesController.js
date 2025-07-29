@@ -280,6 +280,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('dueDateColumn').hide();
 			me.lookupReference('payrollSourceCmb').hide();
 			me.lookupReference('arrivalMethodCmb').hide();
+			me.lookupReference('txtcheckPrintDate').hide();
 			var batchStatusListStore = me.getStore('batchStatusList');
 			batchStatusListStore.remove(batchStatusListStore.getById('Submitted-ING'));
 			batchStatusListStore.remove(batchStatusListStore.getById('In Progress-ING'));
@@ -405,6 +406,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('shootDaysCmb').reset();
 		me.lookupReference('isDoNotDisplayChecks').enable();
 		me.lookupReference('eCAD').enable();
+		me.lookupReference('txtDueDate').setDisabled(true);
 		if (isClear == true) {
 			me.enableOrDisableButtons(false, true, true, true, true, true, true);
 		}
@@ -887,6 +889,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('isPaySheetPerTimecard').setValue(false);
 			me.lookupReference('isPaySheetPerTimecard').setDisabled(true);
 		}
+		if (me.lookupReference('txtDueDate').getValue () != null) {
+			me.lookupReference('txtDueDate').setDisabled(false);
+		} else {
+			me.lookupReference('txtDueDate').setDisabled(true);
+		}
 		me.afterPayrollSourceCmbRender();
 	},
 
@@ -994,11 +1001,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('locationCmb').setValue(selectedRecord.getData().projectLocationId);
 			}
 
-			if(selectedRecord.getData().arrivalTime){
+			if(selectedRecord.getData().arrivalTime) {
+				var txtArrivalTime = me.lookupReference('txtArrivalTime');
+				txtArrivalTime.suspendEvents();
 				me.lookupReference('txtArrivalTime').setValue(selectedRecord.getData().arrivalTime);
+				txtArrivalTime.resumeEvents();
 			}
-			if(selectedRecord.getData().arrivalDate){
+			if(selectedRecord.getData().arrivalDate) {
+				var txtArrivalDate = me.lookupReference('txtArrivalDate');
+				txtArrivalDate.suspendEvents();
 				me.lookupReference('txtArrivalDate').setValue(Ext.Date.parse(selectedRecord.getData().arrivalDate, "Y-m-d H:i:s"));
+				txtArrivalDate.resumeEvents();
 			}
 
 			if (selectedRecord.get('batchStatus') != null && selectedRecord.get('batchStatus') != 'Open') {
@@ -1096,6 +1109,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				}
 			} else {
 				me.lookupReference('arrivalMethodCmb').enable();
+			}
+
+			if (me.lookupReference('txtDueDate').getValue () != null) {
+				me.lookupReference('txtDueDate').setDisabled(false);
+			} else {
+				me.lookupReference('txtDueDate').setDisabled(true);
 			}
 		}
 	},
@@ -1320,7 +1339,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.batchStatus = me.lookupReference('batchStatus').getValue();
 		formValues.batchDescription = batchesForm1.batchDescription;
 		formValues.workStartDate = batchesForm1.workStartDate;
-		formValues.dueDate = batchesForm1.dueDate;
+		formValues.dueDate = me.lookupReference('txtDueDate').getValue();
 		formValues.payDate = me.lookupReference('payDate').getValue();
 		formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
 		formValues.submittedDate = me.lookupReference('txtSubmittedDate').getValue();
@@ -1331,6 +1350,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.eCAD = batchesForm1.eCAD;
 		formValues.liveChecksOnly = batchesForm1.liveChecksOnly;
 		formValues.payrollInputId = me.lookupReference('payrollInputId').getValue();
+		formValues.checkPrintDate = batchesForm1.checkPrintDate;
 		if (isExternalUser != null && isExternalUser == 1 && (formValues.batchId == null || formValues.batchId == undefined)){
 			formValues.arrivalTime = null;
 		}
@@ -1403,11 +1423,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		var timestamp = new Date(new Date());
 		if (!Helper.isClientUser()) {
-			if (txtDueDate.getRawValue().length < 10) {
+			/*if (txtDueDate.getRawValue().length < 10) {
 				Helper.showMessage('Error', 'You must enter a due date for the batch as MM/DD/YYYY', null, Ext.MessageBox.ERROR);
 				txtDueDate.focus();
 				return false;
-			}
+			}*/
 
 			if (!Ext.isEmpty(txtArrivalDate.getRawValue()) && Ext.isEmpty(txtArrivalTime.getRawValue())){
 				Helper.showMessage('Error', 'You must enter Arrival Time', null, Ext.MessageBox.ERROR);
@@ -1593,6 +1613,99 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('txtDueDate').setValue(nextWorkingDate);
 			}
 		}
+		var txtArrivalTime = me.lookupReference('txtArrivalTime');
+		/*if (Ext.isEmpty(txtArrivalTime.getRawValue())) {
+			Helper.showMessage('Error', 'You must enter Arrival Time', null, Ext.MessageBox.ERROR);
+			txtArrivalTime.focus();
+			return false;
+		}*/
+		var arrivalDate = me.lookupReference('txtArrivalDate').getValue();
+		var arrivalTime = me.lookupReference('txtArrivalTime').getValue();
+		var dueDateField = me.lookupReference('txtDueDate');
+		if (arrivalDate && arrivalTime) {
+			var formattedDate = Ext.Date.format(arrivalDate, 'Y-m-d');
+			var formattedTime = Ext.Date.format(arrivalTime, 'H:i');
+
+			var dueDate = me.calculateDueDate(arrivalDate, arrivalTime);
+			dueDateField.setValue(dueDate);
+		}
+	},
+
+	calculateDueDate : function(arrivalDate, arrivalTime) {
+
+		var dateOnly = Ext.Date.format(arrivalDate, 'Y-m-d');  // returns Date object
+
+// Step 2: Split time string and set hours/minutes
+		var timeParts = arrivalTime.split(':').map(Number);
+		var hours = timeParts[0];
+		var minutes = timeParts[1];
+		var combinedDateTime = Ext.Date.clone(dateOnly);  // avoid modifying original
+
+		combinedDateTime.setHours(hours);
+		combinedDateTime.setMinutes(minutes);
+		combinedDateTime.setSeconds(0);
+		combinedDateTime.setMilliseconds(0);
+
+		var dueDateTime;
+
+		var arrivalDay = combinedDateTime.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+		var arrivalHour = combinedDateTime.getHours();
+
+		var isInExclusionArrival =
+			arrivalDay === 6 || // Saturday
+			arrivalDay === 0 || // Sunday
+			(arrivalDay === 5 && arrivalHour >= 18) || // Friday after 6 PM
+			(arrivalDay === 1 && arrivalHour < 5);     // Monday before 5 AM
+
+		if (isInExclusionArrival) {
+			// Move to next Tuesday 5:00 AM
+			dueDateTime = new Date(combinedDateTime);
+			const daysToAdd = (9 - arrivalDay) % 7; // Days to next Tuesday
+			dueDateTime.setDate(dueDateTime.getDate() + daysToAdd);
+			dueDateTime.setHours(5, 0, 0, 0);
+		} else {
+			// Add 24 hours
+			dueDateTime = new Date(combinedDateTime.getTime() + 24 * 60 * 60 * 1000);
+		}
+
+		// Check if dueDateTime falls into the exclusion period
+		var dueDay = dueDateTime.getDay();
+		var dueHour = dueDateTime.getHours();
+
+		var isInExclusionDue =
+			dueDay === 6 || // Saturday
+			dueDay === 0 || // Sunday
+			(dueDay === 5 && dueHour >= 18) || // Friday after 6 PM
+			(dueDay === 1 && dueHour < 5);     // Monday before 5 AM
+
+		if (isInExclusionDue) {
+			const nextFriday = new Date(combinedDateTime);
+			const daysUntilFriday = (5 - arrivalDay + 7) % 7;
+			nextFriday.setDate(combinedDateTime.getDate() + daysUntilFriday);
+			nextFriday.setHours(18, 0, 0, 0);
+
+			var minutesBeforeExclusion = (nextFriday - combinedDateTime) / (60 * 1000);
+
+			if (minutesBeforeExclusion < 0) {
+				// Already in exclusion, move to next Tuesday 5:00 AM
+				dueDateTime = new Date(combinedDateTime);
+				var daysToTuesday = (9 - arrivalDay) % 7;
+				dueDateTime.setDate(dueDateTime.getDate() + daysToTuesday);
+				dueDateTime.setHours(5, 0, 0, 0);
+			} else {
+				// Move to next Monday 5:00 AM and add remaining time
+				var remainingMinutes = 1440 - minutesBeforeExclusion;
+
+				var nextMonday = new Date(combinedDateTime);
+				var daysUntilMonday = (8 - arrivalDay) % 7;
+				nextMonday.setDate(combinedDateTime.getDate() + daysUntilMonday);
+				nextMonday.setHours(5, 0, 0, 0);
+
+				dueDateTime = new Date(nextMonday.getTime() + remainingMinutes * 60 * 1000);
+			}
+		}
+
+		return Ext.Date.format(dueDateTime, 'Y-m-d');
 	},
 
 	isDateOnWeekend : function(date) {
