@@ -41,6 +41,8 @@ public class EorEmployeeCorporationDto implements Serializable {
 	private String loiUpdateDatetime;
 	private String loiUserId;
 
+	private String source;
+
 	public Integer getEorEmployeeCorporationId() {
 		return eorEmployeeCorporationId;
 	}
@@ -278,5 +280,13 @@ public class EorEmployeeCorporationDto implements Serializable {
 	}
 	public void setLoiUserId(String loiUserId) {
 		this.loiUserId = loiUserId;
+	}
+
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
 	}
 }
