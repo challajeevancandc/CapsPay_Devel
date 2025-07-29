@@ -721,30 +721,43 @@
     </select>
     
     <select id="getEorEmployeeCorporationById" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeCorporationDto">
-    	SELECT    eor_ln_corp.eor_loan_out_corp_id AS eorEmployeeCorporationId,
-		          eor_ln_corp.eor_id AS eorId,
-		          eor_ln_corp.corp_name AS corpName,
-		          eor_ln_corp.fed_id AS fedId,
-		          eor_ln_corp.is_active AS isActive,
-		          eor_ln_corp.addr_line_1 AS address1,
-		          eor_ln_corp.addr_line_2 AS address2,
-		          eor_ln_corp.city AS city,
-		          eor_ln_corp.[state] AS state,
-		          eor_ln_corp.country AS country,
-		          eor_ln_corp.zip AS zip,
-		          eor_ln_corp.is_deleted AS deleted,
-		          eor_ln_corp.update_count AS updateCount,
-		          eor_ln_corp.updated_on AS updateDatetime,
-		          eor_ln_corp.updated_by AS updateUser,
+		SELECT    eor_ln_corp.eor_loan_out_corp_id AS eorEmployeeCorporationId,
+				  eor_ln_corp.eor_id AS eorId,
+				  eor_ln_corp.corp_name AS corpName,
+				  eor_ln_corp.fed_id AS fedId,
+				  eor_ln_corp.is_active AS isActive,
+				  eor_ln_corp.addr_line_1 AS address1,
+				  eor_ln_corp.addr_line_2 AS address2,
+				  eor_ln_corp.city AS city,
+				  eor_ln_corp.[state] AS state,
+				  eor_ln_corp.country AS country,
+				  eor_ln_corp.zip AS zip,
+				  eor_ln_corp.is_deleted AS deleted,
+				  eor_ln_corp.update_count AS updateCount,
+				  eor_ln_corp.updated_on AS updateDatetime,
+				  eor_ln_corp.updated_by AS updateUser,
 				  ISNULL(eor_ln_corp.phone1, '') AS phone1,
 				  ISNULL(eor_ln_corp.phone2, '') AS phone2,
-		          usr.user_id AS userId,
-		          ISNULL(eor_ln_corp.Is_Same_As_Permanent_Address, 0) AS isSameAsPermanentAddress,
-		          ISNULL(eor_ln_corp.Is_Same_As_Mailing_Address, 0) AS isSameAsMailingAddress
+				  usr.user_id AS userId,
+				  ISNULL(eor_ln_corp.Is_Same_As_Permanent_Address, 0) AS isSameAsPermanentAddress,
+				  ISNULL(eor_ln_corp.Is_Same_As_Mailing_Address, 0) AS isSameAsMailingAddress,
+				  ISNULL(eor_ln_corp.Is_W9_Received,emp.Is_W9_Received) AS isW9Received,
+				  ISNULL(eor_ln_corp.Last_W9_Verified_Date,emp.Last_W9_Verified_Date) AS lastW9VerifiedDate,
+				  ISNULL(eor_ln_corp.Corporation_Type_Id,emp.Corporation_Type_Id) AS corpType,
+				  ISNULL(eor_ln_corp.Is_LOI_Received,emp.Is_LOI_Received) AS isLOIReceived,
+				  ISNULL(eor_ln_corp.LOI_Received_Date,emp.LOI_Received_Date) AS isLOIReceivedDate,
+				  ISNULL(eor_ln_corp.LOI_Expiry_Date,emp.LOI_Expiry_Date) AS isLOIExpiryDate,
+				  ISNULL(eor_ln_corp.LOI_Updated_By,emp.LOI_Updated_By) AS loiUpdatedBy,
+				  ISNULL(eor_ln_corp.LOI_Updated_On,emp.LOI_Updated_On) AS loiUpdateDatetime,
+				  secusr.user_id AS loiUserId
 		FROM      capspay.eo_eor_loan_out_corp eor_ln_corp WITH (NOLOCK)
-		LEFT JOIN capspay.sys_security_user usr WITH (NOLOCK) ON usr.security_user_id = eor_ln_corp.updated_by
+  			LEFT JOIN capspay.Eo_Eor_Employee AS emp WITH (NOLOCK)
+				ON	emp.Eor_Loan_Out_Corp_Id = eor_ln_corp.Eor_Loan_Out_Corp_Id
+					AND   emp.Is_Deleted = 0
+			LEFT JOIN capspay.sys_security_user usr WITH (NOLOCK) ON usr.security_user_id = eor_ln_corp.updated_by
+			LEFT JOIN capspay.sys_security_user secusr WITH (NOLOCK) ON secusr.security_user_id = emp.LOI_Updated_By
 		WHERE     eor_ln_corp.is_deleted = 0
-		          AND eor_ln_corp.eor_loan_out_corp_id = #{eorEmployeeCorporationId}
+		  	  AND eor_ln_corp.eor_loan_out_corp_id = #{eorEmployeeCorporationId}
     </select>
   	
     <select id="getEorEmployeeCorporationStateListById" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeCorporationStateDto">
@@ -758,7 +771,9 @@
 		          eor_ln_corp_state.updated_on AS updateDatetime,
 		          eor_ln_corp_state.updated_by AS updateUser,
 		          usr.user_id AS userId,
-				  eor_ln_corp_state.EDD_Registration_Number AS eddRegistrationNumber
+				  eor_ln_corp_state.EDD_Registration_Number AS eddRegistrationNumber,
+				  eor_ln_corp_state.Verification_Effective_Date AS verificationEffectiveDate,
+				  eor_ln_corp_state.Verification_Expiry_Date AS verificationExpiryDate
 		FROM      capspay.eo_eor_loan_out_corp_state eor_ln_corp_state WITH (NOLOCK)
 		LEFT JOIN capspay.sys_security_user usr WITH (NOLOCK) ON usr.security_user_id = eor_ln_corp_state.updated_by
 		WHERE     eor_ln_corp_state.is_deleted = 0
@@ -779,28 +794,40 @@
   	</select>
   	
   	<select id="getEorEmployeeCorpByTIN" parameterType="java.lang.String" resultType="com.capspay.dto.eor.EorEmployeeCorporationDto">
-		SELECT    t1.eor_loan_out_corp_id AS eorEmployeeCorporationId,
-		          t1.eor_id AS eorId,
-		          t1.corp_name AS corpName,
-		          t1.fed_id AS fedId,
-		          t1.is_active AS isActive,
-		          t1.addr_line_1 AS address1,
-		          t1.addr_line_2 AS address2,
-		          t1.city AS city,
-		          t1.state AS state,
-		          t1.country AS country,
-		          t1.zip AS zip,
-		          t1.is_deleted AS deleted,
-		          t1.update_count AS updateCount,
-		          t1.updated_on AS updateDatetime,
-		          t1.updated_by AS updateUser,
-		          t3.user_id AS userId,
-		          ISNULL(t1.Is_Same_As_Permanent_Address, 0) AS isSameAsPermanentAddress,
-		          ISNULL(t1.Is_Same_As_Mailing_Address, 0) AS isSameAsMailingAddress
-		FROM      capspay.eo_eor_loan_out_corp t1 WITH (NOLOCK)
-		LEFT JOIN capspay.sys_security_user t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
-		WHERE     t1.is_deleted = 0
-		          AND t1.fed_id = #{fedId};
+		SELECT    eor_corp.eor_loan_out_corp_id AS eorEmployeeCorporationId,
+				  eor_corp.eor_id AS eorId,
+				  eor_corp.corp_name AS corpName,
+				  eor_corp.fed_id AS fedId,
+				  eor_corp.is_active AS isActive,
+				  eor_corp.addr_line_1 AS address1,
+				  eor_corp.addr_line_2 AS address2,
+				  eor_corp.city AS city,
+				  eor_corp.state AS state,
+				  eor_corp.country AS country,
+				  eor_corp.zip AS zip,
+				  eor_corp.is_deleted AS deleted,
+				  eor_corp.update_count AS updateCount,
+				  eor_corp.updated_on AS updateDatetime,
+				  eor_corp.updated_by AS updateUser,
+				  usr.user_id AS userId,
+				  ISNULL(eor_corp.Is_Same_As_Permanent_Address, 0) AS isSameAsPermanentAddress,
+				  ISNULL(eor_corp.Is_Same_As_Mailing_Address, 0) AS isSameAsMailingAddress,
+				  ISNULL(eor_corp.Is_W9_Received,emp.Is_W9_Received) AS isW9Received,
+				  ISNULL(eor_corp.Last_W9_Verified_Date,emp.Last_W9_Verified_Date) AS lastW9VerifiedDate,
+				  ISNULL(eor_corp.Corporation_Type_Id,emp.Corporation_Type_Id) AS corpType,
+				  ISNULL(eor_corp.Is_LOI_Received,emp.Is_LOI_Received) AS isLOIReceived,
+				  ISNULL(eor_corp.LOI_Received_Date,emp.LOI_Received_Date) AS isLOIReceivedDate,
+				  ISNULL(eor_corp.LOI_Expiry_Date,emp.LOI_Expiry_Date) AS isLOIExpiryDate,
+				  ISNULL(eor_corp.LOI_Updated_By,emp.LOI_Updated_By) AS loiUpdatedBy,
+				  ISNULL(eor_corp.LOI_Updated_On,emp.LOI_Updated_On) AS loiUpdateDatetime,
+				  secusr.user_id AS loiUserId
+		FROM      capspay.eo_eor_loan_out_corp eor_corp WITH (NOLOCK)
+		LEFT JOIN capspay.Eo_Eor_Employee AS emp WITH (NOLOCK)
+		ON	emp.Eor_Loan_Out_Corp_Id = eor_corp.Eor_Loan_Out_Corp_Id AND   emp.Is_Deleted = 0
+			LEFT JOIN capspay.sys_security_user usr WITH (NOLOCK) ON usr.security_user_id = eor_corp.updated_by
+			LEFT JOIN capspay.sys_security_user secusr WITH (NOLOCK) ON secusr.security_user_id = emp.LOI_Updated_By
+		WHERE     eor_corp.is_deleted = 0
+		  AND eor_corp.fed_id = #{fedId};
   	</select>
   	
   	<update id="updateEorEmployeeCorpByPrimaryKey" parameterType="java.util.Map">

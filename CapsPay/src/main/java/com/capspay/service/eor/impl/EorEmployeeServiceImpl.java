@@ -422,32 +422,29 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeData.setUpdateDatetime(new Date());
 					eorEmployeeData.setCreateDatetime(new Date());
 					action ="Add";
-					if(eorEmployeeDataDto.getLoiUpdateDatetime()!=null){
-						eorEmployeeData.setLoiUpdateDatetime( new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getLoiUpdateDatetime()));
-					}					
+					eorEmployeeData.setIsLOIReceived(null);
+					eorEmployeeData.setIsLOIExpiryDate(null);
+					eorEmployeeData.setIsLOIReceivedDate(null);
+					eorEmployeeData.setLoiUpdatedBy(null);
+					eorEmployeeData.setLoiUpdateDatetime(null);
 					eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
 					BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
 				} else {
 					if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) == 0 || CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) < 1) {
 						eorEmployeeDataDto.setNewEorEmployee(true);
 						eorEmployeeData.setCreateDatetime(new Date());
-						
 					}
 					eorEmployeeMaster.setUpdateDatetime(new Date());
 					eorEmployeeMaster.setUpdateCount(eorEmployeeDataDto.getUpdateCount() + 1);
-					if(eorEmployeeDataDto.getLoiUpdateDatetime()!=null){
-						eorEmployeeData.setLoiUpdateDatetime( new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getLoiUpdateDatetime()));
-					}	
 					//reatain master details
-					if(CommonUtil.nullCheck(eorEmployeeDataDto.getIsRetainMasterData())!=1) 
-					{
-					eorEmployeeMaster = this.eorEmployeeDao.saveOrUpdateEorEmployeeMaster(eorEmployeeMaster);
-					}
-					else
-                    {
+					if (CommonUtil.nullCheck(eorEmployeeDataDto.getIsRetainMasterData())!=1) {
+						eorEmployeeMaster = this.eorEmployeeDao.saveOrUpdateEorEmployeeMaster(eorEmployeeMaster);
+					} else {
 						eorEmployeeMaster = getEntityById(EorEmployeeMaster.class, eorEmployeeDataDto.getEorEmployeeMasterId());
                     }
-					
+					if (eorEmployeeDataDto.getLoiUpdateDatetime()!=null) {
+						eorEmployeeData.setLoiUpdateDatetime( new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getLoiUpdateDatetime()));
+					}
 					// update and delete Eor Employee Data
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeData);
 					eorEmployeeData.setUpdateCount(eorEmployeeDataDto.getUpdateCount() + 1);
@@ -993,6 +990,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeCorporation.setUpdateCount(0);
 							eorEmployeeCorporation.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 							eorEmployeeCorporation.setUpdateDatetime(new Date());
+							if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime() != null) {
+								eorEmployeeCorporation.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime()));
+							}
 							eorEmployeeCorporation = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporation(eorEmployeeCorporation);
 						} else {
 							eorEmployeeCorporation.setEorEmployeeCorporationId(null);
@@ -1007,6 +1007,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeCorporation.setUpdateCount(eorEmployeeDataDto.getEorEmployeeCorporationDto().getUpdateCount() + 1);
 						eorEmployeeCorporation.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 						eorEmployeeCorporation.setUpdateDatetime(new Date());
+						if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime() != null) {
+							eorEmployeeCorporation.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime()));
+						}
 						eorEmployeeCorporation = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporation(eorEmployeeCorporation);
 					}
 					
@@ -2487,7 +2490,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}else if ((eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("C") || eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("G")) 
 						&& eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("W2") && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
 				errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Citizen or Green Card are 'W2' or 'Corp" : "The only valid Employee Types for a Citizen or Green Card are 'W2' or 'Corp";
-			}else if(eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("A") && !eorEmployeeDataDto.getEmployeeType().startsWith("NRA")) {
+			}else if(eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("A") && !eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && !eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
 				errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Non-Res Alien start with 'NRA...'" : "The only valid Employee Types for a Non-Res Alien start with 'NRA...'";
 			}
 		}
@@ -2519,7 +2522,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							|| eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("FOR"))) {
 						errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Non-Citizen is 'Corp' or 'Foreigner'" : "The only valid Employee Types for a Non-Citizen is 'Corp' or 'Foreigner'";
 					}
-					else if (eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("A") && !eorEmployeeDataDto.getEmployeeType().startsWith("NRA")) {
+					else if (eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("A") && !eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && !eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
 						errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Non-Res Alien start with 'NRA..." : "The only valid Employee Types for a Non-Res Alien start with 'NRA...";
 					}
 				}
