@@ -1,10 +1,8 @@
-SET ANSI_NULLS ON
-GO
-
 SET QUOTED_IDENTIFIER ON
 GO
+SET ANSI_NULLS ON
 
-
+GO
 CREATE PROCEDURE [CapsPay].[rp_cost_code_fringe_1]
     @pOffice VARCHAR(50),
     @pClient_from VARCHAR(50),
@@ -33,6 +31,8 @@ AS
     BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+		BEGIN TRY
 -- This procedure was converted on Wed Feb 18 17:01:01 2015 using Ispirer SQLWays 6.0 Build 2631 64bit Licensed to CAPS Payroll - David Lee - US (Professional License, Ispirer SQLWays 6.0 MySQL to MSSQLServer Database Migration Tool, 200 GB, 3000 Tables, 175000 LOC, 12 Months, 20150815).
  
 -- --------------------------------------------------------------------------------
@@ -107,7 +107,7 @@ exec rp_cost_code_fringe
                                                                                     FROM   Capspay.Cl_Client icl
                                                                                     JOIN   #tmp_client_id tc ON tc.client_id = icl.client_id
                                                                                     ORDER  BY
-                                                                                     CONCAT(';', icl.am_customer_num)
+                                                       CONCAT(';', icl.am_customer_num)
                                                                                     FOR XML PATH ('')), 1, 1, '') AS Client_name), ';   '); 
             END; 
         IF @pProject_from IS NOT NULL
@@ -166,7 +166,7 @@ exec rp_cost_code_fringe
                                         @pWorkState, ';    ');  
         IF @pResState IS NOT NULL
             SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Resident State: ',
-                                        @pResState, ';    ');  
+@pResState, ';    ');  
         IF @pInvoiceDate_from IS NOT NULL
             BEGIN
                 SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Invoice Date: ',
@@ -249,7 +249,7 @@ exec rp_cost_code_fringe
               work_date DATE,
               work_state VARCHAR(20),
               min_aggregateby_work_date DATE,
-              max_aggregateby_work_date DATE,
+        max_aggregateby_work_date DATE,
               work_date_first DATE,
               work_date_last DATE,
               cost_code VARCHAR(500),
@@ -548,7 +548,7 @@ exec rp_cost_code_fringe
               tk7_val VARCHAR(20),
               tk8_val VARCHAR(20),
               tk9_val VARCHAR(20),
-              tk10_val VARCHAR(20),
+        tk10_val VARCHAR(20),
               tk1_val_fringe VARCHAR(20),
               idscheduleoccupation BIGINT,
               occ_code VARCHAR(20),
@@ -712,7 +712,7 @@ exec rp_cost_code_fringe
             @pInvoiceDate_from, @pInvoiceDate_to, 
 			NULL, NULL;
 
-        EXECUTE CapsPay.rp_stt_batch_billings @peor, 
+        EXECUTE CapsPay.rp_stt_batch_billings_v31 @peor, 
 		    @pInvoiceGroup_from, @pInvoiceGroup_to, 
 			NULL, NULL, 
 			@pInvoice_from, @pInvoice_to,
@@ -961,7 +961,7 @@ exec rp_cost_code_fringe
                         ( CASE WHEN su_tracking_key_set.TK10_name IS NULL
                                     OR su_tracking_key_set.TK10_name = ''
                                THEN ''
-                               ELSE su_tracking_key_set.TK10_name
+                        ELSE su_tracking_key_set.TK10_name
                           END ) AS TK10_name,
                         e.proj_name AS project_name,
                         e.idproject,
@@ -1146,7 +1146,7 @@ exec rp_cost_code_fringe
                                                               AND cc_cost_group_detail.is_deleted = 0
                                                               AND cc_cost_group.is_deleted = 0
                                             INNER JOIN [CapsPay].cc_cost_code ON cc_cost_code.cost_code_id = cc_cost_group_detail.cost_code_id
-                                                              AND cc_cost_code.eor_id = cc_cost_group.eor_id
+  AND cc_cost_code.eor_id = cc_cost_group.eor_id
                                                               AND cc_cost_code.is_deleted = 0
                                                               AND COALESCE(cc_cost_code.tk1_val,
                                                               '') = #stt_earnings2.tk1_val
@@ -1325,7 +1325,7 @@ exec rp_cost_code_fringe
                                ELSE su_tracking_key_set.TK1_name
                           END ) AS TK1_name,
                         ( CASE WHEN su_tracking_key_set.TK2_name IS NULL
-                                    OR su_tracking_key_set.TK2_name = ''
+                              OR su_tracking_key_set.TK2_name = ''
                                THEN ''
                                ELSE su_tracking_key_set.TK2_name
                           END ) AS TK2_name,
@@ -1394,7 +1394,7 @@ exec rp_cost_code_fringe
                                  ELSE '|' + b.tk5_val
                             END )
                         + ( CASE WHEN COALESCE(b.tk6_val, '') = '' THEN ''
-                                 ELSE '|' + b.tk6_val
+       ELSE '|' + b.tk6_val
                             END )
                         + ( CASE WHEN COALESCE(b.tk7_val, '') = '' THEN ''
                                  ELSE '|' + b.tk7_val
@@ -1744,7 +1744,7 @@ exec rp_cost_code_fringe
                                ELSE su_tracking_key_set.TK5_name
                           END ) AS TK5_name,
                         ( CASE WHEN su_tracking_key_set.TK6_name IS NULL
-                                    OR su_tracking_key_set.TK6_name = ''
+                                   OR su_tracking_key_set.TK6_name = ''
                                THEN ''
                                ELSE su_tracking_key_set.TK6_name
                           END ) AS TK6_name,
@@ -1877,7 +1877,7 @@ exec rp_cost_code_fringe
                                                         AND tc_timecard_header.is_deleted = 0
                         LEFT JOIN tc_timecard_day ON tc_timecard_day.Timecard_header_Id = f.idtimecard_header
                                                      AND tc_timecard_day.Timecard_day_Id = f.idtimecard_day
-                                                     AND tc_timecard_day.is_deleted = 0
+                                   AND tc_timecard_day.is_deleted = 0
                         LEFT JOIN ( SELECT  idtimecard_header,
                                             idtimecard_day,
                                             work_date,
@@ -1971,7 +1971,7 @@ exec rp_cost_code_fringe
 --	batch billing
         INSERT  INTO #tWorking
                 ( record_type,
-                  aggregateby,
+                 aggregateby,
                   idpay_card_gross,
                   idpay_card,
                   idInvoice,
@@ -2083,7 +2083,7 @@ exec rp_cost_code_fringe
                         b.idclient,
                         b.client_name,
                         ( CASE WHEN su_tracking_key_set.TK1_name IS NULL
-                                    OR su_tracking_key_set.TK1_name = ''
+      OR su_tracking_key_set.TK1_name = ''
                                THEN ''
                                ELSE su_tracking_key_set.TK1_name
                           END ) AS TK1_name,
@@ -2223,7 +2223,7 @@ exec rp_cost_code_fringe
                         b.job_number AS cpono,
                         COALESCE(cl_client_prod_job_num.prod_job_num, '') AS ccustprdno,
                         COALESCE(cl_client_prod_job_num.description, '') AS cprddesc,
-                        cc.cost_group_detail_description AS ccostdesc,
+         cc.cost_group_detail_description AS ccostdesc,
                         NULL AS cempyco,
                         NULL AS cfedid,
                         b.office_process_center_name AS process_center_name,
@@ -2331,7 +2331,7 @@ exec rp_cost_code_fringe
                 INNER JOIN ( SELECT ideor_employee,
                                     aggregateby,
                                     MIN(CASE WHEN is_negative_adjustment = 1
-                                             THEN NULL
+                                      THEN NULL
                                              ELSE work_date
                                         END) AS work_date_first,
                                     MAX(CASE WHEN is_negative_adjustment = 1
@@ -2421,7 +2421,7 @@ exec rp_cost_code_fringe
                           phw,
                           vacation,
                           vacation_paid,
-                          holiday,
+ holiday,
                           holiday_paid,
                           other2,
                           handling_fee,
@@ -2489,7 +2489,7 @@ exec rp_cost_code_fringe
                                 SUM(COALESCE(fica, 0) + COALESCE(medicare, 0)
                                     + COALESCE(fui, 0) + COALESCE(sui, 0)
                                     + COALESCE(wc, 0) + COALESCE(other_tax, 0)
-                                    + COALESCE(phw, 0)
+   + COALESCE(phw, 0)
                                     + COALESCE(vacation_paid, 0)
                                     + COALESCE(vacation, 0)
                                     + COALESCE(holiday_paid, 0)
@@ -2568,7 +2568,7 @@ exec rp_cost_code_fringe
                           other,
                           phw,
                           vacation,
-                          vacation_paid,
+      vacation_paid,
                           holiday,
                           holiday_paid,
                           other2,
@@ -2645,7 +2645,7 @@ exec rp_cost_code_fringe
                                 SUM(COALESCE(phw, 0)) AS phw,
                                 SUM(COALESCE(vacation, 0)) AS vacation,
                                 SUM(COALESCE(vacation_paid, 0)) AS vacation_paid,
-                                SUM(COALESCE(holiday, 0)) AS holiday,
+      SUM(COALESCE(holiday, 0)) AS holiday,
                                 SUM(COALESCE(holiday_paid, 0)) AS holiday_paid,
                                 SUM(COALESCE(other2, 0)) AS other2,
                                 SUM(COALESCE(handling_fee, 0)) AS handling_fee,
@@ -2701,7 +2701,7 @@ exec rp_cost_code_fringe
                                     + COALESCE(holiday_paid, 0)
                                     + COALESCE(holiday, 0)) AS eff_rate_denominator,
                                 NULL AS lbilldedu,
-                                ccattype,
+                     ccattype,
                                 ccatdesc,
                                 cpono,
                                 ccustprdno,
@@ -2885,12 +2885,20 @@ exec rp_cost_code_fringe
         IF OBJECT_ID('tempdb..#stt_batch_billings') IS NOT NULL
             DROP TABLE   #stt_batch_billings;
 
+		END TRY
+
+		BEGIN CATCH
+			SELECT ERROR_NUMBER() AS Errornumber,
+					ERROR_SEVERITY() AS Errorseverity,
+					ERROR_STATE() AS Errorstate,
+					ERROR_PROCEDURE() AS Errorprocedure,
+					ERROR_LINE() AS Errorline,
+					ERROR_MESSAGE() AS Errormessage;
+		END CATCH
+
     END;
 
 
 
-
-
-GO
 
 
