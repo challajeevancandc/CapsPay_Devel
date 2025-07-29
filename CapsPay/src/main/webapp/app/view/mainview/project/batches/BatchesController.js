@@ -1574,8 +1574,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		} else {
 			me.lookupReference('txtSubmittedDate').disable();
 		}
-		if (cmb.getValue() == 'Adjustment') {
-			if (!Helper.isClientUser()) {
+		if (!Helper.isClientUser()) {
+			if (cmb.getValue() == 'Adjustment') {
 				me.lookupReference('arrivalMethodCmb').setValue(7);
 				me.lookupReference('arrivalMethodCmb').disable();
 			}
@@ -1632,24 +1632,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	},
 
 	calculateDueDate : function(arrivalDate, arrivalTime) {
-
 		var dateOnly = Ext.Date.format(arrivalDate, 'Y-m-d');  // returns Date object
 
-// Step 2: Split time string and set hours/minutes
 		var timeParts = arrivalTime.split(':').map(Number);
 		var hours = timeParts[0];
 		var minutes = timeParts[1];
-		var combinedDateTime = Ext.Date.clone(dateOnly);  // avoid modifying original
+		var combinedDateTime = new Date(arrivalDate.getTime());
+		combinedDateTime.setUTCHours(hours, minutes, 0, 0);  // avoid modifying original
 
-		combinedDateTime.setHours(hours);
-		combinedDateTime.setMinutes(minutes);
-		combinedDateTime.setSeconds(0);
-		combinedDateTime.setMilliseconds(0);
-
-		var dueDateTime;
-
-		var arrivalDay = combinedDateTime.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
-		var arrivalHour = combinedDateTime.getHours();
+		var arrivalDay = combinedDateTime.getUTCDay();   // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+		var arrivalHour = combinedDateTime.getUTCHours();
 
 		var isInExclusionArrival =
 			arrivalDay === 6 || // Saturday
@@ -1658,19 +1650,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			(arrivalDay === 1 && arrivalHour < 5);     // Monday before 5 AM
 
 		if (isInExclusionArrival) {
-			// Move to next Tuesday 5:00 AM
-			dueDateTime = new Date(combinedDateTime);
-			const daysToAdd = (9 - arrivalDay) % 7; // Days to next Tuesday
-			dueDateTime.setDate(dueDateTime.getDate() + daysToAdd);
-			dueDateTime.setHours(5, 0, 0, 0);
+			// Move to next Tuesday 5:00 AM UTC
+			dueDateTime = new Date(combinedDateTime.getTime());
+			var daysToAdd = (9 - arrivalDay) % 7; // Days to next Tuesday
+			dueDateTime.setUTCDate(dueDateTime.getUTCDate() + daysToAdd);
+			dueDateTime.setUTCHours(5, 0, 0, 0);
 		} else {
-			// Add 24 hours
+			// Add 24 hours in milliseconds
 			dueDateTime = new Date(combinedDateTime.getTime() + 24 * 60 * 60 * 1000);
 		}
 
 		// Check if dueDateTime falls into the exclusion period
-		var dueDay = dueDateTime.getDay();
-		var dueHour = dueDateTime.getHours();
+		var dueDay = dueDateTime.getUTCDay();
+		var dueHour = dueDateTime.getUTCHours();
 
 		var isInExclusionDue =
 			dueDay === 6 || // Saturday
@@ -1679,27 +1671,27 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			(dueDay === 1 && dueHour < 5);     // Monday before 5 AM
 
 		if (isInExclusionDue) {
-			const nextFriday = new Date(combinedDateTime);
-			const daysUntilFriday = (5 - arrivalDay + 7) % 7;
-			nextFriday.setDate(combinedDateTime.getDate() + daysUntilFriday);
-			nextFriday.setHours(18, 0, 0, 0);
+			var nextFriday = new Date(combinedDateTime.getTime());
+			var daysUntilFriday = (5 - arrivalDay + 7) % 7;
+			nextFriday.setUTCDate(combinedDateTime.getUTCDate() + daysUntilFriday);
+			nextFriday.setUTCHours(18, 0, 0, 0);
 
 			var minutesBeforeExclusion = (nextFriday - combinedDateTime) / (60 * 1000);
 
 			if (minutesBeforeExclusion < 0) {
 				// Already in exclusion, move to next Tuesday 5:00 AM
-				dueDateTime = new Date(combinedDateTime);
+				dueDateTime = new Date(combinedDateTime.getTime());
 				var daysToTuesday = (9 - arrivalDay) % 7;
-				dueDateTime.setDate(dueDateTime.getDate() + daysToTuesday);
-				dueDateTime.setHours(5, 0, 0, 0);
+				dueDateTime.setUTCDate(dueDateTime.getUTCDate() + daysToTuesday);
+				dueDateTime.setUTCHours(5, 0, 0, 0);
 			} else {
 				// Move to next Monday 5:00 AM and add remaining time
 				var remainingMinutes = 1440 - minutesBeforeExclusion;
 
-				var nextMonday = new Date(combinedDateTime);
+				var nextMonday = new Date(combinedDateTime.getTime());
 				var daysUntilMonday = (8 - arrivalDay) % 7;
-				nextMonday.setDate(combinedDateTime.getDate() + daysUntilMonday);
-				nextMonday.setHours(5, 0, 0, 0);
+				nextMonday.setUTCDate(combinedDateTime.getUTCDate() + daysUntilMonday);
+				nextMonday.setUTCHours(5, 0, 0, 0);
 
 				dueDateTime = new Date(nextMonday.getTime() + remainingMinutes * 60 * 1000);
 			}
