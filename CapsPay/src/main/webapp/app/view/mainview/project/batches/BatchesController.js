@@ -1005,11 +1005,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('locationCmb').setValue(selectedRecord.getData().projectLocationId);
 			}
 
-			if(selectedRecord.getData().arrivalTime){
+			if(selectedRecord.getData().arrivalTime) {
+				var txtArrivalTime = me.lookupReference('txtArrivalTime');
+				txtArrivalTime.suspendEvents();
 				me.lookupReference('txtArrivalTime').setValue(selectedRecord.getData().arrivalTime);
+				txtArrivalTime.resumeEvents();
 			}
-			if(selectedRecord.getData().arrivalDate){
+			if(selectedRecord.getData().arrivalDate) {
+				var txtArrivalDate = me.lookupReference('txtArrivalDate');
+				txtArrivalDate.suspendEvents();
 				me.lookupReference('txtArrivalDate').setValue(Ext.Date.parse(selectedRecord.getData().arrivalDate, "Y-m-d H:i:s"));
+				txtArrivalDate.resumeEvents();
 			}
 
 			if (selectedRecord.get('batchStatus') != null && selectedRecord.get('batchStatus') != 'Open') {
