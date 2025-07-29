@@ -745,6 +745,7 @@ public class ExternalController extends ErrorHandlingController {
                 if (eorEmployeeDataDto.getEorEmployeeCorporationDto() != null) {
                     EorEmployeeCorporationDto eorEmployeeCorporationDto = eorEmployeeDataDto.getEorEmployeeCorporationDto();
                     eorEmployeeCorporationDto.setFedId(eorEmployeeCorporationDto.getFedId().trim());
+                    eorEmployeeCorporationDto.setSource(eorEmployeeDataDto.getSource());
                     eorEmployeeService.validateEorEmployeeCorpData(eorEmployeeCorporationDto);
                 } else {
                     throw new Exception(ApplicationConstants.EmptyCorpDetails);

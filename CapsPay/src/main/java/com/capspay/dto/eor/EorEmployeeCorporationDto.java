@@ -32,6 +32,8 @@ public class EorEmployeeCorporationDto implements Serializable {
 	private Integer isSameAsPermanentAddress;
 	private Integer isSameAsMailingAddress;
 
+	private String source;
+
 	public Integer getEorEmployeeCorporationId() {
 		return eorEmployeeCorporationId;
 	}
@@ -207,4 +209,13 @@ public class EorEmployeeCorporationDto implements Serializable {
 	public void setPhone2(String phone2) {
 		this.phone2 = phone2;
 	}
+
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
+	}
+
 }
