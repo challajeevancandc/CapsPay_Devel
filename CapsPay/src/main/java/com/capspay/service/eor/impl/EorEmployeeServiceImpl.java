@@ -2605,7 +2605,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		//Validation for corp
 		if(!StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType()) && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP") && eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
 			if (!StringUtils.isBlank(eorEmployeeDataDto.getCorpType())) {
-				this.validateEorEmployeeCorpData(eorEmployeeDataDto.getEorEmployeeCorporationDto());
+				EorEmployeeCorporationDto corporationDto=eorEmployeeDataDto.getEorEmployeeCorporationDto();
+				corporationDto.setSource(eorEmployeeDataDto.getSource());
+				this.validateEorEmployeeCorpData(corporationDto);
 			} else {
 				errorMsg += errorMsg.length()>0 ? " | 'Corporation type is required for Loan Outs" : "'Corporation type is required for Loan Outs" ;
 			}
@@ -3057,7 +3059,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (CommonUtil.nullCheck(eorEmployeeCorporationDto.getState()).length() > 2) {
 				errorMsg += errorMsg.length()>0 ? " | Corporation State must be of two characters" : "Corporation State must be of two characters";
 			}
-			if (CommonUtil.nullCheck(eorEmployeeCorporationDto.getCountry()).length() > 2) {
+			if (CommonUtil.nullCheck(eorEmployeeCorporationDto.getCountry()).length() > 2 && CapsPayOneSource.equalsIgnoreCase(eorEmployeeCorporationDto.getSource())) {
 				errorMsg += errorMsg.length()>0 ? " | Corporation Country must be of two characters" : "Corporation Country must be of two characters";
 			}
 			if(!StringUtils.isBlank(eorEmployeeCorporationDto.getCountry())
