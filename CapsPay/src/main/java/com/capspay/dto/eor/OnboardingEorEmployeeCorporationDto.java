@@ -21,6 +21,8 @@ public class OnboardingEorEmployeeCorporationDto {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList;
+
+	private String source;
 	
 	public Integer getEorEmployeeCorporationId() {
 		return eorEmployeeCorporationId;
@@ -118,5 +120,13 @@ public class OnboardingEorEmployeeCorporationDto {
 	public void setEorEmployeeCorporationStateDtoList(
 			List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList) {
 		this.eorEmployeeCorporationStateDtoList = eorEmployeeCorporationStateDtoList;
+	}
+
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
 	}
 }
