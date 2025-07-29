@@ -291,6 +291,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				}
 
 				if("CapsPayEXT".equalsIgnoreCase(batchDto.getSource())) {
+					Map<String, String> result = projectDao.getUserIdPrefix(batchDto.getProjectId());
+					batchDto.setClientId(Integer.parseInt(String.valueOf(result.get("clientId"))));
 					List<Map<String, Object>> ofiiceList =  this.getOfficeId(batchDto.getClientId(), null);
 					if(ofiiceList != null && !ofiiceList.isEmpty()) {
 						Integer officeId = ofiiceList.get(0).get("officeId") != null ? Integer.parseInt(ofiiceList.get(0).get("officeId").toString()) : 0;
