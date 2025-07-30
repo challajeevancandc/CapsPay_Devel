@@ -1568,6 +1568,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		return workEndingDate.format(formatter);
 	}
 
+	@Override
 	public String calculateDueDate(String arrivalDate, String arrivalTime) {
 		DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 		DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");
