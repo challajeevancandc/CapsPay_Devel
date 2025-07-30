@@ -31,7 +31,7 @@ CREATE TABLE [HIST].[Eo_Eor_Loan_Out_Corp]
 		[LOI_Expiry_Date] [date] NULL,
 		[LOI_Updated_By] [int] NULL,
 		[LOI_Updated_On] [datetime] NULL,
-		[Corporation_Type_Id] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+		[Corporation_Type_Id] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
         [Record_Inserted_Date]         [DATETIME]    NOT NULL
             CONSTRAINT [DF_Eo_Eor_Loan_Out_Corp_Record_Inserted_Date]
                 DEFAULT (GETDATE())
