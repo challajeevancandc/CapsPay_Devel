@@ -4040,8 +4040,9 @@ AS
                           tcb.schedule_occupation_id,
                           tcb.work_date,
                           tcb.work_state,
-                          tcb.line_type,
-                          isnull(cgo.tk1_val, '') AS tk1_val,
+                          tcb.line_type,                
+						              CASE WHEN coh.overhead_type='other' THEN  ISNULL(tcb.tk1_val, '')
+					                ELSE	  ISNULL(cgo.tk1_val, '') END AS tk1_val,-----------------------------------------Added logic here for #CPY-142
                           coh.overhead_type,
                           tax_type.overhead_type AS tax_overhead_type,
                           tcb.description

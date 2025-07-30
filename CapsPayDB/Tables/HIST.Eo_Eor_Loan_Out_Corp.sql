@@ -22,6 +22,16 @@ CREATE TABLE [HIST].[Eo_Eor_Loan_Out_Corp]
         [Is_Same_As_Permanent_Address] [BIT]         NULL,
         [Is_Same_As_Mailing_Address]   [BIT]         NULL,
         [Last_Payroll_Input_Id]        [BIGINT]      NULL,
+		[Phone1] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+		[Phone2] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+		[Is_W9_Received] [bit] NULL,
+		[Last_W9_Verified_Date] [date] NULL,
+		[Is_LOI_Received] [bit] NULL,
+		[LOI_Received_Date] [date] NULL,
+		[LOI_Expiry_Date] [date] NULL,
+		[LOI_Updated_By] [int] NULL,
+		[LOI_Updated_On] [datetime] NULL,
+		[Corporation_Type_Id] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
         [Record_Inserted_Date]         [DATETIME]    NOT NULL
             CONSTRAINT [DF_Eo_Eor_Loan_Out_Corp_Record_Inserted_Date]
                 DEFAULT (GETDATE())

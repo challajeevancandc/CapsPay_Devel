@@ -279,16 +279,20 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					return batchDto;
 				}
 
-				if (batchDto.getOfficeId() == null || batchDto.getOfficeId() < 1) {
-					batchDto.setOfficeId(6);
-				}
+				if(!"CapsPayOne".equalsIgnoreCase(batchDto.getSource())){
+					if (batchDto.getOfficeId() == null || batchDto.getOfficeId() < 1) {
+						batchDto.setOfficeId(6);
+					}
 
-				// processing office is same as invoice office.
-				if (batchDto.getOfficeInvoiceId() == null || batchDto.getOfficeInvoiceId() == 0) {
-					batchDto.setOfficeInvoiceId(batchDto.getOfficeId());
+					// processing office is same as invoice office.
+					if (batchDto.getOfficeInvoiceId() == null || batchDto.getOfficeInvoiceId() == 0) {
+						batchDto.setOfficeInvoiceId(batchDto.getOfficeId());
+					}
 				}
 
 				if("CapsPayEXT".equalsIgnoreCase(batchDto.getSource())) {
+					Map<String, String> result = projectDao.getUserIdPrefix(batchDto.getProjectId());
+					batchDto.setClientId(Integer.parseInt(String.valueOf(result.get("clientId"))));
 					List<Map<String, Object>> ofiiceList =  this.getOfficeId(batchDto.getClientId(), null);
 					if(ofiiceList != null && !ofiiceList.isEmpty()) {
 						Integer officeId = ofiiceList.get(0).get("officeId") != null ? Integer.parseInt(ofiiceList.get(0).get("officeId").toString()) : 0;
@@ -1568,6 +1572,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		return workEndingDate.format(formatter);
 	}
 
+	@Override
 	public String calculateDueDate(String arrivalDate, String arrivalTime) {
 		DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 		DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");

@@ -326,7 +326,9 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
         }
         //Validation for corp
         if(!StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType()) && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP") && eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
-            eorEmployeeService.validateEorEmployeeCorpData(eorEmployeeDataDto.getEorEmployeeCorporationDto());
+            EorEmployeeCorporationDto eorEmployeeCorporationDto= eorEmployeeDataDto.getEorEmployeeCorporationDto();
+            eorEmployeeCorporationDto.setSource(eorEmployeeDataDto.getSource());
+            eorEmployeeService.validateEorEmployeeCorpData(eorEmployeeCorporationDto);
         }
         return errorMsg;
     }

@@ -183,7 +183,6 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer isCurrentW4Federal;
 	private Long lastPayrollInputId;
 	private String corporationName;
-	private String corporationType;
 	private Integer corporationStatus;
 	private String fedIdNumber;
 	private String corpAddress1;
@@ -1514,14 +1513,6 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setCorpCountry(String corpCountry) {
 		this.corpCountry = corpCountry;
-	}
-
-	public String getCorporationType() {
-		return corporationType;
-	}
-
-	public void setCorporationType(String corporationType) {
-		this.corporationType = corporationType;
 	}
 
 	public Integer getClientEmployeeId() {

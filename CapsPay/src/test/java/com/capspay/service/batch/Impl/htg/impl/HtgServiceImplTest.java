@@ -29,10 +29,10 @@ public class HtgServiceImplTest {
 
 
     @Mock
-    private HtgCalculationDao htgCalculationDao;
+    private HtgCalculationDao htgCalculationDao; // add test to make sure that its being called
 
     @Mock
-    CommonDao commonDao;
+    CommonDao commonDao; // add test to make sure that its being called
 
 
     @Spy

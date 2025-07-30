@@ -727,6 +727,7 @@ public class ExternalController extends ErrorHandlingController {
                 if (eorEmployeeDataDto.getEorEmployeeCorporationDto() != null) {
                     EorEmployeeCorporationDto eorEmployeeCorporationDto = eorEmployeeDataDto.getEorEmployeeCorporationDto();
                     eorEmployeeCorporationDto.setFedId(eorEmployeeCorporationDto.getFedId().trim());
+                    eorEmployeeCorporationDto.setSource(eorEmployeeDataDto.getSource());
                     eorEmployeeService.validateEorEmployeeCorpData(eorEmployeeCorporationDto);
                 } else {
                     throw new Exception(ApplicationConstants.EmptyCorpDetails);
@@ -1047,7 +1048,7 @@ public class ExternalController extends ErrorHandlingController {
                 }
                 return eorEmployeeDataDto;
             } else {
-                eorEmployeeDataDto.setIsCompletedI9Received(0);
+                eorEmployeeDataDto.setIsCompletedI9Received(CommonUtil.nullCheck(eorEmployeeDataDto.getIsCompletedI9Received()));
                 if (eorEmployeeDataDto.getEorId() == null && eorEmployeeDataDto.getProjectId() != null && eorEmployeeDataDto.getProjectId() > 0) {
                     Integer eorId = eorEmployeeService.getEorId(eorEmployeeDataDto.getProjectId());
                     if (eorId != null) {
