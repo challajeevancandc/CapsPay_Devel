@@ -363,7 +363,7 @@ FROM
                 vacemp
         SET
                 vacemp.Worked_Hours = vacemp.Worked_Hours - histemp.Paysheet_Hours,
-                vacemp.Vacation_Accrued = IIF(ISNULL(vacemp.Is_Front_Loaded,0)=1 AND vacemp.Front_Load_Hours>0,vacemp.Front_Load_Hours,(vacemp.Vacation_Accrued - histemp.Paysheet_Accrued)),
+                vacemp.Vacation_Accrued = IIF(ISNULL(vacemp.Is_Front_Loaded,0)=1 AND vacemp.Front_Load_Hours>0,vacemp.Front_Load_Hours,((vacemp.Vacation_Accrued + histemp.excess_hours) - histemp.Paysheet_Accrued)),
 				vacemp.Excess_Hours=vacemp.Excess_Hours - histemp.excess_hours,
                 vacemp.Vacation_Taken = vacemp.Vacation_Taken - histemp.Paysheet_Taken,
                 vacemp.Updated_By = @P_User_Id,
