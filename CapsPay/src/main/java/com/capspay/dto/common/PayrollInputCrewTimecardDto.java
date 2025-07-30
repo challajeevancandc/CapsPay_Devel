@@ -11,6 +11,7 @@ public class PayrollInputCrewTimecardDto {
 
     private Long timecardHeaderId;
     private String headerItemId;
+    private String timecardType;
     private String tcDocumentPageNumbers;
     private String startOfWeek;
     private Integer clientId;
@@ -754,6 +755,15 @@ public class PayrollInputCrewTimecardDto {
 
     public void setHeaderItemId(String headerItemId) {
         this.headerItemId = headerItemId;
+    }
+
+    public String getTimecardType() {
+        return timecardType;
+    }
+
+    public PayrollInputCrewTimecardDto setTimecardType(String timecardType) {
+        this.timecardType = timecardType;
+        return this;
     }
 
     public String getTcDocumentPageNumbers() {
