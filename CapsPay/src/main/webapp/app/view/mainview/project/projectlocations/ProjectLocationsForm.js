@@ -80,7 +80,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 	}, {
 		fieldLabel : 'Address1',
 		maxWidth : 420,
-		maxLength : 40,
+		maxLength : 50,
 		name : 'address1'
 	}, {
 		fieldLabel : 'City',
