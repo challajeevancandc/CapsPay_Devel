@@ -1637,79 +1637,35 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (arrivalDate && arrivalTime) {
 			var formattedDate = Ext.Date.format(arrivalDate, 'Y-m-d');
 			var formattedTime = Ext.Date.format(arrivalTime, 'H:i');
-
-			var dueDate = me.calculateDueDate(arrivalDate, arrivalTime);
-			dueDateField.setValue(dueDate);
+			var isValidTime = me.isValidTimeFormat(arrivalTime);
+			if (isValidTime) {
+				var time = me.normalizeTime(arrivalTime);
+				me.calculateDueDate(arrivalDate, time);
+			}
 		}
 	},
 
 	calculateDueDate : function(arrivalDate, arrivalTime) {
-		var dateOnly = Ext.Date.format(arrivalDate, 'Y-m-d');  // returns Date object
-
-		var timeParts = arrivalTime.split(':').map(Number);
-		var hours = timeParts[0];
-		var minutes = timeParts[1];
-		var combinedDateTime = new Date(arrivalDate.getTime());
-		combinedDateTime.setUTCHours(hours, minutes, 0, 0);  // avoid modifying original
-
-		var arrivalDay = combinedDateTime.getUTCDay();   // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
-		var arrivalHour = combinedDateTime.getUTCHours();
-
-		var isInExclusionArrival =
-			arrivalDay === 6 || // Saturday
-			arrivalDay === 0 || // Sunday
-			(arrivalDay === 5 && arrivalHour >= 18) || // Friday after 6 PM
-			(arrivalDay === 1 && arrivalHour < 5);     // Monday before 5 AM
-
-		if (isInExclusionArrival) {
-			// Move to next Tuesday 5:00 AM UTC
-			dueDateTime = new Date(combinedDateTime.getTime());
-			var daysToAdd = (9 - arrivalDay) % 7; // Days to next Tuesday
-			dueDateTime.setUTCDate(dueDateTime.getUTCDate() + daysToAdd);
-			dueDateTime.setUTCHours(5, 0, 0, 0);
-		} else {
-			// Add 24 hours in milliseconds
-			dueDateTime = new Date(combinedDateTime.getTime() + 24 * 60 * 60 * 1000);
-		}
-
-		// Check if dueDateTime falls into the exclusion period
-		var dueDay = dueDateTime.getUTCDay();
-		var dueHour = dueDateTime.getUTCHours();
-
-		var isInExclusionDue =
-			dueDay === 6 || // Saturday
-			dueDay === 0 || // Sunday
-			(dueDay === 5 && dueHour >= 18) || // Friday after 6 PM
-			(dueDay === 1 && dueHour < 5);     // Monday before 5 AM
-
-		if (isInExclusionDue) {
-			var nextFriday = new Date(combinedDateTime.getTime());
-			var daysUntilFriday = (5 - arrivalDay + 7) % 7;
-			nextFriday.setUTCDate(combinedDateTime.getUTCDate() + daysUntilFriday);
-			nextFriday.setUTCHours(18, 0, 0, 0);
-
-			var minutesBeforeExclusion = (nextFriday - combinedDateTime) / (60 * 1000);
-
-			if (minutesBeforeExclusion < 0) {
-				// Already in exclusion, move to next Tuesday 5:00 AM
-				dueDateTime = new Date(combinedDateTime.getTime());
-				var daysToTuesday = (9 - arrivalDay) % 7;
-				dueDateTime.setUTCDate(dueDateTime.getUTCDate() + daysToTuesday);
-				dueDateTime.setUTCHours(5, 0, 0, 0);
-			} else {
-				// Move to next Monday 5:00 AM and add remaining time
-				var remainingMinutes = 1440 - minutesBeforeExclusion;
-
-				var nextMonday = new Date(combinedDateTime.getTime());
-				var daysUntilMonday = (8 - arrivalDay) % 7;
-				nextMonday.setUTCDate(combinedDateTime.getUTCDate() + daysUntilMonday);
-				nextMonday.setUTCHours(5, 0, 0, 0);
-
-				dueDateTime = new Date(nextMonday.getTime() + remainingMinutes * 60 * 1000);
+		var me = this;
+		var dueDate = null;
+		var paramsObject = {
+			arrivalDate: Ext.Date.format(arrivalDate, 'Y-m-d'), // e.g. "2025-07-24"
+			arrivalTime: arrivalTime
+		};
+		Ext.Ajax.request({
+			url: 'batchController/calculateDueDate',
+			method: 'GET',
+			timeout : 360000,
+			params : paramsObject,
+			success: function(response) {
+				var dueDate = response.responseText;
+				var dueDateField = me.lookupReference('txtDueDate');
+				dueDateField.setValue(dueDate);
+			},
+			failure: function(response) {
+				Ext.Msg.alert('Error', 'Failed to calculate due date');
 			}
-		}
-
-		return Ext.Date.format(dueDateTime, 'Y-m-d');
+		});
 	},
 
 	isDateOnWeekend : function(date) {
@@ -1759,6 +1715,29 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			'projectId' : projectId
 		});
 		projectSpecialRule.load();
+	},
+
+	isValidTimeFormat : function(timeStr) {
+		if (typeof timeStr !== 'string') return false;
+
+		var timeRegex = /^([01]?\d|2[0-3]):[0-5]\d$/; // Matches "HH:mm" in 24-hour format
+		if (!timeRegex.test(timeStr)) {
+			return false;
+		}
+
+		// Extra validation if you want to be strict:
+		var parts = timeStr.split(':');
+		var hour = parseInt(parts[0], 10);
+		var minute = parseInt(parts[1], 10);
+
+		return hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
+	},
+
+	normalizeTime : function(timeStr) {
+		var parts = timeStr.split(':');
+		var hour = ('0' + parseInt(parts[0], 10)).slice(-2);
+		var minute = parts[1];
+		return hour + ':' + minute;
 	}
 });
 
