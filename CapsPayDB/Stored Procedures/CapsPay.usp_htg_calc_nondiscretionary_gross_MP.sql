@@ -215,6 +215,7 @@ AS
                     #tmp_keys                 tmpkey
                         ON tmpkey.Timecard_Header_Id = tcg.Timecard_Header_Id
                            AND tmpkey.G_Date = tch.Work_Start_Date
+						   AND tmpkey.Work_State = 'CA'
                 JOIN
                     #tmp_total_work_hours     twh
                         ON twh.Timecard_Header_Id = tcg.Timecard_Header_Id;

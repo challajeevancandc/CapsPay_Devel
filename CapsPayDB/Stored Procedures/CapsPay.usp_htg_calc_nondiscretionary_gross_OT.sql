@@ -285,6 +285,7 @@ AS
                     #tmp_keys                 tmpkey
                         ON tmpkey.Timecard_Header_Id = tcg.Timecard_Header_Id
                            AND tmpkey.G_Date = tch.Work_Start_Date
+						   AND tmpkey.Work_State = 'CA'
                 JOIN
                     #tmp_total_work_hours     twh
                         ON twh.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -308,14 +309,13 @@ AS
                            AND final.Work_Start_Date = tcg.Work_Start_Date
                 JOIN
                     #tmp_keys                 tkey
-                        ON tkey.Timecard_Header_Id = final.Timecard_Header_Id
+                        ON tkey.Timecard_Header_Id = final.Timecard_Header_Id						
                 JOIN
                     CapsPay.Pr_Tax_States     st
                         ON tkey.Work_State = st.State_Code
                            AND st.Is_Deleted = 0
                            AND st.Is_Nondiscretionary = 1
                            AND st.Is_Affects_OT_Rule = 1
-                           AND st.State_Code = 'CA'
                 JOIN
                     CapsPay.Pr_Pay_Type       pt
                         ON pt.Pay_Type_Id = tcg.Pay_Type_Id
