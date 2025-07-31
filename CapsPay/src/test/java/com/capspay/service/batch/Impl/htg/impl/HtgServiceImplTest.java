@@ -495,7 +495,7 @@ public class HtgServiceImplTest {
         inputList.add(punch);
 
         // Call method
-        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, null, null, inputList);
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, inputList);
 
         // Assertions
         assertEquals(2, result.size());
@@ -521,7 +521,7 @@ public class HtgServiceImplTest {
 
         List<HtgDayPunchData> punches = Arrays.asList(HtGHelper.createPunch(BigDecimal.valueOf(2), BigDecimal.valueOf(10)));
 
-        List<HtgDayPunchData> result = service.checkForWeeklyOt(details, tcd, rule, null, null, punches);
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(details, tcd, rule, punches);
 
         assertEquals(2, result.size());
 
@@ -543,7 +543,7 @@ public class HtgServiceImplTest {
 
         List<HtgDayPunchData> punches = Arrays.asList(HtGHelper.createPunch(BigDecimal.valueOf(2), BigDecimal.valueOf(10)));
 
-        List<HtgDayPunchData> result = service.checkForWeeklyOt(details, tcd, rule, null, null, punches);
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(details, tcd, rule, punches);
 
         assertEquals(1, result.size());
         assertEquals(MULTIPLIER_100X, result.get(0).getMultiplier());
@@ -558,7 +558,7 @@ public class HtgServiceImplTest {
 
         List<HtgDayPunchData> punches = Arrays.asList(HtGHelper.createPunch(BigDecimal.valueOf(4), BigDecimal.valueOf(12)));
 
-        List<HtgDayPunchData> result = service.checkForWeeklyOt(details, tcd, rule, null, null, punches);
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(details, tcd, rule, punches);
 
         assertEquals(1, result.size());
         assertEquals(MULTIPLIER_150X, result.get(0).getMultiplier());
@@ -575,7 +575,7 @@ public class HtgServiceImplTest {
 
         List<HtgDayPunchData> punches = Arrays.asList((HtGHelper.createPunch(BigDecimal.valueOf(3), BigDecimal.valueOf(11))));
 
-        List<HtgDayPunchData> result = service.checkForWeeklyOt(details, tcd, rule, null, null, punches);
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(details, tcd, rule, punches);
 
         assertEquals(1, result.size());
         assertEquals(MULTIPLIER_150X, result.get(0).getMultiplier());
@@ -595,7 +595,7 @@ public class HtgServiceImplTest {
 
         List<HtgDayPunchData> punches = Arrays.asList(HtGHelper.createPunch(BigDecimal.valueOf(2), BigDecimal.valueOf(13)));
 
-        List<HtgDayPunchData> result = service.checkForWeeklyOt(details, tcd, rule, null, null, punches);
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(details, tcd, rule, punches);
 
         assertEquals(1, result.size());
 
@@ -614,7 +614,7 @@ public class HtgServiceImplTest {
 
         List<HtgDayPunchData> punches = Arrays.asList(HtGHelper.createPunch(BigDecimal.valueOf(2), BigDecimal.valueOf(13)));
 
-        List<HtgDayPunchData> result = service.checkForWeeklyOt(details, tcd, rule, null, null, punches);
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(details, tcd, rule, punches);
 
         assertEquals(1, result.size());
         assertEquals(MULTIPLIER_100X, result.get(0).getMultiplier());
@@ -1285,7 +1285,6 @@ public class HtgServiceImplTest {
         tcd.setGridDate(gridDate.toString());
 
 
-
         when(htgCalculationDao.getDaysWorkedBeforeHNW(anyMap())).thenReturn(5);
         cdRule.setMustWorkBefore(3);  // threshold exceeded
         cdRule.setIsIdleBeforeOrAfter(1);
@@ -1309,11 +1308,11 @@ public class HtgServiceImplTest {
         htgDetails.setCdRules(cdRules);
 
 
-        HtgTimecardHeaderDto   tch = new HtgTimecardHeaderDto();
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
         tch.setProjectEmployeeId(1);
         tch.setTimecardHeaderId(1L);
 
-        HtgTimecardDayDto     tcd = new HtgTimecardDayDto();
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
         tcd.setGridDate(gridDate.toString());
 
         when(htgCalculationDao.getDaysWorkedAfterHNW(anyMap())).thenReturn(3);
@@ -1339,14 +1338,12 @@ public class HtgServiceImplTest {
         htgDetails.setCdRules(cdRules);
 
 
-        HtgTimecardHeaderDto   tch = new HtgTimecardHeaderDto();
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
         tch.setProjectEmployeeId(1);
         tch.setTimecardHeaderId(1L);
 
-        HtgTimecardDayDto     tcd = new HtgTimecardDayDto();
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
         tcd.setGridDate(gridDate.toString());
-
-
 
 
         htgDetails.setTotalHours(BigDecimal.valueOf(40)); // optional
