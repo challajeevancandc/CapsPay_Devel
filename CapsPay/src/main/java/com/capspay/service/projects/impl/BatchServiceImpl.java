@@ -278,14 +278,32 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batchDto.setMessage("Error: You must select a report group for the batch");
 					return batchDto;
 				}
-				
-				if (batchDto.getOfficeId() == null || batchDto.getOfficeId() < 1) {
-					batchDto.setOfficeId(6);
+
+				if(!"CapsPayOne".equalsIgnoreCase(batchDto.getSource())){
+					if (batchDto.getOfficeId() == null || batchDto.getOfficeId() < 1) {
+						batchDto.setOfficeId(6);
+					}
+
+					// processing office is same as invoice office.
+					if (batchDto.getOfficeInvoiceId() == null || batchDto.getOfficeInvoiceId() == 0) {
+						batchDto.setOfficeInvoiceId(batchDto.getOfficeId());
+					}
 				}
-				
-				// processing office is same as invoice office.
-				if (batchDto.getOfficeInvoiceId() == null || batchDto.getOfficeInvoiceId() == 0) {
-					batchDto.setOfficeInvoiceId(batchDto.getOfficeId());
+
+				if("CapsPayEXT".equalsIgnoreCase(batchDto.getSource())) {
+					Map<String, String> result = projectDao.getUserIdPrefix(batchDto.getProjectId());
+					batchDto.setClientId(Integer.parseInt(String.valueOf(result.get("clientId"))));
+					List<Map<String, Object>> ofiiceList =  this.getOfficeId(batchDto.getClientId(), null);
+					if(ofiiceList != null && !ofiiceList.isEmpty()) {
+						Integer officeId = ofiiceList.get(0).get("officeId") != null ? Integer.parseInt(ofiiceList.get(0).get("officeId").toString()) : 0;
+						batchDto.setOfficeId(officeId);
+						batchDto.setOfficeInvoiceId(officeId);
+					} else {
+						batchDto.setNotes("No active coordinator found for processing office");
+						batchDto.setOfficeId(null);
+						batchDto.setOfficeInvoiceId(null);
+					}
+
 				}
 				
 				if (batchDto.getClientProductionJobNumberId() == null || batchDto.getClientProductionJobNumberId() == 0) {
@@ -355,11 +373,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (batchDto.getArrivalMethodId() == null || batchDto.getArrivalMethodId() == 0) {
 					batchDto.setArrivalMethodId(null);
 				}
-				if(batchDto.getDirectDepositDate() != null && batchDto.getDirectDepositDate().isEmpty()) {
-					batchDto.setDirectDepositDate(null);
-				}
 				if (batchDto.getCheckPrintDate() != null && batchDto.getCheckPrintDate().isEmpty()) {
 					batchDto.setCheckPrintDate(null);
+				}
+				if(batch.getDirectDepositDate() != null && !batch.getDirectDepositDate().isEmpty()) {
+					batchDto.setDirectDepositDate(batch.getDirectDepositDate());
+				}
+				if(batchDto.getDirectDepositDate() != null && batchDto.getDirectDepositDate().isEmpty()) {
+					batchDto.setDirectDepositDate(null);
 				}
 
 				Integer isExternalUser = userService.isExternalUser(batchDto.getUpdateUser(),batchDto.getClientId(), batchDto.getProjectId());
@@ -384,7 +405,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					}
 				}
 
-				BeanUtils.copyProperties(batchDto, batch, "directDepositDate");
+				BeanUtils.copyProperties(batchDto, batch);
 				
 				if (batch.getBatchId() == null || batch.getBatchId() <= 0) {
 					// create new batch 
@@ -726,8 +747,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 		details = detailsList.get(0);
 
+		officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId(), batchDto.getEmail());
 		if(getSourceByValue(13).equalsIgnoreCase(batchDto.getSource())) {
-			officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId(), batchDto.getEmail());
 			if (officeList != null && !officeList.isEmpty()) {
 				Integer userId = officeList.get(0).get("userId") != null ? Integer.parseInt(officeList.get(0).get("userId").toString()) : 0;
 				batchDto.setUpdateUser(userId);
@@ -736,6 +757,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchDto.setIsErrored(1);
 				batchDto.setErrorMessage("No active coordinator found");
 				return batchDto;
+			}
+		}else{
+			if(officeList == null || officeList.isEmpty()) {
+				batchDto.setNotes("No active coordinator found for processing office");
 			}
 		}
 
@@ -850,14 +875,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 			batchDto.setDeleted(CommonUtil.nullCheck(batchDto.getDeleted()));
 
-			if (details.getOfficeId() != null && details.getOfficeId() > 0) {
-				batchDto.setOfficeId(details.getOfficeId());
-				batchDto.setOfficeInvoiceId(details.getOfficeId());
-			} else {
-				if (officeList != null && !officeList.isEmpty()) {
-					batchDto.setOfficeId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
-					batchDto.setOfficeInvoiceId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
-				}
+			if (officeList != null && !officeList.isEmpty()) {
+				batchDto.setOfficeId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
+				batchDto.setOfficeInvoiceId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
 			}
 
 			List<BatchDefaultDto> batchDefaultDtoList = batchDto.getBatchDefaultDtoList();
