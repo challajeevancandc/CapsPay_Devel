@@ -223,8 +223,8 @@ SET NOCOUNT ON
               OR ISNULL(id.Report_Id, 0) != ISNULL(dd.Report_Id, 0)
               OR ISNULL(id.Report_Group_Id, 0) != ISNULL(dd.Report_Group_Id, 0)
               OR ISNULL(id.Timecard_Header_Id, 0) != ISNULL(dd.Timecard_Header_Id, 0)
-              OR ISNULL(id.Pay_Period_Start_Date, 0) != ISNULL(dd.Pay_Period_Start_Date, 0)
-              OR ISNULL(id.Pay_Period_End_Date, 0) != ISNULL(dd.Pay_Period_End_Date, 0)
+              OR ISNULL(id.Pay_Period_Start_Date, '') != ISNULL(dd.Pay_Period_Start_Date, '')
+              OR ISNULL(id.Pay_Period_End_Date, '') != ISNULL(dd.Pay_Period_End_Date, '')
           );
 END;
 GO
