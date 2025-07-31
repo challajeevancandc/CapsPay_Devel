@@ -10,6 +10,7 @@ import com.capspay.helper.HtGHelper;
 import com.capspay.service.htg.impl.HtgServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
@@ -17,6 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.*;
 
 import static com.capspay.utils.HtgConstants.MULTIPLIER_100X;
@@ -406,7 +408,6 @@ public class HtgServiceImplTest {
     }
 
 
-
     @Test
     public void testNoCdRule() throws Exception {
         HtgTimecardDayDto day = new HtgTimecardDayDto();
@@ -421,8 +422,6 @@ public class HtgServiceImplTest {
         List<HtgDayPunchData> result = service.checkOreg(header, day, details, punchList);
         assertEquals("OREG", result.get(0).getPayType());
     }
-
-
 
 
     @Test
@@ -1212,6 +1211,272 @@ public class HtgServiceImplTest {
 
         BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(10), rule, crew);
         assertEquals(BigDecimal.ZERO, result);
+    }
+
+    private final LocalDate gridDate = LocalDate.of(2024, 1, 1);
+
+
+    @Test
+    void testWorkedBeforeOK_callsGetDaysWorkedBeforeHNW() {
+
+        HtgCdRule cdRule = new HtgCdRule();
+        cdRule.setMustWorkBefore(2);
+        cdRule.setIsIdleBeforeOrAfter(1);
+
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        Map<String, HtgCdRule> cdRules = new HashMap<>();
+        cdRules.put(gridDate.toString(), cdRule);
+        htgDetails.setCdRules(cdRules);
+
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setGridDate(gridDate.toString());
+        when(htgCalculationDao.getDaysWorkedBeforeHNW(anyMap())).thenReturn(null);
+
+        String result = service.workedBeforeAfterOK(htgDetails, tch, tcd, true);
+
+        assertEquals("NOTC", result);
+        verify(htgCalculationDao, times(1)).getDaysWorkedBeforeHNW(anyMap());
+        verify(htgCalculationDao, never()).getDaysWorkedAfterHNW(anyMap());
+    }
+
+
+    @Test
+    void testWorkedAfterOK_callsGetDaysWorkedAfterHNW() {
+
+        HtgCdRule cdRule = new HtgCdRule();
+        cdRule.setMustWorkBefore(2);
+        cdRule.setIsIdleBeforeOrAfter(1);
+
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        Map<String, HtgCdRule> cdRules = new HashMap<>();
+        cdRules.put(gridDate.toString(), cdRule);
+        htgDetails.setCdRules(cdRules);
+
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setGridDate(gridDate.toString());
+
+        when(htgCalculationDao.getDaysWorkedAfterHNW(anyMap())).thenReturn(null);
+
+        String result = service.workedBeforeAfterOK(htgDetails, tch, tcd, false);
+
+        assertEquals("NOTC", result);
+        verify(htgCalculationDao, times(1)).getDaysWorkedAfterHNW(anyMap());
+        verify(htgCalculationDao, never()).getDaysWorkedBeforeHNW(anyMap());
+    }
+
+    @Test
+    void testWorkedBeforeOK_returnsNoWorkIdleWhenThresholdExceeded() {
+        HtgCdRule cdRule = new HtgCdRule();
+        cdRule.setMustWorkBefore(2);
+        cdRule.setIsIdleBeforeOrAfter(1);
+
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        Map<String, HtgCdRule> cdRules = new HashMap<>();
+        cdRules.put(gridDate.toString(), cdRule);
+        htgDetails.setCdRules(cdRules);
+
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setGridDate(gridDate.toString());
+
+
+
+        when(htgCalculationDao.getDaysWorkedBeforeHNW(anyMap())).thenReturn(5);
+        cdRule.setMustWorkBefore(3);  // threshold exceeded
+        cdRule.setIsIdleBeforeOrAfter(1);
+
+        String result = service.workedBeforeAfterOK(htgDetails, tch, tcd, true);
+
+        assertEquals("No work/idle in prior 4 days", result);
+        verify(htgCalculationDao).getDaysWorkedBeforeHNW(anyMap());
+    }
+
+
+    @Test
+    void testWorkedAfterOK_returnsNoWorkWhenNotIdle() {
+        HtgCdRule cdRule = new HtgCdRule();
+        cdRule.setMustWorkBefore(2);
+        cdRule.setIsIdleBeforeOrAfter(1);
+
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        Map<String, HtgCdRule> cdRules = new HashMap<>();
+        cdRules.put(gridDate.toString(), cdRule);
+        htgDetails.setCdRules(cdRules);
+
+
+        HtgTimecardHeaderDto   tch = new HtgTimecardHeaderDto();
+        tch.setProjectEmployeeId(1);
+        tch.setTimecardHeaderId(1L);
+
+        HtgTimecardDayDto     tcd = new HtgTimecardDayDto();
+        tcd.setGridDate(gridDate.toString());
+
+        when(htgCalculationDao.getDaysWorkedAfterHNW(anyMap())).thenReturn(3);
+        cdRule.setIsIdleBeforeOrAfter(0);
+
+        String result = service.workedBeforeAfterOK(htgDetails, tch, tcd, false);
+
+        assertEquals("No work in following 2 days", result);
+        verify(htgCalculationDao, times(1)).getDaysWorkedAfterHNW(anyMap());
+        verify(htgCalculationDao, never()).getDaysWorkedBeforeHNW(anyMap());
+    }
+
+    @Test
+    void testWorkedBeforeAfterOK_calledOnce_withExpectedResult() {
+        // Arrange
+        HtgCdRule cdRule = new HtgCdRule();
+        cdRule.setMustWorkBefore(2);
+        cdRule.setIsIdleBeforeOrAfter(1);
+
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        Map<String, HtgCdRule> cdRules = new HashMap<>();
+        cdRules.put(gridDate.toString(), cdRule);
+        htgDetails.setCdRules(cdRules);
+
+
+        HtgTimecardHeaderDto   tch = new HtgTimecardHeaderDto();
+        tch.setProjectEmployeeId(1);
+        tch.setTimecardHeaderId(1L);
+
+        HtgTimecardDayDto     tcd = new HtgTimecardDayDto();
+        tcd.setGridDate(gridDate.toString());
+
+
+
+
+        htgDetails.setTotalHours(BigDecimal.valueOf(40)); // optional
+
+        // Mock DAO behavior
+        when(htgCalculationDao.getDaysWorkedBeforeHNW(anyMap())).thenReturn(3);
+
+        // Act
+        String result = service.workedBeforeAfterOK(htgDetails, tch, tcd, true);
+
+        // Assert
+        assertEquals("No work/idle in prior 2 days", result);
+
+        // Verify DAO call
+        verify(htgCalculationDao, times(1)).getDaysWorkedBeforeHNW(anyMap());
+
+        // Optionally, verify the exact content of the map (less common but more strict):
+        ArgumentCaptor<Map<String, Object>> captor = ArgumentCaptor.forClass(Map.class);
+        verify(htgCalculationDao).getDaysWorkedBeforeHNW(captor.capture());
+
+        Map<String, Object> capturedParams = captor.getValue();
+        assertEquals(1, capturedParams.get("projectEmployeeId"));
+        assertEquals(BigDecimal.ONE.toString(), capturedParams.get("timecardHeaderId").toString());
+        assertEquals(gridDate.toString(), capturedParams.get("currentDay").toString());
+        assertEquals(1, capturedParams.get("idleAcceptable"));
+    }
+
+    private HtgTimecardDayDto makeTcd(LocalDate date) {
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setGridDate(date.toString());
+        return tcd;
+    }
+
+    private HtgTimecardHeaderDto makeTch() {
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        tch.setProjectEmployeeId(1);
+        tch.setTimecardHeaderId(1L);
+        return tch;
+    }
+
+    private CrewTimeCardHtgDetails makeDetails(LocalDate date, int mustWorkBefore, int isIdle) {
+        HtgCdRule cdRule = new HtgCdRule();
+        cdRule.setMustWorkBefore(mustWorkBefore);
+        cdRule.setIsIdleBeforeOrAfter(isIdle);
+
+        CrewTimeCardHtgDetails details = new CrewTimeCardHtgDetails();
+        Map<String, HtgCdRule> rules = new HashMap<>();
+        rules.put(date.toString(), cdRule);
+        details.setCdRules(rules);
+        return details;
+    }
+
+    @Test
+    void testBefore_idle_true_shouldReturnIdleMessage() {
+        LocalDate date = LocalDate.of(2025, 7, 30);
+        when(htgCalculationDao.getDaysWorkedBeforeHNW(anyMap())).thenReturn(3);
+
+        String result = service.workedBeforeAfterOK(
+                makeDetails(date, 2, 1),
+                makeTch(),
+                makeTcd(date),
+                true
+        );
+
+        assertEquals("No work/idle in prior 2 days", result);
+        verify(htgCalculationDao, times(1)).getDaysWorkedBeforeHNW(anyMap());
+    }
+
+    @Test
+    void testBefore_idle_false_shouldReturnNoIdleMessage() {
+        LocalDate date = LocalDate.of(2025, 7, 30);
+        when(htgCalculationDao.getDaysWorkedBeforeHNW(anyMap())).thenReturn(4);
+
+        String result = service.workedBeforeAfterOK(
+                makeDetails(date, 3, 0),
+                makeTch(),
+                makeTcd(date),
+                true
+        );
+
+        assertEquals("No work in prior 3 days", result);
+        verify(htgCalculationDao).getDaysWorkedBeforeHNW(anyMap());
+    }
+
+    @Test
+    void testAfter_idle_true_shouldReturnIdleFollowingMessage() {
+        LocalDate date = LocalDate.of(2025, 7, 30);
+        when(htgCalculationDao.getDaysWorkedAfterHNW(anyMap())).thenReturn(2);
+
+        String result = service.workedBeforeAfterOK(
+                makeDetails(date, 0, 1),
+                makeTch(),
+                makeTcd(date),
+                false
+        );
+
+        assertEquals("No work/idle in following 1 days", result);
+        verify(htgCalculationDao, times(1)).getDaysWorkedAfterHNW(anyMap());
+    }
+
+    @Test
+    void testAfter_idle_false_shouldReturnNoIdleFollowingMessage() {
+        LocalDate date = LocalDate.of(2025, 7, 30);
+        when(htgCalculationDao.getDaysWorkedAfterHNW(anyMap())).thenReturn(2);
+
+        String result = service.workedBeforeAfterOK(
+                makeDetails(date, 0, 0),
+                makeTch(),
+                makeTcd(date),
+                false
+        );
+
+        assertEquals("No work in following 1 days", result);
+        verify(htgCalculationDao).getDaysWorkedAfterHNW(anyMap());
+    }
+
+    @Test
+    void testDaysWorkedNull_shouldReturnNOTC() {
+        LocalDate date = LocalDate.of(2025, 7, 30);
+        when(htgCalculationDao.getDaysWorkedBeforeHNW(anyMap())).thenReturn(null);
+
+        String result = service.workedBeforeAfterOK(
+                makeDetails(date, 2, 1),
+                makeTch(),
+                makeTcd(date),
+                true
+        );
+
+        assertEquals("NOTC", result);
+        verify(htgCalculationDao).getDaysWorkedBeforeHNW(anyMap());
     }
 
 }
