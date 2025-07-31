@@ -1668,7 +1668,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (isInExclusionArrival) {
 			// Move to next Tuesday 5:00 AM
 			dueDateTime = new Date(combinedDateTime);
-			const daysToAdd = (9 - arrivalDay) % 7; // Days to next Tuesday
+			var daysToAdd = (9 - arrivalDay) % 7; // Days to next Tuesday
 			dueDateTime.setDate(dueDateTime.getDate() + daysToAdd);
 			dueDateTime.setHours(5, 0, 0, 0);
 		} else {
@@ -1687,8 +1687,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			(dueDay === 1 && dueHour < 5);     // Monday before 5 AM
 
 		if (isInExclusionDue) {
-			const nextFriday = new Date(combinedDateTime);
-			const daysUntilFriday = (5 - arrivalDay + 7) % 7;
+			var nextFriday = new Date(combinedDateTime);
+			var daysUntilFriday = (5 - arrivalDay + 7) % 7;
 			nextFriday.setDate(combinedDateTime.getDate() + daysUntilFriday);
 			nextFriday.setHours(18, 0, 0, 0);
 
