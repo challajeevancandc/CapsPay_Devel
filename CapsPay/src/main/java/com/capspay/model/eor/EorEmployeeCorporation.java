@@ -103,6 +103,9 @@ public class EorEmployeeCorporation implements Serializable {
 	@Column(name = "LOI_Updated_On")
 	private Date loiUpdateDatetime;
 
+	@Column(name = "Loan_Out_Submitted_Date")
+	private String loanOutSubmittedDate;
+
 	public Integer getEorEmployeeCorporationId() {
 		return eorEmployeeCorporationId;
 	}
@@ -325,5 +328,13 @@ public class EorEmployeeCorporation implements Serializable {
 
 	public void setLoiUpdateDatetime(Date loiUpdateDatetime) {
 		this.loiUpdateDatetime = loiUpdateDatetime;
+	}
+
+	public String getLoanOutSubmittedDate() {
+		return loanOutSubmittedDate;
+	}
+
+	public void setLoanOutSubmittedDate(String loanOutSubmittedDate) {
+		this.loanOutSubmittedDate = loanOutSubmittedDate;
 	}
 }

@@ -40,7 +40,7 @@ public class EorEmployeeCorporationDto implements Serializable {
 	private Integer loiUpdatedBy;
 	private String loiUpdateDatetime;
 	private String loiUserId;
-
+	private String loanOutSubmittedDate;
 	private String source;
 
 	public Integer getEorEmployeeCorporationId() {
@@ -280,6 +280,14 @@ public class EorEmployeeCorporationDto implements Serializable {
 	}
 	public void setLoiUserId(String loiUserId) {
 		this.loiUserId = loiUserId;
+	}
+
+	public String getLoanOutSubmittedDate() {
+		return loanOutSubmittedDate;
+	}
+
+	public void setLoanOutSubmittedDate(String loanOutSubmittedDate) {
+		this.loanOutSubmittedDate = loanOutSubmittedDate;
 	}
 
 	public String getSource() {
