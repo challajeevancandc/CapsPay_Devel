@@ -223,6 +223,9 @@ public class Batch implements Serializable {
 	@Column(name = "Direct_Deposit_Date")
 	private String directDepositDate;
 
+	@Column(name = "Tax_Frequency")
+	private String taxFrequency;
+
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -758,5 +761,13 @@ public class Batch implements Serializable {
 
 	public void setDirectDepositDate(String directDepositDate) {
 		this.directDepositDate = directDepositDate;
+	}
+
+	public String getTaxFrequency() {
+		return taxFrequency;
+	}
+
+	public void setTaxFrequency(String taxFrequency) {
+		this.taxFrequency = taxFrequency;
 	}
 }
