@@ -1187,7 +1187,7 @@ AS
                      tcGross.Timecard_Gross_Id as idtimecard_gross
           FROM       #tmp_earningkeys ekey  
 			INNER JOIN Capspay.vw_Tc_Timecard_Gross tcGross ON ekey.Tcearningkey_Id = tcGross.Timecard_Gross_Id AND tcGross.Is_Deleted = 0  
-			INNER JOIN [CapsPay].Tc_Timecard_Header tched ON Tcd.timecard_header_id = tched.timecard_header_id AND tcGross.timecard_header_id = tched.timecard_header_id AND tched.is_deleted = 0  
+			INNER JOIN [CapsPay].Tc_Timecard_Header tched ON tcGross.timecard_header_id = tched.timecard_header_id AND tched.is_deleted = 0  
             INNER JOIN [CapsPay].Pa_Batch batch ON tched.batch_id = batch.batch_id
           INNER JOIN CapsPay.Cl_Project proj ON batch.Project_id = proj.Project_Id
 											and batch.is_Deleted = 0
@@ -2502,8 +2502,6 @@ AS
 											and pri.Is_Deleted = 0
       INNER JOIN CapsPay.Pr_Invoice_Group prgroup	on pri.Invoice_Group_Id = prgroup.Invoice_Group_Id
 													and prgroup.is_Deleted = 0
-      INNER JOIN CapsPay.Tc_Timecard_Header tcHed	on batch.Batch_Id = TcHed.Batch_Id
-                                       AND tcHed.Is_Deleted = 0
       INNER JOIN CapsPay.Aa_Eor aeor ON prgroup.Eor_Id = aeor.Eor_Id
       LEFT JOIN  CapsPay.Hg_Schedule_Occupation occ	on fee.Schedule_Occupation_id = occ.Schedule_Occupation_id
       LEFT JOIN  CapsPay.Hg_schedule hg ON Hg.Schedule_Id = occ.Schedule_Id

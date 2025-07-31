@@ -162,9 +162,9 @@ INSERT INTO #stt_batch_billings
       FROM       #tmp_billingkeys bkey
 	   INNER JOIN CapsPay.Pa_Batch_Billing pbb ON pbb.Batch_Billing_Id = bkey.Tcbillingkey_Id
                                      AND pbb.is_deleted = 0                                   
-	  INNER JOIN CapsPay.Pa_Batch pb ON	 Pa_Batch.batch_id = pbb.batch_id
-                                    AND Pa_Batch.is_deleted = 0
-      INNER JOIN CapsPay.Pr_Invoice inv ON Pa_Batch.invoice_id = inv.invoice_id
+	  INNER JOIN CapsPay.Pa_Batch pb ON	 pb.batch_id = pbb.batch_id
+                                    AND pb.is_deleted = 0
+      INNER JOIN CapsPay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
                                AND inv.is_deleted = 0
 	  INNER JOIN CapsPay.Pr_Invoice_Group ig ON inv.invoice_group_id = ig.invoice_group_id
                                      AND ig.is_deleted = 0
