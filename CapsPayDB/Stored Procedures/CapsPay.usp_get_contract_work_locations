@@ -40,11 +40,7 @@ BEGIN
 							@P_Client_Id IS NULL
 							OR cl.Client_Id = @P_Client_Id
 						)
-						AND
-						(
-							@P_Parent_Client_Id IS NULL
-							OR ISNULL(pcl.Client_Parent_Id, 0) != @P_Parent_Client_Id
-						)
+						
 				),
             projectsList
             AS (
