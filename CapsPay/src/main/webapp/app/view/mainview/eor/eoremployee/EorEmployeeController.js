@@ -121,7 +121,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeDataList.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
 		eorEmployeeDataList.paystubNotificationOptIn = me.lookupReference('paystubNotification').getValue()? 1 : 0;
 		eorEmployeeDataList.isPaperlessW2OptIn = me.lookupReference('isPaperlessW2').getValue()? 1 : 0;
-		eorEmployeeDataList.corpType = me.lookupReference('corpType').getValue();
+		if (eorEmployeeDataList.employeeTypeId == 2) {
+            eorEmployeeDataList.corpType = me.lookupReference('corpType').getValue();
+        } else {
+            eorEmployeeDataList.corpType = null;
+        }
 		if (eorEmployeeDataList.clientEmployeeAlternateID == "") {
 			eorEmployeeDataList.clientEmployeeAlternateID = null;
 		}

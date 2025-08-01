@@ -1000,6 +1000,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeCorporation.setUpdateCount(0);
 							eorEmployeeCorporation.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 							eorEmployeeCorporation.setUpdateDatetime(new Date());
+							eorEmployeeCorporation.setIsLOIReceived(null);
 							eorEmployeeCorporation = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporation(eorEmployeeCorporation);
 						}
 
