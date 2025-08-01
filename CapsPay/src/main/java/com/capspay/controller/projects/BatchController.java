@@ -10,7 +10,6 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.BatchEventDto;
-import com.capspay.dto.batch.DueDateRequestDto;
 import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
