@@ -7266,7 +7266,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	},
 	validateCorpType: function () {
 		var me = this;
-		var corpType = me.lookupReference('corpType').getSelectedRecord().get('corpType');
+		var corpType = me.lookupReference('corpType').getValue();
 		var employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeTypeId');
 		if (me.prevEorEmployeeData != null) {
 			if ((me.prevEorEmployeeData.employeeTypeId === 2 && employeeTypeId === 2 && me.prevEorEmployeeData.corpType != 'L' && corpType === 'L') ||
