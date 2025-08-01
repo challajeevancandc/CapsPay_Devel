@@ -1073,7 +1073,9 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 					if (tax.getTaxTypeId() == null || tax.getTaxTypeId() == 0) {
 						tax.setTaxTypeId(tax.getTaxTypeId() == null || tax.getTaxTypeId() == 0 ? null : tax.getTaxTypeId());
 					}
-
+					if(billingTax.getTaxId().startsWith("53-000-0000-")){
+						billingTax.setCalcBy(GtnConstants.PERCENTAGE_CALCULATION);
+					}
 					tax.setCalculateBy(billingTax.getCalcBy());
 
 					gtnCalculationDao.saveOrUpdateBillingTaxes(tax);
