@@ -2541,6 +2541,11 @@ public class ExternalController extends ErrorHandlingController {
                             responseVo.setIsInUse(CommonUtil.nullCheck(isProjectLocationInUse));
                             throw new Exception("Location is used in batch");
                         }
+                    } else if(CommonUtil.nullCheck(pld.getProjectLocationId()) == 0){
+                        List<ProjectLocationDto> activeProjectLocations = projectLocationService.getProjectWorkLocationComboList(projectLocationDtoList.getProjectId(), projectLocationDtoList.getIsExternalUser());
+                        if (activeProjectLocations.size() == 4) {
+                            throw new Exception("Maximum 4 active Project Locations are allowed for a project.");
+                        }
                     }
                     pld = this.projectLocationService.saveOrUpdateProjectLocation(pld);
                     projectLocationId = pld.getProjectLocationId();
