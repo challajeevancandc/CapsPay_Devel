@@ -131,5 +131,8 @@ Ext.define('CapsPay.model.setup.PaymentType', {
 	},{
 		name : 'isSickPay',
 		type : 'int'
+	},{
+		name : 'isDailyPay',
+		type : 'int'
 	}]
 });

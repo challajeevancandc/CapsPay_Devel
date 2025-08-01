@@ -366,6 +366,14 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			width : '25%',
 			maxWidth : 150,
 			name : 'isFicaAndMedExempt'
+		},{
+			xtype : 'checkbox',
+			fieldLabel : 'Daily Pay',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 150,
+			name : 'isDailyPay'
 		}]
 	}, {
 		xtype : 'container',
