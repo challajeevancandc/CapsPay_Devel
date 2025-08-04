@@ -415,7 +415,7 @@ AS
 			INNER JOIN [CapsPay].Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id AND inv.is_deleted = 0 AND ig.is_deleted = 0
 			INNER JOIN [CapsPay].Pa_Batch pb ON inv.Invoice_Id = pb.Invoice_Id AND pb.Is_Deleted=0   
 			INNER JOIN [CapsPay].Tc_Timecard_Header tch ON  pb.batch_id = tch.batch_id AND tch.Is_Deleted=0  
-			INNER JOIN Capspay.vw_Tc_Timecard_Gross tcg ON Tch.timecard_header_id = tcg.timecard_header_id AND Tcg.is_deleted = 0  
+			INNER JOIN Capspay.Tc_Timecard_Gross tcg ON Tch.timecard_header_id = tcg.timecard_header_id AND Tcg.is_deleted = 0  
 			INNER JOIN [CapsPay].Ps_Pay_Sheet ps ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND ps.Is_Deleted=0 
 			INNER JOIN [Capspay].Tc_Timecard_Type tType ON tch.timecard_type_id = tType.timecard_type_id
 			LEFT JOIN [CapsPay].Su_Location loc ON tcg.Location_Id = loc.Location_Id AND loc.Is_Deleted=0'  
@@ -432,7 +432,7 @@ AS
 			INNER JOIN [CapsPay].Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id AND inv.is_deleted = 0 AND ig.is_deleted = 0 
 			INNER JOIN [CapsPay].Pa_Batch pb ON inv.Invoice_Id = pb.Invoice_Id AND pb.Is_Deleted=0   
 			INNER JOIN [CapsPay].Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id AND tch.Is_Deleted=0  
-			INNER JOIN [Capspay].vw_Tc_Expense tcg ON tch.timecard_header_id = tcg.timecard_header_id AND tcg.is_deleted = 0 
+			INNER JOIN [Capspay].Tc_Expense tcg ON tch.timecard_header_id = tcg.timecard_header_id AND tcg.is_deleted = 0 
 			INNER JOIN [CapsPay].Ps_Pay_Sheet ps ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND ps.Is_Deleted=0
 			INNER JOIN [Capspay].Tc_Timecard_Type tType ON tch.timecard_type_id = tType.timecard_type_id
 			LEFT JOIN [CapsPay].Su_Location loc ON tcg.Location_Id = loc.Location_Id AND loc.Is_Deleted=0'  
@@ -449,7 +449,7 @@ AS
 			INNER JOIN [CapsPay].Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id AND inv.is_deleted = 0 AND ig.is_deleted = 0  
 			INNER JOIN [CapsPay].Pa_Batch pb ON inv.Invoice_Id = pb.Invoice_Id AND pb.Is_Deleted=0   
 			INNER JOIN [CapsPay].Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id AND tch.Is_Deleted=0  
-			INNER JOIN [Capspay].vw_Tc_Other_Pay tcg ON tch.timecard_header_id = tcg.timecard_header_id AND tcg.is_deleted = 0  
+			INNER JOIN [Capspay].Tc_Other_Pay tcg ON tch.timecard_header_id = tcg.timecard_header_id AND tcg.is_deleted = 0  
 			INNER JOIN [CapsPay].Ps_Pay_Sheet ps ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND ps.Is_Deleted=0    
 			INNER JOIN Capspay.Tc_Timecard_Type tType ON tch.timecard_type_id = tType.timecard_type_id
 			LEFT JOIN [CapsPay].Su_Location loc ON loc.Location_Id = tch.Location_Id AND loc.Is_Deleted=0' 
