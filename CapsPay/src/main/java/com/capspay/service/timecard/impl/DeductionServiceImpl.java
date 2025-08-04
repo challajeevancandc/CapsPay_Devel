@@ -211,8 +211,8 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 		}
 	}
 
-	public List<Map<String, Object>> getDeductionsTypes(String deduction) throws Exception{
-		logger.info("DeductionServiceImpl -> getDeductionsTypes deduction : "+deduction);
-		return deductionDao.getDeductionsTypes(deduction);
+	public List<Map<String, Object>> getDeductionsTypes(String deduction,String calcBy) throws Exception{
+		logger.info("DeductionServiceImpl -> getDeductionsTypes deduction : "+deduction + " calcBy : " + calcBy);
+		return deductionDao.getDeductionsTypes(deduction,calcBy);
 	}
 }

@@ -24,6 +24,6 @@ public interface DeductionService {
 
 	String saveModifiedTkValues(String params);
 
-	List<Map<String, Object>> getDeductionsTypes(String deduction) throws Exception;
+	List<Map<String, Object>> getDeductionsTypes(String deduction,String calcBy) throws Exception;
 	
 }
