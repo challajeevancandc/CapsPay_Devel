@@ -573,7 +573,8 @@ AND
             FROM   @V_Error_Msg;
 
             RETURN;
-        END;
+        END;	 
+
 
       INSERT INTO @V_Error_Msg
       SELECT DISTINCT
@@ -1417,7 +1418,31 @@ AND
 			   0
 		FROM   #corpEmployees corp
 		WHERE  corp.isActiveCorp=0
- 
+
+    
+ INSERT INTO @V_Error_Msg
+      SELECT     DISTINCT
+                 'The selected agent is inactive. Please update the agent information before Processing.',
+                 0
+      FROM       Capspay.Tc_Timecard_Header tch
+      INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
+                                                AND emp.is_deleted = 0
+      INNER JOIN CapsPay.Ax_Agent ax
+	  ON ax.Agent_Id = emp.Agent_Id
+	  AND ax.Is_Deleted=0
+      WHERE      tch.batch_id = @P_Batch_Id
+                 AND tch.is_deleted = 0
+				 AND ISNULL(ax.Is_Active,0)=0
+
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
+        BEGIN
+            SELECT error_message
+            FROM   @V_Error_Msg;
+
+            RETURN;
+        END;
 
 UPDATE tch
 SET tch.Is_Sick_Time_Processed = 1
@@ -1447,5 +1472,3 @@ WHERE pb.Batch_Id = @P_Batch_Id
 END
 
 GO
-
-
