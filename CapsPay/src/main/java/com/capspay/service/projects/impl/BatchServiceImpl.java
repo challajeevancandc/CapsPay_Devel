@@ -1522,7 +1522,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		List<Map<String, Object>> filterList = new ArrayList<>();
 		officeIdList = batchDao.getOfficeId(clientId, email);
 		if(officeIdList != null && !officeIdList.isEmpty()) {
-			filterList = officeIdList.stream().filter(map -> map.get("email") != null &&  map.get("email").toString().equalsIgnoreCase(CommonUtil.nullCheck(email))).collect(Collectors.toList());
+			filterList = officeIdList.stream()
+					.filter(map -> map.get("email") != null && CommonUtil.nullCheck(email).equalsIgnoreCase(map.get("email").toString())
+							&&(map.get("clientId") == null ||( map.get("clientId") != null && CommonUtil.nullCheck(Integer.parseInt(map.get("clientId").toString())) == 0))
+							&& (map.get("projectId") == null || (map.get("projectId") != null && CommonUtil.nullCheck(Integer.parseInt(map.get("projectId").toString())) == 0)))
+					.collect(Collectors.toList());
 			if(filterList != null && !filterList.isEmpty()) {
 				return filterList;
 			} else {
