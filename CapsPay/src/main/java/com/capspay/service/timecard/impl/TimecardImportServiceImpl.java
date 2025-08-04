@@ -320,7 +320,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             hourTimecardGross.setPayTypeCode("FR-");
                             hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
                         } else {
-                            hourTimecardGross.setPayTypeCode(payTypeDetailsList.get(0).getDescription());
+                            hourTimecardGross.setPayTypeCode(payTypeDetailsList.get(0).getPayType());
                             hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
                         }
                         hourTimecardGross.setPayTypeId(payTypeDetailsList.get(0).getPayTypeId());
