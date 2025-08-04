@@ -187,7 +187,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.setOccupationDescription("");
                     }
                 }
-
             }
             HourTimecardGrossDto hourTimecardGrossDto = null;
 
@@ -333,6 +332,14 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                 hourTimecardGross.setPensionHours(new BigDecimal(0.00));
                             }
 
+                        if (hourTimecardGross.getIsHoliday() == 1 || hourTimecardGross.getIsVacation() == 1) {
+                            hourTimecardGross.setPayTypeCode("FR-");
+                            hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
+                        } else {
+                            hourTimecardGross.setPayTypeCode(payTypeDetailsList.get(0).getPayType());
+                            hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
+                        }
+                        hourTimecardGross.setPayTypeId(payTypeDetailsList.get(0).getPayTypeId());
                             if (hourTimecardGross.getIsHoliday() == 1 || hourTimecardGross.getIsVacation() == 1) {
                                 hourTimecardGross.setPayTypeCode("FR-");
                                 hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
