@@ -16,7 +16,9 @@ AS
                 SELECT
                     urs.Office_Id AS officeId,
 					urs.Security_User_Id AS userId,
-                    urs.Email AS email
+                    urs.Email AS email,
+					urs.Client_Id AS clientId,
+					urs.Project_Id AS projectId
                 FROM
                     CapsPay.Sys_Security_User urs
                 WHERE
