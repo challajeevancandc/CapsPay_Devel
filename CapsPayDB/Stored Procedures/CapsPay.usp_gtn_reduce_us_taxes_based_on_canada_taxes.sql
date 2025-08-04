@@ -204,7 +204,7 @@ BEGIN
         BEGIN
             SELECT @V_Canada_PIT = canadapitamount
             FROM #canadapit;
-
+            SET @j=1;   --resetting loop per each employee
             WHILE (@j <= @V_US_SIT_Count)
             BEGIN
                 SELECT @V_Reduce_Amount = tax.Amount
