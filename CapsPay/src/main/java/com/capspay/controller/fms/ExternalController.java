@@ -854,6 +854,7 @@ public class ExternalController extends ErrorHandlingController {
                                 eorCorporationDto.setIsLOIExpiryDate(corporationDtoList.get(0).getIsLOIExpiryDate());
                                 eorCorporationDto.setLoiUpdateDatetime(corporationDtoList.get(0).getLoiUpdateDatetime());
                                 eorCorporationDto.setLoiUpdatedBy(corporationDtoList.get(0).getLoiUpdatedBy());
+                                eorCorporationDto.setLoanOutSubmittedDate(corporationDtoList.get(0).getLoanOutSubmittedDate());
                                 if (eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP(I)") && (corporationDtoList.get(0).getFedId().equalsIgnoreCase(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId()) && eorEmployeeDataDto.getIsW9VerificationSuccess() == 1)) {
                                     existingInactiveeorEmployeeId = eorEmployeeDto.getEorEmployeeId();
                                 }
@@ -1083,6 +1084,7 @@ public class ExternalController extends ErrorHandlingController {
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsLOIExpiryDate(corporationDtoList.get(0).getIsLOIExpiryDate());
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setLoiUpdateDatetime(corporationDtoList.get(0).getLoiUpdateDatetime());
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setLoiUpdatedBy(corporationDtoList.get(0).getLoiUpdatedBy());
+                            eorEmployeeDataDto.getEorEmployeeCorporationDto().setLoanOutSubmittedDate(corporationDtoList.get(0).getLoanOutSubmittedDate());
                             SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsW9Received(eorEmployeeDataDto.getIsW9Received());
                             if ("C".equalsIgnoreCase(eorEmployeeDataDto.getCitizenStatus()) || "G".equalsIgnoreCase(eorEmployeeDataDto.getCitizenStatus())) {

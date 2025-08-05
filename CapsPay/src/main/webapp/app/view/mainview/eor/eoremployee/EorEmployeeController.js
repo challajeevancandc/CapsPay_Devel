@@ -2281,6 +2281,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				eorEmployeeCorp.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getValue();
 				eorEmployeeCorp.loiUpdatedBy = me.lookupReference('loiUpdatedBy').getValue();
 				eorEmployeeCorp.loiUpdateDatetime = me.lookupReference('loiUpdateDate').getValue();
+				eorEmployeeCorp.loanOutSubmittedDate = eorEmployeeCorp.loanOutSubmittedDate === "" ? null : eorEmployeeCorp.loanOutSubmittedDate;
 				//corpStatus = me.lookupReference('corpStatus').getRawValue() == "Do not use" ? "N" : me.lookupReference('corpStatus').getRawValue() == "Inactive" ? "I" : "A";
 				currentForm.isW9Received = eorEmployeeCorp.isW9Received;
 				currentForm.lastW9VerifiedDate = eorEmployeeCorp.lastW9VerifiedDate;
