@@ -1442,6 +1442,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						}
 					}
 					stateCorpStore.filter('iso', eorEmployeeCorpRecord.get('country'));
+					var corpTypeCombo = me.lookupReference('corpType');
+					if (corpTypeCombo.getStore().getCount() === 0) {
+						corpTypeCombo.setStore(me.getViewModel().getStore('corporationTypeComboList'));
+					}
 					me.lookupReference('eorEmployeeCorporationForm').loadRecord(eorEmployeeCorpRecord);
 					var currentCorporation = eorEmployeeCorpRecord.get('corpName') + ' : ' + eorEmployeeCorpRecord.get('fedId');
 					me.lookupReference('dspCurrentCorporation').setValue(currentCorporation);
