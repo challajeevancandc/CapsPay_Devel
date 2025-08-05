@@ -2486,12 +2486,14 @@ SELECT                              tcf.timecard_header_id,
                             ISNULL(diversity.fringe_amount,0) AS quallist,
                             'L',
                             ISNULL(IIF(empdtl.is_dga_vacation=0,health.fringe_amount,dgagross.fringe_amount),0) AS health,
-							ISNULL(IIF(empdtl.is_dga_vacation=0,ppl.fringe_amount,dgagross.fringe_amount),0) AS paid_parental_leave,
+							--ISNULL(IIF(empdtl.is_dga_vacation=0,ppl.fringe_amount,dgagross.fringe_amount),0) AS paid_parental_leave,
+							CASE WHEN   ppl.record_type = '02-feedtot' AND ppl.fringe_type_desc LIKE '%parental%'  THEN ISNULL(ppl.fringe_amount,0) ELSE 0  END  AS paid_parental_leave,
                             empdtl.dga_agree_code AS dga_agree_code,
                             ISNULL(REPLACE(empdtl.loan_out_corp_name,',',''),'') AS loan_out_corp_name,
                             ISNULL(empdtl.fed_id,'') AS fed_id,
                             ISNULL(IIF(empdtl.is_dga_vacation=0,health.display_rate,dgagross.display_rate),0) AS healthrate,
-							ISNULL(IIF(empdtl.is_dga_vacation=0,ppl.display_rate,dgagross.display_rate),0) AS paid_parental_leave_rate,
+							CASE WHEN   ppl.record_type = '02-feedtot' AND ppl.fringe_type_desc LIKE '%parental%' THEN ISNULL(ppl.display_rate,'') END  AS paid_parental_leave_rate,
+							--ISNULL(IIF(empdtl.is_dga_vacation=0,ppl.display_rate,dgagross.display_rate),0) AS paid_parental_leave_rate,
                             '',
                             ISNULL(erpension.display_rate,0) AS erpensionrate,
                             ISNULL(commercial.fringe_amount,0) AS ciaf,
@@ -2651,11 +2653,7 @@ SELECT                              tcf.timecard_header_id,
                     AND ISNULL(rslts.union_local_id,0) = ISNULL(results.union_local_id,0)
 					AND rslts.record_type = '01-empdtl') 
                               
---SELECT * FROM #tResult2
-
-
-
-      
+     
 IF ( @P_Rptfmt = 'CSV' )
     BEGIN
 
@@ -2862,5 +2860,6 @@ IF ( @P_Rptfmt = 'CSV' )
 
       IF OBJECT_ID('tempdb..#tmp_ded') IS NOT NULL
         DROP TABLE #tmp_ded;
+
 END;
 
