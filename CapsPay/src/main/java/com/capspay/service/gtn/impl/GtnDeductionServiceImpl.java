@@ -2,11 +2,15 @@ package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -173,6 +177,38 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
 						deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
 						//deductionDto.setCalculatedDeduction(gtnDeductionDto.getCalculateRate());
+						if("EOR".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getDeductionType())) && "F".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getCalcOn()))) {
+							//get pay period and pay period date from the Employess's Deductions client.
+							Map<String, Object> payPeriodMap = gtnDeductionDao.getPayPeriodAndPayPeriodDate(gtnDeductionDto.getEorEmployeeDeductionId(), gtnDeductionDto.getEorEmployeeId());
+							if(!CommonUtil.isNullOrEmpty(payPeriodMap)){
+								Integer clientParentId = null;
+								Integer isRestrictToClientParent = null;
+								if (payPeriodMap.get("isRestrictToClientParent") != null) {
+									Boolean isRestrict = Boolean.parseBoolean(payPeriodMap.get("isRestrictToClientParent").toString());
+									isRestrictToClientParent = isRestrict ? 1 : 0;
+								}
+								Integer clientId = "".equals(CommonUtil.nullCheck(payPeriodMap.get("clientId").toString()))? 0 : Integer.parseInt(payPeriodMap.get("clientId").toString());
+								String payPeriod = "".equals(CommonUtil.nullCheck(payPeriodMap.get("payPeriod").toString())) ? ApplicationConstants.EMPTY_STRING : payPeriodMap.get("payPeriod").toString();
+								String payPeriodDate = "".equals(CommonUtil.nullCheck(payPeriodMap.get("payPeriodDate").toString())) ? ApplicationConstants.EMPTY_STRING : payPeriodMap.get("payPeriodDate").toString();
+
+								Map<String,String> dates  = this.calculateStartPayPeriodandEndPayPeriod(payPeriod, ("".equals(payPeriodDate) ||"1900-01-01".equals(payPeriodDate)) ? payDate : payPeriodDate);
+								if(!CommonUtil.isNullOrEmpty(dates)){
+									String startPayPeriodDate = dates.get("startPayPeriodDate");
+									String endPayPeriodDate = dates.get("endPayPeriodDate");
+									if (isRestrictToClientParent == 1) {
+										clientParentId = clientId;
+										clientId = 0;
+									}
+									BigDecimal deductedAmount = gtnDeductionDao.getEmployeeFlatDeductedAmount(invoiceGroupId, gtnDeductionDto.getEorEmployeeId(), gtnDeductionDto.getEorEmployeeDeductionId(),
+											startPayPeriodDate, endPayPeriodDate, clientParentId, clientId);
+
+									if(gtnDeductionDto.getCalculateRate().compareTo(CommonUtil.nullCheck(deductedAmount)) <= 0) {
+										deductionDto.setIsNotTaken(1);
+									}
+								}
+							}
+						}
+
 
 						if (gtnDeductionDto.getIsNotTaken() == 0) {
 
@@ -252,7 +288,6 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						}
 					}
 				}
-
 			}
 		}
 		return employeeDeductions;
@@ -682,5 +717,64 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 			}
 		}
 		return periodDeduction;
+	}
+
+
+	private Map<String, String> calculateStartPayPeriodandEndPayPeriod(String payPeriod, String payPeriodDate) {
+		DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+		Map<String, String> period = new HashMap<>();
+		if("1900-01-01".equals(CommonUtil.nullCheck(payPeriodDate)) || "".equals(CommonUtil.nullCheck(payPeriodDate))|| "".equals(CommonUtil.nullCheck(payPeriod))) {
+			return null;
+		}
+		LocalDate date = LocalDate.parse(payPeriodDate, FORMATTER);
+		LocalDate startPayPeriodDate;
+		LocalDate endPayPeriodDate;
+
+		switch (payPeriod.toLowerCase()) {
+			case "weekly":
+				startPayPeriodDate = date;
+				endPayPeriodDate = date.plusDays(6);
+				break;
+
+			case "biweekly":
+				startPayPeriodDate = date;
+				endPayPeriodDate = date.plusDays(13);
+				break;
+
+			case "semi-monthly":
+				int day = date.getDayOfMonth();
+				if (day <= 15) {
+					startPayPeriodDate = date.withDayOfMonth(1);
+					endPayPeriodDate = date.withDayOfMonth(15);
+				} else {
+					startPayPeriodDate = date.withDayOfMonth(16);
+					endPayPeriodDate = date.with(TemporalAdjusters.lastDayOfMonth());
+				}
+				break;
+
+			case "monthly":
+				startPayPeriodDate = date.withDayOfMonth(1);
+				endPayPeriodDate = date.with(TemporalAdjusters.lastDayOfMonth());
+				break;
+
+			case "quarterly":
+				int currentMonth = date.getMonthValue();
+				int startMonth = ((currentMonth - 1) / 3) * 3 + 1;
+				startPayPeriodDate = LocalDate.of(date.getYear(), startMonth, 1);
+				endPayPeriodDate = startPayPeriodDate.plusMonths(2).with(TemporalAdjusters.lastDayOfMonth());
+				break;
+
+			case "annually":
+				startPayPeriodDate = LocalDate.of(date.getYear(), 1, 1);
+				endPayPeriodDate = LocalDate.of(date.getYear(), 12, 31);
+				break;
+
+			default:
+				return null;
+		}
+
+		period.put("startPayPeriodDate", startPayPeriodDate.format(FORMATTER));
+		period.put("endPayPeriodDate", endPayPeriodDate.format(FORMATTER));
+		return period;
 	}
 }
