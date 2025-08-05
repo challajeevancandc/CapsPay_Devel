@@ -519,21 +519,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (!Permission.isUserAuthorized('EorEmployeePaperlessW2OptIn_RW', null)) {
 			isPaperlessW2.disable();
 		}
-		var loiFields = me.lookupReference('letterOfIndemnification');
-		if (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployeeLOI', null)) {
-			loiFields.enable();
-		} else if(!Permission.getIsMasterAdmin()){
-			me.lookupReference('loiExpiryDate').disable();
-		}
-		var w9Received = me.lookupReference('w9Received');
-		var lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate');
-		if (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployeeIsW9Fields', null)) {
-			w9Received.enable();
-			lastW9VerifiedDate.enable();
-		} else if(!Permission.getIsMasterAdmin()){
-			w9Received.disable();
-			lastW9VerifiedDate.disable();
-		}
 		var eorEmployeeId = me.lookupReference('txtEorEmployeeId').getValue();
 		if(eorEmployeeId == ""){
 			me.lookupReference('addEorEmployeeDataNote').disable();
@@ -3576,6 +3561,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		var displayCorpType = me.lookupReference('displayCorpType');
 		if (cmb.getRawValue().startsWith("Corp")) {
+			var w9Received = me.lookupReference('w9Received');
+			var lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate');
+			if (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployeeIsW9Fields', null)) {
+				w9Received.enable();
+				lastW9VerifiedDate.enable();
+			} else if(!Permission.getIsMasterAdmin()){
+				w9Received.disable();
+				lastW9VerifiedDate.disable();
+			}
 			displayCorpType.show();
 		} else {
 			displayCorpType.hide();
