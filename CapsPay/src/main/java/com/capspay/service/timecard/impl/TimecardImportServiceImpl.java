@@ -340,14 +340,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
                         }
                         hourTimecardGross.setPayTypeId(payTypeDetailsList.get(0).getPayTypeId());
-                            if (hourTimecardGross.getIsHoliday() == 1 || hourTimecardGross.getIsVacation() == 1) {
-                                hourTimecardGross.setPayTypeCode("FR-");
-                                hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
-                            } else {
-                                hourTimecardGross.setPayTypeCode(payTypeDetailsList.get(0).getDescription());
-                                hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
-                            }
-                            hourTimecardGross.setPayTypeId(payTypeDetailsList.get(0).getPayTypeId());
 
                         } else {
                             hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Pay type details not found for pay type: " + hourTimecardGross.getPayType()));
