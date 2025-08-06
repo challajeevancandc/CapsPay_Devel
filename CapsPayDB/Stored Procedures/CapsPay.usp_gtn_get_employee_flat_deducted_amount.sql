@@ -40,7 +40,7 @@ BEGIN
                 INNER JOIN CapsPay.Cl_Project proj
                     ON proj.Project_Id = pb.Project_Id
                        AND proj.Is_Deleted = 0
-                INNER JOIN Cl_Client cl
+                INNER JOIN CapsPay.Cl_Client cl
                     ON cl.Client_Id = proj.Client_Id
                        AND cl.Is_Deleted = 0
                 INNER JOIN CapsPay.Tc_Timecard_Deduction tc_ded
