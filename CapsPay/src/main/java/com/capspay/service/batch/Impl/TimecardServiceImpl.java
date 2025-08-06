@@ -26,6 +26,7 @@ import com.capspay.dto.batch.*;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.client.IpcpResponseDto;
 import com.capspay.dto.combo.BatchComboDto;
+import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.dto.combo.TCWorkStatusComboDto;
@@ -44,6 +45,7 @@ import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
+import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.ImportTimecardMessageDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.client.ClientEmployee;
@@ -52,6 +54,7 @@ import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
+import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FileReferenceVO;
@@ -527,6 +530,14 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		logger.info("TimecardServiceImpl -> saveOrUpdateProjectEmployeeDetails");
 		try {
 			timecardDao.updateTchOccupation(occupationId, updateUser, timecardHeaderId);
+			List<GrossDto> grossList = crewTimecardDao.getTimecardGrossList(timecardHeaderId);
+			if (grossList != null && !grossList.isEmpty()) {
+				for (GrossDto grossDto : grossList) {
+					TimecardGross timecardGross = null;
+					timecardGross = getEntityById(TimecardGross.class, grossDto.getTimecardGrossId());
+					timecardGross.setOccupationId(occupationId);
+				}
+			}
 			timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(timecardHeaderId), ActionType.UPDATE);
 			TimecardHeader timecardHeaderById = timecardDao.getTimecardHeaderById(timecardHeaderId);
 			BatchEventDto batchEventDto = new BatchEventDto(timecardHeaderById.getBatchId());
