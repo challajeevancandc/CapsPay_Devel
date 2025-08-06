@@ -302,17 +302,29 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 		taxFrequencyComboList : {
 			fields : ['type', 'value'],
 			data : [{
-				'type' : 'W',
-				'value' : 'Weekly'
+				"payFrequencyId" : "D",
+				"payFrequencyValue" : "Daily"
 			}, {
-				'type' : 'BW',
-				'value' : 'Bi-Weekly'
+				"payFrequencyId" : "W",
+				"payFrequencyValue" : "Weekly"
 			}, {
-				'type' : 'SM',
-				'value' : 'Semi-Mthly'
+				"payFrequencyId" : "BW",
+				"payFrequencyValue" : "Biweekly"
 			}, {
-				'type' : 'M',
-				'value' : 'Monthly'
+				"payFrequencyId" : "SM",
+				"payFrequencyValue" : "Semi-Monthly"
+			}, {
+				"payFrequencyId" : "M",
+				"payFrequencyValue" : "Monthly"
+			}, {
+				"payFrequencyId" : "Q",
+				"payFrequencyValue" : "Quarterly"
+			}, {
+				"payFrequencyId" : "SA",
+				"payFrequencyValue" : "Semi-Annual"
+			}, {
+				"payFrequencyId" : "A",
+				"payFrequencyValue" : "Annual"
 			}]
 		}
 	}
