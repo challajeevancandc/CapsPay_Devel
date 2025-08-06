@@ -323,6 +323,22 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				reference : 'txtArrivalTime',
 				name : 'arrivalTime',
 				listeners: {
+					keyup: function(field, e) {
+						let val = field.getValue().replace(/\D/g, ''); // Remove all non-digit characters
+						if (val.length >= 3) {
+							val = val.substring(0, 2) + ':' + val.substring(2, 4);
+						}
+						field.setValue(val);
+					},
+					blur: function(field) {
+						const value = field.getValue();
+						const timeRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
+						if (!timeRegex.test(value)) {
+							Ext.Msg.alert('Invalid Time', 'Please enter a valid time in HH:MM format (24-hour clock).');
+							field.setValue('');
+							field.focus();
+						}
+					},
 					change: 'onArrivalDateChange'
 				}
 			}, {
