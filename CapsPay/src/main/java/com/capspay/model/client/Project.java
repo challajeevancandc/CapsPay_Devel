@@ -291,6 +291,9 @@ public class Project implements Serializable {
 
 	@Column(name = "Start_Date")
 	private String startDate;
+
+	@Column(name = "Project_End_Date")
+	private String projectEndDate;
 	
 
 	public Integer getExtrasProjectTypeId() {
@@ -1025,5 +1028,13 @@ public class Project implements Serializable {
 
 	public void setStartDate(String startDate) {
 		this.startDate = startDate;
+	}
+
+	public String getProjectEndDate() {
+		return projectEndDate;
+	}
+
+	public void setProjectEndDate(String projectEndDate) {
+		this.projectEndDate = projectEndDate;
 	}
 }
