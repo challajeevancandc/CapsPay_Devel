@@ -406,7 +406,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('shootDaysCmb').reset();
 		me.lookupReference('isDoNotDisplayChecks').enable();
 		me.lookupReference('eCAD').enable();
-		me.lookupReference('txtDueDate').setDisabled(true);
+		// me.lookupReference('txtDueDate').setDisabled(true);
 		if (isClear == true) {
 			me.enableOrDisableButtons(false, true, true, true, true, true, true);
 		}
@@ -889,11 +889,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('isPaySheetPerTimecard').setValue(false);
 			me.lookupReference('isPaySheetPerTimecard').setDisabled(true);
 		}
-		if (me.lookupReference('txtDueDate').getValue () != null) {
+		/*if (me.lookupReference('txtDueDate').getValue () != null) {
 			me.lookupReference('txtDueDate').setDisabled(false);
 		} else {
 			me.lookupReference('txtDueDate').setDisabled(true);
-		}
+		}*/
 		me.afterPayrollSourceCmbRender();
 	},
 
@@ -1111,11 +1111,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('arrivalMethodCmb').enable();
 			}
 
-			if (me.lookupReference('txtDueDate').getValue () != null) {
+			/*if (me.lookupReference('txtDueDate').getValue () != null) {
 				me.lookupReference('txtDueDate').setDisabled(false);
 			} else {
 				me.lookupReference('txtDueDate').setDisabled(true);
-			}
+			}*/
 		}
 	},
 
@@ -1621,12 +1621,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('txtDueDate').setValue(nextWorkingDate);
 			}
 		}
-		var txtArrivalTime = me.lookupReference('txtArrivalTime');
-		/*if (Ext.isEmpty(txtArrivalTime.getRawValue())) {
+		/*var txtArrivalTime = me.lookupReference('txtArrivalTime');
+		if (Ext.isEmpty(txtArrivalTime.getRawValue())) {
 			Helper.showMessage('Error', 'You must enter Arrival Time', null, Ext.MessageBox.ERROR);
 			txtArrivalTime.focus();
 			return false;
-		}*/
+		}
 		var arrivalDate = me.lookupReference('txtArrivalDate').getValue();
 		var arrivalTime = me.lookupReference('txtArrivalTime').getValue();
 		var dueDateField = me.lookupReference('txtDueDate');
@@ -1636,7 +1636,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 			var dueDate = me.calculateDueDate(arrivalDate, arrivalTime);
 			dueDateField.setValue(dueDate);
-		}
+		}*/
 	},
 
 	calculateDueDate : function(arrivalDate, arrivalTime) {
@@ -1668,7 +1668,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (isInExclusionArrival) {
 			// Move to next Tuesday 5:00 AM
 			dueDateTime = new Date(combinedDateTime);
-			const daysToAdd = (9 - arrivalDay) % 7; // Days to next Tuesday
+			var daysToAdd = (9 - arrivalDay) % 7; // Days to next Tuesday
 			dueDateTime.setDate(dueDateTime.getDate() + daysToAdd);
 			dueDateTime.setHours(5, 0, 0, 0);
 		} else {
@@ -1687,8 +1687,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			(dueDay === 1 && dueHour < 5);     // Monday before 5 AM
 
 		if (isInExclusionDue) {
-			const nextFriday = new Date(combinedDateTime);
-			const daysUntilFriday = (5 - arrivalDay + 7) % 7;
+			var nextFriday = new Date(combinedDateTime);
+			var daysUntilFriday = (5 - arrivalDay + 7) % 7;
 			nextFriday.setDate(combinedDateTime.getDate() + daysUntilFriday);
 			nextFriday.setHours(18, 0, 0, 0);
 
