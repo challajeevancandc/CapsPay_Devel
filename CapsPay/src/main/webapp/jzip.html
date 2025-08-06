@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Read Excel with JSZip</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        table {
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        td, th {
+            border: 1px solid #999;
+            padding: 4px 8px;
+        }
+    </style>
+</head>
+<body>
+<h2>Upload Excel (.xlsx) and View First Sheet (basic)</h2>
+<input type="file" id="fileInput" accept=".xlsx" />
+<div id="output"></div>
+
+<script>
+    document.getElementById('fileInput').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const arrayBuffer = await file.arrayBuffer();
+
+        // Load and unzip the Excel file
+        const zip = await JSZip.loadAsync(arrayBuffer);
+
+        // Load shared strings (used for cell values)
+        const sharedStringsXML = await zip.file("xl/sharedStrings.xml")?.async("text");
+        const sharedStrings = [];
+        if (sharedStringsXML) {
+            const parser = new DOMParser();
+            const sstDoc = parser.parseFromString(sharedStringsXML, "application/xml");
+            sstDoc.querySelectorAll("si t").forEach(t => {
+                sharedStrings.push(t.textContent);
+            });
+        }
+
+        // Load first worksheet XML (usually sheet1.xml)
+        const sheetXml = await zip.file("xl/worksheets/sheet1.xml")?.async("text");
+        if (!sheetXml) {
+            document.getElementById("output").textContent = "Could not read xl/worksheets/sheet1.xml.";
+            return;
+        }
+
+        // Parse worksheet XML
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(sheetXml, "application/xml");
+
+        const rows = xmlDoc.getElementsByTagName("row");
+        const table = document.createElement("table");
+
+        for (let r of rows) {
+            const tr = document.createElement("tr");
+            const cells = r.getElementsByTagName("c");
+
+            for (let c of cells) {
+                const type = c.getAttribute("t"); // 's' for shared string
+                const valueNode = c.getElementsByTagName("v")[0];
+                let value = "";
+
+                if (valueNode) {
+                    const rawVal = valueNode.textContent;
+                    value = (type === "s") ? sharedStrings[parseInt(rawVal)] : rawVal;
+                }
+
+                const td = document.createElement("td");
+                td.textContent = value;
+                tr.appendChild(td);
+            }
+
+            table.appendChild(tr);
+        }
+
+        const outputDiv = document.getElementById("output");
+        outputDiv.innerHTML = ""; // clear previous
+        outputDiv.appendChild(table);
+    });
+</script>
+</body>
+</html>

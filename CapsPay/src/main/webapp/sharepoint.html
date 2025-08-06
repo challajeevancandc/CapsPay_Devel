@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Open S3 File in Microsoft 365 Online</title>
+</head>
+<body>
+<h2>Open Document in Microsoft 365 Online Viewer</h2>
+
+<!-- Replace the URL below with your actual public S3 file URL -->
+<a
+
+
+        href="https://castandcrew2.sharepoint.com/:x:/r/sites/OperationsMgmt/_layouts/15/Doc.aspx?sourcedoc=%7B84A20CCE-231F-405B-87D3-50412D8F7240%7D&file=CAPS_Alehsa%20Rebelo_Tours%20Payroll%20Submission%20-%20Mystic%20Pizza%20-%20WE%2020250126%20(Riverside%20wk%203).xlsm&action=view&mobileredirect=true"
+        target="_blank"
+        rel="noopener noreferrer"
+>
+  Open Document Online
+</a>
+
+<script>
+  // Helper function to URL encode your S3 file URL dynamically (optional)
+  function createOfficeViewerLink(s3Url) {
+    return 'https://view.officeapps.live.com/op/view.aspx?src=' + encodeURIComponent(s3Url);
+  }
+
+  // Example usage (uncomment below to dynamically set href)
+  /*
+  const s3FileUrl = 'https://your-bucket.s3.amazonaws.com/path/to/file.docx';
+  const link = document.querySelector('a');
+  link.href = createOfficeViewerLink(s3FileUrl);
+  */
+</script>
+</body>
+</html>

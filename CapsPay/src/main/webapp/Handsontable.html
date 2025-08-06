@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Handsontable Excel Upload and Display</title>
+
+  <!-- Handsontable CSS -->
+  <link
+          rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/handsontable@12.1.0/dist/handsontable.min.css"
+  />
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    #hot {
+      margin-top: 20px;
+      width: 100%;
+      height: 400px;
+    }
+  </style>
+</head>
+<body>
+<h2>Upload Excel file and display in Handsontable</h2>
+<input type="file" id="inputExcel" accept=".xlsx,.xls,.csv" />
+
+<div id="hot"></div>
+
+<!-- SheetJS -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<!-- Handsontable JS -->
+<script src="https://cdn.jsdelivr.net/npm/handsontable@12.1.0/dist/handsontable.min.js"></script>
+
+<script>
+  const inputExcel = document.getElementById('inputExcel');
+  const container = document.getElementById('hot');
+  let hotInstance;
+
+  inputExcel.addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function (e) {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+
+      // Use the first sheet
+      const firstSheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[firstSheetName];
+
+      // Convert sheet to JSON array (array of arrays)
+      const sheetData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+      // Destroy previous Handsontable instance if exists
+      if (hotInstance) {
+        hotInstance.destroy();
+      }
+
+      // Initialize Handsontable with sheet data
+      hotInstance = new Handsontable(container, {
+        data: sheetData,
+        rowHeaders: true,
+        colHeaders: true,
+        licenseKey: 'non-commercial-and-evaluation', // for free version usage
+        width: '100%',
+        height: 400,
+        stretchH: 'all',
+        manualColumnResize: true,
+        manualRowResize: true,
+        contextMenu: true,
+      });
+    };
+
+    reader.readAsArrayBuffer(file);
+  });
+</script>
+</body>
+</html>

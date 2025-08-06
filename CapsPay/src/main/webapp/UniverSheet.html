@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>UniverSheet Excel Upload Example</title>
+
+  <!-- Stylesheets for Univer -->
+  <link href="https://unpkg.com/@univerjs/design@0.1.11/lib/index.css" rel="stylesheet" />
+  <link href="https://unpkg.com/@univerjs/ui@0.1.11/lib/index.css" rel="stylesheet" />
+  <link href="https://unpkg.com/@univerjs/sheets-ui@0.1.11/lib/index.css" rel="stylesheet" />
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: Arial, sans-serif;
+    }
+
+    #app {
+      height: calc(100% - 40px);
+    }
+
+    #fileInput {
+      margin: 10px;
+    }
+  </style>
+</head>
+<body>
+<input type="file" id="fileInput" accept=".xlsx" />
+<div id="app"></div>
+
+<!-- UniverScript Libraries -->
+<script src="https://unpkg.com/@univerjs/core@0.1.11/lib/index.umd.js"></script>
+<script src="https://unpkg.com/@univerjs/ui@0.1.11/lib/index.umd.js"></script>
+<script src="https://unpkg.com/@univerjs/sheets@0.1.11/lib/index.umd.js"></script>
+<script src="https://unpkg.com/@univerjs/sheets-ui@0.1.11/lib/index.umd.js"></script>
+<script src="https://unpkg.com/@univerjs/xlsx@0.1.11/lib/index.umd.js"></script>
+
+<script>
+  const { UniverSheet, UniverSheetUIPlugin, UniverUI, UniverCore, UniverSheetsPlugin, UniverXlsxPlugin } = window;
+
+  // Core app instance
+  const univer = new UniverCore.Univer();
+
+  // Load default empty sheet so UI initializes
+  const defaultData = UniverSheet.SheetPlugin.createUniverSheet({
+    sheets: {
+      Sheet1: {
+        name: 'Sheet1',
+        cellData: {},
+      },
+    },
+  });
+
+  // Register plugins
+  univer.registerPlugin(UniverSheetsPlugin.SheetsPlugin, { data: defaultData });
+  univer.registerPlugin(UniverSheetUIPlugin.SheetsUIPlugin);
+  univer.registerPlugin(UniverUI.UIPlugin);
+  const xlsxPlugin = new UniverXlsxPlugin.XlsxPlugin();
+  univer.registerPlugin(UniverXlsxPlugin.XlsxPlugin, xlsxPlugin);
+
+  // Mount UI to container
+  const container = document.getElementById('app');
+  univer.setContainer(container);
+
+  // Handle Excel upload
+  const input = document.getElementById('fileInput');
+  input.addEventListener('change', async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const arrayBuffer = await file.arrayBuffer();
+    const workbook = await xlsxPlugin.readExcel(arrayBuffer);
+
+    // Load the uploaded Excel workbook into the UI
+    univer.dispose(); // Clear previous instance
+    const newUniver = new UniverCore.Univer();
+    newUniver.registerPlugin(UniverSheetsPlugin.SheetsPlugin, { data: workbook });
+    newUniver.registerPlugin(UniverSheetUIPlugin.SheetsUIPlugin);
+    newUniver.registerPlugin(UniverUI.UIPlugin);
+    newUniver.registerPlugin(UniverXlsxPlugin.XlsxPlugin, new UniverXlsxPlugin.XlsxPlugin());
+    newUniver.setContainer(container);
+  });
+</script>
+</body>
+</html>
