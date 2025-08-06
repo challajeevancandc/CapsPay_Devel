@@ -1788,8 +1788,6 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
                     // TODO: handle exception
                     eorEmployeeDataDto.setEmployeeStatus("P");
                 }
-                eorEmployeeDataDto.setIsW9Received(1);
-                eorEmployeeDataDto.setLastW9VerifiedDate(effectiveDate);
                 eorEmployeeDataDto.setIsCompletedI9Received(i9FormData.getIsCompletedI9Received());
                 eorEmployeeDataDto.setDeleted(0);
                 eorEmployeeDataDto.setUpdateUser(w9FormData.getUpdateUser());
@@ -1807,6 +1805,9 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
                     eorEmployeeCorporationDto.setCountry(w9FormData.getOnboardingEorEmployeeCorporationDto().getCountry());
                     eorEmployeeCorporationDto.setZip(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getZip())) ? "" : w9FormData.getOnboardingEorEmployeeCorporationDto().getZip());
                     eorEmployeeCorporationDto.setPhone1(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getPhone1())) ? "" : w9FormData.getOnboardingEorEmployeeCorporationDto().getPhone1());
+                    eorEmployeeCorporationDto.setIsW9Received(1);
+                    eorEmployeeCorporationDto.setLastW9VerifiedDate(effectiveDate);
+                    eorEmployeeCorporationDto.setCorpType(eorEmployeeDataDto.getCorpType());
                     eorEmployeeCorporationDto.setLoanOutSubmittedDate(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getLoanOutSubmittedDate())) ? null : w9FormData.getOnboardingEorEmployeeCorporationDto().getLoanOutSubmittedDate());
                     if (emptyString.equalsIgnoreCase(eorEmployeeCorporationDto.getAddress1())
                             || emptyString.equalsIgnoreCase(eorEmployeeCorporationDto.getState())
@@ -1845,6 +1846,7 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
                     eorEmployeeDataDto.setEmployeeStatus("P");
                 }
                 eorEmployeeDataDto.setLastPayrollInputId(w9PayrollInput.getPayrollInputId());
+                eorEmployeeDataDto.setCorpType(null);
                 eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
                 batchDao.saveFileReviewLog(fileInputId, "W9 Create Completed:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, trackingId, sourceValue, w9FormData.getUpdateUser());
                 w9PayrollInput.setIsErrored(0);

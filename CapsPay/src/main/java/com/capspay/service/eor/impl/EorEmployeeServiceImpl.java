@@ -422,6 +422,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeData.setUpdateDatetime(new Date());
 					eorEmployeeData.setCreateDatetime(new Date());
 					action ="Add";
+					eorEmployeeData.setIsW9Received(null);
+					eorEmployeeData.setLastW9VerifiedDate(null);
+					eorEmployeeData.setCorpType(null);
 					eorEmployeeData.setIsLOIReceived(null);
 					eorEmployeeData.setIsLOIExpiryDate(null);
 					eorEmployeeData.setIsLOIReceivedDate(null);
