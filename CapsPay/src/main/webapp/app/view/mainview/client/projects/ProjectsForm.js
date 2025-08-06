@@ -997,6 +997,16 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				},
 				reference : 'diskFormatIdCmb',
 				name : 'diskFormatId'
+			},{
+				xtype : 'datefield',
+				fieldLabel : 'Project End Date',
+				labelWidth : 100,
+				width : '15%',
+				maxWidth : 200,
+				margin : '0 0 0 10',
+				format : Helper.getDefaultDateFormat(),
+				reference : 'projectEndDate',
+				name : 'projectEndDate'
 			}]
 		}, {
 			xtype : 'fieldcontainer',
