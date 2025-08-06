@@ -6435,7 +6435,7 @@ public class ExternalController extends ErrorHandlingController {
         return response;
     }
 
-    @RequestMapping(value = "/externalController/getEorIdByClientId2", method = RequestMethod.POST, headers = "Accept=application/json")
+    @RequestMapping(value = "/externalController/v2/getEorIdByClientId", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody Map<String, Object> getEorIdByClientId2(@RequestBody Map<String, Object> eorParams) throws Exception {
         Map<String, Object> eorResponse = new LinkedHashMap<String, Object>();
         GetEorIdByClientId[] valEnums = GetEorIdByClientId.values();
