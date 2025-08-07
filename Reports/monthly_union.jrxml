@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="monthly_union" pageWidth="612" pageHeight="792" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" uuid="bc5f5804-0d7b-4e15-97a5-38b1a8777f66">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="monthly_union" pageWidth="612" pageHeight="792" whenNoDataType="NoDataSection" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" uuid="bc5f5804-0d7b-4e15-97a5-38b1a8777f66">
 	<property name="ireport.zoom" value="1.771561000000002"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="192"/>
+	<property name="ireport.y" value="0"/>
 	<parameter name="pOffice" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -91,6 +91,9 @@
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pIsGTN" class="java.lang.Boolean"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["D:\\DEV\\CAPSPay\\Reports\\"]]></defaultValueExpression>
+	</parameter>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_union_new
 	$P{pOffice},
@@ -198,7 +201,7 @@
 + $F{is_dga_vacation}
 + $F{fringe_effective_date}]]></groupExpression>
 		<groupFooter>
-			<band height="1"/>
+			<band/>
 		</groupFooter>
 	</group>
 	<group name="Summary" keepTogether="true">
@@ -256,7 +259,7 @@
 					<textFieldExpression><![CDATA[$V{SumGross}]]></textFieldExpression>
 				</textField>
 			</band>
-			<band height="22">
+			<band height="68">
 				<printWhenExpression><![CDATA[!$F{record_type}.equals("01-empdtl")]]></printWhenExpression>
 				<line>
 					<reportElement uuid="15a66d0b-015d-45a3-90a6-712fdd6491dd" x="2" y="1" width="535" height="1"/>
@@ -285,6 +288,104 @@
 					</textElement>
 					<text><![CDATA[Dollars]]></text>
 				</staticText>
+				<subreport>
+					<reportElement uuid="1abf2f4d-2455-44ca-be6f-f8730e303b61" x="0" y="16" width="200" height="51"/>
+					<subreportParameter name="pProject_from">
+						<subreportParameterExpression><![CDATA[$P{pProject_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pBatch_from">
+						<subreportParameterExpression><![CDATA[$P{pBatch_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pInvoiceGroup_to">
+						<subreportParameterExpression><![CDATA[$P{pInvoiceGroup_to}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pWorkDate_from">
+						<subreportParameterExpression><![CDATA[$P{pWorkDate_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pShowAdjustment">
+						<subreportParameterExpression><![CDATA[$P{pShowAdjustment}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pInvoiceGroup_from">
+						<subreportParameterExpression><![CDATA[$P{pInvoiceGroup_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pWorkDate_to">
+						<subreportParameterExpression><![CDATA[$P{pWorkDate_to}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pCheckDate_to">
+						<subreportParameterExpression><![CDATA[$P{pCheckDate_to}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pContract_to">
+						<subreportParameterExpression><![CDATA[$P{pContract_to}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pRateGroup_from">
+						<subreportParameterExpression><![CDATA[$P{pRateGroup_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pPrintParams">
+						<subreportParameterExpression><![CDATA[$P{pPrintParams}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pClient_from">
+						<subreportParameterExpression><![CDATA[$P{pClient_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pSortBy">
+						<subreportParameterExpression><![CDATA[$P{pSortBy}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pCheckDate_from">
+						<subreportParameterExpression><![CDATA[$P{pCheckDate_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pContract_from">
+						<subreportParameterExpression><![CDATA[$P{pContract_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pInvoice_to">
+						<subreportParameterExpression><![CDATA[$P{pInvoice_to}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="peor">
+						<subreportParameterExpression><![CDATA[$P{peor}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pWorkStateRange_to">
+						<subreportParameterExpression><![CDATA[$P{pWorkStateRange_to}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pInvoiceDate_to">
+						<subreportParameterExpression><![CDATA[$P{pInvoiceDate_to}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pUnionRange_to">
+						<subreportParameterExpression><![CDATA[$P{pUnionRange_to}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pInvoice_from">
+						<subreportParameterExpression><![CDATA[$P{pInvoice_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pAggregateBy">
+						<subreportParameterExpression><![CDATA[$P{pAggregateBy}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pIsGTN">
+						<subreportParameterExpression><![CDATA[$P{pIsGTN}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pUnionRange_from">
+						<subreportParameterExpression><![CDATA[$P{pUnionRange_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="SUBREPORT_DIR">
+						<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pWorkStateRange_from">
+						<subreportParameterExpression><![CDATA[$P{pWorkStateRange_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pRateGroup_to">
+						<subreportParameterExpression><![CDATA[$P{pRateGroup_to}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pBatch_to">
+						<subreportParameterExpression><![CDATA[$P{pBatch_to}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pOffice">
+						<subreportParameterExpression><![CDATA[$P{pOffice}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pUserId">
+						<subreportParameterExpression><![CDATA[$P{pUserId}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pInvoiceDate_from">
+						<subreportParameterExpression><![CDATA[$P{pInvoiceDate_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "monthly_union_subreport1.jasper"]]></subreportExpression>
+				</subreport>
 			</band>
 		</groupFooter>
 	</group>
@@ -831,8 +932,7 @@
 			</textField>
 			<staticText>
 				<reportElement uuid="c6d5c81e-69b1-4561-8596-66825d36d1bf" x="113" y="13" width="67" height="12">
-					<printWhenExpression><![CDATA[!$F{display_rate_type}.equals("401k")
-]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$F{display_rate_type}.equals("401k")]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
@@ -848,29 +948,31 @@
 			</staticText>
 		</band>
 	</detail>
-	<summary>
-		<band height="141" splitType="Stretch">
-			<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
-			<line>
-				<reportElement uuid="bdaa4934-6792-4036-abdd-b70cd26a0152" x="1" y="121" width="535" height="1"/>
-				<graphicElement>
-					<pen lineWidth="1.0" lineColor="#808080"/>
-				</graphicElement>
-			</line>
-			<staticText>
-				<reportElement uuid="5830b1ce-0c6e-4082-a68f-2bcc0cad3c72" mode="Opaque" x="235" y="116" width="70" height="11"/>
-				<textElement textAlignment="Center" markup="none">
-					<font fontName="Times New Roman" size="8" isBold="true"/>
-				</textElement>
-				<text><![CDATA[C R I T E R I A]]></text>
-			</staticText>
+	<lastPageFooter>
+		<band height="11">
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="eaaaf397-2065-41f0-a021-c1fa6213de24" x="1" y="128" width="536" height="11"/>
+				<reportElement uuid="64171f21-b66a-46c2-83cc-29b5ff3c901e" x="0" y="0" width="540" height="11"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{parameters}]]></textFieldExpression>
 			</textField>
 		</band>
+	</lastPageFooter>
+	<summary>
+		<band height="11" splitType="Stretch">
+			<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
+		</band>
 	</summary>
+	<noData>
+		<band height="50">
+			<staticText>
+				<reportElement uuid="14c34198-1420-4dce-80c3-d8807d6ca1dd" mode="Opaque" x="0" y="0" width="540" height="22" forecolor="#000000" backcolor="#FFFFFF"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[No Fee Data Available]]></text>
+			</staticText>
+		</band>
+	</noData>
 </jasperReport>
