@@ -141,7 +141,7 @@ BEGIN
 				   AND tcha.Is_Negative_Adjustment=1 AND tcha.Is_Deleted=0)
 
         DROP TABLE IF EXISTS #canadapit;
-        SELECT SUM(Amount) AS canadapitamount
+        SELECT ISNULL(SUM(Amount),0.00) AS canadapitamount
         INTO #canadapit
         FROM #tmpded
         WHERE Country = 'CA'
