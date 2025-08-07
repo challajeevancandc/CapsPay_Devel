@@ -45,6 +45,7 @@ import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.GeneratePreSignedURLResponseVO;
 import com.capspay.quartz.schedule.vo.MetadataResponseVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.CommonService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
@@ -54,6 +55,7 @@ import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.ApplicationConstants;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
+import static com.capspay.utils.LongUtils.isNullOrNegative;
 import static com.capspay.utils.SourceUtil.getSourceByValue;
 
 import com.capspay.utils.BatchStatus;
@@ -161,7 +163,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Autowired
 	NoteDao noteDao;
-	
+
+	@Autowired
+	TimecardService timecardService;
+
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
 		logger.info("BatchServiceImpl -> getBatchHeaderComboList");
@@ -1623,6 +1628,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		return dueDateTime.format(dateFormatter);
 	}
 
+
 	public String calculateCheckPrintDate(String directDepositDateStr) {
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 		LocalDate directDepositDate = LocalDate.parse(directDepositDateStr, formatter);
@@ -1651,5 +1657,25 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Override
 	public List<Long> getBatchIdsByInvoiceGroupId(Long invoiceGroupId) throws Exception {
 		return batchDao.getBatchIdsByInvoiceGroupId(invoiceGroupId);
+	}
+
+	@Override
+	public void updateTaxFrequenciesForTimecards(Long batchId, String taxFrequency) throws Exception {
+		Long isFinalized = projectDao.getBatchIsFinalized(batchId);
+		if (isNullOrNegative(isFinalized)) {
+			List<Integer> timecardHeaderIds = timecardService.getTimecardHeaderIdByBatchId(batchId);
+			if (timecardHeaderIds.isEmpty()) {
+				return;
+			}
+			for (Integer timecardHeaderId : timecardHeaderIds) {
+				TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderId.longValue());
+				if (timecardHeader.getTimecardTypeId() == 5) {
+					if (timecardHeader != null) {
+						timecardHeader.setPayFrequency(taxFrequency);
+						timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+					}
+				}
+			}
+		}
 	}
 }

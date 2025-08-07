@@ -581,4 +581,13 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.selectList("projectSqlMap.getCostCodeDetails", param);
 	}
 
+	@Override
+	public List<Long> getBatchesByProjectId(Long projectId) {
+		return sessionTemplate.selectList("projectSqlMap.getBatchIdsByProjectId", projectId);
+	}
+
+	@Override
+	public Long getBatchIsFinalized(Long batchId) {
+		return sessionTemplate.selectOne("projectSqlMap.getBatchIsFinalized", batchId);
+	}
 }

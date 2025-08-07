@@ -49,4 +49,6 @@ public interface HourTimecardService {
 	 List<ImportTimecardMessageDto> getHourTimecardIssues (Long timecardHeaderId);
 
 	 TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader) ;
+
+	String getTaxFrequency(TaxFrequencyHeaderRequest taxFrequencyHeaderRequest);
 }

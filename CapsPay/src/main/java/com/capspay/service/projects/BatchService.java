@@ -86,4 +86,6 @@ public interface BatchService {
 	List<Long> getBatchIdsByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 
 	public String calculateDueDate(String arrivalDate, String arrivalTime) throws Exception;
+
+	void updateTaxFrequenciesForTimecards(Long batchId, String taxFrequency) throws Exception;
 }

@@ -425,4 +425,14 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		logger.info("HourTimecardDaoImpl -> getContractIdList timecardHeaderId: " + timecardHeaderId);
 		return sessionTemplate.selectList("hourTimecardSqlMap.getContractIdList", timecardHeaderId);
 	}
+
+	@Override
+	public String getTaxFrequency(TaxFrequencyHeaderRequest taxFrequencyHeaderRequest) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("batchId", taxFrequencyHeaderRequest.getBatchId());
+		params.put("eorEmployeeId", taxFrequencyHeaderRequest.getEorEmployeeId());
+		params.put("timecardHeaderId", taxFrequencyHeaderRequest.getTimecardHeaderId());
+		params.put("projectId", taxFrequencyHeaderRequest.getProjectId());
+		return sessionTemplate.selectOne("hourTimecardSqlMap.getPayFrequencyByOrder", params);
+	}
 }

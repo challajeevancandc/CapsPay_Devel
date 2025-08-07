@@ -791,4 +791,17 @@
 	<select id="getContractIdList" parameterType="java.lang.Long" resultType="java.lang.Long">
 		select distinct Contract_Id from Capspay.Tc_Timecard_Header with(NOLOCK) where Timecard_Header_Id=#{timecardHeaderId} and Is_Deleted=0
 	</select>
+
+	<select id="getPayFrequencyByOrder" parameterType="java.util.Map" resultType="java.lang.String">
+		SELECT
+			COALESCE(pb.Tax_Frequency, proj.Pay_Frequency, emp.Pay_Frequency) AS payFrequency
+		FROM
+			[CapsPay].Pa_Batch pb
+			LEFT JOIN [CapsPay].Cl_Project proj ON proj.Project_Id = #{projectId}
+			AND proj.Is_Deleted = 0
+			LEFT JOIN [CapsPay].Eo_Eor_Employee emp ON emp.eor_employee_id = #{eorEmployeeId}
+			AND emp.Is_Deleted = 0
+		WHERE
+			pb.batch_id = #{batchId} AND pb.Is_Deleted = 0
+	</select>
 </mapper>
