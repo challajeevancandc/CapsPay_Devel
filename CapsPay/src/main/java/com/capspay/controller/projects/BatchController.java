@@ -440,4 +440,9 @@ public class BatchController extends ErrorHandlingController  {
 		String dueDate = this.batchService.calculateDueDate(arrivalDate, arrivalTime);
 		return dueDate;
 	}
+
+	@RequestMapping(value = "/batchController/updateTaxFrequenciesForTimecards", method = RequestMethod.POST,headers = "Accept=application/json")
+	void updateTaxFrequenciesForTimecards(Long batchId, String taxFrequency) throws Exception {
+		batchService.updateTaxFrequenciesForTimecards(batchId, taxFrequency);
+	}
 }

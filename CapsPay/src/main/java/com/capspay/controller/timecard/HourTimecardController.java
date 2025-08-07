@@ -406,4 +406,10 @@ public class HourTimecardController extends ErrorHandlingController {
 			}
 		}
 	}
+
+	@RequestMapping(value = "/hourTimecardController/getTaxFrequency", method = RequestMethod.POST,headers = "Accept=application/json")
+	@ResponseBody
+	public String getTaxFrequency(@RequestBody TaxFrequencyHeaderRequest taxFrequencyHeaderRequest) throws Exception {
+		return hourTimecardService.getTaxFrequency(taxFrequencyHeaderRequest);
+	}
 }

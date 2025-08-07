@@ -568,5 +568,11 @@
 			costCode
 	</select>
 
+	<select id="getBatchIdsByProjectId" parameterType = "java.lang.Long" resultType = "java.lang.Long">
+		SELECT Batch_Id AS batchId
+		FROM CapsPay.Pa_Batch WITH (NOLOCK)
+		WHERE Project_Id = #{projectId}
+		  AND Is_Deleted = 0
+	</select>
 </mapper>
 

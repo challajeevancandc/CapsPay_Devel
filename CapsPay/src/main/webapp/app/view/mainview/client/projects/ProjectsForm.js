@@ -1232,10 +1232,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				displayField : 'payFrequencyValue',
 				queryMode : 'local',
 				allowBlank : true,
+				reference : 'taxFrequencyCombo',
 				bind : {
 					store : '{payFrequencyList}'
 				},
-				name : 'payFrequency'
+				name : 'payFrequency',
+				listeners : {
+					select : 'onTaxFrequencysSelect'
+				}
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'blank',

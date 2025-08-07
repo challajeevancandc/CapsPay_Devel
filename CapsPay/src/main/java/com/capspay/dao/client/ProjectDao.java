@@ -125,4 +125,6 @@ public interface ProjectDao {
 	List<Map<String, Object>> getCostCodesByEOR(Integer eorId,String costCode,String description) throws Exception;
 
 	List<Map<String, Object>> getCostCodes(Integer projectId,String costCode,String description) throws Exception;
+
+    List<Long> getBatchesByProjectId(Long projectId);
 }
