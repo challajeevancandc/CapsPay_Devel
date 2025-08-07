@@ -46,9 +46,8 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_static_payperiod] @P_Eor_Id      
  BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
-IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
-  DROP TABLE #tworking_pp; 
+  
+  DROP TABLE IF EXISTS #tworking_pp
 
   DECLARE @Year_End INT 
 
@@ -257,7 +256,7 @@ SET @P_Report_Id = CASE @P_Report_Id
     WHEN 13 THEN 1122
     ELSE @P_Report_Id -- fallback to original value if no match
 END;
-DROP TABLE #PayPeriodInput;
+DROP TABLE IF EXISTS #PayPeriodInput;
 
 -- Prepare data for looping
 SELECT DISTINCT
@@ -313,8 +312,7 @@ FROM
 	ORDER BY id;
 END 
 
-IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
-DROP TABLE #tworking_pp;
+DROP TABLE IF EXISTS #tworking_pp;
 DROP TABLE IF EXISTS #biweekly_dates;
 DROP TABLE IF EXISTS #biweekly_dates2;
 DROP TABLE IF EXISTS #biweekly_dates2_Sat_Fri;
