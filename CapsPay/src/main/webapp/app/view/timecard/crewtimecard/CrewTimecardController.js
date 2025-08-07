@@ -2946,6 +2946,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				// set project info
 				var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 				me.lookupReference('projectInfoLbl').setValue("Project: " + headerProjectCombo.getRawValue() + "  Batch: " + timecardHeaderRecord.get('batchId'));
+				me.lookupReference('batchPayrollSourceInfoLbl').setValue("Batch Payroll Source: " + timecardHeaderRecord.get('batchPayrollSource'));
+				me.lookupReference('projectSourceInfoLbl').setValue("Project Source: " + timecardHeaderRecord.get('projectSource'));
 				var userId=timecardHeaderRecord.get('userId');
 				var createdId=timecardHeaderRecord.get('createdId');
 				var createdOn=timecardHeaderRecord.get('createdOn');
