@@ -1000,10 +1000,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			},{
 				xtype : 'datefield',
 				fieldLabel : 'Project End Date',
-				labelWidth : 100,
-				width : '15%',
-				maxWidth : 200,
+				labelWidth : 120,
+				width : '20%',
+				maxWidth : 230,
 				margin : '0 0 0 10',
+				minValue : new Date(),
 				format : Helper.getDefaultDateFormat(),
 				reference : 'projectEndDate',
 				name : 'projectEndDate'
