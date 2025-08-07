@@ -73,6 +73,9 @@ public interface HourTimecardMapper {
     @Mapping(target = "tk8Value", expression = "java(getCostCodeValue(importTimecardDetailsDto.getCostCodes(), 7))")
     @Mapping(target = "tk9Value", expression = "java(getCostCodeValue(importTimecardDetailsDto.getCostCodes(), 8))")
     @Mapping(target = "tk10Value", expression = "java(getCostCodeValue(importTimecardDetailsDto.getCostCodes(), 9))")
+    @Mapping(source = "projectLocationState", target = "workState")
+    @Mapping(source = "projectLocationCity", target = "city")
+    @Mapping(source = "isForeignProjectLocation", target = "isForeignProjectLocation")
     HourTimecardGrossDto maptoHourTimecardGrossDto(ImportTimecardDetailsDto importTimecardDetailsDto);
 
     default String getCostCodeValue(java.util.List<String> costCodes, int index) {
