@@ -424,8 +424,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				labelClsExtra : 'timecardCls',
-				valueField : 'type',
-				displayField : 'value',
+				valueField : 'payFrequencyId',
+				displayField : 'payFrequencyValue',
 				labelWidth : 90,
 				width : '30%',
 				maxWidth : 240,
@@ -439,6 +439,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				name : 'taxFrequency',
 				bind : {
 					store : '{taxFrequencyComboList}'
+				},
+				listeners : {
+					select : 'onTaxFrequencysSelect'
 				}
 			}]
 		}, {

@@ -285,7 +285,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							store : '{payFrequencyList}'
 						},
 						name : 'payFrequency',
-						tabIndex : 8
+						tabIndex : 8,
+						listeners : {
+							change : 'onPayFrequencyComboSelect'
+						}
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Home Venue',

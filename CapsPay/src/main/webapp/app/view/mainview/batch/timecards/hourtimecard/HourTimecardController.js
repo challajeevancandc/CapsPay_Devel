@@ -2628,6 +2628,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		else{
 			imprtBtn.hide();
 		}
+		Ext.Ajax.request({
+			url: 'hourTimecardController/getTaxFrequency',
+			method: 'POST',
+			timeout : 360000,
+			jsonData: {
+				timecardHeaderId: hourcardHeader.timecardHeaderId,
+				projectId : Helper.getCurrentProjectData().projectId,
+				batchId : Helper.getBatchId(),
+				eorEmployeeId: hourcardHeader.eorEmployeeId
+			},
+			success: function (response) {
+				var taxFrequency = response.responseText;
+				me.lookupReference('payFrequency').setValue(taxFrequency);
+			}
+		});
 	},
 
 	initializeRevertButton : function(timecardType, prevTimecardType) {
