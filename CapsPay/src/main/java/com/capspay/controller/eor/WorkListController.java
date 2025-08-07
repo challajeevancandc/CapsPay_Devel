@@ -127,7 +127,12 @@ public class WorkListController extends ErrorHandlingController {
 			columnHeader.setHeaderName("Due Date");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
-			
+
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Client Req Ck Date");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+
 			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Batch Arrival Time");
 			columnHeader.setIsHidden(0);
@@ -287,6 +292,12 @@ public class WorkListController extends ErrorHandlingController {
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getDueDate());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getClientReqCheckDate());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
