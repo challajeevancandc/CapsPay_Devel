@@ -182,6 +182,8 @@ public class ProjectDto implements Serializable {
 
 	private String  startDate;
 
+	private String  projectEndDate;
+
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -1373,5 +1375,13 @@ public class ProjectDto implements Serializable {
 
 	public void setStartDate(String startDate) {
 		this.startDate = startDate;
+	}
+
+	public String getProjectEndDate() {
+		return projectEndDate;
+	}
+
+	public void setProjectEndDate(String projectEndDate) {
+		this.projectEndDate = projectEndDate;
 	}
 }
