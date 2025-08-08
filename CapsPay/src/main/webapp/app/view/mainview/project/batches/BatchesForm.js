@@ -330,15 +330,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 						}
 						field.setValue(val);
 					},
-					blur: function(field) {
-						const value = field.getValue();
-						const timeRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
-						if (!timeRegex.test(value)) {
-							Ext.Msg.alert('Invalid Time', 'Please enter a valid time in HH:MM format (24-hour clock).');
-							field.setValue('');
-							field.focus();
-						}
-					},
 					change: 'onArrivalDateChange'
 				}
 			}, {
