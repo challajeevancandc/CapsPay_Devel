@@ -97,32 +97,42 @@ public class WorkListController extends ErrorHandlingController {
 			columnHeader.setHeaderName("Batch Status");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
+
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Batch Arrival Time");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Batch");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Batch Description");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Batch Source");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
 			
 			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Coordinator");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
-			
-			columnHeader = new ExcelColumnHeader();
-			columnHeader.setHeaderName("Client");
-			columnHeader.setIsHidden(0);
-			columnHeaderList.add(columnHeader);
-			
+
 			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Client Number");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
-			
+
 			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Project");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
-			
-			columnHeader = new ExcelColumnHeader();
-			columnHeader.setHeaderName("Batch");
-			columnHeader.setIsHidden(0);
-			columnHeaderList.add(columnHeader);
-			
+
 			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Due Date");
 			columnHeader.setIsHidden(0);
@@ -134,11 +144,6 @@ public class WorkListController extends ErrorHandlingController {
 			columnHeaderList.add(columnHeader);
 
 			columnHeader = new ExcelColumnHeader();
-			columnHeader.setHeaderName("Batch Arrival Time");
-			columnHeader.setIsHidden(0);
-			columnHeaderList.add(columnHeader);
-			
-			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Work Start Date");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
@@ -147,12 +152,27 @@ public class WorkListController extends ErrorHandlingController {
 			columnHeader.setHeaderName("# of TC");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
+
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Notes");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Check Print Date");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Client");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
 			
 			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Total Gross");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
-			
+
 			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Last Updated By");
 			columnHeader.setIsHidden(0);
@@ -227,17 +247,7 @@ public class WorkListController extends ErrorHandlingController {
 			columnHeader.setHeaderName("Approval Status");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
-			
-			columnHeader = new ExcelColumnHeader();
-			columnHeader.setHeaderName("Check Print Date");
-			columnHeader.setIsHidden(0);
-			columnHeaderList.add(columnHeader);
-			
-			columnHeader = new ExcelColumnHeader();
-			columnHeader.setHeaderName("Notes");
-			columnHeader.setIsHidden(0);
-			columnHeaderList.add(columnHeader);
-			
+
 			List<ExcelRowData> rowList = new ArrayList<ExcelRowData>();
 			
 			// Create respective rows
@@ -257,37 +267,49 @@ public class WorkListController extends ErrorHandlingController {
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getBatchStatus());
 				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getBatchArrivalDate());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getBatchId().toString());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getBatchDescription());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getBatchSource());
+				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getCoordinatorName());
 				columnDataList.add(columnData);
-				
-				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
-				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
-				columnData.setColumnValue(workList.getClientName());
-				columnDataList.add(columnData);
-				
+
 				columnData = new ExcelColumnData();
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getAmCustomerNum());
 				columnDataList.add(columnData);
-				
+
 				columnData = new ExcelColumnData();
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getProjectName());
 				columnDataList.add(columnData);
-				
-				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
-				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
-				columnData.setColumnValue(workList.getBatchId().toString());
-				columnDataList.add(columnData);
-				
+
 				columnData = new ExcelColumnData();
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
@@ -299,25 +321,37 @@ public class WorkListController extends ErrorHandlingController {
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getClientReqCheckDate());
 				columnDataList.add(columnData);
-				
-				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
-				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
-				columnData.setColumnValue(workList.getBatchArrivalDate());
-				columnDataList.add(columnData);
-				
+
 				columnData = new ExcelColumnData();
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getWorkStartDate());
 				columnDataList.add(columnData);
-				
+
 				columnData = new ExcelColumnData();
 				columnData.setDataType(ExcelColumnDataTypeEnum.INTEGER);
 				columnData.setStyleType(ExcelStyleTypeEnum.NUMBER);
 				columnData.setColumnValue(workList.getNumberOfTimecards().toString());
 				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getNotes());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getCheckPrintDate());
+				columnDataList.add(columnData);
 				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getClientName());
+				columnDataList.add(columnData);
+
 				columnData = new ExcelColumnData();
 				columnData.setDataType(ExcelColumnDataTypeEnum.DECIMAL);
 				columnData.setStyleType(ExcelStyleTypeEnum.DECIMAL);
@@ -413,19 +447,7 @@ public class WorkListController extends ErrorHandlingController {
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getApprovalStatus());
 				columnDataList.add(columnData);
-				
-				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
-				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
-				columnData.setColumnValue(workList.getCheckPrintDate());
-				columnDataList.add(columnData);
-				
-				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
-				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
-				columnData.setColumnValue(workList.getNotes());
-				columnDataList.add(columnData);
-								
+
 				row.setExcelColumnDataList(columnDataList);
 				rowList.add(row);
 			}
