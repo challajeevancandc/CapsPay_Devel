@@ -51,6 +51,7 @@ public class PaymentTypeDto implements Serializable {
 	private Integer isSickPay;
 	private Integer isNondiscretionary;
 	private Integer isMealPenalty;
+	private Integer isExcludeFromVacationAccruals;
 
 	public Integer getPaymentTypeId() {
 		return paymentTypeId;
@@ -394,5 +395,13 @@ public class PaymentTypeDto implements Serializable {
 
 	public void setIsMealPenalty(Integer isMealPenalty) {
 		this.isMealPenalty = isMealPenalty;
+	}
+
+	public Integer getIsExcludeFromVacationAccruals() {
+		return isExcludeFromVacationAccruals;
+	}
+
+	public void setIsExcludeFromVacationAccruals(Integer isExcludeFromVacationAccruals) {
+		this.isExcludeFromVacationAccruals = isExcludeFromVacationAccruals;
 	}
 }
