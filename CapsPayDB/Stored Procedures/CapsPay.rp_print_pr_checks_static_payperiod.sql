@@ -256,13 +256,22 @@ SET @P_Report_Id = CASE @P_Report_Id
     WHEN 13 THEN 1122
     ELSE @P_Report_Id -- fallback to original value if no match
 END;
+
+DROP TABLE IF EXISTS #pay_periods_from_helper;
+CREATE TABLE #pay_periods_from_helper
+    (
+        Pay_Sheet_Id     BIGINT,
+        pay_period_start DATE,
+        pay_period_end   DATE
+    );
+
 DROP TABLE IF EXISTS #PayPeriodInput;
 
 -- Prepare data for looping
 SELECT DISTINCT
-       ROW_NUMBER() OVER (ORDER BY tmp.Pay_Sheet_Id) AS RowNum,
-       tmp.Pay_Sheet_Id,
-       tmp.Invoice_Group_Id
+       ROW_NUMBER() OVER (ORDER BY tmp.idpay_sheet) AS RowNum,
+       tmp.idpay_sheet  ,
+       tmp.idinvoice_group 
 INTO #PayPeriodInput
 FROM #tworking_pp tmp
 
@@ -270,13 +279,12 @@ DECLARE @MaxRow INT = (SELECT MAX(RowNum) FROM #PayPeriodInput);
 DECLARE @i INT = 1;
 
 DECLARE @Pay_Sheet_Id BIGINT, @Invoice_Group_Id BIGINT, @Report_Id INT;
-
+SET @Report_Id=@P_Report_Id
 WHILE @i <= @MaxRow
 BEGIN
     SELECT
-        @Pay_Sheet_Id = Pay_Sheet_Id,
-        @Invoice_Group_Id = Invoice_Group_Id,
-        @Report_Id = Report_Id
+        @Pay_Sheet_Id = idpay_sheet,
+        @Invoice_Group_Id = idinvoice_group
     FROM #PayPeriodInput
     WHERE RowNum = @i;
 
@@ -300,7 +308,7 @@ FROM
         #tworking_pp             tmp
     JOIN
         #pay_periods_from_helper helper
-            ON tmp.paysheetid = helper.Pay_Sheet_Id;
+            ON tmp.idpay_sheet = helper.Pay_Sheet_Id;
 	SELECT *
 	FROM #tworking_pp
 	ORDER BY id;
