@@ -9,9 +9,7 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -22,14 +20,11 @@ import javax.servlet.http.HttpSession;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.security.UserDao;
-import com.capspay.model.security.User;
-import com.capspay.service.login.impl.LoginServiceImpl;
 import org.apache.commons.codec.binary.Hex;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
-import org.springframework.http.HttpStatus;
 //import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -348,7 +343,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	public ForgotPasswordDto getUserDetailsForUpdatePwd(String data, HttpServletRequest request,HttpSession httpSession) throws Exception {
 		logger.info("LoginController -> getUserDetailsForUpdatePwd : start");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		if("".equalsIgnoreCase(CommonUtil.nullCheck(data))) {
+		if("".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(data))) {
 			logger.info("LoginController -> getUserDetailsForUpdatePwd : empty data parameter");
 			throw new Exception("Link expired");
 		}
@@ -390,7 +385,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	String getPwnedPassword(@RequestParam("hvibenpwned") String hvibenpwned) throws Exception {
 			logger.info("LoginController -> getPwnedPassword : start");
 		
-		hvibenpwned=CommonUtil.nullCheck(hvibenpwned);
+		hvibenpwned=CommonUtil.emptyIfNullOrLiteralNull(hvibenpwned);
 		
 		String empty=ApplicationConstants.EMPTY_STRING;
 		String hex = empty;
@@ -408,7 +403,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			 			  
 	    try {
 	    		response = restTemplate.getForObject(url, String.class);
-	    		response = CommonUtil.nullCheck(response);
+	    		response = CommonUtil.emptyIfNullOrLiteralNull(response);
 	        
 	    if(!empty.equals(response))
 	    {

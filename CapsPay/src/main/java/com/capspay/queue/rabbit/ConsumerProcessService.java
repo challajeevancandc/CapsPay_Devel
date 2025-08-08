@@ -26,12 +26,10 @@ import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.batch.BatchEventDto;
-import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.common.ExternalRequestDto;
 import com.capspay.dto.eor.*;
 import com.capspay.dto.gtn.FileAttachmentDto;
 import com.capspay.dto.gtn.HomePlanContractPaidEmployeesDto;
-import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamSubmitReport;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.dto.timecard.HourTimecardDto;
@@ -43,13 +41,8 @@ import com.capspay.service.eor.EmployeeOnboardingService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.utils.*;
-import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
-import com.capspay.model.gtn.InvoiceGroup;
-import com.capspay.service.timecard.HourTimecardService;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.json.JSONObject;
@@ -71,10 +64,8 @@ import com.capspay.dao.security.UserDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
-import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.timecard.AutomationInput;
-import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.quartz.schedule.AutomateChecksPrintService;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.client.ClientService;
@@ -233,7 +224,7 @@ public class ConsumerProcessService {
 		Long payrollInputId = 0L;
 		String updatedUser =null;
 		Long timecardHeaderId = 0L;
-		Integer userId = CommonUtil.nullCheck(environment.getProperty("IPCP_USER")).equals("") ? 0 : Integer.parseInt(environment.getProperty("IPCP_USER"));
+		Integer userId = CommonUtil.emptyIfNullOrLiteralNull(environment.getProperty("IPCP_USER")).equals("") ? 0 : Integer.parseInt(environment.getProperty("IPCP_USER"));
 		if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
 			PreInvoiceBatchDataVO preInvoiceData = mapper.readValue(messageStr, PreInvoiceBatchDataVO.class);
 			invGroupId = preInvoiceData.getResult().getInvoiceGroupId();	
@@ -356,7 +347,7 @@ public class ConsumerProcessService {
 		Long payrollInputId = 0L;
 		Long timecardHeaderId = 0L;
 		String updatedUser =null;
-		Integer user = CommonUtil.nullCheck(environment.getProperty("IPCP_USER")).equals("") ? 0 : Integer.parseInt(environment.getProperty("IPCP_USER"));
+		Integer user = CommonUtil.emptyIfNullOrLiteralNull(environment.getProperty("IPCP_USER")).equals("") ? 0 : Integer.parseInt(environment.getProperty("IPCP_USER"));
 		if(type == null) {
 			throw new Exception("Queue Type is Empty/Null");
 		} 
@@ -526,7 +517,7 @@ public class ConsumerProcessService {
 					//System.out.prin for TC creation");
 					commonDao.saveAPILog(methodName, "TIMECARD", "Porcess start for TC creation", null);
 					Long payrolInputId = Long.parseLong(messageData.trim());
-					Integer userId = CommonUtil.nullCheck(environment.getProperty("IPCP_USER")).equals("") ? 0 : Integer.parseInt(environment.getProperty("IPCP_USER"));
+					Integer userId = CommonUtil.emptyIfNullOrLiteralNull(environment.getProperty("IPCP_USER")).equals("") ? 0 : Integer.parseInt(environment.getProperty("IPCP_USER"));
 					try {
 						if(payrolInputId!=null && payrolInputId>0) {
 							commonDao.saveAPILog(methodName, "TIMECARD", "Creating batch for Json on"+payrolInputId ,null);
@@ -1034,9 +1025,9 @@ public class ConsumerProcessService {
 							packageTrackingDetailsDto = onBoardingW9EmployeeDataDto.getPackageTrackingDetailsDto();
 							Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
 							String fileNameAndPageNo = packageTrackingDetailsDto.getFileName() + " | Page No : " + packageTrackingDetailsDto.getDocumentPageNumbers();
-							String ssnI9Length = CommonUtil.nullCheck(i9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(i9FormData.getSsn()) : i9FormData.getSsn().substring(5, 9);
-							if (CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9) {
-								if (ssnI9Length.equalsIgnoreCase(w9FormData.getSsn()) && CommonUtil.nullCheck(i9FormData.getFirstName()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getFirstName())) && CommonUtil.nullCheck(i9FormData.getLastName()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getLastName()))) {
+							String ssnI9Length = CommonUtil.emptyIfNullOrLiteralNull(i9FormData.getSsn()).length() < 9 ? CommonUtil.emptyIfNullOrLiteralNull(i9FormData.getSsn()) : i9FormData.getSsn().substring(5, 9);
+							if (CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()).length() < 9) {
+								if (ssnI9Length.equalsIgnoreCase(w9FormData.getSsn()) && CommonUtil.emptyIfNullOrLiteralNull(i9FormData.getFirstName()).equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getFirstName())) && CommonUtil.emptyIfNullOrLiteralNull(i9FormData.getLastName()).equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getLastName()))) {
 									w9FormData.setSsn(i9FormData.getSsn());
 								}
 							}
@@ -1045,17 +1036,17 @@ public class ConsumerProcessService {
 								w9SSNList.add(i9FormData.getSsn().substring(5, 9));
 								String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
 								if (w9SSNCheck.isEmpty()) {
-									if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
+									if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getComments()))) {
 										batchDao.saveFileReviewLog(fileInputId, "W9 Create Comments :" + w9FormData.getComments() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 									}
-									if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0 && !CommonUtil.nullCheck(w9FormData.getCorpTypeCombined()).equals(ApplicationConstants.EMPTY_STRING)) {
+									if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0 && !CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getCorpTypeCombined()).equals(ApplicationConstants.EMPTY_STRING)) {
 										employeeOnboardingService.createW9Employee(w9FormData, onBoardingEmployeeDataDto, fileInputId, batchId, w9CreatePayrollData, i9CreatePayrollData, packageTrackingDetailsDto.getPackageTrackingId(), fileNameAndPageNo);
 									} else {
 										// Update in TC Review Log
 										batchDao.saveFileReviewLog(fileInputId, "W9 Create Skipped:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 									}
 								} else {
-									String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
+									String ssnW9Length = CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()).length() < 9 ? CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
 									batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation : " + w9SSNCheck + " | " + "SSN : " + ssnW9Length + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 								}
 							}
@@ -1071,9 +1062,9 @@ public class ConsumerProcessService {
 					w9FormData = onBoardingEmployeeDataDto1.getW9FormDto();
 					packageTrackingDetailsDto = onBoardingEmployeeDataDto1.getPackageTrackingDetailsDto();
 					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
-					String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
+					String ssnW9Length = CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()).length() < 9 ? CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
 					if (!w9SSNList.contains(ssnW9Length)) {
-						if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
+						if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getComments()))) {
 							batchDao.saveFileReviewLog(fileInputId, "W9 Create Comments :" + w9FormData.getComments() + " | " + "SSN : " + ssnW9Length + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 						}
 						batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation : SSN is mismatch" + " | " + "SSN : " + ssnW9Length + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
@@ -1108,10 +1099,10 @@ public class ConsumerProcessService {
 							w9FormData = onBoardingEmployeeDataDto1.getW9FormDto();
 							packageTrackingDetailsDto = onBoardingEmployeeDataDto1.getPackageTrackingDetailsDto();
 							Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
-							String ssnI9Length = CommonUtil.nullCheck(i9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(i9FormData.getSsn()) : i9FormData.getSsn().substring(5, 9);
+							String ssnI9Length = CommonUtil.emptyIfNullOrLiteralNull(i9FormData.getSsn()).length() < 9 ? CommonUtil.emptyIfNullOrLiteralNull(i9FormData.getSsn()) : i9FormData.getSsn().substring(5, 9);
 							String fileNameAndPageNo = packageTrackingDetailsDto.getFileName() + " | Page No : " + packageTrackingDetailsDto.getDocumentPageNumbers();
-							if (CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9) {
-								if (ssnI9Length.equalsIgnoreCase(w9FormData.getSsn()) && CommonUtil.nullCheck(i9FormData.getFirstName()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getFirstName())) && CommonUtil.nullCheck(i9FormData.getLastName()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getLastName()))) {
+							if (CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()).length() < 9) {
+								if (ssnI9Length.equalsIgnoreCase(w9FormData.getSsn()) && CommonUtil.emptyIfNullOrLiteralNull(i9FormData.getFirstName()).equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getFirstName())) && CommonUtil.emptyIfNullOrLiteralNull(i9FormData.getLastName()).equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getLastName()))) {
 									w9FormData.setSsn(i9FormData.getSsn());
 								}
 							}
@@ -1119,17 +1110,17 @@ public class ConsumerProcessService {
 								w9CreateUpdateList.add(i9FormData.getSsn());
 								String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
 								if (w9SSNCheck.isEmpty()) {
-									if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
+									if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getComments()))) {
 										batchDao.saveFileReviewLog(fileInputId, "W9 Create Comments :" + w9FormData.getComments() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 									}
-									if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0 && !CommonUtil.nullCheck(w9FormData.getCorpTypeCombined()).equals(ApplicationConstants.EMPTY_STRING)) {
+									if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0 && !CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getCorpTypeCombined()).equals(ApplicationConstants.EMPTY_STRING)) {
 										employeeOnboardingService.createW9Employee(w9FormData, onBoardingEmployeeDataDto, fileInputId, batchId, w9CreatePayrollData, i9UpdatePayrollData, packageTrackingDetailsDto.getPackageTrackingId(), fileNameAndPageNo);
 									} else {
 										// Update in TC Review Log
 										batchDao.saveFileReviewLog(fileInputId, "W9 Create Skipped:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 									}
 								} else {
-									String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
+									String ssnW9Length = CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()).length() < 9 ? CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
 									batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation : " + w9SSNCheck + " | " + "SSN : " + ssnW9Length + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 								}
 							}
@@ -1156,8 +1147,8 @@ public class ConsumerProcessService {
 					w9FormData = onBoardingEmployeeDataDto.getW9FormDto();
 					packageTrackingDetailsDto = onBoardingEmployeeDataDto.getPackageTrackingDetailsDto();
 					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
-					String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
-					if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
+					String ssnW9Length = CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()).length() < 9 ? CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
+					if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getComments()))) {
 						batchDao.saveFileReviewLog(fileInputId, "W9 Create Comments :" + w9FormData.getComments() + " | " + "SSN : " + ssnW9Length + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 					} else {
 						batchDao.saveFileReviewLog(fileInputId, "W9 Create Comments : Corp creation is skipped due to no I9 information provided" + " | " + "SSN : " + ssnW9Length + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
@@ -1184,7 +1175,7 @@ public class ConsumerProcessService {
 							w9UpdateSSNList.add(w9FormData.getSsn());
 							String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
 							if (w9SSNCheck.isEmpty()) {
-								if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
+								if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getComments()))) {
 									batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:" + w9FormData.getComments() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 								}
 								if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0) {
@@ -1193,7 +1184,7 @@ public class ConsumerProcessService {
 									batchDao.saveFileReviewLog(fileInputId, "W9 Update Skipped:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 								}
 							} else {
-								String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
+								String ssnW9Length = CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()).length() < 9 ? CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
 								batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation : " + w9SSNCheck + " | " + "SSN : " + ssnW9Length + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 							}
 						}
@@ -1241,7 +1232,7 @@ public class ConsumerProcessService {
 					if (w9UpdateSSNList.isEmpty()) {
 						String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
 						if (w9SSNCheck.isEmpty()) {
-							if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
+							if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getComments()))) {
 								batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:" + w9FormData.getComments() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 							}
 							if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0) {
@@ -1250,14 +1241,14 @@ public class ConsumerProcessService {
 								batchDao.saveFileReviewLog(fileInputId, "W9 Update Skipped:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 							}
 						} else {
-							String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
+							String ssnW9Length = CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()).length() < 9 ? CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
 							batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation : " + w9SSNCheck + " | " + "SSN : " + ssnW9Length + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 						}
 					} else {
 						if (!w9UpdateSSNList.contains(w9FormData.getSsn())) {
 							String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
 							if (w9SSNCheck.isEmpty()) {
-								if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
+								if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getComments()))) {
 									batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:" + w9FormData.getComments() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 								}
 								if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0) {
@@ -1266,7 +1257,7 @@ public class ConsumerProcessService {
 									batchDao.saveFileReviewLog(fileInputId, "W9 Update Skipped:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 								}
 							} else {
-								String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
+								String ssnW9Length = CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()).length() < 9 ? CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
 								batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation : " + w9SSNCheck + " | " + "SSN : " + ssnW9Length + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 							}
 						}
@@ -1293,7 +1284,7 @@ public class ConsumerProcessService {
 							w9UpdateEmployeeList.add(w9UpdateFormData.getSsn());
 							String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9UpdateFormData.getSsn());
 							if (w9SSNCheck.isEmpty()) {
-								if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9UpdateFormData.getComments()))) {
+								if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(w9UpdateFormData.getComments()))) {
 									batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:" + w9UpdateFormData.getComments() + " | " + "SSN : " + w9UpdateFormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9UpdateFormData.getLastName() + " | " + "FirstName : " + w9UpdateFormData.getFirstName(), trackingId, sourceValue, w9UpdateFormData.getUpdateUser());
 								}
 								if (CommonUtil.nullCheck(w9UpdateFormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9UpdateFormData.getIsReviewRequired()) == 0) {
@@ -1302,7 +1293,7 @@ public class ConsumerProcessService {
 									batchDao.saveFileReviewLog(fileInputId, "W9 Update Skipped:" + " | " + "SSN : " + w9UpdateFormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9UpdateFormData.getLastName() + " | " + "FirstName : " + w9UpdateFormData.getFirstName(), trackingId, sourceValue, w9UpdateFormData.getUpdateUser());
 								}
 							} else {
-								String ssnW9Length = CommonUtil.nullCheck(w9UpdateFormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9UpdateFormData.getSsn()) : w9UpdateFormData.getSsn().substring(5, 9);
+								String ssnW9Length = CommonUtil.emptyIfNullOrLiteralNull(w9UpdateFormData.getSsn()).length() < 9 ? CommonUtil.emptyIfNullOrLiteralNull(w9UpdateFormData.getSsn()) : w9UpdateFormData.getSsn().substring(5, 9);
 								batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation : " + w9SSNCheck + " | " + "SSN : " + ssnW9Length + " | " + "LastName : " + w9UpdateFormData.getLastName() + " | " + "FirstName : " + w9UpdateFormData.getFirstName(), trackingId, sourceValue, w9UpdateFormData.getUpdateUser());
 							}
 						}
@@ -1328,7 +1319,7 @@ public class ConsumerProcessService {
 					if (w9UpdateEmployeeList.isEmpty()) {
 						String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
 						if (w9SSNCheck.isEmpty()) {
-							if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
+							if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getComments()))) {
 								batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:" + w9FormData.getComments() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 							}
 							if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0) {
@@ -1337,14 +1328,14 @@ public class ConsumerProcessService {
 								batchDao.saveFileReviewLog(fileInputId, "W9 Update Skipped:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 							}
 						} else {
-							String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
+							String ssnW9Length = CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()).length() < 9 ? CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
 							batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation : " + w9SSNCheck + " | " + "SSN : " + ssnW9Length + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 						}
 					} else {
 						if (!w9UpdateEmployeeList.contains(w9FormData.getSsn())) {
 							String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
 							if (w9SSNCheck.isEmpty()) {
-								if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
+								if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getComments()))) {
 									batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:" + w9FormData.getComments() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 								}
 								if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0) {
@@ -1353,7 +1344,7 @@ public class ConsumerProcessService {
 									batchDao.saveFileReviewLog(fileInputId, "W9 Update Skipped:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 								}
 							} else {
-								String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
+								String ssnW9Length = CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()).length() < 9 ? CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
 								batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation : " + w9SSNCheck + " | " + "SSN : " + ssnW9Length + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 							}
 						}
@@ -1372,7 +1363,7 @@ public class ConsumerProcessService {
 					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
 					String w9SSNCheck = CommonUtil.checkSSNIsValidOrNot(w9FormData.getSsn());
 					if (w9SSNCheck.isEmpty()) {
-						if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getComments()))) {
+						if (!ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getComments()))) {
 							batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:" + w9FormData.getComments() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 						}
 						if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0) {
@@ -1381,7 +1372,7 @@ public class ConsumerProcessService {
 							batchDao.saveFileReviewLog(fileInputId, "W9 Update Skipped:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 						}
 					} else {
-						String ssnW9Length = CommonUtil.nullCheck(w9FormData.getSsn()).length() < 9 ? CommonUtil.nullCheck(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
+						String ssnW9Length = CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()).length() < 9 ? CommonUtil.emptyIfNullOrLiteralNull(w9FormData.getSsn()) : w9FormData.getSsn().substring(5, 9);
 						batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation : " + w9SSNCheck + " | " + "SSN : " + ssnW9Length + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 					}
 				}
@@ -1398,7 +1389,7 @@ public class ConsumerProcessService {
 					createI9Data = onBoardingEmployeeDataDto.getI9FormDto();
 					packageTrackingDetailsDto = onBoardingEmployeeDataDto.getPackageTrackingDetailsDto();
 					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
-					String ssnI9Length = CommonUtil.nullCheck(createI9Data.getSsn()).length() < 9 ? CommonUtil.nullCheck(createI9Data.getSsn()) : createI9Data.getSsn().substring(5, 9);
+					String ssnI9Length = CommonUtil.emptyIfNullOrLiteralNull(createI9Data.getSsn()).length() < 9 ? CommonUtil.emptyIfNullOrLiteralNull(createI9Data.getSsn()) : createI9Data.getSsn().substring(5, 9);
 					if (CommonUtil.nullCheck(createI9Data.getIsSkipped()) == 1) {
 						batchDao.saveFileReviewLog(fileInputId, "Create I9 Employee : isSkipped" + " | " + "SSN : " + ssnI9Length + " | " + "LastName : " + createI9Data.getLastName() + " | " + "FirstName : " + createI9Data.getFirstName(), trackingId, sourceValue, createI9Data.getUpdateUser());
 					} else {
@@ -1499,7 +1490,7 @@ public class ConsumerProcessService {
 					Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(packageTrackingDetailsDto.getFileKeys(), TIMECARD_REVIEW);
 					Integer corpSSN = 0, eorId = 0;
 					List<String> checkSsn = new ArrayList<String>();
-					if(CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()).isEmpty() && onBoardingDDDataDto3.getFedId() != null && CommonUtil.nullCheck(onBoardingDDDataDto3.getFedId()).length() > 0){
+					if(CommonUtil.emptyIfNullOrLiteralNull(onBoardingDDDataDto3.getSsn()).isEmpty() && onBoardingDDDataDto3.getFedId() != null && CommonUtil.emptyIfNullOrLiteralNull(onBoardingDDDataDto3.getFedId()).length() > 0){
 						eorId = clientService.getEorIdByClientId(packageTrackingDetailsDto.getClientId());
 						checkSsn = eorEmployeeService.getEmployeeSSNByDetails(null, onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getEmployeeTypeId(), eorId, onBoardingDDDataDto3.getFedId());
 						if (checkSsn == null || checkSsn.size() == 0) {
@@ -1509,7 +1500,7 @@ public class ConsumerProcessService {
 							onBoardingDDDataDto3.setSsn(checkSsn.get(0));
 							onBoardingDDDataDto3.setIsDDSkipped(0);
 						}
-					} else if (!CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()).isEmpty() && CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()).length() >= 4 && CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()).length() < 9) {
+					} else if (!CommonUtil.emptyIfNullOrLiteralNull(onBoardingDDDataDto3.getSsn()).isEmpty() && CommonUtil.emptyIfNullOrLiteralNull(onBoardingDDDataDto3.getSsn()).length() >= 4 && CommonUtil.emptyIfNullOrLiteralNull(onBoardingDDDataDto3.getSsn()).length() < 9) {
 						eorId = clientService.getEorIdByClientId(packageTrackingDetailsDto.getClientId());
 						String ddSSN = onBoardingDDDataDto3.getSsn().length() == 4 ? onBoardingDDDataDto3.getSsn() : onBoardingDDDataDto3.getSsn().substring(onBoardingDDDataDto3.getSsn().length()-4);
 						checkSsn = eorEmployeeService.getEmployeeSSNByDetails(ddSSN, onBoardingDDDataDto3.getFirstName(), onBoardingDDDataDto3.getLastName(), onBoardingDDDataDto3.getEmployeeTypeId(), eorId, null);
@@ -1547,7 +1538,7 @@ public class ConsumerProcessService {
 							}
 						}
 					} else if (corpSSN == 0){
-						String chkLengthSSN = CommonUtil.nullCheck(onBoardingDDDataDto3.getSsn()).length() < 9 ? onBoardingDDDataDto3.getSsn() : onBoardingDDDataDto3.getSsn().substring(5, 9);
+						String chkLengthSSN = CommonUtil.emptyIfNullOrLiteralNull(onBoardingDDDataDto3.getSsn()).length() < 9 ? onBoardingDDDataDto3.getSsn() : onBoardingDDDataDto3.getSsn().substring(5, 9);
 						batchDao.saveFileReviewLog(fileInputId, "DD Validation : " + ssnErrorMsg + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + onBoardingDDDataDto3.getLastName() + " | " + "FirstName : " + onBoardingDDDataDto3.getFirstName(), trackingId, sourceValue, onBoardingDDDataDto3.getUpdateUser());
 						for (OnboardingDirectDepositDetailsDto ddDetailsList : onBoardingDDDataDto3.getDirectDeposits()) {
 							if (!ddDetailsList.getComments().isEmpty()) {

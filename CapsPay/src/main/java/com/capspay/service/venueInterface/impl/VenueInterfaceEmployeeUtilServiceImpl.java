@@ -139,8 +139,8 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 					eorEmployee.setMiddleInitial(interfaceEmployee.getMiddleInitial());
 					eorEmployee.setBirthDate(interfaceEmployee.getBirthDate()==null?null:interfaceEmployee.getBirthDate().toString());
 					eorEmployee.setHireDate(interfaceEmployee.getHireDate()==null?null:interfaceEmployee.getHireDate().toString());
-					eorEmployee.setEthnicity(CommonUtil.nullCheck(interfaceEmployee.getEthnicity()).toUpperCase());
-					eorEmployee.setGender(CommonUtil.nullCheck(interfaceEmployee.getGender()).toUpperCase());
+					eorEmployee.setEthnicity(CommonUtil.emptyIfNullOrLiteralNull(interfaceEmployee.getEthnicity()).toUpperCase());
+					eorEmployee.setGender(CommonUtil.emptyIfNullOrLiteralNull(interfaceEmployee.getGender()).toUpperCase());
 					eorEmployee.setStatus("A");// default for a new employee is Active
 					
 					if (interfaceEmployee.getCorpName() == null || interfaceEmployee.getCorpName().isEmpty() || interfaceEmployee.getFedId() == null || interfaceEmployee.getFedId().isEmpty()) {

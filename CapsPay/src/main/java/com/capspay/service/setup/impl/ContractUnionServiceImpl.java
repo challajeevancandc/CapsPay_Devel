@@ -154,7 +154,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			contractUnionId  = i.getContractUnionId();
 			errorList = contractUnionDao.checkContractUnionInUse(contractUnionId);
 			if(errorList != null) {
-				String errorMessage=" Contract Name : " +CommonUtil.nullCheck(errorList.get("contractName"))+" UnionId : "+CommonUtil.nullCheck(errorList.get("unionId"));
+				String errorMessage=" Contract Name : " +CommonUtil.emptyIfNullOrLiteralNull(errorList.get("contractName"))+" UnionId : "+CommonUtil.emptyIfNullOrLiteralNull(errorList.get("unionId"));
 				errorMessageList= errorMessageList + ("".equals(errorMessageList) ? errorMessage : "\n"+errorMessage+"\n");
 			}     	
 		}

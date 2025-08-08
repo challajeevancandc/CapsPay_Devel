@@ -95,8 +95,8 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 			}
 			else
 			{
-				sourceSql=CommonUtil.nullCheck(sql.get(0).getSourceSql());
-				defaultSql=CommonUtil.nullCheck(sql.get(0).getDefaultSql());
+				sourceSql=CommonUtil.emptyIfNullOrLiteralNull(sql.get(0).getSourceSql());
+				defaultSql=CommonUtil.emptyIfNullOrLiteralNull(sql.get(0).getDefaultSql());
 			}
 			
 			if (StringUtils.isBlank(sourceSql)) {
@@ -218,8 +218,8 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 			}
 			else
 			{
-				sourceSql=CommonUtil.nullCheck(sql.get(0).getSourceSql());
-				defaultSql=CommonUtil.nullCheck(sql.get(0).getDefaultSql());
+				sourceSql=CommonUtil.emptyIfNullOrLiteralNull(sql.get(0).getSourceSql());
+				defaultSql=CommonUtil.emptyIfNullOrLiteralNull(sql.get(0).getDefaultSql());
 			}
 			if (StringUtils.isBlank(sourceSql)) {
 				if (searchValue.matches("[0-9',]*")) {

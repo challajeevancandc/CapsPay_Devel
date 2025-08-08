@@ -364,8 +364,8 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", projectId);
 		params.put("eorEmployeeId", eorEmployeeId);
-		params.put("zip", "".equals(CommonUtil.nullCheck(zip)) ? null : zip);
-		params.put("locationCode", "".equals(CommonUtil.nullCheck(LocationCode)) ? null : LocationCode);
+		params.put("zip", "".equals(CommonUtil.emptyIfNullOrLiteralNull(zip)) ? null : zip);
+		params.put("locationCode", "".equals(CommonUtil.emptyIfNullOrLiteralNull(LocationCode)) ? null : LocationCode);
 		return this.sessionTemplate.selectOne("hourTimecardSqlMap.getHomeStateLocationIdforBD", params);
 	}
 

@@ -49,7 +49,7 @@ public class MountDrivesMonitor {
         if (!"PROD".equals(serverEnvironment)) {
             environmentName = serverEnvironment;
         }
-        emailService.sendEmail(environment.getProperty("CAPSPAY_DEV_EMAIL"), null, CommonUtil.nullCheck(environmentName).isEmpty()? subject:subject + " - "+environmentName, msg);
+        emailService.sendEmail(environment.getProperty("CAPSPAY_DEV_EMAIL"), null, CommonUtil.emptyIfNullOrLiteralNull(environmentName).isEmpty()? subject:subject + " - "+environmentName, msg);
 
     }
 

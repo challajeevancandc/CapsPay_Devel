@@ -61,14 +61,13 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
+
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -317,7 +316,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (clientEmployee.getEorEmployeeId() == null || clientEmployee.getEorEmployeeId() == 0) {
 						clientEmployee.setEorEmployeeId(null);
 					}
-					clientEmployee.setSource(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
+					clientEmployee.setSource(EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
 					clientEmployee = hourTimecardDao.saveOrUpdateClientEmployee(clientEmployee);
 					hourTimecardDto.setClientEmployeeId(clientEmployee.getClientEmployeeId());
 				}else{
@@ -360,7 +359,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							projectEmployee.setContractUnionScheduleId(null);
 						}
 						projectEmployee.setNotes(null);
-						clientEmployee.setSource(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
+						clientEmployee.setSource(EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
 						projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 						hourTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 
@@ -505,7 +504,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if (hourTimecardDto.getIsPaidGrossFlow() == null) {
 					hourTimecardDto.setIsPaidGrossFlow(0);
 				}
-				if (!EMPTY_STRING.equals(CommonUtil.nullCheck(timecardHeaderDto.getStartOfWeek()))) {
+				if (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(timecardHeaderDto.getStartOfWeek()))) {
 					SimpleDateFormat sdf;
 					if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
 						sdf = new SimpleDateFormat("MM/dd/yyyy");
@@ -932,7 +931,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 										if (hourTimecardGross.getContractUnionScheduleId() == null || hourTimecardGross.getContractUnionScheduleId() == 0) {
 											detailPrjEmployee.setContractUnionScheduleId(null);
 										}
-										detailPrjEmployee.setSource(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
+										detailPrjEmployee.setSource(EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getSource())) ? ApplicationConstants.HRC : hourTimecardDto.getSource());
 										detailPrjEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(detailPrjEmployee);
 										if (detailPrjEmployee.getProjectEmployeeId() != null) {
 											saveProjectEmployeeMap.put(projectEmployeeKey, detailPrjEmployee.getProjectEmployeeId());
@@ -1167,9 +1166,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			Map<String,String> result = new HashMap<String,String>();
 			result = crewTimecardDao.getClientCOIErrorMessage(hourTimecardDto.getTimecardHeaderId(),hourTimecardDto.getBatchId());
 			if(result != null) {
-				String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
-				Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
-				String amCustomerNumb = CommonUtil.nullCheck(result.get("amCustomerNum").toString());
+				String coiWarningMsg = CommonUtil.emptyIfNullOrLiteralNull(result.get("coiWarningMsg").toString());
+				Integer coiEmailSentOn = Integer.valueOf(CommonUtil.emptyIfNullOrLiteralNull(String.valueOf(result.get("coiExpireEmailSent"))));
+				String amCustomerNumb = CommonUtil.emptyIfNullOrLiteralNull(result.get("amCustomerNum").toString());
 				if(!"".equalsIgnoreCase(coiWarningMsg)) {
 					commonDao.saveAPILog(methodName, "Computing HourTimecard", "Client COI expired for TCHeaderId : -" +hourTimecardDto.getTimecardHeaderId(),updatedUser);
 					hourTimecardDto.setCoiExpireWarningMsg(coiWarningMsg);
@@ -2136,8 +2135,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeDao.getEorEmployeeDataDetails(homeState.getEorId(), homeState.getEorEmployeeId(), null);
 					if (!eorEmployeeDataDtos.isEmpty() && isProjectLocationCreated == 0) {
 						EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
-						if (!CommonUtil.nullCheck(eorEmployeeData.getpCountry()).equalsIgnoreCase("US")) {
-							if (!CommonUtil.nullCheck(eorEmployeeData.getCurrentW4FederalSuiState()).isEmpty()) {
+						if (!CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeData.getpCountry()).equalsIgnoreCase("US")) {
+							if (!CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeData.getCurrentW4FederalSuiState()).isEmpty()) {
 								List<LocationDto> locationDto = hourTimecardDao.getLocationDetailsByState(eorEmployeeData.getCurrentW4FederalSuiState());
 								if (!locationDto.isEmpty() && locationDto.size() == 1) {
 									List<ProjectLocationDto> projectLocationDto = hourTimecardDao.getProjectLocationIdByZipCode(homeState.getProjectId(), locationDto.get(0).getZip());
@@ -2222,7 +2221,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 											projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 											projectLocationCreatedDto = projectLocationDto;
 											commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Project location created "+ projectLocationDto.getProjectLocationId(), homeState.getUpdateUser().toString());
-											if (!CommonUtil.nullCheck(projectLocationDto.getMessage()).isEmpty()) {
+											if (!CommonUtil.emptyIfNullOrLiteralNull(projectLocationDto.getMessage()).isEmpty()) {
 												homeState.setIsError(1);
 												homeState.setErrorMessage(projectLocationDto.getMessage());
 											} else {

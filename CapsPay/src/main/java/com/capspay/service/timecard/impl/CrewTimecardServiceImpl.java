@@ -15,7 +15,6 @@ import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.combo.LookupComboDto;
-import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
@@ -52,7 +51,6 @@ import com.capspay.service.htg.HtgService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.redis.RedisService;
 import com.capspay.service.security.UserService;
-import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
@@ -79,10 +77,8 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -558,7 +554,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							Integer.parseInt(crewTimecardDto.getUserId()) : crewTimecardDto.getUpdateUser();
 
 			Integer isExternalUser = userService.isExternalUser(Integer.valueOf(updateUser), null, null) ;
-			if(!"".equals(crewTimecardDto) && !"".equals(CommonUtil.nullCheck(crewTimecardDto.getBatchStatus())) && !crewTimecardDto.getBatchStatus().equalsIgnoreCase(Open.getStatus())
+			if(!"".equals(crewTimecardDto) && !"".equals(CommonUtil.emptyIfNullOrLiteralNull(crewTimecardDto.getBatchStatus())) && !crewTimecardDto.getBatchStatus().equalsIgnoreCase(Open.getStatus())
 					&& (isExternalUser==0 && (!crewTimecardDto.getBatchStatus().equalsIgnoreCase(CompletedING.getStatus()) && !crewTimecardDto.getBatchStatus().equalsIgnoreCase(InReview.getStatus()) && !crewTimecardDto.getBatchStatus().equalsIgnoreCase(Submitted.getStatus())))) {
 				throw new Exception("The Batch is not in an 'Open' Status - No changes allowed.");
 			}
@@ -793,9 +789,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			Map<String,String> result = new HashMap<String,String>();
 			result = crewTimecardDao.getClientCOIErrorMessage(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getBatchId());
 			if(result != null) {
-				String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
-				Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
-				String amCustomerNumb = CommonUtil.nullCheck(result.get("amCustomerNum").toString());
+				String coiWarningMsg = CommonUtil.emptyIfNullOrLiteralNull(result.get("coiWarningMsg").toString());
+				Integer coiEmailSentOn = Integer.valueOf(CommonUtil.emptyIfNullOrLiteralNull(String.valueOf(result.get("coiExpireEmailSent"))));
+				String amCustomerNumb = CommonUtil.emptyIfNullOrLiteralNull(result.get("amCustomerNum").toString());
 				if(!"".equalsIgnoreCase(coiWarningMsg)) {
 					commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Client COI expired for TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 					if(CommonUtil.nullCheck(crewTimecardDto.getIsClientUser())!=1) {
@@ -3119,7 +3115,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		List<Long> distinctTimecardHeaderIds = new ArrayList<Long>();
 		TcPayrollInputDto tcPayrollInput = timecardCreationDto.getTcPayrollInput();
 
-		if ("".equals(CommonUtil.nullCheck(timecardCreationDto.getSource()))
+		if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(timecardCreationDto.getSource()))
 				|| CommonUtil.nullCheck(timecardCreationDto.getBatchId()) == 0
 				|| CommonUtil.nullCheck(timecardCreationDto.getUpdateUser()) == 0) {
 			response.put("isSuccess", 0);
@@ -3194,10 +3190,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardCreationDto.setSpExceptionErrors(ex.getMessage());
 			throw new Exception("Exception occured in validation");
 		}
-		if(spResponse != null && !spResponse.isEmpty() && spResponse.size()>0 && !("".equals(CommonUtil.nullCheck(spResponse.get(0).getSourceTable())))){
+		if(spResponse != null && !spResponse.isEmpty() && spResponse.size()>0 && !("".equals(CommonUtil.emptyIfNullOrLiteralNull(spResponse.get(0).getSourceTable())))){
 			Map<String, Object> response1 = new HashMap<String, Object>();
 			spResponse.stream().forEach(p -> {
-				if ("Timecard Day".equalsIgnoreCase(CommonUtil.nullCheck(p.getSourceTable()))) {
+				if ("Timecard Day".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(p.getSourceTable()))) {
 					Map<String, Object> res = new HashMap<String, Object>();
 					if (CommonUtil.nullCheck(p.getIsValidationFailed()) == 1) {
 						res.put("lineItemId", p.getTrackingId());
@@ -3205,7 +3201,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						res.put("message", p.getDefaultMsgs());
 					}
 					timecardDayResponses.add(res);
-				} else if ("Timecard Expenses".equalsIgnoreCase(CommonUtil.nullCheck(p.getSourceTable()))) {
+				} else if ("Timecard Expenses".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(p.getSourceTable()))) {
 					Map<String, Object> res1 = new HashMap<String, Object>();
 					if (CommonUtil.nullCheck(p.getIsValidationFailed()) == 1) {
 						res1.put("expenseItemId", p.getTrackingId());
@@ -3353,7 +3349,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			tempDate = new Date(newDate.getTime());
 			String endOfWeek = sdf.format(tempDate);
 
-			if("".equals(CommonUtil.nullCheck(tch.getUnionId()))){
+			if("".equals(CommonUtil.emptyIfNullOrLiteralNull(tch.getUnionId()))){
 				String unionId = unionDao.getUnionIdByUnionLocalId(tch.getUnionLocalId());
 				tch.setUnionId(unionId);
 			}

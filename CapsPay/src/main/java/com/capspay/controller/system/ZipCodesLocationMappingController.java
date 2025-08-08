@@ -26,7 +26,7 @@ public class ZipCodesLocationMappingController extends ErrorHandlingController {
     public @ResponseBody
     ZipCodesLocationMappingDto saveOrUpdateZipCodesLocation(@RequestBody ZipCodesLocationMappingDto zipCodesLocationMappingDto) throws Exception {
         zipCodesLocationMappingDto = encodeClass(ZipCodesLocationMappingDto.class, zipCodesLocationMappingDto);
-        if (!CommonUtil.nullCheck(zipCodesLocationMappingDto.getCountry()).isEmpty() && zipCodesLocationMappingDto.getCountry().equalsIgnoreCase("US") && !zipCodesLocationMappingDto.getZipCode().matches("^\\d{1,5}$")) {
+        if (!CommonUtil.emptyIfNullOrLiteralNull(zipCodesLocationMappingDto.getCountry()).isEmpty() && zipCodesLocationMappingDto.getCountry().equalsIgnoreCase("US") && !zipCodesLocationMappingDto.getZipCode().matches("^\\d{1,5}$")) {
             throw new Exception("US Zip code should only be digits and not more than 5 digits.");
         }
         zipCodesLocationMappingDto = this.zipCodesLocationMappingService.saveOrUpdateZipCodesLocation(zipCodesLocationMappingDto);

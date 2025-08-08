@@ -24,13 +24,10 @@ import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.dto.combo.W2CodeTypeDto;
 import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardDeductionTrackingKeysDto;
-import com.capspay.dto.timecard.TimecardExpenseTrackingKeysDto;
-import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.batch.TimecardDeduction;
 import com.capspay.model.eor.BillingDeduction;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.DeductionService;
-import com.google.gson.Gson;
 
 @Service(value = "deductionService")
 @Transactional
@@ -107,7 +104,7 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 			}
 		}
 		//Notes validation check
-		String notes=CommonUtil.nullCheck(timecardDeductionDto.getNote());
+		String notes=CommonUtil.emptyIfNullOrLiteralNull(timecardDeductionDto.getNote());
 		if(notes.length()>255){
 			throw new Exception("Notes length should not exceed 255 characters");
 		}

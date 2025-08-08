@@ -20,19 +20,13 @@ import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.projects.BatchDao;
-import com.capspay.dto.eor.InvoiceGroupDataDto;
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.dto.eor.SubmitReportDataDto;
-import com.capspay.dto.gtn.PrintJobDto;
-import com.capspay.dto.reports.ReportParamSubmitReport;
-import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -167,7 +161,7 @@ public class InvoiceController extends ErrorHandlingController {
 
 		//Unconsolidating Pension Only Batches
 		for (UnfinalizeInvoiceDto invoice : unfinalizeInvoiceList) {
-			if(PENSION_BATCH.equalsIgnoreCase(CommonUtil.nullCheck(invoice.getBatchType()))){
+			if(PENSION_BATCH.equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(invoice.getBatchType()))){
 				try{
 					preInvoiceAuditDao.unConsolidateInvoiceGroup(invoice.getInvoiceGroupId(),invoice.getUserId(),0);
 				}catch (Exception ex){

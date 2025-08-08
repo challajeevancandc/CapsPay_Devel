@@ -3,7 +3,6 @@ package com.capspay.service.projects.impl;
 
 import java.math.BigDecimal;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -23,8 +22,6 @@ import com.capspay.model.setup.PaymentType;
 import com.capspay.model.system.TimeCardType;
 
 import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.HourTimecardGrossDto;
-import com.capspay.dto.timecard.TimecardHeaderDto;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,8 +49,6 @@ import com.capspay.service.projects.ProjectEmployeeService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
-import com.capspay.utils.Filter;
-import com.capspay.utils.JsonUtil;
 
 @Service(value = "projectEmployeeService")
 @Transactional
@@ -825,9 +820,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Override
 	public void validateProjectEmployeeDetails(ProjectEmployeeDto projectEmployeeDto) throws Exception {
-		if (CommonUtil.nullCheck(projectEmployeeDto.getLastName()).isEmpty()) {
+		if (CommonUtil.emptyIfNullOrLiteralNull(projectEmployeeDto.getLastName()).isEmpty()) {
 			throw new Exception("LastName is required");
-		} else if (CommonUtil.nullCheck(projectEmployeeDto.getFirstName()).isEmpty()) {
+		} else if (CommonUtil.emptyIfNullOrLiteralNull(projectEmployeeDto.getFirstName()).isEmpty()) {
 			throw new Exception("firstName is required");
 		} else if (CommonUtil.nullCheck(projectEmployeeDto.getClientId()) == 0) {
 			throw new Exception("ClientId is required");
@@ -841,7 +836,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			throw new Exception("ContractUnionId is required");
 		} else if (CommonUtil.nullCheck(projectEmployeeDto.getContractUnionScheduleId()) == 0) {
 			throw new Exception("ContractUnionScheduleId is required");
-		} else if (CommonUtil.nullCheck(projectEmployeeDto.getSource()).isEmpty()) {
+		} else if (CommonUtil.emptyIfNullOrLiteralNull(projectEmployeeDto.getSource()).isEmpty()) {
 			throw new Exception("Source is required");
 		} else if (CommonUtil.nullCheck(projectEmployeeDto.getUpdateUser()) == 0) {
 			throw new Exception("UpdateUser is required");
@@ -878,7 +873,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 		} else {
 			throw new Exception("No contract found for the given ClientId - " + projectEmployeeDto.getClientId() +" | and ProjectId - " + projectEmployeeDto.getProjectId());
 		}
-		if (!CommonUtil.nullCheck(project.getStartOfProducersWeek()).isEmpty() && CommonUtil.nullCheck(contractDetailData.getIsApplyProducersWeek()) == 1) {
+		if (!CommonUtil.emptyIfNullOrLiteralNull(project.getStartOfProducersWeek()).isEmpty() && CommonUtil.nullCheck(contractDetailData.getIsApplyProducersWeek()) == 1) {
 			projectEmployeeDto.setIsOnProducerWeek(1);
 		} else {
 			projectEmployeeDto.setIsOnProducerWeek(0);
@@ -899,7 +894,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 						throw new Exception("ContractUnionScheduleOccupationId is required");
 					} else if (payRate.compareTo(BigDecimal.ZERO) <= 0) {
 						throw new Exception("PayRate is required or should be greater than zero");
-					} else if (CommonUtil.nullCheck(occupationDetailCheck.getRateUnits()).isEmpty()) {
+					} else if (CommonUtil.emptyIfNullOrLiteralNull(occupationDetailCheck.getRateUnits()).isEmpty()) {
 						throw new Exception("Rate Unit is required");
 					} else if (!Pattern.matches("H|D|W", occupationDetailCheck.getRateUnits())) {
 						throw new Exception("Rate Unit should be either H, D or W");
@@ -950,7 +945,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 		if (isPayToAgent.equals(1)) {
 			if (agentId > 0) {
 				String agentNum = agentMaintenanceDao.getAgentNumberById(projectEmployeeDto.getAgentId());
-				projectEmployeeDto.setAgentNum(CommonUtil.nullCheck(agentNum));
+				projectEmployeeDto.setAgentNum(CommonUtil.emptyIfNullOrLiteralNull(agentNum));
 				projectEmployeeDto.setAgentId(projectEmployeeDto.getAgentNum().isEmpty() ? null : projectEmployeeDto.getAgentId());
 			} else {
 				projectEmployeeDto.setAgentId(null);

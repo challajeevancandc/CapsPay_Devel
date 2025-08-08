@@ -2,7 +2,6 @@ package com.capspay.service.timecard.impl;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -13,7 +12,6 @@ import java.util.List;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -28,13 +26,10 @@ import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardExpenseTrackingKeysDto;
-import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.timecard.Expense;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.ExpenseService;
 import com.capspay.service.timecard.HourTimecardService;
-import com.google.gson.Gson;
-import com.itextpdf.text.pdf.PdfStructTreeController.returnType;
 
 @Service(value = "expenseService")
 @Transactional
@@ -190,7 +185,7 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 						DateTimeFormatter.ofPattern("dd-MM-yyyy")
 				};
 				for (String dateStr : dates) {
-					if (!CommonUtil.nullCheck(dateStr).isEmpty()) {
+					if (!CommonUtil.emptyIfNullOrLiteralNull(dateStr).isEmpty()) {
 						for (DateTimeFormatter inputFormatter : inputFormats) {
 							try {
 								LocalDate date = LocalDate.parse(dateStr.trim(), inputFormatter);

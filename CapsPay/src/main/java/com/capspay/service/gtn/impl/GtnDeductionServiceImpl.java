@@ -10,7 +10,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -25,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.gtn.GtnDeductionDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.gtn.GtnDeductionDto;
-import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto;
 import com.capspay.dto.timecard.HtgDeductionDto;
@@ -177,7 +175,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
 						deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
 						//deductionDto.setCalculatedDeduction(gtnDeductionDto.getCalculateRate());
-						if("EOR".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getDeductionType())) && "F".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getCalcOn()))) {
+						if("EOR".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(gtnDeductionDto.getDeductionType())) && "F".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(gtnDeductionDto.getCalcOn()))) {
 							//get pay period and pay period date from the Employess's Deductions client.
 							Map<String, Object> payPeriodMap = gtnDeductionDao.getPayPeriodAndPayPeriodDate(gtnDeductionDto.getEorEmployeeDeductionId(), gtnDeductionDto.getEorEmployeeId());
 							if(!CommonUtil.isNullOrEmpty(payPeriodMap)){
@@ -187,9 +185,9 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 									Boolean isRestrict = Boolean.parseBoolean(payPeriodMap.get("isRestrictToClientParent").toString());
 									isRestrictToClientParent = isRestrict ? 1 : 0;
 								}
-								Integer clientId = "".equals(CommonUtil.nullCheck(payPeriodMap.get("clientId").toString()))? 0 : Integer.parseInt(payPeriodMap.get("clientId").toString());
-								String payPeriod = "".equals(CommonUtil.nullCheck(payPeriodMap.get("payPeriod").toString())) ? ApplicationConstants.EMPTY_STRING : payPeriodMap.get("payPeriod").toString();
-								String payPeriodDate = "".equals(CommonUtil.nullCheck(payPeriodMap.get("payPeriodDate").toString())) ? ApplicationConstants.EMPTY_STRING : payPeriodMap.get("payPeriodDate").toString();
+								Integer clientId = "".equals(CommonUtil.emptyIfNullOrLiteralNull(payPeriodMap.get("clientId").toString()))? 0 : Integer.parseInt(payPeriodMap.get("clientId").toString());
+								String payPeriod = "".equals(CommonUtil.emptyIfNullOrLiteralNull(payPeriodMap.get("payPeriod").toString())) ? ApplicationConstants.EMPTY_STRING : payPeriodMap.get("payPeriod").toString();
+								String payPeriodDate = "".equals(CommonUtil.emptyIfNullOrLiteralNull(payPeriodMap.get("payPeriodDate").toString())) ? ApplicationConstants.EMPTY_STRING : payPeriodMap.get("payPeriodDate").toString();
 
 								Map<String,String> dates  = this.calculateStartPayPeriodandEndPayPeriod(payPeriod, ("".equals(payPeriodDate) ||"1900-01-01".equals(payPeriodDate)) ? payDate : payPeriodDate);
 								if(!CommonUtil.isNullOrEmpty(dates)){
@@ -723,7 +721,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 	private Map<String, String> calculateStartPayPeriodandEndPayPeriod(String payPeriod, String payPeriodDate) {
 		DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 		Map<String, String> period = new HashMap<>();
-		if("1900-01-01".equals(CommonUtil.nullCheck(payPeriodDate)) || "".equals(CommonUtil.nullCheck(payPeriodDate))|| "".equals(CommonUtil.nullCheck(payPeriod))) {
+		if("1900-01-01".equals(CommonUtil.emptyIfNullOrLiteralNull(payPeriodDate)) || "".equals(CommonUtil.emptyIfNullOrLiteralNull(payPeriodDate))|| "".equals(CommonUtil.emptyIfNullOrLiteralNull(payPeriod))) {
 			return null;
 		}
 		LocalDate date = LocalDate.parse(payPeriodDate, FORMATTER);

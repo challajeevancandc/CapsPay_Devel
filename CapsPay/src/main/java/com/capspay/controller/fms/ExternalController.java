@@ -31,18 +31,7 @@ import com.capspay.dto.batch.*;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
-import com.capspay.dto.combo.ArrivalMethodDto;
-import com.capspay.dto.combo.ContractComboDto;
-import com.capspay.dto.combo.ContractTypeComboDto;
-import com.capspay.dto.combo.ContractUnionComboDto;
-import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
-import com.capspay.dto.combo.EorClientEmployeeDto;
-import com.capspay.dto.combo.LocationComboDto;
-import com.capspay.dto.combo.TCWorkStatusComboDto;
-import com.capspay.dto.combo.TkOneSearchDto;
-import com.capspay.dto.combo.TrackingKey;
-import com.capspay.dto.combo.TrackingkeysDto;
-import com.capspay.dto.combo.UnionComboDto;
+import com.capspay.dto.combo.*;
 import com.capspay.dto.common.*;
 import com.capspay.dto.eor.*;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
@@ -53,18 +42,11 @@ import com.capspay.dto.setup.ContractUnionScheduleDto;
 import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
 import com.capspay.dto.symmetry.TaxIDListRequestWrapper;
 import com.capspay.dto.system.WorkZoneDto;
-import com.capspay.dto.timecard.AutomationInput;
-import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
-import com.capspay.dto.timecard.CrewTimecardHeaderDto;
-import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.ImportTimecardDto;
-import com.capspay.dto.timecard.PayrollInputDto;
-import com.capspay.dto.timecard.TimecardOccupationComboDto;
+import com.capspay.dto.timecard.*;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.common.Country;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeCorporation;
-import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectLocation;
@@ -83,13 +65,11 @@ import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.FileNotesErrorsWarningsService;
 import com.capspay.service.common.NoteService;
-import com.capspay.service.eor.impl.EorEmployeeDataFacade;
-import com.capspay.utils.ParamsEnum;
-import com.capspay.utils.SourceContext;
 import com.capspay.service.eor.EmployeeOnboardingService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.eor.impl.EmployeeType;
+import com.capspay.service.eor.impl.EorEmployeeDataFacade;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
@@ -98,100 +78,23 @@ import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.redis.RedisService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
-import com.capspay.service.setup.ContractService;
-import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
-import com.capspay.service.setup.ContractUnionScheduleOccupationService;
-import com.capspay.service.setup.ContractUnionScheduleService;
-import com.capspay.service.setup.ContractUnionService;
-import com.capspay.service.setup.PaymentTypeService;
-import com.capspay.service.setup.UnionService;
+import com.capspay.service.setup.*;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.TaxIdListService;
 import com.capspay.service.system.LocationService;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
-import com.capspay.service.timecard.AutomationTimecardService;
-import com.capspay.service.timecard.CrewTimecardService;
-import com.capspay.service.timecard.DeductionService;
-import com.capspay.service.timecard.ExpenseService;
-import com.capspay.service.timecard.FringeService;
-import com.capspay.service.timecard.HourTimecardService;
-import com.capspay.service.timecard.HtgDeductionService;
-import com.capspay.service.timecard.TimecardIoService;
-import com.capspay.service.timecard.TimecardImportService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.BatchStatus;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.DateUtil;
-import com.capspay.utils.EmailService;
-import com.capspay.utils.FileStatusEnum;
-import com.capspay.utils.ParamsEnum;
-import com.capspay.utils.ParamsEnum.GetEmployeeDetailsById;
-import com.capspay.utils.ParamsEnum.UserParams;
-import com.capspay.utils.ParamsEnum.DeductionParams;
-import com.capspay.utils.ParamsEnum.ClientParams;
-import com.capspay.utils.ParamsEnum.ProjectParams;
-import com.capspay.utils.ParamsEnum.ClientCoordinatorOnBoardToStudioParams;
-import com.capspay.utils.ParamsEnum.AddAllLocationAsProjectLocation;
-import com.capspay.utils.ParamsEnum.CalculateTimecardParams;
-import com.capspay.utils.ParamsEnum.ContractTypeParams;
-import com.capspay.utils.ParamsEnum.DeleteBatchParams;
-import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
-import com.capspay.utils.ParamsEnum.GetAllLocationsByParams;
-import com.capspay.utils.ParamsEnum.GetAllUnionsByParams;
-import com.capspay.utils.ParamsEnum.GetBatchDetailsByBatchIdsParams;
-import com.capspay.utils.ParamsEnum.GetClientDetailsByClientIdParams;
-import com.capspay.utils.ParamsEnum.GetHireLocationsParams;
-import com.capspay.utils.ParamsEnum.GetProjectCoordinatorListParams;
-import com.capspay.utils.ParamsEnum.GetProjectDetailsByProjectIdParams;
-import com.capspay.utils.ParamsEnum.GetReimbursementParams;
-import com.capspay.utils.ParamsEnum.GetTimecardDetailsByBatchIdParams;
-import com.capspay.utils.ParamsEnum.GetTimecardDetailsParams;
-import com.capspay.utils.ParamsEnum.GetWorkZoneWorkStatusParams;
-import com.capspay.utils.ParamsEnum.MoveTimecardsParams;
-import com.capspay.utils.ParamsEnum.ReOpenBatchParams;
-import com.capspay.utils.ParamsEnum.UnconsolidateParams;
-import com.capspay.utils.ParamsEnum.getContractAndScheduleInformationParams;
-import com.capspay.utils.ParamsEnum.getContractExpenseScaleRate;
-import com.capspay.utils.ParamsEnum.getReportsParams;
-import com.capspay.utils.ParamsEnum.pointZerovalidParams;
-import com.capspay.utils.ParamsEnum.tcrFileValidParams;
-import com.capspay.utils.ParamsEnum.HotBudgetExportParams;
-import com.capspay.utils.ParamsEnum.GetContractUnionListByContractId;
-import com.capspay.utils.ParamsEnum.GetContractUnionScheduleListByContractUnion;
-import com.capspay.utils.ParamsEnum.GetContractUnionScheduleOccupationListByScheduleId;
-import com.capspay.utils.ParamsEnum.GetContractByProjectId;
-import com.capspay.utils.ParamsEnum.GetEorIdByClientId;
-import com.capspay.utils.ParamsEnum.PaymentTypeParams;
-import com.capspay.utils.ParamsEnum.GetProjectDetailsByParams;
-import com.capspay.utils.ParamsEnum.GetEmployeeDataByParams;
-import com.capspay.utils.ParamsEnum.GetlocationlistByParams;
-import com.capspay.utils.ParamsEnum.GetOccupationListByParams;
-import com.capspay.utils.ParamsEnum.CostCodeWithoutProjectParams;
-import com.capspay.utils.ParamsEnum.CostCodeParams;
-import com.capspay.utils.ParamsEnum.GetOccupationListByClientParentId;
-import com.capspay.utils.ParamsEnum.ParentClientParams;
-import com.capspay.utils.ParamsEnum.GetContractWorkLocationListByPrams;
-import com.capspay.utils.ParamsEnum.GetArrivalMethodDetails;
+import com.capspay.service.timecard.*;
+import com.capspay.utils.*;
+import com.capspay.utils.ParamsEnum.*;
 import com.capspay.utils.ResponseList;
-import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
-import java.io.File;
-import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executors;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
-import javax.servlet.http.HttpServletResponse;
-import org.apache.commons.collections4.CollectionUtils;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -203,27 +106,27 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.core.env.Environment;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.*;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.util.HtmlUtils;
 
+import javax.annotation.Nullable;
+import javax.servlet.http.HttpServletResponse;
+import java.io.File;
+import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
+import java.util.stream.Collectors;
+
 import static com.capspay.utils.ApplicationConstants.*;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
 
 @RestController
 @Api(tags = "External Integrations", description = "External API's for FPS , FMS and OTHER Integrations")
@@ -474,7 +377,7 @@ public class ExternalController extends ErrorHandlingController {
     public @ResponseBody
     EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
         logger.info("ExternalController -> saveEorEmployeeDraftData"+CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser()));
-        String source = CommonUtil.nullCheck(eorEmployeeDataDto.getSource());
+        String source = CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getSource());
         if (source.isEmpty()) {
             source = CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser())+"";
         }
@@ -488,7 +391,7 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setIsProcessed(0);
         try {
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
-            if (CommonUtil.nullCheck(eorEmployeeDataDto.getSource()).isEmpty()) {
+            if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getSource()).isEmpty()) {
                 throw new Exception(ApplicationConstants.EmptySource);
             }
 
@@ -503,7 +406,7 @@ public class ExternalController extends ErrorHandlingController {
         } catch (Exception e) {
             payrollInput.setIsErrored(1);
             payrollInput.setException(ExceptionUtils.getStackTrace(e));
-            payrollInput=payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser()));
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser()));
             throw e;
         }
     }
@@ -521,10 +424,10 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setPayrollInputSource(paperlessW2.getUserId()+"");
         payrollInput.setPayrollInputType("PaperlessW2OptIn");
       try {
-        if (!"".equals(CommonUtil.nullCheck(paperlessW2.getPID()))) {
+        if (!"".equals(CommonUtil.emptyIfNullOrLiteralNull(paperlessW2.getPID()))) {
             ssnCount = this.eorEmployeeDao.isSSNValid(paperlessW2.getPID());
         }
-        if ("".equals(CommonUtil.nullCheck(paperlessW2.getPID()))) {
+        if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(paperlessW2.getPID()))) {
             return ApplicationConstants.Empty_SSN;
         }
         if (ssnCount < 1) {
@@ -536,19 +439,17 @@ public class ExternalController extends ErrorHandlingController {
         if (paperlessW2.getUserId() == null) {
             return ApplicationConstants.Empty_UserId;
         }
-        if(status.isEmpty()){
-            this.eorEmployeeDao.updatePaperlessW2OptIn(paperlessW2);
-            status = ApplicationConstants.UPDATE_MSG;
-            payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(1);
-            payrollInput.setPayrollInputSent(status);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(paperlessW2.getUserId()));
-        }
+          this.eorEmployeeDao.updatePaperlessW2OptIn(paperlessW2);
+          status = ApplicationConstants.UPDATE_MSG;
+          payrollInput.setIsErrored(0);
+          payrollInput.setIsProcessed(1);
+          payrollInput.setPayrollInputSent(status);
+          payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(paperlessW2.getUserId()));
       }catch (Exception e) {
         payrollInput.setIsErrored(1);
         payrollInput.setIsProcessed(0);
         payrollInput.setException(ExceptionUtils.getStackTrace(e));
-        payrollInput=payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(paperlessW2.getUserId()));
+        payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(paperlessW2.getUserId()));
         throw e;
       }
       return status;
@@ -583,7 +484,7 @@ public class ExternalController extends ErrorHandlingController {
                 eorEmployeeDirectDepositDto.get(0).setIsDirectDeposit(0);
                 eorEmployeeDirectDepositDto.get(0).setUpdateUser(externalDirectDepositDto.getDirectDeposits().get(0).getUpdateUser());
                 eorEmployeeDao.updatingIsDirectDepositFlag(ssn, eorEmployeeDirectDepositDto.get(0).getEmployeeTypeId(), payrollInput.getPayrollInputId(), externalDirectDepositDto.getIsDirectDepositActive(), null, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
-                return message = ApplicationConstants.Inactivating_DD;
+                return ApplicationConstants.Inactivating_DD;
             }
 
             if (StringUtils.isEmpty(message)) {
@@ -627,7 +528,7 @@ public class ExternalController extends ErrorHandlingController {
                         while (itr.hasNext()) {
                             Map.Entry<Integer, List<Integer>> entry = itr.next();
                             List<Integer> eorEmployeePaymentIds = entry.getValue();
-                            Integer totalPercent = 0;
+                            int totalPercent = 0;
                             String splitBy = null;
                             for (int i = 0; i < sortEorEmployeeDirectDepositList.size(); i++) {
                                 EorEmployeeDirectDepositDto eorEmployeeDirectDeposit = new EorEmployeeDirectDepositDto();
@@ -659,7 +560,7 @@ public class ExternalController extends ErrorHandlingController {
                                 eorEmployeeDirectDeposit.setLastPayrollInputId(payrollInput.getPayrollInputId());
                                 fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
                             }
-                            if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {
+                            if (splitBy != null && totalPercent != 100) {
                                 throw new Exception("Fail, Check your percentages. Please make sure the percentage amounts add up to 100%");
                             }
                         }
@@ -703,7 +604,7 @@ public class ExternalController extends ErrorHandlingController {
         ObjectMapper mapper = new ObjectMapper();
         Long lastPayrollInputId = null;
         Boolean isDataMigration = eorEmployeeDataDto.getIsDataMigration();
-        Integer employeeTypeId = null;
+        Integer employeeTypeId;
 
         payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));
         payrollInput.setPayrollInputSource(eorEmployeeDataDto.getSource());
@@ -720,7 +621,7 @@ public class ExternalController extends ErrorHandlingController {
             eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
             eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
             eorEmployeeDataDto.setIsFMSRequest(1);
-            if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))) {
+            if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getSource()))) {
                 throw new Exception(ApplicationConstants.EmptySource);
             }
             if ("CORP".equalsIgnoreCase(eorEmployeeDataDto.getEmployeeType())) {
@@ -732,18 +633,13 @@ public class ExternalController extends ErrorHandlingController {
                 } else {
                     throw new Exception(ApplicationConstants.EmptyCorpDetails);
                 }
-            }            /*
-             * logger.info("Printing eorEmployeeDataDto obeject values"); ObjectMapper
-             * objectMapper = new ObjectMapper();
-             * objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-             * logger.info(objectMapper.writeValueAsString(eorEmployeeDataDto));
-             */
+            }
 
             if (StringUtils.isBlank(eorEmployeeDataDto.getSource())) {
                 throw new Exception("Source can not be null");
             }
 
-            if(!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeType()))){
+            if(!"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getEmployeeType()))){
                 employeeTypeId = EmployeeType.getEmployeeTypeId(eorEmployeeDataDto.getEmployeeType());
 
                 if (CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId()) != CommonUtil.nullCheck(employeeTypeId)) {
@@ -753,10 +649,10 @@ public class ExternalController extends ErrorHandlingController {
 
             if (eorEmployeeDataDto.getSource().equalsIgnoreCase("MYCNC")) {
                 eorEmployeeDataDto.setPermanentAddressIsLatest(1);
-                if(!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip()))
-                        || !"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingState()))
-                        || !"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCity()))
-                        || !"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1()))){
+                if(!"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getMailingZip()))
+                        || !"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getMailingState()))
+                        || !"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getMailingCity()))
+                        || !"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getMailingAddressLine1()))){
                     eorEmployeeDataDto.setMailingAddressIsLatest(1);
                 }else{
                     eorEmployeeDataDto.setMailingAddressIsLatest(0);
@@ -771,11 +667,11 @@ public class ExternalController extends ErrorHandlingController {
                 eorEmployeeDataDto.setDeleted(0);
                 eorEmployeeDataDto.setPayFrequency("W");
                 eorEmployeeDataDto.setCitizenStatus("C");
-                if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getIsLOIReceivedDate()))) {
+                if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getIsLOIReceivedDate()))) {
                     Calendar cal = Calendar.getInstance();
                     cal.setTime(DateUtil.parseDate(eorEmployeeDataDto.getIsLOIReceivedDate()));
                     cal.add(Calendar.YEAR, 1);
-                    if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getIsLOIExpiryDate()))) {
+                    if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getIsLOIExpiryDate()))) {
                         eorEmployeeDataDto.setIsLOIExpiryDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
                     }
                 }
@@ -819,7 +715,7 @@ public class ExternalController extends ErrorHandlingController {
                         eorEmployeeDataDto.setEorEmployeeId(null);
                         BeanUtils.copyProperties(prevEorEmployeeData, eorEmployeeDataDto);
                     }
-                    eorEmployeeDataDto.setEorId(list.intValue());
+                    eorEmployeeDataDto.setEorId(list);
                     if (eorEmployeeDataDto.getEorEmployeeCorporationDto() != null) {
                         eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorId(eorEmployeeDataDto.getEorId());
                     }
@@ -875,7 +771,7 @@ public class ExternalController extends ErrorHandlingController {
                                     eorEmployeeDataDto.setSource(eorEmployeeData.getSource());
                                     eorEmployeeData.setLastPayrollInputId(lastPayrollInputId);
                                     EorEmployeeDataDto inActiveEorEmployeeDataDto = new EorEmployeeDataDto();
-//									eorEmployeeDataDto.setIsDirectDeposit(eorEmployeeData.getIsDirectDeposit());
+
                                     BeanUtils.copyProperties(eorEmployeeData, inActiveEorEmployeeDataDto);
                                     inActiveEorEmployeeDataDto.setDeleted(0);
                                     inActiveEorEmployeeDataDto.setEmployeeStatus("I");
@@ -922,7 +818,7 @@ public class ExternalController extends ErrorHandlingController {
                         //
                         if ("C".equalsIgnoreCase(eorEmployeeDataDto.getCitizenStatus()) || "G".equalsIgnoreCase(eorEmployeeDataDto.getCitizenStatus())) {
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsW9Received(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsW9Received()) == 0 ? 1 : eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsW9Received());
-                            eorEmployeeDataDto.getEorEmployeeCorporationDto().setLastW9VerifiedDate(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getLastW9VerifiedDate())) ? format.format(new Date()) : eorEmployeeDataDto.getEorEmployeeCorporationDto().getLastW9VerifiedDate());
+                            eorEmployeeDataDto.getEorEmployeeCorporationDto().setLastW9VerifiedDate(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getEorEmployeeCorporationDto().getLastW9VerifiedDate())) ? format.format(new Date()) : eorEmployeeDataDto.getEorEmployeeCorporationDto().getLastW9VerifiedDate());
                         }
                         eorEmployeeDataDto.getEorEmployeeCorporationDto().setCorpType(eorEmployeeDataDto.getCorpType());
                         eorEmployeeService.verifyAndUpdateCorpStateDetails(eorEmployeeDataDto, 0);
@@ -1048,7 +944,7 @@ public class ExternalController extends ErrorHandlingController {
                     throw new Exception(ApplicationConstants.Empty_EmployeeTypeID);
                 }
                 SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-                Integer ssnCount = 0;
+                Integer ssnCount;
                 ssnCount = this.eorEmployeeDao.isSSNValid(eorEmployeeDataDto.getSsn());
                 //check whether new/existing EOR
                 if (CommonUtil.nullCheck(ssnCount) != 0) {
@@ -1065,7 +961,7 @@ public class ExternalController extends ErrorHandlingController {
                         }
                         if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeMasterId()) == 0
                                 //&&(CommonUtil.nullCheck(eorEmpMappingDto.getEorId()).equals( CommonUtil.nullCheck(eorEmployeeDataDto.getEorId())))
-                                && (CommonUtil.nullCheck(eorEmpMappingDto.getSsn()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSsn())))) {
+                                && (CommonUtil.emptyIfNullOrLiteralNull(eorEmpMappingDto.getSsn()).equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getSsn())))) {
                             eorEmployeeDataDto.setEorEmployeeMasterId(eorEmpMappingDto.getEorEmployeeMasterId());
                         }
 
@@ -1089,8 +985,8 @@ public class ExternalController extends ErrorHandlingController {
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setLoanOutSubmittedDate(corporationDtoList.get(0).getLoanOutSubmittedDate());
                             if ("C".equalsIgnoreCase(eorEmployeeDataDto.getCitizenStatus()) || "G".equalsIgnoreCase(eorEmployeeDataDto.getCitizenStatus())) {
                                 eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsW9Received(CommonUtil.nullCheck(corporationDtoList.get(0).getIsW9Received()) == 0 ? 1 : corporationDtoList.get(0).getIsW9Received());
-                                eorEmployeeDataDto.getEorEmployeeCorporationDto().setLastW9VerifiedDate(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(corporationDtoList.get(0).getLastW9VerifiedDate())) ? format.format(new Date()) : corporationDtoList.get(0).getLastW9VerifiedDate());
-                            } else if (CommonUtil.nullCheck(corporationDtoList.get(0).getIsW9Received()) == 1 && ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(corporationDtoList.get(0).getLastW9VerifiedDate()))) {
+                                eorEmployeeDataDto.getEorEmployeeCorporationDto().setLastW9VerifiedDate(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(corporationDtoList.get(0).getLastW9VerifiedDate())) ? format.format(new Date()) : corporationDtoList.get(0).getLastW9VerifiedDate());
+                            } else if (CommonUtil.nullCheck(corporationDtoList.get(0).getIsW9Received()) == 1 && ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(corporationDtoList.get(0).getLastW9VerifiedDate()))) {
                                 eorEmployeeDataDto.getEorEmployeeCorporationDto().setLastW9VerifiedDate(format.format(new Date()));
                             }
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setCorpType(eorEmployeeDataDto.getCorpType());
@@ -1193,10 +1089,9 @@ public class ExternalController extends ErrorHandlingController {
     public @ResponseBody
     List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
         logger.info("FMSController -> saveOrUpdateEorEmployeeW4State");
-        String methodName = new Throwable().getStackTrace()[0].getMethodName();
         PayrollInput payrollInput = new PayrollInput();
         ObjectMapper mapper = new ObjectMapper();
-        Boolean isDataMigration = false;
+        boolean isDataMigration = false;
 
         eorEmployeeW4StateList = encodeClassList(new TypeReference<List<EorEmployeeW4StateParamDto>>() {}, eorEmployeeW4StateList);
 
@@ -1206,7 +1101,7 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setIsErrored(0);
         payrollInput.setIsProcessed(0);
         try {
-            isDataMigration = eorEmployeeW4StateList.stream().anyMatch(e -> e.getIsDataMigration());
+            isDataMigration = eorEmployeeW4StateList.stream().anyMatch(EorEmployeeW4StateParamDto::getIsDataMigration);
             if(!isDataMigration){
                 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeW4StateList.get(0).getUpdateUser());
                 Long lastPayrollInputId = payrollInput.getPayrollInputId();
@@ -1299,8 +1194,8 @@ public class ExternalController extends ErrorHandlingController {
         PayrollInput payrollInput = new PayrollInput();
         ObjectMapper mapper = new ObjectMapper();
         Long lastPayrollInputId = null;
-        String errorMessage = "";
-        Boolean isDataMigration = false;
+        String errorMessage;
+        boolean isDataMigration = false;
 
         eorEmployeeDirectDepositDto = encodeClassList(new TypeReference<List<EorEmployeeDirectDepositDto>>() {}, eorEmployeeDirectDepositDto);
 
@@ -1310,7 +1205,7 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setIsErrored(0);
         payrollInput.setIsProcessed(0);
         try {
-            isDataMigration = eorEmployeeDirectDepositDto.stream().anyMatch(e -> e.getIsDataMigration());
+            isDataMigration = eorEmployeeDirectDepositDto.stream().anyMatch(EorEmployeeDirectDepositDto::getIsDataMigration);
             if(!isDataMigration){
                 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
                 lastPayrollInputId = payrollInput.getPayrollInputId();
@@ -1335,18 +1230,15 @@ public class ExternalController extends ErrorHandlingController {
                 errorMessage = "Direct Deposit information updated successfully";
             }
         } catch (Exception e) {
-            //payrollInput.setException(e.getLocalizedMessage());
-            errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage();
             payrollInput.setException(ExceptionUtils.getStackTrace(e));
             payrollInput.setIsErrored(1);
             if(!isDataMigration) {
-                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+                payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
             }
-            //	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeDirectDepositDto.get(0).getUpdateUser().toString());
             throw e;
         }
         if(!isDataMigration) {
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
         }
         return escapeHtml(errorMessage);
     }
@@ -1355,21 +1247,20 @@ public class ExternalController extends ErrorHandlingController {
     public @ResponseBody
     ResponseList<List<EorEmployeeSearchDto>> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection,Integer clientId) throws Exception {
         logger.info("FMS Controller -> getEorEmployeeSearchByParams");
-        Integer totalRecords = 0;
+        Integer totalRecords;
         try {
             searchType = escapeHtml(searchType);
             searchBy = escapeHtml(searchBy);
             searchBy = escapeSQL(searchBy);
             sortDirection = escapeHtml(sortDirection);
             sortColumn = escapeHtml(sortColumn);
-            List<EorEmployeeSearchDto> employeeSearchList = new ArrayList<EorEmployeeSearchDto>();
-            EorEmployeeSearchDto eorEmployeeSearchDto = new EorEmployeeSearchDto();
+            List<EorEmployeeSearchDto> employeeSearchList;
+            EorEmployeeSearchDto eorEmployeeSearchDto;
             employeeSearchList = eorEmployeeService.getEorEmployeeSearchByParams(eorId, searchType, searchBy, page, startIndex, pageSize, sortColumn, sortDirection,clientId);
             eorEmployeeSearchDto = employeeSearchList.get(employeeSearchList.size() - 1);
             employeeSearchList.remove(employeeSearchList.size() - 1);
             totalRecords = eorEmployeeSearchDto.getTotalCount();
-            ResponseList<List<EorEmployeeSearchDto>> responseEorEmployeeList = new ResponseList<List<EorEmployeeSearchDto>>(employeeSearchList, totalRecords, null);
-            return responseEorEmployeeList;
+            return new ResponseList<>(employeeSearchList, totalRecords, null);
         } catch (Exception e) {
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
             return new ResponseList<List<EorEmployeeSearchDto>>(null, 0, null);
@@ -1405,13 +1296,10 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeMinorTrustFundDto.getUpdateUser());
             return eorEmployeeMinorTrustFundDto;
         } catch (Exception e) {
-            //	payrollInput.setException(e.getLocalizedMessage());
-            String errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage();
             payrollInput.setException(ExceptionUtils.getStackTrace(e));
             payrollInput.setIsErrored(1);
             payrollInput.setIsProcessed(0);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeMinorTrustFundDto.getUpdateUser());
-            //	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeMinorTrustFundDto.getUpdateUser().toString());
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeMinorTrustFundDto.getUpdateUser());
             throw e;
         }
     }
@@ -1423,8 +1311,7 @@ public class ExternalController extends ErrorHandlingController {
         try {
             state = escapeHtml(state);
             effectiveDate = escapeHtml(effectiveDate);
-            List<FMSW4StateParamDto> stateW4ParamList = eorEmployeeService.getFmsW4StateParamsList(state, effectiveDate, eorEmployeeId, userId);
-            return stateW4ParamList;
+            return eorEmployeeService.getFmsW4StateParamsList(state, effectiveDate, eorEmployeeId, userId);
         } catch (Exception e) {
             throw e;
         }
@@ -1438,15 +1325,10 @@ public class ExternalController extends ErrorHandlingController {
         logger.debug("Porcess start for TC creation");
         logger.info("fmsController -> processIpcpPayload");
         AutomationInput input = null;
-        ObjectMapper mapper = new ObjectMapper();
         Long payrollInputId = 0L;
 
         try {
             input = encodeClass(AutomationInput.class, inputJson);
-            //System.out.println(inputJson.getPayrollInputStr());
-            //System.out.println(inputJson.getPayrollInputStr().length());
-            //mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-            PayrollInputDto payrollInput = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
             JSONObject jsonObj = new JSONObject(input.getPayrollInputStr());
             Long batchId=Long.parseLong(jsonObj.getString("capspayTrackingId"));
 
@@ -1485,7 +1367,6 @@ public class ExternalController extends ErrorHandlingController {
         logger.debug("fmsController -> updateAutomationTimecards");
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         AutomationInput input = null;
-        ObjectMapper mapper = new ObjectMapper();
         Long payrollInputId = 0L;
 
         try {
@@ -1518,12 +1399,12 @@ public class ExternalController extends ErrorHandlingController {
             uploadAPIService.updateUploadFileScanStaus(uploadFileDetailsDto);
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(1);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, uploadFileDetailsDto.getUpdatedBy());
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInput, uploadFileDetailsDto.getUpdatedBy());
         } catch (Exception e) {
             payrollInput.setException(ExceptionUtils.getStackTrace(e));
             payrollInput.setIsErrored(1);
             payrollInput.setIsProcessed(0);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, uploadFileDetailsDto.getUpdatedBy());
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInput, uploadFileDetailsDto.getUpdatedBy());
             throw e;
         }
         return "Success";
@@ -1536,10 +1417,10 @@ public class ExternalController extends ErrorHandlingController {
         if (updateBatchDto != null) {
             Long batchId = updateBatchDto.getBatchId();
             String batchStatus = updateBatchDto.getBatchStatus();
-            String userId = CommonUtil.nullCheck(updateBatchDto.getUserId());
+            String userId = CommonUtil.emptyIfNullOrLiteralNull(updateBatchDto.getUserId());
             String rtnStatus = ApplicationConstants.EMPTY_STRING;
             Integer clientId = 0;
-            String source = CommonUtil.nullCheck(updateBatchDto.getSource()).isEmpty() ? ApplicationConstants.EMPTY_STRING : updateBatchDto.getSource();
+            String source = CommonUtil.emptyIfNullOrLiteralNull(updateBatchDto.getSource()).isEmpty() ? ApplicationConstants.EMPTY_STRING : updateBatchDto.getSource();
             PayrollInput payrollInputData = new PayrollInput();
             String packageTrackingId = updateBatchDto.getPackageTrackingId();
             ObjectMapper mapper = new ObjectMapper();
@@ -1617,7 +1498,7 @@ public class ExternalController extends ErrorHandlingController {
                         // logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
                         throw e;
                     }
-                } else if (!CommonUtil.nullCheck(packageTrackingId).isEmpty()) {
+                } else if (!CommonUtil.emptyIfNullOrLiteralNull(packageTrackingId).isEmpty()) {
                     this.organizeDataForAutomationQueue(payrollInputData.getPayrollInputId(), packageTrackingId, batchId, userId);
                     rtnStatus = ApplicationConstants.BatchING_Success_Status;
                 } else {
@@ -1673,7 +1554,7 @@ public class ExternalController extends ErrorHandlingController {
                 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
             }
 
-            if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))
+            if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(source))
                     || CommonUtil.nullCheck(projectDto.getUpdateUser()) == 0
                     || (CommonUtil.nullCheck(projectDto.getProjectId()) == 0 && CommonUtil.nullCheck(projectDto.getDeleted()) == 1)) {
                 throw CommonUtil.invalidParams;
@@ -1783,7 +1664,7 @@ public class ExternalController extends ErrorHandlingController {
             if(!projectDto.getIsDataMigration()){
                 if (projectDto.getProjectCoordinatorList() != null && CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
                     if (!projectDto.getProjectCoordinatorList().isEmpty()) {
-                        if ("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(0).getEmail()))) {
+                        if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(projectCoordinatorList.get(0).getEmail()))) {
 
                             responseVo.setIsSuccess(0);
                             responseVo.setMessage(CommonUtil.invalidParams.getMessage());
@@ -1821,7 +1702,7 @@ public class ExternalController extends ErrorHandlingController {
                         // project Coordinator validation
                         for (SecurityUserDto user : projectUser) {
                             user.setDeleted(CommonUtil.nullCheck(user.getDeleted()));
-                            if ("".equals(CommonUtil.nullCheck(user.getIsActive() + ""))) {
+                            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(user.getIsActive() + ""))) {
                                 user.setIsActive(1);
                             }
                             user.setUpdateUser(projectDto.getUpdateUser());
@@ -2006,7 +1887,7 @@ public class ExternalController extends ErrorHandlingController {
         Gson gson = new Gson();
         String employeeFormDataList = gson.toJson(employeeFormDataDto);
         payrollInput.setPayrollInput(employeeFormDataList);
-        payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(packageTrackingId)) ? null : packageTrackingId);
+        payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(packageTrackingId)) ? null : packageTrackingId);
         payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(childPackageTrackingId) ? null : childPackageTrackingId);
         payrollInput.setPayrollInputSource(source);
         payrollInput.setPayrollInputType(payrollInputType);
@@ -2014,13 +1895,13 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setIsProcessed(0);
         payrollInput.setClientId(clientId);
         payrollInput.setProjectId(projectId);
-        payrollInput.setBatchId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchId)) ? null : Long.valueOf(batchId));
-        payrollInput.setSsn(CommonUtil.nullCheck(ssn).isEmpty() ? null : ssn.length() > 9 ? ssn.substring(0, 9) : ssn);
+        payrollInput.setBatchId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(batchId)) ? null : Long.valueOf(batchId));
+        payrollInput.setSsn(CommonUtil.emptyIfNullOrLiteralNull(ssn).isEmpty() ? null : ssn.length() > 9 ? ssn.substring(0, 9) : ssn);
 
         // Saving to Payroll_Input Table
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
         if ("IPCP".equalsIgnoreCase(source)) {
-            if (CommonUtil.nullCheck(batchId).isEmpty() && !CommonUtil.nullCheck(fileKeys).isEmpty()) {
+            if (CommonUtil.emptyIfNullOrLiteralNull(batchId).isEmpty() && !CommonUtil.emptyIfNullOrLiteralNull(fileKeys).isEmpty()) {
                 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys, TIMECARD_REVIEW);
                 FileInput fileInput = new FileInput();
                 if (CommonUtil.nullCheck(fileInputId) > 0) {
@@ -2131,7 +2012,7 @@ public class ExternalController extends ErrorHandlingController {
             eorEmployeeId = w9FormData.getEorEmployeeId();
             eorEmployeeMasterId = w9FormData.getEorEmployeeMasterId();
         } else if (ddFormDto != null) {
-            source = CommonUtil.nullCheck(ddFormDto.getSource()).isEmpty() ? CommonUtil.nullCheck(ddFormDto.getUserId()): CommonUtil.nullCheck(ddFormDto.getSource());
+            source = CommonUtil.emptyIfNullOrLiteralNull(ddFormDto.getSource()).isEmpty() ? CommonUtil.emptyIfNullOrLiteralNull(ddFormDto.getUserId()): CommonUtil.emptyIfNullOrLiteralNull(ddFormDto.getSource());
             user = ddFormDto.getUpdateUser();
             payrollInputType = "DD_BY_FORM";
             ssn = ddFormDto.getSsn();
@@ -2150,7 +2031,7 @@ public class ExternalController extends ErrorHandlingController {
         //String employeeFormDataList = gson.toJson(employeeFormDataDto);
         String employeeFormDataList = mapper.writeValueAsString(employeeFormDataDto);
         payrollInput.setPayrollInput(employeeFormDataList);
-        payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(packageTrackingId)) ? null : packageTrackingId);
+        payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(packageTrackingId)) ? null : packageTrackingId);
         payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(childPackageTrackingId) ? null : childPackageTrackingId);
         payrollInput.setPayrollInputSource(source);
         payrollInput.setPayrollInputType(payrollInputType);
@@ -2158,14 +2039,14 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setIsProcessed(0);
         payrollInput.setClientId(clientId);
         payrollInput.setProjectId(projectId);
-        payrollInput.setBatchId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchId)) ? null : Long.valueOf(batchId));
-        payrollInput.setSsn(CommonUtil.nullCheck(ssn).isEmpty() ? null : ssn.length() > 9 ? ssn.substring(0, 9) : ssn);
+        payrollInput.setBatchId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(batchId)) ? null : Long.valueOf(batchId));
+        payrollInput.setSsn(CommonUtil.emptyIfNullOrLiteralNull(ssn).isEmpty() ? null : ssn.length() > 9 ? ssn.substring(0, 9) : ssn);
         payrollInput.setEorEmployeeId(eorEmployeeId);
         payrollInput.setEorEmployeeMasterId(eorEmployeeMasterId);
         // Saving to Payroll_Input Table
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
         if ("IPCP".equalsIgnoreCase(source) || "DD_BY_FORM".equalsIgnoreCase(payrollInputType)) {
-            if (CommonUtil.nullCheck(batchId).isEmpty() && !CommonUtil.nullCheck(fileKeys).isEmpty()) {
+            if (CommonUtil.emptyIfNullOrLiteralNull(batchId).isEmpty() && !CommonUtil.emptyIfNullOrLiteralNull(fileKeys).isEmpty()) {
                 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys, TIMECARD_REVIEW);
                 FileInput fileInput = new FileInput();
                 if (CommonUtil.nullCheck(fileInputId) > 0) {
@@ -2245,7 +2126,7 @@ public class ExternalController extends ErrorHandlingController {
     public @ResponseBody List<Country> getCountryList(@RequestParam String country) {
         List<Country> countryList = new ArrayList<Country>();
         try {
-            countryList = commonDao.getCountryListByName(CommonUtil.nullCheck(country));
+            countryList = commonDao.getCountryListByName(CommonUtil.emptyIfNullOrLiteralNull(country));
         } catch (Exception e) {
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
             throw e;
@@ -2276,10 +2157,10 @@ public class ExternalController extends ErrorHandlingController {
 	        throw new Exception("'eorId' is a required field");
 	    }else if(CommonUtil.nullCheck(searchEmployeeDetailsDto.getEmployeeTypeId()) == 0) {
 	        throw new Exception("'employeeTypeId' is a required field");
-	    }else if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(searchEmployeeDetailsDto.getfEIN())) && searchEmployeeDetailsDto.getEmployeeTypeId() == 1) {
+	    }else if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(searchEmployeeDetailsDto.getfEIN())) && searchEmployeeDetailsDto.getEmployeeTypeId() == 1) {
 	        throw new Exception("'employeeTypeId' does not match for FEIN");
 	    }
-	    if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssn))) {
+	    if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(ssn))) {
 	        List<String> checkSsn = new ArrayList<String>();
 	        checkSsn = eorEmployeeService.getEmployeeSSNByDetails(last4SSN, firstName, lastName, searchEmployeeDetailsDto.getEmployeeTypeId(), searchEmployeeDetailsDto.getEorId(), searchEmployeeDetailsDto.getfEIN());
 	        if (checkSsn == null || checkSsn.size() == 0) {
@@ -2291,7 +2172,7 @@ public class ExternalController extends ErrorHandlingController {
 	            ssn = checkSsn.get(0);
 	        }
 	    }
-	    if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssn))) {
+	    if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(ssn))) {
 	        eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, searchEmployeeDetailsDto.getEorId(), searchEmployeeDetailsDto.getEmployeeTypeId());
 	        if (eorEmpMappingDto != null) {
 	            eorEmployeeId = eorEmpMappingDto.getEorEmployeeId();
@@ -2349,7 +2230,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setIsProcessed(1);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectUserList.getUpdateUser());
 
-            if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
+            if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(source))) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -2370,7 +2251,7 @@ public class ExternalController extends ErrorHandlingController {
                 user.setUpdateUser(projectUserList.getUpdateUser());
                 user.setProjectId(projectUserList.getProjectId());
                 user.setSource(projectUserList.getSource());
-                if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(list.getIsActive() + ""))) {
+                if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(list.getIsActive() + ""))) {
                     user.setIsActive(1);
                 }
                 BeanUtils.copyProperties(list, user);
@@ -2420,7 +2301,7 @@ public class ExternalController extends ErrorHandlingController {
 
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.getUpdateUser());
 
-        if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectLocationDtoList.getProjectId()) == 0) {
+        if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(projectLocationDtoList.getProjectId()) == 0) {
             ProjectLocationResponse responseVo = new ProjectLocationResponse();
             String msg = "";
             if (CommonUtil.nullCheck(projectLocationDtoList.getProjectId()) == 0) {
@@ -2437,7 +2318,7 @@ public class ExternalController extends ErrorHandlingController {
                     msg += msg.length() > 0 ? " | " : "" + "Invalid Project";
                 }
             }
-            if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
+            if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(source))) {
                 msg += msg.length() > 0 ? " | " : "" + CommonUtil.invalidParams.getMessage();
             }
             if (!SourceUtil.checkSource(source)) {
@@ -2454,7 +2335,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.getUpdateUser());
             return responseListVo;
         }
-        if ("CapsPayOne".equalsIgnoreCase(CommonUtil.nullCheck(source))) {
+        if ("CapsPayOne".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(source))) {
             projectLocationDtoList.setIsExternalUser(1);
         }
 
@@ -2546,9 +2427,9 @@ public class ExternalController extends ErrorHandlingController {
                         Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(), projectLocationDtoList.getIsExternalUser());
                         ProjectLocation existingProjectLocation = commonDao.getEntityById(ProjectLocation.class, pld.getProjectLocationId());
                         if (CommonUtil.nullCheck(isProjectLocationInUse) == 1 && ((!existingProjectLocation.getCountry().equalsIgnoreCase(pld.getCountry()))
-                                || (!CommonUtil.nullCheck(existingProjectLocation.getState()).equalsIgnoreCase(CommonUtil.nullCheck(pld.getState())))
-                                || (!CommonUtil.nullCheck(existingProjectLocation.getZip()).equalsIgnoreCase(CommonUtil.nullCheck(pld.getZip())))
-                                || (!CommonUtil.nullCheck((existingProjectLocation.getLocationId() + "")).equalsIgnoreCase(CommonUtil.nullCheck(pld.getLocationId() + ""))))) {
+                                || (!CommonUtil.emptyIfNullOrLiteralNull(existingProjectLocation.getState()).equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(pld.getState())))
+                                || (!CommonUtil.emptyIfNullOrLiteralNull(existingProjectLocation.getZip()).equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(pld.getZip())))
+                                || (!CommonUtil.emptyIfNullOrLiteralNull((existingProjectLocation.getLocationId() + "")).equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(pld.getLocationId() + ""))))) {
                             responseVo.setIsInUse(CommonUtil.nullCheck(isProjectLocationInUse));
                             throw new Exception("Location is used in batch");
                         }
@@ -2571,7 +2452,7 @@ public class ExternalController extends ErrorHandlingController {
                     payrollInput.setIsProcessed(1);
                     payrollInput.setIsErrored(0);
                     payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.getUpdateUser());
-                    if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(pld.getMessage()))) {
+                    if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(pld.getMessage()))) {
                         throw new Exception(pld.getMessage());
                     } else {
                         Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(), projectLocationDtoList.getIsExternalUser());
@@ -2695,12 +2576,12 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
             batchDto.setPayrollInputId(payrollInput.getPayrollInputId());
 
-            if (!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getErrorMessage()))) {
+            if (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(batchDto.getErrorMessage()))) {
                 importsErrors = batchDto.getErrorMessage();
                 batchDto.setErrorMessage(null);
             }
 
-            if (!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getWarnings()))) {
+            if (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(batchDto.getWarnings()))) {
                 importsWarnings = batchDto.getWarnings();
                 batchDto.setWarnings(null);
             }
@@ -2731,17 +2612,17 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception(batchDto.getMessage());
             } else {
                 String warnings = ApplicationConstants.EMPTY_STRING;
-                if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getWarnings()))) {
+                if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(batchDto.getWarnings()))) {
                     warnings = "with warning - " + batchDto.getWarnings();
                 }
                 String msg = CommonUtil.nullCheck(batchDto.getUpdateCount()) == 0 ? "Batch Created " : "Batch Updated ";
                 response.setIsSuccess(1);
                 response.setMessage(msg + (ApplicationConstants.EMPTY_STRING.equals(warnings) ? "Successfully" : warnings));
                 response.setBatchId(batchDto.getBatchId());
-                if (!EMPTY_STRING.equals(CommonUtil.nullCheck(importsErrors))) {
+                if (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(importsErrors))) {
                     batchDto.setErrorMessage(importsErrors);
                 }
-                if (!EMPTY_STRING.equals(CommonUtil.nullCheck(importsWarnings))) {
+                if (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(importsWarnings))) {
                     batchDto.setWarnings(importsWarnings);
                 }
                 //Saving File Input, Notes, Errors & Warnings.
@@ -2768,14 +2649,14 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setBatchId(response.getBatchId());
         } catch (Exception e) {
             response.setIsSuccess(0);
-            response.setMessage(e.getMessage() != null && !e.getMessage().toString().contains("exception") ? e.getMessage() : ApplicationConstants.INTERNAL_ERROR);
+            response.setMessage(e.getMessage() != null && !e.getMessage().contains("exception") ? e.getMessage() : ApplicationConstants.INTERNAL_ERROR);
             payrollInput.setIsErrored(1);
             payrollInput.setIsProcessed(0);
             payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
             payrollInput.setException(ExceptionUtils.getStackTrace(e));
             payrollInput.setBatchId(response.getBatchId());
         }
-        payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
+        payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
         if (!CapsPayOneSource.equalsIgnoreCase(source)) {
             if (response.getIsSuccess() == 1) {
                 String action = step.equals("CreateBatch") ? "Add" : "Update";
@@ -2791,7 +2672,7 @@ public class ExternalController extends ErrorHandlingController {
     Map<String, Object> getProjectLocationList(Integer projectId, Integer isExternalUser, String source, Integer projectLocationId) throws Exception {
         Map<String, Object> response = new LinkedHashMap<String, Object>();
         try {
-            if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0) {
+            if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(projectId) == 0) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -2825,7 +2706,7 @@ public class ExternalController extends ErrorHandlingController {
     Map<String, Object> getProjectList(@RequestParam Integer clientId, @RequestParam @Nullable Integer projectId, @RequestParam Integer isExternalUser, String source) throws Exception {
         Map<String, Object> response = new LinkedHashMap<String, Object>();
         try {
-            if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(clientId) == 0) {
+            if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(clientId) == 0) {
                 throw CommonUtil.invalidParams;
             }
             if ("CapsPayOne".equalsIgnoreCase(source)) {
@@ -2908,7 +2789,7 @@ public class ExternalController extends ErrorHandlingController {
         Map<String, Object> response = new LinkedHashMap<String, Object>();
         try {
             searchProjectEmployeeDto = encodeClass(SearchProjectEmployeeDto.class, searchProjectEmployeeDto);
-            if (CommonUtil.nullCheck(searchProjectEmployeeDto.getClientId()) == 0 || "".equals(CommonUtil.nullCheck(searchProjectEmployeeDto.getSsn()))) {
+            if (CommonUtil.nullCheck(searchProjectEmployeeDto.getClientId()) == 0 || "".equals(CommonUtil.emptyIfNullOrLiteralNull(searchProjectEmployeeDto.getSsn()))) {
                 throw CommonUtil.invalidParams;
             }
             if (searchProjectEmployeeDto.getSsn().length() != 4 && searchProjectEmployeeDto.getSsn().length() !=9) {
@@ -2953,8 +2834,8 @@ public class ExternalController extends ErrorHandlingController {
             List<Map<String, Object>> response = new ArrayList<Map<String, Object>>();
             List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
             unionComboDtoList = this.unionDao.getUnionLocalComboListByParams(clientId, projectId, locationId, contractType, 0);
-            if (unionComboDtoList != null && unionComboDtoList.size() > 0) {
-                unionComboDtoList.stream().forEach(
+            if (unionComboDtoList != null && !unionComboDtoList.isEmpty()) {
+                unionComboDtoList.forEach(
                         unionComboDto -> {
                             Map<String, Object> unionMap = new HashMap<String, Object>();
                             unionMap.put("unionId", unionComboDto.getUnionId());
@@ -2997,7 +2878,7 @@ public class ExternalController extends ErrorHandlingController {
             List<TimecardOccupationComboDto> timecardOccupationComboDto = new ArrayList<TimecardOccupationComboDto>();
             timecardOccupationComboDto = this.contractUnionScheduleOccupationDao.getJobTitlesByParams(clientId, projectId, unionId, locationId, contractType, 0);
             if (timecardOccupationComboDto != null && timecardOccupationComboDto.size() > 0) {
-                timecardOccupationComboDto.stream().forEach(
+                timecardOccupationComboDto.forEach(
                         timecardOccupationComboDto1 -> {
                             Map<String, Object> jobTitleMap = new HashMap<String, Object>();
                             jobTitleMap.put("occDesc", timecardOccupationComboDto1.getDescription());
@@ -3034,7 +2915,7 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setIsProcessed(0);
         try {
             String ssn = eorEmployeeDataDto.getSsn();
-            eorEmployeeDataDto.setSsn("".equals(CommonUtil.nullCheck(ssn)) ? null : ssn.length() < 9 ? ssn : eorEmployeeDataDto.getSsn().substring(5, 9));
+            eorEmployeeDataDto.setSsn("".equals(CommonUtil.emptyIfNullOrLiteralNull(ssn)) ? null : ssn.length() < 9 ? ssn : eorEmployeeDataDto.getSsn().substring(5, 9));
 
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
 
@@ -3043,7 +2924,7 @@ public class ExternalController extends ErrorHandlingController {
 
             eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeAsDraftData(eorEmployeeDataDto);
             draftEmployeeResponse.put("isSuccess", "1");
-            draftEmployeeResponse.put("message", "".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMessage())) ? "Draft Employee Created Successfully" : eorEmployeeDataDto.getMessage());
+            draftEmployeeResponse.put("message", "".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getMessage())) ? "Draft Employee Created Successfully" : eorEmployeeDataDto.getMessage());
             draftEmployeeResponse.put("eorId", eorEmployeeDataDto.getEorId() != null ? eorEmployeeDataDto.getEorId().toString() : null);
             draftEmployeeResponse.put("eorEmployeeId", eorEmployeeDataDto.getEorEmployeeId() != null ? eorEmployeeDataDto.getEorEmployeeId().toString() : null);
             draftEmployeeResponse.put("clientEmployeeId", eorEmployeeDataDto.getClientEmployeeId() != null ? eorEmployeeDataDto.getClientEmployeeId().toString() : null);
@@ -3074,7 +2955,7 @@ public class ExternalController extends ErrorHandlingController {
             if (CommonUtil.nullCheck(projectId) == 0) {
                 throw CommonUtil.invalidParams;
             }
-            List<TkOneSearchDto> tkOneSearchDto = projectDao.getCostCodeByParam(projectId, CommonUtil.nullCheck(tk1Value), CommonUtil.nullCheck(searchString));
+            List<TkOneSearchDto> tkOneSearchDto = projectDao.getCostCodeByParam(projectId, CommonUtil.emptyIfNullOrLiteralNull(tk1Value), CommonUtil.emptyIfNullOrLiteralNull(searchString));
             if (tkOneSearchDto.isEmpty()) {
                 throw new Exception("No Cost Code found.");
             }
@@ -3096,7 +2977,7 @@ public class ExternalController extends ErrorHandlingController {
         try {
             unionOccupationDetailsComboDto = encodeClass(UnionOccupationDetailsComboDto.class, unionOccupationDetailsComboDto);
             if (CommonUtil.nullCheck(unionOccupationDetailsComboDto.getProjectId()) == 0
-                    || "".equals(CommonUtil.nullCheck(unionOccupationDetailsComboDto.getOccupationCode()))
+                    || "".equals(CommonUtil.emptyIfNullOrLiteralNull(unionOccupationDetailsComboDto.getOccupationCode()))
                     || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getUnionLocalId()) == 0
                     || unionOccupationDetailsComboDto.getWorkDates() == null
                     || unionOccupationDetailsComboDto.getWorkDates().isEmpty()
@@ -3156,7 +3037,7 @@ public class ExternalController extends ErrorHandlingController {
     @ResponseBody
     public List<Map<String, Object>> saveTimecard(@RequestBody TimecardCreationDto timecardCreationDto) throws Exception {
         timecardCreationDto = encodeClass(TimecardCreationDto.class, timecardCreationDto);
-        String source = CommonUtil.nullCheck(timecardCreationDto.getSource()).isEmpty() ? ApplicationConstants.EMPTY_STRING : timecardCreationDto.getSource();
+        String source = CommonUtil.emptyIfNullOrLiteralNull(timecardCreationDto.getSource()).isEmpty() ? ApplicationConstants.EMPTY_STRING : timecardCreationDto.getSource();
         PayrollInput payrollInput = new PayrollInput();
         List<Map<String, Object>> responses = new ArrayList<Map<String, Object>>();
         ObjectMapper mapper = new ObjectMapper();
@@ -3217,7 +3098,7 @@ public class ExternalController extends ErrorHandlingController {
     public List<Map<String, Object>> updateTimecard(@RequestBody TimecardCreationDto timecardCreationDto)
             throws Exception {
         timecardCreationDto = encodeClass(TimecardCreationDto.class, timecardCreationDto);
-        String source = CommonUtil.nullCheck(timecardCreationDto.getSource()).isEmpty() ? ApplicationConstants.EMPTY_STRING : timecardCreationDto.getSource();
+        String source = CommonUtil.emptyIfNullOrLiteralNull(timecardCreationDto.getSource()).isEmpty() ? ApplicationConstants.EMPTY_STRING : timecardCreationDto.getSource();
         PayrollInput payrollInput = new PayrollInput();
         List<Map<String, Object>> responses = new ArrayList<Map<String, Object>>();
         ObjectMapper mapper = new ObjectMapper();
@@ -3277,7 +3158,7 @@ public class ExternalController extends ErrorHandlingController {
         MoveTimecardsParams[] valEnums = MoveTimecardsParams.values();
         Set<String> vals = moveTimecards.keySet();
         for (String val : vals) {
-            Boolean match = false;
+            boolean match = false;
             for (MoveTimecardsParams valEnum : valEnums) {
                 if (valEnum.toString().equals(val)) {
                     match = true;
@@ -3290,7 +3171,6 @@ public class ExternalController extends ErrorHandlingController {
             }
         }
         StringBuilder timecards = new StringBuilder();
-        StringBuilder msg = new StringBuilder();
         PayrollInput payrollInput = new PayrollInput();
         ObjectMapper mapper = new ObjectMapper();
         List<Long> timecardHeaderIds = new ArrayList<>();
@@ -3324,9 +3204,7 @@ public class ExternalController extends ErrorHandlingController {
             if (errorMessage != null) {
                 throw new Exception(errorMessage);
             }
-            if (timecardHeaderIds == null || timecardHeaderIds.size() <= 0
-                    || "".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(sourceBatchId) == 0
-                    || CommonUtil.nullCheck(targetBatchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+            if (timecardHeaderIds.size() <= 0 || "".equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(sourceBatchId) == 0 || CommonUtil.nullCheck(targetBatchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
 
                 throw new Exception("Invalid request parameters");
 
@@ -3343,7 +3221,7 @@ public class ExternalController extends ErrorHandlingController {
             }
 
             String validation = timecardService.validateMoveTimecards(targetBatchId, sourceBatchId, timecardHeaderIds);
-            if (!"".equals(CommonUtil.nullCheck(validation))) {
+            if (!"".equals(CommonUtil.emptyIfNullOrLiteralNull(validation))) {
                 throw new Exception(validation);
             }
             timecardDao.moveTimecardsToOtherBatch(timecards.toString(), targetBatchId, updateUser);
@@ -3361,9 +3239,9 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setIsErrored(1);
             payrollInput.setIsProcessed(0);
         }
-        payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+        payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
         if (!CapsPayOneSource.equalsIgnoreCase(source)) {
-            if (moveTimecardResponseDto != null && moveTimecardResponseDto.getIsSuccess() == 1) {
+            if (moveTimecardResponseDto.getIsSuccess() == 1) {
                 for (int i = 0; i < timecardHeaderIds.size(); i++) {
                     TimecardEventDto timecardEventDto = new TimecardEventDto(timecardHeaderIds.get(i));
                     timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
@@ -3406,7 +3284,7 @@ public class ExternalController extends ErrorHandlingController {
 
         List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
 
-        String errorMessage = new String();
+        String errorMessage;
 
         int errorCount = 0;
 
@@ -3416,8 +3294,8 @@ public class ExternalController extends ErrorHandlingController {
         Integer updateUser = gtnInputData.getUpdateUser();
         for (int i = 0; i < batchList.size(); i++) {
             String batchStatus = timecardService.getBatchStatus(batchList.get(i));
-            if (!CommonUtil.nullCheck(batchStatus).isEmpty()) {
-                if (!CommonUtil.nullCheck(batchStatus).isEmpty() || !batchStatus.equalsIgnoreCase("Approved")) {
+            if (!CommonUtil.emptyIfNullOrLiteralNull(batchStatus).isEmpty()) {
+                if (!CommonUtil.emptyIfNullOrLiteralNull(batchStatus).isEmpty() || !batchStatus.equalsIgnoreCase("Approved")) {
 
                     errorList = timecardService.approveBatch(batchList.get(i), updateUser);
                     for (int j = 0; j < errorList.size(); j++) {
@@ -3448,18 +3326,15 @@ public class ExternalController extends ErrorHandlingController {
                         }
                     }
                 } else if (!batchStatus.equalsIgnoreCase("Open")) {
-                    errorCount = errorCount + 1;
                     errorMessage = "Batch Status is neither Open nor Approved " + batchList.get(i);
                     results.put(batchList.get(i), "Error:" + errorMessage);
                     commonDao.saveAPILog(methodName, "batchStatus", batchList.get(i) + " - " + errorMessage, updateUser.toString());
                 }
             } else {
-                errorCount = errorCount + 1;
                 errorMessage = "Batch Status is empty or null for batch id " + batchList.get(i);
                 results.put(batchList.get(i), "Error:" + errorMessage);
                 commonDao.saveAPILog(methodName, "batchStatus", batchList.get(i) + " - " + errorMessage, updateUser.toString());
             }
-            errorMessage = "";
             errorCount = 0;
         }
         return results;
@@ -3472,7 +3347,7 @@ public class ExternalController extends ErrorHandlingController {
         DeleteTimecardsParams[] valEnums = DeleteTimecardsParams.values();
         Set<String> vals = deleteTimecards.keySet();
         for (String val : vals) {
-            Boolean match = false;
+            boolean match = false;
             for (DeleteTimecardsParams valEnum : valEnums) {
                 if (valEnum.toString().equals(val)) {
                     match = true;
@@ -3486,10 +3361,9 @@ public class ExternalController extends ErrorHandlingController {
         }
 
         StringBuilder timecards = new StringBuilder();
-        StringBuilder msg = new StringBuilder();
         PayrollInput payrollInput = new PayrollInput();
         ObjectMapper mapper = new ObjectMapper();
-        String batchStatus = null;
+        String batchStatus;
         List<Long> timecardHeaderIds = null;
         Long batchId = null;
         String source = null;
@@ -3517,7 +3391,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception(errorMessage);
             }
 
-            if (timecardHeaderIds == null || timecardHeaderIds.size() <= 0 || "".equals(CommonUtil.nullCheck(source))
+            if (timecardHeaderIds == null || timecardHeaderIds.size() <= 0 || "".equals(CommonUtil.emptyIfNullOrLiteralNull(source))
                     || CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
                 throw new Exception("Invalid request parameters");
             }
@@ -3542,7 +3416,7 @@ public class ExternalController extends ErrorHandlingController {
                 response = timecardService.deleteTimecards(updateUser, timecards.toString(), 0, source);
 
                 deleteTimecardResponse.setIsSuccess(
-                        "deleted".equalsIgnoreCase(CommonUtil.nullCheck(response.getErrorMessage())) ? 0 : 1);
+                        "deleted".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(response.getErrorMessage())) ? 0 : 1);
                 deleteTimecardResponse
                         .setMessage(deleteTimecardResponse.getIsSuccess() == 0 ? "Timecards cannot be deleted"
                                 : "Timecards deleted successfully");
@@ -3557,7 +3431,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setPayrollInputSent(mapper.writeValueAsString(deleteTimecardResponse));
 
         }
-        payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+        payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
         return deleteTimecardResponse;
     }
 
@@ -3578,7 +3452,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if ("".equals(CommonUtil.nullCheck(source))
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(source))
                     || CommonUtil.nullCheck(updateUser) == 0) {
                 throw CommonUtil.invalidParams;
             }
@@ -3640,8 +3514,7 @@ public class ExternalController extends ErrorHandlingController {
                 }
             }
 
-            List<Integer> igList = new ArrayList();
-            igList = (List<Integer>) reqParameters.get(UnconsolidateParams.invoiceGroupIds.toString());
+            List<Integer> igList = (List<Integer>) reqParameters.get(UnconsolidateParams.invoiceGroupIds.toString());
 
             Integer updateUser = (Integer) reqParameters.get("updateUser");
 
@@ -3686,13 +3559,11 @@ public class ExternalController extends ErrorHandlingController {
                     }
                 }
                 if (!match) {
-//					results.put("Error", "Invalid Parameters");
                     resultsMap.put("Error", "Invalid Parameters");
                     results.add(resultsMap);
                 }
             }
-            List<Integer> batchList = new ArrayList();
-            batchList = (List<Integer>) reqParameters.get(ReOpenBatchParams.batchIds.toString());
+            List<Integer> batchList = (List<Integer>) reqParameters.get(ReOpenBatchParams.batchIds.toString());
 
             Integer updateUser = (Integer) reqParameters.get("updateUser");
 
@@ -3724,7 +3595,7 @@ public class ExternalController extends ErrorHandlingController {
         GetHireLocationsParams[] valEnums = GetHireLocationsParams.values();
         Set<String> vals = hireLocation.keySet();
         for (String val : vals) {
-            Boolean match = false;
+            boolean match = false;
             for (GetHireLocationsParams valEnum : valEnums) {
                 if (valEnum.toString().equals(val)) {
                     match = true;
@@ -3740,7 +3611,7 @@ public class ExternalController extends ErrorHandlingController {
         CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
         CrewTimecardHeaderDto tch = new CrewTimecardHeaderDto();
         Map<String, Object> clientDetails = new HashMap<String, Object>();
-        Boolean isListAvaliable = false;
+        boolean isListAvaliable = false;
         Integer projectId = null;
         Integer clientId = null;
         String scheduleOccCode = null;
@@ -3772,9 +3643,9 @@ public class ExternalController extends ErrorHandlingController {
             if (errorMessage != null) {
                 throw new Exception(errorMessage);
             }
-            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0
-                    || "".equals(CommonUtil.nullCheck(scheduleOccCode)) || CommonUtil.nullCheck(projectLocationId) == 0
-                    || CommonUtil.nullCheck(updateUser) == 0 || "".equals(CommonUtil.nullCheck(workStartDate))) {
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0
+                    || "".equals(CommonUtil.emptyIfNullOrLiteralNull(scheduleOccCode)) || CommonUtil.nullCheck(projectLocationId) == 0
+                    || CommonUtil.nullCheck(updateUser) == 0 || "".equals(CommonUtil.emptyIfNullOrLiteralNull(workStartDate))) {
                 throw CommonUtil.invalidParams;
             }
 
@@ -3782,7 +3653,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid source");
             }
             clientDetails = projectDao.getClientDetailsByProjectId(projectId);
-            if (clientDetails != null && clientDetails.size() > 0) {
+            if (clientDetails != null && !clientDetails.isEmpty()) {
                 clientType = (String) clientDetails.get("clientType");
                 clientId = (Integer) clientDetails.get("clientId");
             }
@@ -3807,7 +3678,7 @@ public class ExternalController extends ErrorHandlingController {
             List<Map<String, Object>> responseHireLocations = new ArrayList<Map<String, Object>>();
             if (!tch.getHireLocationList().isEmpty()) {
                 isListAvaliable = true;
-                tch.getHireLocationList().stream().forEach(o -> {
+                tch.getHireLocationList().forEach(o -> {
                     Map<String, Object> responseHireLocation = new LinkedHashMap<String, Object>();
                     responseHireLocation.put("hireLocationId", o.getHireLocationId());
                     responseHireLocation.put("hireLocationCode", o.getHireLocationCode());
@@ -3845,7 +3716,7 @@ public class ExternalController extends ErrorHandlingController {
                 break;
             }
         }
-        ObjectMapper mapper = new ObjectMapper();
+
         String searchParam = null;
         String source = null;
         Integer updateUser = null;
@@ -3865,7 +3736,7 @@ public class ExternalController extends ErrorHandlingController {
             if (errorMessage != null) {
                 throw new Exception(errorMessage);
             }
-            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(updateUser) == 0) {
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(updateUser) == 0) {
                 throw new Exception("Invalid request parameter");
             }
             User user = clientCoordinatorDao.getUserById(updateUser);
@@ -3896,7 +3767,7 @@ public class ExternalController extends ErrorHandlingController {
         GetWorkZoneWorkStatusParams[] valEnums = GetWorkZoneWorkStatusParams.values();
         Set<String> vals = workStatus.keySet();
         for (String val : vals) {
-            Boolean match = false;
+            boolean match = false;
             for (GetWorkZoneWorkStatusParams valEnum : valEnums) {
                 if (valEnum.toString().equals(val)) {
                     match = true;
@@ -3933,7 +3804,7 @@ public class ExternalController extends ErrorHandlingController {
             if (errorMessage != null) {
                 throw new Exception(errorMessage);
             }
-            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
 
                 throw CommonUtil.invalidParams;
             }
@@ -3951,10 +3822,9 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid source");
             }
             contractType = projectDao.getContractTypeByProjectId(projectId);
-            workStatusComboList = workStatusService.getWorkStatusComboListByUnionId(contractType, CommonUtil.nullCheck(unionId), 0);
+            workStatusComboList = workStatusService.getWorkStatusComboListByUnionId(contractType, CommonUtil.emptyIfNullOrLiteralNull(unionId), 0);
             if (workStatusComboList != null && workStatusComboList.size() > 0) {
-                //workStatuses = workStatusComboList.stream().map(p -> p.getWorkStatusDescription()).collect(Collectors.toList());
-                workStatusComboList.stream().forEach(p -> {
+                workStatusComboList.forEach(p -> {
                     Map<String, Object> responseWorkStatus = new LinkedHashMap<String, Object>();
                     responseWorkStatus.put("workStatusId", p.getWorkStatusId());
                     responseWorkStatus.put("workStatus",p.getWorkStatusDescription());
@@ -3980,7 +3850,7 @@ public class ExternalController extends ErrorHandlingController {
         getContractAndScheduleInformationParams[] valEnums = getContractAndScheduleInformationParams.values();
         Set<String> vals = ContractAndScheduleInformation.keySet();
         for (String val : vals) {
-            Boolean match = false;
+            boolean match = false;
             for (getContractAndScheduleInformationParams valEnum : valEnums) {
                 if (valEnum.toString().equals(val)) {
                     match = true;
@@ -3992,7 +3862,6 @@ public class ExternalController extends ErrorHandlingController {
                 break;
             }
         }
-        StringBuilder errorMsg = new StringBuilder();
         CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
         CrewTimecardHeaderDto tch = new CrewTimecardHeaderDto();
         Map<String, Object> clientDetails = new HashMap<String, Object>();
@@ -4032,9 +3901,9 @@ public class ExternalController extends ErrorHandlingController {
             if (errorMessage != null) {
                 throw new Exception(errorMessage);
             }
-            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0
-                    || "".equals(CommonUtil.nullCheck(scheduleOccCode)) || CommonUtil.nullCheck(projectLocationId) == 0
-                    || CommonUtil.nullCheck(updateUser) == 0 || "".equals(CommonUtil.nullCheck(workStartDate))) {
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(unionLocalId) == 0
+                    || "".equals(CommonUtil.emptyIfNullOrLiteralNull(scheduleOccCode)) || CommonUtil.nullCheck(projectLocationId) == 0
+                    || CommonUtil.nullCheck(updateUser) == 0 || "".equals(CommonUtil.emptyIfNullOrLiteralNull(workStartDate))) {
                 throw CommonUtil.invalidParams;
             }
 
@@ -4042,7 +3911,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid source");
             }
             clientDetails = projectDao.getClientDetailsByProjectId(projectId);
-            if (clientDetails != null && clientDetails.size() > 0) {
+            if (clientDetails != null && !clientDetails.isEmpty()) {
                 clientType = (String) clientDetails.get("clientType");
                 clientId = (Integer) clientDetails.get("clientId");
             }
@@ -4065,7 +3934,7 @@ public class ExternalController extends ErrorHandlingController {
             tch.setStartOfWeek(workStartDate);
 
             crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch, false);
-            if (tch.getMessageList() != null && tch.getMessageList().size() > 0) {
+            if (tch.getMessageList() != null && !tch.getMessageList().isEmpty()) {
                 throw new Exception(tch.getMessageList().get(0).getMessage());
             }
             response.put("isSuccess", 1);
@@ -4092,18 +3961,18 @@ public class ExternalController extends ErrorHandlingController {
             Integer eorEmployeeId = null;
             String last4Ofssn = eorEmpInput.get("last4ssn") + "";
 
-            if (!"".equals(CommonUtil.nullCheck(eorEmpInput.get("clientId") + ""))) {
+            if (!"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmpInput.get("clientId") + ""))) {
                 clientId = Integer.valueOf(eorEmpInput.get("clientId") + "");
             } else {
                 throw CommonUtil.invalidParams;
             }
 
-            if (!"".equals(CommonUtil.nullCheck(eorEmpInput.get("eorEmployeeId") + ""))) {
+            if (!"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmpInput.get("eorEmployeeId") + ""))) {
                 eorEmployeeId = Integer.valueOf(eorEmpInput.get("eorEmployeeId") + "");
             } else {
                 throw CommonUtil.invalidParams;
             }
-            if (!"".equals(CommonUtil.nullCheck(last4Ofssn))) {
+            if (!"".equals(CommonUtil.emptyIfNullOrLiteralNull(last4Ofssn))) {
                 if (last4Ofssn.length() < 4) {
                     throw CommonUtil.invalidParams;
                 }
@@ -4134,7 +4003,7 @@ public class ExternalController extends ErrorHandlingController {
         Long batchId = updateBatchDto.getBatchId();
         String batchStatus = updateBatchDto.getBatchStatus();
         String userId = updateBatchDto.getUserId();
-        String source = CommonUtil.nullCheck(updateBatchDto.getSource()).isEmpty() ? ApplicationConstants.EMPTY_STRING : updateBatchDto.getSource();
+        String source = CommonUtil.emptyIfNullOrLiteralNull(updateBatchDto.getSource()).isEmpty() ? ApplicationConstants.EMPTY_STRING : updateBatchDto.getSource();
         PayrollInput payrollInputData = new PayrollInput();
         ObjectMapper mapper = new ObjectMapper();
         Map<String, Object> updateBatchresponse = new LinkedHashMap<String, Object>();
@@ -4146,9 +4015,9 @@ public class ExternalController extends ErrorHandlingController {
         payrollInputData.setPayrollInputType("updateBatchStatusByBatchId");
         payrollInputData.setIsErrored(0);
         payrollInputData.setIsProcessed(1);
-        payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, "".equals(CommonUtil.nullCheck(userId)) ? null : Integer.parseInt(userId.trim()));
+        payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, "".equals(CommonUtil.emptyIfNullOrLiteralNull(userId)) ? null : Integer.parseInt(userId.trim()));
         try {
-            if (CommonUtil.nullCheck(batchId) == 0 || "".equals(CommonUtil.nullCheck(batchStatus)) || "".equals(CommonUtil.nullCheck(userId)) || "".equals(CommonUtil.nullCheck(source))) {
+            if (CommonUtil.nullCheck(batchId) == 0 || "".equals(CommonUtil.emptyIfNullOrLiteralNull(batchStatus)) || "".equals(CommonUtil.emptyIfNullOrLiteralNull(userId)) || "".equals(CommonUtil.emptyIfNullOrLiteralNull(source))) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -4160,7 +4029,10 @@ public class ExternalController extends ErrorHandlingController {
             Boolean isExisting = false;
             BatchStatus[] ingStatus = BatchStatus.values();
             for (BatchStatus ibs : ingStatus) {
-                if (ibs.getStatus().equalsIgnoreCase(batchStatus)) isExisting = true;
+                if (ibs.getStatus().equalsIgnoreCase(batchStatus)) {
+                    isExisting = true;
+                    break;
+                }
             }
             if (!isExisting) {
                 throw new Exception("Invalid Batch Status");
@@ -4176,7 +4048,7 @@ public class ExternalController extends ErrorHandlingController {
             }else if(BatchStatus.Open.toString().equalsIgnoreCase(batchStatus)) {
                 action = "ReOpen";
             }
-            validation = CommonUtil.nullCheck(batchService.updateBatchValidation(batchId,action));
+            validation = CommonUtil.emptyIfNullOrLiteralNull(batchService.updateBatchValidation(batchId,action));
             if (!EMPTY_STRING.equals(validation)) {
                 throw new Exception(validation);
             }
@@ -4195,7 +4067,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInputData.setIsProcessed(0);
             payrollInputData.setException(ExceptionUtils.getStackTrace(e));
         }
-        payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, "".equals(CommonUtil.nullCheck(userId)) ? null : Integer.parseInt(userId.trim()));
+        payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, "".equals(CommonUtil.emptyIfNullOrLiteralNull(userId)) ? null : Integer.parseInt(userId.trim()));
 
         if (!CapsPayOneSource.equalsIgnoreCase(source)) {
             if (updateBatchresponse.get("isSuccess").equals(1)) {
@@ -4233,7 +4105,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw CommonUtil.invalidParams;
             }
             SourceContext.setSource(source);
-            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(timecardHeaderId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(timecardHeaderId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -4255,9 +4127,9 @@ public class ExternalController extends ErrorHandlingController {
                     timecardHeaderDto.setUpdateUser(updateUser);
                     timecardHeaderDto = crewTimecardController.saveOrUpdateCrewTimecard(timecardHeaderDto, source);
                     timecardResponse = new HashMap<String, Object>();
-                    Long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
-                    String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;
-                    Boolean isSuccess = true;
+                    long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
+
+                    boolean isSuccess = true;
 
                     if(CommonUtil.nullCheck(timecardHeaderDto.getIsSucces()) == 0 || CommonUtil.nullCheck(timecardHeaderDto.getIsCalcError())  == 1){
                         isSuccess = false;
@@ -4268,12 +4140,12 @@ public class ExternalController extends ErrorHandlingController {
                             htgWarningMessageList.add(warningMessage);
                         }
                     }
-                    if (CommonUtil.nullCheck(timecardHeaderDto.getIsMinWageError()) != 0 && CommonUtil.nullCheck(timecardHeaderDto.getIsMinWageError()) == 1) {
+                    if (timecardHeaderDto.getIsMinWageError() == 1) {
                         String minWageMessage = "MINIMUM WAGE RATES MAY NOT MEET GUIDELINES (SUCH RATES DIFFER BASED ON EMPLOYER SIZE AND SPECIFIC WORK LOCATION). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM WAGE RATES ARE PAID." + "\n" +
                                 "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.";
                         htgWarningMessageList.add(minWageMessage);
                     }
-                     if (CommonUtil.nullCheck(timecardHeaderDto.getIsExemptWageError()) != 0 && CommonUtil.nullCheck(timecardHeaderDto.getIsExemptWageError()) == 1) {
+                     if (timecardHeaderDto.getIsExemptWageError() == 1) {
                         String exemptWageMessage = "THE PROVIDED RATE MAY NOT MEET REQUIREMENTS FOR EXEMPT POSITIONS (SUCH MINIMUMS DIFFER BASED ON EMPLOYER WORK LOCATION AND OTHER FACTORS). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM RATES ARE PAID FOR EXEMPT POSITIONS." + "\n" +
                                 "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE PROVIDED RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.";
                         htgWarningMessageList.add(exemptWageMessage);
@@ -4378,7 +4250,7 @@ public class ExternalController extends ErrorHandlingController {
             if (errorMessage != null) {
                 throw new Exception(errorMessage);
             }
-            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
                 throw CommonUtil.invalidParams;
             }
 
@@ -4396,7 +4268,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid source");
             }
             contractType = projectDao.getContractTypeByProjectId(projectId);
-            workZoneList = workZoneService.getWorkZoneComboListByUnionId(contractType, CommonUtil.nullCheck(unionId));
+            workZoneList = workZoneService.getWorkZoneComboListByUnionId(contractType, CommonUtil.emptyIfNullOrLiteralNull(unionId));
             if (workZoneList != null && workZoneList.size() > 0) {
                 //workZones = workZoneList.stream().map(p -> p.getWorkZone()).collect(Collectors.toList());
                 workZoneList.stream().forEach(p -> {
@@ -4468,7 +4340,7 @@ public class ExternalController extends ErrorHandlingController {
             Map<String, Object> parameters = new HashMap<String, Object>();
             parameters.put("pBatch_from", batchId.toString());
             parameters.put("pBatch_to", batchId.toString());
-            parameters.put("pUserId", Long.valueOf(updateUser).longValue());
+            parameters.put("pUserId", Long.valueOf(updateUser));
             parameters.put("pAggregateBy", "Timecard");
             parameters.put("pRadioButton", "Contract Type");
             parameters.put("peor", Long.valueOf(eorId.toString()).longValue());
@@ -4515,7 +4387,7 @@ public class ExternalController extends ErrorHandlingController {
             getReportsParams[] valEnums = getReportsParams.values();
             Set<String> vals = params.keySet();
             for (String val : vals) {
-                Boolean match = false;
+                boolean match = false;
                 for (getReportsParams valEnum : valEnums) {
                     if (valEnum.toString().equals(val)) {
                         match = true;
@@ -4621,7 +4493,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw CommonUtil.invalidParams;
             }
             if ( CommonUtil.nullCheck(userId) == 0
-                    || "".equals(CommonUtil.nullCheck(source))) {
+                    || "".equals(CommonUtil.emptyIfNullOrLiteralNull(source))) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -4766,7 +4638,7 @@ public class ExternalController extends ErrorHandlingController {
             }
             if ( CommonUtil.nullCheck(timecardHeaderId) == 0
                     || CommonUtil.nullCheck(updateUser) == 0
-                    || "".equals(CommonUtil.nullCheck(source))) {
+                    || "".equals(CommonUtil.emptyIfNullOrLiteralNull(source))) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -4898,7 +4770,7 @@ public class ExternalController extends ErrorHandlingController {
             }
             if (CommonUtil.nullCheck(projectId) == 0
                     || CommonUtil.nullCheck(updateUser) == 0
-                    || "".equals(CommonUtil.nullCheck(source))) {
+                    || "".equals(CommonUtil.emptyIfNullOrLiteralNull(source))) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -4948,7 +4820,7 @@ public class ExternalController extends ErrorHandlingController {
             }
             if (CommonUtil.nullCheck(clientId) == 0
                     || CommonUtil.nullCheck(updateUser) == 0
-                    || "".equals(CommonUtil.nullCheck(source))) {
+                    || "".equals(CommonUtil.emptyIfNullOrLiteralNull(source))) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -4965,7 +4837,7 @@ public class ExternalController extends ErrorHandlingController {
             } else {
                 Map<String, Object> parentClient = new LinkedHashMap<String, Object>();
                 List<Map<String, Object>> childClients = new ArrayList<Map<String, Object>>();
-                dbResponses.stream().forEach(o -> {
+                dbResponses.forEach(o -> {
                     Integer responseClientId = (Integer) o.get("clientId");
                     o.put("isDeleted", o.get("isDeleted") == null ? 0 : o.get("isDeleted").equals(true) ? 1 : 0);
                     if (!clientId.equals(responseClientId)) {
@@ -5016,7 +4888,7 @@ public class ExternalController extends ErrorHandlingController {
                     ||CommonUtil.nullCheck(contractId) == 0
                     || CommonUtil.nullCheck(expenseDefinitionId) == 0
                     || CommonUtil.nullCheck(updateUser) == 0
-                    || "".equals(CommonUtil.nullCheck(source))) {
+                    || "".equals(CommonUtil.emptyIfNullOrLiteralNull(source))) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -5082,7 +4954,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception(errorMessage);
             }
 
-            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
                 throw new Exception("Invalid request parameters");
             }
 
@@ -5134,22 +5006,20 @@ public class ExternalController extends ErrorHandlingController {
         List<Map<String, Object>> resultUsers = new ArrayList<>();
         try {
             validateInputParams(projectCoordinator, valEnums);
-            if (errorMessage == null) {
-                try {
-                    email = projectCoordinator.get(GetProjectCoordinatorListParams.email.toString()).toString();
-                    projectId = ((Integer) projectCoordinator.get(GetProjectCoordinatorListParams.projectId.toString()));
-                    updateUser = (Integer) projectCoordinator.get(GetProjectCoordinatorListParams.updateUser.toString());
-                    source = projectCoordinator.get(GetProjectCoordinatorListParams.source.toString()).toString();
-                } catch (Exception e) {
-                    errorMessage = "Invalid request parameters";
-                }
+            try {
+                email = projectCoordinator.get(GetProjectCoordinatorListParams.email.toString()).toString();
+                projectId = ((Integer) projectCoordinator.get(GetProjectCoordinatorListParams.projectId.toString()));
+                updateUser = (Integer) projectCoordinator.get(GetProjectCoordinatorListParams.updateUser.toString());
+                source = projectCoordinator.get(GetProjectCoordinatorListParams.source.toString()).toString();
+            } catch (Exception e) {
+                errorMessage = "Invalid request parameters";
             }
 
             if (errorMessage != null) {
                 throw new Exception(errorMessage);
             }
 
-            if ("".equals(CommonUtil.nullCheck(email)) || "".equals(CommonUtil.nullCheck(source))
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(email)) || "".equals(CommonUtil.emptyIfNullOrLiteralNull(source))
                     || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
                 throw new Exception("Invalid request parameters");
             }
@@ -5280,7 +5150,7 @@ public class ExternalController extends ErrorHandlingController {
                 responseParams = new LinkedHashMap<String, Object>();
                 PayrollInput payrollInputData = new PayrollInput();
                 ObjectMapper mapper = new ObjectMapper();
-                payrollInputData.setPayrollInputSource(CommonUtil.nullCheck(projectEmployeeDto.getSource()));
+                payrollInputData.setPayrollInputSource(CommonUtil.emptyIfNullOrLiteralNull(projectEmployeeDto.getSource()));
                 payrollInputData.setPayrollInputType("saveOrUpdateProjectEmployee");
                 payrollInputData.setIsErrored(0);
                 payrollInputData.setIsProcessed(0);
@@ -5307,7 +5177,7 @@ public class ExternalController extends ErrorHandlingController {
                             throw new Exception("No Employee details found for this 'eorEmployeeId' : | "+ projectEmployeeDto.getEorEmployeeId().toString());
                         }
                     } else if (CommonUtil.nullCheck(projectEmployeeDto.getEorEmployeeId()) == 0) {
-                        String errMsg = ApplicationConstants.EMPTY_STRING;
+                        String errMsg;
                         String lastName = escapeHtml(projectEmployeeDto.getLastName());
                         String firstName = escapeHtml(projectEmployeeDto.getFirstName());
                         String ssn = escapeHtml(projectEmployeeDto.getSsn());
@@ -5328,7 +5198,7 @@ public class ExternalController extends ErrorHandlingController {
                     // Validation Check For Project Employee
                     projectEmployeeService.validateProjectEmployeeDetails(projectEmployeeDto);
                     projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDto, 1);
-                    if (!CommonUtil.nullCheck(projectEmployeeDto.getMessage()).isEmpty()) {
+                    if (!CommonUtil.emptyIfNullOrLiteralNull(projectEmployeeDto.getMessage()).isEmpty()) {
                         responseParams.put("isSuccess", 0);
                         responseParams.put("message", "The project employee was not saved due to the following error: | " + projectEmployeeDto.getMessage());
                         response.add(responseParams);
@@ -5372,17 +5242,15 @@ public class ExternalController extends ErrorHandlingController {
 
         try {
             validateInputParams(projectLocationRequest, valEnums);
-            if (errorMessage == null) {
-                try {
-                    projectId = ((Integer) projectLocationRequest.get(AddAllLocationAsProjectLocation.projectId.toString()));
-                    updateUser = (Integer) projectLocationRequest.get(AddAllLocationAsProjectLocation.updateUser.toString());
-                    source = projectLocationRequest.get(AddAllLocationAsProjectLocation.source.toString()).toString();
-                    if(projectLocationRequest.containsKey(AddAllLocationAsProjectLocation.isDataMigration.toString()) && projectLocationRequest.get(AddAllLocationAsProjectLocation.isDataMigration.toString()) != null) {
-                        isDataMigration = (Boolean) projectLocationRequest.get(AddAllLocationAsProjectLocation.isDataMigration.toString());
-                    }
-                } catch (Exception e) {
-                    errorMessage = "Invalid request parameters";
+            try {
+                projectId = ((Integer) projectLocationRequest.get(AddAllLocationAsProjectLocation.projectId.toString()));
+                updateUser = (Integer) projectLocationRequest.get(AddAllLocationAsProjectLocation.updateUser.toString());
+                source = projectLocationRequest.get(AddAllLocationAsProjectLocation.source.toString()).toString();
+                if (projectLocationRequest.containsKey(AddAllLocationAsProjectLocation.isDataMigration.toString()) && projectLocationRequest.get(AddAllLocationAsProjectLocation.isDataMigration.toString()) != null) {
+                    isDataMigration = (Boolean) projectLocationRequest.get(AddAllLocationAsProjectLocation.isDataMigration.toString());
                 }
+            } catch (Exception e) {
+                errorMessage = "Invalid request parameters";
             }
 
             if(!isDataMigration){
@@ -5398,7 +5266,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception(errorMessage);
             }
 
-            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
                 throw new Exception("Invalid request parameters");
             }
             if (userService.isExternalUser(updateUser, null, null) == 1) {
@@ -5543,14 +5411,14 @@ public class ExternalController extends ErrorHandlingController {
         Map<String, Object> response = new HashMap<>();
         ObjectMapper mapper = new ObjectMapper();
         try {
-            if("".equals(CommonUtil.nullCheck((String) input.get("source"))) || input.get("clientId")==null || input.get("eorEmployeeId")==null || input.get("terminationDate")==null || input.get("updateUser")==null){
+            if("".equals(CommonUtil.emptyIfNullOrLiteralNull((String) input.get("source"))) || input.get("clientId")==null || input.get("eorEmployeeId")==null || input.get("terminationDate")==null || input.get("updateUser")==null){
                 throw new Exception("Invalid request parameters");
             }else {
                 if (!SourceUtil.checkSource((String) input.get("source"))) {
                     throw new Exception("Invalid Source");
                 }
                 eorEmployeeClientRehire = eorEmployeeService.getEorEmployeeClientRehireData((Integer) input.get("clientId"), (Integer) input.get("eorEmployeeId"));
-                payrollInputData.setPayrollInputSource(CommonUtil.nullCheck(eorEmployeeClientRehire.getSource()));
+                payrollInputData.setPayrollInputSource(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeClientRehire.getSource()));
                 payrollInputData.setPayrollInputType("saveOrUpdateEorEmployeeClientRehire");
                 payrollInputData.setIsErrored(0);
                 payrollInputData.setIsProcessed(0);
@@ -5566,10 +5434,10 @@ public class ExternalController extends ErrorHandlingController {
                     eorEmployeeClientRehire.setEorEmployeeId((Integer) input.get("eorEmployeeId"));
                     eorEmployeeClientRehire.setClientTermDate1((String) input.get("terminationDate"));
                 }
-                if(!"".equals(CommonUtil.nullCheck((String) input.get("rehireDate")))){
+                if(!"".equals(CommonUtil.emptyIfNullOrLiteralNull((String) input.get("rehireDate")))){
                     eorEmployeeClientRehire.setRehireDate((String) input.get("rehireDate"));
                 }
-                if(!"".equals(CommonUtil.nullCheck((String) input.get("clientHireDate")))){
+                if(!"".equals(CommonUtil.emptyIfNullOrLiteralNull((String) input.get("clientHireDate")))){
                     eorEmployeeClientRehire.setClientHireDate((String) input.get("clientHireDate"));
                 }
                 eorEmployeeClientRehire.setUpdateDatetime(new Date());
@@ -5577,7 +5445,7 @@ public class ExternalController extends ErrorHandlingController {
                 eorEmployeeClientRehire.setSource((String) input.get("source"));
                 eorEmployeeClientRehire.setUpdateUser((Integer) input.get("updateUser"));
                 payrollInputData.setPayrollInput(mapper.writeValueAsString(eorEmployeeClientRehire));
-                payrollInputData.setPayrollInputSource(CommonUtil.nullCheck(eorEmployeeClientRehire.getSource()));
+                payrollInputData.setPayrollInputSource(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeClientRehire.getSource()));
                 payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, CommonUtil.nullCheck(eorEmployeeClientRehire.getUpdateUser()));
                 eorEmployeeClientRehire = eorEmployeeDao.saveOrUpdateEorEmployeeClientRehire(eorEmployeeClientRehire);
                 response.put("isSuccess", 1);
@@ -5607,13 +5475,13 @@ public class ExternalController extends ErrorHandlingController {
                 // Separate valid SSN records and invalid SSN records
                 for (ExternalRequestDto dto : payrollInputInfo) {
                     String ssn = dto.getSsn();
-                    if (!CommonUtil.nullCheck(ssn).isEmpty()) {
+                    if (!CommonUtil.emptyIfNullOrLiteralNull(ssn).isEmpty()) {
                         validSsnRecords.add(dto);  // Valid SSN
                     } else {
                         invalidSsnRecords.add(dto);  // Invalid or empty SSN
                     }
                 }
-                if (validSsnRecords != null && !validSsnRecords.isEmpty()) {
+                if (!validSsnRecords.isEmpty()) {
                     // Group valid SSN records by the last 4 digits of SSN
                     Map<String, List<ExternalRequestDto>> ssnGroupMap = validSsnRecords.stream()
                             .collect(Collectors.groupingBy(dto -> {
@@ -5641,7 +5509,7 @@ public class ExternalController extends ErrorHandlingController {
                         }
                     }
                 }
-                if (invalidSsnRecords != null && !invalidSsnRecords.isEmpty()) {
+                if (!invalidSsnRecords.isEmpty()) {
                     for (ExternalRequestDto dto:invalidSsnRecords) {
                         dto.setUpdatePayrollInputId(payrollInputId);
                         dto.setUpdateUser(Integer.valueOf(updateUser));
@@ -5701,7 +5569,7 @@ public class ExternalController extends ErrorHandlingController {
                 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
             }
 
-            if ("".equals(CommonUtil.nullCheck(source))  || CommonUtil.nullCheck(updateUser) == 0) {
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(source))  || CommonUtil.nullCheck(updateUser) == 0) {
                 throw new Exception("Invalid request parameters");
             }
             if (userService.isExternalUser(updateUser, null, null) == 0) {
@@ -5717,24 +5585,20 @@ public class ExternalController extends ErrorHandlingController {
                     .collect(Collectors.joining(","));
 
             List<Map<String, Object>> coordDetails = clientCoordinatorDao.getClientCoordDetails(clientIds);
-            try{
-                for(Map<String, Object> coordDetail : coordDetails) {
-                    Map<String, Object> coordResponse = new LinkedHashMap<>();
-                    ClientCoordinatorDto clientCoordinatorDto = new ClientCoordinatorDto();
-                    clientCoordinatorDto.setClientName(coordDetail.get("clientName").toString());
-                    clientCoordinatorDto.setClientId((Integer) coordDetail.get("clientId"));
-                    clientCoordinatorDto.setSecurityUserId((Integer) coordDetail.get("securityUserId"));
-                    clientCoordinatorDto.setUpdateUser(updateUser);
-                    clientCoordinatorDto.setDeleted(0);
-                    clientCoordinatorDto.setIsAddCoordToStudioPlus(1);
+            for(Map<String, Object> coordDetail : coordDetails) {
+                Map<String, Object> coordResponse = new LinkedHashMap<>();
+                ClientCoordinatorDto clientCoordinatorDto = new ClientCoordinatorDto();
+                clientCoordinatorDto.setClientName(coordDetail.get("clientName").toString());
+                clientCoordinatorDto.setClientId((Integer) coordDetail.get("clientId"));
+                clientCoordinatorDto.setSecurityUserId((Integer) coordDetail.get("securityUserId"));
+                clientCoordinatorDto.setUpdateUser(updateUser);
+                clientCoordinatorDto.setDeleted(0);
+                clientCoordinatorDto.setIsAddCoordToStudioPlus(1);
 
-                    clientCoordinatorDto = clientCoordinatorController.saveOrUpdateClientCoordinator(clientCoordinatorDto);
+                clientCoordinatorDto = clientCoordinatorController.saveOrUpdateClientCoordinator(clientCoordinatorDto);
 
-                    coordResponse.put("clientId", clientCoordinatorDto.getClientId());
-                    responseList.add(coordResponse);
-                }
-            } catch(Exception ex){
-                throw ex;
+                coordResponse.put("clientId", clientCoordinatorDto.getClientId());
+                responseList.add(coordResponse);
             }
             response.put("isSuccess",1);
             response.put("message","Client Coordinator Added Successfully");
@@ -5753,7 +5617,7 @@ public class ExternalController extends ErrorHandlingController {
                 payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
                 payrollInput.setException(e.getMessage());
                 payrollInput.setIsErrored(1);
-                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+                payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
             }
         }
         return response;
@@ -5797,8 +5661,8 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if ("".equals(CommonUtil.nullCheck(userId))
-                    || "".equals(CommonUtil.nullCheck(source))) {
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(userId))
+                    || "".equals(CommonUtil.emptyIfNullOrLiteralNull(source))) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -5808,8 +5672,8 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid User");
             }
 
-            if ("".equalsIgnoreCase(CommonUtil.nullCheck(batchId)) && "".equalsIgnoreCase(CommonUtil.nullCheck(invoiceGroupId))
-                    && "".equalsIgnoreCase(CommonUtil.nullCheck(invoiceNumber))) {
+            if ("".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(batchId)) && "".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(invoiceGroupId))
+                    && "".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(invoiceNumber))) {
                 throw CommonUtil.invalidParams;
             }
 
@@ -5880,7 +5744,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw new Exception("Invalid request parameters");
             }
-            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(contractId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(contractId) == 0 || CommonUtil.nullCheck(userId) == 0) {
                 throw new Exception("Invalid request parameters");
             }
 
@@ -5895,7 +5759,7 @@ public class ExternalController extends ErrorHandlingController {
             contractUnionList = contractUnionService.getContractUnionComboListByContractId(contractId);
 
             if (contractUnionList != null && contractUnionList.size() > 0) {
-                contractUnionList.stream().forEach(
+                contractUnionList.forEach(
                         contractunion -> {
                             Map<String, Object> unionMap = new LinkedHashMap<String, Object>();
                             unionMap.put("contractUnionId", contractunion.getContractUnionId());
@@ -5938,7 +5802,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw new Exception("Invalid request parameters");
             }
-            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(contractUnionId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(contractUnionId) == 0 || CommonUtil.nullCheck(userId) == 0) {
                 throw new Exception("Invalid request parameters");
             }
 
@@ -5953,7 +5817,7 @@ public class ExternalController extends ErrorHandlingController {
             contractUnionScheduleList = contractUnionScheduleService.getContractUnionScheduleList(contractUnionId);
 
             if (contractUnionScheduleList != null && contractUnionScheduleList.size() > 0) {
-                contractUnionScheduleList.stream().forEach(
+                contractUnionScheduleList.forEach(
                         contractunionSchedule -> {
                             Map<String, Object> scheduleMap = new LinkedHashMap<String, Object>();
                             scheduleMap.put("scheduleId", contractunionSchedule.getContractUnionScheduleId());
@@ -6001,7 +5865,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw new Exception("Invalid request parameters");
             }
-            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(scheduleId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(scheduleId) == 0 || CommonUtil.nullCheck(userId) == 0) {
                 throw new Exception("Invalid request parameters");
             }
 
@@ -6016,7 +5880,7 @@ public class ExternalController extends ErrorHandlingController {
             contractUnionScheduleOccupationList = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByScheduleId(scheduleId, occupationCode);
 
             if (contractUnionScheduleOccupationList != null && contractUnionScheduleOccupationList.size() > 0) {
-                contractUnionScheduleOccupationList.stream().forEach(
+                contractUnionScheduleOccupationList.forEach(
                         contractunionScheduleOccupation -> {
                             Map<String, Object> occupationMap = new LinkedHashMap<String, Object>();
                             occupationMap.put("contractUnionScheduleOccupationId", contractunionScheduleOccupation.getContractUnionScheduleOccupationId());
@@ -6058,7 +5922,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(eorId)==0 || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()){
+            if (CommonUtil.nullCheck(eorId)==0 || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.emptyIfNullOrLiteralNull(source).isEmpty()){
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -6110,7 +5974,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw new Exception("Invalid request parameters");
             }
-            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(userId) == 0) {
                 throw new Exception("Invalid request parameters");
             }
 
@@ -6130,8 +5994,8 @@ public class ExternalController extends ErrorHandlingController {
             contractType = projectDao.getContractTypeByProjectId(projectId);
 
             contractList = contractService.getContractComboListForHourcard(clientId, contractType, projectId);
-            if (contractList != null && contractList.size() > 0) {
-                contractList.stream().forEach(
+            if (contractList != null && !contractList.isEmpty()) {
+                contractList.forEach(
                         contract -> {
                             Map<String, Object> contractMap = new LinkedHashMap<String, Object>();
                             contractMap.put("contractId", contract.getContractId());
@@ -6368,7 +6232,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw new Exception("Invalid request parameters");
             }
-            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(clientId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(clientId) == 0 || CommonUtil.nullCheck(userId) == 0) {
                 throw new Exception("Invalid request parameters");
             }
 
@@ -6414,7 +6278,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(email).isEmpty() || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+            if (CommonUtil.emptyIfNullOrLiteralNull(email).isEmpty() || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.emptyIfNullOrLiteralNull(source).isEmpty()) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -6461,7 +6325,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.emptyIfNullOrLiteralNull(source).isEmpty()) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -6506,7 +6370,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.emptyIfNullOrLiteralNull(source).isEmpty()) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -6556,7 +6420,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(clientId) == 0 || CommonUtil.nullCheck(userId) == 0 || "".equals(CommonUtil.nullCheck(source))) {
+            if (CommonUtil.nullCheck(clientId) == 0 || CommonUtil.nullCheck(userId) == 0 || "".equals(CommonUtil.emptyIfNullOrLiteralNull(source))) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -6612,7 +6476,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(userId) == 0 || CommonUtil.nullCheck(source).isEmpty() || CommonUtil.nullCheck(eorId) == 0){
+            if (CommonUtil.nullCheck(userId) == 0 || CommonUtil.emptyIfNullOrLiteralNull(source).isEmpty() || CommonUtil.nullCheck(eorId) == 0){
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -6622,7 +6486,7 @@ public class ExternalController extends ErrorHandlingController {
             if (userService.isExternalUser(userId, null, null) == 1) {
                 throw new Exception("Invalid User");
             }
-            if (CommonUtil.nullCheck(ssn).isEmpty() && CommonUtil.nullCheck(lastFourSsn).isEmpty() && CommonUtil.nullCheck(lastName).isEmpty() && CommonUtil.nullCheck(clientAlternateId) == 0
+            if (CommonUtil.emptyIfNullOrLiteralNull(ssn).isEmpty() && CommonUtil.emptyIfNullOrLiteralNull(lastFourSsn).isEmpty() && CommonUtil.emptyIfNullOrLiteralNull(lastName).isEmpty() && CommonUtil.nullCheck(clientAlternateId) == 0
                     && CommonUtil.nullCheck(clientId) == 0) {
                 throw CommonUtil.invalidParams;
             }
@@ -6631,8 +6495,8 @@ public class ExternalController extends ErrorHandlingController {
                 throw CommonUtil.invalidParams;
             }
 
-            if((!CommonUtil.nullCheck(lastName).isEmpty() && CommonUtil.nullCheck(lastFourSsn).isEmpty())
-                    ||(CommonUtil.nullCheck(lastName).isEmpty() && !CommonUtil.nullCheck(lastFourSsn).isEmpty())){
+            if((!CommonUtil.emptyIfNullOrLiteralNull(lastName).isEmpty() && CommonUtil.emptyIfNullOrLiteralNull(lastFourSsn).isEmpty())
+                    ||(CommonUtil.emptyIfNullOrLiteralNull(lastName).isEmpty() && !CommonUtil.emptyIfNullOrLiteralNull(lastFourSsn).isEmpty())){
                 throw CommonUtil.invalidParams;
             }
 
@@ -6676,7 +6540,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw new Exception("Invalid request parameters");
             }
-            if ((CommonUtil.nullCheck(eorId) == 0 && CommonUtil.nullCheck(searchString).isEmpty()) || CommonUtil.nullCheck(userId) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+            if ((CommonUtil.nullCheck(eorId) == 0 && CommonUtil.emptyIfNullOrLiteralNull(searchString).isEmpty()) || CommonUtil.nullCheck(userId) == 0 || CommonUtil.emptyIfNullOrLiteralNull(source).isEmpty()) {
                 throw new Exception("Invalid request parameters");
             }
 
@@ -6716,12 +6580,12 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw new Exception("Invalid request parameters");
             }
-            if ((CommonUtil.nullCheck(projectId) == 0 && CommonUtil.nullCheck(searchString).isEmpty() && CommonUtil.nullCheck(eorId) == 0)
-                    || CommonUtil.nullCheck(userId) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+            if ((CommonUtil.nullCheck(projectId) == 0 && CommonUtil.emptyIfNullOrLiteralNull(searchString).isEmpty() && CommonUtil.nullCheck(eorId) == 0)
+                    || CommonUtil.nullCheck(userId) == 0 || CommonUtil.emptyIfNullOrLiteralNull(source).isEmpty()) {
                 throw new Exception("Invalid request parameters");
             }
-            if ((CommonUtil.nullCheck(projectId) != 0 && CommonUtil.nullCheck(searchString).isEmpty())
-                    || (CommonUtil.nullCheck(projectId) == 0 && !CommonUtil.nullCheck(searchString).isEmpty())) {
+            if ((CommonUtil.nullCheck(projectId) != 0 && CommonUtil.emptyIfNullOrLiteralNull(searchString).isEmpty())
+                    || (CommonUtil.nullCheck(projectId) == 0 && !CommonUtil.emptyIfNullOrLiteralNull(searchString).isEmpty())) {
                 throw new Exception("Invalid request parameters");
             }
 
@@ -6760,7 +6624,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.emptyIfNullOrLiteralNull(source).isEmpty()) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -6808,7 +6672,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(projectId)==0 || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+            if (CommonUtil.nullCheck(projectId)==0 || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.emptyIfNullOrLiteralNull(source).isEmpty()) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -6864,7 +6728,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw new Exception("Invalid request parameters");
             }
-            if (CommonUtil.nullCheck(eorId) == 0 || CommonUtil.nullCheck(userId) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+            if (CommonUtil.nullCheck(eorId) == 0 || CommonUtil.nullCheck(userId) == 0 || CommonUtil.emptyIfNullOrLiteralNull(source).isEmpty()) {
                 throw new Exception("Invalid request parameters");
             }
 
@@ -6885,58 +6749,6 @@ public class ExternalController extends ErrorHandlingController {
     }
 
 
-  /*
-    @RequestMapping(value = "/externalController/saveOrUpdateDirectDepositMultipleProfiles", method = RequestMethod.POST, headers = "Accept=application/json")
-    public @ResponseBody
-    String saveOrUpdateDirectDepositMultipleProfiles(@RequestBody ExternalDirectDepositDto externalDirectDepositDto) throws Exception {
-        String methodName = new Throwable().getStackTrace()[0].getMethodName();
-        StringJoiner multiResponse = new StringJoiner(",");
-        String finalResponse = "";
-        List<EorEmployeeDirectDepositDto> mpDDDto = externalDirectDepositDto.getDirectDeposits();
-        Integer updatedUser = mpDDDto.get(0).getUpdateUser();
-        try {
-            Set<Integer> empTypeIds = new HashSet<>();
-            mpDDDto.forEach(mpDD -> empTypeIds.add(mpDD.getEmployeeTypeId()));
-            Map<Integer, List<EorEmployeeDirectDepositDto>> ddMap = new HashMap<>();
-
-            empTypeIds.forEach ( id->{
-                        List<EorEmployeeDirectDepositDto> ddLst = new ArrayList<>();
-                        mpDDDto.forEach(mpDD->{if(mpDD.getEmployeeTypeId().equals(id)){ ddLst.add(mpDD);
-                            ddMap.put(id, ddLst);
-                        }});
-                    }
-            );
-
-            for (Map.Entry<Integer, List<EorEmployeeDirectDepositDto>> dd : ddMap.entrySet()) {
-                String response = "";
-                try {
-                    List<EorEmployeeDirectDepositDto> singleEmpTypeDD = dd.getValue();
-                    ExternalDirectDepositDto extDD = new ExternalDirectDepositDto();
-                     response = "Employee with SSN (" + singleEmpTypeDD.get(0).getSsn().replace(singleEmpTypeDD.get(0).getSsn().substring(0, 5), "XXX-XX-") + ") and employeeType (" + singleEmpTypeDD.get(0).getEmployeeTypeId() + ") - ";
-                    extDD.setIsDirectDepositActive(externalDirectDepositDto.getIsDirectDepositActive());
-                    extDD.setDirectDeposits(singleEmpTypeDD);
-                    response += this.saveOrUpdateEorEmployeeDirectDeposit(extDD);
-                    multiResponse.add(response);
-                }
-                catch(Exception e){
-                    commonDao.saveAPILog(methodName,"Exception", "Exception in mpDD : "+ExceptionUtils.getStackTrace(e),updatedUser+"");
-                    multiResponse.add(e.getMessage());
-                }
-            }
-
-            finalResponse = multiResponse.toString();
-            return finalResponse;
-        }
-        catch(Exception e){
-            commonDao.saveAPILog(methodName,"Exception", "Exception in mpDD : "+ExceptionUtils.getStackTrace(e),updatedUser+"");
-            multiResponse.add(e.getMessage());
-            finalResponse = multiResponse.toString();
-            return finalResponse;
-        }
-
-    }*/
-
-
     @PostMapping(value = "/externalController/getParentClients", headers = "Accept=application/json")
     public Map<String, Object> getParentClients(@RequestBody Map<String, Object> requestParams) {
         logger.info("getParentClients started" + requestParams);
@@ -6955,7 +6767,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(eorId)==0 || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()){
+            if (CommonUtil.nullCheck(eorId)==0 || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.emptyIfNullOrLiteralNull(source).isEmpty()){
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -7008,7 +6820,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw new Exception("Invalid request parameters");
             }
-            if (CommonUtil.nullCheck(occupationCode).isEmpty() || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(userId) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+            if (CommonUtil.emptyIfNullOrLiteralNull(occupationCode).isEmpty() || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(userId) == 0 || CommonUtil.emptyIfNullOrLiteralNull(source).isEmpty()) {
                 throw new Exception("Invalid request parameters");
             }
 
@@ -7059,7 +6871,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(eorId)==0 || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()){
+            if (CommonUtil.nullCheck(eorId)==0 || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.emptyIfNullOrLiteralNull(source).isEmpty()){
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -7105,7 +6917,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.emptyIfNullOrLiteralNull(source).isEmpty()) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -7150,7 +6962,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.emptyIfNullOrLiteralNull(source).isEmpty()) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -7199,7 +7011,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw new Exception("Invalid request parameters");
             }
-            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(eorEmployeeId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+            if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(source)) || CommonUtil.nullCheck(eorEmployeeId) == 0 || CommonUtil.nullCheck(userId) == 0) {
                 throw new Exception("Invalid request parameters");
             }
 
@@ -7255,6 +7067,8 @@ public class ExternalController extends ErrorHandlingController {
         }
     }
 
+    //
+
     @PostMapping(value = "/externalController/getArrivalMethodDetails", headers = "Accept=application/json")
     public Map<String, Object> getArrivalMethodDetails(@RequestBody Map<String, Object> requestParams) {
         Map<String, Object> responseParams = new LinkedHashMap<>();
@@ -7270,7 +7084,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.emptyIfNullOrLiteralNull(source).isEmpty()) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {

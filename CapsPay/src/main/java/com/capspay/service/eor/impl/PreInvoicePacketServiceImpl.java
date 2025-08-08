@@ -11,8 +11,6 @@ import java.util.Map;
 
 import org.apache.commons.io.FilenameUtils;
 
-import org.apache.commons.lang3.StringUtils;
-
 import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,7 +29,6 @@ import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
-import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
@@ -333,7 +330,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 		String month = null;
 		Map<String, String> studioPlusMap = new HashMap<>();
 		String metaAttributes = "{\"batchId\" : \"" + preInvoiceAuditDto.getBatchList()+""+ "\"}";
-		commonDao.saveAPILog(methodName, "MetaData", "metaAttributes"+metaAttributes  ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+		commonDao.saveAPILog(methodName, "MetaData", "metaAttributes"+metaAttributes  ,CommonUtil.emptyIfNullOrLiteralNull(fileDataVO.getCreatedBy()+""));
 		
 		
 		if(fileDataVO.getClientParentName() == null && preInvoiceAuditDto.getClientParentId() != null) {
@@ -425,7 +422,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 		}
 		fileDataVO.setInvoiceAuditMetadataMap(map);
 		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
-		commonDao.saveAPILog(methodName, "MetaData", "studioPlusMap"+studioPlusMap.toString()  ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+		commonDao.saveAPILog(methodName, "MetaData", "studioPlusMap"+studioPlusMap.toString()  ,CommonUtil.emptyIfNullOrLiteralNull(fileDataVO.getCreatedBy()+""));
 		return fileDataVO;
 		}
 

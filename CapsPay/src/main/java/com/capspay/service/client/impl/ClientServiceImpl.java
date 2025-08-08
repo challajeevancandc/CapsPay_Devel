@@ -30,12 +30,9 @@ import com.capspay.service.client.ClientCoordinatorService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
-import com.capspay.upload.studioplus.StudioPlusPermisionEnum;
 import com.capspay.upload.studioplus.StudioPlusUserService;
-import com.capspay.upload.studioplus.vo.AddMemberToOrgResponse;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.Error;
-import com.capspay.upload.studioplus.vo.RemoveMemberToOrgResponse;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
@@ -177,7 +174,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "SOUC", "Entering into the client service clientId: "+clientDto.getClientId()+",clientOrgId: "+clientDto.getClientOrgId()+", clientParentId: "+clientDto.getClientParentId()+",clientParentOrgId: "+clientDto.getParentClientOrgId(),clientDto.getUpdateUser().toString());
 		try {
-			Integer	isAmCustomerNum = this.clientDao.checkIsAmCustomerNum(CommonUtil.nullCheck(clientDto.getAmCustomerNum()),CommonUtil.nullCheck(clientDto.getClientId()));
+			Integer	isAmCustomerNum = this.clientDao.checkIsAmCustomerNum(CommonUtil.emptyIfNullOrLiteralNull(clientDto.getAmCustomerNum()),CommonUtil.nullCheck(clientDto.getClientId()));
 			if(isAmCustomerNum == 0) {
 				throw new Exception("Client number already exists. Please enter another Client Number");
 				

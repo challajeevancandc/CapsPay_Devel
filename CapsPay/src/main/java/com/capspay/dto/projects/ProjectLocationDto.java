@@ -243,7 +243,7 @@ public class ProjectLocationDto implements Serializable {
 
 	public Integer getIsInUse() 
     {
-        if((!"".equals(CommonUtil.nullCheck(this.batchUse)))|| CommonUtil.nullCheck(this.isInUse)==1)
+        if((!"".equals(CommonUtil.emptyIfNullOrLiteralNull(this.batchUse)))|| CommonUtil.nullCheck(this.isInUse)==1)
             return 1;
         else
             return 0;

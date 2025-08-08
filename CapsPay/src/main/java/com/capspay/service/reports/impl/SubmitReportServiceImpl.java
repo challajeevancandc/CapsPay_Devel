@@ -4,7 +4,6 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
-import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
@@ -13,9 +12,6 @@ import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.StringReader;
-import java.io.StringWriter;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -25,16 +21,12 @@ import java.nio.file.StandardCopyOption;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
-import java.sql.ResultSetMetaData;
 import java.sql.Time;
 import java.sql.Types;
-import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import javax.mail.BodyPart;
@@ -46,9 +38,6 @@ import javax.naming.InitialContext;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 
-import com.capspay.model.client.Client;
-import com.capspay.model.client.Project;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -57,7 +46,6 @@ import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.apache.ibatis.mapping.ParameterMap;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -68,8 +56,6 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.joda.time.DateTime;
-import org.joda.time.LocalDate;
-import org.joda.time.LocalDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
@@ -98,8 +84,6 @@ import com.capspay.dto.reports.PointZeroDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
-import com.capspay.model.gtn.Invoice;
-import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
@@ -164,7 +148,6 @@ import net.sf.jasperreports.export.SimpleExporterInput;
 import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
 import net.sf.jasperreports.export.SimpleWriterExporterOutput;
 import net.sf.jasperreports.export.SimpleXlsReportConfiguration;
-import net.sf.jasperreports.export.WriterExporterOutput;
 
 
 @Service(value = "submitReportService")
@@ -297,7 +280,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						reports.add(clientDiskReport);
 						reportId = clientDiskReport.getReportId();
 					} else {
-						if(!"Cost code Export Luancher".equalsIgnoreCase(childReport.getReportName()) && !"".equalsIgnoreCase(CommonUtil.nullCheck(invoiceNumber)) && !"TJ_COST_CODE_EXPORT_LAUNCHER".equalsIgnoreCase(childReport.getReportCode())) {
+						if(!"Cost code Export Luancher".equalsIgnoreCase(childReport.getReportName()) && !"".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(invoiceNumber)) && !"TJ_COST_CODE_EXPORT_LAUNCHER".equalsIgnoreCase(childReport.getReportCode())) {
 							childReport.setChild(true);
 							reports.add(childReport);
 
@@ -642,7 +625,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	private Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath, boolean isScheduleFMS) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 
-		String params="InvoiceGroupId: "+CommonUtil.nullCheck(parameters.get("pInvoiceGroup_from"))+" - CheckNumber: "+CommonUtil.nullCheck(parameters.get("pCheckNumber_from"));
+		String params="InvoiceGroupId: "+CommonUtil.emptyIfNullOrLiteralNull(parameters.get("pInvoiceGroup_from"))+" - CheckNumber: "+CommonUtil.emptyIfNullOrLiteralNull(parameters.get("pCheckNumber_from"));
 
 		Map<String, String> results = new HashMap<String, String>();
 
@@ -1042,7 +1025,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	private Map<String, String> buildCrystalReport(Map<String, String> parameters, ReportComboDto report, File baseDir,
 			boolean useOutPath) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		String params="InvoiceGroupId: "+CommonUtil.nullCheck(parameters.get("pInvoiceGroup_from"))+" - CheckNumber: "+CommonUtil.nullCheck(parameters.get("pCheckNumber_from"));
+		String params="InvoiceGroupId: "+CommonUtil.emptyIfNullOrLiteralNull(parameters.get("pInvoiceGroup_from"))+" - CheckNumber: "+CommonUtil.emptyIfNullOrLiteralNull(parameters.get("pCheckNumber_from"));
 		commonDao.saveAPILog(methodName, "Start", "Build Crystal Report Started for: " +report.getReportName() ,  null);
 		Map<String, String> results = new HashMap<String, String>();
 
@@ -1442,7 +1425,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		//logger.info("SubmitReportServiceImpl -> buildStoredProcedureReport");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Map<String, String> results = new HashMap<String, String>();
-		String params="InvoiceGroupId: "+CommonUtil.nullCheck(paramsCopy.get("pInvoiceGroup_from"))+" - CheckNumber: "+CommonUtil.nullCheck(paramsCopy.get("pCheckNumber_from"));
+		String params="InvoiceGroupId: "+CommonUtil.emptyIfNullOrLiteralNull(paramsCopy.get("pInvoiceGroup_from"))+" - CheckNumber: "+CommonUtil.emptyIfNullOrLiteralNull(paramsCopy.get("pCheckNumber_from"));
 
 		String rptName = report.getReportName().replaceAll("[^\\d|^\\w]", "_");
 		commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Generating Reports : "+rptName , report.getUserId());
@@ -1645,7 +1628,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						Row dataRow = sheet.createRow(++rowCount);
 						for(int j=0;j<colCount;j++) {
 							String rsVal=rs.getString(j+1)+"";
-							if((StringUtils.isEmpty(rsVal) || "null".equals(rsVal) || "".equals(CommonUtil.nullCheck(rsVal)))&& uniqueFilename.contains("Automation_Ingestion_Payload")) {
+							if((StringUtils.isEmpty(rsVal) || "null".equals(rsVal) || "".equals(CommonUtil.emptyIfNullOrLiteralNull(rsVal)))&& uniqueFilename.contains("Automation_Ingestion_Payload")) {
 								rsVal="null";
 							}
 							dataRow.createCell(j).setCellValue(rsVal);							
@@ -1701,7 +1684,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								}
 							}
 						}
-						int userViewable = Integer.parseInt("".equalsIgnoreCase(CommonUtil.nullCheck(paramsCopy.get("userViewable"))) ? "1" : paramsCopy.get("userViewable"));
+						int userViewable = Integer.parseInt("".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(paramsCopy.get("userViewable"))) ? "1" : paramsCopy.get("userViewable"));
 
 						FileOutputStream fileOut = new FileOutputStream(new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+printFile));
 						commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+" Report placed in the path : "+fileOut , report.getUserId());
@@ -2175,7 +2158,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		// update invoice group status if it is generate report from the application
 		
 		if (!isAutomated) {
-			if(!(GtnConstants.RUNNING).equalsIgnoreCase(CommonUtil.nullCheck(invoiceGroup.getStatus()))) {
+			if(!(GtnConstants.RUNNING).equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(invoiceGroup.getStatus()))) {
 			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.RUNNING);
 			}
 		}
@@ -2198,7 +2181,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		} else {
 			preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Running.name());
 			if (!isAutomated) {
-				if(!(GtnConstants.RUNNING).equalsIgnoreCase(CommonUtil.nullCheck(invoiceGroup.getStatus()))) {
+				if(!(GtnConstants.RUNNING).equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(invoiceGroup.getStatus()))) {
 				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.RUNNING);
 				}
 			}
@@ -2394,7 +2377,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
 								String fileName = "";
 								parameters.put("pAggregateBy", null);
-								if("TJ_CHKREGISTER_YTD".equalsIgnoreCase(CommonUtil.nullCheck(invoiceGroupReport.getReportCode()))){
+								if("TJ_CHKREGISTER_YTD".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(invoiceGroupReport.getReportCode()))){
 									parameters.put("pAggregateBy", "Invoice");
 								}
 
@@ -3944,7 +3927,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		logger.info("SubmitReportServiceImpl -> buildSagXmlFile");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Map<String, String> results = new HashMap<String, String>();
-		String params="InvoiceGroupId: "+CommonUtil.nullCheck(paramsCopy.get("pInvoiceGroup_from"))+" - CheckNumber: "+CommonUtil.nullCheck(paramsCopy.get("pCheckNumber_from"));
+		String params="InvoiceGroupId: "+CommonUtil.emptyIfNullOrLiteralNull(paramsCopy.get("pInvoiceGroup_from"))+" - CheckNumber: "+CommonUtil.emptyIfNullOrLiteralNull(paramsCopy.get("pCheckNumber_from"));
 
 		String rptName = report.getReportName().replaceAll("[^\\d|^\\w]", "_");
 		

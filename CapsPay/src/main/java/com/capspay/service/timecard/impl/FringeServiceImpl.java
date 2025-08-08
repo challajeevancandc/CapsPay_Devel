@@ -6,12 +6,9 @@ import static com.capspay.utils.HtgConstants.RATE_UNIT_WEEK;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -22,7 +19,6 @@ import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.utils.CommonUtil;
 
 import com.capspay.dao.common.CommonDao;
-import com.capspay.model.eor.EorEmployeeDeduction;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,7 +35,6 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.FringeDto;
 import com.capspay.dto.timecard.FringeRuleDetailDto;
 import com.capspay.dto.timecard.OneDayPayAssignmentDto;
-import com.capspay.dto.timecard.TimecardFringeDayDataDto;
 import com.capspay.dto.timecard.TimecardFringeDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
@@ -1040,8 +1035,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setIsShiftFringes(CommonUtil.nullCheck(fringeDetails.getIsShiftFringes()));
 		previousFringeDetails.setTimecardTypeId(CommonUtil.nullCheck(fringeDetails.getTimecardTypeId()));
 		previousFringeDetails.setHasPayPeriod(CommonUtil.nullCheck(fringeDetails.getHasPayPeriod()));
-		previousFringeDetails.setPayPeriodSOW(CommonUtil.nullCheck(fringeDetails.getPayPeriodSOW()));
-		previousFringeDetails.setPayPeriodStartDate(CommonUtil.nullCheck(fringeDetails.getPayPeriodStartDate()));
+		previousFringeDetails.setPayPeriodSOW(CommonUtil.emptyIfNullOrLiteralNull(fringeDetails.getPayPeriodSOW()));
+		previousFringeDetails.setPayPeriodStartDate(CommonUtil.emptyIfNullOrLiteralNull(fringeDetails.getPayPeriodStartDate()));
 		previousFringeDetails.setIsCfwtExempt(CommonUtil.nullCheck(fringeDetails.getIsCfwtExempt()));
 	}
 

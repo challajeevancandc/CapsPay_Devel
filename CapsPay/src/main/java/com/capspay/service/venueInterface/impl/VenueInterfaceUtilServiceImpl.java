@@ -5,7 +5,6 @@ import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.ProjectLocationDao;
-import com.capspay.dao.projects.impl.ProjectLocationDaoImpl;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.venueInterface.VenueInterfaceBatchDao;
 import com.capspay.dao.venueInterface.VenueInterfaceEmployeeDao;
@@ -24,7 +23,6 @@ import com.capspay.dto.venueInterface.VenueInterfaceBatchDto;
 import com.capspay.dto.venueInterface.VenueInterfaceEmployeeDto;
 import com.capspay.dto.venueInterface.VenueInterfaceJobDto;
 import com.capspay.dto.venueInterface.VenueInterfaceTimecardDto;
-import com.capspay.model.batch.TaxOverride;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.*;
 import com.capspay.service.venueInterface.VenueInterfaceEmployeeUtilService;
@@ -484,7 +482,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
                     }
                 }
 
-                if(CommonUtil.nullCheck(hourTimecardDto.getHasPayPeriod()) == 1 && "Semi-Monthly".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardDto.getPayPeriodSOW()))) {
+                if(CommonUtil.nullCheck(hourTimecardDto.getHasPayPeriod()) == 1 && "Semi-Monthly".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getPayPeriodSOW()))) {
                     Map<String, Object> defaultValue = timecardImportService.validateTimecardDates(hourTimecardDto.getHourTimecardGrossList());
                     if (defaultValue != null && !defaultValue.isEmpty()) {
                         if (defaultValue.get("isValid") != null && !(Boolean) defaultValue.get("isValid")) {

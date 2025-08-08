@@ -1,7 +1,6 @@
 package com.capspay.utils;
 
 import java.util.List;
-import java.util.ResourceBundle;
 
 import javax.mail.internet.MimeMessage;
 
@@ -34,13 +33,13 @@ public class EmailService {
 	public void sendEmail(String toAddresses, String ccAddresses, String subject, String message) {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
-			if(!"".equalsIgnoreCase(CommonUtil.nullCheck(toAddresses))){
+			if(!"".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(toAddresses))){
 				toAddresses = toAddresses.replaceAll(";", ",");
 				toAddresses = toAddresses.endsWith(",") ? toAddresses.substring(0, toAddresses.length() - 1) : toAddresses;
 				toAddresses = toAddresses.startsWith(",") ? toAddresses.substring(1) : toAddresses;
 			}
 
-			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(ccAddresses))){
+			if (!"".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(ccAddresses))){
 				ccAddresses = ccAddresses.replaceAll(";", ",");
 				ccAddresses = ccAddresses.endsWith(",") ? ccAddresses.substring(0, ccAddresses.length() - 1) : ccAddresses;
 				ccAddresses = ccAddresses.startsWith(",") ? ccAddresses.substring(1) : ccAddresses;

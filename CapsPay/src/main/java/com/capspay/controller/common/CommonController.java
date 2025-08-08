@@ -1,9 +1,7 @@
 package com.capspay.controller.common;
 
 import java.io.File;
-import java.io.FileInputStream;
 
-import java.io.FilenameFilter;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
@@ -19,7 +17,6 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
-import java.util.stream.Collectors;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPut;
@@ -28,8 +25,6 @@ import org.apache.http.entity.ByteArrayEntity;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.FileEntity;
 import org.apache.http.entity.StringEntity;
-import org.apache.http.auth.AuthenticationException;
-import org.apache.http.client.ClientProtocolException;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.message.BasicHeader;
@@ -51,8 +46,6 @@ import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 
-import com.capspay.dao.security.RedisDAO;
-
 import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
@@ -63,11 +56,6 @@ import com.capspay.model.common.ExternalAppProperties;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 
 
-import com.capspay.dao.client.ClientDao;
-import com.capspay.dao.client.ProjectDao;
-import com.capspay.dto.combo.ClientHeaderComboDto;
-import com.capspay.quartz.schedule.vo.CreateOrgResponse;
-
 import com.capspay.quartz.schedule.vo.FMSMeta;
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
@@ -75,15 +63,12 @@ import com.capspay.quartz.schedule.vo.FmsMetaVo;
 import com.capspay.quartz.schedule.vo.GeneratePreSignedURLResponseVO;
 import com.capspay.quartz.schedule.vo.Metadata;
 import com.capspay.quartz.schedule.vo.MetadataResponseVO;
-import com.capspay.quartz.schedule.GetOrganizationsVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
-import com.capspay.quartz.schedule.vo.CreateOrgResponse;
 import com.capspay.service.common.CommonService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.SourceUtil;
 import com.capspay.utils.URLConstants;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -270,7 +255,7 @@ public class CommonController extends ErrorHandlingController {
 				
 				//check status code
 				token=authResponse.getAccessToken();
-				if("".equals(CommonUtil.nullCheck(token))) {
+				if("".equals(CommonUtil.emptyIfNullOrLiteralNull(token))) {
 					throw new Exception("EmptyToken");
 				}
 				else{
@@ -877,7 +862,7 @@ public class CommonController extends ErrorHandlingController {
 					//check status code
 					token=authResponse.getAccessToken();
 				//	String validTo = authResponse.getExpireInSeconds();
-					if("".equals(CommonUtil.nullCheck(token))) {
+					if("".equals(CommonUtil.emptyIfNullOrLiteralNull(token))) {
 						throw new Exception("EmptyToken");
 					}
 					else{
@@ -993,7 +978,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 		}
 	}
 	public void expireUnauthorziedToken(String reasonPhrase,Long externalAppPropetyId){
-		if(CommonUtil.nullCheck(reasonPhrase).contains("Unauthorized")){
+		if(CommonUtil.emptyIfNullOrLiteralNull(reasonPhrase).contains("Unauthorized")){
 			ExternalAppProperties externalAppProperties =commonDao.getEntityById(ExternalAppProperties.class,externalAppPropetyId);
 			if(externalAppProperties != null) {
 				externalAppProperties.setExpiryDateTime(new Date());

@@ -22,7 +22,6 @@ import org.apache.http.client.methods.RequestBuilder;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
-import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -79,7 +78,7 @@ public class CreateOrgServiceV2 {
 		paramId="scheduleClient".equalsIgnoreCase(jobType)?fileDataVO.getClientId()+"":"scheduleProject".equalsIgnoreCase(jobType)?fileDataVO.getProjectId()+"":
 				"prbkp".equalsIgnoreCase(jobType)?fileDataVO.getBatchId()+"":"client".equalsIgnoreCase(jobType)?fileDataVO.getClientId()+"":
 				"project".equalsIgnoreCase(jobType)?fileDataVO.getProjectId()+"":"";
-		jobType=methodName+"-"+("".equals(CommonUtil.nullCheck(jobType))==true?"Batch":jobType);
+		jobType=methodName+"-"+("".equals(CommonUtil.emptyIfNullOrLiteralNull(jobType))==true?"Batch":jobType);
 		commonDao.saveAPILog(jobType,paramId, "createOrg started for"+ jobType +" : "+ paramId ,updatedBy);
 		if(authResponse == null) {
 			commonDao.saveAPILog(jobType,paramId, "createOrg: Auth Response is null",updatedBy);

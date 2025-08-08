@@ -17,12 +17,9 @@ import com.capspay.service.batch.TimecardService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.venueInterface.*;
-import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.VenueInterfaceStatusEnum;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -234,7 +231,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			//Retrieve and initially validate the timecards
 			try {
 				for (VenueInterfaceTimecardDto venueInterfaceTimecardDto : venueInterfaceTimecardsList) {
-					if (CommonUtil.nullCheck(venueInterfaceTimecardDto.getCostCode()) != null) {
+					if (CommonUtil.emptyIfNullOrLiteralNull(venueInterfaceTimecardDto.getCostCode()) != null) {
 						venueInterfaceTimecardDto.setCostCode(venueInterfaceTimecardDto.getCostCode().toUpperCase());
 					}
 				}

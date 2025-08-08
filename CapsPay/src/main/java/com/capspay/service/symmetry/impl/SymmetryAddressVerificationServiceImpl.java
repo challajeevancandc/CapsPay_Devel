@@ -270,7 +270,7 @@ public class SymmetryAddressVerificationServiceImpl implements SymmetryAddressVe
 				addressVerificationData.setLocationCodeFull(slsResults.getLocationCodeFull());
 				addressVerificationData.setGeoCoded(slsResults.isGeocoded() || ((slsResults.getLocationCode() != null) && (slsResults.getLocationCode().length() > 10)));
                 String locationCode = slsResults.getLocationCodeFull();
-				if(!"".equals(CommonUtil.nullCheck(locationCode))) {
+				if(!"".equals(CommonUtil.emptyIfNullOrLiteralNull(locationCode))) {
 					String[] locationCodeTypes = locationCode.split("-");
 					for (String code : locationCodeTypes) {
 						if (code.contains("MUNI")) {

@@ -12,7 +12,6 @@ import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
-import com.capspay.dto.common.ExternalRequestDto;
 import com.capspay.dto.eor.*;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.*;
@@ -29,7 +28,6 @@ import com.capspay.utils.*;
 import com.google.gson.Gson;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -51,8 +49,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.capspay.utils.ApplicationConstants.*;
-import static org.apache.commons.lang3.StringUtils.isBlank;
-import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 /**
  * This service class performs CRUD operation for the (eor employee) table
@@ -240,14 +236,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if(mp!=null) {
 				eorEmployeeDataDto.setEorEmployeeMasterId(Integer.valueOf(mp.get("masterId")+""));
 				eorEmployeeDataDto.setUpdateCount(Integer.valueOf(mp.get("updateCount")+""));
-				}else if(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US") && CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeStatus()).equalsIgnoreCase("A")) {
+				}else if(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US") && CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getEmployeeStatus()).equalsIgnoreCase("A")) {
 						AddressVerificationData avd = new AddressVerificationData();
 						avd.setOriginalAddress1(eorEmployeeDataDto.getpAddressLine1());
 						avd.setOriginalAddress2(EMPTY_STRING);
 						avd.setOriginalCity(eorEmployeeDataDto.getpCity());
 						avd.setOriginalState(eorEmployeeDataDto.getpState());
 						avd.setOriginalZip(eorEmployeeDataDto.getpZip());
-					eorEmployeeDataDto.setpAddressLine1(getFormattedAddress((eorEmployeeDataDto.getpAddressLine1() != null ? eorEmployeeDataDto.getpAddressLine1() : CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1()))));
+					eorEmployeeDataDto.setpAddressLine1(getFormattedAddress((eorEmployeeDataDto.getpAddressLine1() != null ? eorEmployeeDataDto.getpAddressLine1() : CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getMailingAddressLine1()))));
 						avd.setOriginalAddress(eorEmployeeDataDto.getpAddressLine1()
 								+ STR_COMMA_SPACE + EMPTY_STRING
 								+ STR_COMMA_SPACE + eorEmployeeDataDto.getpCity()
@@ -1075,7 +1071,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						}
 						BeanUtils.copyProperties(eorEmployeeEmergencyContact, eorEmployeeDataDto.getEorEmployeeEmergencyContactDto());
 						
-					}  if (!"".equals(CommonUtil.nullCheck(emrgCName))) {
+					}  if (!"".equals(CommonUtil.emptyIfNullOrLiteralNull(emrgCName))) {
 						EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
 						BeanUtils.copyProperties(eorEmployeeEmergecyContactInfo, eorEmployeeEmergencyContact);
 						
@@ -1342,7 +1338,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			for (EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto : eorEmployeeDirectDepositListDto) {
 				eorEmployeeDirectDepositDto.setBankAccount(eorEmployeeDirectDepositDto.getBankAccount().trim());
-				eorEmployeeDirectDepositDto.setAccountType("".equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDirectDepositDto.getAccountType())) ? "C" : eorEmployeeDirectDepositDto.getAccountType());
+				eorEmployeeDirectDepositDto.setAccountType("".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDirectDepositDto.getAccountType())) ? "C" : eorEmployeeDirectDepositDto.getAccountType());
 				if(eorEmployeeDirectDepositDto.getBankRoute() != null) {
 					boolean validation = CommonUtil.validateBankRoutingNumber(eorEmployeeDirectDepositDto.getBankRoute().trim());
 					if(!validation) {
@@ -1766,7 +1762,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 				eorEmployeeDataDto.setEorId(eorId);
 			}
-			errMsg=CommonUtil.checkSSNIsValidOrNot(CommonUtil.nullCheck(eorEmployeeDataDto.getSsn()));
+			errMsg=CommonUtil.checkSSNIsValidOrNot(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getSsn()));
 			if(!emptyString.equals(errMsg.trim())) {
 				throw new Exception(errMsg);
 			}
@@ -1982,7 +1978,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			
 			EorEmployeeEmergencyContactDto eorEmployeeEmergecyContactInfo = eorEmployeeDataDto.getEorEmployeeEmergencyContactDto();
 			
-			if (eorEmployeeEmergecyContactInfo != null &&  !"".equals(CommonUtil.nullCheck(eorEmployeeEmergecyContactInfo.getName()))) {
+			if (eorEmployeeEmergecyContactInfo != null &&  !"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeEmergecyContactInfo.getName()))) {
 				
 				EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
 				BeanUtils.copyProperties(eorEmployeeEmergecyContactInfo, eorEmployeeEmergencyContact);
@@ -2050,7 +2046,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (eorEmployeeDataDto.getpEorEmployeeAddressId() == null || eorEmployeeDataDto.getpEorEmployeeAddressId() < 1) {
 				
 				EorEmployeePermanentAddress eorEmployeePermanentAddress = new EorEmployeePermanentAddress();
-				if(!EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()))){
+				if(!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getpCountry()))){
 					if(eorEmployeeDataDto.getpCountry().length() <= 1 || eorEmployeeDataDto.getpCountry().length() > 2){
 						throw new Exception("Country must be of 2 digits");
 					}
@@ -2064,7 +2060,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if (StringUtils.isBlank(eorEmployeeDataDto.getpZip()) && ("US".equalsIgnoreCase(eorEmployeeDataDto.getpCountry()))) {
 					throw new Exception("Zip Code must not be blank");
 				}
-				if(!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()))){
+				if(!"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getpZip()))){
 					if (CommonUtil.nullCheck(eorEmployeeDataDto.getpZip().length()) < 5 && ("US".equalsIgnoreCase(eorEmployeeDataDto.getpCountry()))) {
 						throw new Exception("Zip code should be at least of 5 digits");
 					}else if(eorEmployeeDataDto.getpZip().length() > 10) {
@@ -2190,12 +2186,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			// Mailing Address
 			if (eorEmployeeDataDto.getMailingEorEmployeeAddressId() == null || eorEmployeeDataDto.getMailingEorEmployeeAddressId() < 1) {
 				EorEmployeeMailingAddress eorEmployeeMailingAddress = new EorEmployeeMailingAddress();
-				if(!EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()))){
+				if(!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getMailingCountry()))){
 					if(eorEmployeeDataDto.getMailingCountry().length() <= 1 || eorEmployeeDataDto.getMailingCountry().length() > 2){
 						throw new Exception("Country must be of 2 digits");
 					}
 				}
-				if(!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip()))) {
+				if(!"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getMailingZip()))) {
 					if (eorEmployeeDataDto.getMailingZip().length() < 5 && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
 						throw new Exception("Mailing Address : Zip code should be at least of 5 digits");
 					}else if(eorEmployeeDataDto.getMailingZip().length() > 10) {
@@ -2272,16 +2268,16 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeMailingAddress.setMailingAddressLine2(getFormattedAddress(eorEmployeeMailingAddress.getMailingAddressLine2()));
 				
 				eorEmployeeMailingAddress.setMailingEorEmployeeAddressId(null);
-				if (!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1())) ||
-						!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCity())) ||
-						!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingState())) ||
-						!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip())) ||
-						!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()))) {
+				if (!"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getMailingAddressLine1())) ||
+						!"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getMailingCity())) ||
+						!"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getMailingState())) ||
+						!"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getMailingZip())) ||
+						!"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getMailingCountry()))) {
 					eorEmployeeMailingAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeeMailingAddress(eorEmployeeMailingAddress);
 					BeanUtils.copyProperties(eorEmployeeMailingAddress, eorEmployeeDataDto);
 
 				}else{
-					commonDao.saveAPILog("EorEmployeeServiceImpl", "saveEorEmployeeDraftData", "Mailing Address is not saved due to empty fields"+CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName())+","+CommonUtil.nullCheck(eorEmployeeDataDto.getLastName())+","+eorEmployeeDataDto.getSsn().substring(eorEmployeeDataDto.getSsn().length()-4), CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser().toString()));
+					commonDao.saveAPILog("EorEmployeeServiceImpl", "saveEorEmployeeDraftData", "Mailing Address is not saved due to empty fields"+CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getFirstName())+","+CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getLastName())+","+eorEmployeeDataDto.getSsn().substring(eorEmployeeDataDto.getSsn().length()-4), CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getUpdateUser().toString()));
 				}
 			}
 			if (eorEmployeeDataDto.getEorEmployeeId() != null && eorEmployeeDataDto.getEorEmployeeId() > 0) {
@@ -2460,7 +2456,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			errorMsg += errorMsg.length()>0 ? " | 'lastName' shouldn't exceed 45 characters" : "'lastName' shouldn't exceed 45 characters" ;
 		}
 
-		if (CommonUtil.nullCheck(eorEmployeeDataDto.getMiddleInitial()).length()>2) {
+		if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getMiddleInitial()).length()>2) {
 			errorMsg += errorMsg.length()>0 ? " | 'Middle Initial' shouldn't exceed two characters" : "'Middle Initial' shouldn't exceed two characters" ;
 		}
 
@@ -2470,15 +2466,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			errorMsg += errorMsg.length()>0 ? " | 'Gender' can accept only M or F or N" : "Gender' can accept only M or F or N" ;
 		}
 
-		if (CommonUtil.nullCheck(eorEmployeeDataDto.getPhone1()).length() > 20) {
+		if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getPhone1()).length() > 20) {
 			errorMsg += errorMsg.length()>0 ? " | 'Phone 1' shouldn't exceed 20 characters" : "'Phone 1' shouldn't exceed 20 characters" ;
 		}
 
-		if (CommonUtil.nullCheck(eorEmployeeDataDto.getPhone2()).length() > 20) {
+		if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getPhone2()).length() > 20) {
 			errorMsg += errorMsg.length()>0 ? " | 'Phone 2' shouldn't exceed 20 characters" : "'Phone 2' shouldn't exceed 20 characters" ;
 		}
 
-		if (!CommonUtil.nullCheck(eorEmployeeDataDto.getEmail()).isEmpty()) {
+		if (!CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getEmail()).isEmpty()) {
 			if (eorEmployeeDataDto.getEmail().length() > 100) {
 				errorMsg += errorMsg.length()>0 ? " | 'Email' shouldn't exceed 100 characters" : "'Email' shouldn't exceed 100 characters" ;
 			} else if (!Pattern.matches("^([a-zA-Z0-9!#$%&'*+/=?^_`{|}~.\\-]+|\\\"[^\\\"]+\\\")@([a-zA-Z0-9\\-]+\\.)+[a-zA-Z]{2,}$", eorEmployeeDataDto.getEmail().trim())) {
@@ -2549,7 +2545,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			errorMsg += errorMsg.length()>0 ? " | 'pAddressLine1' shouldn't exceed 50 characters" : "'pAddressLine1' shouldn't exceed 50 characters";
 		}
 
-		if (CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine2()).length() > 50) {
+		if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getpAddressLine2()).length() > 50) {
 			errorMsg += errorMsg.length()>0 ? " | 'pAddressLine2' shouldn't exceed 50 characters" : "'pAddressLine2' shouldn't exceed 50 characters";
 		}
 
@@ -2567,7 +2563,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				&& StringUtils.isBlank(eorEmployeeDataDto.getpState())){
 			errorMsg += errorMsg.length()>0 ? " | 'pState' is a required field" : "'pState' is a required field" ;
 		}
-		if (CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).length() > 2) {
+		if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getpState()).length() > 2) {
 			errorMsg += errorMsg.length()>0 ? " | 'pState' must be of 2 characters" : "'pState' must be of 2 characters" ;
 		}
 
@@ -2619,7 +2615,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		
 		//Emergency contact validation
 		if (eorEmployeeDataDto.getEorEmployeeEmergencyContactDto() != null) {
-			if (!CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip()).isEmpty()) {
+			if (!CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip()).isEmpty()) {
 				if((!StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip()) && eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().length()<5)
 						|| ((eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().contains("-") ?
 						!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().split("-")[0]) :
@@ -2629,33 +2625,33 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					errorMsg += errorMsg.length()>0 ? " | Emergency contact zip code shouldn't exceed 10 characters" : "Emergency contact zip code shouldn't exceed 10 characters";
 				}
 			}
-			if ("".equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName()))) {
+			if ("".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName()))) {
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact Name cannot be blank" : "Emergency contact Name cannot be blank";
 			} else if (eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getName().length() > 30) {
 				errorMsg += errorMsg.length()>0 ? " | 'Emergency Contact Name' shouldn't exceed 30 characters" : "'Emergency Contact Name' shouldn't exceed 30 characters" ;
 			}
-			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1()).length() > 30) {
+			if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1()).length() > 30) {
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact Address Line 1 shouldn't exceed 30 characters" : "Emergency contact Address Line 1 shouldn't exceed 30 characters";
 			}
-			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress2()).length() > 30) {
+			if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress2()).length() > 30) {
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact Address Line 2 shouldn't exceed 30 characters" : "Emergency contact Address Line 2 shouldn't exceed 30 characters";
 			}
-			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCity()).length() > 20) {
+			if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCity()).length() > 20) {
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact City shouldn't exceed 20 characters" : "Emergency contact City shouldn't exceed 20 characters";
 			}
-			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getState()).length() > 2) {
+			if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getState()).length() > 2) {
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact State must be of two characters" : "Emergency contact State must be of two characters";
 			}
-			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCountry()).length() > 2) {
+			if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCountry()).length() > 2) {
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact Country must be of two characters" : "Emergency contact Country must be of two characters";
 			}
-			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getDayphone()).length() > 20) {
+			if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getDayphone()).length() > 20) {
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact Day Phone shouldn't exceed 20 characters" : "Emergency contact Day Phone shouldn't exceed 20 characters";
 			}
-			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getHomephone()).length() > 20) {
+			if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getHomephone()).length() > 20) {
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact Home Phone shouldn't exceed 20 characters" : "Emergency contact Home Phone shouldn't exceed 20 characters";
 			}
-			if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getMobilephone()).length() > 20) {
+			if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getMobilephone()).length() > 20) {
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact Mobile Phone shouldn't exceed 20 characters" : "Emergency contact Mobile Phone shouldn't exceed 20 characters";
 			}
 		}
@@ -2677,7 +2673,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(age<=18 && !StringUtils.isBlank(eorEmployeeDataDto.getCurrentW4FederalFilingStatus()) && eorEmployeeDataDto.getCurrentW4FederalFilingStatus().equals("2")) {
 				errorMsg += errorMsg.length()>0 ? " | 'W4 Federal Data Error', Maritial status is Married and employee age is less than 18, Please verify." : "'W4 Federal Data Error', Maritial status is Married and employee age is less than 18, Please verify.";
 			}
-			if(CommonUtil.nullCheck(eorEmployeeDataDto.getCurrentW4FederalIsSpecifySuiState())== 1 && "".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getCurrentW4FederalSuiState())) ) {
+			if(CommonUtil.nullCheck(eorEmployeeDataDto.getCurrentW4FederalIsSpecifySuiState())== 1 && "".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getCurrentW4FederalSuiState())) ) {
 				errorMsg += errorMsg.length()>0 ? " | 'W4 Federal Data Error', Sui State must be a valid state if Specify Sui State is checked." : "'W4 Federal Data Error', Sui State must be a valid state if Specify Sui State is checked.";
 			}
 			if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() != null && eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1 && StringUtils.isBlank(eorEmployeeDataDto.getCurrentW4FederalExemptExpiry())) {
@@ -3051,19 +3047,19 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (StringUtils.isBlank(eorEmployeeCorporationDto.getCorpName())) {
 				errorMsg += errorMsg.length()>0 ? " | 'corpName' is a required field" : "'corpName' is a required field";
 			}
-			if (CommonUtil.nullCheck(eorEmployeeCorporationDto.getAddress1()).length() > 50) {
+			if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeCorporationDto.getAddress1()).length() > 50) {
 				errorMsg += errorMsg.length()>0 ? " | Corporation Address Line 1 shouldn't exceed 50 characters" : "Corporation Address Line 1 shouldn't exceed 50 characters";
 			}
-			if (CommonUtil.nullCheck(eorEmployeeCorporationDto.getAddress2()).length() > 50) {
+			if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeCorporationDto.getAddress2()).length() > 50) {
 				errorMsg += errorMsg.length()>0 ? " | Corporation Address Line 2 shouldn't exceed 50 characters" : "Corporation Address Line 2 shouldn't exceed 50 characters";
 			}
-			if (CommonUtil.nullCheck(eorEmployeeCorporationDto.getCity()).length() > 50) {
+			if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeCorporationDto.getCity()).length() > 50) {
 				errorMsg += errorMsg.length()>0 ? " | Corporation City shouldn't exceed 50 characters" : "Corporation City shouldn't exceed 50 characters";
 			}
-			if (CommonUtil.nullCheck(eorEmployeeCorporationDto.getState()).length() > 2) {
+			if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeCorporationDto.getState()).length() > 2) {
 				errorMsg += errorMsg.length()>0 ? " | Corporation State must be of two characters" : "Corporation State must be of two characters";
 			}
-			if (CommonUtil.nullCheck(eorEmployeeCorporationDto.getCountry()).length() > 2 && CapsPayOneSource.equalsIgnoreCase(eorEmployeeCorporationDto.getSource())) {
+			if (CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeCorporationDto.getCountry()).length() > 2 && CapsPayOneSource.equalsIgnoreCase(eorEmployeeCorporationDto.getSource())) {
 				errorMsg += errorMsg.length()>0 ? " | Corporation Country must be of two characters" : "Corporation Country must be of two characters";
 			}
 			if(!StringUtils.isBlank(eorEmployeeCorporationDto.getCountry())
@@ -3278,15 +3274,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			String errMsg = ApplicationConstants.EMPTY_STRING, emptyString = ApplicationConstants.EMPTY_STRING;
 			String action ="";
 			if (StringUtils.isBlank(eorEmployeeDataDto.getSsn())
-					|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))
+					|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getSource()))
 					|| CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser())==0
-					|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName()))
-					|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getLastName()))
+					|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getFirstName()))
+					|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getLastName()))
 					|| CommonUtil.nullCheck(eorEmployeeDataDto.getProjectId()) == 0
 					|| CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId()) == 0) {
 				throw CommonUtil.invalidParams;
 			} else {
-				errMsg=CommonUtil.checkSSNIsValidOrNot(CommonUtil.nullCheck(eorEmployeeDataDto.getSsn()));
+				errMsg=CommonUtil.checkSSNIsValidOrNot(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getSsn()));
 			}
 			if (!emptyString.equals(errMsg.trim())) {
 				throw new Exception(errMsg);
@@ -3624,7 +3620,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 
 			// Permanent Address
-			if ((eorEmployeeDataDto.getpEorEmployeeAddressId() == null || eorEmployeeDataDto.getpEorEmployeeAddressId() < 1) && !"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()))) {
+			if ((eorEmployeeDataDto.getpEorEmployeeAddressId() == null || eorEmployeeDataDto.getpEorEmployeeAddressId() < 1) && !"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getpCountry()))) {
 
 				EorEmployeePermanentAddress eorEmployeePermanentAddress = new EorEmployeePermanentAddress();
 				//commented below code for capspayone
@@ -3745,7 +3741,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 
 			// Mailing Address
-			if ((eorEmployeeDataDto.getMailingEorEmployeeAddressId() == null || eorEmployeeDataDto.getMailingEorEmployeeAddressId() < 1) && !"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()))) {
+			if ((eorEmployeeDataDto.getMailingEorEmployeeAddressId() == null || eorEmployeeDataDto.getMailingEorEmployeeAddressId() < 1) && !"".equals(CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeDataDto.getMailingCountry()))) {
 				EorEmployeeMailingAddress eorEmployeeMailingAddress = new EorEmployeeMailingAddress();
 				//commented below code for capspayone
 				/*

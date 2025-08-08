@@ -17,9 +17,6 @@ import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.combo.BankAccountComboDto;
 import com.capspay.dto.eor.EorDto;
 import com.capspay.dto.eor.PositivePayAutomationFileDto;
-import com.capspay.model.common.ScheduleJobLog;
-import com.capspay.model.eor.Eor;
-import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.service.eor.DirectDepositAutomationService;
 import com.capspay.service.eor.PositivePayAutomationService;
 import com.capspay.service.reports.SubmitReportService;
@@ -158,7 +155,7 @@ public class AutomatePositivePayService {
 					enivironment = serverEnvironment;
 				}
 				subject = "Errored : Positive Pay File got errored " + enivironment + " " + format.format(date);
-				message = "File " + ("".equals(CommonUtil.nullCheck(positivePayAutomationFileDto.getGeneratedFileName())) ? " not generated. " : positivePayAutomationFileDto.getGeneratedFileName()) + " Generation failed due to  " + (e != null && e.getMessage() != null ? e.getMessage() : "null");
+				message = "File " + ("".equals(CommonUtil.emptyIfNullOrLiteralNull(positivePayAutomationFileDto.getGeneratedFileName())) ? " not generated. " : positivePayAutomationFileDto.getGeneratedFileName()) + " Generation failed due to  " + (e != null && e.getMessage() != null ? e.getMessage() : "null");
 				emailService.sendEmail(tempEmail, tempCcEmail, subject, message);
 			}else{
 				commonDao.saveScheduleJobLog((bankAccountId != null ? bankAccountId.toString() : ""), "posPay",(e!= null && e.getMessage() != null ? e.getMessage() : "null"));

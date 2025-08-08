@@ -50,7 +50,7 @@ public class TaxTypeController extends ErrorHandlingController {
 			Integer excludeBilling, Integer excludeEor) throws Exception {
 		logger.info("TaxTypeController -> getTaxTypeSearchList");
 		List<TaxTypeDto> taxTypeSearchList = new ArrayList<TaxTypeDto>();
-		if(CommonUtil.nullCheck(paramValue).isEmpty())
+		if(CommonUtil.emptyIfNullOrLiteralNull(paramValue).isEmpty())
 		{
 			return taxTypeSearchList;
 		}

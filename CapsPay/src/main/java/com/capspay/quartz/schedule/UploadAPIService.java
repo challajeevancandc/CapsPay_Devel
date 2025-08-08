@@ -258,7 +258,7 @@ public class UploadAPIService {
 		if(fileDataVO.getFileName() != null) {
 			
 			String orgId = fileDataVO.getProjectOrganizationId()+"";
-			if("".equals(CommonUtil.nullCheck(orgId))) {
+			if("".equals(CommonUtil.emptyIfNullOrLiteralNull(orgId))) {
 				commonDao.saveScheduleJobLog(paramId, jobType, ApplicationConstants.ProjectORGID_Null);
 				return null;
 			}
@@ -390,7 +390,7 @@ public class UploadAPIService {
 			String invcMetaStr=this.prepareMetadata(invcmetadataResponseVO, fileDataVO.getInvoiceAuditMetadataMap());
 			fileDataVO.setTemplateId(invcTemplateID);
 			String invOrgID = fileDataVO.getProjectOrganizationId()+"";
-			if("".equals(CommonUtil.nullCheck(invOrgID))) {
+			if("".equals(CommonUtil.emptyIfNullOrLiteralNull(invOrgID))) {
 				commonDao.saveScheduleJobLog(paramId, jobType, ApplicationConstants.ProjectORGID_Null);
 				return null;
 			}
@@ -570,7 +570,7 @@ public class UploadAPIService {
 			if(fileDataVO.getBatchEntryAuditFileName() != null) {
 				fileDataVO.setTemplateId(environment.getProperty("BEA_TEMPLATE_ID"));
 				String invOrgID = fileDataVO.getProjectOrganizationId() +"";
-				if("".equals(CommonUtil.nullCheck(invOrgID))) {
+				if("".equals(CommonUtil.emptyIfNullOrLiteralNull(invOrgID))) {
 					commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", jobType, ApplicationConstants.ProjectORGID_Null);
 					return null;
 				}
@@ -712,7 +712,7 @@ public class UploadAPIService {
 
 				fileDataVO.setTemplateId(environment.getProperty("INVOICE_TEMPLATE_ID"));
 				String invOrgID = fileDataVO.getProjectOrganizationId()+"";
-				if("".equals(CommonUtil.nullCheck(invOrgID))) {
+				if("".equals(CommonUtil.emptyIfNullOrLiteralNull(invOrgID))) {
 					commonDao.saveScheduleJobLog(paramId, jobType, ApplicationConstants.ProjectORGID_Null);
 					return null;
 				}
@@ -755,7 +755,7 @@ public class UploadAPIService {
 		Map<String, String> headers = new HashMap<String,String>();
 		//LOGGER.debug(file.getName());
 		ContentType contentType = ContentType.create("application/pdf");
-		if("".equals(CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId()+""))) {
+		if("".equals(CommonUtil.emptyIfNullOrLiteralNull(fileDataVO.getProjectOrganizationId()+""))) {
 			commonDao.saveScheduleJobLog(paramId,jobType, ApplicationConstants.ProjectORGID_Null);
 			return false;
 		}

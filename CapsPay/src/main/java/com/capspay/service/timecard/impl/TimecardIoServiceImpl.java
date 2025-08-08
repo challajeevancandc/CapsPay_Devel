@@ -21,7 +21,6 @@ import com.capspay.model.projects.Batch;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -885,7 +884,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 							DateTimeFormatter.ofPattern("dd-MM-yyyy")
 					};
 					for (String dateStr : dates) {
-						if (!CommonUtil.nullCheck(dateStr).isEmpty()) {
+						if (!CommonUtil.emptyIfNullOrLiteralNull(dateStr).isEmpty()) {
 							for (DateTimeFormatter inputFormatter : inputFormats) {
 								try {
 									LocalDate date = LocalDate.parse(dateStr.trim(), inputFormatter);

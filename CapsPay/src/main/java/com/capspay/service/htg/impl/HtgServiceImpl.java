@@ -1636,7 +1636,7 @@ public class HtgServiceImpl implements HtgService
 		int startOfWeekIndex=0;
 		for(int i=0; i<tch.getTimecardDayList().size(); i++) {
 			HtgTimecardDayDto dto = tch.getTimecardDayList().get(i);
-			if(!"".equalsIgnoreCase(CommonUtil.nullCheck(dto.getWorkStatus())) && CommonUtil.nullCheck(dto.getWorkStatus()).length()>0 
+			if(!"".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(dto.getWorkStatus())) && CommonUtil.emptyIfNullOrLiteralNull(dto.getWorkStatus()).length()>0
 					&& dto.getActaulHours().compareTo(BigDecimal.ZERO)>0) {
 				startOfWeekIndex=i;
 				break;

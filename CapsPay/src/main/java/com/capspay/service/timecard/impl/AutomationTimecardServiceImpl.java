@@ -457,7 +457,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		for(String fileName : filesToUpload){
 			//update file name
 			fileDetailsVo.setFileName(fileName);
-			commonDao.saveAPILog(methodName, "BatchRF","File name to be uploaded in BatchRF:  " +CommonUtil.nullCheck(fileDetailsVo.getFileName()), null);
+			commonDao.saveAPILog(methodName, "BatchRF","File name to be uploaded in BatchRF:  " +CommonUtil.emptyIfNullOrLiteralNull(fileDetailsVo.getFileName()), null);
 			try {
 				if(batchFileUploadDto.getIsEnabledForAutomation() != null && batchFileUploadDto.getIsEnabledForAutomation() > 0) {
 					if(batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == null || batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == 0) {
@@ -565,7 +565,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		List<FileInputDto> fileInputIds=payrollInputDao.getFileInputIdsForRefIds(inputDto.getFileKeys());
 		Integer clientId = Integer.parseInt(input.getProject().split("\\|")[1]);
 		Integer projectId = Integer.parseInt(input.getProject().split("\\|")[2]);
-		String comments = CommonUtil.nullCheck(input.getComments());
+		String comments = CommonUtil.emptyIfNullOrLiteralNull(input.getComments());
 
 		List<ClientCoordinatorDto> coordList=null;
 		String subject="";

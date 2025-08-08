@@ -37,7 +37,6 @@ import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
-import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.htg.HtgDayPunchData;
 import com.capspay.dto.htg.HtgNpRuleDetail;
 import com.capspay.dto.htg.HtgOtRule;
@@ -1574,9 +1573,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			result = crewTimecardDao.getClientCOIErrorMessage(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
 
 			if(result != null) {
-				String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
-				Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
-				String amCustomerNumb = CommonUtil.nullCheck(result.get("amCustomerNum").toString());
+				String coiWarningMsg = CommonUtil.emptyIfNullOrLiteralNull(result.get("coiWarningMsg").toString());
+				Integer coiEmailSentOn = Integer.valueOf(CommonUtil.emptyIfNullOrLiteralNull(String.valueOf(result.get("coiExpireEmailSent"))));
+				String amCustomerNumb = CommonUtil.emptyIfNullOrLiteralNull(result.get("amCustomerNum").toString());
 				if(!"".equalsIgnoreCase(coiWarningMsg)) {
 					commonDao.saveAPILog(methodName, "Computing OneDaySag", "Client COI expired for TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 					if(CommonUtil.nullCheck(crewTimecardDto.getIsClientUser())!=1) {

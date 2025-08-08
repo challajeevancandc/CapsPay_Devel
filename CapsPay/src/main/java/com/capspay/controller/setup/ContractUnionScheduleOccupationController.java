@@ -44,10 +44,10 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 	ContractUnionScheduleOccupationDto saveOrUpdateContractUnionScheduleOccupation(@RequestBody ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> saveOrUpdateContractUnionScheduleOccupation");
 		contractUnionScheduleOccupationDto = encodeClass(ContractUnionScheduleOccupationDto.class, contractUnionScheduleOccupationDto);
-		contractUnionScheduleOccupationDto.setOccupationCode(CommonUtil.nullCheck(contractUnionScheduleOccupationDto.getOccupationCode()));
-		contractUnionScheduleOccupationDto.setDescription(CommonUtil.nullCheck(contractUnionScheduleOccupationDto.getDescription()));
-		contractUnionScheduleOccupationDto.setUnionOccupationCode(CommonUtil.nullCheck(contractUnionScheduleOccupationDto.getUnionOccupationCode()));
-		contractUnionScheduleOccupationDto.setEeo1Code(CommonUtil.nullCheck(contractUnionScheduleOccupationDto.getEeo1Code()));
+		contractUnionScheduleOccupationDto.setOccupationCode(CommonUtil.emptyIfNullOrLiteralNull(contractUnionScheduleOccupationDto.getOccupationCode()));
+		contractUnionScheduleOccupationDto.setDescription(CommonUtil.emptyIfNullOrLiteralNull(contractUnionScheduleOccupationDto.getDescription()));
+		contractUnionScheduleOccupationDto.setUnionOccupationCode(CommonUtil.emptyIfNullOrLiteralNull(contractUnionScheduleOccupationDto.getUnionOccupationCode()));
+		contractUnionScheduleOccupationDto.setEeo1Code(CommonUtil.emptyIfNullOrLiteralNull(contractUnionScheduleOccupationDto.getEeo1Code()));
 		return contractUnionScheduleOccupationService.saveOrUpdateContractUnionScheduleOccupation(contractUnionScheduleOccupationDto);
 	}
 

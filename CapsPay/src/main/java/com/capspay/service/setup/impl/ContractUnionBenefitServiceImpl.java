@@ -65,13 +65,13 @@ public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceU
 			if (contractUnionBenefit.getContractUnionId() == null || contractUnionBenefit.getContractUnionId() == 0) {
 				contractUnionBenefit.setContractUnionId(null);
 			}
-			if ("".equals(CommonUtil.nullCheck(contractUnionBenefit.getRateGroup()))) {
+			if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(contractUnionBenefit.getRateGroup()))) {
 				contractUnionBenefit.setRateGroup(null);
 			}
-			if ("".equals(CommonUtil.nullCheck(contractUnionBenefit.getUnionCode()))) {
+			if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(contractUnionBenefit.getUnionCode()))) {
 				contractUnionBenefit.setUnionCode(null);
 			}
-			if ("".equals(CommonUtil.nullCheck(contractUnionBenefit.getProductionCode()))) {
+			if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(contractUnionBenefit.getProductionCode()))) {
 				contractUnionBenefit.setProductionCode(null);
 			}
 

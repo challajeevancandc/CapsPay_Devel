@@ -212,7 +212,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 						fileName + ".pdf");
 				File costCodeResultFile = null;
-				if(!"".equalsIgnoreCase(CommonUtil.nullCheck(fileDetailsVo.getCostCodeAuditFileName()+""))) {
+				if(!"".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(fileDetailsVo.getCostCodeAuditFileName()+""))) {
 					costCodeResultFile = new File(fileDetailsVo.getCostCodeExportPath()+"CLIENTDISK",
 							fileDetailsVo.getCostCodeAuditFileName());
 				}

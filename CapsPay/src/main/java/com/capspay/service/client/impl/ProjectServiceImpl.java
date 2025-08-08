@@ -323,7 +323,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if ("".equals(projectDto.getPayFrequency()) || projectDto.getPayFrequency()==null ) {
 							projectDto.setPayFrequency(null);
 			}
-			if(EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getSource()))){
+			if(EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(projectDto.getSource()))){
 				projectDto.setSource(null);
 			}
 			if(CommonUtil.nullCheck(projectDto.getTenantId())==0){
@@ -338,7 +338,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if("".equals(projectDto.getProjectEndDate())){
 				projectDto.setProjectEndDate(null);
 			}
-			projectDto.setProjectName(CommonUtil.nullCheck(projectDto.getProjectName()).trim());
+			projectDto.setProjectName(CommonUtil.emptyIfNullOrLiteralNull(projectDto.getProjectName()).trim());
 			// Checks for dulpicate projects
 			boolean duplicateProjectName = false;
 			String checkProject = ApplicationConstants.EMPTY_STRING;
@@ -1015,12 +1015,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			String message = ApplicationConstants.EMPTY_STRING;
 			Integer activeProjectAvaliable = 0;
 			Integer inactiveProjectAvaliable = 0;
-			if ("".equals(CommonUtil.nullCheck(projectDto.getIsActive() + ""))) {
+			if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(projectDto.getIsActive() + ""))) {
 				projectDto.setIsActive(1);
 			}
 			Map<String, Object> projectDetails = new HashMap<String, Object>();
 			Integer isActive = null;
-			projectDto.setJobNumber(CommonUtil.nullCheck(projectDto.getJobNumber()));
+			projectDto.setJobNumber(CommonUtil.emptyIfNullOrLiteralNull(projectDto.getJobNumber()));
 			//project deactivation
 			if (CommonUtil.nullCheck(projectDto.getProjectId()) != 0 && projectDto.getIsActive() == 0) {
 				projectDetails = projectDao.checkProjectId(projectDto.getProjectId());
@@ -1077,14 +1077,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (StringUtils.isNotBlank(projectDto.getDescription()) && CommonUtil.nullCheck(projectDto.getDescription().length()) > 255) {
 				message += message.length() > 0 ? " | " : "" + "Description can not exceed 255 characters.";
 			}
-			if (CommonUtil.nullCheck(projectDto.getProjectName()).isEmpty()) {
+			if (CommonUtil.emptyIfNullOrLiteralNull(projectDto.getProjectName()).isEmpty()) {
 				message += message.length() > 0 ? " | " : "" + CommonUtil.invalidParams.getMessage();
 			} else if (projectDto.getProjectName().length() >= 46) {
 				message += message.length() > 0 ? " | " : "" + "Project name can not exceed 45 characters.";
 			}
 			if (projectDto.getJobNumber().length() >= 21) {
 				message += message.length() > 0 ? " | " : "" + "Job Number can not exceed 20 characters.";
-			} else if (!Pattern.matches(ApplicationConstants.job_Num_REGEX, CommonUtil.nullCheck(projectDto.getJobNumber().trim()))) {
+			} else if (!Pattern.matches(ApplicationConstants.job_Num_REGEX, CommonUtil.emptyIfNullOrLiteralNull(projectDto.getJobNumber().trim()))) {
 				message += message.length() > 0 ? " | " : "" + "Job Number can not accept these special characters ,[]{}+=@$*!#%^*()?/|><~`";
 			}
 			if (projectDto.getIsTaxIncentiveProject() == null) {
@@ -1235,7 +1235,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						return message;
 					}
 				}
-				if (!"".equals(CommonUtil.nullCheck(projectDto.getCreditTerms()))) {
+				if (!"".equals(CommonUtil.emptyIfNullOrLiteralNull(projectDto.getCreditTerms()))) {
 					//check correct Name
 					List<LookupComboDto> creditTermsLookUpList = lookUpList.stream().filter(e -> e.getValue().equals(projectDto.getCreditTerms())
 							&& e.getLookupName().equalsIgnoreCase("CLIENT_PAYMENT_TERMS")).collect(Collectors.toList());
@@ -1244,7 +1244,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						return message;
 					}
 				}
-				if (!"".equals(CommonUtil.nullCheck(projectDto.getDefaultWorkZone()))) {
+				if (!"".equals(CommonUtil.emptyIfNullOrLiteralNull(projectDto.getDefaultWorkZone()))) {
 					//check correct Name
 					List<LookupComboDto> defaultWorkZoneLookUpList = lookUpList.stream().filter(e -> e.getValue().equals(projectDto.getDefaultWorkZone())
 							&& e.getLookupName().equalsIgnoreCase("DEFAULT_WORK_ZONE")).collect(Collectors.toList());
@@ -1329,7 +1329,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		Integer projectUserCount = projectDao.getProjectUserCount(projectCoordinatorList.get(0).getProjectId());
 		projectUserCount += 1;
 		if (!CollectionUtils.isEmpty(projectCoordinatorList)) {
-			if ("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(0).getEmail()))) {
+			if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(projectCoordinatorList.get(0).getEmail()))) {
 				ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
 				responseVo.setIsSuccess(0);
 				responseVo.setMessage(CommonUtil.invalidParams.getMessage());
@@ -1339,7 +1339,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 		}
 		if (projectCoordinatorList.size() == 2) {
-			if ("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(1).getEmail()))) {
+			if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(projectCoordinatorList.get(1).getEmail()))) {
 				ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
 				responseVo.setIsSuccess(0);
 				responseVo.setMessage(CommonUtil.invalidParams.getMessage());
@@ -1395,10 +1395,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectCoordinatorValidations = projectService.projectCoordinatorValidations(projectUser);
 					if (ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
 						Map<String, String> result = projectDao.getUserIdPrefix(projectUser.getProjectId());
-						if ("".equals(CommonUtil.nullCheck(projectUser.getFirstName()))) {
+						if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(projectUser.getFirstName()))) {
 							projectUser.setFirstName(result.get("projectName"));
 						}
-						if ("".equals(CommonUtil.nullCheck(projectUser.getLastName()))) {
+						if ("".equals(CommonUtil.emptyIfNullOrLiteralNull(projectUser.getLastName()))) {
 							projectUser.setLastName(result.get("clientName"));
 						}
 						SecurityUserDto securityUserDto = new SecurityUserDto();
@@ -1416,7 +1416,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						}
 						prefix = prefix + projectUserCount + ApplicationConstants.STR_PERIOD;
 						securityUserDto.setSecurityUserId(securityUserId);
-						if("".equals(CommonUtil.nullCheck(userId))){
+						if("".equals(CommonUtil.emptyIfNullOrLiteralNull(userId))){
 							securityUserDto.setUserId(prefix + projectUser.getProjectId());
 						}else{
 							securityUserDto.setUserId(userId);
@@ -1507,7 +1507,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	@Override
 	public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception {
          if(projectUser!=null) {
-			 if (CommonUtil.nullCheck(projectUser.getEmail()).isEmpty()) {
+			 if (CommonUtil.emptyIfNullOrLiteralNull(projectUser.getEmail()).isEmpty()) {
 				 return CommonUtil.invalidParams.getMessage();
 			 } else if (projectUser.getEmail()!=null && projectUser.getEmail().length() > 100) {
 				 return "Email should not exceed 100 characters";
@@ -1521,7 +1521,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			 if (projectUser.getLastName() != null && !projectUser.getLastName().isEmpty() && projectUser.getLastName().length() > 200) {
 				 return "Last Name should not exceed 200 characters";
 			 }
-			 if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUser.getPhone()))) {
+			 if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(projectUser.getPhone()))) {
 				 projectUser.setPhone(null);
 			 } else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
 				 return " Phone Number can accept Minimum of 8 Maximum of 15 Digits ";
@@ -1667,7 +1667,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				projectDto.setPayFrequency(null);
 			}
 
-			projectDto.setProjectName(CommonUtil.nullCheck(projectDto.getProjectName()).trim());
+			projectDto.setProjectName(CommonUtil.emptyIfNullOrLiteralNull(projectDto.getProjectName()).trim());
 			// Checks for dulpicate projects
 			boolean duplicateProjectName = false;
 			String checkProject = ApplicationConstants.EMPTY_STRING;
@@ -1770,8 +1770,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					if (!projectUser.isEmpty()) {
 
 						contactEmail = projectUser.get(0).getEmail();
-						contactName = CommonUtil.nullCheck(projectUser.get(0).getFirstName()) + " " + CommonUtil.nullCheck(projectUser.get(0).getLastName());
-						contactPhone = CommonUtil.nullCheck(projectUser.get(0).getPhone());
+						contactName = CommonUtil.emptyIfNullOrLiteralNull(projectUser.get(0).getFirstName()) + " " + CommonUtil.emptyIfNullOrLiteralNull(projectUser.get(0).getLastName());
+						contactPhone = CommonUtil.emptyIfNullOrLiteralNull(projectUser.get(0).getPhone());
 
 						for (SecurityUserDto user : projectUser) {
 							user.setProjectId(projectDto.getProjectId());
@@ -1854,7 +1854,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			Boolean isCommercialsClient;
 			Project existingProjectDto = new Project();
 			List<ClientHeaderComboDto> clientDetails = null;
-			if ("CapsPayOne".equalsIgnoreCase(projectDto.getSource()) || "".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser() + ""))) {
+			if ("CapsPayOne".equalsIgnoreCase(projectDto.getSource()) || "".equals(CommonUtil.emptyIfNullOrLiteralNull(projectDto.getIsExternalUser() + ""))) {
 				projectDto.setIsExternalUser(1);
 			}
 			clientDetails = clientService.getCurrentClientDetailByClientIdAndISExternalForALL(projectDto.getClientId(), projectDto.getUpdateUser());
@@ -2001,7 +2001,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 			}
 			if (CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1 &&
-					(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getIsActive() + "")) || "null".equals(CommonUtil.nullCheck(projectDto.getIsActive() + "")))) {
+					(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(projectDto.getIsActive() + "")) || "null".equals(CommonUtil.emptyIfNullOrLiteralNull(projectDto.getIsActive() + "")))) {
 				projectDto.setDeleted(0);
 				projectDto.setIsActive(1);
 			}

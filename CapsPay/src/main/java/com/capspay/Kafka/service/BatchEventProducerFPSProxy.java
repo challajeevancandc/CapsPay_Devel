@@ -34,7 +34,7 @@ public class BatchEventProducerFPSProxy implements EventProducer<BatchEventDto> 
         try {
             Batch batch = batchDao.findById(dto.getBatchId());
             Integer isFPSProject = projectDao.isFPSProject(batch.getProjectId());
-            String batchType =  CommonUtil.nullCheck(batch.getBatchType());
+            String batchType =  CommonUtil.emptyIfNullOrLiteralNull(batch.getBatchType());
             Long batchEventSent = ObjectUtils.defaultIfNull(BatchEventSentContext.getBatchEventSent(), 0L);
             if (batchEventSent.equals(dto.getBatchId())) {
                 logger.info("batch {} already sent for event, skipping", dto.getBatchId());

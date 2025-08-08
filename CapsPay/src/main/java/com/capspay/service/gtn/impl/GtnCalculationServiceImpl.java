@@ -16,17 +16,12 @@ import static com.capspay.utils.GtnConstants.PERCENTAGE_CALCULATION;
 import java.math.BigDecimal;
 import java.util.*;
 
-import com.capspay.Kafka.service.ActionType;
-import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
-import com.capspay.dao.projects.BatchDao;
-import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.gtn.*;
 import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.utils.*;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
-import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -57,7 +52,6 @@ import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.GtnInvoiceLog;
 import com.capspay.model.gtn.InvoiceMessage;
-import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.reports.ReportAudit;
 import com.capspay.model.reports.SubmitReportAudit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -65,8 +59,6 @@ import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.symmetry.ste.FederalFilingStatus;
-import com.capspay.dao.common.CommonDao;
-import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 
 @Transactional(readOnly = true, propagation = Propagation.REQUIRED)
 @Service class GtnCalculationServiceImpl extends ConcurrencyControllServiceUtility implements GtnCalculationService {
@@ -1458,7 +1450,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 		List<TaxOverrideAmountDto> taxOverrideList = gtnData.getTaxOverrideAmountList();
 		for (GtnCalculatedTaxData eorTaxList : calculatedTaxes) {
 			for(TaxOverrideAmountDto taxOverrideAmount : taxOverrideList) {
-				if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals(taxOverrideAmount.getTaxType()) && CommonUtil.nullCheck(taxOverrideAmount.getTaxOverrideAmount()) != BigDecimal.ZERO.setScale(2)) {
+				if(CommonUtil.emptyIfNullOrLiteralNull(eorTaxList.getTaxId()).equals(taxOverrideAmount.getTaxType()) && CommonUtil.nullCheck(taxOverrideAmount.getTaxOverrideAmount()) != BigDecimal.ZERO.setScale(2)) {
 					if(CommonUtil.nullCheck(taxOverrideAmount.getTcTaxOverrideId()) != 0) {
 						TaxOverride taxOverrideTable = null;
 						taxOverrideTable = commonDao.getEntityById(TaxOverride.class, taxOverrideAmount.getTcTaxOverrideId());
@@ -1470,14 +1462,14 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 							commonDao.saveAPILog("GtnCalculationServiceImpl", "GTN", "Exception Message : "+ ExceptionUtils.getStackTrace(e), null);
 						}
 					}					
-					if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals("42-000-0000-SIT-000")) {
+					if(CommonUtil.emptyIfNullOrLiteralNull(eorTaxList.getTaxId()).equals("42-000-0000-SIT-000")) {
 						if(taxOverrideAmount.getTaxOverrideAmount().compareTo(eorTaxList.getTaxAmount()) >= 0) {
 							eorTaxList.setTaxAmount(taxOverrideAmount.getTaxOverrideAmount());
 						}else {
 							eorTaxList.setTaxAmount(eorTaxList.getTaxAmount());
 							this.saveInvoiceMessage(invoiceGroupId, "GTN-EORTAX", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "Employee - " + gtnData.getLastName() +","+ gtnData.getFirstName()+" | "+"SSN: " + gtnData.getSsn().replace(gtnData.getSsn().substring(0, 5), "XXX-XX-") + " - Pennsylvania State Tax was not overriden");
 						}
-					} else if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals("36-000-975772-CITY-000")) {
+					} else if(CommonUtil.emptyIfNullOrLiteralNull(eorTaxList.getTaxId()).equals("36-000-975772-CITY-000")) {
 						if(taxOverrideAmount.getTaxOverrideAmount().compareTo(eorTaxList.getTaxAmount()) >= 0) {
 							eorTaxList.setTaxAmount(taxOverrideAmount.getTaxOverrideAmount());
 						}else {

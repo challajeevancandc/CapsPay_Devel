@@ -3,7 +3,6 @@ package com.capspay.controller.batch;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 
 import java.io.*;
-import java.math.BigDecimal;
 import java.net.URL;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
@@ -14,7 +13,6 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -30,11 +28,9 @@ import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.projects.BatchDao;
-import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.batch.*;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.gtn.PrintJobDto;
-import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.batch.FileInput;
@@ -64,17 +60,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.capspay.controller.ErrorHandlingController;
-import com.capspay.dao.batch.TimecardDao;
-import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
-import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
-import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.dto.timecard.HourTimecardDto;
@@ -491,9 +483,9 @@ public class TimecardController extends ErrorHandlingController {
 							Map<String,String> result = new HashMap<String,String>();
 							result = crewTimecardDao.getClientCOIErrorMessage(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getBatchId());
 							if(result != null) {
-								String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
-								Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
-								String amCustomerNumb = CommonUtil.nullCheck(result.get("amCustomerNum").toString());
+								String coiWarningMsg = CommonUtil.emptyIfNullOrLiteralNull(result.get("coiWarningMsg").toString());
+								Integer coiEmailSentOn = Integer.valueOf(CommonUtil.emptyIfNullOrLiteralNull(String.valueOf(result.get("coiExpireEmailSent"))));
+								String amCustomerNumb = CommonUtil.emptyIfNullOrLiteralNull(result.get("amCustomerNum").toString());
 								if(!"".equalsIgnoreCase(coiWarningMsg)) {
 									commonDao.saveAPILog(methodName, "Compute Batch", "Client COI expired for TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 									if(0==coiEmailSentOn){
@@ -766,7 +758,7 @@ public class TimecardController extends ErrorHandlingController {
 		commonDao.saveAPILog(methodName, "getTcReviewBatchUrlByFileRefId", "timecardController -> getTcReviewBatchUrlByFileRefId: "+fileRefId,null);
 		try {
 			
-			fileRefId=escapeHtml(CommonUtil.nullCheck(fileRefId));
+			fileRefId=escapeHtml(CommonUtil.emptyIfNullOrLiteralNull(fileRefId));
 			if (!"".equals(fileRefId)) {
 				String preSgndLnk = null;
 				if(!(StringUtils.isBlank(fileRefId))) {
@@ -1172,7 +1164,7 @@ public class TimecardController extends ErrorHandlingController {
 				// retrieving presignedURL from IPCP by passing FileReferenceId
 				commonDao.saveAPILog(methodName, "TcReviewBatchZip", "getTcReviewBatchUrlByFileRefId: "+batchId,securityUserId.toString());
 				String result = this.getTcReviewBatchUrlByFileRefId(fileCreate.getFileRefId());
-				if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(result))) {
+				if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(result))) {
 					throw new Exception("File not avaliable in IPCP");
 				}
 				String pattern = ".*[a-zA-Z].*";

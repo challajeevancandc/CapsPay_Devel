@@ -327,7 +327,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			 if (action.equalsIgnoreCase("Approve") || action.equalsIgnoreCase("approveF")) {
 				// Fee only batches approval
 				if (batch.getBatchStatus().equalsIgnoreCase("Open") || batch.getBatchStatus().equalsIgnoreCase("Submitted")) {
-					if("".equals(CommonUtil.nullCheck(batch.getArrivalDate())) || "".equals(CommonUtil.nullCheck(batch.getArrivalTime()))){
+					if("".equals(CommonUtil.emptyIfNullOrLiteralNull(batch.getArrivalDate())) || "".equals(CommonUtil.emptyIfNullOrLiteralNull(batch.getArrivalTime()))){
 						timecardDto.setErrorMessage("Cannot approve batch. Batch cannot be empty for Submitted Date and Time OR Arrival Date and Time fields");
 					}
 					timecardDao.approveBatch(batchId, updateUser);
@@ -1757,7 +1757,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	public void isFileUploaded(Long batchId) throws Exception {
 		Integer isExists = timecardDao.isFileUploaded(batchId);
-		if (("1".equals(CommonUtil.nullCheck(isExists + "")))) {
+		if (("1".equals(CommonUtil.emptyIfNullOrLiteralNull(isExists + "")))) {
 			throw new Exception("File is already uploaded for this batch");
 		}
 	}

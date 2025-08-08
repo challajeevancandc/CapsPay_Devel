@@ -41,7 +41,7 @@ public class EmployeeCheckServiceImpl implements EmployeeCheckService {
 		logger.info("EmployeeCheckServiceImpl -> stopPaymentRequest checkNumber: "+checkNumber+" stopPaymentActionType: "+stopPaymentActionType);
 		try {
 			Integer isStopPayment = employeeCheckDao.isStopPayment(checkNumber);
-			if("1".equals(CommonUtil.nullCheck(isStopPayment+""))) {
+			if("1".equals(CommonUtil.emptyIfNullOrLiteralNull(isStopPayment+""))) {
 				throw new Exception("Create Stop Payment request is already submitted for the check number: "+checkNumber+".");
 			}else{
 				employeeCheckDao.stopPaymentRequest(checkNumber, stopPaymentActionType, userId);

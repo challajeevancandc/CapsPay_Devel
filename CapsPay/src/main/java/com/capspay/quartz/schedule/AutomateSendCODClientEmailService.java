@@ -4,7 +4,6 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -22,8 +21,6 @@ import com.capspay.dto.client.CodClientEmailDto;
 import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
-
-import jj2000.j2k.codestream.HeaderInfo.COD;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -62,7 +59,7 @@ public class AutomateSendCODClientEmailService {
 					commonDao.saveScheduleJobLog(EMPTY_STRING, "COD_Cl_Email", "Total "+CodClientEmailDetails.size()+" list of detail found");
 					for(CodClientEmailDto details : CodClientEmailDetails){
 						String invoiceGroupId = String.valueOf(details.getinvoiceGroupId());
-						if((EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(details.getFrFirstFollowedUpOn())) && CommonUtil.nullCheck(details.getFrFollowedUpCount()) == 0
+						if((EMPTY_STRING.equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(details.getFrFirstFollowedUpOn())) && CommonUtil.nullCheck(details.getFrFollowedUpCount()) == 0
 								&& details.getAchDebitedHours() >= CommonUtil.nullCheck(details.getFrFirstFollowUpHours()))){
 							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", "Ready to send First FR Email.");
 							emailStatus = sendMail(details);
@@ -73,7 +70,7 @@ public class AutomateSendCODClientEmailService {
 								invoiceDao.updateFrFirstFollowUp(details.getinvoiceGroupId());
 							}
 							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email",emailStatus.substring(0, emailStatus.length()>100?99:emailStatus.length()));
-						}else if((CommonUtil.nullCheck(details.getFrFirstFollowedUpOn())  != null && CommonUtil.nullCheck(details.getFrFollowedUpCount()) >= 1
+						}else if((CommonUtil.emptyIfNullOrLiteralNull(details.getFrFirstFollowedUpOn())  != null && CommonUtil.nullCheck(details.getFrFollowedUpCount()) >= 1
 								&& details.getFrFirstFollowedUpOnHours() >= CommonUtil.nullCheck(details.getFrFirstFollowUpHours()))){
 							int sentEmailCount = details.getFrFollowedUpCount() - 1;
 							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", "Ready to send FR Email for count time " + sentEmailCount );
@@ -104,7 +101,7 @@ public class AutomateSendCODClientEmailService {
 
 	public String sendMail(CodClientEmailDto details) {
 		String emailStatus = "";
-		String batchnumber = CommonUtil.nullCheck(details.getBatchId());
+		String batchnumber = CommonUtil.emptyIfNullOrLiteralNull(details.getBatchId());
 	try {
 		
 		String toAddress = details.getEmailRecipients();

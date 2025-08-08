@@ -28,6 +28,7 @@ import com.capspay.dao.setup.UnionDao;
 import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
+import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.projects.LocationDto;
 import com.capspay.dto.projects.ProjectLocationDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
@@ -78,8 +79,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -88,6 +88,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ExtendWith(MockitoExtension.class)
 class ExternalControllerTest {
@@ -333,6 +334,78 @@ class ExternalControllerTest {
                 .andExpect(jsonPath("$[0].message").value("Project Location Deleted Succesfully"));
 
         verify(projectLocationService, never()).saveOrUpdateProjectLocation(any());
+    }
+
+
+    @Test
+    void getArrivalMethodDetails_validParams_returnsSuccessResponse() throws Exception {
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("source", "CAPSPAY");
+        requestParams.put("userId", 123);
+
+        List<ArrivalMethodDto> arrivalMethods = Arrays.asList(new ArrivalMethodDto(), new ArrivalMethodDto());
+        when(batchService.getArrivalMethodComboList()).thenReturn(arrivalMethods);
+
+
+
+        mockMvc.perform(post("/externalController/getArrivalMethodDetails")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.message").value("Arrival Method Details retrieved successfully"))
+                .andExpect(jsonPath("$.paymentTypes", hasSize(2)));
+    }
+
+
+
+    @Test
+    void getArrivalMethodDetails_invalidSource_returnsErrorResponse() throws Exception {
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("source", "invalidSource");
+        requestParams.put("userId", 123);
+
+        mockMvc.perform(post("/externalController/getArrivalMethodDetails")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Invalid Source"));
+    }
+
+    //fixing this one
+    @Test
+    void getArrivalMethodDetails_noArrivalMethods_returnsEmptyResponse() throws Exception {
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("source", "CAPSPAY");
+        requestParams.put("userId", 123);
+
+        when(batchService.getArrivalMethodComboList()).thenReturn(Collections.emptyList());
+
+        mockMvc.perform(post("/externalController/getArrivalMethodDetails")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("No Arrival Method Details found"));
+    }
+
+    @Test
+    void getArrivalMethodDetails_exceptionDuringProcessing_returnsErrorResponse() throws Exception {
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("source", "CAPSPAY");
+        requestParams.put("userId", 123);
+
+        when(batchService.getArrivalMethodComboList()).thenThrow(new RuntimeException("exception Unexpected error"));
+
+        mockMvc.perform(post("/externalController/getArrivalMethodDetails")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Internal Server Error"));
+
+        verify(commonDao).saveAPILog(eq("getAllPaymentTypes"), eq("Exception"), anyString(), eq("123"));
     }
 
     private static ProjectLocationDataDto getProjectLocationDataDto(Integer locationId, Integer projectLocationId, Integer isDeleted) {

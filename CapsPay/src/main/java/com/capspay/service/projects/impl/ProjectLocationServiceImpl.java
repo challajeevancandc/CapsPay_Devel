@@ -394,26 +394,26 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		String message = ApplicationConstants.EMPTY_STRING;
 
 		if (CommonUtil.nullCheck(projectLocation.getLocationId()) == 0
-				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip()))
-				|| CommonUtil.nullCheck(projectLocation.getState()).isEmpty()
-				|| CommonUtil.nullCheck(projectLocation.getCountry()).isEmpty()) {
+				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(projectLocation.getZip()))
+				|| CommonUtil.emptyIfNullOrLiteralNull(projectLocation.getState()).isEmpty()
+				|| CommonUtil.emptyIfNullOrLiteralNull(projectLocation.getCountry()).isEmpty()) {
 			message = message + CommonUtil.invalidParams.getMessage();
 			return message;
 		}
 
-		if (CommonUtil.nullCheck(projectLocation.getState()).length() > 2) {
+		if (CommonUtil.emptyIfNullOrLiteralNull(projectLocation.getState()).length() > 2) {
 			message = message + (message.length() > 0 ? " | " : "") + "State can not exceed 2 characters";
 		}
-		if (CommonUtil.nullCheck(projectLocation.getCountry()).length() > 2) {
+		if (CommonUtil.emptyIfNullOrLiteralNull(projectLocation.getCountry()).length() > 2) {
 			message = message + (message.length() > 0 ? " | " : "") + "Country can not exceed 2 characters";
 		}
-		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getCity())) && CommonUtil.nullCheck(projectLocation.getCity()).length() > 20) {
+		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(projectLocation.getCity())) && CommonUtil.emptyIfNullOrLiteralNull(projectLocation.getCity()).length() > 20) {
 			message = message + (message.length() > 0 ? " | " : "") + "City can not exceed 20 characters";
 		}
-		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getAddress1())) && CommonUtil.nullCheck(projectLocation.getAddress1()).length() > 50) {
+		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(projectLocation.getAddress1())) && CommonUtil.emptyIfNullOrLiteralNull(projectLocation.getAddress1()).length() > 50) {
 			message = message + (message.length() > 0 ? " | " : "") + "Address1 cannot exceed 50 characters";
 		}
-		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip())) && CommonUtil.nullCheck(projectLocation.getZip()).length() > 10) {
+		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(projectLocation.getZip())) && CommonUtil.emptyIfNullOrLiteralNull(projectLocation.getZip()).length() > 10) {
 			message = message + (message.length() > 0 ? " | " : "") + "Zip cannot exceed 10 characters";
 		}
 		return message;
@@ -496,16 +496,16 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 						Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(), projectLocationDtoList.getIsExternalUser());
 						ProjectLocation existingProjectLocation = commonDao.getEntityById(ProjectLocation.class, pld.getProjectLocationId());
 						if (CommonUtil.nullCheck(isProjectLocationInUse) == 1 && ((!existingProjectLocation.getCountry().equalsIgnoreCase(pld.getCountry()))
-								|| (!CommonUtil.nullCheck(existingProjectLocation.getState()).equalsIgnoreCase(CommonUtil.nullCheck(pld.getState())))
-								|| (!CommonUtil.nullCheck(existingProjectLocation.getZip()).equalsIgnoreCase(CommonUtil.nullCheck(pld.getZip())))
-								|| (!CommonUtil.nullCheck((existingProjectLocation.getLocationId() + "")).equalsIgnoreCase(CommonUtil.nullCheck(pld.getLocationId() + ""))))) {
+								|| (!CommonUtil.emptyIfNullOrLiteralNull(existingProjectLocation.getState()).equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(pld.getState())))
+								|| (!CommonUtil.emptyIfNullOrLiteralNull(existingProjectLocation.getZip()).equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(pld.getZip())))
+								|| (!CommonUtil.emptyIfNullOrLiteralNull((existingProjectLocation.getLocationId() + "")).equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(pld.getLocationId() + ""))))) {
 							responseVo.setIsInUse(CommonUtil.nullCheck(isProjectLocationInUse));
 							throw new Exception("Location is used in batch");
 						}
 					}
 					pld = this.saveOrUpdateProjectLocation(pld);
 
-					if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(pld.getMessage()))) {
+					if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(pld.getMessage()))) {
 						throw new Exception(pld.getMessage());
 					} else {
 						Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(), projectLocationDtoList.getIsExternalUser());

@@ -25,7 +25,6 @@ import com.capspay.utils.*;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
 import org.apache.http.auth.AuthenticationException;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
@@ -65,7 +64,6 @@ import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.quartz.schedule.AutomateCheckStubService;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.vo.AuthResponse;
-import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.inquiry.BatchInquiryService;
 import com.capspay.service.inquiry.DuplicatePaymentService;
 import com.capspay.service.inquiry.EmployeeCheckService;
@@ -1773,7 +1771,7 @@ public class SubmitReportController extends ErrorHandlingController {
 	public String downloadChecksFromFMS(@RequestBody Map<String,Object> request) throws Exception {
 		String sscn=request.get("sscn")+"", startDate=request.get("startDate")+"",  endDate=request.get("endDate")+"";
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		if("".equals(CommonUtil.nullCheck(sscn)) || "".equals(CommonUtil.nullCheck(startDate)) || "".equals(CommonUtil.nullCheck(endDate)) ){
+		if("".equals(CommonUtil.emptyIfNullOrLiteralNull(sscn)) || "".equals(CommonUtil.emptyIfNullOrLiteralNull(startDate)) || "".equals(CommonUtil.emptyIfNullOrLiteralNull(endDate)) ){
 			throw new Exception("All parameters are mandatory");
 		}
 		if(DateUtil.differenceTwoDatesInDays(startDate,endDate)>365){
@@ -1798,7 +1796,7 @@ public class SubmitReportController extends ErrorHandlingController {
 				collatedName += checkNumbs.get(0).get("fileName") + "_"+startDate+"_"+endDate+"_"+DateUtil.getCurrentDateByFormat("yyyy.MM.dd.HH.mm.ss");
 				for (Map<String, String> checkNumber : checkNumbs) {
 					Object chk = checkNumber.get("checkNumbers");
-					String chkNmbr = CommonUtil.nullCheck(chk + "");
+					String chkNmbr = CommonUtil.emptyIfNullOrLiteralNull(chk + "");
 					String filePath = this.checkStubReportFromFMS(chkNmbr, sscn + "");
 					checkFiles.add(filePath);
 				}

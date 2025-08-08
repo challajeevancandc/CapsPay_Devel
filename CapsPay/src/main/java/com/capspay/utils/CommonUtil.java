@@ -1,39 +1,25 @@
 package com.capspay.utils;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.math.BigDecimal;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jcraft.jsch.*;
 import org.apache.commons.lang3.StringUtils;
-import java.time.LocalDate;
-import java.time.Period;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.ResourceBundle;
-import java.util.regex.Pattern;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.jcraft.jsch.ChannelSftp;
-import com.jcraft.jsch.JSch;
-import com.jcraft.jsch.JSchException;
-import com.jcraft.jsch.Session;
-import com.jcraft.jsch.SftpException;
+import java.io.*;
+import java.math.BigDecimal;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.Period;
+import java.util.*;
+import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 public class CommonUtil {
 	private static final Logger logger = LoggerFactory.getLogger(CommonUtil.class);
@@ -204,11 +190,14 @@ public class CommonUtil {
         }
         return appName;
     }
-	public static String nullCheck(String value) 
-	{
-		value=value+"";
+
+	public static String emptyIfNullOrLiteralNull(String value) {
+		if(value == null) {
+			return "";
+		}
 		return "null".equalsIgnoreCase(value.trim()) ? "" : value.trim();
 	}
+
 	public static Integer nullCheck(Integer value) 
 	{
 		return value == null ? 0 : value;
@@ -244,32 +233,32 @@ public class CommonUtil {
 					else
 						filterParams.append("firstName LIKE '%" + filter.getValue() + "%'");
 				} else if ("ssn".equals(filter.getProperty()) || "maskedSsn".equals(filter.getProperty())) {
-					if(!CommonUtil.nullCheck(filterParams+"").isEmpty())
+					if(!CommonUtil.emptyIfNullOrLiteralNull(filterParams+"").isEmpty())
 					filterParams.append(" AND ssn LIKE '%" + filter.getValue() + "%'");
 					else
 					filterParams.append(" ssn LIKE '%" + filter.getValue() + "%'");
 				} else if ("unionId".equals(filter.getProperty())) {
-					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
+					if(!CommonUtil.emptyIfNullOrLiteralNull(filterParams+"").equals(""))
 					filterParams.append(" AND unionId LIKE '%" + filter.getValue() + "%'");
 					else
 					filterParams.append("AND unionId LIKE '%" + filter.getValue() + "%'");
 				} else if ("scheduleCode".equals(filter.getProperty())) {
-					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
+					if(!CommonUtil.emptyIfNullOrLiteralNull(filterParams+"").equals(""))
 					filterParams.append(" AND scheduleCode LIKE '%" + filter.getValue() + "%'");
 					else
 					filterParams.append("scheduleCode LIKE '%" + filter.getValue() + "%'");
 				} else if ("occupationCode".equals(filter.getProperty())) {
-					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
+					if(!CommonUtil.emptyIfNullOrLiteralNull(filterParams+"").equals(""))
 					filterParams.append(" AND occupationCode LIKE '%" + filter.getValue() + "%'");
 					else
 					filterParams.append("occupationCode LIKE '%" + filter.getValue() + "%'");
 				} else if ("employeeType".equals(filter.getProperty())) {
-					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
+					if(!CommonUtil.emptyIfNullOrLiteralNull(filterParams+"").equals(""))
 					filterParams.append(" AND employeeType LIKE '%" + filter.getValue() + "%'");
 					else
 					filterParams.append("employeeType LIKE '%" + filter.getValue() + "%'");
 				} else if ("corporationName".equals(filter.getProperty())) {
-					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
+					if(!CommonUtil.emptyIfNullOrLiteralNull(filterParams+"").equals(""))
 					filterParams.append(" AND corporationName LIKE '%" + filter.getValue() + "%'");
 					else
 					filterParams.append("corporationName LIKE '%" + filter.getValue() + "%'");
@@ -331,7 +320,7 @@ public class CommonUtil {
 	
 	public static String checkSSNIsValidOrNot (String ssn) {
 		String errorSSNText = ApplicationConstants.EMPTY_STRING;		
-		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssn))) {
+		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(ssn))) {
 			errorSSNText+= "'SSN' is a required field";		
 		}else {
 			if ((ssn.length()!=9 || !Pattern.matches("\\d{9}", ssn))
@@ -349,44 +338,7 @@ public class CommonUtil {
 		}
 		return errorSSNText;
 	}
-	
-	public static boolean beforeAndAfterDateCheck (String givenDate, Integer dateDifference, String compareDifference){
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		Boolean value = false;
-		Date givenDt = null, checkDiffDate = null, todaysDate = new Date();
-		try {
-			givenDt = sdf.parse(givenDate);
-			Calendar cal = Calendar.getInstance();
-			if(compareDifference.equalsIgnoreCase("Month")){
-				cal.add(Calendar.MONTH, dateDifference);
-				checkDiffDate = cal.getTime();
-			}else if(compareDifference.equalsIgnoreCase("Date")){
-				cal.add(Calendar.DATE, dateDifference);
-				checkDiffDate = cal.getTime();
-			}
-			if(givenDt.after(todaysDate)) {
-				if(givenDt.after(checkDiffDate)){
-					value = false;
-				}else {
-					value = true;
-				}
-			}else if(givenDt.before(todaysDate)) {
-				if(givenDt.before(checkDiffDate)) {
-					value = false;
-				}else {
-					value = true;
-				}
-			}
-			return value;
-		} catch (ParseException e) {
-			// TODO Auto-generated catch block
-			return value;
-		}		
-	}
-   //Added for default value assignment
-	public static <T> T assignDefaultValue(T value, T defaultValue) {
-		return (value != null) ? value : defaultValue;
-	}
+
 
 	public static void checkConcurrencyControl(Integer dtoUpdateCount, Integer dbUpdateCount) throws Exception {
 		if (!nullCheck(dtoUpdateCount).equals(nullCheck(dbUpdateCount))) {

@@ -131,9 +131,9 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					result = crewTimecardDao.getClientCOIErrorMessage(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());
 					
 					if(result != null) {
-						String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
-						Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
-						String amCustomerNumb = CommonUtil.nullCheck(result.get("amCustomerNum").toString());
+						String coiWarningMsg = CommonUtil.emptyIfNullOrLiteralNull(result.get("coiWarningMsg").toString());
+						Integer coiEmailSentOn = Integer.valueOf(CommonUtil.emptyIfNullOrLiteralNull(String.valueOf(result.get("coiExpireEmailSent"))));
+						String amCustomerNumb = CommonUtil.emptyIfNullOrLiteralNull(result.get("amCustomerNum").toString());
 						if(!"".equalsIgnoreCase(coiWarningMsg)) {
 							commonDao.saveAPILog(methodName, "Computing OneDaySag", "Client COI expired for TCHeaderId : -" +oneDaySagHeaderDto.getTimecardHeaderId(),updatedUser);
 							if(CommonUtil.nullCheck(oneDaySagHeaderDto.getIsClientUser())!=1) {

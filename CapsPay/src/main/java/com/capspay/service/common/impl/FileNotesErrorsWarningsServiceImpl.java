@@ -41,11 +41,11 @@ public class FileNotesErrorsWarningsServiceImpl implements FileNotesErrorsWarnin
                 return;
             }
             Long fileInputId = null;
-            if (!EMPTY_STRING.equals(CommonUtil.nullCheck(fileNotesErrorsWarningsDto.getFileReferenceId()))) {
+            if (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(fileNotesErrorsWarningsDto.getFileReferenceId()))) {
 
                 FileInput fileInput = new FileInput();
                 if ("BATCH".equalsIgnoreCase(fileNotesErrorsWarningsDto.getSourceType())
-                        && !EMPTY_STRING.equals(CommonUtil.nullCheck(fileNotesErrorsWarningsDto.getFileReferenceId()))) {
+                        && !EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(fileNotesErrorsWarningsDto.getFileReferenceId()))) {
                     fileInput.setUploadFileName(fileNotesErrorsWarningsDto.getFileName());
                     fileInput.setFileReferenceId(fileNotesErrorsWarningsDto.getFileReferenceId());
                     fileInput.setBatchId(fileNotesErrorsWarningsDto.getBatchId());
@@ -75,7 +75,7 @@ public class FileNotesErrorsWarningsServiceImpl implements FileNotesErrorsWarnin
                         Note note = new Note();
                         BeanUtils.copyProperties(noteDto, note);
 
-                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(notes))) {
+                        if (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(notes))) {
                             note.setNote(notes);
                             note.setUpdateCount(CommonUtil.nullCheck(noteDto.getUpdateCount()) + 1);
                             note.setUpdateUser(fileNotesErrorsWarningsDto.getUpdateUser());
@@ -88,7 +88,7 @@ public class FileNotesErrorsWarningsServiceImpl implements FileNotesErrorsWarnin
                         }
                         noteDao.saveOrUpdateNote(note);
 
-                    } else if (!EMPTY_STRING.equals(CommonUtil.nullCheck(notes))) {
+                    } else if (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(notes))) {
                         Note note = new Note();
                         note.setDeleted(0);
                         note.setNote(notes);
@@ -102,7 +102,7 @@ public class FileNotesErrorsWarningsServiceImpl implements FileNotesErrorsWarnin
                     }
                 } else {
                     for (String noteText : fileNotesErrorsWarningsDto.getNotes()) {
-                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(noteText))) {
+                        if (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(noteText))) {
                             Note note = new Note();
                             note.setDeleted(0);
                             note.setNote(noteText);
@@ -125,7 +125,7 @@ public class FileNotesErrorsWarningsServiceImpl implements FileNotesErrorsWarnin
                 ImportErrors importErrors = new ImportErrors();
                 BeanUtils.copyProperties(warning, importErrors);
 
-                if(!EMPTY_STRING.equals(CommonUtil.nullCheck(fileNotesErrorsWarningsDto.getWarnings()))){
+                if(!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(fileNotesErrorsWarningsDto.getWarnings()))){
                     importErrors.setMsg(fileNotesErrorsWarningsDto.getWarnings());
                     importErrors.setUpdateCount(CommonUtil.nullCheck(warning.getUpdateCount()) + 1);
                     importErrors.setUpdatedBy(fileNotesErrorsWarningsDto.getUpdateUser());
@@ -138,7 +138,7 @@ public class FileNotesErrorsWarningsServiceImpl implements FileNotesErrorsWarnin
                 }
                 commonDao.saveOrUpdateImportErrors(importErrors);
 
-            }else if (!EMPTY_STRING.equals(CommonUtil.nullCheck(fileNotesErrorsWarningsDto.getWarnings()))) {
+            }else if (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(fileNotesErrorsWarningsDto.getWarnings()))) {
                 ImportErrors importErrors = new ImportErrors();
 
                 importErrors.setSourceId(fileNotesErrorsWarningsDto.getSourceId());
@@ -162,7 +162,7 @@ public class FileNotesErrorsWarningsServiceImpl implements FileNotesErrorsWarnin
                 ImportErrors importErrors = new ImportErrors();
                 BeanUtils.copyProperties(error, importErrors);
 
-                if(!EMPTY_STRING.equals(CommonUtil.nullCheck(fileNotesErrorsWarningsDto.getErrors()))){
+                if(!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(fileNotesErrorsWarningsDto.getErrors()))){
                     importErrors.setMsg(fileNotesErrorsWarningsDto.getErrors());
                     importErrors.setUpdateCount(CommonUtil.nullCheck(error.getUpdateCount()) + 1);
                     importErrors.setUpdatedBy(fileNotesErrorsWarningsDto.getUpdateUser());
@@ -174,7 +174,7 @@ public class FileNotesErrorsWarningsServiceImpl implements FileNotesErrorsWarnin
                     importErrors.setUpdatedOn(new Date());
                 }
                 commonDao.saveOrUpdateImportErrors(importErrors);
-            }else if (!EMPTY_STRING.equals(CommonUtil.nullCheck(fileNotesErrorsWarningsDto.getErrors()))) {
+            }else if (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(fileNotesErrorsWarningsDto.getErrors()))) {
                 ImportErrors importErrors = new ImportErrors();
 
                 importErrors.setSourceId(fileNotesErrorsWarningsDto.getSourceId());

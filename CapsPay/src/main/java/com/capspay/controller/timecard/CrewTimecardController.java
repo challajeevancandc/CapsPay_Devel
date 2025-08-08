@@ -15,14 +15,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Date;
-import java.util.concurrent.CompletableFuture;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -142,7 +140,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		if(crewTimecardHeaderDto != null) {
 			if(crewTimecardHeaderDto.getTimecardHeaderId()!=null && crewTimecardHeaderDto.getUpdateDatetime()!=null){
-				int isTimecardModifed = crewTimecardDao.checkTimecardModified(CommonUtil.nullCheck(crewTimecardHeaderDto.getTimecardHeaderId()),CommonUtil.nullCheck(crewTimecardHeaderDto.getUpdateDatetime()));
+				int isTimecardModifed = crewTimecardDao.checkTimecardModified(CommonUtil.nullCheck(crewTimecardHeaderDto.getTimecardHeaderId()),CommonUtil.emptyIfNullOrLiteralNull(crewTimecardHeaderDto.getUpdateDatetime()));
 				if(isTimecardModifed>0){
 					throw new Exception("Timecard has been modified by another user. Please refresh the page and try again.");
 				}

@@ -6,7 +6,6 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.TimecardEventDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.timecard.TimecardHeader;
-import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.SourceContext;
 import com.capspay.utils.BooleanUtils;
@@ -36,10 +35,10 @@ public class TimecardEventProducerFPSProxy implements EventProducer<TimecardEven
     @Override
     public void sendEvent(TimecardEventDto dto, ActionType actionType) {
         try {
-            String source = CommonUtil.nullCheck(SourceContext.getSource());
+            String source = CommonUtil.emptyIfNullOrLiteralNull(SourceContext.getSource());
             TimecardHeader timecardHeaderById = timecardDao.getTimecardHeaderById(dto.getTimecardHeaderId());
             Batch batch = batchDao.findById(timecardHeaderById.getBatchId());
-            String batchType =  CommonUtil.nullCheck(batch.getBatchType());
+            String batchType =  CommonUtil.emptyIfNullOrLiteralNull(batch.getBatchType());
             Integer isFPSProject = projectDao.isFPSProject(batch.getProjectId());
             if (!CapsPayOneSource.equalsIgnoreCase(source)) {
                 if (BooleanUtils.toBoolean(isFPSProject) && CREW.equalsIgnoreCase(batchType)) {

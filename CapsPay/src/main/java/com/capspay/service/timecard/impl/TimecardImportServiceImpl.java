@@ -147,7 +147,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             // get contract union schedule occupation details
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
                 if(!hourTimecardGross.isSkipDayTC()){
-                    String workStartDate = CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate());
+                    String workStartDate = CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getWorkStartDate());
                     if (!EMPTY_STRING.equals(workStartDate)) {
                         workStartDate = workStartDate + " - ";
                     }
@@ -221,7 +221,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             if (CommonUtil.nullCheck(hourTimecardDto.getBatchId()) != 0) {
                 Map<String, Object> details = projectDao.getProjectDetailsByBatchId(hourTimecardDto.getBatchId());
                 if (details != null) {
-                    if ("".equalsIgnoreCase(CommonUtil.nullCheck(details.get("batchStatus").toString()))) {
+                    if ("".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(details.get("batchStatus").toString()))) {
                         hourTimecardDto.getMessageList().add(new MessageDto(1, "Batch is not OPEN status batch ID: " + hourTimecardDto.getBatchId()));
                     }
                     hourTimecardDto.setClientId((Integer) details.get("clientId"));
@@ -281,12 +281,12 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     hourTimecardDto.setIsCEDraft(1);
                     hourTimecardDto.setEorEmployeeId(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) > 0 ? hourTimecardDto.getEorEmployeeId() : null);
                     hourTimecardDto.setClientEmployeeAlternateID(CommonUtil.nullCheck(hourTimecardDto.getClientEmployeeAlternateID()) > 0 ? hourTimecardDto.getClientEmployeeAlternateID() : null);
-                    hourTimecardDto.setSsn(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn())) ? "" : hourTimecardDto.getSsn());
-                    hourTimecardDto.setLastName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLastName())) ? "" : hourTimecardDto.getLastName());
-                    hourTimecardDto.setFirstName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName())) ? "" : hourTimecardDto.getFirstName());
+                    hourTimecardDto.setSsn(EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getSsn())) ? "" : hourTimecardDto.getSsn());
+                    hourTimecardDto.setLastName(EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getLastName())) ? "" : hourTimecardDto.getLastName());
+                    hourTimecardDto.setFirstName(EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getFirstName())) ? "" : hourTimecardDto.getFirstName());
                     hourTimecardDto.setEmployeeTypeId(1);
-                    if(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn())) && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLast4Ssn()))) {
-                        hourTimecardDto.setSsn(CommonUtil.nullCheck(hourTimecardDto.getLast4Ssn()));
+                    if(EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getSsn())) && !EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getLast4Ssn()))) {
+                        hourTimecardDto.setSsn(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getLast4Ssn()));
                     }
                 }
             } else {
@@ -295,12 +295,12 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 hourTimecardDto.setIsCEDraft(1);
                 hourTimecardDto.setEorEmployeeId(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) > 0 ? hourTimecardDto.getEorEmployeeId() : null);
                 hourTimecardDto.setClientEmployeeAlternateID(CommonUtil.nullCheck(hourTimecardDto.getClientEmployeeAlternateID()) > 0 ? hourTimecardDto.getClientEmployeeAlternateID() : null);
-                hourTimecardDto.setSsn(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn())) ? "" : hourTimecardDto.getSsn());
-                hourTimecardDto.setLastName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLastName())) ? "" : hourTimecardDto.getLastName());
-                hourTimecardDto.setFirstName(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName())) ? "" : hourTimecardDto.getFirstName());
+                hourTimecardDto.setSsn(EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getSsn())) ? "" : hourTimecardDto.getSsn());
+                hourTimecardDto.setLastName(EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getLastName())) ? "" : hourTimecardDto.getLastName());
+                hourTimecardDto.setFirstName(EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getFirstName())) ? "" : hourTimecardDto.getFirstName());
                 hourTimecardDto.setEmployeeTypeId(1);
-                if(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn())) && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLast4Ssn()))) {
-                    hourTimecardDto.setSsn(CommonUtil.nullCheck(hourTimecardDto.getLast4Ssn()));
+                if(EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getSsn())) && !EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getLast4Ssn()))) {
+                    hourTimecardDto.setSsn(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getLast4Ssn()));
                 }
 
             }
@@ -309,13 +309,13 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             // get pay type details from pay type Id
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
                 if(!hourTimecardGross.isSkipDayTC()){
-                    String workStartDate = CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate());
+                    String workStartDate = CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getWorkStartDate());
                     if (!EMPTY_STRING.equals(workStartDate)) {
                         workStartDate = workStartDate + " - ";
                     }
                     BigDecimal payAmmount = BigDecimal.ZERO;
                     payAmmount = CommonUtil.nullCheck(hourTimecardGross.getPayRate()).multiply(CommonUtil.nullCheck(hourTimecardGross.getPayUnits()));
-                    if (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getPayType()))) {
+                    if (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getPayType()))) {
                         List<PayTypeDto> payTypeDetailsList = payTypeDao.getPayTypeDetailByPayType(hourTimecardGross.getPayType());
                         if (!payTypeDetailsList.isEmpty()) {
                             hourTimecardMapper.mapPayTypeDetails(hourTimecardGross, payTypeDetailsList.get(0));
@@ -367,7 +367,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.setSickTimeHours(new BigDecimal(0.00));
                     } else {
                         hourTimecardGross.setSickTimeHours(hourTimecardService.calculateSickTimeHours(
-                                CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()), hourTimecardGross.getWorkEndDate(),
+                                CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getWorkStartDate()), hourTimecardGross.getWorkEndDate(),
                                 hourTimecardGross.getOccupationDescription(), hourTimecardGross.getPayUnits(), hourTimecardDto.getEorId()));
                     }
                 }
@@ -376,15 +376,15 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             // get Location details
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
                 if(!hourTimecardGross.isSkipDayTC()){
-                    String workStartDate = CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate());
+                    String workStartDate = CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getWorkStartDate());
                     if (!EMPTY_STRING.equals(workStartDate)) {
                         workStartDate = workStartDate + " - ";
                     }
                     boolean isHomeStateRequired = true;
                     if (hourTimecardGross.getProjectLocationId() != null
-                            || !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode()))
-                            || (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))
-                            && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode())))) {
+                            || !EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getLocationZipCode()))
+                            || (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getLocationCode()))
+                            && !EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getLocationZipCode())))) {
                         ProjectLocationDto projectLocation = new ProjectLocationDto();
                         projectLocation = projectLocationService.getProjectLocationByProjectLocationId(hourTimecardGross.getProjectLocationId(), hourTimecardDto.getProjectId(),
                                 hourTimecardGross.getLocationCode(), hourTimecardGross.getLocationZipCode());
@@ -401,11 +401,11 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             isHomeStateRequired = false;
                         }
                     }
-                    if(isHomeStateRequired && CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) == 0 && "Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
+                    if(isHomeStateRequired && CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) == 0 && "Home State".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getLocationCode()))) {
                         hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Please add the Employee to CAPS and then select their Home State for this timecard"));
                         isHomeStateRequired = false;
                     }
-                    if (isHomeStateRequired && "Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
+                    if (isHomeStateRequired && "Home State".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getLocationCode()))) {
                         HomeStateForBDDto homeStateDto = new HomeStateForBDDto();
                         homeStateDto.setProjectId(hourTimecardDto.getProjectId());
                         homeStateDto.setZip(hourTimecardGross.getLocationZipCode());
@@ -443,7 +443,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
                 if (!hourTimecardGross.isSkipDayTC()) {
-                    String workStartDate = CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate());
+                    String workStartDate = CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getWorkStartDate());
                     if (!EMPTY_STRING.equals(workStartDate)) {
                         workStartDate = workStartDate + " - ";
                     }
@@ -452,7 +452,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             && CommonUtil.nullCheck(hourTimecardGross.getPayRate()).compareTo(BigDecimal.ZERO.setScale(2)) <= 0
                             && CommonUtil.nullCheck(hourTimecardGross.getPayUnits()).compareTo(BigDecimal.ZERO.setScale(2)) <= 0) {
 
-                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getNotes()))) {
+                        if (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getNotes()))) {
 
                             notes.append(workStartDate).append(hourTimecardGross.getNotes());
                             hourTimecardDto.getNoteList().add(notes.toString());
@@ -460,7 +460,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
                         if (hourTimecardGross.getGrossWarnings() != null && !hourTimecardGross.getGrossWarnings().isEmpty()) {
                             for (ImportTimecardMessageDto warning : hourTimecardGross.getGrossWarnings()) {
-                                if (warning.getMessage() != null && !EMPTY_STRING.equals(CommonUtil.nullCheck(warning.getMessage()))) {
+                                if (warning.getMessage() != null && !EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(warning.getMessage()))) {
                                     hourTimecardDto.getMessageList().add(new MessageDto(0, workStartDate + warning.getMessage()));
                                 }
                             }
@@ -468,7 +468,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
                         if (hourTimecardGross.getGrossErrors() != null && !hourTimecardGross.getGrossErrors().isEmpty()) {
                             for (ImportTimecardMessageDto error : hourTimecardGross.getGrossErrors()) {
-                                if (error.getMessage() != null && !EMPTY_STRING.equals(CommonUtil.nullCheck(error.getMessage()))) {
+                                if (error.getMessage() != null && !EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(error.getMessage()))) {
                                     hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + error.getMessage()));
                                 }
                             }
@@ -478,7 +478,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     }
                 }
             }
-            if (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getNotes()))) {
+            if (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getNotes()))) {
                 hourTimecardDto.getNoteList().add(hourTimecardDto.getNotes());
             }
         } catch (Exception ex) {
@@ -511,14 +511,14 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
                 if (!hourTimecardGross.isSkipDayTC()) {
                     String workStartDate = "";
-                    if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()))) {
+                    if (EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getWorkStartDate()))) {
                         hourTimecardGross.setWorkStartDate("");
                         hourTimecardDto.getMessageList().add(new MessageDto(1, "Work start date is required."));
                     } else {
                         workStartDate = hourTimecardGross.getWorkStartDate() + " - ";
                     }
 
-                    if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkEndDate()))) {
+                    if (EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getWorkEndDate()))) {
                         hourTimecardGross.setWorkEndDate("");
                         hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Work end date is required."));
                     }
@@ -559,29 +559,29 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 hourTimecardDto.getMessageList().add(new MessageDto(0, "There is more than one contract within this hourcard. Please key only one contract per hourcard."));
             }
 
-            if(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn()))) {
+            if(EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getSsn()))) {
                 hourTimecardDto.getMessageList().add(new MessageDto(1, "SSN cannot be blank"));
             }
 
-            if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName()))) {
+            if (EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getFirstName()))) {
                 hourTimecardDto.getMessageList().add(new MessageDto(1, "First Name cannot be blank"));
             }
 
-            if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getLastName()))) {
+            if (EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getLastName()))) {
                 hourTimecardDto.getMessageList().add(new MessageDto(1, "Last Name cannot be blank"));
             }
 
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
                 if(!hourTimecardGross.isSkipDayTC()) {
                     String workStartDate = "";
-                    if (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate())) && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkEndDate()))) {
+                    if (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getWorkStartDate())) && !EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getWorkEndDate()))) {
                         Date start = null;
                         Date end = null;
                         LocalDate sixMonthsFuture = LocalDate.now().plusMonths(6);
                         LocalDate sixMonthsPast = LocalDate.now().minusMonths(6);
 
                         try {
-                            start = formatter.parse(CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()));
+                            start = formatter.parse(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getWorkStartDate()));
                             end = formatter.parse(hourTimecardGross.getWorkEndDate());
                         } catch (Exception e) {
                             hourTimecardDto.getMessageList().add(new MessageDto(1, "Work Start/End Date must be Valid!"));
@@ -609,21 +609,21 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             String tkValue = getTkValue(hourTimecardGross, i);
                             String tkName = getTkName(trackingKeySetDto, i);
 
-                            if (isTrackingKeySetRequired(trackingKeySetDto, i) && EMPTY_STRING.equals(CommonUtil.nullCheck(tkValue))) {
+                            if (isTrackingKeySetRequired(trackingKeySetDto, i) && EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(tkValue))) {
                                 hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + tkName + " is required"));
                             }
 
-                            if (isTrackingKeySetNotAllowed(trackingKeySetDto, i) && !EMPTY_STRING.equals(CommonUtil.nullCheck(tkValue))) {
+                            if (isTrackingKeySetNotAllowed(trackingKeySetDto, i) && !EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(tkValue))) {
                                 hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate +"Tracking key "+ tkValue + " is not allowed"));
                             }
                         }
                     }
 
                     if (hourTimecardDto.getEmployeeTypeId() != 1 && hourTimecardDto.getEmployeeTypeId() != 2 && hourTimecardDto.getEorId() == 1) {
-                        if (!"US".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getWorkCountry()))) {
+                        if (!"US".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getWorkCountry()))) {
                             hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "NRA Employees with Foreign Location is not allowed."));
                         }
-                        if (CommonUtil.nullCheck(hourTimecardGross.getOccupationDescription()).contains("FOREIGN")) {
+                        if (CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getOccupationDescription()).contains("FOREIGN")) {
                             hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "NRA Employees with Foreign Title is not allowed."));
                         }
                     }
@@ -635,7 +635,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
             }
 
-            if(CommonUtil.nullCheck(hourTimecardDto.getHasPayPeriod()) == 1 && "Semi-Monthly".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardDto.getPayPeriodSOW()))) {
+            if(CommonUtil.nullCheck(hourTimecardDto.getHasPayPeriod()) == 1 && "Semi-Monthly".equalsIgnoreCase(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardDto.getPayPeriodSOW()))) {
                 if(hourTimecardDto.getHourTimecardGrossList() != null && !hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
                     Map<String, Object> defaultValue = validateTimecardDates(hourTimecardDto.getHourTimecardGrossList());
                     if (defaultValue != null && !defaultValue.isEmpty()) {
@@ -684,7 +684,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
                 if(!hourTimecardGross.isSkipDayTC()){
                     String workStartDate = "";
-                    if (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()))) {
+                    if (!EMPTY_STRING.equals(CommonUtil.emptyIfNullOrLiteralNull(hourTimecardGross.getWorkStartDate()))) {
                         workStartDate = hourTimecardGross.getWorkStartDate() + " - ";
                     }
 
@@ -772,8 +772,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeDao.getEorEmployeeDataDetails(homeState.getEorId(), homeState.getEorEmployeeId(), null);
                     if (!eorEmployeeDataDtos.isEmpty() && isProjectLocationCreated == 0) {
                         EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
-                        if (!CommonUtil.nullCheck(eorEmployeeData.getpCountry()).equalsIgnoreCase("US")) {
-                            if (!CommonUtil.nullCheck(eorEmployeeData.getCurrentW4FederalSuiState()).isEmpty()) {
+                        if (!CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeData.getpCountry()).equalsIgnoreCase("US")) {
+                            if (!CommonUtil.emptyIfNullOrLiteralNull(eorEmployeeData.getCurrentW4FederalSuiState()).isEmpty()) {
                                 List<LocationDto> locationDto = hourTimecardDao.getLocationDetailsByState(eorEmployeeData.getCurrentW4FederalSuiState());
                                 if (!locationDto.isEmpty() && locationDto.size() == 1) {
                                     List<ProjectLocationDto> projectLocationDto = hourTimecardDao.getProjectLocationIdByZipCode(homeState.getProjectId(), locationDto.get(0).getZip());
@@ -858,7 +858,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                             projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
                                             projectLocationCreatedDto = projectLocationDto;
                                             commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Project location created "+ projectLocationDto.getProjectLocationId(), homeState.getUpdateUser().toString());
-                                            if (!CommonUtil.nullCheck(projectLocationDto.getMessage()).isEmpty()) {
+                                            if (!CommonUtil.emptyIfNullOrLiteralNull(projectLocationDto.getMessage()).isEmpty()) {
                                                 homeState.setIsError(1);
                                                 homeState.setErrorMessage(projectLocationDto.getMessage());
                                             } else {
