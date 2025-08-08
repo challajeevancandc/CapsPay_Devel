@@ -633,6 +633,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				return false;
 			}
 		}
+		if (me.lookupReference('isActiveRef').getValue() == 0) {
+			var endDate = me.lookupReference('projectEndDate').getValue();
+			if (endDate != null && endDate != '' && endDate > new Date()) {
+				Helper.showMessage('Error', 'You cannot inactivate a project before the Project End Date.', null, Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
 		return true;
 	},
 
