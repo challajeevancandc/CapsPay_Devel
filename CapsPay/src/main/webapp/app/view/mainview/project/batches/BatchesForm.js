@@ -324,7 +324,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				name : 'arrivalTime',
 				listeners: {
 					keyup: function(field, e) {
-						let val = field.getValue().replace(/\D/g, ''); // Remove all non-digit characters
+						var val = field.getValue().replace(/\D/g, ''); // Remove all non-digit characters
 						if (val.length >= 3) {
 							val = val.substring(0, 2) + ':' + val.substring(2, 4);
 						}
