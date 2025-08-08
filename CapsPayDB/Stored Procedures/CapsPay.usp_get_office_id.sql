@@ -24,6 +24,7 @@ AS
                 WHERE
                     urs.Is_Deleted = 0
                     AND urs.Is_Active = 1
+                    AND ISNULL(urs.Client_Id,0) = 0
                     AND
                         (
                             urs.Email = @P_Email
