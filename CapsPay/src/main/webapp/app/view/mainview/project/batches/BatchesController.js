@@ -1594,6 +1594,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.currentForm = me.lookupReference('batchesForm');
 		me.currentGrid = me.lookupReference('batchesGrid');
 		var txtArrivalDate = me.lookupReference('txtArrivalDate').getValue();
+		var txtArrivalTime = me.
 		var nextWorkingDayFound = false;
 		var nextWorkingDate = txtArrivalDate;
 		var dateCounter = 1;
@@ -1620,11 +1621,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			if(selectedRecord.getData().isEtcBatch && me.lookupReference('txtDueDate').getValue() == null){
 				me.lookupReference('txtDueDate').setValue(nextWorkingDate);
 			}
-		}
-		if (Ext.isEmpty(txtArrivalTime.getRawValue())) {
-			Helper.showMessage('Error', 'You must enter Arrival Time', null, Ext.MessageBox.ERROR);
-			txtArrivalTime.focus();
-			return false;
 		}
 		var arrivalTime = me.lookupReference('txtArrivalTime').getValue();
 		if (txtArrivalDate && arrivalTime) {
