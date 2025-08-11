@@ -1594,7 +1594,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.currentForm = me.lookupReference('batchesForm');
 		me.currentGrid = me.lookupReference('batchesGrid');
 		var txtArrivalDate = me.lookupReference('txtArrivalDate').getValue();
-		var txtArrivalTime = me.
 		var nextWorkingDayFound = false;
 		var nextWorkingDate = txtArrivalDate;
 		var dateCounter = 1;
