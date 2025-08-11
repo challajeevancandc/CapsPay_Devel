@@ -1645,9 +1645,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				var dueDate = response.responseText;
 				var dueDateField = me.lookupReference('txtDueDate');
 				dueDateField.setValue(dueDate);
-			},
-			failure: function(response) {
-				Ext.Msg.alert('Error', 'Failed to calculate due date');
 			}
 		});
 	},
