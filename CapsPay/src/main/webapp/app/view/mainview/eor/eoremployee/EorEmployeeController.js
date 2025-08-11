@@ -7280,5 +7280,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			return false;
 		}
 		return true;
+	},
+
+	onPayFrequencyComboSelect: function() {
+		var me = this;
+		Ext.Msg.show({
+			title : 'Info',
+			msg :  'Existing timecards must be updated manually.',
+			buttons : Ext.Msg.OK,
+			icon : Ext.Msg.INFO,
+			fn : function(btn) {
+				if (btn === 'ok') {
+					return;
+				}
+			}
+		});
 	}
 });

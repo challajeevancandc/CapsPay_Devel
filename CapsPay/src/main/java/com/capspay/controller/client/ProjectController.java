@@ -243,4 +243,9 @@ public class ProjectController extends ErrorHandlingController {
 			commonDao.saveAPILog(methodName,paramId, "error in creating Org for project "+paramId+" errorMessage " + e.getMessage(),fileDataVO.getCreatedBy()+"");
 		}
 	}
+
+	@RequestMapping(value = "/projectController/updateTaxFrequenciesForTimecardsAndBatches", method = RequestMethod.POST,headers = "Accept=application/json")
+	void updateTaxFrequenciesForTimecards(Long projectId, String taxFrequency) throws Exception {
+		projectService.updateTaxFrequenciesForTimecardsAndBatches(projectId, taxFrequency);
+	}
 }

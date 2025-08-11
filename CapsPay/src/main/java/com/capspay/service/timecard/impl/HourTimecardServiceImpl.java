@@ -2424,4 +2424,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader) {
 		return hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 	}
+
+	@Override
+	public String getTaxFrequency(TaxFrequencyHeaderRequest taxFrequencyHeaderRequest) {
+		String taxFrequency = hourTimecardDao.getTaxFrequency(taxFrequencyHeaderRequest);
+		return taxFrequency;
+	}
   }

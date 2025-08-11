@@ -108,5 +108,7 @@ public interface HourTimecardDao {
 	List<Long> getTimecardHeaderIdList(Long BatchId) throws Exception;
 
 	List<Long> getContractIdList(Long timecardHeaderId);
+
+	String getTaxFrequency(TaxFrequencyHeaderRequest taxFrequencyHeaderRequest);
 }
  
