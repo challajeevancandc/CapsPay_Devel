@@ -10,6 +10,7 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.BatchEventDto;
+import com.capspay.dto.batch.DueDateRequestDto;
 import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
@@ -38,6 +39,7 @@ import com.capspay.utils.EmailService;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
@@ -432,5 +434,11 @@ public class BatchController extends ErrorHandlingController  {
 			throw e;
 		}
 		return arrivalMethodDtoList;
+	}
+
+	@RequestMapping(value = "/batchController/calculateDueDate", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody String calculateDueDate(String arrivalDate, String arrivalTime) throws Exception {
+		String dueDate = batchService.calculateDueDate(arrivalDate, arrivalTime);
+		return StringEscapeUtils.escapeHtml4(dueDate);
 	}
 }
