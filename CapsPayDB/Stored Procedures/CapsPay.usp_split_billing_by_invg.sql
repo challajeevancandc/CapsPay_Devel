@@ -1797,7 +1797,7 @@ AS
           COALESCE(tcb.schedule_occupation_id, rate.schedule_occupation_id) = rate.schedule_occupation_id
                                                                                                          AND (tcb.work_state != rate.work_state)
 																										 AND tcb.State=rate.res_state
-			WHERE tcb.Tax_Type_Id IN (9069,13341)
+			WHERE tcb.Tax_Type IN ('00-000-0000-ER_FUTA-SUP','00-000-0000-ER_FUTA-SUP-BCR')
 
           IF OBJECT_ID('tempdb..#tmp_missing_state_taxes') IS NOT NULL
             DROP TABLE #tmp_missing_state_taxes
