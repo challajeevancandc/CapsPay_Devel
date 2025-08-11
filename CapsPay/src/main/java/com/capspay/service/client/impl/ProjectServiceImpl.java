@@ -76,6 +76,7 @@ import java.util.stream.Collectors;
 import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.LongUtils.isNullOrNegative;
+import static com.capspay.utils.LongUtils.isNullOrNonPositive;
 
 @Service(value = "projectService")
 @Transactional
@@ -2044,7 +2045,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (batchIds != null && !batchIds.isEmpty()) {
 				for (Long batchId : batchIds) {
 					Long isFinalized = projectDao.getBatchIsFinalized(batchId);
-					if (isNullOrNegative(isFinalized)) {
+					if (isNullOrNonPositive(isFinalized)) {
 						Batch batch = getEntityById(Batch.class, batchId);
 						batch.setTaxFrequency(taxFrequency);
 						batchService.updateTaxFrequenciesForTimecards(batchId, taxFrequency);

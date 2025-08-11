@@ -256,10 +256,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			formFieldValues.locationGeocode4 = cmbLocationId4.getSelectedRecord().get('geocode');
 			formFieldValues.locationCountry4 = cmbLocationId4.getSelectedRecord().get('country');
 		}
-		if (me.isUpdateTimecardsTaxFrequency && formFieldValues.projectId != null && formFieldValues.projectId != '') {
-			var taxFrequencyCombo = me.lookupReference('taxFrequencyCombo');
-			me.updateTaxFrequenciesForTimecardsAndBatches(taxFrequencyCombo.getValue(), formFieldValues.projectId);
-		}
 		formFieldValues = me.checkChangeProjectLocation(formFieldValues);
 		
 		if(formFieldValues.isOnboardedToStudioPlus==undefined){
@@ -433,10 +429,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 									// load the tracking key detail
 									headerController.getTrackingKeyDetail(record.clientId, record.projectId, record.trackingKeySetId);
 								}
+								if (me.isUpdateTimecardsTaxFrequency && record.projectId != null && record.projectId != '') {
+									var taxFrequencyCombo = me.lookupReference('taxFrequencyCombo');
+									me.updateTaxFrequenciesForTimecardsAndBatches(taxFrequencyCombo.getValue(), record.projectId);
+								}
 								me.clearFields();
 								} else {
 								// Hide the progress bar upon success of operation
-								Ext.MessageBox.hide();
+								//Ext.MessageBox.hide();
 							}
 						}
 						if(record.isUpdateFMSOrg){
@@ -1433,6 +1433,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			success: function (response) {
 				var taxFrequency = response.responseText;
 				me.lookupReference('taxFrequencyCombo').setValue(taxFrequency);
+				Ext.MessageBox.hide();
 			}
 		});
 	}

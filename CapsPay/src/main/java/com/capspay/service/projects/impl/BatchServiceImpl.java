@@ -56,6 +56,7 @@ import com.capspay.utils.ApplicationConstants;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
 import static com.capspay.utils.LongUtils.isNullOrNegative;
+import static com.capspay.utils.LongUtils.isNullOrNonPositive;
 import static com.capspay.utils.SourceUtil.getSourceByValue;
 
 import com.capspay.utils.BatchStatus;
@@ -1662,7 +1663,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Override
 	public void updateTaxFrequenciesForTimecards(Long batchId, String taxFrequency) throws Exception {
 		Long isFinalized = projectDao.getBatchIsFinalized(batchId);
-		if (isNullOrNegative(isFinalized)) {
+		if (isNullOrNonPositive(isFinalized)) {
 			List<Integer> timecardHeaderIds = timecardService.getTimecardHeaderIdByBatchId(batchId);
 			if (timecardHeaderIds.isEmpty()) {
 				return;
