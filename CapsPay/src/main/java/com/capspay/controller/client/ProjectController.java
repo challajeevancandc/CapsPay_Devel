@@ -180,6 +180,9 @@ public class ProjectController extends ErrorHandlingController {
 				return projectDto;
 			}
 			projectDto = projectService.saveOrUpdateProject(projectDto);
+			if (projectDto.getIsUpdateTimecardsTaxFrequency() == 1) {
+				projectService.updateTaxFrequenciesForTimecardsAndBatches(projectDto.getProjectId().longValue(), projectDto.getPayFrequency());
+			}
 			Integer projectId = projectDto.getProjectId();
 			if (projectId != null && projectId > 0) {
 				String action = isNewProject == 0 ? projectDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
