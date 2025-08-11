@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	prevLocation3 : null,
 	prevLocation4 : null,
 	prevContractType : null,
-	isUpdateTimecardsTaxFrequency : false,
+	isUpdateTimecardsTaxFrequency : 0,
 
 	onFindSignatoryBtnClick : function(btn) {
 		// To Open the Signatory search window
@@ -293,6 +293,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			Helper.showMessage('Error', 'Please select Extras Project Type', null, Ext.MessageBox.ERROR);
 			return;
 		}
+		formFieldValues.isUpdateTimecardsTaxFrequency = me.isUpdateTimecardsTaxFrequency;
         if (me.currentForm.isValid() && me.isValidate()) {
             if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
                 formFieldValues.source = me.lookupReference('source').getValue();
@@ -366,6 +367,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			// Showing the progress bar
 			 me.showProgressWindow('Saving, please wait...', 'Saving...');
 		}
+		if (me.isUpdateTimecardsTaxFrequency == 1) {
+			me.showProgressWindow('Updating Pay Frequency For Un-Invoice Timecards , please wait...', '...');
+		}
 		// code to save record(create/update operation)
 		me.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh, isNew);
 	},
@@ -429,14 +433,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 									// load the tracking key detail
 									headerController.getTrackingKeyDetail(record.clientId, record.projectId, record.trackingKeySetId);
 								}
-								if (me.isUpdateTimecardsTaxFrequency && record.projectId != null && record.projectId != '') {
-									var taxFrequencyCombo = me.lookupReference('taxFrequencyCombo');
-									me.updateTaxFrequenciesForTimecardsAndBatches(taxFrequencyCombo.getValue(), record.projectId);
-								}
 								me.clearFields();
 								} else {
 								// Hide the progress bar upon success of operation
-								//Ext.MessageBox.hide();
+								Ext.MessageBox.hide();
 							}
 						}
 						if(record.isUpdateFMSOrg){
@@ -1420,7 +1420,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			icon : Ext.Msg.QUESTION,
 			fn : function(btn) {
 				if (btn == 'yes') {
-					me.isUpdateTimecardsTaxFrequency = true;
+					me.isUpdateTimecardsTaxFrequency = 1;
 				}
 			}
 		});

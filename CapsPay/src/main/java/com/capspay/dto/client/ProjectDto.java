@@ -184,6 +184,8 @@ public class ProjectDto implements Serializable {
 
 	private String  projectEndDate;
 
+	private int isUpdateTimecardsTaxFrequency = 0;
+
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -1383,5 +1385,13 @@ public class ProjectDto implements Serializable {
 
 	public void setProjectEndDate(String projectEndDate) {
 		this.projectEndDate = projectEndDate;
+	}
+
+	public int getIsUpdateTimecardsTaxFrequency() {
+		return isUpdateTimecardsTaxFrequency;
+	}
+
+	public void setIsUpdateTimecardsTaxFrequency(int isUpdateTimecardsTaxFrequency) {
+		this.isUpdateTimecardsTaxFrequency = isUpdateTimecardsTaxFrequency;
 	}
 }
