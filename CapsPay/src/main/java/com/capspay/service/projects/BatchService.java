@@ -84,6 +84,4 @@ public interface BatchService {
 	List<Map<String, Object>> getOfficeId(Integer clientId, String email) throws Exception;
 
 	List<Long> getBatchIdsByInvoiceGroupId(Long invoiceGroupId) throws Exception;
-
-	public String calculateDueDate(String arrivalDate, String arrivalTime) throws Exception;
 }
