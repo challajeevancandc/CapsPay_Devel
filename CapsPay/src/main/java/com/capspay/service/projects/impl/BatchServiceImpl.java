@@ -296,12 +296,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					}
 				}
 
-				if("CapsPayEXT".equalsIgnoreCase(batchDto.getSource())) {
+				if("CapsPayEXT".equalsIgnoreCase(batchDto.getSource()) && CommonUtil.nullCheck(batchDto.getBatchId())==0) {
 					Map<String, String> result = projectDao.getUserIdPrefix(batchDto.getProjectId());
 					batchDto.setClientId(Integer.parseInt(String.valueOf(result.get("clientId"))));
-					List<Map<String, Object>> ofiiceList =  this.getOfficeId(batchDto.getClientId(), null);
-					if(ofiiceList != null && !ofiiceList.isEmpty()) {
-						Integer officeId = ofiiceList.get(0).get("officeId") != null ? Integer.parseInt(ofiiceList.get(0).get("officeId").toString()) : 0;
+					Integer officeId = this.getMainCoordinatorOfficeId(batchDto.getClientId());
+					if (CommonUtil.nullCheck(officeId) != 0) {
 						batchDto.setOfficeId(officeId);
 						batchDto.setOfficeInvoiceId(officeId);
 					} else {
@@ -309,7 +308,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						batchDto.setOfficeId(null);
 						batchDto.setOfficeInvoiceId(null);
 					}
-
 				}
 				
 				if (batchDto.getClientProductionJobNumberId() == null || batchDto.getClientProductionJobNumberId() == 0) {
@@ -756,8 +754,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 		details = detailsList.get(0);
 
-		officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId(), batchDto.getEmail());
+
 		if(getSourceByValue(13).equalsIgnoreCase(batchDto.getSource())) {
+			officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId(), batchDto.getEmail());
 			if (officeList != null && !officeList.isEmpty()) {
 				Integer userId = officeList.get(0).get("userId") != null ? Integer.parseInt(officeList.get(0).get("userId").toString()) : 0;
 				batchDto.setUpdateUser(userId);
@@ -767,9 +766,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchDto.setErrorMessage("No active coordinator found");
 				return batchDto;
 			}
-		}else{
-			if(officeList == null || officeList.isEmpty()) {
+		}else {
+			Integer officeId = this.getMainCoordinatorOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId());
+			if (CommonUtil.nullCheck(officeId) == 0) {
 				batchDto.setNotes("No active coordinator found for processing office");
+			} else {
+				Map<String, Object> officeMap = new HashMap<>();
+				officeMap.put("officeId", officeId);
+				officeList.add(officeMap);
 			}
 		}
 
@@ -1678,5 +1682,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				}
 			}
 		}
+	}
+
+	@Override
+	public Integer getMainCoordinatorOfficeId(Integer clientId) throws Exception{
+		Integer officeId = batchDao.getMainCoordinatorOfficeId(clientId);
+		return officeId;
 	}
 }

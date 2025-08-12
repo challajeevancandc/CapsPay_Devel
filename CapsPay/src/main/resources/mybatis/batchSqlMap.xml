@@ -725,4 +725,8 @@
 						  AND pb1.is_deleted = 0
 		WHERE pb.is_deleted = 0
 	</select>
+
+	<select id="getMainCoordinatorOfficeId"  parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		EXEC CapsPay.usp_get_main_coordinator_office_id #{clientId};
+	</select>
 </mapper>
