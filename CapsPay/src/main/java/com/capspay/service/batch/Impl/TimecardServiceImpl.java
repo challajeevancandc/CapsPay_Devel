@@ -526,7 +526,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser) throws Exception {
+	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractUnionScheduleOccupationId) throws Exception {
 		logger.info("TimecardServiceImpl -> saveOrUpdateProjectEmployeeDetails");
 		try {
 			timecardDao.updateTchOccupation(occupationId, updateUser, timecardHeaderId);
@@ -536,6 +536,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					TimecardGross timecardGross = null;
 					timecardGross = getEntityById(TimecardGross.class, grossDto.getTimecardGrossId());
 					timecardGross.setOccupationId(occupationId);
+					timecardGross.setContractUnionScheduleOccupationId(contractUnionScheduleOccupationId);
+					hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
 				}
 			}
 			timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(timecardHeaderId), ActionType.UPDATE);
