@@ -5675,7 +5675,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'PREDOMINANT_CITY':
 				case 'PERSONALEXEMPTION':
 				case 'PRINCIPALEMPLOYMENT' :
-					fields = me.createCombo(paramsList[i], i);
+					if(selectedState == "IA" && parameterType == "FILINGSTATUS"){
+						me.filingStatusField = paramsList[i];
+						fields = me.createCombo(paramsList[i], i);
+					} else {
+						fields = me.createCombo(paramsList[i], i);
+					}
 					break;
 				case 'BASICALLOWANCES':
 				case 'DEPENDENTEXEMPTIONS':
@@ -5684,7 +5689,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'ADOPTION_EXEMPTIONS':
 				case 'MOST_RECENT_WH':
 				case 'ADDITIONALALLOWANCES':
-				case 'TOTALALLOWANCES':
 				case 'REGULARALLOWANCES':
 				case 'DEPENDENTS':
 				case 'DEPENDENTALLOWANCES':
@@ -5752,9 +5756,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'TOTALEXEMPTIONS':
 					fields = me.createNumberFieldForTotalExempt(paramsList[i], i);
 					break;
+				case 'TOTALALLOWANCES':	
 				case 'TOTAL_ALLOWANCE_VALUE':
 					if(selectedState == "IA" && parameterType == "TOTALALLOWANCES"){
-						displayFieldValues = paramsList[i];
+						me.displayFieldValues = paramsList[i];
 						fields = me.createDisplayField(paramsList[i], i);
 					} else {
 						fields = me.createNumberField(paramsList[i], i);
@@ -6207,6 +6212,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	},
 
 	createRadioField : function(record, i, defaultValues) {
+		var me = this;
 		var paramValue = !Ext.isEmpty(record.get('paramValue')) && record.get('paramValue').toUpperCase() === 'TRUE';
 		if(record.data.internalParamName == 'SPOUSEWORKS') spouseField = record;
 		var cmb = Ext.create('Ext.form.Panel', {
@@ -6283,7 +6289,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			if(radioCheck != undefined && radioCheck.length > 0){
 				radioCheck.forEach(radioSpouseCheckFunction);
 				function radioSpouseCheckFunction(radio, index){
-					if(filingStatusField.data.paramValue != "M" && selectedState == "IA" && radio.fieldLabel == "Spouse Works"){
+					if(me.filingStatusField.data.paramValue != "M" && selectedState == "IA" && radio.fieldLabel == "Spouse Works"){
 						radio.disable();
 					}
 				}
@@ -6545,7 +6551,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}				
 				}
 				if(selectedState == "IA" && eorEmployeeW4StateForm.internalParamName == "TOTALALLOWANCES"){
-					eorEmployeeW4StateForm.paramValue = displayFieldValues.data.paramValue;
+					eorEmployeeW4StateForm.paramValue = me.displayFieldValues.data.paramValue;
 				}
 				eorEmployeeW4StateForm.state = state;
 				eorEmployeeW4StateForm.eorEmployeeId = eorEmployeeId;
