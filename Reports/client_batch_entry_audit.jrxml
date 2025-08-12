@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="19"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -602,7 +602,11 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
-					<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($V{chkprnt})+" " + " \"Direct deposit usually posts to the employee's account on the next business day\""]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{chkprnt} == null
+    ? ""
+    : (new SimpleDateFormat("MM/dd/yyyy")).format($V{chkprnt}) +
+      " \"Direct deposit usually posts to the employee's account on the next business day\""
+]]></textFieldExpression>
 				</textField>
 			</band>
 			<band height="14">
