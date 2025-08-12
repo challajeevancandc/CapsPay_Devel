@@ -1622,19 +1622,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('txtDueDate').setValue(nextWorkingDate);
 			}
 		}
-		if (Ext.isEmpty(txtArrivalTime.getRawValue())) {
-			Helper.showMessage('Error', 'You must enter Arrival Time', null, Ext.MessageBox.ERROR);
-			txtArrivalTime.focus();
-			return false;
-		}
-		var arrivalTime = me.lookupReference('txtArrivalTime').getValue();
-		if (txtArrivalDate && arrivalTime) {
-			var isValidTime = me.isValidTimeFormat(arrivalTime);
-			var isValidDate = me.isValidArrivalDate(Ext.Date.format(txtArrivalDate, 'Y-m-d'));
-			if (isValidTime && isValidDate) {
-				var time = me.normalizeTime(arrivalTime);
-				me.calculateDueDate(txtArrivalDate, time);
-			}
+
+		var isValidTime = me.isValidTimeFormat(arrivalTime);
+		if (isValidTime) {
+			var time = me.normalizeTime(arrivalTime);
+			me.calculateDueDate(arrivalDate, time);
 		}
 	},
 
@@ -1714,14 +1706,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var hour = ('0' + parseInt(parts[0], 10)).slice(-2);
 		var minute = parts[1];
 		return hour + ':' + minute;
-	},
-
-	isValidArrivalDate : function (dateStr) {
-		var dateRegex = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
-		if (!dateRegex.test(dateStr)) {
-			return false;
-		}
-		return true;
 	}
 });
 

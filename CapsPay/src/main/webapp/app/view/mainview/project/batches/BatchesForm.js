@@ -306,8 +306,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				margin : '0 0 0 5',
 				width : '20%',
 				maxWidth : 200,
+				format : 'Y-m-d',
 				reference : 'txtArrivalDate',
-				format : Helper.getDefaultDateFormat(),
 				name : 'arrivalDate',
 				listeners : {
 					change : 'onArrivalDateChange'
