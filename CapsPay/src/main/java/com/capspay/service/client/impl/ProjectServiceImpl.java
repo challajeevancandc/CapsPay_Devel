@@ -5,8 +5,6 @@ import com.capspay.Kafka.service.ProjectEventProducerFPSProxy;
 import com.capspay.Kafka.service.ProjectLocationEventProducerFPSProxy;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
-import com.capspay.dao.common.PayrollModificationsNotifierDao;
-import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.setup.ContractDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.security.UserDao;
@@ -21,6 +19,8 @@ import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectLocationResponse;
 import com.capspay.dto.common.ProjectResponse;
 import com.capspay.dto.common.ProjectSettingResponseDto;
+import com.capspay.dto.eor.EorRecordDto;
+import com.capspay.dto.eor.EorSearchRequestDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserRolesMappingDto;
@@ -33,7 +33,6 @@ import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 import com.capspay.service.batch.TimecardService;
-import com.capspay.service.client.ClientCoordinatorService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -75,7 +74,6 @@ import java.util.stream.Collectors;
 
 import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.LongUtils.isNullOrNegative;
 import static com.capspay.utils.LongUtils.isNullOrNonPositive;
 
 @Service(value = "projectService")
@@ -106,12 +104,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	Environment environment;
 	
 	@Autowired
-	EmailService emailService;
-	
-	@Autowired
-	ClientCoordinatorService coordinatorService;
-	
-	@Autowired
 	TimecardService timecardService;
 	
 	@Autowired
@@ -124,9 +116,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	LookupService lookupService;
 
 	@Autowired
-	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
-	
-	@Autowired
 	CommonDao commonDao;
 	
 	@Autowired
@@ -137,9 +126,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 	@Autowired
 	ClientDao clientDao;
-
-	@Autowired
-	ProjectLocationDao projectLocationDao;
 
 	@Autowired
 	ProjectLocationEventProducerFPSProxy projectLocationEventProducerFPSProxy;
@@ -2056,5 +2042,22 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 			}
 		}
+	}
+
+	public List<EorRecordDto> getEorRecordList(EorSearchRequestDto eorSearchRequestDto) throws Exception {
+		if (logger.isInfoEnabled()) {
+			logger.info("Entered getEorRecordList with request: {}", eorSearchRequestDto);
+		}
+
+		List<EorRecordDto> result = projectDao.getEorRecordList(eorSearchRequestDto);
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Fetched {} EOR records for clientId={}, projectId={}",
+					(result != null ? result.size() : 0),
+					eorSearchRequestDto.getClientId(),
+					eorSearchRequestDto.getProjectId());
+		}
+
+		return result;
 	}
 }

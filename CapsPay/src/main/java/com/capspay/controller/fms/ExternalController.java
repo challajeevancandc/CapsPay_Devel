@@ -3,10 +3,8 @@ package com.capspay.controller.fms;
 import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.capspay.Kafka.service.*;
 import com.capspay.controller.ErrorHandlingController;
-import com.capspay.controller.batch.TimecardController;
 import com.capspay.controller.client.ClientCoordinatorController;
 import com.capspay.controller.client.ProjectController;
-import com.capspay.controller.common.CommonController;
 import com.capspay.controller.timecard.CrewTimecardController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
@@ -14,18 +12,13 @@ import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
-import com.capspay.dao.common.NoteDao;
-import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.eor.EorEmployeeDao;
-import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
 import com.capspay.dao.setup.UnionDao;
-import com.capspay.dao.system.HireLocationDao;
-import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.batch.*;
 import com.capspay.dto.client.ClientCoordinatorDto;
@@ -64,17 +57,14 @@ import com.capspay.model.batch.FileInput;
 import com.capspay.model.common.Country;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeCorporation;
-import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectLocation;
 import com.capspay.model.security.User;
-import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
-import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.service.awsS3.S3Service;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.client.ClientContractService;
@@ -90,12 +80,10 @@ import com.capspay.service.eor.EmployeeOnboardingService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.eor.impl.EmployeeType;
-import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectEmployeeService;
 import com.capspay.service.projects.ProjectLocationService;
-import com.capspay.service.redis.RedisService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
@@ -105,8 +93,6 @@ import com.capspay.service.setup.ContractUnionScheduleService;
 import com.capspay.service.setup.ContractUnionService;
 import com.capspay.service.setup.PaymentTypeService;
 import com.capspay.service.setup.UnionService;
-import com.capspay.service.symmetry.PayCalcService;
-import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.TaxIdListService;
 import com.capspay.service.system.LocationService;
 import com.capspay.service.system.WorkStatusService;
@@ -116,18 +102,12 @@ import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.DeductionService;
 import com.capspay.service.timecard.ExpenseService;
 import com.capspay.service.timecard.FringeService;
-import com.capspay.service.timecard.HourTimecardService;
-import com.capspay.service.timecard.HtgDeductionService;
-import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.service.timecard.TimecardImportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
-import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
-import com.capspay.utils.ParamsEnum;
-import com.capspay.utils.ParamsEnum.GetEmployeeDetailsById;
 import com.capspay.utils.ParamsEnum.UserParams;
 import com.capspay.utils.ParamsEnum.DeductionParams;
 import com.capspay.utils.ParamsEnum.ClientParams;
@@ -191,7 +171,7 @@ import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletResponse;
-import org.apache.commons.collections4.CollectionUtils;
+import io.swagger.annotations.ApiParam;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -208,19 +188,12 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.util.HtmlUtils;
-
 import static com.capspay.utils.ApplicationConstants.*;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -267,19 +240,10 @@ public class ExternalController extends ErrorHandlingController {
     TimecardDao timecardDao;
 
     @Autowired
-    NoteDao noteDao;
-
-    @Autowired
     Environment environment;
 
     @Autowired
-    EmailService emailService;
-
-    @Autowired
     CommonDao commonDao;
-
-    @Autowired
-    SymmetryAddressVerificationService addressVerificationService;
 
     @Autowired
     ProjectLocationService projectLocationService;
@@ -294,34 +258,16 @@ public class ExternalController extends ErrorHandlingController {
     ProjectLocationDao projectLocationDao;
 
     @Autowired
-    HourTimecardService hourTimecardService;
-
-    @Autowired
     CrewTimecardService crewTimecardService;
-
-    @Autowired
-    CrewTimecardDao crewTimecardDao;
 
     @Autowired
     FringeService fringeService;
 
     @Autowired
-    TimecardIoService timecardIoService;
-
-    @Autowired
-    HtgDeductionService htgDeductionService;
-
-    @Autowired
     ClientDao clientDao;
 
     @Autowired
-    GtnCalculationService gtnCalculationService;
-
-    @Autowired
     PreInvoiceAuditService preInvoiceAuditService;
-
-    @Autowired
-    ConsumerProcessService consumerProcessService;
 
     @Autowired
     GtnService gtnService;
@@ -330,22 +276,13 @@ public class ExternalController extends ErrorHandlingController {
     ContractUnionScheduleOccupationDao contractUnionScheduleOccupationDao;
 
     @Autowired
-    ProjectDao projectdao;
-
-    @Autowired
     ContractUnionScheduleOccupationScaleService contractUnionScheduleOccupationScaleService;
 
     @Autowired
     BatchDao batchDao;
 
     @Autowired
-    GtnCalculationDao gtnCalculationDao;
-
-    @Autowired
     UserService userService;
-
-    @Autowired
-    HireLocationDao hireLocationDao;
 
     @Autowired
     ExpenseDao expenseDao;
@@ -372,35 +309,19 @@ public class ExternalController extends ErrorHandlingController {
     S3Service s3Service;
 
     @Autowired
-    TimecardController timecardController;
-
-    @Autowired
     UnionDao unionDao;
 
     @Autowired
     ExpenseService expenseService;
 
     @Autowired
-    PayrollModificationsNotifierDao payrollModificationsNotifierDao;
-	@Autowired
-    private PayCalcService payCalcService;
-    @Autowired
     TaxIdListService taxIdListService;
-
-    @Autowired(required=true)
-    CreateOrgServiceV2 createOrgServiceV2;
-
-    @Autowired
-    CommonController commonController;
 
     @Autowired
     ProjectController projectContoller;
 
     @Autowired
     UserDao userDao;
-
- 	@Autowired
-    ClientCoordinatorDao coordinatorDao;
 
     @Autowired
     private ClientEmployeeService clientEmployeeService;
@@ -426,9 +347,6 @@ public class ExternalController extends ErrorHandlingController {
     EmployeeOnboardingService employeeOnboardingService;
 
     @Autowired
-    RedisService redisService;
-
-    @Autowired
     ContractUnionService contractUnionService;
 
     @Autowired
@@ -449,7 +367,6 @@ public class ExternalController extends ErrorHandlingController {
     @Autowired
     TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
 
-
     @Autowired
     private DeductionService deductionService;
 
@@ -461,7 +378,6 @@ public class ExternalController extends ErrorHandlingController {
 
  	@Autowired
     private TimecardImportService timecardImportService;
-
 
     @Autowired
     FileNotesErrorsWarningsService fileNotesErrorsWarningsService;
@@ -7292,5 +7208,70 @@ public class ExternalController extends ErrorHandlingController {
             responseParams.put("message", e.getMessage() == null ? "No Arrival Method Details found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return responseParams;
+    }
+
+    @GetMapping(value = "/externalController/getEorRecordList", produces = "application/json")
+    @ApiOperation(value = "Get EOR Record List", notes = "Fetches a paginated list of EOR records based on search criteria")
+    public ApiResponse getEorRecordList(
+            @ApiParam(value = "Client ID (Required)", required = true)
+            @RequestParam(name = "clientId") Integer clientId,
+
+            @ApiParam(value = "Project ID (Optional)")
+            @RequestParam(name = "projectId", required = false) Integer projectId,
+
+            @ApiParam(value = "Search (Optional)")
+            @RequestParam(name = "search", required = false) String search,
+
+            @ApiParam(value = "Page number (Optional, defaults to 1)")
+            @RequestParam(name = "page", required = false, defaultValue = "1") Integer page,
+
+            @ApiParam(value = "Page size (Optional, defaults to 25)")
+            @RequestParam(name = "pageSize", required = false, defaultValue = "25") Integer pageSize
+    ) {
+        ApiResponse<List<EorRecordDto>> response = new ApiResponse<>();
+
+        try {
+            // Validate clientId
+            if (CommonUtil.nullCheck(clientId) == 0) {
+                throw CommonUtil.invalidParams;
+            }
+
+            // Pagination defaults
+            int currentPage = (page == null || page < 1) ? 1 : page;
+            int currentPageSize = (pageSize == null || pageSize < 1) ? 25 : pageSize;
+            int offset = (currentPage - 1) * currentPageSize;
+
+            // Build request DTO
+            EorSearchRequestDto request = new EorSearchRequestDto();
+            request.setClientId(clientId);
+            request.setProjectId(projectId);
+            request.setSearch(search);
+            request.setPage(currentPage);
+            request.setRows(currentPageSize);
+            request.setOffset(offset);
+
+            List<EorRecordDto> records = projectService.getEorRecordList(request);
+
+            int totalRecords = (records == null || records.isEmpty()) ? 0 : records.get(0).getTotalRecords();
+            int totalPages = (int) Math.ceil((double) totalRecords / currentPageSize);
+
+            PaginationDto pagination = new PaginationDto();
+            pagination.setTotalRecords(totalRecords);
+            pagination.setTotalPages(totalPages);
+            pagination.setPage(currentPage);
+            pagination.setPageSize(currentPageSize);
+
+            response.setData(records);
+            response.setPagination(pagination);
+            response.setMessage((records == null || records.isEmpty()) ? "No EOR Records found for this combination." : "EOR Records retrieved successfully");
+            response.setSuccess(true);
+        } catch (Exception e) {
+            response.setSuccess(false);
+            response.setMessage(e.getMessage().toLowerCase().contains("exception")
+                    ? "Internal Server Error"
+                    : e.getMessage());
+            response.setData(null);
+        }
+        return response;
     }
 }

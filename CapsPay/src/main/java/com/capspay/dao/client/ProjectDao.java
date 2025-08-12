@@ -11,6 +11,8 @@ import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.combo.TkOneSearchDto;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.common.ProjectSettingResponseDto;
+import com.capspay.dto.eor.EorRecordDto;
+import com.capspay.dto.eor.EorSearchRequestDto;
 import com.capspay.dto.eor.SearchProjectEmployeeDto;
 import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.FileDataVO;
@@ -62,7 +64,7 @@ public interface ProjectDao {
 	
 	void updateStudioPlusOrgStatusforProjects(String projectIds, int status);
 	
-	public Integer getUpdateCount (Integer clientId);
+	Integer getUpdateCount (Integer clientId);
 	
 	List<StudioPlusClientCoordinatorDto> getStudioPlusProjectUserPermisionList(Integer clientId, Integer projectId);
 	
@@ -70,7 +72,7 @@ public interface ProjectDao {
 	
 	void saveIpcpOnboardingDetails(IpcpProjectDto projectDto);
 	
-	public Integer getIsOnboardedToStudioPlusByClientId(Integer clientId);
+	Integer getIsOnboardedToStudioPlusByClientId(Integer clientId);
 	
 	List<ProjectsSubDto> projectDtoList(Integer clientId, Integer projectId, Integer isExternalUser);
 	
@@ -110,9 +112,9 @@ public interface ProjectDao {
 
 	Map<String,Object> getProjectDetailsByProjectId(Integer projectId);
 
-	public Integer isAllowProjectCreationOnExtPortal(Integer clientId);
+	Integer isAllowProjectCreationOnExtPortal(Integer clientId);
 
-	public FileDataVO getProjectFMSOrgDetailsByProjectId(Integer projectId);
+	FileDataVO getProjectFMSOrgDetailsByProjectId(Integer projectId);
 
 	List<Map<String,Object>> getProjectDetailsList();
 
@@ -129,4 +131,6 @@ public interface ProjectDao {
     List<Long> getBatchesByProjectId(Long projectId);
 
     Long getBatchIsFinalized(Long batchId);
+
+	List<EorRecordDto> getEorRecordList(EorSearchRequestDto eorSearchRequestDto) throws Exception;
 }

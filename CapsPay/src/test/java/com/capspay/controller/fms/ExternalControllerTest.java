@@ -28,6 +28,8 @@ import com.capspay.dao.setup.UnionDao;
 import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
+import com.capspay.dto.eor.EorRecordDto;
+import com.capspay.dto.eor.EorSearchRequestDto;
 import com.capspay.dto.projects.LocationDto;
 import com.capspay.dto.projects.ProjectLocationDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
@@ -65,6 +67,7 @@ import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
 import com.capspay.service.timecard.*;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -72,13 +75,18 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.core.env.Environment;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -87,7 +95,9 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ExtendWith(MockitoExtension.class)
 class ExternalControllerTest {
@@ -255,6 +265,11 @@ class ExternalControllerTest {
     @InjectMocks
     ExternalController externalController;
 
+    @Spy
+    private CommonUtil commonUtil;
+
+    private static final String GET_EOR_RECORD_LIST_ENDPOINT = "/externalController/getEorRecordList";
+
     @BeforeEach
     void setUp() {
         objectMapper = new ObjectMapper();
@@ -358,4 +373,68 @@ class ExternalControllerTest {
         return locationDto;
     }
 
+    @Test
+    public void testGetEorRecordList_validRequest_withData() throws Exception {
+        EorRecordDto record = new EorRecordDto();
+        record.setTotalRecords(100);
+        List<EorRecordDto> mockList = Collections.singletonList(record);
+
+        Mockito.when(projectService.getEorRecordList(Mockito.any(EorSearchRequestDto.class)))
+                .thenReturn(mockList);
+
+        mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
+                        .param("clientId", "1")
+                        .param("projectId", "2")
+                        .param("search", "test@example.com")
+                        .param("page", "2")
+                        .param("pageSize", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("EOR Records retrieved successfully"))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.pagination.totalRecords").value(100))
+                .andExpect(jsonPath("$.pagination.page").value(2))
+                .andExpect(jsonPath("$.pagination.pageSize").value(10))
+                .andExpect(jsonPath("$.pagination.totalPages").value(10));
+    }
+
+    @Test
+    public void testGetEorRecordList_validRequest_noData() throws Exception {
+        Mockito.when(projectService.getEorRecordList(Mockito.any(EorSearchRequestDto.class)))
+                .thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
+                        .param("clientId", "1")
+                        .param("projectId", "")
+                        .param("search", "")
+                        .param("page", "1")
+                        .param("pageSize", "25"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("No EOR Records found for this combination."))
+                .andExpect(jsonPath("$.data").isEmpty());
+    }
+
+    @Test
+    public void testGetEorRecordList_invalidClientId() throws Exception {
+        mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
+                        .param("clientId", "0"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Invalid request parameters"));
+    }
+
+    @Test
+    public void testGetEorRecordList_serviceThrowsException() throws Exception {
+        Mockito.when(projectService.getEorRecordList(Mockito.any(EorSearchRequestDto.class)))
+                .thenThrow(new RuntimeException("Database connection failed"));
+
+        mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
+                        .param("clientId", "1")
+                        .param("page", "1")
+                        .param("pageSize", "25"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Database connection failed"));
+    }
 }
