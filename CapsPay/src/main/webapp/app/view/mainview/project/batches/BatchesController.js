@@ -1621,6 +1621,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('txtDueDate').setValue(nextWorkingDate);
 			}
 		}
+		if (Ext.isEmpty(txtArrivalTime.getRawValue())) {
+			Helper.showMessage('Error', 'You must enter Arrival Time', null, Ext.MessageBox.ERROR);
+			txtArrivalTime.focus();
+			return false;
+		}
 		var arrivalTime = me.lookupReference('txtArrivalTime').getValue();
 		if (txtArrivalDate && arrivalTime) {
 			var isValidTime = me.isValidTimeFormat(arrivalTime);
