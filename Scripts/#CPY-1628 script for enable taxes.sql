@@ -78,3 +78,15 @@ BEGIN
 		'US'					-- Country -varchar
         );
 END;
+
+
+------------------------------------------------------------------------------------------------------------
+
+
+UPDATE CapsPay.Pr_Tax_Type
+SET Is_Exclude_Billing = 0,
+    Is_Exclude_Eor = 0,
+    Updated_By = 10347,
+    Updated_On = GETDATE()
+WHERE  Tax_Type IN ('42-079-1216706-LST-402603','42-079-1215400-LST-402603','42-079-1216726-LST-402603','42-079-1216729-LST-402603','39-000-1060923-CITY-000')
+AND Is_Deleted=0;
