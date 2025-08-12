@@ -24,6 +24,7 @@ import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.common.ProcessTimecardDto;
 import com.capspay.dto.common.TcPayrollInputDto;
 import com.capspay.dto.common.TimecardCreationDto;
+import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.htg.HtgDayScheduleRate;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
@@ -633,21 +634,23 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			throw e;
 		}
 
+		if (CommonUtil.nullCheck(crewTimecardDto.getEorEmployeeId()) > 0) {
+			this.corpStateVerificationCheck(crewTimecardDto);
+		}
 
-
-			CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
-            try{
-				 crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
-			}catch (Exception e) {
-				commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception : " +ExceptionUtils.getStackTrace(e)+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-				throw e;
+		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
+		try{
+			 crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
+		}catch (Exception e) {
+			commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception : " +ExceptionUtils.getStackTrace(e)+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+			throw e;
+		}
+		if(!crewTimecardDto.getMessageList().isEmpty()) {
+			MessageDto MessageList = crewTimecardDto.getMessageList().get(0);
+			if (MessageList != null && ("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES").equalsIgnoreCase(MessageList.getMessage())) {
+				return crewTimecardDto;
 			}
-			if(!crewTimecardDto.getMessageList().isEmpty()) {
-				MessageDto MessageList = crewTimecardDto.getMessageList().get(0);
-				if (MessageList != null && ("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES").equalsIgnoreCase(MessageList.getMessage())) {
-					return crewTimecardDto;
-				}
-			}
+		}
 		String isAdjustmentBatch = timecardDao.checkBatchIsAdjustment(crewTimecardDto.getBatchId()); 
 
 		String inActiveExpenses = null;
@@ -753,6 +756,25 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 				}
 			}*/
+		}
+
+		if(crewTimecardDto.getMessageList() != null && crewTimecardDto.getMessageList().size() > 0) {
+			Boolean isCorpStateError;
+			isCorpStateError = crewTimecardDto.getMessageList().stream()
+					.anyMatch(msg -> msg.getMessage() != null && msg.getMessage().contains("Registration expired - Reverify"));
+			if (isCorpStateError) {
+				List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
+				TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
+				timecardMessage.setBatchId(crewTimecardDto.getBatchId());
+				timecardMessage.setComputeMessage("Registration expired - Reverify");
+				timecardMessage.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+				timecardMessage.setSSN(crewTimecardDto.getSsn());
+				timecardMessage.setSeverity("E");
+				timecardMessage.setUpdateUser(crewTimecardDto.getUpdateUser());
+				timecardMessage.setProcessType("HTG");
+				timecardMessageList.add(timecardMessage);
+				timecardService.insertHtgMessages(timecardMessageList);
+			}
 		}
 
 		if (homeStateDto != null && homeStateDto.getIsError() == 1 && crewTimecardDto.getIsSucces() == 1) {
@@ -3429,5 +3451,30 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		Date date = sdf.parse(dateStr);
 		int day = date.getDate();
 		return day <= 15 ? "1-15" : "16-EOM";
+	}
+
+	@Override
+	public void corpStateVerificationCheck(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
+		List<CrewTimecardDayDto> crewTimecardDayList = crewTimecardDto.getTimecardDayList();
+		List<EorEmployeeCorporationStateDto> verificationExpiryDates = crewTimecardDao.getLoanOutVerificationExpiryDates(crewTimecardDto.getEorEmployeeId());
+		if (verificationExpiryDates != null && verificationExpiryDates.size() > 0) {
+			LocalDate today = LocalDate.now();
+			for (CrewTimecardDayDto dayDto : crewTimecardDayList) {
+				String workState = dayDto.getWorkState();
+				for (EorEmployeeCorporationStateDto corpStateDto : verificationExpiryDates) {
+					if (!CommonUtil.nullCheck(corpStateDto.getState()).isEmpty() && (CommonUtil.nullCheck(workState).equals(corpStateDto.getState()) || CommonUtil.nullCheck(crewTimecardDto.getWorkState()).equals(corpStateDto.getState()))) {
+						String expiryDateStr = corpStateDto.getVerificationExpiryDate();
+						if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(expiryDateStr))) {
+							LocalDate expiryDate = LocalDate.parse(expiryDateStr);
+							if (expiryDate.isBefore(today)) {
+								crewTimecardDto.setIsCalcError(1);
+								crewTimecardDto.getMessageList().add(new MessageDto(1, "Registration expired - Reverify"));
+								break;
+							}
+						}
+					}
+				}
+			}
+		}
 	}
 }
