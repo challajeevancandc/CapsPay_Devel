@@ -1757,7 +1757,7 @@ AS
                      tcb.create_datetime,
                      GETDATE() AS update_datetime,
                      @P_User_Id AS update_user,
-					 tcb.Eor_Id
+					 tcb.Eor_Id					 
           FROM       #tmp_billing_taxes tcb
           INNER JOIN Capspay.Tc_Timecard_Header tch ON tcb.timecard_header_id = tch.timecard_header_id
                                                        AND tch.is_deleted = 0
@@ -1797,7 +1797,7 @@ AS
           COALESCE(tcb.schedule_occupation_id, rate.schedule_occupation_id) = rate.schedule_occupation_id
                                                                                                          AND (tcb.work_state != rate.work_state)
 																										 AND tcb.State=rate.res_state
-			WHERE tcb.Tax_Type IN ('00-000-0000-ER_FUTA-SUP','00-000-0000-ER_FUTA-SUP-BCR')
+			WHERE tax.Tax_Type IN ('00-000-0000-ER_FUTA-SUP','00-000-0000-ER_FUTA-SUP-BCR')
 
           IF OBJECT_ID('tempdb..#tmp_missing_state_taxes') IS NOT NULL
             DROP TABLE #tmp_missing_state_taxes
