@@ -3147,7 +3147,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		var dtEmployeeBirthDate = me.lookupReference('dtEmployeeBirthDate');
 		var eorEmployeeTrustFundTab = me.lookupReference('eorEmployeeTrustFundTab');
-		if (dtEmployeeBirthDate.getRawValue().length >= 10) {
+		if (dtEmployeeBirthDate.getRawValue().length >= 10 || dtEmployeeBirthDate.getRawValue().length == 8) {
 			if (birthDate > nowDate) {
 				Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
 			} else if (me.isMinor(birthDate)) {
