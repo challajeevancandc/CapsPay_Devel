@@ -322,13 +322,15 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					hourTimecardDto.setClientEmployeeId(clientEmployee.getClientEmployeeId());
 				}else{
 					// Update existing ClientEmployee
-					clientEmployee = getEntityById(ClientEmployee.class, hourTimecardDto.getClientEmployeeId());
-					if (clientEmployee != null && clientEmployee.getClientEmployeeAlternateId()==null && hourTimecardDto.getClientEmployeeAlternateID()!=null) {
-						clientEmployee.setUpdateCount(CommonUtil.nullCheck(clientEmployee.getUpdateCount()) + 1);
-						clientEmployee.setUpdateDatetime(new Date());
-						clientEmployee.setClientEmployeeAlternateId(hourTimecardDto.getClientEmployeeAlternateID());
+					if(CommonUtil.nullCheck(hourTimecardDto.getClientEmployeeId()) > 0) {
+						clientEmployee = getEntityById(ClientEmployee.class, hourTimecardDto.getClientEmployeeId());
+						if (clientEmployee != null && clientEmployee.getClientEmployeeAlternateId()==null && hourTimecardDto.getClientEmployeeAlternateID()!=null) {
+							clientEmployee.setUpdateCount(CommonUtil.nullCheck(clientEmployee.getUpdateCount()) + 1);
+							clientEmployee.setUpdateDatetime(new Date());
+							clientEmployee.setClientEmployeeAlternateId(hourTimecardDto.getClientEmployeeAlternateID());
 
-						hourTimecardDao.saveOrUpdateClientEmployee(clientEmployee);
+							hourTimecardDao.saveOrUpdateClientEmployee(clientEmployee);
+						}
 					}
 				}
 				
