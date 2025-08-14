@@ -99,7 +99,8 @@ AS
                         ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                            AND tcha.Is_Deleted = 0
             WHERE
-                    pb.Is_Deleted = 0
+                    ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
+                    AND pb.Is_Deleted = 0
                     AND tch.Is_Sick_Time_Processed = 0
                     AND pb.Batch_Id = @P_Batch_Id;
 
@@ -193,7 +194,7 @@ AS
                     OR Eor_Id = 3
                 )
                 AND IsCalculated = 0
-                AND G_Hours <= 1 AND  G_Hours>=-1;
+                AND G_Hours <= 1;
 
 
 
