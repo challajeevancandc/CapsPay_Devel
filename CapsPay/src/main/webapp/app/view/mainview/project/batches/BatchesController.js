@@ -1633,12 +1633,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 		}
 		var arrivalTime = me.lookupReference('txtArrivalTime').getValue();
-		if (txtArrivalDate && arrivalTime) {
+		var arrivalDateValue = me.lookupReference('txtArrivalDate').getValue();
+		if (arrivalDateValue && arrivalTime) {
 			var isValidTime = me.isValidTimeFormat(arrivalTime);
-			var isValidDate = me.isValidArrivalDate(Ext.Date.format(txtArrivalDate, 'Y-m-d'));
+			var isValidDate = me.isValidArrivalDate(Ext.Date.format(arrivalDateValue, 'Y-m-d'));
 			if (isValidTime && isValidDate) {
 				var time = me.normalizeTime(arrivalTime);
-				me.calculateDueDate(txtArrivalDate, time);
+				me.calculateDueDate(arrivalDateValue, time);
 			}
 		}
 	},
