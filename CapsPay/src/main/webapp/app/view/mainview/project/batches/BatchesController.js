@@ -371,9 +371,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('isDoNotDisplayChecks').hide();
 			me.lookupReference('eCAD').hide();
 		}
+		/*not required to populate default current time CPY-2059
 		if (isExternalUser != null && isExternalUser == 0){
 			me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
-		}
+		}*/
 
 		var reportGroupStore =  me.getStore('reportGroupComboList')
 		reportGroupStore.getProxy();
@@ -876,9 +877,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (!Helper.isClientUser()) {
 			me.lookupReference('isInternalUseCb').setValue(1);
 		}
+		/* not required to populate default current time CPY-2059
 		if (isExternalUser != null && isExternalUser == 0){
 			me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
-		}
+		}*/
 		if(Helper.getCurrentProjectData().reportGroupId != null && Helper.getCurrentProjectData().reportGroupId > 0){
 			me.lookupReference('reportGroupCmb').setValue(Helper.getCurrentProjectData().reportGroupId);
 		}
