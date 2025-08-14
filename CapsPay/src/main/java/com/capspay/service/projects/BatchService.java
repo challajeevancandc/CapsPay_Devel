@@ -84,4 +84,6 @@ public interface BatchService {
 	List<Map<String, Object>> getOfficeId(Integer clientId, String email) throws Exception;
 
 	List<Long> getBatchIdsByInvoiceGroupId(Long invoiceGroupId) throws Exception;
+
+	Integer getMainCoordinatorOfficeId(Integer clientId) throws Exception;
 }
