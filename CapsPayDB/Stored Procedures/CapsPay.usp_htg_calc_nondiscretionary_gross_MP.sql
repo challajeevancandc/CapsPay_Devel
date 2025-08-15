@@ -39,7 +39,8 @@ AS
                     tcg.Work_State,
 					tcg.G_Calc_Pay_Rate															AS Calc_Pay_Rate,
 					pb.Batch_Type																AS BatchType,
-					tch.Timecard_Type_Id														AS Timecard_TypeId
+					tch.Timecard_Type_Id														AS Timecard_TypeId,
+					pt.Is_Regular_Pay															AS Regular_Pay
             INTO    #tmp_keys
             FROM
                     CapsPay.Tc_Timecard_Header tch
@@ -73,8 +74,6 @@ AS
                 JOIN
                     CapsPay.Pr_Pay_Type        pt
                         ON pt.Pay_Type_Id = tcg.Pay_Type_Id
-                           AND pt.Description = 'STRAIGHT-TIME'
-                           AND pt.Is_Regular_Pay = 1
             WHERE
                     tcg.Timecard_Header_Id = @P_Timecard_Header_Id
                     AND tcg.Is_Actual_Work = 1
@@ -89,7 +88,8 @@ AS
                     tcg.Work_State,
 					tcg.G_Calc_Pay_Rate,
 					pb.Batch_Type,		
-					tch.Timecard_Type_Id
+					tch.Timecard_Type_Id,
+					pt.Is_Regular_Pay
             ORDER BY
                     1;
 
@@ -180,6 +180,7 @@ AS
             INTO #tmp_total_work_hours
             FROM
                  #tmp_keys
+				 WHERE Regular_Pay = 1
             GROUP BY
                  Timecard_Header_Id;
 
@@ -248,6 +249,9 @@ AS
                     tcg.Timecard_Header_Id = @P_Timecard_Header_Id
                     AND tcg.Is_Deleted = 0
                     AND tcg.Is_Meal_Penalty = 1;
+
+
+					 
 
         END TRY
         BEGIN CATCH
