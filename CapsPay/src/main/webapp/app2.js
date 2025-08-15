@@ -5,17 +5,7 @@ Ext.application({
         Ext.define("ExcelApp.view.excel.ViewerModel", {
             extend: "Ext.app.ViewModel",
             alias: "viewmodel.excelviewer",
-
-            data: {
-                //    fileTitle: "Excel Viewer (Read-Only)"
-            },
-
-            stores: {
-                excelStore: {
-                    fields: [],
-                    data: []
-                }
-            }
+            data: {}
         });
 
         Ext.define("ExcelApp.view.excel.ViewerController", {
@@ -30,56 +20,64 @@ Ext.application({
                     return;
                 }
 
-                this.getViewModel().set("fileTitle", fileUrl);
-
-
                 fetch(fileUrl)
-                    .then(function (res) {
-                        return res.arrayBuffer();
-                    })
-                    .then(function (arrayBuffer) {
+                    .then(res => res.arrayBuffer())
+                    .then(arrayBuffer => {
                         const workbook = XLSX.read(arrayBuffer, { type: "array" });
-                        const sheetName = workbook.SheetNames[0];
-                        const worksheet = workbook.Sheets[sheetName];
-                        const range = XLSX.utils.decode_range(worksheet['!ref']);
-                        const sheetData = [];
 
-                        // Read sheet row-by-row using .w (formatted text)
-                        for (let rowNum = range.s.r; rowNum <= range.e.r; rowNum++) {
-                            const row = [];
-                            for (let colNum = range.s.c; colNum <= range.e.c; colNum++) {
-                                const cellAddress = XLSX.utils.encode_cell({ r: rowNum, c: colNum });
-                                const cell = worksheet[cellAddress];
-                                row.push(cell?.w ?? null); // only use formatted string
+                        // Gather all sheets into an array
+                        const sheetsData = workbook.SheetNames.map(sheetName => {
+                            const worksheet = workbook.Sheets[sheetName];
+                            const range = XLSX.utils.decode_range(worksheet['!ref']);
+                            const sheetData = [];
+
+                            for (let rowNum = range.s.r; rowNum <= range.e.r; rowNum++) {
+                                const row = [];
+                                for (let colNum = range.s.c; colNum <= range.e.c; colNum++) {
+                                    const cellAddress = XLSX.utils.encode_cell({ r: rowNum, c: colNum });
+                                    const cell = worksheet[cellAddress];
+                                    row.push(cell?.w ?? null);
+                                }
+                                sheetData.push(row);
                             }
-                            sheetData.push(row);
-                        }
 
-                        // Defer to ensure grid is ready
-                        Ext.defer(function () {
-                            me.loadExcelData(sheetData);
-                        }, 100);
+                            return {
+                                name: sheetName,
+                                data: sheetData
+                            };
+                        });
+
+                        Ext.defer(() => me.loadAllSheets(sheetsData), 100);
                     })
-                    .catch(function (err) {
+                    .catch(err => {
                         Ext.Msg.alert("Error", "Failed to load Excel file: " + err.message);
                     });
             },
 
-            loadExcelData: function (sheetData) {
-                const grid = this.lookupReference("excelGrid");
+            loadAllSheets: function (sheetsData) {
+                const tabPanel = this.lookupReference("sheetsTabPanel");
 
+                sheetsData.forEach(sheet => {
+                    const gridConfig = this.createGridFromSheet(sheet.data);
+                    tabPanel.add({
+                        xtype: "grid",
+                        title: sheet.name,
+                        store: gridConfig.store,
+                        columns: gridConfig.columns
+                    });
+                });
+
+                if (tabPanel.items.length > 0) {
+                    tabPanel.setActiveTab(0);
+                }
+            },
+
+            createGridFromSheet: function (sheetData) {
                 if (!sheetData || sheetData.length === 0) {
-                    Ext.Msg.alert("Error", "Excel file is empty or invalid.");
-                    return;
+                    return { store: Ext.create("Ext.data.Store"), columns: [] };
                 }
 
-                // Determine max number of columns in all rows
-                const maxCols = sheetData.reduce(function (max, row) {
-                    return Math.max(max, row.length);
-                }, 0);
-
-                // Use first row as column headers
-                const columns = [];
+                const maxCols = sheetData.reduce((max, row) => Math.max(max, row.length), 0);
 
                 function getExcelColumnName(index) {
                     let name = "";
@@ -90,17 +88,18 @@ Ext.application({
                     return name;
                 }
 
+                // Columns (A, B, C…)
+                const columns = [];
                 for (let i = 0; i < maxCols; i++) {
                     columns.push({
-                        //   text: headers[i] || ("Column " + (i + 1)),
                         text: getExcelColumnName(i),
                         dataIndex: "col" + i,
                         width: 160
                     });
                 }
 
-                // Map all rows (including the first one) to object structure
-                const data = sheetData.map(function (row) {
+                // Data mapping
+                const data = sheetData.map(row => {
                     const record = {};
                     for (let i = 0; i < maxCols; i++) {
                         record["col" + i] = row[i] !== undefined ? row[i] : null;
@@ -108,15 +107,12 @@ Ext.application({
                     return record;
                 });
 
-                // Build a new store dynamically
                 const store = Ext.create("Ext.data.Store", {
-                    fields: columns.map(function (col) {
-                        return col.dataIndex;
-                    }),
+                    fields: columns.map(col => col.dataIndex),
                     data: data
                 });
 
-                grid.reconfigure(store, columns);
+                return { store, columns };
             }
         });
 
@@ -126,25 +122,18 @@ Ext.application({
 
             controller: "excelviewer",
             viewModel: "excelviewer",
-
             layout: "fit",
-            bind: {
-                title: "{fileTitle}"
-            },
-
             config: {
                 fileUrl: null
             },
-
             listeners: {
                 afterrender: "onAfterRender"
             },
-
             items: [
                 {
-                    xtype: "grid",
-                    reference: "excelGrid",
-                    columns: [] // dynamic
+                    xtype: "tabpanel",
+                    reference: "sheetsTabPanel",
+                    items: [] // filled dynamically
                 }
             ]
         });
@@ -155,10 +144,9 @@ Ext.application({
             items: [
                 {
                     xtype: "excelviewer",
-                    // fileUrl: "mjbtour.xlsx" // replace with your file
-                    //  fileUrl: "BOOTLEGGERS.xlsx"
-                   // fileUrl: "CAPS2.xlsx"
-                    fileUrl: "pizza.xlsm"
+                 //   fileUrl: "Robert.xlsm"
+                  //  fileUrl: "LUMINEERS.xlsx" // Replace with your Excel file
+                    fileUrl: "BOOTLEGGERS.xlsx"
                 }
             ]
         });

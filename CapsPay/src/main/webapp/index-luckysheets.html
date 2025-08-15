@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Luckysheet Excel Upload and Display</title>
+
+  <!-- Luckysheet CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/luckysheet@1.1.0/dist/luckysheet.min.css" />
+
+  <style>
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+    }
+    #luckysheet {
+      margin: 0; padding: 0; position: absolute; width: 100%; height: 100%;
+    }
+  </style>
+</head>
+<body>
+<input type="file" id="inputExcel" accept=".xlsx,.xls,.csv" />
+<div id="luckysheet"></div>
+
+<!-- Luckysheet JS -->
+<script src="https://cdn.jsdelivr.net/npm/luckysheet@1.1.0/dist/luckysheet.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<script>
+  const inputExcel = document.getElementById("inputExcel");
+
+  inputExcel.addEventListener("change", (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, {type: "array"});
+
+      // Extract sheets data for Luckysheet
+      const luckysheetData = [];
+      workbook.SheetNames.forEach((sheetName, index) => {
+        const worksheet = workbook.Sheets[sheetName];
+        const jsonSheet = XLSX.utils.sheet_to_json(worksheet, {header: 1});
+        luckysheetData.push({
+          name: sheetName,
+          data: jsonSheet,
+          index: index,
+          status: "1",
+        });
+      });
+
+      // Initialize Luckysheet with the Excel data
+      luckysheet.create({
+        container: 'luckysheet',
+        lang: 'en',
+        data: luckysheetData,
+        showinfobar: false,
+        allowEdit: true
+      });
+    };
+
+    reader.readAsArrayBuffer(file);
+  });
+</script>
+</body>
+</html>
