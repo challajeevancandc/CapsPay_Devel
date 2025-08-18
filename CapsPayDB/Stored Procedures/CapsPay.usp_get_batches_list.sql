@@ -142,7 +142,8 @@ AS
 					  inv.Invoice_Num as invoiceNum,
 					  pb.Arrival_Method_Id as arrivalMethodId,
 					  format(Pb.Check_Print_Date, 'yyyy-MM-dd') AS checkPrintDate,
-					  isnull(Pb.Tax_Frequency, '') AS taxFrequency
+					  isnull(Pb.Tax_Frequency, '') AS taxFrequency,
+					  FORMAT(Pb.Client_Requested_CheckPrint_Date, 'yyyy-MM-dd') AS clientReqCheckPrintedDate
 					  INTO #batches
       FROM            Capspay.Pa_Batch pb
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Pb.project_special_rule_id = Psr.project_special_rule_id
