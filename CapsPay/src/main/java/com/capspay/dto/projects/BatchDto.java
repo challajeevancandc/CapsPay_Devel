@@ -124,9 +124,8 @@ public class BatchDto implements Serializable {
 	private String fileReferenceId;
 	private String arrivalMethod;
 	private String directDepositDate;
-
 	private String taxFrequency;
-
+	private String clientReqCheckPrintedDate;
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -957,5 +956,13 @@ public class BatchDto implements Serializable {
 
 	public void setTaxFrequency(String taxFrequency) {
 		this.taxFrequency = taxFrequency;
+	}
+
+	public String getClientReqCheckPrintedDate() {
+		return clientReqCheckPrintedDate;
+	}
+
+	public void setClientReqCheckPrintedDate(String clientReqCheckPrintedDate) {
+		this.clientReqCheckPrintedDate = clientReqCheckPrintedDate;
 	}
 }

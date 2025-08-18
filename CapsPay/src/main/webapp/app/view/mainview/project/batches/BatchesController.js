@@ -282,6 +282,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('payrollSourceCmb').hide();
 			me.lookupReference('arrivalMethodCmb').hide();
 			me.lookupReference('txtcheckPrintDate').hide();
+			me.lookupReference('txtClientRequstedCheckDate').hide();
 			var batchStatusListStore = me.getStore('batchStatusList');
 			batchStatusListStore.remove(batchStatusListStore.getById('Submitted-ING'));
 			batchStatusListStore.remove(batchStatusListStore.getById('In Progress-ING'));
@@ -1386,6 +1387,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.projectId = headerProjectCombo.getValue();
 		formValues.batchIdTo = headerBatchCombo.getValue();
 		formValues.taxFrequency = me.lookupReference('taxFrequencyCombo').getValue();
+		formValues.clientReqCheckPrintedDate = me.lookupReference('txtClientRequstedCheckDate').getValue();
 		// formValues.clientId = Helper.getCurrentClientData().clientId;
 
 		var batchDefaultGrid = me.lookupReference('batchDefaultListGrid');
@@ -1778,6 +1780,45 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('taxFrequencyCombo').setValue(taxFrequency);
 			}
 		});
+	},
+
+	onClientRequestedDateChange : function() {
+		var me = this;
+		var txtClientRequestDate = me.lookupReference("txtClientRequstedCheckDate").getValue();
+		var clientReqDate = Ext.Date.format(txtClientRequestDate, 'Y-m-d');
+		var checkDate = me.onClientReqDateUpdated(clientReqDate);
+		var checkPrintDate = me.lookupReference('txtcheckPrintDate');
+		checkPrintDate.setValue(checkDate);
+	},
+
+	toDate: function (v) {
+		if (Ext.isDate(v)) return v;
+		if (Ext.isString(v)) {
+			return Ext.Date.parse(v, 'Y-m-d');
+		}
+		return null;
+	},
+
+	onClientReqDateUpdated : function (clientReqDate) {
+		var me = this;
+		var date = me.toDate(clientReqDate);
+		if (!clientReqDate) {
+			return null;
+		}
+		var dow = date.getDay(); // 0=Sun ... 6=Sat
+		var delta = 0;
+
+		switch (dow) {
+			case 1: delta = -3; break;
+			case 2:
+			case 3:
+			case 4:
+			case 5: delta = -1; break;
+			case 6: delta = -2; break;
+			case 0: delta = -3; break;
+		}
+
+		return Ext.Date.add(date, Ext.Date.DAY, delta);
 	}
 });
 
