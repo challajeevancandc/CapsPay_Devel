@@ -226,10 +226,6 @@ AS
                                               WHEN (ISNULL(vacemp.Vacation_Accrued, 0)) > cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
                                                   THEN
                                                   cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
-                                              WHEN 
-                                               (vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0))>cal.MaxAccrualHours
-											       THEN 
-												   cal.MaxAccrualHours
 											  ELSE
                                               
                                                  (vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0))
