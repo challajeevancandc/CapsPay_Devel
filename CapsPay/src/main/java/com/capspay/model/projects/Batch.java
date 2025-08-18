@@ -226,6 +226,9 @@ public class Batch implements Serializable {
 	@Column(name = "Tax_Frequency")
 	private String taxFrequency;
 
+	@Column(name = "Client_Requested_CheckPrint_Date")
+	private String clientReqCheckPrintedDate;
+
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -769,5 +772,13 @@ public class Batch implements Serializable {
 
 	public void setTaxFrequency(String taxFrequency) {
 		this.taxFrequency = taxFrequency;
+	}
+
+	public String getClientReqCheckPrintedDate() {
+		return clientReqCheckPrintedDate;
+	}
+
+	public void setClientReqCheckPrintedDate(String clientReqCheckPrintedDate) {
+		this.clientReqCheckPrintedDate = clientReqCheckPrintedDate;
 	}
 }
