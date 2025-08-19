@@ -1148,3 +1148,8 @@ input[role=combobox] + div.saki-gms-clear {
 	word-wrap: break-word;
 	line-height: 1.4em;
 }
+
+.corp-item-disabled {
+	color: #999 !important;
+	cursor: not-allowed !important;
+}
