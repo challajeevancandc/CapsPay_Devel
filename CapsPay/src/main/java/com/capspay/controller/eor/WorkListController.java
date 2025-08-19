@@ -51,13 +51,13 @@ public class WorkListController extends ErrorHandlingController {
     @RequestMapping(value = "/workListController/getWorkListDetails", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public ResponseList<WorkListDto> getWorkListDetails(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId,
-			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, Integer updatedBy, Integer clientParentId) throws Exception {
+			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, Integer updatedBy, Integer clientParentId, String checkPrintDate) throws Exception {
 		logger.info("WorkListController -> getWorkList");
 		batchStatus = escapeHtml(batchStatus);
 		fromDueDate = escapeHtml(fromDueDate);
 		toDueDate = escapeHtml(toDueDate);
 		List<WorkListDto> workListDto = new ArrayList<WorkListDto>();
-		workListDto = this.workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate, updatedBy, clientParentId);
+		workListDto = this.workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate, updatedBy, clientParentId, checkPrintDate);
 		WorkListDto worklist = new WorkListDto();
 		worklist = workListDto.get(workListDto.size() - 1);
 		workListDto.remove(workListDto.size() - 1);
@@ -76,12 +76,12 @@ public class WorkListController extends ErrorHandlingController {
     
     @RequestMapping(value = "/workListController/getWorkListExportExcel", method = RequestMethod.GET, headers = "Accept=application/json", produces = "application/xls")
 	public @ResponseBody FileSystemResource getWorkListExportExcel(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId,
-			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, Integer updatedBy, Integer clientParentId, HttpServletResponse response) throws Exception {
+			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, Integer updatedBy, Integer clientParentId, String checkPrintDate, HttpServletResponse response) throws Exception {
 		logger.info("WorkListController -> getWorkListExportExcel");
 		toDueDate = escapeHtml(toDueDate);
 		fromDueDate = escapeHtml(fromDueDate);
 		batchStatus = escapeHtml(batchStatus);
-		List<WorkListDto> workListDto = workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate, updatedBy, clientParentId);
+		List<WorkListDto> workListDto = workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate, updatedBy, clientParentId, checkPrintDate);
 		workListDto.remove(workListDto.size() - 1);
 	    DecimalFormat df = new DecimalFormat("#.##");
 	    

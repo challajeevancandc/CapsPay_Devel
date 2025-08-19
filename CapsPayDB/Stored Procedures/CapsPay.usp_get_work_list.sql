@@ -17,7 +17,8 @@ Create PROCEDURE [CapsPay].[usp_get_work_list]
         @P_From_Due_Date DATE,
         @P_To_Due_Date DATE,
 		@P_Updated_By INT,
-		@P_Client_Parent_Id INT
+		@P_Client_Parent_Id INT,
+		@check_Print_Date DATE
     )
 WITH RECOMPILE
 AS
@@ -195,6 +196,8 @@ AS
                         OR pb.Office_Id IN (SELECT * FROM officeIds) )
                    AND (@P_Coordinator_User_Id IS NULL
                         OR coor.Coordinator_User_Id = @P_Coordinator_User_Id )
+				   AND (@check_Print_Date IS NULL
+                        OR pb.Check_Print_Date = @check_Print_Date)
                    AND coor.Coordinator_Type = 'M'
                    AND (@P_From_Due_Date IS NULL
 						OR (pb.Is_Internal_Use = 0 
@@ -358,6 +361,8 @@ AS
                         OR pb.Office_Id IN (SELECT * FROM officeIds) )
                    AND (@P_Coordinator_User_Id IS NULL
                         OR coor.Coordinator_User_Id = @P_Coordinator_User_Id )
+				   AND (@check_Print_Date IS NULL
+                        OR pb.Check_Print_Date = @check_Print_Date)
                    AND coor.Coordinator_Type = 'M'
                    AND (@P_From_Due_Date IS NULL
 						OR (pb.Is_Internal_Use = 0 

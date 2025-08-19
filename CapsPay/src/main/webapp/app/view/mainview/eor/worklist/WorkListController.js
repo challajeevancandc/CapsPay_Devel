@@ -336,7 +336,8 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				'fromDueDate' : currentForm.fromDueDate,
 				'toDueDate' : currentForm.toDueDate,
 				'updatedBy' : currentForm.updateUser,
-				'clientParentId' : currentForm.clientParentId
+				'clientParentId' : currentForm.clientParentId,
+				'checkPrintDate' : currentForm.checkPrintDate
 			});
 			workListStore.load(function(records, operation, success) {
 				if (success) {
