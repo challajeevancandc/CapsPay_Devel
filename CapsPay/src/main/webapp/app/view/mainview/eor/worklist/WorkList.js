@@ -198,6 +198,12 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 						store : '{batchComboList}'
 					},
 					name : 'batchId'
+				}, {
+					xtype : 'datefield',
+					fieldLabel : 'Check Print Date',
+					format : Helper.getDefaultDateFormat(),
+					name : 'checkPrintDate',
+					reference : 'checkPrintDate'
 				}]
 			}, {
 				columnWidth : .15,
