@@ -404,8 +404,13 @@ AS
                                         0
                                 END                                                                           AS isPayPremiumOt,
 								tch.Payroll_Source as timecardPayrollSource,
-                                case when proj.Tenant_Id is not null and proj.Source='capspayone' then 'FPS' else 'CAPS' end as projectSource,
-                                ps.Payroll_Source as batchPayrollSource
+                                CASE 
+									WHEN proj.Source = 'CapsPayOne' THEN 'FPS'
+									WHEN proj.Source = 'CapsPay-Ext' THEN 'CAPS External'
+									WHEN proj.Source = 'CapsPay-Int' THEN 'CAPS'
+									ELSE proj.Source
+								END AS projectSource,
+                                ISNULL(ps.Payroll_Source,pb.Source) as batchPayrollSource
                         FROM
                                 #timecards                 t
                             JOIN

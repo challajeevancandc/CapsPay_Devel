@@ -136,7 +136,43 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				reference : 'corpType',
 				name : 'corpType',
 				tabIndex : 4,
+                listConfig: {
+					getInnerTpl: function () {
+						// Always check disabled flag at render time
+						return '<div class="corp-item {[Helper.isClientUser() && values.disabled ? "corp-item-disabled" : ""]}">{corporationTypeValue}</div>';
+					}
+                },
 				listeners : {
+					afterrender: function (combo) {
+						if (Helper.isClientUser()) { // ← non-admin
+							var vm = combo.lookupViewModel && combo.lookupViewModel();
+							if (vm) {
+								var vmStore = vm.getStore('corporationTypeComboList');
+								if (vmStore && combo.getStore() !== vmStore) {
+									combo.setStore(vmStore);
+								}
+							}
+						}
+					},
+					expand: function (combo) {
+						if (Helper.isClientUser()) { // ← non-admin
+							var store = combo.getStore();
+							var rec = store && store.findRecord('corpType', 'P', 0, false, true, true);
+							if (rec && rec.get('disabled') !== true) {
+								rec.set('disabled', true);
+								store.commitChanges();
+							}
+							var picker = combo.getPicker && combo.getPicker();
+							if (picker && picker.refresh) {
+								picker.refresh(); // re-render with template (tpl)
+							}
+						}
+					},
+					beforeselect: function (combo, record) {
+						if (Helper.isClientUser() && record.get('disabled')) {
+							return false; // prevent selecting disabled item
+						}
+					},
 					select : 'onCorpTypeComboSelect'
 				}
 			}]
