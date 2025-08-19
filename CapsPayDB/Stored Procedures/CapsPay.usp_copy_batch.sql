@@ -25,6 +25,7 @@ AS
       DECLARE @V_Is_Allow_Employee_Punches BIT;
       DECLARE @V_Is_Extras_Batch BIT;
 	  DECLARE @V_Old_Batch_Source VARCHAR(20);
+	  DECLARE @V_New_Batch_Type VARCHAR(50);
 
       BEGIN TRY
           IF @P_New_Batch_Id IS NULL
@@ -51,7 +52,8 @@ AS
           @V_Copy_To_Diff_Project = IIF(Pb_old.project_id != Pb_new.project_id, 1, 0),
           @V_Copy_To_Diff_Client = IIF(Proj.client_id != Proj_new.client_id, 1, 0),
           @V_Batch_Status = Pb_new.batch_status,
-		  @V_Old_Batch_Source  = pb_old.source
+		  @V_Old_Batch_Source  = pb_old.source,
+		  @V_New_Batch_Type = pb_new.batch_type
           FROM       Capspay.Pa_Batch pb_old
           INNER JOIN Capspay.Pa_Batch pb_new ON Pb_old.batch_id = @P_Old_Batch_Id
                                                 AND Pb_new.batch_id = @P_New_Batch_Id
@@ -805,7 +807,9 @@ From batchdefaults
                             ELSE
                               0
                           END AS Is_Batch_Default,
-						   CASE WHEN usr.client_id IS NULL 
+						   CASE WHEN ISNULL(@V_New_Batch_Type, '') = 'PensionOnly'
+							THEN 'Pension only'
+						   WHEN usr.client_id IS NULL
                            THEN 'CAPS' 
                            ELSE 'CAPS External'
                            END AS payroll_source
@@ -1701,6 +1705,7 @@ From batchdefaults
           FROM   Capspay.Tc_Timecard_Day tch
                  INNER JOIN #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id_new
           WHERE  @V_Is_Allow_Employee_Punches = 0;
+
 
           IF OBJECT_ID('tempdb..#tmp_copy_batch') IS NOT NULL
             DROP TABLE #tmp_copy_batch;

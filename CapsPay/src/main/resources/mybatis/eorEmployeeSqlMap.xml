@@ -1340,7 +1340,8 @@
         emergcont.Eor_Employee_Emergency_Contact_Id AS eorEmployeeEmergencyContactId,
 		maddr.Eor_Employee_Address_Id AS mailingEorEmployeeAddressId,
         empm.SSN AS ssn,
-		emp.Source As source
+		emp.Source As source,
+		emp.Status AS employeeStatus
 	FROM
         CapsPay.Eo_Eor_Employee_Master            empm WITH (NOLOCK)
     JOIN
