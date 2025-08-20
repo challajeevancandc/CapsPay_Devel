@@ -34,7 +34,7 @@ AS
             DROP TABLE IF EXISTS #tempContracts;
             CREATE TABLE #tempContracts
                 (
-                    Contract_Id INT PRIMARY KEY
+                    Contract_Id INT 
                 );
 
             INSERT INTO #tempContracts
@@ -97,7 +97,7 @@ AS
                         WHERE
                                 r.Is_Deleted = 0
                                 AND r.Project_Special_Rule_Id IS NOT NULL
-								AND tr.Project_Special_Rule_Id != r.Project_Special_Rule_Id;
+								AND isnull(tr.Project_Special_Rule_Id,0) != isnull(r.Project_Special_Rule_Id,0);
 
             INSERT INTO #tempRuleIds
                         SELECT  DISTINCT
@@ -113,7 +113,7 @@ AS
                         WHERE
                                 r.Is_Deleted = 0
                                 AND r.Project_Special_Rule_Id IS NOT NULL
-								AND tr.Project_Special_Rule_Id != r.Project_Special_Rule_Id;
+								AND isnull(tr.Project_Special_Rule_Id,0) != isnull(r.Project_Special_Rule_Id,0);
 
             INSERT INTO #tempRuleIds
                         SELECT  DISTINCT
@@ -129,7 +129,7 @@ AS
                         WHERE
                                 r.Is_Deleted = 0
                                 AND r.Project_Special_Rule_Id IS NOT NULL
-								AND tr.Project_Special_Rule_Id != r.Project_Special_Rule_Id;
+								AND isnull(tr.Project_Special_Rule_Id,0) != isnull(r.Project_Special_Rule_Id,0);
 
             INSERT INTO #tempRuleIds
                         SELECT  DISTINCT
@@ -145,7 +145,7 @@ AS
                         WHERE
                                 r.Is_Deleted = 0
                                 AND r.Project_Special_Rule_Id IS NOT NULL
-								AND tr.Project_Special_Rule_Id != r.Project_Special_Rule_Id;
+								AND isnull(tr.Project_Special_Rule_Id,0) != isnull(r.Project_Special_Rule_Id,0);
 
             INSERT INTO #tempRuleIds
                         SELECT  DISTINCT
@@ -161,7 +161,7 @@ AS
                         WHERE
                                 r.Is_Deleted = 0
                                 AND r.Project_Special_Rule_Id IS NOT NULL
-								AND tr.Project_Special_Rule_Id != r.Project_Special_Rule_Id;
+								AND isnull(tr.Project_Special_Rule_Id,0) != isnull(r.Project_Special_Rule_Id,0);
 
             INSERT INTO #tempRuleIds
                         SELECT  DISTINCT
@@ -177,7 +177,7 @@ AS
                         WHERE
                                 r.Is_Deleted = 0
                                 AND r.Project_Special_Rule_Id IS NOT NULL
-								AND tr.Project_Special_Rule_Id != r.Project_Special_Rule_Id;
+								AND isnull(tr.Project_Special_Rule_Id,0) != isnull(r.Project_Special_Rule_Id,0);
 
 
             DROP TABLE IF EXISTS #tempRuleNames;
