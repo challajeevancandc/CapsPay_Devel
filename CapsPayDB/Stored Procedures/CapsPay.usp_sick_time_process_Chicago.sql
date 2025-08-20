@@ -567,6 +567,7 @@ END
           WHERE      (pt.is_sicktime_accrual = 1
                        OR pt.Is_Sick_Pay=1)
                      AND pb.is_deleted = 0
+					 AND pt.Is_Daily_Pay=1
                      AND tch.is_sick_time_processed = 0
 
           /*below condition only when there are exempt batches in the filtered data*/
