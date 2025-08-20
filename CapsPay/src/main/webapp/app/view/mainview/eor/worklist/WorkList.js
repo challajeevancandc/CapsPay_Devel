@@ -629,6 +629,11 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			hidden : false,
 			dataIndex : 'dueDate'
 		}, {
+			text : 'Check Print Date',
+			width : 110,
+			hidden : false,
+			dataIndex : 'checkPrintDate'
+		}, {
 			text : 'Client Req Ck Date',
 			width : 100,
 			hidden : false,
@@ -655,11 +660,6 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				height : 20,
 				maxLength : 200
 			}
-		},{
-			text : 'Check Print Date',
-			width : 110,
-			hidden : false,
-			dataIndex : 'checkPrintDate'
 		}, {
 			text : 'Client',
 			width : 180,
