@@ -40,7 +40,11 @@ AS
 					tcg.G_Calc_Pay_Rate															AS Calc_Pay_Rate,
 					pb.Batch_Type																AS BatchType,
 					tch.Timecard_Type_Id														AS Timecard_TypeId,
-					pt.Is_Regular_Pay															AS Regular_Pay
+					CASE WHEN tch.Timecard_Type_Id = 1 
+							  AND (DATEPART(WEEKDAY,tcg.Work_Start_Date) IN (1,7) AND pt.Pay_Type = 15 )
+								THEN 1 
+									ELSE pt.Is_Regular_Pay		 
+										END  AS Regular_Pay
             INTO    #tmp_keys
             FROM
                     CapsPay.Tc_Timecard_Header tch
@@ -89,7 +93,9 @@ AS
 					tcg.G_Calc_Pay_Rate,
 					pb.Batch_Type,		
 					tch.Timecard_Type_Id,
-					pt.Is_Regular_Pay
+					pt.Is_Regular_Pay,
+					tcg.Work_Start_Date,
+					pt.Pay_Type
             ORDER BY
                     1;
 
@@ -192,7 +198,7 @@ AS
                     IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, twh.total_work_hours) AS g_hours,
                     Rate_Units,
 					CASE  WHEN Timecard_TypeId  = 1 
-							THEN Calc_Pay_Rate +(tcg.nondiscgross / twh.total_work_hours)
+							THEN tch.G_Calc_Pay_Rate +(tcg.nondiscgross / twh.total_work_hours)
 							ELSE 
                     CASE
                         WHEN Rate_Units IN (
@@ -249,9 +255,6 @@ AS
                     tcg.Timecard_Header_Id = @P_Timecard_Header_Id
                     AND tcg.Is_Deleted = 0
                     AND tcg.Is_Meal_Penalty = 1;
-
-
-					 
 
         END TRY
         BEGIN CATCH
