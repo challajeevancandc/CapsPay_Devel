@@ -241,15 +241,6 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			maxWidth : 150,
 			name : 'isMealPenalty',
 			reference :'isMealPenalty'
-		}, {
-			xtype : 'checkbox',
-			fieldLabel : 'Daily Pay',
-			labelWidth : 60,
-			margin : '0 0 0 60',
-			width : '5%',
-			maxWidth : 40,
-			name : 'isDailyPay',
-			reference :'isDailyPay'
 		}]
 	}, {
 		xtype : 'container',
