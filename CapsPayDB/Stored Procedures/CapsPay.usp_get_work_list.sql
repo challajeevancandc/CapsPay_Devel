@@ -141,12 +141,12 @@ AS
                         THEN 'Invoice Only'
                         ELSE '' 
 						END AS approvalStatus,
-						ISNULL(FORMAT(ig.Check_Print_Date, 'yyyy-MM-dd'),FORMAT(ig.Checks_Printed_On, 'yyyy-MM-dd')) AS checkPrintDate,
+						FORMAT(pb.Check_Print_Date, 'yyyy-MM-dd') AS checkPrintDate,
 	   				    ISNULL(pb.Audit_Sent_Time,'') AS auditSentTime,
 				   cl.Am_Customer_Num AS amCustomerNum,
 				   ISNULL(ps.Payroll_Source,'') AS  batchSource,
 				   pb.Batch_Description AS batchDescription,
-				   FORMAT(pb.Check_Print_Date, 'yyyy-MM-dd') AS clientReqCheckDate
+				   FORMAT(pb.Client_Requested_CheckPrint_Date, 'yyyy-MM-dd') AS clientReqCheckDate
             FROM   CapsPay.Pa_Batch pb
 
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
@@ -310,13 +310,13 @@ AS
                         THEN 'Invoice Only'
                         ELSE '' 
 						END AS approvalStatus,
-						FORMAT(ig.Check_Print_Date, 'yyyy-MM-dd') AS checkPrintDate,
+						FORMAT(pb.Check_Print_Date, 'yyyy-MM-dd') AS checkPrintDate,
 					
 				   ISNULL(pb.Audit_Sent_Time,'') AS auditSentTime,
 				   cl.Am_Customer_Num AS amCustomerNum,
 				   ISNULL(ps.payroll_source,'') AS batchSource,
 				   pb.Batch_Description AS batchDescription,
-				   FORMAT(pb.Check_Print_Date, 'yyyy-MM-dd') AS clientReqCheckDate
+				   FORMAT(pb.Client_Requested_CheckPrint_Date, 'yyyy-MM-dd') AS clientReqCheckDate
             FROM   CapsPay.Pa_Batch pb
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
                                                          AND proj.Is_Deleted = 0
