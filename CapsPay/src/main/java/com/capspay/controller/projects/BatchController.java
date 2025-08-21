@@ -445,4 +445,9 @@ public class BatchController extends ErrorHandlingController  {
 	void updateTaxFrequenciesForTimecards(Long batchId, String taxFrequency) throws Exception {
 		batchService.updateTaxFrequenciesForTimecards(batchId, taxFrequency);
 	}
+
+	@RequestMapping(value = "/batchController/updateCheckPrintDateForInvoices", method = RequestMethod.POST,headers = "Accept=application/json")
+	void updateCheckPrintDateForInvoices(Long batchId, String checkPrintDate) throws Exception {
+		batchService.updateCheckPrintDate(batchId, checkPrintDate, 1);
+	}
 }
