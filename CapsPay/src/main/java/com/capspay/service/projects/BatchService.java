@@ -90,4 +90,7 @@ public interface BatchService {
 	void updateTaxFrequenciesForTimecards(Long batchId, String taxFrequency) throws Exception;
 
 	Integer getMainCoordinatorOfficeId(Integer clientId) throws Exception;
+
+	void updateCheckPrintDate(Long batchId, String checkPrintDate, int fromBatch) throws Exception;
+
 }
