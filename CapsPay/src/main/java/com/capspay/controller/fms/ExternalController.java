@@ -172,6 +172,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletResponse;
 import io.swagger.annotations.ApiParam;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -6132,17 +6133,32 @@ public class ExternalController extends ErrorHandlingController {
         logger.info("External controller->getSearchEmployeeDetailsByParams2");
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            List<EorEmployeeDetailedDataDto> eorEmployeeDataDtoList = getSearchEmployeeDetailsByParams(searchEmployeeDetailsDto);
-            if (eorEmployeeDataDtoList != null && eorEmployeeDataDtoList.size() == 1) {
-                response.put("isSuccess", 1);
-                response.put("message", "Eor Employee Data retrieved successfully");
-                response.put("eorEmployeeData", eorEmployeeDataDtoList.get(0));
-            } else if (eorEmployeeDataDtoList != null && eorEmployeeDataDtoList.size() > 1) {
-                response.put("isSuccess", 0);
-                response.put("message", "Multiple Eor Employee Data found for this combination");
-            } else {
+            List<EorEmployeeDetailedDataDto> results =
+                    Optional.ofNullable(getSearchEmployeeDetailsByParams(searchEmployeeDetailsDto))
+                            .orElse(Collections.emptyList());
+
+            if (results.isEmpty()) {
                 response.put("isSuccess", 0);
                 response.put("message", "No Eor Employee Data found for this combination");
+                return response;
+            }
+
+            // Short-circuits as soon as a second distinct id is seen
+            boolean multipleEmployeeIds =
+                    results.stream()
+                            .map(EorEmployeeDetailedDataDto::getEorEmployeeId)
+                            .distinct()
+                            .limit(2)
+                            .count() > 1;
+
+            if (multipleEmployeeIds) {
+                response.put("isSuccess", 0);
+                response.put("message", "Multiple Eor Employee Data found for this combination");
+            }else{
+                // Exactly one logical employee (even if multiple identical records)
+                response.put("isSuccess", 1);
+                response.put("message", "Eor Employee Data retrieved successfully");
+                response.put("eorEmployeeData", results.get(0));
             }
         } catch (Exception e) {
             commonDao.saveAPILog("getSearchEmployeeDetailsByParams2", "Exception", ExceptionUtils.getStackTrace(e), null);

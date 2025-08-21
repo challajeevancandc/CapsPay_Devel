@@ -28,8 +28,7 @@ import com.capspay.dao.setup.UnionDao;
 import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
-import com.capspay.dto.eor.EorRecordDto;
-import com.capspay.dto.eor.EorSearchRequestDto;
+import com.capspay.dto.eor.*;
 import com.capspay.dto.projects.LocationDto;
 import com.capspay.dto.projects.ProjectLocationDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
@@ -436,5 +435,204 @@ class ExternalControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.message").value("Database connection failed"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_successSingleEmployee() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeDetailedDataDto employeeDto = new EorEmployeeDetailedDataDto();
+        employeeDto.setEorEmployeeId(100);
+        employeeDto.setFirstName("John");
+        employeeDto.setLastName("Doe");
+
+        List<EorEmployeeDetailedDataDto> employeeList = Collections.singletonList(employeeDto);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt()))
+                .thenReturn(employeeList);
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.message").value("Eor Employee Data retrieved successfully"))
+                .andExpect(jsonPath("$.eorEmployeeData.eorEmployeeId").value(100));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_successMultipleRecordsSameEmployee() throws Exception {
+        int eorEmployeeId = 100;
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeDetailedDataDto employeeDto1 = new EorEmployeeDetailedDataDto();
+        employeeDto1.setEorEmployeeId(eorEmployeeId);
+        EorEmployeeDetailedDataDto employeeDto2 = new EorEmployeeDetailedDataDto();
+        employeeDto2.setEorEmployeeId(eorEmployeeId);
+
+        List<EorEmployeeDetailedDataDto> employeeList = Arrays.asList(employeeDto1, employeeDto2);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt()))
+                .thenReturn(employeeList);
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.message").value("Eor Employee Data retrieved successfully"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_multipleDifferentEmployees() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeDetailedDataDto employeeDto1 = new EorEmployeeDetailedDataDto();
+        employeeDto1.setEorEmployeeId(100);
+        EorEmployeeDetailedDataDto employeeDto2 = new EorEmployeeDetailedDataDto();
+        employeeDto2.setEorEmployeeId(200);
+
+        List<EorEmployeeDetailedDataDto> employeeList = Arrays.asList(employeeDto1, employeeDto2);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt()))
+                .thenReturn(employeeList);
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Multiple Eor Employee Data found for this combination"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_noDataFound() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt()))
+                .thenReturn(Collections.emptyList());
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_nullDataReturned() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt()))
+                .thenReturn(null);
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_serviceThrowsException() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt()))
+                .thenThrow(new RuntimeException("Database error"));
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Database error"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_serviceThrowsExceptionWithNullMessage() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt()))
+                .thenThrow(new RuntimeException());
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_serviceThrowsExceptionContainingException() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt()))
+                .thenThrow(new RuntimeException("SQL Exception occurred"));
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Internal Server Error"));
     }
 }
