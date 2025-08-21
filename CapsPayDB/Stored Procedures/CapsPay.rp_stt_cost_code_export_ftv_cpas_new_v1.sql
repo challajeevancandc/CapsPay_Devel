@@ -2078,7 +2078,22 @@ AS
 		   WHERE ig.Is_deleted = 0
 					 AND ('+CONVERT(VARCHAR,@P_Invoice_Number_From)+'  =-1  
 						   OR (inv.invoice_num >= '+CONVERT(VARCHAR,@P_Invoice_Number_From)+'  
-							   AND inv.invoice_num <= '+CONVERT(VARCHAR,@P_Invoice_Number_To)+'))'  
+							   AND inv.invoice_num <= '+CONVERT(VARCHAR,@P_Invoice_Number_To)+'))'
+							   
+	--7. insert into #tmp_earningkeys          
+		  SET @sqltext = ''  
+	    
+		  SET @sqltext = 'INSERT INTO #tmp_billingkeys'  
+		  +@sqltax +@where +  
+		  'UNION ALL'  
+		  +@sqlfee  +@where + 
+		  'UNION ALL'  
+		  +@sqlwc  +@where +
+		  'UNION ALL'  
+		  +@sqlded  +@where  
+  
+  
+		  EXEC sp_executesql @sqltext 
                                           
       INSERT INTO #stt_billings
                   (idtimecard_billing,

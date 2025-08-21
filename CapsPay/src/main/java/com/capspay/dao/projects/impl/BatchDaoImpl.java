@@ -680,4 +680,10 @@ public class BatchDaoImpl implements BatchDao {
 		}
 		return officeId;
 	}
+
+	@Override
+	public Long getInvoiceGroupIdByBatchId(Long batchId) {
+		Long invoiceGroupId = sessionTemplate.selectOne("batchSqlMap.getInvoiceGroupIdByBatchId", batchId);
+		return invoiceGroupId;
+	}
 }

@@ -190,7 +190,7 @@ AS
                                                                      AND eemast.is_deleted = 0
       JOIN       [CapsPay].Aa_Employee_Type emp_type (Nolock) ON sheet.employee_type_id = emp_type.employee_type_id
                                                                  AND emp_type.is_deleted = 0
-      JOIN       #allemps allemps (Nolock) ON allemps.eor_employee_id = eor_emp.eor_employee_id
+      JOIN       (SELECT DISTINCT Eor_Employee_Id,Tax_Type_Id  from #allemps) as allemps  ON allemps.eor_employee_id = eor_emp.eor_employee_id
                                               AND allemps.tax_type_id = eor_tax.tax_type_id
                                               AND (taxtype.tax_type LIKE '%SUTA-0%')
       WHERE      eor_tax.is_deleted = 0
@@ -239,7 +239,7 @@ AS
                                                                      AND eemast.is_deleted = 0
       INNER JOIN [CapsPay].Aa_Employee_Type emp_type (Nolock) ON sheet.employee_type_id = emp_type.employee_type_id
                                                                  AND emp_type.is_deleted = 0
-      JOIN       #allemps allemps (Nolock) ON allemps.eor_employee_id = sheet.eor_employee_id
+      JOIN       (SELECT DISTINCT Eor_Employee_Id,Tax_Type_Id  from #allemps) allemps  ON allemps.eor_employee_id = sheet.eor_employee_id
                                               AND allemps.tax_type_id = eor_tax.tax_type_id
                                               AND taxtype.mastertax_code LIKE '%SIT%'
       WHERE      eor_tax.is_deleted = 0
@@ -304,6 +304,16 @@ AS
 		CREATE INDEX #tmp_wc_data ON #wc_data (eor_employee_id, tax_type_id);
 		print concat('part #4 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
 		print concat('part #5 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
+
+		DROP TABLE IF EXISTS #tmp
+SELECT DISTINCT eor_id,
+                     eor_employee_id,
+                     ssn,
+                     state,
+                     mastertax_eor,Tax_Type_Id 
+					 INTO #tmp
+					 FROM #allemps
+
       IF @Which_Quarter = 1
         BEGIN
             INSERT INTO Zz_tables.Sui_Wages
@@ -352,7 +362,7 @@ AS
                               SUM(isnull(wc_data.wc_taxable_wages, 0)) AS wc_taxable_wages,
                               SUM(isnull(wc_data.wc_amount_calculated_on, 0)) AS wc_Amount_Calculated_On,
                               SUM(isnull(wc_data.wc_tax, 0)) AS wc_tax
-                    FROM      #allemps allemps (Nolock)
+                    FROM      #tmp allemps
                     LEFT JOIN #suta_data suta_data (Nolock) ON allemps.eor_employee_id = suta_data.eor_employee_id
                                                                AND allemps.tax_type_id = suta_data.tax_type_id
                     LEFT JOIN #sit_data sit_data (Nolock) ON allemps.eor_employee_id = sit_data.eor_employee_id
@@ -425,7 +435,7 @@ AS
                               SUM(isnull(wc_data.wc_taxable_wages, 0)) AS wc_taxable_wages,
                               SUM(isnull(wc_data.wc_amount_calculated_on, 0)) AS wc_Amount_Calculated_On,
                               SUM(isnull(wc_data.wc_tax, 0)) AS wc_tax
-                    FROM      #allemps allemps (Nolock)
+                    FROM      #tmp allemps
                     LEFT JOIN #suta_data suta_data (Nolock) ON allemps.eor_employee_id = suta_data.eor_employee_id
                                                                AND allemps.tax_type_id = suta_data.tax_type_id
                     LEFT JOIN #sit_data sit_data (Nolock) ON allemps.eor_employee_id = sit_data.eor_employee_id
@@ -498,7 +508,7 @@ AS
                               SUM(isnull(wc_data.wc_taxable_wages, 0)) AS wc_taxable_wages,
                               SUM(isnull(wc_data.wc_amount_calculated_on, 0)) AS wc_Amount_Calculated_On,
                               SUM(isnull(wc_data.wc_tax, 0)) AS wc_tax
-                    FROM      #allemps allemps (Nolock)
+                    FROM      #tmp allemps
                     LEFT JOIN #suta_data suta_data (Nolock) ON allemps.eor_employee_id = suta_data.eor_employee_id
                                                                AND allemps.tax_type_id = suta_data.tax_type_id
                     LEFT JOIN #sit_data sit_data (Nolock) ON allemps.eor_employee_id = sit_data.eor_employee_id
@@ -570,7 +580,7 @@ AS
                               SUM(isnull(wc_data.wc_taxable_wages, 0)) AS wc_taxable_wages,
                               SUM(isnull(wc_data.wc_amount_calculated_on, 0)) AS wc_Amount_Calculated_On,
                               SUM(isnull(wc_data.wc_tax, 0)) AS wc_tax
-                    FROM      #allemps allemps (Nolock)
+                    FROM      #tmp allemps
                     LEFT JOIN #suta_data suta_data (Nolock) ON allemps.eor_employee_id = suta_data.eor_employee_id
                                                                AND allemps.tax_type_id = suta_data.tax_type_id
                     LEFT JOIN #sit_data sit_data (Nolock) ON allemps.eor_employee_id = sit_data.eor_employee_id

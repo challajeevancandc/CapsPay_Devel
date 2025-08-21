@@ -16,7 +16,7 @@ AS
                 tch.Timecard_Header_Id,
                 tcg.Pay_Type,
                 IIF(ISNULL(tcg.Exempt_Hours,0.00)=0.00,tcg.G_Hours,tcg.Exempt_Hours) as Units
-      
+                
         INTO    #tmp
         FROM
                 CapsPay.Ps_Pay_Sheet                  ps       
@@ -28,11 +28,15 @@ AS
                 CapsPay.vw_Tc_Timecard_Gross          tcg
                     ON tcg.Timecard_Header_Id           = tch.Timecard_Header_Id
                        AND  tcg.Is_Deleted              = 0
+            INNER JOIN CapsPay.Pr_Pay_Type pt 
+		        	ON pt.Pay_Type_Id=tcg.Pay_Type_Id
+		               AND pt.Is_Deleted=0
         WHERE
                 ps.Is_Deleted                      = 0
                 AND ps.Invoice_Group_Id                =@P_Invoice_Group_Id
-				AND ISNULL(tcg.is_expense,0)=0
-
+				AND ISNULL(tcg.is_expense,0)=0 
+				AND ISNULL(pt.Is_Exclude_From_Vacation_Accruals,0)=0
+			
         
         DROP TABLE IF EXISTS #workedHours;
         SELECT

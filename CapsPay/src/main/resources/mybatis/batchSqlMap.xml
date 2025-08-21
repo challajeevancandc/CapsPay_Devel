@@ -729,4 +729,17 @@
 	<select id="getMainCoordinatorOfficeId"  parameterType="java.lang.Integer" resultType="java.lang.Integer">
 		EXEC CapsPay.usp_get_main_coordinator_office_id #{clientId};
 	</select>
+
+	<select id="getInvoiceGroupIdByBatchId" parameterType="java.lang.Long" resultType="java.lang.Long">
+		select Ig.invoice_group_id from
+			Capspay.Pr_Invoice_Group ig
+				INNER JOIN Capspay.Pr_Invoice inv
+				    ON Inv.invoice_group_id = Ig.invoice_group_id
+					AND Inv.is_deleted = 0
+				INNER JOIN Capspay.Pa_Batch pb
+				    ON Pb.invoice_id = Inv.invoice_id
+					AND Pb.is_deleted = 0
+		where pb.batch_id = #{batchId}
+	</select>
+
 </mapper>

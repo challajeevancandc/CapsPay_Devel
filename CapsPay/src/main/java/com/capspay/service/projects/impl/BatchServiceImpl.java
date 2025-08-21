@@ -9,6 +9,7 @@ import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
+import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dao.timecard.ExpenseDao;
@@ -34,6 +35,7 @@ import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.common.ImportErrors;
 import com.capspay.model.common.Note;
+import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 import com.capspay.model.projects.BatchGrossDefaults;
@@ -167,6 +169,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Autowired
 	TimecardService timecardService;
+
+	@Autowired
+	PreInvoiceAuditDao preInvoiceAuditDao;
 
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
@@ -1692,5 +1697,25 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public Integer getMainCoordinatorOfficeId(Integer clientId) throws Exception{
 		Integer officeId = batchDao.getMainCoordinatorOfficeId(clientId);
 		return officeId;
+	}
+
+	@Override
+	public void updateCheckPrintDate(Long batchId, String checkPrintDate, int fromBatch) throws Exception {
+		if (fromBatch != 1) {
+			Batch batch = getEntityById(Batch.class, batchId);
+			batch.setCheckPrintDate(checkPrintDate);
+			batchDao.saveOrUpdateBatch(batch);
+		} else {
+			Long invoiceGroupdId = batchDao.getInvoiceGroupIdByBatchId(batchId);
+			InvoiceGroup invoiceGroup = getEntityById(InvoiceGroup.class, invoiceGroupdId);
+			try {
+				SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+				Date date = formatter.parse(checkPrintDate);
+				invoiceGroup.setCheckPrintDate(date);
+				preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
+			} catch (ParseException  e) {
+				e.printStackTrace();
+			}
+		}
 	}
 }
