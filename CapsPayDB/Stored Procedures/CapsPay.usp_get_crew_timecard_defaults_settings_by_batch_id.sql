@@ -142,6 +142,10 @@ AS
                 CapsPay.Cl_Budget_Type          budget WITH (NOLOCK)
                     ON budget.Budget_Type_Id = proj.Budget_Type_Id
                        AND budget.Is_Deleted = 0
+			LEFT JOIN 
+				CapsPay.Payroll_Source			ps WITH(NOLOCK)
+					ON pb.Payroll_Soruce_Id = ps.Payroll_Source_Id
+                       AND ps.Is_Deleted=0
         WHERE
                 pb.Is_Deleted = 0
                 AND pb.Batch_Id = @P_Batch_Id;
