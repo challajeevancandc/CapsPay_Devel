@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="masterTaxSqlMap">
+
+    <!--    @P_Quarter_Start_Date (datetime) → start of the quarter-->
+    <!--    @P_Quarter_End_Date (datetime) → end of the quarter-->
+    <!--    @P_E_Mail_List (varchar(max)) → probably who should receive a report-->
+    <!--    @P_User_Id (bigint) → which user initiated the run-->
+
+
+    <update id="initializeQuarterlyTaxTables" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_ddl]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+
+    <update id="calculateUnemploymentInsuranceWorkStatistics"
+            parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_sui_stats]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+
+    <update id="calculateFUIQuarterlyWorkStats" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_fui_stats]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+
+    <update id="calculateLocalTaxWorkStats" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_local_stats]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+
+    <update id="calculateQuarterlySuiWages" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_sui_wages]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+
+    <update id="ExecuteMastertaxQuarterlyReport" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_sui_wages_ytd]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+    <update id="ExecuteMastertaxNyQuarterlyReport" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_ny_sui_wages_ytd]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+
+    <update id="mastertaxRTSQuarterlyOrchestrator" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_sui_600]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+    <update id="calculateQuarterlySUI601" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_sui_601]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+
+</mapper>
