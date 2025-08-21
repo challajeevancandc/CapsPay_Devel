@@ -97,7 +97,14 @@ AS
                         1
                     ELSE
                         0
-                END                                          AS isClientProdJobNumSetupExists
+                END                                          AS isClientProdJobNumSetupExists,
+				CASE 
+					WHEN proj.Source = 'CapsPayOne' THEN 'FPS'
+					WHEN proj.Source = 'CapsPay-Ext' THEN 'CAPS External'
+					WHEN proj.Source = 'CapsPay-Int' THEN 'CAPS'
+					ELSE ISNULL(proj.Source, '')
+				END AS projectSource,
+                ISNULL(ps.Payroll_Source,pb.Source) as batchPayrollSource
         FROM
                 CapsPay.Pa_Batch                pb WITH (NOLOCK)
             INNER JOIN
