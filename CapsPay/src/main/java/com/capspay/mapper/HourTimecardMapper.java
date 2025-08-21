@@ -30,8 +30,6 @@ public interface HourTimecardMapper {
     @Mapping(constant = "0.00", target = "totalGross")
     @Mapping(source = "externalReferenceId", target = "timeCardTrackingId")
     @Mapping(constant = "EXCEL IMPORT", target = "payrollSource")
-    @Mapping(source = "timecardDeduction", target = "importTimecardDeduction")
-
     HourTimecardDto mapToHourTimecardDto(ImportTimecardDto importTimecardDto);
 
     // === Mapping for ImportTimecardDetailsDto to HourTimecardGrossDto ===
