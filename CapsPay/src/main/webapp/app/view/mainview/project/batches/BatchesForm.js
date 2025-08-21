@@ -352,10 +352,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				maxWidth : 200,
 				format : 'Y-m-d',
 				reference : 'txtcheckPrintDate',
-				name : 'checkPrintDate'
+				name : 'checkPrintDate',
+				listeners: {
+					change : 'onCheckPrintDateUpdated',
+					afterrender:'onCheckPrintDateAfterRender',
+				}
 			}, {
 				xtype : 'datefield',
-				fieldLabel : 'Client Req Ck Date',
+				fieldLabel : 'Client Req Deposit Date',
 				labelWidth : 90,
 				margin : '0 0 0 30',
 				width : '30%',
@@ -371,6 +375,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 						}
 						field.setValue(val);
 					},
+					afterrender:'onClientReqDateAfterRender',
 					change: 'onClientRequestedDateChange'
 				}
 			}, {

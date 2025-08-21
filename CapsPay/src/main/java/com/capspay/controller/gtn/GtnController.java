@@ -37,6 +37,7 @@ import javax.servlet.http.HttpSession;
 
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.service.projects.BatchService;
 import com.capspay.utils.*;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -175,6 +176,9 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	BatchService batchService;
 	
 	
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -1279,6 +1283,7 @@ public class GtnController  extends ErrorHandlingController {
 						}
 					}
 
+
 					/*
 					 * - Credit term is required
 					 * - Approval status = 3
@@ -1288,7 +1293,7 @@ public class GtnController  extends ErrorHandlingController {
 					 *   - if credit terms COD ACH, funds received is not required.
 					 *   - check print date is todsay's date.
 					 */
-
+					batchService.updateCheckPrintDate(Long.parseLong(preInvoiceAuditDto.getBatchList()), preInvoiceAuditDto.getCheckPrintDate(), 0);
 					if (!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms())
 							&& ((date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())
 							|| (StringUtils.isEmpty(preInvoiceAuditDto.getCheckPrintDate()) && preInvoiceAuditDto.getApprovalStatus().equals("3")))
