@@ -216,7 +216,6 @@ public class HourTimecardDto implements Serializable {
 	private Integer hasPayPeriod;
 	private String payPeriodSOW;
 	private String last4Ssn;
-	private List<ImportTimecardDeductionDto> importTimecardDeduction;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1555,13 +1554,5 @@ public class HourTimecardDto implements Serializable {
 
 	public void setLast4Ssn(String last4Ssn) {
 		this.last4Ssn = last4Ssn;
-	}
-
-	public List<ImportTimecardDeductionDto> getImportTimecardDeduction() {
-		return importTimecardDeduction;
-	}
-
-	public void setImportTimecardDeduction(List<ImportTimecardDeductionDto> importTimecardDeduction) {
-		this.importTimecardDeduction = importTimecardDeduction;
 	}
 }
