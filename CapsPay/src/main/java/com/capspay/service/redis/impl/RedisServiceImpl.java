@@ -8,9 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.IOException;
-import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 @Transactional
 @Service(value = "redisService")
@@ -94,5 +93,11 @@ public class RedisServiceImpl implements RedisService {
             commonDao.saveAPILog("RedisServiceImpl -> isRedisConnected", "isRedisConnected", "Exception Occurred while checking Redis Connection  : - " + ExceptionUtils.getStackTrace(e),"");
             return false;
         }
+    }
+
+    @Override
+    public void setLockKey(String etlLockKey, int timeToLive, TimeUnit timeUnit) throws IllegalStateException {
+        redisDAO
+                .setLockKey(etlLockKey, timeToLive, TimeUnit.MINUTES);
     }
 }

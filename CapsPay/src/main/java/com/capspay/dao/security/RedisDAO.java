@@ -1,11 +1,11 @@
 package com.capspay.dao.security;
 
+import com.capspay.dto.security.URLInfoDTO;
+
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
-
-import com.capspay.dto.security.URLInfoDTO;
-import org.codehaus.jackson.type.TypeReference;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 
@@ -42,5 +42,7 @@ public interface RedisDAO {
 
 	<T> void updateCachedKey(String entityKey, Integer mapKey, T updatedObject) throws Exception;
 
-	public boolean isRedisConnected();
+	 boolean isRedisConnected();
+
+     void setLockKey(String etlLockKey, int timeToLive, TimeUnit timeUnit) throws IllegalStateException;
 }

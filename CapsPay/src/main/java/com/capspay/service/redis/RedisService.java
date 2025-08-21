@@ -1,8 +1,7 @@
 package com.capspay.service.redis;
 
-import java.io.IOException;
-import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 public interface RedisService {
     <T> void addEntityInCache(String mainKey,  Map<Integer, T> nestedMap);
@@ -19,5 +18,7 @@ public interface RedisService {
 
     void deleteEntity(String entityKey);
 
-    public boolean isRedisConnected();
+     boolean isRedisConnected();
+
+     void setLockKey(String etlLockKey, int timeToLive, TimeUnit timeUnit) throws IllegalStateException ;
 }

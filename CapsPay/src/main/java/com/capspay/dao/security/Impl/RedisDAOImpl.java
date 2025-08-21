@@ -1,25 +1,12 @@
 package com.capspay.dao.security.Impl;
 
-import java.io.IOException;
-import java.lang.reflect.Field;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
-
 import com.capspay.dao.common.CommonDao;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.apache.poi.ss.formula.functions.T;
-/*import org.codehaus.jackson.map.ObjectMapper;
-import org.codehaus.jackson.type.TypeReference;*/
+import com.capspay.dao.security.RedisDAO;
+import com.capspay.dto.security.URLInfoDTO;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,15 +15,19 @@ import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.StringRedisConnection;
-import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.stereotype.Repository;
-
-import com.capspay.dao.security.RedisDAO;
-import com.capspay.dto.security.URLInfoDTO;
 import org.springframework.stereotype.Service;
+
+import java.io.IOException;
 import java.lang.reflect.Field;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 @Service
 public class RedisDAOImpl implements RedisDAO {
@@ -315,4 +306,14 @@ public class RedisDAOImpl implements RedisDAO {
 			return false;
 		}
 	}
+
+
+    public void setLockKey(String etlLockKey, int timeToLive, TimeUnit timeUnit) throws IllegalStateException {
+        Boolean success = template.opsForValue()
+                .setIfAbsent(etlLockKey, "running", timeToLive, timeUnit);
+
+        if (Boolean.FALSE.equals(success)) {
+            throw new IllegalStateException("Another ETL instance is already running.");
+        }
+    }
 }
