@@ -60,7 +60,11 @@ AS
 					tcg.G_Calc_Pay_Rate															AS Calc_Pay_Rate,
 					pb.Batch_Type																AS BatchType,
 					tch.Timecard_Type_Id														AS Timecard_TypeId,
-					pt.Is_Regular_Pay															AS Regular_Pay
+					CASE WHEN tch.Timecard_Type_Id = 1 
+							  AND (DATEPART(WEEKDAY,tcg.Work_Start_Date) IN (1,7) AND pt.Pay_Type = 15 )
+								THEN 1 
+									ELSE pt.Is_Regular_Pay			
+										END														AS Regular_Pay
             INTO
                     #tmp_keys_Detail
             FROM
