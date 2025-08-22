@@ -16,7 +16,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+import static org.assertj.core.api.Fail.fail;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
+
 
 public class MasterTaxQuarterlyServiceImplTest {
 
@@ -80,23 +83,31 @@ public class MasterTaxQuarterlyServiceImplTest {
                 contains("step 1 is complete"), anyString());
     }
 
-//    @Test(expected = RuntimeException.class)
-//    public void testOrchestrateEtlQuarterlyMasterTax_daoFails() throws Exception {
-//        QuarterlyTaxParamsDto params = new QuarterlyTaxParamsDto();
-//        params.setEMail("test@example.com");
-//
-//        // Mock executor to run a DAO that throws an exception
-//        doThrow(new RuntimeException("DB error")).when(masterTaxDao).initializeQuarterlyTaxTables(params);
-//
-//        when(executor.submit(any(Runnable.class))).thenAnswer(invocation -> {
-//            Runnable runnable = invocation.getArgument(0);
-//            runnable.run(); // run synchronously
-//            return future;
-//        });
-//
-//        service.orchestrateEtlQuarterlyMasterTax(params);
-//
-//        // Redis delete should still be called even on failure
-//        verify(redisService).deleteEntity(MasterTaxQuarterlyServiceImpl.MASTER_TAX_QUARTERLY_TAX_KEY);
-//    }
+    @Test
+    public void testOrchestrateEtlQuarterlyMasterTax_daoFails() throws Exception {
+        QuarterlyTaxParamsDto params = new QuarterlyTaxParamsDto();
+        params.setEMail("test@example.com");
+
+        // Mock DAO to throw exception
+        doThrow(new RuntimeException("DB error")).when(masterTaxDao).initializeQuarterlyTaxTables(params);
+
+        // Mock executor to run the Runnable synchronously
+        when(executor.submit(any(Runnable.class))).thenAnswer(invocation -> {
+            Runnable runnable = invocation.getArgument(0);
+            runnable.run();
+            return future;
+        });
+
+        // Call the async method synchronously for testing
+        try {
+            service.runOrchestrateEtlQuarterlyMasterTax(params);
+            fail("Expected RuntimeException was not thrown");
+        } catch (RuntimeException e) {
+            // The message comes from runProcedureWithTimeout
+            assertTrue(e.getMessage().contains("DB error"));
+        }
+
+        // Redis delete should still be called even on failure
+        verify(redisService).deleteEntity("masterTaxQuarterlyTax");
+    }
 }

@@ -53,7 +53,7 @@ public class MasterTaxQuarterlyServiceImpl implements MasterTaxQuarterlyService 
         }
     }
 
-    private void runOrchestrateEtlQuarterlyMasterTax(QuarterlyTaxParamsDto params) {
+    public void runOrchestrateEtlQuarterlyMasterTax(QuarterlyTaxParamsDto params) {
         try {
             runProcedureWithTimeout(() -> masterTaxDao.initializeQuarterlyTaxTables(params), "initializeQuarterlyTaxTables");
             runProcedureWithTimeout(() -> masterTaxDao.calculateUnemploymentInsuranceWorkStatistics(params), "calculateUnemploymentInsuranceWorkStatistics");
