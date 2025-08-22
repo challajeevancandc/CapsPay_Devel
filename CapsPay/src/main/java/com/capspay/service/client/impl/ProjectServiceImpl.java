@@ -327,6 +327,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if("".equals(projectDto.getProjectEndDate())){
 				projectDto.setProjectEndDate(null);
 			}
+			if("".equals(projectDto.getStartDate())){
+				projectDto.setStartDate(null);
+			}
 			projectDto.setProjectName(CommonUtil.nullCheck(projectDto.getProjectName()).trim());
 			// Checks for dulpicate projects
 			boolean duplicateProjectName = false;

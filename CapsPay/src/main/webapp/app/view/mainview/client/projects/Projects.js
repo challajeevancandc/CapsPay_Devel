@@ -628,6 +628,11 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			minWidth : 100,
 			hidden : true
 		}, {
+			text : 'Project Start Date',
+			dataIndex : 'startDate',
+			minWidth : 100,
+			hidden : true
+		}, {
 			text : 'Project End Date',
 			dataIndex : 'projectEndDate',
 			minWidth : 100,
