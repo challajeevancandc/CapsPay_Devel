@@ -11,16 +11,18 @@ import lombok.Data;
 public class QuarterlyTaxParamsDto {
     @NotNull(message = "Start date is required")
     @PastOrPresent(message = "Start date must be in the past or present")
-    //  @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private String startDate;
+
     @NotNull(message = "End date is required")
     @FutureOrPresent(message = "End date must be in the present or future")
-    //  @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private String endDate;
-    @NotBlank(message = "eMail required")
+
+    @NotNull(message = "eMail is required")
+    @NotBlank(message = "eMail cannot be blank")
     private String eMail;
+
     @NotNull(message = "User ID is required")
     private Long userId;
 }

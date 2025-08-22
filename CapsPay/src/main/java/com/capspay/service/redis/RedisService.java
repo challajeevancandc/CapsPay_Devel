@@ -20,5 +20,5 @@ public interface RedisService {
 
     boolean isRedisConnected();
 
-    void setLockKey(String etlLockKey, int timeToLive, TimeUnit timeUnit);
+    void setLockKey(String etlLockKey, int timeToLive, TimeUnit timeUnit)  throws IllegalStateException;
 }

@@ -99,4 +99,5 @@ public class RedisServiceImpl implements RedisService {
     public void setLockKey(String etlLockKey, int timeToLive, TimeUnit timeUnit) throws IllegalStateException {
         redisDAO.setLockKey(etlLockKey, timeToLive, TimeUnit.MINUTES);
     }
+
 }
