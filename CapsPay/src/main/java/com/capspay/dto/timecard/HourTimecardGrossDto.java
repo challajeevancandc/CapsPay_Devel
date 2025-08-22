@@ -134,6 +134,8 @@ public class HourTimecardGrossDto implements Serializable {
 	private boolean isSkipDayTC = false;
 
 	private Integer clientEmployeeId;
+	private String city;
+	private Integer isForeignProjectLocation;
 
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
@@ -1090,6 +1092,22 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setClientEmployeeId(Integer clientEmployeeId) {
 		this.clientEmployeeId = clientEmployeeId;
+	}
+
+	public String getCity() {
+		return city;
+	}
+
+	public void setCity(String city) {
+		this.city = city;
+	}
+
+	public Integer getIsForeignProjectLocation() {
+		return isForeignProjectLocation;
+	}
+
+	public void setIsForeignProjectLocation(Integer isForeignProjectLocation) {
+		this.isForeignProjectLocation = isForeignProjectLocation;
 	}
 }
 
