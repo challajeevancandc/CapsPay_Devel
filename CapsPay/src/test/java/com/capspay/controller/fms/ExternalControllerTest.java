@@ -83,10 +83,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -95,6 +96,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -448,6 +450,10 @@ class ExternalControllerTest {
         employeeDto.setEorEmployeeId(100);
         employeeDto.setFirstName("John");
         employeeDto.setLastName("Doe");
+        String expectedUpdateDateTimeString = "2025-08-21 10:30:45";
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        simpleDateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
+        employeeDto.setUpdateDatetime(simpleDateFormat.parse(expectedUpdateDateTimeString));
 
         List<EorEmployeeDetailedDataDto> employeeList = Collections.singletonList(employeeDto);
 
@@ -464,7 +470,8 @@ class ExternalControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.isSuccess").value(1))
                 .andExpect(jsonPath("$.message").value("Eor Employee Data retrieved successfully"))
-                .andExpect(jsonPath("$.eorEmployeeData.eorEmployeeId").value(100));
+                .andExpect(jsonPath("$.eorEmployeeData.eorEmployeeId").value(100))
+                .andExpect(jsonPath("$.eorEmployeeData.updateDatetime").value(expectedUpdateDateTimeString));
     }
 
     @Test
