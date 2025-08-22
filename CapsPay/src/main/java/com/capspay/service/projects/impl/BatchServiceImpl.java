@@ -1707,14 +1707,16 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			batchDao.saveOrUpdateBatch(batch);
 		} else {
 			Long invoiceGroupdId = batchDao.getInvoiceGroupIdByBatchId(batchId);
+			if (invoiceGroupdId != null) {
 			InvoiceGroup invoiceGroup = getEntityById(InvoiceGroup.class, invoiceGroupdId);
-			try {
-				SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-				Date date = formatter.parse(checkPrintDate);
-				invoiceGroup.setCheckPrintDate(date);
-				preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
-			} catch (ParseException  e) {
-				e.printStackTrace();
+				try {
+					SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+					Date date = formatter.parse(checkPrintDate);
+					invoiceGroup.setCheckPrintDate(date);
+					preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
+				} catch (ParseException e) {
+					e.printStackTrace();
+				}
 			}
 		}
 	}
