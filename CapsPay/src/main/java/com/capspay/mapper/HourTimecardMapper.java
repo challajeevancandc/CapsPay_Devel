@@ -79,9 +79,9 @@ public interface HourTimecardMapper {
     @Mapping(source = "isForeignProjectLocation", target = "isForeignProjectLocation")
     HourTimecardGrossDto maptoHourTimecardGrossDto(ImportTimecardDetailsDto importTimecardDetailsDto);
 
-    default String getCostCodeValue(java.util.List<String> costCodes, int index) {
-        if (costCodes != null && costCodes.size() > index) {
-            return costCodes.get(index);
+    default String getCostCodeValue(java.util.List<CostCodeDto> costCodes, int index) {
+        if (costCodes != null && costCodes.size() > index && costCodes.get(index) != null) {
+            return costCodes.get(index).getValue();
         }
         return null;
     }
