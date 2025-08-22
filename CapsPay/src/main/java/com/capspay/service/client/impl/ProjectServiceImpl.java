@@ -26,6 +26,7 @@ import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.Project;
+import com.capspay.model.projects.Batch;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
 import com.capspay.quartz.schedule.vo.AuthResponse;
@@ -74,6 +75,7 @@ import java.util.stream.Collectors;
 
 import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.LongUtils.isNullOrNegative;
 
 @Service(value = "projectService")
 @Transactional
@@ -2035,5 +2037,23 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	public List<Map<String, Object>> getCostCodes(Integer projectId,String costCode,String description) throws Exception {
 		logger.info("ProjectServiceImpl --> getCostCodes - Entered for project id : "+projectId);
 		return projectDao.getCostCodes(projectId,costCode,description);
+	}
+
+	@Override
+	public void updateTaxFrequenciesForTimecardsAndBatches(Long projectId, String taxFrequency) throws Exception {
+		logger.info("ProjectServiceImpl --> updateTaxFrequenciesForTimecardsAndBatches - Entered for project id : " + projectId);
+		if (projectId != null && projectId > 0 && taxFrequency != null && !taxFrequency.isEmpty()) {
+			List<Long> batchIds = projectDao.getBatchesByProjectId(projectId);
+			if (batchIds != null && !batchIds.isEmpty()) {
+				for (Long batchId : batchIds) {
+					Long isFinalized = projectDao.getBatchIsFinalized(batchId);
+					if (isNullOrNegative(isFinalized)) {
+						Batch batch = getEntityById(Batch.class, batchId);
+						batch.setTaxFrequency(taxFrequency);
+						batchService.updateTaxFrequenciesForTimecards(batchId, taxFrequency);
+					}
+				}
+			}
+		}
 	}
 }
