@@ -62,6 +62,9 @@ public interface HourTimecardMapper {
     @Mapping(constant = "", target = "workZone")
     @Mapping(constant = "", target = "workStatus")
     @Mapping(constant = "", target = "expenseLocation")
+    @Mapping(source = "projectLocationState", target = "workState")
+    @Mapping(source = "projectLocationCity", target = "city")
+    @Mapping(source = "isForeignProjectLocation", target = "isForeignProjectLocation")
     HourTimecardGrossDto maptoHourTimecardGrossDto(ImportTimecardDetailsDto importTimecardDetailsDto);
 
     @Mapping(target = "updateCount", ignore = true)
