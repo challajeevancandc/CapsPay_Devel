@@ -17,6 +17,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	addCount : 0,
 
 	reportGroupId : null,
+	isUpdateTimecardsTaxFrequency : false,
 
 	onFindSignatoryBtnClick : function(btn) {
 		// To Open the Signatory search window
@@ -1168,6 +1169,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			formFieldValues.isEtcBatch = selectedRecord.getData().isEtcBatch;
 			formFieldValues.source = selectedRecord.getData().source;
 		}
+		if (me.isUpdateTimecardsTaxFrequency && formFieldValues.batchId != null && formFieldValues.batchId != '') {
+			var taxFrequencyCombo = me.lookupReference('taxFrequencyCombo');
+			me.updateTaxFrequenciesForTimecards(taxFrequencyCombo.getValue());
+		}
 		// Mixin - function to save the form
 		if (me.currentForm.isValid() && me.isBatchValid()) {
 			if (formFieldValues.batchId != null && formFieldValues.batchId != '') { // update the record
@@ -1753,6 +1758,40 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('payrollSourceCmb').setValue(14);
 			me.lookupReference('payrollSourceCmb').disable();
 		}
+	},
+
+	onTaxFrequencysSelect : function() {
+		var me = this;
+		Ext.Msg.show({
+			title : 'Info',
+			msg :  'Do you want to update all existing timecards that have not been Invoiced?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn == 'yes') {
+					me.isUpdateTimecardsTaxFrequency = true;
+				}
+			}
+		});
+	},
+
+	updateTaxFrequenciesForTimecards : function(taxFrequency) {
+		var me = this;
+		var batchId = me.lookupReference('batchNumber').getValue();
+		var paramsObject = {
+			batchId: batchId,
+			taxFrequency: taxFrequency
+		}
+		Ext.Ajax.request({
+			url: 'batchController/updateTaxFrequenciesForTimecards',
+			method: 'POST',
+			timeout : 360000,
+			params : paramsObject,
+			success: function (response) {
+				var taxFrequency = response.responseText;
+				me.lookupReference('taxFrequencyCombo').setValue(taxFrequency);
+			}
+		});
 	}
 });
 
