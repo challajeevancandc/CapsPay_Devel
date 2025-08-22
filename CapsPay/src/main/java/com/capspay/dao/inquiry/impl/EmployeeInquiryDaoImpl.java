@@ -33,7 +33,7 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 
 	@Override
 	public List<EmployeeInquiryDto> getEmployeeInquiryList(Integer eorEmployeeId, Integer clientId, Integer projectId, Integer unionLocalId, String occupationCode, Integer payType, Long batchId, String voucherNumber, String checkNumber, Integer isAllWorkDates, 
-			String workStartDateFrom, String workStartDateTo, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer consolidatedBy, Integer paymentStatus, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize, String batchType) {
+			String workStartDateFrom, String workStartDateTo, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer consolidatedBy, Integer paymentStatus, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize, String batchType,Integer taxable,Integer workedHours) {
 		
 		logger.info("EmployeeInquiryDaoImpl -> getEmployeeInquiryList");
 		
@@ -60,6 +60,8 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 		params.put("startIndex", startIndex);
 		params.put("pageSize", pageSize);
 		params.put("batchType", batchType);
+		params.put("taxable", taxable);
+		params.put("workedHours", workedHours);
 		
 		return rptSessionTemplate.selectList("employeeInquirySqlMap.getEmployeeInquiryDetails", params);
 	}

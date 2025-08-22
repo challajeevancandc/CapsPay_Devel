@@ -42,6 +42,12 @@ public class EmployeeInquiryDto implements Serializable {
 	private String jobNumber;
 	private BigDecimal pensionAmount;
 	private String batchType;
+
+	private String payTypeDescription;
+	private Integer taxable;
+	private Integer workedHours;
+
+
 	
 	public String getProjectName() {
 		return projectName;
@@ -314,5 +320,31 @@ public class EmployeeInquiryDto implements Serializable {
 	public void setBatchType(String batchType) {
 		this.batchType = batchType;
 	}
-	
+
+
+	public Integer getTaxable() {
+		return taxable;
+	}
+
+	public Integer getWorkedHours() {
+		return workedHours;
+	}
+
+	public void setWorkedHours(Integer workedHours) {
+		this.workedHours = workedHours;
+	}
+
+	public void setTaxable(Integer taxable) {
+		this.taxable = taxable;
+	}
+
+	public String getPayTypeDescription() {
+		return payTypeDescription;
+	}
+
+	public void setPayTypeDescription(String payTypeDescription) {
+		this.payTypeDescription = payTypeDescription;
+	}
+
+
 }
