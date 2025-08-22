@@ -6,10 +6,13 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
+import org.mapstruct.factory.Mappers;
 
 @Mapper(componentModel = "spring",
         unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface HourTimecardMapper {
+
+    HourTimecardMapper INSTANCE = Mappers.getMapper(HourTimecardMapper.class);
 
     // === Mapping for ImportTimecardDto to HourTimecardDto ===
     @Mapping(source = "batchId", target = "batchId")
