@@ -298,6 +298,22 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 					rootProperty : ''
 				}
 			}
+		},
+		taxFrequencyComboList : {
+			fields : ['type', 'value'],
+			data : [{
+				'type' : 'W',
+				'value' : 'Weekly'
+			}, {
+				'type' : 'BW',
+				'value' : 'Bi-Weekly'
+			}, {
+				'type' : 'SM',
+				'value' : 'Semi-Mthly'
+			}, {
+				'type' : 'M',
+				'value' : 'Monthly'
+			}]
 		}
 	}
 

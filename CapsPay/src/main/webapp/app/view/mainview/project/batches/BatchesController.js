@@ -286,6 +286,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			batchStatusListStore.remove(batchStatusListStore.getById('In Progress-ING'));
 			batchStatusListStore.remove(batchStatusListStore.getById('Completed-ING'));
 			batchStatusListStore.remove(batchStatusListStore.getById('Error-ING'));
+			me.lookupReference('taxFrequencyCombo').hide();
 		}
 		if (Helper.isProjectUser()) {
 			me.lookupReference('searchBatchStatusCmb').setValue('Open');
@@ -868,6 +869,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('txtArrivalTime').enable();
 		me.lookupReference('payrollSourceCmb').enable();
 		me.lookupReference('arrivalMethodCmb').enable();
+		me.lookupReference('taxFrequencyCombo').enable();
 		if ((Helper.getLoginData() != null) && (Helper.getLoginData().officeId > 0)) {
 			me.lookupReference('processingOfficeCmb').setValue(Helper.getLoginData().officeId);
 			me.lookupReference('officeInvoiceCmb').setValue(Helper.getLoginData().officeId);
@@ -1374,7 +1376,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		formValues.projectId = headerProjectCombo.getValue();
 		formValues.batchIdTo = headerBatchCombo.getValue();
-
+		formValues.taxFrequency = me.lookupReference('taxFrequencyCombo').getValue();
 		// formValues.clientId = Helper.getCurrentClientData().clientId;
 
 		var batchDefaultGrid = me.lookupReference('batchDefaultListGrid');
