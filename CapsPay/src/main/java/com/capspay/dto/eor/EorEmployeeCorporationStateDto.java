@@ -1,5 +1,7 @@
 package com.capspay.dto.eor;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 import java.io.Serializable;
 import java.util.Date;
 
@@ -14,6 +16,7 @@ public class EorEmployeeCorporationStateDto implements Serializable {
 	private String status;
 	private Integer deleted;
 	private Integer updateCount;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String eddRegistrationNumber;

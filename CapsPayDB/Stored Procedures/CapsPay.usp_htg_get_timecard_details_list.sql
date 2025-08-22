@@ -408,7 +408,7 @@ AS
 									WHEN proj.Source = 'CapsPayOne' THEN 'FPS'
 									WHEN proj.Source = 'CapsPay-Ext' THEN 'CAPS External'
 									WHEN proj.Source = 'CapsPay-Int' THEN 'CAPS'
-									ELSE proj.Source
+									ELSE ISNULL(proj.Source, '')
 								END AS projectSource,
                                 ISNULL(ps.Payroll_Source,pb.Source) as batchPayrollSource
                         FROM
