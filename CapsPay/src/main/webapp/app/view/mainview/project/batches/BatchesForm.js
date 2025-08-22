@@ -421,11 +421,31 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				labelWidth : 90,
 				margin : '0 0 0 30',
 				width : '30%',
-				maxWidth : 240,
+				maxWidth : 280,
 				format : 'Y-m-d H:i:s',
 				disabled : true,
 				reference : 'txtSubmittedDate',
 				name : 'submittedDate'
+			}, {
+				xtype : 'combo',
+				selectOnFocus : true,
+				labelClsExtra : 'timecardCls',
+				valueField : 'type',
+				displayField : 'value',
+				labelWidth : 90,
+				width : '30%',
+				maxWidth : 240,
+				margin : '0 0 0 30',
+				queryMode : 'local',
+				fieldLabel : 'Tax Frequency',
+				reference : 'taxFrequencyCombo',
+				listConfig : {
+					minWidth : 210
+				},
+				name : 'taxFrequency',
+				bind : {
+					store : '{taxFrequencyComboList}'
+				}
 			}]
 		}, {
 			xtype : 'fieldcontainer',

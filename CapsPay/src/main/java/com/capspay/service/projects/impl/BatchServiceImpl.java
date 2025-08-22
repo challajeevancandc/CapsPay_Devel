@@ -380,6 +380,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if(batchDto.getDirectDepositDate() != null && batchDto.getDirectDepositDate().isEmpty()) {
 					batchDto.setDirectDepositDate(null);
 				}
+				if (batchDto.getTaxFrequency() == null || batchDto.getTaxFrequency().isEmpty()) {
+					batchDto.setTaxFrequency(null);
+				}
 
 				Integer isExternalUser = userService.isExternalUser(batchDto.getUpdateUser(),batchDto.getClientId(), batchDto.getProjectId());
 				if (isExternalUser == 1 && !"CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
