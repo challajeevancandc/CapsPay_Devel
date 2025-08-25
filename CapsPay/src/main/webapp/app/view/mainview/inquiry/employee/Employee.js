@@ -451,8 +451,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					uncheckedValue : 0,
 					checked : false,
 					name : 'taxable',
-					fieldLabel : 'All',
-					labelSeparator : '',
 					labelAlign : 'top',
 					reference : 'taxable'
 
@@ -470,8 +468,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 						uncheckedValue: 0,
 						checked: false,
 						name: 'workedHours',
-						fieldLabel: 'All',
-						labelSeparator: '',
 						labelAlign: 'top',
 						reference: 'workedHours'
 					}]
