@@ -63,7 +63,7 @@ public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 	public TrackingKeySetDto getTrackingKeySetByBatchId(Long batchId) {
 		logger.info("TrackingKeySetDaoImpl -> getCurrentTrackingKeySetDetailByTrackingKeySetId");
 		TrackingKeySetDto trackingKeySet = new TrackingKeySetDto();
-		trackingKeySet = sessionTemplate.selectOne("trackingKeySetSqlMap.getOneSuTrackingKeySetList",batchId);
+		trackingKeySet = sessionTemplate.selectOne("trackingKeySetSqlMap.getTrackingKeySetByBatchId",batchId);
 		return trackingKeySet;
 	}
 
