@@ -22,6 +22,7 @@ public class HourTimecardGrossDto implements Serializable {
 	private String tk8Value;
 	private String tk9Value;
 	private String tk10Value;
+	private List<CostCodeDto> costCodes;
 	private Integer payTypeId;
 	private String payType;
 	private String payTypeCode;
@@ -1108,6 +1109,14 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setIsForeignProjectLocation(Integer isForeignProjectLocation) {
 		this.isForeignProjectLocation = isForeignProjectLocation;
+	}
+
+	public List<CostCodeDto> getCostCodes() {
+		return costCodes;
+	}
+
+	public void setCostCodes(List<CostCodeDto> costCodes) {
+		this.costCodes = costCodes;
 	}
 }
 

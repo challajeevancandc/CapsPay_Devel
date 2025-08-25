@@ -4,6 +4,7 @@ import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.eor.TimecardMessageDao;
+import com.capspay.dao.system.TrackingKeySetDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.PayTypeDao;
@@ -13,6 +14,7 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.dto.system.TrackingKeySetDto;
+import com.capspay.dto.timecard.CostCodeDto;
 import com.capspay.dto.timecard.HomeStateForBDDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
@@ -33,6 +35,7 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.SourceUtil;
 import org.apache.commons.lang.exception.ExceptionUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -49,6 +52,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
@@ -72,6 +76,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     private final TimecardIoService timecardIoService;
     private final TimecardService timecardService;
     private final CrewTimecardDao crewTimecardDao;
+
+    @Autowired
+    TrackingKeySetDao trackingKeySetDao;
 
     public TimecardImportServiceImpl(
             HourTimecardMapper hourTimecardMapper,
@@ -113,6 +120,12 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     public HourTimecardDto saveHourTimecard(ImportTimecardDto importTimecardDto) throws Exception {
         try {
             HourTimecardDto hourTimecardDto = hourTimecardMapper.mapToHourTimecardDto(importTimecardDto);
+            for (HourTimecardGrossDto grossDto : hourTimecardDto.getHourTimecardGrossList()) {
+                List<CostCodeDto> costCodes = grossDto.getCostCodes();
+                if (costCodes != null && !costCodes.isEmpty()) {
+                    mapCostCodesWithValidation(costCodes, grossDto, hourTimecardDto.getBatchId());
+                }
+            }
             Boolean isSkip = false;
             if (hourTimecardDto.getHourTimecardGrossList() == null || hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
                 HourTimecardGrossDto emptyGrossDto = new HourTimecardGrossDto();
@@ -1096,6 +1109,70 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             default: return false;
         }
     }
+
+    public void mapCostCodesWithValidation(List<CostCodeDto> costCodes, HourTimecardGrossDto hourTimecardGrossDto, Long batchId) {
+        TrackingKeySetDto trackingKeySetDto = trackingKeySetDao.getTrackingKeySetByBatchId(batchId);
+
+        if (trackingKeySetDto == null) {
+            addGrossError(hourTimecardGrossDto,
+                    "No TrackingKeySet found for batchId: " + batchId,
+                    "CostCode");
+            return;
+        }
+
+        Map<String, Consumer<String>> tkSetters = buildTrackingKeySettersMap(trackingKeySetDto, hourTimecardGrossDto);
+
+        if (tkSetters.isEmpty()) {
+            addGrossError(hourTimecardGrossDto,
+                    "No valid tracking keys matched the headers for batchId: " + batchId,
+                    "CostCode");
+            return;
+        }
+
+        for (CostCodeDto costCode : costCodes) {
+            Consumer<String> setter = tkSetters.get(costCode.getHeader());
+            if (setter != null) {
+                setter.accept(costCode.getValue());
+            } else {
+                addGrossError(hourTimecardGrossDto,
+                        "Header '" + costCode.getHeader() + "' does not match any Tk names. BatchId: " + batchId,
+                        "CostCode");
+            }
+        }
+    }
+
+    private Map<String, Consumer<String>> buildTrackingKeySettersMap(TrackingKeySetDto trackingKeySetDto, HourTimecardGrossDto dto) {
+        Map<String, Consumer<String>> map = new HashMap<>();
+        addIfNotEmpty(map, trackingKeySetDto.getTk1Name(), dto::setTk1Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk2Name(), dto::setTk2Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk3Name(), dto::setTk3Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk4Name(), dto::setTk4Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk5Name(), dto::setTk5Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk6Name(), dto::setTk6Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk7Name(), dto::setTk7Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk8Name(), dto::setTk8Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk9Name(), dto::setTk9Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk10Name(), dto::setTk10Value);
+        return map;
+    }
+
+    private void addIfNotEmpty(Map<String, Consumer<String>> map, String key, Consumer<String> setter) {
+        if (key != null && !key.trim().isEmpty()) {
+            map.put(key, setter);
+        }
+    }
+
+    private void addGrossError(HourTimecardGrossDto dto, String message, String fieldName) {
+        if (dto.getGrossErrors() == null) {
+            dto.setGrossErrors(new ArrayList<>());
+        }
+        ImportTimecardMessageDto error = new ImportTimecardMessageDto();
+        error.setIsMappingError(1);
+        error.setMessage(message);
+        error.setFieldName(fieldName);
+        dto.getGrossErrors().add(error);
+    }
+
 
 
 }
