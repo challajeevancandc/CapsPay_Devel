@@ -669,4 +669,15 @@ public class BatchDaoImpl implements BatchDao {
 		}
 		return batchIds;
 	}
+
+	@Override
+	public Integer getMainCoordinatorOfficeId(Integer clientId) throws Exception{
+		Integer officeId = null;
+		try {
+			officeId = sessionTemplate.selectOne("batchSqlMap.getMainCoordinatorOfficeId", clientId);
+		} catch (Exception e) {
+			return null;
+		}
+		return officeId;
+	}
 }

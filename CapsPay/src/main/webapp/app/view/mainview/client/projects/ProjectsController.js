@@ -15,6 +15,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	prevLocation3 : null,
 	prevLocation4 : null,
 	prevContractType : null,
+	isUpdateTimecardsTaxFrequency : false,
 
 	onFindSignatoryBtnClick : function(btn) {
 		// To Open the Signatory search window
@@ -253,6 +254,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			formFieldValues.locationState4 = cmbLocationId4.getSelectedRecord().get('state');
 			formFieldValues.locationGeocode4 = cmbLocationId4.getSelectedRecord().get('geocode');
 			formFieldValues.locationCountry4 = cmbLocationId4.getSelectedRecord().get('country');
+		}
+		if (me.isUpdateTimecardsTaxFrequency && formFieldValues.projectId != null && formFieldValues.projectId != '') {
+			var taxFrequencyCombo = me.lookupReference('taxFrequencyCombo');
+			me.updateTaxFrequenciesForTimecardsAndBatches(taxFrequencyCombo.getValue(), formFieldValues.projectId);
 		}
 		formFieldValues = me.checkChangeProjectLocation(formFieldValues);
 		
@@ -630,6 +635,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			if (me.lookupReference('amDepartmentCmb').getRawValue().length < 1) {
 				Helper.showMessage('Error', 'You must select a Department', null, Ext.MessageBox.ERROR);
 				me.lookupReference('amDepartmentCmb').focus();
+				return false;
+			}
+		}
+		if (me.lookupReference('isActiveRef').getValue() == 0) {
+			var endDate = me.lookupReference('projectEndDate').getValue();
+			if (endDate != null && endDate != '' && endDate > new Date()) {
+				Helper.showMessage('Error', 'You cannot inactivate a project before the Project End Date.', null, Ext.MessageBox.ERROR);
 				return false;
 			}
 		}
@@ -1376,6 +1388,55 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			async: true,
 			headers: {
 				"Accept": "application/json"
+			}
+		});
+	},
+
+	loadProjectSpecialRule: function(clientId, projectId) {
+		var me = this;
+		me.lookupReference('projectSpecialRuleCb').getStore().removeAll();
+		if(Ext.isEmpty(clientId) && Ext.isEmpty(projectId)) {
+			return;
+		}
+		var projectSpecialRule = me.getStore('specialRuleList');
+		projectSpecialRule.getProxy().setExtraParams({
+			'clientId' : clientId,
+			'projectId' : projectId
+		});
+		projectSpecialRule.load();
+	},
+
+	onTaxFrequencysSelect : function() {
+		var me = this;
+		var taxFrequency = me.lookupReference('taxFrequencyCombo').getValue();
+		// show the warning
+		Ext.Msg.show({
+			title : 'Info',
+			msg :  'Do you want to update all existing timecards that have not been Invoiced?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn == 'yes') {
+					me.isUpdateTimecardsTaxFrequency = true;
+				}
+			}
+		});
+	},
+
+	updateTaxFrequenciesForTimecardsAndBatches : function(taxFrequency, projectId) {
+		var me = this;
+		var paramsObject = {
+			projectId: projectId,
+			taxFrequency: taxFrequency
+		}
+		Ext.Ajax.request({
+			url: 'projectController/updateTaxFrequenciesForTimecardsAndBatches',
+			method: 'POST',
+			timeout : 360000,
+			params : paramsObject,
+			success: function (response) {
+				var taxFrequency = response.responseText;
+				me.lookupReference('taxFrequencyCombo').setValue(taxFrequency);
 			}
 		});
 	}

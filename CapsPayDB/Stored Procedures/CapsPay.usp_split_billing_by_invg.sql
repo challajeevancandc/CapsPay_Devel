@@ -68,7 +68,8 @@ AS
                                  tcg.is_pensionable AS is_fringeable,
                                  tcg.is_feesable,
                                  ps.pay_sheet_id,
-                                 tcg.is_deleted
+                                 tcg.is_deleted,
+								 addr.State AS res_state
                  FROM            Capspay.Tc_Timecard_Header tch
                  INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                 AND tcd.is_deleted = 0
@@ -99,7 +100,8 @@ AS
                                                             AND ps.is_deleted = 0
                  LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                AND tcha.is_deleted = 0
-                 WHERE           tch.is_deleted = 0
+                 INNER JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND addr.Is_Deleted=0
+				 WHERE           tch.is_deleted = 0
                                  AND ig.invoice_group_id = @P_Invoice_Group_Id
                                  AND isnull(tcha.is_negative_adjustment, 0) = 0
                  UNION ALL
@@ -136,7 +138,8 @@ AS
                                  tcg.is_pensionable AS is_fringeable,
                                  tcg.is_feesable,
                                  ps.pay_sheet_id,
-                                 tcg.is_deleted
+                                 tcg.is_deleted,
+								 addr.State
                  FROM            Capspay.Tc_Timecard_Header tch
                  INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                   AND tcg.is_deleted = 0
@@ -164,7 +167,8 @@ AS
                                                             AND ps.is_deleted = 0
                  LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                AND tcha.is_deleted = 0
-                 WHERE           tch.is_deleted = 0
+                 INNER JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND addr.Is_Deleted=0
+				 WHERE           tch.is_deleted = 0
                                  AND ig.invoice_group_id = @P_Invoice_Group_Id
                                  AND tcg.timecard_day_id IS NULL
                                  AND ISNULL(tcha.is_negative_adjustment, 0) = 0
@@ -202,7 +206,8 @@ AS
                                  tce.is_fringeable AS is_fringeable,
                                  tce.is_feesable AS is_feesable,
                                  ps.pay_sheet_id,
-                                 tce.is_deleted
+                                 tce.is_deleted,
+								 addr.State
                  FROM            Capspay.Tc_Timecard_Header tch
                  INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                            AND tce.is_deleted = 0
@@ -231,7 +236,8 @@ AS
                                                             AND ps.is_deleted = 0
                  LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                AND tcha.is_deleted = 0
-                 WHERE           tch.is_deleted = 0
+                 INNER JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND addr.Is_Deleted=0
+				 WHERE           tch.is_deleted = 0
                                  AND ig.invoice_group_id = @P_Invoice_Group_Id
                                  AND ISNULL(tch.timecard_type_id, 0) != 5
                                  AND ISNULL(tcha.is_negative_adjustment, 0) = 0
@@ -269,7 +275,8 @@ AS
                                   is_fringeable is_fringeable,
                                   is_feesable AS is_feesable,
                                   ps.pay_sheet_id,
-                                  tco.is_deleted
+                                  tco.is_deleted,
+								  addr.State
                   FROM            Capspay.Tc_Timecard_Header tch
                   INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                               AND tco.is_deleted = 0
@@ -298,7 +305,8 @@ AS
                                                              AND ps.is_deleted = 0
                   LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                 AND tcha.is_deleted = 0
-                  WHERE           tch.is_deleted = 0
+                  INNER JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND addr.Is_Deleted=0
+				  WHERE           tch.is_deleted = 0
                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND ISNULL(tch.timecard_type_id, 0) != 5
                                   AND ISNULL(tcha.is_negative_adjustment, 0) = 0) AS tcg
@@ -1465,7 +1473,8 @@ AS
                           isnull(tcga.tk10_val, tcg.tk10_val) AS tk10_val,
                           COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, proj.client_prod_job_num_id, 0) AS client_prod_job_num_id,
                           ROUND(SUM(isnull(tcga.split_gross, tcg.pay_amount)), 2) AS pay_amount,
-                          cl.client_id
+                          cl.client_id,
+						  tcg.res_state
           INTO            #tmp_taxable_gross
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_work_billing2_1 b2 ON tch.timecard_header_id = b2.timecard_header_id
@@ -1496,7 +1505,8 @@ AS
             isnull(tcga.tk9_val, tcg.tk9_val),
             isnull(tcga.tk10_val, tcg.tk10_val),
             COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, proj.client_prod_job_num_id, 0),
-            cl.client_id
+            cl.client_id,
+			tcg.res_state
 
           CREATE INDEX Ix_#tmp_taxable_gross
             ON #tmp_taxable_gross (batch_id, timecard_header_id)
@@ -1659,6 +1669,135 @@ AS
                                                                                                          AND
           COALESCE(tcb.schedule_occupation_id, rate.schedule_occupation_id) = rate.schedule_occupation_id
                                                                                                          AND (tcb.work_state = rate.work_state)
+
+          --insert new split billing rows for tax billing rows for state taxes, by taxable gross TKs & dates
+          INSERT INTO #tmp_timecard_billing
+                      (timecard_header_id,
+                       fee_type_id,
+                       tax_type_id,
+                       wc_code_id,
+                       fr_fringe_line_id,
+                       deduction_type_id,
+                       schedule_occupation_id,
+                       work_date,
+                       work_state,
+                       line_type,
+                       is_flat,
+                       calc_by,
+                       taxable_amount,
+                       amount_billed_on,
+                       amount,
+                       tax_rate,
+                       [description],
+                       country,
+                       [state],
+                       tk1_val_fringe,
+                       tk1_val,
+                       tk2_val,
+                       tk3_val,
+                       tk4_val,
+                       tk5_val,
+                       tk6_val,
+                       tk7_val,
+                       tk8_val,
+                       tk9_val,
+                       tk10_val,
+                       tk_work_state,
+                       client_prod_job_num_id,
+                       is_deleted,
+                       update_count,
+                       created_on,
+                       updated_on,
+                       updated_by,
+					   eor_Id)
+          SELECT     tcb.timecard_header_id,
+                     tcb.fee_type_id,
+                     tcb.tax_type_id,
+                     tcb.wc_code_id,
+                     tcb.fr_fringe_line_id,
+                     tcb.deduction_type_id,
+                     isnull(tcb.schedule_occupation_id, rate.schedule_occupation_id) AS schedule_occupation_id,
+                     rate.work_start_date AS work_date,
+                     tcb.work_state,
+                     tcb.line_type,
+                     tcb.is_flat,
+                     tcb.calc_by,    
+					 IIF(tax.Tax_Type ='41-000-0000-ER_WC-000' OR tax.Tax_Type='41-000-0000-WC-000',tcb.taxable_amount, ROUND(isnull(tcb.taxable_amount, 0.00) * rate.[percent], 2)) AS taxable_amount,
+                     IIF(tax.Tax_Type ='41-000-0000-ER_WC-000' OR tax.Tax_Type='41-000-0000-WC-000',tcb.amount_billed_on,ROUND(tcb.amount_billed_on * rate.[percent], 2)) AS amount_billed_on,
+                     IIF(tax.Tax_Type ='41-000-0000-ER_WC-000' OR tax.Tax_Type='41-000-0000-WC-000',tcb.amount,ROUND(tcb.amount * rate.[percent], 2)) AS amount,
+                     IIF(tax.Tax_Type ='41-000-0000-ER_WC-000' OR tax.Tax_Type='41-000-0000-WC-000',( SELECT taxlocal.resrate
+                                                                                                       FROM CapsPay.Symmetry_Taxes_Tax_Locals taxlocal
+                                                                                                       WHERE tax.Tax_Type = taxlocal.uTaxID
+                                                                                                             AND taxlocal.taxEffectiveDate <= @V_Pay_Date
+                                                                                                       ORDER BY taxlocal.taxEffectiveDate DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+                                                                                                       ),tcb.tax_rate) AS tax_rate,
+                     tcb.[description],
+                     tcb.country,
+                     tcb.[state],
+                     isnull(rate.tk1_val, '') AS tk1_val_fringe,
+                     isnull(rate.tk1_val, '') AS tk1_val,
+                     isnull(rate.tk2_val, '') AS tk2_val,
+                     isnull(rate.tk3_val, '') AS tk3_val,
+                     isnull(rate.tk4_val, '') AS tk4_val,
+                     isnull(rate.tk5_val, '') AS tk5_val,
+                     isnull(rate.tk6_val, '') AS tk6_val,
+                     isnull(rate.tk7_val, '') AS tk7_val,
+                     isnull(rate.tk8_val, '') AS tk8_val,
+                     isnull(rate.tk9_val, '') AS tk9_val,
+                     isnull(rate.tk10_val, '') AS tk10_val,
+                     rate.work_state AS tk_work_state,
+                     CASE
+                       WHEN rate.client_prod_job_num_id = 0 THEN
+                         NULL
+                       ELSE
+                         rate.client_prod_job_num_id
+                     END AS client_prod_job_num_id,
+                     0 AS Deleted,
+                     0 AS update_count,
+                     tcb.create_datetime,
+                     GETDATE() AS update_datetime,
+                     @P_User_Id AS update_user,
+					 tcb.Eor_Id					 
+          FROM       #tmp_billing_taxes tcb
+          INNER JOIN Capspay.Tc_Timecard_Header tch ON tcb.timecard_header_id = tch.timecard_header_id
+                                                       AND tch.is_deleted = 0
+                                                       AND isnull(tcb.work_state, '') > ''
+                                                       AND tcb.is_force_sui = 0
+                                                       AND @P_Is_Recalc_Billing = 0          
+		  INNER JOIN CapsPay.Pr_Tax_Type tax ON tax.Tax_Type_Id = tcb.Tax_Type_Id
+												AND tax.Is_Deleted=0
+		
+          INNER JOIN(SELECT     tcg.batch_id,
+                                tcg.timecard_header_id,
+                                tcg.work_start_date,
+                                tcg.schedule_occupation_id,
+                                tcg.work_state AS work_state,
+								tcg.res_state,
+                                tk1_val,
+                                tk2_val,
+                                tk3_val,
+                                tk4_val,
+                                tk5_val,
+                                tk6_val,
+                                tk7_val,
+                                tk8_val,
+                                tk9_val,
+                                tk10_val,
+                                tcg.client_prod_job_num_id AS client_prod_job_num_id,
+                                (pay_amount) AS pay_amount,
+                                tot.tot_taxable,
+                                ROUND((pay_amount) / tot.tot_taxable, 8) AS [percent],
+                                tcg.client_id
+                     FROM       #tmp_taxable_gross tcg					 
+                     INNER JOIN #tmp_taxable_gross_tot_by_state tot ON tot.timecard_header_id = tcg.timecard_header_id
+                                                                       AND tot.work_state = tcg.work_state
+                                                                       AND tot.tot_taxable != 0) rate ON tcb.timecard_header_id = rate.timecard_header_id
+                                                                                                         AND COALESCE(tcb.work_date, rate.work_start_date) = rate.work_start_date
+                                                                                                         AND
+          COALESCE(tcb.schedule_occupation_id, rate.schedule_occupation_id) = rate.schedule_occupation_id
+                                                                                                         AND (tcb.work_state != rate.work_state)
+																										 AND tcb.State=rate.res_state
+			WHERE tax.Tax_Type IN ('00-000-0000-ER_FUTA-SUP','00-000-0000-ER_FUTA-SUP-BCR')
 
           IF OBJECT_ID('tempdb..#tmp_missing_state_taxes') IS NOT NULL
             DROP TABLE #tmp_missing_state_taxes

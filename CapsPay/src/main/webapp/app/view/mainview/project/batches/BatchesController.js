@@ -17,6 +17,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	addCount : 0,
 
 	reportGroupId : null,
+	isUpdateTimecardsTaxFrequency : false,
 
 	onFindSignatoryBtnClick : function(btn) {
 		// To Open the Signatory search window
@@ -286,6 +287,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			batchStatusListStore.remove(batchStatusListStore.getById('In Progress-ING'));
 			batchStatusListStore.remove(batchStatusListStore.getById('Completed-ING'));
 			batchStatusListStore.remove(batchStatusListStore.getById('Error-ING'));
+			me.lookupReference('taxFrequencyCombo').hide();
 		}
 		if (Helper.isProjectUser()) {
 			me.lookupReference('searchBatchStatusCmb').setValue('Open');
@@ -371,9 +373,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('isDoNotDisplayChecks').hide();
 			me.lookupReference('eCAD').hide();
 		}
+		/*not required to populate default current time CPY-2059
 		if (isExternalUser != null && isExternalUser == 0){
 			me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
-		}
+		}*/
 
 		var reportGroupStore =  me.getStore('reportGroupComboList')
 		reportGroupStore.getProxy();
@@ -867,6 +870,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('txtArrivalTime').enable();
 		me.lookupReference('payrollSourceCmb').enable();
 		me.lookupReference('arrivalMethodCmb').enable();
+		me.lookupReference('taxFrequencyCombo').enable();
 		if ((Helper.getLoginData() != null) && (Helper.getLoginData().officeId > 0)) {
 			me.lookupReference('processingOfficeCmb').setValue(Helper.getLoginData().officeId);
 			me.lookupReference('officeInvoiceCmb').setValue(Helper.getLoginData().officeId);
@@ -876,9 +880,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (!Helper.isClientUser()) {
 			me.lookupReference('isInternalUseCb').setValue(1);
 		}
+		/* not required to populate default current time CPY-2059
 		if (isExternalUser != null && isExternalUser == 0){
 			me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
-		}
+		}*/
 		if(Helper.getCurrentProjectData().reportGroupId != null && Helper.getCurrentProjectData().reportGroupId > 0){
 			me.lookupReference('reportGroupCmb').setValue(Helper.getCurrentProjectData().reportGroupId);
 		}
@@ -1164,6 +1169,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			formFieldValues.isEtcBatch = selectedRecord.getData().isEtcBatch;
 			formFieldValues.source = selectedRecord.getData().source;
 		}
+		if (me.isUpdateTimecardsTaxFrequency && formFieldValues.batchId != null && formFieldValues.batchId != '') {
+			var taxFrequencyCombo = me.lookupReference('taxFrequencyCombo');
+			me.updateTaxFrequenciesForTimecards(taxFrequencyCombo.getValue());
+		}
 		// Mixin - function to save the form
 		if (me.currentForm.isValid() && me.isBatchValid()) {
 			if (formFieldValues.batchId != null && formFieldValues.batchId != '') { // update the record
@@ -1372,7 +1381,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		formValues.projectId = headerProjectCombo.getValue();
 		formValues.batchIdTo = headerBatchCombo.getValue();
-
+		formValues.taxFrequency = me.lookupReference('taxFrequencyCombo').getValue();
 		// formValues.clientId = Helper.getCurrentClientData().clientId;
 
 		var batchDefaultGrid = me.lookupReference('batchDefaultListGrid');
@@ -1447,7 +1456,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				txtArrivalDate.focus();
 				return false;
 			}else if (!Ext.isEmpty(txtArrivalDate.getRawValue()) && !Ext.isEmpty(txtArrivalTime.getRawValue())) {
-				var isValid = /^([0-1]?[0-9]|2[0-3]):[0-5]?[0-9]$/.test(txtArrivalTime.getRawValue());
+				var isValid = /^([0-1]?[0-9]|2[0-3]):([0-5][0-9]|[0-9])$/.test(txtArrivalTime.getRawValue());
 
 				if (!isValid) {
 					Helper.showMessage('Error', 'Invalid arrival time. Please follow format HH:MM', null, Ext.MessageBox.ERROR);
@@ -1749,6 +1758,40 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('payrollSourceCmb').setValue(14);
 			me.lookupReference('payrollSourceCmb').disable();
 		}
+	},
+
+	onTaxFrequencysSelect : function() {
+		var me = this;
+		Ext.Msg.show({
+			title : 'Info',
+			msg :  'Do you want to update all existing timecards that have not been Invoiced?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn == 'yes') {
+					me.isUpdateTimecardsTaxFrequency = true;
+				}
+			}
+		});
+	},
+
+	updateTaxFrequenciesForTimecards : function(taxFrequency) {
+		var me = this;
+		var batchId = me.lookupReference('batchNumber').getValue();
+		var paramsObject = {
+			batchId: batchId,
+			taxFrequency: taxFrequency
+		}
+		Ext.Ajax.request({
+			url: 'batchController/updateTaxFrequenciesForTimecards',
+			method: 'POST',
+			timeout : 360000,
+			params : paramsObject,
+			success: function (response) {
+				var taxFrequency = response.responseText;
+				me.lookupReference('taxFrequencyCombo').setValue(taxFrequency);
+			}
+		});
 	}
 });
 

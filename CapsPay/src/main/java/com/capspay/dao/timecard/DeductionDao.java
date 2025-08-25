@@ -21,6 +21,6 @@ public interface DeductionDao {
 
 	public List<W2CodeTypeDto> getW2CodeTypeDtoList();
 
-	List<Map<String, Object>> getDeductionsTypes(String deduction) throws Exception;
+	List<Map<String, Object>> getDeductionsTypes(String deduction,String calcBy) throws Exception;
 	
 }

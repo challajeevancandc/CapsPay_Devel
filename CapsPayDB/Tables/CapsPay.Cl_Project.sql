@@ -91,7 +91,8 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [Source] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Tenant_Id] [INT] NULL,
 [Is_Pay_Sheet_Per_Timecard] [bit] NULL,
-[Start_Date] [DATE] NULL
+[Start_Date] [DATE] NULL,
+[Project_End_Date] [DATE] NULL
  CONSTRAINT PK_Cl_Project PRIMARY KEY CLUSTERED 
 (
 	[Project_Id] ASC
@@ -282,7 +283,8 @@ Is_Use_Nondiscretionary_Paycodes,
 Source,
 Tenant_Id,
 Is_Pay_Sheet_Per_Timecard,
-Start_Date
+Start_Date,
+Project_End_Date
 )
 
 SELECT      
@@ -375,7 +377,8 @@ dd.Is_Use_Nondiscretionary_Paycodes,
 dd.Source,
 dd.Tenant_Id,
 dd.Is_Pay_Sheet_Per_Timecard,
-dd.Start_Date
+dd.Start_Date,
+dd.Project_End_Date
       FROM      Inserted id
      INNER JOIN Deleted dd
         ON id.Project_Id = dd.Project_Id
@@ -467,8 +470,8 @@ dd.Start_Date
                OR   ISNULL(id.Source, '') != ISNULL(dd.Source, '')
                OR   ISNULL(id.Tenant_Id, 0) != ISNULL(dd.Tenant_Id, 0)
                OR   ISNULL(id.Is_Pay_Sheet_Per_Timecard, 0) != ISNULL(dd.Is_Pay_Sheet_Per_Timecard, 0)
-               OR   ISNULL(id.Start_Date, '') != ISNULL(dd.Start_Date, ''))
-			   
+               OR   ISNULL(id.Start_Date, '') != ISNULL(dd.Start_Date, '')
+               OR   ISNULL(id.Project_End_Date, '') != ISNULL(dd.Project_End_Date, ''))	   
 			  
   END;
   GO

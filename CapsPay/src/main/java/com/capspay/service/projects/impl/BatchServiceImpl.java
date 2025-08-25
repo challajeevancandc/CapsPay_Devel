@@ -45,6 +45,7 @@ import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.GeneratePreSignedURLResponseVO;
 import com.capspay.quartz.schedule.vo.MetadataResponseVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.CommonService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
@@ -54,6 +55,7 @@ import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.ApplicationConstants;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
+import static com.capspay.utils.LongUtils.isNullOrNegative;
 import static com.capspay.utils.SourceUtil.getSourceByValue;
 
 import com.capspay.utils.BatchStatus;
@@ -161,7 +163,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Autowired
 	NoteDao noteDao;
-	
+
+	@Autowired
+	TimecardService timecardService;
+
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
 		logger.info("BatchServiceImpl -> getBatchHeaderComboList");
@@ -290,12 +295,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					}
 				}
 
-				if("CapsPayEXT".equalsIgnoreCase(batchDto.getSource())) {
+				if("CapsPayEXT".equalsIgnoreCase(batchDto.getSource()) && CommonUtil.nullCheck(batchDto.getBatchId())==0) {
 					Map<String, String> result = projectDao.getUserIdPrefix(batchDto.getProjectId());
 					batchDto.setClientId(Integer.parseInt(String.valueOf(result.get("clientId"))));
-					List<Map<String, Object>> ofiiceList =  this.getOfficeId(batchDto.getClientId(), null);
-					if(ofiiceList != null && !ofiiceList.isEmpty()) {
-						Integer officeId = ofiiceList.get(0).get("officeId") != null ? Integer.parseInt(ofiiceList.get(0).get("officeId").toString()) : 0;
+					Integer officeId = this.getMainCoordinatorOfficeId(batchDto.getClientId());
+					if (CommonUtil.nullCheck(officeId) != 0) {
 						batchDto.setOfficeId(officeId);
 						batchDto.setOfficeInvoiceId(officeId);
 					} else {
@@ -303,7 +307,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						batchDto.setOfficeId(null);
 						batchDto.setOfficeInvoiceId(null);
 					}
-
 				}
 				
 				if (batchDto.getClientProductionJobNumberId() == null || batchDto.getClientProductionJobNumberId() == 0) {
@@ -381,6 +384,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				}
 				if(batchDto.getDirectDepositDate() != null && batchDto.getDirectDepositDate().isEmpty()) {
 					batchDto.setDirectDepositDate(null);
+				}
+				if (batchDto.getTaxFrequency() == null || batchDto.getTaxFrequency().isEmpty()) {
+					batchDto.setTaxFrequency(null);
 				}
 
 				Integer isExternalUser = userService.isExternalUser(batchDto.getUpdateUser(),batchDto.getClientId(), batchDto.getProjectId());
@@ -747,8 +753,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 		details = detailsList.get(0);
 
-		officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId(), batchDto.getEmail());
+
 		if(getSourceByValue(13).equalsIgnoreCase(batchDto.getSource())) {
+			officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId(), batchDto.getEmail());
 			if (officeList != null && !officeList.isEmpty()) {
 				Integer userId = officeList.get(0).get("userId") != null ? Integer.parseInt(officeList.get(0).get("userId").toString()) : 0;
 				batchDto.setUpdateUser(userId);
@@ -758,9 +765,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchDto.setErrorMessage("No active coordinator found");
 				return batchDto;
 			}
-		}else{
-			if(officeList == null || officeList.isEmpty()) {
+		}else {
+			Integer officeId = this.getMainCoordinatorOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId());
+			if (CommonUtil.nullCheck(officeId) == 0) {
 				batchDto.setNotes("No active coordinator found for processing office");
+			} else {
+				Map<String, Object> officeMap = new HashMap<>();
+				officeMap.put("officeId", officeId);
+				officeList.add(officeMap);
 			}
 		}
 
@@ -1615,6 +1627,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		return dueDateTime.format(dateFormatter);
 	}
 
+
 	public String calculateCheckPrintDate(String directDepositDateStr) {
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 		LocalDate directDepositDate = LocalDate.parse(directDepositDateStr, formatter);
@@ -1643,5 +1656,30 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Override
 	public List<Long> getBatchIdsByInvoiceGroupId(Long invoiceGroupId) throws Exception {
 		return batchDao.getBatchIdsByInvoiceGroupId(invoiceGroupId);
+	}
+
+	@Override
+	public Integer getMainCoordinatorOfficeId(Integer clientId) throws Exception {
+		Integer officeId = batchDao.getMainCoordinatorOfficeId(clientId);
+		return officeId;
+	}
+
+	public void updateTaxFrequenciesForTimecards(Long batchId, String taxFrequency) throws Exception {
+		Long isFinalized = projectDao.getBatchIsFinalized(batchId);
+		if (isNullOrNegative(isFinalized)) {
+			List<Integer> timecardHeaderIds = timecardService.getTimecardHeaderIdByBatchId(batchId);
+			if (timecardHeaderIds.isEmpty()) {
+				return;
+			}
+			for (Integer timecardHeaderId : timecardHeaderIds) {
+				TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderId.longValue());
+				if (timecardHeader.getTimecardTypeId() == 5) {
+					if (timecardHeader != null) {
+						timecardHeader.setPayFrequency(taxFrequency);
+						timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+					}
+				}
+			}
+		}
 	}
 }

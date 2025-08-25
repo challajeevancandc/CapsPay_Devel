@@ -323,6 +323,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				reference : 'txtArrivalTime',
 				name : 'arrivalTime',
 				listeners: {
+					keyup: function(field, e) {
+						var val = field.getValue().replace(/\D/g, ''); // Remove all non-digit characters
+						if (val.length >= 3) {
+							val = val.substring(0, 2) + ':' + val.substring(2, 4);
+						}
+						field.setValue(val);
+					},
 					change: 'onArrivalDateChange'
 				}
 			}, {
@@ -414,11 +421,34 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				labelWidth : 90,
 				margin : '0 0 0 30',
 				width : '30%',
-				maxWidth : 240,
+				maxWidth : 280,
 				format : 'Y-m-d H:i:s',
 				disabled : true,
 				reference : 'txtSubmittedDate',
 				name : 'submittedDate'
+			}, {
+				xtype : 'combo',
+				selectOnFocus : true,
+				labelClsExtra : 'timecardCls',
+				valueField : 'payFrequencyId',
+				displayField : 'payFrequencyValue',
+				labelWidth : 90,
+				width : '30%',
+				maxWidth : 240,
+				margin : '0 0 0 30',
+				queryMode : 'local',
+				fieldLabel : 'Tax Frequency',
+				reference : 'taxFrequencyCombo',
+				listConfig : {
+					minWidth : 210
+				},
+				name : 'taxFrequency',
+				bind : {
+					store : '{taxFrequencyComboList}'
+				},
+				listeners : {
+					select : 'onTaxFrequencysSelect'
+				}
 			}]
 		}, {
 			xtype : 'fieldcontainer',

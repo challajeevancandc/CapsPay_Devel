@@ -1055,6 +1055,23 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 									// Set Hourly Pay Rate for Week based on Days 1 - 5 Grid
 									calculateHourlyPayRateForWeek(originalTch, tch, htgDetails, tcd, tempOtRule, cdRule, i);
+									if ((tcd.getHourlyPayRate().compareTo(tcd.getHourlyScaleRate()) < 0)
+											&& (originalTch.getIsAllowPayBelowScale() == 0)
+											&& (((tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK))
+											|| (tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_HOA)))        //Work or HOA
+											|| (((originalTch.getClientType().equalsIgnoreCase(CLIENT_TYPE_COMMERCIAL)) || (originalTch.getClientType().equalsIgnoreCase(CLIENT_TYPE_FEATURE)))    //Commercial/Feature and Travel or Idle/Paid Idle, Holiday/Paid Holiday
+											&& ((tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_TRAVEL))
+											|| ((tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_IDLE)) && (!cdRule.getPayCode().equalsIgnoreCase(STR_NONE)))
+											|| ((tcd.getWorkStatus().startsWith(TC_STATUS_HOL)) && (!cdRule.getPayCode().equalsIgnoreCase(STR_NONE))))))) {
+
+										if (tcd.getIsRateLessThanScale() == 0) {
+											originalTch.setIsCalcError(1);
+											tcd.setIsRateLessThanScale(1);
+											originalTch.getMessageList().add(new MessageDto(1, "Hourly Negotiated Rate (" + tcd.getHourlyPayRate().toString() + ") cannot be less than Scale Rate (" + tcd.getHourlyScaleRate() + ") on " + tcd.getGridDate()));
+										}
+
+										//return;
+									}
 								}
 								//calculateHourlyPayRateForDay(tch, htgDetails, tcd, otRule, cdRule, i);
 								htgService.applyHtgRules(tch, tcd, htgDetails, otRule, htgDetails.getMpRules().get(gridDate), htgDetails.getNpRules().get(gridDate), htgDetails.getCodRules().get(gridDate), i);
@@ -1574,7 +1591,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							}
 						}
 
-						if ((timecardDay.getHourlyPayRate().compareTo(scaleRate) < 0)
+						/*if ((timecardDay.getHourlyPayRate().compareTo(scaleRate) < 0)
 								&& (originalTch.getIsAllowPayBelowScale() == 0)
 								&& (((timecardDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK))
 								|| (timecardDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_HOA)))        //Work or HOA
@@ -1590,7 +1607,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							}
 
 							//return;
-						}
+						}*/
 
 						if ((timecardDay.getHourlyOtRate().compareTo(scaleOTRate) < 0)
 								&& (originalTch.getIsAllowPayBelowScale() == 0)

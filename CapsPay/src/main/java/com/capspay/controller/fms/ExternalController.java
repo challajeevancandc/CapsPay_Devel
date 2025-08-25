@@ -6435,7 +6435,7 @@ public class ExternalController extends ErrorHandlingController {
         return response;
     }
 
-    @RequestMapping(value = "/externalController/getEorIdByClientId2", method = RequestMethod.POST, headers = "Accept=application/json")
+    @RequestMapping(value = "/externalController/v2/getEorIdByClientId", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody Map<String, Object> getEorIdByClientId2(@RequestBody Map<String, Object> eorParams) throws Exception {
         Map<String, Object> eorResponse = new LinkedHashMap<String, Object>();
         GetEorIdByClientId[] valEnums = GetEorIdByClientId.values();
@@ -6538,10 +6538,11 @@ public class ExternalController extends ErrorHandlingController {
             //validate the input params
             DeductionParams[] validParams = DeductionParams.values();
             validateInputParams(requestParams, validParams);
-            String source = null,deduction=null;
+            String source = null,deduction=null,calcBy=null;
             Integer updateUser = null;
             try {
-                deduction = requestParams.get(DeductionParams.deduction.toString())==null?null:requestParams.get(DeductionParams.deduction.toString()).toString();
+                deduction = CommonUtil.handleNull(requestParams.get(DeductionParams.deduction.toString()),String.class);
+                calcBy=CommonUtil.handleNull(requestParams.get(DeductionParams.calcBy.toString()),String.class);
                 source = requestParams.get(DeductionParams.source.toString()).toString();
                 updateUser = Integer.valueOf(requestParams.get(DeductionParams.userId.toString()).toString());
             } catch (Exception e) {
@@ -6557,7 +6558,7 @@ public class ExternalController extends ErrorHandlingController {
             if (userService.isExternalUser(updateUser, null, null) == 1) {
                 throw new Exception("Invalid User");
             }
-            List<Map<String, Object>> responseList = deductionService.getDeductionsTypes(deduction);
+            List<Map<String, Object>> responseList = deductionService.getDeductionsTypes(deduction,calcBy);
             if (responseList == null || responseList.isEmpty()) {
                 responseParams.put("isSuccess", 0);
                 responseParams.put("message", "No Deductions Types found");

@@ -28,5 +28,6 @@ public class ImportTimecardDto {
     private List<ImportTimecardMessageDto> errors;
     private List<ImportTimecardMessageDto> warnings;
     private List<ImportTimecardDetailsDto> timecardDayItems;
+    private List<ImportTimecardDeductionDto> timecardDeduction;
 
 }

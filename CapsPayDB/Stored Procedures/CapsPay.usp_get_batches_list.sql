@@ -141,7 +141,8 @@ AS
 					  isnull(Pb.Is_Pay_Sheet_Per_Timecard, '0') AS isPaySheetPerTimecard,
 					  inv.Invoice_Num as invoiceNum,
 					  pb.Arrival_Method_Id as arrivalMethodId,
-					  format(Pb.Check_Print_Date, 'yyyy-MM-dd') AS checkPrintDate
+					  format(Pb.Check_Print_Date, 'yyyy-MM-dd') AS checkPrintDate,
+					  isnull(Pb.Tax_Frequency, '') AS taxFrequency
 					  INTO #batches
       FROM            Capspay.Pa_Batch pb
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Pb.project_special_rule_id = Psr.project_special_rule_id

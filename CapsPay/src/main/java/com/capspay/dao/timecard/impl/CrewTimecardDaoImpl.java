@@ -411,4 +411,13 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("updatedUser", updatedUser);
 		sessionTemplate.update("crewTimecardSqlMap.calculateNonDiscretionaryGrossOT", params);
 	}
+	@Override
+	public String getPayFrequencyByTimecardHeaderId(Long batchId,Integer eorEmployeeId,  Long timecardHeaderId) throws Exception {
+		logger.info("CrewTimecardDaoImpl -> getPayFrequencyByBatchId batchId: " + batchId);
+		Map<String, Object> params = new HashMap<>();
+		params.put("batchId", batchId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		return sessionTemplate.selectOne("crewTimecardSqlMap.getPayFrequencyByTimecardHeaderId", params);
+	}
 }

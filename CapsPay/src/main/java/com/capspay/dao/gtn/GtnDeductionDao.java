@@ -1,8 +1,6 @@
 package com.capspay.dao.gtn;
 
-import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 
 import com.capspay.dto.timecard.EmployeeTotalsForPeriodDto;
 import com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto;
@@ -31,9 +29,5 @@ public interface GtnDeductionDao {
 	void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser);
 	
 	VacationHolidayGross getVacationHolidayGross(Long timecardHeaderId);
-
-	Map<String, Object> getPayPeriodAndPayPeriodDate(Integer eorEmployeeDeductionId, Integer eorEmployeeId);
-
-	BigDecimal getEmployeeFlatDeductedAmount(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String startPayPeriodDate, String endPayPeriodDate, Integer clientParentId, Integer clientId);
 
 }

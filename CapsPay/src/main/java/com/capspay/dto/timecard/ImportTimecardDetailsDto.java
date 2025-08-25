@@ -13,6 +13,9 @@ public class ImportTimecardDetailsDto {
     private String workEndDate;
     private String projectLocationCode;
     private String projectLocationZipCode;
+    private String projectLocationState;
+    private String projectLocationCity;
+    private Integer isForeignProjectLocation;
     private Integer projectLocationId;
     private Integer contractId;
     private Integer contractUnionId;
@@ -20,7 +23,7 @@ public class ImportTimecardDetailsDto {
     private Integer contractUnionScheduleOccupationId;
     private String occupationCode;
     private String occupationDescription;
-    private String costCode;
+    private List<CostCodeDto> costCodes;
     private String costCodeDescription;
     private BigDecimal rate;
     private BigDecimal payTypeUnits;

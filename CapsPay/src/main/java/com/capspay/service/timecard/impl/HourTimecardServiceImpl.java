@@ -322,13 +322,15 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					hourTimecardDto.setClientEmployeeId(clientEmployee.getClientEmployeeId());
 				}else{
 					// Update existing ClientEmployee
-					clientEmployee = getEntityById(ClientEmployee.class, hourTimecardDto.getClientEmployeeId());
-					if (clientEmployee != null && clientEmployee.getClientEmployeeAlternateId()==null && hourTimecardDto.getClientEmployeeAlternateID()!=null) {
-						clientEmployee.setUpdateCount(CommonUtil.nullCheck(clientEmployee.getUpdateCount()) + 1);
-						clientEmployee.setUpdateDatetime(new Date());
-						clientEmployee.setClientEmployeeAlternateId(hourTimecardDto.getClientEmployeeAlternateID());
+					if(CommonUtil.nullCheck(hourTimecardDto.getClientEmployeeId()) > 0) {
+						clientEmployee = getEntityById(ClientEmployee.class, hourTimecardDto.getClientEmployeeId());
+						if (clientEmployee != null && clientEmployee.getClientEmployeeAlternateId()==null && hourTimecardDto.getClientEmployeeAlternateID()!=null) {
+							clientEmployee.setUpdateCount(CommonUtil.nullCheck(clientEmployee.getUpdateCount()) + 1);
+							clientEmployee.setUpdateDatetime(new Date());
+							clientEmployee.setClientEmployeeAlternateId(hourTimecardDto.getClientEmployeeAlternateID());
 
-						hourTimecardDao.saveOrUpdateClientEmployee(clientEmployee);
+							hourTimecardDao.saveOrUpdateClientEmployee(clientEmployee);
+						}
 					}
 				}
 				
@@ -635,6 +637,15 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 				timecardHeader.setIsBatchDefault(hourTimecardDto.getIsBatchDefault());
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+				//Calculating payFrequency
+				if(timecardHeader.getPayFrequency() == null){
+					String payFrequency = crewTimecardDao.getPayFrequencyByTimecardHeaderId(timecardHeader.getBatchId(),timecardHeader.getEorEmployeeId(),timecardHeader.getTimecardHeaderId());
+					if (payFrequency != null && !payFrequency.isEmpty()) {
+						timecardHeader.setPayFrequency(payFrequency);
+						timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+					}
+
+				}
 				if(CommonUtil.nullCheck(timecardHeader.getTimecardHeaderId()) != 0) {
 					ObjectMapper mapper = new ObjectMapper();
 					FileNotesErrorsWarningsDto fileNotesErrorsWarningsDto = new FileNotesErrorsWarningsDto();
@@ -2456,5 +2467,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader) {
 		return hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+	}
+
+	@Override
+	public String getTaxFrequency(TaxFrequencyHeaderRequest taxFrequencyHeaderRequest) {
+		String taxFrequency = hourTimecardDao.getTaxFrequency(taxFrequencyHeaderRequest);
+		return taxFrequency;
 	}
   }

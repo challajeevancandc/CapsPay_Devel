@@ -138,4 +138,6 @@ public interface BatchDao {
 	List<Map<String, Object>> getOfficeId(Integer clientId, String email) throws Exception;
 
     List<Long> checkForConsolidatedBatches(Long batchId);
+
+	Integer getMainCoordinatorOfficeId(Integer clientId) throws Exception;
 }

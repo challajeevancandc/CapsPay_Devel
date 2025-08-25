@@ -19,6 +19,7 @@ import com.capspay.utils.ApplicationConstants;
 
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.TimecardHeaderStatusUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
 import org.json.simple.JSONObject;
@@ -417,5 +418,12 @@ public class HourTimecardController extends ErrorHandlingController {
 				}
 			}
 		}
+	}
+
+	@RequestMapping(value = "/hourTimecardController/getTaxFrequency", method = RequestMethod.POST,headers = "Accept=application/json")
+	@ResponseBody
+	public String getTaxFrequency(@RequestBody TaxFrequencyHeaderRequest taxFrequencyHeaderRequest) throws Exception {
+		 String taxFrequency = hourTimecardService.getTaxFrequency(taxFrequencyHeaderRequest);
+		 return StringEscapeUtils.escapeHtml4(taxFrequency);
 	}
 }
