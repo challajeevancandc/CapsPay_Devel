@@ -192,7 +192,9 @@ AS
                     isNdbAllowed                 BIT,
                     isHalfDayAllowed             BIT,
                     isHideUnpaidTravel           BIT,
-					timecardPayrollSource 		 VARCHAR(150)
+					timecardPayrollSource 		 VARCHAR(150),
+                    projectSource 		         VARCHAR(150),
+                    batchPayrollSource 		     VARCHAR(150)
                 );
 
             INSERT INTO #timecard_details
@@ -289,7 +291,9 @@ AS
                     ignore_premium_ot,
                     client_type_id,
                     isPayPremiumOt,
-					timecardPayrollSource
+					timecardPayrollSource,
+                    projectSource,
+                    batchPayrollSource
                 )
                         SELECT  DISTINCT
                                 ISNULL(tch.Timecard_Header_Id, -1)                                            AS timecardHeaderId,
@@ -399,7 +403,14 @@ AS
                                     ELSE
                                         0
                                 END                                                                           AS isPayPremiumOt,
-								tch.Payroll_Source as timecardPayrollSource
+								tch.Payroll_Source as timecardPayrollSource,
+                                CASE 
+									WHEN proj.Source = 'CapsPayOne' THEN 'FPS'
+									WHEN proj.Source = 'CapsPay-Ext' THEN 'CAPS External'
+									WHEN proj.Source = 'CapsPay-Int' THEN 'CAPS'
+									ELSE ISNULL(proj.Source, '')
+								END AS projectSource,
+                                ISNULL(ps.Payroll_Source,pb.Source) as batchPayrollSource
                         FROM
                                 #timecards                 t
                             JOIN
@@ -423,7 +434,9 @@ AS
                             JOIN
                                 CapsPay.Hg_Contract_Type   conttype
                                     ON conttype.Contract_Type_Id = proj.Contract_Type_Id
-                                       AND conttype.Is_Deleted = 0;
+                                       AND conttype.Is_Deleted = 0
+                            LEFT Join CapsPay.Payroll_Source ps on pb.Payroll_Soruce_Id = ps.Payroll_Source_Id
+                            AND ps.Is_Deleted=0
 
             UPDATE
                     t
@@ -1136,7 +1149,9 @@ AS
                     t.isPaySheetPerTimecard,
 					t.tenantId                                                                     AS tenantId,
 					@isCPJNAvailable AS isClientProdJobNumSetupExists,
-                    t.timecardPayrollSource AS timecardPayrollSource
+                    t.timecardPayrollSource AS timecardPayrollSource,
+                    t.batchPayrollSource AS batchPayrollSource,
+                    t.projectSource AS projectSource
             FROM
                     #timecard_details               t
                 INNER JOIN
