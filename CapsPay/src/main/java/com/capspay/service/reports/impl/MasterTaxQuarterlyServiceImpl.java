@@ -4,6 +4,7 @@ import com.capspay.dao.reports.MasterTaxDao;
 import com.capspay.dto.reports.QuarterlyTaxParamsDto;
 import com.capspay.service.redis.RedisService;
 import com.capspay.service.reports.MasterTaxQuarterlyService;
+import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,7 +22,7 @@ import java.util.concurrent.TimeoutException;
 public class MasterTaxQuarterlyServiceImpl implements MasterTaxQuarterlyService {
 
     private static final Logger logger = LoggerFactory.getLogger(MasterTaxQuarterlyServiceImpl.class);
-    public static final String MASTER_TAX_QUARTERLY_TAX_KEY = "masterTaxQuarterlyTax";
+    private static final String MASTER_TAX_QUARTERLY_TAX_KEY = "masterTaxQuarterlyTax";
     private final MasterTaxDao masterTaxDao;
     private final ExecutorService executor;
     private final RedisService redisService;
@@ -44,7 +45,6 @@ public class MasterTaxQuarterlyServiceImpl implements MasterTaxQuarterlyService 
         redisService.setLockKey(MASTER_TAX_QUARTERLY_TAX_KEY, TIME_TO_LIVE_IN_MINUTES, TimeUnit.MINUTES);
 
         try {
-            // Submit async execution to executor
             executor.submit(() -> runOrchestrateEtlQuarterlyMasterTax(params));
         } catch (Exception e) {
             // Clean up Redis lock in case of submission failure
@@ -55,15 +55,23 @@ public class MasterTaxQuarterlyServiceImpl implements MasterTaxQuarterlyService 
 
     public void runOrchestrateEtlQuarterlyMasterTax(QuarterlyTaxParamsDto params) {
         try {
-            runProcedureWithTimeout(() -> masterTaxDao.initializeQuarterlyTaxTables(params), "initializeQuarterlyTaxTables");
-            runProcedureWithTimeout(() -> masterTaxDao.calculateUnemploymentInsuranceWorkStatistics(params), "calculateUnemploymentInsuranceWorkStatistics");
-            runProcedureWithTimeout(() -> masterTaxDao.calculateFUIQuarterlyWorkStats(params), "calculateFUIQuarterlyWorkStats");
-            runProcedureWithTimeout(() -> masterTaxDao.calculateLocalTaxWorkStats(params), "calculateLocalTaxWorkStats");
-            runProcedureWithTimeout(() -> masterTaxDao.calculateQuarterlySuiWages(params), "calculateQuarterlySuiWages");
-            runProcedureWithTimeout(() -> masterTaxDao.executeMastertaxQuarterlyReport(params), "executeMastertaxQuarterlyReport");
-            runProcedureWithTimeout(() -> masterTaxDao.executeMastertaxNyQuarterlyReport(params), "executeMastertaxNyQuarterlyReport");
-            runProcedureWithTimeout(() -> masterTaxDao.mastertaxRTSQuarterlyOrchestrator(params), "mastertaxRTSQuarterlyOrchestrator");
-            runProcedureWithTimeout(() -> masterTaxDao.calculateQuarterlySUI601(params), "calculateQuarterlySUI601");
+
+            QuarterlyTaxParamsDto cmd =  new QuarterlyTaxParamsDto();
+
+            cmd.setEMail(params.getEMail());
+            cmd.setStartDate(DateUtil.getStartOfDay(params.getStartDate()));
+            cmd.setEndDate(DateUtil.getEndOfDay(params.getEndDate()));
+            cmd.setUserId(params.getUserId());
+
+            runProcedureWithTimeout(() -> masterTaxDao.initializeQuarterlyTaxTables(cmd), "initializeQuarterlyTaxTables");
+            runProcedureWithTimeout(() -> masterTaxDao.calculateUnemploymentInsuranceWorkStatistics(cmd), "calculateUnemploymentInsuranceWorkStatistics");
+            runProcedureWithTimeout(() -> masterTaxDao.calculateFUIQuarterlyWorkStats(cmd), "calculateFUIQuarterlyWorkStats");
+            runProcedureWithTimeout(() -> masterTaxDao.calculateLocalTaxWorkStats(cmd), "calculateLocalTaxWorkStats");
+            runProcedureWithTimeout(() -> masterTaxDao.calculateQuarterlySuiWages(cmd), "calculateQuarterlySuiWages");
+            runProcedureWithTimeout(() -> masterTaxDao.executeMastertaxQuarterlyReport(cmd), "executeMastertaxQuarterlyReport");
+            runProcedureWithTimeout(() -> masterTaxDao.executeMastertaxNyQuarterlyReport(cmd), "executeMastertaxNyQuarterlyReport");
+            runProcedureWithTimeout(() -> masterTaxDao.mastertaxRTSQuarterlyOrchestrator(cmd), "mastertaxRTSQuarterlyOrchestrator");
+            runProcedureWithTimeout(() -> masterTaxDao.calculateQuarterlySUI601(cmd), "calculateQuarterlySUI601");
 
             emailUser(params.getEMail(),
                     "orchestrateEtl quarterly master tax step 1 is complete",
@@ -85,7 +93,7 @@ public class MasterTaxQuarterlyServiceImpl implements MasterTaxQuarterlyService 
         emailService.sendEmail(toEmail, ccAddresses, subject, message);
     }
 
-    private void runProcedureWithTimeout(Runnable procedure, String name) {
+    void runProcedureWithTimeout(Runnable procedure, String name) {
         long startTime = System.currentTimeMillis();
         Future<?> future = executor.submit(procedure);
         try {
