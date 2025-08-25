@@ -608,7 +608,7 @@ SELECT          emp_m.ssn AS Ssn,
                               AND (@P_Pay_Type IS NULL      
                                     OR tco.pay_type_id = @P_Pay_Type)
 							  AND (@P_Is_Taxable IS NULL      
-                                    OR Tco=.Is_Taxable = @P_Is_Taxable)
+                                    OR Tco.Is_Taxable = @P_Is_Taxable)
 							  AND (@P_is_worked_hours IS NULL      
                                     OR Tco.is_worked_hours = @P_is_worked_hours)									
                               AND (@P_Batch_Id IS NULL      
