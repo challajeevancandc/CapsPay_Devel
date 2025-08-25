@@ -15,4 +15,6 @@ public interface TrackingKeySetDao {
 	List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Integer trackingKeySetId);
 
 	List<TrackingKeySetComboDto> getTrackingKeySetComboList();
+
+	TrackingKeySetDto getTrackingKeySetByBatchId(Long batchId);
 }

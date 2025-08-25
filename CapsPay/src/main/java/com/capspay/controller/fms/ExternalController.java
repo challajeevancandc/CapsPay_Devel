@@ -51,6 +51,7 @@ import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.ImportTimecardDto;
+import com.capspay.dto.timecard.ImportTimecardWrapperDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.batch.FileInput;
@@ -7163,7 +7164,8 @@ public class ExternalController extends ErrorHandlingController {
     }
 
     @PostMapping(value = "/externalController/saveImportTimecard", headers = "Accept=application/json")
-    public void saveImportTimecard(@RequestBody ImportTimecardDto importTimecardDto) {
+    public void saveImportTimecard(@RequestBody ImportTimecardWrapperDto wrapperDto) {
+        ImportTimecardDto importTimecardDto = wrapperDto.getValue();
         ObjectMapper mapper = new ObjectMapper();
         PayrollInput payrollInput = new PayrollInput();
         try{
