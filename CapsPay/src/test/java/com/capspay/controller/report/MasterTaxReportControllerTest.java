@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -42,17 +43,18 @@ public class MasterTaxReportControllerTest {
     }
 
 
-   // @Test
+    @Test
     void shouldReturnAccepted_whenValidRequest() throws Exception {
         QuarterlyTaxParamsDto dto = new QuarterlyTaxParamsDto();
-        dto.setStartDate(LocalDateTime.now().minusDays(1).toString());
-        dto.setEndDate(LocalDateTime.now().plusDays(1).toString());
-        dto.setEMail("test@example.com");
+        dto.setStartDate(LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+        dto.setEndDate(LocalDateTime.now().plusDays(1).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+        dto.setEmail("test@example.com");
         dto.setUserId(123L);
 
-        mockMvc.perform(post("/MasterTaxReportController/saveOrUpdateReportGroup")
+        mockMvc.perform(post("/MasterTaxReportController/load-quarterly-data")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
+                        .accept(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsBytes(dto)))
                 .andExpect(status().isAccepted());
 
         verify(masterTaxQuarterlyService).orchestrateEtlQuarterlyMasterTax(dto);
@@ -64,14 +66,11 @@ public class MasterTaxReportControllerTest {
         QuarterlyTaxParamsDto dto = new QuarterlyTaxParamsDto();
         dto.setStartDate(LocalDateTime.now().minusDays(1).toString());
         dto.setEndDate(LocalDateTime.now().plusDays(1).toString());
-       // dto.setEMail("test@example.com");
         dto.setUserId(123L);
 
-        mockMvc.perform(post("/MasterTaxReportController/saveOrUpdateReportGroup")
+        mockMvc.perform(post("/MasterTaxReportController/load-quarterly-data")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isBadRequest());
-
-       // verify(masterTaxQuarterlyService).orchestrateEtlQuarterlyMasterTax(dto);
     }
 }

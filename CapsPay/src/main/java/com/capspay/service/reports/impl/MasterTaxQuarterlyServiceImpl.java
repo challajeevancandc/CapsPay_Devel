@@ -62,7 +62,7 @@ public class MasterTaxQuarterlyServiceImpl implements MasterTaxQuarterlyService 
 
             QuarterlyTaxParamsDto cmd =  new QuarterlyTaxParamsDto();
 
-            cmd.setEMail(params.getEMail());
+            cmd.setEmail(params.getEmail());
             cmd.setStartDate(DateUtil.getStartOfDay(params.getStartDate()));
             cmd.setEndDate(DateUtil.getEndOfDay(params.getEndDate()));
             cmd.setUserId(params.getUserId());
@@ -77,7 +77,7 @@ public class MasterTaxQuarterlyServiceImpl implements MasterTaxQuarterlyService 
             runProcedureWithTimeout(() -> masterTaxDao.mastertaxRTSQuarterlyOrchestrator(cmd), "mastertaxRTSQuarterlyOrchestrator");
             runProcedureWithTimeout(() -> masterTaxDao.calculateQuarterlySUI601(cmd), "calculateQuarterlySUI601");
 
-            emailUser(params.getEMail(),
+            emailUser(params.getEmail(),
                     "orchestrateEtl quarterly master tax step 1 is complete",
                     "step 1 is complete. please run step 2 'Create RTS Files'");
         } finally {

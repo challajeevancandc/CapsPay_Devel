@@ -23,7 +23,7 @@ public class QuarterlyTaxParamsDto {
     @NotNull(message = "eMail is required")
     @NotBlank(message = "eMail cannot be blank")
     @JsonProperty("email")
-    private String eMail;
+    private String email;
 
     @NotNull(message = "User ID is required")
     private Long userId;

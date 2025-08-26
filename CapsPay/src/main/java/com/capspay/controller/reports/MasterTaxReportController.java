@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -20,10 +21,10 @@ public class MasterTaxReportController {
     }
 
 
-    @PostMapping("/MasterTaxReportController/saveOrUpdateReportGroup")
-    public ResponseEntity<Void> generateQuarterlyMasterTax(@Valid QuarterlyTaxParamsDto quarterlyTaxParamsDto) {
+    @PostMapping("/MasterTaxReportController/load-quarterly-data")
+    public ResponseEntity<Void> generateQuarterlyMasterTax(@Valid @RequestBody QuarterlyTaxParamsDto quarterlyTaxParamsDto) {
 
-        if (quarterlyTaxParamsDto.getEMail() == null ||
+        if (quarterlyTaxParamsDto.getEmail() == null ||
                 quarterlyTaxParamsDto.getStartDate() == null ||
                 quarterlyTaxParamsDto.getEndDate() == null || quarterlyTaxParamsDto.getUserId() == null ||
                 (!DateUtil.isValidDateFormat(quarterlyTaxParamsDto.getStartDate())) ||

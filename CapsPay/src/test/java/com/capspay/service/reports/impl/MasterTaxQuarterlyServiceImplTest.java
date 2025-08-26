@@ -12,10 +12,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Future;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.concurrent.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.util.AssertionErrors.fail;
 
@@ -35,28 +36,90 @@ public class MasterTaxQuarterlyServiceImplTest {
     private EmailService emailService;
 
 
+    @Mock private Future<?> mockFuture;
+
     @InjectMocks
     private MasterTaxQuarterlyServiceImpl service;
 
-    @BeforeEach
-    public void setup() {
 
-        service = new MasterTaxQuarterlyServiceImpl(masterTaxDao, executor, redisService, emailService);
+    private QuarterlyTaxParamsDto params;
+    @BeforeEach
+    void setup() {
+        params = new QuarterlyTaxParamsDto();
+        params.setEmail("test@example.com");
+        params.setStartDate(LocalDate.now().minusDays(1).atStartOfDay().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+        params.setEndDate(LocalDate.now().atStartOfDay().plusDays(1).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+        params.setUserId(123L);
+
     }
 
 
     @Test
-    public void testOrchestrateEtlQuarterlyMasterTax_no_error_success() {
-        service.orchestrateEtlQuarterlyMasterTax(new QuarterlyTaxParamsDto());
-        verify(redisService, never()).deleteEntity(anyString());
+    void orchestrateEtlQuarterlyMasterTax_shouldThrowWhenLockNotAcquired() {
+        when(redisService.acquireEtlLock(anyString(), anyInt(), any()))
+                .thenReturn(false);
+
+        RuntimeException ex = assertThrows(RuntimeException.class,
+                () -> service.orchestrateEtlQuarterlyMasterTax(params));
+
+        assertTrue(ex.getMessage().contains("Failed to acquire"));
+        verifyNoInteractions(executor);
+    }
+
+    @Test
+    void orchestrateEtlQuarterlyMasterTax_shouldCleanupWhenExecutorSubmitFails() {
+        when(redisService.acquireEtlLock(anyString(), anyInt(), any()))
+                .thenReturn(true);
+        doThrow(new RejectedExecutionException("boom"))
+                .when(executor).submit(any(Runnable.class));
+
+        assertThrows(RuntimeException.class,
+                () -> service.orchestrateEtlQuarterlyMasterTax(params));
+
+        verify(redisService).deleteEntity("masterTaxQuarterlyTax");
+    }
+
+
+    // 4. Timeout in runProcedureWithTimeout
+    @Test
+    void runProcedureWithTimeout_shouldThrowOnTimeout() throws Exception {
+        when(mockFuture.get(anyLong(), any())).thenThrow(new TimeoutException("timeout"));
+
+        when(executor.submit(any(Runnable.class)))
+                .thenAnswer(invocation -> {
+                    Runnable task = invocation.getArgument(0);
+                    FutureTask<?> futureTask = new FutureTask<>(task, null);
+                    futureTask.run(); // Run it synchronously
+                    return mockFuture;
+                });
+
+        RuntimeException ex = assertThrows(RuntimeException.class,
+                () -> service.runProcedureWithTimeout(() -> {}, "testProc"));
+
+        assertTrue(ex.getMessage().contains("timed out"));
+        verify(mockFuture).cancel(true);
+    }
+
+
+
+    // 7. Finally block cleanup always called
+    @Test
+    void runOrchestrateEtlQuarterlyMasterTax_shouldAlwaysDeleteLock() {
+
+
+        assertThrows(RuntimeException.class,
+                () -> service.runOrchestrateEtlQuarterlyMasterTax(params));
+
+        verify(redisService).deleteEntity("masterTaxQuarterlyTax");
     }
 
     @Test
     public void testOrchestrateEtlQuarterlyMasterTax_executorThrows_exceptionHandled() {
         QuarterlyTaxParamsDto params = new QuarterlyTaxParamsDto();
-        params.setEMail("test@example.com");
+        params.setEmail("test@example.com");
 
-        // Executor throws when submit is called
+        //redisService.acquireEtlLock(MASTER_TAX_QUARTERLY_TAX_KEY, TIME_TO_LIVE_IN_MINUTES, TimeUnit.MINUTES);
+        when(redisService.acquireEtlLock(anyString(), anyInt(), any())).thenReturn(true);
         when(executor.submit(any(Runnable.class))).thenThrow(new RuntimeException("Executor failed"));
 
         try {
@@ -76,10 +139,11 @@ public class MasterTaxQuarterlyServiceImplTest {
 
         String email = "test@example.com";
         QuarterlyTaxParamsDto params = new QuarterlyTaxParamsDto();
-        params.setEMail(email);
+        params.setEmail(email);
         params.setStartDate("1980-05-20");
         params.setEndDate("1980-05-20");
         params.setUserId(3L);
+        when(redisService.acquireEtlLock(anyString(), anyInt(), any())).thenReturn(true);
 
         when(executor.submit(any(Runnable.class))).thenThrow(new RuntimeException("Executor failed"));
 
@@ -101,7 +165,7 @@ public class MasterTaxQuarterlyServiceImplTest {
     public void testRunOrchestrateEtlQuarterlyMasterTax_callsDaoAndEmails() {
         String email = "test@example.com";
         QuarterlyTaxParamsDto params = new QuarterlyTaxParamsDto();
-        params.setEMail(email);
+        params.setEmail(email);
         params.setStartDate("1980-05-20");
         params.setEndDate("1980-05-20");
         params.setUserId(3L);
