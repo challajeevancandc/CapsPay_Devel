@@ -7293,4 +7293,53 @@ public class ExternalController extends ErrorHandlingController {
         }
         return response;
     }
+
+    @RequestMapping(value = "/externalController/getEmployeeMappingListByPrams", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getEmployeeMappingListByPrams(@RequestBody Map<String, Object> employeeMappingParams) throws Exception {
+        Map<String, Object> response = new LinkedHashMap<>();
+        List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
+        String firstName =employeeMappingParams.get("firstName")+"";
+        String lastName = employeeMappingParams.get("lastName")+"";
+        String sscn = employeeMappingParams.get("ssn")+"";
+        Integer alternateEmployeeId = null, eorId = null;
+
+        if(StringUtils.isNotBlank(employeeMappingParams.get("eorId")+"")) {
+            eorId = Integer.valueOf(employeeMappingParams.get("eorId") + "");
+        }
+        if(StringUtils.isNotBlank(employeeMappingParams.get("alternateEmployeeId")+"")) {
+            alternateEmployeeId = Integer.valueOf(employeeMappingParams.get("alternateEmployeeId") + "");
+        }
+
+        List<EorEmployeeDto> eorMappingEmpList = eorEmployeeService.getEorEmployeeMatchList(firstName,lastName,sscn,eorId,alternateEmployeeId);
+        if(eorMappingEmpList.isEmpty()){
+            response.put("Error", "There is no record found for the Employee : " + lastName + ", " + firstName + ", " + sscn+" from the project employee list");
+            return response;
+        }
+        if(eorMappingEmpList.size()==1){
+            response.put("available Employee mapping list",eorMappingEmpList);
+            return response;
+           //match employee with emptype available
+        }
+        else if(eorMappingEmpList.size()>1){
+            String ssnStr = eorMappingEmpList.get(0).getSsn();
+            String empType = eorMappingEmpList.get(0).getEmployeeType();
+           for(EorEmployeeDto eem:eorMappingEmpList){
+               if(eem!=null) {
+                   if (!ssnStr.equals(eem.getSsn())) {
+                       response.put("Error", "There are multiple EOR’s for the Employee : " + lastName + ", " + firstName + ", " + sscn);
+                   }
+                   else if(!empType.equals(eem.getEmployeeType())){
+                       response.put("Warning", "The Employee " + lastName + ", " + firstName + ", " + sscn +"  is assigned to multiple Employee Type’s, please confirm  the Employee Type");
+
+                   }
+               }
+           }
+            response.put("available Employee mapping list",eorMappingEmpList);
+            return response;
+            //match employee with emptype available
+
+        }
+
+        return response;
+    }
 }

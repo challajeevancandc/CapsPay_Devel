@@ -4063,4 +4063,21 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationStateDtoList(corporationStateDetails);
 		return eorEmployeeDataDto.getEorEmployeeCorporationDto();
 	}
+	@Override
+	public List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String sscn, Integer eorId, Integer alternateEmployeeId) {
+		logger.info("EorEmployeeServiceImpl -> getEorEmployeeMatchList");
+		try {
+			List<EorEmployeeDto> eorEmployeeDtoList = new ArrayList<EorEmployeeDto>();
+			sscn = "%" + sscn;
+			if(alternateEmployeeId != null){
+				sscn="";
+			}
+			eorEmployeeDtoList = eorEmployeeDao.getEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateEmployeeId);
+			return eorEmployeeDtoList;
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+
 }

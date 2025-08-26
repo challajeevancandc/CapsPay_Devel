@@ -556,12 +556,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 
 	@Override
-	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId, String alternateClientEmployeeId, int clientId) {
+	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId, String alternateClientEmployeeId, int clientId) {
 		logger.info("EorEmployeeDaoImpl -> getPossibleEorEmployeeMatchList");
 
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		params.put("ssn", sscn);
+		params.put("ssn", ssn);
 		params.put("firstName", firstName);
 		params.put("lastName", lastName);
 		params.put("alternateEmployeeId", alternateClientEmployeeId);
@@ -1035,4 +1035,19 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		List<Map<String, Object>> result = rptSessionTemplate.selectList("eorEmployeeSqlMap.getEmployeeDetailsByEorEmployeeId", params);
 		return result;
 	}
+
+	@Override
+	public List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String ssn, Integer eorId, Integer alternateClientEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeMatchList");
+
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("ssn", ssn);
+		params.put("firstName", firstName);
+		params.put("lastName", lastName);
+		params.put("alternateEmployeeId", alternateClientEmployeeId);
+		List<EorEmployeeDto> eorEmpMappingList = sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeMatchList", params);
+		return eorEmpMappingList;
+	}
+
 }
