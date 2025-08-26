@@ -310,7 +310,6 @@ public class RedisDAOImpl implements RedisDAO {
     @Override
     public boolean acquireEtlLock(String etlLockKey, long timeToLive, TimeUnit timeUnit) {
         try {
-            // You can enrich the lock info with metadata if needed
             Map<String, Object> lockInfo = new HashMap<>();
             lockInfo.put("status", "running");
             lockInfo.put("timestamp", System.currentTimeMillis());
@@ -318,11 +317,10 @@ public class RedisDAOImpl implements RedisDAO {
 
             String jsonValue = mapper.writeValueAsString(lockInfo);
 
-            // Try to acquire the lock with TTL
             Boolean success = template.opsForValue()
                     .setIfAbsent(etlLockKey, jsonValue, timeToLive, timeUnit);
 
-            return Boolean.TRUE.equals(success); // null-safe check
+            return Boolean.TRUE.equals(success);
         } catch (Exception e) {
             return false;
         }

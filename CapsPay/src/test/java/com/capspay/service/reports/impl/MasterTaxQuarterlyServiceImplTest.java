@@ -118,7 +118,6 @@ public class MasterTaxQuarterlyServiceImplTest {
         QuarterlyTaxParamsDto params = new QuarterlyTaxParamsDto();
         params.setEmail("test@example.com");
 
-        //redisService.acquireEtlLock(MASTER_TAX_QUARTERLY_TAX_KEY, TIME_TO_LIVE_IN_MINUTES, TimeUnit.MINUTES);
         when(redisService.acquireEtlLock(anyString(), anyInt(), any())).thenReturn(true);
         when(executor.submit(any(Runnable.class))).thenThrow(new RuntimeException("Executor failed"));
 
@@ -129,9 +128,7 @@ public class MasterTaxQuarterlyServiceImplTest {
             assertEquals("Failed to start ETL execution", e.getMessage());
         }
 
-        // Redis lock should be deleted if executor fails
         verify(redisService).deleteEntity("masterTaxQuarterlyTax");
-
     }
 
     @Test
@@ -147,7 +144,6 @@ public class MasterTaxQuarterlyServiceImplTest {
 
         when(executor.submit(any(Runnable.class))).thenThrow(new RuntimeException("Executor failed"));
 
-        // Spy the service so we can verify runProcedureWithTimeout calls
         MasterTaxQuarterlyServiceImpl spyService = spy(service);
 
         try {
@@ -170,19 +166,15 @@ public class MasterTaxQuarterlyServiceImplTest {
         params.setEndDate("1980-05-20");
         params.setUserId(3L);
 
-        // Mock executor.submit to immediately run the procedure
-        @SuppressWarnings("unchecked")
         Future<?> future = mock(Future.class);
         when(executor.submit(any(Runnable.class))).thenAnswer(invocation -> {
             Runnable r = (Runnable) invocation.getArguments()[0];
-            r.run(); // run immediately
+            r.run();
             return future;
         });
 
         // Spy the service so we can verify runProcedureWithTimeout calls
         MasterTaxQuarterlyServiceImpl spyService = spy(service);
-
-        //  doNothing().when(spyService).runProcedureWithTimeout(any(Runnable.class), anyString());
 
         // Call method
         spyService.runOrchestrateEtlQuarterlyMasterTax(params);
@@ -198,11 +190,11 @@ public class MasterTaxQuarterlyServiceImplTest {
         verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("mastertaxRTSQuarterlyOrchestrator"));
         verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("calculateQuarterlySUI601"));
 
-        // Verify email sent
+
         verify(emailService).sendEmail(email, "", "orchestrateEtl quarterly master tax step 1 is complete in ${siteEnv}",
                 "step 1 is complete. please run step 2 'Create RTS Files'");
 
-        // Verify Redis lock is deleted
+
         verify(redisService).deleteEntity("masterTaxQuarterlyTax");
     }
 }

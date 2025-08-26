@@ -97,7 +97,7 @@ public class RedisServiceImpl implements RedisService {
 
     @Override
     public boolean acquireEtlLock(String etlLockKey, int timeToLive, TimeUnit timeUnit) {
-       return   redisDAO.acquireEtlLock(etlLockKey, timeToLive,timeUnit);
+        return redisDAO.acquireEtlLock(etlLockKey, timeToLive, timeUnit);
     }
 
 }
