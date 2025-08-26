@@ -31,7 +31,16 @@ public class EorEmployeeCorporationDto implements Serializable {
 	private List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList;
 	private Integer isSameAsPermanentAddress;
 	private Integer isSameAsMailingAddress;
-
+	private Integer isW9Received;
+	private String lastW9VerifiedDate;
+	private String corpType;
+	private Integer isLOIReceived;
+	private String isLOIReceivedDate;
+	private String isLOIExpiryDate;
+	private Integer loiUpdatedBy;
+	private String loiUpdateDatetime;
+	private String loiUserId;
+	private String loanOutSubmittedDate;
 	private String source;
 
 	public Integer getEorEmployeeCorporationId() {
@@ -210,6 +219,77 @@ public class EorEmployeeCorporationDto implements Serializable {
 		this.phone2 = phone2;
 	}
 
+	public Integer getIsW9Received() {
+		return isW9Received;
+	}
+	public void setIsW9Received(Integer isW9Received) {
+		this.isW9Received = isW9Received;
+	}
+
+	public String getLastW9VerifiedDate() {
+		return lastW9VerifiedDate;
+	}
+	public void setLastW9VerifiedDate(String lastW9VerifiedDate) {
+		this.lastW9VerifiedDate = lastW9VerifiedDate;
+	}
+
+	public String getCorpType() {
+		return corpType;
+	}
+	public void setCorpType(String corpType) {
+		this.corpType = corpType;
+	}
+
+	public Integer getIsLOIReceived() {
+		return isLOIReceived;
+	}
+	public void setIsLOIReceived(Integer isLOIReceived) {
+		this.isLOIReceived = isLOIReceived;
+	}
+
+	public String getIsLOIReceivedDate() {
+		return isLOIReceivedDate;
+	}
+	public void setIsLOIReceivedDate(String isLOIReceivedDate) {
+		this.isLOIReceivedDate = isLOIReceivedDate;
+	}
+
+	public String getIsLOIExpiryDate() {
+		return isLOIExpiryDate;
+	}
+	public void setIsLOIExpiryDate(String isLOIExpiryDate) {
+		this.isLOIExpiryDate = isLOIExpiryDate;
+	}
+
+	public Integer getLoiUpdatedBy() {
+		return loiUpdatedBy;
+	}
+	public void setLoiUpdatedBy(Integer loiUpdatedBy) {
+		this.loiUpdatedBy = loiUpdatedBy;
+	}
+
+	public String getLoiUpdateDatetime() {
+		return loiUpdateDatetime;
+	}
+	public void setLoiUpdateDatetime(String loiUpdateDatetime) {
+		this.loiUpdateDatetime = loiUpdateDatetime;
+	}
+
+	public  String getLoiUserId() {
+		return loiUserId;
+	}
+	public void setLoiUserId(String loiUserId) {
+		this.loiUserId = loiUserId;
+	}
+
+	public String getLoanOutSubmittedDate() {
+		return loanOutSubmittedDate;
+	}
+
+	public void setLoanOutSubmittedDate(String loanOutSubmittedDate) {
+		this.loanOutSubmittedDate = loanOutSubmittedDate;
+	}
+
 	public String getSource() {
 		return source;
 	}
@@ -217,5 +297,4 @@ public class EorEmployeeCorporationDto implements Serializable {
 	public void setSource(String source) {
 		this.source = source;
 	}
-
 }

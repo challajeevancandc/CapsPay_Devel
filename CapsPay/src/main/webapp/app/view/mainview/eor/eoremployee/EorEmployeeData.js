@@ -488,26 +488,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							change : 'onEmployeeStatusComboSelect'
 						},
 						tabIndex : 1
+					}]
 					}, {
-							xtype: 'checkbox',
-							fieldLabel: 'W9 Received',
-							labelWidth : 75,
-							width : 100,
-							margin : '0 0 0 120',
-							inputValue : 1,
-							uncheckedValue : 0,
-							hidden : true,
-							reference : 'w9Received',
-							listeners : {
-								change : 'onW9ReceivedChange'
-							},
-							name : 'isW9Received',
-							tabIndex : 4
-						}]
-						}
-						
-						
-						, {
 						xtype : 'container',
 						layout : 'hbox',
 						defaults : {
@@ -533,17 +515,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							maxLength : 2,
 							name : 'middleInitial',
 							tabIndex : 2
-						}, {
-							xtype : 'datefield',
-							fieldLabel : 'Last W9 Verified Date',
-							margin : '5 0 0 10',
-							labelWidth : 120,
-							width : 230,
-							format : Helper.getDefaultDateFormat(),
-							hidden : true,
-							reference : 'lastW9VerifiedDate',
-							name : 'lastW9VerifiedDate',
-							tabIndex : 4
 						}]
 					}, {
 						xtype : 'container',
@@ -577,6 +548,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							},
 							tabIndex : 3
 						}, {
+                            xtype : 'displayfield',
+                            fieldLabel : 'Corporation Type',
+                            margin : '0 0 0 10',
+                            hidden : true,
+                            labelWidth: 100,
+                            width : 295,
+                            reference : 'displayCorpType',
+                            tabIndex : 4
+                        }, {
 							xtype : 'datefield',
 							fieldLabel : 'NRA Expiry Date',
 							margin : '0 0 0 20',
@@ -587,28 +567,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							reference : 'dfNraExpiryDate',
 							name : 'nraExpiryDate',
 							tabIndex : 3
-						},{
-							xtype : 'combo',
-							selectOnFocus : true,
-							fieldLabel : 'Corporation Type',
-							margin : '0 0 0 10',
-							hidden : true,
-							forceSelection : true,
-							allowBlank : false,
-							labelWidth: 120,
-							width : 295,
-							bind : {
-								store : '{corporationTypeComboList}'
-							},
-							valueField : 'corpType',
-							displayField : 'corporationTypeValue',
-							queryMode : 'local',
-							reference : 'corpType',
-							name : 'corpType',
-							tabIndex : 4,
-							listeners : {
-								select : 'onCorpTypeComboSelect'
-							}
 						}]
 					}, {
 					xtype : 'container',
@@ -740,125 +698,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 				}]
 			}]
 		},
-		
-	// Letter of Indemnification (LOI)
-		{
-			xtype : 'fieldset',
-			title : 'Letter of Indemnification (LOI)',
-			reference : 'letterOfIndemnification',
-			hidden : true,
-			items : [{
-				xtype : 'form',
-				border : false,
-				reference : 'eorEmployeeDataLOIForm',
-				items : [{
-					xtype : 'container',
-					margin : 5,
-					layout : {
-						type : 'column',
-						pack : 'start'
-					},
-					items : [{
-						xtype : 'container',
-						layout : 'vbox',
-						defaults : {
-							labelWidth : 100,
-							labelSeparator : ''
-						},
-						items : [{
-							xtype : 'checkbox',
-							fieldLabel : 'LOI Received',
-							reference : 'loiReceived',
-							name : 'isLOIReceived',
-							inputValue : 1,
-							width : 100,
-							uncheckedValue : 0,
-							labelWidth : 80,
-							listeners : {
-							change : 'onLOIReceivedChange'
-							},
-							tabIndex : 11
-						}]
-					},{
-						xtype : 'container',
-						layout : 'vbox',
-						defaults : {
-							labelWidth : 100,
-							labelSeparator : ''
-						},
-						items : [{
-							xtype : 'datefield',
-							fieldLabel : 'LOI Received Date',
-							margin : '0 0 0 20',
-							labelWidth : 100,
-							width : 210,
-							format : Helper.getDefaultDateFormat(),
-							hidden : false,
-							reference : 'loiReceivedDate',
-							name : 'isLOIReceivedDate',
-							listeners : {
-								change : 'onChangeLOIReceivedDate'
-							},
-							tabIndex : 11
-						}]
-					}, {
-						xtype : 'container',
-						margin : '0 0 0 10',
-						layout : 'vbox',
-						defaults : {
-							labelWidth : 100,
-							labelSeparator : ''
-						},
-						items : [{
-							xtype : 'datefield',
-							fieldLabel : 'LOI Expiry Date',
-							margin : '0 0 0 10',
-							labelWidth : 90,
-							width : 210,
-							format : Helper.getDefaultDateFormat(),
-							hidden : false,
-							reference : 'loiExpiryDate',
-							name : 'isLOIExpiryDate',
-							tabIndex : 11
-						}]
-					}]
-				},{
-				xtype : 'container',
-				layout : {
-					type : 'hbox',
-					pack : 'start'
-				},
-				defaults : {
-					labelWidth : 120,
-					labelSeparator : ''
-				},
-				items : [{
-					xtype : 'displayfield',
-					fieldLabel : 'Update UserId',
-					margin : '5 0 0 5',
-					width : 300,
-					name : 'loiUserId',
-					reference : 'loiUpdateUserId'
-				},{
-					xtype : 'displayfield',
-					fieldLabel : 'Update UserId',
-					margin : '5 0 0 5',
-					width : 300,
-					hidden : true,
-					name : 'loiUpdatedBy',
-					reference : 'loiUpdatedBy'
-				}, {
-					xtype : 'displayfield',
-					fieldLabel : 'Update Date',
-					margin : '5 0 0 10',
-					width : 300,
-					name : 'loiUpdateDatetime',
-					reference : 'loiUpdateDate'
-				}]
-			}]
-		  }]
-		},
-		
 		// Permanent Address
 		{
 			xtype : 'fieldset',

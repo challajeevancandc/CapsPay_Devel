@@ -41,6 +41,7 @@ import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -422,32 +423,32 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeData.setUpdateDatetime(new Date());
 					eorEmployeeData.setCreateDatetime(new Date());
 					action ="Add";
-					if(eorEmployeeDataDto.getLoiUpdateDatetime()!=null){
-						eorEmployeeData.setLoiUpdateDatetime( new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getLoiUpdateDatetime()));
-					}					
+					eorEmployeeData.setIsW9Received(null);
+					eorEmployeeData.setLastW9VerifiedDate(null);
+					eorEmployeeData.setCorpType(null);
+					eorEmployeeData.setIsLOIReceived(null);
+					eorEmployeeData.setIsLOIExpiryDate(null);
+					eorEmployeeData.setIsLOIReceivedDate(null);
+					eorEmployeeData.setLoiUpdatedBy(null);
+					eorEmployeeData.setLoiUpdateDatetime(null);
 					eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
 					BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
 				} else {
 					if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) == 0 || CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) < 1) {
 						eorEmployeeDataDto.setNewEorEmployee(true);
 						eorEmployeeData.setCreateDatetime(new Date());
-						
 					}
 					eorEmployeeMaster.setUpdateDatetime(new Date());
 					eorEmployeeMaster.setUpdateCount(eorEmployeeDataDto.getUpdateCount() + 1);
-					if(eorEmployeeDataDto.getLoiUpdateDatetime()!=null){
-						eorEmployeeData.setLoiUpdateDatetime( new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getLoiUpdateDatetime()));
-					}	
 					//reatain master details
-					if(CommonUtil.nullCheck(eorEmployeeDataDto.getIsRetainMasterData())!=1) 
-					{
-					eorEmployeeMaster = this.eorEmployeeDao.saveOrUpdateEorEmployeeMaster(eorEmployeeMaster);
-					}
-					else
-                    {
+					if (CommonUtil.nullCheck(eorEmployeeDataDto.getIsRetainMasterData())!=1) {
+						eorEmployeeMaster = this.eorEmployeeDao.saveOrUpdateEorEmployeeMaster(eorEmployeeMaster);
+					} else {
 						eorEmployeeMaster = getEntityById(EorEmployeeMaster.class, eorEmployeeDataDto.getEorEmployeeMasterId());
                     }
-					
+					if (eorEmployeeDataDto.getLoiUpdateDatetime()!=null) {
+						eorEmployeeData.setLoiUpdateDatetime( new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getLoiUpdateDatetime()));
+					}
 					// update and delete Eor Employee Data
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeData);
 					eorEmployeeData.setUpdateCount(eorEmployeeDataDto.getUpdateCount() + 1);
@@ -993,6 +994,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeCorporation.setUpdateCount(0);
 							eorEmployeeCorporation.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 							eorEmployeeCorporation.setUpdateDatetime(new Date());
+							if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime() != null) {
+								eorEmployeeCorporation.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime()));
+							}
+							if (CommonUtil.nullCheck(eorEmployeeCorporation.getLastW9VerifiedDate()).isEmpty()) {
+								eorEmployeeCorporation.setLastW9VerifiedDate(null);
+							}
 							eorEmployeeCorporation = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporation(eorEmployeeCorporation);
 						} else {
 							eorEmployeeCorporation.setEorEmployeeCorporationId(null);
@@ -1000,6 +1007,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeCorporation.setUpdateCount(0);
 							eorEmployeeCorporation.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 							eorEmployeeCorporation.setUpdateDatetime(new Date());
+							eorEmployeeCorporation.setIsLOIReceived(null);
+							eorEmployeeCorporation.setIsLOIReceivedDate(null);
+							eorEmployeeCorporation.setIsLOIExpiryDate(null);
+							eorEmployeeCorporation.setLoiUpdateDatetime(null);
+							if (CommonUtil.nullCheck(eorEmployeeCorporation.getLastW9VerifiedDate()).isEmpty()) {
+								eorEmployeeCorporation.setLastW9VerifiedDate(null);
+							}
 							eorEmployeeCorporation = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporation(eorEmployeeCorporation);
 						}
 
@@ -1007,6 +1021,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeCorporation.setUpdateCount(eorEmployeeDataDto.getEorEmployeeCorporationDto().getUpdateCount() + 1);
 						eorEmployeeCorporation.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 						eorEmployeeCorporation.setUpdateDatetime(new Date());
+						if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime() != null) {
+							eorEmployeeCorporation.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime()));
+						}
+						if (CommonUtil.nullCheck(eorEmployeeCorporation.getLastW9VerifiedDate()).isEmpty()) {
+							eorEmployeeCorporation.setLastW9VerifiedDate(null);
+						}
 						eorEmployeeCorporation = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporation(eorEmployeeCorporation);
 					}
 					
@@ -1043,6 +1063,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 								corporationState.setUpdateDatetime(new Date());
 								corporationState.setLastPayrollInputId(eorEmployeeDataDto.getLastPayrollInputId());
 								corporationState.setEddRegistrationNumber("".equals(corporationStateDto.getEddRegistrationNumber()) ? null : corporationStateDto.getEddRegistrationNumber());
+								if (CommonUtil.nullCheck(corporationState.getVerificationEffectiveDate()).isEmpty()) {
+									corporationState.setVerificationEffectiveDate(null);
+								}
+								if (CommonUtil.nullCheck(corporationState.getVerificationExpiryDate()).isEmpty()) {
+									corporationState.setVerificationExpiryDate(null);
+								}
 								corporationState = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporationState(corporationState);
 								BeanUtils.copyProperties(corporationState, corporationStateDto);
 							}
@@ -2487,7 +2513,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}else if ((eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("C") || eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("G")) 
 						&& eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("W2") && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
 				errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Citizen or Green Card are 'W2' or 'Corp" : "The only valid Employee Types for a Citizen or Green Card are 'W2' or 'Corp";
-			}else if(eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("A") && !eorEmployeeDataDto.getEmployeeType().startsWith("NRA")) {
+			}else if(eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("A") && !eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && !eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
 				errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Non-Res Alien start with 'NRA...'" : "The only valid Employee Types for a Non-Res Alien start with 'NRA...'";
 			}
 		}
@@ -2519,7 +2545,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							|| eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("FOR"))) {
 						errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Non-Citizen is 'Corp' or 'Foreigner'" : "The only valid Employee Types for a Non-Citizen is 'Corp' or 'Foreigner'";
 					}
-					else if (eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("A") && !eorEmployeeDataDto.getEmployeeType().startsWith("NRA")) {
+					else if (eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("A") && !eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && !eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
 						errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Non-Res Alien start with 'NRA..." : "The only valid Employee Types for a Non-Res Alien start with 'NRA...";
 					}
 				}
@@ -3965,4 +3991,117 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		return t -> seen.add(keyExtractor.apply(t));
 	}
 
+	@Override
+	public EorEmployeeCorporationDto verifyAndUpdateCorpStateDetails(EorEmployeeDataDto eorEmployeeDataDto, Integer automationCorpEmp) throws Exception {
+		EorEmployeeCorporationDto corporationDto = this.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId());
+		List<EorEmployeeCorporationStateDto> corporationStateDetails = new ArrayList<EorEmployeeCorporationStateDto>();
+		Map<String, EorEmployeeCorporationStateDto> eorEmpCorpFinalList = new HashMap<String, EorEmployeeCorporationStateDto>();
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+		// Current Date
+		LocalDate today = LocalDate.now();
+		String verificationEffectiveDate = today.format(formatter);
+		// 1 year from current date
+		LocalDate oneYearLater = today.plusYears(1);
+		String verificationExpiryDate = oneYearLater.format(formatter);
+		if (corporationDto != null && corporationDto.getMessage() != null) {
+			if (CommonUtil.nullCheck(automationCorpEmp) != 0) {
+				eorEmployeeDataDto.getEorEmployeeCorporationDto().setMessage(corporationDto.getMessage());
+				return eorEmployeeDataDto.getEorEmployeeCorporationDto();
+			}
+			throw new Exception(corporationDto.getMessage());
+		} else if (corporationDto != null && StringUtils.isBlank(corporationDto.getMessage())) {
+			List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList = corporationDto.getEorEmployeeCorporationStateDtoList();
+			if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null && eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()!=null && !eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()) {
+				for (EorEmployeeCorporationStateDto EorEmpCorpdtls : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+					int stateCount = 0;
+					for (EorEmployeeCorporationStateDto EorEmpCorpDuplicatedtls : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+						if (EorEmpCorpdtls.getState().equalsIgnoreCase(EorEmpCorpDuplicatedtls.getState())) {
+							stateCount++;
+						}
+					}
+					if (stateCount > 1) {
+						if (CommonUtil.nullCheck(automationCorpEmp) != 0) {
+							eorEmployeeDataDto.getEorEmployeeCorporationDto().setMessage(EorEmpCorpdtls.getState() + " : " + ApplicationConstants.CORPSTATEID_DUPLICATE);
+							return eorEmployeeDataDto.getEorEmployeeCorporationDto();
+						}
+						throw new Exception(EorEmpCorpdtls.getState() + " : " + ApplicationConstants.CORPSTATEID_DUPLICATE);
+					}
+				}
+				for (EorEmployeeCorporationStateDto EorEmpData : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+					for (EorEmployeeCorporationStateDto EorEmpCorp : eorEmployeeCorporationStateDtoList) {
+						if (EorEmpData.getState().equals(EorEmpCorp.getState())) {
+							EorEmpData.setEorEmployeeCorporationStateId(EorEmpCorp.getEorEmployeeCorporationStateId());
+							EorEmpData.setDeleted(EorEmpData.getDeleted());
+							EorEmpData.setEorEmployeeCorporationId(EorEmpData.getEorEmployeeCorporationId());
+							EorEmpData.setState(EorEmpCorp.getState());
+							EorEmpData.setStateRegistrationId(EorEmpData.getStateRegistrationId());
+							EorEmpData.setStatus(EorEmpData.getStatus());
+							EorEmpData.setUpdateCount(EorEmpCorp.getUpdateCount());
+							EorEmpData.setUpdateUser(EorEmpData.getUpdateUser());
+							EorEmpData.setUpdateDatetime(EorEmpData.getUpdateDatetime());
+						}
+					}
+				}
+			}
+			if(eorEmployeeCorporationStateDtoList!=null && !eorEmployeeCorporationStateDtoList.isEmpty()) {
+				for (EorEmployeeCorporationStateDto existCorpStateDto : eorEmployeeCorporationStateDtoList) {
+					eorEmpCorpFinalList.put(existCorpStateDto.getState(), existCorpStateDto);
+				}
+			}
+			if(eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()!=null && !eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()) {
+				for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+					if (!CommonUtil.nullCheck(corporationStateDto.getStatus()).isEmpty() && corporationStateDto.getStatus().equalsIgnoreCase("ACT")) {
+						corporationStateDto.setVerificationEffectiveDate(verificationEffectiveDate);
+						corporationStateDto.setVerificationExpiryDate(verificationExpiryDate);
+					} else {
+						corporationStateDto.setVerificationEffectiveDate(null);
+						corporationStateDto.setVerificationExpiryDate(null);
+					}
+					eorEmpCorpFinalList.put(corporationStateDto.getState(), corporationStateDto);
+				}
+			}
+			if(eorEmpCorpFinalList!=null && !eorEmpCorpFinalList.isEmpty()) {
+				for (Map.Entry<String, EorEmployeeCorporationStateDto> entry : eorEmpCorpFinalList.entrySet()) {
+					corporationStateDetails.add(entry.getValue());
+				}
+			}
+		} else {
+			/*new state list details*/
+			if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null && eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()!=null && !eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()){
+				for (EorEmployeeCorporationStateDto EorEmpCorpdtls : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+					int stateCount = 0;
+					for (EorEmployeeCorporationStateDto EorEmpCorpDuplicatedtls : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+						if (EorEmpCorpdtls.getState().equalsIgnoreCase(EorEmpCorpDuplicatedtls.getState())) {
+							stateCount++;
+						}
+					}
+					if (stateCount > 1) {
+						if (CommonUtil.nullCheck(automationCorpEmp) != 0) {
+							eorEmployeeDataDto.getEorEmployeeCorporationDto().setMessage(EorEmpCorpdtls.getState() + " : " + ApplicationConstants.CORPSTATEID_DUPLICATE);
+							return eorEmployeeDataDto.getEorEmployeeCorporationDto();
+						}
+						throw new Exception(EorEmpCorpdtls.getState() + " : " + ApplicationConstants.CORPSTATEID_DUPLICATE);
+					}
+					if (!CommonUtil.nullCheck(EorEmpCorpdtls.getStatus()).isEmpty() && EorEmpCorpdtls.getStatus().equalsIgnoreCase("ACT")) {
+						EorEmpCorpdtls.setVerificationEffectiveDate(verificationEffectiveDate);
+						EorEmpCorpdtls.setVerificationExpiryDate(verificationExpiryDate);
+
+					} else {
+						EorEmpCorpdtls.setVerificationEffectiveDate(null);
+						EorEmpCorpdtls.setVerificationExpiryDate(null);
+					}
+				}
+				for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+					eorEmpCorpFinalList.put(corporationStateDto.getState(), corporationStateDto);
+				}
+			}
+			if( eorEmpCorpFinalList.entrySet()!=null && !eorEmpCorpFinalList.entrySet().isEmpty()){
+				for (Map.Entry<String, EorEmployeeCorporationStateDto> entry : eorEmpCorpFinalList.entrySet()) {
+					corporationStateDetails.add(entry.getValue());
+				}
+			}
+		}
+		eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationStateDtoList(corporationStateDetails);
+		return eorEmployeeDataDto.getEorEmployeeCorporationDto();
+	}
 }

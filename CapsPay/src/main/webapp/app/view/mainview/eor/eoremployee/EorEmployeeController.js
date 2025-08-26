@@ -119,11 +119,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeDataList.agentName = me.lookupReference('nfAgentName').getValue();
 		eorEmployeeDataList.termDate = me.lookupReference('dtTermDate').getRawValue();
 		eorEmployeeDataList.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
-		eorEmployeeDataList.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getRawValue();
-		eorEmployeeDataList.isW9Received = me.lookupReference('w9Received').getValue()? 1 : 0;
 		eorEmployeeDataList.paystubNotificationOptIn = me.lookupReference('paystubNotification').getValue()? 1 : 0;
 		eorEmployeeDataList.isPaperlessW2OptIn = me.lookupReference('isPaperlessW2').getValue()? 1 : 0;
-		eorEmployeeDataList.corpType = me.lookupReference('corpType').getValue();
+		if (eorEmployeeDataList.employeeTypeId == 2) {
+            eorEmployeeDataList.corpType = me.lookupReference('corpType').getValue();
+        } else {
+            eorEmployeeDataList.corpType = null;
+        }
 		if (eorEmployeeDataList.clientEmployeeAlternateID == "") {
 			eorEmployeeDataList.clientEmployeeAlternateID = null;
 		}
@@ -192,14 +194,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (eorEmployeeDataList.checkMemo == "") {
 			eorEmployeeDataList.checkMemo = null;
 		}
-		if (eorEmployeeDataList.lastW9VerifiedDate == "") {
-			eorEmployeeDataList.lastW9VerifiedDate = null;
-		}
 		if (eorEmployeeDataList.corpType == "") {
 			eorEmployeeDataList.corpType = null;
-		}
-		if (eorEmployeeDataList.isW9Received == "") {
-			eorEmployeeDataList.isW9Received = 0;
 		}
 		if (eorEmployeeDataList.paystubNotificationOptIn == "") {
 			eorEmployeeDataList.paystubNotificationOptIn = 0;
@@ -380,27 +376,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					return false;
 				}
 			}
-			
-			// check whether LOI Fields are modified or not			
-			var currentLOIList = me.lookupReference('eorEmployeeDataLOIForm').getValues();
-			currentLOIList.isLOIReceived = me.lookupReference('loiReceived').getValue()? 1 : 0;
-			currentLOIList.isLOIReceivedDate = me.lookupReference('loiReceivedDate').getRawValue();
-			currentLOIList.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getRawValue();
-			if (currentLOIList.isLOIReceived == "") {
-			currentLOIList.isLOIReceived = 0;
-			}
-			if (currentLOIList.isLOIReceivedDate == "") {
-				currentLOIList.isLOIReceivedDate = null;
-			}
-			if (currentLOIList.isLOIExpiryDate == "") {
-				currentLOIList.isLOIExpiryDate = null;
-			}
-			if (!Ext.Object.equals(me.prevLOIData, currentLOIList)) {
-				validateMsg = 'Changes have been made to the LOI Fields Data but not saved.<br/>';
-					msgTitle = 'Letter of Indemnification (LOI)';
-					me.showValidateMessage(validateMsg, msgTitle);
-					return false;
-			}
 			return true;
 		} else {
 			return true;
@@ -543,21 +518,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var isPaperlessW2 = me.lookupReference('isPaperlessW2');
 		if (!Permission.isUserAuthorized('EorEmployeePaperlessW2OptIn_RW', null)) {
 			isPaperlessW2.disable();
-		}
-		var loiFields = me.lookupReference('letterOfIndemnification');
-		if (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployeeLOI', null)) {
-			loiFields.enable();
-		} else if(!Permission.getIsMasterAdmin()){
-			me.lookupReference('loiExpiryDate').disable();
-		}
-		var w9Received = me.lookupReference('w9Received');
-		var lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate');
-		if (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployeeIsW9Fields', null)) {
-			w9Received.enable();
-			lastW9VerifiedDate.enable();
-		} else if(!Permission.getIsMasterAdmin()){
-			w9Received.disable();
-			lastW9VerifiedDate.disable();
 		}
 		var eorEmployeeId = me.lookupReference('txtEorEmployeeId').getValue();
 		if(eorEmployeeId == ""){
@@ -829,7 +789,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 							me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 							me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 							if (selectedRecord.get('employeeTypeId') != null && selectedRecord.get('employeeTypeId') == 2) {
-								me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
+								var currentCorporation = selectedRecord.get('corporationName') + ' : ' + selectedRecord.get('fedId');
+								me.lookupReference('dspCurrentCorporation').setValue(currentCorporation);
 							} else {
 								me.lookupReference('dspCurrentCorporation').setValue('');
 							}
@@ -1095,17 +1056,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}
 					eorEmployeeDataForm.loadRecord(eorEmployeeDataRecord);
 					me.lookupReference('tfClientEmployeeAlternateID').setValue('');
-					var isLOIReceived = result[0].isLOIReceived;
-					if(isLOIReceived==null || isLOIReceived==0){
-						me.lookupReference('loiReceivedDate').disable();
-						me.lookupReference('loiExpiryDate').disable();
-						//me.lookupReference('loiExpiryDate').setValue('');
-					} else if (Permission.getIsMasterAdmin() || (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployeeLOI', null))) {
-						me.lookupReference('loiReceivedDate').enable();
-						me.lookupReference('loiExpiryDate').enable();
-					} else{
-						me.lookupReference('loiExpiryDate').disable();
-					}
 					if (eorEmployeeDataRecord.get('alternateEmployeeID') == null || eorEmployeeDataRecord.get('alternateEmployeeID') == "") {
 						txtAlternateID.setDisabled(false);
 					} else if (!Permission.getIsMasterAdmin()) {
@@ -1255,7 +1205,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			clientHireDate : record.clientHireDate,
 			termDate : record.termDate, // optional
 			middleInitial : record.middleInitial,
-			isW9Received : record.isW9Received,
 			employeeTypeId : record.employeeTypeId,
 			nraExpiryDate : record.nraExpiryDate, // optional
 			ethnicity : record.ethnicity,
@@ -1266,7 +1215,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			clientTermDate1 : record.clientTermDate1,
 			clientTermDate2 : record.clientTermDate2,
 			isCompletedI9Received : record.isCompletedI9Received,
-			lastW9VerifiedDate : record.lastW9VerifiedDate,
 			isNonBinary: record.isNonBinary,
 			paystubNotificationOptIn : record.paystubNotificationOptIn,
 			isPaperlessW2OptIn : record.isPaperlessW2OptIn,
@@ -1450,7 +1398,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		};
 		me.eorEmployeeCorpAjaxRequest('eorEmployeeController/getEorEmployeeCorporationById', paramsObject);
 	},
-
+	
 	onSelectFwtExpirty : function() {
 		me = this;
 		var year = new Date().getFullYear() + 1;
@@ -1479,9 +1427,22 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						}
 					}
 					stateCorpStore.filter('iso', eorEmployeeCorpRecord.get('country'));
+					var corpTypeCombo = me.lookupReference('corpType');
+					if (corpTypeCombo.getStore().getCount() === 0) {
+						corpTypeCombo.setStore(me.getViewModel().getStore('corporationTypeComboList'));
+					}
 					me.lookupReference('eorEmployeeCorporationForm').loadRecord(eorEmployeeCorpRecord);
-					me.lookupReference('dspCurrentCorporation').setValue(eorEmployeeCorpRecord.get('corpName'));
+					var currentCorporation = eorEmployeeCorpRecord.get('corpName') + ' : ' + eorEmployeeCorpRecord.get('fedId');
+					me.lookupReference('dspCurrentCorporation').setValue(currentCorporation);
 					me.checkIsCorpEmployeePaidOrNot(me.isPaidEmployee);
+					var corpTypeCode = eorEmployeeCorpRecord.data.corpType;
+					var corpStore = me.getViewModel().getStore('corporationTypeComboList');
+					var matchedRecord = corpStore.findRecord('corpType', corpTypeCode, 0, false, true, true);
+					if (matchedRecord) {
+						me.lookupReference('displayCorpType').setValue(matchedRecord.get('corporationTypeValue'));
+					} else {
+						me.lookupReference('displayCorpType').setValue("");
+					}
 					var corpStateListStore = me.getStore('eorEmployeeCorpStateList');
 					corpStateListStore.getProxy().setExtraParams({
 						eorEmployeeCorporationId : eorEmployeeCorpRecord.get('eorEmployeeCorporationId')
@@ -1504,6 +1465,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 										}else{
 											me.lookupReference('eddRegistrationNumber' + i).disable();
 										}
+										me.lookupReference('verificationEffectiveDate' + i).setValue(corpStateListStore.getAt(i).data.verificationEffectiveDate);
+										me.lookupReference('verificationExpiryDate' + i).setValue(corpStateListStore.getAt(i).data.verificationExpiryDate);
 									}
 								}
 							}
@@ -1803,7 +1766,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						me.lookupReference('txtEorEmployeeId').setValue(record.eorEmployeeId);
 						me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 						if (record.employeeTypeId == 2) {
-							me.lookupReference('dspCurrentCorporation').setValue(record.eorEmployeeCorporationDto.corpName);
+							var currentCorporation = record.eorEmployeeCorporationDto.corpName + ' : ' + record.eorEmployeeCorporationDto.fedId
+							me.lookupReference('dspCurrentCorporation').setValue(currentCorporation);
 						}
 						me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
 						me.lookupReference('tbDeleteBtn').setDisabled(false);
@@ -1999,6 +1963,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var cmbEorCorpCountry = me.lookupReference('cmbEorCorpCountry');
 		var cmbEorCorpState = me.lookupReference('cmbEorCorpState');
 		var cmbEorCorpZip = me.lookupReference('cmbEorCorpZip');
+		var isW9Recieved = me.lookupReference('w9Received').getValue();
+		var citizenStatus = me.lookupReference('cmbEmployeeCitizen').getSelectedRecord().get('citizenId');
 		if (!me.validateFedId()) {
 			Helper.showMessage('Corporation Data Error', "The Federal Registration Id must be nine(9) digits.", null, Ext.MessageBox.INFO);
 			me.lookupReference('txtEorCorpFEIN').focus();
@@ -2021,6 +1987,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}		
 		if (me.lookupReference('sameAsMailingAddress').getValue() == 1 && me.lookupReference('isMailingActive').getValue() == 0) {
 			Helper.showMessage('Info', 'Mailing Address cannot be inactivated when Corp tab is using "Same as Mailing Address"', null, Ext.MessageBox.INFO);
+			return false;
+		}
+		if (!me.validateCorpType()) {
+			var corpTypeCmb = me.lookupReference('corpType');
+			corpTypeCmb.markInvalid('Invalid selection');
+			return false;
+		}
+		if (!isW9Recieved && (citizenStatus == 'C' || citizenStatus == 'G')) {
+			Helper.showMessage('Corporation Data Error', 'W9 Received is mandatory for CORP employees when the citizen status is either Citizen or GreenCard.', null, Ext.MessageBox.ERROR);
 			return false;
 		}
 		return true;
@@ -2272,47 +2247,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			} else {
 				currentW4FederalIsLatest = true;
 			}
-			
-						
 			var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
 			delete currentForm.unlockSSN;
 			delete currentForm.lockSSN;
 			currentForm.source = "CAPSPAY";
-			// check whether LOI Fields are modified or not			
-			var currentLOIList = me.lookupReference('eorEmployeeDataLOIForm').getValues();
-			if (me.lookupReference('cmbEorDataEmployeeType').getValue() != 2){
-				currentLOIList.isLOIReceived=0;
-				currentLOIList.isLOIReceivedDate=null;
-				currentLOIList.isLOIExpiryDate=null;
-				currentForm.loiUpdatedBy=null;
-				currentForm.loiUpdateDatetime=null;
-			} else {
-				currentLOIList.isLOIReceived = me.lookupReference('loiReceived').getValue()? 1 : 0;
-				currentLOIList.isLOIReceivedDate = me.lookupReference('loiReceivedDate').getRawValue();
-				currentLOIList.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getRawValue();
-				if (currentLOIList.isLOIReceived == "") {
-				currentLOIList.isLOIReceived = 0;
-				}
-				if (currentLOIList.isLOIReceivedDate == "") {
-					currentLOIList.isLOIReceivedDate = null;
-				}
-				if (currentLOIList.isLOIExpiryDate == "") {
-					currentLOIList.isLOIExpiryDate = null;
-				}
-				if(me.prevLOIData != null){
-					if (!Ext.Object.equals(me.prevLOIData, currentLOIList)) {
-						currentForm.loiUpdatedBy = Helper.getLoginUserId();
-						currentForm.loiUpdateDatetime = Ext.util.Format.date(new Date(), Helper.getDefaultDateTimeFormat());
-					} else {
-						currentForm.loiUpdatedBy = me.lookupReference('loiUpdatedBy').getValue() != null ? me.lookupReference('loiUpdatedBy').getValue() : Helper.getLoginUserId();
-						currentForm.loiUpdateDatetime = me.lookupReference('loiUpdateDate').getValue();
-					}
-				}else if(me.prevLOIData == null && currentForm.eorEmployeeId == "" && (currentLOIList.isLOIReceived == 1 || currentLOIList.isLOIReceivedDate != null || currentLOIList.isLOIExpiryDate != null)){
-						currentForm.loiUpdatedBy = Helper.getLoginUserId();
-						currentForm.loiUpdateDatetime = Ext.util.Format.date(new Date(), Helper.getDefaultDateTimeFormat());
-				}
-			}
 			// Corporation Tab data
+			//var corpStatus = "";
 			if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
 				w4FederalIsLatest = false;
 				currentW4FederalIsLatest = false;
@@ -2321,7 +2261,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				eorEmployeeCorp.corpName = me.lookupReference('txtEorCorpName').getValue();
 				eorEmployeeCorp.eorId = eorId;
 				eorEmployeeCorp.deleted = 0;
-
+				eorEmployeeCorp.isLOIReceived = me.lookupReference('loiReceived').getValue() ? 1 : 0;
+				eorEmployeeCorp.isLOIReceivedDate = me.lookupReference('loiReceivedDate').getValue();
+				eorEmployeeCorp.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getValue();
+				eorEmployeeCorp.loiUpdatedBy = me.lookupReference('loiUpdatedBy').getValue();
+				eorEmployeeCorp.loiUpdateDatetime = me.lookupReference('loiUpdateDate').getValue();
+				eorEmployeeCorp.loanOutSubmittedDate = eorEmployeeCorp.loanOutSubmittedDate === "" ? null : eorEmployeeCorp.loanOutSubmittedDate;
+				//corpStatus = me.lookupReference('corpStatus').getRawValue() == "Do not use" ? "N" : me.lookupReference('corpStatus').getRawValue() == "Inactive" ? "I" : "A";
+				currentForm.isW9Received = eorEmployeeCorp.isW9Received;
+				currentForm.lastW9VerifiedDate = eorEmployeeCorp.lastW9VerifiedDate;
+				currentForm.corpType = eorEmployeeCorp.corpType;
+				currentForm.isLOIReceived = eorEmployeeCorp.isLOIReceived;
+				currentForm.isLOIReceivedDate = eorEmployeeCorp.isLOIReceivedDate;
+				currentForm.isLOIExpiryDate = eorEmployeeCorp.isLOIExpiryDate;
+				currentForm.loiUpdatedBy = eorEmployeeCorp.loiUpdatedBy;
+				currentForm.loiUpdateDatetime = eorEmployeeCorp.loiUpdateDatetime;
 				var eorEmployeeCorporationStateDtoList = [];
 				var corpStateArr = [];
 				for (var i = 0; i < 10; i++ ) {
@@ -2383,10 +2337,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.firstName = me.lookupReference('txtFirstName').getValue();
 				currentForm.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
 				currentForm.employeeStatus = me.lookupReference('cmbEmployeeStatus').getValue();
+				//currentForm.employeeStatus = corpStatus != "" ? corpStatus : me.lookupReference('cmbEmployeeStatus').getValue();
 				currentForm.employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getValue();
 				currentForm.eorHireDate = me.lookupReference('dtEorHireDate').getRawValue();
 				currentForm.employeeType = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeType');
-				currentForm.corpType = me.lookupReference('corpType').getValue();
 				currentForm.clientEmployeeAlternateID = me.lookupReference('tfClientEmployeeAlternateID').getValue();
 				
 				//w4 federal
@@ -2413,7 +2367,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.currentW4FederalOtherIncome = me.lookupReference('nfCurrentOtherIncome').getValue();
 				currentForm.currentW4FederalDeductions = me.lookupReference('nfCurrentDeductions').getValue();
 				currentForm.eorEmployeeCurrentW4FederalId = me.lookupReference('eorEmployeeCurrentW4FederalId').getValue();
-				
 				currentForm.currentW4FederalIsIrsStatusLock = me.lookupReference('rfLookIRSStatus').getValue() == true ? 1 : 0;
 				
 				if (me.prevIrsStatusLock != null && me.prevIrsStatusLock != currentForm.currentW4FederalIsIrsStatusLock) {
@@ -2448,17 +2401,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				if (me.lookupReference('isDirectDepositCb')) {
 					currentForm.isDirectDeposit = me.lookupReference('isDirectDepositCb').getValue() ? 1 : 0;
 				}
-				currentForm.isW9Received = me.lookupReference('w9Received').getValue() ? 1 : 0;
-				currentForm.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getValue();
 				currentForm.paystubNotificationOptIn = me.lookupReference('paystubNotification').getValue() ? 1 : 0;
 				currentForm.isPaperlessW2OptIn = me.lookupReference('isPaperlessW2').getValue() ? 1 : 0;
-				currentForm.isLOIReceived = me.lookupReference('loiReceived').getValue() ? 1 : 0;
-				currentForm.isLOIReceivedDate = me.lookupReference('loiReceivedDate').getValue();
-				currentForm.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getValue();
-				if (currentForm.isLOIReceived == 1 && currentForm.isLOIReceivedDate == null) {
-					Ext.Msg.alert('Error', 'Please enter LOI Received Date');
-					return;
-				}
 				if (Helper.getLoginData().userRoles != null && Helper.getLoginData().userRoles.includes('OPERATIONS_Coord')) {
 					if (me.prevEorEmployeeData != null && me.prevEorEmployeeData.employeeStatus != currentForm.employeeStatus) {
 						if (!((me.prevEorEmployeeData.employeeStatus == 'D' || me.prevEorEmployeeData.employeeStatus == 'P') && currentForm.employeeStatus == 'A')) {
@@ -2497,7 +2441,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 											me.lookupReference('txtEorEmployeeId').setValue(record.eorEmployeeId);
 											me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 											if (record.employeeTypeId == 2) {
-												me.lookupReference('dspCurrentCorporation').setValue(record.eorEmployeeCorporationDto.corpName);
+												var currentCorporation = record.eorEmployeeCorporationDto.corpName + ' : ' + record.eorEmployeeCorporationDto.fedId
+												me.lookupReference('dspCurrentCorporation').setValue(currentCorporation);
 											}
 										}
 									}
@@ -2631,7 +2576,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 
 		// Check if Employee Types for a Non-Res Alien start with "NRA..."
-		if ((employeeCitizen.getValue() == 'A') && (!eorEmployeeType.getRawValue().startsWith("NRA"))) {
+		if ((employeeCitizen.getValue() == 'A') && !eorEmployeeType.getRawValue().startsWith("NRA") && eorEmployeeType.getRawValue() != 'Corporation') {
 			Helper.showMessage('Employee Data Error', "The only valid Employee Types for a Non-Res Alien start with 'NRA...'.", null, Ext.MessageBox.INFO);
 			eorEmployeeType.focus();
 			return false;
@@ -2662,11 +2607,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		if (employeeStatus.getValue() == "P" && eorEmployeeType.getValue()!=2) {
 			Helper.showMessage('Employee Data Error', "Pending status is only allowed for CORP.", null, Ext.MessageBox.INFO);
-			return false;
-		}
-		if (eorEmployeeType.getValue() == 2 && !me.validateCorpType()) {
-			var corpTypeCmb = me.lookupReference('corpType');
-			corpTypeCmb.markInvalid('Invalid selection');
 			return false;
 		}
 		return true;
@@ -3306,13 +3246,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}
 			}, {
 				xtype : 'customtextfield',
-				margin : '0 0 0 15',
+				margin : '0 0 0 10',
 				width : 200,
 				reference : 'corpStateRegistrationTxt' + i,
 				name : 'stateRegistrationId'
 			},{
 				xtype : 'textfield',
 				width : 200,
+				margin : '0 0 0 10',
 				name : 'eddRegistrationNumber',
 				reference : 'eddRegistrationNumber'+ i,
 				maxLength : 10,
@@ -3328,12 +3269,54 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				queryMode : 'local',
 				forceSelection : true,
 				width : 150,
-				margin : '0 0 0 5',
+				margin : '0 0 0 10',
 				bind : {
 					store : '{employeeCorpStateStatusList}'
 				},
 				reference : 'corpStatusCombo' + i,
-				name : 'status'
+				name : 'status',
+				listeners: {
+                    select: function(combo, record) {
+						var panel = combo.up('panel');
+						var effectiveDateField = panel.down('[reference=verificationEffectiveDate' + i + ']');
+						var expiryDateField = panel.down('[reference=verificationExpiryDate' + i + ']');
+                        if (record && record.get('statusId') === 'ACT' && effectiveDateField && expiryDateField) {
+							var today = new Date();
+							var nextYear = Ext.Date.add(today, Ext.Date.YEAR, 1);
+							effectiveDateField.setValue(today);
+							expiryDateField.setValue(nextYear);
+                        } else if (effectiveDateField && expiryDateField) {
+							effectiveDateField.setValue("");
+							expiryDateField.setValue("");
+						}
+                    }
+                }
+			}, {
+				xtype : 'datefield',
+				margin : '0 0 0 10',
+				width : 150,
+				format : Helper.getDefaultDateFormat(),
+				reference : 'verificationEffectiveDate' + i,
+				name : 'verificationEffectiveDate',
+				listeners: {
+                    select: function(datefield, selectedDate) {
+                        if (selectedDate) {
+                            var panel = datefield.up('panel');
+                            var expiryDateField = panel.down('[reference=verificationExpiryDate' + i + ']');
+                            if (expiryDateField) {
+                                var expiryDate = Ext.Date.add(selectedDate, Ext.Date.YEAR, 1);
+                                expiryDateField.setValue(expiryDate);
+                            }
+                        }
+                    }
+                }
+			}, {
+				xtype : 'datefield',
+				margin : '0 0 0 10',
+				width : 150,
+				format : Helper.getDefaultDateFormat(),
+				reference : 'verificationExpiryDate' + i,
+				name : 'verificationExpiryDate'
 			}, {
 				xtype : 'button',
 				iconCls : 'delete-icon',
@@ -3410,6 +3393,48 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var stateStore = me.getStore('stateComboCorpList');
 			stateStore.filter('iso', 'US');
 			var fieldSet = me.lookupReference('fieldSetCorpState');
+			// Add column headers first
+			fieldSet.add({
+				xtype: 'container',
+				layout: {
+					type: 'hbox',
+					align: 'stretch'
+				},
+				padding: '0 0 5 0',
+				defaults: {
+					xtype: 'displayfield',
+					labelSeparator: '',
+					style: 'font-weight:bold;font-size:15px;'
+				},
+				items: [{
+					width: 60,
+					margin: '0 0 0 60',
+					value: 'State'
+				}, {
+					width: 100,
+					margin: '0 0 0 116',
+					value: 'CORP State ID'
+				}, {
+					width: 200,
+                    margin: '0 0 0 65',
+					value: 'CA EDD Registration Number'
+				}, {
+					width: 60,
+					margin: '0 0 0 33',
+					value: 'Status'
+				}, {
+					width: 150,
+					margin: '0 0 0 60',
+					value: 'Verification Effective Date'
+				}, {
+					width: 150,
+					margin: '0 0 0 15',
+					value: 'Verification Expire Date'
+				}, {
+					width: 36,
+					value: ''
+				}]
+			});
 			for (var i = 0; i < 10; i++ ) {
 				var fields = me.loadCorpUi(i);
 				fieldSet.add(fields);
@@ -3534,27 +3559,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			dfNraExpiryDate.hide();
 			dfNraExpiryDate.setValue(null);
 		}
-		
-		var w9Received = me.lookupReference('w9Received');
-		var lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate');
-		var loiFields = me.lookupReference('letterOfIndemnification');
-		var corpType = me.lookupReference('corpType');
-		if(cmb.getRawValue().startsWith("Corp")){
-			w9Received.show();
-			lastW9VerifiedDate.show();
-			corpType.show();
-			corpType.allowBlank = false;
-			corpType.forceSelection = true;
-			corpType.validate();
-			loiFields.show();
+		var displayCorpType = me.lookupReference('displayCorpType');
+		if (cmb.getRawValue().startsWith("Corp")) {
+			var w9Received = me.lookupReference('w9Received');
+			var lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate');
+			if (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployeeIsW9Fields', null)) {
+				w9Received.enable();
+				lastW9VerifiedDate.enable();
+			} else if(!Permission.getIsMasterAdmin()){
+				w9Received.disable();
+				lastW9VerifiedDate.disable();
+			}
+			displayCorpType.show();
 		} else {
-			w9Received.hide();
-			lastW9VerifiedDate.hide();
-			corpType.hide();
-			corpType.allowBlank = true;
-			corpType.forceSelection = false;
-			corpType.validate();
-			loiFields.hide();
+			displayCorpType.hide();
 		}
 	},
 
@@ -7021,48 +7039,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 	},
 	
-	onLOIReceivedChange : function(checkbox, newValue, oldValue, eOpts){
-		var me = this;
-		var loiReceived = me.lookupReference('loiReceived').getValue()? 1 : 0;
-		var loiReceivedDate = me.lookupReference('loiReceivedDate');
-		var loiReceivedDateValue =loiReceivedDate.getValue();
-		var loiExpiryDate = me.lookupReference('loiExpiryDate');
-		var loiExpiryDateValue = loiExpiryDate.getValue();
-		if (loiReceived==1 && loiReceivedDateValue==null){
-				loiReceivedDate.setValue(new Date());
-				loiReceivedDate.enable();
-		}
-		if(loiReceived==0){
-			loiReceivedDate.setValue(''); 
-			loiReceivedDate.disable();
-			loiExpiryDate.setValue('');
-			loiExpiryDate.disable();
-		}
-	},
-	
-	onChangeLOIReceivedDate : function(newValue, oldValue, eOpts){
-		var me = this;
-		var loiReceived = me.lookupReference('loiReceived').getValue()? 1 : 0;
-		var loiExpiryDate = me.lookupReference('loiExpiryDate');
-		var loiReceivedDate = me.lookupReference('loiReceivedDate').getValue();
-		if (loiReceivedDate == "" || loiReceivedDate!=undefined || loiReceivedDate == null){
-			loiExpiryDate.setValue('');
-		}
-		if(loiReceived==1){
-			var loiExpiryDate = me.lookupReference('loiExpiryDate');
-			var loiReceivedDate = me.lookupReference('loiReceivedDate').getValue();
-			loiExpiryDate.setValue(Ext.Date.add(loiReceivedDate, Ext.Date.YEAR, 1));
-		if (Permission.getIsMasterAdmin() || (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployeeLOI', null))) {
-			loiExpiryDate.enable();
-		} else if(!Permission.getIsMasterAdmin()){
-			me.lookupReference('loiExpiryDate').disable();
-		}
-		}else if(loiReceived==0 && loiReceivedDate == null){
-			loiExpiryDate.setValue('');
-			loiExpiryDate.disable();
-		}
-	},
-	
 	checkDaysInMonth : function(year,month){
 	   var yr=year;
        var mon=month;
@@ -7281,7 +7257,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var corpType = '';
 		var employeeTypeId = null;
 		var showInvalidLLCMessage = function() {
-			Ext.Msg.alert('Error', 'This option is not available for selection. Please select either "LLC Taxed as S Corporation" or "LLC Taxed as C Corporation".');
+			Ext.Msg.alert('Corporation Data Error', 'This option is not available for selection. Please select either "LLC Taxed as S Corporation" or "LLC Taxed as C Corporation".');
 			//cmb.setValue(null);
 			cmb.markInvalid('Invalid selection');
 		};
@@ -7293,7 +7269,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	},
 	validateCorpType: function () {
 		var me = this;
-		var corpType = me.lookupReference('corpType').getSelectedRecord().get('corpType');
+		var corpType = me.lookupReference('corpType').getValue();
 		var employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeTypeId');
 		if (me.prevEorEmployeeData != null) {
 			if ((me.prevEorEmployeeData.employeeTypeId === 2 && employeeTypeId === 2 && me.prevEorEmployeeData.corpType != 'L' && corpType === 'L') ||

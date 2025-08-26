@@ -95,7 +95,8 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 				if (me.parentViewController.lookupReference('dspCurrentEmployee') != null || me.parentViewController.lookupReference('dspCurrentEmployee') != undefined) {
 					me.parentViewController.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 					if (selectedRecord.get('employeeTypeId') != null && selectedRecord.get('employeeTypeId') == 2) {
-						me.parentViewController.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
+						var currentCorporation = selectedRecord.get('corporationName') + ' : ' + selectedRecord.get('fedId');
+						me.parentViewController.lookupReference('dspCurrentCorporation').setValue(currentCorporation);
 					} else {
 						me.parentViewController.lookupReference('dspCurrentCorporation').setValue('');
 					}

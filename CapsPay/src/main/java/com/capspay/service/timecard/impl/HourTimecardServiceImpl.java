@@ -18,6 +18,7 @@ import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.dto.common.FileNotesErrorsWarningsDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.projects.BatchDefaultsDto;
@@ -1219,6 +1220,30 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 				}
 			}
+			if (hourTimecardDto.getEorEmployeeId() != null) {
+				List<HourTimecardGrossDto> hourTimecardGrossDataList = hourTimecardDto.getHourTimecardGrossList();
+				// Fetching Loan Out Verification Expiry Dates
+				List<EorEmployeeCorporationStateDto> verificationExpiryDates = crewTimecardDao.getLoanOutVerificationExpiryDates(hourTimecardDto.getEorEmployeeId());
+				if (verificationExpiryDates != null && verificationExpiryDates.size() > 0) {
+					LocalDate today = LocalDate.now();
+					for (HourTimecardGrossDto dayDto : hourTimecardGrossDataList) {
+						String workState = dayDto.getWorkState();
+						for (EorEmployeeCorporationStateDto corpStateDto : verificationExpiryDates) {
+							if (!CommonUtil.nullCheck(corpStateDto.getState()).isEmpty() && CommonUtil.nullCheck(workState).equals(corpStateDto.getState())) {
+								String expiryDateStr = corpStateDto.getVerificationExpiryDate();
+								if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(expiryDateStr))) {
+									LocalDate expiryDate = LocalDate.parse(expiryDateStr);
+									if (expiryDate.isBefore(today)) {
+										hourTimecardDto.setCalcError(1);
+										hourTimecardDto.getMessageList().add(new MessageDto(1, "Registration expired - Reverify"));
+										break;
+									}
+								}
+							}
+						}
+					}
+				}
+			}
 			if(timecardHeader.getPaidGross() == null) {
 				timecardHeader.setPaidGross(BigDecimal.ZERO);
 			}
@@ -1246,6 +1271,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						timecardMessage.setBatchId(hourTimecardDto.getBatchId());
 						timecardMessage.setComputeMessage(message.getMessage());
 						timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+						timecardMessage.setSSN(hourTimecardDto.getSsn());
 						timecardMessage.setSeverity(message.getIsError() == 1 ? "E" : "W");
 						timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
 						timecardMessage.setIsDeleted(0);

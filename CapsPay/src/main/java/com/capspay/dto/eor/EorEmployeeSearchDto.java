@@ -25,6 +25,8 @@ public class EorEmployeeSearchDto implements Serializable {
 	private Integer clientEmployeeAlternateID;
 	private Integer clientId;
 	private String clientNumber;
+	private String fedId;
+
 	public Integer getEorId() {
 		return eorId;
 	}
@@ -175,4 +177,10 @@ public class EorEmployeeSearchDto implements Serializable {
 		this.clientNumber = clientNumber;
 	}
 
+	public String getFedId() {
+		return fedId;
+	}
+	public void setFedId(String fedId) {
+		this.fedId = fedId;
+	}
 }

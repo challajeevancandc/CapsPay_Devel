@@ -87,7 +87,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 		},
 		// For Corporation Type Combo List
 		corporationTypeComboList : {
-			fields : ['corpType', 'corporationTypeValue'],
+			fields : ['corpType', 'corporationTypeValue', { name: 'disabled', type: 'boolean', defaultValue: false }],
 			data : [{
 				"corpType" : "C",
 				"corporationTypeValue" : "C Corporation"

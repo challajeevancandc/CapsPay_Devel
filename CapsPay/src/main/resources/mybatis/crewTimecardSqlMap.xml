@@ -604,4 +604,18 @@
 	AND eor.eor_employee_id = #{eorEmployeeId}
 	AND tch.timecard_header_id = #{timecardHeaderId}
 	</select>
+
+	<select id="getLoanOutVerificationExpiryDates" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeCorporationStateDto">
+		SELECT  eelocs.Verification_Expiry_Date AS verificationExpiryDate,
+		        eelocs.State AS state
+		FROM CapsPay.Eo_Eor_Loan_Out_Corp AS eeloc
+			INNER JOIN CapsPay.Eo_Eor_Loan_Out_Corp_State AS eelocs
+				ON eelocs.Eor_Loan_Out_Corp_Id = eeloc.Eor_Loan_Out_Corp_Id AND eeloc.Is_Deleted = 0
+			INNER JOIN CapsPay.Eo_Eor_Employee AS eee
+				ON eee.Eor_Loan_Out_Corp_Id = eelocs.Eor_Loan_Out_Corp_Id AND eee.Is_Deleted = 0
+			AND eelocs.Is_Deleted = 0
+			AND Verification_Expiry_Date &lt; GETDATE()
+		WHERE eelocs.Status = 'ACT'
+			AND eee.Eor_Employee_Id = #{eorEmployeeId}
+	</select>
 </mapper>
