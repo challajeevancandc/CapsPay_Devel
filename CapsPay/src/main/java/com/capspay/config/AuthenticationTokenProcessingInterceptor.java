@@ -370,7 +370,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				|| request.getRequestURL().toString().contains("/fmsController/")
 				|| request.getRequestURL().toString().contains("/externalController/")
 		        || request.getRequestURL().toString().contains("/testController/")
-				|| request.getRequestURL().toString().contains("/redisController/")) {
+				|| request.getRequestURL().toString().contains("/redisController/")
+                || request.getRequestURL().toString().contains("/MasterTaxReportController/")) {
 
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 			String serverEnvironment = resource.getString("serverEnvironment");

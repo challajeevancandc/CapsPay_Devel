@@ -1,6 +1,7 @@
 package com.capspay.dto.reports;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -21,6 +22,7 @@ public class QuarterlyTaxParamsDto {
 
     @NotNull(message = "eMail is required")
     @NotBlank(message = "eMail cannot be blank")
+    @JsonProperty("email")
     private String eMail;
 
     @NotNull(message = "User ID is required")

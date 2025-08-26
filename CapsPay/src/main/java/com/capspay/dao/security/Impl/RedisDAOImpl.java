@@ -308,12 +308,23 @@ public class RedisDAOImpl implements RedisDAO {
 	}
 
     @Override
-    public void setLockKey(String etlLockKey, int timeToLive, TimeUnit timeUnit) throws IllegalStateException {
-        Boolean success = template.opsForValue()
-                .setIfAbsent(etlLockKey, "running", timeToLive, timeUnit);
+    public boolean acquireEtlLock(String etlLockKey, long timeToLive, TimeUnit timeUnit) {
+        try {
+            // You can enrich the lock info with metadata if needed
+            Map<String, Object> lockInfo = new HashMap<>();
+            lockInfo.put("status", "running");
+            lockInfo.put("timestamp", System.currentTimeMillis());
+            lockInfo.put("thread", Thread.currentThread().getName());
 
-        if (Boolean.FALSE.equals(success)) {
-            throw new IllegalStateException("Another ETL instance is already running.");
+            String jsonValue = mapper.writeValueAsString(lockInfo);
+
+            // Try to acquire the lock with TTL
+            Boolean success = template.opsForValue()
+                    .setIfAbsent(etlLockKey, jsonValue, timeToLive, timeUnit);
+
+            return Boolean.TRUE.equals(success); // null-safe check
+        } catch (Exception e) {
+            return false;
         }
     }
 }

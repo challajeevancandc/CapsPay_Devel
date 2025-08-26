@@ -42,7 +42,11 @@ public class MasterTaxQuarterlyServiceImpl implements MasterTaxQuarterlyService 
     @Override
     public void orchestrateEtlQuarterlyMasterTax(QuarterlyTaxParamsDto params) {
         // Acquire Redis lock; will throw exception if already locked
-        redisService.setLockKey(MASTER_TAX_QUARTERLY_TAX_KEY, TIME_TO_LIVE_IN_MINUTES, TimeUnit.MINUTES);
+       boolean acquiredLock =  redisService.acquireEtlLock(MASTER_TAX_QUARTERLY_TAX_KEY, TIME_TO_LIVE_IN_MINUTES, TimeUnit.MINUTES);
+
+       if(!acquiredLock){
+           throw new RuntimeException("Failed to acquire quarterly master tax lock");
+       }
 
         try {
             executor.submit(() -> runOrchestrateEtlQuarterlyMasterTax(params));
