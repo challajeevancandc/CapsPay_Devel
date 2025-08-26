@@ -98,6 +98,8 @@ AS
                                 OR ISNULL(id.Updated_On, '') != ISNULL(id.Updated_On, '')
                                 OR ISNULL(id.Updated_By, 0) != ISNULL(id.Updated_By, 0)
                                 OR ISNULL(id.Last_Payroll_Input_Id, 0) != ISNULL(id.Last_Payroll_Input_Id, 0)
-                                OR ISNULL(id.EDD_Registration_Number, '') != ISNULL(id.EDD_Registration_Number, ''))
+                                OR ISNULL(id.EDD_Registration_Number, '') != ISNULL(id.EDD_Registration_Number, '')
+								OR ISNULL(id.Verification_Effective_Date, '') != ISNULL(id.Verification_Effective_Date, '')
+								OR ISNULL(id.Verification_Expiry_Date, '') != ISNULL(id.Verification_Expiry_Date, ''))
                             
     END;
