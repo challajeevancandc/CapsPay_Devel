@@ -142,4 +142,16 @@ public class LookupDaoImpl implements LookupDao {
 		return lookupComboList;
 	}
 
+	@Override
+	public List<LookupComboDto> getProjectSpecialRuleList(Integer clientId,Integer projectId) throws Exception {
+		List<LookupComboDto> lookupComboList = new ArrayList<LookupComboDto>();
+		logger.info("LookupDaoImpl -> getProjectSpecialRuleList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("projectId", projectId);
+		lookupComboList = sessionTemplate.selectList("lookUpTableComboSqlMap.getProjectSpecialRuleList", params);
+		return lookupComboList;
+
+	}
+
 }

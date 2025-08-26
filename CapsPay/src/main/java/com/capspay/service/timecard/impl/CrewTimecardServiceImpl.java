@@ -3373,7 +3373,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			tch.getMessageList().add(new MessageDto(0, e.getMessage().contains("More than one min call hour setup found.") ? "Error - More than one min call hour setup found." : e.getMessage()));
 			return crewTimeCardHtgDetails;
 		}
-		List<LookupComboDto> lookupComboList = lookupDao.getLookupComboList("PROJECT-SPECIAL-RULE");
+		List<LookupComboDto> lookupComboList = lookupDao.getProjectSpecialRuleList(tch.getClientId(), tch.getProjectId());
 		if (lookupComboList != null && !lookupComboList.isEmpty()) {
 			List<Map<String, Object>> result = lookupComboList.stream()
 					.map(lookup -> {

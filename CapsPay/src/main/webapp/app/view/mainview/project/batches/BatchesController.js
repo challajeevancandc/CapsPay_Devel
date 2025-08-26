@@ -381,7 +381,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var reportGroupStore =  me.getStore('reportGroupComboList')
 		reportGroupStore.getProxy();
 		reportGroupStore.load();
+
 		isExternalUser == 1 ? me.lookupReference('batchesDefaultBtn').hide(): me.lookupReference('batchesDefaultBtn').disable();
+
+		me.loadProjectSpecialRule(null, projectCmb.getValue());
 
 	},
 
@@ -414,6 +417,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.enableOrDisableButtons(false, true, true, true, true, true, true);
 		}
 		me.setShootDateField();
+		me.loadProjectSpecialRule(null,Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue());
 		me.setFieldValues();
 	},
 
@@ -1148,7 +1152,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('locationCmbExternal').getStore().load();
 		me.lookupReference('processingOfficeCmb').getStore().load();
 		me.lookupReference('officeInvoiceCmb').getStore().load();
-		me.lookupReference('projectSpecialRuleIdCmb').getStore().load();
+		me.loadProjectSpecialRule(null,Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue());
 		me.lookupReference('defaultWorkZoneCmb').getStore().load();
 		me.lookupReference('clientProductionJobNumberCmb').getStore().load();
 		me.getStore('workLocationComboList').load();
@@ -1758,6 +1762,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('payrollSourceCmb').setValue(14);
 			me.lookupReference('payrollSourceCmb').disable();
 		}
+	},
+
+	loadProjectSpecialRule: function(clientId, projectId) {
+		var me = this;
+		me.lookupReference('projectSpecialRuleIdCmb').getStore().removeAll();
+		if(Ext.isEmpty(clientId) && Ext.isEmpty(projectId)) {
+			return;
+		}
+		var projectSpecialRule = me.getStore('specialRuleComboList');
+		projectSpecialRule.getProxy().setExtraParams({
+			'clientId' : clientId,
+			'projectId' : projectId
+		});
+		projectSpecialRule.load();
 	},
 
 	onTaxFrequencysSelect : function() {

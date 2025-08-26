@@ -170,7 +170,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			});
 			costGroupStore.load();
 		}
-		
+		me.loadProjectSpecialRule(clientCmb.getValue(), null);
+
 	},
 
 	onProjectLocation1Select : function(cmb, record, eOpts) {
@@ -461,6 +462,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.resetFormFields(me.lookupReference('projectsForm'));
+		me.loadProjectSpecialRule(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue(), null);
 		me.clearFields();
 		me.hideTrackingKeys();
 	},
@@ -516,13 +518,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		me.lookupReference('costGroupCmb').getStore().load();
 		me.lookupReference('budgetTypeCmb').getStore().load();
 		me.lookupReference('hireLocationCmb').getStore().load();
-		me.lookupReference('projectSpecialRuleCb').getStore().load();
 		me.lookupReference('reportGroupIdCmb').getStore().load();
 		me.lookupReference('clientBillingContactCmb').getStore().load();
 		me.lookupReference('diskFormatIdCmb').getStore().load();
 		me.lookupReference('txtCreditTerms').getStore().load();
 		me.lookupReference('wcGroupCmb').getStore().load();
 		me.lookupReference('clientProductionJobNumberCmb').getStore().load();
+		me.loadProjectSpecialRule(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue(), null);
 	},
 
 	isValidate : function() {
@@ -1243,6 +1245,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				}
 			}
 
+			me.loadProjectSpecialRule(selectedRecord.data.clientId, selectedRecord.data.projectId);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(this.currentForm);

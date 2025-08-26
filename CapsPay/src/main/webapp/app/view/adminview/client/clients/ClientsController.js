@@ -111,6 +111,15 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			if(selectedRecord.data.payPeriodSOW == '' || selectedRecord.data.payPeriodSOW == null){
 				me.lookupReference('payPeriodSOWCombo').setValue('Weekly');
 			}
+
+			if(selectedRecord.data.contractCount > 0) {
+				me.lookupReference('projectSpecialRuleCmb').enable();
+				var projectSpecialRuleCmbStore = this.getStore('projectSpecialRuleComboList');
+				projectSpecialRuleCmbStore.getProxy().setExtraParams({
+					'clientId' : selectedRecord.data.clientId
+				});
+				projectSpecialRuleCmbStore.load();
+			}
 		}
 	},
 	// Refreshing the grid data
@@ -128,6 +137,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		me.reloadGrid(me.lookupReference('clientsGrid'), me.lookupReference('clientsForm'));
 		me.lookupReference('ccProdCoCombo').enable();
 		me.loadDefaultClientParentList();
+		me.clearProjectSpecialRuleCmb();
 	},
 	loadDefaultClientParentList : function() {
 		var me = this;
@@ -145,6 +155,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		me.resetFormFields(me.lookupReference('clientsForm'));
 		me.loadDefaultClientParentList();
 		me.lookupReference('payPeriodSOWCombo').setValue('Weekly');
+		me.clearProjectSpecialRuleCmb();
 	},
 	onClienTypeSelect : function(cmb, rec, eOpts) {
 		var me = this;
@@ -527,5 +538,12 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				"Accept": "application/json"
 			}
 		});
+	},
+
+	clearProjectSpecialRuleCmb: function() {
+		var me = this;
+		me.lookupReference('projectSpecialRuleCmb').setValue(null);
+		me.lookupReference('projectSpecialRuleCmb').getStore().removeAll();
+		me.lookupReference('projectSpecialRuleCmb').disable();
 	}
 });

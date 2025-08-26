@@ -764,7 +764,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					store : '{projectSpecialRuleComboList}'
 				},
 				maxWidth : 500,
-				reference : 'projectSpecialRuleCmb'
+				reference : 'projectSpecialRuleCmb',
+				disabled : true
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
