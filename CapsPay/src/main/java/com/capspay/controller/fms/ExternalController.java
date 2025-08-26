@@ -7293,6 +7293,56 @@ public class ExternalController extends ErrorHandlingController {
         return response;
     }
 
+    @GetMapping(value = "/externalController/getEorRecord", produces = "application/json")
+    @ApiOperation(value = "Get EOR Record", notes = "Fetches an EOR record based on search criteria")
+    public ApiResponse<EorEmployeeDetailedDataDto> getEorRecord(
+            @ApiParam(value = "EOR ID (Required)", required = true)
+            @RequestParam(name = "eorId") Integer eorId,
+            @ApiParam(value = "EOR Employee ID (Required)", required = true)
+            @RequestParam(name = "eorEmployeeId") Integer eorEmployeeId
+    ) throws Exception {
+        ApiResponse<EorEmployeeDetailedDataDto> response = new ApiResponse<>();
+
+        // Validate eorId and eorEmployeeId
+        if (CommonUtil.nullCheck(eorId) == 0 || CommonUtil.nullCheck(eorEmployeeId) == 0) {
+            throw CommonUtil.invalidParams;
+        }
+
+        try {
+            List<EorEmployeeDetailedDataDto> results =
+                    Optional.ofNullable(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId))
+                            .orElse(Collections.emptyList());
+
+            if (results.isEmpty()) {
+                response.setSuccess(false);
+                response.setMessage("No Eor Employee Data found for this combination");
+                return response;
+            }
+
+            boolean multipleEmployeeIds =
+                    results.stream()
+                            .map(EorEmployeeDetailedDataDto::getEorEmployeeId)
+                            .distinct()
+                            .limit(2)
+                            .count() > 1;
+
+            if (multipleEmployeeIds) {
+                response.setSuccess(false);
+                response.setMessage("Multiple Eor Employee Data found for this combination");
+            }else{
+                // Exactly one logical employee (even if multiple identical records)
+                response.setSuccess(true);
+                response.setMessage("Eor Employee Data retrieved successfully");
+                response.setData(results.get(0));
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getEorRecord", "Exception", ExceptionUtils.getStackTrace(e), null);
+            response.setSuccess(false);
+            response.setMessage(e.getMessage()==null? "No Eor Employee Data found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage() );
+        }
+        return response;
+    }
+
     @RequestMapping(value = "/externalController/getEmployeeMappingListByPrams", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody Map<String, Object> getEmployeeMappingListByPrams(@RequestBody Map<String, Object> employeeMappingParams) throws Exception {
         Map<String, Object> response = new LinkedHashMap<>();
