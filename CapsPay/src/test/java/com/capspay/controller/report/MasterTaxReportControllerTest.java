@@ -51,7 +51,7 @@ public class MasterTaxReportControllerTest {
         dto.setEmail("test@example.com");
         dto.setUserId(123L);
 
-        mockMvc.perform(post("/MasterTaxReportController/load-quarterly-data")
+        mockMvc.perform(post("/masterTaxReportController/load-quarterly-data")
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsBytes(dto)))
@@ -68,7 +68,7 @@ public class MasterTaxReportControllerTest {
         dto.setEndDate(LocalDateTime.now().plusDays(1).toString());
         dto.setUserId(123L);
 
-        mockMvc.perform(post("/MasterTaxReportController/load-quarterly-data")
+        mockMvc.perform(post("/masterTaxReportController/load-quarterly-data")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isBadRequest());

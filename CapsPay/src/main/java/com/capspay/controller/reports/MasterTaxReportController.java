@@ -4,7 +4,6 @@ package com.capspay.controller.reports;
 import com.capspay.dto.reports.QuarterlyTaxParamsDto;
 import com.capspay.service.reports.MasterTaxQuarterlyService;
 import com.capspay.utils.DateUtil;
-import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,8 +20,8 @@ public class MasterTaxReportController {
     }
 
 
-    @PostMapping("/MasterTaxReportController/load-quarterly-data")
-    public ResponseEntity<Void> generateQuarterlyMasterTax(@Valid @RequestBody QuarterlyTaxParamsDto quarterlyTaxParamsDto) {
+    @PostMapping("/masterTaxReportController/load-quarterly-data")
+    public ResponseEntity<Void> generateQuarterlyMasterTax(@RequestBody QuarterlyTaxParamsDto quarterlyTaxParamsDto) {
 
         if (quarterlyTaxParamsDto.getEmail() == null ||
                 quarterlyTaxParamsDto.getStartDate() == null ||
