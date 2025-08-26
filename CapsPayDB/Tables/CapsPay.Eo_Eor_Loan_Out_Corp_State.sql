@@ -63,7 +63,9 @@ AS
                 Updated_On,
                 Updated_By,
                 Last_Payroll_Input_Id,
-                EDD_Registration_Number
+                EDD_Registration_Number,
+				Verification_Effective_Date,
+				Verification_Expiry_Date
             )
                     SELECT
                             dd.Eor_Loan_Out_Corp_State_Id,
@@ -76,7 +78,9 @@ AS
                             dd.Updated_On,
                             dd.Updated_By,
                             dd.Last_Payroll_Input_Id,
-                            dd.EDD_Registration_Number
+                            dd.EDD_Registration_Number,
+							dd.Verification_Effective_Date,
+							dd.Verification_Expiry_Date
                     FROM
                             Inserted id
                         INNER JOIN
@@ -94,6 +98,8 @@ AS
                                 OR ISNULL(id.Updated_On, '') != ISNULL(id.Updated_On, '')
                                 OR ISNULL(id.Updated_By, 0) != ISNULL(id.Updated_By, 0)
                                 OR ISNULL(id.Last_Payroll_Input_Id, 0) != ISNULL(id.Last_Payroll_Input_Id, 0)
-                                OR ISNULL(id.EDD_Registration_Number, '') != ISNULL(id.EDD_Registration_Number, ''))
+                                OR ISNULL(id.EDD_Registration_Number, '') != ISNULL(id.EDD_Registration_Number, '')
+								OR ISNULL(id.Verification_Effective_Date, '') != ISNULL(id.Verification_Effective_Date, '')
+								OR ISNULL(id.Verification_Expiry_Date, '') != ISNULL(id.Verification_Expiry_Date, ''))
                             
     END;
