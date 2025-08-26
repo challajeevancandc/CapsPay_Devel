@@ -7,6 +7,7 @@ public class EorEmployeeDetailedDataDto extends EorEmployeeDataDto {
     private List<EorEmployeeW4StateDto> eorEmployeeW4StateList;
     private List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateList;
     private List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositList;
+    private EorEmployeeI9Dto eorEmployeeI9Dto;
 
 
     public List<EorEmployeeW4StateDto> getEorEmployeeW4StateList() {
@@ -33,6 +34,15 @@ public class EorEmployeeDetailedDataDto extends EorEmployeeDataDto {
 
     public EorEmployeeDetailedDataDto setEorEmployeeDirectDepositList(final List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositList) {
         this.eorEmployeeDirectDepositList = eorEmployeeDirectDepositList;
+        return this;
+    }
+
+    public EorEmployeeI9Dto getEorEmployeeI9Dto() {
+        return eorEmployeeI9Dto;
+    }
+
+    public EorEmployeeDetailedDataDto setEorEmployeeI9Dto(EorEmployeeI9Dto eorEmployeeI9Dto) {
+        this.eorEmployeeI9Dto = eorEmployeeI9Dto;
         return this;
     }
 }
