@@ -530,9 +530,11 @@ AS
                      tcg.pay_type_id,
                      tcg.sick_time_hours,
                      CASE
-                       WHEN ((sched_occ.description LIKE '%exempt%'
+                       WHEN (((sched_occ.description LIKE '%exempt%'
                               AND sched_occ.description NOT LIKE '%non-exempt%')
-                              OR cl.eor_id = 3) THEN
+                              OR cl.eor_id = 3)
+						    OR ISNULL(pt.Is_Daily_Pay,0)=1) 	
+							  THEN
                          1
                        ELSE
                          0
@@ -570,7 +572,6 @@ AS
                        OR (pt.pay_type IN ('680','681','682')
 					   AND pt.Is_Sick_Pay=1))
                      AND pb.is_deleted = 0
-					 AND pt.Is_Daily_Pay=1
                      AND tch.is_sick_time_processed = 0
 
           /*below condition only when there are exempt batches in the filtered data*/
