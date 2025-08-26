@@ -594,6 +594,7 @@
 			   base.phone2,
 			   base.eorEmployeeId,
 			   base.employeeTypeId,
+			   base.eorId,
 			   base.employeeType,
 			   COUNT(*) OVER () AS totalRecords
 		FROM (SELECT DISTINCT cl.Client_Id              AS clientId,
@@ -605,6 +606,7 @@
 							  master_emp.Phone2         AS phone2,
 		                      clemp.Eor_Employee_Id     AS eorEmployeeId,
 							  emp.Employee_Type_Id      AS employeeTypeId,
+							  emp.Eor_Id                AS eorId,
 							  emp_type.Employee_Type    AS employeeType
 			  FROM CapsPay.Em_Project_Employee projemp WITH(NOLOCK)
 			  JOIN CapsPay.Em_Employee clemp WITH (NOLOCK)

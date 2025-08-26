@@ -447,6 +447,7 @@ class ExternalControllerTest {
         searchDto.setEmployeeTypeId(1);
 
         EorEmployeeDetailedDataDto employeeDto = new EorEmployeeDetailedDataDto();
+        employeeDto.setEorId(1);
         employeeDto.setEorEmployeeId(100);
         employeeDto.setFirstName("John");
         employeeDto.setLastName("Doe");
@@ -470,6 +471,7 @@ class ExternalControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.isSuccess").value(1))
                 .andExpect(jsonPath("$.message").value("Eor Employee Data retrieved successfully"))
+                .andExpect(jsonPath("$.eorEmployeeData.eorId").value(1))
                 .andExpect(jsonPath("$.eorEmployeeData.eorEmployeeId").value(100))
                 .andExpect(jsonPath("$.eorEmployeeData.updateDatetime").value(expectedUpdateDateTimeString));
     }
