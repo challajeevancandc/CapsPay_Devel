@@ -1,6 +1,7 @@
 package com.capspay.controller.reports;
 
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.reports.QuarterlyTaxParamsDto;
 import com.capspay.service.reports.MasterTaxQuarterlyService;
 import com.capspay.utils.DateUtil;
@@ -11,8 +12,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import javax.validation.Valid;
+
 @RestController
-public class MasterTaxReportController {
+public class MasterTaxReportController extends ErrorHandlingController {
     private final MasterTaxQuarterlyService masterTaxQuarterlyService;
 
     public MasterTaxReportController(MasterTaxQuarterlyService masterTaxQuarterlyService) {
@@ -21,13 +24,9 @@ public class MasterTaxReportController {
 
 
     @PostMapping("/masterTaxReportController/load-quarterly-data")
-    public ResponseEntity<Void> generateQuarterlyMasterTax(@RequestBody QuarterlyTaxParamsDto quarterlyTaxParamsDto) {
+    public ResponseEntity<Void> generateQuarterlyMasterTax(@Valid @RequestBody QuarterlyTaxParamsDto quarterlyTaxParamsDto) {
 
-        if (quarterlyTaxParamsDto.getEmail() == null ||
-                quarterlyTaxParamsDto.getStartDate() == null ||
-                quarterlyTaxParamsDto.getEndDate() == null || quarterlyTaxParamsDto.getUserId() == null ||
-                (!DateUtil.isValidDateFormat(quarterlyTaxParamsDto.getStartDate())) ||
-                (!DateUtil.isValidDateFormat(quarterlyTaxParamsDto.getEndDate()))) {
+        if ((!DateUtil.isValidDateFormat(quarterlyTaxParamsDto.getStartDate())) || (!DateUtil.isValidDateFormat(quarterlyTaxParamsDto.getEndDate()))) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
 

@@ -19,7 +19,6 @@ import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ScanOptions;
-import org.springframework.data.redis.serializer.StringRedisSerializer;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -318,26 +317,16 @@ public class RedisDAOImpl implements RedisDAO {
     }
 
     private boolean keyExistsWithCursor(String keyToFind) {
-        StringRedisSerializer keySerializer = new StringRedisSerializer();
-
         try (Cursor<byte[]> cursor = template.getConnectionFactory()
                 .getConnection()
                 .scan(ScanOptions.scanOptions()
                         .match(keyToFind)
-                        .count(1000)
+                        .count(1)
                         .build())) {
-
-            while (cursor.hasNext()) {
-                String currentKey = keySerializer.deserialize(cursor.next());
-                if (keyToFind.equals(currentKey)) {
-                    return true;
-                }
-            }
+            return cursor.hasNext();
         } catch (Exception e) {
-            throw new RuntimeException("Error scanning Redis keys", e);
+            throw new RuntimeException("Error scanning Redis keys for: " + keyToFind, e);
         }
-
-        return false;
     }
 
     @Override
