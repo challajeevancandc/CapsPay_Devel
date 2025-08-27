@@ -36,14 +36,14 @@ public class RedisDAOImpl implements RedisDAO {
 
 
     @Autowired
-    CommonDao commonDao;
+    private CommonDao commonDao;
 
     private static final Logger logger = LoggerFactory.getLogger(RedisDAOImpl.class);
 
     @Autowired
-    public RedisTemplate<String, String> template;
+    private RedisTemplate<String, String> template;
 
-    public final static ObjectMapper mapper = new ObjectMapper();
+    private final static ObjectMapper mapper = new ObjectMapper();
 
     @Override
     public List<String> getValue(String key) throws IOException {
