@@ -1210,7 +1210,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 					if (taxId.contains("ER_EHT")) {
 						calcBy = FLAT_CALCULATION;
-					} else if (taxId.contains("ER_HCSO") || taxId.startsWith("53-000-0000-")) {
+					} else if (taxId.contains("ER_HCSO")) {
 						calcBy = HOURLY_CALCULATION;
 					}
 
@@ -1301,7 +1301,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 					if (taxId.contains("ER_EHT")) {
 						calcBy = FLAT_CALCULATION;
-					} else if (taxId.contains("ER_HCSO") || taxId.startsWith("53-000-0000-")) {
+					} else if (taxId.contains("ER_HCSO")) {
 						calcBy = HOURLY_CALCULATION;
 					}
 
@@ -1501,7 +1501,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 				if (taxId.contains("ER_EHT")) {
 					calcBy = FLAT_CALCULATION;
-				} else if (taxId.contains("ER_HCSO") || taxId.startsWith("53-000-0000-")) {
+				} else if (taxId.contains("ER_HCSO")) {
 					calcBy = HOURLY_CALCULATION;
 				}
 
@@ -1699,7 +1699,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 					if (taxId.contains("ER_EHT")) {
 						calcBy = FLAT_CALCULATION;
-					} else if (taxId.contains("ER_HCSO") || taxId.startsWith("53-000-0000-")) {
+					} else if (taxId.contains("ER_HCSO")) {
 						calcBy = HOURLY_CALCULATION;
 					}
 
