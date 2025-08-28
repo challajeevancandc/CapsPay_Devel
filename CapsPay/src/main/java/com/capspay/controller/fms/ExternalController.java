@@ -24,7 +24,18 @@ import com.capspay.dto.batch.*;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
-import com.capspay.dto.combo.*;
+import com.capspay.dto.combo.ArrivalMethodDto;
+import com.capspay.dto.combo.ContractComboDto;
+import com.capspay.dto.combo.ContractTypeComboDto;
+import com.capspay.dto.combo.ContractUnionComboDto;
+import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
+import com.capspay.dto.combo.EorClientEmployeeDto;
+import com.capspay.dto.combo.LocationComboDto;
+import com.capspay.dto.combo.TCWorkStatusComboDto;
+import com.capspay.dto.combo.TkOneSearchDto;
+import com.capspay.dto.combo.TrackingKey;
+import com.capspay.dto.combo.TrackingkeysDto;
+import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.common.*;
 import com.capspay.dto.eor.*;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
@@ -35,7 +46,13 @@ import com.capspay.dto.setup.ContractUnionScheduleDto;
 import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
 import com.capspay.dto.symmetry.TaxIDListRequestWrapper;
 import com.capspay.dto.system.WorkZoneDto;
-import com.capspay.dto.timecard.*;
+import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.dto.timecard.ImportTimecardDto;
+import com.capspay.dto.timecard.PayrollInputDto;
+import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.common.Country;
 import com.capspay.model.eor.EorEmployeeClientRehire;
@@ -56,33 +73,106 @@ import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.FileNotesErrorsWarningsService;
 import com.capspay.service.common.NoteService;
+import com.capspay.service.eor.impl.EorEmployeeDataFacade;
+import com.capspay.utils.ParamsEnum;
+import com.capspay.utils.SourceContext;
 import com.capspay.service.eor.EmployeeOnboardingService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.eor.impl.EmployeeType;
-import com.capspay.service.eor.impl.EorEmployeeDataFacade;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectEmployeeService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
-import com.capspay.service.setup.*;
+import com.capspay.service.setup.ContractService;
+import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
+import com.capspay.service.setup.ContractUnionScheduleOccupationService;
+import com.capspay.service.setup.ContractUnionScheduleService;
+import com.capspay.service.setup.ContractUnionService;
+import com.capspay.service.setup.PaymentTypeService;
+import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.TaxIdListService;
 import com.capspay.service.system.LocationService;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
-import com.capspay.service.timecard.*;
-import com.capspay.utils.*;
-import com.capspay.utils.ParamsEnum.*;
+import com.capspay.service.timecard.AutomationTimecardService;
+import com.capspay.service.timecard.CrewTimecardService;
+import com.capspay.service.timecard.DeductionService;
+import com.capspay.service.timecard.ExpenseService;
+import com.capspay.service.timecard.FringeService;
+import com.capspay.service.timecard.TimecardImportService;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.BatchStatus;
+import com.capspay.utils.CommonUtil;
+import com.capspay.utils.DateUtil;
+import com.capspay.utils.FileStatusEnum;
+import com.capspay.utils.ParamsEnum.UserParams;
+import com.capspay.utils.ParamsEnum.DeductionParams;
+import com.capspay.utils.ParamsEnum.ClientParams;
+import com.capspay.utils.ParamsEnum.ProjectParams;
+import com.capspay.utils.ParamsEnum.ClientCoordinatorOnBoardToStudioParams;
+import com.capspay.utils.ParamsEnum.AddAllLocationAsProjectLocation;
+import com.capspay.utils.ParamsEnum.CalculateTimecardParams;
+import com.capspay.utils.ParamsEnum.ContractTypeParams;
+import com.capspay.utils.ParamsEnum.DeleteBatchParams;
+import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
+import com.capspay.utils.ParamsEnum.GetAllLocationsByParams;
+import com.capspay.utils.ParamsEnum.GetAllUnionsByParams;
+import com.capspay.utils.ParamsEnum.GetBatchDetailsByBatchIdsParams;
+import com.capspay.utils.ParamsEnum.GetClientDetailsByClientIdParams;
+import com.capspay.utils.ParamsEnum.GetHireLocationsParams;
+import com.capspay.utils.ParamsEnum.GetProjectCoordinatorListParams;
+import com.capspay.utils.ParamsEnum.GetProjectDetailsByProjectIdParams;
+import com.capspay.utils.ParamsEnum.GetReimbursementParams;
+import com.capspay.utils.ParamsEnum.GetTimecardDetailsByBatchIdParams;
+import com.capspay.utils.ParamsEnum.GetTimecardDetailsParams;
+import com.capspay.utils.ParamsEnum.GetWorkZoneWorkStatusParams;
+import com.capspay.utils.ParamsEnum.MoveTimecardsParams;
+import com.capspay.utils.ParamsEnum.ReOpenBatchParams;
+import com.capspay.utils.ParamsEnum.UnconsolidateParams;
+import com.capspay.utils.ParamsEnum.getContractAndScheduleInformationParams;
+import com.capspay.utils.ParamsEnum.getContractExpenseScaleRate;
+import com.capspay.utils.ParamsEnum.getReportsParams;
+import com.capspay.utils.ParamsEnum.pointZerovalidParams;
+import com.capspay.utils.ParamsEnum.tcrFileValidParams;
+import com.capspay.utils.ParamsEnum.HotBudgetExportParams;
+import com.capspay.utils.ParamsEnum.GetContractUnionListByContractId;
+import com.capspay.utils.ParamsEnum.GetContractUnionScheduleListByContractUnion;
+import com.capspay.utils.ParamsEnum.GetContractUnionScheduleOccupationListByScheduleId;
+import com.capspay.utils.ParamsEnum.GetContractByProjectId;
+import com.capspay.utils.ParamsEnum.GetEorIdByClientId;
+import com.capspay.utils.ParamsEnum.PaymentTypeParams;
+import com.capspay.utils.ParamsEnum.GetProjectDetailsByParams;
+import com.capspay.utils.ParamsEnum.GetEmployeeDataByParams;
+import com.capspay.utils.ParamsEnum.GetlocationlistByParams;
+import com.capspay.utils.ParamsEnum.GetOccupationListByParams;
+import com.capspay.utils.ParamsEnum.CostCodeWithoutProjectParams;
+import com.capspay.utils.ParamsEnum.CostCodeParams;
+import com.capspay.utils.ParamsEnum.GetOccupationListByClientParentId;
+import com.capspay.utils.ParamsEnum.ParentClientParams;
+import com.capspay.utils.ParamsEnum.GetContractWorkLocationListByPrams;
+import com.capspay.utils.ParamsEnum.GetArrivalMethodDetails;
 import com.capspay.utils.ResponseList;
+import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import java.io.File;
+import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
+import javax.servlet.http.HttpServletResponse;
 import io.swagger.annotations.ApiParam;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -94,27 +184,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.core.env.Environment;
-import org.springframework.http.*;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.util.HtmlUtils;
-
-import javax.annotation.Nullable;
-import javax.servlet.http.HttpServletResponse;
-import java.io.File;
-import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executors;
-import java.util.stream.Collectors;
-
 import static com.capspay.utils.ApplicationConstants.*;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 
 @RestController
 @Api(tags = "External Integrations", description = "External API's for FPS , FMS and OTHER Integrations")
@@ -6050,17 +6133,32 @@ public class ExternalController extends ErrorHandlingController {
         logger.info("External controller->getSearchEmployeeDetailsByParams2");
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            List<EorEmployeeDetailedDataDto> eorEmployeeDataDtoList = getSearchEmployeeDetailsByParams(searchEmployeeDetailsDto);
-            if (eorEmployeeDataDtoList != null && eorEmployeeDataDtoList.size() == 1) {
-                response.put("isSuccess", 1);
-                response.put("message", "Eor Employee Data retrieved successfully");
-                response.put("eorEmployeeData", eorEmployeeDataDtoList.get(0));
-            } else if (eorEmployeeDataDtoList != null && eorEmployeeDataDtoList.size() > 1) {
-                response.put("isSuccess", 0);
-                response.put("message", "Multiple Eor Employee Data found for this combination");
-            } else {
+            List<EorEmployeeDetailedDataDto> results =
+                    Optional.ofNullable(getSearchEmployeeDetailsByParams(searchEmployeeDetailsDto))
+                            .orElse(Collections.emptyList());
+
+            if (results.isEmpty()) {
                 response.put("isSuccess", 0);
                 response.put("message", "No Eor Employee Data found for this combination");
+                return response;
+            }
+
+            // Short-circuits as soon as a second distinct id is seen
+            boolean multipleEmployeeIds =
+                    results.stream()
+                            .map(EorEmployeeDetailedDataDto::getEorEmployeeId)
+                            .distinct()
+                            .limit(2)
+                            .count() > 1;
+
+            if (multipleEmployeeIds) {
+                response.put("isSuccess", 0);
+                response.put("message", "Multiple Eor Employee Data found for this combination");
+            }else{
+                // Exactly one logical employee (even if multiple identical records)
+                response.put("isSuccess", 1);
+                response.put("message", "Eor Employee Data retrieved successfully");
+                response.put("eorEmployeeData", results.get(0));
             }
         } catch (Exception e) {
             commonDao.saveAPILog("getSearchEmployeeDetailsByParams2", "Exception", ExceptionUtils.getStackTrace(e), null);
@@ -6826,16 +6924,15 @@ public class ExternalController extends ErrorHandlingController {
         List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
         List<Map<String, Object>> responseList = new ArrayList<Map<String, Object>>();
         ParamsEnum.GetContractUnionScheduleOccupationListByPrams[] valEnums = ParamsEnum.GetContractUnionScheduleOccupationListByPrams.values();
-        String source = null,occupationCode=null,locationCode=null,zipCode=null;
-        Integer
-                userId = null,
-                projectId = null,eorEmployeeId=null;
+        String source = null, occupationCode = null, occupationDescription = null, locationCode = null, zipCode = null;
+        Integer userId = null, projectId = null, eorEmployeeId = null;
 
         try {
             validateInputParams(contractParams, valEnums);
 
             try {
                 occupationCode = CommonUtil.handleNull(contractParams.get(ParamsEnum.GetContractUnionScheduleOccupationListByPrams.occupationCode.toString()), String.class);
+                occupationDescription = CommonUtil.handleNull(contractParams.get(ParamsEnum.GetContractUnionScheduleOccupationListByPrams.occupationDescription.toString()), String.class);
                 userId = CommonUtil.handleNull(contractParams.get(ParamsEnum.GetContractUnionScheduleOccupationListByPrams.userId.toString()), Integer.class);
                 projectId = CommonUtil.handleNull(contractParams.get(ParamsEnum.GetContractUnionScheduleOccupationListByPrams.projectId.toString()), Integer.class);
                 source = CommonUtil.handleNull(contractParams.get(ParamsEnum.GetContractUnionScheduleOccupationListByPrams.source.toString()), String.class);
@@ -6845,11 +6942,11 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw new Exception("Invalid request parameters");
             }
-            if (CommonUtil.nullCheck(occupationCode).isEmpty() || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(userId) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+            if ((CommonUtil.nullCheck(occupationCode).isEmpty() && CommonUtil.nullCheck(occupationDescription).isEmpty() ) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(userId) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
                 throw new Exception("Invalid request parameters");
             }
 
-            result = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByPrams(occupationCode, projectId, locationCode, zipCode, eorEmployeeId);
+            result = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByPrams(occupationCode,occupationDescription, projectId, locationCode, zipCode, eorEmployeeId);
 
             if (result.isEmpty()) {
                 throw new Exception("No detail found for this combination");
@@ -7193,6 +7290,105 @@ public class ExternalController extends ErrorHandlingController {
                     : e.getMessage());
             response.setData(null);
         }
+        return response;
+    }
+
+    @GetMapping(value = "/externalController/getEorRecord", produces = "application/json")
+    @ApiOperation(value = "Get EOR Record", notes = "Fetches an EOR record based on search criteria")
+    public ApiResponse<EorEmployeeDetailedDataDto> getEorRecord(
+            @ApiParam(value = "EOR ID (Required)", required = true)
+            @RequestParam(name = "eorId") Integer eorId,
+            @ApiParam(value = "EOR Employee ID (Required)", required = true)
+            @RequestParam(name = "eorEmployeeId") Integer eorEmployeeId
+    ) throws Exception {
+        ApiResponse<EorEmployeeDetailedDataDto> response = new ApiResponse<>();
+
+        // Validate eorId and eorEmployeeId
+        if (CommonUtil.nullCheck(eorId) == 0 || CommonUtil.nullCheck(eorEmployeeId) == 0) {
+            throw CommonUtil.invalidParams;
+        }
+
+        try {
+            List<EorEmployeeDetailedDataDto> results =
+                    Optional.ofNullable(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId))
+                            .orElse(Collections.emptyList());
+
+            if (results.isEmpty()) {
+                response.setSuccess(false);
+                response.setMessage("No Eor Employee Data found for this combination");
+                return response;
+            }
+
+            boolean multipleEmployeeIds =
+                    results.stream()
+                            .map(EorEmployeeDetailedDataDto::getEorEmployeeId)
+                            .distinct()
+                            .limit(2)
+                            .count() > 1;
+
+            if (multipleEmployeeIds) {
+                response.setSuccess(false);
+                response.setMessage("Multiple Eor Employee Data found for this combination");
+            }else{
+                // Exactly one logical employee (even if multiple identical records)
+                response.setSuccess(true);
+                response.setMessage("Eor Employee Data retrieved successfully");
+                response.setData(results.get(0));
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getEorRecord", "Exception", ExceptionUtils.getStackTrace(e), null);
+            response.setSuccess(false);
+            response.setMessage(e.getMessage()==null? "No Eor Employee Data found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage() );
+        }
+        return response;
+    }
+
+    @RequestMapping(value = "/externalController/getEmployeeMappingListByPrams", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getEmployeeMappingListByPrams(@RequestBody Map<String, Object> employeeMappingParams) throws Exception {
+        Map<String, Object> response = new LinkedHashMap<>();
+        List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
+        String firstName =employeeMappingParams.get("firstName")+"";
+        String lastName = employeeMappingParams.get("lastName")+"";
+        String sscn = employeeMappingParams.get("ssn")+"";
+        Integer alternateEmployeeId = null, eorId = null;
+
+        if(StringUtils.isNotBlank(employeeMappingParams.get("eorId")+"")) {
+            eorId = Integer.valueOf(employeeMappingParams.get("eorId") + "");
+        }
+        if(StringUtils.isNotBlank(employeeMappingParams.get("alternateEmployeeId")+"")) {
+            alternateEmployeeId = Integer.valueOf(employeeMappingParams.get("alternateEmployeeId") + "");
+        }
+
+        List<EorEmployeeDto> eorMappingEmpList = eorEmployeeService.getEorEmployeeMatchList(firstName,lastName,sscn,eorId,alternateEmployeeId);
+        if(eorMappingEmpList.isEmpty()){
+            response.put("Error", "There is no record found for the Employee : " + lastName + ", " + firstName + ", " + sscn+" from the project employee list");
+            return response;
+        }
+        if(eorMappingEmpList.size()==1){
+            response.put("available Employee mapping list",eorMappingEmpList);
+            return response;
+           //match employee with emptype available
+        }
+        else if(eorMappingEmpList.size()>1){
+            String ssnStr = eorMappingEmpList.get(0).getSsn();
+            String empType = eorMappingEmpList.get(0).getEmployeeType();
+           for(EorEmployeeDto eem:eorMappingEmpList){
+               if(eem!=null) {
+                   if (!ssnStr.equals(eem.getSsn())) {
+                       response.put("Error", "There are multiple EOR’s for the Employee : " + lastName + ", " + firstName + ", " + sscn);
+                   }
+                   else if(!empType.equals(eem.getEmployeeType())){
+                       response.put("Warning", "The Employee " + lastName + ", " + firstName + ", " + sscn +"  is assigned to multiple Employee Type’s, please confirm  the Employee Type");
+
+                   }
+               }
+           }
+            response.put("available Employee mapping list",eorMappingEmpList);
+            return response;
+            //match employee with emptype available
+
+        }
+
         return response;
     }
 }
