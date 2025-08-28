@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import javax.validation.constraints.NotNull;
 import java.util.ResourceBundle;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
@@ -42,11 +43,11 @@ public class MasterTaxQuarterlyServiceImpl implements MasterTaxQuarterlyService 
     @Override
     public void orchestrateEtlQuarterlyMasterTax(QuarterlyTaxParamsDto params) {
         // Acquire Redis lock; will throw exception if already locked
-       boolean acquiredLock =  redisService.acquireEtlLock(MASTER_TAX_QUARTERLY_TAX_KEY, TIME_TO_LIVE_IN_MINUTES, TimeUnit.MINUTES);
+        boolean acquiredLock = redisService.acquireEtlLock(MASTER_TAX_QUARTERLY_TAX_KEY, TIME_TO_LIVE_IN_MINUTES, TimeUnit.MINUTES);
 
-       if(!acquiredLock){
-           throw new RuntimeException("Failed to acquire quarterly master tax lock");
-       }
+        if (!acquiredLock) {
+            throw new RuntimeException("Failed to acquire quarterly master tax lock");
+        }
 
         try {
             executor.submit(() -> runOrchestrateEtlQuarterlyMasterTax(params));
@@ -60,7 +61,7 @@ public class MasterTaxQuarterlyServiceImpl implements MasterTaxQuarterlyService 
     public void runOrchestrateEtlQuarterlyMasterTax(QuarterlyTaxParamsDto params) {
         try {
 
-            QuarterlyTaxParamsDto cmd =  new QuarterlyTaxParamsDto();
+            QuarterlyTaxParamsDto cmd = new QuarterlyTaxParamsDto();
 
             cmd.setEmail(params.getEmail());
             cmd.setStartDate(DateUtil.getStartOfDay(params.getStartDate()));
@@ -113,5 +114,17 @@ public class MasterTaxQuarterlyServiceImpl implements MasterTaxQuarterlyService 
             logger.error("{} failed", name, e);
             throw new RuntimeException(name + " failed", e);
         }
+    }
+
+    void createEtlQuarterlyMasterTaxRTSFile(@NotNull  String cbxCompany, @NotNull String dtStartDate, String dtEndDate) {
+
+        String padded = String.format("%-10s", cbxCompany); // Pad right to 10 characters
+        String m_ccorp = padded.substring(0, 10);     // Get first 10 characters
+
+
+        //
+
+
+
     }
 }
