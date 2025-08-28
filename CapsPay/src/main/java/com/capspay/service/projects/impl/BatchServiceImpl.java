@@ -15,6 +15,7 @@ import com.capspay.dao.security.UserDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.batch.BatchEventDto;
+import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
@@ -30,6 +31,7 @@ import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.BatchGrossDefaultsDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.dto.timecard.TaxFrequencyHeaderRequest;
 import com.capspay.dto.timecard.TimecardDiffTotalDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.batch.FileInput;
@@ -272,7 +274,23 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 							}
 						}
 					}
-
+					Batch batchToDto = getEntityById(Batch.class, batchDto.getBatchIdTo());
+					List<TimecardDto> timcardList = timecardService.getTimecardsList(batchDto.getBatchIdTo(), null, null, null, null, 0, null, null, 0, 200, "");
+					for (TimecardDto  timecardObj : timcardList) {
+						if (timecardObj.getTimecardHeaderId() != 0) {
+							TaxFrequencyHeaderRequest taxFrequencyHeaderRequest = new TaxFrequencyHeaderRequest();
+							taxFrequencyHeaderRequest.setBatchId(batchDto.getBatchIdTo());
+							taxFrequencyHeaderRequest.setTimecardHeaderId(timecardObj.getTimecardHeaderId());
+							taxFrequencyHeaderRequest.setProjectId(Long.valueOf(batchToDto.getProjectId()));
+							taxFrequencyHeaderRequest.setEorEmployeeId(Long.valueOf(timecardObj.getEorEmployeeId()));
+							String taxFrequency = hourTimecardDao.getTaxFrequency(taxFrequencyHeaderRequest);
+							TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardObj.getTimecardHeaderId());
+							if (timecardHeader.getTimecardTypeId() == 5) {
+								timecardHeader.setPayFrequency(taxFrequency);
+								timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+							}
+						}
+					}
 				} else {
 					batchDto.setUpdateCount(-1);
 					batchDto.setMessage("Error: You cannot copy timecards into a batch that is not Open");
