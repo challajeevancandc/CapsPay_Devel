@@ -1180,7 +1180,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		// Mixin - function to save the form
 		if (me.currentForm.isValid() && me.isBatchValid()) {
 			if (formFieldValues.batchId != null && formFieldValues.batchId != '') { // update the record
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true, false);
+				me.saveFormDetails(currentGrid, currentForm, formFieldValues, true, true, false);
 			} else { // new record saving
 				if(isExternalUser == 1){
 					Ext.Msg.show({
@@ -1190,13 +1190,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 						icon : Ext.Msg.INFO,
 						fn : function(btn) {
 							if (btn === 'ok') {
-								me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, false, true);} else {
+								me.saveFormDetails(currentGrid, currentForm, formFieldValues, false, false, true);
+							} else {
 								return;
 							}
 						}
 					});
 				} else {
-					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, false, true);
+					me.saveFormDetails(currentGrid, currentForm, formFieldValues, false, false, true);
 				}
 			}
 		}
@@ -1780,17 +1781,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 	onTaxFrequencysSelect : function() {
 		var me = this;
-		Ext.Msg.show({
-			title : 'Info',
-			msg :  'Do you want to update all existing timecards that have not been Invoiced?',
-			buttons : Ext.Msg.YESNO,
-			icon : Ext.Msg.QUESTION,
-			fn : function(btn) {
-				if (btn == 'yes') {
-					me.isUpdateTimecardsTaxFrequency = true;
-				}
-			}
-		});
+		me.isUpdateTimecardsTaxFrequency = true;
 	},
 
 	updateTaxFrequenciesForTimecards : function(taxFrequency) {
