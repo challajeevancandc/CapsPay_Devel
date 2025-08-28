@@ -68,7 +68,7 @@ public class MasterTaxQuarterlyServiceImpl implements MasterTaxQuarterlyService 
             cmd.setUserId(params.getUserId());
 
             runProcedureWithTimeout(() -> masterTaxDao.generateMTQuarterlyRTSDDL(cmd), "generateMTQuarterlyRTSDDL");
-            runProcedureWithTimeout(() -> masterTaxDao.loadMTQuarterlyRTSSUIStats(cmd), "calculateUnemploymentInsuranceWorkStatistics");
+            runProcedureWithTimeout(() -> masterTaxDao.loadMTQuarterlyRTSSUIStats(cmd), "loadMTQuarterlyRTSSUIStats");
             runProcedureWithTimeout(() -> masterTaxDao.loadMTQuarterlyRTSFUIStats(cmd), "loadMTQuarterlyRTSFUIStats");
             runProcedureWithTimeout(() -> masterTaxDao.loadMTQuarterlyRTSLocalStats(cmd), "loadMTQuarterlyRTSLocalStats");
             runProcedureWithTimeout(() -> masterTaxDao.loadMTQuarterlyRTSSUIWages(cmd), "loadMTQuarterlyRTSSUIWages");

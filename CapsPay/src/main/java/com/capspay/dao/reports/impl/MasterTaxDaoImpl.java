@@ -23,55 +23,55 @@ public class MasterTaxDaoImpl implements MasterTaxDao {
 
     @Override
     public void generateMTQuarterlyRTSDDL(QuarterlyTaxParamsDto params) {
-        logger.info("Executing initializeQuarterlyTaxTables" + params);
-        sessionTemplate.update(NAMESPACE + "initializeQuarterlyTaxTables", params);
+        logger.info("Executing generateMTQuarterlyRTSDDL" + params);
+        sessionTemplate.update(NAMESPACE + "generateMTQuarterlyRTSDDL", params);
     }
 
     @Override
     public void loadMTQuarterlyRTSSUIStats(QuarterlyTaxParamsDto params) {
-        logger.info("Executing calculateUnemploymentInsuranceWorkStatistics" + params);
-        sessionTemplate.update(NAMESPACE + "calculateUnemploymentInsuranceWorkStatistics", params);
+        logger.info("Executing loadMTQuarterlyRTSSUIStats" + params);
+        sessionTemplate.update(NAMESPACE + "loadMTQuarterlyRTSSUIStats", params);
     }
 
     @Override
     public void loadMTQuarterlyRTSFUIStats(QuarterlyTaxParamsDto params) {
-        logger.info("Executing calculateFUIQuarterlyWorkStats" + params);
-        sessionTemplate.update(NAMESPACE + "calculateFUIQuarterlyWorkStats", params);
+        logger.info("Executing loadMTQuarterlyRTSFUIStats" + params);
+        sessionTemplate.update(NAMESPACE + "loadMTQuarterlyRTSFUIStats", params);
     }
 
     @Override
     public void loadMTQuarterlyRTSLocalStats(QuarterlyTaxParamsDto params) {
-        logger.info("Executing calculateLocalTaxWorkStats" + params);
-        sessionTemplate.update(NAMESPACE + "calculateLocalTaxWorkStats", params);
+        logger.info("Executing loadMTQuarterlyRTSLocalStats" + params);
+        sessionTemplate.update(NAMESPACE + "loadMTQuarterlyRTSLocalStats", params);
     }
 
     @Override
     public void loadMTQuarterlyRTSSUIWages(QuarterlyTaxParamsDto params) {
-        logger.info("Executing calculateQuarterlySuiWages" + params);
-        sessionTemplate.update(NAMESPACE + "calculateQuarterlySuiWages", params);
+        logger.info("Executing loadMTQuarterlyRTSSUIWages" + params);
+        sessionTemplate.update(NAMESPACE + "loadMTQuarterlyRTSSUIWages", params);
     }
 
     @Override
     public void loadMTQuarterlyRTSSUIWagesYTD(QuarterlyTaxParamsDto params) {
-        logger.info("Executing ExecuteMastertaxQuarterlyReport" + params);
-        sessionTemplate.update(NAMESPACE + "ExecuteMastertaxQuarterlyReport", params);
+        logger.info("Executing loadMTQuarterlyRTSSUIWagesYTD" + params);
+        sessionTemplate.update(NAMESPACE + "loadMTQuarterlyRTSSUIWagesYTD", params);
     }
 
     @Override
     public void loadMTQuarterlyRTSNYSUIWagesYTD(QuarterlyTaxParamsDto params) {
-        logger.info("Executing ExecuteMastertaxNyQuarterlyReport" + params);
-        sessionTemplate.update(NAMESPACE + "ExecuteMastertaxNyQuarterlyReport", params);
+        logger.info("Executing loadMTQuarterlyRTSNYSUIWagesYTD" + params);
+        sessionTemplate.update(NAMESPACE + "loadMTQuarterlyRTSNYSUIWagesYTD", params);
     }
 
     @Override
     public void loadMTQuarterlyRTSSUI600(QuarterlyTaxParamsDto params) {
-        logger.info("Executing mastertaxRTSQuarterlyOrchestrator" + params);
-        sessionTemplate.update(NAMESPACE + "mastertaxRTSQuarterlyOrchestrator", params);
+        logger.info("Executing loadMTQuarterlyRTSSUI600" + params);
+        sessionTemplate.update(NAMESPACE + "loadMTQuarterlyRTSSUI600", params);
     }
 
     @Override
     public void loadMTQuarterlyRTSSUI601(QuarterlyTaxParamsDto params) {
-        logger.info("Executing calculateQuarterlySUI601 :" + params);
-        sessionTemplate.update(NAMESPACE + "calculateQuarterlySUI601", params);
+        logger.info("Executing loadMTQuarterlyRTSSUI601 :" + params);
+        sessionTemplate.update(NAMESPACE + "loadMTQuarterlyRTSSUI601", params);
     }
 }

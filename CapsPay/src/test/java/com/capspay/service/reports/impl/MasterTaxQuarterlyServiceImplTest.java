@@ -36,13 +36,15 @@ public class MasterTaxQuarterlyServiceImplTest {
     private EmailService emailService;
 
 
-    @Mock private Future<?> mockFuture;
+    @Mock
+    private Future<?> mockFuture;
 
     @InjectMocks
     private MasterTaxQuarterlyServiceImpl service;
 
 
     private QuarterlyTaxParamsDto params;
+
     @BeforeEach
     void setup() {
         params = new QuarterlyTaxParamsDto();
@@ -94,12 +96,12 @@ public class MasterTaxQuarterlyServiceImplTest {
                 });
 
         RuntimeException ex = assertThrows(RuntimeException.class,
-                () -> service.runProcedureWithTimeout(() -> {}, "testProc"));
+                () -> service.runProcedureWithTimeout(() -> {
+                }, "testProc"));
 
         assertTrue(ex.getMessage().contains("timed out"));
         verify(mockFuture).cancel(true);
     }
-
 
 
     // 7. Finally block cleanup always called
@@ -180,15 +182,15 @@ public class MasterTaxQuarterlyServiceImplTest {
         spyService.runOrchestrateEtlQuarterlyMasterTax(params);
 
         // Verify DAO calls via runProcedureWithTimeout
-        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("initializeQuarterlyTaxTables"));
-        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("calculateUnemploymentInsuranceWorkStatistics"));
-        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("calculateFUIQuarterlyWorkStats"));
-        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("calculateLocalTaxWorkStats"));
-        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("calculateQuarterlySuiWages"));
-        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("executeMastertaxQuarterlyReport"));
-        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("executeMastertaxNyQuarterlyReport"));
-        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("mastertaxRTSQuarterlyOrchestrator"));
-        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("calculateQuarterlySUI601"));
+        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("generateMTQuarterlyRTSDDL"));
+        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("loadMTQuarterlyRTSSUIStats"));
+        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("loadMTQuarterlyRTSFUIStats"));
+        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("loadMTQuarterlyRTSLocalStats"));
+        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("loadMTQuarterlyRTSSUIWages"));
+        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("loadMTQuarterlyRTSSUIWagesYTD"));
+        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("loadMTQuarterlyRTSNYSUIWagesYTD"));
+        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("loadMTQuarterlyRTSSUI600"));
+        verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("loadMTQuarterlyRTSSUI601"));
 
 
         verify(emailService).sendEmail(email, "", "orchestrateEtl quarterly master tax step 1 is complete in ${siteEnv}",
