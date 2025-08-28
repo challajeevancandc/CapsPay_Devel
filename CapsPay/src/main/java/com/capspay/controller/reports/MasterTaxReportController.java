@@ -24,7 +24,7 @@ public class MasterTaxReportController extends ErrorHandlingController {
 
 
     @PostMapping("/masterTaxReportController/load-quarterly-data")
-    public ResponseEntity<Void> generateQuarterlyMasterTax(@Valid @RequestBody QuarterlyTaxParamsDto quarterlyTaxParamsDto) {
+    public ResponseEntity<Void> loadMTQuarterlyData(@Valid @RequestBody QuarterlyTaxParamsDto quarterlyTaxParamsDto) {
 
         if ((!DateUtil.isValidDateFormat(quarterlyTaxParamsDto.getStartDate())) || (!DateUtil.isValidDateFormat(quarterlyTaxParamsDto.getEndDate()))) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);

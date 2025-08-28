@@ -35,7 +35,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				if (record.get('isErrored') === 1 && !Helper.isClientUser()) {
 					return 'bw-grid-adjustment-cp';
 				}
-
+				if (record.get('isTimecardWarnings') === 1) {
+					return 'bw-grid-adjustment-warnings';
+				}
 				if (record.get('isErrored') === 5 && !Helper.isClientUser()) {
 					return 'bw-grid-cp';
 				}
@@ -589,6 +591,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 200,
 			hidden : true,
 			dataIndex : 'timecardPayrollSource'
+		}, {
+			text : 'Timecard Warnings',
+			minWidth : 200,
+			hidden : true,
+			dataIndex : 'isTimecardWarnings'
 		}],
 		bind : {
 			store : '{timecardList}'

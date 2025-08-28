@@ -160,6 +160,8 @@ BEGIN
 		   corp.State AS corpState,
 		   corp.Country AS corpCountry,
 		   corp.Zip AS corpZip,
+		   corp.Phone1 AS corpPhone1,
+           corp.Phone2 AS corpPhone2,
 		   ISNULL(Emp_m.Is_Non_Binary,0) AS isNonBinary,
 		   eo_emp_cl.Client_Employee_Alternate_Id AS clientEmployeeAlternateID
     FROM CapsPay.Eo_Eor_Employee_Master Emp_m

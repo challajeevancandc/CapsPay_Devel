@@ -23,13 +23,13 @@ AS
                     tcg.Sick_Time_Hours,
                     CASE
                         WHEN
-                            (
+                            ((
                                 (
                                     sched_occ.Description LIKE '%exempt%'
                                     AND sched_occ.Description NOT LIKE '%non-exempt%'
                                 )
-                                OR cl.Eor_Id = 3
-                            )
+                                OR cl.Eor_Id = 3						    							  
+                            )OR ISNULL(pt.Is_Daily_Pay,0)=1) 
                             THEN
                             1
                         ELSE
@@ -101,7 +101,6 @@ AS
             WHERE
                     pb.Is_Deleted = 0
                     AND tch.Is_Sick_Time_Processed = 0
-					AND ISNULL(pt.Is_Daily_Pay,0)=1
                     AND pb.Batch_Id = @P_Batch_Id;
 
 

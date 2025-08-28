@@ -4,21 +4,21 @@ import com.capspay.dto.reports.QuarterlyTaxParamsDto;
 
 public interface MasterTaxDao {
 
-    void initializeQuarterlyTaxTables(QuarterlyTaxParamsDto params);
+    void generateMTQuarterlyRTSDDL(QuarterlyTaxParamsDto params);
 
-    void calculateUnemploymentInsuranceWorkStatistics(QuarterlyTaxParamsDto params);
+    void loadMTQuarterlyRTSSUIStats(QuarterlyTaxParamsDto params);
 
-    void calculateFUIQuarterlyWorkStats(QuarterlyTaxParamsDto params);
+    void loadMTQuarterlyRTSFUIStats(QuarterlyTaxParamsDto params);
 
-    void calculateLocalTaxWorkStats(QuarterlyTaxParamsDto params);
+    void loadMTQuarterlyRTSLocalStats(QuarterlyTaxParamsDto params);
 
-    void calculateQuarterlySuiWages(QuarterlyTaxParamsDto params);
+    void loadMTQuarterlyRTSSUIWages(QuarterlyTaxParamsDto params);
 
-    void executeMastertaxQuarterlyReport(QuarterlyTaxParamsDto params);
+    void loadMTQuarterlyRTSSUIWagesYTD(QuarterlyTaxParamsDto params);
 
-    void executeMastertaxNyQuarterlyReport(QuarterlyTaxParamsDto params);
+    void loadMTQuarterlyRTSNYSUIWagesYTD(QuarterlyTaxParamsDto params);
 
-    void mastertaxRTSQuarterlyOrchestrator(QuarterlyTaxParamsDto params);
+    void loadMTQuarterlyRTSSUI600(QuarterlyTaxParamsDto params);
 
-    void calculateQuarterlySUI601(QuarterlyTaxParamsDto params);
+    void loadMTQuarterlyRTSSUI601(QuarterlyTaxParamsDto params);
 }

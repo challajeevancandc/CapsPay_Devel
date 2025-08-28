@@ -67,15 +67,15 @@ public class MasterTaxQuarterlyServiceImpl implements MasterTaxQuarterlyService 
             cmd.setEndDate(DateUtil.getEndOfDay(params.getEndDate()));
             cmd.setUserId(params.getUserId());
 
-            runProcedureWithTimeout(() -> masterTaxDao.initializeQuarterlyTaxTables(cmd), "initializeQuarterlyTaxTables");
-            runProcedureWithTimeout(() -> masterTaxDao.calculateUnemploymentInsuranceWorkStatistics(cmd), "calculateUnemploymentInsuranceWorkStatistics");
-            runProcedureWithTimeout(() -> masterTaxDao.calculateFUIQuarterlyWorkStats(cmd), "calculateFUIQuarterlyWorkStats");
-            runProcedureWithTimeout(() -> masterTaxDao.calculateLocalTaxWorkStats(cmd), "calculateLocalTaxWorkStats");
-            runProcedureWithTimeout(() -> masterTaxDao.calculateQuarterlySuiWages(cmd), "calculateQuarterlySuiWages");
-            runProcedureWithTimeout(() -> masterTaxDao.executeMastertaxQuarterlyReport(cmd), "executeMastertaxQuarterlyReport");
-            runProcedureWithTimeout(() -> masterTaxDao.executeMastertaxNyQuarterlyReport(cmd), "executeMastertaxNyQuarterlyReport");
-            runProcedureWithTimeout(() -> masterTaxDao.mastertaxRTSQuarterlyOrchestrator(cmd), "mastertaxRTSQuarterlyOrchestrator");
-            runProcedureWithTimeout(() -> masterTaxDao.calculateQuarterlySUI601(cmd), "calculateQuarterlySUI601");
+            runProcedureWithTimeout(() -> masterTaxDao.generateMTQuarterlyRTSDDL(cmd), "generateMTQuarterlyRTSDDL");
+            runProcedureWithTimeout(() -> masterTaxDao.loadMTQuarterlyRTSSUIStats(cmd), "calculateUnemploymentInsuranceWorkStatistics");
+            runProcedureWithTimeout(() -> masterTaxDao.loadMTQuarterlyRTSFUIStats(cmd), "loadMTQuarterlyRTSFUIStats");
+            runProcedureWithTimeout(() -> masterTaxDao.loadMTQuarterlyRTSLocalStats(cmd), "loadMTQuarterlyRTSLocalStats");
+            runProcedureWithTimeout(() -> masterTaxDao.loadMTQuarterlyRTSSUIWages(cmd), "loadMTQuarterlyRTSSUIWages");
+            runProcedureWithTimeout(() -> masterTaxDao.loadMTQuarterlyRTSSUIWagesYTD(cmd), "loadMTQuarterlyRTSSUIWagesYTD");
+            runProcedureWithTimeout(() -> masterTaxDao.loadMTQuarterlyRTSNYSUIWagesYTD(cmd), "loadMTQuarterlyRTSNYSUIWagesYTD");
+            runProcedureWithTimeout(() -> masterTaxDao.loadMTQuarterlyRTSSUI600(cmd), "loadMTQuarterlyRTSSUI600");
+            runProcedureWithTimeout(() -> masterTaxDao.loadMTQuarterlyRTSSUI601(cmd), "loadMTQuarterlyRTSSUI601");
 
             emailUser(params.getEmail(),
                     "orchestrateEtl quarterly master tax step 1 is complete",

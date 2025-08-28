@@ -455,6 +455,9 @@ img.logoImg {
 	text-decoration: underline; color:#0080ff;
 }
 
+.bw-grid-adjustment-warnings .x-grid-cell {
+	text-transform: uppercase; color: #A84300;
+}
 /* Scrollin text css*/
 
 /* Make it a marquee */
@@ -690,6 +693,10 @@ img.logoImg {
 
 #bw-grid-adjustment-cpoh {
 	text-transform:uppercase; color:BlueViolet;
+}
+
+#bw-grid-adjustment-warnings {
+	text-transform: uppercase; color: #A84300;
 }
 
 .projEmpCb .x-form-cb-default {

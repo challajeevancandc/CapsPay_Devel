@@ -1,5 +1,7 @@
 package com.capspay.dto.eor;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 import java.util.Date;
 
 public class EorEmployeeW4StateDto {
@@ -13,7 +15,9 @@ public class EorEmployeeW4StateDto {
     private Integer deleted;
     private Integer updateCount;
     private Integer updateUser;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateDatetime;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createDatetime;
     private Integer isCurrentStateW4;
     private Long lastPayrollInputId;

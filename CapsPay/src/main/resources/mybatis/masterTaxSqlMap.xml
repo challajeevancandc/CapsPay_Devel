@@ -11,7 +11,7 @@
     <!--    @P_User_Id (bigint) → which user initiated the run-->
 
 
-    <update id="initializeQuarterlyTaxTables" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+    <update id="generateMTQuarterlyRTSDDL" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
         EXEC [CapsPay].[usp_mastertax_rts_ddl]
         #{startDate},
         #{endDate},
@@ -20,7 +20,7 @@
     </update>
 
 
-    <update id="calculateUnemploymentInsuranceWorkStatistics"
+    <update id="loadMTQuarterlyRTSSUIStats"
             parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
         EXEC [CapsPay].[usp_mastertax_rts_sui_stats]
         #{startDate},
@@ -30,7 +30,7 @@
     </update>
 
 
-    <update id="calculateFUIQuarterlyWorkStats" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+    <update id="loadMTQuarterlyRTSFUIStats" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
         EXEC [CapsPay].[usp_mastertax_rts_fui_stats]
         #{startDate},
         #{endDate},
@@ -39,7 +39,7 @@
     </update>
 
 
-    <update id="calculateLocalTaxWorkStats" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+    <update id="loadMTQuarterlyRTSLocalStats" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
         EXEC [CapsPay].[usp_mastertax_rts_local_stats]
         #{startDate},
         #{endDate},
@@ -48,7 +48,7 @@
     </update>
 
 
-    <update id="calculateQuarterlySuiWages" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+    <update id="loadMTQuarterlyRTSSUIWages" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
         EXEC [CapsPay].[usp_mastertax_rts_sui_wages]
         #{startDate},
         #{endDate},
@@ -57,7 +57,7 @@
     </update>
 
 
-    <update id="ExecuteMastertaxQuarterlyReport" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+    <update id="loadMTQuarterlyRTSSUIWagesYTD" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
         EXEC [CapsPay].[usp_mastertax_rts_sui_wages_ytd]
         #{startDate},
         #{endDate},
@@ -65,7 +65,7 @@
         #{userId};
     </update>
 
-    <update id="ExecuteMastertaxNyQuarterlyReport" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+    <update id="loadMTQuarterlyRTSNYSUIWagesYTD" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
         EXEC [CapsPay].[usp_mastertax_rts_ny_sui_wages_ytd]
         #{startDate},
         #{endDate},
@@ -74,7 +74,7 @@
     </update>
 
 
-    <update id="mastertaxRTSQuarterlyOrchestrator" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+    <update id="loadMTQuarterlyRTSSUI600" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
         EXEC [CapsPay].[usp_mastertax_rts_sui_600]
         #{startDate},
         #{endDate},
@@ -82,7 +82,7 @@
         #{userId};
     </update>
 
-    <update id="calculateQuarterlySUI601" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
+    <update id="loadMTQuarterlyRTSSUI601" parameterType="com.capspay.dto.rules.QuarterlyTaxParamsDto">
         EXEC [CapsPay].[usp_mastertax_rts_sui_601]
         #{startDate},
         #{endDate},

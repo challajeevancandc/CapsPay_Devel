@@ -36,6 +36,7 @@ public class EorEmployeeDataFacade {
                     populateEorEmployeeW4StateDetails(eorEmployeeDetailedDataDto);
                     populateDirectDepositDetails(eorEmployeeDetailedDataDto);
                     populateEorEmployeeEmergencyContact(eorEmployeeDetailedDataDto);
+                    populateI9Details(eorEmployeeDetailedDataDto);
                 });
         return eorEmployeeDetailedDataDtos;
     }
@@ -64,6 +65,11 @@ public class EorEmployeeDataFacade {
             List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDtos = eorEmployeeDao.getEorEmployeeDirectDepositListByEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
             eorEmployeeDataDto.setEorEmployeeDirectDepositList(eorEmployeeDirectDepositDtos);
         }
+    }
+
+    private void populateI9Details(EorEmployeeDetailedDataDto eorEmployeeDataDto) {
+        EorEmployeeI9Dto eorEmployeeI9Dto = eorEmployeeDao.getI9DocumentsLIst(eorEmployeeDataDto.getEorEmployeeId());
+        eorEmployeeDataDto.setEorEmployeeI9Dto(eorEmployeeI9Dto);
     }
 
     private EorEmployeeDetailedDataDto convertToDetailedDataDto(EorEmployeeDataDto dataDto) {

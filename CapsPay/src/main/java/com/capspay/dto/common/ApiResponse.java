@@ -1,7 +1,10 @@
 package com.capspay.dto.common;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.io.Serializable;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ApiResponse<T> implements Serializable {
 
     private static final long serialVersionUID = -1510275790640381245L;

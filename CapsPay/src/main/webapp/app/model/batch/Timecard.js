@@ -182,7 +182,8 @@ Ext.define('CapsPay.model.batch.Timecard', {
 	}, {
 		name : 'clientEmployeeAlternateID',
 		type : 'int'
-
+	}, {
+		name : 'isTimecardWarnings',
+		type : 'int',
 	}]
-
 });

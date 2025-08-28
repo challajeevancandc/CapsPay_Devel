@@ -47,7 +47,7 @@ public class WorkListDaoImpl implements WorkListDao {
 		params.put("toDueDate", toDueDate);
 		params.put("updatedBy", updatedBy);
 		params.put("clientParentId", clientParentId);
-		params.put("checkPrintDate", checkPrintDate);
+		params.put("checkPrintDate", (checkPrintDate == null || checkPrintDate.trim().isEmpty()) ? null : checkPrintDate);
 		return sessionTemplate.selectList("workListSqlMap.getWorkListDetails", params);
 	}
     

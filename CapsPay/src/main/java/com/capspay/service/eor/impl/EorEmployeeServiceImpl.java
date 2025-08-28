@@ -41,6 +41,7 @@ import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -996,6 +997,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime() != null) {
 								eorEmployeeCorporation.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime()));
 							}
+							if (CommonUtil.nullCheck(eorEmployeeCorporation.getLastW9VerifiedDate()).isEmpty()) {
+								eorEmployeeCorporation.setLastW9VerifiedDate(null);
+							}
 							eorEmployeeCorporation = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporation(eorEmployeeCorporation);
 						} else {
 							eorEmployeeCorporation.setEorEmployeeCorporationId(null);
@@ -1004,6 +1008,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeCorporation.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 							eorEmployeeCorporation.setUpdateDatetime(new Date());
 							eorEmployeeCorporation.setIsLOIReceived(null);
+							eorEmployeeCorporation.setIsLOIReceivedDate(null);
+							eorEmployeeCorporation.setIsLOIExpiryDate(null);
+							eorEmployeeCorporation.setLoiUpdateDatetime(null);
+							if (CommonUtil.nullCheck(eorEmployeeCorporation.getLastW9VerifiedDate()).isEmpty()) {
+								eorEmployeeCorporation.setLastW9VerifiedDate(null);
+							}
 							eorEmployeeCorporation = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporation(eorEmployeeCorporation);
 						}
 
@@ -1013,6 +1023,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeCorporation.setUpdateDatetime(new Date());
 						if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime() != null) {
 							eorEmployeeCorporation.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime()));
+						}
+						if (CommonUtil.nullCheck(eorEmployeeCorporation.getLastW9VerifiedDate()).isEmpty()) {
+							eorEmployeeCorporation.setLastW9VerifiedDate(null);
 						}
 						eorEmployeeCorporation = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporation(eorEmployeeCorporation);
 					}
@@ -1050,6 +1063,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 								corporationState.setUpdateDatetime(new Date());
 								corporationState.setLastPayrollInputId(eorEmployeeDataDto.getLastPayrollInputId());
 								corporationState.setEddRegistrationNumber("".equals(corporationStateDto.getEddRegistrationNumber()) ? null : corporationStateDto.getEddRegistrationNumber());
+								if (CommonUtil.nullCheck(corporationState.getVerificationEffectiveDate()).isEmpty()) {
+									corporationState.setVerificationEffectiveDate(null);
+								}
+								if (CommonUtil.nullCheck(corporationState.getVerificationExpiryDate()).isEmpty()) {
+									corporationState.setVerificationExpiryDate(null);
+								}
 								corporationState = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporationState(corporationState);
 								BeanUtils.copyProperties(corporationState, corporationStateDto);
 							}
@@ -3977,6 +3996,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		EorEmployeeCorporationDto corporationDto = this.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId());
 		List<EorEmployeeCorporationStateDto> corporationStateDetails = new ArrayList<EorEmployeeCorporationStateDto>();
 		Map<String, EorEmployeeCorporationStateDto> eorEmpCorpFinalList = new HashMap<String, EorEmployeeCorporationStateDto>();
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+		// Current Date
+		LocalDate today = LocalDate.now();
+		String verificationEffectiveDate = today.format(formatter);
+		// 1 year from current date
+		LocalDate oneYearLater = today.plusYears(1);
+		String verificationExpiryDate = oneYearLater.format(formatter);
 		if (corporationDto != null && corporationDto.getMessage() != null) {
 			if (CommonUtil.nullCheck(automationCorpEmp) != 0) {
 				eorEmployeeDataDto.getEorEmployeeCorporationDto().setMessage(corporationDto.getMessage());
@@ -4024,6 +4050,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			if(eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()!=null && !eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()) {
 				for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+					if (!CommonUtil.nullCheck(corporationStateDto.getStatus()).isEmpty() && corporationStateDto.getStatus().equalsIgnoreCase("ACT")) {
+						corporationStateDto.setVerificationEffectiveDate(verificationEffectiveDate);
+						corporationStateDto.setVerificationExpiryDate(verificationExpiryDate);
+					} else {
+						corporationStateDto.setVerificationEffectiveDate(null);
+						corporationStateDto.setVerificationExpiryDate(null);
+					}
 					eorEmpCorpFinalList.put(corporationStateDto.getState(), corporationStateDto);
 				}
 			}
@@ -4049,6 +4082,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						}
 						throw new Exception(EorEmpCorpdtls.getState() + " : " + ApplicationConstants.CORPSTATEID_DUPLICATE);
 					}
+					if (!CommonUtil.nullCheck(EorEmpCorpdtls.getStatus()).isEmpty() && EorEmpCorpdtls.getStatus().equalsIgnoreCase("ACT")) {
+						EorEmpCorpdtls.setVerificationEffectiveDate(verificationEffectiveDate);
+						EorEmpCorpdtls.setVerificationExpiryDate(verificationExpiryDate);
+
+					} else {
+						EorEmpCorpdtls.setVerificationEffectiveDate(null);
+						EorEmpCorpdtls.setVerificationExpiryDate(null);
+					}
 				}
 				for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
 					eorEmpCorpFinalList.put(corporationStateDto.getState(), corporationStateDto);
@@ -4063,4 +4104,21 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationStateDtoList(corporationStateDetails);
 		return eorEmployeeDataDto.getEorEmployeeCorporationDto();
 	}
+	@Override
+	public List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String sscn, Integer eorId, Integer alternateEmployeeId) {
+		logger.info("EorEmployeeServiceImpl -> getEorEmployeeMatchList");
+		try {
+			List<EorEmployeeDto> eorEmployeeDtoList = new ArrayList<EorEmployeeDto>();
+			sscn = "%" + sscn;
+			if(alternateEmployeeId != null){
+				sscn="";
+			}
+			eorEmployeeDtoList = eorEmployeeDao.getEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateEmployeeId);
+			return eorEmployeeDtoList;
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+
 }

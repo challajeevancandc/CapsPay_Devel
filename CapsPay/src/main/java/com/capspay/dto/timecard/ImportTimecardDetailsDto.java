@@ -5,6 +5,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @Data
 public class ImportTimecardDetailsDto {
@@ -23,7 +24,7 @@ public class ImportTimecardDetailsDto {
     private Integer contractUnionScheduleOccupationId;
     private String occupationCode;
     private String occupationDescription;
-    private List<String> costCodes;
+    private List<CostCodeDto> costCodes;
     private String costCodeDescription;
     private BigDecimal rate;
     private BigDecimal payTypeUnits;

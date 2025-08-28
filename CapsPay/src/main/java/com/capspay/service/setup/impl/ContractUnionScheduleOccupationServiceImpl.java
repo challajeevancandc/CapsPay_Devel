@@ -171,8 +171,8 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 
 
 	@Override
-	public List<Map<String,Object>> getContractUnionScheduleOccupationListByPrams(String occCode,Integer projectId,String locationCode,String zipCode,Integer eorEmployeeId) throws Exception {
-		List<Map<String, Object>> occupationList = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationListByPrams(occCode, projectId, locationCode, zipCode, eorEmployeeId);
+	public List<Map<String,Object>> getContractUnionScheduleOccupationListByPrams(String occCode, String occDesc, Integer projectId,String locationCode,String zipCode,Integer eorEmployeeId) throws Exception {
+		List<Map<String, Object>> occupationList = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationListByPrams(occCode, occDesc, projectId, locationCode, zipCode, eorEmployeeId);
 		return occupationList;
 	}
 	@Override

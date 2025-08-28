@@ -92,4 +92,53 @@
 		 WHERE  tracking_key_set_id = #{trackingKeySetId}
 		        AND is_deleted = 0;
     </select>
+
+	<select id="getTrackingKeySetByBatchId" parameterType="java.lang.Long" resultType="com.capspay.dto.system.TrackingKeySetDto">
+
+		SELECT tks.tracking_key_set_id AS trackingKeySetId ,
+			   tks.set_name AS setName ,
+			   tks.tk1_name AS tk1Name,
+			   tks.is_tk1_allow AS tk1Allow,
+			   tks.is_tk1_req AS tk1Req,
+			   tks.tk2_name AS tk2Name,
+			   tks.is_tk2_allow AS tk2Allow,
+			   tks.is_tk2_req AS tk2Req,
+			   tks.tk3_name AS tk3Name,
+			   tks.is_tk3_allow AS tk3Allow,
+			   tks.is_tk3_req AS tk3Req,
+			   tks.tk4_name AS tk4Name,
+			   tks.is_tk4_allow AS tk4Allow,
+			   tks.is_tk4_req AS tk4Req,
+			   tks.tk5_name AS tk5Name,
+			   tks.is_tk5_allow AS tk5Allow,
+			   tks.is_tk5_req AS tk5Req,
+			   tks.tk6_name AS tk6Name,
+			   tks.is_tk6_allow AS tk6Allow,
+			   tks.is_tk6_req AS tk6Req,
+			   tks.tk7_name AS tk7Name,
+			   tks.is_tk7_allow AS tk7Allow,
+			   tks.is_tk7_req AS tk7Req,
+			   tks.tk8_name AS tk8Name,
+			   tks.is_tk8_allow AS tk8Allow,
+			   tks.is_tk8_req AS tk8SReq,
+			   tks.tk9_name AS tk9Name,
+			   tks.is_tk9_allow AS tk9Allow,
+			   tks.is_tk9_req AS tk9Req,
+			   tks.tk10_name AS tk10Name,
+			   tks.is_tk10_allow AS tk10Allow,
+			   tks.is_tk10_req AS tk10Req,
+			   tks.is_deleted AS deleted ,
+			   tks.update_count AS updateCount ,
+			   tks.updated_by AS updateUser
+		FROM CapsPay.PA_Batch b WITH (NOLOCK)
+JOIN CapsPay.CL_Project pr WITH (NOLOCK) ON b.Project_Id = pr.Project_Id
+			JOIN CapsPay.CL_Client cl WITH (NOLOCK) ON cl.Client_Id = pr.Client_Id
+			LEFT JOIN CapsPay.Su_Tracking_Key_Set tks WITH (NOLOCK)
+		ON tks.Tracking_Key_Set_Id = ISNULL(pr.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id)
+		WHERE b.Batch_Id = #{batchId}
+		  AND b.Is_Deleted = 0
+		  AND pr.Is_Deleted = 0
+		  AND cl.Is_Deleted = 0
+		  AND tks.Is_Deleted = 0;
+	</select>
 </mapper>

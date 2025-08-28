@@ -15,6 +15,7 @@ public class EorRecordDto implements Serializable {
     private String email;
     private String phone1;
     private String phone2;
+    private Integer eorId;
     private Integer eorEmployeeId;
     private String employeeType;
     private Integer employeeTypeId;
@@ -78,6 +79,14 @@ public class EorRecordDto implements Serializable {
         this.phone2 = phone2;
     }
 
+    public Integer getEorId() {
+        return eorId;
+    }
+
+    public void setEorId(Integer eorId) {
+        this.eorId = eorId;
+    }
+
     public Integer getEorEmployeeId() {
         return eorEmployeeId;
     }
@@ -120,6 +129,7 @@ public class EorRecordDto implements Serializable {
         sb.append(", email='").append(email).append('\'');
         sb.append(", phone1='").append(phone1).append('\'');
         sb.append(", phone2='").append(phone2).append('\'');
+        sb.append(", eorId=").append(eorId);
         sb.append(", eorEmployeeId=").append(eorEmployeeId);
         sb.append(", employeeType='").append(employeeType).append('\'');
         sb.append(", employeeTypeId=").append(employeeTypeId);

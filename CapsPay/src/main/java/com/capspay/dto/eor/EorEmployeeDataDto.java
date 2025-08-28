@@ -59,6 +59,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer employeeUpdateCount;
 	private Integer updateUser;
 	private String userId;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date updateDatetime;
 	private Integer clientEmployeeAlternateID;
 
@@ -80,6 +81,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer pDeleted;
 	private Integer pUpdateCount;
 	private String pUserId;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date pUpdateDatetime;
 	private Integer permanentAddressIsLatest;
 
@@ -101,6 +103,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer mailingDeleted;
 	private Integer mailingUpdateCount;
 	private String mailingUserId;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date mailingUpdateDatetime;
 	private Integer mailingAddressIsLatest;
 
@@ -119,6 +122,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer w4FederalDeleted;
 	private Integer w4FederalUpdateCount;
 	private String w4FederalUserId;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date w4FederalUpdateDatetime;
 	private Integer w4FederalIsLatest;
 	
@@ -140,6 +144,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer currentW4FederalDeleted;
 	private Integer currentW4FederalUpdateCount;
 	private String currentW4FederalUserId;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date currentW4FederalUpdateDatetime;
 	private Integer currentW4FederalIsLatest;
 
@@ -191,6 +196,8 @@ public class EorEmployeeDataDto implements Serializable {
 	private String corpState;
 	private String corpZip;
 	private String corpCountry;
+    private String corpPhone1;
+    private String corpPhone2;
 	private Integer clientEmployeeId;
 
 	private Integer isNonBinary;
@@ -1515,7 +1522,23 @@ public class EorEmployeeDataDto implements Serializable {
 		this.corpCountry = corpCountry;
 	}
 
-	public Integer getClientEmployeeId() {
+    public String getCorpPhone1() {
+        return corpPhone1;
+    }
+
+    public void setCorpPhone1(String corpPhone1) {
+        this.corpPhone1 = corpPhone1;
+    }
+
+    public String getCorpPhone2() {
+        return corpPhone2;
+    }
+
+    public void setCorpPhone2(String corpPhone2) {
+        this.corpPhone2 = corpPhone2;
+    }
+
+    public Integer getClientEmployeeId() {
 		return clientEmployeeId;
 	}
 

@@ -72,9 +72,11 @@ AS
                  tcg.pay_type_id,
                  tcg.sick_time_hours,
                  CASE
-                   WHEN ((sched_occ.description LIKE '%exempt%'
+                   WHEN (((sched_occ.description LIKE '%exempt%'
                           AND sched_occ.description NOT LIKE '%non-exempt%')
-                          OR cl.eor_id = 3) THEN
+                          OR cl.eor_id = 3)  
+						   OR ISNULL(pt.Is_Daily_Pay,0)=1)                
+						  THEN
                      1
                    ELSE
                      0
@@ -108,7 +110,6 @@ AS
                                                                AND tcha.is_deleted = 0
       WHERE     isnull(tcha.is_negative_adjustment, 0) = 0
                  AND pb.is_deleted = 0
-				 AND pt.Is_Daily_Pay=1
                  AND inv.Invoice_Group_Id=@V_Invoice_Group_Id 
 				DROP TABLE IF EXISTS #tmp_emp_greater_1_pay
       SELECT eor_employee_id,
