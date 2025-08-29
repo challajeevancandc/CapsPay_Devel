@@ -21,4 +21,6 @@ public interface MasterTaxDao {
     void mastertaxRTSQuarterlyOrchestrator(QuarterlyTaxParamsDto params);
 
     void calculateQuarterlySUI601(QuarterlyTaxParamsDto params);
+
+    int getCheckCount(String payDate);
 }

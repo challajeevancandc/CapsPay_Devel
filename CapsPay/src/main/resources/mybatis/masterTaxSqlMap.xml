@@ -90,5 +90,25 @@
         #{userId};
     </update>
 
+    <!--Generating RTS Files -->
+
+    <select id="getCheckCount" parameterType="String" resultType="int">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT COUNT(sheet.check_number) AS check_count
+        FROM CapsPay.ps_pay_sheet sheet WITH (NOLOCK)
+  INNER JOIN CapsPay.pr_invoice_group inv_grp
+        WITH (NOLOCK)
+        ON sheet.Invoice_group_id = inv_grp.Invoice_group_id
+            AND inv_grp.Is_Deleted = 0
+            INNER JOIN CapsPay.aa_eor aa_eor
+        WITH (NOLOCK)
+        ON inv_grp.Eor_Id = aa_eor.eor_id
+            AND aa_eor.Is_Deleted = 0
+        WHERE sheet.Is_deleted = 0
+          AND inv_grp.is_sent_to_accounting = 1
+          AND sheet.pay_date = #{payDate}
+    </select>
 
 </mapper>

@@ -1,6 +1,7 @@
 package com.capspay.service.reports.impl;
 
 import com.capspay.dao.reports.MasterTaxDao;
+import com.capspay.dao.reports.mastertax.CMasterTaxRTS;
 import com.capspay.dto.reports.QuarterlyTaxParamsDto;
 import com.capspay.service.redis.RedisService;
 import com.capspay.service.reports.MasterTaxQuarterlyService;
@@ -12,6 +13,12 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import javax.validation.constraints.NotNull;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ResourceBundle;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
@@ -29,6 +36,8 @@ public class MasterTaxQuarterlyServiceImpl implements MasterTaxQuarterlyService 
     private final RedisService redisService;
     private final EmailService emailService;
     private final int TIME_TO_LIVE_IN_MINUTES = 60;
+
+    private final DateTimeFormatter yearMonthDayFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     public MasterTaxQuarterlyServiceImpl(MasterTaxDao masterTaxDao,
                                          @Qualifier("masterTaxExecutor") ExecutorService executor,
@@ -116,14 +125,28 @@ public class MasterTaxQuarterlyServiceImpl implements MasterTaxQuarterlyService 
         }
     }
 
-    void createEtlQuarterlyMasterTaxRTSFile(@NotNull  String cbxCompany, @NotNull String dtStartDate, String dtEndDate) {
+    void createEtlQuarterlyMasterTaxRTSFile(@NotNull String cbxCompany, @NotNull LocalDate dtStartDate, LocalDate dtEndDate) {
 
         String padded = String.format("%-10s", cbxCompany); // Pad right to 10 characters
         String m_ccorp = padded.substring(0, 10);     // Get first 10 characters
 
+       int checkCount =  masterTaxDao.getCheckCount(dtStartDate.format(yearMonthDayFormat));
 
-        //
 
+       logger.info(checkCount + " checks cut, "  + ", finished @" +  LocalDateTime.now());
+
+        CMasterTaxRTS.FileHeader rtsFH = new CMasterTaxRTS.FileHeader();
+        rtsFH.setCustomerId("10439");
+        rtsFH.setVersion("48");
+
+        // Try-with-resources ensures the file is closed automatically
+        try (BufferedWriter fOut = new BufferedWriter(new FileWriter(filePath))) {
+            fOut.write(rtsFH.getRecord());
+            fOut.newLine(); // equivalent to WriteLine in C#
+            nRecordsWritten++;
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
 
 
     }

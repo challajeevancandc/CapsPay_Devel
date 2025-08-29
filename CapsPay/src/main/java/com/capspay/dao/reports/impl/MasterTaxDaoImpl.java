@@ -80,4 +80,10 @@ public class MasterTaxDaoImpl implements MasterTaxDao {
         logger.info("Executing calculateQuarterlySUI601");
         sessionTemplate.update(NAMESPACE + "calculateQuarterlySUI601", params);
     }
+
+    @Override
+    public int getCheckCount(String payDate) {
+        logger.info("Executing getCheckCount " + payDate);
+        return sessionTemplate.selectOne(NAMESPACE + "getCheckCount", payDate);
+    }
 }
