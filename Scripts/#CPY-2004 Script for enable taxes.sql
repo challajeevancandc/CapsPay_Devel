@@ -166,7 +166,7 @@ SET Is_Exclude_Billing = 0,
     Is_Exclude_Eor = 0,
     Updated_By = 10347,
     Updated_On = GETDATE()
-WHERE  Tax_Type IN ('25-000-0000-ER_SUTA_SC-018')
+WHERE  Tax_Type IN ('25-000-0000-ER_SUTA_SC-018','21-000-486092-OLF-000','01-000-153600-CITY-000','39-000-1044331-CITY-000')
 AND Is_Deleted=0;
 
 
