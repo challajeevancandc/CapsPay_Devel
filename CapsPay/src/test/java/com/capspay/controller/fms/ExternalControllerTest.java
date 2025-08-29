@@ -28,11 +28,9 @@ import com.capspay.dao.setup.UnionDao;
 import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
+import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.eor.*;
 import com.capspay.dto.projects.LocationDto;
-import com.capspay.dto.projects.ProjectLocationDataDto;
-import com.capspay.dto.projects.ProjectLocationDto;
-import com.capspay.model.projects.PayrollInput;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.queue.CommonProducer;
@@ -65,7 +63,6 @@ import com.capspay.service.system.LocationService;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
 import com.capspay.service.timecard.*;
-import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -84,10 +81,9 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
-import static org.hamcrest.Matchers.hasSize;
+import static com.capspay.utils.SourceUtil.CAPSPAY;
+import static com.capspay.utils.SourceUtil.CAPSPAYONE;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -270,103 +266,6 @@ class ExternalControllerTest {
     void setUp() {
         objectMapper = new ObjectMapper();
         mockMvc = MockMvcBuilders.standaloneSetup(externalController).build();
-    }
-
-    @Test
-    void saveOrUpdateProjectLocation() throws Exception {
-        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
-        when(projectLocationService.getProjectWorkLocationComboList(anyInt(), anyInt())).thenReturn(new ArrayList<>());
-        when(projectLocationDao.isLocationAvailable(anyInt(), anyInt(), anyInt())).thenReturn(1);
-        when(projectLocationService.projectLocationValidations(any(), anyInt())).thenReturn(ApplicationConstants.EMPTY_STRING);
-        when(projectLocationDao.getProjectLocationId(anyInt(), anyString(), anyInt())).thenReturn(null);
-        when(projectLocationDao.IsProjectLocationInUse(any(), anyInt())).thenReturn(0);
-        when(projectLocationService.saveOrUpdateProjectLocation(any())).thenReturn(new ProjectLocationDto());
-
-        ProjectLocationDataDto projectLocationDataDto = getProjectLocationDataDto(1, null, null);
-        mockMvc.perform(post("/fmsController/saveOrUpdateProjectLocation")
-                        .content(objectMapper.writeValueAsBytes(projectLocationDataDto))
-                        .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].message").value("Project Location Added Successfully."));
-    }
-
-    @Test
-    void saveOrUpdateProjectLocation_addingLocationToProjectWithMaxAmountOfLocations() throws Exception {
-        int initialId = 1000;
-        int limit = 4;
-        List<ProjectLocationDto> projectLocationDtoList = IntStream
-                .range(initialId, initialId + limit)
-                .mapToObj(i -> {
-                    ProjectLocationDto projectLocationDto = new ProjectLocationDto();
-                    projectLocationDto.setProjectLocationId(i * 1000);
-                    return projectLocationDto;
-                })
-                .collect(Collectors.toList());
-
-        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
-        when(projectLocationService.getProjectWorkLocationComboList(anyInt(), anyInt())).thenReturn(projectLocationDtoList);
-        when(projectLocationDao.isLocationAvailable(anyInt(), anyInt(), anyInt())).thenReturn(1);
-        when(projectLocationService.projectLocationValidations(any(), anyInt())).thenReturn(ApplicationConstants.EMPTY_STRING);
-        when(projectLocationDao.getProjectLocationId(anyInt(), anyString(), anyInt())).thenReturn(null);
-
-        ProjectLocationDataDto projectLocationDataDto = getProjectLocationDataDto(1, null, null);
-        mockMvc.perform(post("/fmsController/saveOrUpdateProjectLocation")
-                        .content(objectMapper.writeValueAsBytes(projectLocationDataDto))
-                        .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].message").value("Maximum 4 active Project Locations are allowed for a project."));
-
-        verify(projectLocationService, never()).saveOrUpdateProjectLocation(any());
-    }
-
-    @Test
-    void saveOrUpdateProjectLocation_deletingLocationToProjectWithMaxAmountOfLocations() throws Exception {
-        int initialId = 1000;
-        int limit = 4;
-        List<ProjectLocationDto> projectLocationDtoList = IntStream
-                .range(initialId, initialId + limit)
-                .mapToObj(i -> {
-                    ProjectLocationDto projectLocationDto = new ProjectLocationDto();
-                    projectLocationDto.setProjectLocationId(i * 1000);
-                    return projectLocationDto;
-                })
-                .collect(Collectors.toList());
-
-        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
-        when(projectLocationDao.isProjectLocationAvaliable(anyInt(), anyInt())).thenReturn(1);
-        when(projectLocationDao.IsProjectLocationInUse(anyInt(), anyInt())).thenReturn(0);
-
-        ProjectLocationDataDto projectLocationDataDto = getProjectLocationDataDto(null, projectLocationDtoList.get(0).getProjectLocationId(), 1);
-        mockMvc.perform(post("/fmsController/saveOrUpdateProjectLocation")
-                        .content(objectMapper.writeValueAsBytes(projectLocationDataDto))
-                        .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].message").value("Project Location Deleted Succesfully"));
-
-        verify(projectLocationService, never()).saveOrUpdateProjectLocation(any());
-    }
-
-    private static ProjectLocationDataDto getProjectLocationDataDto(Integer locationId, Integer projectLocationId, Integer isDeleted) {
-        List<LocationDto> locationDtoList = new ArrayList<>();
-        LocationDto locationDto = getLocationDto(locationId, projectLocationId, isDeleted);
-        locationDtoList.add(locationDto);
-
-        ProjectLocationDataDto projectLocationDataDto = new ProjectLocationDataDto();
-        projectLocationDataDto.setSource("CapsPayOne");
-        projectLocationDataDto.setProjectId(1);
-        projectLocationDataDto.setUpdateUser(999);
-        projectLocationDataDto.setLocationList(locationDtoList);
-        return projectLocationDataDto;
-    }
-
-    private static LocationDto getLocationDto(Integer locationId, Integer projectLocationId, Integer isDeleted) {
-        LocationDto locationDto = new LocationDto();
-        locationDto.setLocationId(locationId);
-        locationDto.setCountry("US");
-        locationDto.setZip("92069");
-        locationDto.setProjectLocationId(projectLocationId);
-        locationDto.setDeleted(isDeleted);
-        return locationDto;
     }
 
     @Test
@@ -917,5 +816,160 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(eorEmployeeDataFacade);
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ProjectLocationValidation_Success() throws Exception {
+        // Arrange
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setProjectLocationList(createValidLocationList(4)); //Test the boundary case of exactly 4 locations
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenAnswer(invocationOnMock ->  invocationOnMock.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectLocationService.projectLocationValidations(any(), anyInt())).thenReturn("");
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("");
+        when(projectService.saveOrUpdateProject(any(), any(), any(), any())).thenReturn("{\"isSuccess\":1,\"message\":\"Success\"}");
+
+        String requestJson = objectMapper.writeValueAsString(projectDto);
+
+        // Act & Assert
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1));
+
+        verify(projectLocationService, times(4)).projectLocationValidations(any(), anyInt());
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ProjectLocationValidation_TooManyLocations() throws Exception {
+        // Arrange
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setProjectLocationList(createValidLocationList(5));
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenAnswer(invocationOnMock ->  invocationOnMock.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("Only 4 Project Locations are allowed");
+
+        String requestJson = objectMapper.writeValueAsString(projectDto);
+
+        // Act & Assert
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Only 4 Project Locations are allowed"));
+
+        verify(projectLocationService, never()).projectLocationValidations(any(), anyInt());
+        verify(projectService, never()).saveOrUpdateProject(any(), any(), any(), any());
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ProjectLocationValidation_CapsPayOneSource_AllowsMoreThan4() throws Exception {
+        // Arrange
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setSource(CAPSPAYONE.name());
+        projectDto.setProjectLocationList(createValidLocationList(5)); // 5 locations - should pass for CapsPayOne
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenAnswer(invocationOnMock ->  invocationOnMock.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectLocationService.projectLocationValidations(any(), anyInt())).thenReturn("");
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("");
+        when(projectService.saveOrUpdateProject(any(), any(), any(), any())).thenReturn("{\"isSuccess\":1,\"message\":\"Success\"}");
+
+        String requestJson = objectMapper.writeValueAsString(projectDto);
+
+        // Act & Assert
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1));
+
+        verify(projectLocationService, times(5)).projectLocationValidations(any(), anyInt());
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ProjectLocationValidation_NullLocationList() throws Exception {
+        // Arrange
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setProjectLocationList(null);
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenAnswer(invocationOnMock ->  invocationOnMock.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("");
+        when(projectService.saveOrUpdateProject(any(), any(), any(), any())).thenReturn("{\"isSuccess\":1,\"message\":\"Success\"}");
+
+        String requestJson = objectMapper.writeValueAsString(projectDto);
+
+        // Act & Assert
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1));
+
+        verify(projectLocationService, never()).projectLocationValidations(any(), anyInt());
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ProjectLocationValidation_EmptyLocationList() throws Exception {
+        // Arrange
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setProjectLocationList(new ArrayList<>());
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenAnswer(invocationOnMock ->  invocationOnMock.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("");
+        when(projectService.saveOrUpdateProject(any(), any(), any(), any())).thenReturn("{\"isSuccess\":1,\"message\":\"Success\"}");
+
+        String requestJson = objectMapper.writeValueAsString(projectDto);
+
+        // Act & Assert
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1));
+
+        verify(projectLocationService, never()).projectLocationValidations(any(), anyInt());
+    }
+
+    // Helper methods
+    private ProjectDto createValidProjectDto() {
+        ProjectDto projectDto = new ProjectDto();
+        projectDto.setProjectId(null); // New project
+        projectDto.setClientId(1);
+        projectDto.setUpdateUser(123);
+        projectDto.setSource(CAPSPAY.name());
+        projectDto.setDeleted(0);
+        projectDto.setIsExternalUser(1);
+        projectDto.setIsDataMigration(false);
+        projectDto.setProjectName("Test Project");
+        projectDto.setJobNumber("TEST001");
+        return projectDto;
+    }
+
+    private List<LocationDto> createValidLocationList(int count) {
+        List<LocationDto> locations = new ArrayList<>();
+        for (int i = 1; i <= count; i++) {
+            LocationDto location = new LocationDto();
+            location.setLocationId(i);
+            location.setAddress1("Address " + i);
+            location.setCity("City " + i);
+            location.setState("State " + i);
+            location.setZip("1000" + i);
+            location.setCountry("US");
+            location.setDeleted(0);
+            locations.add(location);
+        }
+        return locations;
     }
 }
