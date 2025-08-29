@@ -966,6 +966,7 @@
                       cont.update_count AS updateCount,
                       cont.Updated_On AS updateDatetime,
                       cont.Updated_By AS updateUser,
+                      cont.Created_on as createDatetime,
                       sys.User_Id AS userId
 		            FROM     CapsPay.Eo_Eor_Employee_Emergency_Contact cont WITH (NOLOCK)
 		            INNER JOIN CapsPay.Sys_Security_User sys WITH (NOLOCK) ON sys.Security_User_Id = cont.Updated_By
