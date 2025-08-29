@@ -730,8 +730,7 @@
 				  ISNULL(eor_ln_corp.LOI_Expiry_Date,emp.LOI_Expiry_Date) AS isLOIExpiryDate,
 				  ISNULL(eor_ln_corp.LOI_Updated_By,emp.LOI_Updated_By) AS loiUpdatedBy,
 				  ISNULL(eor_ln_corp.LOI_Updated_On,emp.LOI_Updated_On) AS loiUpdateDatetime,
-				  secusr.user_id AS loiUserId,
-                  eor_ln_corp.Loan_Out_Submitted_Date AS loanOutSubmittedDate
+				  secusr.user_id AS loiUserId
 		FROM      capspay.eo_eor_loan_out_corp eor_ln_corp WITH (NOLOCK)
   			LEFT JOIN capspay.Eo_Eor_Employee AS emp WITH (NOLOCK)
 				ON	emp.Eor_Loan_Out_Corp_Id = eor_ln_corp.Eor_Loan_Out_Corp_Id
@@ -802,8 +801,7 @@
 				  ISNULL(eor_corp.LOI_Expiry_Date,emp.LOI_Expiry_Date) AS isLOIExpiryDate,
 				  ISNULL(eor_corp.LOI_Updated_By,emp.LOI_Updated_By) AS loiUpdatedBy,
 				  ISNULL(eor_corp.LOI_Updated_On,emp.LOI_Updated_On) AS loiUpdateDatetime,
-				  secusr.user_id AS loiUserId,
-				  eor_corp.Loan_Out_Submitted_Date AS loanOutSubmittedDate
+				  secusr.user_id AS loiUserId
 		FROM      capspay.eo_eor_loan_out_corp eor_corp WITH (NOLOCK)
 		LEFT JOIN capspay.Eo_Eor_Employee AS emp WITH (NOLOCK)
 		ON	emp.Eor_Loan_Out_Corp_Id = eor_corp.Eor_Loan_Out_Corp_Id AND   emp.Is_Deleted = 0

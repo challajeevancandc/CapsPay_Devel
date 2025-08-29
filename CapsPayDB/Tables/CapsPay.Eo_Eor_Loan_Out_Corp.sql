@@ -30,8 +30,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Loan_Out_Corp]
 [LOI_Expiry_Date] [date] NULL,
 [LOI_Updated_By] [int] NULL,
 [LOI_Updated_On] [datetime] NULL,
-[Corporation_Type_Id] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Loan_Out_Submitted_Date] [date] NULL
+[Corporation_Type_Id] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 CONSTRAINT [PK_Eo_Eor_Loan_Out_Corp] PRIMARY KEY CLUSTERED
 (
 	[Eor_Loan_Out_Corp_Id] ASC
@@ -91,8 +90,7 @@ LOI_Received_Date,
 LOI_Expiry_Date,
 LOI_Updated_By,
 LOI_Updated_On,
-Corporation_Type_Id,
-Loan_Out_Submitted_Date
+Corporation_Type_Id
 )
 SELECT dd.Eor_Loan_Out_Corp_Id,
 dd.Eor_Id,
@@ -121,8 +119,7 @@ dd.LOI_Received_Date,
 dd.LOI_Expiry_Date,
 dd.LOI_Updated_By,
 dd.LOI_Updated_On,
-dd.Corporation_Type_Id,
-dd.Loan_Out_Submitted_Date
+dd.Corporation_Type_Id
 	FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Eor_Loan_Out_Corp_Id = dd.Eor_Loan_Out_Corp_Id
@@ -154,7 +151,6 @@ dd.Loan_Out_Submitted_Date
     OR ISNULL(id.LOI_Updated_By,0)					    		!=ISNULL(id.LOI_Updated_By,0)
     OR ISNULL(id.LOI_Updated_On,'')					    		!=ISNULL(id.LOI_Updated_On,'')
     OR ISNULL(id.Corporation_Type_Id,'')					    !=ISNULL(id.Corporation_Type_Id,'')
-    OR ISNULL(id.Loan_Out_Submitted_Date,'')					!=ISNULL(id.Loan_Out_Submitted_Date,'')
     )
     
 END;

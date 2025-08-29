@@ -97,8 +97,8 @@ Ext.define('CapsPay.model.eor.EorEmployeeCorporation', {
 	}, {
 		name : 'loiUpdatedBy',
 		type : 'int'
-	}, {
+	} /*{
 		name : 'loanOutSubmittedDate',
 		type : 'string'
-	}]
+	}*/]
 });

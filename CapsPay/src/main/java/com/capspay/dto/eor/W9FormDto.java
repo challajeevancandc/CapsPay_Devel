@@ -26,6 +26,8 @@ public class W9FormDto implements Serializable{
 	private Integer isSkipped = 0;	
 	private String notes;
 	private Integer isValidSignature;
+	private Integer isLOIReceived;
+	private Integer isLOISignature;
 	private Integer isIRSReceived;
 	private Integer is1065TRFReceived;
 	private String comments;
@@ -144,6 +146,18 @@ public class W9FormDto implements Serializable{
 	}
 	public void setIsValidSignature(Integer isValidSignature) {
 		this.isValidSignature = isValidSignature;
+	}
+	public Integer getIsLOIReceived() {
+		return isLOIReceived;
+	}
+	public void setIsLOIReceived(Integer isLOIReceived) {
+		this.isLOIReceived = isLOIReceived;
+	}
+	public Integer getIsLOISignature() {
+		return isLOISignature;
+	}
+	public void setIsLOISignature(Integer isLOISignature) {
+		this.isLOISignature = isLOISignature;
 	}
 	public Integer getIsIRSReceived() {
 		return isIRSReceived;
