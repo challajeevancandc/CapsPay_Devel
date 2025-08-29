@@ -1021,11 +1021,11 @@ public class TimecardController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/timecardController/saveOrUpdateProjectEmployeeDetails", method = RequestMethod.POST, headers = "Accept=application/json")
 	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId,
-			Long timecardHeaderId, String checkMemo, Integer updateUser) throws Exception {
+			Long timecardHeaderId, String checkMemo, Integer updateUser,Integer contractUnionScheduleOccupationId) throws Exception {
 		logger.info("TimecardController -> saveOrUpdateProjectEmployeeDetails");
 		try {
 			timecardService.saveOrUpdateProjectEmployeeDetails(batchId, projectEmployeeId, occupationId,
-					timecardHeaderId, checkMemo, updateUser);
+					timecardHeaderId, checkMemo, updateUser, contractUnionScheduleOccupationId);
 		} catch (final Exception e) {
 			e.printStackTrace();
 			throw e;
