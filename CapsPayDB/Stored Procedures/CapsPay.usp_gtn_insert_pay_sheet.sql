@@ -103,7 +103,7 @@ BEGIN
         HAVING COUNT(DISTINCT
                         COALESCE(
                                     IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
-                                    IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                                    IIF(tch.Timecard_Type_Id = 5, COALESCE(pb.Tax_Frequency, proj.Pay_Frequency, emp.Pay_Frequency), proj.Pay_Frequency),
                                     emp.Pay_Frequency
                                 )
                     ) > 1
@@ -128,7 +128,7 @@ BEGIN
            emp.Eor_Employee_Id,
            COALESCE(
                        IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
-                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       IIF(tch.Timecard_Type_Id = 5, COALESCE(pb.Tax_Frequency, proj.Pay_Frequency, emp.Pay_Frequency), proj.Pay_Frequency),
                        emp.Pay_Frequency
                    ) AS Pay_Frequency
     FROM CapsPay.Pr_Invoice_Group ig
@@ -181,7 +181,7 @@ BEGIN
     UPDATE pf
     SET pf.Pay_Frequency = COALESCE(
                                        IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
-                                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                                       IIF(tch.Timecard_Type_Id = 5, COALESCE(pb.Tax_Frequency, proj.Pay_Frequency, emp.Pay_Frequency), proj.Pay_Frequency),
                                        emp.Pay_Frequency
                                    )
     FROM CapsPay.Pr_Invoice_Group ig
