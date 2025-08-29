@@ -28,7 +28,7 @@ public interface ContractUnionScheduleOccupationService {
 	List<Map<String,Object>> getOccupationListByClientParentId(Integer eorId, Integer clientParentId, Integer clientId, Integer projectId, String searchString) throws Exception;
 
 
-	List<Map<String,Object>> getContractUnionScheduleOccupationListByPrams(String occCode, String occDesc, Integer projectId,String locationCode,String zipCode,Integer eorEmployeeId) throws Exception;
+	List<Map<String,Object>> getContractUnionScheduleOccupationListByPrams(String occCode,Integer projectId,String locationCode,String zipCode,Integer eorEmployeeId) throws Exception;
 
 	List<Map<String,Object>> getContractUnionScheduleByScheduleOccupationId(Integer scheduleOccupationId) throws Exception;
 }
