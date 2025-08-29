@@ -3087,7 +3087,29 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		var dtEmployeeBirthDate = me.lookupReference('dtEmployeeBirthDate');
 		var eorEmployeeTrustFundTab = me.lookupReference('eorEmployeeTrustFundTab');
-		if (dtEmployeeBirthDate.getRawValue().length >= 10 || dtEmployeeBirthDate.getRawValue().length == 8) {
+
+		var rawValue = dtEmployeeBirthDate.getRawValue().trim();
+		if (/^\d{8}$/.test(rawValue)) {
+			var mm = rawValue.substring(0, 2);
+			var dd = rawValue.substring(2, 4);
+			var yyyy = rawValue.substring(4, 8);
+			var formatted = yyyy + "-" + mm + "-" + dd;
+			dtEmployeeBirthDate.setRawValue(formatted);
+			birthDate = new Date(formatted);
+		}
+		// Case 2: MM/DD/YYYY (slashes)
+		else if (/^\d{2}\/\d{2}\/\d{4}$/.test(rawValue)) {
+			birthDate = new Date(rawValue);
+		}
+		// Case 3: YYYY-MM-DD (dashes)
+		else if (/^\d{4}-\d{2}-\d{2}$/.test(rawValue)) {
+			var parts = rawValue.split("-");
+			var yyyy = parts[0], mm = parts[1], dd = parts[2];
+			var formatted = yyyy + "-" + mm + "-" + dd;
+			dtEmployeeBirthDate.setRawValue(formatted);
+			birthDate = new Date(formatted);
+		}
+		if (dtEmployeeBirthDate.getRawValue().length >= 10) {
 			if (birthDate > nowDate) {
 				Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
 			} else if (me.isMinor(birthDate)) {
