@@ -139,12 +139,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
                 listConfig: {
 					getInnerTpl: function () {
 						// Always check disabled flag at render time
-						return '<div class="corp-item {[Helper.isClientUser() && values.disabled ? "corp-item-disabled" : ""]}">{corporationTypeValue}</div>';
+						return '<div class="corp-item {[!Permission.getIsMasterAdmin() && values.disabled ? "corp-item-disabled" : ""]}">{corporationTypeValue}</div>';
 					}
                 },
 				listeners : {
 					afterrender: function (combo) {
-						if (Helper.isClientUser()) { // ← non-admin
+						if (!Permission.getIsMasterAdmin()) { // ← non-admin
 							var vm = combo.lookupViewModel && combo.lookupViewModel();
 							if (vm) {
 								var vmStore = vm.getStore('corporationTypeComboList');
@@ -155,7 +155,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 						}
 					},
 					expand: function (combo) {
-						if (Helper.isClientUser()) { // ← non-admin
+						if (!Permission.getIsMasterAdmin()) { // ← non-admin
 							var store = combo.getStore();
 							var rec = store && store.findRecord('corpType', 'P', 0, false, true, true);
 							if (rec && rec.get('disabled') !== true) {
@@ -169,7 +169,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 						}
 					},
 					beforeselect: function (combo, record) {
-						if (Helper.isClientUser() && record.get('disabled')) {
+						if (!Permission.getIsMasterAdmin() && record.get('disabled')) {
 							return false; // prevent selecting disabled item
 						}
 					},
