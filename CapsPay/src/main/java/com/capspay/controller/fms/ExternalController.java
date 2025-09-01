@@ -874,7 +874,7 @@ public class ExternalController extends ErrorHandlingController {
                                 eorCorporationDto.setLoiUpdatedBy(corporationDtoList.get(0).getLoiUpdatedBy());
                                 eorCorporationDto.setIsW9Received(corporationDtoList.get(0).getIsW9Received());
                                 eorCorporationDto.setLastW9VerifiedDate(corporationDtoList.get(0).getLastW9VerifiedDate());
-                                //eorCorporationDto.setLoanOutSubmittedDate(corporationDtoList.get(0).getLoanOutSubmittedDate());
+                                eorCorporationDto.setLoanOutSubmittedDate(corporationDtoList.get(0).getLoanOutSubmittedDate());
                                 if (eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP(I)") && (corporationDtoList.get(0).getFedId().equalsIgnoreCase(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId()) && eorEmployeeDataDto.getIsW9VerificationSuccess() == 1)) {
                                     existingInactiveeorEmployeeId = eorEmployeeDto.getEorEmployeeId();
                                 }
@@ -1107,7 +1107,7 @@ public class ExternalController extends ErrorHandlingController {
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsLOIExpiryDate(corporationDtoList.get(0).getIsLOIExpiryDate());
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setLoiUpdateDatetime(corporationDtoList.get(0).getLoiUpdateDatetime());
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setLoiUpdatedBy(corporationDtoList.get(0).getLoiUpdatedBy());
-                            //eorEmployeeDataDto.getEorEmployeeCorporationDto().setLoanOutSubmittedDate(corporationDtoList.get(0).getLoanOutSubmittedDate());
+                            eorEmployeeDataDto.getEorEmployeeCorporationDto().setLoanOutSubmittedDate(corporationDtoList.get(0).getLoanOutSubmittedDate());
                             if ("C".equalsIgnoreCase(eorEmployeeDataDto.getCitizenStatus()) || "G".equalsIgnoreCase(eorEmployeeDataDto.getCitizenStatus())) {
                                 eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsW9Received(CommonUtil.nullCheck(corporationDtoList.get(0).getIsW9Received()) == 0 ? 1 : corporationDtoList.get(0).getIsW9Received());
                                 eorEmployeeDataDto.getEorEmployeeCorporationDto().setLastW9VerifiedDate(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(corporationDtoList.get(0).getLastW9VerifiedDate())) ? format.format(new Date()) : corporationDtoList.get(0).getLastW9VerifiedDate());

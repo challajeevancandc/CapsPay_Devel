@@ -442,9 +442,9 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
                     errorMsg += errorMsg.length()>0 ? " | The Federal Registration Id must be nine(9) digits" : "The Federal Registration Id must be nine(9) digits";
                 }
             }
-//            if(!"".equals(CommonUtil.nullCheck(eorEmployeeCorporationDto.getPhone1())) && eorEmployeeCorporationDto.getPhone1().length() > 20) {
-//                errorMsg += errorMsg.length() > 0 ? " | Corporate Phone1 must not exceed 20 characters" : "Corporate Phone1 must not exceed 20 characters";
-//            }
+            if(!"".equals(CommonUtil.nullCheck(eorEmployeeCorporationDto.getPhone1())) && eorEmployeeCorporationDto.getPhone1().length() > 20) {
+                errorMsg += errorMsg.length() > 0 ? " | Corporate Phone1 must not exceed 20 characters" : "Corporate Phone1 must not exceed 20 characters";
+            }
 
             if(StringUtils.isBlank(eorEmployeeCorporationDto.getCorpName())) {
                 errorMsg += errorMsg.length()>0 ? " | 'corpName' is a required field" : "'corpName' is a required field";
@@ -1804,11 +1804,11 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
                     eorEmployeeCorporationDto.setState(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getState())) ? "" : w9FormData.getOnboardingEorEmployeeCorporationDto().getState());
                     eorEmployeeCorporationDto.setCountry(w9FormData.getOnboardingEorEmployeeCorporationDto().getCountry());
                     eorEmployeeCorporationDto.setZip(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getZip())) ? "" : w9FormData.getOnboardingEorEmployeeCorporationDto().getZip());
-                    //eorEmployeeCorporationDto.setPhone1(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getPhone1())) ? "" : w9FormData.getOnboardingEorEmployeeCorporationDto().getPhone1());
+                    eorEmployeeCorporationDto.setPhone1(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getPhone1())) ? "" : w9FormData.getOnboardingEorEmployeeCorporationDto().getPhone1());
                     eorEmployeeCorporationDto.setIsW9Received(1);
                     eorEmployeeCorporationDto.setLastW9VerifiedDate(effectiveDate);
                     eorEmployeeCorporationDto.setCorpType(eorEmployeeDataDto.getCorpType());
-                    //eorEmployeeCorporationDto.setLoanOutSubmittedDate(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getLoanOutSubmittedDate())) ? null : w9FormData.getOnboardingEorEmployeeCorporationDto().getLoanOutSubmittedDate());
+                    eorEmployeeCorporationDto.setLoanOutSubmittedDate(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getLoanOutSubmittedDate())) ? null : w9FormData.getOnboardingEorEmployeeCorporationDto().getLoanOutSubmittedDate());
                     if (emptyString.equalsIgnoreCase(eorEmployeeCorporationDto.getAddress1())
                             || emptyString.equalsIgnoreCase(eorEmployeeCorporationDto.getState())
                             || emptyString.equalsIgnoreCase(eorEmployeeCorporationDto.getCity())
@@ -1816,27 +1816,26 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
                         eorEmployeeDataDto.setEmployeeStatus("P");
                         batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: W9 employee status changed to pending due to incomplete CORP address" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, trackingId, sourceValue, w9FormData.getUpdateUser());
                     }
-                    eorEmployeeCorporationDto.setEorEmployeeCorporationStateDtoList(w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList());
-//                    if (w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList() != null && !w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()) {
-//                        for (EorEmployeeCorporationStateDto eorEmployeeCorporationStateDto : w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
-//                            eorEmployeeCorporationStateDto.setState("CA");
-//                            eorEmployeeCorporationStateDto.setDeleted(0);
-//                        }
-//                        eorEmployeeCorporationDto.setEorEmployeeCorporationStateDtoList(w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList());
-//                    } else {
-//                        eorEmployeeCorporationDto.setEorEmployeeCorporationStateDtoList(null);
-//                    }
+                    if (w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList() != null && !w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()) {
+                        for (EorEmployeeCorporationStateDto eorEmployeeCorporationStateDto : w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+                            eorEmployeeCorporationStateDto.setState("CA");
+                            eorEmployeeCorporationStateDto.setDeleted(0);
+                        }
+                        eorEmployeeCorporationDto.setEorEmployeeCorporationStateDtoList(w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList());
+                    } else {
+                        eorEmployeeCorporationDto.setEorEmployeeCorporationStateDtoList(null);
+                    }
                     eorEmployeeCorporationDto.setUpdateUser(w9FormData.getUpdateUser());
                     eorEmployeeCorporationDto.setIsSameAsMailingAddress(0);
                     eorEmployeeCorporationDto.setIsSameAsPermanentAddress(0);
                     eorEmployeeDataDto.setEorEmployeeCorporationDto(eorEmployeeCorporationDto);
-//                    if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList() != null && !eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()) {
-//                        eorEmployeeService.verifyAndUpdateCorpStateDetails(eorEmployeeDataDto, 1);
-//                        if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getMessage() != null && !eorEmployeeDataDto.getEorEmployeeCorporationDto().getMessage().isEmpty()) {
-//                            eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationStateDtoList(null);
-//                            batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: " + eorEmployeeDataDto.getEorEmployeeCorporationDto().getMessage() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, trackingId, sourceValue, w9FormData.getUpdateUser());
-//                        }
-//                    }
+                    if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList() != null && !eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()) {
+                        eorEmployeeService.verifyAndUpdateCorpStateDetails(eorEmployeeDataDto, 1);
+                        if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getMessage() != null && !eorEmployeeDataDto.getEorEmployeeCorporationDto().getMessage().isEmpty()) {
+                            eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationStateDtoList(null);
+                            batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: " + eorEmployeeDataDto.getEorEmployeeCorporationDto().getMessage() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, trackingId, sourceValue, w9FormData.getUpdateUser());
+                        }
+                    }
                 } else {
                     batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: CORP employee is skipped due to, there was no CORP information provided" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, trackingId, sourceValue, w9FormData.getUpdateUser());
                     return;
@@ -1887,27 +1886,27 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
                 List<EorEmployeeCorporationDto> corporationDtoList = eorEmployeeService.getEorEmployeeCorporationById(eorEmployeeDataDto.getEorEmployeeCorporationId());
                 if (!corporationDtoList.isEmpty()) {
                     EorEmployeeCorporationDto employeeCorporationDto = corporationDtoList.get(0);
-//                    // Checking Corp State Id's
-//                    if (w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList() != null && !w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()) {
-//                        for (EorEmployeeCorporationStateDto eorEmployeeCorporationStateDto : w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
-//                            eorEmployeeCorporationStateDto.setState("CA");
-//                            eorEmployeeCorporationStateDto.setDeleted(0);
-//                        }
-//                        employeeCorporationDto.setEorEmployeeCorporationStateDtoList(w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList());
-//                    } else {
-//                        employeeCorporationDto.setEorEmployeeCorporationStateDtoList(null);
-//                    }
+                    // Checking Corp State Id's
+                    if (w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList() != null && !w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()) {
+                        for (EorEmployeeCorporationStateDto eorEmployeeCorporationStateDto : w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+                            eorEmployeeCorporationStateDto.setState("CA");
+                            eorEmployeeCorporationStateDto.setDeleted(0);
+                        }
+                        employeeCorporationDto.setEorEmployeeCorporationStateDtoList(w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList());
+                    } else {
+                        employeeCorporationDto.setEorEmployeeCorporationStateDtoList(null);
+                    }
                     eorEmployeeDataDto.setEorEmployeeCorporationDto(employeeCorporationDto);
-//                    if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList() != null && !eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()) {
-//                        eorEmployeeService.verifyAndUpdateCorpStateDetails(eorEmployeeDataDto, 1);
-//                        if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getMessage() != null && !eorEmployeeDataDto.getEorEmployeeCorporationDto().getMessage().isEmpty()) {
-//                            eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationStateDtoList(null);
-//                            batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation: " + eorEmployeeDataDto.getEorEmployeeCorporationDto().getMessage() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
-//                        }
-//                    }
+                    if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList() != null && !eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()) {
+                        eorEmployeeService.verifyAndUpdateCorpStateDetails(eorEmployeeDataDto, 1);
+                        if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getMessage() != null && !eorEmployeeDataDto.getEorEmployeeCorporationDto().getMessage().isEmpty()) {
+                            eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationStateDtoList(null);
+                            batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation: " + eorEmployeeDataDto.getEorEmployeeCorporationDto().getMessage() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
+                        }
+                    }
                     if (("A".equalsIgnoreCase(eorEmployeeDataDto.getEmployeeStatus()) || "P".equalsIgnoreCase(eorEmployeeDataDto.getEmployeeStatus())) && employeeCorporationDto.getIsActive() == 1 && CommonUtil.nullCheck(employeeCorporationDto.getFedId()).equals(w9FormData.getOnboardingEorEmployeeCorporationDto().getFedId())) {
-//                        eorEmployeeDataDto.getEorEmployeeCorporationDto().setPhone1(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getPhone1())) ? eorEmployeeDataDto.getEorEmployeeCorporationDto().getPhone1() : w9FormData.getOnboardingEorEmployeeCorporationDto().getPhone1());
-//                        eorEmployeeDataDto.getEorEmployeeCorporationDto().setLoanOutSubmittedDate(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getLoanOutSubmittedDate())) ? eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoanOutSubmittedDate() : w9FormData.getOnboardingEorEmployeeCorporationDto().getLoanOutSubmittedDate());
+                        eorEmployeeDataDto.getEorEmployeeCorporationDto().setPhone1(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getPhone1())) ? eorEmployeeDataDto.getEorEmployeeCorporationDto().getPhone1() : w9FormData.getOnboardingEorEmployeeCorporationDto().getPhone1());
+                        eorEmployeeDataDto.getEorEmployeeCorporationDto().setLoanOutSubmittedDate(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getLoanOutSubmittedDate())) ? eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoanOutSubmittedDate() : w9FormData.getOnboardingEorEmployeeCorporationDto().getLoanOutSubmittedDate());
                         // Comparing Existing Values With Payload Values For CORP Address
                         if (!CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getAddress1()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getAddress1()))
                                 || !CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCity()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getCity()))

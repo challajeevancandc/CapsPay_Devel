@@ -20,8 +20,8 @@ public class OnboardingEorEmployeeCorporationDto {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Integer updateUser;
-//	private String loanOutSubmittedDate;
-//	private String phone1;
+	private String loanOutSubmittedDate;
+	private String phone1;
 	private List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList;
 
 	private String source;
@@ -116,18 +116,18 @@ public class OnboardingEorEmployeeCorporationDto {
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
-//	public String getLoanOutSubmittedDate() {
-//		return loanOutSubmittedDate;
-//	}
-//	public void setLoanOutSubmittedDate(String loanOutSubmittedDate) {
-//		this.loanOutSubmittedDate = loanOutSubmittedDate;
-//	}
-//	public String getPhone1() {
-//		return phone1;
-//	}
-//	public void setPhone1(String phone1) {
-//		this.phone1 = phone1;
-//	}
+	public String getLoanOutSubmittedDate() {
+		return loanOutSubmittedDate;
+	}
+	public void setLoanOutSubmittedDate(String loanOutSubmittedDate) {
+		this.loanOutSubmittedDate = loanOutSubmittedDate;
+	}
+	public String getPhone1() {
+		return phone1;
+	}
+	public void setPhone1(String phone1) {
+		this.phone1 = phone1;
+	}
 	public List<EorEmployeeCorporationStateDto> getEorEmployeeCorporationStateDtoList() {
 		return eorEmployeeCorporationStateDtoList;
 	}

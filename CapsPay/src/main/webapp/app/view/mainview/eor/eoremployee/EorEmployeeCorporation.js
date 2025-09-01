@@ -44,12 +44,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 			fieldLabel : 'UpdateCount',
 			hidden : true,
 			name : 'updateCount'
-		}, /*{
+		}, {
 			xtype: 'datefield',
 			fieldLabel: 'Loan Out Submitted Date',
 			hidden : true,
 			name : 'loanOutSubmittedDate'
-		}*/ {
+		}, {
 			xtype: 'fieldcontainer',
 			layout: {
 				type: 'hbox',
