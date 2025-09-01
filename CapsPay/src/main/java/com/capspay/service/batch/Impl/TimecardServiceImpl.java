@@ -1714,6 +1714,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 						reimbursement.setExpenseTK1(expense.get("expenseTK1") == null || String.valueOf(expense.get("expenseTK1")).isEmpty() ? null : expense.get("expenseTK1").toString());
 						reimbursement.setProjectLocationId(expense.get("projectLocationId") == null ? null :Integer.parseInt(expense.get("projectLocationId").toString()));
 						reimbursement.setProjectLocationName(expense.get("projectLocationName") == null ? null : expense.get("projectLocationName").toString());
+						reimbursement.setDocumentId(expense.get("documentId") == null ? null : expense.get("documentId").toString());
 						Object rental = expense.get("rentalDays");
 						List<String> rentalDays = null;
 
