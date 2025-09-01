@@ -3458,22 +3458,26 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		List<CrewTimecardDayDto> crewTimecardDayList = crewTimecardDto.getTimecardDayList();
 		List<EorEmployeeCorporationStateDto> verificationExpiryDates = crewTimecardDao.getLoanOutVerificationExpiryDates(crewTimecardDto.getEorEmployeeId());
 		if (verificationExpiryDates != null && verificationExpiryDates.size() > 0) {
-			LocalDate today = LocalDate.now();
+			outerLoop:
 			for (CrewTimecardDayDto dayDto : crewTimecardDayList) {
 				String workState = dayDto.getWorkState();
-				for (EorEmployeeCorporationStateDto corpStateDto : verificationExpiryDates) {
-					if (!CommonUtil.nullCheck(corpStateDto.getState()).isEmpty() && (CommonUtil.nullCheck(workState).equals(corpStateDto.getState()) || CommonUtil.nullCheck(crewTimecardDto.getWorkState()).equals(corpStateDto.getState()))) {
-						String expiryDateStr = corpStateDto.getVerificationExpiryDate();
-						if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(expiryDateStr))) {
-							LocalDate expiryDate = LocalDate.parse(expiryDateStr);
-							if (expiryDate.isBefore(today)) {
-								crewTimecardDto.setIsCalcError(1);
-								crewTimecardDto.getMessageList().add(new MessageDto(1, "Registration expired - Reverify"));
-								break;
-							}
-						}
-					}
-				}
+                String gridDate = CommonUtil.nullCheck(dayDto.getGridDate());
+                if (!gridDate.isEmpty() && dayDto.getTimeIn() != null) {
+                    LocalDate givenDate = LocalDate.parse(gridDate);
+                    for (EorEmployeeCorporationStateDto corpStateDto : verificationExpiryDates) {
+                        if (!CommonUtil.nullCheck(corpStateDto.getState()).isEmpty() && (CommonUtil.nullCheck(workState).equals(corpStateDto.getState()) || CommonUtil.nullCheck(crewTimecardDto.getWorkState()).equals(corpStateDto.getState()))) {
+                            String expiryDateStr = corpStateDto.getVerificationExpiryDate();
+                            if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(expiryDateStr))) {
+                                LocalDate expiryDate = LocalDate.parse(expiryDateStr);
+                                if (givenDate.isAfter(expiryDate)) {
+                                    crewTimecardDto.setIsCalcError(1);
+                                    crewTimecardDto.getMessageList().add(new MessageDto(1, "Registration expired - Reverify"));
+                                    break outerLoop;
+                                }
+                            }
+                        }
+                    }
+                }
 			}
 		}
 	}
