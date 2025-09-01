@@ -15,8 +15,8 @@ public class EorEmployeeMappingDataDto
 	private Long eorEmployeeEmergencyContactId;
 	private Integer mailingEorEmployeeAddressId;
 	private String exceptionMessage;
-
 	private String source;
+	private String employeeStatus;
 	
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
@@ -97,5 +97,12 @@ public class EorEmployeeMappingDataDto
 
 	public void setSource(String source) {
 		this.source = source;
+	}
+
+	public String getEmployeeStatus() {
+		return employeeStatus;
+	}
+	public void setEmployeeStatus(String employeeStatus) {
+		this.employeeStatus = employeeStatus;
 	}
 }

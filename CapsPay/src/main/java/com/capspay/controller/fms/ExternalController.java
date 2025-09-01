@@ -1081,6 +1081,9 @@ public class ExternalController extends ErrorHandlingController {
                                 && (!(CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeId()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()))))) {
                             throw new Exception(ApplicationConstants.EOR_EMPLOYEEID_NOTMATCHING);
                         }
+                        if (CommonUtil.nullCheck(eorEmpMappingDto.getEmployeeStatus()).equalsIgnoreCase("A") && (eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("P") || eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D"))) {
+                            throw new Exception(ApplicationConstants.EMPLOYEE_STATUS_CHECK);
+                        }
                         if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeMasterId()) == 0
                                 //&&(CommonUtil.nullCheck(eorEmpMappingDto.getEorId()).equals( CommonUtil.nullCheck(eorEmployeeDataDto.getEorId())))
                                 && (CommonUtil.nullCheck(eorEmpMappingDto.getSsn()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSsn())))) {
