@@ -92,37 +92,65 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 			}
 		}]
 	}, {
-		xtype : 'displayfield',
-		width : 400,
-		style : 'font-weight : bold;',
-		// text : 'Project: TEST Batch: 199626',
-		reference : 'projectInfoLbl'
-	}, {
-		xtype : 'displayfield',
-		width : 400,
-		style : 'font-weight : bold;',
-		margin : '0 0 0 -115',
-		reference : 'batchPayrollSourceInfoLbl'
-	}, {
-		xtype : 'displayfield',
-		width : 400,
-		style : 'font-weight : bold;',
-		margin : '0 0 0 -80',
-		reference : 'projectSourceInfoLbl'
-	}, '->', {
-		xtype : 'displayfield',
-		style : 'font-weight : bold;',
-		// text : 'Last Computed By: kshahu On: Tue Dec 15 16:24:51 GMT+530 2015',
-		reference : 'createdByInfoLbl'
-	}, {
-		xtype : 'tbseparator',
-		reference : 'createdTabSeperator',
-		hidden : true
-	}, {
-		xtype : 'displayfield',
-		style : 'font-weight : bold;',
-		// text : 'Last Computed By: kshahu On: Tue Dec 15 16:24:51 GMT+530 2015',
-		reference : 'computedByInfoLbl'
+		xtype: 'container',
+		layout: {
+			type: 'hbox',
+			align: 'stretch'
+		},
+		flex: 1,
+		items: [
+			{
+				xtype: 'container',
+				layout: {
+					type: 'hbox',
+					align: 'stretch'
+				},
+				flex: 3,
+				defaults: {
+					xtype: 'displayfield',
+					style: 'font-weight:bold;',
+					margin: '0 15 0 0',
+					fieldStyle: 'white-space: normal; word-break: break-word; overflow-wrap: break-word;',
+					flex: 1                                
+				},
+				items: [
+					{
+						reference: 'projectInfoLbl',
+					},{
+						reference: 'batchPayrollSourceInfoLbl'
+					},{
+						reference: 'projectSourceInfoLbl'
+					}
+				]
+			},
+			{
+				xtype: 'container',
+				layout: {
+					type: 'hbox',
+					align: 'stretch'
+				},
+				defaults: {
+					xtype: 'displayfield',
+					style: 'font-weight:bold;',
+					margin: '0 10 0 0',
+					fieldStyle: 'white-space: normal;'
+				},
+				items: [
+					{
+						reference: 'createdByInfoLbl'
+					},
+					{
+						xtype: 'tbseparator',
+						reference: 'createdTabSeperator',
+						hidden: true,
+						margin: '0 8'
+					},
+					{
+						reference: 'computedByInfoLbl'
+					}
+				]
+			}
+		]
 	}],
 
 	items : [{
