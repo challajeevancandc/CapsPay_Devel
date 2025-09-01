@@ -54,6 +54,7 @@ import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
+import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.quartz.schedule.vo.AuthResponse;
@@ -538,6 +539,17 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					timecardGross.setOccupationId(occupationId);
 					timecardGross.setContractUnionScheduleOccupationId(contractUnionScheduleOccupationId);
 					hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
+				}
+			}
+
+			List<CrewTimecardDayDto> crewTimecardDayDtoList = crewTimecardDao.getCrewTimecardDayList(timecardHeaderId);
+			if (crewTimecardDayDtoList != null && !crewTimecardDayDtoList.isEmpty()) {
+				for (CrewTimecardDayDto timecardDayObj: crewTimecardDayDtoList) {
+					TimecardDay timecardDay = new TimecardDay();
+					timecardDay = getEntityById(TimecardDay.class, timecardDayObj.getTimecardDayId());
+					timecardDay.setOccupationId(occupationId);
+					timecardDay.setContractUnionScheduleOccupationId(contractUnionScheduleOccupationId);
+					hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
 				}
 			}
 			timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(timecardHeaderId), ActionType.UPDATE);
