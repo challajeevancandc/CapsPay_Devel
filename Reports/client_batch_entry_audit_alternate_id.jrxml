@@ -585,7 +585,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
-					<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($V{Chkprnt})+" " + " \"Direct deposit usually posts to the employee's account on the next business day\""]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{Chkprnt} == null
+    ? ""
+    : (new SimpleDateFormat("MM/dd/yyyy")).format($V{Chkprnt})+" " + " \"Direct deposit usually posts to the employee's account on the next business day\""]]></textFieldExpression>
 				</textField>
 				<staticText>
 					<reportElement uuid="0f1d9e1b-1aef-447b-9358-1f9e0ad969db" key="staticText-37" mode="Opaque" x="165" y="13" width="65" height="13" backcolor="#FFFF99">
@@ -1536,8 +1538,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="ca975069-7a98-4eea-b104-ae39e3e3fbd9" key="textField" x="259" y="0" width="167" height="10">
 					<printWhenExpression><![CDATA[!($F{prod_job_num} == null || $F{prod_job_num}.trim().isEmpty() ||
-  $F{prod_job_desc} == null ||$F{prod_job_desc}.trim().isEmpty())
-  ]]></printWhenExpression>
+  $F{prod_job_desc} == null ||$F{prod_job_desc}.trim().isEmpty())]]></printWhenExpression>
 				</reportElement>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
