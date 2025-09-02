@@ -331,7 +331,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if(CommonUtil.nullCheck(projectDto.getTenantId())==0){
 				projectDto.setTenantId(null);
 			}
-			if("".equals(projectDto.getEstimatedWrapDate())){
+			if("".equals(projectDto.getEstimatedWrapDate())) {
 				projectDto.setEstimatedWrapDate(null);
 			}
 			if("".equals(projectDto.getStartDate())){
@@ -1665,6 +1665,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			if ("".equals(projectDto.getPayFrequency()) || projectDto.getPayFrequency() == null) {
 				projectDto.setPayFrequency(null);
+			}
+
+			if("".equals(projectDto.getEstimatedWrapDate())) {
+				projectDto.setEstimatedWrapDate(null);
+			} else if(projectDto.getEstimatedWrapDate() != null) {
+				projectDto.setProjectEndDate(projectDto.getEstimatedWrapDate());
 			}
 
 			projectDto.setProjectName(CommonUtil.nullCheck(projectDto.getProjectName()).trim());
