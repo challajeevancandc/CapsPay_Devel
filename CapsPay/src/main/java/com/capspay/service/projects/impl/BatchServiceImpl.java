@@ -430,7 +430,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				}
 
 				BeanUtils.copyProperties(batchDto, batch);
-				
+
 				if (batch.getBatchId() == null || batch.getBatchId() <= 0) {
 					// create new batch 
 					batch.setBatchId(null);
@@ -528,7 +528,25 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						BeanUtils.copyProperties(batch, batchDto);
 					}
 				}
-				
+				if (batchDto.getUpdateTaxFrequenciesForTimecards() == 1 && batchDto.getTaxFrequency() == null) {
+					Batch batchToDto = getEntityById(Batch.class, batchDto.getBatchIdTo());
+					List<TimecardDto> timcardList = timecardService.getTimecardsList(batchDto.getBatchIdTo(), null, null, null, null, 0, null, null, 0, 200, "");
+					for (TimecardDto  timecardObj : timcardList) {
+						if (timecardObj.getTimecardHeaderId() != 0) {
+							TaxFrequencyHeaderRequest taxFrequencyHeaderRequest = new TaxFrequencyHeaderRequest();
+							taxFrequencyHeaderRequest.setBatchId(batchDto.getBatchIdTo());
+							taxFrequencyHeaderRequest.setTimecardHeaderId(timecardObj.getTimecardHeaderId());
+							taxFrequencyHeaderRequest.setProjectId(Long.valueOf(batchToDto.getProjectId()));
+							taxFrequencyHeaderRequest.setEorEmployeeId(Long.valueOf(timecardObj.getEorEmployeeId()));
+							String taxFrequency = hourTimecardDao.getTaxFrequency(taxFrequencyHeaderRequest);
+							TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardObj.getTimecardHeaderId());
+							if (timecardHeader.getTimecardTypeId() == 5) {
+								timecardHeader.setPayFrequency(taxFrequency);
+								timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+							}
+						}
+					}
+				}
 				//if batch inserted or updated, insert/update defaults
 				if (batchDto.getBatchDefaultDtoList() != null && !batchDto.getBatchDefaultDtoList().isEmpty()) {
 					for (BatchDefaultDto defaultDto : batchDto.getBatchDefaultDtoList()) {
