@@ -1,26 +1,26 @@
 package com.capspay.dao.security;
 
-import com.capspay.dto.security.URLInfoDTO;
-
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
+
+import com.capspay.dto.security.URLInfoDTO;
+import org.codehaus.jackson.type.TypeReference;
 
 /**
- *
+ * 
  * @author vyella
  *
  */
 public interface RedisDAO {
 
-	 void setValue(String key, String value);
+	public void setValue(String key, String value);
 
-	 List<String> getValue(String key) throws IOException;
+	public List<String> getValue(String key) throws IOException;
 
-	 void removeDatabyKey(String key);
+	public void removeDatabyKey(String key);
 
-	 boolean hasKey(String key);
+	public boolean hasKey(String key);
 
 	String getValueByKey(String key) throws IOException;
 
@@ -42,7 +42,5 @@ public interface RedisDAO {
 
 	<T> void updateCachedKey(String entityKey, Integer mapKey, T updatedObject) throws Exception;
 
-	 boolean isRedisConnected();
-
-     boolean acquireEtlLock(String etlLockKey, long timeToLive, TimeUnit timeUnit);
+	public boolean isRedisConnected();
 }
