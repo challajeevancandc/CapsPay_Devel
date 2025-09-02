@@ -171,6 +171,7 @@ AS
      --LEFT JOIN CapsPay.Vi_Interface_Batch vb ON vb.Batch_Id = pb.Batch_Id AND vb.Is_Deleted=0  
             WHERE  pb.Is_Deleted = 0
 			AND cl.Client_Name NOT LIKE 'TEST%'
+				   AND cl.Am_Customer_Num != 'TEST02'
                    AND cl.Eor_Id = @P_Eor_Id
 				   AND (@P_Updated_By IS NULL
                         OR pb.Updated_By = @P_Updated_By )
