@@ -11,7 +11,7 @@
 		<org.springframework-version>5.3.34</org.springframework-version>
 		<org.springframework.security-version>5.8.12</org.springframework.security-version>
 		<hibernate.version>6.0.0.Alpha7</hibernate.version>
-		<hibernate-validator.version>6.2.5.Final</hibernate-validator.version>
+		<hibernate-validator.version>8.0.0.Final</hibernate-validator.version>
 
 		<org.aspectj-version>1.9.19</org.aspectj-version>
 		<org.slf4j-version>2.0.6</org.slf4j-version>
@@ -149,9 +149,9 @@
 
 		<!-- jsr303 validation -->
 		<dependency>
-            <groupId>jakarta.validation</groupId>
-            <artifactId>jakarta.validation-api</artifactId>
-            <version>2.0.2</version>
+			<groupId>javax.validation</groupId>
+			<artifactId>validation-api</artifactId>
+			<version>1.1.0.Final</version>
 		</dependency>
 		<dependency>
 			<groupId>org.hibernate</groupId>
