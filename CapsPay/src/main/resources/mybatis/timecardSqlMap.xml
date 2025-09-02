@@ -540,7 +540,8 @@
         SET     Occupation_Id = #{occupationId},
                 Update_Count = Update_Count + 1,
                 Updated_By = #{updateUser},
-                Updated_On = GETDATE()
+                Updated_On = GETDATE(),
+				Is_Calc_Error = #{isCalcError}
         WHERE   Timecard_Header_Id = #{timecardHeaderId}
                 AND Is_Deleted = 0;
      
@@ -905,4 +906,12 @@
 		WHERE Batch_Id = #{batchId}
 		AND Is_Deleted = 0
 	</select>
+
+	<update id="updateExistingMessagesForTimecard" parameterType="java.lang.Long">
+		update capspay.Tc_Timecard_Msgs
+		set Is_Deleted = 1
+		where Compute_Msg like '%job%title%is%expired%Please%select%another%job%title'
+		  and Timecard_Header_Id = #{timecardHeaderId}
+		  and Is_Deleted = 0;
+	</update>
 </mapper>
