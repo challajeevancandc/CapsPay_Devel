@@ -133,4 +133,5 @@ public interface TimecardDao {
 
 	public List<Integer> getTimecardHeaderIdByBatchId(Long batchId);
 
+    void updateExistingMessagesForTimecard(Long timecardHeaderId);
 }

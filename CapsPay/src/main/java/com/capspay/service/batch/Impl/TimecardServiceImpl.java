@@ -532,7 +532,32 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractUnionScheduleOccupationId, String employeeName, String ssnn) throws Exception {
 		logger.info("TimecardServiceImpl -> saveOrUpdateProjectEmployeeDetails");
 		try {
+
+			timecardDao.updateExistingMessagesForTimecard(timecardHeaderId);
 			Integer isCalcError = 0;
+
+			timecardDao.updateTchOccupation(occupationId, updateUser, timecardHeaderId, isCalcError);
+			List<GrossDto> grossList = crewTimecardDao.getTimecardGrossList(timecardHeaderId);
+			if (grossList != null && !grossList.isEmpty()) {
+				for (GrossDto grossDto : grossList) {
+					TimecardGross timecardGross = null;
+					timecardGross = getEntityById(TimecardGross.class, grossDto.getTimecardGrossId());
+					timecardGross.setOccupationId(occupationId);
+					timecardGross.setContractUnionScheduleOccupationId(contractUnionScheduleOccupationId);
+					hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
+				}
+			}
+
+			List<CrewTimecardDayDto> crewTimecardDayDtoList = crewTimecardDao.getCrewTimecardDayList(timecardHeaderId);
+			if (crewTimecardDayDtoList != null && !crewTimecardDayDtoList.isEmpty()) {
+				for (CrewTimecardDayDto timecardDayObj: crewTimecardDayDtoList) {
+					TimecardDay timecardDay = new TimecardDay();
+					timecardDay = getEntityById(TimecardDay.class, timecardDayObj.getTimecardDayId());
+					timecardDay.setOccupationId(occupationId);
+					timecardDay.setContractUnionScheduleOccupationId(contractUnionScheduleOccupationId);
+					hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
+				}
+			}
 			List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardDao.checkJobTitleExpiryForHourCard(timecardHeaderId);
 
 			if(crewTimecardDtoList != null && !crewTimecardDtoList.isEmpty()) {
@@ -561,31 +586,28 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 						TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 						timecardPaidGrossHeaderDto.setTimecardHeaderId(timecardHeaderId);
 						timecardPaidGrossHeaderDto.setUpdateUser(updateUser);
-						timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
-						isCalcError = 1;
+						timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 5);
 					}
 				}
-			}
-			timecardDao.updateTchOccupation(occupationId, updateUser, timecardHeaderId, isCalcError);
-			List<GrossDto> grossList = crewTimecardDao.getTimecardGrossList(timecardHeaderId);
-			if (grossList != null && !grossList.isEmpty()) {
-				for (GrossDto grossDto : grossList) {
-					TimecardGross timecardGross = null;
-					timecardGross = getEntityById(TimecardGross.class, grossDto.getTimecardGrossId());
-					timecardGross.setOccupationId(occupationId);
-					timecardGross.setContractUnionScheduleOccupationId(contractUnionScheduleOccupationId);
-					hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
-				}
-			}
-
-			List<CrewTimecardDayDto> crewTimecardDayDtoList = crewTimecardDao.getCrewTimecardDayList(timecardHeaderId);
-			if (crewTimecardDayDtoList != null && !crewTimecardDayDtoList.isEmpty()) {
-				for (CrewTimecardDayDto timecardDayObj: crewTimecardDayDtoList) {
-					TimecardDay timecardDay = new TimecardDay();
-					timecardDay = getEntityById(TimecardDay.class, timecardDayObj.getTimecardDayId());
-					timecardDay.setOccupationId(occupationId);
-					timecardDay.setContractUnionScheduleOccupationId(contractUnionScheduleOccupationId);
-					hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
+			} else {
+				if (timecardHeaderId != null) {
+					Integer messagesCheck = 0;
+					List<ImportTimecardMessageDto> importTimecardMessageDtos = hourTimecardDao.getHourTimecardIssues(timecardHeaderId);
+					if (importTimecardMessageDtos != null) {
+						if (importTimecardMessageDtos.size() > 0) {
+							for (ImportTimecardMessageDto importTimecardMessageDto : importTimecardMessageDtos) {
+								if (importTimecardMessageDto.getSeverity() != null && importTimecardMessageDto.getSeverity().equalsIgnoreCase("E") && importTimecardMessageDto.getIsResolved() == 0) {
+									messagesCheck = 1;
+									break;
+								}
+							}
+						}
+					}
+					if (messagesCheck != 1) {
+						TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderId);
+						timecardHeader.setStatus(null);
+						timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+					}
 				}
 			}
 			timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(timecardHeaderId), ActionType.UPDATE);

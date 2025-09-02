@@ -709,4 +709,9 @@ public class TimecardDaoImpl implements TimecardDao {
 
 	}
 
+	@Override
+	public void updateExistingMessagesForTimecard(Long timecardHeaderId) {
+		sessionTemplate.selectOne("timecardSqlMap.updateExistingMessagesForTimecard", timecardHeaderId);
+	}
+
 }
