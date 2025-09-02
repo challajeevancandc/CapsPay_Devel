@@ -1188,9 +1188,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				fn : function(btn) {
 					if (btn == 'yes') {
 						me.updateTaxFrequenciesForTimecards(taxFrequencyCombo.getValue());
+						formFieldValues.updateTaxFrequenciesForTimecards = 1;
 						// Mixin - function to save the form
 						me.onSaveFormDetails(me.currentGrid, me.currentForm, formFieldValues, isExternalUser);
 					} else {
+						formFieldValues.updateTaxFrequenciesForTimecards = 0;
 						// Mixin - function to save the form
 						me.onSaveFormDetails(me.currentGrid, me.currentForm, formFieldValues, isExternalUser);
 					}

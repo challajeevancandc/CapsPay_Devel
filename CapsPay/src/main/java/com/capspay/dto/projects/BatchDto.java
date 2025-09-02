@@ -127,6 +127,8 @@ public class BatchDto implements Serializable {
 
 	private String taxFrequency;
 
+	private int updateTaxFrequenciesForTimecards;
+
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -957,5 +959,13 @@ public class BatchDto implements Serializable {
 
 	public void setTaxFrequency(String taxFrequency) {
 		this.taxFrequency = taxFrequency;
+	}
+
+	public int getUpdateTaxFrequenciesForTimecards() {
+		return updateTaxFrequenciesForTimecards;
+	}
+
+	public void setUpdateTaxFrequenciesForTimecards(int updateTaxFrequenciesForTimecards) {
+		this.updateTaxFrequenciesForTimecards = updateTaxFrequenciesForTimecards;
 	}
 }
