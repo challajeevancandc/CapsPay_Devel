@@ -214,7 +214,7 @@ BEGIN
         NULL,                   -- Overhead_Type_Cc - varchar(10)
         NULL,                   -- Overhead_Type_Uf - varchar(10)
         'KY',                   -- State - varchar(2)
-        1,                      -- Is_Employer - bit
+        0,                      -- Is_Employer - bit
         0,                      -- Is_Fed - bit
         0,                      -- Is_State - bit
         1,                      -- Is_Local - bit
