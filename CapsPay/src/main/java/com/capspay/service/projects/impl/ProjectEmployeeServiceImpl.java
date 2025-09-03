@@ -672,7 +672,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 							}
 						}
 					}
-					if (bDefaultHasWorkedHours != 1 && "HRC".equals(timeCardType.getTimeCardType())) {
+					if (bDefaultHasWorkedHours != 1 && "HRC".equals(timeCardType.getTimeCardType()) && timecardHeader.getIsBatchDefault() == 1) {
 						TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 						timecardPaidGrossHeaderDto.setBatchId(timecardHeader.getBatchId());
 						timecardPaidGrossHeaderDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
