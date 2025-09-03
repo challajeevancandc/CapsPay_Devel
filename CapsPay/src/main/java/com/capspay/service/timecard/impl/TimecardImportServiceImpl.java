@@ -49,6 +49,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
@@ -156,6 +158,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         if (defaultValues != null && !defaultValues.isEmpty()) {
                             Map<String, Object> defaultValue = defaultValues.get(0);
                             hourTimecardGross.setContractId(Integer.parseInt(defaultValue.get("contractId").toString()));
+                            hourTimecardGross.setContractName(defaultValue.get("contractName").toString());
                             hourTimecardGross.setContractUnionScheduleId(Integer.parseInt(defaultValue.get("contractUnionscheduleId").toString()));
                             hourTimecardGross.setContractUnionId(Integer.parseInt(defaultValue.get("contractUnionId").toString()));
                             hourTimecardGross.setUnionId(defaultValue.get("unionId").toString());
@@ -165,8 +168,11 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                 hourTimecardGross.setIsSickTimeAccrual(isSickTimeAccrual ? 1 : 0);
                             }
                             hourTimecardGross.setOccupationCode(defaultValue.get("occupationCode").toString());
-                            hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString());
-
+                            if(!isNoCoverageGroup(hourTimecardGross.getContractName()) && hourTimecardGross.getIsForeignProjectLocation() ==1 ){
+                                hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString() + " (Foreign)");
+                            }else {
+                                hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString());
+                            }
                         } else {
                             hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Contract union schedule occupation not found for ID: " + hourTimecardGross.getContractUnionScheduleOccupationId()));
                             hourTimecardGross.setContractId(0);
@@ -1103,6 +1109,13 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             throw new RuntimeException("Error in calculating fringes and deductions: " + e.getMessage(), e);
         }
 
+    }
+
+    public boolean isNoCoverageGroup(String s) {
+        if (s == null) return false;
+        Pattern NO_COVERAGE_PATTERN = Pattern.compile("no[-\\s\\w/]*coverage", Pattern.CASE_INSENSITIVE);
+        Matcher matcher = NO_COVERAGE_PATTERN.matcher(s);
+        return matcher.find();
     }
 
 }
