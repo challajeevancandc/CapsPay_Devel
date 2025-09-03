@@ -123,11 +123,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             for (HourTimecardGrossDto grossDto : hourTimecardDto.getHourTimecardGrossList()) {
                 List<CostCodeDto> costCodes = grossDto.getCostCodes();
                 if (costCodes != null && !costCodes.isEmpty()) {
-                    if(costCodes.size()==1){
-                        grossDto.setTk1Value(costCodes.get(0).getValue() != null ? costCodes.get(0).getValue() : "");
-                    }else {
-                        mapCostCodesWithValidation(costCodes, grossDto, hourTimecardDto.getBatchId());
-                    }
+                    mapCostCodesWithValidation(costCodes, grossDto, hourTimecardDto.getBatchId());
                 }
             }
             Boolean isSkip = false;
