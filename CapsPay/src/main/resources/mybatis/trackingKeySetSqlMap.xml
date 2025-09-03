@@ -4,7 +4,7 @@
 
 <mapper namespace="trackingKeySetSqlMap">
     
-    <select id="getTrackingKeySetList" parameterType="java.lang.Long" resultType="com.capspay.dto.system.TrackingKeySetDto">
+    <select id="getTrackingKeySetList" resultType="com.capspay.dto.system.TrackingKeySetDto">
 
         SELECT  t1.tracking_key_set_id AS trackingKeySetId,
 		        t1.set_name AS setName,
@@ -93,7 +93,7 @@
 		        AND is_deleted = 0;
     </select>
 
-	<select id="getTrackingKeySetByBatchId" resultType="com.capspay.dto.system.TrackingKeySetDto">
+	<select id="getTrackingKeySetByBatchId" parameterType="java.lang.Long" resultType="com.capspay.dto.system.TrackingKeySetDto">
 
 		SELECT tks.tracking_key_set_id AS trackingKeySetId ,
 			   tks.set_name AS setName ,
