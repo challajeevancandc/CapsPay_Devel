@@ -124,7 +124,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             for (HourTimecardGrossDto grossDto : hourTimecardDto.getHourTimecardGrossList()) {
                 List<CostCodeDto> costCodes = grossDto.getCostCodes();
                 if (costCodes != null && !costCodes.isEmpty()) {
-                    mapCostCodesWithValidation(costCodes, grossDto, hourTimecardDto.getBatchId());
+                    mapCostCodesWithValidation(costCodes, grossDto);
                 }
             }
 
@@ -1111,12 +1111,12 @@ public class TimecardImportServiceImpl implements TimecardImportService {
         }
     }
 
-    public void mapCostCodesWithValidation(List<CostCodeDto> costCodes, HourTimecardGrossDto hourTimecardGrossDto, Long batchId) {
-        TrackingKeySetDto trackingKeySetDto = trackingKeySetDao.getTrackingKeySetByBatchId(batchId);
+    public void mapCostCodesWithValidation(List<CostCodeDto> costCodes, HourTimecardGrossDto hourTimecardGrossDto) {
+        TrackingKeySetDto trackingKeySetDto = trackingKeySetDao.getTrackingKeySetByBatchId(hourTimecardGrossDto.getBatchId());
 
         if (trackingKeySetDto == null) {
             addGrossError(hourTimecardGrossDto,
-                    "No TrackingKeySet found for batchId: " + batchId,
+                    "No TrackingKeySet found for batchId: " + hourTimecardGrossDto.getBatchId(),
                     "CostCode");
             return;
         }
@@ -1125,7 +1125,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
         if (tkSetters.isEmpty()) {
             addGrossError(hourTimecardGrossDto,
-                    "No valid tracking keys matched the headers for batchId: " + batchId,
+                    "No valid tracking keys matched the headers for batchId: " + hourTimecardGrossDto.getBatchId(),
                     "CostCode");
             return;
         }
@@ -1136,7 +1136,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 setter.accept(costCode.getValue());
             } else {
                 addGrossError(hourTimecardGrossDto,
-                        "Header '" + costCode.getHeader() + "' does not match any Tk names. BatchId: " + batchId,
+                        "Header '" + costCode.getHeader() + "' does not match any Tk names. BatchId: " + hourTimecardGrossDto.getBatchId(),
                         "CostCode");
             }
         }
