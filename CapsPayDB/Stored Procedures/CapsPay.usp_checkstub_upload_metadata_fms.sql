@@ -87,7 +87,7 @@ AS
 					   iif(cl.Client_Parent_Id=cl.Client_Id,null,cl.client_parent_id) as parentClientId,
 					   cl.client_name as clientName,
 					   iif(cl.Client_Parent_Id=cl.Client_Id,null,cl.parent_client_org_id) as parentClientOrgId,
-					   iff(cl.Client_Parent_Id=cl.Client_Id,null,pcl.client_name) as parentClientName,
+					   iif(cl.Client_Parent_Id=cl.Client_Id,null,pcl.client_name) as parentClientName,
 					   tch.Batch_Id as batchId
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
