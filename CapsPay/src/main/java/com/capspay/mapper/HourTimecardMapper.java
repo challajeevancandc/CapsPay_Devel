@@ -46,6 +46,7 @@ public interface HourTimecardMapper {
     @Mapping(source = "contractUnionScheduleOccupationId", target = "contractUnionScheduleOccupationId")
     @Mapping(source = "occupationCode", target = "occupationCode")
     @Mapping(source = "occupationDescription", target = "occupationDescription")
+    @Mapping(source = "costCode", target = "tk1Value")
     @Mapping(source = "rate", target = "payRate")
     @Mapping(source = "payTypeUnits", target = "payUnits")
     @Mapping(source = "payTypeId", target = "payTypeId")
@@ -67,25 +68,7 @@ public interface HourTimecardMapper {
     @Mapping(source = "projectLocationState", target = "workState")
     @Mapping(source = "projectLocationCity", target = "city")
     @Mapping(source = "isForeignProjectLocation", target = "isForeignProjectLocation")
-    @Mapping(target = "tk1Value", expression = "java(getCostCodeValue(importTimecardDetailsDto.getCostCodes(), 0))")
-    @Mapping(target = "tk2Value", expression = "java(getCostCodeValue(importTimecardDetailsDto.getCostCodes(), 1))")
-    @Mapping(target = "tk3Value", expression = "java(getCostCodeValue(importTimecardDetailsDto.getCostCodes(), 2))")
-    @Mapping(target = "tk4Value", expression = "java(getCostCodeValue(importTimecardDetailsDto.getCostCodes(), 3))")
-    @Mapping(target = "tk5Value", expression = "java(getCostCodeValue(importTimecardDetailsDto.getCostCodes(), 4))")
-    @Mapping(target = "tk6Value", expression = "java(getCostCodeValue(importTimecardDetailsDto.getCostCodes(), 5))")
-    @Mapping(target = "tk7Value", expression = "java(getCostCodeValue(importTimecardDetailsDto.getCostCodes(), 6))")
-    @Mapping(target = "tk8Value", expression = "java(getCostCodeValue(importTimecardDetailsDto.getCostCodes(), 7))")
-    @Mapping(target = "tk9Value", expression = "java(getCostCodeValue(importTimecardDetailsDto.getCostCodes(), 8))")
-    @Mapping(target = "tk10Value", expression = "java(getCostCodeValue(importTimecardDetailsDto.getCostCodes(), 9))")
-
     HourTimecardGrossDto maptoHourTimecardGrossDto(ImportTimecardDetailsDto importTimecardDetailsDto);
-
-    default String getCostCodeValue(java.util.List<CostCodeDto> costCodes, int index) {
-        if (costCodes != null && costCodes.size() > index && costCodes.get(index) != null) {
-            return costCodes.get(index).getValue();
-        }
-        return null;
-    }
 
     @Mapping(target = "updateCount", ignore = true)
     @Mapping(target = "deleted", ignore = true)
