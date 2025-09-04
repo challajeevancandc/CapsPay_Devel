@@ -4,6 +4,7 @@ import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.eor.TimecardMessageDao;
+import com.capspay.dao.system.TrackingKeySetDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.PayTypeDao;
@@ -13,6 +14,7 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.dto.system.TrackingKeySetDto;
+import com.capspay.dto.timecard.CostCodeDto;
 import com.capspay.dto.timecard.HomeStateForBDDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
@@ -33,6 +35,7 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.SourceUtil;
 import org.apache.commons.lang.exception.ExceptionUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -49,8 +52,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.function.Consumer;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
@@ -74,6 +76,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     private final TimecardIoService timecardIoService;
     private final TimecardService timecardService;
     private final CrewTimecardDao crewTimecardDao;
+
+    @Autowired
+    TrackingKeySetDao trackingKeySetDao;
 
     public TimecardImportServiceImpl(
             HourTimecardMapper hourTimecardMapper,
@@ -115,6 +120,14 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     public HourTimecardDto saveHourTimecard(ImportTimecardDto importTimecardDto) throws Exception {
         try {
             HourTimecardDto hourTimecardDto = hourTimecardMapper.mapToHourTimecardDto(importTimecardDto);
+
+            for (HourTimecardGrossDto grossDto : hourTimecardDto.getHourTimecardGrossList()) {
+                List<CostCodeDto> costCodes = grossDto.getCostCodes();
+                if (costCodes != null && !costCodes.isEmpty()) {
+                    mapCostCodesWithValidation(costCodes, grossDto);
+                }
+            }
+
             Boolean isSkip = false;
             if (hourTimecardDto.getHourTimecardGrossList() == null || hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
                 HourTimecardGrossDto emptyGrossDto = new HourTimecardGrossDto();
@@ -158,7 +171,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         if (defaultValues != null && !defaultValues.isEmpty()) {
                             Map<String, Object> defaultValue = defaultValues.get(0);
                             hourTimecardGross.setContractId(Integer.parseInt(defaultValue.get("contractId").toString()));
-                            hourTimecardGross.setContractName(defaultValue.get("contractName").toString());
                             hourTimecardGross.setContractUnionScheduleId(Integer.parseInt(defaultValue.get("contractUnionscheduleId").toString()));
                             hourTimecardGross.setContractUnionId(Integer.parseInt(defaultValue.get("contractUnionId").toString()));
                             hourTimecardGross.setUnionId(defaultValue.get("unionId").toString());
@@ -168,11 +180,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                 hourTimecardGross.setIsSickTimeAccrual(isSickTimeAccrual ? 1 : 0);
                             }
                             hourTimecardGross.setOccupationCode(defaultValue.get("occupationCode").toString());
-                            if(!isNoCoverageGroup(hourTimecardGross.getContractName()) && hourTimecardGross.getIsForeignProjectLocation() ==1 ){
-                                hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString() + " (Foreign)");
-                            }else {
-                                hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString());
-                            }
+                            hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString());
+
                         } else {
                             hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Contract union schedule occupation not found for ID: " + hourTimecardGross.getContractUnionScheduleOccupationId()));
                             hourTimecardGross.setContractId(0);
@@ -193,7 +202,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.setOccupationDescription("");
                     }
                 }
-
             }
             HourTimecardGrossDto hourTimecardGrossDto = null;
 
@@ -343,7 +351,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             hourTimecardGross.setPayTypeCode("FR-");
                             hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
                         } else {
-                            hourTimecardGross.setPayTypeCode(payTypeDetailsList.get(0).getDescription());
+                            hourTimecardGross.setPayTypeCode(payTypeDetailsList.get(0).getPayType());
                             hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
                         }
                         hourTimecardGross.setPayTypeId(payTypeDetailsList.get(0).getPayTypeId());
@@ -388,7 +396,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         workStartDate = workStartDate + " - ";
                     }
                     boolean isHomeStateRequired = true;
-                    boolean isLocationFound = false;
                     if (hourTimecardGross.getProjectLocationId() != null
                             || !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode()))
                             || (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))
@@ -405,104 +412,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             hourTimecardGross.setWorkLocation(projectLocation.getLocationCode());
                             hourTimecardGross.setWorkState(projectLocation.getState());
                             hourTimecardGross.setWorkCountry(projectLocation.getCountry());
-                            isLocationFound = true;
+
                             isHomeStateRequired = false;
-                        }
-                    }
-
-                    if(!isLocationFound && !"Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
-                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode()))) {
-                            List<ProjectLocationDto> locationDtos = projectLocationService.getProjectLocationByParams(hourTimecardDto.getProjectId(), hourTimecardGross.getLocationZipCode(), null, null);
-                            if (locationDtos != null && !locationDtos.isEmpty()) {
-                                hourTimecardGross.setLocationId(locationDtos.get(0).getLocationId());
-                                hourTimecardGross.setLocationZipCode(locationDtos.get(0).getZip());
-                                hourTimecardGross.setLocationCode(locationDtos.get(0).getLocationCode());
-                                hourTimecardGross.setGeoCode(locationDtos.get(0).getGeocode());
-                                hourTimecardGross.setWorkLocation(locationDtos.get(0).getLocationCode());
-                                hourTimecardGross.setWorkState(locationDtos.get(0).getState());
-                                hourTimecardGross.setWorkCountry(locationDtos.get(0).getCountry());
-                                isHomeStateRequired = false;
-                                isLocationFound = true;
-                            }
-                        }
-
-                        if (!isLocationFound && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getCity()))
-                                && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkState()))) {
-
-                            List<ProjectLocationDto> locationDtos = projectLocationService.getProjectLocationByParams(hourTimecardDto.getProjectId(), null, hourTimecardGross.getCity(), hourTimecardGross.getWorkState());
-                            if (locationDtos != null && !locationDtos.isEmpty()) {
-                                hourTimecardGross.setLocationId(locationDtos.get(0).getLocationId());
-                                hourTimecardGross.setLocationZipCode(locationDtos.get(0).getZip());
-                                hourTimecardGross.setLocationCode(locationDtos.get(0).getLocationCode());
-                                hourTimecardGross.setGeoCode(locationDtos.get(0).getGeocode());
-                                hourTimecardGross.setWorkLocation(locationDtos.get(0).getLocationCode());
-                                hourTimecardGross.setWorkState(locationDtos.get(0).getState());
-                                hourTimecardGross.setWorkCountry(locationDtos.get(0).getCountry());
-                                isHomeStateRequired = false;
-                                isLocationFound = true;
-                            } else {
-                                List<Map<String, Object>> result = projectLocationService.getZipAndLocationByCityAndState(hourTimecardGross.getCity(), hourTimecardGross.getWorkState());
-                                if (result != null && !result.isEmpty()) {
-                                    for (Map<String, Object> map : result) {
-                                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(map.get("zip").toString())) && CommonUtil.nullCheck(Integer.parseInt(result.get(0).get("locationId").toString())) > 0) {
-                                            if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode()))) {
-                                                hourTimecardGross.setLocationZipCode(map.get("zip").toString());
-                                            }
-                                            hourTimecardGross.setLocationId(Integer.parseInt(result.get(0).get("locationId").toString()));
-                                            break;
-                                        }
-                                    }
-                                    if (CommonUtil.nullCheck(hourTimecardGross.getLocationId()) > 0) {
-                                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "No location found for the given city " + hourTimecardGross.getCity() + " and state " + hourTimecardGross.getWorkState()));
-                                        break;
-                                    }
-                                }
-                            }
-
-                            if (!isLocationFound) {
-                                StringBuilder errorMessage = new StringBuilder();
-                                errorMessage.append("");
-                                hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Project location not found for the given city, state and zip code adding new project locations"));
-
-                                // Checking if location exists in contract work location
-                                Map<String, Object> isLocationExistsInContractWorkLocation = hourTimecardDao.isLocationExistsInContractWorkLocation(hourTimecardDto.getProjectId(), hourTimecardGross.getContractId(), hourTimecardGross.getLocationId());
-                                if (isLocationExistsInContractWorkLocation != null && !isLocationExistsInContractWorkLocation.isEmpty()) {
-                                    Integer setupExists = (Integer) isLocationExistsInContractWorkLocation.get("setupExists");
-                                    String locationCode = (String) isLocationExistsInContractWorkLocation.get("locationCode");
-                                    if (setupExists == 0) {
-                                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate +" This Location '"+hourTimecardGross.getCity()+"' is not part of Contract Work Location"));
-                                        break;
-                                    } else {
-                                        ProjectLocationDto projectLocationDto = new ProjectLocationDto();
-                                        projectLocationDto.setState(hourTimecardGross.getWorkState());
-                                        projectLocationDto.setCity(hourTimecardGross.getCity());
-                                        projectLocationDto.setLocationId(hourTimecardGross.getLocationId());
-                                        projectLocationDto.setCountry("US");
-                                        projectLocationDto.setZip(hourTimecardGross.getLocationZipCode());
-                                        projectLocationDto.setProjectId(hourTimecardDto.getProjectId());
-                                        projectLocationDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-                                        projectLocationDto.setSource(SourceUtil.getSourceByValue(13));
-                                        projectLocationDto.setDeleted(0);
-                                        projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
-                                        if (!CommonUtil.nullCheck(projectLocationDto.getMessage()).isEmpty()) {
-                                            hourTimecardDto.getMessageList().add(new MessageDto(1,workStartDate +" "+ projectLocationDto.getMessage()));
-                                        } else {
-                                            hourTimecardGross.setLocationId(projectLocationDto.getLocationId());
-                                            hourTimecardGross.setLocationZipCode(projectLocationDto.getZip());
-                                            hourTimecardGross.setLocationCode(locationCode);
-                                            hourTimecardGross.setProjectLocationId(projectLocationDto.getProjectLocationId());
-                                            hourTimecardGross.setGeoCode(projectLocationDto.getGeocode());
-                                            hourTimecardGross.setWorkLocation(locationCode);
-                                            hourTimecardGross.setWorkState(projectLocationDto.getState());
-                                            hourTimecardGross.setWorkCountry(projectLocationDto.getCountry());
-                                            isHomeStateRequired = false;
-                                        }
-                                    }
-                                } else {
-                                    hourTimecardDto.getMessageList().add(new MessageDto(1,workStartDate +" No Contract Work Location found for this project : " + hourTimecardDto.getProjectId()));
-                                    break;
-                                }
-                            }
                         }
                     }
                     if(isHomeStateRequired && CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) == 0 && "Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
@@ -709,11 +620,17 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
                     }
                     if (trackingKeySetDto != null) {
-                        if (trackingKeySetDto.getTk1Req() == 1 && EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getTk1Value()))) {
-                            hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + trackingKeySetDto.getTk1Name() + " is required"));
-                        }
-                        if (trackingKeySetDto.getTk1Allow() == 0 && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getTk1Value()))) {
-                            hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + hourTimecardGross.getTk1Value() + " is not allowed"));
+                        for (int i = 1; i <= 10; i++) {
+                            String tkValue = getTkValue(hourTimecardGross, i);
+                            String tkName = getTkName(trackingKeySetDto, i);
+
+                            if (isTrackingKeySetRequired(trackingKeySetDto, i) && EMPTY_STRING.equals(CommonUtil.nullCheck(tkValue))) {
+                                hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + tkName + " is required"));
+                            }
+
+                            if (isTrackingKeySetNotAllowed(trackingKeySetDto, i) && !EMPTY_STRING.equals(CommonUtil.nullCheck(tkValue))) {
+                                hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate +"Tracking key "+ tkValue + " is not allowed"));
+                            }
                         }
                     }
 
@@ -811,9 +728,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.setPayType(hourTimecardGross.getPayType().substring(0, 20));
                     }
 
-                    if(hourTimecardGross.getPayTypeCode() != null && hourTimecardGross.getPayTypeCode().length() > 50) {
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate +"Recevied Pay Type Code is longer than 50 characters, truncated to first 50 characters."));
-                        hourTimecardGross.setPayTypeCode(hourTimecardGross.getPayTypeCode().substring(0, 50));
+                    if(hourTimecardGross.getPayTypeCode() != null && hourTimecardGross.getPayTypeCode().length() > 20) {
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate +"Recevied Pay Type Code is longer than 20 characters, truncated to first 20 characters."));
+                        hourTimecardGross.setPayTypeCode(hourTimecardGross.getPayTypeCode().substring(0, 20));
                     }
 
                     if(hourTimecardGross.getPayTypeCodeDescription() != null && hourTimecardGross.getPayTypeCodeDescription().length() > 40) {
@@ -821,9 +738,13 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayTypeCodeDescription().substring(0, 40));
                     }
 
-                    if (hourTimecardGross.getTk1Value() != null && hourTimecardGross.getTk1Value().length() > 20) {
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Recevied Cost Code is longer than 20 characters, truncated to first 20 characters."));
-                        hourTimecardGross.setTk1Value(hourTimecardGross.getTk1Value().substring(0, 20));
+                    for (int i = 1; i <= 10; i++) {
+                        String value = getTkValue(hourTimecardGross, i);
+                        if (value != null && value.length() > 20) {
+                            String message = workStartDate + "Recevied tracking key " + i + " value is longer than 20 characters, truncated to first 20 characters.";
+                            hourTimecardDto.getMessageList().add(new MessageDto(1, message));
+                            setTkValue(hourTimecardGross, i, value.substring(0, 20));
+                        }
                     }
                 }
             }
@@ -1111,11 +1032,146 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
     }
 
-    public boolean isNoCoverageGroup(String s) {
-        if (s == null) return false;
-        Pattern NO_COVERAGE_PATTERN = Pattern.compile("no[-\\s\\w/]*coverage", Pattern.CASE_INSENSITIVE);
-        Matcher matcher = NO_COVERAGE_PATTERN.matcher(s);
-        return matcher.find();
+    private String getTkValue(HourTimecardGrossDto dto, int index) {
+        switch (index) {
+            case 1: return dto.getTk1Value();
+            case 2: return dto.getTk2Value();
+            case 3: return dto.getTk3Value();
+            case 4: return dto.getTk4Value();
+            case 5: return dto.getTk5Value();
+            case 6: return dto.getTk6Value();
+            case 7: return dto.getTk7Value();
+            case 8: return dto.getTk8Value();
+            case 9: return dto.getTk9Value();
+            case 10: return dto.getTk10Value();
+            default: return null;
+        }
+    }
+
+    private void setTkValue(HourTimecardGrossDto dto, int index, String value) {
+        switch (index) {
+            case 1: dto.setTk1Value(value); break;
+            case 2: dto.setTk2Value(value); break;
+            case 3: dto.setTk3Value(value); break;
+            case 4: dto.setTk4Value(value); break;
+            case 5: dto.setTk5Value(value); break;
+            case 6: dto.setTk6Value(value); break;
+            case 7: dto.setTk7Value(value); break;
+            case 8: dto.setTk8Value(value); break;
+            case 9: dto.setTk9Value(value); break;
+            case 10: dto.setTk10Value(value); break;
+        }
+    }
+
+    private String getTkName(TrackingKeySetDto dto, int index) {
+        switch (index) {
+            case 1: return dto.getTk1Name();
+            case 2: return dto.getTk2Name();
+            case 3: return dto.getTk3Name();
+            case 4: return dto.getTk4Name();
+            case 5: return dto.getTk5Name();
+            case 6: return dto.getTk6Name();
+            case 7: return dto.getTk7Name();
+            case 8: return dto.getTk8Name();
+            case 9: return dto.getTk9Name();
+            case 10: return dto.getTk10Name();
+            default: return null;
+        }
+    }
+
+    private boolean isTrackingKeySetRequired(TrackingKeySetDto dto, int index) {
+        switch (index) {
+            case 1: return CommonUtil.nullCheck(dto.getTk1Req()) == 1;
+            case 2: return CommonUtil.nullCheck(dto.getTk2Req()) == 1;
+            case 3: return CommonUtil.nullCheck(dto.getTk3Req()) == 1;
+            case 4: return CommonUtil.nullCheck(dto.getTk4Req()) == 1;
+            case 5: return CommonUtil.nullCheck(dto.getTk5Req()) == 1;
+            case 6: return CommonUtil.nullCheck(dto.getTk6Req()) == 1;
+            case 7: return CommonUtil.nullCheck(dto.getTk7Req()) == 1;
+            case 8: return CommonUtil.nullCheck(dto.getTk8Req()) == 1;
+            case 9: return CommonUtil.nullCheck(dto.getTk9Req()) == 1;
+            case 10: return CommonUtil.nullCheck(dto.getTk10Req()) == 1;
+            default: return false;
+        }
+    }
+
+    private boolean isTrackingKeySetNotAllowed(TrackingKeySetDto dto, int index) {
+        switch (index) {
+            case 1: return CommonUtil.nullCheck(dto.getTk1Allow()) == 0;
+            case 2: return CommonUtil.nullCheck(dto.getTk2Allow()) == 0;
+            case 3: return CommonUtil.nullCheck(dto.getTk3Allow()) == 0;
+            case 4: return CommonUtil.nullCheck(dto.getTk4Allow()) == 0;
+            case 5: return CommonUtil.nullCheck(dto.getTk5Allow()) == 0;
+            case 6: return CommonUtil.nullCheck(dto.getTk6Allow()) == 0;
+            case 7: return CommonUtil.nullCheck(dto.getTk7Allow()) == 0;
+            case 8: return CommonUtil.nullCheck(dto.getTk8Allow()) == 0;
+            case 9: return CommonUtil.nullCheck(dto.getTk9Allow()) == 0;
+            case 10: return CommonUtil.nullCheck(dto.getTk10Allow()) == 0;
+            default: return false;
+        }
+    }
+
+    public void mapCostCodesWithValidation(List<CostCodeDto> costCodes, HourTimecardGrossDto hourTimecardGrossDto) {
+        TrackingKeySetDto trackingKeySetDto = trackingKeySetDao.getTrackingKeySetByBatchId(hourTimecardGrossDto.getBatchId());
+
+        if (trackingKeySetDto == null) {
+            addGrossError(hourTimecardGrossDto,
+                    "No TrackingKeySet found for batchId: " + hourTimecardGrossDto.getBatchId(),
+                    "CostCode");
+            return;
+        }
+
+        Map<String, Consumer<String>> tkSetters = buildTrackingKeySettersMap(trackingKeySetDto, hourTimecardGrossDto);
+
+        if (tkSetters.isEmpty()) {
+            addGrossError(hourTimecardGrossDto,
+                    "No valid tracking keys matched the headers for batchId: " + hourTimecardGrossDto.getBatchId(),
+                    "CostCode");
+            return;
+        }
+
+        for (CostCodeDto costCode : costCodes) {
+            Consumer<String> setter = tkSetters.get(costCode.getHeader());
+            if (setter != null) {
+                setter.accept(costCode.getValue());
+            } else {
+                addGrossError(hourTimecardGrossDto,
+                        "Header '" + costCode.getHeader() + "' does not match any Tk names. BatchId: " + hourTimecardGrossDto.getBatchId(),
+                        "CostCode");
+            }
+        }
+    }
+
+    private Map<String, Consumer<String>> buildTrackingKeySettersMap(TrackingKeySetDto trackingKeySetDto, HourTimecardGrossDto dto) {
+        Map<String, Consumer<String>> map = new HashMap<>();
+        addIfNotEmpty(map, trackingKeySetDto.getTk1Name(), dto::setTk1Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk2Name(), dto::setTk2Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk3Name(), dto::setTk3Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk4Name(), dto::setTk4Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk5Name(), dto::setTk5Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk6Name(), dto::setTk6Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk7Name(), dto::setTk7Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk8Name(), dto::setTk8Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk9Name(), dto::setTk9Value);
+        addIfNotEmpty(map, trackingKeySetDto.getTk10Name(), dto::setTk10Value);
+        return map;
+    }
+
+    private void addIfNotEmpty(Map<String, Consumer<String>> map, String key, Consumer<String> setter) {
+        if (key != null && !key.trim().isEmpty()) {
+            map.put(key, setter);
+        }
+    }
+
+    private void addGrossError(HourTimecardGrossDto dto, String message, String fieldName) {
+        if (dto.getGrossErrors() == null) {
+            dto.setGrossErrors(new ArrayList<>());
+        }
+        ImportTimecardMessageDto error = new ImportTimecardMessageDto();
+        error.setIsMappingError(1);
+        error.setMessage(message);
+        error.setFieldName(fieldName);
+        dto.getGrossErrors().add(error);
     }
 
 }
