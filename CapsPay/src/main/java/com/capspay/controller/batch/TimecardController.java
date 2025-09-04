@@ -453,7 +453,7 @@ public class TimecardController extends ErrorHandlingController {
 								htgMessageList = resultCrewTimecardDto.getMessageList();
 								TimeCardMessageDto htgDto;
 								for (MessageDto htgMessage : htgMessageList) {
-									if(htgMessage.getMessage().contains("Client COI is expired")) {
+									if(htgMessage.getMessage().contains("Client COI is expired") || htgMessage.getMessage().contains("Registration expired - Reverify")) {
 										continue;
 									}	
 									htgDto = new TimeCardMessageDto();
