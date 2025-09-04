@@ -25,7 +25,9 @@ CREATE PROCEDURE [CapsPay].[usp_employee_inquiry_list] (
                                                         @P_Order_By        VARCHAR(100),      
                                                         @P_Pageoffset      SMALLINT ,      
                                                         @P_Pagelimit       SMALLINT ,    
-														@P_Batch_type VARCHAR(100))      
+														@P_Batch_type VARCHAR(100),
+														@P_Is_Taxable      BIT,
+														@P_Is_Worked_Hours BIT)
 AS      
     SET NOCOUNT ON;      
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;      
@@ -123,7 +125,10 @@ AS
            ischecknumbersassigned BIT,      
            isadjustment           BIT,      
            consolidatedby         BIT ,    
-           batchtype              VARCHAR (100)    
+           batchtype              VARCHAR (100),
+		   isTaxable              BIT,
+           isWorkedHours          BIT,
+           payTypeDescription     VARCHAR (100)
          
         )  
 
@@ -163,7 +168,10 @@ AS
            ischecknumbersassigned BIT,      
            isadjustment           BIT,      
            timecard_day_id        BIGINT ,    
-           batchtype              VARCHAR (100)    
+           batchtype              VARCHAR (100),
+		   isTaxable              BIT,
+           isWorkedHours          BIT,
+           payTypeDescription     VARCHAR (100)
         ) 
 
 
@@ -398,7 +406,11 @@ AS
              OR ('+CONVERT(VARCHAR,@P_Payment_Status)+' = 2      
                  AND ((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed = 1     
                        OR Tcha.is_negative_adjustment = 1)      
-                       AND Ig.is_sent_to_accounting = 1)))'
+                       AND Ig.is_sent_to_accounting = 1)))
+		 AND ('+CONVERT(VARCHAR,@P_Is_Taxable)+' = 0       
+                                    OR Tcg.Is_Taxable = '+CONVERT(VARCHAR,@P_Is_Taxable)+')
+		 AND ('+CONVERT(VARCHAR,@P_Is_Worked_Hours)+' = 0      
+                                    OR Tcg.is_worked_hours = '+CONVERT(VARCHAR,@P_Is_Worked_Hours)+')'
 
 		
 		--9.where clause for work dates
@@ -499,7 +511,10 @@ AS
            ,ischecknumbersassigned 
            ,isadjustment           
            ,timecard_day_id        
-           ,batchtype              
+           ,batchtype
+		   ,isTaxable
+           ,isWorkedHours
+           ,payTypeDescription
         )     
 		SELECT          emp_m.ssn AS Ssn,      
                               CONCAT(emp_m.last_name, ' ', emp_m.first_name) AS Emp_name,      
@@ -534,7 +549,10 @@ AS
 							  IIF(Ps.check_number IS NOT NULL, 1, IIF(pb.Batch_Description LIKE '%NY IAS RETRO BILLING%' AND ig.Is_Check_Numbers_Assigned=1,1,0)) AS IsCheckNumbersAssigned,      
 							  IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
 							  Tcd.timecard_day_id,    
-								Pb.Batch_Type AS batchType    
+							  Pb.Batch_Type AS batchType,
+							  Tcg.Is_Taxable AS isTaxable,
+                              Tcg.is_worked_hours AS isWorkedHours,
+							  pt.Description AS payTypeDescription
 			  FROM  #temp_keys  tkey
 			  INNER JOIN CapsPay.vw_tc_timecard_gross Tcg ON tkey.Tkey_Id = Tcg.Timecard_Gross_Id AND Tcg.is_deleted = 0 
 			  INNER JOIN Capspay.Tc_Timecard_Day Tcd ON Tcg.timecard_day_id = Tcd.timecard_day_id AND Tcd.is_deleted = 0 
@@ -545,7 +563,9 @@ AS
               INNER JOIN Capspay.Cl_Project Proj ON Proj.project_id = Pb.project_id AND Proj.is_deleted = 0      
               INNER JOIN Capspay.Cl_Client Cl ON Cl.client_id = Proj.client_id AND Cl.is_deleted = 0      
               LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id) AND proj_loc.is_deleted = 0      
-              INNER JOIN Capspay.Su_Location Loc ON Loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id) AND Loc.is_deleted = 0      
+              INNER JOIN Capspay.Su_Location Loc ON Loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id) AND Loc.is_deleted = 0 
+			  INNER JOIN  Capspay.pr_pay_type pt ON pt.pay_type_id = Tcg.pay_type_id      
+              AND pt.is_deleted = 0  
               INNER JOIN Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.occupation_id, Tcd.occupation_id, tch.occupation_id)      
               -- AND Occ.is_deleted = 0      
               INNER JOIN      Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id AND Sched_occ.is_deleted = 0      
@@ -594,7 +614,10 @@ AS
                  ,ischecknumbersassigned 
                  ,isadjustment           
                  ,timecard_day_id        
-                 ,batchtype              
+                 ,batchtype
+				 ,isTaxable
+				 ,isWorkedHours
+				 ,payTypeDescription
               )
               SELECT          emp_m.ssn AS Ssn,      
                             CONCAT(emp_m.last_name, ' ', emp_m.first_name) AS Emp_name,      
@@ -629,7 +652,10 @@ AS
                               IIF(Ps.check_number IS NOT NULL, 1, IIF(pb.Batch_Description LIKE '%NY IAS RETRO BILLING%' AND ig.Is_Check_Numbers_Assigned=1,1,0)) AS IsCheckNumbersAssigned,      
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
                               NULL AS timecard_day_id ,    
-                              Pb.Batch_Type AS batchType
+                              Pb.Batch_Type AS batchType,
+							  Tcg.Is_Taxable AS isTaxable,
+                              Tcg.is_worked_hours AS isWorkedHours,
+							  pt.Description AS payTypeDescription
 			  --INTO #tmp_pre_result_data				  
               FROM #temp_keys  tkey  
 			  INNER JOIN CapsPay.vw_tc_timecard_gross Tcg ON tkey.Tkey_Id = Tcg.Timecard_Gross_Id AND tcg.timecard_day_id IS NULL AND Tcg.is_deleted = 0 
@@ -643,7 +669,9 @@ AS
               INNER JOIN Capspay.Su_Location Loc ON Loc.Location_Id = proj_loc.Location_Id AND Loc.is_deleted = 0      
               INNER JOIN Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)      
               -- AND Occ.is_deleted = 0      
-              INNER JOIN Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id AND Sched_occ.is_deleted = 0      
+              INNER JOIN Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id AND Sched_occ.is_deleted = 0
+			  INNER JOIN  Capspay.pr_pay_type pt ON pt.pay_type_id = Tcg.pay_type_id      
+              AND pt.is_deleted = 0  
               LEFT OUTER JOIN Capspay.Ps_Pay_Sheet Ps ON Ps.pay_sheet_id = Tch.pay_sheet_id AND Ps.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice Inv ON Inv.invoice_id = Pb.invoice_id AND Inv.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice_Group Ig ON Ig.invoice_group_id = Inv.invoice_group_id AND Ig.is_deleted = 0      
@@ -689,7 +717,10 @@ AS
                  ,ischecknumbersassigned 
                  ,isadjustment           
                  ,timecard_day_id        
-                 ,batchtype              
+                 ,batchtype
+				 ,isTaxable
+				 ,isWorkedHours
+				 ,payTypeDescription
               )
 			  SELECT          emp_m.ssn AS Ssn,      
                               CONCAT(emp_m.last_name, ' ', emp_m.first_name) AS Emp_name,      
@@ -724,7 +755,10 @@ AS
                               IIF(Ps.check_number IS NOT NULL, 1, IIF(pb.Batch_Description LIKE '%NY IAS RETRO BILLING%' AND ig.Is_Check_Numbers_Assigned=1,1,0)) AS IsCheckNumbersAssigned,      
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
                               Tce.timecard_expense_id ,    
-                              Pb.Batch_Type AS batchType    
+                              Pb.Batch_Type AS batchType,
+							  Tce.Is_Taxable AS isTaxable,
+                              Tce.is_worked_hours AS isWorkedHours,
+							  pt.Description AS payTypeDescription
               FROM #temp_keys  tkey 
 			  INNER JOIN CapsPay.vw_tc_expense tce ON tkey.Tkey_Id = tce.Timecard_Expense_Id AND Tce.is_deleted = 0      
               INNER JOIN Capspay.Tc_Timecard_Header tch ON Tce.timecard_header_id = Tch.timecard_header_id AND tch.is_deleted = 0 AND tch.timecard_type_id != 5 
@@ -737,7 +771,9 @@ AS
               INNER JOIN Capspay.Su_Location loc ON Loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id) AND Loc.is_deleted = 0      
               INNER JOIN Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id      
               --AND Occ.is_deleted = 0      
-              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id AND Sched_occ.is_deleted = 0      
+              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id AND Sched_occ.is_deleted = 0
+			  INNER JOIN  Capspay.pr_pay_type pt ON pt.pay_type_id = Tce.pay_type_id      
+              AND pt.is_deleted = 0  
               LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id AND Ps.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_id = Pb.invoice_id AND Inv.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Inv.invoice_group_id AND Ig.is_deleted = 0      
@@ -786,7 +822,10 @@ AS
                  ,ischecknumbersassigned 
                  ,isadjustment           
                  ,timecard_day_id        
-                 ,batchtype              
+                 ,batchtype
+				 ,isTaxable
+				 ,isWorkedHours
+				 ,payTypeDescription
               )
 			  SELECT          emp_m.ssn AS Ssn,      
                               CONCAT(emp_m.last_name, ' ', emp_m.first_name) AS Emp_name,      
@@ -821,7 +860,11 @@ AS
                              IIF(Ps.check_number IS NOT NULL, 1, IIF(pb.Batch_Description LIKE '%NY IAS RETRO BILLING%' AND ig.Is_Check_Numbers_Assigned=1,1,0)) AS IsCheckNumbersAssigned,      
                              IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
                              Tco.timecard_other_pay_id  ,    
-                             Pb.Batch_Type AS batchType    
+                             Pb.Batch_Type AS batchType,
+							 Tco.Is_Taxable AS isTaxable,
+                             Tco.is_worked_hours AS isWorkedHours,
+							 pt.Description AS payTypeDescription
+							 
               FROM  #temp_keys  tkey  
 			  INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tkey.Tkey_Id = tco.Timecard_Other_Pay_Id AND Tco.is_deleted = 0      
               INNER JOIN Capspay.Tc_Timecard_Header tch ON Tco.timecard_header_id = Tch.timecard_header_id AND tch.is_deleted = 0 AND tch.timecard_type_id != 5
@@ -834,7 +877,9 @@ AS
               INNER JOIN Capspay.Su_Location loc ON loc.Location_Id = proj_loc.Location_Id AND Loc.is_deleted = 0      
               INNER JOIN Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id      
               --AND Occ.is_deleted = 0      
-              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id AND Sched_occ.is_deleted = 0      
+              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id AND Sched_occ.is_deleted = 0
+			  INNER JOIN  Capspay.pr_pay_type pt ON pt.pay_type_id = Tco.pay_type_id      
+              AND pt.is_deleted = 0
               LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id AND Ps.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_id = Pb.invoice_id AND Inv.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Inv.invoice_group_id AND Ig.is_deleted = 0      
@@ -884,7 +929,10 @@ AS
              ischecknumbersassigned AS IsCheckNumbersAssigned,      
              isadjustment AS IsAdjustment,      
              IIF(@P_Consolidated_By = 0, timecard_day_id, @P_Consolidated_By) AS consolidatedBy,    
-             batchtype AS batchType    
+             batchtype AS batchType,
+			 isTaxable AS isTaxable,
+             isWorkedHours AS isWorkedHours,
+			 payTypeDescription AS payTypeDescription
       FROM  #tmp_pre_result_data    
       GROUP  BY      
         ssn,      
@@ -912,7 +960,11 @@ AS
         ischecknumbersassigned,      
         isadjustment,      
         IIF(@P_Consolidated_By = 0, timecard_day_id, @P_Consolidated_By),    
-  batchType     
+		batchType,
+		isTaxable,
+        isWorkedHours,
+		payTypeDescription
+  
       
       SELECT TOP 0 *,      
                    NULL AS offsetRecordsCount,      
@@ -967,7 +1019,10 @@ AS
              0 AS IsCheckNumbersAssigned,      
              0 AS IsAdjustment,      
              '' AS Consolidated_by,    
-    '' AS batchType  ,  
+			 '' AS batchType,
+			 '' AS isTaxable,
+			 '' AS isWorkedHours,
+			 '' AS payTypeDescription,
              COUNT(*) AS offsetRecordsCount,      
              '02-Totals' AS Detail_type  
       FROM   #tmp_pre_result      

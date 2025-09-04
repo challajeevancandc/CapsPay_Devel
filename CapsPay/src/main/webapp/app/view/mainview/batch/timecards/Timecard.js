@@ -35,9 +35,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				if (record.get('isErrored') === 1 && !Helper.isClientUser()) {
 					return 'bw-grid-adjustment-cp';
 				}
-				if (record.get('isTimecardWarnings') === 1) {
-					return 'bw-grid-adjustment-warnings';
-				}
 				if (record.get('isErrored') === 5 && !Helper.isClientUser()) {
 					return 'bw-grid-cp';
 				}
@@ -50,6 +47,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				} else {
 					if (record.get('isChecksPrinted') === 1) {
 						return 'bw-grid-cp';
+					} else if ((record.get('isChecksPrinted') === null || record.get('isChecksPrinted') === 0) && (record.get('isTimecardWarnings') === 1 || record.get('isFlagged') === 1)) {
+						return 'bw-grid-adjustment-warnings';
 					} else {
 						return 'bw-grid-open';
 					}

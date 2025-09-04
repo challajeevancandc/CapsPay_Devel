@@ -437,7 +437,7 @@ $P{only_having_notes}]]>
 					</graphicElement>
 				</line>
 				<textField pattern="###0.00;(###0.00)" isBlankWhenNull="true">
-					<reportElement uuid="e5ea34e2-16dd-48b5-bff0-bcd38ab784fd" key="textField-16" x="529" y="125" width="43" height="13">
+					<reportElement uuid="e5ea34e2-16dd-48b5-bff0-bcd38ab784fd" key="textField-16" x="508" y="125" width="43" height="13">
 						<printWhenExpression><![CDATA[new Boolean($F{guarantee_hours}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
 					</reportElement>
 					<box>
@@ -500,8 +500,10 @@ $F{LA_Addr_City} + " " + $F{LA_Addr_State} + " " + $F{LA_Addr_Zip} + "<br>" +
 ($F{LA_phone} == null ? "" : $F{LA_phone})]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement uuid="772e6d47-8b88-410f-9d01-425f2be460cf" x="502" y="94" width="100" height="31"/>
-					<textElement/>
+					<reportElement uuid="2d4d04bd-4ce1-4b69-a3a9-39fe63577b33" x="507" y="94" width="71" height="29"/>
+					<textElement>
+						<font size="8"/>
+					</textElement>
 					<textFieldExpression><![CDATA[$F{union_id}.equals("NON") ? "HOURS":"GUARANTEED HOURS"]]></textFieldExpression>
 				</textField>
 			</band>
@@ -1013,7 +1015,7 @@ $]]></text>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"caps_tc_detail_1.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport isUsingCache="true">
-				<reportElement uuid="7d4ef43e-3dde-46a8-b4a1-87b069c00dfa" key="subreport-2" positionType="Float" x="290" y="2" width="475" height="36"/>
+				<reportElement uuid="7d4ef43e-3dde-46a8-b4a1-87b069c00dfa" key="subreport-2" positionType="Float" x="293" y="2" width="475" height="36"/>
 				<subreportParameter name="detail_header_key">
 					<subreportParameterExpression><![CDATA[$F{idTimecard_header}]]></subreportParameterExpression>
 				</subreportParameter>

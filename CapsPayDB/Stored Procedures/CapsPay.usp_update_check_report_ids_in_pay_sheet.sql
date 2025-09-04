@@ -211,7 +211,7 @@ BEGIN
         END;
 
         --@P_Report_Id = 4 Payroll Check Generic - Weekly (Mon-Sun)
-        IF (@P_Report_Id = 1080)
+        IF (@P_Report_Id = 1080 OR @P_Report_Id = 1090 )
         BEGIN
 
             UPDATE #ttworking_pp

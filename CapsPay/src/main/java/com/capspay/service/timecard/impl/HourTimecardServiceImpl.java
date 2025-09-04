@@ -1212,15 +1212,16 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				// Fetching Loan Out Verification Expiry Dates
 				List<EorEmployeeCorporationStateDto> verificationExpiryDates = crewTimecardDao.getLoanOutVerificationExpiryDates(hourTimecardDto.getEorEmployeeId());
 				if (verificationExpiryDates != null && verificationExpiryDates.size() > 0) {
-					LocalDate today = LocalDate.now();
 					for (HourTimecardGrossDto dayDto : hourTimecardGrossDataList) {
 						String workState = dayDto.getWorkState();
+						LocalDate workStartDate = LocalDate.parse(dayDto.getWorkStartDate());
+						LocalDate workEndDate   = LocalDate.parse(dayDto.getWorkEndDate());
 						for (EorEmployeeCorporationStateDto corpStateDto : verificationExpiryDates) {
 							if (!CommonUtil.nullCheck(corpStateDto.getState()).isEmpty() && CommonUtil.nullCheck(workState).equals(corpStateDto.getState())) {
 								String expiryDateStr = corpStateDto.getVerificationExpiryDate();
 								if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(expiryDateStr))) {
 									LocalDate expiryDate = LocalDate.parse(expiryDateStr);
-									if (expiryDate.isBefore(today)) {
+									if (this.isExpired(workStartDate, workEndDate, expiryDate)) {
 										hourTimecardDto.setCalcError(1);
 										hourTimecardDto.getMessageList().add(new MessageDto(1, "Registration expired - Reverify"));
 										break;
@@ -2456,4 +2457,15 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		String taxFrequency = hourTimecardDao.getTaxFrequency(taxFrequencyHeaderRequest);
 		return taxFrequency;
 	}
-  }
+
+	public boolean isExpired(LocalDate workStartDate, LocalDate workEndDate, LocalDate expiryDate) {
+		LocalDate date = workStartDate;
+		while (!date.isAfter(workEndDate)) {
+			if (date.isAfter(expiryDate)) {
+				return true; // stop at the first expired date
+			}
+			date = date.plusDays(1);
+		}
+		return false;
+	}
+}

@@ -1670,7 +1670,7 @@ public class ExternalController extends ErrorHandlingController {
             }
 
             if (projectLocationList != null) {
-                if (projectLocationList.size() < 5) {
+                if (projectLocationList.size() < 5 || CapsPayOneSource.equalsIgnoreCase(projectDto.getSource())) {
                     List<ProjectLocationResponse> locationResponseList = new ArrayList<ProjectLocationResponse>();
                     for (LocationDto location : projectLocationList) {
                         ProjectLocationResponse response = new ProjectLocationResponse();
@@ -2472,11 +2472,6 @@ public class ExternalController extends ErrorHandlingController {
                             responseVo.setIsInUse(CommonUtil.nullCheck(isProjectLocationInUse));
                             throw new Exception("Location is used in batch");
                         }
-                    } else if(CommonUtil.nullCheck(pld.getProjectLocationId()) == 0){
-                        List<ProjectLocationDto> activeProjectLocations = projectLocationService.getProjectWorkLocationComboList(projectLocationDtoList.getProjectId(), projectLocationDtoList.getIsExternalUser());
-                        if (activeProjectLocations.size() == 4) {
-                            throw new Exception("Maximum 4 active Project Locations are allowed for a project.");
-                        }
                     }
                     pld = this.projectLocationService.saveOrUpdateProjectLocation(pld);
                     projectLocationId = pld.getProjectLocationId();
@@ -2485,6 +2480,11 @@ public class ExternalController extends ErrorHandlingController {
                             String action = update ? pld.getDeleted() == 1 ? "Delete" : "Update" : "Add";
                             ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationId);
                             projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
+                        }
+                        Integer projectId = pld.getProjectId();
+                        if (projectId != null && projectId > 0) {
+                            ProjectEventDto projectEventDto = new ProjectEventDto(projectId);
+                            projectEventProducerFPSProxy.sendEvent(projectEventDto, ActionType.UPDATE);
                         }
                     }
                     payrollInput.setPayrollInputSent(new Gson().toJson(projectLocationDtoList));
@@ -6924,15 +6924,16 @@ public class ExternalController extends ErrorHandlingController {
         List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
         List<Map<String, Object>> responseList = new ArrayList<Map<String, Object>>();
         ParamsEnum.GetContractUnionScheduleOccupationListByPrams[] valEnums = ParamsEnum.GetContractUnionScheduleOccupationListByPrams.values();
-        String source = null, occupationCode = null, occupationDescription = null, locationCode = null, zipCode = null;
-        Integer userId = null, projectId = null, eorEmployeeId = null;
+        String source = null,occupationCode=null,locationCode=null,zipCode=null;
+        Integer
+                userId = null,
+                projectId = null,eorEmployeeId=null;
 
         try {
             validateInputParams(contractParams, valEnums);
 
             try {
                 occupationCode = CommonUtil.handleNull(contractParams.get(ParamsEnum.GetContractUnionScheduleOccupationListByPrams.occupationCode.toString()), String.class);
-                occupationDescription = CommonUtil.handleNull(contractParams.get(ParamsEnum.GetContractUnionScheduleOccupationListByPrams.occupationDescription.toString()), String.class);
                 userId = CommonUtil.handleNull(contractParams.get(ParamsEnum.GetContractUnionScheduleOccupationListByPrams.userId.toString()), Integer.class);
                 projectId = CommonUtil.handleNull(contractParams.get(ParamsEnum.GetContractUnionScheduleOccupationListByPrams.projectId.toString()), Integer.class);
                 source = CommonUtil.handleNull(contractParams.get(ParamsEnum.GetContractUnionScheduleOccupationListByPrams.source.toString()), String.class);
@@ -6942,11 +6943,11 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 throw new Exception("Invalid request parameters");
             }
-            if ((CommonUtil.nullCheck(occupationCode).isEmpty() && CommonUtil.nullCheck(occupationDescription).isEmpty() ) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(userId) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+            if (CommonUtil.nullCheck(occupationCode).isEmpty() || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(userId) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
                 throw new Exception("Invalid request parameters");
             }
 
-            result = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByPrams(occupationCode,occupationDescription, projectId, locationCode, zipCode, eorEmployeeId);
+            result = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByPrams(occupationCode, projectId, locationCode, zipCode, eorEmployeeId);
 
             if (result.isEmpty()) {
                 throw new Exception("No detail found for this combination");

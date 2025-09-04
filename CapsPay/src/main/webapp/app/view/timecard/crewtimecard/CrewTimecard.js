@@ -110,17 +110,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					xtype: 'displayfield',
 					style: 'font-weight:bold;',
 					margin: '0 15 0 0',
-					fieldStyle: 'white-space: normal;',
+					fieldStyle: 'white-space: normal; word-break: break-word; overflow-wrap: break-word;',
 					flex: 1                                
 				},
 				items: [
 					{
 						reference: 'projectInfoLbl',
-					},
-					{
+					},{
 						reference: 'batchPayrollSourceInfoLbl'
-					},
-					{
+					},{
 						reference: 'projectSourceInfoLbl'
 					}
 				]

@@ -60,14 +60,6 @@ public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 	}
 
 	@Override
-	public TrackingKeySetDto getTrackingKeySetByBatchId(Long batchId) {
-		logger.info("TrackingKeySetDaoImpl -> getCurrentTrackingKeySetDetailByTrackingKeySetId");
-		TrackingKeySetDto trackingKeySet = new TrackingKeySetDto();
-		trackingKeySet = sessionTemplate.selectOne("trackingKeySetSqlMap.getTrackingKeySetByBatchId",batchId);
-		return trackingKeySet;
-	}
-
-	@Override
 	public List<TrackingKeySetComboDto> getTrackingKeySetComboList() {
 		logger.info("TrackingKeySetDaoImpl -> getTrackingKeySetComboList");
 		List<TrackingKeySetComboDto> trackingKeySetComboList = new ArrayList<TrackingKeySetComboDto>();

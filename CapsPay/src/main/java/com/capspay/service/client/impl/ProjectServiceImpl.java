@@ -318,7 +318,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if(CommonUtil.nullCheck(projectDto.getTenantId())==0){
 				projectDto.setTenantId(null);
 			}
-			if("".equals(projectDto.getEstimatedWrapDate())){
+			if("".equals(projectDto.getEstimatedWrapDate())) {
 				projectDto.setEstimatedWrapDate(null);
 			}
 			if("".equals(projectDto.getStartDate())){
@@ -1114,19 +1114,17 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				return message;
 			}
 
-			if (projectDto.getProjectLocationList() != null) {
-				if (projectDto.getProjectLocationList().size() > 4) {
-					message = "Only 4 Project Locations are allowed.";
-					return message;
-				} else if (projectDto.getProjectLocationList().size() <= 0 && !"CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
-					message = "Found empty Project Location request";
-					return message;
-				}
+            if (!CapsPayOneSource.equalsIgnoreCase(projectDto.getSource())) {
+                if (projectDto.getProjectLocationList() == null || projectDto.getProjectLocationList().isEmpty()) {
+                    message = "Found empty Project Location request";
+                    return message;
+                }
 
-			} else if (!"CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
-				message = "Found empty Project Location request";
-				return message;
-			}
+                if (projectDto.getProjectLocationList().size() > 4) {
+                    message = "Only 4 Project Locations are allowed.";
+                    return message;
+                }
+            }
 
 			if (CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
 				if(!projectDto.getIsDataMigration()){
@@ -1654,6 +1652,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			if ("".equals(projectDto.getPayFrequency()) || projectDto.getPayFrequency() == null) {
 				projectDto.setPayFrequency(null);
+			}
+
+			if("".equals(projectDto.getEstimatedWrapDate())) {
+				projectDto.setEstimatedWrapDate(null);
+			} else if(projectDto.getEstimatedWrapDate() != null) {
+				projectDto.setProjectEndDate(projectDto.getEstimatedWrapDate());
 			}
 
 			projectDto.setProjectName(CommonUtil.nullCheck(projectDto.getProjectName()).trim());

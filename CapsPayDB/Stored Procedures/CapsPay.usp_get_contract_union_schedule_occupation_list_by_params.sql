@@ -5,7 +5,6 @@ GO
 CREATE PROCEDURE CapsPay.usp_get_contract_union_schedule_occupation_list_by_params
 (
     @P_Schedule_Code VARCHAR(20),
-    @P_Occupation_Desc VARCHAR(255),
     @P_Project_Id INT,
     @P_Location_Code VARCHAR(20),
     @P_Zip_Code VARCHAR(20),
@@ -73,18 +72,7 @@ BEGIN
                        AND cont.Is_Deleted = 0
             WHERE occ.Is_Deleted = 0
                   AND occ.Is_Active = 1
-                  AND
-                    (
-                        @P_Schedule_Code IS NULL 
-                        OR @P_Schedule_Code = '' 
-                        OR occ.Occ_Code = @P_Schedule_Code
-                    )
-                  AND
-                    (
-                        @P_Occupation_Desc IS NULL 
-                        OR @P_Occupation_Desc = '' 
-                        OR occ.Description = @P_Occupation_Desc
-                    )
+                  AND occ.Occ_Code = @P_Schedule_Code
                   AND
                   (
                       EXISTS

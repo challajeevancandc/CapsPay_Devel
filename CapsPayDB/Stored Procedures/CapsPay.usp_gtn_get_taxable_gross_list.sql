@@ -199,15 +199,16 @@ DROP TABLE IF EXISTS #tmp
                  tcg.pay_type_id,
                  tcg.sick_time_hours,
                  CASE
-                   WHEN (((sched_occ.description LIKE '%exempt%'
-                          AND sched_occ.description NOT LIKE '%non-exempt%')
-                          OR cl.eor_id = 3)
-						    OR ISNULL(pt.Is_Daily_Pay,0)=1) 
-						  THEN
-                     1
-                   ELSE
-                     0
-                 END IsExempt,
+                       WHEN (((sched_occ.description LIKE '%exempt%'
+                              AND sched_occ.description NOT LIKE '%non-exempt%'
+							  AND cl.Eor_Id=1 )   OR ISNULL(pt.Is_Daily_Pay,0)=1)
+                              OR (cl.eor_id = 3
+						    AND  ISNULL(pt.Is_Daily_Pay,0)=1))	
+							  THEN
+                         1
+                       ELSE
+                         0
+                     END IsExempt,
                  tcg.work_start_date,
                  tcg.work_end_date,
                  tch.eor_employee_id,
@@ -232,12 +233,12 @@ DROP TABLE IF EXISTS #tmp
                                          AND cl.is_deleted = 0
       INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
                                            AND pt.is_deleted = 0
-      INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
+      INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = ISNULL(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
       LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       WHERE      (pt.is_sicktime_accrual = 1
                    OR tcg.IS_sick_pay=1)
-                 AND isnull(tcha.is_negative_adjustment, 0) = 0
+                 AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                  AND pb.is_deleted = 0
                 AND inv.Invoice_Group_Id=@P_Invoice_Group_Id 
 
@@ -246,8 +247,7 @@ DROP TABLE IF EXISTS #tmp_emp_greater_1_pay
              work_start_date
       INTO   #tmp_emp_greater_1_pay
       FROM   #tmp
-      WHERE  (isexempt = 1
-               OR eor_id = 3)
+      WHERE  isexempt = 1
       GROUP  BY
         eor_employee_id,
         work_start_date
@@ -258,7 +258,6 @@ DROP TABLE IF EXISTS #tmp_emp_greater_1_pay
       SET    sick_time_hours = g_hours,
              iscalculated = 1
       WHERE  isexempt = 0
-             AND eor_id != 3;
 
       UPDATE #tmp
       SET    sick_time_hours = g_hours,
@@ -266,8 +265,7 @@ DROP TABLE IF EXISTS #tmp_emp_greater_1_pay
       FROM   #tmp
              JOIN #tmp_emp_greater_1_pay ON #tmp_Emp_Greater_1_Pay.eor_employee_id = #tmp.eor_employee_id
                                             AND #tmp_Emp_Greater_1_Pay.work_start_date = #tmp.work_start_date
-      WHERE  (isexempt = 1
-               OR eor_id = 3)
+      WHERE  isexempt = 1
              AND iscalculated = 0;
 
       UPDATE #tmp
@@ -275,8 +273,7 @@ DROP TABLE IF EXISTS #tmp_emp_greater_1_pay
                                                                                    + 1, 1),
              iscalculated = 1
       FROM   #tmp
-      WHERE  (isexempt = 1
-               OR eor_id = 3)
+      WHERE  isexempt = 1
              AND iscalculated = 0
              AND g_hours <= 1;
 

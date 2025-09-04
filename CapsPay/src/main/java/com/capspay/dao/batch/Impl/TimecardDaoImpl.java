@@ -434,13 +434,14 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public void updateTchOccupation(Integer occupationId, Integer updateUser, Long timecardHeaderId) {
+	public void updateTchOccupation(Integer occupationId, Integer updateUser, Long timecardHeaderId, Integer isCalcError) {
 		logger.info("TimecardDaoImpl -> updateTchOccupation");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("occupationId", occupationId);
 		params.put("updateUser", updateUser);
 		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("isCalcError", isCalcError);
 		sessionTemplate.update("timecardSqlMap.updateTchOccupation", params);
 	}
 	
@@ -706,6 +707,11 @@ public class TimecardDaoImpl implements TimecardDao {
 		param.put("batchId",batchId);
 		return sessionTemplate.selectList("timecardSqlMap.getTimecardHeaderIdByBatchId", param);
 
+	}
+
+	@Override
+	public void updateExistingMessagesForTimecard(Long timecardHeaderId) {
+		sessionTemplate.selectOne("timecardSqlMap.updateExistingMessagesForTimecard", timecardHeaderId);
 	}
 
 }
