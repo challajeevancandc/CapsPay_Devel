@@ -595,15 +595,13 @@ public class ProjectDaoImpl implements ProjectDao {
 	public List<EorRecordDto> getEorRecordList(EorSearchRequestDto eorSearchRequestDto) throws Exception {
 		Map<String, Object> param = new HashMap<>();
 		param.put("clientId", eorSearchRequestDto.getClientId());
-		param.put("projectId", eorSearchRequestDto.getProjectId());
 		param.put("search", eorSearchRequestDto.getSearch());
 		param.put("offset", eorSearchRequestDto.getOffset());
 		param.put("rows", eorSearchRequestDto.getRows());
 
 		if (logger.isInfoEnabled()) {
-			logger.info("Executing getEorRecordList query with clientId={}, projectId={}, offset={}, rows={}",
+			logger.info("Executing getEorRecordList query with clientId={}, offset={}, rows={}",
 					eorSearchRequestDto.getClientId(),
-					eorSearchRequestDto.getProjectId(),
 					eorSearchRequestDto.getOffset(),
 					eorSearchRequestDto.getRows());
 		}

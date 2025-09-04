@@ -2070,10 +2070,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		List<EorRecordDto> result = projectDao.getEorRecordList(eorSearchRequestDto);
 
 		if (logger.isDebugEnabled()) {
-			logger.debug("Fetched {} EOR records for clientId={}, projectId={}",
+			logger.debug("Fetched {} EOR records for clientId={}",
 					(result != null ? result.size() : 0),
-					eorSearchRequestDto.getClientId(),
-					eorSearchRequestDto.getProjectId());
+					eorSearchRequestDto.getClientId());
 		}
 
 		return result;

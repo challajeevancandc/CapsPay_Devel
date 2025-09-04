@@ -7,7 +7,6 @@ public class EorSearchRequestDto implements Serializable {
     private static final long serialVersionUID = -2363936009394073894L;
 
     private Integer clientId;
-    private Integer projectId;
     private String search;
     private Integer page;
     private Integer rows;
@@ -19,14 +18,6 @@ public class EorSearchRequestDto implements Serializable {
 
     public void setClientId(Integer clientId) {
         this.clientId = clientId;
-    }
-
-    public Integer getProjectId() {
-        return projectId;
-    }
-
-    public void setProjectId(Integer projectId) {
-        this.projectId = projectId;
     }
 
     public String getSearch() {
@@ -65,7 +56,6 @@ public class EorSearchRequestDto implements Serializable {
     public String toString() {
         final StringBuilder sb = new StringBuilder("EorSearchRequestDto{");
         sb.append("clientId=").append(clientId);
-        sb.append(", projectId=").append(projectId);
         sb.append(", email='").append(search).append('\'');
         sb.append(", page=").append(page);
         sb.append(", rows=").append(rows);

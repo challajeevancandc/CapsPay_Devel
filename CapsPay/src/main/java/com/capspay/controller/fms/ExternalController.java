@@ -7235,9 +7235,6 @@ public class ExternalController extends ErrorHandlingController {
             @ApiParam(value = "Client ID (Required)", required = true)
             @RequestParam(name = "clientId") Integer clientId,
 
-            @ApiParam(value = "Project ID (Optional)")
-            @RequestParam(name = "projectId", required = false) Integer projectId,
-
             @ApiParam(value = "Search (Optional)")
             @RequestParam(name = "search", required = false) String search,
 
@@ -7258,12 +7255,14 @@ public class ExternalController extends ErrorHandlingController {
             // Pagination defaults
             int currentPage = (page == null || page < 1) ? 1 : page;
             int currentPageSize = (pageSize == null || pageSize < 1) ? 25 : pageSize;
+            if(currentPageSize > 100) {
+                currentPageSize = 100; // Cap page size to 100
+            }
             int offset = (currentPage - 1) * currentPageSize;
 
             // Build request DTO
             EorSearchRequestDto request = new EorSearchRequestDto();
             request.setClientId(clientId);
-            request.setProjectId(projectId);
             request.setSearch(search);
             request.setPage(currentPage);
             request.setRows(currentPageSize);

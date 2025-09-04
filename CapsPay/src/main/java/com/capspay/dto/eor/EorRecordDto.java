@@ -9,10 +9,10 @@ public class EorRecordDto implements Serializable {
     private static final long serialVersionUID = -58069462472106973L;
 
     private Integer clientId;
-    private Integer projectId;
     private String firstName;
     private String lastName;
     private String email;
+    private String ssn;
     private String phone1;
     private String phone2;
     private Integer eorId;
@@ -29,14 +29,6 @@ public class EorRecordDto implements Serializable {
 
     public void setClientId(Integer clientId) {
         this.clientId = clientId;
-    }
-
-    public Integer getProjectId() {
-        return projectId;
-    }
-
-    public void setProjectId(Integer projectId) {
-        this.projectId = projectId;
     }
 
     public String getFirstName() {
@@ -62,6 +54,10 @@ public class EorRecordDto implements Serializable {
     public void setEmail(String email) {
         this.email = email;
     }
+
+    public String getSsn() { return ssn; }
+
+    public void setSsn(String ssn) { this.ssn = ssn; }
 
     public String getPhone1() {
         return phone1;
@@ -123,10 +119,10 @@ public class EorRecordDto implements Serializable {
     public String toString() {
         final StringBuilder sb = new StringBuilder("EorRecordDto{");
         sb.append("clientId=").append(clientId);
-        sb.append(", projectId=").append(projectId);
         sb.append(", firstName='").append(firstName).append('\'');
         sb.append(", lastName='").append(lastName).append('\'');
         sb.append(", email='").append(email).append('\'');
+        sb.append(", ssn=").append(ssn);
         sb.append(", phone1='").append(phone1).append('\'');
         sb.append(", phone2='").append(phone2).append('\'');
         sb.append(", eorId=").append(eorId);
