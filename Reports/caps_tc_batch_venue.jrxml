@@ -440,7 +440,7 @@ $P{only_having_notes}]]>
 					</graphicElement>
 				</line>
 				<textField pattern="###0.00;(###0.00)" isBlankWhenNull="true">
-					<reportElement uuid="fcaa99bb-cb11-4635-981f-59ebff6132db" key="textField-16" x="504" y="114" width="43" height="13">
+					<reportElement uuid="fcaa99bb-cb11-4635-981f-59ebff6132db" key="textField-16" x="504" y="109" width="43" height="13">
 						<printWhenExpression><![CDATA[new Boolean($F{guarantee_hours}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
 					</reportElement>
 					<box>
@@ -513,9 +513,9 @@ $F{LA_Addr_City} + " " + $F{LA_Addr_State} + "\n" + $F{LA_Addr_Zip} + "\n" +
 ($F{LA_phone} == null ? "" : $F{LA_phone})]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement uuid="3b9dbcd4-1ae0-49c8-8456-44e76101303f" x="504" y="94" width="100" height="20"/>
+					<reportElement uuid="3b9dbcd4-1ae0-49c8-8456-44e76101303f" x="504" y="94" width="96" height="15"/>
 					<textElement>
-						<font size="8"/>
+						<font fontName="Arial" size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{union_id}.equals("NON") ? "HOURS":"GUARANTEED HOURS"]]></textFieldExpression>
 				</textField>
