@@ -3462,7 +3462,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			for (CrewTimecardDayDto dayDto : crewTimecardDayList) {
 				String workState = dayDto.getWorkState();
                 String gridDate = CommonUtil.nullCheck(dayDto.getGridDate());
-                if (!gridDate.isEmpty() && dayDto.getTimeIn() != null) {
+                if (!gridDate.isEmpty() && dayDto.getTimeIn() != null && dayDto.getTimeIn().compareTo(BigDecimal.ZERO) != 0) {
                     LocalDate givenDate = LocalDate.parse(gridDate);
                     for (EorEmployeeCorporationStateDto corpStateDto : verificationExpiryDates) {
                         if (!CommonUtil.nullCheck(corpStateDto.getState()).isEmpty() && (CommonUtil.nullCheck(workState).equals(corpStateDto.getState()) || CommonUtil.nullCheck(crewTimecardDto.getWorkState()).equals(corpStateDto.getState()))) {

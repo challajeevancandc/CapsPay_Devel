@@ -1231,7 +1231,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			Boolean isCorpStateError;
 			isCorpStateError = oneDaySagHeaderDto.getMessageList().stream()
 					.anyMatch(msg -> msg.getMessage() != null && msg.getMessage().contains("Registration expired - Reverify"));
-			if (isCorpStateError) {
+			if (isCorpStateError && CommonUtil.nullCheck(oneDaySagHeaderDto.getTimecardHeaderId()) > 0) {
 				TimecardMessage timecardMessage = new TimecardMessage();
 				timecardMessage.setBatchId(oneDaySagHeaderDto.getBatchId());
 				timecardMessage.setComputeMessage("Registration expired - Reverify");

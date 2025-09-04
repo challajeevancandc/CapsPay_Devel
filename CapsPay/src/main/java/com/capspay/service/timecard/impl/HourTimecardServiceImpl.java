@@ -1212,6 +1212,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				// Fetching Loan Out Verification Expiry Dates
 				List<EorEmployeeCorporationStateDto> verificationExpiryDates = crewTimecardDao.getLoanOutVerificationExpiryDates(hourTimecardDto.getEorEmployeeId());
 				if (verificationExpiryDates != null && verificationExpiryDates.size() > 0) {
+					outerLoop:
 					for (HourTimecardGrossDto dayDto : hourTimecardGrossDataList) {
 						String workState = dayDto.getWorkState();
 						LocalDate workStartDate = LocalDate.parse(dayDto.getWorkStartDate());
@@ -1224,7 +1225,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									if (this.isExpired(workStartDate, workEndDate, expiryDate)) {
 										hourTimecardDto.setCalcError(1);
 										hourTimecardDto.getMessageList().add(new MessageDto(1, "Registration expired - Reverify"));
-										break;
+										break outerLoop;
 									}
 								}
 							}
