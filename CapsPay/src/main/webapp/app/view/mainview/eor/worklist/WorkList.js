@@ -249,6 +249,15 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 						store : '{coordinatorComboList}'
 					},
 					name : 'securityUserId'
+				},{
+					xtype : 'checkbox',
+					fieldLabel : 'To Include Additional',
+					reference : 'isToIncludeAdditional',
+					name : 'isToIncludeAdditional',
+					inputValue: 1,
+					uncheckedValue: 0,
+					checked : false
+
 				}]
 			}, {
 				columnWidth : .18,
@@ -609,10 +618,15 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			hidden : false,
 			dataIndex : 'batchSource'
 		}, {
-			text : 'Coordinator',
-			width : 120,
-			reference : 'coordinatorNameColumn',
-			dataIndex : 'coordinatorName'
+			text: 'Coordinator',
+			width: 120,
+			reference: 'coordinatorNameColumn',
+			dataIndex: 'coordinatorName'
+		},{
+			text : 'Additional Coordinator',
+			width : 100,
+			hidden : false,
+			dataIndex : 'additionalCoordinatorName'
 		},{
 			text : 'Client Number',
 			width : 70,

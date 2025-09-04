@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-Create PROCEDURE [CapsPay].[usp_get_work_list]
+CREATE PROCEDURE [CapsPay].[usp_get_work_list]
     (
         @P_Eor_Id INT,
 		@P_Client_Id INT,
@@ -18,7 +18,8 @@ Create PROCEDURE [CapsPay].[usp_get_work_list]
         @P_To_Due_Date DATE,
 		@P_Updated_By INT,
 		@P_Client_Parent_Id INT,
-		@check_Print_Date DATE
+		@P_Check_Print_Date DATE,
+		@P_Is_To_Include_Additional INT
     )
 WITH RECOMPILE
 AS
@@ -39,7 +40,9 @@ AS
 												  AND ofc.Is_Deleted = 0
 			 WHERE  ccl.Coordinator_User_Id = @P_Coordinator_User_Id
 					AND ccl.Is_Deleted = 0
-					AND ccl.Coordinator_Type = 'M' )
+					AND ( @P_Is_To_Include_Additional = 1 or ccl.Coordinator_Type = 'M' )
+					)
+
 		SELECT @office = STUFF((SELECT   DISTINCT CONCAT(',', a.office)
 								FROM     offices a
 								ORDER BY CONCAT(',', a.office)
@@ -80,6 +83,7 @@ AS
                    pb.Office_Id AS officeId,
                    ofc.Office_Abrev AS officeName,
                    coor.Coordinator_User_Id AS coordinatorUserId,
+				   coor.Coordinator_Type AS CoordinatorType,
                    cl.Client_Id AS clientId,
                    cl.Client_Name AS clientName,
                    proj.Project_Id AS projectId,
@@ -197,9 +201,9 @@ AS
                         OR pb.Office_Id IN (SELECT * FROM officeIds) )
                    AND (@P_Coordinator_User_Id IS NULL
                         OR coor.Coordinator_User_Id = @P_Coordinator_User_Id )
-				   AND (@check_Print_Date IS NULL
-                        OR pb.Check_Print_Date = @check_Print_Date)
-                   AND coor.Coordinator_Type = 'M'
+				   AND (@P_Check_Print_Date IS NULL
+                        OR pb.Check_Print_Date = @P_Check_Print_Date)
+                   AND ( @P_Is_To_Include_Additional = 1  OR  coor.Coordinator_Type = 'M' )
                    AND (@P_From_Due_Date IS NULL
 						OR (pb.Is_Internal_Use = 0 
 							AND pb.Due_Date IS NULL 
@@ -250,6 +254,7 @@ AS
                    pb.Office_Id AS officeId,
                    ofc.Office_Abrev AS officeName,
                    coor.Coordinator_User_Id AS coordinatorUserId,
+				   coor.Coordinator_Type AS CoordinatorType,
                    cl.Client_Id AS clientId,
                    cl.Client_Name AS clientName,
                    proj.Project_Id AS projectId,
@@ -362,9 +367,9 @@ AS
                         OR pb.Office_Id IN (SELECT * FROM officeIds) )
                    AND (@P_Coordinator_User_Id IS NULL
                         OR coor.Coordinator_User_Id = @P_Coordinator_User_Id )
-				   AND (@check_Print_Date IS NULL
-                        OR pb.Check_Print_Date = @check_Print_Date)
-                   AND coor.Coordinator_Type = 'M'
+				   AND (@P_Check_Print_Date IS NULL
+                        OR pb.Check_Print_Date = @P_Check_Print_Date)
+                   AND ( @P_Is_To_Include_Additional = 1 OR coor.Coordinator_Type = 'M' )
                    AND (@P_From_Due_Date IS NULL
 						OR (pb.Is_Internal_Use = 0 
 							AND pb.Due_Date IS NULL 
@@ -415,10 +420,11 @@ AS
                               WHERE    tch.Is_Deleted = 0
                               GROUP BY tch.Batch_Id ) tc ON tc.Batch_Id = wls.batchId ),
              worklistresults
-        AS (SELECT wls.*,
+        AS (SELECT DISTINCT wls.*,
                     ISNULL(sys_mt.User_Id, '') AS masterfiledUpdatedUser,
                     ISNULL(sys_ky.User_Id, '') AS keyedUpdatedUser,
                     CONCAT(sysusr.Last_Name, ' ', sysusr.First_Name) AS coordinatorName,
+					IIF(CoordinatorType = 'A', CONCAT(sysusr.Last_Name, ' ', sysusr.First_Name), '') AS additionalCoordinatorName,
 					ISNULL(sys_qc.User_Id, '') AS qcqaUpdatedUser,
 					ISNULL(sys_user.User_Id, '') AS userId,
 					0 AS totalBatches,
@@ -472,6 +478,7 @@ AS
                ISNULL(sys_mt.User_Id, '') AS masterfiledUpdatedUser,
                ISNULL(sys_ky.User_Id, '') AS keyedUpdatedUser,
                '' AS coordinatorName,
+			   '' AS additionalCoordinatorName,
 			   ISNULL(sys_qc.User_Id, '') AS qcqaUpdatedUser,
 			   '' AS userId,
 			   0 AS totalBatches,
@@ -532,6 +539,7 @@ FROM (
 			   masterfiledUpdatedUser,
 			   keyedUpdatedUser,
 			   coordinatorName,
+			   additionalCoordinatorName,
 			   qcqaUpdatedUser,
 			   userId,
 			   totalBatches,
@@ -588,6 +596,7 @@ FROM (
 			   masterfiledUpdatedUser,
 			   keyedUpdatedUser,
 			   coordinatorName,
+			   additionalCoordinatorName,
 			   qcqaUpdatedUser,
 			   userId,
 			   totalBatches,
@@ -643,6 +652,7 @@ FROM (
 			   '' AS masterfiledUpdatedUser,
 			   '' AS keyedUpdatedUser,
 			   '' AS coordinatorName,
+			   '' AS additionalCoordinatorName,
 			   '' AS qcqaUpdatedUser,
 			   '' AS userId,
 			   COUNT(DISTINCT worklistresults.batchId) AS totalBatches,
