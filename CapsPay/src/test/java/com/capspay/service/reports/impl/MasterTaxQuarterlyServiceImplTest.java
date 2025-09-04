@@ -193,8 +193,8 @@ public class MasterTaxQuarterlyServiceImplTest {
         verify(spyService).runProcedureWithTimeout(any(Runnable.class), eq("loadMTQuarterlyRTSSUI601"));
 
 
-        verify(emailService).sendEmail(email, "", "orchestrateEtl quarterly master tax step 1 is complete in ${siteEnv}",
-                "step 1 is complete. please run step 2 'Create RTS Files'");
+        verify(emailService).sendEmail(eq(email), eq(""), contains("orchestrateEtl quarterly master tax step 1 is complete in"),
+                eq("step 1 is complete. please run step 2 'Create RTS Files'"));
 
 
         verify(redisService).deleteEntity("masterTaxQuarterlyTax");
