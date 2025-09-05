@@ -46,6 +46,16 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	CommonDao commonDao;
 
     @Override
+    public EorEmployeeData getEorEmployeeDataById(Integer eorEmployeeId) {
+        return entityManager.find(EorEmployeeData.class, eorEmployeeId);
+    }
+
+    @Override
+    public EorEmployeeCorporation getEorEmployeeCorporationEntityById(Integer eorEmployeeCorporationId) {
+        return entityManager.find(EorEmployeeCorporation.class, eorEmployeeCorporationId);
+    }
+
+    @Override
     public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String sscn, String lastName, Integer employeeId, String phone, String corporation, String corporationFedId, String firstName, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmpolyeeSearchList");
 	

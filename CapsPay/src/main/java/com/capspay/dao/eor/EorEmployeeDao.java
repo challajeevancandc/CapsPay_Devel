@@ -12,6 +12,10 @@ import java.util.Map;
 
 public interface EorEmployeeDao {
 
+    EorEmployeeData getEorEmployeeDataById(Integer eorEmployeeId);
+
+    EorEmployeeCorporation getEorEmployeeCorporationEntityById(Integer eorEmployeeCorporationId);
+
 	List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId,
 			String searchType, String ssn, String lastName, Integer employeeId,
 			String phone, String corporation, String corporationFedId,
