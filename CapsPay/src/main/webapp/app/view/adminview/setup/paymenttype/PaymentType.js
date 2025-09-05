@@ -327,6 +327,15 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 				xtype : 'combobox',
 				store : [['=0', '0'], ['=1', '1']]
 			}
+		},{
+			text : 'Daily Pay',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'isDailyPay',
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
+			}
 		}],
 		bind : {
 			store : '{setupPaymentTypeList}'
