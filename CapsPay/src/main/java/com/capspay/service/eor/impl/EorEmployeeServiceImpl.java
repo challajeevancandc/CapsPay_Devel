@@ -4105,7 +4105,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		return eorEmployeeDataDto.getEorEmployeeCorporationDto();
 	}
 	@Override
-	public List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String sscn, Integer eorId, Integer alternateEmployeeId) {
+	public List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String sscn, Integer eorId, Integer alternateEmployeeId,String taxId) {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeMatchList");
 		try {
 			List<EorEmployeeDto> eorEmployeeDtoList = new ArrayList<EorEmployeeDto>();
@@ -4113,12 +4113,18 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(alternateEmployeeId != null){
 				sscn="";
 			}
-			eorEmployeeDtoList = eorEmployeeDao.getEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateEmployeeId);
+			eorEmployeeDtoList = eorEmployeeDao.getEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateEmployeeId, taxId);
 			return eorEmployeeDtoList;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
+	}
+	@Override
+	public Integer getLatestEorEmployeeId(Integer eorId, String ssn){
+
+		Integer eorEmployeeId = eorEmployeeDao.getLatestEorEmployeeId(eorId,ssn);
+		return eorEmployeeId;
 	}
 
 }

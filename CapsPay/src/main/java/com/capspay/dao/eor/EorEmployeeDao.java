@@ -230,5 +230,7 @@ public interface EorEmployeeDao {
 
 	List<Map<String, Object>> getEmployeeDetailsByEorEmployeeId(Integer eorEmployeeId, Integer clientId, Integer clientAlternativeId, Integer eorId) throws Exception;
 
-	List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String sscn, Integer eorId, Integer alternateClientEmployeeId);
+	List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String sscn, Integer eorId, Integer alternateClientEmployeeId, String taxId);
+
+	Integer getLatestEorEmployeeId(Integer eorId, String ssn);
 }

@@ -151,5 +151,7 @@ public interface EorEmployeeService {
 
 	EorEmployeeCorporationDto verifyAndUpdateCorpStateDetails(EorEmployeeDataDto eorEmployeeDataDto, Integer automationCorpEmp) throws Exception;
 
-	List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String sscn, Integer eorId, Integer alternateEmployeeId);
+	List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String sscn, Integer eorId, Integer alternateEmployeeId, String taxId);
+
+	Integer getLatestEorEmployeeId(Integer eorId, String sscn);
 }

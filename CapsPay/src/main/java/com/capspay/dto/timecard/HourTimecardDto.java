@@ -162,7 +162,7 @@ public class HourTimecardDto implements Serializable {
 	private int isEnableFringes;
 	private Long timecardHeaderOverridenFromId;
 	private Integer isOverride;
-	private Integer isHomeState=0;
+	private Integer isHomeState = 0;
 	private Integer isPensionAdjustment = 0;
 	
 	private Integer homeStateLocationId;
@@ -170,7 +170,7 @@ public class HourTimecardDto implements Serializable {
 	private String homeStateWorkLocation;
 	private String locationCode;
 	private BigDecimal roundedGross = BigDecimal.ZERO;
-	private String source;	
+	private String source;
 	// list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
 	
@@ -217,6 +217,7 @@ public class HourTimecardDto implements Serializable {
 	private String payPeriodSOW;
 	private String last4Ssn;
 	private List<ImportTimecardDeductionDto> importTimecardDeduction;
+	private String taxId;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1330,6 +1331,7 @@ public class HourTimecardDto implements Serializable {
 	public void setMessageList(List<MessageDto> messageList) {
 		this.messageList = messageList;
 	}
+
 	public String getSource() {
 		return source;
 	}
@@ -1471,8 +1473,8 @@ public class HourTimecardDto implements Serializable {
 	}
 
 	public List<ImportTimecardMessageDto> getImportTimecardMessageList() {
-			return importTimecardMessageList;
-		}
+		return importTimecardMessageList;
+	}
 
 	public void setImportTimecardMessageList(List<ImportTimecardMessageDto> importTimecardMessageList) {
 		this.importTimecardMessageList = importTimecardMessageList;
@@ -1508,7 +1510,8 @@ public class HourTimecardDto implements Serializable {
 
 	public void setNoteList(List<String> noteList) {
 		this.noteList = noteList;
-     }
+	}
+
 	public String getExternalReferenceId() {
 		return externalReferenceId;
 	}
@@ -1563,5 +1566,13 @@ public class HourTimecardDto implements Serializable {
 
 	public void setImportTimecardDeduction(List<ImportTimecardDeductionDto> importTimecardDeduction) {
 		this.importTimecardDeduction = importTimecardDeduction;
+	}
+
+	public String getTaxId() {
+		return taxId;
+	}
+
+	public void setTaxId(String taxId) {
+		this.taxId = taxId;
 	}
 }

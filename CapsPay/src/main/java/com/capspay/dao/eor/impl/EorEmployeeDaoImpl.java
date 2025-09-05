@@ -1037,7 +1037,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 
 	@Override
-	public List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String ssn, Integer eorId, Integer alternateClientEmployeeId) {
+	public List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String ssn, Integer eorId, Integer alternateClientEmployeeId, String taxId) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeMatchList");
 
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -1046,8 +1046,20 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("firstName", firstName);
 		params.put("lastName", lastName);
 		params.put("alternateEmployeeId", alternateClientEmployeeId);
+		params.put("taxId", taxId);
+
 		List<EorEmployeeDto> eorEmpMappingList = sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeMatchList", params);
 		return eorEmpMappingList;
+	}
+
+	@Override
+	public Integer getLatestEorEmployeeId(Integer eorId, String ssn){
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("ssn", ssn);
+
+		Integer eorEmpId = sessionTemplate.selectOne("eorEmployeeSqlMap.getLatestEorEmployeeId",params);
+		return eorEmpId;
 	}
 
 }
