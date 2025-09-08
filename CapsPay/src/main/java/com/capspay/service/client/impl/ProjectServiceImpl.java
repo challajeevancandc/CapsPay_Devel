@@ -457,7 +457,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (project.getDeleted() != 1) {
 				ProjectLocationDto projectLocationDto = new ProjectLocationDto();
 				Boolean update = false;
-				boolean projectLocationNotificationSent = false;
 
 				// Project Location 1
 				if (projectDto.getLocationId1() != null && projectDto.getIsLatestProjectLocation1() == 1) {
@@ -496,7 +495,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
 							ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationDto.getProjectLocationId());
 							projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
-							projectLocationNotificationSent = true;
 						}
 					}
 				}
@@ -537,7 +535,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
 							ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationDto.getProjectLocationId());
 							projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
-							projectLocationNotificationSent = true;
 						}
 					}
 				}
@@ -579,7 +576,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
 							ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationDto.getProjectLocationId());
 							projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
-							projectLocationNotificationSent = true;
 						}
 					}
 				}
@@ -621,16 +617,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
 							ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationDto.getProjectLocationId());
 							projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
-							projectLocationNotificationSent = true;
 						}
-					}
-				}
-
-				if (projectLocationNotificationSent) {
-					Integer notifyProjectId = projectDto.getProjectId();
-					if (notifyProjectId != null && notifyProjectId > 0) {
-						ProjectEventDto projectEventDto = new ProjectEventDto(notifyProjectId);
-						projectEventProducerFPSProxy.sendEvent(projectEventDto, ActionType.UPDATE);
 					}
 				}
 
