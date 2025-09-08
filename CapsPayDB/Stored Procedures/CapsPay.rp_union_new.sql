@@ -52,13 +52,7 @@ AS
       DECLARE @V_Logo_Path VARCHAR(8000);
       DECLARE @V_Corp_Name VARCHAR(200);
       DECLARE @V_Report_Title VARCHAR(200);
-      DECLARE @V_Pay_Sheets INT;
-      DECLARE @V_Min_Work_Date DATE;
-      DECLARE @V_Max_Work_Date DATE;
-      DECLARE @V_Date_Diff INT;
-      DECLARE @I INT = 0;
-      DECLARE @J INT = 0;
-      DECLARE @Sql NVARCHAR(MAX);
+	  DECLARE @Sql NVARCHAR(MAX);
       DECLARE @V_Fring_Count INT;
 
       --Disabled running report only with rate groups
@@ -153,8 +147,6 @@ AS
 
       DROP TABLE IF EXISTS #tmp_work_dates;
 
-      DROP TABLE IF EXISTS #tmp_work_dates;
-
       DROP TABLE IF EXISTS #tmp_client_id;
 
       DROP TABLE IF EXISTS #tmp_project_id;
@@ -212,24 +204,19 @@ AS
            client_id INT
         );
 
-      SET @Sql = 'INSERT INTO #tmp_client_id Select '
-                 + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ');
+      INSERT INTO #tmp_client_id (client_id)
+	  SELECT CAST(value AS INT) AS client_id FROM STRING_SPLIT(@P_Client_Id,',')
 
-      EXEC sp_executesql
-        @Sql;
-
+     
       CREATE TABLE #tmp_project_id
         (
            project_id INT
         );
 
-      SET @Sql = 'INSERT INTO #tmp_project_id Select '
-                 + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ');
+      INSERT INTO #tmp_project_id (project_id)
+	  SELECT CAST(value AS INT) AS project_id FROM STRING_SPLIT(@P_Project_Id,',')
 
-      EXEC sp_executesql
-        @Sql;
-
-	  
+      
 	  IF(@P_Client_Id IS NOT NULL AND @P_Project_Id IS NULL)      
 			BEGIN      
 				INSERT INTO #tmp_project_id      
@@ -247,49 +234,38 @@ AS
            union_local_id INT
         );
 
-      SET @Sql = 'INSERT INTO #tmp_union_local_id Select '
-                 + REPLACE( @P_Union_Local_Id_From, ',', ' UNION ALL Select ' );
+      INSERT INTO #tmp_union_local_id (union_local_id)
+	  SELECT CAST(value AS INT) AS union_local_id FROM STRING_SPLIT(@P_Union_Local_Id_From,',')
 
-      EXEC sp_executesql
-        @Sql;
-
+      
       CREATE TABLE #tmp_contract_id
         (
            contract_id INT
         );
 
-      SET @Sql = 'INSERT INTO #tmp_contract_id Select '
-                 + REPLACE(@P_Contract_Id_From, ',', ' UNION ALL Select ');
+      INSERT INTO #tmp_contract_id (contract_id)
+	  SELECT CAST(value AS INT) AS contract_id FROM STRING_SPLIT(@P_Contract_Id_From,',')
 
-      EXEC sp_executesql
-        @Sql;
-
+      
       CREATE TABLE #tmp_work_state_id
         (
            work_state_id VARCHAR(20)
         );
 
-      SET @Sql = 'INSERT INTO #tmp_work_state_id Select '
-                 + ''''
-                 + REPLACE( @P_Work_State_From, ',', ''' UNION ALL SELECT ''' )
-                 + '''';
+     INSERT INTO #tmp_work_state_id (work_state_id)
+	 SELECT value AS work_state_id FROM STRING_SPLIT(@P_Work_State_From,',')
 
-      EXEC sp_executesql
-        @Sql;
+      
 
       CREATE TABLE #tmp_rate_group_id
         (
            rate_group_id CHAR(20)
         );
 
-      SET @Sql = 'INSERT INTO #tmp_rate_group_id Select '
-                 + ''''
-                 + REPLACE( @P_Rate_Group_From, ',', ''' UNION ALL SELECT ''' )
-                 + '''';
+      INSERT INTO #tmp_rate_group_id (rate_group_id)
+	  SELECT value AS rate_group_id FROM STRING_SPLIT(@P_Rate_Group_From,',')
 
-      EXEC sp_executesql
-        @Sql;
-
+      
       --  -----------------------------------
       --  Parameter/criteria string
       --  -----------------------------------
@@ -664,7 +640,7 @@ AS
 			INNER JOIN [CapsPay].Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0   
 			INNER JOIN [CapsPay].Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND  pb.batch_id = tch.batch_id AND tch.Is_Deleted=0  
 			INNER JOIN [Capspay].Tc_Timecard_Day tcd ON Tcd.timecard_header_id = tch.timecard_header_id AND Tcd.is_deleted = 0  
-			INNER JOIN Capspay.vw_Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = tch.timecard_header_id AND Tcg.timecard_day_id = Tcd.timecard_day_id AND Tcg.is_deleted = 0  
+			INNER JOIN Capspay.Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = tch.timecard_header_id AND Tcg.timecard_day_id = Tcd.timecard_day_id AND Tcg.is_deleted = 0  
 			INNER JOIN [CapsPay].Pr_Pay_Type pt ON Tcg.pay_type_id = pt.pay_type_id  
 			INNER JOIN [CapsPay].Aa_Eor eor ON ig.eor_id = eor.eor_id  
 			INNER JOIN [CapsPay].Ax_Office ofc ON ofc.office_id = ig.Office_Id AND ofc.Is_Deleted = 0'  
@@ -682,7 +658,7 @@ AS
 			INNER JOIN [CapsPay].Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id AND inv.is_deleted = 0  
 			INNER JOIN [CapsPay].Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0   
 			INNER JOIN [CapsPay].Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND  pb.batch_id = tch.batch_id AND tch.Is_Deleted=0  
-			INNER JOIN Capspay.vw_Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = tch.timecard_header_id AND  Tcg.is_deleted = 0 AND Tcg.timecard_day_id IS NULL  
+			INNER JOIN Capspay.Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = tch.timecard_header_id AND  Tcg.is_deleted = 0 AND Tcg.timecard_day_id IS NULL  
 			INNER JOIN [CapsPay].Pr_Pay_Type pt ON Tcg.pay_type_id = pt.pay_type_id  
 			INNER JOIN [CapsPay].Aa_Eor eor ON ig.eor_id = eor.eor_id  
 			INNER JOIN [CapsPay].Ax_Office ofc ON ofc.office_id = ig.Office_Id AND ofc.Is_Deleted = 0'  
@@ -700,7 +676,7 @@ AS
 			INNER JOIN [CapsPay].Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id AND inv.is_deleted = 0  
 			INNER JOIN [CapsPay].Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0   
 			INNER JOIN [CapsPay].Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND  pb.batch_id = tch.batch_id AND tch.Is_Deleted=0  
-			INNER JOIN [Capspay].vw_Tc_Expense tcg ON tcg.timecard_header_id = Tch.timecard_header_id AND tcg.is_deleted = 0  
+			INNER JOIN [Capspay].Tc_Expense tcg ON tcg.timecard_header_id = Tch.timecard_header_id AND tcg.is_deleted = 0  
 			INNER JOIN [CapsPay].Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id  
 			INNER JOIN [CapsPay].Aa_Eor eor ON ig.eor_id = eor.eor_id  
 			INNER JOIN [CapsPay].Ax_Office ofc ON ofc.office_id = ig.Office_Id AND ofc.Is_Deleted = 0'  
@@ -718,7 +694,7 @@ AS
 			INNER JOIN [CapsPay].Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id AND inv.is_deleted = 0  
 			INNER JOIN [CapsPay].Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0   
 			INNER JOIN [CapsPay].Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND  pb.batch_id = tch.batch_id AND tch.Is_Deleted=0  
-			INNER JOIN [Capspay].vw_Tc_Other_Pay tcg ON tcg.timecard_header_id = Tch.timecard_header_id AND tcg.is_deleted = 0  
+			INNER JOIN [Capspay].Tc_Other_Pay tcg ON tcg.timecard_header_id = Tch.timecard_header_id AND tcg.is_deleted = 0  
 			INNER JOIN [CapsPay].Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id  
 			INNER JOIN [CapsPay].Aa_Eor eor ON ig.eor_id = eor.eor_id  
 			INNER JOIN [CapsPay].Ax_Office ofc ON ofc.office_id = ig.Office_Id AND ofc.Is_Deleted = 0' 
@@ -875,7 +851,8 @@ AS
 			SET @where_gross_workdate = '
 			AND ('''+CONVERT(VARCHAR,@P_Work_Date_From)+''' = ''1900-01-01''
                  OR (tcg.Work_Start_Date >= '''+CONVERT(VARCHAR,@P_Work_Date_From)+'''
-                     AND tcg.Work_Start_Date <= '''+CONVERT(VARCHAR,@P_Work_Date_To)+'''))'
+                     AND tcg.Work_Start_Date <= '''+CONVERT(VARCHAR,@P_Work_Date_To)+'''))
+			OPTION (RECOMPILE)'
 
 
 			DECLARE @where_exp_workdate NVARCHAR(MAX)
@@ -884,7 +861,8 @@ AS
 			SET @where_exp_workdate = '
 			AND ('''+CONVERT(VARCHAR,@P_Work_Date_From)+''' = ''1900-01-01''
                  OR (tcg.Expense_Date >= '''+CONVERT(VARCHAR,@P_Work_Date_From)+'''
-                     AND tcg.Expense_Date <= '''+CONVERT(VARCHAR,@P_Work_Date_To)+'''))'
+                     AND tcg.Expense_Date <= '''+CONVERT(VARCHAR,@P_Work_Date_To)+'''))
+			OPTION (RECOMPILE)'
 
 
 			DECLARE @where_other_workdate NVARCHAR(MAX)
@@ -893,7 +871,8 @@ AS
 			SET @where_other_workdate = '
 			AND ('''+CONVERT(VARCHAR,@P_Work_Date_From)+''' = ''1900-01-01''
                  OR (tcg.Other_Pay_Date >= '''+CONVERT(VARCHAR,@P_Work_Date_From)+'''
-                     AND tcg.Other_Pay_Date <= '''+CONVERT(VARCHAR,@P_Work_Date_To)+'''))'
+                     AND tcg.Other_Pay_Date <= '''+CONVERT(VARCHAR,@P_Work_Date_To)+'''))
+			OPTION (RECOMPILE)'
 
 		
 			SET @sqltext = ''
@@ -1024,6 +1003,7 @@ AS
                                OR isnull(tcg.pay_type_code, '') = 'FR-VAC'))
                           AND (isnull(tcd.work_status, '') NOT IN ('SICK', 'SICK PAY', 'VACATION')
                                  OR tcg.pay_type NOT IN ('SICK', '383', '201'))
+				  OPTION (RECOMPILE)
                               
                    --Gross with timecard day null
                    INSERT INTO #tmp_gross_lines_details
@@ -1120,6 +1100,7 @@ AS
                    LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE ukey.Line_Type = 'H'    
+				   OPTION (RECOMPILE)
                               
                    
 				   --Expenses
@@ -1214,6 +1195,7 @@ AS
                                                                             AND tcha.is_deleted = 0
                    WHERE  ukey.Line_Type = 'E'
 						  AND tcg.is_fringeable = 1
+				   OPTION (RECOMPILE)
                               
                     
 					--Other Pay
@@ -1306,6 +1288,7 @@ AS
                     LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                              AND tcha.is_deleted = 0
                     WHERE  ukey.Line_Type = 'O'
+					OPTION (RECOMPILE)
                                
                                
         
@@ -1429,15 +1412,27 @@ AS
         ON #tmp_gross_lines ( invoice_num )
         INCLUDE ( batch_id );
 				
-      SELECT DISTINCT
-             t.invoice_num,
-             STUFF((SELECT DISTINCT
-                           concat(',', i.batch_id)
-                    FROM   #tmp_gross_lines i
-                    WHERE  i.invoice_num = t.invoice_num
-                    FOR XML PATH('')), 1, 1, '') AS batch_id
-      INTO   #tmp_inv_batches
-      FROM   #tmp_gross_lines t;
+        
+		DROP TABLE IF EXISTS #temp_batches
+		CREATE TABLE #temp_batches
+		(
+		invoice_num BIGINT,
+		batch_id BIGINT
+		)
+
+		INSERT INTO #temp_batches
+		(
+		    invoice_num,
+		    batch_id
+		)
+		SELECT DISTINCT invoice_num, batch_id
+		FROM #tmp_gross_lines
+		
+		SELECT invoice_num,
+        STRING_AGG(batch_id, ',') WITHIN GROUP(ORDER BY batch_id) AS batch_id
+		INTO   #tmp_inv_batches
+		FROM #temp_batches 
+		GROUP BY invoice_num;
 
       SELECT     tcf.tc_fringe_id,
                  un_cont.union_contract_id,
@@ -1662,132 +1657,136 @@ AS
            dy                     INT
         );
 
-      SET @V_Pay_Sheets = (SELECT COUNT(*)
-                           FROM   #tmp_work_dates);
 
-      WHILE @J <= @V_Pay_Sheets
-        BEGIN
-            SELECT @V_Min_Work_Date = min_work_date,
-                   @V_Max_Work_Date = max_work_date
-            FROM   #tmp_work_dates
-            WHERE  rownum = @J;
+     DROP TABLE IF EXISTS #temp_numbers
+     CREATE TABLE #temp_numbers ( [n] INT )
+     
+     INSERT INTO #temp_numbers ([n])
+     VALUES
+     ( 0 ), ( 1 ), ( 2 ), ( 3 ), ( 4 ), ( 5 ), ( 6 ), ( 7 ), ( 8 ), ( 9 ), ( 10 ), ( 11 ), ( 12 ), ( 13 ), ( 14 ), ( 15 ), ( 16 ), ( 17 ), ( 18 ), ( 19 ), ( 20 ), 
+     ( 21 ), ( 22 ), ( 23 ), ( 24 ), ( 25 ), ( 26 ), ( 27 ), ( 28 ), ( 29 ), ( 30 ), ( 31 ), ( 32 ), ( 33 ), ( 34 ), ( 35 ), ( 36 ), ( 37 ), ( 38 ), ( 39 ), ( 40 ), 
+     ( 41 ), ( 42 ), ( 43 ), ( 44 ), ( 45 ), ( 46 ), ( 47 ), ( 48 ), ( 49 ), ( 50 ), ( 51 ), ( 52 ), ( 53 ), ( 54 ), ( 55 ), ( 56 ), ( 57 ), ( 58 ), ( 59 ), ( 60 ), 
+     ( 61 ), ( 62 ), ( 63 ), ( 64 ), ( 65 ), ( 66 ), ( 67 ), ( 68 ), ( 69 ), ( 70 ), ( 71 ), ( 72 ), ( 73 ), ( 74 ), ( 75 ), ( 76 ), ( 77 ), ( 78 ), ( 79 ), ( 80 ), 
+     ( 81 ), ( 82 ), ( 83 ), ( 84 ), ( 85 ), ( 86 ), ( 87 ), ( 88 ), ( 89 ), ( 90 ), ( 91 ), ( 92 ), ( 93 ), ( 94 ), ( 95 ), ( 96 ), ( 97 ), ( 98 ), ( 99 ), ( 100 ), 
+     ( 101 ), ( 102 ), ( 103 ), ( 104 ), ( 105 ), ( 106 ), ( 107 ), ( 108 ), ( 109 ), ( 110 ), ( 111 ), ( 112 ), ( 113 ), ( 114 ), ( 115 ), ( 116 ), ( 117 ), ( 118 ), 
+     ( 119 ), ( 120 ), ( 121 ), ( 122 ), ( 123 ), ( 124 ), ( 125 ), ( 126 ), ( 127 ), ( 128 ), ( 129 ), ( 130 ), ( 131 ), ( 132 ), ( 133 ), ( 134 ), ( 135 ), ( 136 ), 
+     ( 137 ), ( 138 ), ( 139 ), ( 140 ), ( 141 ), ( 142 ), ( 143 ), ( 144 ), ( 145 ), ( 146 ), ( 147 ), ( 148 ), ( 149 ), ( 150 ), ( 151 ), ( 152 ), ( 153 ), ( 154 ), 
+     ( 155 ), ( 156 ), ( 157 ), ( 158 ), ( 159 ), ( 160 ), ( 161 ), ( 162 ), ( 163 ), ( 164 ), ( 165 ), ( 166 ), ( 167 ), ( 168 ), ( 169 ), ( 170 ), ( 171 ), ( 172 ), 
+     ( 173 ), ( 174 ), ( 175 ), ( 176 ), ( 177 ), ( 178 ), ( 179 ), ( 180 ), ( 181 ), ( 182 ), ( 183 ), ( 184 ), ( 185 ), ( 186 ), ( 187 ), ( 188 ), ( 189 ), ( 190 ), 
+     ( 191 ), ( 192 ), ( 193 ), ( 194 ), ( 195 ), ( 196 ), ( 197 ), ( 198 ), ( 199 ), ( 200 ), ( 201 ), ( 202 ), ( 203 ), ( 204 ), ( 205 ), ( 206 ), ( 207 ), ( 208 ), 
+     ( 209 ), ( 210 ), ( 211 ), ( 212 ), ( 213 ), ( 214 ), ( 215 ), ( 216 ), ( 217 ), ( 218 ), ( 219 ), ( 220 ), ( 221 ), ( 222 ), ( 223 ), ( 224 ), ( 225 ), ( 226 ), 
+     ( 227 ), ( 228 ), ( 229 ), ( 230 ), ( 231 ), ( 232 ), ( 233 ), ( 234 ), ( 235 ), ( 236 ), ( 237 ), ( 238 ), ( 239 ), ( 240 ), ( 241 ), ( 242 ), ( 243 ), ( 244 ), 
+     ( 245 ), ( 246 ), ( 247 ), ( 248 ), ( 249 ), ( 250 ), ( 251 ), ( 252 ), ( 253 ), ( 254 ), ( 255 ), ( 256 ), ( 257 ), ( 258 ), ( 259 ), ( 260 ), ( 261 ), ( 262 ), 
+     ( 263 ), ( 264 ), ( 265 ), ( 266 ), ( 267 ), ( 268 ), ( 269 ), ( 270 ), ( 271 ), ( 272 ), ( 273 ), ( 274 ), ( 275 ), ( 276 ), ( 277 ), ( 278 ), ( 279 ), ( 280 ), 
+     ( 281 ), ( 282 ), ( 283 ), ( 284 ), ( 285 ), ( 286 ), ( 287 ), ( 288 ), ( 289 ), ( 290 ), ( 291 ), ( 292 ), ( 293 ), ( 294 ), ( 295 ), ( 296 ), ( 297 ), ( 298 ), 
+     ( 299 ), ( 300 ), ( 301 ), ( 302 ), ( 303 ), ( 304 ), ( 305 ), ( 306 ), ( 307 ), ( 308 ), ( 309 ), ( 310 ), ( 311 ), ( 312 ), ( 313 ), ( 314 ), ( 315 ), ( 316 ), 
+     ( 317 ), ( 318 ), ( 319 ), ( 320 ), ( 321 ), ( 322 ), ( 323 ), ( 324 ), ( 325 ), ( 326 ), ( 327 ), ( 328 ), ( 329 ), ( 330 ), ( 331 ), ( 332 ), ( 333 ), ( 334 ), 
+     ( 335 ), ( 336 ), ( 337 ), ( 338 ), ( 339 ), ( 340 ), ( 341 ), ( 342 ), ( 343 ), ( 344 ), ( 345 ), ( 346 ), ( 347 ), ( 348 ), ( 349 ), ( 350 ), ( 351 ), ( 352 ), 
+     ( 353 ), ( 354 ), ( 355 ), ( 356 ), ( 357 ), ( 358 ), ( 359 ), ( 360 ), ( 361 ), ( 362 ), ( 363 ), ( 364 ), ( 365 )
 
-            SET @V_Date_Diff = DATEDIFF(DAY, @V_Min_Work_Date, @V_Max_Work_Date);
-
-            WHILE @I <= @V_Date_Diff
-              BEGIN
-                  INSERT INTO #generic_gross_dates_stuff
-                  SELECT DISTINCT
-                         aggregate_by,
-                         eor_employee_id,
-                         schedule_occupation_id,
-                         fringe_effective_date,
-                         DATEADD(DAY, @I, @V_Min_Work_Date),
-                         DATEADD(DAY, @I, @V_Max_Work_Date),
-                         DATENAME(DAY, DATEADD(DAY, @I, @V_Min_Work_Date)) AS dt,
-                         MONTH(DATEADD(DAY, @I, @V_Min_Work_Date)) AS dm,
-                         YEAR(DATEADD(DAY, @I, @V_Min_Work_Date)) AS dy
-                  FROM   #tmp_work_dates
-                  WHERE  rownum = @J;
-
-                  SET @I = @I + 1;
-              END;
-
-            SET @I = 0;
-            SET @J = @J + 1;
-        END;
+	INSERT INTO #generic_gross_dates_stuff
+	SELECT DISTINCT
+	       w.aggregate_by,
+	       w.eor_employee_id,
+	       w.schedule_occupation_id,
+	       w.fringe_effective_date,
+	       DATEADD(DAY, t.n, w.min_work_date),
+	       DATEADD(DAY, t.n, w.max_work_date),
+	       DATENAME(DAY, DATEADD(DAY, t.n, w.min_work_date)) AS dt,
+	       MONTH(DATEADD(DAY, t.n, w.min_work_date)) AS dm,
+	       YEAR(DATEADD(DAY, t.n, w.min_work_date)) AS dy
+	FROM #tmp_work_dates w
+	JOIN #temp_numbers t ON t.n <= DATEDIFF(DAY, w.min_work_date, w.max_work_date)
+	ORDER BY aggregate_by, eor_employee_id, schedule_occupation_id, fringe_effective_date, dy, dm,dt
+                  
 						
-      SELECT DISTINCT
-             *
-      INTO   #generic_dates_stuff
-      FROM   #generic_gross_dates_stuff;
-
-      CREATE INDEX Ix_#generic_dates_stuff
-        ON #generic_dates_stuff ( aggregate_by, eor_employee_id, schedule_occupation_id, fringe_effective_date, dy, dm )
-        INCLUDE ( dt );
-
-      SELECT DISTINCT
-             t2.aggregate_by,
-             t2.eor_employee_id,
-             t2.schedule_occupation_id,
-             t2.fringe_effective_date,
-             dense_rank()
-               OVER (
-                 ORDER BY dy, dm ) AS rk,
-             dy,
-             concat(' ', dm, '/', STUFF((SELECT concat(', ', dt)
-                                         FROM   #generic_dates_stuff AS t1
-                                         WHERE  t1.aggregate_by = t2.aggregate_by
-                                                AND t1.eor_employee_id = t2.eor_employee_id
-                                                AND t1.schedule_occupation_id = t2.schedule_occupation_id
-                                                AND isnull(t1.fringe_effective_date, '') = isnull(t2.fringe_effective_date, '')
-                                                AND t1.dm = t2.dm
-                                                AND t1.dy = t2.dy
-                                         GROUP  BY
-                                          dt
-                                         ORDER  BY
-                                          CONVERT(INT, dt)
-                                         FOR XML PATH('')), 1, 1, '')) AS returnval
-      INTO   #generic_dates_stuff2
-      FROM   #generic_dates_stuff AS t2;
-
-      CREATE INDEX Ix_#generic_dates_stuff2
-        ON #generic_dates_stuff2 ( aggregate_by, eor_employee_id, schedule_occupation_id, fringe_effective_date, dy )
-        INCLUDE ( returnval );
-
-      SELECT DISTINCT
-             t2.aggregate_by,
-             t2.eor_employee_id,
-             t2.schedule_occupation_id,
-             t2.fringe_effective_date,
-             dense_rank()
-               OVER (
-                 ORDER BY dy ) AS rk,
-             concat(STUFF((SELECT concat(',', t1.returnval)
-                           FROM   #generic_dates_stuff2 t1
-                           WHERE  t1.aggregate_by = t2.aggregate_by
-                                  AND t1.eor_employee_id = t2.eor_employee_id
-                                  AND t1.schedule_occupation_id = t2.schedule_occupation_id
-                                  AND isnull(t1.fringe_effective_date, '') = isnull(t2.fringe_effective_date, '')
-                                  AND t1.dy = t2.dy
-                           ORDER  BY
-                            rk
-                           FOR XML PATH('')), 1, 1, ''), '/', dy) AS returnval
-      INTO   #generic_dates_stuff3
-      FROM   #generic_dates_stuff2 t2;
-
-      CREATE INDEX Ix_#generic_dates_stuff3
-        ON #generic_dates_stuff3 ( aggregate_by, eor_employee_id, schedule_occupation_id, fringe_effective_date )
-        INCLUDE ( returnval );
-
-      SELECT DISTINCT
-             t2.aggregate_by,
-             t2.eor_employee_id,
-             t2.schedule_occupation_id,
-             t2.fringe_effective_date,
-             STUFF((SELECT concat(',', t1.returnval)
-                    FROM   #generic_dates_stuff3 t1
-                    WHERE  t1.aggregate_by = t2.aggregate_by
-                           AND t1.eor_employee_id = t2.eor_employee_id
-                           AND t1.schedule_occupation_id = t2.schedule_occupation_id
-                           AND isnull(t1.fringe_effective_date, '') = isnull(t2.fringe_effective_date, '')
-                    ORDER  BY
-                     rk
-                    FOR XML PATH('')), 1, 1, '') AS returnval
-      INTO   #generic_dates_stuff4
-      FROM   #generic_dates_stuff3 t2;
-
-      CREATE INDEX Ix_#generic_dates_stuff4
-        ON #generic_dates_stuff4 ( aggregate_by, eor_employee_id, schedule_occupation_id, fringe_effective_date )
-        INCLUDE ( returnval );
+      SELECT DISTINCT  
+             *  
+      INTO   #generic_dates_stuff  
+      FROM   #generic_gross_dates_stuff;  
+  
+      CREATE INDEX Ix_#generic_dates_stuff  
+        ON #generic_dates_stuff ( aggregate_by, eor_employee_id, schedule_occupation_id, fringe_effective_date, dy, dm )  
+        INCLUDE ( dt );  
+  
+      SELECT DISTINCT  
+             t2.aggregate_by,  
+             t2.eor_employee_id,  
+             t2.schedule_occupation_id,  
+             t2.fringe_effective_date,  
+             dense_rank()  
+               OVER (  
+                 ORDER BY dy, dm ) AS rk,  
+             dy,  
+             concat(' ', dm, '/', STUFF((SELECT concat(', ', dt)  
+                                         FROM   #generic_dates_stuff AS t1  
+                                         WHERE  t1.aggregate_by = t2.aggregate_by  
+                                                AND t1.eor_employee_id = t2.eor_employee_id  
+                                                AND t1.schedule_occupation_id = t2.schedule_occupation_id  
+                                                AND isnull(t1.fringe_effective_date, '') = isnull(t2.fringe_effective_date, '')  
+                                                AND t1.dm = t2.dm  
+                                                AND t1.dy = t2.dy  
+                                         GROUP  BY  
+                                          dt  
+                                         ORDER  BY  
+                                          CONVERT(INT, dt)  
+                                         FOR XML PATH('')), 1, 1, '')) AS returnval  
+      INTO   #generic_dates_stuff2  
+      FROM   #generic_dates_stuff AS t2;  
+  
+      CREATE INDEX Ix_#generic_dates_stuff2  
+        ON #generic_dates_stuff2 ( aggregate_by, eor_employee_id, schedule_occupation_id, fringe_effective_date, dy )  
+        INCLUDE ( returnval );  
+  
+      SELECT DISTINCT  
+             t2.aggregate_by,  
+             t2.eor_employee_id,  
+             t2.schedule_occupation_id,  
+             t2.fringe_effective_date,  
+             dense_rank()  
+               OVER (  
+                 ORDER BY dy ) AS rk,  
+             concat(STUFF((SELECT concat(',', t1.returnval)  
+                           FROM   #generic_dates_stuff2 t1  
+                           WHERE  t1.aggregate_by = t2.aggregate_by  
+                                  AND t1.eor_employee_id = t2.eor_employee_id  
+                                  AND t1.schedule_occupation_id = t2.schedule_occupation_id  
+                                  AND isnull(t1.fringe_effective_date, '') = isnull(t2.fringe_effective_date, '')  
+                                  AND t1.dy = t2.dy  
+                           ORDER  BY  
+                            rk  
+                           FOR XML PATH('')), 1, 1, ''), '/', dy) AS returnval  
+      INTO   #generic_dates_stuff3  
+      FROM   #generic_dates_stuff2 t2;  
+  
+      CREATE INDEX Ix_#generic_dates_stuff3  
+        ON #generic_dates_stuff3 ( aggregate_by, eor_employee_id, schedule_occupation_id, fringe_effective_date )  
+        INCLUDE ( returnval );  
+  
+      SELECT DISTINCT  
+             t2.aggregate_by,  
+             t2.eor_employee_id,  
+             t2.schedule_occupation_id,  
+         t2.fringe_effective_date,  
+             STUFF((SELECT concat(',', t1.returnval)  
+                    FROM   #generic_dates_stuff3 t1  
+                    WHERE  t1.aggregate_by = t2.aggregate_by  
+                           AND t1.eor_employee_id = t2.eor_employee_id  
+                           AND t1.schedule_occupation_id = t2.schedule_occupation_id  
+                           AND isnull(t1.fringe_effective_date, '') = isnull(t2.fringe_effective_date, '')  
+                    ORDER  BY  
+                     rk  
+                    FOR XML PATH('')), 1, 1, '') AS returnval  
+      INTO   #generic_dates_stuff4  
+      FROM   #generic_dates_stuff3 t2;  
+  
+      CREATE INDEX Ix_#generic_dates_stuff4  
+        ON #generic_dates_stuff4 ( aggregate_by, eor_employee_id, schedule_occupation_id, fringe_effective_date )  
+        INCLUDE ( returnval );  
 
 				
       ---------------------------------------------------------------------------------------
-	  --DECLARE @sql NVARCHAR(max)
-DECLARE @sql1 NVARCHAR(max)
-DECLARE @sql2 NVARCHAR(max)
-DECLARE @sql3 NVARCHAR(max)
-DECLARE @sql4 NVARCHAR(max)
+
 
 CREATE TABLE #tmp_ded(
 timecard_header_id INT,
@@ -1888,7 +1887,7 @@ SELECT     tcf.timecard_header_id,
 
 						  	
 	 --fringes and deductions
-     SET @sql=N'with cte as( 
+;with temp_fringe_deduction as( 
              SELECT     tchk.timecard_header_id,
                         tchk.invoice_num,
                         tchk.batch_id,
@@ -1896,7 +1895,7 @@ SELECT     tcf.timecard_header_id,
                         tcf.schedule_occupation_id as Schedule_Occupation_Id,
                         0.00 AS union_dues,
                         iif(fr_type.is_401k = 1, tcf.fringe_amount, 0.00) AS [401k],
-                        iif(fr_type.fringe_sub_type LIKE ''%IAP%'', tcf.fringe_amount, 0.00) AS iap_amount,
+                        iif(fr_type.fringe_sub_type LIKE '%IAP%', tcf.fringe_amount, 0.00) AS iap_amount,
                         isnull(tcha.is_negative_adjustment, 0) AS Is_Negative_Adjustment,
                         iif((frl.is_incl_vacation = 1
                              AND frl.is_incl_holiday = 0
@@ -1923,7 +1922,7 @@ SELECT     tcf.timecard_header_id,
              INNER JOIN CapsPay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
                                                           AND fr_type.is_deleted = 0
              LEFT JOIN  CapsPay.Su_Lookup lkp ON lkp.value = tcf.calc_by
-                                                 AND lkp.lookup_name = ''RATE_TYPE''
+                                                 AND lkp.lookup_name = 'RATE_TYPE'
                                                  AND lkp.is_deleted = 0
              --INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
              --                                      AND ps.is_deleted = 0
@@ -1936,7 +1935,7 @@ SELECT     tcf.timecard_header_id,
                                                                                AND max_fringe_effective_date.union_local_id = ucon.union_local_id
                                                                                AND max_fringe_effective_date.timecard_day_id = tcf.timecard_day_id
              WHERE      (frl.is_pay_to_employee = 0
-                          OR (fr_type.fringe_type = ''LEGEDUC''
+                          OR (fr_type.fringe_type = 'LEGEDUC'
                               AND frl.is_pay_to_employee = 1))
                         AND (fr_type.is_holiday = 0
                              AND fr_type.is_vacation = 0)
@@ -1947,16 +1946,16 @@ SELECT     tcf.timecard_header_id,
                          tchk.batch_id,
                          tchk.eor_employee_id,
                          sched_occ.schedule_occupation_id,
-                         iif(((UPPER(ded_class.description) LIKE ''%UNION DUES%''
-                                OR ded_type.description LIKE ''%UNION DUES%'')
-                              AND isnull(ded_type.deduction_type, '''') NOT LIKE ''%LEGEDUC%''), isnull(tc_ded.amount, 0.00), 0.00) AS union_dues,
-                         iif((UPPER(ded_class.description) LIKE ''%401K%''
-                               OR ded_type.description LIKE ''%401k%''), isnull(tc_ded.amount, 0.00), 0.00) AS [401k],
+                         iif(((UPPER(ded_class.description) LIKE '%UNION DUES%'
+                                OR ded_type.description LIKE '%UNION DUES%')
+                              AND isnull(ded_type.deduction_type, '') NOT LIKE '%LEGEDUC%'), isnull(tc_ded.amount, 0.00), 0.00) AS union_dues,
+                         iif((UPPER(ded_class.description) LIKE '%401K%'
+                               OR ded_type.description LIKE '%401k%'), isnull(tc_ded.amount, 0.00), 0.00) AS [401k],
                          0.00 AS iap_amount,
                          isnull(tcha.is_negative_adjustment, 0),
                          0 AS is_dga,
                          max_fringe_effective_date.fringe_effective_date,
-                         iif(isnull(ded_type.deduction_type, '''') LIKE ''%LEGEDUC%'', isnull(tc_ded.amount, 0.00), 0.00) AS leg_edu,
+                         iif(isnull(ded_type.deduction_type, '') LIKE '%LEGEDUC%', isnull(tc_ded.amount, 0.00), 0.00) AS leg_edu,
                          isnull(ucon.contract_id, max_tcg_sched_occ.contract_id) AS contractId,
                          isnull(ucon.union_local_id, max_tcg_sched_occ.union_local_id) AS unionId
               FROM       #tmp_tch_keys tchk
@@ -1991,10 +1990,11 @@ SELECT     tcf.timecard_header_id,
               LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tchk.timecard_header_id
                                                                        AND tcha.is_deleted = 0
               LEFT JOIN  #sql_2 AS max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tc_ded.timecard_header_id
-                           AND max_fringe_effective_date.contract_id = isnull(ucon.contract_id,
-                                                                       max_tcg_sched_occ.contract_id)
-                           AND max_fringe_effective_date.union_local_id = isnull(ucon.union_local_id,
-                                                                          max_tcg_sched_occ.union_local_id)) insert INTO #tmp_ded
+                           AND max_fringe_effective_date.contract_id = isnull(ucon.contract_id,  max_tcg_sched_occ.contract_id)
+                           AND max_fringe_effective_date.union_local_id = isnull(ucon.union_local_id, max_tcg_sched_occ.union_local_id)
+		) 
+																		  
+			 INSERT INTO #tmp_ded
 			 SELECT timecard_header_id,
              invoice_num,
              batch_id,
@@ -2008,8 +2008,9 @@ SELECT     tcf.timecard_header_id,
              fringe_effective_date,
              SUM(ISNULL(leg_edu,0)) AS leg_edu,
              contractid,
-             unionid from cte
-			       GROUP  BY
+             unionid 
+			 FROM temp_fringe_deduction
+			 GROUP  BY
         timecard_header_id,
         invoice_num,
         batch_id,
@@ -2019,19 +2020,9 @@ SELECT     tcf.timecard_header_id,
         is_dga,
         fringe_effective_date,
         contractid,
-        unionid'
+        unionid
 
-			 --SET @sql4=@sql+@sql1+@sql2+@sql3
-
- EXECUTE sp_executesql @sql 
- 		
-      SELECT     gross.*,
-                 d.union_dues AS dues,
-                 [d].[401k] AS deductions_401k,
-                 iap_amount AS IAP,
-                 d.leg_edu AS leg_edu
-      INTO       #tmp_gross_results
-      FROM       (SELECT '01-empdtl' AS record_type,
+		SELECT '01-empdtl' AS record_type,
                          timecard_header_id AS timecard_header_id,
                          invoice_num AS invoice_num,
                          batch_id AS batch_id,
@@ -2081,6 +2072,7 @@ SELECT     tcf.timecard_header_id,
                          tcg.fringe_effective_date,
                          tcg.contract_id,
                          tcg.union_local_id
+				  INTO #gross
                   FROM   #tmp_gross_lines tcg
                   GROUP  BY
                    timecard_header_id,
@@ -2115,7 +2107,16 @@ SELECT     tcf.timecard_header_id,
                    is_negative_adjustment,
                    tcg.fringe_effective_date,
                    tcg.contract_id,
-                   tcg.union_local_id) gross
+                   tcg.union_local_id
+
+ 		
+      SELECT     gross.*,
+                 d.union_dues AS dues,
+                 [d].[401k] AS deductions_401k,
+                 iap_amount AS IAP,
+                 d.leg_edu AS leg_edu
+      INTO       #tmp_gross_results
+      FROM      #gross  gross
       INNER JOIN #tmp_ded d ON d.batch_id = gross.batch_id
                                AND d.timecard_header_id = gross.timecard_header_id
                                AND d.eor_employee_id = gross.eor_employee_id
@@ -2822,6 +2823,10 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                             FROM   #tmp_results
                             WHERE  record_type = '02-feedtot');
 
+	  CREATE NONCLUSTERED INDEX IX_tmp_results_rate_group ON #tmp_results(rate_group);
+	  
+	  
+
       --Results Output
       SELECT CASE @P_Aggregate_By
                WHEN 'Invoice' THEN
@@ -2920,7 +2925,8 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
         work_dates,
         job_desc,
         is_negative_adjustment DESC,
-        fringe_type_desc;
+        fringe_type_desc
+		OPTION (RECOMPILE)
 
 			
 
@@ -2931,8 +2937,6 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
        DROP TABLE IF EXISTS #tmp_fringes;
 
        DROP TABLE IF EXISTS #tmp_results;
-
-       DROP TABLE IF EXISTS #tmp_work_dates;
 
        DROP TABLE IF EXISTS #tmp_work_dates;
 
@@ -2989,12 +2993,15 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
 	   END TRY
 
       BEGIN CATCH
-          SELECT ERROR_NUMBER() AS ErrorNumber,
+
+			SELECT ERROR_NUMBER() AS ErrorNumber,
                  ERROR_SEVERITY() AS ErrorSeverity,
                  ERROR_STATE() AS ErrorState,
                  ERROR_PROCEDURE() AS ErrorProcedure,
                  ERROR_LINE() AS ErrorLine,
                  ERROR_MESSAGE() AS ErrorMessage;
+
+		  
       END CATCH
   
   END;
