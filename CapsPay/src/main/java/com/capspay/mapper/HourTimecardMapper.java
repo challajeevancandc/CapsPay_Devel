@@ -42,7 +42,6 @@ public interface HourTimecardMapper {
     @Mapping(source = "workEndDate", target = "workEndDate")
     @Mapping(source = "projectLocationId", target = "projectLocationId")
     @Mapping(source = "projectLocationCode", target = "locationCode")
-    @Mapping(source = "projectLocationZipCode", target = "locationZipCode")
     @Mapping(source = "contractUnionScheduleOccupationId", target = "contractUnionScheduleOccupationId")
     @Mapping(source = "occupationCode", target = "occupationCode")
     @Mapping(source = "occupationDescription", target = "occupationDescription")
