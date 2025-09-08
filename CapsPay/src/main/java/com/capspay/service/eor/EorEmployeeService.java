@@ -153,5 +153,5 @@ public interface EorEmployeeService {
 
 	List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String sscn, Integer eorId, Integer alternateEmployeeId, String taxId);
 
-	Integer getLatestEorEmployeeId(Integer eorId, String sscn);
+	Integer getLatestEorEmployeeIdByPaySheet(Integer eorId, String sscn);
 }

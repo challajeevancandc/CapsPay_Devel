@@ -1759,6 +1759,7 @@
 		  AND emp.first_name = #{firstName}
 		  AND emp.last_name = #{lastName}
 		  AND  emp.ssn like #{ssn}
+		  AND t1.Employee_Type_Id like #{employeeTypeId}
 		  AND t1.status = 'A'
 
 		UNION ALL
@@ -1833,14 +1834,14 @@
 			) AS a
 		ORDER BY a.ssn;
 	</select>
-	<select id="getLatestEorEmployeeId" parameterType="java.util.Map" resultType="java.lang.Integer">
-		select emp.eor_Employee_id eorEmployeeId
-		from capspay.tc_timecard_header tch WITH (NOLOCK)
-		join capspay.eo_eor_employee emp WITH (NOLOCK) on emp.eor_employee_id=tch.eor_employee_id and emp.is_deleted=0
-			and tch.ssn = #{ssn}
-			and tch.is_deleted=0
-			and emp.eor_id = #{eorId}
-		order by tch.created_on desc
+	<select id="getLatestEorEmployeeIdByPaySheet" parameterType="java.util.Map" resultType="java.lang.Integer">
+		select ps.eor_Employee_id eorEmployeeId
+		from capspay.ps_pay_sheet ps WITH (NOLOCK)
+		JOIN capspay.eo_eor_employee emp WITH (NOLOCK) on emp.eor_Employee_id = ps.eor_Employee_id and emp.is_deleted = 0
+			and ps.ssn = #{ssn}
+		    and emp.eor_id = #{eorId}
+			and ps.is_deleted = 0
+		order by ps.created_on desc
 		OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
 	</select>
 </mapper>
