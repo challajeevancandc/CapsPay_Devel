@@ -1127,19 +1127,17 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				return message;
 			}
 
-			if (projectDto.getProjectLocationList() != null) {
-				if (projectDto.getProjectLocationList().size() > 4) {
-					message = "Only 4 Project Locations are allowed.";
-					return message;
-				} else if (projectDto.getProjectLocationList().size() <= 0 && !"CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
-					message = "Found empty Project Location request";
-					return message;
-				}
+            if (!CapsPayOneSource.equalsIgnoreCase(projectDto.getSource())) {
+                if (projectDto.getProjectLocationList() == null || projectDto.getProjectLocationList().isEmpty()) {
+                    message = "Found empty Project Location request";
+                    return message;
+                }
 
-			} else if (!"CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
-				message = "Found empty Project Location request";
-				return message;
-			}
+                if (projectDto.getProjectLocationList().size() > 4) {
+                    message = "Only 4 Project Locations are allowed.";
+                    return message;
+                }
+            }
 
 			if (CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
 				if(!projectDto.getIsDataMigration()){

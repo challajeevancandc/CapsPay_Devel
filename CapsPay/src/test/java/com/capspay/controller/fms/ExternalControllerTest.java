@@ -1,0 +1,422 @@
+package com.capspay.controller.fms;
+
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
+import com.capspay.Kafka.service.ProjectEventProducerFPSProxy;
+import com.capspay.Kafka.service.ProjectLocationEventProducerFPSProxy;
+import com.capspay.Kafka.service.TimecardEventProducerFPSProxy;
+import com.capspay.controller.batch.TimecardController;
+import com.capspay.controller.client.ClientCoordinatorController;
+import com.capspay.controller.client.ProjectController;
+import com.capspay.controller.common.CommonController;
+import com.capspay.controller.timecard.CrewTimecardController;
+import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ClientCoordinatorDao;
+import com.capspay.dao.client.ClientDao;
+import com.capspay.dao.client.ClientEmployeeDao;
+import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.common.NoteDao;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.dao.projects.BatchDao;
+import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.projects.ProjectLocationDao;
+import com.capspay.dao.security.UserDao;
+import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
+import com.capspay.dao.setup.UnionDao;
+import com.capspay.dao.system.HireLocationDao;
+import com.capspay.dao.timecard.CrewTimecardDao;
+import com.capspay.dao.timecard.ExpenseDao;
+import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.eor.*;
+import com.capspay.dto.projects.LocationDto;
+import com.capspay.quartz.schedule.CreateOrgServiceV2;
+import com.capspay.quartz.schedule.UploadAPIService;
+import com.capspay.queue.CommonProducer;
+import com.capspay.queue.rabbit.ConsumerProcessService;
+import com.capspay.service.awsS3.S3Service;
+import com.capspay.service.batch.TimecardService;
+import com.capspay.service.client.ClientContractService;
+import com.capspay.service.client.ClientEmployeeService;
+import com.capspay.service.client.ClientService;
+import com.capspay.service.client.ProjectService;
+import com.capspay.service.common.FileNotesErrorsWarningsService;
+import com.capspay.service.common.NoteService;
+import com.capspay.service.eor.EmployeeOnboardingService;
+import com.capspay.service.eor.EorEmployeeService;
+import com.capspay.service.eor.PreInvoiceAuditService;
+import com.capspay.service.gtn.GtnCalculationService;
+import com.capspay.service.gtn.GtnService;
+import com.capspay.service.projects.BatchService;
+import com.capspay.service.projects.ProjectEmployeeService;
+import com.capspay.service.projects.ProjectLocationService;
+import com.capspay.service.redis.RedisService;
+import com.capspay.service.reports.SubmitReportService;
+import com.capspay.service.security.UserService;
+import com.capspay.service.setup.*;
+import com.capspay.service.symmetry.PayCalcService;
+import com.capspay.service.symmetry.SymmetryAddressVerificationService;
+import com.capspay.service.symmetry.TaxIdListService;
+import com.capspay.service.system.LocationService;
+import com.capspay.service.system.WorkStatusService;
+import com.capspay.service.system.WorkZoneService;
+import com.capspay.service.timecard.*;
+import com.capspay.utils.CommonUtil;
+import com.capspay.utils.EmailService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.Spy;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.core.env.Environment;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.text.SimpleDateFormat;
+import java.util.*;
+
+import static com.capspay.utils.SourceUtil.CAPSPAY;
+import static com.capspay.utils.SourceUtil.CAPSPAYONE;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@ExtendWith(MockitoExtension.class)
+class ExternalControllerTest {
+
+    MockMvc mockMvc;
+    ObjectMapper objectMapper;
+
+    @Mock
+    AutomationTimecardService automationTimecardService;
+    @Mock
+    UploadAPIService uploadAPIService;
+    @Mock
+    TimecardService timecardService;
+    @Mock
+    EorEmployeeDao eorEmployeeDao;
+    @Mock
+    PayrollInputDao payrollInputDao;
+    @Mock
+    TimecardDao timecardDao;
+    @Mock
+    NoteDao noteDao;
+    @Mock
+    Environment environment;
+    @Mock
+    EmailService emailService;
+    @Mock
+    CommonDao commonDao;
+    @Mock
+    SymmetryAddressVerificationService addressVerificationService;
+    @Mock
+    ProjectLocationService projectLocationService;
+    @Mock
+    ProjectDao projectDao;
+    @Mock
+    ContractService contractService;
+    @Mock
+    ProjectLocationDao projectLocationDao;
+    @Mock
+    HourTimecardService hourTimecardService;
+    @Mock
+    CrewTimecardService crewTimecardService;
+    @Mock
+    CrewTimecardDao crewTimecardDao;
+    @Mock
+    FringeService fringeService;
+    @Mock
+    TimecardIoService timecardIoService;
+    @Mock
+    HtgDeductionService htgDeductionService;
+    @Mock
+    ClientDao clientDao;
+    @Mock
+    GtnCalculationService gtnCalculationService;
+    @Mock
+    PreInvoiceAuditService preInvoiceAuditService;
+    @Mock
+    ConsumerProcessService consumerProcessService;
+    @Mock
+    GtnService gtnService;
+    @Mock
+    ContractUnionScheduleOccupationDao contractUnionScheduleOccupationDao;
+    @Mock
+    ProjectDao projectdao;
+    @Mock
+    ContractUnionScheduleOccupationScaleService contractUnionScheduleOccupationScaleService;
+    @Mock
+    BatchDao batchDao;
+    @Mock
+    GtnCalculationDao gtnCalculationDao;
+    @Mock
+    UserService userService;
+    @Mock
+    HireLocationDao hireLocationDao;
+    @Mock
+    ExpenseDao expenseDao;
+    @Mock
+    WorkZoneService workZoneService;
+    @Mock
+    WorkStatusService workStatusService;
+    @Mock
+    ClientCoordinatorDao clientCoordinatorDao;
+    @Mock
+    ClientEmployeeDao clientEmployeeDao;
+    @Mock
+    CrewTimecardController crewTimecardController;
+    @Mock
+    SubmitReportService submitReportService;
+    @Mock
+    S3Service s3Service;
+    @Mock
+    TimecardController timecardController;
+    @Mock
+    UnionDao unionDao;
+    @Mock
+    ExpenseService expenseService;
+    @Mock
+    PayrollModificationsNotifierDao payrollModificationsNotifierDao;
+    @Mock
+    PayCalcService payCalcService;
+    @Mock
+    TaxIdListService taxIdListService;
+    @Mock
+    CreateOrgServiceV2 createOrgServiceV2;
+    @Mock
+    CommonController commonController;
+    @Mock
+    ProjectController projectContoller;
+    @Mock
+    UserDao userDao;
+    @Mock
+    ClientCoordinatorDao coordinatorDao;
+    @Mock
+    CommonProducer gtnProducer;
+    @Mock
+    EmployeeOnboardingService employeeOnboardingService;
+    @Mock
+    RedisService redisService;
+    @Mock
+    ContractUnionService contractUnionService;
+    @Mock
+    ContractUnionScheduleService contractUnionScheduleService;
+    @Mock
+    ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
+    @Mock
+    BatchEventProducerFPSProxy batchEventProducerFPSProxy;
+    @Mock
+    ProjectEventProducerFPSProxy projectEventProducerFPSProxy;
+    @Mock
+    ProjectLocationEventProducerFPSProxy projectLocationEventProducerFPSProxy;
+    @Mock
+    TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
+    @Mock
+    FileNotesErrorsWarningsService fileNotesErrorsWarningsService;
+    @Mock
+    EorEmployeeService eorEmployeeService;
+    @Mock
+    BatchService batchService;
+    @Mock
+    ProjectService projectService;
+    @Mock
+    NoteService noteService;
+    @Mock
+    ClientService clientService;
+    @Mock
+    ClientEmployeeService clientEmployeeService;
+    @Mock
+    ProjectEmployeeService projectEmployeeService;
+    @Mock
+    LocationService locationService;
+    @Mock
+    UnionService unionService;
+    @Mock
+    ClientCoordinatorController clientCoordinatorController;
+    @Mock
+    DeductionService deductionService;
+    @Mock
+    PaymentTypeService paymentTypeService;
+    @Mock
+    ClientContractService clientContractService;
+    @Mock
+    TimecardImportService timecardImportService;
+
+    @InjectMocks
+    ExternalController externalController;
+
+    @Spy
+    private CommonUtil commonUtil;
+
+    private static final String GET_EOR_RECORD_LIST_ENDPOINT = "/externalController/getEorRecordList";
+
+    @BeforeEach
+    void setUp() {
+        objectMapper = new ObjectMapper();
+        mockMvc = MockMvcBuilders.standaloneSetup(externalController).build();
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ProjectLocationValidation_Success() throws Exception {
+        // Arrange
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setProjectLocationList(createValidLocationList(4)); //Test the boundary case of exactly 4 locations
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenAnswer(invocationOnMock ->  invocationOnMock.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectLocationService.projectLocationValidations(any(), anyInt())).thenReturn("");
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("");
+        when(projectService.saveOrUpdateProject(any(), any(), any(), any())).thenReturn("{\"isSuccess\":1,\"message\":\"Success\"}");
+
+        String requestJson = objectMapper.writeValueAsString(projectDto);
+
+        // Act & Assert
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1));
+
+        verify(projectLocationService, times(4)).projectLocationValidations(any(), anyInt());
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ProjectLocationValidation_TooManyLocations() throws Exception {
+        // Arrange
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setProjectLocationList(createValidLocationList(5));
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenAnswer(invocationOnMock ->  invocationOnMock.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("Only 4 Project Locations are allowed");
+
+        String requestJson = objectMapper.writeValueAsString(projectDto);
+
+        // Act & Assert
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Only 4 Project Locations are allowed"));
+
+        verify(projectLocationService, never()).projectLocationValidations(any(), anyInt());
+        verify(projectService, never()).saveOrUpdateProject(any(), any(), any(), any());
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ProjectLocationValidation_CapsPayOneSource_AllowsMoreThan4() throws Exception {
+        // Arrange
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setSource(CAPSPAYONE.name());
+        projectDto.setProjectLocationList(createValidLocationList(5)); // 5 locations - should pass for CapsPayOne
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenAnswer(invocationOnMock ->  invocationOnMock.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectLocationService.projectLocationValidations(any(), anyInt())).thenReturn("");
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("");
+        when(projectService.saveOrUpdateProject(any(), any(), any(), any())).thenReturn("{\"isSuccess\":1,\"message\":\"Success\"}");
+
+        String requestJson = objectMapper.writeValueAsString(projectDto);
+
+        // Act & Assert
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1));
+
+        verify(projectLocationService, times(5)).projectLocationValidations(any(), anyInt());
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ProjectLocationValidation_NullLocationList() throws Exception {
+        // Arrange
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setProjectLocationList(null);
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenAnswer(invocationOnMock ->  invocationOnMock.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("");
+        when(projectService.saveOrUpdateProject(any(), any(), any(), any())).thenReturn("{\"isSuccess\":1,\"message\":\"Success\"}");
+
+        String requestJson = objectMapper.writeValueAsString(projectDto);
+
+        // Act & Assert
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1));
+
+        verify(projectLocationService, never()).projectLocationValidations(any(), anyInt());
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ProjectLocationValidation_EmptyLocationList() throws Exception {
+        // Arrange
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setProjectLocationList(new ArrayList<>());
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenAnswer(invocationOnMock ->  invocationOnMock.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("");
+        when(projectService.saveOrUpdateProject(any(), any(), any(), any())).thenReturn("{\"isSuccess\":1,\"message\":\"Success\"}");
+
+        String requestJson = objectMapper.writeValueAsString(projectDto);
+
+        // Act & Assert
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1));
+
+        verify(projectLocationService, never()).projectLocationValidations(any(), anyInt());
+    }
+
+    // Helper methods
+    private ProjectDto createValidProjectDto() {
+        ProjectDto projectDto = new ProjectDto();
+        projectDto.setProjectId(null); // New project
+        projectDto.setClientId(1);
+        projectDto.setUpdateUser(123);
+        projectDto.setSource(CAPSPAY.name());
+        projectDto.setDeleted(0);
+        projectDto.setIsExternalUser(1);
+        projectDto.setIsDataMigration(false);
+        projectDto.setProjectName("Test Project");
+        projectDto.setJobNumber("TEST001");
+        return projectDto;
+    }
+
+    private List<LocationDto> createValidLocationList(int count) {
+        List<LocationDto> locations = new ArrayList<>();
+        for (int i = 1; i <= count; i++) {
+            LocationDto location = new LocationDto();
+            location.setLocationId(i);
+            location.setAddress1("Address " + i);
+            location.setCity("City " + i);
+            location.setState("State " + i);
+            location.setZip("1000" + i);
+            location.setCountry("US");
+            location.setDeleted(0);
+            locations.add(location);
+        }
+        return locations;
+    }
+}

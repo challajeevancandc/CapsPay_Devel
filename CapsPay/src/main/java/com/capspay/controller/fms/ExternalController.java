@@ -1771,7 +1771,7 @@ public class ExternalController extends ErrorHandlingController {
             }
 
             if (projectLocationList != null) {
-                if (projectLocationList.size() < 5) {
+                if (projectLocationList.size() < 5 || CapsPayOneSource.equalsIgnoreCase(projectDto.getSource())) {
                     List<ProjectLocationResponse> locationResponseList = new ArrayList<ProjectLocationResponse>();
                     for (LocationDto location : projectLocationList) {
                         ProjectLocationResponse response = new ProjectLocationResponse();
