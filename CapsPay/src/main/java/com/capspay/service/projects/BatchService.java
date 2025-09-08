@@ -88,4 +88,5 @@ public interface BatchService {
 	Integer getMainCoordinatorOfficeId(Integer clientId) throws Exception;
 
 	void updateTaxFrequenciesForTimecards(Long batchId, String taxFrequency) throws Exception;
+	public String calculateDueDate(String arrivalDate, String arrivalTime) throws Exception;
 }
