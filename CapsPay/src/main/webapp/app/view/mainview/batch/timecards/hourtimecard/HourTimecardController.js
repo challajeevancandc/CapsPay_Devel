@@ -3044,7 +3044,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 																		me.getPayTypeDetailByPayType();
 																	}
 																	if (selectedRecord.getData().payUnits == selectedRecord.getData().pensionHours) {
-																		me.lookupReference('pensionHoursField').setValue();
+																		me.lookupReference('pensionHoursField').setValue(selectedRecord.getData().pensionHours);
 																	}
 																	
 																	var workStatusList = me.getStore('workStatusComboList');

@@ -1160,7 +1160,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             tmsg.setSeverity("E");
                             tmsg.setComputeMessage("Error - "+"There are multiple EOR’s for the Employee : " + lastName + ", " + firstName + ", " +last4Ssn );
                         } else if (!empType.equals(eem.getEmployeeType())) {
-                            Integer eorEmpId = this.eorEmployeeService.getLatestEorEmployeeId(eorId,sscn);
+                            Integer eorEmpId = this.eorEmployeeService.getLatestEorEmployeeIdByPaySheet(eorId,sscn);
                             if((eem.getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))){
                                 String resp = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projEmpId,clEmpId, eorMappingEmpList.get(0).getEorEmployeeId(),updatedUserId, clntId);
                                 if (!"SUCCESS".equalsIgnoreCase(resp)) {

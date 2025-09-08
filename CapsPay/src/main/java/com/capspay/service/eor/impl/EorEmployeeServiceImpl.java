@@ -4218,9 +4218,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 	@Override
-	public Integer getLatestEorEmployeeId(Integer eorId, String ssn){
+	public Integer getLatestEorEmployeeIdByPaySheet(Integer eorId, String ssn){
 
-		Integer eorEmployeeId = eorEmployeeDao.getLatestEorEmployeeId(eorId,ssn);
+		Integer eorEmployeeId = eorEmployeeDao.getLatestEorEmployeeIdByPaySheet(eorId,ssn);
 		return eorEmployeeId;
 	}
 
