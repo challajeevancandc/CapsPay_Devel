@@ -337,7 +337,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                 hourTimecardGross.setPayTypeCode("FR-");
                                 hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
                             } else {
-                                hourTimecardGross.setPayTypeCode(payTypeDetailsList.get(0).getPayType());
+                                hourTimecardGross.setPayTypeCode(payTypeDetailsList.get(0).getDescription());
                                 hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayType() + " - " + payTypeDetailsList.get(0).getDescription());
                             }
                             hourTimecardGross.setPayTypeId(payTypeDetailsList.get(0).getPayTypeId());
@@ -708,9 +708,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.setPayType(hourTimecardGross.getPayType().substring(0, 20));
                     }
 
-                    if(hourTimecardGross.getPayTypeCode() != null && hourTimecardGross.getPayTypeCode().length() > 20) {
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate +"Recevied Pay Type Code is longer than 20 characters, truncated to first 20 characters."));
-                        hourTimecardGross.setPayTypeCode(hourTimecardGross.getPayTypeCode().substring(0, 20));
+                    if(hourTimecardGross.getPayTypeCode() != null && hourTimecardGross.getPayTypeCode().length() > 50) {
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate +"Recevied Pay Type Code is longer than 50 characters, truncated to first 50 characters."));
+                        hourTimecardGross.setPayTypeCode(hourTimecardGross.getPayTypeCode().substring(0, 50));
                     }
 
                     if(hourTimecardGross.getPayTypeCodeDescription() != null && hourTimecardGross.getPayTypeCodeDescription().length() > 40) {
