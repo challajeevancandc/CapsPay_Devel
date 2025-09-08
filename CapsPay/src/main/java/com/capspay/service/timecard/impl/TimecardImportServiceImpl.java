@@ -175,7 +175,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                 hourTimecardGross.setIsSickTimeAccrual(isSickTimeAccrual ? 1 : 0);
                             }
                             hourTimecardGross.setOccupationCode(defaultValue.get("occupationCode").toString());
-                            if(!isNoCoverageGroup(hourTimecardGross.getContractName()) && hourTimecardGross.getIsForeignProjectLocation() ==1 ){
+                            if(!isNoCoverageGroup(hourTimecardGross.getContractName()) && hourTimecardGross.getIsForeignLocation() ==1 ){
                                 hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString() + " (Foreign)");
                             }else {
                                 hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString());
