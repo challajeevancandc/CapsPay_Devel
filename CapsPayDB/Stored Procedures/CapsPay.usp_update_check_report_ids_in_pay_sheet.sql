@@ -122,7 +122,7 @@ BEGIN
 
 
         --@P_Report_Id = 1 Payroll Check Generic - Static Pay Period
-        IF (@P_Report_Id = 1054)
+        IF (@P_Report_Id = 1054 or @P_Report_Id = 1045 or @P_Report_Id = 1020)
         BEGIN
             UPDATE #ttworking_pp
             SET pay_period_start = DATEADD(DAY, (-1 * DATEPART(WEEKDAY, pay_period_start)) + 1, pay_period_start),
