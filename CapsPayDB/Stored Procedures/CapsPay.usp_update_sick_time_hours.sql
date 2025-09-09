@@ -21,17 +21,20 @@ AS
                     tcg.G_Hours,
                     tcg.Pay_Type_Id,
                     tcg.Sick_Time_Hours,
-                   CASE
-                       WHEN (((sched_occ.description LIKE '%exempt%'
-                              AND sched_occ.description NOT LIKE '%non-exempt%'
-							  AND cl.Eor_Id=1 )   OR ISNULL(pt.Is_Daily_Pay,0)=1)
-                              OR (cl.eor_id = 3
-						    AND  ISNULL(pt.Is_Daily_Pay,0)=1))	
-							  THEN
-                         1
-                       ELSE
-                         0
-                     END IsExempt,
+                    CASE
+                        WHEN
+                            (
+                                (
+                                    sched_occ.Description LIKE '%exempt%'
+                                    AND sched_occ.Description NOT LIKE '%non-exempt%'
+                                )
+                                OR cl.Eor_Id = 3
+                            )
+                            THEN
+                            1
+                        ELSE
+                            0
+                    END                          IsExempt,
                     tcg.Work_Start_Date,
                     tcg.Work_End_Date,
                     tch.Eor_Employee_Id,
@@ -96,7 +99,8 @@ AS
                         ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                            AND tcha.Is_Deleted = 0
             WHERE
-                    pb.Is_Deleted = 0
+                    ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
+                    AND pb.Is_Deleted = 0
                     AND tch.Is_Sick_Time_Processed = 0
                     AND pb.Batch_Id = @P_Batch_Id;
 
@@ -111,7 +115,11 @@ AS
                 #tmp_emp_greater_1_pay
             FROM
                 #tmp
-            WHERE IsExempt = 1
+            WHERE
+                (
+                    IsExempt = 1
+                    OR Eor_Id = 3
+                )
             GROUP BY
                 Eor_Employee_Id,
                 Work_Start_Date
@@ -125,6 +133,7 @@ AS
                 IsCalculated = 1
             WHERE
                 IsExempt = 0
+                AND Eor_Id != 3
                 AND isSickTimeCalc = 1;
 
 
@@ -141,7 +150,11 @@ AS
                     #tmp_emp_greater_1_pay
                         ON #tmp_emp_greater_1_pay.Eor_Employee_Id = #tmp.Eor_Employee_Id
                            AND #tmp_emp_greater_1_pay.Work_Start_Date = #tmp.Work_Start_Date
-            WHERE    IsExempt = 1
+            WHERE
+                    (
+                        IsExempt = 1
+                        OR Eor_Id = 3
+                    )
                     AND IsCalculated = 0
                     AND isSickTimeCalc = 1;
 
@@ -175,9 +188,13 @@ AS
                 IsCalculated = 1
             FROM
                 #tmp
-            WHERE IsExempt = 1
+            WHERE
+                (
+                    IsExempt = 1
+                    OR Eor_Id = 3
+                )
                 AND IsCalculated = 0
-                AND G_Hours <= 1 AND  G_Hours>=-1;
+                AND G_Hours <= 1;
 
 
 
@@ -233,8 +250,10 @@ AS
             FROM
                 #tmp t
             WHERE
+                (
                     t.IsExempt = 1
-                  
+                    OR t.Eor_Id = 3
+                )
                 AND t.Work_Start_Date = t.Work_End_Date
                 AND EXISTS
                 (

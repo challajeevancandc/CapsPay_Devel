@@ -530,12 +530,9 @@ AS
                      tcg.pay_type_id,
                      tcg.sick_time_hours,
                      CASE
-                       WHEN (((sched_occ.description LIKE '%exempt%'
-                              AND sched_occ.description NOT LIKE '%non-exempt%'
-							  AND cl.Eor_Id=1 )   OR ISNULL(pt.Is_Daily_Pay,0)=1)
-                              OR (cl.eor_id = 3
-						    AND  ISNULL(pt.Is_Daily_Pay,0)=1))	
-							  THEN
+                       WHEN ((sched_occ.description LIKE '%exempt%'
+                              AND sched_occ.description NOT LIKE '%non-exempt%')
+                              OR cl.eor_id = 3) THEN
                          1
                        ELSE
                          0
@@ -585,7 +582,8 @@ AS
                 FROM   (SELECT eor_employee_id,
                                work_start_date
                         FROM   #tmp
-                        WHERE  isexempt = 1
+                        WHERE  (isexempt = 1
+                                 OR eor_id = 3)
                                AND is_negative_adjustment = 0
                                AND EXISTS(SELECT 1
                                           FROM   CapsPay.Tc_Timecard_Header tch
@@ -601,7 +599,8 @@ AS
                         SELECT eor_employee_id,
                                work_start_date
                         FROM   #tmp
-                        WHERE  isexempt = 1
+                        WHERE  (isexempt = 1
+                                 OR eor_id = 3)
                         GROUP  BY
                           eor_employee_id,
                           work_start_date
@@ -612,7 +611,7 @@ AS
                 SET    sick_time_hours = g_hours,
                        iscalculated = 1
                 WHERE  isexempt = 0 --AND is_negative_adjustment=0
-                       
+                       AND eor_id != 3;
 
                 UPDATE #tmp
                 SET    sick_time_hours = g_hours,
@@ -620,7 +619,8 @@ AS
                 FROM   #tmp
                        JOIN #tmp_emp_greater_1_pay ON #tmp_Emp_Greater_1_Pay.eor_employee_id = #tmp.eor_employee_id
                                                       AND #tmp_Emp_Greater_1_Pay.work_start_date = #tmp.work_start_date
-                WHERE  isexempt = 1 --AND is_negative_adjustment=0
+                WHERE  (isexempt = 1
+                         OR eor_id = 3) --AND is_negative_adjustment=0
                        AND iscalculated = 0;
 
                 UPDATE #tmp
@@ -628,7 +628,8 @@ AS
                                                                                              + 1, 1),
                        iscalculated = 1
                 FROM   #tmp
-                WHERE  isexempt = 1
+                WHERE  (isexempt = 1
+                         OR eor_id = 3)
                        AND iscalculated = 0 --AND is_negative_adjustment=0
                        AND g_hours <= 1;
 
@@ -657,7 +658,8 @@ AS
                 FROM   (SELECT eor_employee_id,
                                work_end_date
                         FROM   #tmp
-                        WHERE  isexempt = 1
+                        WHERE  (isexempt = 1
+                                 OR eor_id = 3)
                                AND is_negative_adjustment = 0
                                AND EXISTS(SELECT 1
                                           FROM   CapsPay.Tc_Timecard_Header tch
@@ -673,7 +675,8 @@ AS
                         SELECT eor_employee_id,
                                work_end_date
                         FROM   #tmp
-                        WHERE isexempt = 1                                 
+                        WHERE  (isexempt = 1
+                                 OR eor_id = 3)
                         GROUP  BY
                           eor_employee_id,
                           work_end_date
@@ -684,7 +687,7 @@ AS
                 SET    sick_time_hours = g_hours,
                        iscalculated = 1
                 WHERE  isexempt = 0 --AND is_negative_adjustment=0
-                     
+                       AND eor_id != 3;
 
                 UPDATE #tmp
                 SET    sick_time_hours = g_hours,
@@ -692,7 +695,8 @@ AS
                 FROM   #tmp
                        JOIN #tmp_emp_greater_1_pay_3 ON #tmp_Emp_Greater_1_Pay_3.eor_employee_id = #tmp.eor_employee_id
                                                         AND #tmp_Emp_Greater_1_Pay_3.work_end_date = #tmp.work_end_date
-                WHERE  isexempt = 1 --AND is_negative_adjustment=0
+                WHERE  (isexempt = 1
+                         OR eor_id = 3) --AND is_negative_adjustment=0
                        AND iscalculated = 1;
 
                 UPDATE tcg
@@ -706,7 +710,7 @@ AS
    			    SELECT *
 				INTO #tmp_emp_greater_1_pay_range
 				FROM #tmp t
-				WHERE t.IsExempt=1 
+				WHERE (t.IsExempt=1 OR t.Eor_Id=3)
 				AND t.Work_Start_Date=t.Work_End_Date
 				AND EXISTS(SELECT 1
 				FROM #tmp i
@@ -739,8 +743,9 @@ AS
                 INTO   #tmp_emp_greater_1_pay2
                 FROM   #tmp t
                 WHERE  g_hours > 1
-                       AND isexempt = 1
-                           
+                       AND (isexempt = 1
+                             OR eor_id = 3)
+              
                 UPDATE T
                 SET    t.iscalculated = 0
                 FROM   #tmp t
@@ -750,6 +755,7 @@ AS
                 SET    sick_time_hours = g_hours,
                        iscalculated = 1
                 WHERE  isexempt = 0
+                       AND eor_id != 3
                        AND iscalculated = 0;
 
                 UPDATE #tmp
@@ -757,7 +763,8 @@ AS
                        iscalculated = 1
                 FROM   #tmp
                        JOIN #tmp_emp_greater_1_pay2 ON #tmp_Emp_Greater_1_Pay2.timecard_gross_id = #tmp.timecard_gross_id
-                WHERE  isexempt = 1
+                WHERE  (isexempt = 1
+                         OR eor_id = 3)
                        AND iscalculated = 0;
 
                 UPDATE #tmp
@@ -765,7 +772,8 @@ AS
                                                                                              + 1, 1),
                        iscalculated = 1
                 FROM   #tmp
-                WHERE  isexempt = 1
+                WHERE  (isexempt = 1
+                         OR eor_id = 3)
                        AND iscalculated = 0
                        AND g_hours <= 1;
 
