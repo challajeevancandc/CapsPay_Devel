@@ -866,7 +866,7 @@ public class ExternalController extends ErrorHandlingController {
                                 //grab state corp id for existing employee
                                 EorEmployeeCorporationDto eorCorporationDto = eorEmployeeDataDto.getEorEmployeeCorporationDto();
                                 List<EorEmployeeCorporationDto> corporationDtoList = eorEmployeeService.getEorEmployeeCorporationById(eorEmployeeDto.getEorLoanOutCorpId());
-                                EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId());
+                                EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId(), false);
                                 eorCorporationDto.setIsLOIReceived(corporationDtoList.get(0).getIsLOIReceived());
                                 eorCorporationDto.setIsLOIReceivedDate(corporationDtoList.get(0).getIsLOIReceivedDate());
                                 eorCorporationDto.setIsLOIExpiryDate(corporationDtoList.get(0).getIsLOIExpiryDate());
@@ -906,7 +906,7 @@ public class ExternalController extends ErrorHandlingController {
                                         eorEmployeeDataDto.setEorEmployeeId(null);
                                     } else {
                                         eorEmployeeDataDto.setEorEmployeeCorporationDto(eorCorporationDto);
-                                        eorEmployeeService.verifyAndUpdateCorpStateDetails(eorEmployeeDataDto, 0);
+                                        eorEmployeeService.verifyAndUpdateCorpStateDetails(eorEmployeeDataDto, 0, false);
                                         eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
                                         eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
                                         eorEmployeeDataDto.setEorEmployeeId(null);
@@ -920,7 +920,7 @@ public class ExternalController extends ErrorHandlingController {
                                     eorEmployeeDataDto.setpEorEmployeeAddressId(eorEmployeeData.getpEorEmployeeAddressId());
                                     eorEmployeeDataDto.setEorEmployeeCorporationDto(eorCorporationDto);
                                     eorEmployeeDataDto.setIsDirectDeposit(eorEmployeeData.getIsDirectDeposit());
-                                    eorEmployeeService.verifyAndUpdateCorpStateDetails(eorEmployeeDataDto, 0);
+                                    eorEmployeeService.verifyAndUpdateCorpStateDetails(eorEmployeeDataDto, 0, false);
                                     eorEmployeeDataDto.setEorEmployeeCorporationId(corporationDtoList.get(0).getEorEmployeeCorporationId());
                                     eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationId(corporationDtoList.get(0).getEorEmployeeCorporationId());
                                     eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
@@ -943,7 +943,7 @@ public class ExternalController extends ErrorHandlingController {
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setLastW9VerifiedDate(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getLastW9VerifiedDate())) ? format.format(new Date()) : eorEmployeeDataDto.getEorEmployeeCorporationDto().getLastW9VerifiedDate());
                         }
                         eorEmployeeDataDto.getEorEmployeeCorporationDto().setCorpType(eorEmployeeDataDto.getCorpType());
-                        eorEmployeeService.verifyAndUpdateCorpStateDetails(eorEmployeeDataDto, 0);
+                        eorEmployeeService.verifyAndUpdateCorpStateDetails(eorEmployeeDataDto, 0, false);
                         if (existingInactiveeorEmployeeId != null) {
                             eorEmployeeDataDto.setEorEmployeeId(existingInactiveeorEmployeeId);
                             List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEorEmployeeId());
@@ -1115,7 +1115,7 @@ public class ExternalController extends ErrorHandlingController {
                                 eorEmployeeDataDto.getEorEmployeeCorporationDto().setLastW9VerifiedDate(format.format(new Date()));
                             }
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setCorpType(eorEmployeeDataDto.getCorpType());
-                            eorEmployeeService.verifyAndUpdateCorpStateDetails(eorEmployeeDataDto, 0);
+                            eorEmployeeService.verifyAndUpdateCorpStateDetails(eorEmployeeDataDto, 0, false);
                             if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getUpdateCount()) == 0) {
                                 EorEmployeeCorporation eorEmployeeCorporation = commonDao.getEntityById(EorEmployeeCorporation.class, eorEmpMappingDto.getEorEmployeeCorporationId());
                                 if (eorEmployeeCorporation != null) {
@@ -1167,7 +1167,7 @@ public class ExternalController extends ErrorHandlingController {
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setLastW9VerifiedDate(eorEmployeeDataDto.getLastW9VerifiedDate());
                         }
                         eorEmployeeDataDto.getEorEmployeeCorporationDto().setCorpType(eorEmployeeDataDto.getCorpType());
-                        eorEmployeeService.verifyAndUpdateCorpStateDetails(eorEmployeeDataDto, 0);
+                        eorEmployeeService.verifyAndUpdateCorpStateDetails(eorEmployeeDataDto, 0, false);
                     }
                 }
 
@@ -1176,7 +1176,7 @@ public class ExternalController extends ErrorHandlingController {
             eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
 
             if (eorEmployeeDataDto.getEorEmployeeCorporationDto() != null && eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId() != null && CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationId()) == 0) {
-                EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId());
+                EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId(), false);
                 if (corporationDto != null && corporationDto.getMessage() != null) {
                     throw new Exception(corporationDto.getMessage());
                 }

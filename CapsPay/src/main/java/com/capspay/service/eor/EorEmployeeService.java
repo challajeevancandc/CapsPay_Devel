@@ -73,7 +73,7 @@ public interface EorEmployeeService {
 	
 	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception;
 	
-	EorEmployeeCorporationDto fetchEorEmployeeCorpDataByFEIN(String fein) throws Exception;
+	EorEmployeeCorporationDto fetchEorEmployeeCorpDataByFEIN(String fein, Boolean ajaxRequest) throws Exception;
 	
 	EorEmployeeMappingDataDto getEorEmployeeMappingData(String ssn,Integer eorId,Integer employeeTypeId)throws Exception;
 	
@@ -149,5 +149,5 @@ public interface EorEmployeeService {
 
 	List<Map<String, Object>> getEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId);
 
-	EorEmployeeCorporationDto verifyAndUpdateCorpStateDetails(EorEmployeeDataDto eorEmployeeDataDto, Integer automationCorpEmp) throws Exception;
+	EorEmployeeCorporationDto verifyAndUpdateCorpStateDetails(EorEmployeeDataDto eorEmployeeDataDto, Integer automationCorpEmp, Boolean ajaxRequest) throws Exception;
 }

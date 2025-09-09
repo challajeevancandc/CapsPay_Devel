@@ -1649,7 +1649,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public EorEmployeeCorporationDto fetchEorEmployeeCorpDataByFEIN(String fein) throws Exception {
+	public EorEmployeeCorporationDto fetchEorEmployeeCorpDataByFEIN(String fein, Boolean ajaxRequest) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> fetchEorEmployeeCorpDataByFEIN");
 		try {
 			EorEmployeeCorporationDto corporationDto = new EorEmployeeCorporationDto();
@@ -1657,8 +1657,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (corporationDtoList.size() == 0) {
 				return null;
 			}
-			if (corporationDtoList.size() != 1) {
+			if (corporationDtoList.size() > 1 && ajaxRequest) {
 				corporationDto.setMessage("More than one Corporation was found for TIN/EIN '" + fein + "'!");
+				return corporationDto;
+			} else if (corporationDtoList.size() > 1 && !ajaxRequest) {
+				corporationDto = corporationDtoList.get(0);
+				List<EorEmployeeCorporationStateDto> states = eorEmployeeDao.getEorEmployeeCorporationStateListById(corporationDto.getEorEmployeeCorporationId());
+				corporationDto.setEorEmployeeCorporationStateDtoList(states);
 				return corporationDto;
 			}
 
@@ -3992,8 +3997,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 
 	@Override
-	public EorEmployeeCorporationDto verifyAndUpdateCorpStateDetails(EorEmployeeDataDto eorEmployeeDataDto, Integer automationCorpEmp) throws Exception {
-		EorEmployeeCorporationDto corporationDto = this.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId());
+	public EorEmployeeCorporationDto verifyAndUpdateCorpStateDetails(EorEmployeeDataDto eorEmployeeDataDto, Integer automationCorpEmp, Boolean ajaxRequest) throws Exception {
+		EorEmployeeCorporationDto corporationDto = this.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId(), ajaxRequest);
 		List<EorEmployeeCorporationStateDto> corporationStateDetails = new ArrayList<EorEmployeeCorporationStateDto>();
 		Map<String, EorEmployeeCorporationStateDto> eorEmpCorpFinalList = new HashMap<String, EorEmployeeCorporationStateDto>();
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -4003,13 +4008,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		// 1 year from current date
 		LocalDate oneYearLater = today.plusYears(1);
 		String verificationExpiryDate = oneYearLater.format(formatter);
-		if (corporationDto != null && corporationDto.getMessage() != null) {
-			if (CommonUtil.nullCheck(automationCorpEmp) != 0) {
-				eorEmployeeDataDto.getEorEmployeeCorporationDto().setMessage(corporationDto.getMessage());
-				return eorEmployeeDataDto.getEorEmployeeCorporationDto();
-			}
-			throw new Exception(corporationDto.getMessage());
-		} else if (corporationDto != null && StringUtils.isBlank(corporationDto.getMessage())) {
+		if (corporationDto != null && corporationDto.getEorEmployeeCorporationStateDtoList() != null && !corporationDto.getEorEmployeeCorporationStateDtoList().isEmpty()) {
 			List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList = corporationDto.getEorEmployeeCorporationStateDtoList();
 			if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null && eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()!=null && !eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()) {
 				for (EorEmployeeCorporationStateDto EorEmpCorpdtls : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
