@@ -137,6 +137,8 @@ public class HourTimecardGrossDto implements Serializable {
 	private String city;
 	private Integer isForeignLocation;
 
+	private String zipCode;
+
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -1108,6 +1110,14 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setIsForeignLocation(Integer isForeignLocation) {
 		this.isForeignLocation = isForeignLocation;
+	}
+
+	public String getZipCode() {
+		return zipCode;
+	}
+
+	public void setZipCode(String zipCode) {
+		this.zipCode = zipCode;
 	}
 }
 

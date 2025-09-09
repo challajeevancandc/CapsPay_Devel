@@ -418,8 +418,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     }
 
                     if(!isLocationFound && !"Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
-                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode()))) {
-                            List<ProjectLocationDto> locationDtos = projectLocationService.getProjectLocationByParams(hourTimecardDto.getProjectId(), hourTimecardGross.getLocationZipCode(), null, null);
+                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getZipCode()))) {
+                            List<ProjectLocationDto> locationDtos = projectLocationService.getProjectLocationByParams(hourTimecardDto.getProjectId(), hourTimecardGross.getZipCode(), null, null);
                             if (locationDtos != null && !locationDtos.isEmpty()) {
                                 hourTimecardGross.setLocationId(locationDtos.get(0).getLocationId());
                                 hourTimecardGross.setLocationZipCode(locationDtos.get(0).getZip());
@@ -485,7 +485,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                         projectLocationDto.setCity(hourTimecardGross.getCity());
                                         projectLocationDto.setLocationId(hourTimecardGross.getLocationId());
                                         projectLocationDto.setCountry("US");
-                                        projectLocationDto.setZip(hourTimecardGross.getLocationZipCode());
+                                        projectLocationDto.setZip(hourTimecardGross.getZipCode());
                                         projectLocationDto.setProjectId(hourTimecardDto.getProjectId());
                                         projectLocationDto.setUpdateUser(hourTimecardDto.getUpdateUser());
                                         projectLocationDto.setSource(SourceUtil.getSourceByValue(13));
