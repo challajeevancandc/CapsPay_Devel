@@ -795,7 +795,8 @@
   	</select>
   	
   	<select id="getEorEmployeeCorpByTIN" parameterType="java.lang.String" resultType="com.capspay.dto.eor.EorEmployeeCorporationDto">
-		SELECT    eor_corp.eor_loan_out_corp_id AS eorEmployeeCorporationId,
+		SELECT DISTINCT
+		    	  eor_corp.eor_loan_out_corp_id AS eorEmployeeCorporationId,
 				  eor_corp.eor_id AS eorId,
 				  eor_corp.corp_name AS corpName,
 				  eor_corp.fed_id AS fedId,
