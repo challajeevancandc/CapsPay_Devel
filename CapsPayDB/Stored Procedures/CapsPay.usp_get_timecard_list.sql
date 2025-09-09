@@ -1385,6 +1385,7 @@ LEFT JOIN CapsPay.Tc_Timecard_Msgs tc_msg ON tch.timecardHeaderId = tc_msg.Timec
 														   AND ISNULL(tc_msg.Compute_Msg,'') != ''
 														   AND tc_msg.Is_Deleted = 0
 														   AND tc_msg.Is_Resolved = 0
+														   AND tc_msg.Severity IN ('E','W')
 ) A
 GROUP BY A.timecardHeaderId
 
