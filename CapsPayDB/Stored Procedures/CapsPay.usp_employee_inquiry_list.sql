@@ -32,7 +32,10 @@ AS
     SET NOCOUNT ON;      
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;      
       
-  BEGIN      
+  BEGIN    
+  
+  BEGIN TRY
+
       DECLARE @Sql NVARCHAR(4000);      
       
       --IF @P_Eor_Employee_Id IS NULL      
@@ -52,9 +55,9 @@ AS
            Batch_Type NVARCHAR(20)
       );
 
-      SET @Sql = N'INSERT INTO #tmp_Batch_Type Select ''' + REPLACE(@P_Batch_type, ',', ''' UNION ALL Select ''')+'''';
-	  PRINT @Sql;
-      EXEC sp_executesql @Sql;
+      INSERT INTO #tmp_Batch_Type (Batch_Type)
+	  SELECT value AS Batch_Type FROM STRING_SPLIT(@P_Batch_type,',')
+
 	  
       
       DROP TABLE IF EXISTS #temp_tch
@@ -564,7 +567,7 @@ AS
               INNER JOIN Capspay.Cl_Client Cl ON Cl.client_id = Proj.client_id AND Cl.is_deleted = 0      
               LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id) AND proj_loc.is_deleted = 0      
               INNER JOIN Capspay.Su_Location Loc ON Loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id) AND Loc.is_deleted = 0 
-			  INNER JOIN  Capspay.pr_pay_type pt ON pt.pay_type_id = Tcg.pay_type_id      
+			  LEFT JOIN  Capspay.pr_pay_type pt ON pt.pay_type_id = Tcg.pay_type_id      
               AND pt.is_deleted = 0  
               INNER JOIN Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.occupation_id, Tcd.occupation_id, tch.occupation_id)      
               -- AND Occ.is_deleted = 0      
@@ -670,7 +673,7 @@ AS
               INNER JOIN Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)      
               -- AND Occ.is_deleted = 0      
               INNER JOIN Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id AND Sched_occ.is_deleted = 0
-			  INNER JOIN  Capspay.pr_pay_type pt ON pt.pay_type_id = Tcg.pay_type_id      
+			  LEFT JOIN  Capspay.pr_pay_type pt ON pt.pay_type_id = Tcg.pay_type_id      
               AND pt.is_deleted = 0  
               LEFT OUTER JOIN Capspay.Ps_Pay_Sheet Ps ON Ps.pay_sheet_id = Tch.pay_sheet_id AND Ps.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice Inv ON Inv.invoice_id = Pb.invoice_id AND Inv.is_deleted = 0      
@@ -772,7 +775,7 @@ AS
               INNER JOIN Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id      
               --AND Occ.is_deleted = 0      
               INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id AND Sched_occ.is_deleted = 0
-			  INNER JOIN  Capspay.pr_pay_type pt ON pt.pay_type_id = Tce.pay_type_id      
+			  LEFT JOIN  Capspay.pr_pay_type pt ON pt.pay_type_id = Tce.pay_type_id      
               AND pt.is_deleted = 0  
               LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id AND Ps.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_id = Pb.invoice_id AND Inv.is_deleted = 0      
@@ -878,7 +881,7 @@ AS
               INNER JOIN Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id      
               --AND Occ.is_deleted = 0      
               INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id AND Sched_occ.is_deleted = 0
-			  INNER JOIN  Capspay.pr_pay_type pt ON pt.pay_type_id = Tco.pay_type_id      
+			  LEFT JOIN  Capspay.pr_pay_type pt ON pt.pay_type_id = Tco.pay_type_id      
               AND pt.is_deleted = 0
               LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id AND Ps.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_id = Pb.invoice_id AND Inv.is_deleted = 0      
@@ -1036,5 +1039,20 @@ AS
         DROP TABLE IF EXISTS #tmp_result;      
       
            
-        DROP TABLE IF EXISTS #tmp_pre_result;      
+        DROP TABLE IF EXISTS #tmp_pre_result;  
+		
+		END TRY
+
+      BEGIN CATCH
+
+			SELECT ERROR_NUMBER() AS ErrorNumber,
+                 ERROR_SEVERITY() AS ErrorSeverity,
+                 ERROR_STATE() AS ErrorState,
+                 ERROR_PROCEDURE() AS ErrorProcedure,
+                 ERROR_LINE() AS ErrorLine,
+                 ERROR_MESSAGE() AS ErrorMessage;
+
+		  
+      END CATCH
+
   END;
