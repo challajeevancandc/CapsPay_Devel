@@ -327,7 +327,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				oneDaySagHeaderDto.setIsMinWageError(crewTimecardDto.getIsMinWageError());
 				oneDaySagHeaderDto.setIsExemptWageError(crewTimecardDto.getIsExemptWageError());
 			}
-			else if (errMsg != null && !warnMsg.isEmpty()){
+			else if (warnMsg != null && !warnMsg.isEmpty()){
 				warnMsg.forEach(msg-> {
 							TimecardMessage timecardMessage = new TimecardMessage();
 							timecardMessage.setBatchId(oneDaySagHeaderDto.getBatchId());
