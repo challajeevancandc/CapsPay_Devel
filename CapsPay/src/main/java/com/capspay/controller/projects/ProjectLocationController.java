@@ -1,14 +1,13 @@
 package com.capspay.controller.projects;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 
 import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.ProjectEventProducerFPSProxy;
 import com.capspay.Kafka.service.ProjectLocationEventProducerFPSProxy;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dto.projects.ProjectEventDto;
 import com.capspay.dto.projects.ProjectLocationEventDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,6 +37,9 @@ public class ProjectLocationController extends ErrorHandlingController {
 	@Autowired
 	ProjectLocationEventProducerFPSProxy projectLocationEventProducerFPSProxy;
 
+	@Autowired
+	ProjectEventProducerFPSProxy projectEventProducerFPSProxy;
+
 	@RequestMapping(value = "/projectLocationController/getProjectLocationList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser, boolean isCopyLocations, Integer updateUser) throws Exception {
@@ -62,6 +64,11 @@ public class ProjectLocationController extends ErrorHandlingController {
 			String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
 			ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationId);
 			projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
+		}
+		Integer projectId = projectLocationDto.getProjectId();
+		if (projectId != null && projectId > 0) {
+			ProjectEventDto projectEventDto = new ProjectEventDto(projectId);
+			projectEventProducerFPSProxy.sendEvent(projectEventDto, ActionType.UPDATE);
 		}
 		return projectLocationDto;
 	}

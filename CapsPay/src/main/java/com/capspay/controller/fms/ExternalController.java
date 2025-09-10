@@ -2582,6 +2582,11 @@ public class ExternalController extends ErrorHandlingController {
                             ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationId);
                             projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
                         }
+                        Integer projectId = pld.getProjectId();
+                        if (projectId != null && projectId > 0) {
+                            ProjectEventDto projectEventDto = new ProjectEventDto(projectId);
+                            projectEventProducerFPSProxy.sendEvent(projectEventDto, ActionType.UPDATE);
+                        }
                     }
                     payrollInput.setPayrollInputSent(new Gson().toJson(projectLocationDtoList));
                     payrollInput.setIsProcessed(1);
