@@ -273,7 +273,7 @@
     </select>
 
     <select id="getClientEmployeesWithFPSProjectsByEorEmployeeId" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientEmployeeDto">
-        SELECT t1.employee_id AS clientEmployeeId,
+        SELECT DISTINCT t1.employee_id AS clientEmployeeId,
                t1.first_name AS firstName,
                t1.last_name AS lastName,
                t1.ssn AS sscn,
