@@ -437,6 +437,41 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					reference : 'checkDateTo',
 					name : 'checkDateTo'
 				}]
+			}, {
+				xtype : 'fieldcontainer',
+				fieldLabel : 'Taxable',
+				labelWidth : 120,
+				cls : 'fieldContainerCls',
+				layout : 'hbox',
+				labelSeparator : '',
+				items : [{
+					xtype : 'checkbox',
+					width : 20,
+					inputValue : 1,
+					uncheckedValue : 0,
+					checked : false,
+					name : 'isTaxable',
+					labelAlign : 'top',
+					reference : 'isTaxable'
+
+				}, {
+					xtype : 'fieldcontainer',
+					fieldLabel : 'Worked Hours',
+					labelWidth : 120,
+					cls : 'fieldContainerCls',
+					layout : 'hbox',
+					labelSeparator : '',
+					items : [{
+						xtype: 'checkbox',
+						width: 20,
+						inputValue: 1,
+						uncheckedValue: 0,
+						checked: false,
+						name: 'isWorkedHours',
+						labelAlign: 'top',
+						reference: 'isWorkedHours'
+					}]
+				}]
 			}]
 		}]
 	}, {
@@ -557,6 +592,18 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 		}, {
 			text : 'Occ Code',
 			dataIndex : 'occupationCode',
+			minWidth : 100
+		}, {
+			text : 'Taxable',
+			dataIndex : 'isTaxable',
+			minWidth : 100
+		}, {
+			text : 'Worked Hours',
+			dataIndex : 'isWorkedHours',
+			minWidth : 100
+		}, {
+			text : 'payTypeDescription',
+			dataIndex : 'payTypeDescription',
 			minWidth : 100
 		}, {
 			text : 'Pay Code',
