@@ -305,7 +305,7 @@
 
 
 	<select id="getContractUnionScheduleOccupationListByPrams" parameterType="java.util.Map" resultType="java.util.Map">
-		EXEC CapsPay.usp_get_contract_union_schedule_occupation_list_by_params #{occCode}, #{projectId}, #{locationCode}, #{zipCode}, #{eorEmployeeId}
+		EXEC CapsPay.usp_get_contract_union_schedule_occupation_list_by_params #{occCode}, #{occDesc}, #{projectId}, #{locationCode}, #{zipCode}, #{eorEmployeeId}
 	</select>
 
 	<select id="getContractUnionScheduleByScheduleOccupationId" parameterType="java.lang.Integer" resultType="java.util.Map">
