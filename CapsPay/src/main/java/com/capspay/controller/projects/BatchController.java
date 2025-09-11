@@ -448,6 +448,8 @@ public class BatchController extends ErrorHandlingController  {
 
 	@RequestMapping(value = "/batchController/updateCheckPrintDateForInvoices", method = RequestMethod.POST,headers = "Accept=application/json")
 	void updateCheckPrintDateForInvoices(Long batchId, String checkPrintDate) throws Exception {
-		batchService.updateCheckPrintDate(batchId, checkPrintDate, 1);
+		List<Long> batchIds = new ArrayList<>();
+		batchIds.add(batchId);
+		batchService.updateCheckPrintDate(batchIds, checkPrintDate, 1);
 	}
 }
