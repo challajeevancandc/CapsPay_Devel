@@ -1318,12 +1318,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			boolean deleted = this.eorEmployeeDao.deleteEorEmployeeData(eorEmployeeId, updateCount, updateUser);
 			if (deleted) {
+                eorEmployeeEventProducerFPSProxy.sendEvent(new EorEmployeeEventDto(eorEmployeeId), ActionType.DELETE);
 				this.eorEmployeeDao.setClientEmployee(eorEmployeeId);
-			}
+            }
 			this.eorEmployeeDao.deleteEorEmployee(eorEmployeeId, updateUser);
 			this.eorEmployeeDao.deleteEorEmployeeEmergencyContact(eorEmployeeId, updateUser);
 			eorEmployeeResultDto.setDeleted(deleted);
-			eorEmployeeEventProducerFPSProxy.sendEvent(new EorEmployeeEventDto(eorEmployeeId), ActionType.DELETE);
 			return eorEmployeeResultDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
