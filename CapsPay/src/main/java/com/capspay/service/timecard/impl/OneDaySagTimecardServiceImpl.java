@@ -314,12 +314,12 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		if (CommonUtil.nullCheck(crewTimecardDto.getEorEmployeeId()) > 0) {
 			crewTimecardService.corpStateVerificationCheck(crewTimecardDto);
 		}
-
+		List<MessageDto> errMsg = new ArrayList<>(),warnMsg=new ArrayList<>();
 		htgResultDetails = crewTimecardService.computeTimecard(crewTimecardDto);
 		if (htgResultDetails != null) {
 			
 			messageList = crewTimecardDto.getMessageList();
-			List<MessageDto> errMsg = new ArrayList<>(),warnMsg=new ArrayList<>();
+	
 			messageList.forEach(a->{if(CommonUtil.nullCheck(a.getIsError())==1){errMsg.add(a);} else if(CommonUtil.nullCheck(a.getIsError())==0) {warnMsg.add(a);}});
 			if (errMsg != null && !errMsg.isEmpty()) {
 				oneDaySagHeaderDto.setMessageList(errMsg);
@@ -327,22 +327,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				oneDaySagHeaderDto.setIsMinWageError(crewTimecardDto.getIsMinWageError());
 				oneDaySagHeaderDto.setIsExemptWageError(crewTimecardDto.getIsExemptWageError());
 			}
-			else if (warnMsg != null && !warnMsg.isEmpty()){
-				warnMsg.forEach(msg-> {
-							TimecardMessage timecardMessage = new TimecardMessage();
-							timecardMessage.setBatchId(oneDaySagHeaderDto.getBatchId());
-							timecardMessage.setComputeMessage(msg.getMessage());
-							timecardMessage.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
-							timecardMessage.setSSN(oneDaySagHeaderDto.getSsn());
-							timecardMessage.setSeverity("W");
-							timecardMessage.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
-							timecardMessage.setIsDeleted(0);
-							timecardMessage.setCreatedOn(DateUtil.getFullDate());
-							timecardMessage.setProcessType("HTG");
-							timecardMsgeDao.insertTimecardMessageData(timecardMessage);
-						}
-				);
-			}
+			
 			oneDaySagHeaderDto.setUpdateDatetime(new Date());
 			oneDaySagHeaderDto.setContractId(crewTimecardDto.getContractId());
 			oneDaySagHeaderDto.setContractUnionId(crewTimecardDto.getContractUnionId());
@@ -1286,6 +1271,23 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		}
 		timecardsDao.updateIsCalcError(oneDaySagHeaderDto.getTimecardHeaderId());
 		}
+		//insert warnings
+		if (warnMsg != null && !warnMsg.isEmpty()){
+				warnMsg.forEach(msg-> {
+							TimecardMessage timecardMessage = new TimecardMessage();
+							timecardMessage.setBatchId(oneDaySagHeaderDto.getBatchId());
+							timecardMessage.setComputeMessage(msg.getMessage());
+							timecardMessage.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
+							timecardMessage.setSSN(oneDaySagHeaderDto.getSsn());
+							timecardMessage.setSeverity("W");
+							timecardMessage.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
+							timecardMessage.setIsDeleted(0);
+							timecardMessage.setCreatedOn(DateUtil.getFullDate());
+							timecardMessage.setProcessType("HTG");
+							timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+						}
+				);
+			}
 		return oneDaySagHeaderDto;
 	}
 
