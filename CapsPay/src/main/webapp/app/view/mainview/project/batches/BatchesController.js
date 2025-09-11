@@ -1024,7 +1024,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('txtArrivalDate').setValue(Ext.Date.parse(selectedRecord.getData().arrivalDate, "Y-m-d H:i:s"));
 				txtArrivalDate.resumeEvents();
 			}
-
 			if (selectedRecord.get('batchStatus') != null && selectedRecord.get('batchStatus') != 'Open') {
 				me.lookupReference('BatchTypeCmb').disable();
 				me.lookupReference('payrollSourceCmb').disable();
@@ -1401,7 +1400,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.eCAD = batchesForm1.eCAD;
 		formValues.liveChecksOnly = batchesForm1.liveChecksOnly;
 		formValues.payrollInputId = me.lookupReference('payrollInputId').getValue();
-		formValues.checkPrintDate = batchesForm1.checkPrintDate;
+		formValues.checkPrintDate = me.lookupReference('txtcheckPrintDate').getValue();
 		if (isExternalUser != null && isExternalUser == 1 && (formValues.batchId == null || formValues.batchId == undefined)){
 			formValues.arrivalTime = null;
 		}

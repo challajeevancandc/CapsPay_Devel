@@ -91,6 +91,6 @@ public interface BatchService {
 
 	Integer getMainCoordinatorOfficeId(Integer clientId) throws Exception;
 
-	void updateCheckPrintDate(Long batchId, String checkPrintDate, int fromBatch) throws Exception;
+	void updateCheckPrintDate(List<Long> batchId, String checkPrintDate, int fromBatch) throws Exception;
 
 }
