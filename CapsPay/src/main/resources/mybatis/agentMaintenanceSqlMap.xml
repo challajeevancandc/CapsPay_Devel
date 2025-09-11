@@ -46,4 +46,11 @@
         WHERE   aa.Agent_Id = #{agentId}
           AND aa.Is_Deleted = 0
     </select>
+
+    <select id="checkEmployeeByAgentId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+        SELECT  COUNT(*)
+        FROM    CapsPay.Eo_Eor_Employee emp WITH (Nolock)
+        WHERE   emp.Agent_Id = #{agentId}
+            AND emp.Is_Deleted = 0
+    </select>
 </mapper>

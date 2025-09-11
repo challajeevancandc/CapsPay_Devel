@@ -57,6 +57,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 			uncheckedValue : 0,
 			labelWidth : 50,
 			margin : '0 0 0 10',
+			reference: 'isActiveCheckBox',
 			name : 'isActive'
 		}]
 	}, {
