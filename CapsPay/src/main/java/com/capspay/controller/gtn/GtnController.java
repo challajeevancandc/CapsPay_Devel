@@ -1189,7 +1189,8 @@ public class GtnController  extends ErrorHandlingController {
 			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed to Ready to print. Please select another Invoice Group.");
 		}
 		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
-		
+		List<Long> batchIds = batchService.getBatchIdsByInvoiceGroupId(invoiceGroupList.get(0).getInvoiceGroupId());
+		batchService.updateCheckPrintDate(batchIds, checkPrintDate, 0);
 		//Inserting into checks print queue
 		for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
 			
@@ -1293,7 +1294,8 @@ public class GtnController  extends ErrorHandlingController {
 					 *   - if credit terms COD ACH, funds received is not required.
 					 *   - check print date is todsay's date.
 					 */
-					batchService.updateCheckPrintDate(Long.parseLong(preInvoiceAuditDto.getBatchList()), preInvoiceAuditDto.getCheckPrintDate(), 0);
+					List<Long> batchIds = batchService.getBatchIdsByInvoiceGroupId(invoiceGroupList.get(0).getInvoiceGroupId());
+					batchService.updateCheckPrintDate(batchIds, preInvoiceAuditDto.getCheckPrintDate(), 0);
 					if (!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms())
 							&& ((date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())
 							|| (StringUtils.isEmpty(preInvoiceAuditDto.getCheckPrintDate()) && preInvoiceAuditDto.getApprovalStatus().equals("3")))

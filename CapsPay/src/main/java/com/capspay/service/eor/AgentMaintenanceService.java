@@ -11,4 +11,6 @@ public interface AgentMaintenanceService {
 	Integer getTotalAgentMaintenance(String filter) throws Exception;
 
 	AgentMaintenanceDto saveOrUpdateAgentMaintenance(AgentMaintenanceDto agentMaintenanceDto) throws Exception;
+
+	Integer checkEmployeeByAgentId(Integer agentId) throws Exception;
 }

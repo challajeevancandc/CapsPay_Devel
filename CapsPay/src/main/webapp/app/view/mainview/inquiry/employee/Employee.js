@@ -602,13 +602,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 			dataIndex : 'isWorkedHours',
 			minWidth : 100
 		}, {
-			text : 'payTypeDescription',
-			dataIndex : 'payTypeDescription',
-			minWidth : 100
-		}, {
 			text : 'Pay Code',
 			dataIndex : 'payCode',
 			minWidth : 80
+		}, {
+			text : 'Pay Code Description',
+			dataIndex : 'payTypeDescription',
+			minWidth : 100
 		}, {
 			text : 'Pay Units',
 			dataIndex : 'payUnits',

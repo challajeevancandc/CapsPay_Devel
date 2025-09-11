@@ -139,7 +139,12 @@ public class WorkListController extends ErrorHandlingController {
 			columnHeaderList.add(columnHeader);
 
 			columnHeader = new ExcelColumnHeader();
-			columnHeader.setHeaderName("Client Req Ck Date");
+			columnHeader.setHeaderName("Check Print Date");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Client Req Deposit Date");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
 
@@ -155,11 +160,6 @@ public class WorkListController extends ErrorHandlingController {
 
 			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Notes");
-			columnHeader.setIsHidden(0);
-			columnHeaderList.add(columnHeader);
-
-			columnHeader = new ExcelColumnHeader();
-			columnHeader.setHeaderName("Check Print Date");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
 
