@@ -118,6 +118,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceControlle
 	// Reseting the form
 	onClearBtnClick : function(btn) {
 		var me = this;
+		me.lookupReference('isActiveCheckBox').enable();
 		me.resetFormFields(me.lookupReference('agentMaintenanceForm'));
 		me.getStore('stateComboList').filter('iso', 'US');
 	},
@@ -125,17 +126,20 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceControlle
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
+		me.lookupReference('isActiveCheckBox').enable();
 		me.reloadGrid(me.lookupReference('agentMaintenanceGrid'), me.lookupReference('agentMaintenanceForm'));
 		me.getStore('stateComboList').filter('iso', 'US');
 	},
 
 	onDeleteBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('agentMaintenanceForm');
-		this.currentGrid = this.lookupReference('agentMaintenanceGrid');
-		var selectedRecord = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		var me = this;
+		me.lookupReference('isActiveCheckBox').enable();
+		me.currentForm = me.lookupReference('agentMaintenanceForm');
+		me.currentGrid = me.lookupReference('agentMaintenanceGrid');
+		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
 		selectedRecord.createDatetime = null;
-		this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 	},
 
 	checkEmployeeByAgentId : function(agentId, callback) {
