@@ -1335,6 +1335,75 @@ INSERT INTO #tc_list
  
 END
 
+--isTimecardWarnings
+DROP TABLE IF EXISTS #temp_iswarnings
+
+CREATE TABLE #temp_iswarnings
+(
+Timecard_Header_Id BIGINT,
+final_severity VARCHAR(50),
+isTimecardWarnings INT
+)
+
+INSERT INTO #temp_iswarnings
+(
+Timecard_Header_Id,
+final_severity
+)
+SELECT 
+A.timecardHeaderId, 
+STRING_AGG(A.Severity,',') AS final_severity
+FROM 
+(
+SELECT DISTINCT
+tch.timecardHeaderId, ie.Severity   
+FROM #tc_list tch
+LEFT JOIN CapsPay.Import_Errors ie ON tch.timecardHeaderId = ie.Source_Id
+													AND ie.Source_Type = 'TIMECARD_HEADER'
+													AND ie.Msg IS NOT NULL
+													AND ie.Is_Deleted = 0
+													AND ie.Is_Resolved = 0
+
+UNION
+
+SELECT DISTINCT
+tch.timecardHeaderId, ie.Severity  
+FROM #tc_list tch
+LEFT JOIN CapsPay.Tc_Timecard_Day tcd ON tch.timecardHeaderId = tcd.Timecard_Header_Id AND tcd.Is_Deleted = 0
+LEFT JOIN CapsPay.Import_Errors ie ON tcd.Timecard_Day_Id = ie.Source_Id
+													AND ie.Source_Type = 'TIMECARD_DAY'
+													AND ie.Msg IS NOT NULL
+													AND ie.Is_Deleted = 0
+													AND ie.Is_Resolved = 0
+
+UNION
+
+SELECT DISTINCT
+tch.timecardHeaderId , tc_msg.Severity
+FROM #tc_list tch
+LEFT JOIN CapsPay.Tc_Timecard_Msgs tc_msg ON tch.timecardHeaderId = tc_msg.Timecard_Header_Id
+														   AND ISNULL(tc_msg.Compute_Msg,'') != ''
+														   AND tc_msg.Is_Deleted = 0
+														   AND tc_msg.Is_Resolved = 0
+														   AND tc_msg.Severity IN ('E','W')
+) A
+GROUP BY A.timecardHeaderId
+
+--update isTimecardWarnings flag in #temp_iswarnings table
+UPDATE #temp_iswarnings 
+SET isTimecardWarnings = CASE WHEN final_severity = 'W' THEN 1
+						 ELSE 0
+						 END
+
+--add new column as isTimecardWarnings in #tc_list table
+ALTER TABLE #tc_list ADD isTimecardWarnings INT
+
+--update isTimecardWarnings flag in #tc_list table
+UPDATE tcl
+SET tcl.isTimecardWarnings = tw.isTimecardWarnings
+FROM #tc_list tcl
+INNER JOIN #temp_iswarnings tw ON tcl.timecardHeaderId = tw.Timecard_Header_Id
+
   SELECT  TOP 0
                 *
         INTO
@@ -1414,7 +1483,8 @@ END
 						''          AS corpName,
 						''          AS eorStatus,
 						''  		AS timecardPayrollSource,
-						''          AS clientEmployeeAlternateID
+						''          AS clientEmployeeAlternateID,
+						0           AS isTimecardWarnings
                     FROM
                         #tc_list;
 
