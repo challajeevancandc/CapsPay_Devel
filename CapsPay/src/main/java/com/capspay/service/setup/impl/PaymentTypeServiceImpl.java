@@ -112,8 +112,6 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			paymentType.setUpdateDatetime(new Date());
 			paymentType.setIsExcludeFromVacationAccruals(CommonUtil.nullCheck(paymentType.getIsExcludeFromVacationAccruals()));
-			paymentType.setIsDailyPay(CommonUtil.nullCheck(paymentType.getIsDailyPay()));
-
 			paymentType = this.paymentTypeDao.saveOrUpdatePaymentType(paymentType);
 			BeanUtils.copyProperties(paymentType, paymentTypeDto);
 			return paymentTypeDto;
