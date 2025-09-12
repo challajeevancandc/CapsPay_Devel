@@ -299,4 +299,12 @@ public class FringeDaoImpl implements FringeDao {
 		return result;
 	}
 
+	@Override
+	public void updateFringeScheduleOccupation(long timecardHeaderId, int userId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("userId", userId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		sessionTemplate.update("fringeSqlMap.updateFringeScheduleOccupation",params);
+	}
+
 }

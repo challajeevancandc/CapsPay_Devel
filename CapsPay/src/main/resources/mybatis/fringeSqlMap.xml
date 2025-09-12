@@ -471,4 +471,29 @@
 		EXEC capspay.usp_get_welfare_days_by_timecard_header_id #{timecardHeaderId},#{fringeLineId};
 	</select>
 
+	<update id="updateFringeScheduleOccupation" parameterType="java.util.Map">
+		UPDATE
+			tcf
+		SET
+			tcf.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id,
+			tcf.Updated_On = GETDATE(),
+			tcf.Updated_By = #{userId}
+			FROM
+        CapsPay.Tc_Timecard_Header tch with(NOLOCK)
+    JOIN
+        CapsPay.Tc_Timecard_Gross tcg with(NOLOCK)
+		ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+			AND tcg.Is_Deleted = 0
+			JOIN
+			CapsPay.Tc_Fringe tcf with(NOLOCK)
+			ON tcf.Timecard_Header_Id = tch.Timecard_Header_Id
+			AND tcf.Is_Deleted = 0
+			JOIN
+			CapsPay.Tc_Timecard_Day tcd with(NOLOCK)
+			ON tcd.Timecard_Day_Id = tcf.Timecard_Day_Id
+		WHERE
+			tch.timecard_header_id = #{timecardHeaderId}
+			tch.is_deleted=0
+		  AND tcf.Schedule_Occupation_Id != tcg.Schedule_Occupation_Id;
+	</update>
 </mapper>
