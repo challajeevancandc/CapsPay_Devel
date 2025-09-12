@@ -56,7 +56,7 @@ public class EorSearchRequestDto implements Serializable {
     public String toString() {
         final StringBuilder sb = new StringBuilder("EorSearchRequestDto{");
         sb.append("clientId=").append(clientId);
-        sb.append(", email='").append(search).append('\'');
+        sb.append(", search='").append(search).append('\'');
         sb.append(", page=").append(page);
         sb.append(", rows=").append(rows);
         sb.append(", offset=").append(offset);
