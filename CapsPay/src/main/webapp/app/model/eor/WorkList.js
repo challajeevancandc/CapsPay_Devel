@@ -126,5 +126,9 @@ Ext.define('CapsPay.model.eor.WorkList', {
 	},{
 		name : 'additionalCoordinatorName',
 		type : 'string'
-	}]
+	},{
+		name : 'clientReqCheckDate',
+		type : 'string'
+	}
+	]
 });
