@@ -9,4 +9,5 @@ public class ImportTimecardDeductionDto {
     private Integer deductionTypeId;
     private String deductionType;
     private BigDecimal rate;
+    private String calcBy;
 }

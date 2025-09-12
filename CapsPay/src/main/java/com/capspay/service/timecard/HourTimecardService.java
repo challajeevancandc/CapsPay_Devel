@@ -51,4 +51,6 @@ public interface HourTimecardService {
 	 TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader) ;
 
 	String getTaxFrequency(TaxFrequencyHeaderRequest taxFrequencyHeaderRequest);
+
+	void savetimecardMessage(HourTimecardDto hourTimecardDto) throws Exception;
 }

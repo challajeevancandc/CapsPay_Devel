@@ -7,26 +7,33 @@ import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.PayTypeDao;
+import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ProjectLocationDto;
+import com.capspay.dto.setup.DeductionTypeDto;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.dto.system.TrackingKeySetDto;
 import com.capspay.dto.timecard.HomeStateForBDDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
+import com.capspay.dto.timecard.ImportTimecardDeductionDto;
 import com.capspay.dto.timecard.ImportTimecardDto;
 import com.capspay.dto.timecard.ImportTimecardMessageDto;
 import com.capspay.dto.timecard.PayTypeDto;
 import com.capspay.mapper.HourTimecardMapper;
 import com.capspay.model.eor.TimecardMessage;
+import com.capspay.model.setup.DeductionType;
+import com.capspay.service.batch.BatchDeductionService;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 import com.capspay.service.system.TrackingKeySetService;
+import com.capspay.service.timecard.DeductionService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
@@ -55,6 +62,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
@@ -79,6 +87,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     private final TimecardService timecardService;
     private final CrewTimecardDao crewTimecardDao;
     private final EorEmployeeService eorEmployeeService;
+    private final DeductionService deductionService;
+    private final BatchDeductionService batchDeductionService;
 
     public TimecardImportServiceImpl(
             HourTimecardMapper hourTimecardMapper,
@@ -97,7 +107,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             TimecardIoService timecardIoService,
             TimecardService timecardService,
             CrewTimecardDao crewTimecardDao,
-            EorEmployeeService eorEmployeeService
+            EorEmployeeService eorEmployeeService,
+            DeductionService deductionService,
+            BatchDeductionService batchDeductionService
     ) {
         this.hourTimecardMapper = hourTimecardMapper;
         this.hourTimecardService = hourTimecardService;
@@ -116,6 +128,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
         this.timecardService = timecardService;
         this.crewTimecardDao = crewTimecardDao;
         this.eorEmployeeService = eorEmployeeService;
+        this.deductionService = deductionService;
+        this.batchDeductionService = batchDeductionService;
     }
 
     @Override
@@ -138,7 +152,11 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             // field Validation
             fieldValidation(hourTimecardDto);
             hourTimecardDto.setExternalReferenceId(importTimecardDto.getExternalReferenceId());
+            // Save timecard
             hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+            //save deductions
+            this.saveDeductions(hourTimecardDto);
+            //Calculate Fringes and deductions
             if(!isSkip){
                 this.calculateFringesAndDeductions(hourTimecardDto);
             }
@@ -1205,5 +1223,121 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             commonDao.saveAPILog("saveImportTimecardEmpMapping", "Exception", ExceptionUtils.getStackTrace(e), hourTimecard.getUpdateUser() == null ? "" : hourTimecard.getUpdateUser() + "");
         }
 
+    }
+
+    public void saveDeductions(HourTimecardDto hourTimecardDto) {
+        try {
+            if (hourTimecardDto.getImportTimecardDeduction() != null && !hourTimecardDto.getImportTimecardDeduction().isEmpty()) {
+                HourTimecardDto messageDto = new HourTimecardDto();
+                List<DeductionTypeDto> deductionList = new ArrayList<>();
+                List<EorEmployeeDeductionDto> eorEmployeeDeductionList = new ArrayList<>();
+
+                messageDto.setBatchId(hourTimecardDto.getBatchId());
+                messageDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+                messageDto.setSsn(hourTimecardDto.getSsn());
+                messageDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+
+                if (CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) != 0) {
+                    eorEmployeeDeductionList = eorEmployeeService.getEorEmployeeDeductionByEorEmployeeId(hourTimecardDto.getEorEmployeeId());
+
+                    deductionList = batchDeductionService.getDeductionTypeComboList(null, 0, null, null, null);
+
+                    for (ImportTimecardDeductionDto deduction : hourTimecardDto.getImportTimecardDeduction()) {
+                        DeductionType deductionType;
+                        if (CommonUtil.nullCheck(deduction.getDeductionTypeId()) == 0) {
+                            messageDto.getMessageList().add(
+                                    new MessageDto(1, "The " + ("".equals(CommonUtil.nullCheck(deduction.getDeductionType())) ? "Deduction Type ID " + deduction.getDeductionTypeId() : "Deduction Type " + deduction.getDeductionType())
+                                            + " received in Excel with rate '" + deduction.getRate() + "' is not Mapped, please verify.")
+                            );
+                            continue;
+                        } else {
+                            deductionType = commonDao.getEntityById(DeductionType.class, deduction.getDeductionTypeId());
+                            if (deductionType == null || CommonUtil.nullCheck(deductionType.getDeleted()) == 1) {
+                                messageDto.getMessageList().add(
+                                        new MessageDto(1, "The " + ("".equals(CommonUtil.nullCheck(deduction.getDeductionType())) ? "Deduction Type ID " + deduction.getDeductionTypeId() : "Deduction Type " + deduction.getDeductionType())
+                                                + " is not found, please verify.")
+                                );
+                                continue;
+                            }
+                        }
+
+                        if (deductionList != null || !deductionList.isEmpty()) {
+                            List<DeductionTypeDto> allowedDeduction = deductionList.stream()
+                                    .filter(eorDeduction -> eorDeduction.getDeductionTypeId().equals(deduction.getDeductionTypeId()))
+                                    .collect(Collectors.toList());
+
+                            if (allowedDeduction.isEmpty()) {
+                                messageDto.getMessageList().add(
+                                        new MessageDto(1, ("".equals(CommonUtil.nullCheck(deduction.getDeductionType())) ? "Deduction Type ID " + deduction.getDeductionTypeId() : "Deduction Type " + deduction.getDeductionType())
+                                                + " is not set for EOR.")
+                                );
+                                continue;
+                            }
+                        }
+
+                        if (eorEmployeeDeductionList != null && !eorEmployeeDeductionList.isEmpty()) {
+                            boolean matchFound = eorEmployeeDeductionList.stream().anyMatch(eorDeduction ->
+                                    CommonUtil.nullCheck(eorDeduction.getDeductionTypeId()).equals(deduction.getDeductionTypeId()) &&
+                                            CommonUtil.nullCheck(eorDeduction.getCalculateRate()).compareTo(CommonUtil.nullCheck(deduction.getRate())) == 0 &&
+                                            CommonUtil.nullCheck(eorDeduction.getCalculateBy()).equalsIgnoreCase(CommonUtil.nullCheck(deduction.getCalcBy()))
+                            );
+
+                            if (matchFound) {
+                                continue;
+                            }
+
+                            boolean mismatchFound = eorEmployeeDeductionList.stream().anyMatch(eorDeduction ->
+                                    CommonUtil.nullCheck(eorDeduction.getDeductionTypeId()).equals(deduction.getDeductionTypeId()) &&
+                                            (CommonUtil.nullCheck(eorDeduction.getCalculateRate()).compareTo(CommonUtil.nullCheck(deduction.getRate())) != 0 ||
+                                                    !CommonUtil.nullCheck(eorDeduction.getCalculateBy()).equalsIgnoreCase(CommonUtil.nullCheck(deduction.getCalcBy())))
+                            );
+
+                            if (mismatchFound) {
+                                messageDto.getMessageList().add(
+                                        new MessageDto(1, "EOR Deduction already exists with different rate or calculation for Deduction Type '" + deductionType.getDeductionType() + "', please verify")
+                                );
+                                continue;
+                            }
+                        }
+
+                        if (CommonUtil.nullCheck(deductionType.getIsAllowForTc()) == 0) {
+                            messageDto.getMessageList().add(
+                                    new MessageDto(1, "The " + ("".equals(CommonUtil.nullCheck(deduction.getDeductionType())) ? "Deduction Type ID " + deduction.getDeductionTypeId() : "Deduction Type " + deduction.getDeductionType())
+                                            + " is not allowed for Timecard, please verify.")
+                            );
+                            continue;
+                        }
+
+                        TimecardDeductionDto timecardDeductionDto = new TimecardDeductionDto();
+                        timecardDeductionDto.setDeductionTypeId(deduction.getDeductionTypeId());
+                        timecardDeductionDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+                        timecardDeductionDto.setCalculateRate(CommonUtil.nullCheck(deduction.getRate()));
+                        timecardDeductionDto.setCalculateBy(CommonUtil.nullCheck(deduction.getCalcBy()));
+                        timecardDeductionDto.setCalculatedOn(deductionType.getCalculateOn());
+                        timecardDeductionDto.setDeductionType(deductionType.getDeductionType());
+                        timecardDeductionDto.setDescription(deductionType.getDescription());
+                        timecardDeductionDto.setDeleted(0);
+                        timecardDeductionDto.setIsNotTaken(0);
+                        timecardDeductionDto.setIsZeroNetCheck(0);
+                        timecardDeductionDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+                        timecardDeductionDto.setUpdateCount(0);
+
+                        deductionService.saveOrUpdateTimecardDeduction(timecardDeductionDto);
+
+                    }
+                } else {
+                    messageDto.getMessageList().add(
+                            new MessageDto(1, "EOR doesn’t exists for the Employee, Please add deductions after Matching the Employee")
+                    );
+                }
+
+
+                if (CommonUtil.nullCheck(messageDto.getTimecardHeaderId()) != 0 && messageDto.getMessageList() != null && !messageDto.getMessageList().isEmpty()) {
+                    hourTimecardService.savetimecardMessage(messageDto);
+                }
+            }
+        } catch (Exception ex) {
+            commonDao.saveAPILog("saveDeductions", "Exception", "Exception in Class : " + ExceptionUtils.getStackTrace(ex), "");
+        }
     }
 }
