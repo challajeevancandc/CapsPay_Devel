@@ -550,8 +550,8 @@
 				 AND tcg.Timecard_Header_Id = #{timecardHeaderId}) AS a
 	</select>
 
-	<select id="get401KDeductionAmount" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
-		EXEC CapsPay.usp_get_401k_deduction_amount_by_timecard #{timecardHeaderId};
+	<select id="get401KDeductionDetails" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
+		EXEC CapsPay.usp_get_401k_deduction_details_by_timecard #{timecardHeaderId};
 	</select>
 	<select id="checkTimecardModified" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT
