@@ -271,6 +271,29 @@
 	 	        AND is_deleted = 0
 	 	        ORDER BY clientEmployeeId DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY;     
     </select>
+
+    <select id="getClientEmployeesWithFPSProjectsByEorEmployeeId" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientEmployeeDto">
+        SELECT DISTINCT t1.employee_id AS clientEmployeeId,
+               t1.first_name AS firstName,
+               t1.last_name AS lastName,
+               t1.ssn AS sscn,
+               t1.is_corp_ind AS isCorpInd,
+               t1.suta_state AS sutaState,
+               t1.client_id AS clientId,
+               t1.am_employee_num AS amEmployeeNumber,
+               COALESCE(t1.email, '') AS email,
+               t1.is_deleted AS deleted,
+               t1.update_count AS updateCount,
+               t1.updated_by AS updateUser,
+               t1.eor_employee_id AS eorEmployeeId
+        FROM   Capspay.Em_Employee t1 WITH (NOLOCK)
+        INNER JOIN capspay.Cl_Project t2 with (NOLOCK) on t1.client_id = t2.client_id
+        WHERE  t1.eor_employee_id = #{eorEmployeeId}
+          AND t1.is_deleted = 0
+          AND t2.source = 'capspayone'
+          AND t2.Tenant_ID IS NOT NULL
+          AND t2.Is_Deleted = 0
+    </select>
     
     <select id="getEmployeeKey" parameterType="java.util.Map" resultType="java.lang.Long">
     	SELECT  MAX(Employee_Id)

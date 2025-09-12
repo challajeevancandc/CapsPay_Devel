@@ -1,5 +1,6 @@
 package com.capspay.service.eor.impl;
 
+import com.capspay.Kafka.service.EorEmployeeEventProducerFPSProxy;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
@@ -36,6 +37,9 @@ class EorEmployeeServiceImplTest {
 
     @Mock
     private CommonDao commonDao;
+
+    @Mock
+    private EorEmployeeEventProducerFPSProxy eorEmployeeEventProducerFPSProxy;
 
     @InjectMocks
     private EorEmployeeServiceImpl eorEmployeeService;
