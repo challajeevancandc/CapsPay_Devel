@@ -177,6 +177,23 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             hourTimecardGross.setOccupationCode(defaultValue.get("occupationCode").toString());
                             if(!isNoCoverageGroup(hourTimecardGross.getContractName()) && hourTimecardGross.getIsForeignLocation() ==1 ){
                                 hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString() + " (Foreign)");
+                                List<Map<String, Object>> occupationList = contractUnionScheduleOccupationService.getContractUnionScheduleByScheduleOccupationDescription(hourTimecardGross.getContractUnionScheduleId(), defaultValue.get("occupationDescription").toString() + " (Foreign)");
+                                if (occupationList != null && !occupationList.isEmpty()) {
+                                    Map<String, Object> occupationDetails = occupationList.get(0);
+                                    hourTimecardGross.setContractUnionScheduleOccupationId(Integer.parseInt(occupationDetails.get("scheduleOccupationId").toString()));
+                                    hourTimecardGross.setOccupationDescription(occupationDetails.get("occupationDescription").toString());
+                                    hourTimecardGross.setOccupationCode(occupationDetails.get("occupationCode").toString());
+                                }else {
+                                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Contract union schedule occupation not found for Job title: " + hourTimecardGross.getOccupationDescription()));
+                                    hourTimecardGross.setContractUnionScheduleOccupationId(null);
+                                    hourTimecardGross.setContractId(0);
+                                    hourTimecardGross.setContractUnionScheduleId(0);
+                                    hourTimecardGross.setContractUnionId(0);
+                                    hourTimecardGross.setUnionId("");
+                                    hourTimecardGross.setUnionLocalId(0);
+                                    hourTimecardGross.setIsSickTimeAccrual(0);
+                                    hourTimecardGross.setOccupationDescription("");
+                                }
                             }else {
                                 hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString());
                             }
