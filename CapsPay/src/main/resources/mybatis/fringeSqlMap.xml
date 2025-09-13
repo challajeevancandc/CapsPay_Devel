@@ -493,7 +493,7 @@
 			ON tcd.Timecard_Day_Id = tcf.Timecard_Day_Id
 		WHERE
 			tch.timecard_header_id = #{timecardHeaderId}
-			tch.is_deleted=0
+			AND tch.is_deleted=0
 		  AND tcf.Schedule_Occupation_Id != tcg.Schedule_Occupation_Id;
 	</update>
 </mapper>
