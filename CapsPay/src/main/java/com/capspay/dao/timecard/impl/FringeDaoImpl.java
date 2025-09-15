@@ -1,14 +1,12 @@
 package com.capspay.dao.timecard.impl;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -38,6 +36,9 @@ public class FringeDaoImpl implements FringeDao {
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+	@Autowired
+	CommonDao commonDao;
 
 	// private final CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
 
@@ -300,11 +301,20 @@ public class FringeDaoImpl implements FringeDao {
 	}
 
 	@Override
-	public void updateFringeScheduleOccupation(long timecardHeaderId, int userId) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("userId", userId);
-		params.put("timecardHeaderId", timecardHeaderId);
-		sessionTemplate.update("fringeSqlMap.updateFringeScheduleOccupation",params);
+	public void updateFringeScheduleOccupationDetails(long timecardHeaderId, int userId) {
+		List<Map<String,Object>> fringeDetials = sessionTemplate.selectList("fringeSqlMap.getFringeScheduleOccupationDetails",timecardHeaderId);
+		fringeDetials.forEach(frDtls->{
+			if(frDtls !=null ) {
+				Fringe fringe = commonDao.getEntityById(Fringe.class, Long.valueOf(frDtls.get("tcFringeId") + ""));
+				if (fringe != null) {
+					fringe.setTimecardHeaderId(timecardHeaderId);
+					fringe.setScheduleOccupationId(Integer.valueOf(frDtls.get("scheduleOccupationId") + ""));
+					fringe.setUpdateUser(userId);
+					fringe.setUpdateDatetime(new Date());
+					entityManager.merge(fringe);
+				}
+			}
+		});
 	}
 
 }
