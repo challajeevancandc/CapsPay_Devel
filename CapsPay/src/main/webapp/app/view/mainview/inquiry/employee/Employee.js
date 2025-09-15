@@ -596,11 +596,27 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 		}, {
 			text : 'Taxable',
 			dataIndex : 'isTaxable',
-			minWidth : 100
+			minWidth : 100,
+			renderer : function(value) {
+				if (value == 1) {
+					value = 'Y';
+				}else{
+					value = 'N';
+				}
+				return value;
+			}
 		}, {
 			text : 'Worked Hours',
 			dataIndex : 'isWorkedHours',
-			minWidth : 100
+			minWidth : 100,
+			renderer : function(value) {
+				if (value == 1) {
+					value = 'Y';
+				}else{
+					value = 'N';
+				}
+				return value;
+			}
 		}, {
 			text : 'Pay Code',
 			dataIndex : 'payCode',
