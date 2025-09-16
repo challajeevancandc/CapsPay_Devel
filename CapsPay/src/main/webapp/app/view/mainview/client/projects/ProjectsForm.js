@@ -472,7 +472,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				maxWidth : 270,
 				maxLength : 15,
 				format: Helper.getDefaultDateFormat(),
-				minValue: Ext.Date.clearTime(new Date()),
 				formatText: '',
 				reference: 'projectStartDate',
 				name: 'startDate'
@@ -484,7 +483,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				maxWidth: 230,
 				margin: '0 0 0 10',
 				format: Helper.getDefaultDateFormat(),
-				minValue: Ext.Date.clearTime(new Date()),
 				formatText: '',
 				reference: 'projectEndDate',
 				name: 'projectEndDate'
