@@ -339,6 +339,7 @@ class ExternalControllerTest {
         searchDto.setSsn("123456789");
         searchDto.setEorId(1);
         searchDto.setEmployeeTypeId(1);
+        searchDto.setClientId(1);
 
         EorEmployeeDetailedDataDto employeeDto = new EorEmployeeDetailedDataDto();
         employeeDto.setEorId(1);
@@ -356,7 +357,7 @@ class ExternalControllerTest {
         eorEmployeeMappingDataDto.setEorEmployeeId(1);
 
         when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
-        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt()))
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), anyInt()))
                 .thenReturn(employeeList);
 
         mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
@@ -371,7 +372,7 @@ class ExternalControllerTest {
     }
 
     @Test
-    public void testGetSearchEmployeeDetailsByParams2_successMultipleRecordsSameEmployee() throws Exception {
+    public void testGetSearchEmployeeDetailsByParams2_errorMultipleRecordsSameEmployee() throws Exception {
         int eorEmployeeId = 100;
         SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
         searchDto.setSsn("123456789");
@@ -389,36 +390,7 @@ class ExternalControllerTest {
         eorEmployeeMappingDataDto.setEorEmployeeId(1);
 
         when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
-        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt()))
-                .thenReturn(employeeList);
-
-        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(searchDto)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.isSuccess").value(1))
-                .andExpect(jsonPath("$.message").value("Eor Employee Data retrieved successfully"));
-    }
-
-    @Test
-    public void testGetSearchEmployeeDetailsByParams2_multipleDifferentEmployees() throws Exception {
-        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
-        searchDto.setSsn("123456789");
-        searchDto.setEorId(1);
-        searchDto.setEmployeeTypeId(1);
-
-        EorEmployeeDetailedDataDto employeeDto1 = new EorEmployeeDetailedDataDto();
-        employeeDto1.setEorEmployeeId(100);
-        EorEmployeeDetailedDataDto employeeDto2 = new EorEmployeeDetailedDataDto();
-        employeeDto2.setEorEmployeeId(200);
-
-        List<EorEmployeeDetailedDataDto> employeeList = Arrays.asList(employeeDto1, employeeDto2);
-
-        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
-        eorEmployeeMappingDataDto.setEorEmployeeId(1);
-
-        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
-        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt()))
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
                 .thenReturn(employeeList);
 
         mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
@@ -440,7 +412,7 @@ class ExternalControllerTest {
         eorEmployeeMappingDataDto.setEorEmployeeId(1);
 
         when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
-        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt()))
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
                 .thenReturn(Collections.emptyList());
 
         mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
@@ -462,7 +434,7 @@ class ExternalControllerTest {
         eorEmployeeMappingDataDto.setEorEmployeeId(1);
 
         when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
-        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt()))
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
                 .thenReturn(null);
 
         mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
@@ -484,7 +456,7 @@ class ExternalControllerTest {
         eorEmployeeMappingDataDto.setEorEmployeeId(1);
 
         when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
-        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt()))
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
                 .thenThrow(new RuntimeException("Database error"));
 
         mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
@@ -506,7 +478,7 @@ class ExternalControllerTest {
         eorEmployeeMappingDataDto.setEorEmployeeId(1);
 
         when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
-        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt()))
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
                 .thenThrow(new RuntimeException());
 
         mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
@@ -528,7 +500,7 @@ class ExternalControllerTest {
         eorEmployeeMappingDataDto.setEorEmployeeId(1);
 
         when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
-        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt()))
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
                 .thenThrow(new RuntimeException("SQL Exception occurred"));
 
         mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
@@ -553,7 +525,7 @@ class ExternalControllerTest {
 
         List<EorEmployeeDetailedDataDto> mockResults = Collections.singletonList(mockEmployeeData);
 
-        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId))
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
                 .thenReturn(mockResults);
 
         // Act & Assert
@@ -568,7 +540,7 @@ class ExternalControllerTest {
                 .andExpect(jsonPath("$.data.firstName").value("John"))
                 .andExpect(jsonPath("$.data.lastName").value("Doe"));
 
-        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId);
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
     }
 
     @Test
@@ -577,7 +549,7 @@ class ExternalControllerTest {
         Integer eorId = 1;
         Integer eorEmployeeId = 123;
 
-        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId))
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
                 .thenReturn(Collections.emptyList());
 
         // Act & Assert
@@ -590,7 +562,7 @@ class ExternalControllerTest {
                 .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"))
                 .andExpect(jsonPath("$.data").doesNotExist());
 
-        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId);
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
     }
 
     @Test
@@ -599,7 +571,7 @@ class ExternalControllerTest {
         Integer eorId = 1;
         Integer eorEmployeeId = 123;
 
-        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId))
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
                 .thenReturn(null);
 
         // Act & Assert
@@ -612,7 +584,7 @@ class ExternalControllerTest {
                 .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"))
                 .andExpect(jsonPath("$.data").doesNotExist());
 
-        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId);
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
     }
 
     @Test
@@ -632,7 +604,7 @@ class ExternalControllerTest {
 
         List<EorEmployeeDetailedDataDto> mockResults = Arrays.asList(mockEmployeeData1, mockEmployeeData2);
 
-        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId1))
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId1, null))
                 .thenReturn(mockResults);
 
         // Act & Assert
@@ -645,7 +617,7 @@ class ExternalControllerTest {
                 .andExpect(jsonPath("$.message").value("Multiple Eor Employee Data found for this combination"))
                 .andExpect(jsonPath("$.data").doesNotExist());
 
-        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId1);
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId1, null);
     }
 
     @Test
@@ -664,7 +636,7 @@ class ExternalControllerTest {
 
         List<EorEmployeeDetailedDataDto> mockResults = Arrays.asList(mockEmployeeData1, mockEmployeeData2);
 
-        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId))
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
                 .thenReturn(mockResults);
 
         // Act & Assert
@@ -678,7 +650,7 @@ class ExternalControllerTest {
                 .andExpect(jsonPath("$.data.eorEmployeeId").value(eorEmployeeId))
                 .andExpect(jsonPath("$.data.firstName").value("John"));
 
-        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId);
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
     }
 
     @Test
@@ -745,7 +717,7 @@ class ExternalControllerTest {
         Integer eorId = 1;
         Integer eorEmployeeId = 123;
 
-        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId))
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
                 .thenThrow(new RuntimeException("Database connection failed"));
 
         // Act & Assert
@@ -757,7 +729,7 @@ class ExternalControllerTest {
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.message").value("Database connection failed"));
 
-        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId);
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
         verify(commonDao).saveAPILog(eq("getEorRecord"), eq("Exception"), anyString(), isNull());
     }
 
@@ -768,7 +740,7 @@ class ExternalControllerTest {
         Integer eorEmployeeId = 123;
 
         RuntimeException exception = new RuntimeException();
-        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId))
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
                 .thenThrow(exception);
 
         // Act & Assert
@@ -780,7 +752,7 @@ class ExternalControllerTest {
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"));
 
-        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId);
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
         verify(commonDao).saveAPILog(eq("getEorRecord"), eq("Exception"), anyString(), isNull());
     }
 
@@ -790,7 +762,7 @@ class ExternalControllerTest {
         Integer eorId = 1;
         Integer eorEmployeeId = 123;
 
-        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId))
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
                 .thenThrow(new RuntimeException("SQL Exception occurred"));
 
         // Act & Assert
@@ -802,7 +774,7 @@ class ExternalControllerTest {
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.message").value("Internal Server Error"));
 
-        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId);
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
         verify(commonDao).saveAPILog(eq("getEorRecord"), eq("Exception"), anyString(), isNull());
     }
 

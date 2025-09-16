@@ -2215,7 +2215,7 @@ public class ExternalController extends ErrorHandlingController {
 	        eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, searchEmployeeDetailsDto.getEorId(), searchEmployeeDetailsDto.getEmployeeTypeId());
 	        if (eorEmpMappingDto != null) {
 	            eorEmployeeId = eorEmpMappingDto.getEorEmployeeId();
-	            eorEmployeeDataDtos = eorEmployeeDataFacade.getEorEmployeeDetailedData(searchEmployeeDetailsDto.getEorId(), eorEmployeeId);
+	            eorEmployeeDataDtos = eorEmployeeDataFacade.getEorEmployeeDetailedData(searchEmployeeDetailsDto.getEorId(), eorEmployeeId, searchEmployeeDetailsDto.getClientId());
 	        } else {
 	            throw new Exception(ApplicationConstants.Invalid_SSN);
 	        }
@@ -6139,15 +6139,7 @@ public class ExternalController extends ErrorHandlingController {
                 return response;
             }
 
-            // Short-circuits as soon as a second distinct id is seen
-            boolean multipleEmployeeIds =
-                    results.stream()
-                            .map(EorEmployeeDetailedDataDto::getEorEmployeeId)
-                            .distinct()
-                            .limit(2)
-                            .count() > 1;
-
-            if (multipleEmployeeIds) {
+            if (results.size() > 1) {
                 response.put("isSuccess", 0);
                 response.put("message", "Multiple Eor Employee Data found for this combination");
             }else{
@@ -7298,7 +7290,9 @@ public class ExternalController extends ErrorHandlingController {
             @ApiParam(value = "EOR ID (Required)", required = true)
             @RequestParam(name = "eorId") Integer eorId,
             @ApiParam(value = "EOR Employee ID (Required)", required = true)
-            @RequestParam(name = "eorEmployeeId") Integer eorEmployeeId
+            @RequestParam(name = "eorEmployeeId") Integer eorEmployeeId,
+            @ApiParam(value = "client ID (Required)", required = false)
+            @RequestParam(name = "clientId", required = false) Integer clientId
     ) throws Exception {
         ApiResponse<EorEmployeeDetailedDataDto> response = new ApiResponse<>();
 
@@ -7309,7 +7303,7 @@ public class ExternalController extends ErrorHandlingController {
 
         try {
             List<EorEmployeeDetailedDataDto> results =
-                    Optional.ofNullable(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId))
+                    Optional.ofNullable(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, clientId))
                             .orElse(Collections.emptyList());
 
             if (results.isEmpty()) {

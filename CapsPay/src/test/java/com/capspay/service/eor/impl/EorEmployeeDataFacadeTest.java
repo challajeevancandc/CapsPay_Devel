@@ -32,12 +32,14 @@ class EorEmployeeDataFacadeTest {
 
     private Integer eorId;
     private Integer eorEmployeeId;
+    private Integer clientId;
     private EorEmployeeDataDto employeeDataDto;
 
     @BeforeEach
     void setUp() {
         eorId = 1;
         eorEmployeeId = 100;
+        clientId = 1;
 
         employeeDataDto = new EorEmployeeDataDto();
         employeeDataDto.setEorEmployeeId(eorEmployeeId);
@@ -50,7 +52,7 @@ class EorEmployeeDataFacadeTest {
         employeeDataDto.setIsDirectDeposit(1);
 
         // Mock service response
-        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId))
+        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId, clientId))
                 .thenReturn(Collections.singletonList(employeeDataDto));
 
         // Mock DAO responses
@@ -67,7 +69,7 @@ class EorEmployeeDataFacadeTest {
         when(eorEmployeeDao.getI9DocumentsLIst(eorEmployeeId)).thenReturn(i9Dto);
 
         // Execute
-        List<EorEmployeeDetailedDataDto> result = eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId);
+        List<EorEmployeeDetailedDataDto> result = eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, clientId);
 
         // Verify
         assertThat(result)
@@ -95,7 +97,7 @@ class EorEmployeeDataFacadeTest {
         employeeDataDto.setEmployeeType("REGULAR");
         employeeDataDto.setIsDirectDeposit(0);
 
-        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId))
+        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId, clientId))
                 .thenReturn(Collections.singletonList(employeeDataDto));
 
         List<EorEmployeeW4StateDto> w4States = Collections.singletonList(new EorEmployeeW4StateDto());
@@ -108,7 +110,7 @@ class EorEmployeeDataFacadeTest {
         when(eorEmployeeDao.getI9DocumentsLIst(eorEmployeeId)).thenReturn(i9Dto);
 
         // Execute
-        List<EorEmployeeDetailedDataDto> result = eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId);
+        List<EorEmployeeDetailedDataDto> result = eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, clientId);
 
         // Verify
         assertThat(result).hasSize(1);
@@ -124,7 +126,7 @@ class EorEmployeeDataFacadeTest {
         employeeDataDto.setEmployeeType("REGULAR");
         employeeDataDto.setIsDirectDeposit(null);
 
-        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId))
+        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId, clientId))
                 .thenReturn(Collections.singletonList(employeeDataDto));
 
         List<EorEmployeeW4StateDto> w4States = Collections.singletonList(new EorEmployeeW4StateDto());
@@ -137,7 +139,7 @@ class EorEmployeeDataFacadeTest {
         when(eorEmployeeDao.getI9DocumentsLIst(eorEmployeeId)).thenReturn(i9Dto);
 
         // Execute
-        List<EorEmployeeDetailedDataDto> result = eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId);
+        List<EorEmployeeDetailedDataDto> result = eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, clientId);
 
         // Verify
         assertThat(result).hasSize(1);
@@ -148,13 +150,60 @@ class EorEmployeeDataFacadeTest {
     }
 
     @Test
+    void testGetEorEmployeeDetailedData_RegularEmployeeWithNullClientId() throws Exception {
+        clientId = null;
+        // Setup regular employee with direct deposit
+        employeeDataDto.setEmployeeType("REGULAR");
+        employeeDataDto.setIsDirectDeposit(1);
+
+        // Mock service response
+        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId, clientId))
+                .thenReturn(Collections.singletonList(employeeDataDto));
+
+        // Mock DAO responses
+        List<EorEmployeeW4StateDto> w4States = Collections.singletonList(new EorEmployeeW4StateDto());
+        when(eorEmployeeDao.getEorEmployeeW4StateDataDetails(eorEmployeeId)).thenReturn(w4States);
+
+        EorEmployeeEmergencyContactDto emergencyContact = new EorEmployeeEmergencyContactDto();
+        when(eorEmployeeDao.getEmployeeEmergencyContactList(eorEmployeeId)).thenReturn(emergencyContact);
+
+        List<EorEmployeeDirectDepositDto> directDeposits = Collections.singletonList(new EorEmployeeDirectDepositDto());
+        when(eorEmployeeDao.getEorEmployeeDirectDepositListByEorEmployeeId(eorEmployeeId)).thenReturn(directDeposits);
+
+        EorEmployeeI9Dto i9Dto = new EorEmployeeI9Dto();
+        when(eorEmployeeDao.getI9DocumentsLIst(eorEmployeeId)).thenReturn(i9Dto);
+
+        // Execute
+        List<EorEmployeeDetailedDataDto> result = eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, clientId);
+
+        // Verify
+        assertThat(result)
+                .isNotNull()
+                .hasSize(1);
+
+        EorEmployeeDetailedDataDto detailedDto = result.get(0);
+        assertThat(detailedDto.getEorEmployeeId()).isEqualTo(eorEmployeeId);
+        assertThat(detailedDto.getEorEmployeeW4StateList()).isEqualTo(w4States);
+        assertThat(detailedDto.getEorEmployeeDirectDepositList()).isEqualTo(directDeposits);
+        assertThat(detailedDto.getEorEmployeeEmergencyContactDto()).isEqualTo(emergencyContact);
+        assertThat(detailedDto.getEorEmployeeI9Dto()).isEqualTo(i9Dto);
+
+        // Verify method calls
+        verify(eorEmployeeDao).getEorEmployeeW4StateDataDetails(eorEmployeeId);
+        verify(eorEmployeeDao).getEmployeeEmergencyContactList(eorEmployeeId);
+        verify(eorEmployeeDao).getEorEmployeeDirectDepositListByEorEmployeeId(eorEmployeeId);
+        verify(eorEmployeeDao).getI9DocumentsLIst(eorEmployeeId);
+        verify(eorEmployeeDao, never()).getEorEmployeeCorporationStateListById(any());
+    }
+
+    @Test
     void testGetEorEmployeeDetailedData_CorporateEmployee() throws Exception {
         // Setup corporate employee
         employeeDataDto.setEmployeeType(GtnConstants.CORP_EMPLOYEE);
         employeeDataDto.setEorEmployeeCorporationId(200);
         employeeDataDto.setIsDirectDeposit(0);
 
-        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId))
+        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId, clientId))
                 .thenReturn(Collections.singletonList(employeeDataDto));
 
         List<EorEmployeeCorporationStateDto> corpStates = Collections.singletonList(new EorEmployeeCorporationStateDto());
@@ -167,7 +216,7 @@ class EorEmployeeDataFacadeTest {
         when(eorEmployeeDao.getI9DocumentsLIst(eorEmployeeId)).thenReturn(i9Dto);
 
         // Execute
-        List<EorEmployeeDetailedDataDto> result = eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId);
+        List<EorEmployeeDetailedDataDto> result = eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, clientId);
 
         // Verify
         assertThat(result).hasSize(1);
@@ -188,7 +237,7 @@ class EorEmployeeDataFacadeTest {
         employeeDataDto.setEmployeeType(null);
         employeeDataDto.setIsDirectDeposit(1);
 
-        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId))
+        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId, clientId))
                 .thenReturn(Collections.singletonList(employeeDataDto));
 
         EorEmployeeEmergencyContactDto emergencyContact = new EorEmployeeEmergencyContactDto();
@@ -201,7 +250,7 @@ class EorEmployeeDataFacadeTest {
         when(eorEmployeeDao.getI9DocumentsLIst(eorEmployeeId)).thenReturn(i9Dto);
 
         // Execute
-        List<EorEmployeeDetailedDataDto> result = eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId);
+        List<EorEmployeeDetailedDataDto> result = eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, clientId);
 
         // Verify
         assertThat(result).hasSize(1);
@@ -216,10 +265,10 @@ class EorEmployeeDataFacadeTest {
 
     @Test
     void testGetEorEmployeeDetailedData_EmptyResult() throws Exception {
-        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId))
+        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId, clientId))
                 .thenReturn(Collections.emptyList());
 
-        List<EorEmployeeDetailedDataDto> result = eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId);
+        List<EorEmployeeDetailedDataDto> result = eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId,clientId);
 
         assertThat(result)
                 .isNotNull()
@@ -230,9 +279,9 @@ class EorEmployeeDataFacadeTest {
 
     @Test
     void testGetEorEmployeeDetailedData_NullResult() throws Exception {
-        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId)).thenReturn(null);
+        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId, clientId)).thenReturn(null);
 
-        List<EorEmployeeDetailedDataDto> result = eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId);
+        List<EorEmployeeDetailedDataDto> result = eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, clientId);
 
         assertThat(result)
                 .isNotNull()
@@ -243,10 +292,10 @@ class EorEmployeeDataFacadeTest {
 
     @Test
     void testGetEorEmployeeDetailedData_ExceptionHandling() throws Exception {
-        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId))
+        when(eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId, clientId))
                 .thenThrow(new RuntimeException("Test exception"));
 
-        assertThatThrownBy(() -> eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId))
+        assertThatThrownBy(() -> eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, clientId))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessageContaining("Test exception");
     }

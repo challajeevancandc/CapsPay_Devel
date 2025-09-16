@@ -24,8 +24,8 @@ public class EorEmployeeDataFacade {
         this.eorEmployeeDao = eorEmployeeDao;
     }
 
-    public List<EorEmployeeDetailedDataDto> getEorEmployeeDetailedData(Integer eorId, Integer eorEmployeeId) throws Exception {
-        List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
+    public List<EorEmployeeDetailedDataDto> getEorEmployeeDetailedData(Integer eorId, Integer eorEmployeeId, Integer clientId) throws Exception {
+        List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId, clientId);
         List<EorEmployeeDetailedDataDto> eorEmployeeDetailedDataDtos = CollectionUtils.emptyIfNull(eorEmployeeDataDtos)
                 .stream()
                 .map(this::convertToDetailedDataDto)

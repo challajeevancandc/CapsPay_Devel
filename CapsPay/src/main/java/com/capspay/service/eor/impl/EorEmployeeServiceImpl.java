@@ -195,6 +195,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 
+    @Override
+    public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId, Integer clientId) throws Exception {
+        logger.info("EorEmployeeServiceImpl -> getEorEmployeeDataDetails");
+        try {
+            return eorEmployeeDao.getEorEmployeeDataDetails(eorId, eorEmployeeId, clientId);
+        } catch (Exception e) {
+            logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+            throw e;
+        }
+    }
+
 	@Override
 	public List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeClientRehireList");
