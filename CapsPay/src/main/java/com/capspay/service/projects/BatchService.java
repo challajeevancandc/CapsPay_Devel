@@ -89,4 +89,6 @@ public interface BatchService {
 
 	void updateTaxFrequenciesForTimecards(Long batchId, String taxFrequency) throws Exception;
 	public String calculateDueDate(String arrivalDate, String arrivalTime) throws Exception;
+	void updateCheckPrintDate(List<Long> batchId, String checkPrintDate, int fromBatch) throws Exception;
+
 }

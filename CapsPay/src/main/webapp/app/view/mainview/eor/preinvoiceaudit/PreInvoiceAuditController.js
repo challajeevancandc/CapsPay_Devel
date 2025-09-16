@@ -88,6 +88,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		} else {
 			achDebitBtn.disable();
 		}
+		var checkPrintDate = selectedRecord.checkPrintDate;
+		me.lookupReference('checkPrintDate').setValue(checkPrintDate);
 		
 		if(Permission.getIsMasterAdmin() 
 				&& selectedRecord.isAchDebit == 1 

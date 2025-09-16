@@ -37,6 +37,7 @@ import javax.servlet.http.HttpSession;
 
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.service.projects.BatchService;
 import com.capspay.utils.*;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -175,7 +176,9 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@Autowired
 	CommonDao commonDao;
-	
+
+	@Autowired
+	BatchService batchService;
 	
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
@@ -1185,7 +1188,8 @@ public class GtnController  extends ErrorHandlingController {
 			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed to Ready to print. Please select another Invoice Group.");
 		}
 		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
-		
+		List<Long> batchIds = batchService.getBatchIdsByInvoiceGroupId(invoiceGroupList.get(0).getInvoiceGroupId());
+		batchService.updateCheckPrintDate(batchIds, checkPrintDate, 0);
 		//Inserting into checks print queue
 		for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
 			
@@ -1289,6 +1293,8 @@ public class GtnController  extends ErrorHandlingController {
 					 *   - check print date is todsay's date.
 					 */
 
+					List<Long> batchIds = batchService.getBatchIdsByInvoiceGroupId(invoiceGroupList.get(0).getInvoiceGroupId());
+					batchService.updateCheckPrintDate(batchIds, preInvoiceAuditDto.getCheckPrintDate(), 0);
 					if (!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms())
 							&& ((date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())
 							|| (StringUtils.isEmpty(preInvoiceAuditDto.getCheckPrintDate()) && preInvoiceAuditDto.getApprovalStatus().equals("3")))

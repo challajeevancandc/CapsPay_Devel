@@ -445,4 +445,10 @@ public class BatchController extends ErrorHandlingController  {
 		String dueDate = this.batchService.calculateDueDate(arrivalDate, arrivalTime);
 		return StringEscapeUtils.escapeHtml4(dueDate);
 	}
+	@RequestMapping(value = "/batchController/updateCheckPrintDateForInvoices", method = RequestMethod.POST,headers = "Accept=application/json")
+	void updateCheckPrintDateForInvoices(Long batchId, String checkPrintDate) throws Exception {
+		List<Long> batchIds = new ArrayList<>();
+		batchIds.add(batchId);
+		batchService.updateCheckPrintDate(batchIds, checkPrintDate, 1);
+	}
 }
