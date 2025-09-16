@@ -627,11 +627,6 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			dataIndex : 'source',
 			minWidth : 100,
 			hidden : true
-		}, {
-			text : 'Project End Date',
-			dataIndex : 'projectEndDate',
-			minWidth : 100,
-			hidden : true
 		}],
 		bind : {
 			store : '{projectsList}'
