@@ -39,11 +39,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		fieldLabel : 'Estimated Wrap Date',
 		hidden : true,
 		name : 'estimatedWrapDate'
-	},{
-		xtype : 'customtextfield',
-		fieldLabel : 'Start Date',
-		hidden : true,
-		name : 'startDate'
 	},
 	/* end */
 	{
@@ -468,6 +463,33 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			name : 'garnishmentWorkWeek'
 		}]
 	}, {
+			xtype : 'fieldcontainer',
+			layout : 'hbox',
+			items : [{
+				xtype: 'datefield',
+				fieldLabel: 'Project Start Date',
+				width : '30%',
+				maxWidth : 270,
+				maxLength : 15,
+				format: Helper.getDefaultDateFormat(),
+				minValue: Ext.Date.clearTime(new Date()),
+				formatText: '',
+				reference: 'projectStartDate',
+				name: 'startDate'
+			}, {
+				xtype: 'datefield',
+				fieldLabel: 'Project End Date',
+				labelWidth: 120,
+				width: '20%',
+				maxWidth: 230,
+				margin: '0 0 0 10',
+				format: Helper.getDefaultDateFormat(),
+				minValue: Ext.Date.clearTime(new Date()),
+				formatText: '',
+				reference: 'projectEndDate',
+				name: 'projectEndDate'
+			}]
+		}, {
 		xtype : 'fieldcontainer',
 		layout : {
 			type : 'hbox',
@@ -997,18 +1019,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				},
 				reference : 'diskFormatIdCmb',
 				name : 'diskFormatId'
-			},{
-				xtype: 'datefield',
-				fieldLabel: 'Project End Date',
-				labelWidth: 120,
-				width: '20%',
-				maxWidth: 230,
-				margin: '0 0 0 10',
-				format: Helper.getDefaultDateFormat(),
-				minValue: Ext.Date.clearTime(new Date()),
-				formatText: '',
-				reference: 'projectEndDate',
-				name: 'projectEndDate'
 			}]
 		}, {
 			xtype : 'fieldcontainer',
