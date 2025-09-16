@@ -319,6 +319,12 @@ public class WorkListController extends ErrorHandlingController {
 				columnData = new ExcelColumnData();
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getCheckPrintDate());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getClientReqCheckDate());
 				columnDataList.add(columnData);
 
@@ -338,12 +344,6 @@ public class WorkListController extends ErrorHandlingController {
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getNotes());
-				columnDataList.add(columnData);
-
-				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
-				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
-				columnData.setColumnValue(workList.getCheckPrintDate());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
