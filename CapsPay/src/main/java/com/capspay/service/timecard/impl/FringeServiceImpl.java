@@ -2318,7 +2318,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}else {
 				result =2;
 			}
-		} catch (Exception e) {
+			//update firngescheduleoccupation to avoid mismatch
+			fringeDao.updateFringeScheduleOccupationDetails(timecardHeaderId,userId);
+			} catch (Exception e) {
 			result = -1;
 			String exceptionMsg = "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage()+ ":" + ExceptionUtils.getStackTrace(e);
 			commonDao.saveAPILog(methodName,"calculateFringes" + timecardHeaderId, exceptionMsg, String.valueOf(userId));
