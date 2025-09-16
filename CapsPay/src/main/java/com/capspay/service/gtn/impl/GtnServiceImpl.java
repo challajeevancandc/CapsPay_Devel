@@ -125,7 +125,11 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		if (StringUtils.isBlank(payDate)) {
 			payDate = DateUtil.getCurrentDate();
 		}
-		
+		String checkPrintDate = null;
+		Batch batchObj = getEntityById(Batch.class, batchId);
+		if (batchObj.getCheckPrintDate() != null) {
+			checkPrintDate = batchObj.getCheckPrintDate();
+		}
 		if (batchInfo.getInvoiceGroupId() != null && batchInfo.getInvoiceGroupId() > 0) {
 			// Old batch has already invoice Id and invoice group associated.
 			// Reuse them
@@ -169,7 +173,11 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			if (invoiceGroup.getWcGroupId() == null || invoiceGroup.getWcGroupId() == 0) {
 				invoiceGroup.setWcGroupId(null);
 			}
-			
+			if (checkPrintDate != null) {
+				SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+				Date checkPDate = dateFormat.parse(checkPrintDate);
+				invoiceGroup.setCheckPrintDate(checkPDate);
+			}
 			preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
 			
 			Invoice inv = getEntityById(Invoice.class, batchInfo.getInvoiceId());
@@ -204,6 +212,11 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			invoiceGroup.setCreatedOn(DateUtil.getFullDate());
 			invoiceGroup.setUpdatedOn(DateUtil.getFullDate());
 			invoiceGroup.setUpdatedBy(updateUser);
+			if (checkPrintDate != null) {
+				SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+				Date checkPDate = dateFormat.parse(checkPrintDate);
+				invoiceGroup.setCheckPrintDate(checkPDate);
+			}
 			invoiceGroup = preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
 			
 			invoiceGroupId = invoiceGroup.getInvoiceGroupId();
@@ -214,7 +227,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			batchInfo.setInvoiceId(inv.getInvoiceId());
 			
 		}
-		
+
 		// Reload batch and update batch information
 		Batch pb = getEntityById(Batch.class, batchId);
 		
