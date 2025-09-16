@@ -102,7 +102,8 @@ ECAD DATE NULL,
 [Arrival_Method_Id] [TINYINT] NULL,
 [Check_Print_Date] [DATE] NULL,
 [Direct_Deposit_Date] [DATE] NULL,
-[Tax_Frequency] [VARCHAR] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[Tax_Frequency] [VARCHAR] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Client_Requested_CheckPrint_Date] [DATE] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
@@ -304,7 +305,8 @@ AS
         Arrival_Method_Id,
         Check_Print_Date,
 	Direct_Deposit_Date,
-	Tax_Frequency
+	Tax_Frequency,
+	Client_Requested_CheckPrint_Date
     )
     SELECT dd.Batch_Id,
            dd.Project_Id,
@@ -407,8 +409,9 @@ AS
 		   dd.Is_Pay_Sheet_Per_Timecard,
            dd.Arrival_Method_Id,
            dd.Check_Print_Date,
-           dd.Direct_Deposit_Date,
-	   dd.Tax_Frequency
+	   dd.Direct_Deposit_Date,
+	   dd.Tax_Frequency,
+	   dd.Client_Requested_CheckPrint_Date
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Batch_Id = dd.Batch_Id
@@ -523,6 +526,7 @@ AS
 			  OR ISNULL(dd.Check_Print_Date,'') != ISNULL(id.Check_Print_Date, '')
 			  OR ISNULL(dd.Direct_Deposit_Date,'') != ISNULL(id.Direct_Deposit_Date, '')
 			  OR ISNULL(dd.Tax_Frequency, '') != ISNULL(id.Tax_Frequency, '')
+			  OR ISNULL(dd.Client_Requested_CheckPrint_Date, '') != ISNULL(id.Client_Requested_CheckPrint_Date, '')
           );
   END 
 

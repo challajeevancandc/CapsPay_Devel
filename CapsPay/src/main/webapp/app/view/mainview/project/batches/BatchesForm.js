@@ -353,14 +353,25 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				reference : 'txtcheckPrintDate',
 				name : 'checkPrintDate'
 			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Created',
-				labelWidth : 60,
-				margin : '0 0 0 15',
-				width : '20%',
-				maxWidth : 130,
-				reference : 'payDate',
-				name : 'payDate'
+				xtype : 'datefield',
+				fieldLabel : 'Client Req Ck Date',
+				labelWidth : 90,
+				margin : '0 0 0 30',
+				width : '30%',
+				maxWidth : 200,
+				format : 'Y-m-d',
+				reference : 'txtClientRequstedCheckDate',
+				name : 'clientReqCheckPrintedDate',
+				listeners: {
+					keyup: function(field, e) {
+						var val = field.getValue().replace(/\D/g, ''); // Remove all non-digit characters
+						if (val.length >= 3) {
+							val = val.substring(0, 2) + ':' + val.substring(2, 4);
+						}
+						field.setValue(val);
+					},
+					change: 'onClientRequestedDateChange'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -388,7 +399,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			items : [{
 				xtype : 'checkbox',
 				fieldLabel : 'Do Not Display Check(s)',
-				labelWidth : 130,
+				labelWidth : 90,
+				maxWidth : 145,
 				inputValue : 1,
 				uncheckedValue : 0,
 				reference : 'isDoNotDisplayChecks',
@@ -397,20 +409,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					change : 'onDisplaychecks'
 				}
 			}, {
-				xtype : 'datefield',
-				fieldLabel : 'ECAD',
-				labelWidth : 73,
-				margin : '0 0 0 110',
-				width : '30%',
-				maxWidth : 185,
-				format : Helper.getDefaultDateFormat(),
-				reference : 'eCAD',
-				name : 'eCAD'
-			},{
 				xtype : 'checkbox',
-				margin : '0 0 0 15',
+				margin : '0 0 0 30',
 				fieldLabel : 'Live Checks Only',
-				labelWidth : 95,
+				labelWidth : 120,
+				maxWidth : 125,
 				inputValue : 1,
 				uncheckedValue : 0,
 				reference : 'liveChecksOnly',
@@ -426,6 +429,15 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				disabled : true,
 				reference : 'txtSubmittedDate',
 				name : 'submittedDate'
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'Created',
+				labelWidth : 60,
+				margin : '0 0 0 15',
+				width : '20%',
+				maxWidth : 130,
+				reference : 'payDate',
+				name : 'payDate'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -499,6 +511,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				reference : 'dspNote',
 				labelWidth : 300,
 				margin : '0 0 0 30'
+			}, {
+				xtype : 'datefield',
+				fieldLabel : 'ECAD',
+				labelWidth : 73,
+				margin : '0 0 0 110',
+				width : '30%',
+				maxWidth : 185,
+				format : Helper.getDefaultDateFormat(),
+				reference : 'eCAD',
+				name : 'eCAD'
 			}]
 		}]
 	},
