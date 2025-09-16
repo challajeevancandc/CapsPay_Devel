@@ -113,7 +113,6 @@ AS
 				 Process_Status = NULL,
 				 Invoice_Rpt_Name = NULL,
 				 Approval_Status=NULL,
-				 Check_Print_Date=NULL,
 				 Is_Auto_Mode=0,
 				 Auto_Fields_Updated_On=NULL,
 				 Auto_Fields_Updated_By=NULL,
