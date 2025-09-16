@@ -9,6 +9,7 @@ import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
+import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dao.timecard.ExpenseDao;
@@ -36,6 +37,7 @@ import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.common.ImportErrors;
 import com.capspay.model.common.Note;
+import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 import com.capspay.model.projects.BatchGrossDefaults;
@@ -112,6 +114,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	private static final Logger logger = LoggerFactory.getLogger(BatchServiceImpl.class);
 
+	private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
 	@Autowired
 	BatchDao batchDao;
 	
@@ -168,6 +172,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Autowired
 	TimecardService timecardService;
+
+	@Autowired
+	PreInvoiceAuditDao preInvoiceAuditDao;
 
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
@@ -399,12 +406,17 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				}
 				if(batch.getDirectDepositDate() != null && !batch.getDirectDepositDate().isEmpty()) {
 					batchDto.setDirectDepositDate(batch.getDirectDepositDate());
+					//batchDto.setClientReqCheckPrintedDate(batch.getDirectDepositDate());
 				}
 				if(batchDto.getDirectDepositDate() != null && batchDto.getDirectDepositDate().isEmpty()) {
 					batchDto.setDirectDepositDate(null);
 				}
 				if (batchDto.getTaxFrequency() == null || batchDto.getTaxFrequency().isEmpty()) {
 					batchDto.setTaxFrequency(null);
+				}
+
+				if (batchDto.getClientReqCheckPrintedDate() != null && batchDto.getClientReqCheckPrintedDate().isEmpty()) {
+					batchDto.setClientReqCheckPrintedDate(null);
 				}
 
 				Integer isExternalUser = userService.isExternalUser(batchDto.getUpdateUser(),batchDto.getClientId(), batchDto.getProjectId());
@@ -766,8 +778,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			batchDto.setBatchStatus("Open");
 
 			if(!"".equals(CommonUtil.nullCheck(batchDto.getDirectDepositDate()))){
-				String checkPrintDate = this.calculateCheckPrintDate(batchDto.getDirectDepositDate());
-				batchDto.setCheckPrintDate(checkPrintDate);
+				batchDto.setClientReqCheckPrintedDate(batchDto.getDirectDepositDate());
+				//String checkPrintDate = this.calculateCheckPrintDate(batchDto.getDirectDepositDate());
+				batchDto.setCheckPrintDate(batchDto.getCheckPrintDate());
 			}
 		}
 
@@ -1130,12 +1143,41 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				return "Arrival Date/Time should not be greater than current date/time";
 			}
 		}
-
 		if(!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getDirectDepositDate()))){
 			try {
 				formatter.parse(batchDto.getDirectDepositDate());
 			} catch (ParseException e) {
 				return "Invalid Direct Deposit Date";
+			}
+
+			LocalDate today = LocalDate.now();
+			LocalDate clientDate = LocalDate.parse(batchDto.getDirectDepositDate(), FORMATTER);
+
+			LocalDate finalDepositDate;
+			batchDto.setClientReqCheckPrintedDate(batchDto.getDirectDepositDate());
+			if (clientDate.isBefore(today) || clientDate.isEqual(today)) {
+				batchDto.setCheckPrintDate(today.format(FORMATTER));
+				String clietCheckPrintDatemsg =  "The entered Client Requested Deposit Date is in the past. "
+						+ "The system has defaulted the Check Print Date to today. "
+						+ "Please contact the client to confirm the correct deposit date.";
+
+				batchDto.setWarnings(clietCheckPrintDatemsg);
+			} else {
+				switch (clientDate.getDayOfWeek()) {
+					case SATURDAY:
+					case SUNDAY:
+						finalDepositDate = clientDate.with(DayOfWeek.THURSDAY);
+						break;
+					case MONDAY:
+						finalDepositDate = clientDate.minusDays(3); // Friday
+						break;
+					case TUESDAY:
+						finalDepositDate = clientDate.minusDays(1); // Monday
+						break;
+					default:
+						finalDepositDate = clientDate.minusDays(1); // previous day (Wed–Fri case)
+				}
+				batchDto.setCheckPrintDate(finalDepositDate.format(FORMATTER));
 			}
 		}
 
@@ -1718,5 +1760,73 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				}
 			}
 		}
+	}
+
+
+	@Override
+	public void updateCheckPrintDate(List<Long> batchIds, String checkPrintDate, int fromBatch) throws Exception {
+		if (fromBatch != 1) {
+			for (Long batchId : batchIds) {
+				Batch batch = getEntityById(Batch.class, batchId);
+				batch.setCheckPrintDate(checkPrintDate);
+				batchDao.saveOrUpdateBatch(batch);
+			}
+		} else {
+			Long invoiceGroupId = batchDao.getInvoiceGroupIdByBatchId(batchIds.get(0));
+			if (invoiceGroupId != null) {
+			InvoiceGroup invoiceGroup = getEntityById(InvoiceGroup.class, invoiceGroupId);
+				try {
+					SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+					Date date = formatter.parse(checkPrintDate);
+					invoiceGroup.setCheckPrintDate(date);
+					preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
+				} catch (ParseException e) {
+					e.printStackTrace();
+				}
+			}
+		}
+	}
+
+	public static void validateClientRequestDate(String clientDateStr) {
+		LocalDate today = LocalDate.now();
+		LocalDate clientDate = LocalDate.parse(clientDateStr, FORMATTER);
+
+		LocalDate finalDepositDate;
+		String warning = null;
+
+		if (clientDate.isBefore(today)) {
+			// Case 1: Past date entered
+			finalDepositDate = today;
+			warning = "The entered Client Requested Deposit Date is in the past. "
+					+ "The system has defaulted the Check Print Date to today. "
+					+ "Please contact the client to confirm the correct deposit date.";
+		} else {
+			// Case 2: Valid or future date
+			finalDepositDate = clientDate;
+
+			// Adjust weekends -> Tuesday
+			if (clientDate.getDayOfWeek() == DayOfWeek.SATURDAY) {
+				finalDepositDate = clientDate.plusDays(3); // move to Tuesday
+			} else if (clientDate.getDayOfWeek() == DayOfWeek.SUNDAY) {
+				finalDepositDate = clientDate.plusDays(2); // move to Tuesday
+			} else if (clientDate.isEqual(today)) {
+				// Not allowed to be today, must be future
+				finalDepositDate = today.plusDays(1);
+
+				// If next day is weekend, push to Tuesday
+				if (finalDepositDate.getDayOfWeek() == DayOfWeek.SATURDAY) {
+					finalDepositDate = finalDepositDate.plusDays(3);
+				} else if (finalDepositDate.getDayOfWeek() == DayOfWeek.SUNDAY) {
+					finalDepositDate = finalDepositDate.plusDays(2);
+				}
+			}
+		}
+
+		System.out.println("Client Provided: " + clientDate);
+		System.out.println("Final Deposit Date: " + finalDepositDate);
+		if (warning != null) {
+			System.out.println("⚠️ Warning: " + warning);
+		}
+		System.out.println("--------------------------------------------------");
 	}
 }

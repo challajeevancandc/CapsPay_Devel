@@ -215,7 +215,7 @@
 	<update id="updateChecksPrintedDate" parameterType="java.util.List">
 		<foreach collection="list" item="invoiceGroupId" separator=";">
 			UPDATE CapsPay.Pr_Invoice_Group
-			SET Checks_Printed_On = GETDATE()
+			SET Checks_Printed_On = GETDATE(), Check_Print_Date = GETDATE()
 			WHERE Invoice_Group_Id = #{invoiceGroupId}
 		</foreach>
 	</update>
