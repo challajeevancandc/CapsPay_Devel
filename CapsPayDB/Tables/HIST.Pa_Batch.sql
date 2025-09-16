@@ -121,6 +121,7 @@ CREATE TABLE HIST.Pa_Batch
     [Check_Print_Date] [DATE] NULL,
     [Direct_Deposit_Date] [DATE] NULL,
     [Tax_Frequency] [VARCHAR](200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+	[Client_Requested_CheckPrint_Date] [DATE] NULL
 
 ) ON [PRIMARY];
 GO
