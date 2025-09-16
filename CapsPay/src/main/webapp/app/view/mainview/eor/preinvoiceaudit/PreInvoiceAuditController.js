@@ -90,7 +90,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		}
 		var checkPrintDate = selectedRecord.checkPrintDate;
 		me.lookupReference('checkPrintDate').setValue(checkPrintDate);
-		
 		if(Permission.getIsMasterAdmin() 
 				&& selectedRecord.isAchDebit == 1 
 				&& selectedRecord.invoiceGroupStatus != 'Sent to GL'

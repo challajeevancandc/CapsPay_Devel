@@ -18,6 +18,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 	reportGroupId : null,
 	isUpdateTimecardsTaxFrequency : false,
+	isUpdateCheckPrintDateChanged : false,
 
 	onFindSignatoryBtnClick : function(btn) {
 		// To Open the Signatory search window
@@ -1871,6 +1872,55 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 
 		return Ext.Date.add(date, Ext.Date.DAY, delta);
+	},
+
+	onCheckPrintDateUpdated : function () {
+		var me = this;
+		var batchId = me.lookupReference('batchNumber').getValue();
+		if (batchId != undefined) {
+			me.isUpdateCheckPrintDateChanged = true;
+		}
+	},
+
+	onClientReqDateAfterRender : function (field, eOpts) {
+		var today = new Date();
+		var day = today.getDay();
+
+		if (day === 6) { // Saturday
+			minDate = Ext.Date.add(today, Ext.Date.DAY, 3); // Tuesday
+		} else if (day === 0) { // Sunday
+			minDate = Ext.Date.add(today, Ext.Date.DAY, 2); // Tuesday
+		} else {
+			minDate = Ext.Date.add(today, Ext.Date.DAY, 1); // Tomorrow
+		}
+
+		var maxDate = Ext.Date.add(minDate, Ext.Date.DAY, 30);
+		//var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),tomorrow.getDate()+30, 0);
+		field.setMinValue(minDate);
+		field.setMaxValue(maxDate);
+	},
+
+	onCheckPrintDateAfterRender : function (field, eOpts) {
+		var today = new Date();
+		var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);
+		field.setMinValue(today);
+		field.setMaxValue(lastDayOfMonth);
+	},
+
+	updateCheckPrintDateForInvoices : function(batchId, checkPrintDate) {
+		var paramsObject = {
+			batchId: batchId,
+			checkPrintDate: checkPrintDate
+		}
+		Ext.Ajax.request({
+			url: 'batchController/updateCheckPrintDateForInvoices',
+			method: 'POST',
+			timeout: 360000,
+			params: paramsObject,
+			success: function (response) {
+
+			}
+		});
 	}
 });
 

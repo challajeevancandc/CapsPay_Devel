@@ -174,7 +174,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	TimecardService timecardService;
 
 	@Autowired
-	PreInvoiceAuditDao preInvoiceAuditDao
+	PreInvoiceAuditDao preInvoiceAuditDao;
 
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
@@ -1782,42 +1782,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
 				} catch (ParseException e) {
 					e.printStackTrace();
-				}
-			}
-		}
-	}
-
-	public static void validateClientRequestDate(String clientDateStr) {
-		LocalDate today = LocalDate.now();
-		LocalDate clientDate = LocalDate.parse(clientDateStr, FORMATTER);
-
-		LocalDate finalDepositDate;
-		String warning = null;
-
-		if (clientDate.isBefore(today)) {
-			// Case 1: Past date entered
-			finalDepositDate = today;
-			warning = "The entered Client Requested Deposit Date is in the past. "
-					+ "The system has defaulted the Check Print Date to today. "
-					+ "Please contact the client to confirm the correct deposit date.";
-		} else {
-			// Case 2: Valid or future date
-			finalDepositDate = clientDate;
-
-			// Adjust weekends -> Tuesday
-			if (clientDate.getDayOfWeek() == DayOfWeek.SATURDAY) {
-				finalDepositDate = clientDate.plusDays(3); // move to Tuesday
-			} else if (clientDate.getDayOfWeek() == DayOfWeek.SUNDAY) {
-				finalDepositDate = clientDate.plusDays(2); // move to Tuesday
-			} else if (clientDate.isEqual(today)) {
-				// Not allowed to be today, must be future
-				finalDepositDate = today.plusDays(1);
-
-				// If next day is weekend, push to Tuesday
-				if (finalDepositDate.getDayOfWeek() == DayOfWeek.SATURDAY) {
-					finalDepositDate = finalDepositDate.plusDays(3);
-				} else if (finalDepositDate.getDayOfWeek() == DayOfWeek.SUNDAY) {
-					finalDepositDate = finalDepositDate.plusDays(2);
 				}
 			}
 		}

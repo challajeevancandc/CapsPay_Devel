@@ -179,7 +179,7 @@ public class GtnController  extends ErrorHandlingController {
 
 	@Autowired
 	BatchService batchService;
-	
+
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public PreInvoiceAuditDto rerunInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
@@ -1282,6 +1282,7 @@ public class GtnController  extends ErrorHandlingController {
 							throw new Exception(preInvoiceAuditDto.getInvoiceGroupId() + " - Bank is not mapped to selected reacord's office location");
 						}
 					}
+
 
 					/*
 					 * - Credit term is required
