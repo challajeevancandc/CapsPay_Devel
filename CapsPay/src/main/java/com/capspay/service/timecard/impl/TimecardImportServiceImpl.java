@@ -477,6 +477,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                 hourTimecardGross.setLocationZipCode(locationDtos.get(0).getZip());
                                 hourTimecardGross.setLocationCode(locationDtos.get(0).getLocationCode());
                                 hourTimecardGross.setGeoCode(locationDtos.get(0).getGeocode());
+                                hourTimecardGross.setProjectLocationId(locationDtos.get(0).getProjectLocationId());
                                 hourTimecardGross.setWorkLocation(locationDtos.get(0).getLocationCode());
                                 hourTimecardGross.setWorkState(locationDtos.get(0).getState());
                                 hourTimecardGross.setWorkCountry(locationDtos.get(0).getCountry());
@@ -495,31 +496,35 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                         }
                                     }
                                     if (CommonUtil.nullCheck(hourTimecardGross.getLocationId()) > 0) {
-                                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "No location found for the given city " + hourTimecardGross.getCity() + " and state " + hourTimecardGross.getWorkState()));
+                                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "No location found for the given City : '" + hourTimecardGross.getCity() + "' and state : '" + hourTimecardGross.getWorkState() + "'"));
                                         break;
                                     }
+                                }else{
+                                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "No location found for the given City : '" + hourTimecardGross.getCity() + "' and state : '" + hourTimecardGross.getWorkState() + "'"));
+                                    break;
                                 }
                             }
 
                             if (!isLocationFound) {
                                 StringBuilder errorMessage = new StringBuilder();
                                 errorMessage.append("");
-                                hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Project location not found for the given city, state and zip code adding new project locations"));
+                                hourTimecardDto.getMessageList().add(new MessageDto(0, workStartDate + "Project location not found for the given city, state and zip code adding new project locations"));
 
                                 // Checking if location exists in contract work location
                                 Map<String, Object> isLocationExistsInContractWorkLocation = hourTimecardDao.isLocationExistsInContractWorkLocation(hourTimecardDto.getProjectId(), hourTimecardGross.getContractId(), hourTimecardGross.getLocationId());
                                 if (isLocationExistsInContractWorkLocation != null && !isLocationExistsInContractWorkLocation.isEmpty()) {
                                     Integer setupExists = (Integer) isLocationExistsInContractWorkLocation.get("setupExists");
                                     String locationCode = (String) isLocationExistsInContractWorkLocation.get("locationCode");
+                                    String country = (String) isLocationExistsInContractWorkLocation.get("country");
                                     if (setupExists == 0) {
-                                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate +" This Location '"+hourTimecardGross.getCity()+"' is not part of Contract Work Location"));
+                                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + " This Location '" + hourTimecardGross.getCity() + "' is not part of Contract Work Location"));
                                         break;
                                     } else {
                                         ProjectLocationDto projectLocationDto = new ProjectLocationDto();
                                         projectLocationDto.setState(hourTimecardGross.getWorkState());
                                         projectLocationDto.setCity(hourTimecardGross.getCity());
                                         projectLocationDto.setLocationId(hourTimecardGross.getLocationId());
-                                        projectLocationDto.setCountry("US");
+                                        projectLocationDto.setCountry(country);
                                         projectLocationDto.setZip(hourTimecardGross.getZipCode());
                                         projectLocationDto.setProjectId(hourTimecardDto.getProjectId());
                                         projectLocationDto.setUpdateUser(hourTimecardDto.getUpdateUser());
@@ -527,7 +532,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                         projectLocationDto.setDeleted(0);
                                         projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
                                         if (!CommonUtil.nullCheck(projectLocationDto.getMessage()).isEmpty()) {
-                                            hourTimecardDto.getMessageList().add(new MessageDto(1,workStartDate +" "+ projectLocationDto.getMessage()));
+                                            hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + " " + projectLocationDto.getMessage()));
+                                            break;
                                         } else {
                                             hourTimecardGross.setLocationId(projectLocationDto.getLocationId());
                                             hourTimecardGross.setLocationZipCode(projectLocationDto.getZip());
@@ -541,7 +547,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                         }
                                     }
                                 } else {
-                                    hourTimecardDto.getMessageList().add(new MessageDto(1,workStartDate +" No Contract Work Location found for this project : " + hourTimecardDto.getProjectId()));
+                                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + " No Contract Work Location found for this project"));
                                     break;
                                 }
                             }
