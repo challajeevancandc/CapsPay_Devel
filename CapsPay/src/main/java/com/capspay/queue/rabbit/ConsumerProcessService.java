@@ -8,6 +8,8 @@ import static com.capspay.utils.GtnConstants.RUNNING;
 import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 
 import java.util.concurrent.CompletableFuture;
@@ -901,6 +903,9 @@ public class ConsumerProcessService {
 					invoiceGroupData.setPayDate(DateUtil.getCurrentDate());
 					invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
 					invoiceGroupData.setUpdatedOn(new Date());
+					LocalDate localDate = LocalDate.now();
+					Date currentDate = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+					invoiceGroupData.setCheckPrintDate(currentDate);
 					preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
 					commonDao.saveAPILog(methodName, "Save Paydate", "PayDate updated Completed",null);
 				}
@@ -920,9 +925,12 @@ public class ConsumerProcessService {
 			commonDao.saveAPILog(methodName, "QueueCheck", "Updated Running Status for "+printJobDto.getInvoiceGroupId(),null);
 			printJobDto.setPrintType(PrintType.CHECK);
 			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
+			List<Long> batchIds = batchService.getBatchIdsByInvoiceGroupId(printJobDto.getInvoiceGroupId());
+			batchService.updateCheckPrintDate(batchIds, DateUtil.getCurrentDate(), 0);
 		}
 		commonDao.saveAPILog(methodName, "QueueCheck", "Updateing check print date for invoice groups "+StringUtils.join(invoiceGroupIds, ','),null);
 		checkPrintService.updateChecksPrintedDate(invoiceGroupIds);
+
 		printJobs = checkPrintService.printChecks(printJobs);
 		//logger.debug("Re-generating Reports after checks printed");
 		commonDao.saveAPILog(methodName, "QueueCheck", "Re-generating Reports after checks printed ",null);
