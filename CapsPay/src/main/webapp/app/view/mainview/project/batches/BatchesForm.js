@@ -354,7 +354,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				reference : 'txtcheckPrintDate',
 				name : 'checkPrintDate',
 				listeners: {
-					change : 'onCheckPrintDateUpdated',
+					select : 'onCheckPrintDateUpdated',
 					afterrender:'onCheckPrintDateAfterRender',
 				}
 			}, {
@@ -377,7 +377,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 						field.setValue(val);
 					},
 					afterrender:'onClientReqDateAfterRender',
-					change: 'onClientRequestedDateChange'
+					select: 'onClientRequestedDateChange'
 				}
 			}, {
 				xtype : 'combo',

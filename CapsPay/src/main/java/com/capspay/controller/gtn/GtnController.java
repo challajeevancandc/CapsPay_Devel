@@ -1293,7 +1293,6 @@ public class GtnController  extends ErrorHandlingController {
 					 *   - if credit terms COD ACH, funds received is not required.
 					 *   - check print date is todsay's date.
 					 */
-
 					List<Long> batchIds = batchService.getBatchIdsByInvoiceGroupId(invoiceGroupList.get(0).getInvoiceGroupId());
 					batchService.updateCheckPrintDate(batchIds, preInvoiceAuditDto.getCheckPrintDate(), 0);
 					if (!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms())
