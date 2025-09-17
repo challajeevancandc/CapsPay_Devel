@@ -2647,6 +2647,10 @@ public class ExternalController extends ErrorHandlingController {
             //Save or Update Batch
             batchDto = batchService.saveOrUpdateBatch(batchDto);
 
+            if (!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getWarnings()))) {
+                importsWarnings = batchDto.getWarnings();
+                batchDto.setWarnings(null);
+            }
             if (batchDto.getMessage() != null) {
                 throw new Exception(batchDto.getMessage());
             } else {
