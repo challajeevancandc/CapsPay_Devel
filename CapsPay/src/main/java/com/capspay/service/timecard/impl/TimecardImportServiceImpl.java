@@ -160,6 +160,11 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             if(!isSkip){
                 this.calculateFringesAndDeductions(hourTimecardDto);
             }
+            //map eorEmployee
+            if(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId())==0){
+                hourTimecardDto.setTaxId(importTimecardDto.getTaxId());
+                mapImportTimeCardEmployee(hourTimecardDto);
+            }
             return hourTimecardDto;
         } catch (Exception ex) {
             throw new Exception("Error saving hour timecard: " + ex.getMessage(), ex);
