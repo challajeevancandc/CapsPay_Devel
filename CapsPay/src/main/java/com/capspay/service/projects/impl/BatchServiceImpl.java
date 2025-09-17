@@ -1162,6 +1162,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						+ "Please contact the client to confirm the correct deposit date.";
 
 				batchDto.setWarnings(clietCheckPrintDatemsg);
+				batchDto.setNotes(clietCheckPrintDatemsg);
 			} else {
 				switch (clientDate.getDayOfWeek()) {
 					case SATURDAY:
