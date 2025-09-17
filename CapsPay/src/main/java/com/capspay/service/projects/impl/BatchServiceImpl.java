@@ -1161,7 +1161,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				String clietCheckPrintDatemsg =  "The entered Client Requested Deposit Date is in the past. "
 						+ "The system has defaulted the Check Print Date to today. "
 						+ "Please contact the client to confirm the correct deposit date.";
-
+				batchDto.setNotes(clietCheckPrintDatemsg);
 				batchDto.setWarnings(clietCheckPrintDatemsg);
 			} else {
 				switch (clientDate.getDayOfWeek()) {
