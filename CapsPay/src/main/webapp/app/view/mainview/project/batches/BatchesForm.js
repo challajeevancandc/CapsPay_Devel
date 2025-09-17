@@ -350,6 +350,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				width : '30%',
 				maxWidth : 200,
 				format : 'Y-m-d',
+				disabledDays:  [0, 6],
 				reference : 'txtcheckPrintDate',
 				name : 'checkPrintDate',
 				listeners: {
@@ -363,7 +364,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				margin : '0 0 0 30',
 				width : '30%',
 				maxWidth : 200,
-				disabledDays:  [0, 6],
 				format : 'Y-m-d',
 				reference : 'txtClientRequstedCheckDate',
 				name : 'clientReqCheckPrintedDate',
