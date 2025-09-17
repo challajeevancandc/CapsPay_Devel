@@ -1245,6 +1245,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
                     for (ImportTimecardDeductionDto deduction : hourTimecardDto.getImportTimecardDeduction()) {
                         DeductionType deductionType;
+                        List<DeductionTypeDto> allowedDeduction = new ArrayList<>();
+                        String calcBy;
                         if (CommonUtil.nullCheck(deduction.getDeductionTypeId()) == 0) {
                             messageDto.getMessageList().add(
                                     new MessageDto(1, "The " + ("".equals(CommonUtil.nullCheck(deduction.getDeductionType())) ? "Deduction Type ID " + deduction.getDeductionTypeId() : "Deduction Type " + deduction.getDeductionType())
@@ -1263,7 +1265,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         }
 
                         if (deductionList != null || !deductionList.isEmpty()) {
-                            List<DeductionTypeDto> allowedDeduction = deductionList.stream()
+                            allowedDeduction = deductionList.stream()
                                     .filter(eorDeduction -> eorDeduction.getDeductionTypeId().equals(deduction.getDeductionTypeId()))
                                     .collect(Collectors.toList());
 
@@ -1274,13 +1276,16 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                 );
                                 continue;
                             }
+                            calcBy = CommonUtil.nullCheck(allowedDeduction.get(0).getCalculateBy());
+                        } else {
+                            calcBy = "";
                         }
 
                         if (eorEmployeeDeductionList != null && !eorEmployeeDeductionList.isEmpty()) {
                             boolean matchFound = eorEmployeeDeductionList.stream().anyMatch(eorDeduction ->
                                     CommonUtil.nullCheck(eorDeduction.getDeductionTypeId()).equals(deduction.getDeductionTypeId()) &&
                                             CommonUtil.nullCheck(eorDeduction.getCalculateRate()).compareTo(CommonUtil.nullCheck(deduction.getRate())) == 0 &&
-                                            CommonUtil.nullCheck(eorDeduction.getCalculateBy()).equalsIgnoreCase(CommonUtil.nullCheck(deduction.getCalcBy()))
+                                            CommonUtil.nullCheck(eorDeduction.getCalculateBy()).equalsIgnoreCase(calcBy)
                             );
 
                             if (matchFound) {
@@ -1290,7 +1295,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             boolean mismatchFound = eorEmployeeDeductionList.stream().anyMatch(eorDeduction ->
                                     CommonUtil.nullCheck(eorDeduction.getDeductionTypeId()).equals(deduction.getDeductionTypeId()) &&
                                             (CommonUtil.nullCheck(eorDeduction.getCalculateRate()).compareTo(CommonUtil.nullCheck(deduction.getRate())) != 0 ||
-                                                    !CommonUtil.nullCheck(eorDeduction.getCalculateBy()).equalsIgnoreCase(CommonUtil.nullCheck(deduction.getCalcBy())))
+                                                    !CommonUtil.nullCheck(eorDeduction.getCalculateBy()).equalsIgnoreCase(calcBy))
                             );
 
                             if (mismatchFound) {
