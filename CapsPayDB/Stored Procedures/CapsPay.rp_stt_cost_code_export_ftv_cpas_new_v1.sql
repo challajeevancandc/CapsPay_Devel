@@ -3051,11 +3051,11 @@ INSERT INTO #stt_fringes
       	        
 
 SELECT
-	fringe.Tc_Fringe_Id AS idtc_fringe,
+	tcf.Tc_Fringe_Id AS idtc_fringe,
 	frl.Fr_Fringe_Line_Id AS idFr_fringe_line,
 	ftype.Fr_Fringe_Type_Id AS idFr_Fringe_type,
 	tched.Timecard_Header_Id AS idtimecard_header,
-	fringe.Timecard_Day_Id AS idTimecard_day,
+	tcf.Timecard_Day_Id AS idTimecard_day,
 --	tc_timecard_day.idTimecard_day,
 	paysht.Pay_Sheet_Id AS idpay_sheet,
 	prgroup.Invoice_Group_Id AS idinvoice_group,
@@ -3065,17 +3065,17 @@ SELECT
 	pb.batch_type,
 	inv.invoice_num,
 	prgroup.pay_date AS invoice_date,
-	fringe.tk1_val,
-	fringe.tk2_val,
-	fringe.tk3_val,
-	fringe.tk4_val,
-	fringe.tk5_val,			
-	fringe.tk6_val,
-	fringe.tk7_val,
-	fringe.tk8_val,
-	fringe.tk9_val,
-	fringe.tk10_val,		
-	fringe.tk1_val_fringe,	
+	tcf.tk1_val,
+	tcf.tk2_val,
+	tcf.tk3_val,
+	tcf.tk4_val,
+	tcf.tk5_val,			
+	tcf.tk6_val,
+	tcf.tk7_val,
+	tcf.tk8_val,
+	tcf.tk9_val,
+	tcf.tk10_val,		
+	tcf.tk1_val_fringe,	
 	hso.Schedule_Occupation_Id AS idScheduleOccupation,
 	hso.occ_code,
 	hso.description AS occ_description,
@@ -3088,10 +3088,10 @@ SELECT
 	ISNULL(ftype.is_annuity,0) AS fringe_type_is_annuity,
 	ISNULL(ftype.is_401k,0) AS fringe_type_is_401k,	
 	ftype.description AS fringe_type_description,
-	fringe.fringe_quantity,
-	fringe.fringe_rate,
-	fringe.multiplier_code AS fringe_multiplier_code,
-	fringe.fringe_amount AS fringe_amount,
+	tcf.fringe_quantity,
+	tcf.fringe_rate,
+	tcf.multiplier_code AS fringe_multiplier_code,
+	tcf.fringe_amount AS fringe_amount,
 	alocal.Union_Local_Id AS idUnionLocal,
 	alocal.union_id,
 	alocal.description AS union_description,
@@ -3127,16 +3127,16 @@ SELECT
 	prgroup.Project_Id as idProject,
 	proj.Proj_Name,
 	proj.job_number,
-	fringe.Client_Prod_Job_Num_Id as idclient_prod_job_num,
+	tcf.Client_Prod_Job_Num_Id as idclient_prod_job_num,
 	prgroup.is_checks_printed,
 	prgroup.is_sent_to_accounting,
 	frl.Is_Pay_To_Employee AS fringe_line_pay_to_employee,
 	frl.Fr_Fringe_Rule_Id AS idfr_fringe_rule,
 	frl.pay_type_code,
-	fringe.fringe_effective_date,
+	tcf.fringe_effective_date,
 	ISNULL(proj.Cost_Group_Id, cl.Cost_Group_Id) idcost_group
 FROM #tmp_fringe_id tf
-	INNER JOIN Capspay.Tc_Fringe tcf ON tf.fringe_id = tcf.Tc_Fringe_Id
+	INNER JOIN Capspay.Tc_Fringe tcf ON tf.fringe_id = tcf.Tc_Fringe_Id AND tcf.Is_Deleted = 0	
 	INNER JOIN Capspay.Tc_Timecard_Header tched ON tched.timecard_header_id = tcf.timecard_header_id AND tched.is_deleted = 0 
 	INNER JOIN Capspay.Ps_Pay_Sheet paysht ON tched.pay_sheet_id = paysht.pay_sheet_id AND paysht.is_deleted = 0
 	INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id AND frl.Is_Info_Only=0
@@ -3151,14 +3151,11 @@ FROM #tmp_fringe_id tf
 			AND inv.Is_Deleted = 0
 	INNER JOIN CapsPay.Pr_Invoice_Group prgroup
 		ON inv.Invoice_Group_Id = prgroup.Invoice_Group_Id
-			AND prgroup.Is_Deleted = 0
-	INNER JOIN CapsPay.Tc_Fringe fringe
-		ON tched.Timecard_Header_Id = fringe.Timecard_Header_Id
-			AND fringe.Is_Deleted = 0		
+			AND prgroup.Is_Deleted = 0	
 	INNER JOIN CapsPay.Aa_Eor
 		ON prgroup.Eor_Id = Aa_Eor.Eor_Id
 	LEFT JOIN CapsPay.Hg_Schedule_Occupation hso
-		ON hso.Schedule_Occupation_Id = fringe.Schedule_Occupation_Id
+		ON hso.Schedule_Occupation_Id = tcf.Schedule_Occupation_Id
 	LEFT JOIN CapsPay.Hg_Schedule hg
 		ON hg.Schedule_Id = hso.Schedule_Id
 	LEFT JOIN CapsPay.Hg_Union_Contract hgcont
