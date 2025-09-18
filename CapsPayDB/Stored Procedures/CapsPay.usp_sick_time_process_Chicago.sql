@@ -719,16 +719,33 @@ END
 				)
 				AND t.G_Hours>0
 
+			DROP TABLE IF EXISTS #paidmorethanoneunit;
+            SELECT
+                Eor_Employee_Id,
+                Work_Start_Date
+            INTO
+                #paidmorethanoneunit
+            FROM
+                #tmp_emp_greater_1_pay_range
+            GROUP BY
+                Eor_Employee_Id,
+                Work_Start_Date
+            HAVING
+                SUM(G_Hours) > 1;
+
 
 				UPDATE t SET t.IsCalculated=1,T.Sick_Time_Hours=TR.G_Hours
 				FROM #tmp t 
 				JOIN #tmp_emp_greater_1_pay_range tr ON t.Timecard_Gross_Id=tr.Timecard_Gross_Id
 
-                UPDATE tcg
+			  UPDATE tcg
                 SET    tcg.Sick_Time_Hours = i.G_Hours
-                FROM   CapsPay.tc_timecard_gross tcg
+				FROM   CapsPay.tc_timecard_gross tcg
 					   JOIN #tmp_emp_greater_1_pay_range i ON i.Timecard_Gross_Id = tcg.Timecard_Gross_Id
-                WHERE  tcg.sick_time_hours != i.G_Hours
+					   JOIN #paidmorethanoneunit         pmu
+                        ON pmu.Eor_Employee_Id = i.Eor_Employee_Id
+                           AND pmu.Work_Start_Date = i.Work_Start_Date
+                WHERE  ISNULL(tcg.Sick_Time_Hours, 0.00) != ISNULL(i.G_Hours, 0.00)
 
                 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
                 IF OBJECT_ID('tempdb..#tmp_emp_greater_1_pay2') IS NOT NULL

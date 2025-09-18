@@ -270,7 +270,7 @@ AS
                 Eor_Employee_Id,
                 Work_Start_Date
             HAVING
-                SUM(Actual_Work_Hours) > 1;
+                SUM(G_Hours) > 1;
 
 
             UPDATE

@@ -547,7 +547,7 @@ AS
                      0 AS IsCalculated,
                      CONVERT(DECIMAL(9,2),0) AS SickTimeHours,
                      pt.is_sicktime_accrual,
-                     isnull(tcha.is_negative_adjustment, 0) AS is_negative_adjustment,
+                     ISNULL(tcha.is_negative_adjustment, 0) AS is_negative_adjustment,
                      tch.timecard_header_adjusted_from_id
           INTO       #tmp
           FROM       CapsPay.Pa_Batch pb
@@ -566,7 +566,7 @@ AS
                                              AND cl.is_deleted = 0
           INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
                                                AND pt.is_deleted = 0
-          INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
+          INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = ISNULL(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
           LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                    AND tcha.is_deleted = 0
           WHERE      (pt.is_sicktime_accrual = 1
@@ -718,6 +718,20 @@ AS
 				)
 				AND t.G_Hours>0
 
+				 DROP TABLE IF EXISTS #paidmorethanoneunit;
+            SELECT
+                Eor_Employee_Id,
+                Work_Start_Date
+            INTO
+                #paidmorethanoneunit
+            FROM
+                #tmp_emp_greater_1_pay_range
+            GROUP BY
+                Eor_Employee_Id,
+                Work_Start_Date
+            HAVING
+                SUM(G_Hours) > 1;
+
 
 				UPDATE t SET t.IsCalculated=1,T.Sick_Time_Hours=TR.G_Hours
 				FROM #tmp t 
@@ -727,7 +741,10 @@ AS
                 SET    tcg.Sick_Time_Hours = i.G_Hours
 				FROM   CapsPay.tc_timecard_gross tcg
 					   JOIN #tmp_emp_greater_1_pay_range i ON i.Timecard_Gross_Id = tcg.Timecard_Gross_Id
-                WHERE  tcg.sick_time_hours != i.G_Hours
+					   JOIN #paidmorethanoneunit         pmu
+                        ON pmu.Eor_Employee_Id = i.Eor_Employee_Id
+                           AND pmu.Work_Start_Date = i.Work_Start_Date
+                WHERE  ISNULL(tcg.Sick_Time_Hours, 0.00) != ISNULL(i.G_Hours, 0.00)
 
                 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
                 IF OBJECT_ID('tempdb..#tmp_emp_greater_1_pay2') IS NOT NULL
