@@ -1406,8 +1406,13 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 
         // Enable work date checkboxes after checkbox creation
         me.setWorkDateCheckboxesDisabled(false);
-		if (me.eorEmployeeId != null && me.isOtherDateUpdate === 0) {
-			me.paidDatesCheck(otherDatesFieldSet, 0);
+		if (me.eorEmployeeId != null) {
+			var otherDateValue = me.lookupReference('otherDateField').getValue();
+			if (me.isOtherDateUpdate === 0) {
+				me.paidDatesCheck(otherDatesFieldSet, 0);
+			} else if (me.isOtherDateUpdate === 1 && me.prevOtherDateField != null && !Ext.Date.isEqual(me.prevOtherDateField, otherDateValue)) {
+				me.paidDatesCheck(otherDatesFieldSet, 0);
+			}
 		}
     },
 
