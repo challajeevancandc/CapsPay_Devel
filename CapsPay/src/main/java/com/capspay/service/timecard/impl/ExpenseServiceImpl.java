@@ -281,7 +281,21 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 	public Integer isValidContract(Integer contractId, Integer projectId){
 		return expenseDao.isValidContract(contractId, projectId);
 	}
-		
+
+	@Override
+	public List<String> getPaidDatesForEmployee(Integer eorEmployeeId) throws Exception {
+		logger.info("ExpenseServiceImpl -> getPaidDatesForEmployee");
+		try {
+			List<String> paidDates = expenseDao.getPaidDatesForEmployee(eorEmployeeId);
+			if (paidDates != null) {
+				return paidDates;
+			}
+			return paidDates;
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
 }
 
 		

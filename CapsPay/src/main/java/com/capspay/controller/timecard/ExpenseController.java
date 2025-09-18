@@ -125,5 +125,17 @@ public class ExpenseController extends ErrorHandlingController  {
 		
 		return jsonVo;
 	}
+
+	@RequestMapping(value = "/expenseController/getPaidDatesForEmployee", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<String> getPaidDatesForEmployee(Integer eorEmployeeId) throws Exception {
+		logger.info("ExpenseController -> getPaidDatesForEmployee");
+		try {
+			List<String> paidDates = expenseService.getPaidDatesForEmployee(eorEmployeeId);
+			return paidDates;
+		} catch (Exception e) {
+			throw e;
+		}
+    }
 }
 

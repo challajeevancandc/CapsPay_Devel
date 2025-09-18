@@ -212,4 +212,12 @@ public class ExpenseDaoImpl implements ExpenseDao {
 	public List<Map<String, Object>> getReimbursementsList(String searchParam) {
 		return externalRSessionTemplate.selectList("expenseSqlMap.getReimbursementsList", searchParam);
 		}
+
+	@Override
+	public List<String> getPaidDatesForEmployee(Integer eorEmployeeId) {
+		logger.info("ExpenseDaoImpl -> getPaidDatesForEmployee");
+		List<String> paidDates = new ArrayList<>();
+		paidDates = sessionTemplate.selectList("expenseSqlMap.getPaidDatesForEmployee", eorEmployeeId);
+		return paidDates == null || paidDates.isEmpty() ? null : paidDates;
+	}
 }
