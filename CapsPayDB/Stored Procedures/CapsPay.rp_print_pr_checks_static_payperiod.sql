@@ -219,6 +219,21 @@ EXECUTE CapsPay.rp_print_pr_checks
     @P_Is_Bmp,
 	@P_Is_GTN; -- bit;
 
+	SET @P_Report_Id = CASE @P_Report_Id
+    WHEN 1 THEN 1054
+    WHEN 2 THEN 1078
+    WHEN 3 THEN 1079
+    WHEN 4 THEN 1080
+    WHEN 5 THEN 1086
+    WHEN 6 THEN 1097
+    WHEN 7 THEN 1099
+    WHEN 8 THEN 1100
+    WHEN 9 THEN 1098
+    WHEN 10 THEN 1101
+    WHEN 11 THEN 1104
+    WHEN 13 THEN 1122
+    ELSE @P_Report_Id -- fallback to original value if no match
+END;
 UPDATE
         p
 SET
@@ -233,29 +248,14 @@ FROM
                AND ps.Is_Deleted = 0
 WHERE
         ps.Pay_Period_Start_Date IS NOT NULL
-        AND ps.Pay_Period_End_Date IS NOT NULL;
+        AND ps.Pay_Period_End_Date IS NOT NULL
+		AND ps.Report_Id=@P_Report_Id;
 
 IF EXISTS (
 	SELECT 1
 	FROM #tworking_pp
 	WHERE ISNULL(is_pay_period,0)=0)
 	BEGIN 
-
-
-SET @P_Report_Id = CASE @P_Report_Id
-    WHEN 1 THEN 1054
-    WHEN 2 THEN 1078
-    WHEN 3 THEN 1079
-    WHEN 4 THEN 1080
-    WHEN 5 THEN 1086
-    WHEN 6 THEN 1097
-    WHEN 7 THEN 1099
-    WHEN 8 THEN 1100
-    WHEN 9 THEN 1098
-    WHEN 10 THEN 1101
-    WHEN 13 THEN 1122
-    ELSE @P_Report_Id -- fallback to original value if no match
-END;
 
 DROP TABLE IF EXISTS #pay_periods_from_helper;
 CREATE TABLE #pay_periods_from_helper
