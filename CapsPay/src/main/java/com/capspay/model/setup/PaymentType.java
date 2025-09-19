@@ -503,7 +503,7 @@ public class PaymentType implements Serializable {
 
 	public void setIsExcludeFromVacationAccruals(Integer isExcludeFromVacationAccruals) {
 		this.isExcludeFromVacationAccruals = isExcludeFromVacationAccruals;
-
+	}
 	public Integer getIsDailyPay() {
 		return isDailyPay;
 	}

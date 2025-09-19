@@ -405,6 +405,7 @@ public class PaymentTypeDto implements Serializable {
 
 	public void setIsExcludeFromVacationAccruals(Integer isExcludeFromVacationAccruals) {
 		this.isExcludeFromVacationAccruals = isExcludeFromVacationAccruals;
+	}
 
 	public Integer getIsDailyPay() {
 		return isDailyPay;
@@ -412,6 +413,5 @@ public class PaymentTypeDto implements Serializable {
 
 	public void setIsDailyPay(Integer isDailyPay) {
 		this.isDailyPay = isDailyPay;
-
 	}
 }
