@@ -49,6 +49,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		me.loadExpenseDefinitions();
 		me.lookupReference('deleteButton').disable();
 		me.createDynamicTabIndexes();
+		me.lookupReference('documentIdButton').hide();
 	},
 	hasNonSpace: function (s) {
 		return typeof s === 'string' && /\S/.test(s);
@@ -83,10 +84,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 
 			if (this.hasNonSpace(documentIdValue)) {
 				me.lookupReference('documentIdButton').show();
-				me.lookupReference('documentId').setValue(documentIdValue);
 			} else {
 				me.lookupReference('documentIdButton').hide();
-				me.lookupReference('documentId').setValue('');
 			}
 
 			if (Helper.getEorId() != null && Helper.getEorId() == 1) {
