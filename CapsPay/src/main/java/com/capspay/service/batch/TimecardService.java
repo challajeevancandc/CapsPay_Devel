@@ -33,7 +33,7 @@ public interface TimecardService {
 	
 	public List<OccupationcodeComboDto> getOccupationCodeList(Integer projectEmployeeId) throws Exception;
 	
-	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractUnionScheduleOccupationId) throws Exception;
+	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractUnionScheduleOccupationId, String employeeName, String ssnn) throws Exception;
 	
 	Map<String, String> generateTcReport(Map<String, String> parameters) throws Exception;
 

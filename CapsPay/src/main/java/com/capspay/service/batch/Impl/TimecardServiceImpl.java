@@ -30,6 +30,7 @@ import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.dto.combo.TCWorkStatusComboDto;
+import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
@@ -46,6 +47,7 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.dto.timecard.GrossDto;
+import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.ImportTimecardMessageDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.client.ClientEmployee;
@@ -527,10 +529,14 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractUnionScheduleOccupationId) throws Exception {
+	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractUnionScheduleOccupationId, String employeeName, String ssnn) throws Exception {
 		logger.info("TimecardServiceImpl -> saveOrUpdateProjectEmployeeDetails");
 		try {
-			timecardDao.updateTchOccupation(occupationId, updateUser, timecardHeaderId);
+
+			timecardDao.updateExistingMessagesForTimecard(timecardHeaderId);
+			Integer isCalcError = 0;
+
+			timecardDao.updateTchOccupation(occupationId, updateUser, timecardHeaderId, isCalcError);
 			List<GrossDto> grossList = crewTimecardDao.getTimecardGrossList(timecardHeaderId);
 			if (grossList != null && !grossList.isEmpty()) {
 				for (GrossDto grossDto : grossList) {
@@ -550,6 +556,58 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					timecardDay.setOccupationId(occupationId);
 					timecardDay.setContractUnionScheduleOccupationId(contractUnionScheduleOccupationId);
 					hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
+				}
+			}
+			List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardDao.checkJobTitleExpiryForHourCard(timecardHeaderId);
+
+			if(crewTimecardDtoList != null && !crewTimecardDtoList.isEmpty()) {
+				for(CrewTimecardHeaderDto crewTimecardHeaderDto : crewTimecardDtoList) {
+					if(crewTimecardHeaderDto.getJobTitle() != null && crewTimecardHeaderDto.getWorkStartDate() != null) {
+						String message = "";
+						if(crewTimecardHeaderDto.getWorkStartDate().equalsIgnoreCase(crewTimecardHeaderDto.getWorkEndDate())) {
+							message =  "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" is expired. Please select another job title";
+						} else {
+							message = "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" to "+crewTimecardHeaderDto.getWorkEndDate()+" is expired. Please select another job title";
+						}
+
+						TimecardMessage timecardMessage = new TimecardMessage();
+						timecardMessage.setBatchId(batchId);
+						timecardMessage.setComputeMessage(employeeName + " - " + message);
+						timecardMessage.setTimecardHeaderId(timecardHeaderId);
+						timecardMessage.setSSN(ssnn);
+						timecardMessage.setSeverity("E");
+						timecardMessage.setUpdateUser(updateUser);
+						timecardMessage.setIsDeleted(0);
+						timecardMessage.setCreatedOn(DateUtil.getFullDate());
+						timecardMessage.setProcessType("HTG");
+						timecardMsgeDao.insertTimecardMessageData( timecardMessage);
+
+						// Updating TimeCard Status to ERRORED
+						TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
+						timecardPaidGrossHeaderDto.setTimecardHeaderId(timecardHeaderId);
+						timecardPaidGrossHeaderDto.setUpdateUser(updateUser);
+						timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 5);
+					}
+				}
+			} else {
+				if (timecardHeaderId != null) {
+					Integer messagesCheck = 0;
+					List<ImportTimecardMessageDto> importTimecardMessageDtos = hourTimecardDao.getHourTimecardIssues(timecardHeaderId);
+					if (importTimecardMessageDtos != null) {
+						if (importTimecardMessageDtos.size() > 0) {
+							for (ImportTimecardMessageDto importTimecardMessageDto : importTimecardMessageDtos) {
+								if (importTimecardMessageDto.getSeverity() != null && importTimecardMessageDto.getSeverity().equalsIgnoreCase("E") && importTimecardMessageDto.getIsResolved() == 0) {
+									messagesCheck = 1;
+									break;
+								}
+							}
+						}
+					}
+					if (messagesCheck != 1) {
+						TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderId);
+						timecardHeader.setStatus(null);
+						timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+					}
 				}
 			}
 			timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(timecardHeaderId), ActionType.UPDATE);
@@ -1796,47 +1854,31 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception {
-//		 if (queueStatus == 7) {
-//			HourTimecardDto hourTimecardDto = new HourTimecardDto();
-//			String message = "Timecard Does not have any Batch Gross Default.";
-//			hourTimecardDto.getMessageList().add(new MessageDto(1, message));
-//			TimecardMessage timecardMessage = new TimecardMessage();
-//			hourTimecardDto.getMessageList().add(new MessageDto(1, message));
-//			message = message;
-//			timecardMessage.setBatchId(timecardHeaderDto.getBatchId());
-//			timecardMessage.setComputeMessage(message);
-//			timecardMessage.setSeverity("E");
-//			timecardMessage.setIsDeleted(0);
-//			timecardMessage.setCreatedOn(DateUtil.getFullDate());
-//			timecardMessage.setProcessType("NO-BATCHDEFAULTS-FOUND");
-//			timecardMsgeDao.insertTimecardMessageData(timecardMessage);
-//		} else {
-			 TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
-			 if (queueStatus == 6)  {
-				 timecardHeader.setUpdateDatetime(new Date());
-				 timecardHeader.setIsBatchDefault(0);
-				 timecardHeader.setStatus(3);
-			 } else if (queueStatus == 5) {
-				timecardHeader.setCalcError(1);
-				timecardHeader.setStatus(4);
-			} else {
-				timecardHeader.setStatus(queueStatus);
-			}
-			if (timecardHeaderDto.getUpdateUser() != null) {
-				timecardHeader.setUpdateUser(timecardHeaderDto.getUpdateUser());
-			}
-			timecardHeader.setUpdateDatetime(new Date());
-			if (timecardHeader.getPaidGross() == null) {
-				timecardHeader.setPaidGross(new BigDecimal(0));
-			}
-			timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
-			Optional.ofNullable(timecardHeaderDto)
-					.map(TimecardPaidGrossHeaderDto::getTimecardHeaderId)
-					.ifPresent(timecardHeaderId -> timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(timecardHeaderId), ActionType.UPDATE))
-			;
-			BatchEventDto batchEventDto = new BatchEventDto(timecardHeaderDto.getBatchId());
-			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
-		//}
+		 TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
+		 if (queueStatus == 6)  {
+			 timecardHeader.setUpdateDatetime(new Date());
+			 timecardHeader.setIsBatchDefault(0);
+			 timecardHeader.setStatus(3);
+		 } else if (queueStatus == 5) {
+			timecardHeader.setCalcError(1);
+			timecardHeader.setStatus(4);
+		} else {
+			timecardHeader.setStatus(queueStatus);
+		}
+		if (timecardHeaderDto.getUpdateUser() != null) {
+			timecardHeader.setUpdateUser(timecardHeaderDto.getUpdateUser());
+		}
+		timecardHeader.setUpdateDatetime(new Date());
+		if (timecardHeader.getPaidGross() == null) {
+			timecardHeader.setPaidGross(new BigDecimal(0));
+		}
+		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+		Optional.ofNullable(timecardHeaderDto)
+				.map(TimecardPaidGrossHeaderDto::getTimecardHeaderId)
+				.ifPresent(timecardHeaderId -> timecardEventProducerFPSProxy.sendEvent(new TimecardEventDto(timecardHeaderId), ActionType.UPDATE))
+		;
+		BatchEventDto batchEventDto = new BatchEventDto(timecardHeaderDto.getBatchId());
+		batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 	}
 
 	@Override

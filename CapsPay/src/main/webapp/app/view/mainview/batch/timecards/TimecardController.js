@@ -184,10 +184,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var projectEmployeeId = null;
 		var timecardHeaderId = null;
+		var employeeName = null;
+		var ssnn = null;
 		if (me.lookupReference('timecardGrid').getSelectionModel() != undefined) {
 			var selectedRecord = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].data;
 			projectEmployeeId = selectedRecord.projectEmployeeId;
 			timecardHeaderId = selectedRecord.timecardHeaderId;
+			employeeName = selectedRecord.firstName + ' ' + selectedRecord.lastName;
+			ssnn = selectedRecord.ssn;
 		}
 
 		var checkMemo = me.lookupReference('checkMemoTxt').getValue();
@@ -198,7 +202,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			timecardHeaderId : timecardHeaderId,
 			checkMemo : checkMemo,
 			updateUser : Helper.getLoginUserId(),
-			contractUnionScheduleOccupationId : contractUnionScheduleOccupationId
+			contractUnionScheduleOccupationId : contractUnionScheduleOccupationId,
+			employeeName : employeeName,
+			ssnn : ssnn
+
 		};
 		Helper.sendAjaxRequest(me, 'timecardController/saveOrUpdateProjectEmployeeDetails', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), true, '');
 	},
