@@ -35,7 +35,7 @@ AS
                        AND dedclass.Is_Deleted = 0
                        AND dedclass.Deduction_Class_Id IN (2, 5)
 			JOIN GrossDetails tcg on tcg.Timecard_Header_Id = tc_ded.Timecard_Header_Id
-			WHERE	WHERE
+			WHERE	
                 tc_ded.Timecard_Header_Id = @P_Timecard_Header_Id
                 AND tc_ded.Is_Deleted = 0
                 AND ISNULL(tc_ded.Is_Not_Taken, 0) = 0
