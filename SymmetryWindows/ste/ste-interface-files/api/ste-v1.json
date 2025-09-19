@@ -840,6 +840,12 @@
 				"isRothStarter401KEmployerContribution": {
 					"type": "boolean"
 				},
+				"isSimpleIRANonelectivePretax": {
+					"type": "boolean"
+				},
+				"isSimpleIRANonelectiveEmployerContribution": {
+					"type": "boolean"
+				},
 				"uniqueTaxID": {
 					"$ref": "#/definitions/uniqueTaxIDType"
 				}
@@ -875,6 +881,8 @@
 				"isStarter401KEmployerContribution",
 				"isRothStarter401KPretax",
 				"isRothStarter401KEmployerContribution",
+				"isSimpleIRANonelectivePretax",
+				"isSimpleIRANonelectiveEmployerContribution",
 				"uniqueTaxID"
 			],
 			"type": "object"
