@@ -495,7 +495,8 @@ enum ste_employer_taxes {
 	ste_EMPLOYER_JERSEY_CITY_TAX = 9,	/**< Jersey City Payroll tax - Employer tax used with #ste_set_percent_payroll and #ste_get_percent_payroll. */
 	ste_EMPLOYER_SEATTLE_PAYROLL_EXPENSE_TAX = 10,	/**< Seattle payroll epxense tax - Employer tax used with #ste_set_percent_payroll and #ste_get_percent_payroll. */
 	ste_EMPLOYER_SCRANTON_PAYROLL_PREPARATION_TAX = 11,  /**< Scranton Payroll Preparation Tax - Employer tax used with #ste_set_percent_payroll and #ste_get_percent_payroll. */
-	ste_EMPLOYER_HAZLETON_PAYROLL_PREPARATION_TAX = 12	 /**< Hazleton Payroll Preparation Tax - Employer tax used with #ste_set_percent_payroll and #ste_get_percent_payroll. */
+	ste_EMPLOYER_HAZLETON_PAYROLL_PREPARATION_TAX = 12,	/**< Hazleton Payroll Preparation Tax - Employer tax used with #ste_set_percent_payroll and #ste_get_percent_payroll. */
+	ste_EMPLOYER_SEATTLE_SOCIAL_HOUSING_TAX = 13	/**< Seattle Social Housing Tax - Employer tax used with #ste_set_percent_payroll and #ste_get_percent_payroll. */
 };
 
 enum JEDD {
