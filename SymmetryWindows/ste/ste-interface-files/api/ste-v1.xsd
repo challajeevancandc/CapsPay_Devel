@@ -573,6 +573,8 @@
 			<xsd:element name="isRothSimpleIRANonelectiveEmployerContribution" type="xsd:boolean"/>
 			<xsd:element name="isStarter401KEmployerContribution" type="xsd:boolean"/>
 			<xsd:element name="isRothStarter401KEmployerContribution" type="xsd:boolean"/>
+			<xsd:element name="isSimpleIRANonelectivePretax" type="xsd:boolean"/>
+			<xsd:element name="isSimpleIRANonelectiveEmployerContribution" type="xsd:boolean"/>
 		</xsd:all>
 	</xsd:complexType>
 	<xsd:element name="GetSchemaRequest">
