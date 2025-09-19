@@ -1656,9 +1656,18 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				'eorEmployeeId' : eorEmployeeId
 			},
 			success : function(response, opts) {
-				var data = Ext.decode(response.responseText);
-				if (callback) {
-					callback(data);
+				var result = response.responseText;
+				if (result == "") {
+					if (callback) {
+						callback([]);
+					}
+					return;
+				} else {
+					// Decode the JSON response
+					var data = Ext.decode(response.responseText);
+					if (callback) {
+						callback(data);
+					}
 				}
 			},
 			failure : function(response, opts) {
