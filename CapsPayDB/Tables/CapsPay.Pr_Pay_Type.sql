@@ -44,7 +44,9 @@ CREATE TABLE [CapsPay].[Pr_Pay_Type]
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Is_Meal_Penalty] [bit] NOT NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Meal_Penalty] DEFAULT ((0)),
 [Is_Nondiscretionary] [bit] NOT NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Nondiscretionary] DEFAULT ((0)),
-[Is_Exclude_From_Vacation_Accruals] [bit] NOT NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Exclude_From_Vacation_Accruals] DEFAULT ((0))
+[Is_Exclude_From_Vacation_Accruals] [bit] NOT NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Exclude_From_Vacation_Accruals] DEFAULT ((0)),
+[Is_Daily_Pay] [bit] NOT NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Daily_Pay] DEFAULT ((0))
+
 CONSTRAINT [PK_Pr_Pay_Type] PRIMARY KEY CLUSTERED
 (
 	[Pay_Type_Id] ASC

@@ -47,7 +47,8 @@
 		                t1.Is_Sick_Pay AS isSickPay,
 						ISNULL(t1.Is_Meal_Penalty,0) AS isMealPenalty,
 						ISNULL(t1.Is_Nondiscretionary,0) AS isNondiscretionary,
-                        ISNULL(t1.Is_Exclude_From_Vacation_Accruals,0) AS isExcludeFromVacationAccruals
+                        ISNULL(t1.Is_Exclude_From_Vacation_Accruals,0) AS isExcludeFromVacationAccruals,
+                        ISNULL(t1.Is_Daily_Pay,0) AS isDailyPay
 		FROM            capspay.Pr_Pay_Type t1 WITH(NOLOCK)
 		LEFT OUTER JOIN capspay.Sys_Security_User t2 WITH(NOLOCK) ON t1.updated_by = t2.security_user_id
 		WHERE           t1.is_deleted = 0

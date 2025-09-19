@@ -373,6 +373,13 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			width : '25%',
 			maxWidth : 150,
 			name : 'isExcludeFromVacationAccruals'
+		},{
+			fieldLabel : 'Daily Pay',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 150,
+			name : 'isDailyPay'
 		}]
 	}, {
 		xtype : 'container',
@@ -439,6 +446,25 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			name : 'isSickPay'
 		}]
 	},{
+			xtype : 'container',
+			margin : '0 0 5 0',
+			layout : 'hbox',
+			anchor : '100%',
+			defaults : {
+				inputValue : 1,
+				uncheckedValue : 0
+			},
+			items : [{
+				xtype : 'checkbox',
+				fieldLabel : 'Daily Pay',
+				labelWidth : 130,
+				margin : '0 0 0 10',
+				width : '25%',
+				maxWidth : 150,
+				name : 'isDailyPay',
+				reference :'isDailyPay'
+			}]
+		}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 10',
