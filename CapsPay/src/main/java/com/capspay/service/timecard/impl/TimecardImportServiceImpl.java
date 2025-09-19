@@ -1201,7 +1201,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             tmsg.setSeverity("E");
                             tmsg.setComputeMessage("Error - "+"There are multiple EOR’s for the Employee : " + lastName + ", " + firstName + ", " +last4Ssn );
                         } else if (!empType.equals(eem.getEmployeeType())) {
-                            Integer eorEmpId = this.eorEmployeeService.getLatestEorEmployeeIdByPaySheet(eorId,sscn);
+                            Integer eorEmpId = this.eorEmployeeService.getLatestEorEmployeeIdByPaySheet(eorId,ssnStr);
                             if((eem.getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))){
                                 String resp = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projEmpId,clEmpId, eorMappingEmpList.get(0).getEorEmployeeId(),updatedUserId, clntId);
                                 if (!"SUCCESS".equalsIgnoreCase(resp)) {
@@ -1210,7 +1210,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                 }
                                 else{
                                     tmsg.setSeverity("W");
-                                    tmsg.setComputeMessage("The EOR Excel: "+" Employee" + lastName + ", " + firstName + ", " + last4Ssn+" is assigned to multiple Employee Type’s, please confirm  the Employee Type");
+                                    tmsg.setComputeMessage("The EOR Excel: "+" Employee " + lastName + ", " + firstName + ", " + last4Ssn+" is assigned to multiple Employee Type’s, please confirm  the Employee Type");
 
                                 }
                             }
@@ -1223,7 +1223,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 tmsg.setComputeMessage("Error - "+" Unable to map employee, No employee found for " + lastName + ", " + firstName + ", " + last4Ssn);
             }
             if(!"".equals(tmsg.getComputeMessage())) {
-                this.timecardMsgeDao.insertTimecardMessageData(tmsg);
+                this.timecardMsgeDao.saveTimecardMessage(tmsg);
             }
         }catch(Exception e){
             commonDao.saveAPILog("saveImportTimecardEmpMapping", "Exception", ExceptionUtils.getStackTrace(e), hourTimecard.getUpdateUser() == null ? "" : hourTimecard.getUpdateUser() + "");

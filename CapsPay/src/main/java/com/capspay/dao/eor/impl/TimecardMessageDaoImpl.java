@@ -100,4 +100,10 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 		return (existingMessages == null || existingMessages.isEmpty()) ? new ArrayList<>() : existingMessages;
 	}
 
+	@Override
+	public void saveTimecardMessage(TimecardMessage timecardMessage) {
+		logger.info("TimecardMessageDaoImpl -> saveTimecardMessage");
+		timecardMessage.setIsResolved(CommonUtil.nullCheck(timecardMessage.getIsResolved()));
+		timecardMessage = entityManager.merge(timecardMessage);
+	}
 }
