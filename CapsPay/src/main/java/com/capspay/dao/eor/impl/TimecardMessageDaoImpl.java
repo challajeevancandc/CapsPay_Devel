@@ -101,6 +101,7 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 	}
 
 	@Override
+	@Transactional
 	public void saveTimecardMessage(TimecardMessage timecardMessage) {
 		logger.info("TimecardMessageDaoImpl -> saveTimecardMessage");
 		timecardMessage.setIsResolved(CommonUtil.nullCheck(timecardMessage.getIsResolved()));
