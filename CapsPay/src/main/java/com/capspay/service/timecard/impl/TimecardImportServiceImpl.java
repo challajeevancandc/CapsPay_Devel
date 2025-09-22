@@ -1203,7 +1203,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         } else if (!empType.equals(eem.getEmployeeType())) {
                             Integer eorEmpId = this.eorEmployeeService.getLatestEorEmployeeIdByPaySheet(eorId,ssnStr);
                             if((eem.getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))){
-                                String resp = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projEmpId,clEmpId, eorMappingEmpList.get(0).getEorEmployeeId(),updatedUserId, clntId);
+                                String resp = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projEmpId,clEmpId, eorEmpId,updatedUserId, clntId);
                                 if (!"SUCCESS".equalsIgnoreCase(resp)) {
                                     tmsg.setSeverity("E");
                                     tmsg.setComputeMessage("Error - "+" Unable to map employee for " + lastName + ", " + firstName + ", " + last4Ssn);
