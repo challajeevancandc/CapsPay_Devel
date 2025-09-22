@@ -1839,10 +1839,11 @@
 		select ps.eor_Employee_id eorEmployeeId
 		from capspay.ps_pay_sheet ps WITH (NOLOCK)
 		JOIN capspay.eo_eor_employee emp WITH (NOLOCK) on emp.eor_Employee_id = ps.eor_Employee_id and emp.is_deleted = 0
+			join capspay.pr_invoice_group WITH (NOLOCK) ig on ig.Invoice_Group_Id = ps.Invoice_Group_Id and ig.Is_Deleted=0
 			and ps.ssn = #{ssn}
 		    and emp.eor_id = #{eorId}
-			and ps.is_deleted = 0
-		order by ps.created_on desc
+			and ig.Is_Sent_To_Accounting=1
+		order by ig.created_on desc
 		OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
 	</select>
 </mapper>

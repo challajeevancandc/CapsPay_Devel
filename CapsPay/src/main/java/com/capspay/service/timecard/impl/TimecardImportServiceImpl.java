@@ -1202,16 +1202,18 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             tmsg.setComputeMessage("Error - "+"There are multiple EOR’s for the Employee : " + lastName + ", " + firstName + ", " +last4Ssn );
                         } else if (!empType.equals(eem.getEmployeeType())) {
                             Integer eorEmpId = this.eorEmployeeService.getLatestEorEmployeeIdByPaySheet(eorId,ssnStr);
-                            if((eem.getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))){
+                            if((eorMappingEmpList.get(0).getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))
+                                || (eorMappingEmpList.get(1).getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))){
                                 String resp = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projEmpId,clEmpId, eorEmpId,updatedUserId, clntId);
                                 if (!"SUCCESS".equalsIgnoreCase(resp)) {
                                     tmsg.setSeverity("E");
                                     tmsg.setComputeMessage("Error - "+" Unable to map employee for " + lastName + ", " + firstName + ", " + last4Ssn);
+                                    break;
                                 }
                                 else{
                                     tmsg.setSeverity("W");
                                     tmsg.setComputeMessage("The EOR Excel: "+" Employee " + lastName + ", " + firstName + ", " + last4Ssn+" is assigned to multiple Employee Type’s, please confirm  the Employee Type");
-
+                                    break;
                                 }
                             }
                         }
