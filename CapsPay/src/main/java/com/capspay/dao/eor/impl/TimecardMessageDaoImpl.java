@@ -18,6 +18,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.model.eor.TimecardMessage;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class TimecardMessageDaoImpl implements TimecardMessageDao {
