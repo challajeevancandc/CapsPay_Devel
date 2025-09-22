@@ -1,0 +1,2141 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="masterTaxQuarterlySqlMap">
+
+    <update id="generateMTQuarterlyRTSDDL" parameterType="com.capspay.dto.reports.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_ddl]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+
+    <update id="loadMTQuarterlyRTSSUIStats"
+            parameterType="com.capspay.dto.reports.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_sui_stats]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+
+    <update id="loadMTQuarterlyRTSFUIStats" parameterType="com.capspay.dto.reports.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_fui_stats]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+
+    <update id="loadMTQuarterlyRTSLocalStats" parameterType="com.capspay.dto.reports.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_local_stats]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+
+    <update id="loadMTQuarterlyRTSSUIWages" parameterType="com.capspay.dto.reports.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_sui_wages]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+
+    <update id="loadMTQuarterlyRTSSUIWagesYTD" parameterType="com.capspay.dto.reports.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_sui_wages_ytd]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+    <update id="loadMTQuarterlyRTSNYSUIWagesYTD" parameterType="com.capspay.dto.reports.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_ny_sui_wages_ytd]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+
+    <update id="loadMTQuarterlyRTSSUI600" parameterType="com.capspay.dto.reports.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_sui_600]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+    <update id="loadMTQuarterlyRTSSUI601" parameterType="com.capspay.dto.reports.QuarterlyTaxParamsDto">
+        EXEC [CapsPay].[usp_mastertax_rts_sui_601]
+        #{startDate},
+        #{endDate},
+        #{eMailList},
+        #{userId};
+    </update>
+
+    <!--Generating RTS Files -->
+
+    <select id="getCheckCount" parameterType="String" resultType="int">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT COUNT(sheet.check_number) AS check_count
+        FROM CapsPay.ps_pay_sheet sheet WITH (NOLOCK)
+  INNER JOIN CapsPay.pr_invoice_group inv_grp
+        WITH (NOLOCK)
+        ON sheet.Invoice_group_id = inv_grp.Invoice_group_id
+            AND inv_grp.Is_Deleted = 0
+            INNER JOIN CapsPay.aa_eor aa_eor
+        WITH (NOLOCK)
+        ON inv_grp.Eor_Id = aa_eor.eor_id
+            AND aa_eor.Is_Deleted = 0
+        WHERE sheet.Is_deleted = 0
+          AND inv_grp.is_sent_to_accounting = 1
+          AND sheet.pay_date = #{payDate}
+    </select>
+
+    <select id="employeeQuarterlyWageOriginal" parameterType="map" resultType="map">
+        SELECT mastertax_eor,
+               ssn,
+               state,
+               suta_taxable_wages,
+               suta_Calculated_On,
+               sit_Calculated_On,
+               sit_tax,
+               wc_tax,
+               ytd_suta_taxable_wages,
+               ytd_suta_Calculated_On,
+               ytd_sit_Calculated_On,
+               ytd_sit_tax,
+               actual_work_hours,
+               work_days,
+               month_#{m},
+               month_#{n},
+               month_#{o},
+               federal_wages,
+               ny_taxes,
+               mastertax_code,
+               job_title,
+               soc_code,
+               regular_pay_rate,
+               hourly_pay_rate,
+               psd_code,
+               qtr_income_tax,
+               qtr_taxable_wages,
+               occupation_code,
+               wc_fee_due,
+               employee_tips,
+               other_wages
+        FROM zz_tables.sui_601 (NOLOCK)
+        WHERE mastertax_eor = #{eorCode}
+          AND (
+            suta_taxable_wages != 0
+             OR (
+                 (sit_Calculated_On != 0 OR sit_tax != 0 OR wc_tax != 0)
+                 AND state IN ('CA','ME','MA','NM')
+             )
+             OR (
+                 state = 'NY'
+                 AND (federal_wages != 0 OR ny_taxes != 0)
+             )
+            )
+        ORDER BY state, ssn, mastertax_code
+  </select>
+    <update id="executeDataLoadSProc" parameterType="map">
+        EXEC [CapsPay].[usp_mastertax_rts_main]
+        @P_Quarter_Start_Date = #{quarterStartDate},
+        @P_Quarter_End_Date   = #{quarterEndDate},
+        @P_E_Mail_List        = #{emailList},
+        @P_User_Id            = #{userId}
+    </update>
+    <select id="loadStateList" resultType="string">
+        SELECT state_abbrev
+        FROM [CapsPay].[Symmetry_Locations_States]
+    </select>
+    <select id="getStateList" resultType="string">
+        SELECT DISTINCT loc_state
+        FROM capspay.su_location
+        WHERE country = 'US'
+        ORDER BY loc_state
+    </select>
+
+        <select id="getStateTaxQuery" parameterType="map" resultType="map">
+            SET NOCOUNT ON;
+            SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+            DROP TABLE IF EXISTS #temp1;
+            DROP TABLE IF EXISTS #temp2;
+
+            SELECT aa_eor.mastertax_code AS mastertax_eor,
+                   taxType.tax_type,
+                   COALESCE(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+                   SUM(eor_tax.taxable_amount) AS taxable_wages,
+                   SUM(eor_tax.Amount_Calculated_On) AS Calculated_On,
+                   SUM(eor_tax.amount) AS tax,
+                   COUNT(DISTINCT(sheet.ssn)) * 100 AS number_of_employees
+            INTO #temp1
+            FROM [CapsPay].ps_eor_tax eor_tax (NOLOCK)
+                INNER JOIN [CapsPay].tc_timecard_header tcHeader (NOLOCK)
+            ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                AND tcHeader.Is_Deleted = 0
+                AND eor_tax.Is_Deleted = 0
+                INNER JOIN [CapsPay].ps_pay_sheet sheet (NOLOCK)
+                ON tcHeader.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                AND sheet.Is_Deleted = 0
+                INNER JOIN [CapsPay].pr_tax_type taxType (NOLOCK)
+                ON eor_tax.Tax_Type_Id = taxType.Tax_Type_Id
+                AND taxType.is_state = 1
+                AND taxType.Is_Deleted = 0
+                AND taxType.tax_type NOT IN ('00-000-0000-EWC-000')
+                INNER JOIN [CapsPay].pr_invoice_group inv_grp (NOLOCK)
+                ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
+                AND inv_grp.Is_Deleted = 0
+                INNER JOIN [CapsPay].aa_eor (NOLOCK)
+                ON inv_grp.Eor_Id = aa_eor.Eor_Id
+                AND aa_eor.Is_Deleted = 0
+                LEFT JOIN [CapsPay].aa_employee_type emp_type (NOLOCK)
+                ON sheet.Employee_Type_Id = emp_type.Employee_Type_Id
+                AND emp_type.Is_Deleted = 0
+            WHERE aa_eor.mastertax_code = #{eorCode}
+              AND eor_tax.Is_Deleted = 0
+              AND inv_grp.is_sent_to_accounting = 1
+              AND sheet.pay_date BETWEEN #{startDate} AND #{endDate}
+              AND emp_type.employee_type != 'CORP'
+            GROUP BY inv_grp.Eor_Id, taxType.tax_type, aa_eor.mastertax_code, taxType.mastertax_code, eor_tax.tax_type;
+
+            SELECT aa_eor.mastertax_code AS mastertax_eor,
+                   taxType.tax_type,
+                   COALESCE(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+                   SUM(eor_tax.taxable_amount) AS ytd_taxable_wages,
+                   SUM(eor_tax.Amount_Calculated_On) AS ytd_Calculated_On,
+                   SUM(eor_tax.amount) AS ytd_tax,
+                   COUNT(DISTINCT(sheet.ssn)) * 100 AS number_of_employees
+            INTO #temp2
+            FROM [CapsPay].ps_eor_tax eor_tax (NOLOCK)
+                INNER JOIN [CapsPay].tc_timecard_header tcHeader (NOLOCK)
+            ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                AND tcHeader.Is_Deleted = 0
+                AND eor_tax.Is_Deleted = 0
+                INNER JOIN [CapsPay].ps_pay_sheet sheet (NOLOCK)
+                ON tcHeader.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                AND sheet.Is_Deleted = 0
+                INNER JOIN [CapsPay].pr_tax_type taxType (NOLOCK)
+                ON eor_tax.Tax_Type_Id = taxType.Tax_Type_Id
+                AND taxType.is_state = 1
+                AND taxType.Is_Deleted = 0
+                AND taxType.tax_type NOT IN ('00-000-0000-EWC-000')
+                INNER JOIN [CapsPay].pr_invoice_group inv_grp (NOLOCK)
+                ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
+                AND inv_grp.Is_Deleted = 0
+                INNER JOIN [CapsPay].aa_eor (NOLOCK)
+                ON inv_grp.Eor_Id = aa_eor.Eor_Id
+                AND aa_eor.Is_Deleted = 0
+                LEFT JOIN [CapsPay].aa_employee_type emp_type (NOLOCK)
+                ON sheet.Employee_Type_Id = emp_type.Employee_Type_Id
+                AND emp_type.Is_Deleted = 0
+            WHERE aa_eor.mastertax_code = #{eorCode}
+              AND eor_tax.Is_Deleted = 0
+              AND inv_grp.is_sent_to_accounting = 1
+              AND sheet.pay_date BETWEEN #{ytdStartDate} AND #{endDate}
+              AND emp_type.employee_type != 'CORP'
+            GROUP BY inv_grp.Eor_Id, taxType.tax_type, aa_eor.mastertax_code, taxType.mastertax_code, eor_tax.tax_type;
+
+            SELECT qtd_data.mastertax_eor,
+                   qtd_data.tax_type,
+                   qtd_data.mastertax_code,
+                   qtd_data.taxable_wages,
+                   qtd_data.Calculated_On,
+                   qtd_data.tax,
+                   qtd_data.number_of_employees,
+                   ytd_data.ytd_taxable_wages,
+                   ytd_data.ytd_Calculated_On,
+                   ytd_data.ytd_tax
+            FROM #temp1 qtd_data
+                     JOIN #temp2 ytd_data
+                          ON qtd_data.mastertax_eor = ytd_data.mastertax_eor
+                              AND qtd_data.tax_type = ytd_data.tax_type
+                              AND qtd_data.mastertax_code = ytd_data.mastertax_code
+            ORDER BY qtd_data.mastertax_eor, qtd_data.mastertax_code, qtd_data.tax_type;
+  </select>
+    <select id="getFederalTaxQuery" parameterType="map" resultType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT qtd_data.mastertax_eor,
+               qtd_data.tax_type,
+               qtd_data.mastertax_code,
+               qtd_data.taxable_wages,
+               qtd_data.Calculated_On,
+               qtd_data.tax,
+               qtd_data.number_of_employees,
+               ytd_data.ytd_taxable_wages,
+               ytd_data.ytd_Calculated_On,
+               ytd_data.ytd_tax
+        FROM (
+                 SELECT aa_eor.mastertax_code AS mastertax_eor,
+                        taxType.tax_type,
+                        ISNULL(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+                        SUM(eor_tax.taxable_amount) AS taxable_wages,
+                        SUM(eor_tax.Amount_Calculated_On) AS Calculated_On,
+                        SUM(eor_tax.amount) AS tax,
+                        COUNT(DISTINCT(sheet.ssn)) * 100 AS number_of_employees
+                 FROM [CapsPay].ps_eor_tax eor_tax (NOLOCK)
+                     INNER JOIN [CapsPay].tc_timecard_header tcHeader (NOLOCK)
+                 ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                     AND tcHeader.Is_Deleted = 0
+                     AND eor_tax.Is_Deleted = 0
+                     INNER JOIN [CapsPay].ps_pay_sheet sheet (NOLOCK)
+                     ON tcHeader.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                     AND sheet.Is_Deleted = 0
+                     INNER JOIN [CapsPay].pr_tax_type taxType (NOLOCK)
+                     ON eor_tax.Tax_Type_Id = taxType.Tax_Type_Id
+                     AND taxType.is_fed = 1
+                     AND taxType.Is_Deleted = 0
+                     AND taxType.tax_type NOT IN ('00-000-0000-EWC-000')
+                     INNER JOIN [CapsPay].pr_invoice_group inv_grp (NOLOCK)
+                     ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
+                     AND inv_grp.Is_Deleted = 0
+                     INNER JOIN [CapsPay].aa_eor (NOLOCK)
+                     ON inv_grp.Eor_Id = aa_eor.Eor_Id
+                     AND aa_eor.Is_Deleted = 0
+                     LEFT JOIN [CapsPay].aa_employee_type emp_type (NOLOCK)
+                     ON sheet.Employee_Type_Id = emp_type.Employee_Type_Id
+                     AND emp_type.Is_Deleted = 0
+                 WHERE aa_eor.mastertax_code = #{eorCode}
+                   AND eor_tax.Is_Deleted = 0
+                   AND inv_grp.is_sent_to_accounting = 1
+                   AND sheet.pay_date BETWEEN #{startDate} AND #{endDate}
+                   AND emp_type.employee_type != 'CORP'
+                 GROUP BY inv_grp.Eor_Id, taxType.tax_type,
+                     aa_eor.mastertax_code, taxType.mastertax_code, eor_tax.tax_type
+             ) qtd_data
+                 JOIN (
+            SELECT aa_eor.mastertax_code AS mastertax_eor,
+                   taxType.tax_type,
+                   ISNULL(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+                   SUM(eor_tax.taxable_amount) AS ytd_taxable_wages,
+                   SUM(eor_tax.Amount_Calculated_On) AS ytd_Calculated_On,
+                   SUM(eor_tax.amount) AS ytd_tax,
+                   COUNT(DISTINCT(sheet.ssn)) * 100 AS number_of_employees
+            FROM [CapsPay].ps_eor_tax eor_tax (NOLOCK)
+                INNER JOIN [CapsPay].tc_timecard_header tcHeader (NOLOCK)
+            ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                AND tcHeader.Is_Deleted = 0
+                AND eor_tax.Is_Deleted = 0
+                INNER JOIN [CapsPay].ps_pay_sheet sheet (NOLOCK)
+                ON tcHeader.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                AND sheet.Is_Deleted = 0
+                INNER JOIN [CapsPay].pr_tax_type taxType (NOLOCK)
+                ON eor_tax.Tax_Type_Id = taxType.Tax_Type_Id
+                AND taxType.is_fed = 1
+                AND taxType.Is_Deleted = 0
+                AND taxType.tax_type NOT IN ('00-000-0000-EWC-000')
+                INNER JOIN [CapsPay].pr_invoice_group inv_grp (NOLOCK)
+                ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
+                AND inv_grp.Is_Deleted = 0
+                INNER JOIN [CapsPay].aa_eor (NOLOCK)
+                ON inv_grp.Eor_Id = aa_eor.Eor_Id
+                AND aa_eor.Is_Deleted = 0
+                LEFT JOIN [CapsPay].aa_employee_type emp_type (NOLOCK)
+                ON sheet.Employee_Type_Id = emp_type.Employee_Type_Id
+                AND emp_type.Is_Deleted = 0
+            WHERE aa_eor.mastertax_code = #{eorCode}
+              AND eor_tax.Is_Deleted = 0
+              AND inv_grp.is_sent_to_accounting = 1
+              AND sheet.pay_date BETWEEN #{ytdStartDate} AND #{endDate}
+              AND emp_type.employee_type != 'CORP'
+            GROUP BY inv_grp.Eor_Id, taxType.tax_type,
+                aa_eor.mastertax_code, taxType.mastertax_code, eor_tax.tax_type
+        ) ytd_data
+                      ON qtd_data.mastertax_eor = ytd_data.mastertax_eor
+                          AND qtd_data.tax_type = ytd_data.tax_type
+                          AND qtd_data.mastertax_code = ytd_data.mastertax_code
+        ORDER BY qtd_data.mastertax_eor, qtd_data.mastertax_code, qtd_data.tax_type;
+</select>
+    <select id="FederalQuarterlyTaxQuery" parameterType="map" resultType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT mastertax_eor,
+               'FIT                 ' AS mastertax_code,
+               SUM(month_${o}_day_12) * 100 AS month_${o}_day_12_empcount
+        FROM zz_tables.fui_stats (NOLOCK)
+        WHERE mastertax_eor = #{eorCode}
+        GROUP BY mastertax_eor
+    </select>
+    <select id="LocalQuarterlyTaxQuery" parameterType="map" resultType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT mastertax_eor,
+               state,
+               mastertax_code,
+               SUM(month_${m}) * 100 AS month_${m},
+               SUM(month_${n}) * 100 AS month_${n},
+               SUM(month_${o}) * 100 AS month_${o},
+               SUM(
+                       CASE
+                           WHEN (month_${m} = 1 OR month_${n} = 1 OR month_${o} = 1)
+                               THEN 1 ELSE 0
+                           END
+               ) * 100 AS lit_wage_count_qtr_${q}
+        FROM zz_tables.local_stats (NOLOCK)
+        WHERE mastertax_eor = #{eorCode}
+          AND LEN(RTRIM(state)) > 0
+          AND LEN(RTRIM(mastertax_code)) > 0
+        GROUP BY mastertax_eor, state, mastertax_code
+    </select>
+    <select id="eorTaxQuery" resultType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT DISTINCT ccorp
+        FROM CapsPay.vwSummaryByDateFederalTaxes
+    </select>
+    <select id="federalTaxQuery" resultType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT *
+        FROM CapsPay.vwPayrollSummaryByDateFederalTaxes
+    </select>
+    <select id="stateTaxQuery" resultType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT *
+        FROM CapsPay.vwPayrollSummaryByDateStateTaxes
+    </select>
+    <select id="localTaxQuery" resultType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT *
+        FROM CapsPay.vwPayrollSummaryByDateLocalTaxes
+    </select>
+    <select id="getBankQuery" parameterType="map" resultType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT aa_eor.mastertax_code AS mastertax_eor,
+               fed_id,
+               bank_name,
+               bank_account,
+               bank_route
+        FROM [CapsPay].aa_eor (NOLOCK)
+            JOIN [CapsPay].aa_bank (NOLOCK)
+        ON aa_eor.eor_id = aa_bank.eor_id
+            AND aa_bank.Is_deleted = 0
+        WHERE aa_eor.mastertax_code = #{eorCode}
+    </select>
+    <select id="getCheckCountQuery" parameterType="map" resultType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT COUNT(sheet.check_number) AS check_count
+        FROM [CapsPay].ps_pay_sheet sheet (NOLOCK)
+            INNER JOIN [CapsPay].pr_invoice_group inv_grp (NOLOCK)
+        ON sheet.Invoice_group_id = inv_grp.Invoice_group_id
+            AND inv_grp.Is_Deleted = 0
+            INNER JOIN [CapsPay].aa_eor (NOLOCK)
+            ON inv_grp.Eor_Id = aa_eor.eor_id
+            AND aa_eor.Is_Deleted = 0
+        WHERE sheet.Is_deleted = 0
+          AND inv_grp.is_sent_to_accounting = 1
+          AND sheet.pay_date = #{payDate}
+    </select>
+    <select id="getEorQuery" parameterType="map" resultType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT DISTINCT aa_eor.mastertax_code AS mastertax_eor
+        FROM [CapsPay].ps_pay_sheet sheet (NOLOCK)
+            INNER JOIN [CapsPay].pr_invoice_group inv_grp (NOLOCK)
+        ON sheet.Invoice_group_Id = inv_grp.Invoice_group_Id
+            AND inv_grp.Is_Deleted = 0
+            INNER JOIN [CapsPay].aa_eor (NOLOCK)
+            ON inv_grp.eor_id = aa_eor.eor_id
+            AND aa_eor.Is_Deleted = 0
+        WHERE sheet.Is_deleted = 0
+          AND inv_grp.is_sent_to_accounting = 1
+          AND sheet.pay_date = #{payDate}
+    </select>
+    <select id="getStateCorpTaxQuery" parameterType="map" resultType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT qtd_data.mastertax_eor,
+               qtd_data.tax_type,
+               qtd_data.mastertax_code,
+               qtd_data.taxable_wages,
+               qtd_data.Calculated_On,
+               qtd_data.tax,
+               qtd_data.number_of_employees,
+               ytd_data.ytd_taxable_wages,
+               ytd_data.ytd_Calculated_On,
+               ytd_data.ytd_tax
+        FROM (
+                 SELECT aa_eor.mastertax_code AS mastertax_eor,
+                        taxType.tax_type,
+                        COALESCE(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+                        SUM(eor_tax.taxable_amount) AS taxable_wages,
+                        SUM(eor_tax.Amount_Calculated_On) AS Calculated_On,
+                        SUM(eor_tax.amount) AS tax,
+                        COUNT(DISTINCT(sheet.ssn)) * 100 AS number_of_employees
+                 FROM [CapsPay].ps_eor_tax eor_tax (NOLOCK)
+                     INNER JOIN [CapsPay].tc_timecard_header tcHeader (NOLOCK)
+                 ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                     AND tcHeader.Is_Deleted = 0
+                     AND eor_tax.Is_Deleted = 0
+                     INNER JOIN [CapsPay].ps_pay_sheet sheet (NOLOCK)
+                     ON tcHeader.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                     AND sheet.Is_Deleted = 0
+                     INNER JOIN [CapsPay].pr_tax_type taxType (NOLOCK)
+                     ON eor_tax.Tax_Type_Id = taxType.Tax_Type_Id
+                     AND taxType.is_state = 1
+                     AND taxType.Is_Deleted = 0
+                     AND taxType.tax_type NOT IN ('00-000-0000-EWC-000')
+                     INNER JOIN [CapsPay].pr_invoice_group inv_grp (NOLOCK)
+                     ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
+                     AND inv_grp.Is_Deleted = 0
+                     INNER JOIN [CapsPay].aa_eor (NOLOCK)
+                     ON inv_grp.Eor_Id = aa_eor.Eor_Id
+                     AND aa_eor.Is_Deleted = 0
+                     LEFT JOIN [CapsPay].aa_employee_type emp_type (NOLOCK)
+                     ON sheet.Employee_Type_Id = emp_type.Employee_Type_Id
+                     AND emp_type.Is_Deleted = 0
+                 WHERE aa_eor.mastertax_code = #{eorCode}
+                   AND inv_grp.is_sent_to_accounting = 1
+                   AND sheet.pay_date BETWEEN #{startDate} AND #{endDate}
+                   AND SUBSTRING(eor_tax.tax_type, 4, 17) = '000-0000-SIT-CORP'
+                 GROUP BY inv_grp.Eor_Id, taxType.tax_type, aa_eor.mastertax_code, taxType.mastertax_code, eor_tax.tax_type
+             ) qtd_data
+                 JOIN (
+            SELECT aa_eor.mastertax_code AS mastertax_eor,
+                   taxType.tax_type,
+                   COALESCE(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+                   SUM(eor_tax.taxable_amount) AS ytd_taxable_wages,
+                   SUM(eor_tax.Amount_Calculated_On) AS ytd_Calculated_On,
+                   SUM(eor_tax.amount) AS ytd_tax,
+                   COUNT(DISTINCT(sheet.ssn)) * 100 AS number_of_employees
+            FROM [CapsPay].ps_eor_tax eor_tax (NOLOCK)
+                INNER JOIN [CapsPay].tc_timecard_header tcHeader (NOLOCK)
+            ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                AND tcHeader.Is_Deleted = 0
+                AND eor_tax.Is_Deleted = 0
+                INNER JOIN [CapsPay].ps_pay_sheet sheet (NOLOCK)
+                ON tcHeader.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                AND sheet.Is_Deleted = 0
+                INNER JOIN [CapsPay].pr_tax_type taxType (NOLOCK)
+                ON eor_tax.Tax_Type_Id = taxType.Tax_Type_Id
+                AND taxType.is_state = 1
+                AND taxType.Is_Deleted = 0
+                AND taxType.tax_type NOT IN ('00-000-0000-EWC-000')
+                INNER JOIN [CapsPay].pr_invoice_group inv_grp (NOLOCK)
+                ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
+                AND inv_grp.Is_Deleted = 0
+                INNER JOIN [CapsPay].aa_eor (NOLOCK)
+                ON inv_grp.Eor_Id = aa_eor.Eor_Id
+                AND aa_eor.Is_Deleted = 0
+                LEFT JOIN [CapsPay].aa_employee_type emp_type (NOLOCK)
+                ON sheet.Employee_Type_Id = emp_type.Employee_Type_Id
+                AND emp_type.Is_Deleted = 0
+            WHERE aa_eor.mastertax_code = #{eorCode}
+              AND inv_grp.is_sent_to_accounting = 1
+              AND sheet.pay_date BETWEEN #{ytdStartDate} AND #{endDate}
+              AND SUBSTRING(eor_tax.tax_type, 4, 17) = '000-0000-SIT-CORP'
+            GROUP BY inv_grp.Eor_Id, taxType.tax_type, aa_eor.mastertax_code, taxType.mastertax_code, eor_tax.tax_type
+        ) ytd_data
+                      ON qtd_data.mastertax_eor = ytd_data.mastertax_eor
+                          AND qtd_data.tax_type = ytd_data.tax_type
+                          AND qtd_data.mastertax_code = ytd_data.mastertax_code
+        ORDER BY qtd_data.mastertax_eor, qtd_data.mastertax_code, qtd_data.tax_type
+    </select>
+    <select id="stateQuarterlyTaxQuery" parameterType="map" resultType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT mastertax_eor, state,
+               SUM(month_${m}_day_12) * 100 AS month_${m}_day_12,
+                SUM(month_${n}_day_12) * 100 AS month_${n}_day_12,
+                SUM(month_${o}_day_12) * 100 AS month_${o}_day_12,
+                (SUM(CASE WHEN (month_${m}=1 OR month_${n}=1 OR month_${o}=1) THEN 1 ELSE 0 END) * 100) AS suta_wage_count_qtr_${q},
+               (SUM(CASE WHEN (month_${m}=1 OR month_${n}=1 OR month_${o}=1) THEN 1 ELSE 0 END) * 100) AS sit_wage_count_qtr_${q},
+               (SUM(CASE WHEN (eemast.gender='F') THEN month_${m}_day_12 ELSE 0 END) * 100) AS month_${m}_day_12_female,
+                (SUM(CASE WHEN (eemast.gender='F') THEN month_${n}_day_12 ELSE 0 END) * 100) AS month_${n}_day_12_female,
+                (SUM(CASE WHEN (eemast.gender='F') THEN month_${o}_day_12 ELSE 0 END) * 100) AS month_${o}_day_12_female
+        FROM zz_tables.sui_stats sui (NOLOCK)
+                 JOIN [CapsPay].eo_eor_employee emp (NOLOCK)
+        ON sui.eor_id = emp.eor_id AND sui.eor_employee_id = emp.eor_employee_id
+            AND emp.is_deleted = 0
+            JOIN [CapsPay].eo_eor_employee_master eemast (NOLOCK)
+            ON emp.eor_employee_master_id = eemast.eor_employee_master_id
+            AND eemast.is_deleted = 0
+        WHERE mastertax_eor = #{eorCode}
+          AND LEN(RTRIM(state)) > 0
+        GROUP BY mastertax_eor, state
+    </select>
+    <select id="stateMonthlyTaxQuery" parameterType="map" resultType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT aa_eor.mastertax_code AS mastertax_eor,
+               taxType.description,
+               ISNULL(taxType.mastertax_code, taxType.tax_type) AS mastertax_code,
+               ISNULL(SUM(eor_tax.taxable_amount), 0) AS taxable_wages,
+               ISNULL(SUM(eor_tax.amount_calculated_on), 0) AS calculated_on,
+               MAX(eor_tax.tax_rate) AS rate,
+               ISNULL(SUM(eor_tax.amount), 0) AS tax
+        FROM CapsPay.ps_pay_sheet sheet (NOLOCK)
+                 INNER JOIN CapsPay.tc_timecard_header tch (NOLOCK)
+                            ON sheet.pay_sheet_id = tch.pay_sheet_id
+                                AND tch.is_deleted = 0
+                 INNER JOIN CapsPay.ps_eor_tax eor_tax (NOLOCK)
+                            ON tch.timecard_header_id = eor_tax.timecard_header_id
+                                AND eor_tax.Is_Deleted = 0
+                 INNER JOIN CapsPay.pr_tax_type taxType (NOLOCK)
+                            ON eor_tax.Tax_type_id = taxType.Tax_type_id
+                                AND taxType.is_state = 1
+                 INNER JOIN CapsPay.pr_invoice_group inv_grp (NOLOCK)
+                            ON sheet.Invoice_group_id = inv_grp.Invoice_group_Id
+                                AND inv_grp.Is_Deleted = 0
+                 INNER JOIN CapsPay.pr_invoice inv (NOLOCK)
+                            ON inv_grp.Invoice_group_Id = inv.Invoice_group_id
+                                AND inv.Is_Deleted = 0
+                 INNER JOIN CapsPay.aa_eor (NOLOCK)
+                            ON inv_grp.eor_id = aa_eor.eor_id
+                                AND aa_eor.Is_Deleted = 0
+        WHERE inv_grp.is_sent_to_accounting = 1
+          AND aa_eor.mastertax_code = #{eorCode}
+          AND taxType.tax_type = #{taxType}
+          AND inv_grp.pay_date BETWEEN #{startDate} AND #{endDate}
+        GROUP BY inv_grp.eor_id, taxType.tax_type, aa_eor.mastertax_code,
+                 taxType.description, taxType.mastertax_code, taxType.tax_type
+    </select>
+    <select id="stateMonthlyWeeksHours" parameterType="map" resultType="map">
+        SET Nocount ON;
+        SET TRANSACTION Isolation Level READ Uncommitted;
+
+        SELECT
+            MAX(pcGross.timecard_gross_id) AS idPay_sheet,
+            sheet.ssn,
+            MAX(pcGross.Timecard_header_id) AS timecard_header,
+            0 AS idclient_prod_job_num,
+            ISNULL(
+                    CASE
+                        WHEN MAX(tt.timecard_type) = 'HRC'
+                            AND MAX(pcGross.work_end_date) != MIN(pcGross.work_start_date)
+                        THEN ABS(DATEDIFF(D, MAX(pcGross.work_end_date), MIN(pcGross.work_start_date))) + 1
+                        ELSE COUNT(DISTINCT
+                        CASE
+                        WHEN ISNULL(pcGross.actual_work_hours,0) != 0
+                        OR (tch.rate_units = 'H' AND ISNULL(pcGross.g_hours,0) != 0)
+                        THEN pcGross.work_start_date
+                        ELSE NULL
+                        END)
+                        END,
+                    0) AS work_days,
+            ISNULL(SUM(ISNULL(pcGross.actual_work_hours,0)), 0) AS actual_work_hours,
+            ISNULL(SUM(CASE WHEN (tch.rate_units = 'H') THEN ISNULL(pcGross.g_hours,0) ELSE 0 END), 0) AS pay_units,
+            ISNULL(SUM(ISNULL(pcGross.g_gross,0)), 0) AS gross
+        FROM CapsPay.pr_invoice_group inv_grp (NOLOCK)
+                 INNER JOIN CapsPay.pr_invoice inv (NOLOCK)
+                            ON inv_grp.Invoice_group_id = inv.Invoice_group_id
+                                AND inv.Is_deleted = 0
+                                AND inv_grp.Is_deleted = 0
+                 INNER JOIN CapsPay.pa_batch batch (NOLOCK)
+                            ON inv.Invoice_id = batch.Invoice_id
+                                AND batch.Is_Deleted = 0
+                 INNER JOIN CapsPay.tc_timecard_header tch (NOLOCK)
+                            ON batch.Batch_id = tch.Batch_id
+                                AND tch.Is_Deleted = 0
+                 INNER JOIN CapsPay.tc_timecard_type tt
+                            ON tch.timecard_type_id = tt.timecard_type_id
+                                AND tt.is_deleted = 0
+                 INNER JOIN CapsPay.tc_timecard_gross pcGross (NOLOCK)
+                            ON tch.timecard_header_id = pcGross.timecard_header_id
+                                AND pcGross.Is_Deleted = 0
+                 INNER JOIN CapsPay.ps_pay_sheet sheet (NOLOCK)
+                            ON tch.Pay_sheet_id = sheet.Pay_sheet_Id
+                                AND sheet.Is_Deleted = 0
+                 INNER JOIN CapsPay.aa_eor (NOLOCK)
+                            ON inv_grp.eor_id = aa_eor.eor_id
+                                AND aa_eor.Is_Deleted = 0
+                 JOIN CapsPay.eo_eor_employee eor_emp
+                      ON sheet.eor_employee_id = eor_emp.eor_employee_id
+                 INNER JOIN CapsPay.eo_eor_employee_master eemast (NOLOCK)
+                            ON eemast.eor_employee_master_id = eor_emp.eor_employee_master_id
+                                AND eemast.is_deleted = 0
+                 LEFT JOIN CapsPay.eo_eor_employee_address eor_emp_addr (NOLOCK)
+                           ON sheet.eor_employee_address_res_id = eor_emp_addr.eor_employee_address_id
+        WHERE aa_eor.mastertax_code = #{mastertaxCode}
+          AND inv_grp.pay_date BETWEEN #{startDate} AND #{endDate}
+          AND sheet.ssn = #{ssn}
+          AND inv_grp.is_sent_to_accounting = 1
+          AND inv_grp.Deleted = 0
+        GROUP BY sheet.ssn
+    </select>
+
+    <select id="localMonthlyTaxQuery" parameterType="map" resultType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT aa_eor.mastertax_code AS mastertax_eor,
+               taxType.description,
+               ISNULL(taxType.mastertax_code, taxType.tax_type) AS mastertax_code,
+               ISNULL(SUM(eor_tax.taxable_amount), 0) AS taxable_wages,
+               ISNULL(SUM(eor_tax.amount_calculated_on), 0) AS calculated_on,
+               MAX(eor_tax.tax_rate) AS rate,
+               ISNULL(SUM(eor_tax.amount), 0) AS tax
+        FROM CapsPay.ps_pay_sheet sheet (NOLOCK)
+                 INNER JOIN CapsPay.tc_timecard_header tch (NOLOCK)
+                            ON sheet.pay_sheet_id = tch.pay_sheet_id
+                                AND tch.is_deleted = 0
+                 INNER JOIN CapsPay.ps_eor_tax eor_tax (NOLOCK)
+                            ON tch.timecard_header_id = eor_tax.timecard_header_id
+                                AND eor_tax.Is_Deleted = 0
+                 INNER JOIN CapsPay.pr_tax_type taxType (NOLOCK)
+                            ON eor_tax.Tax_type_id = taxType.Tax_type_id
+                                AND taxType.is_local = 1
+                 INNER JOIN CapsPay.pr_invoice_group inv_grp (NOLOCK)
+                            ON sheet.Invoice_group_id = inv_grp.Invoice_group_Id
+                                AND inv_grp.Is_Deleted = 0
+                 INNER JOIN CapsPay.pr_invoice inv (NOLOCK)
+                            ON inv_grp.Invoice_group_Id = inv.Invoice_group_id
+                                AND inv.Is_Deleted = 0
+                 INNER JOIN CapsPay.aa_eor (NOLOCK)
+                            ON inv_grp.eor_id = aa_eor.eor_id
+                                AND aa_eor.Is_Deleted = 0
+        WHERE inv_grp.is_sent_to_accounting = 1
+          AND aa_eor.mastertax_code = #{eorCode}
+          AND taxType.tax_type = #{taxType}
+          AND inv_grp.pay_date BETWEEN #{startDate} AND #{endDate}
+        GROUP BY inv_grp.eor_id, taxType.tax_type, aa_eor.mastertax_code,
+                 taxType.description, taxType.mastertax_code, taxType.tax_type
+    </select>
+    <select id="employeeMasterList" parameterType="map" resultType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT aa_eor.mastertax_code AS mastertax_eor,
+               MAX(eemast.last_name) AS last_name,
+               MAX(eemast.first_name) AS first_name,
+               MAX(eemast.middle_initial) AS middle_initial,
+               eemast.ssn,
+               MAX(emp.eor_hire_date) AS hire_date,
+               MAX(emp.term_date) AS term_date,
+               MAX(eemast.gender) AS gender,
+               MAX(emp.employee_type_id) AS employee_id_type,
+               MAX(t1.eor_employee_id) AS eor_employee_id,
+               MAX(t1.addr_type) AS addressType,
+               MAX(t1.eor_employee_address_id) AS Eor_EmployeeAddress_Id,
+               MAX(t1.addr_line_1) AS address1,
+               MAX(t1.addr_line_2) AS address2,
+               MAX(t1.city) AS city,
+               MAX(t1.state) AS state,
+               MAX(t1.zip) AS zip,
+               MAX(t1.country) AS country,
+               CASE WHEN MAX(t1.country) = 'US' AND LEN(COALESCE(MAX(t1.addr_geocode), '')) > 2
+                        THEN MAX(t1.addr_geocode)
+                    WHEN MAX(t1.country) = 'US' THEN '99-999-999999'
+                    ELSE MAX(lkup.value)
+                   END AS addressGeocode,
+               MAX(municipality_code) AS addressMunicipalitycode,
+               MAX(school_district_code) AS addressSchoolDistrictcode,
+               MAX(transit_district_code) AS addressTransitDistrictcode
+        FROM capspay.eo_eor_employee_address t1 (NOLOCK)
+                 INNER JOIN (
+            SELECT DISTINCT sui_data.eor_employee_id
+            FROM zz_tables.sui_stats sui_data (NOLOCK)
+                     INNER JOIN capspay.aa_eor (NOLOCK)
+                                ON sui_data.eor_id = aa_eor.eor_id
+                                    AND aa_eor.Is_Deleted = 0
+            WHERE aa_eor.mastertax_code = #{eorCode}
+            GROUP BY sui_data.eor_employee_id
+        ) sui ON t1.eor_employee_id = sui.eor_employee_id
+                 INNER JOIN (
+            SELECT MAX(eor_employee_address_id) AS eor_employee_address_id,
+                   eor_employee_id,
+                   MAX(effective_date) AS latest_date
+            FROM CapsPay.eo_eor_employee_address (NOLOCK)
+            WHERE Is_deleted = 0 AND addr_type = 'P'
+            GROUP BY eor_employee_id
+        ) latest
+                            ON t1.eor_employee_id = latest.eor_employee_id
+                                AND t1.effective_date = latest.latest_date
+                 INNER JOIN CapsPay.eo_eor_employee emp (NOLOCK)
+                            ON t1.eor_employee_id = emp.eor_employee_id
+                                AND emp.Is_deleted = 0
+                 INNER JOIN CapsPay.eo_eor_employee_master eemast (NOLOCK)
+                            ON eemast.eor_employee_master_id = emp.eor_employee_master_id
+                                AND eemast.is_deleted = 0
+                 INNER JOIN CapsPay.aa_eor (NOLOCK)
+                            ON emp.eor_id = aa_eor.eor_id
+                                AND aa_eor.Is_Deleted = 0
+                 INNER JOIN CapsPay.su_lookup lkup (NOLOCK)
+                            ON lkup.lookup_name = 'OVERSEAS_EMPLOYEE_DEFAULT_RESIDENT_GEOCODE'
+                                AND lkup.Is_deleted = 0
+                 INNER JOIN CapsPay.pr_tax_states st (NOLOCK)
+                            ON st.state_num = SUBSTRING(lkup.value, 1, 2)
+        WHERE addr_type = 'P'
+        GROUP BY emp.eor_id, ssn, aa_eor.mastertax_code
+        ORDER BY emp.eor_id, ssn
+    </select>
+    <select id="employeeMonthlyWage" parameterType="map" resultType="map">
+        SET Nocount ON;
+        SET TRANSACTION Isolation Level READ Uncommitted;
+
+        SELECT
+            aa_eor.mastertax_code AS mastertax_eor,
+            taxType.tax_type,
+            ISNULL(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+            eemast.ssn,
+            MAX(emp_type.employee_type) AS employee_type,
+            ISNULL(SUM(eor_tax.taxable_amount), 0) AS taxable_wages,
+            ISNULL(SUM(eor_tax.amount_calculated_on), 0) AS calculated_on,
+            ISNULL(SUM(eor_tax.amount), 0) AS tax,
+
+            ISNULL((
+                       SELECT ISNULL(month_${m}_hours, 0)
+                       FROM zz_tables.sui_stats (NOLOCK)
+                       WHERE zz_tables.sui_stats.eor_id = inv_grp.eor_id
+                         AND zz_tables.sui_stats.eor_employee_id = eor_emp.eor_employee_id
+                   ), 0) AS actual_work_hours,
+
+            ISNULL((
+                       SELECT ISNULL(month_${m}_days, 0)
+                       FROM zz_tables.sui_stats (NOLOCK)
+                       WHERE zz_tables.sui_stats.eor_id = inv_grp.eor_id
+                         AND zz_tables.sui_stats.eor_employee_id = eor_emp.eor_employee_id
+                   ), 0) AS work_days
+
+        FROM CapsPay.ps_eor_tax eor_tax (NOLOCK)
+                 INNER JOIN CapsPay.tc_timecard_header tch (NOLOCK)
+                            ON tch.timecard_header_id = eor_tax.timecard_header_id
+                 INNER JOIN CapsPay.ps_pay_sheet sheet (NOLOCK)
+                            ON tch.Pay_sheet_id = sheet.Pay_sheet_Id
+                                AND sheet.Is_Deleted = 0
+                 INNER JOIN CapsPay.pr_tax_type taxType (NOLOCK)
+                            ON eor_tax.Tax_type_id = taxType.Tax_type_id
+                                AND taxType.is_state = 1
+                                AND taxType.Is_Deleted = 0
+                 INNER JOIN CapsPay.pr_invoice_group inv_grp (NOLOCK)
+                            ON sheet.Invoice_group_id = inv_grp.Invoice_group_Id
+                                AND inv_grp.Is_Deleted = 0
+                 INNER JOIN CapsPay.aa_eor (NOLOCK)
+                            ON inv_grp.eor_id = aa_eor.eor_id
+                                AND aa_eor.Is_Deleted = 0
+                 INNER JOIN CapsPay.eo_eor_employee eor_emp (NOLOCK)
+                            ON sheet.eor_employee_id = eor_emp.eor_employee_id
+                                AND eor_emp.Is_Deleted = 0
+                 INNER JOIN CapsPay.eo_eor_employee_master eemast (NOLOCK)
+                            ON eemast.eor_employee_master_id = eor_emp.eor_employee_master_id
+                                AND eemast.is_deleted = 0
+                 LEFT JOIN CapsPay.aa_employee_type emp_type (NOLOCK)
+                           ON sheet.employee_type_id = emp_type.employee_type_id
+                               AND emp_type.Is_Deleted = 0
+        WHERE eor_tax.Is_deleted = 0
+          AND inv_grp.is_sent_to_accounting = 1
+          AND aa_eor.mastertax_code = #{mastertaxCode}
+          AND (taxType.tax_type = #{taxType})
+          AND inv_grp.pay_date BETWEEN #{startDate} AND #{endDate}
+        GROUP BY inv_grp.eor_id, taxType.tax_type, eor_emp.eor_employee_id, eemast.ssn, aa_eor.mastertax_code, taxType.mastertax_code, eor_tax.tax_type
+        HAVING (SUM(eor_tax.taxable_amount) != 0 OR SUM(eor_tax.amount_calculated_on) != 0 OR SUM(eor_tax.amount) != 0)
+    </select>
+    <select id="employeeQuarterlyWage" parameterType="map" resultType="map">
+        SET Nocount ON;
+        SET TRANSACTION Isolation Level READ Uncommitted;
+
+        SELECT
+            sui_601.*,
+            ISNULL(or_tt.local_tax_code, SPACE(20)) AS local_tax_code,
+            ISNULL(or_tt.local_wages, 0) AS transit_tax_wages,
+            ISNULL(or_tt.local_tax, 0) AS transit_tax_withheld,
+            0 AS NYNYC_tax_withheld,
+            0 AS NYNYY_tax_withheld,
+            ISNULL(fli.fli_tax, 0) AS fli_tax,
+            ISNULL(fli.fli_wages, 0) AS fli_wages
+        FROM (
+                 SELECT
+                     mastertax_eor, ssn, state, suta_taxable_wages, suta_Calculated_On,
+                     sit_Calculated_On, sit_tax, wc_tax,
+                     ytd_suta_taxable_wages, ytd_suta_Calculated_On,
+                     ytd_sit_Calculated_On, ytd_sit_tax,
+                     actual_work_hours, work_days, month_${m}, month_${n}, month_${o},
+                     federal_wages, ny_taxes, mastertax_code,
+                     job_title, soc_code, regular_pay_rate, hourly_pay_rate,
+                     psd_code, qtr_income_tax, qtr_taxable_wages,
+                     occupation_code, wc_fee_due, employee_tips, other_wages, eor_employee_id
+                 FROM zz_tables.sui_601 (NOLOCK)
+                 WHERE mastertax_eor = #{mastertaxEor}
+                   AND (
+                     suta_taxable_wages != 0
+        OR (sit_Calculated_On != 0 OR sit_tax != 0 OR wc_tax != 0)
+        OR (state = 'NY' AND (federal_wages != 0 OR ny_taxes != 0))
+                     )
+             ) sui_601
+
+                 -- Transit Taxes
+                 LEFT JOIN (
+            SELECT
+                ps.eor_employee_id AS ps_eor_employee_id,
+                COALESCE(tt.Mastertax_Code, tt.tax_type, SPACE(20)) AS local_tax_code,
+                tt.tax_type_id, tt.tax_type, tt.description, tax.state,
+                SUM(amount_calculated_on) AS local_wages,
+                SUM(amount) AS local_tax
+            FROM zz_tables.sui_601 sui_601 (NOLOCK)
+                     JOIN capspay.ps_pay_sheet ps (NOLOCK)
+                          ON ps.Eor_Employee_Id = sui_601.eor_employee_id
+                              AND ps.is_deleted = 0
+                     JOIN capspay.pr_invoice_group ig (NOLOCK)
+                          ON ig.invoice_group_id = ps.Invoice_Group_Id
+                              AND ig.is_sent_to_accounting = 1
+                              AND ig.is_deleted = 0
+                              AND YEAR(ig.pay_date) = sui_601.pay_year
+    JOIN capspay.tc_timecard_header tch (NOLOCK)
+        ON tch.pay_sheet_id = ps.pay_sheet_id
+            AND tch.is_deleted = 0
+            JOIN capspay.ps_eor_tax tax (NOLOCK)
+            ON tch.Timecard_Header_Id = tax.timecard_header_id
+            AND tax.is_deleted = 0
+            AND YEAR(ps.pay_date) = sui_601.pay_year
+            AND DATEPART(MONTH, ps.pay_date) IN (${m}, ${n}, ${o})
+            JOIN capspay.pr_tax_type tt (NOLOCK)
+            ON tt.tax_type_id = tax.tax_type_id
+            AND tt.is_deleted = 0
+            AND tt.Is_Employer = 0
+            AND tt.is_local = 1
+            AND tt.tax_type_id = 13193
+            AND sui_601.state = tt.state
+        GROUP BY ps.eor_employee_id, tt.Mastertax_Code, tt.tax_type_id, tt.tax_type, tt.description, tax.state
+            ) or_tt
+        ON sui_601.eor_employee_id = or_tt.ps_Eor_Employee_Id
+            AND sui_601.state = or_tt.state
+
+            -- NY City Local Tax
+            LEFT JOIN (
+            SELECT
+            ps.eor_employee_id AS ps_eor_employee_id,
+            COALESCE(tt.Mastertax_Code, tt.tax_type, SPACE(20)) AS local_tax_code,
+            tt.tax_type_id, tt.tax_type, tt.description, tax.state,
+            SUM(amount_calculated_on) AS local_wages,
+            SUM(amount) AS local_tax
+            FROM zz_tables.sui_601 sui_601 (NOLOCK)
+            JOIN capspay.ps_pay_sheet ps (NOLOCK) ON ps.Eor_Employee_Id = sui_601.eor_employee_id AND ps.is_deleted = 0
+            JOIN capspay.pr_invoice_group ig (NOLOCK)
+            ON ig.invoice_group_id = ps.Invoice_Group_Id
+            AND ig.is_sent_to_accounting = 1
+            AND ig.is_deleted = 0
+            AND YEAR(ig.pay_date) = sui_601.pay_year
+            JOIN capspay.tc_timecard_header tch (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id AND tch.is_deleted = 0
+            JOIN capspay.ps_eor_tax tax (NOLOCK)
+            ON tch.Timecard_Header_Id = tax.timecard_header_id
+            AND tax.is_deleted = 0
+            AND YEAR(ps.pay_date) = sui_601.pay_year
+            AND DATEPART(MONTH, ps.pay_date) IN (${m}, ${n}, ${o})
+            JOIN capspay.pr_tax_type tt (NOLOCK)
+            ON tt.tax_type_id = tax.tax_type_id
+            AND tt.is_deleted = 0
+            AND tt.Is_Employer = 0
+            AND tt.is_local = 1
+            AND tt.tax_type_id IN (5075) -- NY City
+            AND sui_601.state = tt.state
+            GROUP BY ps.eor_employee_id, tt.Mastertax_Code, tt.tax_type_id, tt.tax_type, tt.description, tax.state
+            ) ny_city
+            ON sui_601.eor_employee_id = ny_city.ps_Eor_Employee_Id
+            AND sui_601.state = ny_city.state
+
+            -- Yonkers Local Tax
+            LEFT JOIN (
+            SELECT
+            ps.eor_employee_id AS ps_eor_employee_id,
+            COALESCE(tt.Mastertax_Code, tt.tax_type, SPACE(20)) AS local_tax_code,
+            tt.tax_type_id, tt.tax_type, tt.description, tax.state,
+            SUM(amount_calculated_on) AS local_wages,
+            SUM(amount) AS local_tax
+            FROM zz_tables.sui_601 sui_601 (NOLOCK)
+            JOIN capspay.ps_pay_sheet ps (NOLOCK) ON ps.Eor_Employee_Id = sui_601.eor_employee_id AND ps.is_deleted = 0
+            JOIN capspay.pr_invoice_group ig (NOLOCK)
+            ON ig.invoice_group_id = ps.Invoice_Group_Id
+            AND ig.is_sent_to_accounting = 1
+            AND ig.is_deleted = 0
+            AND YEAR(ig.pay_date) = sui_601.pay_year
+            JOIN capspay.tc_timecard_header tch (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id AND tch.is_deleted = 0
+            JOIN capspay.ps_eor_tax tax (NOLOCK)
+            ON tch.Timecard_Header_Id = tax.timecard_header_id
+            AND tax.is_deleted = 0
+            AND YEAR(ps.pay_date) = sui_601.pay_year
+            AND DATEPART(MONTH, ps.pay_date) IN (${m}, ${n}, ${o})
+            JOIN capspay.pr_tax_type tt (NOLOCK)
+            ON tt.tax_type_id = tax.tax_type_id
+            AND tt.is_deleted = 0
+            AND tt.Is_Employer = 0
+            AND tt.is_local = 1
+            AND tt.tax_type_id IN (5074) -- Yonkers
+            AND sui_601.state = tt.state
+            GROUP BY ps.eor_employee_id, tt.Mastertax_Code, tt.tax_type_id, tt.tax_type, tt.description, tax.state
+            ) yonkers
+            ON sui_601.eor_employee_id = yonkers.ps_Eor_Employee_Id
+            AND sui_601.state = yonkers.state
+
+            -- FLI Taxes
+            LEFT JOIN (
+            SELECT
+            ig.eor_id, eor.mastertax_code, ps.ssn, ps.eor_employee_id,
+            tt.tax_type, tax.state,
+            SUM(tax.amount) AS fli_tax,
+            SUM(tax.amount_calculated_on) AS fli_wages
+            FROM zz_tables.sui_601 sui_601 (NOLOCK)
+            JOIN capspay.ps_pay_sheet ps (NOLOCK) ON ps.Eor_Employee_Id = sui_601.eor_employee_id AND ps.is_deleted = 0
+            JOIN capspay.pr_invoice_group ig (NOLOCK)
+            ON ig.invoice_group_id = ps.Invoice_Group_Id
+            AND ig.is_sent_to_accounting = 1
+            AND ig.is_deleted = 0
+            AND YEAR(ig.pay_date) = sui_601.pay_year
+            JOIN capspay.tc_timecard_header tch (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id AND tch.is_deleted = 0
+            JOIN capspay.ps_eor_tax tax (NOLOCK)
+            ON tch.Timecard_Header_Id = tax.timecard_header_id
+            AND tax.is_deleted = 0
+            AND YEAR(ps.pay_date) = sui_601.pay_year
+            AND DATEPART(MONTH, ps.pay_date) IN (${m}, ${n}, ${o})
+            JOIN capspay.pr_tax_type tt (NOLOCK)
+            ON tt.tax_type_id = tax.tax_type_id
+            AND tt.is_deleted = 0
+            AND tt.Is_Employer = 0
+            AND tt.tax_type LIKE '%-FLI-%'
+            AND sui_601.state = tt.state
+            JOIN capspay.aa_eor eor (NOLOCK)
+            ON ig.eor_id = eor.eor_id
+            AND eor.is_deleted = 0
+            GROUP BY ig.eor_id, eor.mastertax_code, ps.ssn, ps.eor_employee_id, tt.Mastertax_Code, tt.tax_type_id, tt.tax_type, tt.description, tax.state
+            ) fli
+            ON sui_601.eor_employee_id = fli.eor_employee_id
+            AND sui_601.state = fli.state
+
+        ORDER BY state, ssn, mastertax_code
+    </select>
+    <select id="employeeQuarterlyWageLocal" parameterType="map" resultType="map">
+        SET Nocount ON;
+        SET TRANSACTION Isolation Level READ Uncommitted;
+
+        SELECT *
+        FROM (
+                 SELECT
+                     sui_601.*,
+                     ISNULL(local_tax_code, SPACE(20)) AS local_tax_code,
+                     ISNULL(or_tt.local_wages, 0) AS local_wages,
+                     ISNULL(or_tt.local_tax, 0) AS local_tax_withheld
+                 FROM (
+                          SELECT
+                              mastertax_eor, ssn, state,
+                              suta_taxable_wages, suta_Calculated_On,
+                              sit_Calculated_On, sit_tax, wc_tax,
+                              ytd_suta_taxable_wages, ytd_suta_Calculated_On,
+                              ytd_sit_Calculated_On, ytd_sit_tax,
+                              actual_work_hours, work_days,
+                              month_${m}, month_${n}, month_${o},
+                              federal_wages, ny_taxes, mastertax_code,
+                              job_title, soc_code, regular_pay_rate, hourly_pay_rate,
+                              psd_code, qtr_income_tax, qtr_taxable_wages,
+                              occupation_code, wc_fee_due, employee_tips, other_wages,
+                              eor_employee_id
+                          FROM zz_tables.sui_601 (NOLOCK)
+                          WHERE mastertax_eor = #{mastertaxEor}
+                            AND (
+                              suta_taxable_wages != 0
+          OR (sit_Calculated_On != 0 OR sit_tax != 0 OR wc_tax != 0)
+          OR (state = 'NY' AND (federal_wages != 0 OR ny_taxes != 0))
+                              )
+                      ) sui_601
+                          JOIN (
+                     SELECT
+                         ps.eor_employee_id AS ps_eor_employee_id,
+                         COALESCE(tt.Mastertax_Code, tt.tax_type, SPACE(20)) AS local_tax_code,
+                         tt.tax_type_id, tt.tax_type, description, tax.state,
+                         SUM(amount_calculated_on) AS local_wages,
+                         SUM(amount) AS local_tax
+                     FROM zz_tables.sui_601 sui_601 (NOLOCK)
+                              JOIN capspay.ps_pay_sheet ps (NOLOCK)
+                                   ON ps.Eor_Employee_Id = sui_601.eor_employee_id
+                                       AND ps.is_deleted = 0
+                              JOIN capspay.pr_invoice_group ig (NOLOCK)
+                                   ON ig.invoice_group_id = ps.Invoice_Group_Id
+                                       AND ig.is_sent_to_accounting = 1
+                                       AND ig.is_deleted = 0
+                                       AND YEAR(ig.pay_date) = sui_601.pay_year
+      JOIN capspay.tc_timecard_header tch (NOLOCK)
+                 ON tch.pay_sheet_id = ps.pay_sheet_id
+                     AND tch.is_deleted = 0
+                     JOIN capspay.ps_eor_tax tax (NOLOCK)
+                     ON tch.Timecard_Header_Id = tax.timecard_header_id
+                     AND tax.is_deleted = 0
+                     AND YEAR(ps.pay_date) = sui_601.pay_year
+                     AND DATEPART(MONTH, ps.pay_date) IN (${m}, ${n}, ${o})
+                     AND tax.state = sui_601.state
+                     JOIN capspay.pr_tax_type tt (NOLOCK)
+                     ON tt.tax_type_id = tax.tax_type_id
+                     AND tt.is_deleted = 0
+                     AND tt.Is_Employer = 0
+                     AND tt.is_local = 1
+                     AND tt.tax_type NOT LIKE '%-FLI-%' -- exclude FLI
+                     JOIN capspay.aa_eor eor (NOLOCK)
+                     ON eor.eor_id = ig.eor_id
+                     AND eor.is_deleted = 0
+                 GROUP BY
+                     ig.eor_id, ps.eor_employee_id, tt.Mastertax_Code,
+                     tt.tax_type_id, tt.tax_type, tt.description, tax.state, eor.mastertax_code
+             ) or_tt
+            ON sui_601.eor_employee_id = or_tt.ps_Eor_Employee_Id
+     AND sui_601.state = or_tt.state
+  ) t1
+        WHERE (local_wages != 0 OR local_tax_withheld != 0)
+        ORDER BY state, ssn, mastertax_code
+    </select>
+    <select id="employeeQuarterlyWageFLI" parameterType="map" resultType="map">
+        SET Nocount ON;
+        SET TRANSACTION Isolation Level READ Uncommitted;
+
+        SELECT
+            sui_601.*,
+            ISNULL(local_tax_code, SPACE(20)) AS local_tax_code,
+            ISNULL(fli.fli_tax, 0) AS fli_tax,
+            ISNULL(fli.fli_wages, 0) AS fli_wages,
+            ISNULL(fliytd.ytdfli_wages, 0) AS ytdfli_wages
+        FROM (
+                 SELECT
+                     mastertax_eor, ssn, state,
+                     suta_taxable_wages, suta_Calculated_On,
+                     sit_Calculated_On, sit_tax, wc_tax,
+                     ytd_suta_taxable_wages, ytd_suta_Calculated_On,
+                     ytd_sit_Calculated_On, ytd_sit_tax,
+                     actual_work_hours, work_days,
+                     month_${m}, month_${n}, month_${o},
+                     federal_wages, ny_taxes, mastertax_code,
+                     job_title, soc_code, regular_pay_rate, hourly_pay_rate,
+                     psd_code, qtr_income_tax, qtr_taxable_wages,
+                     occupation_code, wc_fee_due, employee_tips, other_wages,
+                     eor_employee_id
+                 FROM zz_tables.sui_601 (NOLOCK)
+                 WHERE mastertax_eor = #{mastertaxEor}
+                   AND (
+                     state != 'ME'
+        AND (
+          suta_taxable_wages != 0
+          OR (sit_Calculated_On != 0 OR sit_tax != 0 OR wc_tax != 0)
+          OR (state = 'NY' AND (federal_wages != 0 OR ny_taxes != 0))
+        )
+        OR (state = 'ME' AND mastertax_code = 'MESUTA') -- Maine uses MESUTA
+                     )
+             ) sui_601
+                 JOIN (
+            SELECT
+                ig.eor_id, eor.mastertax_code, ps.ssn, ps.eor_employee_id,
+                COALESCE(tt.Mastertax_Code, tt.tax_type, SPACE(20)) AS local_tax_code,
+                tt.tax_type, tax.state,
+                SUM(tax.amount) AS fli_tax,
+                SUM(tax.amount_calculated_on) AS fli_wages
+            FROM zz_tables.sui_601 sui_601 (NOLOCK)
+                     JOIN capspay.ps_pay_sheet ps (NOLOCK)
+                          ON ps.Eor_Employee_Id = sui_601.eor_employee_id
+                              AND ps.is_deleted = 0
+                     JOIN capspay.pr_invoice_group ig (NOLOCK)
+                          ON ig.invoice_group_id = ps.Invoice_Group_Id
+                              AND ig.is_sent_to_accounting = 1
+                              AND ig.is_deleted = 0
+                              AND YEAR(ig.pay_date) = sui_601.pay_year
+    JOIN capspay.tc_timecard_header tch (NOLOCK)
+        ON tch.pay_sheet_id = ps.pay_sheet_id
+            AND tch.is_deleted = 0
+            JOIN capspay.ps_eor_tax tax (NOLOCK)
+            ON tch.Timecard_Header_Id = tax.timecard_header_id
+            AND tax.is_deleted = 0
+            AND YEAR(ps.pay_date) = sui_601.pay_year
+            AND DATEPART(MONTH, ps.pay_date) IN (${m}, ${n}, ${o})
+            JOIN capspay.pr_tax_type tt (NOLOCK)
+            ON tt.tax_type_id = tax.tax_type_id
+            AND tt.is_deleted = 0
+            AND tt.Is_Employer = 0
+            AND tt.tax_type LIKE '%-FLI-%'
+            AND sui_601.state = tt.state
+            JOIN capspay.aa_eor eor (NOLOCK)
+            ON eor.eor_id = ig.eor_id
+            AND eor.is_deleted = 0
+        GROUP BY ig.eor_id, ps.eor_employee_id,
+            tt.Mastertax_Code, tt.tax_type_id, tt.tax_type,
+            tt.description, tax.state, eor.mastertax_code, ps.ssn
+            ) fli
+        ON sui_601.eor_employee_id = fli.eor_employee_id
+            AND sui_601.state = fli.state
+            JOIN (
+            SELECT
+            ig.eor_id, eor.mastertax_code, ps.ssn, ps.eor_employee_id,
+            tt.tax_type, tax.state,
+            0 AS ytdfli_tax,
+            SUM(tax.amount_calculated_on) AS ytdfli_wages
+            FROM zz_tables.sui_601 sui_601 (NOLOCK)
+            JOIN capspay.ps_pay_sheet ps (NOLOCK)
+            ON ps.Eor_Employee_Id = sui_601.eor_employee_id
+            AND ps.is_deleted = 0
+            JOIN capspay.pr_invoice_group ig (NOLOCK)
+            ON ig.invoice_group_id = ps.Invoice_Group_Id
+            AND ig.is_sent_to_accounting = 1
+            AND ig.is_deleted = 0
+            AND YEAR(ig.pay_date) = sui_601.pay_year
+            JOIN capspay.tc_timecard_header tch (NOLOCK)
+            ON tch.pay_sheet_id = ps.pay_sheet_id
+            AND tch.is_deleted = 0
+            JOIN capspay.ps_eor_tax tax (NOLOCK)
+            ON tch.Timecard_Header_Id = tax.timecard_header_id
+            AND tax.is_deleted = 0
+            AND YEAR(ps.pay_date) = sui_601.pay_year
+            AND DATEPART(MONTH, ps.pay_date) BETWEEN 1 AND ${o}
+            JOIN capspay.pr_tax_type tt (NOLOCK)
+            ON tt.tax_type_id = tax.tax_type_id
+            AND tt.is_deleted = 0
+            AND tt.Is_Employer = 0
+            AND tt.tax_type LIKE '%-FLI-%'
+            AND sui_601.state = tt.state
+            JOIN capspay.aa_eor eor (NOLOCK)
+            ON eor.eor_id = ig.eor_id
+            AND eor.is_deleted = 0
+            GROUP BY ig.eor_id, ps.eor_employee_id,
+            tt.Mastertax_Code, tt.tax_type_id, tt.tax_type,
+            tt.description, tax.state, eor.mastertax_code, ps.ssn
+            ) fliytd
+            ON sui_601.eor_employee_id = fliytd.eor_employee_id
+            AND sui_601.state = fliytd.state
+        ORDER BY state, ssn, mastertax_code
+    </select>
+    <select id="localQuarterlyTaxQueryByState" parameterType="map" resultType="map">
+        SET Nocount ON;
+        SET TRANSACTION Isolation Level READ Uncommitted;
+
+        SELECT
+            mastertax_eor,
+            state,
+            mastertax_code,
+            SUM(month_${m}) * 100 AS month_${m},
+            SUM(month_${n}) * 100 AS month_${n},
+            SUM(month_${o}) * 100 AS month_${o},
+            SUM(
+                    CASE
+                        WHEN (month_${m} = 1 OR month_${n} = 1 OR month_${o} = 1)
+                            THEN 1 ELSE 0
+                        END
+            ) * 100 AS lit_wage_count_qtr_${q}
+        FROM zz_tables.local_stats (NOLOCK)
+        WHERE mastertax_eor = #{mastertaxEor}
+          AND LEN(RTRIM(state)) > 0
+          AND LEN(RTRIM(mastertax_code)) > 0
+          AND state = #{state}
+        GROUP BY mastertax_eor, state, mastertax_code
+    </select>
+    <select id="employeeMasterListByState" parameterType="map" resultType="map">
+        SET Nocount ON;
+        SET TRANSACTION Isolation Level READ Uncommitted;
+
+        SELECT
+            aa_eor.mastertax_code AS mastertax_eor,
+            MAX(eemast.last_name) AS last_name,
+            MAX(eemast.first_name) AS first_name,
+            MAX(eemast.middle_initial) AS middle_initial,
+            eemast.ssn,
+            MAX(emp.eor_hire_date) AS hire_date,
+            MAX(emp.term_date) AS term_date,
+            MAX(eemast.gender) AS gender,
+            MAX(emp.employee_type_id) AS employee_id_type,
+            MAX(t1.eor_employee_id) AS eor_employee_id,
+            MAX(t1.addr_type) AS addressType,
+            MAX(t1.eor_employee_address_id) AS Eor_EmployeeAddress_Id,
+            MAX(t1.addr_line_1) AS address1,
+            MAX(t1.addr_line_2) AS address2,
+            MAX(t1.city) AS city,
+            MAX(t1.state) AS state,
+            MAX(t1.zip) AS zip,
+            MAX(t1.country) AS country,
+            CASE
+                WHEN MAX(t1.country) = 'US' AND LEN(COALESCE(MAX(t1.addr_geocode), '')) > 2
+                    THEN MAX(t1.addr_geocode)
+                WHEN MAX(t1.country) = 'US'
+                    THEN '99-999-999999'
+                ELSE MAX(lkup.value)
+                END AS addressGeocode,
+            MAX(municipality_code) AS addressMunicipalitycode,
+            MAX(school_district_code) AS addressSchoolDistrictcode,
+            MAX(transit_district_code) AS addressTransitDistrictcode
+        FROM capspay.eo_eor_employee_address t1 (NOLOCK)
+                 INNER JOIN (
+            SELECT DISTINCT sui_data.eor_employee_id
+            FROM zz_tables.sui_stats sui_data (NOLOCK)
+                     INNER JOIN capspay.aa_eor (NOLOCK)
+                                ON sui_data.eor_id = aa_eor.eor_id
+                                    AND aa_eor.Is_Deleted = 0
+            WHERE aa_eor.mastertax_code = #{mastertaxEor}
+              AND sui_data.month_${m} = 1
+              AND sui_data.state = #{state}
+            GROUP BY sui_data.eor_employee_id
+        ) sui
+                            ON t1.eor_employee_id = sui.eor_employee_id
+                 INNER JOIN (
+            SELECT
+                MAX(eor_employee_address_id) AS eor_employee_address_id,
+                eor_employee_id,
+                MAX(effective_date) AS latest_date
+            FROM CapsPay.eo_eor_employee_address (NOLOCK)
+            WHERE Is_deleted = 0
+              AND addr_type = 'P'
+            GROUP BY eor_employee_id
+        ) latest
+                            ON t1.eor_employee_id = latest.eor_employee_id
+                                AND t1.effective_date = latest.latest_date
+                 INNER JOIN CapsPay.eo_eor_employee emp (NOLOCK)
+                            ON t1.eor_employee_id = emp.eor_employee_id
+                                AND emp.Is_deleted = 0
+                 INNER JOIN CapsPay.eo_eor_employee_master eemast (NOLOCK)
+                            ON eemast.eor_employee_master_id = emp.eor_employee_master_id
+                                AND eemast.is_deleted = 0
+                 INNER JOIN CapsPay.aa_eor (NOLOCK)
+                            ON emp.eor_id = aa_eor.eor_id
+                                AND aa_eor.Is_Deleted = 0
+                 INNER JOIN CapsPay.su_lookup lkup (NOLOCK)
+                            ON lkup.lookup_name = 'OVERSEAS_EMPLOYEE_DEFAULT_RESIDENT_GEOCODE'
+                                AND lkup.Is_deleted = 0
+                 INNER JOIN CapsPay.pr_tax_states st (NOLOCK)
+                            ON st.state_num = SUBSTRING(lkup.value, 1, 2)
+        WHERE addr_type = 'P'
+        GROUP BY emp.eor_id, ssn, aa_eor.mastertax_code
+        ORDER BY emp.eor_id, ssn
+    </select>
+    <select id="employeeMonthlyWageByState" parameterType="map" resultType="map">
+        SET Nocount ON;
+        SET TRANSACTION Isolation Level READ Uncommitted;
+
+        SELECT
+            aa_eor.mastertax_code AS mastertax_eor,
+            taxType.tax_type,
+            ISNULL(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+            eemast.ssn,
+            MAX(emp_type.employee_type) AS employee_type,
+            ISNULL(SUM(eor_tax.taxable_amount), 0) AS taxable_wages,
+            ISNULL(SUM(eor_tax.amount_calculated_on), 0) AS calculated_on,
+            ISNULL(SUM(eor_tax.amount), 0) AS tax,
+            ISNULL((
+                       SELECT ISNULL(month_${m}_hours,0)
+                       FROM zz_tables.sui_stats (NOLOCK)
+                       WHERE zz_tables.sui_stats.eor_id = inv_grp.eor_id
+                         AND zz_tables.sui_stats.state = #{state}
+                         AND zz_tables.sui_stats.eor_employee_id = eor_emp.eor_employee_id
+                   ), 0) AS actual_work_hours,
+            ISNULL((
+                       SELECT ISNULL(month_${m}_days,0)
+                       FROM zz_tables.sui_stats (NOLOCK)
+                       WHERE zz_tables.sui_stats.eor_id = inv_grp.eor_id
+                         AND zz_tables.sui_stats.state = #{state}
+                         AND zz_tables.sui_stats.eor_employee_id = eor_emp.eor_employee_id
+                   ), 0) AS work_days
+        FROM CapsPay.ps_eor_tax eor_tax (NOLOCK)
+                 INNER JOIN CapsPay.tc_timecard_header tch (NOLOCK)
+                            ON tch.timecard_header_id = eor_tax.timecard_header_id
+                 INNER JOIN CapsPay.ps_pay_sheet sheet (NOLOCK)
+                            ON tch.Pay_sheet_id = sheet.Pay_sheet_id
+                                AND sheet.Is_Deleted = 0
+                 INNER JOIN CapsPay.pr_tax_type taxType (NOLOCK)
+                            ON eor_tax.Tax_type_id = taxType.Tax_type_id
+                                AND taxType.is_state = 1
+                                AND taxType.Is_Deleted = 0
+                 INNER JOIN CapsPay.pr_invoice_group inv_grp (NOLOCK)
+                            ON sheet.Invoice_group_id = inv_grp.Invoice_group_Id
+                                AND inv_grp.Is_Deleted = 0
+                 INNER JOIN CapsPay.aa_eor (NOLOCK)
+                            ON inv_grp.eor_id = aa_eor.eor_id
+                                AND aa_eor.Is_Deleted = 0
+                 INNER JOIN CapsPay.eo_eor_employee eor_emp (NOLOCK)
+                            ON sheet.eor_employee_id = eor_emp.eor_employee_id
+                                AND eor_emp.Is_Deleted = 0
+                 INNER JOIN CapsPay.eo_eor_employee_master eemast (NOLOCK)
+                            ON eemast.eor_employee_master_id = eor_emp.eor_employee_master_id
+                                AND eemast.is_deleted = 0
+                 LEFT JOIN CapsPay.aa_employee_type emp_type (NOLOCK)
+                           ON sheet.employee_type_id = emp_type.employee_type_id
+                               AND emp_type.Is_Deleted = 0
+        WHERE eor_tax.Is_deleted = 0
+          AND inv_grp.is_sent_to_accounting = 1
+          AND aa_eor.mastertax_code = #{mastertaxEor}
+          AND taxType.tax_type LIKE '%SUTA%'
+          AND eor_tax.state = #{state}
+          AND inv_grp.pay_date BETWEEN #{startDate} AND #{endDate}
+        GROUP BY
+            inv_grp.eor_id,
+            taxType.tax_type,
+            eor_emp.eor_employee_id,
+            eemast.ssn,
+            aa_eor.mastertax_code,
+            taxType.mastertax_code,
+            eor_tax.tax_type
+        HAVING SUM(eor_tax.taxable_amount) != 0
+      OR SUM(eor_tax.amount_calculated_on) != 0
+      OR SUM(eor_tax.amount) != 0
+    </select>
+    <select id="stateQuarterlyTaxQueryByState" resultType="map" parameterType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT
+            mastertax_eor,
+            state,
+            SUM(month_#{m}_day_12) * 100 AS month_#{m}_day_12,
+                SUM(month_#{n}_day_12) * 100 AS month_#{n}_day_12,
+                SUM(month_#{o}_day_12) * 100 AS month_#{o}_day_12,
+                (SUM(CASE WHEN (month_#{m} = 1 OR month_#{n} = 1 OR month_#{o} = 1) THEN 1 ELSE 0 END) * 100) AS suta_wage_count_qtr_#{q},
+            (SUM(CASE WHEN (month_#{m} = 1 OR month_#{n} = 1 OR month_#{o} = 1) THEN 1 ELSE 0 END) * 100) AS sit_wage_count_qtr_#{q},
+            (SUM(CASE WHEN eemast.gender = 'F' THEN month_#{m}_day_12 ELSE 0 END) * 100) AS month_#{m}_day_12_female,
+                (SUM(CASE WHEN eemast.gender = 'F' THEN month_#{n}_day_12 ELSE 0 END) * 100) AS month_#{n}_day_12_female,
+                (SUM(CASE WHEN eemast.gender = 'F' THEN month_#{o}_day_12 ELSE 0 END) * 100) AS month_#{o}_day_12_female
+        FROM zz_tables.sui_stats sui (NOLOCK)
+                 JOIN CapsPay.eo_eor_employee emp (NOLOCK)
+                      ON sui.eor_id = emp.eor_id
+                          AND sui.eor_employee_id = emp.eor_employee_id
+                          AND emp.is_deleted = 0
+                 JOIN CapsPay.eo_eor_employee_master eemast (NOLOCK)
+                      ON emp.eor_employee_master_id = eemast.eor_employee_master_id
+                          AND eemast.is_deleted = 0
+        WHERE mastertax_eor = #{mastertaxEor}
+          AND LEN(RTRIM(state)) > 0
+          AND sui.state = #{state}
+        GROUP BY mastertax_eor, state
+    </select>
+    <select id="getLocalTaxQueryByState" resultType="map" parameterType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT
+            qtd_data.mastertax_eor,
+            qtd_data.tax_type,
+            qtd_data.mastertax_code,
+            qtd_data.taxable_wages,
+            qtd_data.Calculated_On,
+            qtd_data.tax,
+            qtd_data.number_of_employees,
+            ytd_data.ytd_taxable_wages,
+            ytd_data.ytd_Calculated_On,
+            ytd_data.ytd_tax
+        FROM
+            (
+                SELECT
+                    aa_eor.mastertax_code AS mastertax_eor,
+                    taxType.tax_type,
+                    COALESCE(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+                    SUM(eor_tax.taxable_amount) AS taxable_wages,
+                    SUM(eor_tax.Amount_Calculated_On) AS Calculated_On,
+                    SUM(eor_tax.amount) AS tax,
+                    COUNT(DISTINCT sheet.ssn) * 100 AS number_of_employees
+                FROM CapsPay.ps_eor_tax eor_tax (NOLOCK)
+                         INNER JOIN CapsPay.tc_timecard_header tcHeader (NOLOCK)
+                                    ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                                        AND tcHeader.Is_Deleted = 0
+                                        AND eor_tax.Is_Deleted = 0
+                         INNER JOIN CapsPay.ps_pay_sheet sheet (NOLOCK)
+                                    ON tcHeader.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                                        AND sheet.Is_Deleted = 0
+                         INNER JOIN CapsPay.pr_tax_type taxType (NOLOCK)
+                                    ON eor_tax.Tax_Type_Id = taxType.Tax_Type_Id
+                                        AND taxType.is_local = 1
+                                        AND taxType.Is_Deleted = 0
+                                        AND taxType.state = #{state}
+                         INNER JOIN CapsPay.pr_invoice_group inv_grp (NOLOCK)
+                                    ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
+                                        AND inv_grp.Is_Deleted = 0
+                                        AND taxType.tax_type NOT IN ('00-000-0000-EWC-000')
+                         INNER JOIN CapsPay.aa_eor (NOLOCK)
+                                    ON inv_grp.Eor_Id = aa_eor.Eor_Id
+                                        AND aa_eor.Is_Deleted = 0
+                         LEFT JOIN CapsPay.aa_employee_type emp_type (NOLOCK)
+                                   ON sheet.Employee_Type_Id = emp_type.Employee_Type_Id
+                                       AND emp_type.Is_Deleted = 0
+                WHERE aa_eor.mastertax_code = #{mastertaxEor}
+                  AND eor_tax.Is_Deleted = 0
+                  AND inv_grp.is_sent_to_accounting = 1
+                  AND sheet.pay_date BETWEEN #{startDate} AND #{endDate}
+                  AND emp_type.employee_type != 'CORP'
+                GROUP BY inv_grp.Eor_Id, taxType.tax_type, aa_eor.mastertax_code, taxType.mastertax_code, eor_tax.tax_type
+                HAVING SUM(eor_tax.taxable_amount) != 0
+                    OR SUM(eor_tax.Amount_Calculated_On) != 0
+                    OR SUM(eor_tax.amount) != 0
+            ) qtd_data
+                JOIN
+            (
+                SELECT
+                    aa_eor.mastertax_code AS mastertax_eor,
+                    taxType.tax_type,
+                    COALESCE(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+                    SUM(eor_tax.taxable_amount) AS ytd_taxable_wages,
+                    SUM(eor_tax.Amount_Calculated_On) AS ytd_Calculated_On,
+                    SUM(eor_tax.amount) AS ytd_tax,
+                    COUNT(DISTINCT sheet.ssn) * 100 AS number_of_employees
+                FROM CapsPay.ps_eor_tax eor_tax (NOLOCK)
+                         INNER JOIN CapsPay.tc_timecard_header tcHeader (NOLOCK)
+                                    ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                                        AND tcHeader.Is_Deleted = 0
+                                        AND eor_tax.Is_Deleted = 0
+                         INNER JOIN CapsPay.ps_pay_sheet sheet (NOLOCK)
+                                    ON tcHeader.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                                        AND sheet.Is_Deleted = 0
+                         INNER JOIN CapsPay.pr_tax_type taxType (NOLOCK)
+                                    ON eor_tax.Tax_Type_Id = taxType.Tax_Type_Id
+                                        AND taxType.is_local = 1
+                                        AND taxType.Is_Deleted = 0
+                                        AND taxType.tax_type NOT IN ('00-000-0000-EWC-000')
+                                        AND taxType.state = #{state}
+                         INNER JOIN CapsPay.pr_invoice_group inv_grp (NOLOCK)
+                                    ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
+                                        AND inv_grp.Is_Deleted = 0
+                         INNER JOIN CapsPay.aa_eor (NOLOCK)
+                                    ON inv_grp.Eor_Id = aa_eor.Eor_Id
+                                        AND aa_eor.Is_Deleted = 0
+                         LEFT JOIN CapsPay.aa_employee_type emp_type (NOLOCK)
+                                   ON sheet.Employee_Type_Id = emp_type.Employee_Type_Id
+                                       AND emp_type.Is_Deleted = 0
+                WHERE aa_eor.mastertax_code = #{mastertaxEor}
+                  AND eor_tax.Is_Deleted = 0
+                  AND inv_grp.is_sent_to_accounting = 1
+                  AND sheet.pay_date BETWEEN #{ytdStartDate} AND #{endDate}
+                  AND emp_type.employee_type != 'CORP'
+                GROUP BY inv_grp.Eor_Id, taxType.tax_type, aa_eor.mastertax_code, taxType.mastertax_code, eor_tax.tax_type
+            ) ytd_data
+            ON qtd_data.mastertax_eor = ytd_data.mastertax_eor
+                AND qtd_data.tax_type = ytd_data.tax_type
+                AND qtd_data.mastertax_code = ytd_data.mastertax_code
+        ORDER BY qtd_data.mastertax_eor, qtd_data.mastertax_code, qtd_data.tax_type;
+    </select>
+    <select id="employeeQuarterlyWageLocalByState" resultType="map" parameterType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT *
+        FROM
+            (
+                SELECT
+                    sui_601.*,
+                    ISNULL(local_tax_code, SPACE(20)) AS local_tax_code,
+                    ISNULL(or_tt.local_wages, 0) AS local_wages,
+                    ISNULL(or_tt.local_tax, 0) AS local_tax_withheld
+                FROM
+                    (
+                        SELECT
+                            mastertax_eor,
+                            ssn,
+                            state,
+                            suta_taxable_wages,
+                            suta_Calculated_On,
+                            sit_Calculated_On,
+                            sit_tax,
+                            wc_tax,
+                            ytd_suta_taxable_wages,
+                            ytd_suta_Calculated_On,
+                            ytd_sit_Calculated_On,
+                            ytd_sit_tax,
+                            actual_work_hours,
+                            work_days,
+                            month_${m},
+                            month_${n},
+                            month_${o},
+                            federal_wages,
+                            ny_taxes,
+                            mastertax_code,
+                            job_title,
+                            soc_code,
+                            regular_pay_rate,
+                            hourly_pay_rate,
+                            psd_code,
+                            qtr_income_tax,
+                            qtr_taxable_wages,
+                            occupation_code,
+                            wc_fee_due,
+                            employee_tips,
+                            other_wages,
+                            eor_employee_id
+                        FROM zz_tables.sui_601 (NOLOCK)
+                        WHERE mastertax_eor = #{mastertaxEor}
+                          AND (
+                            suta_taxable_wages != 0
+                  OR (sit_Calculated_On != 0 OR sit_tax != 0 OR wc_tax != 0)
+                  OR (state='NY' AND (federal_wages != 0 OR ny_taxes != 0))
+                            )
+                    ) sui_601
+                        JOIN
+                    (
+                        SELECT
+                            ps.eor_employee_id AS ps_eor_employee_id,
+                            COALESCE(tt.Mastertax_Code, tt.tax_type, SPACE(20)) AS local_tax_code,
+                            tt.tax_type_id,
+                            tt.tax_type,
+                            description,
+                            tax.state,
+                            SUM(amount_calculated_on) AS local_wages,
+                            SUM(amount) AS local_tax
+                        FROM zz_tables.sui_601 sui_601 (NOLOCK)
+                                 JOIN capspay.ps_pay_sheet ps (NOLOCK)
+                                      ON ps.Eor_Employee_Id = sui_601.eor_employee_id
+                                          AND ps.is_deleted = 0
+                                 JOIN capspay.pr_invoice_group ig (NOLOCK)
+                                      ON ig.invoice_group_id = ps.Invoice_Group_Id
+                                          AND ig.is_sent_to_accounting = 1
+                                          AND ig.is_deleted = 0
+                                          AND YEAR(ig.pay_date) = sui_601.pay_year
+            JOIN capspay.tc_timecard_header tch (NOLOCK)
+                ON tch.pay_sheet_id = ps.pay_sheet_id
+                    AND tch.is_deleted = 0
+                    JOIN capspay.ps_eor_tax tax (NOLOCK)
+                    ON tch.Timecard_Header_Id = tax.timecard_header_id
+                    AND tax.is_deleted = 0
+                    AND YEAR(ps.pay_date) = sui_601.pay_year
+                    AND DATEPART(MONTH, ps.pay_date) IN (${m}, ${n}, ${o})
+                    AND tax.state = sui_601.state
+                    JOIN capspay.pr_tax_type tt (NOLOCK)
+                    ON tt.tax_type_id = tax.tax_type_id
+                    AND tt.is_deleted = 0
+                    AND tt.Is_Employer = 0
+                    AND tt.is_local = 1
+                    AND tt.tax_type NOT LIKE '%-FLI-%'
+                    JOIN capspay.aa_eor eor (NOLOCK)
+                    ON eor.eor_id = ig.eor_id
+                    AND eor.is_deleted = 0
+                GROUP BY ig.eor_id, ps.eor_employee_id, tt.Mastertax_Code, tt.tax_type_id, tt.tax_type, tt.description, tax.state, eor.mastertax_code
+            ) or_tt
+            ON sui_601.eor_employee_id = or_tt.ps_Eor_Employee_Id
+           AND sui_601.state = or_tt.state
+    ) t1
+        WHERE (local_wages != 0 OR local_tax_withheld != 0)
+          AND state = #{state}
+        ORDER BY state, ssn, mastertax_code
+    </select>
+    <select id="employeeQuarterlyWageFLIByState" resultType="map" parameterType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT
+            sui_601.*,
+            ISNULL(local_tax_code, SPACE(20)) AS local_tax_code,
+            ISNULL(fli.fli_tax, 0) AS fli_tax,
+            ISNULL(fli.fli_wages, 0) AS fli_wages
+        FROM
+            (
+                SELECT
+                    mastertax_eor,
+                    ssn,
+                    state,
+                    suta_taxable_wages,
+                    suta_Calculated_On,
+                    sit_Calculated_On,
+                    sit_tax,
+                    wc_tax,
+                    ytd_suta_taxable_wages,
+                    ytd_suta_Calculated_On,
+                    ytd_sit_Calculated_On,
+                    ytd_sit_tax,
+                    actual_work_hours,
+                    work_days,
+                    month_${m},
+                    month_${n},
+                    month_${o},
+                    federal_wages,
+                    ny_taxes,
+                    mastertax_code,
+                    job_title,
+                    soc_code,
+                    regular_pay_rate,
+                    hourly_pay_rate,
+                    psd_code,
+                    qtr_income_tax,
+                    qtr_taxable_wages,
+                    occupation_code,
+                    wc_fee_due,
+                    employee_tips,
+                    other_wages,
+                    eor_employee_id
+                FROM zz_tables.sui_601 (NOLOCK)
+                WHERE mastertax_eor = #{mastertaxEor}
+                  AND (
+                        (state != 'ME' AND (suta_taxable_wages != 0 OR sit_Calculated_On != 0 OR sit_tax != 0 OR wc_tax != 0
+                  OR (state='NY' AND (federal_wages != 0 OR ny_taxes != 0))))
+                        OR (state = 'ME' AND mastertax_code = 'MESUTA')
+                    )
+            ) sui_601
+                JOIN
+            (
+                SELECT
+                    ig.eor_id,
+                    eor.mastertax_code,
+                    ps.ssn,
+                    ps.eor_employee_id,
+                    COALESCE(tt.Mastertax_Code, tt.tax_type, SPACE(20)) AS local_tax_code,
+                    tt.tax_type,
+                    tax.state,
+                    SUM(tax.amount) AS fli_tax,
+                    SUM(tax.amount_calculated_on) AS fli_wages
+                FROM zz_tables.sui_601 sui_601 (NOLOCK)
+                         JOIN capspay.ps_pay_sheet ps (NOLOCK)
+                              ON ps.Eor_Employee_Id = sui_601.eor_employee_id
+                                  AND ps.is_deleted = 0
+                         JOIN capspay.pr_invoice_group ig (NOLOCK)
+                              ON ig.invoice_group_id = ps.Invoice_Group_Id
+                                  AND ig.is_sent_to_accounting = 1
+                                  AND ig.is_deleted = 0
+                                  AND YEAR(ig.pay_date) = sui_601.pay_year
+        JOIN capspay.tc_timecard_header tch (NOLOCK)
+        ON tch.pay_sheet_id = ps.pay_sheet_id
+            AND tch.is_deleted = 0
+            JOIN capspay.ps_eor_tax tax (NOLOCK)
+            ON tch.Timecard_Header_Id = tax.timecard_header_id
+            AND tax.is_deleted = 0
+            AND YEAR(ps.pay_date) = sui_601.pay_year
+            AND DATEPART(MONTH, ps.pay_date) IN (${m}, ${n}, ${o})
+            JOIN capspay.pr_tax_type tt (NOLOCK)
+            ON tt.tax_type_id = tax.tax_type_id
+            AND tt.is_deleted = 0
+            AND tt.Is_Employer = 0
+            AND tt.tax_type LIKE '%-FLI-%'
+            AND sui_601.state = tt.state
+            JOIN capspay.aa_eor eor (NOLOCK)
+            ON eor.eor_id = ig.eor_id
+            AND eor.is_deleted = 0
+        GROUP BY
+            ig.eor_id,
+            ps.eor_employee_id,
+            tt.Mastertax_Code,
+            tt.tax_type_id,
+            tt.tax_type,
+            tt.description,
+            tax.state,
+            eor.mastertax_code,
+            ps.ssn
+            ) fli
+        ON sui_601.eor_employee_id = fli.eor_employee_id
+            AND sui_601.state = fli.state
+            AND sui_601.state = #{state}
+        ORDER BY state, ssn, mastertax_code
+    </select>
+    <select id="getStateCorpTaxQueryByState" resultType="map" parameterType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT
+            qtd_data.mastertax_eor,
+            qtd_data.tax_type,
+            qtd_data.mastertax_code,
+            qtd_data.taxable_wages,
+            qtd_data.Calculated_On,
+            qtd_data.tax,
+            qtd_data.number_of_employees,
+            ytd_data.ytd_taxable_wages,
+            ytd_data.ytd_Calculated_On,
+            ytd_data.ytd_tax
+        FROM
+            (
+                SELECT
+                    aa_eor.mastertax_code AS mastertax_eor,
+                    taxType.tax_type,
+                    COALESCE(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+                    SUM(eor_tax.taxable_amount) AS taxable_wages,
+                    SUM(eor_tax.Amount_Calculated_On) AS Calculated_On,
+                    SUM(eor_tax.amount) AS tax,
+                    COUNT(DISTINCT(sheet.ssn)) * 100 AS number_of_employees
+                FROM CapsPay.ps_eor_tax eor_tax (NOLOCK)
+                         INNER JOIN CapsPay.tc_timecard_header tcHeader (NOLOCK)
+                                    ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                                        AND tcHeader.Is_Deleted = 0
+                                        AND eor_tax.Is_Deleted = 0
+                         INNER JOIN CapsPay.ps_pay_sheet sheet (NOLOCK)
+                                    ON tcHeader.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                                        AND sheet.Is_Deleted = 0
+                         INNER JOIN CapsPay.pr_tax_type taxType (NOLOCK)
+                                    ON eor_tax.Tax_Type_Id = taxType.Tax_Type_Id
+                                        AND taxType.is_state = 1
+                                        AND taxType.Is_Deleted = 0
+                                        AND taxType.tax_type NOT IN ('00-000-0000-EWC-000')
+                                        AND taxType.state = #{state}
+                         INNER JOIN CapsPay.pr_invoice_group inv_grp (NOLOCK)
+                                    ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
+                                        AND inv_grp.Is_Deleted = 0
+                         INNER JOIN CapsPay.aa_eor (NOLOCK)
+                                    ON inv_grp.Eor_Id = aa_eor.Eor_Id
+                                        AND aa_eor.Is_Deleted = 0
+                         LEFT JOIN CapsPay.aa_employee_type emp_type (NOLOCK)
+                                   ON sheet.Employee_Type_Id = emp_type.Employee_Type_Id
+                                       AND emp_type.Is_Deleted = 0
+                WHERE aa_eor.mastertax_code = #{mastertaxEor}
+                  AND eor_tax.Is_Deleted = 0
+                  AND inv_grp.is_sent_to_accounting = 1
+                  AND sheet.pay_date BETWEEN #{startDate} AND #{endDate}
+                  AND is_state = 1
+                  AND SUBSTRING(eor_tax.tax_type,4,17) = '000-0000-SIT-CORP'
+                GROUP BY inv_grp.Eor_Id, taxType.tax_type, aa_eor.mastertax_code, taxType.mastertax_code, eor_tax.tax_type
+            ) qtd_data
+                JOIN
+            (
+                SELECT
+                    aa_eor.mastertax_code AS mastertax_eor,
+                    taxType.tax_type,
+                    COALESCE(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+                    SUM(eor_tax.taxable_amount) AS ytd_taxable_wages,
+                    SUM(eor_tax.Amount_Calculated_On) AS ytd_Calculated_On,
+                    SUM(eor_tax.amount) AS ytd_tax,
+                    COUNT(DISTINCT(sheet.ssn)) * 100 AS number_of_employees
+                FROM CapsPay.ps_eor_tax eor_tax (NOLOCK)
+                         INNER JOIN CapsPay.tc_timecard_header tcHeader (NOLOCK)
+                                    ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                                        AND tcHeader.Is_Deleted = 0
+                                        AND eor_tax.Is_Deleted = 0
+                         INNER JOIN CapsPay.ps_pay_sheet sheet (NOLOCK)
+                                    ON tcHeader.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                                        AND sheet.Is_Deleted = 0
+                         INNER JOIN CapsPay.pr_tax_type taxType (NOLOCK)
+                                    ON eor_tax.Tax_Type_Id = taxType.Tax_Type_Id
+                                        AND taxType.is_state = 1
+                                        AND taxType.Is_Deleted = 0
+                                        AND taxType.tax_type NOT IN ('00-000-0000-EWC-000')
+                                        AND taxType.state = #{state}
+                         INNER JOIN CapsPay.pr_invoice_group inv_grp (NOLOCK)
+                                    ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
+                                        AND inv_grp.Is_Deleted = 0
+                         INNER JOIN CapsPay.aa_eor (NOLOCK)
+                                    ON inv_grp.Eor_Id = aa_eor.Eor_Id
+                                        AND aa_eor.Is_Deleted = 0
+                         LEFT JOIN CapsPay.aa_employee_type emp_type (NOLOCK)
+                                   ON sheet.Employee_Type_Id = emp_type.Employee_Type_Id
+                                       AND emp_type.Is_Deleted = 0
+                WHERE aa_eor.mastertax_code = #{mastertaxEor}
+                  AND eor_tax.Is_Deleted = 0
+                  AND inv_grp.is_sent_to_accounting = 1
+                  AND sheet.pay_date BETWEEN #{ytdStartDate} AND #{endDate}
+                  AND is_state = 1
+                  AND SUBSTRING(eor_tax.tax_type,4,17) = '000-0000-SIT-CORP'
+                GROUP BY inv_grp.Eor_Id, taxType.tax_type, aa_eor.mastertax_code, taxType.mastertax_code, eor_tax.tax_type
+            ) ytd_data
+            ON qtd_data.mastertax_eor = ytd_data.mastertax_eor
+                AND qtd_data.tax_type = ytd_data.tax_type
+                AND qtd_data.mastertax_code = ytd_data.mastertax_code
+        ORDER BY qtd_data.mastertax_eor, qtd_data.mastertax_code, qtd_data.tax_type
+    </select>
+    <select id="employeeQuarterlyWageByState" resultType="map" parameterType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT
+        sui_601.*,
+        ISNULL(or_tt.local_tax_code, SPACE(20)) AS local_tax_code,
+        ISNULL(or_tt.local_wages, 0) AS transit_tax_wages,
+        ISNULL(or_tt.local_tax, 0) AS transit_tax_withheld,
+        ISNULL(ny_city.local_tax, 0) AS NYNYC_tax_withheld,
+        ISNULL(yonkers.local_tax, 0) AS NYNYY_tax_withheld,
+        ISNULL(fli.fli_tax, 0) AS fli_tax,
+        ISNULL(fli.fli_wages, 0) AS fli_wages
+        FROM
+        (
+        SELECT *
+        FROM zz_tables.sui_601 (NOLOCK)
+        WHERE mastertax_eor = #{mastertaxEor}
+        AND state = #{state}
+        AND month_${monthK} = 1
+        AND (suta_taxable_wages != 0
+        OR sit_Calculated_On != 0
+        OR sit_tax != 0
+        OR wc_tax != 0
+        OR (state='NY' AND (federal_wages != 0 OR ny_taxes != 0)))
+        ) sui_601
+
+        <!-- Transit Tax -->
+        LEFT JOIN
+        (
+        SELECT
+        ps.eor_employee_id AS ps_eor_employee_id,
+        COALESCE(tt.Mastertax_Code, tt.tax_type, SPACE(20)) AS local_tax_code,
+        SUM(tax.amount_calculated_on) AS local_wages,
+        SUM(tax.amount) AS local_tax,
+        tt.state
+        FROM zz_tables.sui_601 sui_601 (NOLOCK)
+        JOIN capspay.ps_pay_sheet ps (NOLOCK) ON ps.Eor_Employee_Id = sui_601.eor_employee_id AND ps.is_deleted = 0
+        JOIN capspay.pr_invoice_group ig (NOLOCK) ON ig.invoice_group_id = ps.Invoice_Group_Id AND ig.is_sent_to_accounting = 1 AND ig.is_deleted = 0
+        JOIN capspay.tc_timecard_header tch (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id AND tch.is_deleted = 0
+        JOIN capspay.ps_eor_tax tax (NOLOCK) ON tch.Timecard_Header_Id = tax.timecard_header_id AND tax.is_deleted = 0
+        JOIN capspay.pr_tax_type tt (NOLOCK) ON tt.tax_type_id = tax.tax_type_id AND tt.is_deleted = 0 AND tt.Is_Employer = 0 AND tt.is_local = 1 AND tt.tax_type_id = 13193
+        WHERE YEAR(ps.pay_date) = sui_601.pay_year AND DATEPART(MONTH, ps.pay_date) IN (${monthM}, ${monthN}, ${monthO}) AND tt.state = #{state} AND sui_601.state = tt.state
+        GROUP BY ps.eor_employee_id, tt.Mastertax_Code, tt.tax_type_id, tt.tax_type, tt.description, tax.state
+        ) or_tt ON sui_601.eor_employee_id = or_tt.ps_eor_employee_id AND sui_601.state = or_tt.state
+
+        <!-- NY City Tax -->
+        LEFT JOIN
+        (
+        SELECT
+        ps.eor_employee_id AS ps_eor_employee_id,
+        SUM(tax.amount) AS local_tax,
+        tt.state
+        FROM zz_tables.sui_601 sui_601 (NOLOCK)
+        JOIN capspay.ps_pay_sheet ps (NOLOCK) ON ps.Eor_Employee_Id = sui_601.eor_employee_id AND ps.is_deleted = 0
+        JOIN capspay.pr_invoice_group ig (NOLOCK) ON ig.invoice_group_id = ps.Invoice_Group_Id AND ig.is_sent_to_accounting = 1 AND ig.is_deleted = 0
+        JOIN capspay.tc_timecard_header tch (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id AND tch.is_deleted = 0
+        JOIN capspay.ps_eor_tax tax (NOLOCK) ON tch.Timecard_Header_Id = tax.timecard_header_id AND tax.is_deleted = 0
+        JOIN capspay.pr_tax_type tt (NOLOCK) ON tt.tax_type_id = tax.tax_type_id AND tt.is_deleted = 0 AND tt.Is_Employer = 0 AND tt.is_local = 1 AND tt.tax_type_id IN (5075)
+        WHERE YEAR(ps.pay_date) = sui_601.pay_year AND DATEPART(MONTH, ps.pay_date) IN (${monthM}, ${monthN}, ${monthO}) AND tt.state = #{state} AND sui_601.state = tt.state
+        GROUP BY ps.eor_employee_id, tt.state
+        ) ny_city ON sui_601.eor_employee_id = ny_city.ps_eor_employee_id AND sui_601.state = ny_city.state
+
+        <!-- Yonkers Tax -->
+        LEFT JOIN
+        (
+        SELECT
+        ps.eor_employee_id AS ps_eor_employee_id,
+        SUM(tax.amount) AS local_tax,
+        tt.state
+        FROM zz_tables.sui_601 sui_601 (NOLOCK)
+        JOIN capspay.ps_pay_sheet ps (NOLOCK) ON ps.Eor_Employee_Id = sui_601.eor_employee_id AND ps.is_deleted = 0
+        JOIN capspay.pr_invoice_group ig (NOLOCK) ON ig.invoice_group_id = ps.Invoice_Group_Id AND ig.is_sent_to_accounting = 1 AND ig.is_deleted = 0
+        JOIN capspay.tc_timecard_header tch (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id AND tch.is_deleted = 0
+        JOIN capspay.ps_eor_tax tax (NOLOCK) ON tch.Timecard_Header_Id = tax.timecard_header_id AND tax.is_deleted = 0
+        JOIN capspay.pr_tax_type tt (NOLOCK) ON tt.tax_type_id = tax.tax_type_id AND tt.is_deleted = 0 AND tt.Is_Employer = 0 AND tt.is_local = 1 AND tt.tax_type_id IN (5074)
+        WHERE YEAR(ps.pay_date) = sui_601.pay_year AND DATEPART(MONTH, ps.pay_date) IN (${monthM}, ${monthN}, ${monthO}) AND tt.state = #{state} AND sui_601.state = tt.state
+        GROUP BY ps.eor_employee_id, tt.state
+        ) yonkers ON sui_601.eor_employee_id = yonkers.ps_eor_employee_id AND sui_601.state = yonkers.state
+
+        <!-- FLI Tax -->
+        LEFT JOIN
+        (
+        SELECT
+        ps.eor_employee_id,
+        SUM(tax.amount) AS fli_tax,
+        SUM(tax.amount_calculated_on) AS fli_wages,
+        tt.state
+        FROM zz_tables.sui_601 sui_601 (NOLOCK)
+        JOIN capspay.ps_pay_sheet ps (NOLOCK) ON ps.Eor_Employee_Id = sui_601.eor_employee_id AND ps.is_deleted = 0
+        JOIN capspay.pr_invoice_group ig (NOLOCK) ON ig.invoice_group_id = ps.Invoice_Group_Id AND ig.is_sent_to_accounting = 1 AND ig.is_deleted = 0
+        JOIN capspay.tc_timecard_header tch (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id AND tch.is_deleted = 0
+        JOIN capspay.ps_eor_tax tax (NOLOCK) ON tch.Timecard_Header_Id = tax.timecard_header_id AND tax.is_deleted = 0
+        JOIN capspay.pr_tax_type tt (NOLOCK) ON tt.tax_type_id = tax.tax_type_id AND tt.is_deleted = 0 AND tt.Is_Employer = 0 AND tt.tax_type LIKE '%-FLI-%' AND tt.state = #{state}
+        JOIN capspay.aa_eor eor (NOLOCK) ON ig.eor_id = eor.eor_id AND eor.is_deleted = 0
+        WHERE YEAR(ps.pay_date) = sui_601.pay_year AND DATEPART(MONTH, ps.pay_date) IN (${monthM}, ${monthN}, ${monthO})
+        GROUP BY ps.eor_employee_id, tt.state
+        ) fli ON sui_601.eor_employee_id = fli.eor_employee_id AND sui_601.state = fli.state
+
+        ORDER BY state, ssn, mastertax_code
+    </select>
+    <select id="getStateTaxQueryByState" resultType="map" parameterType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT
+            qtd_data.mastertax_eor,
+            qtd_data.tax_type,
+            qtd_data.mastertax_code,
+            qtd_data.taxable_wages,
+            qtd_data.Calculated_On,
+            qtd_data.tax,
+            qtd_data.number_of_employees,
+            ytd_data.ytd_taxable_wages,
+            ytd_data.ytd_Calculated_On,
+            ytd_data.ytd_tax,
+            ytd_data.state
+        FROM
+            (
+                SELECT
+                    aa_eor.mastertax_code AS mastertax_eor,
+                    taxType.tax_type,
+                    COALESCE(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+                    SUM(eor_tax.taxable_amount) AS taxable_wages,
+                    SUM(eor_tax.Amount_Calculated_On) AS Calculated_On,
+                    SUM(eor_tax.amount) AS tax,
+                    COUNT(DISTINCT(sheet.ssn)) * 100 AS number_of_employees
+                FROM CapsPay.ps_eor_tax eor_tax (NOLOCK)
+                         INNER JOIN CapsPay.tc_timecard_header tcHeader (NOLOCK)
+                                    ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                                        AND tcHeader.Is_Deleted = 0
+                                        AND eor_tax.Is_Deleted = 0
+                         INNER JOIN CapsPay.ps_pay_sheet sheet (NOLOCK)
+                                    ON tcHeader.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                                        AND sheet.Is_Deleted = 0
+                         INNER JOIN CapsPay.pr_tax_type taxType (NOLOCK)
+                                    ON eor_tax.Tax_Type_Id = taxType.Tax_Type_Id
+                                        AND taxType.is_state = 1
+                                        AND taxType.Is_Deleted = 0
+                                        AND taxType.state = #{state}
+                                        AND taxType.tax_type NOT IN ('00-000-0000-EWC-000')
+                         INNER JOIN CapsPay.pr_invoice_group inv_grp (NOLOCK)
+                                    ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
+                                        AND inv_grp.Is_Deleted = 0
+                         INNER JOIN CapsPay.aa_eor (NOLOCK)
+                                    ON inv_grp.Eor_Id = aa_eor.Eor_Id
+                                        AND aa_eor.Is_Deleted = 0
+                         LEFT JOIN CapsPay.aa_employee_type emp_type (NOLOCK)
+                                   ON sheet.Employee_Type_Id = emp_type.Employee_Type_Id
+                                       AND emp_type.Is_Deleted = 0
+                WHERE aa_eor.mastertax_code = #{mastertaxEor}
+                  AND eor_tax.Is_Deleted = 0
+                  AND inv_grp.is_sent_to_accounting = 1
+                  AND sheet.pay_date BETWEEN #{startDate} AND #{endDate}
+                  AND emp_type.employee_type != 'CORP'
+                GROUP BY inv_grp.Eor_Id, taxType.tax_type, aa_eor.mastertax_code, taxType.mastertax_code, eor_tax.tax_type
+            ) qtd_data
+                JOIN
+            (
+                SELECT
+                    aa_eor.mastertax_code AS mastertax_eor,
+                    taxType.tax_type,
+                    taxType.state,
+                    COALESCE(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+                    SUM(eor_tax.taxable_amount) AS ytd_taxable_wages,
+                    SUM(eor_tax.Amount_Calculated_On) AS ytd_Calculated_On,
+                    SUM(eor_tax.amount) AS ytd_tax,
+                    COUNT(DISTINCT(sheet.ssn)) * 100 AS number_of_employees
+                FROM CapsPay.ps_eor_tax eor_tax (NOLOCK)
+                         INNER JOIN CapsPay.tc_timecard_header tcHeader (NOLOCK)
+                                    ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                                        AND tcHeader.Is_Deleted = 0
+                                        AND eor_tax.Is_Deleted = 0
+                         INNER JOIN CapsPay.ps_pay_sheet sheet (NOLOCK)
+                                    ON tcHeader.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                                        AND sheet.Is_Deleted = 0
+                         INNER JOIN CapsPay.pr_tax_type taxType (NOLOCK)
+                                    ON eor_tax.Tax_Type_Id = taxType.Tax_Type_Id
+                                        AND taxType.is_state = 1
+                                        AND taxType.Is_Deleted = 0
+                                        AND taxType.state = #{state}
+                                        AND taxType.tax_type NOT IN ('00-000-0000-EWC-000')
+                         INNER JOIN CapsPay.pr_invoice_group inv_grp (NOLOCK)
+                                    ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
+                                        AND inv_grp.Is_Deleted = 0
+                         INNER JOIN CapsPay.aa_eor (NOLOCK)
+                                    ON inv_grp.Eor_Id = aa_eor.Eor_Id
+                                        AND aa_eor.Is_Deleted = 0
+                         LEFT JOIN CapsPay.aa_employee_type emp_type (NOLOCK)
+                                   ON sheet.Employee_Type_Id = emp_type.Employee_Type_Id
+                                       AND emp_type.Is_Deleted = 0
+                WHERE aa_eor.mastertax_code = #{mastertaxEor}
+                  AND eor_tax.Is_Deleted = 0
+                  AND inv_grp.is_sent_to_accounting = 1
+                  AND sheet.pay_date BETWEEN #{ytdStartDate} AND #{endDate}
+                  AND emp_type.employee_type != 'CORP'
+                GROUP BY inv_grp.Eor_Id, taxType.tax_type, aa_eor.mastertax_code, taxType.mastertax_code, eor_tax.tax_type, taxType.state
+            ) ytd_data
+            ON qtd_data.mastertax_eor = ytd_data.mastertax_eor
+                AND qtd_data.tax_type = ytd_data.tax_type
+                AND qtd_data.mastertax_code = ytd_data.mastertax_code
+        ORDER BY qtd_data.mastertax_eor, qtd_data.mastertax_code, qtd_data.tax_type;
+    </select>
+    <select id="getLocalTaxQuery" resultType="map" parameterType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT
+            qtd_data.mastertax_eor,
+            qtd_data.tax_type,
+            qtd_data.mastertax_code,
+            qtd_data.taxable_wages,
+            qtd_data.Calculated_On,
+            qtd_data.tax,
+            qtd_data.number_of_employees,
+            ytd_data.ytd_taxable_wages,
+            ytd_data.ytd_Calculated_On,
+            ytd_data.ytd_tax
+        FROM
+            (
+                SELECT
+                    aa_eor.mastertax_code AS mastertax_eor,
+                    taxType.tax_type,
+                    COALESCE(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+                    SUM(eor_tax.taxable_amount) AS taxable_wages,
+                    SUM(eor_tax.Amount_Calculated_On) AS Calculated_On,
+                    SUM(eor_tax.amount) AS tax,
+                    COUNT(DISTINCT(sheet.ssn)) * 100 AS number_of_employees
+                FROM CapsPay.ps_eor_tax eor_tax (NOLOCK)
+                         INNER JOIN CapsPay.tc_timecard_header tcHeader (NOLOCK)
+                                    ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                                        AND tcHeader.Is_Deleted = 0
+                                        AND eor_tax.Is_Deleted = 0
+                         INNER JOIN CapsPay.ps_pay_sheet sheet (NOLOCK)
+                                    ON tcHeader.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                                        AND sheet.Is_Deleted = 0
+                         INNER JOIN CapsPay.pr_tax_type taxType (NOLOCK)
+                                    ON eor_tax.Tax_Type_Id = taxType.Tax_Type_Id
+                                        AND taxType.is_local = 1
+                                        AND taxType.Is_Deleted = 0
+                         INNER JOIN CapsPay.pr_invoice_group inv_grp (NOLOCK)
+                                    ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
+                                        AND inv_grp.Is_Deleted = 0
+                                        AND taxType.tax_type NOT IN ('00-000-0000-EWC-000')
+                         INNER JOIN CapsPay.aa_eor (NOLOCK)
+                                    ON inv_grp.Eor_Id = aa_eor.Eor_Id
+                                        AND aa_eor.Is_Deleted = 0
+                         LEFT JOIN CapsPay.aa_employee_type emp_type (NOLOCK)
+                                   ON sheet.Employee_Type_Id = emp_type.Employee_Type_Id
+                                       AND emp_type.Is_Deleted = 0
+                WHERE aa_eor.mastertax_code = #{mastertaxEor}
+                  AND eor_tax.Is_Deleted = 0
+                  AND inv_grp.is_sent_to_accounting = 1
+                  AND sheet.pay_date BETWEEN #{startDate} AND #{endDate}
+                  AND emp_type.employee_type != 'CORP'
+                GROUP BY inv_grp.Eor_Id, taxType.tax_type, aa_eor.mastertax_code, taxType.mastertax_code, eor_tax.tax_type
+            ) qtd_data
+                JOIN
+            (
+                SELECT
+                    aa_eor.mastertax_code AS mastertax_eor,
+                    taxType.tax_type,
+                    COALESCE(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+                    SUM(eor_tax.taxable_amount) AS ytd_taxable_wages,
+                    SUM(eor_tax.Amount_Calculated_On) AS ytd_Calculated_On,
+                    SUM(eor_tax.amount) AS ytd_tax,
+                    COUNT(DISTINCT(sheet.ssn)) * 100 AS number_of_employees
+                FROM CapsPay.ps_eor_tax eor_tax (NOLOCK)
+                         INNER JOIN CapsPay.tc_timecard_header tcHeader (NOLOCK)
+                                    ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                                        AND tcHeader.Is_Deleted = 0
+                                        AND eor_tax.Is_Deleted = 0
+                         INNER JOIN CapsPay.ps_pay_sheet sheet (NOLOCK)
+                                    ON tcHeader.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                                        AND sheet.Is_Deleted = 0
+                         INNER JOIN CapsPay.pr_tax_type taxType (NOLOCK)
+                                    ON eor_tax.Tax_Type_Id = taxType.Tax_Type_Id
+                                        AND taxType.is_local = 1
+                                        AND taxType.Is_Deleted = 0
+                                        AND taxType.tax_type NOT IN ('00-000-0000-EWC-000')
+                         INNER JOIN CapsPay.pr_invoice_group inv_grp (NOLOCK)
+                                    ON sheet.Invoice_Group_Id = inv_grp.Invoice_Group_Id
+                                        AND inv_grp.Is_Deleted = 0
+                         INNER JOIN CapsPay.aa_eor (NOLOCK)
+                                    ON inv_grp.Eor_Id = aa_eor.Eor_Id
+                                        AND aa_eor.Is_Deleted = 0
+                         LEFT JOIN CapsPay.aa_employee_type emp_type (NOLOCK)
+                                   ON sheet.Employee_Type_Id = emp_type.Employee_Type_Id
+                                       AND emp_type.Is_Deleted = 0
+                WHERE aa_eor.mastertax_code = #{mastertaxEor}
+                  AND eor_tax.Is_Deleted = 0
+                  AND inv_grp.is_sent_to_accounting = 1
+                  AND sheet.pay_date BETWEEN #{ytdStartDate} AND #{endDate}
+                  AND emp_type.employee_type != 'CORP'
+                GROUP BY inv_grp.Eor_Id, taxType.tax_type, aa_eor.mastertax_code, taxType.mastertax_code, eor_tax.tax_type
+            ) ytd_data
+            ON qtd_data.mastertax_eor = ytd_data.mastertax_eor
+                AND qtd_data.tax_type = ytd_data.tax_type
+                AND qtd_data.mastertax_code = ytd_data.mastertax_code
+        ORDER BY qtd_data.mastertax_eor, qtd_data.mastertax_code, qtd_data.tax_type;
+    </select>
+    <select id="familyLeaveQuarterlyTaxQuery" resultType="map" parameterType="map">
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+        SELECT *
+        FROM ##rec_501_fli (NOLOCK)
+        WHERE mastertax_eor = #{mastertaxEor}
+        ORDER BY state, mastertax_code
+    </select>
+
+</mapper>

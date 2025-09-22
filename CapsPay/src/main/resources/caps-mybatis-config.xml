@@ -215,6 +215,7 @@
 		<mapper resource="mybatis/currencyExchangeSqlMap.xml"/>
 		<mapper resource="mybatis/employeeOnboardingSqlMap.xml"/>
 		<mapper resource="mybatis/futaCreditReductionBCRSqlMap.xml"/>
+		<mapper resource="mybatis/masterTaxQuarterlySqlMap.xml"/>
 	</mappers>
 	
 </configuration>

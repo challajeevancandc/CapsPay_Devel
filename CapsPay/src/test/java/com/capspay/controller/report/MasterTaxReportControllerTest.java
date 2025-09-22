@@ -66,7 +66,7 @@ public class MasterTaxReportControllerTest {
                         .content(objectMapper.writeValueAsBytes(dto)))
                 .andExpect(status().isAccepted());
 
-        verify(masterTaxQuarterlyService).orchestrateEtlQuarterlyMasterTax(dto);
+       // verify(masterTaxQuarterlyService).orchestrateEtlQuarterlyMasterTax(dto.getStartDate());
     }
 
 

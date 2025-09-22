@@ -10,6 +10,7 @@
 	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientexpensecostcodedetail',securableName : "AsExpenseAssignment", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
 	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotherpaycostcodedetail',securableName : "AsOtherPayAssignment", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
 	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientgrosscostcodedetail',securableName : "ClClientGrossCCMapping", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Not Allowed Titles",'leaf':true,'iconCls':"table-icon",'xtype':'setup-clientnotallowedtitles',securableName : "ClNtAlwdTtls", isEorHeaderDependent : true,isClientHeaderDependent : true, categoryName : 'setup-category'},
 	{'text':"Client Fringe Mapping",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientfringemappingdetail',securableName : "FrFringeMapping", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
 	{'text':"Client Truck-loading Dates",'leaf':true,'iconCls':"table-icon",'xtype':'client-clienttruckloadingdate',securableName : "VenueLoadDate", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
 	{'text':"Client OT Premium Multipliers",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotpremiummultiplier',securableName : "ClClientOtPremMult", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
@@ -45,7 +46,9 @@
 	{'text':"Change of Day",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofday",securableName : "HgChangeOfDay", categoryName : 'rules-category'},
 	{'text':"Change of Day Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofdayassignment",securableName : "HgChangeOfDayAssignment", categoryName : 'rules-category'},
 	{'text':"Prod Fee Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-prodfeeassignment",securableName : "HgProdFeeAssignment", categoryName : 'rules-category'},
-	{'text':"Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimeaccrualrules",securableName : "HgRuleSickTime", categoryName : 'rules-category'}
+	{'text':"Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimeaccrualrules",securableName : "HgRuleSickTime", categoryName : 'rules-category'},
+	{'text':"Vacation  Accrual",'leaf':true,'iconCls':"table-icon","xtype":"rules-vacationaccrual",securableName : "VacationAccrual", categoryName : 'rules-category',isEorHeaderDependent : true,isClientHeaderDependent : true}
+
 	]
 },
 {'text':"Set Up",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'setup-category',
@@ -60,10 +63,12 @@
 	{'text':"Contract-Union-Benefits",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionbenefit',securableName : "HgUnionContractBenefitGroup", categoryName : 'setup-category'},
 	{'text':"Contract-Union-Schedules",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionschedule',securableName : "HgSchedule", categoryName : 'setup-category'},
 	{'text':"Contract-Union-Schedule-Occs",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduleoccupation',securableName : "HgScheduleOccupation", categoryName : 'setup-category'},
+	
 	{'text':"Contract-Union-Schedule-Occ-Scale",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduleoccupationscale',securableName : "HgScaleRate", categoryName : 'setup-category'},
 	{'text':"Min Call Setup",'leaf':true,'iconCls':"table-icon",'xtype':'setup-mincallsetup',securableName : "HgMinCallAssignment", categoryName : 'setup-category'},
 	{'text':"Union Holidays",'leaf':true,'iconCls':"table-icon",'xtype':'setup-unionholidays',securableName : "AxUnionHoliday", categoryName : 'setup-category'},
 	{'text':"Holiday Dates",'leaf':true,'iconCls':"table-icon",'xtype':'setup-holidaydates',securableName : "SuHolidayDate", categoryName : 'setup-category'},
+	
 	{'text':"Client Billing Pool",'leaf':true,'iconCls':"table-icon", 'xtype':'setup-clientbillingpool',securableName : "ClClientBillingPool", categoryName : 'setup-category'},
 	{'text':"Product Line",'leaf':true,'iconCls':"table-icon",'xtype':'setup-productline',securableName : "AxProductLine", categoryName : 'setup-category'},
 	{'text':"Disk Format",'leaf':true,'iconCls':"table-icon",'xtype':'setup-diskformat',securableName : "AxDiskFormat", categoryName : 'setup-category'},
@@ -77,11 +82,14 @@
 	{'text':"Deduction Limits",'leaf':true,'iconCls':"table-icon",'xtype':'setup-deductionlimit',securableName : "PrDeductionLimit", categoryName : 'setup-category'},
 	{'text':"Payment Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-paymenttype',securableName : "PrPayType", categoryName : 'setup-category'},
 	{'text':"FUTA Credit Reduction",'leaf':true,'iconCls':"table-icon",'xtype':'setup-futacreditreduction',securableName : "PrFutaCreditReductionBilling", categoryName : 'setup-category'},
+	{'text':"FUTA Credit Reduction BCR",'leaf':true,'iconCls':"table-icon",'xtype':'setup-futacreditreductionbcr',securableName : "PrFutaCreditReductionBcrBilling", categoryName : 'setup-category'},
 	{'text':"Overhead Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-overheadtype',isEorHeaderDependent : true,securableName : "CcOverheadType", categoryName : 'setup-category'},
 	{'text':"Benefit Group",'leaf':true,'iconCls':"table-icon",'xtype':'setup-benefitgroup',securableName : "CcBenefitGroup", categoryName : 'setup-category'},
 	{'text':"Category Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-categorytype',isEorHeaderDependent : true,securableName : "CcCatType", categoryName : 'setup-category'},
 	{'text':"Signatory Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'setup-signatorymaintenance',isEorHeaderDependent : true,securableName : "AaSignatory", categoryName : 'setup-category'},
-	{'text':"Salesperson",'leaf':true,'iconCls':"table-icon",'xtype':'setup-salesperson',securableName : "AxSalesperson", categoryName : 'setup-category'}
+	{'text':"Salesperson",'leaf':true,'iconCls':"table-icon",'xtype':'setup-salesperson',securableName : "AxSalesperson", categoryName : 'setup-category'},
+	{'text':"State Min Call",'leaf':true,'iconCls':"table-icon",'xtype':'setup-statemincall',securableName : "HgStateMinCall", categoryName : 'setup-category'},
+		{'text':"Master Tax",'leaf':true,'iconCls':"table-icon",'xtype':'tax-mastertaxQuarterly',securableName : "HgStateMinCall", categoryName : 'setup-category', isHelpFile : true}
 	]
 },
 {'text':"Security",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'security-category',
@@ -105,6 +113,7 @@
 	{'text':"Lookup Table",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptable',securableName : "SuLookup", categoryName : 'system-category'},
 	{'text':"Tracking-Key Sets",'leaf':true,'iconCls':"table-icon",xtype:'system-trackingkeyset',securableName : "SuTrackingKeySet", categoryName : 'system-category'},
 	{'text':"Locations",'leaf':true,'iconCls':"table-icon",xtype:'system-location',securableName : "SuLocation", categoryName : 'system-category'},
+	{'text':"Zip Codes Location Mapping",'leaf':true,'iconCls':"table-icon",xtype:'system-zipcodeslocationmapping',securableName : "ZipCodesLocationMapping", categoryName : 'system-category'},
 	{'text':"Expense Definitions",'leaf':true,'iconCls':"table-icon",xtype:'system-expensedefinition',securableName : "AsExpenseDefinition", categoryName : 'system-category'},
 	{'text':"Other Pay Definition",'leaf':true,'iconCls':"table-icon",xtype:'system-otherpaydefinition',securableName : "AsOtherPayDefinition", categoryName : 'system-category'},
 	{'text':"Hire Locations",'leaf':true,'iconCls':"table-icon",xtype:'system-hirelocation',securableName : "SuUnionJurisdiction", categoryName : 'system-category'},
@@ -117,7 +126,9 @@
 	{'text':"Work Zones by Contract Type",'leaf':true,'iconCls':"table-icon",xtype:'system-workzone',securableName : "SuWorkZone", categoryName : 'system-category'},
 	{'text':"Work Status by Contract Type",'leaf':true,'iconCls':"table-icon",xtype:'system-workstatus',securableName : "SuWorkStatus", categoryName : 'system-category'},
 	{'text':"PayType Mapping",'leaf':true,'iconCls':"table-icon",xtype:'system-paytypemapping',securableName : "SuGrossMapping", categoryName : 'system-category'},
-	{'text':"System Printers",'leaf':true,'iconCls':"table-icon",xtype:'system-systemprinter',securableName : "SuPrinter", categoryName : 'system-category'}
+	{'text':"System Printers",'leaf':true,'iconCls':"table-icon",xtype:'system-systemprinter',securableName : "SuPrinter", categoryName : 'system-category'},
+	{'text':"States",'leaf':true,'iconCls':"table-icon",xtype:'system-taxstates',securableName : "", categoryName : 'system-category'},
+	{'text':"Currency Exchange",'leaf':true,'iconCls':"table-icon",xtype:'system-currencyexchange',securableName : "SysCurrencyExchange", categoryName : 'system-category'}
 	]
 },
 {'text':"Reports",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'report-category',

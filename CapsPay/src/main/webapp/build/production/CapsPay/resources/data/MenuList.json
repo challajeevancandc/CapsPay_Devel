@@ -10,6 +10,7 @@
 	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientexpensecostcodedetail'},
 	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotherpaycostcodedetail'},
 	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientgrosscostcodedetail'},
+	{'text':"Client Not Allowed Titles",'leaf':true,'iconCls':"table-icon",'xtype':'setup-clientnotallowedtitles'},
 	{'text':"Client Fringe Mapping",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientfringemappingdetail'},
 	{'text':"Client Truck-loading Dates",'leaf':true,'iconCls':"table-icon",'xtype':'client-clienttruckloadingdatedetail'},
 	{'text':"Client OT Premium Multipliers",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotpremiummultiplierdetail'},
@@ -45,7 +46,9 @@
 	{'text':"Change of Day",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofday"},
 	{'text':"Change of Day Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofdayassignment"},
 	{'text':"Prod Fee Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-prodfeeassignment"},
-	{'text':"Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimeaccrualrules"}
+	{'text':"Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimeaccrualrules"},
+	{'text':"Vacation  Accrual",'leaf':true,'iconCls':"table-icon","xtype":"rules-vacationaccrual"}
+
 	]
 },
 {'text':"Set Up",'iconCls':"content-icon","expanded":true,
@@ -60,6 +63,7 @@
 	{'text':"Contract-Union-Benefits",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionbenefitdetail'},
 	{'text':"Contract-Union-Schedules",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduledetail'},
 	{'text':"Contract-Union-Schedule-Occs",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduleoccupationdetail'},
+	
 	{'text':"Contract-Union-Schedule-Occ-Scale",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduleoccupationscaledetail'},
 	{'text':"Min Call Setup",'leaf':true,'iconCls':"table-icon",'xtype':'setup-mincallsetupdetail'},
 	{'text':"Union Holidays",'leaf':true,'iconCls':"table-icon",'xtype':'setup-unionholidaysdetail'},
@@ -77,11 +81,13 @@
 	{'text':"Deduction Limits",'leaf':true,'iconCls':"table-icon",'xtype':'setup-deductionlimitdetail'},
 	{'text':"Payment Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-paymenttypedetail'},
 	{'text':"FUTA Credit Reduction",'leaf':true,'iconCls':"table-icon",'xtype':'setup-futacreditreductiondetail'},
+	{'text':"FUTA Credit Reduction BCR",'leaf':true,'iconCls':"table-icon",'xtype':'setup-futacreditreductionbcrdetail'},
 	{'text':"Overhead Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-overheadtypedetail'},
 	{'text':"Benefit Group",'leaf':true,'iconCls':"table-icon",'xtype':'setup-benefitgroupdetail'},
 	{'text':"Category Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-categorytypedetail'},
 	{'text':"Signatory Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'setup-signatorymaintenancedetail'},
-	{'text':"Salesperson",'leaf':true,'iconCls':"table-icon",'xtype':'setup-salespersondetail'}
+	{'text':"Salesperson",'leaf':true,'iconCls':"table-icon",'xtype':'setup-salespersondetail'},
+	{'text':"State Min Call",'leaf':true,'iconCls':"table-icon",'xtype':'setup-statemincalldetail'}
 	]
 },
 {'text':"Security",'iconCls':"content-icon","expanded":true,
@@ -105,6 +111,7 @@
 	{'text':"Lookup Table",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
 	{'text':"Tracking-Key Sets",'leaf':true,'iconCls':"table-icon",xtype:'system-trackingkeysetdetail'},
 	{'text':"Locations",'leaf':true,'iconCls':"table-icon",xtype:'system-locationdetail'},
+	{'text':"Zip Codes Location Mapping",'leaf':true,'iconCls':"table-icon",xtype:'system-zipcodeslocationmappingdetail'},
 	{'text':"Expense Definitions",'leaf':true,'iconCls':"table-icon",xtype:'system-expdefinitiondetail'},
 	{'text':"Other Pay Definition",'leaf':true,'iconCls':"table-icon",xtype:'system-otherpaydefdetail'},
 	{'text':"Hire Locations",'leaf':true,'iconCls':"table-icon",xtype:'system-hirelocationdetail'},
@@ -117,13 +124,14 @@
 	{'text':"Work Zones by Contract Type",'leaf':true,'iconCls':"table-icon",xtype:'system-workzonedetail'},
 	{'text':"Work Status by Contract Type",'leaf':true,'iconCls':"table-icon",xtype:'system-workstatusdetail'},
 	{'text':"PayType Mapping",'leaf':true,'iconCls':"table-icon",xtype:'system-paytypemappingdetail'},
-	{'text':"System Printers",'leaf':true,'iconCls':"table-icon",xtype:'system-systemprinterdetail'}
+	{'text':"System Printers",'leaf':true,'iconCls':"table-icon",xtype:'system-systemprinterdetail'},
+	{'text':"States",'leaf':true,'iconCls':"table-icon",xtype:'system-taxstatesdetail'}
 	]
 },
 {'text':"Reports",'iconCls':"content-icon","expanded":true,
 	'children':[
 	{'text':"Report Group",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportgroup'},
-	{'text':"Report Group Detail",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportgroupdetail'}
+	{'text':"Report Group Detail",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportgroupdetail'}	
 	]
 }
 ]

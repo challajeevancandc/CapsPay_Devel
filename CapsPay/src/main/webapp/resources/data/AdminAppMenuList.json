@@ -88,7 +88,8 @@
 	{'text':"Category Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-categorytype',isEorHeaderDependent : true,securableName : "CcCatType", categoryName : 'setup-category'},
 	{'text':"Signatory Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'setup-signatorymaintenance',isEorHeaderDependent : true,securableName : "AaSignatory", categoryName : 'setup-category'},
 	{'text':"Salesperson",'leaf':true,'iconCls':"table-icon",'xtype':'setup-salesperson',securableName : "AxSalesperson", categoryName : 'setup-category'},
-	{'text':"State Min Call",'leaf':true,'iconCls':"table-icon",'xtype':'setup-statemincall',securableName : "HgStateMinCall", categoryName : 'setup-category'}
+	{'text':"State Min Call",'leaf':true,'iconCls':"table-icon",'xtype':'setup-statemincall',securableName : "HgStateMinCall", categoryName : 'setup-category'},
+		{'text':"Master Tax",'leaf':true,'iconCls':"table-icon",'xtype':'tax-mastertaxQuarterly',securableName : "HgStateMinCall", categoryName : 'setup-category', isHelpFile : true}
 	]
 },
 {'text':"Security",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'security-category',

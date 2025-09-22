@@ -1,12 +1,23 @@
 package com.capspay.dao.reports.impl;
 
 import com.capspay.dao.reports.MasterTaxDao;
+import com.capspay.dto.mastertax.EmployeeMaster;
+import com.capspay.dto.mastertax.EmployeeWage;
+import com.capspay.dto.mastertax.FileHeader;
+import com.capspay.dto.mastertax.PayrollHeader;
+import com.capspay.dto.mastertax.ReconciliationAmounts;
 import com.capspay.dto.reports.QuarterlyTaxParamsDto;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 
 @Repository
@@ -18,10 +29,13 @@ public class MasterTaxDaoImpl implements MasterTaxDao {
     private SqlSessionTemplate sessionTemplate;
 
 
-    private static final String NAMESPACE = "masterTaxSqlMap.";
+    private static final String NAMESPACE = "masterTaxQuarterlySqlMap.";
 
+    public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+        this.sessionTemplate = sessionTemplate;
+    }
 
-    @Override
+   /* @Override
     public void generateMTQuarterlyRTSDDL(QuarterlyTaxParamsDto params) {
         logger.info("Executing generateMTQuarterlyRTSDDL" + params);
         sessionTemplate.update(NAMESPACE + "generateMTQuarterlyRTSDDL", params);
@@ -73,5 +87,72 @@ public class MasterTaxDaoImpl implements MasterTaxDao {
     public void loadMTQuarterlyRTSSUI601(QuarterlyTaxParamsDto params) {
         logger.info("Executing loadMTQuarterlyRTSSUI601 :" + params);
         sessionTemplate.update(NAMESPACE + "loadMTQuarterlyRTSSUI601", params);
+    }*/
+
+    @Override
+    public List<String> getSymmetryStateList() {
+        return sessionTemplate.selectList("masterTaxQuarterlySqlMap.loadStateList");
     }
+
+    @Override
+    public boolean runProceduresAndNotify(QuarterlyTaxParamsDto quarterlyTaxParamsDto) {
+        List<String> procedures = Arrays.asList(
+                "generateMTQuarterlyRTSDDL",
+                "loadMTQuarterlyRTSSUIStats",
+                "loadMTQuarterlyRTSFUIStats",
+                "loadMTQuarterlyRTSLocalStats",
+                "loadMTQuarterlyRTSSUIWages",
+                "loadMTQuarterlyRTSSUIWagesYTD",
+                "loadMTQuarterlyRTSNYSUIWagesYTD",
+                "loadMTQuarterlyRTSSUI600",
+                "loadMTQuarterlyRTSSUI601"
+        );
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("P_Quarter_Start_Date", quarterlyTaxParamsDto.getStartDate());
+        params.put("P_Quarter_End_Date", null);
+        params.put("P_E_Mail_List", null);
+        params.put("P_User_Id", null);
+
+        try {
+            for (String proc : procedures) {
+                sessionTemplate.update(NAMESPACE + proc, params);
+            }
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    @Override
+    public FileHeader getFileHeaderDetails(LocalDate startDate, LocalDate endDate) {
+        return null;
+    }
+
+    @Override
+    public PayrollHeader getPayrollHeaderDetails(LocalDate startDate, LocalDate endDate) {
+        return null;
+    }
+
+    @Override
+    public List<ReconciliationAmounts> getReconciliationAmountsDetails(LocalDate startDate, LocalDate endDate) {
+        return null;
+    }
+
+    @Override
+    public List<ReconciliationAmounts> getStateTaxQueryByState(LocalDate startDate) {
+        return null;
+    }
+
+    @Override
+    public List<EmployeeMaster> EmployeeMasterListByState(LocalDate startDate) {
+        return null;
+    }
+
+    @Override
+    public List<EmployeeWage> EmployeeQuarterlyWageLocalByState(LocalDate startDate) {
+        return null;
+    }
+
 }
