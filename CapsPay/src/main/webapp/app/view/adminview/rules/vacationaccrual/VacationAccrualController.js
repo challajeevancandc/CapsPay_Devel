@@ -19,6 +19,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         me.lookupReference('Band2Form').items.items[6].setDisabled(true);
         me.lookupReference('Band3Form').items.items[6].setDisabled(true);
         me.lookupReference('Band4Form').items.items[6].setDisabled(true);
+        me.lookupReference('Band5Form').items.items[6].setDisabled(true);
         var emoplyeeDetailsStore = me.getStore('vacationAccrualFormStore');
         emoplyeeDetailsStore.getProxy().setExtraParams({
             clientId: clientCmb.getValue()
@@ -53,6 +54,10 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
             return;
         }
         if ((accrualModel.band4AccrualHours && accrualModel.band4MaxAccrualHours) && accrualModel.band4AccrualHours > accrualModel.band4MaxAccrualHours) {
+            Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+            return;
+        }
+        if ((accrualModel.band5AccrualHours && accrualModel.band5MaxAccrualHours) && accrualModel.band5AccrualHours > accrualModel.band5MaxAccrualHours) {
             Helper.showMessage('Error', 'Accrual Hours can not greater than max accrual hours', Ext.MessageBox.OK, Ext.MessageBox.INFO);
             return;
         }
@@ -113,6 +118,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
                             me.lookupReference('Band2Form').loadRecord(accrualModel1);
                             me.lookupReference('Band3Form').loadRecord(accrualModel1);
                             me.lookupReference('Band4Form').loadRecord(accrualModel1);
+                            me.lookupReference('Band5Form').loadRecord(accrualModel1);
                             var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
                             if (deleteBtn) {
                                 deleteBtn.setDisabled(false);
@@ -128,6 +134,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
                         me.lookupReference('Band2Form').loadRecord(accrualModel);
                         me.lookupReference('Band3Form').loadRecord(accrualModel);
                         me.lookupReference('Band4Form').loadRecord(accrualModel);
+                        me.lookupReference('Band5Form').loadRecord(accrualModel);
                         me.lookupReference('updateUser').setValue('');
                         me.lookupReference('updateDatetime').setValue('');
                         Ext.MessageBox.hide();
@@ -165,6 +172,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         const band2 = me.lookupReference('Band2Form').getValues();
         const band3 = me.lookupReference('Band3Form').getValues();
         const band4 = me.lookupReference('Band4Form').getValues();
+        const band5 = me.lookupReference('Band5Form').getValues();
         const isOverride = me.lookupReference('isOverride').getValue();
         if (accrualModel != undefined) {
             accrualModel.clientId = clientCmb.getValue();
@@ -181,16 +189,21 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
             accrualModel.band4Duration = isNaN(band4.band4Duration) || band4.band4Duration == '' ? 0 : parseInt(band4.band4Duration);
             accrualModel.band4AccrualHours = isNaN(band4.band4AccrualHours) || band4.band4AccrualHours == '' ? 0 : parseInt(band4.band4AccrualHours);
             accrualModel.band4MaxAccrualHours = isNaN(band4.band4MaxAccrualHours) || band4.band4MaxAccrualHours == '' ? 0 : parseInt(band4.band4MaxAccrualHours);
+            accrualModel.band5Duration = isNaN(band5.band5Duration) || band5.band5Duration == '' ? 0 : parseInt(band5.band5Duration);
+            accrualModel.band5AccrualHours = isNaN(band5.band5AccrualHours) || band5.band5AccrualHours == '' ? 0 : parseInt(band5.band5AccrualHours);
+            accrualModel.band5MaxAccrualHours = isNaN(band5.band5MaxAccrualHours) || band5.band5MaxAccrualHours == '' ? 0 : parseInt(band5.band5MaxAccrualHours);
             accrualModel.vacationAccrualId = parseInt(band1.vacationAccrualId);
             accrualModel.band1AccrualRate = band1.band1AccrualHours / 2080;
             accrualModel.band2AccrualRate = band2.band2AccrualHours / 2080;
             accrualModel.band3AccrualRate = band3.band3AccrualHours / 2080;
             accrualModel.band4AccrualRate = band4.band4AccrualHours / 2080;
+            accrualModel.band5AccrualRate = band5.band5AccrualHours / 2080;
             accrualModel.isActive = isActive ? 1 : 0;
             accrualModel.band1OverrideAccrualRate=(isNaN(band1.band1OverrideAccrualRate) || band1.band1OverrideAccrualRate == '') ? 0.00 : parseFloat(band1.band1OverrideAccrualRate);
             accrualModel.band2OverrideAccrualRate=(isNaN(band2.band2OverrideAccrualRate) || band2.band2OverrideAccrualRate == '') ? 0.00 : parseFloat(band2.band2OverrideAccrualRate);
             accrualModel.band3OverrideAccrualRate=(isNaN(band3.band3OverrideAccrualRate) || band3.band3OverrideAccrualRate == '') ? 0.00 : parseFloat(band3.band3OverrideAccrualRate);
             accrualModel.band4OverrideAccrualRate=(isNaN(band4.band4OverrideAccrualRate) || band4.band4OverrideAccrualRate == '') ? 0.00 : parseFloat(band4.band4OverrideAccrualRate);
+            accrualModel.band5OverrideAccrualRate=(isNaN(band5.band5OverrideAccrualRate) || band5.band5OverrideAccrualRate == '') ? 0.00 : parseFloat(band5.band5OverrideAccrualRate);
             accrualModel.isOverride = isOverride ? 1 : 0;
             if (band1.vacationAccrualId) {
                 accrualModel.updatedBy = Helper.getLoginUserId();
@@ -219,6 +232,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         me.lookupReference('Band2Form').loadRecord(accrualModel);
         me.lookupReference('Band3Form').loadRecord(accrualModel);
         me.lookupReference('Band4Form').loadRecord(accrualModel);
+        me.lookupReference('Band5Form').loadRecord(accrualModel);
     },
     onBand1AccrualHoursChange: function (combo, newValue, oldValue) {
         const me = this;
@@ -243,6 +257,12 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         const maxAccHours = me.lookupReference('Band4Form').getValues().band4MaxAccrualHours;
         newValue = newValue / 2080;
         me.lookupReference('Band4Form').items.items[5].setValue(newValue.toFixed(6));
+    },
+    onBand5AccrualHoursChange: function (combo, newValue, oldValue) {
+        const me = this;
+        const maxAccHours = me.lookupReference('Band5Form').getValues().band5MaxAccrualHours;
+        newValue = newValue / 2080;
+        me.lookupReference('Band5Form').items.items[5].setValue(newValue.toFixed(6));
     },
     onEnterKeyPressed: function (field, e) {
         var me = this;
@@ -512,32 +532,39 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
             me.lookupReference('Band2Form').items.items[3].setDisabled(true);
             me.lookupReference('Band3Form').items.items[3].setDisabled(true);
             me.lookupReference('Band4Form').items.items[3].setDisabled(true);
+            me.lookupReference('Band5Form').items.items[3].setDisabled(true);
             me.lookupReference('Band1Form').items.items[3].setValue(0.00);
             me.lookupReference('Band2Form').items.items[3].setValue(0.00);
             me.lookupReference('Band3Form').items.items[3].setValue(0.00);
             me.lookupReference('Band4Form').items.items[3].setValue(0.00);
+            me.lookupReference('Band5Form').items.items[3].setValue(0.00);
             me.lookupReference('Band1Form').items.items[5].setValue(0.00);
             me.lookupReference('Band2Form').items.items[5].setValue(0.00);
             me.lookupReference('Band3Form').items.items[5].setValue(0.00);
             me.lookupReference('Band4Form').items.items[5].setValue(0.00);
+            me.lookupReference('Band5Form').items.items[5].setValue(0.00);
             me.lookupReference('Band1Form').items.items[6].setDisabled(false);
             me.lookupReference('Band2Form').items.items[6].setDisabled(false);
             me.lookupReference('Band3Form').items.items[6].setDisabled(false);
             me.lookupReference('Band4Form').items.items[6].setDisabled(false);
+            me.lookupReference('Band5Form').items.items[6].setDisabled(false);
 
         } else {
             me.lookupReference('Band1Form').items.items[3].setDisabled(false);
             me.lookupReference('Band2Form').items.items[3].setDisabled(false);
             me.lookupReference('Band3Form').items.items[3].setDisabled(false);
             me.lookupReference('Band4Form').items.items[3].setDisabled(false);
+            me.lookupReference('Band5Form').items.items[3].setDisabled(false);
             me.lookupReference('Band1Form').items.items[6].setDisabled(true);
             me.lookupReference('Band2Form').items.items[6].setDisabled(true);
             me.lookupReference('Band3Form').items.items[6].setDisabled(true);
             me.lookupReference('Band4Form').items.items[6].setDisabled(true);
+            me.lookupReference('Band5Form').items.items[6].setDisabled(true);
             me.lookupReference('Band1Form').items.items[6].setValue(0.00);
             me.lookupReference('Band2Form').items.items[6].setValue(0.00);
             me.lookupReference('Band3Form').items.items[6].setValue(0.00);
             me.lookupReference('Band4Form').items.items[6].setValue(0.00);
+            me.lookupReference('Band5Form').items.items[6].setValue(0.00);
         }
     }
 });
