@@ -53,7 +53,8 @@ CREATE TABLE [CapsPay].[Tc_Expense]
 [project_employee_expense_id] [int] NULL,
 [Is_Nondiscretionary] [bit] NULL,
 [Expense_Tracking_Id] Varchar(100) NULL,
-[Rental_Days] VARCHAR(MAX) NULL
+[Rental_Days] VARCHAR(MAX) NULL,
+[Document_Id] VARCHAR(200) NULL
 )
 GO
 ALTER TABLE [CapsPay].[Tc_Expense] ADD CONSTRAINT [PK_Tc_Expense] PRIMARY KEY CLUSTERED  ([Timecard_Expense_Id])
