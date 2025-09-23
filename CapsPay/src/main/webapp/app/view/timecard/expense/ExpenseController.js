@@ -1411,6 +1411,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				me.paidDatesCheck(otherDatesFieldSet, 0);
 			} else if (me.isOtherDateUpdate === 1 && me.prevOtherDateField != null && !Ext.Date.isEqual(me.prevOtherDateField, otherDateValue)) {
 				me.paidDatesCheck(otherDatesFieldSet, 0);
+				me.prevOtherDateField = otherDateValue;
 			}
 		}
     },
