@@ -28,4 +28,6 @@ public class GenericTimecardGrossDto {
     private Integer contractId;
     private String occupationCode;
     private String occupationDescription;
+    private BigDecimal amountBDefault;
+    private BigDecimal unitbDefault;
 }

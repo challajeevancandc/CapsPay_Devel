@@ -139,6 +139,9 @@ public class HourTimecardGrossDto implements Serializable {
 
 	private String zipCode;
 
+	private BigDecimal amountBDefault;
+
+	private BigDecimal unitbDefault;
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -1118,6 +1121,22 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setZipCode(String zipCode) {
 		this.zipCode = zipCode;
+	}
+
+	public BigDecimal getAmountBDefault() {
+		return amountBDefault;
+	}
+
+	public void setAmountBDefault(BigDecimal amountBDefault) {
+		this.amountBDefault = amountBDefault;
+	}
+
+	public BigDecimal getUnitbDefault() {
+		return unitbDefault;
+	}
+
+	public void setUnitbDefault(BigDecimal unitbDefault) {
+		this.unitbDefault = unitbDefault;
 	}
 }
 

@@ -627,7 +627,12 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					timecardHeader.setUpdateCount(0);
 					timecardHeader.setDeleted(0);
 					timecardHeader.setIsFlagged(0);
-					
+
+					TimecardHeader tcHeader = getEntityById(TimecardHeader.class, projectEmployeeDto.getTimecardHeaderId());
+					if (tcHeader.getPaidGross() != null) {
+						timecardHeader.setPaidGross(tcHeader.getPaidGross());
+					}
+
 					if (timecardHeader.getTimecardHeaderId() == null || timecardHeader.getTimecardHeaderId() == 0) {
 						timecardHeader.setTimecardHeaderId(null);
 					}
