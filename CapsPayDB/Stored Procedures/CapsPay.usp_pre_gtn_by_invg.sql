@@ -1162,6 +1162,60 @@ WHERE tg.work_state = 'HI'
           WHERE      ded_type.deduction_class_id = 13
                      AND emp.employee_type_id = 2
                      AND ig.invoice_group_id = @P_Invoice_Group_Id
+INSERT INTO CapsPay.Pr_Invoice_Messages
+    (
+        Invoice_Id,
+        Invoice_Sheet_Id,
+        Message_Type, -- AS Process_Type,
+        [Message],    -- AS compute_msg,
+        Is_Deleted,   -- AS Deleted,
+        Created_On,
+        Created_By,
+        Invoice_Group_Id,
+        Severity
+    )
+            SELECT
+                    NULL               AS Invoice_id,
+                    NULL               AS Invoice_sheet_id,
+                    'GTN'              AS Message_type,
+                    CONCAT(
+                              'SSN - ',
+                              empm.SSN + ' ' + empm.First_Name + ', ' + empm.Last_Name + '  Registration expired - Reverify.'
+                          )            AS [Message],
+                    0                  AS Deleted,
+                    GETDATE()          AS Created_on,
+                    @P_User_Id         AS Created_by,
+                    @P_Invoice_Group_Id,
+                    'E'                AS Severity
+            FROM
+                    #tmp_gross_lines                   t
+                JOIN
+                    CapsPay.Eo_Eor_Employee            ee
+                        ON ee.Eor_Employee_Id = t.Eor_Employee_Id
+                           AND ee.Is_Deleted = 0
+                JOIN
+                    CapsPay.Eo_Eor_Loan_Out_Corp       AS eeloc
+                        ON eeloc.Eor_Loan_Out_Corp_Id = ee.Eor_Loan_Out_Corp_Id
+                           AND eeloc.Is_Deleted = 0
+                INNER JOIN
+                    CapsPay.Eo_Eor_Loan_Out_Corp_State AS eelocs
+                        ON eelocs.Eor_Loan_Out_Corp_Id = eeloc.Eor_Loan_Out_Corp_Id
+                           AND eeloc.Is_Deleted = 0
+                INNER JOIN
+                    CapsPay.Eo_Eor_Employee_Master     empm
+                        ON empm.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
+                           AND empm.Is_Deleted = 0
+            WHERE
+                    eelocs.Status = 'ACT'
+                    AND eelocs.Verification_Effective_Date < t.Work_Start_Date
+                    AND ISNULL(t.work_state, '') = ISNULL(eelocs.State, '')
+            GROUP BY
+                    empm.SSN,
+                    empm.First_Name,
+                    empm.Last_Name,
+                    ee.eor_employee_id;
+
+
 
           IF EXISTS (SELECT 1
                      FROM   Capspay.Pr_Invoice_Messages
