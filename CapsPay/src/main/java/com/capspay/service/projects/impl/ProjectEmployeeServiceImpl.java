@@ -16,9 +16,11 @@ import com.capspay.dao.setup.ContractUnionDao;
 import com.capspay.dao.setup.ContractUnionScheduleDao;
 import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
 import com.capspay.dao.system.HireLocationDao;
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.combo.*;
 import com.capspay.dto.eor.EorEmployeeEventDto;
 import com.capspay.dto.projects.*;
+import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.client.Project;
 import com.capspay.model.projects.*;
@@ -28,6 +30,7 @@ import com.capspay.model.system.TimeCardType;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.timecard.TimecardGross;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -107,6 +110,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 
     @Autowired
     EorEmployeeEventProducerFPSProxy eorEmployeeEventProducerFPSProxy;
+
+	@Autowired
+	CrewTimecardDao crewTimecardDao;
 	
 	@Override
 	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter, Integer isShowAllEmployees) throws Exception {
@@ -621,7 +627,12 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					timecardHeader.setUpdateCount(0);
 					timecardHeader.setDeleted(0);
 					timecardHeader.setIsFlagged(0);
-					
+
+					TimecardHeader tcHeader = getEntityById(TimecardHeader.class, projectEmployeeDto.getTimecardHeaderId());
+					if (tcHeader.getPaidGross() != null) {
+						timecardHeader.setPaidGross(tcHeader.getPaidGross());
+					}
+
 					if (timecardHeader.getTimecardHeaderId() == null || timecardHeader.getTimecardHeaderId() == 0) {
 						timecardHeader.setTimecardHeaderId(null);
 					}
@@ -670,6 +681,26 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					}
 
 					timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+					List<GrossDto> grossList = crewTimecardDao.getTimecardGrossList(timecardHeader.getTimecardHeaderId());
+
+					if (grossList != null && !grossList.isEmpty()) {
+						for (GrossDto grossDto : grossList) {
+							TimecardGross timecardGross = new TimecardGross();
+							timecardGross = getEntityById(TimecardGross.class, grossDto.getTimecardGrossId());
+							List<ContractUnionComboDto> contractUnionComboListByContractId = contractUnionDao.getContractUnionComboListByContractId(timecardHeader.getContractId());
+							for (ContractUnionComboDto contractUnionComboDto : contractUnionComboListByContractId) {
+								if (contractUnionComboDto.getUnionLocalId().equals(timecardHeader.getUnionLocalId())) {
+									contractUnionComboListByContractId.clear();
+									contractUnionComboListByContractId.add(contractUnionComboDto);
+									break;
+								}
+							}
+							timecardGross.setUnionId(contractUnionComboListByContractId.get(0).getUnionId());
+							timecardGross.setUnionLocalId(timecardHeader.getUnionLocalId());
+							timecardGross.setOccupationId(timecardHeader.getOccupationId());
+							timecardGross.setContractUnionScheduleOccupationId(projectEmployeeDto.getContractUnionScheduleOccupationId());
+						}
+					}
 					Integer bDefaultHasWorkedHours = 0;
 					if (batchGrossDefaultHeaderList != null && !batchGrossDefaultHeaderList.isEmpty()) {
 						for (BatchGrossDefaultHeaderDto batchGrossDefaultHeaderDto : batchGrossDefaultHeaderList) {

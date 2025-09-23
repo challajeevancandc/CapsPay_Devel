@@ -1085,6 +1085,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					if (me.lookupReference('hourcardGrid').getSelectionModel().getSelection()[0] != undefined) {
 						var selectedGridRecord = me.lookupReference('hourcardGrid').getSelectionModel().getSelection()[0].getData();
 						hourcardGross.set('isWorkedHours', selectedGridRecord.isWorkedHours);
+						if (isUpdateClick) {
+							hourcardGross.set('amountBDefault', selectedGridRecord.amountBDefault);
+							hourcardGross.set('unitbDefault', selectedGridRecord.unitbDefault);
+						}
 					}
 				}
 				if (me.payTypeInformation != null) {
@@ -1787,6 +1791,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					}
 				}
 			}
+            hourcardGross.amountBDefault = hourcardGross.amountBDefault
 			hourcardGross.workStartDate = Ext.util.Format.date(hourcardGross.workStartDate + ' ', 'Y-m-d');
 			hourcardGross.workEndDate = Ext.util.Format.date(hourcardGross.workEndDate + ' ', 'Y-m-d');
 			me.hourcardHeaderDetail.set('contractId', me.modifiedRecords[0].getData().contractId);

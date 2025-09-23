@@ -9,6 +9,7 @@ import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.projects.BatchDao;
+import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.combo.BatchComboDto;
@@ -33,6 +34,7 @@ import com.capspay.service.common.CommonService;
 import com.capspay.service.common.NoteService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
+import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 
@@ -106,6 +108,12 @@ public class BatchController extends ErrorHandlingController  {
 
 	@Autowired
 	NoteService noteService;
+
+	@Autowired
+	HourTimecardDao hourTimecardDao;
+
+	@Autowired
+	HourTimecardService hourTimecardService;
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -386,6 +394,7 @@ public class BatchController extends ErrorHandlingController  {
 		if(timecardPaidGrossHeaderDtos!=null && !timecardPaidGrossHeaderDtos.isEmpty()) {
 			for (TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto: timecardPaidGrossHeaderDtos) {
 				timecardPaidGrossHeaderDto.setUpdateUser(batchGrossDefaultsDto.get(0).getUpdatedBy());
+				hourTimecardService.deleteExistingGrosses(timecardPaidGrossHeaderDto.getTimecardHeaderId());
 			}
 			batchDefaultsDto.get(0).setTimecardPaidGrossHeaderDtos(timecardPaidGrossHeaderDtos);
 		}
