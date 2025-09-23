@@ -21,6 +21,8 @@ import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectLocationResponse;
 import com.capspay.dto.common.ProjectResponse;
 import com.capspay.dto.common.ProjectSettingResponseDto;
+import com.capspay.dto.eor.EorRecordDto;
+import com.capspay.dto.eor.EorSearchRequestDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserRolesMappingDto;
@@ -2059,5 +2061,21 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 			}
 		}
+	}
+
+	public List<EorRecordDto> getEorRecordList(EorSearchRequestDto eorSearchRequestDto) throws Exception {
+		if (logger.isInfoEnabled()) {
+			logger.info("Entered getEorRecordList with request: {}", eorSearchRequestDto);
+		}
+
+		List<EorRecordDto> result = projectDao.getEorRecordList(eorSearchRequestDto);
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Fetched {} EOR records for clientId={}",
+					(result != null ? result.size() : 0),
+					eorSearchRequestDto.getClientId());
+		}
+
+		return result;
 	}
 }
