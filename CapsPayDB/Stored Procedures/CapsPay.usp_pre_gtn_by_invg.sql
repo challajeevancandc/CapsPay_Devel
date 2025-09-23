@@ -1161,7 +1161,8 @@ WHERE tg.work_state = 'HI'
                                                     AND emp.is_deleted = 0
           WHERE      ded_type.deduction_class_id = 13
                      AND emp.employee_type_id = 2
-                     AND ig.invoice_group_id = @P_Invoice_Group_Id
+                     AND ig.invoice_group_id = @P_Invoice_Group_Id;
+
 INSERT INTO CapsPay.Pr_Invoice_Messages
     (
         Invoice_Id,
@@ -1215,7 +1216,45 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                     empm.Last_Name,
                     ee.eor_employee_id;
 
-
+	-- missing union/title/paytype
+		INSERT INTO capspay.pr_invoice_messages
+            (invoice_id,
+             invoice_sheet_id,
+             message_type,
+             message,
+             is_deleted,
+             created_on,
+             created_by,
+             invoice_group_id,
+             severity)
+      SELECT DISTINCT NULL       AS Invoice_id,
+                NULL       AS Invoice_sheet_id,
+                'GTN'      AS Message_type,
+                'Union/Occupation/PayType are required for the timecard'
+                + ' #'
+                + CONVERT(VARCHAR(200), tch.timecard_header_id),
+                0          AS Deleted,
+                Getdate()  AS Created_on,
+                @P_User_Id AS Created_by,
+                @P_Invoice_Group_Id,
+                'E'        AS Severity
+        FROM   capspay.tc_timecard_header tch
+          JOIN capspay.pa_batch pb
+           ON pb.batch_id = tch.batch_id
+            AND pb.is_deleted = 0
+          JOIN capspay.tc_timecard_gross tcg
+           ON tcg.timecard_header_id = tch.timecard_header_id
+            AND tcg.is_deleted = 0
+          JOIN capspay.pr_invoice pri
+            ON pri.invoice_id = pb.invoice_id
+            AND pri.is_deleted = 0
+          JOIN capspay.pr_invoice_group ig
+             ON ig.invoice_group_id = pri.invoice_group_id
+            AND ig.is_deleted = 0
+        WHERE  ig.invoice_group_id = @P_Invoice_Group_Id
+            AND ( Isnull(tcg.schedule_occupation_id, '') = ''
+              OR Isnull(tcg.union_id, '') = ''
+              OR Isnull(pay_type_code, '') = '' ); 
 
           IF EXISTS (SELECT 1
                      FROM   Capspay.Pr_Invoice_Messages
@@ -3306,6 +3345,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
 																cli.credit_terms)
 													AND Terms.is_deleted = 0
 		  WHERE   ig.invoice_group_id = @P_Invoice_Group_Id; 
+
       END TRY
 
       BEGIN CATCH
