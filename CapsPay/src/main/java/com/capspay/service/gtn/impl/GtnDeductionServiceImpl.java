@@ -6,13 +6,17 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -86,6 +90,53 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 				Integer preTaxSequence = 1;
 				Integer postTaxSequence = 1;
 
+				Map<Integer, List<HtgDeductionDto>> groupedByEorEmployeeId = gtnDeductionList.stream()
+						.filter(dto -> "EOR".equals(dto.getDeductionType()))
+						.collect(Collectors.groupingBy(HtgDeductionDto::getEorEmployeeId));
+
+				gtnDeductionList.removeIf(dto -> "EOR".equals(dto.getDeductionType()));
+
+				groupedByEorEmployeeId.forEach((eorId, deductions) -> {
+					boolean hasAPCycle = deductions.stream()
+							.anyMatch(dto -> "AP".equals(dto.getPayCycle()));
+
+					if (hasAPCycle) {
+						Map<String, Set<Integer>> seenTypeIdsByPeriod = new HashMap<>();
+						List<HtgDeductionDto> filteredList = new ArrayList<>();
+						List<HtgDeductionDto> removedDuplicates = new ArrayList<>();
+
+						for (HtgDeductionDto dto : deductions) {
+							int typeId = dto.getDeductionTypeId();
+							String startOfWeek = dto.getStartOfWeek();
+							String payCycle = dto.getPayCycle();
+
+							// Create a unique key for the work period
+							String workPeriodKey = getWorkPeriodKey(startOfWeek, payCycle);
+
+							// Initialize set if not already present
+							seenTypeIdsByPeriod.putIfAbsent(workPeriodKey, new HashSet<>());
+
+							Set<Integer> seenTypeIds = seenTypeIdsByPeriod.get(workPeriodKey);
+
+							if (!seenTypeIds.contains(typeId)) {
+								filteredList.add(dto); // First occurrence in this work period
+								seenTypeIds.add(typeId);
+							} else {
+								removedDuplicates.add(dto); // Duplicate in same work period
+							}
+
+							groupedByEorEmployeeId.put(eorId, filteredList);
+
+							System.out.println("Removed duplicates for EOR ID: " + eorId);
+							removedDuplicates.forEach(dup ->
+									System.out.println(" - Duplicate DeductionTypeId: " + dup.getDeductionTypeId() + ", PayCycle: " + dup.getPayCycle())
+							);
+						}
+					}
+				});
+
+				groupedByEorEmployeeId.values().forEach(gtnDeductionList::addAll);
+
 				Iterator<HtgDeductionDto> listIterator = gtnDeductionList.iterator();
 
 				if (listIterator.hasNext()) {
@@ -93,7 +144,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 				} else {
 					gtnDeductionDto = null;
 				}
-
+				
 				while (gtnDeductionDto != null) {
 
 					if (!gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId)) {
@@ -777,4 +828,24 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		period.put("endPayPeriodDate", endPayPeriodDate.format(FORMATTER));
 		return period;
 	}
+
+	private String getWorkPeriodKey(String startOfWeek, String payCycle) {
+		LocalDate start = LocalDate.parse(startOfWeek);
+		LocalDate end;
+
+		switch (payCycle) {
+			case "Work_Period_D": end = start; break;
+			case "Work_Period_W": end = start.plusDays(6); break;
+			case "Work_Period_Bw": end = start.plusDays(13); break;
+			case "Work_Period_Sm": end = start.plusDays(15); break; // Semi-monthly (approx)
+			case "Work_Period_M": end = start.plusMonths(1).minusDays(1); break;
+			case "Work_Period_Q": end = start.plusMonths(3).minusDays(1); break;
+			case "Work_Period_Sa": end = start.plusMonths(6).minusDays(1); break;
+			case "Work_Period_A": end = start.plusYears(1).minusDays(1); break;
+			default: end = start.plusDays(6); // Default to weekly
+		}
+
+		return start.toString() + "_to_" + end.toString();
+	}
+
 }
