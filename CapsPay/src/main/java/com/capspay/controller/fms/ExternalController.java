@@ -44,29 +44,7 @@ import com.capspay.dto.combo.TrackingKey;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.common.*;
-import com.capspay.dto.eor.EmployeeFormDataDto;
-import com.capspay.dto.eor.EorEmployeeCorporationDto;
-import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
-import com.capspay.dto.eor.EorEmployeeDataDto;
-import com.capspay.dto.eor.EorEmployeeDeductionDto;
-import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
-import com.capspay.dto.eor.EorEmployeeMappingDataDto;
-import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
-import com.capspay.dto.eor.EorEmployeeSearchDto;
-import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
-import com.capspay.dto.eor.ExternalDirectDepositDto;
-import com.capspay.dto.eor.FMSW4StateParamDto;
-import com.capspay.dto.eor.I9FormDto;
-import com.capspay.dto.eor.OnboardingEmployeeDirectDepositFormDto;
-import com.capspay.dto.eor.PackageTrackingDetailsDto;
-import com.capspay.dto.eor.PaperlessW2Dto;
-import com.capspay.dto.eor.PerformGtnNewBatchDto;
-import com.capspay.dto.eor.PreInvoiceAuditDto;
-import com.capspay.dto.eor.SearchEmployeeDetailsDto;
-import com.capspay.dto.eor.SearchProjectEmployeeDto;
-import com.capspay.dto.eor.TimeCardMessageDto;
-import com.capspay.dto.eor.W4FormDto;
-import com.capspay.dto.eor.W9FormDto;
+import com.capspay.dto.eor.*;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.*;
@@ -212,6 +190,8 @@ import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletResponse;
+
+import io.swagger.annotations.ApiParam;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -229,13 +209,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -7313,5 +7287,69 @@ public class ExternalController extends ErrorHandlingController {
             responseParams.put("message", e.getMessage() == null ? "No Arrival Method Details found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return responseParams;
+    }
+
+    @GetMapping(value = "/externalController/getEorRecordList", produces = "application/json")
+    @ApiOperation(value = "Get EOR Record List", notes = "Fetches a paginated list of EOR records based on search criteria")
+    public ApiResponse getEorRecordList(
+            @ApiParam(value = "Client ID (Required)", required = true)
+            @RequestParam(name = "clientId") Integer clientId,
+
+            @ApiParam(value = "Search (Optional)")
+            @RequestParam(name = "search", required = false) String search,
+
+            @ApiParam(value = "Page number (Optional, defaults to 1)")
+            @RequestParam(name = "page", required = false, defaultValue = "1") Integer page,
+
+            @ApiParam(value = "Page size (Optional, defaults to 25)")
+            @RequestParam(name = "pageSize", required = false, defaultValue = "25") Integer pageSize
+    ) {
+        ApiResponse<List<EorRecordDto>> response = new ApiResponse<>();
+
+        try {
+            // Validate clientId
+            if (CommonUtil.nullCheck(clientId) == 0) {
+                throw CommonUtil.invalidParams;
+            }
+
+            // Pagination defaults
+            int currentPage = (page == null || page < 1) ? 1 : page;
+            int currentPageSize = (pageSize == null || pageSize < 1) ? 25 : pageSize;
+            if(currentPageSize > 100) {
+                currentPageSize = 100; // Cap page size to 100
+            }
+            int offset = (currentPage - 1) * currentPageSize;
+
+            // Build request DTO
+            EorSearchRequestDto request = new EorSearchRequestDto();
+            request.setClientId(clientId);
+            request.setSearch(search);
+            request.setPage(currentPage);
+            request.setRows(currentPageSize);
+            request.setOffset(offset);
+
+            List<EorRecordDto> records = projectService.getEorRecordList(request);
+
+            int totalRecords = (records == null || records.isEmpty()) ? 0 : records.get(0).getTotalRecords();
+            int totalPages = (int) Math.ceil((double) totalRecords / currentPageSize);
+
+            PaginationDto pagination = new PaginationDto();
+            pagination.setTotalRecords(totalRecords);
+            pagination.setTotalPages(totalPages);
+            pagination.setPage(currentPage);
+            pagination.setPageSize(currentPageSize);
+
+            response.setData(records);
+            response.setPagination(pagination);
+            response.setMessage((records == null || records.isEmpty()) ? "No EOR Records found for this combination." : "EOR Records retrieved successfully");
+            response.setSuccess(true);
+        } catch (Exception e) {
+            response.setSuccess(false);
+            response.setMessage(e.getMessage().toLowerCase().contains("exception")
+                    ? "Internal Server Error"
+                    : e.getMessage());
+            response.setData(null);
+        }
+        return response;
     }
 }
