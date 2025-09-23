@@ -423,6 +423,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 							return;
 						}
 					}
+				} else if (formFieldValues.workDates.length != 0 && me.paidDates != null && me.paidDates.length == 0) {
+					Helper.showMessage('Error', "Employee has no wages for the selected dates/week.", null, Ext.MessageBox.ERROR);
+					return;
 				} else if (formFieldValues.workDates.length === 0 && me.paidDates != null && me.paidDates.length != 0) {
 					Helper.showMessage('Error', "Employee has no wages for the selected dates/week.", null, Ext.MessageBox.ERROR);
 					return;
@@ -1639,11 +1642,19 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 						cb.setDisabled(true);
 					});
 				}
-			} else {
-				Ext.Array.each(allCheckBoxes, function(cb) {
-					cb.setValue(false);
-					cb.setDisabled(true);
-				});
+			} else if (dateList.length === 0) {
+				me.paidDates = [];
+				// disable all checkboxes if no paid dates
+				if (isUpdate === 0) {
+					Ext.Array.each(allCheckBoxes, function(cb) {
+						cb.setValue(false);
+						cb.setDisabled(true);
+					});
+				} else if (isUpdate === 1) {
+					Ext.Array.each(allCheckBoxes, function(cb) {
+						cb.setDisabled(true);
+					});
+				}
 			}
 		});
 	},
