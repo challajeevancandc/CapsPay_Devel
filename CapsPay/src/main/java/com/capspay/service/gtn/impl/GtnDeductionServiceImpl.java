@@ -103,7 +103,6 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 					if (hasAPCycle) {
 						Map<String, Set<Integer>> seenTypeIdsByPeriod = new HashMap<>();
 						List<HtgDeductionDto> filteredList = new ArrayList<>();
-						List<HtgDeductionDto> removedDuplicates = new ArrayList<>();
 
 						for (HtgDeductionDto dto : deductions) {
 							int typeId = dto.getDeductionTypeId();
@@ -121,16 +120,8 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 							if (!seenTypeIds.contains(typeId)) {
 								filteredList.add(dto); // First occurrence in this work period
 								seenTypeIds.add(typeId);
-							} else {
-								removedDuplicates.add(dto); // Duplicate in same work period
 							}
-
 							groupedByEorEmployeeId.put(eorId, filteredList);
-
-							System.out.println("Removed duplicates for EOR ID: " + eorId);
-							removedDuplicates.forEach(dup ->
-									System.out.println(" - Duplicate DeductionTypeId: " + dup.getDeductionTypeId() + ", PayCycle: " + dup.getPayCycle())
-							);
 						}
 					}
 				});
