@@ -311,9 +311,6 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			crewTimecardDto.setIsCalcError(1);
 			crewTimecardDto.getMessageList().add(new MessageDto(1, "Expenses " + inActiveExpenses + " is inactive."));
 		}
-		if (CommonUtil.nullCheck(crewTimecardDto.getEorEmployeeId()) > 0) {
-			crewTimecardService.corpStateVerificationCheck(crewTimecardDto);
-		}
 		List<MessageDto> errMsg = new ArrayList<>(),warnMsg=new ArrayList<>();
 		htgResultDetails = crewTimecardService.computeTimecard(crewTimecardDto);
 		if (htgResultDetails != null) {
@@ -815,7 +812,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			timecardHeader.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
 			timecardHeader.setGuaranteeDays(0);
 			timecardHeader.setUpdateDatetime(new Date());
-			timecardHeader.setCalcError(oneDaySagHeaderDto.getIsCalcError());
+
 			if (timecardHeader.getTimecardHeaderId() == null || timecardHeader.getTimecardHeaderId() == 0) {
 				timecardHeader.setTimecardHeaderId(null);
 			}
@@ -1226,25 +1223,6 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			if (messageList != null && !messageList.isEmpty()) {
 				oneDaySagHeaderDto.setIsSuccess(0);
 				oneDaySagHeaderDto.setMessageList(messageList);
-			}
-		}
-		// Check for any CorpStateError errors in the messages
-		if(oneDaySagHeaderDto.getMessageList() != null && oneDaySagHeaderDto.getMessageList().size() > 0) {
-			Boolean isCorpStateError;
-			isCorpStateError = oneDaySagHeaderDto.getMessageList().stream()
-					.anyMatch(msg -> msg.getMessage() != null && msg.getMessage().contains("Registration expired - Reverify"));
-			if (isCorpStateError && CommonUtil.nullCheck(oneDaySagHeaderDto.getTimecardHeaderId()) > 0) {
-				TimecardMessage timecardMessage = new TimecardMessage();
-				timecardMessage.setBatchId(oneDaySagHeaderDto.getBatchId());
-				timecardMessage.setComputeMessage("Registration expired - Reverify");
-				timecardMessage.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
-				timecardMessage.setSSN(oneDaySagHeaderDto.getSsn());
-				timecardMessage.setSeverity("E");
-				timecardMessage.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
-				timecardMessage.setIsDeleted(0);
-				timecardMessage.setCreatedOn(DateUtil.getFullDate());
-				timecardMessage.setProcessType("HTG");
-				timecardMsgeDao.insertTimecardMessageData(timecardMessage);
 			}
 		}
 

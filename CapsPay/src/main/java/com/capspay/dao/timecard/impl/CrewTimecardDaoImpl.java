@@ -10,7 +10,6 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import com.capspay.dto.common.ClientCOIDetailsDto;
-import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
@@ -420,12 +419,5 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("timecardHeaderId", timecardHeaderId);
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getPayFrequencyByTimecardHeaderId", params);
-	}
-
-	@Override
-	public List<EorEmployeeCorporationStateDto> getLoanOutVerificationExpiryDates (Integer eorEmployeeId) throws Exception {
-		logger.info("CrewTimecardDaoImpl -> getLoanOutVerificationExpiryDates eorEmployeeId: "+eorEmployeeId);
-		List<EorEmployeeCorporationStateDto> verificationExpiryDates = sessionTemplate.selectList("crewTimecardSqlMap.getLoanOutVerificationExpiryDates", eorEmployeeId);
-		return verificationExpiryDates;
 	}
 }
