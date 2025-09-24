@@ -9,6 +9,7 @@ import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.eor.*;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.*;
+import com.capspay.utils.CommonUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -1028,4 +1029,37 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		List<Map<String, Object>> result = rptSessionTemplate.selectList("eorEmployeeSqlMap.getEmployeeDetailsByEorEmployeeId", params);
 		return result;
 	}
+
+	@Override
+	public List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String ssn, Integer eorId, Integer alternateClientEmployeeId, String taxId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeMatchList");
+
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("ssn", ssn);
+		params.put("firstName", firstName);
+		params.put("lastName", lastName);
+		params.put("alternateEmployeeId", alternateClientEmployeeId);
+		params.put("taxId", taxId);
+		if(CommonUtil.nullCheck(taxId).length()>0){
+			params.put("employeeTypeId", 2);
+		}
+		else{
+			params.put("employeeTypeId", "%");
+		}
+
+		List<EorEmployeeDto> eorEmpMappingList = sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeMatchList", params);
+		return eorEmpMappingList;
+	}
+
+	@Override
+	public Integer getLatestEorEmployeeIdByPaySheet(Integer eorId, String ssn){
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("ssn", ssn);
+
+		Integer eorEmpId = sessionTemplate.selectOne("eorEmployeeSqlMap.getLatestEorEmployeeIdByPaySheet",params);
+		return eorEmpId;
+	}
+
 }

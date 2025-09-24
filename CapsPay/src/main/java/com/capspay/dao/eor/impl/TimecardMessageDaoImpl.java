@@ -18,6 +18,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.model.eor.TimecardMessage;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class TimecardMessageDaoImpl implements TimecardMessageDao {
@@ -100,4 +101,11 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 		return (existingMessages == null || existingMessages.isEmpty()) ? new ArrayList<>() : existingMessages;
 	}
 
+	@Override
+	@Transactional
+	public void saveTimecardMessage(TimecardMessage timecardMessage) {
+		logger.info("TimecardMessageDaoImpl -> saveTimecardMessage");
+		timecardMessage.setIsResolved(CommonUtil.nullCheck(timecardMessage.getIsResolved()));
+		timecardMessage = entityManager.merge(timecardMessage);
+	}
 }

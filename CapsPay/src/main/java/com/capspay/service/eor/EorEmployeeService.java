@@ -150,4 +150,8 @@ public interface EorEmployeeService {
 	List<Map<String, Object>> getEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId);
 
 	EorEmployeeCorporationDto verifyAndUpdateCorpStateDetails(EorEmployeeDataDto eorEmployeeDataDto, Integer automationCorpEmp, Boolean ajaxRequest) throws Exception;
+
+	List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String sscn, Integer eorId, Integer alternateEmployeeId, String taxId);
+
+	Integer getLatestEorEmployeeIdByPaySheet(Integer eorId, String sscn);
 }

@@ -9,6 +9,7 @@ import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.PayTypeDao;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.system.LocationDto;
@@ -20,6 +21,7 @@ import com.capspay.dto.timecard.ImportTimecardDto;
 import com.capspay.dto.timecard.ImportTimecardMessageDto;
 import com.capspay.dto.timecard.PayTypeDto;
 import com.capspay.mapper.HourTimecardMapper;
+import com.capspay.model.eor.TimecardMessage;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
@@ -49,6 +51,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import com.capspay.service.eor.EorEmployeeService;
+import org.springframework.transaction.annotation.Transactional;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
@@ -72,6 +76,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     private final TimecardIoService timecardIoService;
     private final TimecardService timecardService;
     private final CrewTimecardDao crewTimecardDao;
+    private final EorEmployeeService eorEmployeeService;
 
     public TimecardImportServiceImpl(
             HourTimecardMapper hourTimecardMapper,
@@ -89,7 +94,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             FringeService fringeService,
             TimecardIoService timecardIoService,
             TimecardService timecardService,
-            CrewTimecardDao crewTimecardDao
+            CrewTimecardDao crewTimecardDao,
+            EorEmployeeService eorEmployeeService
     ) {
         this.hourTimecardMapper = hourTimecardMapper;
         this.hourTimecardService = hourTimecardService;
@@ -107,6 +113,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
         this.timecardIoService = timecardIoService;
         this.timecardService = timecardService;
         this.crewTimecardDao = crewTimecardDao;
+        this.eorEmployeeService = eorEmployeeService;
     }
 
     @Override
@@ -132,6 +139,11 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
             if(!isSkip){
                 this.calculateFringesAndDeductions(hourTimecardDto);
+            }
+            //map eorEmployee
+            if(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId())==0){
+                hourTimecardDto.setTaxId(importTimecardDto.getTaxId());
+                mapImportTimeCardEmployee(hourTimecardDto);
             }
             return hourTimecardDto;
         } catch (Exception ex) {
@@ -1007,5 +1019,78 @@ public class TimecardImportServiceImpl implements TimecardImportService {
         }
 
     }
+
+    @Transactional
+    public void mapImportTimeCardEmployee(HourTimecardDto hourTimecard){
+        List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
+        String firstName = CommonUtil.nullCheck(hourTimecard.getFirstName()),lastName = CommonUtil.nullCheck(hourTimecard.getLastName()),sscn = CommonUtil.nullCheck(hourTimecard.getSsn()),taxId=hourTimecard.getTaxId(),last4Ssn = "";
+        Integer alternateEmployeeId = hourTimecard.getClientEmployeeAlternateID(), eorId = hourTimecard.getEorId(), projEmpId = hourTimecard.getProjectEmployeeId(),clEmpId = hourTimecard.getClientEmployeeId(), updatedUserId = hourTimecard.getUpdateUser(), clntId = hourTimecard.getClientId();
+        Long batchId =hourTimecard.getBatchId(),timecardHeaderId = hourTimecard.getTimecardHeaderId();
+        if(sscn.length()>3)
+        { last4Ssn = sscn.substring(sscn.length()-4);}
+        // default message
+        TimecardMessage tmsg = new TimecardMessage();
+        tmsg.setBatchId(batchId);
+        tmsg.setProcessType("EmployeeMapping");
+        tmsg.setTimecardHeaderId(timecardHeaderId);
+        tmsg.setUpdateUser(updatedUserId);
+        tmsg.setSSN(sscn);
+        tmsg.setCreatedOn(new Date());
+        tmsg.setIsDeleted(0);
+        try{
+            List<EorEmployeeDto> eorMappingEmpList = this.eorEmployeeService.getEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateEmployeeId,taxId);
+
+            if (eorMappingEmpList.size() == 1) {
+                String resp = timecardService.matchEorEmployeeToTimecard(eorId,batchId ,timecardHeaderId, projEmpId,clEmpId , eorMappingEmpList.get(0).getEorEmployeeId(), updatedUserId,clntId);
+                if (!"SUCCESS".equalsIgnoreCase(resp)) {
+                    tmsg.setSeverity("E");
+                    tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee");
+                }
+            } else if (eorMappingEmpList.size() > 1) {
+                String ssnStr = eorMappingEmpList.get(0).getSsn();
+                String empType = eorMappingEmpList.get(0).getEmployeeType();
+                for (EorEmployeeDto eem : eorMappingEmpList) {
+                    if (eem != null) {
+                        if (!ssnStr.equals(eem.getSsn())) {
+                            tmsg.setSeverity("E");
+                            tmsg.setComputeMessage("There are multiple EOR’s for the Excel:<<" + lastName + ", " + firstName + ">> Record");
+                        } else if (!empType.equals(eem.getEmployeeType())) {
+                            Integer eorEmpId = this.eorEmployeeService.getLatestEorEmployeeIdByPaySheet(eorId,ssnStr);
+                            if(CommonUtil.nullCheck(eorEmpId)==0){
+                                tmsg.setSeverity("E");
+                                tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">> Unable to map the employee, as the last created and paid timecard for the employee is not found");
+                                break;
+                            }
+                            if((eorMappingEmpList.get(0).getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))
+                                    || (eorMappingEmpList.get(1).getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))){
+                                String resp = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projEmpId,clEmpId, eorEmpId,updatedUserId, clntId);
+                                if (!"SUCCESS".equalsIgnoreCase(resp)) {
+                                    tmsg.setSeverity("E");
+                                    tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee");
+                                    break;
+                                }
+                                else{
+                                    tmsg.setSeverity("W");
+                                    tmsg.setComputeMessage("The EOR Excel:<< "+ lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, please confirm the Employee Type");
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            else if(eorMappingEmpList.size()  == 0){
+                tmsg.setSeverity("E");
+                tmsg.setComputeMessage("Employee record not available with <<"+ lastName + ", " + firstName + ", " + last4Ssn+">>");
+            }
+            if(!"".equals(tmsg.getComputeMessage())) {
+                this.timecardMsgeDao.saveTimecardMessage(tmsg);
+            }
+        }catch(Exception e){
+            commonDao.saveAPILog("saveImportTimecardEmpMapping", "Exception", ExceptionUtils.getStackTrace(e), hourTimecard.getUpdateUser() == null ? "" : hourTimecard.getUpdateUser() + "");
+        }
+
+    }
+
 
 }
