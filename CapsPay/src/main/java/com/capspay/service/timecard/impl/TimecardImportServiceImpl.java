@@ -1198,7 +1198,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     if (eem != null) {
                         if (!ssnStr.equals(eem.getSsn())) {
                             tmsg.setSeverity("E");
-                            tmsg.setComputeMessage("There are multiple EOR’s for the Excell:<<" + lastName + ", " + firstName + ">> Record");
+                            tmsg.setComputeMessage("There are multiple EOR’s for the Excel:<<" + lastName + ", " + firstName + ">> Record");
                         } else if (!empType.equals(eem.getEmployeeType())) {
                             Integer eorEmpId = this.eorEmployeeService.getLatestEorEmployeeIdByPaySheet(eorId,ssnStr);
                             if(CommonUtil.nullCheck(eorEmpId)==0){
