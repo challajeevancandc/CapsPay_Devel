@@ -1207,7 +1207,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                            AND empm.Is_Deleted = 0
             WHERE
                     eelocs.Status = 'ACT'
-                    AND eelocs.Verification_Effective_Date < t.Work_Start_Date
+                    AND eelocs.Verification_Expiry_Date < t.Work_Start_Date
                     AND ISNULL(t.work_state, '') = ISNULL(eelocs.State, '')
             GROUP BY
                     empm.SSN,
