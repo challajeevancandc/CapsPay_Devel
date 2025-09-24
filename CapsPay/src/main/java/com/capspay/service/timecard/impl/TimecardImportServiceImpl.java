@@ -1189,7 +1189,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 String resp = timecardService.matchEorEmployeeToTimecard(eorId,batchId ,timecardHeaderId, projEmpId,clEmpId , eorMappingEmpList.get(0).getEorEmployeeId(), updatedUserId,clntId);
                 if (!"SUCCESS".equalsIgnoreCase(resp)) {
                     tmsg.setSeverity("E");
-                    tmsg.setComputeMessage("Error - "+ resp+" for " + lastName + ", " + firstName + ", " + last4Ssn);
+                    tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee");
                 }
             } else if (eorMappingEmpList.size() > 1) {
                 String ssnStr = eorMappingEmpList.get(0).getSsn();
@@ -1198,7 +1198,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     if (eem != null) {
                         if (!ssnStr.equals(eem.getSsn())) {
                             tmsg.setSeverity("E");
-                            tmsg.setComputeMessage("There are multiple EOR’s for the Excell:<<" + lastName + ", " + firstName + ">>");
+                            tmsg.setComputeMessage("There are multiple EOR’s for the Excell:<<" + lastName + ", " + firstName + ">> Record");
                         } else if (!empType.equals(eem.getEmployeeType())) {
                             Integer eorEmpId = this.eorEmployeeService.getLatestEorEmployeeIdByPaySheet(eorId,ssnStr);
                             if(CommonUtil.nullCheck(eorEmpId)==0){
@@ -1226,7 +1226,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             }
             else if(eorMappingEmpList.size()  == 0){
                 tmsg.setSeverity("E");
-                tmsg.setComputeMessage("Error - "+" Unable to map employee, No employee found for " + lastName + ", " + firstName + ", " + last4Ssn);
+                tmsg.setComputeMessage("Employee record not available with <<"+ lastName + ", " + firstName + ", " + last4Ssn+">>");
             }
             if(!"".equals(tmsg.getComputeMessage())) {
                 this.timecardMsgeDao.saveTimecardMessage(tmsg);
