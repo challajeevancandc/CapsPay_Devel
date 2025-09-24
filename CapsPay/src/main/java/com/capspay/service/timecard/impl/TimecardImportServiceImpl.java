@@ -1198,20 +1198,25 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     if (eem != null) {
                         if (!ssnStr.equals(eem.getSsn())) {
                             tmsg.setSeverity("E");
-                            tmsg.setComputeMessage("Error - "+"There are multiple EOR’s for the Employee : " + lastName + ", " + firstName + ", " +last4Ssn );
+                            tmsg.setComputeMessage("There are multiple EOR’s for the Excell:<<" + lastName + ", " + firstName + ">>");
                         } else if (!empType.equals(eem.getEmployeeType())) {
                             Integer eorEmpId = this.eorEmployeeService.getLatestEorEmployeeIdByPaySheet(eorId,ssnStr);
+                            if(CommonUtil.nullCheck(eorEmpId)==0){
+                                tmsg.setSeverity("E");
+                                tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">> Unable to map the employee, as the last created and paid timecard for the employee is not found");
+                                break;
+                            }
                             if((eorMappingEmpList.get(0).getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))
                                 || (eorMappingEmpList.get(1).getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))){
                                 String resp = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projEmpId,clEmpId, eorEmpId,updatedUserId, clntId);
-                                if (!"SUCCESS".equalsIgnoreCase(resp)) {
+                               if (!"SUCCESS".equalsIgnoreCase(resp)) {
                                     tmsg.setSeverity("E");
-                                    tmsg.setComputeMessage("Error - "+" Unable to map employee for " + lastName + ", " + firstName + ", " + last4Ssn);
+                                    tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee");
                                     break;
                                 }
                                 else{
                                     tmsg.setSeverity("W");
-                                    tmsg.setComputeMessage("The EOR Excel: "+" Employee " + lastName + ", " + firstName + ", " + last4Ssn+" is assigned to multiple Employee Type’s, please confirm  the Employee Type");
+                                    tmsg.setComputeMessage("The EOR Excel:<< "+ lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, please confirm the Employee Type");
                                     break;
                                 }
                             }
