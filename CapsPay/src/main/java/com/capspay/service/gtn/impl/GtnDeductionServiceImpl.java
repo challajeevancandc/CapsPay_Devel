@@ -107,10 +107,12 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						for (HtgDeductionDto dto : deductions) {
 							int typeId = dto.getDeductionTypeId();
 							String startOfWeek = dto.getStartOfWeek();
-							String payCycle = dto.getPayCycle();
 
 							// Create a unique key for the work period
-							String workPeriodKey = getWorkPeriodKey(startOfWeek, payCycle);
+							Map<String , String> workPeriods = getWorkPeriodKey(startOfWeek, "Work_Period_W");
+							String workPeriodKey = workPeriods.get("workPeriodKey");
+							String startDate = workPeriods.get("start");
+							String endDate = workPeriods.get("end");
 
 							// Initialize set if not already present
 							seenTypeIdsByPeriod.putIfAbsent(workPeriodKey, new HashSet<>());
@@ -118,9 +120,21 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 							Set<Integer> seenTypeIds = seenTypeIdsByPeriod.get(workPeriodKey);
 
 							if (!seenTypeIds.contains(typeId)) {
-								filteredList.add(dto); // First occurrence in this work period
+								//Check if the same deduction is paid already in the other check, in the same work period
+								BigDecimal deductedAmount = gtnDeductionDao.getEmployeeDeductedAmountForWorkPeriod(invoiceGroupId, dto.getEorEmployeeId(), dto.getEorEmployeeDeductionId(),startDate, endDate);
+								if(CommonUtil.nullCheck(deductedAmount).compareTo(BigDecimal.ZERO) == 0) {
+									dto.setIsNotTaken(0);
+								}else{
+									dto.setIsNotTaken(1);
+								}
+								 // First occurrence in this work period
 								seenTypeIds.add(typeId);
+
+							}else{
+								dto.setIsNotTaken(1);
 							}
+
+							filteredList.add(dto);
 							groupedByEorEmployeeId.put(eorId, filteredList);
 						}
 					}
@@ -820,11 +834,13 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		return period;
 	}
 
-	private String getWorkPeriodKey(String startOfWeek, String payCycle) {
+	private Map<String , String> getWorkPeriodKey(String startOfWeek, String workPeriod) {
+		Map<String , String> workPeriods = new HashMap<>();
+		String workPeriodKey = "";
 		LocalDate start = LocalDate.parse(startOfWeek);
 		LocalDate end;
 
-		switch (payCycle) {
+		switch (workPeriod) {
 			case "Work_Period_D": end = start; break;
 			case "Work_Period_W": end = start.plusDays(6); break;
 			case "Work_Period_Bw": end = start.plusDays(13); break;
@@ -835,8 +851,13 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 			case "Work_Period_A": end = start.plusYears(1).minusDays(1); break;
 			default: end = start.plusDays(6); // Default to weekly
 		}
+		workPeriodKey = start.toString() + "_to_" + end.toString();
 
-		return start.toString() + "_to_" + end.toString();
+		workPeriods.put("start", start.toString());
+		workPeriods.put("end", end.toString());
+		workPeriods.put("workPeriodKey", workPeriodKey);
+
+		return workPeriods;
 	}
 
 }
