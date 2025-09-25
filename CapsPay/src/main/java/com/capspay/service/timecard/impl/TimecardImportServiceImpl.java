@@ -1058,7 +1058,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             Integer eorEmpId = this.eorEmployeeService.getLatestEorEmployeeIdByPaySheet(eorId,ssnStr);
                             if(CommonUtil.nullCheck(eorEmpId)==0){
                                 tmsg.setSeverity("E");
-                                tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">> Unable to map the employee, as the last created and paid timecard for the employee is not found");
+                                tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, Please select the appropriate value");
                                 break;
                             }
                             if((eorMappingEmpList.get(0).getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))
@@ -1070,7 +1070,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                     break;
                                 }
                                 else{
-                                    tmsg.setSeverity("W");
+                                    tmsg.setSeverity("E");
                                     tmsg.setComputeMessage("The EOR Excel:<< "+ lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, please confirm the Employee Type");
                                     break;
                                 }
