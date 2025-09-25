@@ -1180,7 +1180,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	onDateCheckBoxChange: function (checkbox, newValue) {
 		var me = this;
 		var otherDateField = me.lookupReference('otherDateField');
-
+		me.prevOtherDateField = null;
 		var otherDatesFieldSet = me.lookupReference('otherDatesFieldSet');
 		var quantityField = me.lookupReference('expenseQuantityField');
 		var rateField = me.lookupReference('expenseRateField');
@@ -1252,6 +1252,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 		var expenseCombo = me.lookupReference('expenseCombo');
 		if (newDate == null) {
+			me.prevOtherDateField = null;
 			otherDatesFieldSet.removeAll();
 			me.showOnlyRelevantWorkDateCheckboxes(false);
 			me.lookupReference('expenseQuantityField').setReadOnly(false);
@@ -1413,6 +1414,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			if (me.isOtherDateUpdate === 0) {
 				me.paidDatesCheck(otherDatesFieldSet, 0);
 			} else if (me.isOtherDateUpdate === 1 && me.prevOtherDateField != null && !Ext.Date.isEqual(me.prevOtherDateField, otherDateValue)) {
+				me.paidDatesCheck(otherDatesFieldSet, 0);
+				me.prevOtherDateField = otherDateValue;
+			} else if (me.isOtherDateUpdate === 1 && me.prevOtherDateField == null) {
 				me.paidDatesCheck(otherDatesFieldSet, 0);
 				me.prevOtherDateField = otherDateValue;
 			}

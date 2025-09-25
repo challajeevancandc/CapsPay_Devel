@@ -434,33 +434,35 @@ JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
 	</select>
 
 	<select id="getPaidDatesForEmployee" parameterType="java.lang.Integer" resultType="java.lang.String">
-		SELECT DISTINCT  ttd.G_Date AS paidDates
-		FROM CapsPay.Pa_Batch AS pb
-				 INNER JOIN CapsPay.Tc_Timecard_Header AS tth
-							ON tth.Batch_Id = pb.Batch_Id
-								AND pb.Is_Deleted = 0
-								AND tth.Is_Deleted = 0
-				 INNER JOIN CapsPay.Tc_Timecard_Day AS ttd
-							ON ttd.Timecard_Header_Id = tth.Timecard_Header_Id
-								AND ttd.Is_Deleted = 0
-				 INNER JOIN CapsPay.Tc_Timecard_Gross AS ttg
-							ON ttg.Timecard_Header_Id = tth.Timecard_Header_Id
-								AND ttg.Is_Deleted = 0
-				 INNER JOIN CapsPay.Pr_Invoice AS pi
-							ON pi.Invoice_Id = pb.Invoice_Id
-								AND pi.Is_Deleted = 0
-				 INNER JOIN CapsPay.Pr_Invoice_Group AS pig
-							ON pig.Invoice_Group_Id = pi.Invoice_Group_Id
-								AND pig.Is_Deleted = 0
-				 INNER JOIN CapsPay.Ps_Pay_Sheet AS pps
-							ON pps.Is_Deleted = 0
-								AND pps.Invoice_Group_Id = pig.Invoice_Group_Id
-				 INNER JOIN CapsPay.Eo_Eor_Employee AS eee
-							ON eee.Eor_Employee_Id = tth.Eor_Employee_Id
-								AND eee.Is_Deleted = 0
-		WHERE pig.Is_Sent_To_Accounting = 1
-		  AND eee.Eor_Employee_Id = #{eorEmployeeId}
-		  AND tth.Timecard_Type_Id = 3
-		ORDER BY ttd.G_Date
+		;WITH GDates AS (
+			SELECT DISTINCT ttd.G_Date
+			FROM CapsPay.Tc_Timecard_Header AS tch
+					 INNER JOIN CapsPay.Tc_Timecard_Day AS ttd
+								ON ttd.Timecard_Header_Id = tch.Timecard_Header_Id
+									AND ttd.Is_Deleted = 0
+					 INNER JOIN CapsPay.Eo_Eor_Employee AS eee
+								ON eee.Eor_Employee_Id = tch.Eor_Employee_Id
+									AND eee.Is_Deleted = 0
+			WHERE eee.Eor_Employee_Id = #{eorEmployeeId}
+			  AND tch.Is_Deleted = 0
+			  AND tch.Timecard_Type_Id = 3
+		),
+		  RentalDates AS (
+			  SELECT DISTINCT rd.[value] AS Rental_Date
+			  FROM CapsPay.Tc_Timecard_Header tch
+					   INNER JOIN capspay.tc_expense AS tce
+								  ON tch.Timecard_Header_Id = tce.Timecard_Header_Id
+									  AND tce.is_deleted = 0
+			 CROSS APPLY OPENJSON(tce.Rental_Days) rd
+			 WHERE tch.Eor_Employee_Id = #{eorEmployeeId}
+			   AND tch.Timecard_Type_Id = 3
+			   AND tce.Rental_Days IS NOT NULL
+			   AND tch.Is_Deleted = 0
+		)
+		SELECT g.G_Date
+		FROM GDates g
+				 LEFT JOIN RentalDates r
+						   ON g.G_Date = r.Rental_Date
+		WHERE r.Rental_Date IS NULL;
 	</select>
 </mapper>
