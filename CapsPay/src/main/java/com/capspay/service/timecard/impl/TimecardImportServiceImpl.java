@@ -1225,7 +1225,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                     break;
                                 }
                                 else{
-                                    tmsg.setSeverity("W");
+                                    tmsg.setSeverity("E");
                                     tmsg.setComputeMessage("The EOR Excel:<< "+ lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, please confirm the Employee Type");
                                     break;
                                 }
