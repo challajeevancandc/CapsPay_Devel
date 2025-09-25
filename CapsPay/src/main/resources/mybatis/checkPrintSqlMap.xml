@@ -397,4 +397,7 @@
 		EXEC capspay.usp_vacation_Accrual_Calculation #{invoiceGroupId}, #{updatedBy};
 	</update>
 
+	<select id="gtnCheckNetCalcError" parameterType="java.util.Map" resultType="java.lang.String">
+		EXEC CapsPay.usp_gtn_check_net_cal_error #{invoiceGroupId}, #{eorId};
+	</select>
 </mapper>

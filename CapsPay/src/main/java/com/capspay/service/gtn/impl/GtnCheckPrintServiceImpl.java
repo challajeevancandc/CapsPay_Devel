@@ -382,6 +382,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			checkNumberDto.setLastCheckNumber(job.getLastCheckNumber());
 			checkNumberDto.setChecksCount(job.getCountOfChecks());
 			checkNumberDto.setCheckSortOrder(job.getCheckSortOrder());
+			checkNumberDto.setEorId(job.getEorId());
 			
 			String printerName = job.getPrinter()!=null ? job.getPrinter().getPrinterName() : null;
 			commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"Checks printing for Printer:|"+printerName+ "| and BankId:"+job.getBankId(),String.valueOf(job.getUserId()));

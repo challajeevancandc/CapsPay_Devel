@@ -40,6 +40,8 @@ public class BankCheckNumberDto implements Serializable {
 
 	private String checkSortOrder;
 
+	private Long eorId;
+
 	public Integer getBankCheckNumberId() {
 		return bankCheckNumberId;
 	}
@@ -158,5 +160,13 @@ public class BankCheckNumberDto implements Serializable {
 
 	public void setCheckSortOrder(String checkSortOrder) {
 		this.checkSortOrder = checkSortOrder;
+	}
+
+	public Long getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 }
