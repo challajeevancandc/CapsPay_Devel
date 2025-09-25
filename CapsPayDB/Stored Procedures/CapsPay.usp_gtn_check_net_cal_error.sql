@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON;
 GO
 SET ANSI_NULLS ON;
 GO
-ALTER PROCEDURE [CapsPay].[usp_gtn_check_net_cal_error]
+CREATE PROCEDURE [CapsPay].[usp_gtn_check_net_cal_error]
     @P_Invoice_Group_Id BIGINT,
     @P_Eor_id           TINYINT
 AS
