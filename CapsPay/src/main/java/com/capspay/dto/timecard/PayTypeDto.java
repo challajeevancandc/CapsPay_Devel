@@ -79,6 +79,8 @@ public class PayTypeDto implements Serializable {
 
 	private Integer isWorkedHours;
 
+	private Integer isDailyPay;
+
 	public Integer getPayTypeId() {
 		return payTypeId;
 	}
@@ -357,5 +359,12 @@ public class PayTypeDto implements Serializable {
 
 	public void setIsWorkedHours(Integer isWorkedHours) {
 		this.isWorkedHours = isWorkedHours;
+	}
+
+	public Integer getIsDailyPay() {
+		return isDailyPay;
+	}
+	public void setIsDailyPay(Integer isDailyPay) {
+		this.isDailyPay = isDailyPay;
 	}
 }
