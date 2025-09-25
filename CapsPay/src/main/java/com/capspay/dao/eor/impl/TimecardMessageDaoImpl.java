@@ -8,6 +8,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -19,6 +20,7 @@ import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.model.eor.TimecardMessage;
 import org.springframework.transaction.annotation.Transactional;
+import com.capspay.dao.common.CommonDao;
 
 @Repository
 public class TimecardMessageDaoImpl implements TimecardMessageDao {
@@ -30,6 +32,9 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+	@Autowired
+	private CommonDao commonDao;
 	
 	@Override
 	public TimecardMessage insertTimecardMessageData(TimecardMessage timecardMessage) {
@@ -103,9 +108,18 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 
 	@Override
 	@Transactional
-	public void saveTimecardMessage(TimecardMessage timecardMessage) {
+	public void saveTimecardMessage(TimecardMessage timecardMessage) {		
 		logger.info("TimecardMessageDaoImpl -> saveTimecardMessage");
 		timecardMessage.setIsResolved(CommonUtil.nullCheck(timecardMessage.getIsResolved()));
 		timecardMessage = entityManager.merge(timecardMessage);
+		if("E".equalsIgnoreCase(timecardMessage.getSeverity())){
+			TimecardHeader tch = commonDao.getEntityById(TimecardHeader.class ,timecardMessage.getTimecardHeaderId());
+			if(CommonUtil.nullCheck(tch.getCalcError()) == 0){
+				tch.setCalcError(1);
+				tch.setUpdateUser(timecardMessage.getUpdateUser());
+				tch.setUpdateDatetime(new Date());
+				entityManager.merge(tch);
+			}
+		}
 	}
 }
