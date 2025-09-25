@@ -233,7 +233,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
 						deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
 						//deductionDto.setCalculatedDeduction(gtnDeductionDto.getCalculateRate());
-						if("EOR".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getDeductionType())) && "F".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getCalcOn()))) {
+						if(CommonUtil.nullCheck(gtnDeductionDto.getIsNotTaken()) == 0 && "EOR".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getDeductionType())) && "F".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getCalcOn()))) {
 							//get pay period and pay period date from the Employess's Deductions client.
 							Map<String, Object> payPeriodMap = gtnDeductionDao.getPayPeriodAndPayPeriodDate(gtnDeductionDto.getEorEmployeeDeductionId(), gtnDeductionDto.getEorEmployeeId());
 							if(!CommonUtil.isNullOrEmpty(payPeriodMap)){
@@ -245,9 +245,8 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 								}
 								Integer clientId = "".equals(CommonUtil.nullCheck(payPeriodMap.get("clientId").toString()))? 0 : Integer.parseInt(payPeriodMap.get("clientId").toString());
 								String payPeriod = "".equals(CommonUtil.nullCheck(payPeriodMap.get("payPeriod").toString())) ? ApplicationConstants.EMPTY_STRING : payPeriodMap.get("payPeriod").toString();
-								String payPeriodDate = "".equals(CommonUtil.nullCheck(payPeriodMap.get("payPeriodDate").toString())) ? ApplicationConstants.EMPTY_STRING : payPeriodMap.get("payPeriodDate").toString();
 
-								Map<String,String> dates  = this.calculateStartPayPeriodandEndPayPeriod(payPeriod, ("".equals(payPeriodDate) ||"1900-01-01".equals(payPeriodDate)) ? payDate : payPeriodDate);
+								Map<String,String> dates  = this.calculateStartPayPeriodandEndPayPeriod(payPeriod, payDate);
 								if(!CommonUtil.isNullOrEmpty(dates)){
 									String startPayPeriodDate = dates.get("startPayPeriodDate");
 									String endPayPeriodDate = dates.get("endPayPeriodDate");
@@ -259,6 +258,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 											startPayPeriodDate, endPayPeriodDate, clientParentId, clientId);
 
 									if(gtnDeductionDto.getCalculateRate().compareTo(CommonUtil.nullCheck(deductedAmount)) <= 0) {
+										gtnDeductionDto.setIsNotTaken(1);
 										deductionDto.setIsNotTaken(1);
 									}
 								}
@@ -788,13 +788,15 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 
 		switch (payPeriod.toLowerCase()) {
 			case "weekly":
-				startPayPeriodDate = date;
-				endPayPeriodDate = date.plusDays(6);
+				LocalDate sundayDateWeekly = date.minusDays(date.getDayOfWeek().getValue() % 7);
+				startPayPeriodDate = sundayDateWeekly;
+				endPayPeriodDate = sundayDateWeekly.plusDays(6);
 				break;
 
 			case "biweekly":
-				startPayPeriodDate = date;
-				endPayPeriodDate = date.plusDays(13);
+				LocalDate sundayDateBiweekly = date.minusDays(date.getDayOfWeek().getValue() % 7);
+				startPayPeriodDate = sundayDateBiweekly;
+				endPayPeriodDate = sundayDateBiweekly.plusDays(13);
 				break;
 
 			case "semi-monthly":
