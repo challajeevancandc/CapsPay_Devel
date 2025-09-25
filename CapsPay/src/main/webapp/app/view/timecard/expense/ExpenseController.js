@@ -45,11 +45,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		me.loadExpenseDefinitions();
 		me.lookupReference('deleteButton').disable();
 		me.createDynamicTabIndexes();
-		me.lookupReference('documentIdButton').hide();
 	},
-	hasNonSpace: function (s) {
-		return typeof s === 'string' && /\S/.test(s);
-	},
+
 	onExpenseRecordSelect: function (view, selectedRecord, item, index, event) {
 		var me = this;
 		me.negativeQuantityValue = null;
@@ -75,15 +72,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					me.lookupReference('saveCCButton').enable();
 				}
 			}
-
-			var documentIdValue = selectedRecord.getData().documentId;
-
-			if (this.hasNonSpace(documentIdValue)) {
-				me.lookupReference('documentIdButton').show();
-			} else {
-				me.lookupReference('documentIdButton').hide();
-			}
-
 			if (Helper.getEorId() != null && Helper.getEorId() == 1) {
 				me.negativeQuantityValue = selectedRecord.data.expenseQuantity < 0 ? selectedRecord.data.expenseQuantity : null;
 				// Load workDates checkboxes and base UI
@@ -1468,102 +1456,5 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				}
 			}
 		}
-	},
-	onViewReimbBtnClick: function (btn, documentId, record) {
-		if (!documentId) {
-			Ext.Msg.alert('Missing', 'No documentId on this row.');
-			return;
-		}
-		var paramsObject = {
-			importFileReference : documentId
-		};
-		Ext.Ajax.request({
-			url : "timecardController/getImportFileByBatchId",
-			timeout : 360000,
-			method : 'POST',
-			headers : {
-				"Accept" : "application/json"
-			},
-			jsonData : paramsObject,
-			success : function(response) {
-				try {
-					Ext.create('CapsPay.view.common.PdfViewerWindow', {
-						pdfUrl:  response.responseText,
-						title: 'View Reimbursement Document - ' + (record ? record.get('expenseCode') : ''),
-						allowDownload: false,
-						allowPrint: false
-					}).show();
-				} catch (ex) {
-					if (ex.Message) {
-						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);
-					}
-				}
-			},failure: function(response) {
-				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
-				}
-			}
-		});
-	},
-	onViewReimbBtnClickHandler: function (btn, passedRec) {
-		var me = this;
-
-		// 1) Find the current record from common contexts
-		var vm   = btn.lookupViewModel && btn.lookupViewModel();
-		var rec  = passedRec
-			|| (btn.getWidgetRecord && btn.getWidgetRecord())
-			|| (vm && vm.get && vm.get('record'))
-			|| (function () { var g = btn.up('grid'); return g && g.getSelection && g.getSelection()[0]; })()
-			|| (function () { var f = btn.up('form'); return f && f.getRecord && f.getRecord(); })();
-
-		// 2) Get the documentId from the record OR a nearby field
-		var documentId = rec && rec.get ? rec.get('documentId') : null;
-
-		// Prefer a field with reference/name "documentId" if present
-		if (!documentId) {
-			var holder = btn.up('[referenceHolder=true]') || btn.up();
-			var refCmp = me.lookupReference && me.lookupReference('documentIdField'); // expect this to be a form field
-			var fld    = (refCmp && refCmp.isFormField) ? refCmp
-				: (holder && holder.down ? holder.down('[name=documentId]') : null);
-			documentId = fld && fld.getValue ? fld.getValue() : documentId;
-		}
-
-		if (!documentId) {
-			Ext.Msg.alert('Missing', 'No document is associated with this item.');
-			return;
-		}
-
-		var expenseCode = rec && rec.get ? (rec.get('expenseCode') || '') : '';
-
-		var paramsObject = {
-			importFileReference : documentId
-		};
-		Ext.Ajax.request({
-			url : "timecardController/getImportFileByBatchId",
-			timeout : 360000,
-			method : 'POST',
-			headers : {
-				"Accept" : "application/json"
-			},
-			jsonData : paramsObject,
-			success : function(response) {
-				try {
-					Ext.create('CapsPay.view.common.PdfViewerWindow', {
-						pdfUrl:  response.responseText,
-						title: 'View Reimbursement Document - ' + (expenseCode ? expenseCode : ''),
-						allowDownload: false,
-						allowPrint: false
-					}).show();
-				} catch (ex) {
-					if (ex.Message) {
-						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);
-					}
-				}
-			},failure: function(response) {
-				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
-				}
-			}
-		});
 	}
 });

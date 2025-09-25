@@ -58,7 +58,6 @@ SELECT
 ,ISNULL(tce.is_worked_hours,0) AS is_worked_hours    
 ,tce.project_employee_expense_id  
 ,tce.Is_Nondiscretionary
-,tce.Document_Id
 ,tce.Rental_Days,
 tce.Expense_Tracking_Id
 FROM capspay.Tc_Expense  AS tce WITH (NOLOCK)    

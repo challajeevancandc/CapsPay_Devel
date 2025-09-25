@@ -639,8 +639,6 @@ public class PayrollInputCrewTimecardDto {
         private String projectLocationName;
         private BigDecimal expenseTotal;
         private List<String> rentalDays;
-        private String documentId;
-
 
         public ReimbursementDto() {
         }
@@ -739,14 +737,6 @@ public class PayrollInputCrewTimecardDto {
 
         public void setRentalDays(List<String> rentalDays) {
             this.rentalDays = rentalDays;
-        }
-
-        public String getDocumentId() {
-            return documentId;
-        }
-
-        public void setDocumentId(String documentId) {
-            this.documentId = documentId;
         }
     }
 

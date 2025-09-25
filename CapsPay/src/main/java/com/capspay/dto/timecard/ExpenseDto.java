@@ -60,7 +60,6 @@ public class ExpenseDto implements Serializable {
 	private int isActive = 0;
 	private String productionJobNumberDescription;
 	private String userId;
-	private String documentId;
 	private String rentalDays;
 	
 
@@ -470,14 +469,6 @@ public class ExpenseDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
-	}
-
-	public String getDocumentId() {
-		return documentId;
-	}
-
-	public void setDocumentId(String documentId) {
-		this.documentId = documentId;
 	}
 
 	public String getRentalDays() {
