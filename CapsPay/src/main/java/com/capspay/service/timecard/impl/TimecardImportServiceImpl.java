@@ -198,7 +198,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                 hourTimecardGross.setIsSickTimeAccrual(isSickTimeAccrual ? 1 : 0);
                             }
                             hourTimecardGross.setOccupationCode(defaultValue.get("occupationCode").toString());
-                            /*if(!isNoCoverageGroup(hourTimecardGross.getContractName()) && hourTimecardGross.getIsForeignLocation() ==1 && !defaultValue.get("occupationDescription").toString().toLowerCase().contains("foreign")){
+                            if(!isNoCoverageGroup(hourTimecardGross.getContractName()) && hourTimecardGross.getIsForeignLocation() ==1 && !defaultValue.get("occupationDescription").toString().toLowerCase().contains("foreign")){
                                 hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString() + " (Foreign)");
                                 List<Map<String, Object>> occupationList = contractUnionScheduleOccupationService.getContractUnionScheduleByScheduleOccupationDescription(hourTimecardGross.getContractUnionScheduleId(), defaultValue.get("occupationDescription").toString() + " (Foreign)");
                                 if (occupationList != null && !occupationList.isEmpty()) {
@@ -212,9 +212,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                     hourTimecardGross.setOccupationCode("");
                                     hourTimecardGross.setOccupationDescription("");
                                 }
-                            }else {*/
+                            }else {
                                 hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString());
-                            /*}*/  //Removed CPY-1756 to unblock existing flow
+                            }  //Removed CPY-1756 to unblock existing flow
                         } else {
                             hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Contract union schedule occupation not found for ID: " + hourTimecardGross.getContractUnionScheduleOccupationId()));
                             hourTimecardGross.setContractId(0);
