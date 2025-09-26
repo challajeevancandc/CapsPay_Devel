@@ -137,5 +137,17 @@ public class ExpenseController extends ErrorHandlingController  {
 			throw e;
 		}
     }
+
+	@RequestMapping(value = "/expenseController/getKitRentalDatesForEmployee", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<String> getKitRentalDatesForEmployee(Integer eorEmployeeId) throws Exception {
+		logger.info("ExpenseController -> getKitRentalDatesForEmployee");
+		try {
+			List<String> rentalDates = expenseService.getKitRentalDatesForEmployee(eorEmployeeId);
+			return rentalDates;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 }
 

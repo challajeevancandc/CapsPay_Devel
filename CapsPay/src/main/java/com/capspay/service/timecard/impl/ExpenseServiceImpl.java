@@ -296,6 +296,21 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 			throw e;
 		}
 	}
+
+	@Override
+	public List<String> getKitRentalDatesForEmployee(Integer eorEmployeeId) throws Exception {
+		logger.info("ExpenseServiceImpl -> getKitRentalDatesForEmployee");
+		try {
+			List<String> rentalDates = expenseDao.getKitRentalDatesForEmployee(eorEmployeeId);
+			if (rentalDates != null) {
+				return rentalDates;
+			}
+			return rentalDates;
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
 }
 
 		

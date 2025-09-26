@@ -220,4 +220,12 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		paidDates = sessionTemplate.selectList("expenseSqlMap.getPaidDatesForEmployee", eorEmployeeId);
 		return paidDates == null || paidDates.isEmpty() ? null : paidDates;
 	}
+
+	@Override
+	public List<String> getKitRentalDatesForEmployee(Integer eorEmployeeId) {
+		logger.info("ExpenseDaoImpl -> getKitRentalDatesForEmployee");
+		List<String> rentalDates = new ArrayList<>();
+		rentalDates = sessionTemplate.selectList("expenseSqlMap.getKitRentalDatesForEmployee", eorEmployeeId);
+		return rentalDates == null || rentalDates.isEmpty() ? null : rentalDates;
+	}
 }

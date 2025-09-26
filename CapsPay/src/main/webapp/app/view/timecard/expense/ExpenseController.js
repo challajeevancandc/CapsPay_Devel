@@ -26,6 +26,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	eorEmployeeId : null,
 	isOtherDateUpdate:null,
 	prevOtherDateField:null,
+	kitRentalDates :[],
 	onExpenseViewRender : function() {
 		var me = this;
 		if (!Helper.isInternalUser() || me.isClientProdJobNumSetupExists != 1) {
@@ -95,6 +96,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				// Restore rentalDays (work dates or other dates)
 				if (selectedRecord.get('rentalDays') && selectedRecord.data.expenseCode== 'KITN'
 					&& Helper.getTimecardType() != null	&& Helper.getTimecardType() == 'CREW') {
+					me.kitRentalDates = selectedRecord.get('rentalDays');
 					var rentalDays = selectedRecord.get('rentalDays');
 					if (rentalDays && typeof rentalDays === 'string') {
 						try {
@@ -190,6 +192,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 									}
 								}
 							}
+							me.getKitRentalDatesForEmployee();
 						} catch (e) {
 							console.error('Invalid rentalDays:', rentalDays);
 						}
@@ -315,6 +318,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 
 	onClearBtnClick : function(btn) {
 		var me = this;
+		me.kitRentalDates = [];
 		me.resetToDefaults();
 	},
 
@@ -433,6 +437,36 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			}
 
 			if (formFieldValues.workDates.length != 0) {
+				var formattedRentalDates = Ext.Array.map(me.existingRentalDates, function (apiDate) {
+					var parsed = Ext.Date.parse(apiDate, "Y-m-d");
+					return Ext.Date.format(parsed, "m/d/y");
+				});
+
+				var kitRentalDates = me.kitRentalDates || [];
+				if (Ext.isString(kitRentalDates)) {
+					try {
+						kitRentalDates = Ext.decode(kitRentalDates);
+					} catch (e) {
+						kitRentalDates = []; // fallback safe
+					}
+				}
+				var formattedExistingDates = Ext.Array.map(kitRentalDates || [], function (d) {
+					var parsed = Ext.Date.parse(d, "Y-m-d");  // me.kitRentalDates should be "Y-m-d"
+					return Ext.Date.format(parsed, "m/d/y");
+				});
+
+				var effectiveRentalDates = Ext.Array.filter(formattedRentalDates, function (d) {
+					return !Ext.Array.contains(formattedExistingDates, d);
+				});
+
+				var matchedDates = Ext.Array.filter(formFieldValues.workDates, function (workDate) {
+					return Ext.Array.contains(effectiveRentalDates, workDate);
+				});
+
+				if (matchedDates.length > 0) {
+					Helper.showMessage('Error', "The following dates are already used in another Kit Rental expense row: " + matchedDates.join(", "), null, Ext.MessageBox.ERROR);
+					return;
+				}
 				var lastSelectedDate = formFieldValues.workDates[formFieldValues.workDates.length-1];
 				var parsedDate = Ext.Date.parse(lastSelectedDate, "m/d/y");
 				var formattedDate = Ext.Date.format(parsedDate, "Y-m-d");
@@ -561,6 +595,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	
 	saveOrUpdateExpense : function(formFieldValues, currentGrid, currentForm) {
 		var me = this;
+		me.kitRentalDates = [];
 		if (formFieldValues.updateCount == undefined || formFieldValues.updateCount == "") {
 			formFieldValues.updateCount = 0;
 		}
@@ -1075,6 +1110,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		// Only show checkboxes if KITN and workDates exist
 		if (isKITN && timecardType && me.workDates && me.workDates.length > 0) {
 			me.isOtherDateUpdate = 0;
+			me.getKitRentalDatesForEmployee();
 			for (var i = 0; i < 7; i++) {
 				var checkboxRef = me.lookupReference('date' + i + 'Name');
 				if (checkboxRef) {
@@ -1691,6 +1727,30 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				if (callback) {
 					callback(null);
 				}
+			}
+		});
+	},
+
+	getKitRentalDatesForEmployee:function () {
+		var me = this;
+		Ext.Ajax.request({
+			url : 'expenseController/getKitRentalDatesForEmployee',
+			timeout: 36000,
+			method : 'GET',
+			params : {
+				'eorEmployeeId' : me.eorEmployeeId
+			},
+			success : function(response, opts) {
+				var result = response.responseText;
+				if (result != "") {
+					var rentalDates = Ext.decode(response.responseText);
+					me.existingRentalDates = rentalDates;
+				} else {
+					me.existingRentalDates = [];
+				}
+			},
+			failure : function(response, opts) {
+				Ext.Msg.alert('Error', 'Server error occurred. Please contact capspay support.');
 			}
 		});
 	}
