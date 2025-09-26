@@ -773,8 +773,8 @@ AS
           ORDER      BY
             timecard_header_id,
             eor_employee_garnishment_id
-
-          INSERT INTO Capspay.Tc_Timecard_Deduction
+			--Commented on CPY-2159
+         /*INSERT INTO Capspay.Tc_Timecard_Deduction
                       (timecard_header_id,
                        eor_employee_garnishment_id,
                        deduction_type_id,
@@ -809,7 +809,7 @@ AS
                  created_on,
                  updated_on,
                  updated_by
-          FROM   #tmp_tc_pos_deductions
+          FROM   #tmp_tc_pos_deductions*/
 
           --
           -- 
