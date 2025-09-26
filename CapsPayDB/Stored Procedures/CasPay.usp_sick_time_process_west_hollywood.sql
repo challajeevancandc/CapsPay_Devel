@@ -736,6 +736,10 @@ AS
 				UPDATE t SET t.IsCalculated=1,T.Sick_Time_Hours=TR.G_Hours
 				FROM #tmp t 
 				JOIN #tmp_emp_greater_1_pay_range tr ON t.Timecard_Gross_Id=tr.Timecard_Gross_Id
+         JOIN #paidmorethanoneunit         pmu
+                        ON pmu.Eor_Employee_Id = tr.Eor_Employee_Id
+                           AND pmu.Work_Start_Date = tr.Work_Start_Date
+
 
 			  UPDATE tcg
                 SET    tcg.Sick_Time_Hours = i.G_Hours
