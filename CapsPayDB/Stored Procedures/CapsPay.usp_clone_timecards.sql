@@ -297,7 +297,7 @@ AS
                 JOIN
                     #tmp_clone_tc_proj_emp clone_proj_emp
                         ON empd.Clone_Timecard_Header_Id = clone_proj_emp.Clone_Timecard_Header_Id
-                        AND empd.Schedule_Occupation_Id = clone_proj_emp.Clone_Schedule_Occupation_Id ;
+                        AND empd.Clone_Schedule_Occupation_Id = clone_proj_emp.Schedule_Occupation_Id ;
 
             UPDATE
                     empd
