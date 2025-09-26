@@ -120,5 +120,8 @@ Ext.define('CapsPay.model.eor.WorkList', {
 	}, {
 		name : 'checkPrintDate',
 		type : 'string'
+	}, {
+		name : 'clientReqCheckDate',
+		type : 'string'
 	}]
 });
