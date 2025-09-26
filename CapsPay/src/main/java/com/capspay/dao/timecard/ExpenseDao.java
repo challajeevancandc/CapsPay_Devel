@@ -44,4 +44,8 @@ public interface ExpenseDao {
 	List<Map<String, Object>> getReimbursementsList(String searchParam);
 
 	Integer isValidContract(Integer contractId, Integer projectId);
+
+	List<String> getPaidDatesForEmployee(Integer eorEmployeeId);
+
+	List<String> getKitRentalDatesForEmployee(Integer eorEmployeeId);
 }
