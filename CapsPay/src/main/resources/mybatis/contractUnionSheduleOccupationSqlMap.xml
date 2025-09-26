@@ -338,7 +338,7 @@
 		  AND occ.Schedule_Occupation_Id = #{scheduleOccupationId}
 	</select>
 
-	<select id="getContractUnionScheduleByScheduleOccupationDescription" parameterType="java.util.Map" resultType="java.util.Map">
+	<select id="getContractUnionScheduleByScheduleOccupationCode" parameterType="java.util.Map" resultType="java.util.Map">
 		Select
 			sc.Schedule_Id AS contractUnionscheduleId ,
 			occ.Schedule_Occupation_Id as scheduleOccupationId,
@@ -366,7 +366,7 @@
 			AND cont.Is_Deleted = 0
 		WHERE occ.Is_Deleted = 0
 		  AND occ.Is_Active = 1
-		  AND occ.Schedule_Id = #{scheduleId} and occ.Description = #{occDesc}
+		  AND occ.Schedule_Id = #{scheduleId} and occ.Occ_Code = #{Occ_Code}
 	</select>
 
 </mapper>

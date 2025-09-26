@@ -216,12 +216,12 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	}
 
 	@Override
-	public List<Map<String,Object>> getContractUnionScheduleByScheduleOccupationDescription(Integer scheduleId, String occDesc) throws Exception{
+	public List<Map<String,Object>> getContractUnionScheduleByScheduleOccupationCode(Integer scheduleId, String occCode) throws Exception{
 		List<Map<String,Object>> occupationList = new ArrayList<Map<String,Object>>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("scheduleId", scheduleId);
-		params.put("occDesc", occDesc);
-		occupationList = externalRSessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleByScheduleOccupationDescription", params);
+		params.put("occCode", occCode);
+		occupationList = externalRSessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleByScheduleOccupationCode", params);
 		return occupationList;
 	}
 

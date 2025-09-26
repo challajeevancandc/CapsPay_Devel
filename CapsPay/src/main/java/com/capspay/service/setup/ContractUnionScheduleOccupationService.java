@@ -32,5 +32,5 @@ public interface ContractUnionScheduleOccupationService {
 
 	List<Map<String,Object>> getContractUnionScheduleByScheduleOccupationId(Integer scheduleOccupationId) throws Exception;
 
-	List<Map<String,Object>> getContractUnionScheduleByScheduleOccupationDescription(Integer scheduleId, String occDesc) throws Exception;
+	List<Map<String,Object>> getContractUnionScheduleByScheduleOccupationCode(Integer scheduleId, String occCode) throws Exception;
 }

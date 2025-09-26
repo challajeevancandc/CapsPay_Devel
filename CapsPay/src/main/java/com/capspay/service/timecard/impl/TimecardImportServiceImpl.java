@@ -199,8 +199,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             }
                             hourTimecardGross.setOccupationCode(defaultValue.get("occupationCode").toString());
                             if(!isNoCoverageGroup(hourTimecardGross.getContractName()) && hourTimecardGross.getIsForeignLocation() ==1 && !defaultValue.get("occupationDescription").toString().toLowerCase().contains("foreign")){
-                                hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString() + " (Foreign)");
-                                List<Map<String, Object>> occupationList = contractUnionScheduleOccupationService.getContractUnionScheduleByScheduleOccupationDescription(hourTimecardGross.getContractUnionScheduleId(), defaultValue.get("occupationDescription").toString() + " (Foreign)");
+                                List<Map<String, Object>> occupationList = contractUnionScheduleOccupationService.getContractUnionScheduleByScheduleOccupationCode(hourTimecardGross.getContractUnionScheduleId(), defaultValue.get("occupationCode").toString() + "-F");
                                 if (occupationList != null && !occupationList.isEmpty()) {
                                     Map<String, Object> occupationDetails = occupationList.get(0);
                                     hourTimecardGross.setContractUnionScheduleOccupationId(Integer.parseInt(occupationDetails.get("scheduleOccupationId").toString()));
