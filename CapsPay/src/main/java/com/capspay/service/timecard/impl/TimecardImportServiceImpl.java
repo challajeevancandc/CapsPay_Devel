@@ -755,17 +755,11 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
                     }
                     if (trackingKeySetDto != null) {
-                        for (int i = 1; i <= 10; i++) {
-                            String tkValue = getTkValue(hourTimecardGross, i);
-                            String tkName = getTkName(trackingKeySetDto, i);
-
-                            if (isTrackingKeySetRequired(trackingKeySetDto, i) && EMPTY_STRING.equals(CommonUtil.nullCheck(tkValue))) {
-                                hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + tkName + " is required"));
-                            }
-
-                            if (isTrackingKeySetNotAllowed(trackingKeySetDto, i) && !EMPTY_STRING.equals(CommonUtil.nullCheck(tkValue))) {
-                                hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + tkValue + " is not allowed"));
-                            }
+                        if (trackingKeySetDto.getTk1Req() == 1 && EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getTk1Value()))) {
+                            hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + trackingKeySetDto.getTk1Name() + " is required"));
+                        }
+                        if (trackingKeySetDto.getTk1Allow() == 0 && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getTk1Value()))) {
+                            hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + hourTimecardGross.getTk1Value() + " is not allowed"));
                         }
                     }
 
@@ -873,13 +867,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayTypeCodeDescription().substring(0, 40));
                     }
 
-                    for (int i = 1; i <= 10; i++) {
-                        String value = getTkValue(hourTimecardGross, i);
-                        if (value != null && value.length() > 20) {
-                            String message = workStartDate + "Recevied tracking key " + i + " value is longer than 20 characters, truncated to first 20 characters.";
-                            hourTimecardDto.getMessageList().add(new MessageDto(1, message));
-                            setTkValue(hourTimecardGross, i, value.substring(0, 20));
-                        }
+                    if (hourTimecardGross.getTk1Value() != null && hourTimecardGross.getTk1Value().length() > 20) {
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Recevied Cost Code is longer than 20 characters, truncated to first 20 characters."));
+                        hourTimecardGross.setTk1Value(hourTimecardGross.getTk1Value().substring(0, 20));
                     }
                 }
             }
@@ -1366,84 +1356,4 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             commonDao.saveAPILog("saveDeductions", "Exception", "Exception in Class : " + ExceptionUtils.getStackTrace(ex), "");
         }
     }
-
-    private String getTkValue(HourTimecardGrossDto dto, int index) {
-        switch (index) {
-            case 1: return dto.getTk1Value();
-            case 2: return dto.getTk2Value();
-            case 3: return dto.getTk3Value();
-            case 4: return dto.getTk4Value();
-            case 5: return dto.getTk5Value();
-            case 6: return dto.getTk6Value();
-            case 7: return dto.getTk7Value();
-            case 8: return dto.getTk8Value();
-            case 9: return dto.getTk9Value();
-            case 10: return dto.getTk10Value();
-            default: return null;
-        }
-    }
-
-    private void setTkValue(HourTimecardGrossDto dto, int index, String value) {
-        switch (index) {
-            case 1: dto.setTk1Value(value); break;
-            case 2: dto.setTk2Value(value); break;
-            case 3: dto.setTk3Value(value); break;
-            case 4: dto.setTk4Value(value); break;
-            case 5: dto.setTk5Value(value); break;
-            case 6: dto.setTk6Value(value); break;
-            case 7: dto.setTk7Value(value); break;
-            case 8: dto.setTk8Value(value); break;
-            case 9: dto.setTk9Value(value); break;
-            case 10: dto.setTk10Value(value); break;
-        }
-    }
-
-    private String getTkName(TrackingKeySetDto dto, int index) {
-        switch (index) {
-            case 1: return dto.getTk1Name();
-            case 2: return dto.getTk2Name();
-            case 3: return dto.getTk3Name();
-            case 4: return dto.getTk4Name();
-            case 5: return dto.getTk5Name();
-            case 6: return dto.getTk6Name();
-            case 7: return dto.getTk7Name();
-            case 8: return dto.getTk8Name();
-            case 9: return dto.getTk9Name();
-            case 10: return dto.getTk10Name();
-            default: return null;
-        }
-    }
-
-    private boolean isTrackingKeySetRequired(TrackingKeySetDto dto, int index) {
-        switch (index) {
-            case 1: return CommonUtil.nullCheck(dto.getTk1Req()) == 1;
-            case 2: return CommonUtil.nullCheck(dto.getTk2Req()) == 1;
-            case 3: return CommonUtil.nullCheck(dto.getTk3Req()) == 1;
-            case 4: return CommonUtil.nullCheck(dto.getTk4Req()) == 1;
-            case 5: return CommonUtil.nullCheck(dto.getTk5Req()) == 1;
-            case 6: return CommonUtil.nullCheck(dto.getTk6Req()) == 1;
-            case 7: return CommonUtil.nullCheck(dto.getTk7Req()) == 1;
-            case 8: return CommonUtil.nullCheck(dto.getTk8Req()) == 1;
-            case 9: return CommonUtil.nullCheck(dto.getTk9Req()) == 1;
-            case 10: return CommonUtil.nullCheck(dto.getTk10Req()) == 1;
-            default: return false;
-        }
-    }
-
-    private boolean isTrackingKeySetNotAllowed(TrackingKeySetDto dto, int index) {
-        switch (index) {
-            case 1: return CommonUtil.nullCheck(dto.getTk1Allow()) == 0;
-            case 2: return CommonUtil.nullCheck(dto.getTk2Allow()) == 0;
-            case 3: return CommonUtil.nullCheck(dto.getTk3Allow()) == 0;
-            case 4: return CommonUtil.nullCheck(dto.getTk4Allow()) == 0;
-            case 5: return CommonUtil.nullCheck(dto.getTk5Allow()) == 0;
-            case 6: return CommonUtil.nullCheck(dto.getTk6Allow()) == 0;
-            case 7: return CommonUtil.nullCheck(dto.getTk7Allow()) == 0;
-            case 8: return CommonUtil.nullCheck(dto.getTk8Allow()) == 0;
-            case 9: return CommonUtil.nullCheck(dto.getTk9Allow()) == 0;
-            case 10: return CommonUtil.nullCheck(dto.getTk10Allow()) == 0;
-            default: return false;
-        }
-    }
-
 }
