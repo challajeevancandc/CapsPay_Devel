@@ -68,4 +68,15 @@ public class AgentMaintenanceController extends ErrorHandlingController {
 	public void setAgentMaintenanceService(AgentMaintenanceService agentMaintenanceService) {
 		this.agentMaintenanceService = agentMaintenanceService;
 	}
+
+	@RequestMapping(value = "/agentMaintenanceController/checkEmployeeByAgentId", method = RequestMethod.POST,headers = "Accept=application/json")
+	public @ResponseBody
+	Integer CheckEmployeeByAgentId(@RequestParam Integer agentId) throws Exception {
+		try {
+			Integer count = agentMaintenanceService.checkEmployeeByAgentId(agentId);
+			return count;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 }
