@@ -57,4 +57,11 @@
 			AND Is_Resolved = 0
 			AND Is_Deleted = 0
 	</select>
+	<update id="removeErrorMessage">
+		UPDATE CapsPay.Tc_Timecard_Msgs
+		SET is_deleted = 1
+		WHERE Timecard_Header_Id = #{timecardHeaderId}
+		    AND Compute_Msg = 'SSN cannot be blank'
+		    AND Is_Deleted = 0
+	</update>
 </mapper>

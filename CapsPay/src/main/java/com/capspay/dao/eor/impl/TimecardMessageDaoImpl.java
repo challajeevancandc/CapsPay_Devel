@@ -123,4 +123,10 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 			}
 		}
 	}
+
+	@Override
+	@Transactional
+    public void removeErrorMessage(Long timecardHeaderId){
+		sessionTemplate.update("timecardMessageSqlMap.removeErrorMessage", timecardHeaderId);
+	}
 }
