@@ -1191,9 +1191,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				}
 				if (me.payTypeInformation != null && me.payTypeInformation.isFringeable == 1) {
 					me.lookupReference('pensionHoursField').enable();
-					if (Ext.isEmpty(me.lookupReference('pensionHoursField').getValue()) || me.lookupReference('pensionHoursField').getValue() <= 0) {
-						hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
-					}
+					hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
 				} else {
 					hourcardGross.set('pensionHours', "0.00");
 				}
@@ -3044,7 +3042,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 																		me.getPayTypeDetailByPayType();
 																	}
 																	if (selectedRecord.getData().payUnits == selectedRecord.getData().pensionHours) {
-																		me.lookupReference('pensionHoursField').setValue();
+																		me.lookupReference('pensionHoursField').setValue(selectedRecord.getData().pensionHours);
 																	}
 																	
 																	var workStatusList = me.getStore('workStatusComboList');
