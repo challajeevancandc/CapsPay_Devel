@@ -1566,7 +1566,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			List<ProjectEmployeeOccupationDto> projectEmployeeOccupationList = projectEmployeeDao.getProjectEmployeeOccupationList(timecardHeader.getProjectEmployeeId());
 			ProjectEmployeeOccupationDto projectEmp = new ProjectEmployeeOccupationDto();
 			if (projectEmployeeOccupationList != null && !projectEmployeeOccupationList.isEmpty()) {
-				projectEmp = projectEmployeeOccupationList.get(0);
+				for (ProjectEmployeeOccupationDto projEmpOcc : projectEmployeeOccupationList) {
+					if (projEmpOcc.getOccupationId().equals(timecardHeader.getOccupationId())) {
+						projectEmp = projEmpOcc;
+						break;
+					}
+				}
 			}
 			List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = new ArrayList<>();
 			batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(timecardHeaderDto.getBatchId());
@@ -1648,7 +1653,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						genericTimecardGrossDto.setUnionLocalId(timecardHeader.getUnionLocalId());
 						genericTimecardGrossDto.setContractId(contract.getContractId());
 						genericTimecardGrossDto.setContractName(contractUnionComboListByContractId.get(0).getDescription());
-						genericTimecardGrossDto.setContractUnionId(contractUnionComboListByContractId.get(0).getContractUnionId());
+						genericTimecardGrossDto.setContractUnionId(projectEmployee.getContractUnionId());
 						genericTimecardGrossDto.setContractUnionScheduleId(projectEmployee.getContractUnionScheduleId());
 						genericTimecardGrossDto.setContractUnionScheduleOccupationId(projectEmp.getContractUnionScheduleOccupationId());
 						genericTimecardGrossDto.setOccupationCode(projectEmp.getOccupationCode());
