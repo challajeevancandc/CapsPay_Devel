@@ -2579,4 +2579,23 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public void deleteExistingGrosses(Long timecardHeaderId) {
 		hourTimecardDao.deleteExistingGrosses(timecardHeaderId);
 	}
+
+	@Override
+	public void savetimecardMessage(HourTimecardDto hourTimecardDto) throws Exception{
+		if (CommonUtil.nullCheck(hourTimecardDto.getTimecardHeaderId()) != 0 && hourTimecardDto.getMessageList() != null && !hourTimecardDto.getMessageList().isEmpty()) {
+			for (MessageDto message : hourTimecardDto.getMessageList()) {
+				TimecardMessage timecardMessage = new TimecardMessage();
+				timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+				timecardMessage.setComputeMessage(message.getMessage());
+				timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+				timecardMessage.setSSN(hourTimecardDto.getSsn());
+				timecardMessage.setSeverity(message.getIsError() == 1 ? "E" : "W");
+				timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
+				timecardMessage.setIsDeleted(0);
+				timecardMessage.setCreatedOn(DateUtil.getFullDate());
+				timecardMessage.setProcessType("HTG");
+				timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+			}
+		}
+	}
 }

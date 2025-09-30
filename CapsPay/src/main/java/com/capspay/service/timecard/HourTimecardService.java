@@ -53,4 +53,7 @@ public interface HourTimecardService {
 	String getTaxFrequency(TaxFrequencyHeaderRequest taxFrequencyHeaderRequest);
 
 	void deleteExistingGrosses(Long timecardHeaderId);
+
+	void savetimecardMessage(HourTimecardDto hourTimecardDto) throws Exception;
+
 }
