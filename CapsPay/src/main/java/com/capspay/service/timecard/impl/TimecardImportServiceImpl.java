@@ -414,6 +414,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         workStartDate = workStartDate + " - ";
                     }
                     boolean isHomeStateRequired = true;
+                    boolean isLocationFound = false;
                     if (hourTimecardGross.getProjectLocationId() != null
                             || !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode()))
                             || (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))
@@ -430,8 +431,110 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             hourTimecardGross.setWorkLocation(projectLocation.getLocationCode());
                             hourTimecardGross.setWorkState(projectLocation.getState());
                             hourTimecardGross.setWorkCountry(projectLocation.getCountry());
-
+                            isLocationFound = true;
                             isHomeStateRequired = false;
+                        }
+                    }
+
+                    if(!isLocationFound && !"Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
+                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode()))) {
+                            List<ProjectLocationDto> locationDtos = projectLocationService.getProjectLocationByParams(hourTimecardDto.getProjectId(), hourTimecardGross.getLocationZipCode(), null, null);
+                            if (locationDtos != null && !locationDtos.isEmpty()) {
+                                hourTimecardGross.setLocationId(locationDtos.get(0).getLocationId());
+                                hourTimecardGross.setLocationZipCode(locationDtos.get(0).getZip());
+                                hourTimecardGross.setLocationCode(locationDtos.get(0).getLocationCode());
+                                hourTimecardGross.setGeoCode(locationDtos.get(0).getGeocode());
+                                hourTimecardGross.setWorkLocation(locationDtos.get(0).getLocationCode());
+                                hourTimecardGross.setWorkState(locationDtos.get(0).getState());
+                                hourTimecardGross.setWorkCountry(locationDtos.get(0).getCountry());
+                                isHomeStateRequired = false;
+                                isLocationFound = true;
+                            }
+                        }
+
+                        if (!isLocationFound && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getCity()))
+                                && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkState()))) {
+
+                            List<ProjectLocationDto> locationDtos = projectLocationService.getProjectLocationByParams(hourTimecardDto.getProjectId(), null, hourTimecardGross.getCity(), hourTimecardGross.getWorkState());
+                            if (locationDtos != null && !locationDtos.isEmpty()) {
+                                hourTimecardGross.setLocationId(locationDtos.get(0).getLocationId());
+                                hourTimecardGross.setLocationZipCode(locationDtos.get(0).getZip());
+                                hourTimecardGross.setLocationCode(locationDtos.get(0).getLocationCode());
+                                hourTimecardGross.setGeoCode(locationDtos.get(0).getGeocode());
+                                hourTimecardGross.setProjectLocationId(locationDtos.get(0).getProjectLocationId());
+                                hourTimecardGross.setWorkLocation(locationDtos.get(0).getLocationCode());
+                                hourTimecardGross.setWorkState(locationDtos.get(0).getState());
+                                hourTimecardGross.setWorkCountry(locationDtos.get(0).getCountry());
+                                isHomeStateRequired = false;
+                                isLocationFound = true;
+                            } else {
+                                List<Map<String, Object>> result = projectLocationService.getZipAndLocationByCityAndState(hourTimecardGross.getCity(), hourTimecardGross.getWorkState());
+                                if (result != null && !result.isEmpty()) {
+                                    for (Map<String, Object> map : result) {
+                                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(map.get("zip").toString())) && CommonUtil.nullCheck(Integer.parseInt(result.get(0).get("locationId").toString())) > 0) {
+                                            if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode()))) {
+                                                hourTimecardGross.setLocationZipCode(map.get("zip").toString());
+                                            }
+                                            hourTimecardGross.setLocationId(Integer.parseInt(result.get(0).get("locationId").toString()));
+                                            break;
+                                        }
+                                    }
+                                    if (CommonUtil.nullCheck(hourTimecardGross.getLocationId()) > 0) {
+                                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "No location found for the given City : '" + hourTimecardGross.getCity() + "' and state : '" + hourTimecardGross.getWorkState() + "'"));
+                                        break;
+                                    }
+                                }else{
+                                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "No location found for the given City : '" + hourTimecardGross.getCity() + "' and state : '" + hourTimecardGross.getWorkState() + "'"));
+                                    break;
+                                }
+                            }
+
+                            if (!isLocationFound) {
+                                StringBuilder errorMessage = new StringBuilder();
+                                errorMessage.append("");
+                                hourTimecardDto.getMessageList().add(new MessageDto(0, workStartDate + "Project location not found for the given city, state and zip code adding new project locations"));
+
+                                // Checking if location exists in contract work location
+                                Map<String, Object> isLocationExistsInContractWorkLocation = hourTimecardDao.isLocationExistsInContractWorkLocation(hourTimecardDto.getProjectId(), hourTimecardGross.getContractId(), hourTimecardGross.getLocationId());
+                                if (isLocationExistsInContractWorkLocation != null && !isLocationExistsInContractWorkLocation.isEmpty()) {
+                                    Integer setupExists = (Integer) isLocationExistsInContractWorkLocation.get("setupExists");
+                                    String locationCode = (String) isLocationExistsInContractWorkLocation.get("locationCode");
+                                    String country = (String) isLocationExistsInContractWorkLocation.get("country");
+                                    if (setupExists == 0) {
+                                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + " This Location '" + hourTimecardGross.getCity() + "' is not part of Contract Work Location"));
+                                        break;
+                                    } else {
+                                        ProjectLocationDto projectLocationDto = new ProjectLocationDto();
+                                        projectLocationDto.setState(hourTimecardGross.getWorkState());
+                                        projectLocationDto.setCity(hourTimecardGross.getCity());
+                                        projectLocationDto.setLocationId(hourTimecardGross.getLocationId());
+                                        projectLocationDto.setCountry(country);
+                                        projectLocationDto.setZip(hourTimecardGross.getZipCode());
+                                        projectLocationDto.setProjectId(hourTimecardDto.getProjectId());
+                                        projectLocationDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+                                        projectLocationDto.setSource(SourceUtil.getSourceByValue(13));
+                                        projectLocationDto.setDeleted(0);
+                                        projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+                                        if (!CommonUtil.nullCheck(projectLocationDto.getMessage()).isEmpty()) {
+                                            hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + " " + projectLocationDto.getMessage()));
+                                            break;
+                                        } else {
+                                            hourTimecardGross.setLocationId(projectLocationDto.getLocationId());
+                                            hourTimecardGross.setLocationZipCode(projectLocationDto.getZip());
+                                            hourTimecardGross.setLocationCode(locationCode);
+                                            hourTimecardGross.setProjectLocationId(projectLocationDto.getProjectLocationId());
+                                            hourTimecardGross.setGeoCode(projectLocationDto.getGeocode());
+                                            hourTimecardGross.setWorkLocation(locationCode);
+                                            hourTimecardGross.setWorkState(projectLocationDto.getState());
+                                            hourTimecardGross.setWorkCountry(projectLocationDto.getCountry());
+                                            isHomeStateRequired = false;
+                                        }
+                                    }
+                                } else {
+                                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + " No Contract Work Location found for this project"));
+                                    break;
+                                }
+                            }
                         }
                     }
                     if(isHomeStateRequired && CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) == 0 && "Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {

@@ -635,6 +635,7 @@
 		   		AND proj.Is_Deleted = 0
 			 ))
 		SELECT loc.Loc_Code AS locationCode,
+		       loc.Country AS country,
 			   ISNULL(setup.LocSetup, 0) AS setupExists
 		FROM CapsPay.Su_Location loc WITH (NOLOCK)
     	LEFT JOIN locationSetup setup
