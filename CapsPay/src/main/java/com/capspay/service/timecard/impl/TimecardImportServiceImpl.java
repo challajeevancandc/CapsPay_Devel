@@ -58,11 +58,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import com.capspay.service.eor.EorEmployeeService;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
@@ -188,6 +190,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         if (defaultValues != null && !defaultValues.isEmpty()) {
                             Map<String, Object> defaultValue = defaultValues.get(0);
                             hourTimecardGross.setContractId(Integer.parseInt(defaultValue.get("contractId").toString()));
+                            hourTimecardGross.setContractName(defaultValue.get("contractName").toString());
                             hourTimecardGross.setContractUnionScheduleId(Integer.parseInt(defaultValue.get("contractUnionscheduleId").toString()));
                             hourTimecardGross.setContractUnionId(Integer.parseInt(defaultValue.get("contractUnionId").toString()));
                             hourTimecardGross.setUnionId(defaultValue.get("unionId").toString());
@@ -197,8 +200,22 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                 hourTimecardGross.setIsSickTimeAccrual(isSickTimeAccrual ? 1 : 0);
                             }
                             hourTimecardGross.setOccupationCode(defaultValue.get("occupationCode").toString());
-                            hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString());
-
+                            if(!isNoCoverageGroup(hourTimecardGross.getContractName()) && hourTimecardGross.getIsForeignLocation() ==1 && !defaultValue.get("occupationDescription").toString().toLowerCase().contains("foreign")){
+                                List<Map<String, Object>> occupationList = contractUnionScheduleOccupationService.getContractUnionScheduleByScheduleOccupationCode(hourTimecardGross.getContractUnionScheduleId(), defaultValue.get("occupationCode").toString() + "-F");
+                                if (occupationList != null && !occupationList.isEmpty()) {
+                                    Map<String, Object> occupationDetails = occupationList.get(0);
+                                    hourTimecardGross.setContractUnionScheduleOccupationId(Integer.parseInt(occupationDetails.get("scheduleOccupationId").toString()));
+                                    hourTimecardGross.setOccupationDescription(occupationDetails.get("occupationDescription").toString());
+                                    hourTimecardGross.setOccupationCode(occupationDetails.get("occupationCode").toString());
+                                }else {
+                                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Contract union schedule occupation not found for Job title: " + hourTimecardGross.getOccupationDescription()));
+                                    hourTimecardGross.setContractUnionScheduleOccupationId(null);
+                                    hourTimecardGross.setOccupationCode("");
+                                    hourTimecardGross.setOccupationDescription("");
+                                }
+                            }else {
+                                hourTimecardGross.setOccupationDescription(defaultValue.get("occupationDescription").toString());
+                            }
                         } else {
                             hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Contract union schedule occupation not found for ID: " + hourTimecardGross.getContractUnionScheduleOccupationId()));
                             hourTimecardGross.setContractId(0);
@@ -437,8 +454,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     }
 
                     if(!isLocationFound && !"Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
-                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode()))) {
-                            List<ProjectLocationDto> locationDtos = projectLocationService.getProjectLocationByParams(hourTimecardDto.getProjectId(), hourTimecardGross.getLocationZipCode(), null, null);
+                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getZipCode()))) {
+                            List<ProjectLocationDto> locationDtos = projectLocationService.getProjectLocationByParams(hourTimecardDto.getProjectId(), hourTimecardGross.getZipCode(), null, null);
                             if (locationDtos != null && !locationDtos.isEmpty()) {
                                 hourTimecardGross.setLocationId(locationDtos.get(0).getLocationId());
                                 hourTimecardGross.setLocationZipCode(locationDtos.get(0).getZip());
@@ -1335,4 +1352,12 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             commonDao.saveAPILog("saveDeductions", "Exception", "Exception in Class : " + ExceptionUtils.getStackTrace(ex), "");
         }
     }
+
+    public boolean isNoCoverageGroup(String s) {
+        if (s == null) return false;
+        Pattern NO_COVERAGE_PATTERN = Pattern.compile("no[-\\s\\w/]*coverage", Pattern.CASE_INSENSITIVE);
+        Matcher matcher = NO_COVERAGE_PATTERN.matcher(s);
+        return matcher.find();
+    }
+
 }

@@ -171,13 +171,18 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 
 
 	@Override
-	public List<Map<String,Object>> getContractUnionScheduleOccupationListByPrams(String occCode,Integer projectId,String locationCode,String zipCode,Integer eorEmployeeId) throws Exception {
-		List<Map<String, Object>> occupationList = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationListByPrams(occCode, projectId, locationCode, zipCode, eorEmployeeId);
+	public List<Map<String,Object>> getContractUnionScheduleOccupationListByPrams(String occCode, String occDesc, Integer projectId,String locationCode,String zipCode,Integer eorEmployeeId) throws Exception {
+		List<Map<String, Object>> occupationList = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationListByPrams(occCode, occDesc, projectId, locationCode, zipCode, eorEmployeeId);
 		return occupationList;
 	}
 	@Override
 	public List<Map<String,Object>> getContractUnionScheduleByScheduleOccupationId(Integer scheduleOccupationId) throws Exception{
 		List<Map<String, Object>> contractUnionScheduleOccupationList = contractUnionScheduleOccupationDao.getContractUnionScheduleByScheduleOccupationId(scheduleOccupationId);
+		return contractUnionScheduleOccupationList;
+	}
+	@Override
+	public List<Map<String,Object>> getContractUnionScheduleByScheduleOccupationCode(Integer scheduleId, String occCode) throws Exception{
+		List<Map<String, Object>> contractUnionScheduleOccupationList = contractUnionScheduleOccupationDao.getContractUnionScheduleByScheduleOccupationCode(scheduleId, occCode);
 		return contractUnionScheduleOccupationList;
 	}
 

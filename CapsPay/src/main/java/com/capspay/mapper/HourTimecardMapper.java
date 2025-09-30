@@ -65,9 +65,10 @@ public interface HourTimecardMapper {
     @Mapping(constant = "", target = "workZone")
     @Mapping(constant = "", target = "workStatus")
     @Mapping(constant = "", target = "expenseLocation")
-    @Mapping(source = "projectLocationState", target = "workState")
-    @Mapping(source = "projectLocationCity", target = "city")
-    @Mapping(source = "isForeignProjectLocation", target = "isForeignProjectLocation")
+    @Mapping(target = "workState", expression = "java(mapVariables(importTimecardDetailsDto, \"state\"))")
+    @Mapping(target = "city", expression = "java(mapVariables(importTimecardDetailsDto, \"city\"))")
+    @Mapping(target = "zipCode", expression = "java(mapVariables(importTimecardDetailsDto, \"zipcode\"))")
+    @Mapping(source = "isForeignLocation", target = "isForeignLocation")
     HourTimecardGrossDto maptoHourTimecardGrossDto(ImportTimecardDetailsDto importTimecardDetailsDto);
 
     @Mapping(target = "updateCount", ignore = true)
@@ -76,4 +77,15 @@ public interface HourTimecardMapper {
     @Mapping(target = "payTypeId", ignore = true)
     void mapPayTypeDetails(@MappingTarget HourTimecardGrossDto hourTimecardGrossDto, PayTypeDto payTypeDto);
 
+    default String mapVariables(ImportTimecardDetailsDto dto, String property) {
+        if (dto.getProjectLocationCode() != null && dto.getProjectLocationZipCode() != null) {
+            return null;  // skip mapping workState
+        }
+        switch (property.toLowerCase()) {
+            case "state": return dto.getLocationState();
+            case "city": return dto.getLocationCity();
+            case "zipcode": return dto.getLocationZipCode();
+            default: return null;
+        }
+    }
 }

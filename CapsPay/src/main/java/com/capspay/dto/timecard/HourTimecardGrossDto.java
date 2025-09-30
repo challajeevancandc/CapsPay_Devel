@@ -135,11 +135,15 @@ public class HourTimecardGrossDto implements Serializable {
 
 	private Integer clientEmployeeId;
 	private String city;
-	private Integer isForeignProjectLocation;
+	private Integer isForeignLocation;
+
 
 	private BigDecimal amountBDefault;
 
 	private BigDecimal unitbDefault;
+
+	private String zipCode;
+
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -1105,12 +1109,12 @@ public class HourTimecardGrossDto implements Serializable {
 		this.city = city;
 	}
 
-	public Integer getIsForeignProjectLocation() {
-		return isForeignProjectLocation;
+	public Integer getIsForeignLocation() {
+		return isForeignLocation;
 	}
 
-	public void setIsForeignProjectLocation(Integer isForeignProjectLocation) {
-		this.isForeignProjectLocation = isForeignProjectLocation;
+	public void setIsForeignLocation(Integer isForeignLocation) {
+		this.isForeignLocation = isForeignLocation;
 	}
 
 	public BigDecimal getAmountBDefault() {
@@ -1127,6 +1131,14 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setUnitbDefault(BigDecimal unitbDefault) {
 		this.unitbDefault = unitbDefault;
+	}
+
+	public String getZipCode() {
+		return zipCode;
+	}
+
+	public void setZipCode(String zipCode) {
+		this.zipCode = zipCode;
 	}
 }
 

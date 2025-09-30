@@ -11,11 +11,15 @@ public class ImportTimecardDetailsDto {
 
     private String workStartDate;
     private String workEndDate;
+
     private String projectLocationCode;
     private String projectLocationZipCode;
-    private String projectLocationState;
-    private String projectLocationCity;
-    private Integer isForeignProjectLocation;
+
+    private String locationZipCode;
+    private String locationState;
+    private String locationCity;
+    private Integer isForeignLocation;
+
     private Integer projectLocationId;
     private Integer contractId;
     private Integer contractUnionId;
