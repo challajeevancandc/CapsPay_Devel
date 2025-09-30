@@ -6478,7 +6478,8 @@ AS
                proj_work_site_employer_address,
                proj_productioncompany,
                proj_customer_name,
-               Is_Staffing
+               Is_Staffing,
+               0 as is_pay_period
         FROM #tworking
         WHERE ISNULL(dont_print, 0) = 0
               AND CASE
