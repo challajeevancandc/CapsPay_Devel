@@ -258,11 +258,11 @@ public class HourTimecardController extends ErrorHandlingController {
 					hourTimecardDto.setMessage(homeStateDto.getErrorMessage());
 				}
 			}
-			Integer occupationId = timecardService.getGrossOccupationId(hourTimecardDto.getTimecardHeaderId());
+			/*Integer occupationId = timecardService.getGrossOccupationId(hourTimecardDto.getTimecardHeaderId());
 			if (CommonUtil.nullCheck(occupationId) > 0) {
 				hourTimecardDto.setOccupationId(occupationId);
 				timecardService.updateTchOccupationId(hourTimecardDto.getTimecardHeaderId(),occupationId);
-			}
+			}*/
 			if(hourTimecardDto.getMessage()!=null && !hourTimecardDto.getMessage().isEmpty()){
 				TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
 				timecardMessage.setBatchId(hourTimecardDto.getBatchId());

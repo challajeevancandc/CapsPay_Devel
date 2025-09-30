@@ -287,6 +287,12 @@ public class TimecardGross implements Serializable {
 	@Column(name = "Created_On")
 	private Date createdOn;
 
+	@Column(name = "Amount_BDefault")
+	private BigDecimal amountBDefault = BigDecimal.ZERO;
+
+	@Column(name = "Unit_BDefault")
+	private BigDecimal unitbDefault = BigDecimal.ZERO;
+
 	public Integer getIsCfwtExempt() {
 		return isCfwtExempt;
 	}
@@ -997,5 +1003,21 @@ public class TimecardGross implements Serializable {
 
 	public void setCreatedOn(Date createdOn) {
 		this.createdOn = createdOn;
+	}
+
+	public BigDecimal getAmountBDefault() {
+		return amountBDefault;
+	}
+
+	public void setAmountBDefault(BigDecimal amountBDefault) {
+		this.amountBDefault = amountBDefault;
+	}
+
+	public BigDecimal getUnitbDefault() {
+		return unitbDefault;
+	}
+
+	public void setUnitbDefault(BigDecimal unitbDefault) {
+		this.unitbDefault = unitbDefault;
 	}
 }
