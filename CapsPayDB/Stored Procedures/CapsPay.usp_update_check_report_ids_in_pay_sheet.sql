@@ -98,11 +98,19 @@ BEGIN
               );
 
 
-        DROP TABLE IF EXISTS #tworking_pp;
-        SELECT tcg.Pay_Sheet_Id,
+		DROP TABLE IF EXISTS #ttworking_pp;
+		CREATE TABLE #ttworking_pp
+			(
+				Pay_Sheet_Id     BIGINT,
+				pay_period_start DATE,
+				pay_period_end   DATE
+			);
+
+		INSERT INTO #ttworking_pp		   
+        SELECT tcg.Pay_Sheet_Id ,
                MIN(tcg.Work_Start_Date) AS pay_period_start,
                MAX(tcg.Work_End_Date) AS pay_period_end
-        INTO #tworking_pp
+        --INTO #ttworking_pp
         FROM #tmp_gross_lines tcg
         GROUP BY tcg.Pay_Sheet_Id;
 
@@ -114,9 +122,9 @@ BEGIN
 
 
         --@P_Report_Id = 1 Payroll Check Generic - Static Pay Period
-        IF (@P_Report_Id = 1054)
+        IF (@P_Report_Id = 1054 or @P_Report_Id = 1045 or @P_Report_Id = 1020)
         BEGIN
-            UPDATE #tworking_pp
+            UPDATE #ttworking_pp
             SET pay_period_start = DATEADD(DAY, (-1 * DATEPART(WEEKDAY, pay_period_start)) + 1, pay_period_start),
                 pay_period_end = DATEADD(DAY, 7 - DATEPART(WEEKDAY, pay_period_end), pay_period_end);
         END;
@@ -124,7 +132,7 @@ BEGIN
         --@P_Report_Id = 2 Payroll Check Generic -Semi-monthly
         IF (@P_Report_Id = 1078)
         BEGIN
-            UPDATE #tworking_pp
+            UPDATE #ttworking_pp
             SET pay_period_start = CASE
                                        WHEN DATEPART(DAY, pay_period_start) <= 15 THEN
                                            DATEADD(DAY, 1 - DATEPART(DAY, pay_period_start), pay_period_start)
@@ -180,7 +188,7 @@ BEGIN
                                            WP.pay_period_start
                                    END
             FROM #biweekly_dates WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_start
                   BETWEEN bi_weekly_start_date AND bi_weekly_end_date
@@ -195,7 +203,7 @@ BEGIN
                                          WP.pay_period_end
                                  END
             FROM #biweekly_dates WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_end
                   BETWEEN bi_weekly_start_date AND bi_weekly_end_date
@@ -203,10 +211,10 @@ BEGIN
         END;
 
         --@P_Report_Id = 4 Payroll Check Generic - Weekly (Mon-Sun)
-        IF (@P_Report_Id = 1080)
+        IF (@P_Report_Id = 1080 OR @P_Report_Id = 1090 )
         BEGIN
 
-            UPDATE #tworking_pp
+            UPDATE #ttworking_pp
             SET pay_period_start = DATEADD(
                                               DAY,
                                               2
@@ -265,7 +273,7 @@ BEGIN
                                            WP.pay_period_start
                                    END
             FROM #biweekly_dates2 WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_start
                   BETWEEN bi_weekly_start_date AND bi_weekly_end_date
@@ -280,7 +288,7 @@ BEGIN
                                          WP.pay_period_end
                                  END
             FROM #biweekly_dates2 WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_end
                   BETWEEN bi_weekly_start_date AND bi_weekly_end_date
@@ -327,7 +335,7 @@ BEGIN
                                            WP.pay_period_start
                                    END
             FROM #biweekly_dates2_Sat_Fri WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_start
                   BETWEEN bi_weekly_start_date AND bi_weekly_end_date
@@ -342,7 +350,7 @@ BEGIN
                                          WP.pay_period_end
                                  END
             FROM #biweekly_dates2_Sat_Fri WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_end
                   BETWEEN bi_weekly_start_date AND bi_weekly_end_date
@@ -389,7 +397,7 @@ BEGIN
                                            WP.pay_period_start
                                    END
             FROM #biweekly_dates2_Thurs_Wed WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_start
                   BETWEEN bi_weekly_start_date AND bi_weekly_end_date
@@ -404,7 +412,7 @@ BEGIN
                                          WP.pay_period_end
                                  END
             FROM #biweekly_dates2_Thurs_Wed WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_end
                   BETWEEN bi_weekly_start_date AND bi_weekly_end_date
@@ -451,7 +459,7 @@ BEGIN
                                            WP.pay_period_start
                                    END
             FROM #biweekly_dates2_Mon_Sun WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_start
                   BETWEEN bi_weekly_start_date AND bi_weekly_end_date
@@ -466,7 +474,7 @@ BEGIN
                                          WP.pay_period_end
                                  END
             FROM #biweekly_dates2_Mon_Sun WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_end
                   BETWEEN bi_weekly_start_date AND bi_weekly_end_date
@@ -513,7 +521,7 @@ BEGIN
                                            WP.pay_period_start
                                    END
             FROM #weekly_dates2_Thurs_Wed WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_start
                   BETWEEN weekly_start_date AND weekly_end_date
@@ -528,7 +536,7 @@ BEGIN
                                          WP.pay_period_end
                                  END
             FROM #weekly_dates2_Thurs_Wed WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_end
                   BETWEEN weekly_start_date AND weekly_end_date
@@ -575,7 +583,7 @@ BEGIN
                                            WP.pay_period_start
                                    END
             FROM #biweekly_date_Mon_Sun WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_start
                   BETWEEN bi_weekly_start_date AND bi_weekly_end_date
@@ -590,7 +598,7 @@ BEGIN
                                          WP.pay_period_end
                                  END
             FROM #biweekly_date_Mon_Sun WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_end
                   BETWEEN bi_weekly_start_date AND bi_weekly_end_date
@@ -639,7 +647,7 @@ BEGIN
                                            WP.pay_period_start
                                    END
             FROM #weekly_dates2_Sat_Fri WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_start
                   BETWEEN weekly_start_date AND weekly_end_date
@@ -654,7 +662,7 @@ BEGIN
                                          WP.pay_period_end
                                  END
             FROM #weekly_dates2_Sat_Fri WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_end
                   BETWEEN weekly_start_date AND weekly_end_date
@@ -703,7 +711,7 @@ BEGIN
                                            WP.pay_period_start
                                    END
             FROM #weekly_dates2_Tues_Mon WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_start
                   BETWEEN weekly_start_date AND weekly_end_date
@@ -718,7 +726,7 @@ BEGIN
                                          WP.pay_period_end
                                  END
             FROM #weekly_dates2_Tues_Mon WD
-                JOIN #tworking_pp WP
+                JOIN #ttworking_pp WP
                     ON 1 = 1
             WHERE (WP.pay_period_end
                   BETWEEN weekly_start_date AND weekly_end_date
@@ -737,7 +745,7 @@ BEGIN
                 ps.Report_Group_Id = @P_Report_Group_Id
             --SELECT ps.Check_Number,t.*
             FROM CapsPay.Ps_Pay_Sheet ps
-                JOIN #tworking_pp t
+                JOIN #ttworking_pp t
                     ON t.Pay_Sheet_Id = ps.Pay_Sheet_Id
                        AND ps.Is_Deleted = 0;
         END;
@@ -746,7 +754,7 @@ BEGIN
             SELECT Pay_Sheet_Id,
                    pay_period_start,
                    pay_period_end
-            FROM #tworking_pp;
+		     FROM #ttworking_pp;
         END;
     END TRY
     BEGIN CATCH
