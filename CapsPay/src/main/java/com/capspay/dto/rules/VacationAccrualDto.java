@@ -29,5 +29,6 @@ public class VacationAccrualDto {
     private Double band2OverrideAccrualRate;
     private Double band3OverrideAccrualRate;
     private Double band4OverrideAccrualRate;
+    private Double band5OverrideAccrualRate;
 
 }
