@@ -23,7 +23,7 @@ BEGIN
 
 
     DECLARE @home_zip_code VARCHAR(20);
-    DECLARE @location_Id INT = 0;
+    DECLARE @location_Id INT;
     IF (@P_Zip_Code IS NULL AND @P_Eor_Employee_Id IS NOT NULL)
         SELECT @home_zip_code = LEFT(Zip,5)
         FROM CapsPay.Eo_Eor_Employee_Address
