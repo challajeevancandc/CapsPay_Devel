@@ -207,7 +207,14 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                     hourTimecardGross.setOccupationCode(occupationDetails.get("occupationCode").toString());
                                 }else {
                                     hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Contract union schedule occupation not found for Job title: " + hourTimecardGross.getOccupationDescription()));
-                                    hourTimecardGross.setContractUnionScheduleOccupationId(null);
+                                    hourTimecardGross.setContractUnionScheduleOccupationId(0);
+                                    hourTimecardGross.setContractId(0);
+                                    hourTimecardGross.setContractUnionScheduleId(0);
+                                    hourTimecardGross.setContractUnionId(0);
+                                    hourTimecardGross.setUnionId("");
+                                    hourTimecardGross.setUnionLocalId(0);
+                                    hourTimecardGross.setIsSickTimeAccrual(0);
+                                    hourTimecardGross.setOccupationDescription("");
                                     hourTimecardGross.setOccupationCode("");
                                     hourTimecardGross.setOccupationDescription("");
                                 }
