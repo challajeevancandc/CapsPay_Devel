@@ -1,12 +1,21 @@
 package com.capspay.service.client.impl;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
+import com.capspay.dto.eor.EorRecordDto;
+import com.capspay.dto.eor.EorSearchRequestDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,11 +25,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.setup.ContractDao;
-import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.projects.LocationDto;
 import com.capspay.dto.combo.LookupComboDto;
-import com.capspay.service.client.ProjectService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.system.LookupService;
 
@@ -37,12 +44,6 @@ public class ProjectServiceImplTest {
     private ContractDao contractDao;
 
     @Mock
-    private CommonDao commonDao;
-
-    @Mock
-    private ProjectService projectService;
-
-    @Mock
     private BatchService batchService;
 
     @Mock
@@ -52,6 +53,8 @@ public class ProjectServiceImplTest {
     private ProjectServiceImpl projectServiceImpl;
 
     private ProjectDto projectDto;
+
+    private EorSearchRequestDto requestDto;
 
     @BeforeEach
     public void setUp() {
@@ -68,6 +71,8 @@ public class ProjectServiceImplTest {
         projectDto.setDepartmentId(1);
         projectDto.setIsExternalUser(0);
         projectDto.setEorId(1);
+        requestDto = new EorSearchRequestDto();
+        requestDto.setClientId(123);
     }
 
     @Test
@@ -311,5 +316,58 @@ public class ProjectServiceImplTest {
         mockLookupList.add(departmentLookup);
 
         return mockLookupList;
+    }
+
+    @Test
+    void testGetEorRecordList_withResults() throws Exception {
+        // Arrange
+        EorRecordDto record1 = new EorRecordDto();
+        record1.setClientId(123);
+        EorRecordDto record2 = new EorRecordDto();
+        record2.setClientId(456);
+
+        List<EorRecordDto> mockList = Arrays.asList(record1, record2);
+
+        when(projectDao.getEorRecordList(requestDto)).thenReturn(mockList);
+
+        // Act
+        List<EorRecordDto> result = projectServiceImpl.getEorRecordList(requestDto);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals(123, result.get(0).getClientId());
+    }
+
+    @Test
+    void testGetEorRecordList_withEmptyList() throws Exception {
+        when(projectDao.getEorRecordList(requestDto)).thenReturn(Collections.emptyList());
+
+        List<EorRecordDto> result = projectServiceImpl.getEorRecordList(requestDto);
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetEorRecordList_withNullResult() throws Exception {
+        when(projectDao.getEorRecordList(requestDto)).thenReturn(null);
+
+        List<EorRecordDto> result = projectServiceImpl.getEorRecordList(requestDto);
+
+        assertNull(result);
+    }
+
+    @Test
+    void testGetEorRecordList_loggingDisabled() throws Exception {
+        EorRecordDto record = new EorRecordDto();
+        record.setClientId(123);
+
+        when(projectDao.getEorRecordList(requestDto)).thenReturn(Collections.singletonList(record));
+
+        List<EorRecordDto> result = projectServiceImpl.getEorRecordList(requestDto);
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
     }
 }

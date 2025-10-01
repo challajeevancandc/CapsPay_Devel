@@ -441,7 +441,6 @@ class ExternalControllerTest {
 
         mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
                         .param("clientId", "1")
-                        .param("projectId", "2")
                         .param("search", "test@example.com")
                         .param("page", "2")
                         .param("pageSize", "10"))
@@ -462,7 +461,6 @@ class ExternalControllerTest {
 
         mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
                         .param("clientId", "1")
-                        .param("projectId", "")
                         .param("search", "")
                         .param("page", "1")
                         .param("pageSize", "25"))

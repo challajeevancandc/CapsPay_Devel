@@ -591,23 +591,13 @@
 			   base.email,
 			   base.ssn,
 			   base.phone1,
-			   base.phone2,
-			   base.eorEmployeeId,
-			   base.employeeTypeId,
-			   base.eorId,
-			   base.employeeType,
 			   COUNT(*) OVER () AS totalRecords
 		FROM (SELECT DISTINCT cl.Client_Id              AS clientId,
 							  master_emp.First_Name     AS firstName,
 							  master_emp.Last_Name      AS lastName,
 							  master_emp.Email          AS email,
 							  master_emp.SSN            AS ssn,
-							  master_emp.Phone1         AS phone1,
-							  master_emp.Phone2         AS phone2,
-		                      clemp.Eor_Employee_Id     AS eorEmployeeId,
-							  emp.Employee_Type_Id      AS employeeTypeId,
-							  emp.Eor_Id                AS eorId,
-							  emp_type.Employee_Type    AS employeeType
+							  master_emp.Phone1         AS phone1
 			  FROM CapsPay.Em_Employee clemp WITH (NOLOCK)
 			  JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
 			  ON cl.Client_Id = clemp.Client_Id
@@ -615,9 +605,6 @@
 			  JOIN CapsPay.Eo_Eor_Employee emp WITH (NOLOCK)
 			  ON emp.Eor_Employee_Id = clemp.Eor_Employee_Id
 				  AND emp.Is_Deleted = 0
-			  JOIN CapsPay.Aa_Employee_Type emp_type WITH (NOLOCK)
-			  ON emp_type.Employee_Type_Id = emp.Employee_Type_Id
-				  AND emp_type.Is_Deleted = 0
 			  JOIN CapsPay.Eo_Eor_Employee_Master master_emp WITH (NOLOCK)
 			  ON master_emp.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
 				  AND master_emp.Is_Deleted = 0
