@@ -7,7 +7,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	alias : 'controller.batch-timecard-viewctrl',
 	requires : ['CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindow', 'CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWindow', 'CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow',
 			'CapsPay.view.mainview.batch.timecards.TimecardForm', 'CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeWindow', 'CapsPay.view.mainview.batch.timecards.ErrorWin', 'CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow', 'CapsPay.model.eor.GtnMessage',
-			'CapsPay.view.mainview.batch.timecards.ApproveBatchErrorsWindow', 'CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecard', 'CapsPay.view.common.uploadsearch.UploadSearch','CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSelection','CapsPay.view.common.batchwarning.BatchWarningWindow'],
+			'CapsPay.view.mainview.batch.timecards.ApproveBatchErrorsWindow', 'CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecard', 'CapsPay.view.common.uploadsearch.UploadSearch','CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSelection',
+		    'CapsPay.view.common.batchwarning.BatchWarningWindow','CapsPay.view.common.excel.ExcelViewerWindow'],
 	processStatus : null,
 	batchStatus : null,
 	myMask : null,
@@ -4589,7 +4590,9 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			jsonData : paramsObject,
 			success : function(response) {
 				try {
-					window.open(response.responseText, '_blank');
+					Ext.create('CapsPay.view.common.excel.ExcelViewerWindow', {
+						fileUrl: response.responseText
+					}).show();
 				} catch (ex) {
 					if (ex.Message) {
 						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);
