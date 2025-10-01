@@ -170,7 +170,19 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		}
 	}
 
-	@Override
+    @Override
+    public InvoiceGroupDto getInvoiceGroupByBatchId(Long batchId) {
+        String methodName = new Throwable().getStackTrace()[0].getMethodName();
+        commonDao.saveAPILog(methodName, "GTN", "getInvoiceGroupByBatchId: "+batchId,null);
+        try {
+            return sessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupByBatchId", batchId);
+        }catch(Exception e) {
+            commonDao.saveAPILog(methodName, "Exception", "Exception Message for "+batchId+" due to "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
+            throw e;
+        }
+    }
+
+    @Override
 	public List<Integer> getReportGroupByInvoiceGroupId(Long invoiceGroupId) {
 		List<Integer> reportGroupId;
 		reportGroupId = rptSessionTemplate.selectList("invoiceSqlMap.getReportGroupByInvoiceGroupId", invoiceGroupId);

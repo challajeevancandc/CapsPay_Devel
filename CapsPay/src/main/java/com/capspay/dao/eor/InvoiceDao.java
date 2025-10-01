@@ -27,6 +27,8 @@ public interface InvoiceDao {
 
 	public InvoiceGroupDto getInvoiceGroupById(Long invoiceGroupId);
 
+    public InvoiceGroupDto getInvoiceGroupByBatchId(Long batchId);
+
 	public List<Integer> getReportGroupByInvoiceGroupId(Long invoiceGroupId );
 
 	public int updateInvoiceGroup(String invoiceGroupIds, Date date, Integer userId) throws Exception;

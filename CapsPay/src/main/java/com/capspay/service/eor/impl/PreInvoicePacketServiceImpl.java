@@ -218,6 +218,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 					fileDetailsVo =	createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 					
 					//If files not available on Capspay-directory then below process will re-generate them
+                    String fileReferenceId = null;
 					if(reportFilesMap.keySet()!=null) {
 						for(Map.Entry<String, String> entry : reportFilesMap.entrySet()) {
 							String batchFile = entry.getKey();
@@ -257,6 +258,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 							}else if(preInvoiceAuditDto.getType() == UploadTypeEnum.CLIENTBEA){
 								invoiceDao.updateStudioPlusClientBEAUploadRefId(preInvoiceAuditDto.getInvoiceGroupId(), response.getFileReferenceId());
 							}
+                            fileReferenceId = response.getFileReferenceId();
 
 						}
 					}
@@ -264,6 +266,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 
 					FMSDataVO fmsDataVO = new FMSDataVO();
 					fmsDataVO.setUploadedtoFMS(status);
+                    fmsDataVO.setFileRefId(fileReferenceId);
 
 					if(fileDetailsVo.isFileUploadedtoStudioPlus()) {
 						responseMap.put("FMS-DATA", fmsDataVO);

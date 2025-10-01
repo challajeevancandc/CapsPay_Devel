@@ -62,6 +62,48 @@
 	    EXEC capspay.usp_get_invoice_group_by_id #{invoiceGroupId};		 
 	</select>
 
+    <select id="getInvoiceGroupByBatchId" parameterType="java.lang.Long" resultType="com.capspay.dto.eor.InvoiceGroupDto">
+        SELECT invg.Invoice_Group_Id AS invoiceGroupId,
+               invg.Eor_Id AS eorId,
+               invg.Client_Id AS clientId,
+               invg.Project_Id AS projectId,
+               invg.Office_Id AS officeId,
+               invg.Invoice_Office_Id AS invoiceOfficeId,
+               invg.Wc_Group_Id AS wcGroupId,
+               invg.Due_Date AS dueDate,
+               invg.Pay_Date AS payDate,
+               invg.Status AS status,
+               invg.Is_Gtn_Ran AS isGtnRan,
+               invg.Is_Error AS isError,
+               invg.Is_Finalized AS isFinalized,
+               invg.Is_Check_Reissue AS isCheckReissue,
+               invg.Is_Check_Numbers_Assigned AS isCheckNumbersAssigned,
+               invg.Is_Checks_Printed AS isChecksPrinted,
+               invg.Is_Dd_Created AS isDdCreated,
+               invg.Is_Sent_To_Accounting AS isSentToAccounting,
+               invg.Is_On_Hold AS isOnHold,
+               invg.Is_Deleted AS isDeleted,
+               invg.Update_Count AS updateCount,
+               invg.Created_On AS createdOn,
+               invg.Finalized_Date AS finalizedDate,
+               invg.Updated_On AS updatedOn,
+               invg.Updated_By AS updatedBy,
+               invg.Bank_Id AS bankId,
+               invg.Bank_Dd_Id AS bankDdId,
+               invg.Is_Executive_Pay AS isExecutivePay,
+               invg.Is_Prior_Year_W2 AS isPriorYearW2,
+               invg.Is_Adjusted_Pre_Close_W2 AS isAdjustedPreCloseW2,
+               invg.Dd_Effective_Date AS ddEffectiveDate,
+               invg.Is_Invoice_Locked_For_ACH_Debit AS isInvoiceLockedForACHDebit,
+               invg.Is_ACH_Debit AS isAchDebit,
+               invg.Std_Pls_Inv_Fl_Id AS studioPlusInvoiceFileId
+        FROM CapsPay.Pr_Invoice_Group invg WITH (NOLOCK)
+        INNER JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK) ON inv.Invoice_Group_Id = invg.Invoice_Group_Id
+        INNER JOIN CapsPay.Pa_Batch pb WITH (NOLOCK) ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted = 0
+        WHERE invg.Invoice_Group_Id = @P_Invoice_Group_Id
+          AND invg.Is_Deleted = 0;
+    </select>
+
 	<select id="getReportGroupByInvoiceGroupId" parameterType="java.lang.Long" resultType="java.lang.Integer">
 		SELECT DISTINCT
 			COALESCE(pb.Report_Group_Id, proj.Report_Group_Id, cl.Report_Group_Id) AS reportGroupId

@@ -3,7 +3,9 @@ package com.capspay.service.eor;
 import java.util.Date;
 import java.util.List;
 
+import com.capspay.dto.batch.PreInvoiceAuditUploadRequestDto;
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.batch.DocumentUploadResponseDto;
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.dto.eor.NetCalcDetailsDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
@@ -67,4 +69,6 @@ public interface PreInvoiceAuditService {
     List<InvoiceGroupStatusDto> checkForFinalizeAndApprovalStatus(List<PreInvoiceAuditDto> invoiceGroupList);
 
 	List<InvoiceGroupStatusDto> checkForPrintCheckStatus(String invoiceGroupIds) throws Exception;
+
+    DocumentUploadResponseDto uploadPreInvoiceAuditDocument(PreInvoiceAuditUploadRequestDto preInvoiceAuditUploadRequestDto) throws Exception;
 }
