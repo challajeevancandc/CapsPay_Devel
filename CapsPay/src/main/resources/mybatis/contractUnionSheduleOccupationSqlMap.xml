@@ -366,7 +366,7 @@
 			AND cont.Is_Deleted = 0
 		WHERE occ.Is_Deleted = 0
 		  AND occ.Is_Active = 1
-		  AND occ.Schedule_Id = #{scheduleId} and occ.Occ_Code = #{Occ_Code}
+		  AND occ.Schedule_Id = #{scheduleId} and occ.Occ_Code = #{occCode}
 	</select>
 
 </mapper>
