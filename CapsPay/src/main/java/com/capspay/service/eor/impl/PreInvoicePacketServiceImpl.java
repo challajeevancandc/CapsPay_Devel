@@ -13,6 +13,7 @@ import org.apache.commons.io.FilenameUtils;
 
 import org.apache.commons.lang3.StringUtils;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -287,7 +288,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			}
 			
 		} catch (Exception e) {
-            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PreInvoicePacketServiceImpl", "Exception "+e.getMessage(), CommonUtil.nullCheck(preInvoiceAuditDto.getUpdateUser()+""));
+            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PreInvoicePacketServiceImpl", "Exception "+ ExceptionUtils.getStackTrace(e), CommonUtil.nullCheck(preInvoiceAuditDto.getUpdateUser()+""));
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			errorMsg = errorMsg.isEmpty() ? "Error Processing Invoice group id " + preInvoiceAuditDto.getInvoiceGroupId() +"\n" : errorMsg;
 			throw new Exception(errorMsg);
