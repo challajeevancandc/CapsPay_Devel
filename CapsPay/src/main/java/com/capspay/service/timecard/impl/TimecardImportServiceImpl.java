@@ -154,17 +154,19 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             hourTimecardDto.setExternalReferenceId(importTimecardDto.getExternalReferenceId());
             // Save timecard
             hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+            
+            //map eorEmployee
+            if(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId())==0){
+                hourTimecardDto.setTaxId(importTimecardDto.getTaxId());
+                mapImportTimeCardEmployee(hourTimecardDto);
+            }
             //save deductions
             this.saveDeductions(hourTimecardDto);
             //Calculate Fringes and deductions
             if(!isSkip){
                 this.calculateFringesAndDeductions(hourTimecardDto);
             }
-            //map eorEmployee
-            if(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId())==0){
-                hourTimecardDto.setTaxId(importTimecardDto.getTaxId());
-                mapImportTimeCardEmployee(hourTimecardDto);
-            }
+            
             return hourTimecardDto;
         } catch (Exception ex) {
             throw new Exception("Error saving hour timecard: " + ex.getMessage(), ex);
