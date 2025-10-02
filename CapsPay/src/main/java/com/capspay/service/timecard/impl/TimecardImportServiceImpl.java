@@ -468,6 +468,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                 hourTimecardGross.setLocationZipCode(locationDtos.get(0).getZip());
                                 hourTimecardGross.setLocationCode(locationDtos.get(0).getLocationCode());
                                 hourTimecardGross.setGeoCode(locationDtos.get(0).getGeocode());
+                                hourTimecardGross.setProjectLocationId(locationDtos.get(0).getProjectLocationId());
                                 hourTimecardGross.setWorkLocation(locationDtos.get(0).getLocationCode());
                                 hourTimecardGross.setWorkState(locationDtos.get(0).getState());
                                 hourTimecardGross.setWorkCountry(locationDtos.get(0).getCountry());
@@ -495,20 +496,18 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                 List<Map<String, Object>> result = projectLocationService.getZipAndLocationByCityAndState(hourTimecardGross.getCity(), hourTimecardGross.getWorkState());
                                 if (result != null && !result.isEmpty()) {
                                     for (Map<String, Object> map : result) {
-                                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(map.get("zip").toString())) && CommonUtil.nullCheck(Integer.parseInt(result.get(0).get("locationId").toString())) > 0) {
-                                            if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode()))) {
-                                                hourTimecardGross.setLocationZipCode(map.get("zip").toString());
-                                            }
+                                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(map.get("zipCode").toString())) && CommonUtil.nullCheck(Integer.parseInt(result.get(0).get("locationId").toString())) > 0) {
+                                            hourTimecardGross.setLocationZipCode(map.get("zipCode").toString());
                                             hourTimecardGross.setLocationId(Integer.parseInt(result.get(0).get("locationId").toString()));
                                             break;
                                         }
                                     }
-                                    if (CommonUtil.nullCheck(hourTimecardGross.getLocationId()) > 0) {
-                                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "No location found for the given City : '" + hourTimecardGross.getCity() + "' and state : '" + hourTimecardGross.getWorkState() + "'"));
+                                    if (!(CommonUtil.nullCheck(hourTimecardGross.getLocationId()) > 0)) {
+                                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "No location/zip code found for the given City : '" + hourTimecardGross.getCity() + "' and state : '" + hourTimecardGross.getWorkState() + "'"));
                                         break;
                                     }
                                 }else{
-                                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "No location found for the given City : '" + hourTimecardGross.getCity() + "' and state : '" + hourTimecardGross.getWorkState() + "'"));
+                                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "No location/zip code found for the given City : '" + hourTimecardGross.getCity() + "' and state : '" + hourTimecardGross.getWorkState() + "'"));
                                     break;
                                 }
                             }

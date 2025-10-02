@@ -487,12 +487,12 @@
 	<select id="getZipAndLocationByCityAndState" parameterType="java.util.Map" resultType="java.util.Map">
 		SELECT
 			zc.Zip_Code AS zipCode,
-			zcl.Location_Id AS locationId,
+			zcl.Location_Id AS locationId
 		FROM capspay.Zip_Codes_Location zcl WITH (Nolock)
-	LEFT JOIN capspay.Zip_Codes zc WITH (Nolock) ON zc.Zip_Code_Id = zcl.Zip_Code_Id AND zc.Is_Deleted = 0
+		LEFT JOIN capspay.Zip_Codes zc WITH (Nolock) ON zc.Zip_Code_Id = zcl.Zip_Code_Id AND zc.Is_Deleted = 0
 			LEFT JOIN capspay.Su_Location sul WITH (Nolock) ON sul.Location_Id = zcl.Location_Id AND sul.Is_Deleted = 0
 		WHERE (#{city} IS NULL or sul.City = #{city})
-		  AND (#{state} IS NULL or sul.Loc_State = #{state});
+		  AND (#{state} IS NULL or sul.Loc_State = #{state})
 		AND zcl.Is_Deleted = 0;
 	</select>
 
