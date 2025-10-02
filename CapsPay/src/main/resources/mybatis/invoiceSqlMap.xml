@@ -100,7 +100,7 @@
         FROM CapsPay.Pr_Invoice_Group invg WITH (NOLOCK)
         INNER JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK) ON inv.Invoice_Group_Id = invg.Invoice_Group_Id
         INNER JOIN CapsPay.Pa_Batch pb WITH (NOLOCK) ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted = 0
-        WHERE invg.Invoice_Group_Id = @P_Invoice_Group_Id
+        WHERE pb.Batch_Id = #{batchId}
           AND invg.Is_Deleted = 0;
     </select>
 
