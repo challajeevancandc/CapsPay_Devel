@@ -1200,6 +1200,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee");
                 }
                 else{
+                hourTimecard.setEorEmployeeId(eorMappingEmpList.get(0).getEorEmployeeId());    
                 this.timecardMsgeDao.removeErrorMessage(timecardHeaderId);
                 }
             } else if (eorMappingEmpList.size() > 1) {
@@ -1226,6 +1227,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                     break;
                                 }
                                 else{
+                                    hourTimecard.setEorEmployeeId(eorEmpId);
                                     this.timecardMsgeDao.removeErrorMessage(timecardHeaderId);
                                     tmsg.setSeverity("E");
                                     tmsg.setComputeMessage("The EOR Excel:<< "+ lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, please confirm the Employee Type");
