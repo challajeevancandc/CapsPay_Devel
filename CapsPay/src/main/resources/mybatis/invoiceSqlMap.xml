@@ -62,7 +62,7 @@
 	    EXEC capspay.usp_get_invoice_group_by_id #{invoiceGroupId};		 
 	</select>
 
-    <select id="getInvoiceGroupByBatchId" parameterType="java.lang.Long" resultType="com.capspay.dto.eor.InvoiceGroupDto">
+    <select id="getUnfinalizedProcessedInvoiceGroupByBatchId" parameterType="java.lang.Long" resultType="com.capspay.dto.eor.InvoiceGroupDto">
         SELECT invg.Invoice_Group_Id AS invoiceGroupId,
                invg.Eor_Id AS eorId,
                invg.Client_Id AS clientId,
@@ -100,7 +100,7 @@
         FROM CapsPay.Pr_Invoice_Group invg WITH (NOLOCK)
         INNER JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK) ON inv.Invoice_Group_Id = invg.Invoice_Group_Id
         INNER JOIN CapsPay.Pa_Batch pb WITH (NOLOCK) ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted = 0
-        WHERE pb.Batch_Id = #{batchId}
+        WHERE pb.Batch_Id = #{batchId} and invg.Status = 'Processed' and invg.Is_Finalized = 0
           AND invg.Is_Deleted = 0;
     </select>
 

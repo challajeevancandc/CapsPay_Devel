@@ -287,6 +287,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			}
 			
 		} catch (Exception e) {
+            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PreInvoicePacketServiceImpl", "Exception "+e.getMessage(), CommonUtil.nullCheck(preInvoiceAuditDto.getUpdateUser()+""));
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			errorMsg = errorMsg.isEmpty() ? "Error Processing Invoice group id " + preInvoiceAuditDto.getInvoiceGroupId() +"\n" : errorMsg;
 			throw new Exception(errorMsg);

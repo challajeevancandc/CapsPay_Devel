@@ -2,7 +2,7 @@ package com.capspay.service.eor.impl;
 
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
-import com.capspay.dto.batch.DocumentUploadResponseDto;
+import com.capspay.dto.batch.PreInvoiceAuditUploadResponseDto;
 import com.capspay.dto.batch.PreInvoiceAuditUploadRequestDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
@@ -69,7 +69,7 @@ class PreInvoiceAuditServiceImplTest {
     @DisplayName("Should successfully upload document when all conditions are met")
     void shouldSuccessfullyUploadDocument() throws Exception {
         // Given
-        when(invoiceDao.getInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
+        when(invoiceDao.getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
         when(preInvoiceAuditDao.getPreInvoiceAuditList(
                 eq(requestDto.getEorId()),
                 eq(invoiceGroupDto.getInvoiceGroupId()),
@@ -81,13 +81,13 @@ class PreInvoiceAuditServiceImplTest {
                 .thenReturn(responseMap);
 
         // When
-        DocumentUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
+        PreInvoiceAuditUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
 
         // Then
         assertThat(result).isNotNull();
         assertThat(result.getDocumentId()).isEqualTo("test-file-ref-id");
 
-        verify(invoiceDao).getInvoiceGroupByBatchId(requestDto.getBatchId());
+        verify(invoiceDao).getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId());
         verify(preInvoicePacketService).processInvoicePacket(
                 any(PreInvoiceAuditDto.class), isNull(), isNull(), any(StudioPlusFileUploadVO.class));
 
@@ -99,16 +99,16 @@ class PreInvoiceAuditServiceImplTest {
     @DisplayName("Should return null file reference when invoice group is null")
     void shouldReturnNullWhenInvoiceGroupIsNull() throws Exception {
         // Given
-        when(invoiceDao.getInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(null);
+        when(invoiceDao.getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(null);
 
         // When
-        DocumentUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
+        PreInvoiceAuditUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
 
         // Then
         assertThat(result).isNotNull();
         assertThat(result.getDocumentId()).isNull();
 
-        verify(invoiceDao).getInvoiceGroupByBatchId(requestDto.getBatchId());
+        verify(invoiceDao).getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId());
         verify(preInvoicePacketService, never()).processInvoicePacket(any(), any(), any(), any());
     }
 
@@ -117,16 +117,16 @@ class PreInvoiceAuditServiceImplTest {
     void shouldReturnNullWhenInvoiceGroupIdIsNull() throws Exception {
         // Given
         invoiceGroupDto.setInvoiceGroupId(null);
-        when(invoiceDao.getInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
+        when(invoiceDao.getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
 
         // When
-        DocumentUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
+        PreInvoiceAuditUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
 
         // Then
         assertThat(result).isNotNull();
         assertThat(result.getDocumentId()).isNull();
 
-        verify(invoiceDao).getInvoiceGroupByBatchId(requestDto.getBatchId());
+        verify(invoiceDao).getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId());
         verify(preInvoicePacketService, never()).processInvoicePacket(any(), any(), any(), any());
     }
 
@@ -134,7 +134,7 @@ class PreInvoiceAuditServiceImplTest {
     @DisplayName("Should return null file reference when pre-invoice audit list is empty")
     void shouldReturnNullWhenPreInvoiceAuditListIsEmpty() throws Exception {
         // Given
-        when(invoiceDao.getInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
+        when(invoiceDao.getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
         when(preInvoiceAuditDao.getPreInvoiceAuditList(
                 eq(requestDto.getEorId()),
                 eq(invoiceGroupDto.getInvoiceGroupId()),
@@ -143,13 +143,13 @@ class PreInvoiceAuditServiceImplTest {
                 .thenReturn(Collections.emptyList());
 
         // When
-        DocumentUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
+        PreInvoiceAuditUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
 
         // Then
         assertThat(result).isNotNull();
         assertThat(result.getDocumentId()).isNull();
 
-        verify(invoiceDao).getInvoiceGroupByBatchId(requestDto.getBatchId());
+        verify(invoiceDao).getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId());
         verify(preInvoicePacketService, never()).processInvoicePacket(any(), any(), any(), any());
     }
 
@@ -157,7 +157,7 @@ class PreInvoiceAuditServiceImplTest {
     @DisplayName("Should return null file reference when pre-invoice audit list is null")
     void shouldReturnNullWhenPreInvoiceAuditListIsNull() throws Exception {
         // Given
-        when(invoiceDao.getInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
+        when(invoiceDao.getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
         when(preInvoiceAuditDao.getPreInvoiceAuditList(
                 eq(requestDto.getEorId()),
                 eq(invoiceGroupDto.getInvoiceGroupId()),
@@ -166,13 +166,13 @@ class PreInvoiceAuditServiceImplTest {
                 .thenReturn(null);
 
         // When
-        DocumentUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
+        PreInvoiceAuditUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
 
         // Then
         assertThat(result).isNotNull();
         assertThat(result.getDocumentId()).isNull();
 
-        verify(invoiceDao).getInvoiceGroupByBatchId(requestDto.getBatchId());
+        verify(invoiceDao).getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId());
         verify(preInvoicePacketService, never()).processInvoicePacket(any(), any(), any(), any());
     }
 
@@ -180,7 +180,7 @@ class PreInvoiceAuditServiceImplTest {
     @DisplayName("Should return null file reference when response map is null")
     void shouldReturnNullWhenResponseMapIsNull() throws Exception {
         // Given
-        when(invoiceDao.getInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
+        when(invoiceDao.getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
         when(preInvoiceAuditDao.getPreInvoiceAuditList(
                 eq(requestDto.getEorId()),
                 eq(invoiceGroupDto.getInvoiceGroupId()),
@@ -192,13 +192,13 @@ class PreInvoiceAuditServiceImplTest {
                 .thenReturn(null);
 
         // When
-        DocumentUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
+        PreInvoiceAuditUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
 
         // Then
         assertThat(result).isNotNull();
         assertThat(result.getDocumentId()).isNull();
 
-        verify(invoiceDao).getInvoiceGroupByBatchId(requestDto.getBatchId());
+        verify(invoiceDao).getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId());
         verify(preInvoicePacketService).processInvoicePacket(
                 any(PreInvoiceAuditDto.class), isNull(), isNull(), any(StudioPlusFileUploadVO.class));
     }
@@ -210,7 +210,7 @@ class PreInvoiceAuditServiceImplTest {
         Map<String, FMSDataVO> emptyResponseMap = new HashMap<>();
         emptyResponseMap.put("OTHER-KEY", fmsDataVO);
 
-        when(invoiceDao.getInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
+        when(invoiceDao.getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
         when(preInvoiceAuditDao.getPreInvoiceAuditList(
                 eq(requestDto.getEorId()),
                 eq(invoiceGroupDto.getInvoiceGroupId()),
@@ -222,13 +222,13 @@ class PreInvoiceAuditServiceImplTest {
                 .thenReturn(emptyResponseMap);
 
         // When
-        DocumentUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
+        PreInvoiceAuditUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
 
         // Then
         assertThat(result).isNotNull();
         assertThat(result.getDocumentId()).isNull();
 
-        verify(invoiceDao).getInvoiceGroupByBatchId(requestDto.getBatchId());
+        verify(invoiceDao).getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId());
         verify(preInvoicePacketService).processInvoicePacket(
                 any(PreInvoiceAuditDto.class), isNull(), isNull(), any(StudioPlusFileUploadVO.class));
     }
@@ -240,7 +240,7 @@ class PreInvoiceAuditServiceImplTest {
         Map<String, FMSDataVO> responseMapWithNullFmsData = new HashMap<>();
         responseMapWithNullFmsData.put("FMS-DATA", null);
 
-        when(invoiceDao.getInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
+        when(invoiceDao.getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
         when(preInvoiceAuditDao.getPreInvoiceAuditList(
                 eq(requestDto.getEorId()),
                 eq(invoiceGroupDto.getInvoiceGroupId()),
@@ -252,13 +252,13 @@ class PreInvoiceAuditServiceImplTest {
                 .thenReturn(responseMapWithNullFmsData);
 
         // When
-        DocumentUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
+        PreInvoiceAuditUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
 
         // Then
         assertThat(result).isNotNull();
         assertThat(result.getDocumentId()).isNull();
 
-        verify(invoiceDao).getInvoiceGroupByBatchId(requestDto.getBatchId());
+        verify(invoiceDao).getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId());
         verify(preInvoicePacketService).processInvoicePacket(
                 any(PreInvoiceAuditDto.class), isNull(), isNull(), any(StudioPlusFileUploadVO.class));
     }
@@ -269,7 +269,7 @@ class PreInvoiceAuditServiceImplTest {
         // Given
         fmsDataVO.setFileRefId(null);
 
-        when(invoiceDao.getInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
+        when(invoiceDao.getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
         when(preInvoiceAuditDao.getPreInvoiceAuditList(
                 eq(requestDto.getEorId()),
                 eq(invoiceGroupDto.getInvoiceGroupId()),
@@ -281,13 +281,13 @@ class PreInvoiceAuditServiceImplTest {
                 .thenReturn(responseMap);
 
         // When
-        DocumentUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
+        PreInvoiceAuditUploadResponseDto result = preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto);
 
         // Then
         assertThat(result).isNotNull();
         assertThat(result.getDocumentId()).isNull();
 
-        verify(invoiceDao).getInvoiceGroupByBatchId(requestDto.getBatchId());
+        verify(invoiceDao).getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId());
         verify(preInvoicePacketService).processInvoicePacket(
                 any(PreInvoiceAuditDto.class), isNull(), isNull(), any(StudioPlusFileUploadVO.class));
     }
@@ -297,14 +297,14 @@ class PreInvoiceAuditServiceImplTest {
     void shouldThrowExceptionWhenInvoiceDaoThrowsException() throws Exception {
         // Given
         Exception expectedException = new RuntimeException("Database connection error");
-        when(invoiceDao.getInvoiceGroupByBatchId(requestDto.getBatchId())).thenThrow(expectedException);
+        when(invoiceDao.getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId())).thenThrow(expectedException);
 
         // When & Then
         assertThatThrownBy(() -> preInvoiceAuditService.uploadPreInvoiceAuditDocument(requestDto))
                 .isEqualTo(expectedException)
                 .hasMessage("Database connection error");
 
-        verify(invoiceDao).getInvoiceGroupByBatchId(requestDto.getBatchId());
+        verify(invoiceDao).getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId());
         verify(preInvoicePacketService, never()).processInvoicePacket(any(), any(), any(), any());
     }
 
@@ -313,7 +313,7 @@ class PreInvoiceAuditServiceImplTest {
     void shouldThrowExceptionWhenGetPreInvoiceAuditListThrowsException() throws Exception {
         // Given
         Exception expectedException = new RuntimeException("Service error");
-        when(invoiceDao.getInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
+        when(invoiceDao.getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
         doThrow(expectedException).when(preInvoiceAuditDao).getPreInvoiceAuditList(
                 eq(requestDto.getEorId()),
                 eq(invoiceGroupDto.getInvoiceGroupId()),
@@ -325,7 +325,7 @@ class PreInvoiceAuditServiceImplTest {
                 .isEqualTo(expectedException)
                 .hasMessage("Service error");
 
-        verify(invoiceDao).getInvoiceGroupByBatchId(requestDto.getBatchId());
+        verify(invoiceDao).getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId());
         verify(preInvoicePacketService, never()).processInvoicePacket(any(), any(), any(), any());
     }
 
@@ -334,7 +334,7 @@ class PreInvoiceAuditServiceImplTest {
     void shouldThrowExceptionWhenPreInvoicePacketServiceThrowsException() throws Exception {
         // Given
         Exception expectedException = new RuntimeException("Packet processing error");
-        when(invoiceDao.getInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
+        when(invoiceDao.getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId())).thenReturn(invoiceGroupDto);
         when(preInvoiceAuditDao.getPreInvoiceAuditList(
                 eq(requestDto.getEorId()),
                 eq(invoiceGroupDto.getInvoiceGroupId()),
@@ -350,7 +350,7 @@ class PreInvoiceAuditServiceImplTest {
                 .isEqualTo(expectedException)
                 .hasMessage("Packet processing error");
 
-        verify(invoiceDao).getInvoiceGroupByBatchId(requestDto.getBatchId());
+        verify(invoiceDao).getUnfinalizedProcessedInvoiceGroupByBatchId(requestDto.getBatchId());
         verify(preInvoicePacketService).processInvoicePacket(
                 any(PreInvoiceAuditDto.class), isNull(), isNull(), any(StudioPlusFileUploadVO.class));
     }

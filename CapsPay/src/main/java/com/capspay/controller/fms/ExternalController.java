@@ -174,7 +174,6 @@ import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 
 import io.swagger.annotations.ApiParam;
-import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -7339,11 +7338,11 @@ public class ExternalController extends ErrorHandlingController {
     }
 
     @PostMapping(path = "/externalController/uploadPreInvoiceAudit", produces = "application/json")
-    public ApiResponse<DocumentUploadResponseDto> uploadPreInvoiceAudit(@Valid @RequestBody PreInvoiceAuditUploadRequestDto request) {
-        ApiResponse<DocumentUploadResponseDto> response = new ApiResponse<>();
+    public ApiResponse<PreInvoiceAuditUploadResponseDto> uploadPreInvoiceAudit(@Valid @RequestBody PreInvoiceAuditUploadRequestDto request) {
+        ApiResponse<PreInvoiceAuditUploadResponseDto> response = new ApiResponse<>();
 
         try {
-            DocumentUploadResponseDto data = preInvoiceAuditService.uploadPreInvoiceAuditDocument(request);
+            PreInvoiceAuditUploadResponseDto data = preInvoiceAuditService.uploadPreInvoiceAuditDocument(request);
 
             if (data == null || StringUtils.isEmpty(data.getDocumentId())) {
                 response.setSuccess(false);

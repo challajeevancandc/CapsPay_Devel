@@ -171,11 +171,11 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 
     @Override
-    public InvoiceGroupDto getInvoiceGroupByBatchId(Long batchId) {
+    public InvoiceGroupDto getUnfinalizedProcessedInvoiceGroupByBatchId(Long batchId) {
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
-        commonDao.saveAPILog(methodName, "GTN", "getInvoiceGroupByBatchId: "+batchId,null);
+        commonDao.saveAPILog(methodName, "GTN", "getUnfinalizedProcessedInvoiceGroupByBatchId: "+batchId,null);
         try {
-            return sessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupByBatchId", batchId);
+            return sessionTemplate.selectOne("invoiceSqlMap.getUnfinalizedProcessedInvoiceGroupByBatchId", batchId);
         }catch(Exception e) {
             commonDao.saveAPILog(methodName, "Exception", "Exception Message for "+batchId+" due to "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
             throw e;

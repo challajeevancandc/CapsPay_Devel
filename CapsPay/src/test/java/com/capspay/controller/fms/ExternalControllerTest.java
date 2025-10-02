@@ -28,7 +28,7 @@ import com.capspay.dao.setup.UnionDao;
 import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
-import com.capspay.dto.batch.DocumentUploadResponseDto;
+import com.capspay.dto.batch.PreInvoiceAuditUploadResponseDto;
 import com.capspay.dto.batch.PreInvoiceAuditUploadRequestDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.eor.*;
@@ -927,7 +927,7 @@ class ExternalControllerTest {
         request.setEorId(1);
         request.setBatchId(123L);
 
-        DocumentUploadResponseDto mockResponse = new DocumentUploadResponseDto("DOC123456");
+        PreInvoiceAuditUploadResponseDto mockResponse = new PreInvoiceAuditUploadResponseDto("DOC123456");
 
         when(preInvoiceAuditService.uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class)))
                 .thenReturn(mockResponse);
@@ -973,7 +973,7 @@ class ExternalControllerTest {
         request.setEorId(1);
         request.setBatchId(456L);
 
-        DocumentUploadResponseDto mockResponse = new DocumentUploadResponseDto("");
+        PreInvoiceAuditUploadResponseDto mockResponse = new PreInvoiceAuditUploadResponseDto("");
 
         when(preInvoiceAuditService.uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class)))
                 .thenReturn(mockResponse);
@@ -997,7 +997,7 @@ class ExternalControllerTest {
         request.setEorId(2);
         request.setBatchId(789L);
 
-        DocumentUploadResponseDto mockResponse = new DocumentUploadResponseDto(null);
+        PreInvoiceAuditUploadResponseDto mockResponse = new PreInvoiceAuditUploadResponseDto(null);
 
         when(preInvoiceAuditService.uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class)))
                 .thenReturn(mockResponse);

@@ -7,6 +7,6 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class DocumentUploadResponseDto {
+public class PreInvoiceAuditUploadResponseDto {
     private String documentId;
 }

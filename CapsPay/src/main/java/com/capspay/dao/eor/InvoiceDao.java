@@ -27,7 +27,7 @@ public interface InvoiceDao {
 
 	public InvoiceGroupDto getInvoiceGroupById(Long invoiceGroupId);
 
-    public InvoiceGroupDto getInvoiceGroupByBatchId(Long batchId);
+    public InvoiceGroupDto getUnfinalizedProcessedInvoiceGroupByBatchId(Long batchId);
 
 	public List<Integer> getReportGroupByInvoiceGroupId(Long invoiceGroupId );
 

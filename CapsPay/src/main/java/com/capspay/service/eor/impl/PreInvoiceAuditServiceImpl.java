@@ -25,7 +25,7 @@ import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.batch.PreInvoiceAuditUploadRequestDto;
-import com.capspay.dto.batch.DocumentUploadResponseDto;
+import com.capspay.dto.batch.PreInvoiceAuditUploadResponseDto;
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
@@ -1226,12 +1226,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 
     @Override
-    public DocumentUploadResponseDto uploadPreInvoiceAuditDocument(PreInvoiceAuditUploadRequestDto preInvoiceAuditUploadRequestDto) throws Exception {
+    public PreInvoiceAuditUploadResponseDto uploadPreInvoiceAuditDocument(PreInvoiceAuditUploadRequestDto preInvoiceAuditUploadRequestDto) throws Exception {
         try {
-            InvoiceGroupDto invoiceGroupByBatchId = invoiceDao.getInvoiceGroupByBatchId(preInvoiceAuditUploadRequestDto.getBatchId());
+            InvoiceGroupDto invoiceGroupByBatchId = invoiceDao.getUnfinalizedProcessedInvoiceGroupByBatchId(preInvoiceAuditUploadRequestDto.getBatchId());
             if (invoiceGroupByBatchId == null || invoiceGroupByBatchId.getInvoiceGroupId() == null) {
                 logger.warn("No invoice group found for batchId: {}", preInvoiceAuditUploadRequestDto.getBatchId());
-                return new DocumentUploadResponseDto(null);
+                return new PreInvoiceAuditUploadResponseDto(null);
             }
 
             List<PreInvoiceAuditDto> preInvoiceAuditList = this.getPreInvoiceAuditList(
@@ -1242,7 +1242,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
             if (CollectionUtils.isEmpty(preInvoiceAuditList)) {
                 logger.warn("No pre-invoice audit data found for eorId: {} and invoiceGroupId: {}",
                         preInvoiceAuditUploadRequestDto.getEorId(), invoiceGroupByBatchId.getInvoiceGroupId());
-                return new DocumentUploadResponseDto(null);
+                return new PreInvoiceAuditUploadResponseDto(null);
             }
 
             // Process only the first item directly instead of using stream
@@ -1264,7 +1264,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
                 }
             }
 
-            return new DocumentUploadResponseDto(fileReferenceId);
+            return new PreInvoiceAuditUploadResponseDto(fileReferenceId);
 
         } catch (Exception e) {
             logger.error("Error uploading pre-invoice audit document for batchId: {}, eorId: {}.",
