@@ -1162,6 +1162,7 @@ WHERE tg.work_state = 'HI'
           WHERE      ded_type.deduction_class_id = 13
                      AND emp.employee_type_id = 2
                      AND ig.invoice_group_id = @P_Invoice_Group_Id
+/*
 INSERT INTO CapsPay.Pr_Invoice_Messages
     (
         Invoice_Id,
@@ -1214,8 +1215,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                     empm.First_Name,
                     empm.Last_Name,
                     ee.eor_employee_id;
-
-
+*/
 
           IF EXISTS (SELECT 1
                      FROM   Capspay.Pr_Invoice_Messages

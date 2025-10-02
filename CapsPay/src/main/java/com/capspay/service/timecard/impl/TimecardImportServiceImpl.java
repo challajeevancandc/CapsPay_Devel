@@ -154,17 +154,19 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             hourTimecardDto.setExternalReferenceId(importTimecardDto.getExternalReferenceId());
             // Save timecard
             hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+            
+            //map eorEmployee
+            if(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId())==0){
+                hourTimecardDto.setTaxId(importTimecardDto.getTaxId());
+                mapImportTimeCardEmployee(hourTimecardDto);
+            }
             //save deductions
             this.saveDeductions(hourTimecardDto);
             //Calculate Fringes and deductions
             if(!isSkip){
                 this.calculateFringesAndDeductions(hourTimecardDto);
             }
-            //map eorEmployee
-            if(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId())==0){
-                hourTimecardDto.setTaxId(importTimecardDto.getTaxId());
-                mapImportTimeCardEmployee(hourTimecardDto);
-            }
+            
             return hourTimecardDto;
         } catch (Exception ex) {
             throw new Exception("Error saving hour timecard: " + ex.getMessage(), ex);
@@ -1198,6 +1200,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee");
                 }
                 else{
+                hourTimecard.setEorEmployeeId(eorMappingEmpList.get(0).getEorEmployeeId());    
                 this.timecardMsgeDao.removeErrorMessage(timecardHeaderId);
                 }
             } else if (eorMappingEmpList.size() > 1) {
@@ -1224,6 +1227,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                     break;
                                 }
                                 else{
+                                    hourTimecard.setEorEmployeeId(eorEmpId);
                                     this.timecardMsgeDao.removeErrorMessage(timecardHeaderId);
                                     tmsg.setSeverity("E");
                                     tmsg.setComputeMessage("The EOR Excel:<< "+ lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, please confirm the Employee Type");
