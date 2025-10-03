@@ -1804,7 +1804,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						hourTimecardGrossDto.setIsVacation(paymentType.getIsVacation());
 						hourTimecardGrossDto.setIsRegularPay(paymentType.getIsRegularPay());
 						hourTimecardGrossDto.setLocationCode("");
-						if (batchGrossDefaultHeaderDto.getIsHomeState() != 1) {
+						if (batchGrossDefaultHeaderDto.getIsHomeState() != null && batchGrossDefaultHeaderDto.getIsHomeState() != 1) {
 							Integer locationId = expensesDao.getLocationId(batchGrossDefaultHeaderDto.getProjectLocationId());
 							hourTimecardGrossDto.setLocationId(locationId);
 						} else {
