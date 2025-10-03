@@ -7168,10 +7168,6 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setEorEmployeeId(importTimecardDto.getEorEmployeeId());
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, importTimecardDto.getUpdateUser());
             HourTimecardDto hourTimecard = timecardImportService.saveHourTimecard(importTimecardDto);
-            if(CommonUtil.nullCheck(hourTimecard.getEorEmployeeId())==0){
-                hourTimecard.setTaxId(importTimecardDto.getTaxId());
-                timecardImportService.mapImportTimeCardEmployee(hourTimecard);
-            }
             payrollInput.setIsProcessed(1);
             payrollInput.setPayrollInputSent(mapper.writeValueAsString(hourTimecard));
         }catch (Exception e){

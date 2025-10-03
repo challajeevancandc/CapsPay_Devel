@@ -205,18 +205,18 @@ AS
                  vacemp.Last_Paysheet_Id = cal.Pay_Sheet_Id,
                  vacemp.Worked_Hours = vacemp.Worked_Hours + ISNULL(cal.workedHours, 0),
 
-			     Excess_Hours=	CASE  
-                            WHEN (vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0)) >= cal.MaxAccrualHours THEN
-                               CASE 
-                               WHEN vacemp.Excess_Hours > 0 THEN 
-                       vacemp.Excess_Hours + 
-                  ((vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0)) - cal.MaxAccrualHours)
-                        ELSE 
-                  (vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0)) - cal.MaxAccrualHours
-                         END
-                          ELSE 
-                               0
-                        END,  
+				 Excess_Hours=	CASE  
+							WHEN ((vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0)) - (vacemp.Vacation_Taken + cal.vacctaken)) >= cal.MaxAccrualHours THEN
+							   CASE 
+							   WHEN vacemp.Excess_Hours > 0 THEN 
+					   vacemp.Excess_Hours + 
+				  (((vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0)) - (vacemp.Vacation_Taken + cal.vacctaken)) - cal.MaxAccrualHours)
+						ELSE 
+				  ((vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0)) - (vacemp.Vacation_Taken + cal.vacctaken)) - cal.MaxAccrualHours
+						 END
+						  ELSE 
+							   ISNULL(vacemp.Excess_Hours,0)
+						END,  
 
                    vacemp.Vacation_Accrued =  CASE 
 											  WHEN  ISNULL(vacemp.Is_Front_Loaded,1)=1 AND vacemp.Front_Load_Hours>0
