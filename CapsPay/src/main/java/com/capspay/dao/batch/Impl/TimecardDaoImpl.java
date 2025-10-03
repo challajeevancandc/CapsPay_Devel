@@ -434,14 +434,13 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public void updateTchOccupation(Integer occupationId, Integer updateUser, Long timecardHeaderId, Integer isCalcError) {
+	public void updateTchOccupation(Integer occupationId, Integer updateUser, Long timecardHeaderId) {
 		logger.info("TimecardDaoImpl -> updateTchOccupation");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("occupationId", occupationId);
 		params.put("updateUser", updateUser);
 		params.put("timecardHeaderId", timecardHeaderId);
-		params.put("isCalcError", isCalcError);
 		sessionTemplate.update("timecardSqlMap.updateTchOccupation", params);
 	}
 	
