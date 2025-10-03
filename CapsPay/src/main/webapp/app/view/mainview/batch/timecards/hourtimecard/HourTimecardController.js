@@ -3930,9 +3930,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			jsonData : paramsObject,
 			success : function(response) {
 				try {
-					Ext.create('CapsPay.view.common.excel.ExcelViewerWindow', {
-						fileUrl: response.responseText
+					Ext.create('Ext.window.Window', {
+						title: 'Excel Viewer',
+						width: 900,
+						height: 700,
+						layout: 'fit',
+						modal: true,
+						items: [{
+							xtype: 'excelviewer',
+							fileUrl: response.responseText
+						}]
 					}).show();
+//					Ext.create('CapsPay.view.common.excel.ExcelViewerWindow', {
+//						fileUrl: response.responseText
+//					}).show();
 				} catch (ex) {
 					if (ex.Message) {
 						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);
