@@ -4601,9 +4601,6 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 							fileUrl: response.responseText
 						}]
 					}).show();
-//					Ext.create('CapsPay.view.common.excel.ExcelViewerWindow', {
-//						fileUrl: response.responseText
-//					}).show();
 				} catch (ex) {
 					if (ex.Message) {
 						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);
