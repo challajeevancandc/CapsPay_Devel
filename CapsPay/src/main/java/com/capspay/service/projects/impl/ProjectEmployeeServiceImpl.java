@@ -626,6 +626,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 						if (tcHeader.getPaidGross() != null) {
 							timecardHeader.setPaidGross(tcHeader.getPaidGross());
 						}
+						if (tcHeader.getCalcError() != null) {
+							timecardHeader.setCalcError(tcHeader.getCalcError());
+						}
 					}
 
 					if (timecardHeader.getTimecardHeaderId() == null || timecardHeader.getTimecardHeaderId() == 0) {
