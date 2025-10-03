@@ -1648,7 +1648,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					genericTimecardGrossDto.setWorkCountry(iterObj.getWorkCountry());
 					genericTimecardGrossDto.setWorkState(iterObj.getWorkState());
 					genericTimecardGrossDto.setGeoCode(iterObj.getGeoCode());
-					genericTimecardGrossDto.setIsHomeState(iterObj.getIsHomeState());
+					if (iterObj.getIsHomeState() != null) {
+						genericTimecardGrossDto.setIsHomeState(iterObj.getIsHomeState());
+					} else {
+						genericTimecardGrossDto.setIsHomeState(0);
+					}
 					genericTimecardGrossDto.setPayType(iterObj.getPayType());
 					genericTimecardGrossDto.setPaymentTypeId(iterObj.getPayTypeId());
 					genericTimecardGrossDto.setUnionId(iterObj.getUnionId());
@@ -1690,7 +1694,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						genericTimecardGrossDto.setWorkCountry(iterObj.getWorkCountry());
 						genericTimecardGrossDto.setWorkState(iterObj.getWorkState());
 						genericTimecardGrossDto.setGeoCode(iterObj.getGeoCode());
-						genericTimecardGrossDto.setIsHomeState(iterObj.getIsHomeState());
+						if (iterObj.getIsHomeState() != null) {
+							genericTimecardGrossDto.setIsHomeState(iterObj.getIsHomeState());
+						} else {
+							genericTimecardGrossDto.setIsHomeState(0);
+						}
 						genericTimecardGrossDto.setPayType(iterObj.getPayType());
 						genericTimecardGrossDto.setPaymentTypeId(iterObj.getPaymentTypeId());
 						genericTimecardGrossDto.setUnionId(contractUnionComboListByContractId.get(0).getUnionId());
