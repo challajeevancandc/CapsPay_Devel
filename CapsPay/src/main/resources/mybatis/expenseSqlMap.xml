@@ -456,7 +456,7 @@ JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
 			CROSS APPLY OPENJSON(tce.Rental_Days) rd
 		WHERE tch.Eor_Employee_Id = #{eorEmployeeId}
 		  AND tch.Timecard_Type_Id = 3
-		  AND tce.Rental_Days IS NOT NULL
+		  AND isnull(tce.Rental_Days,'') != ''
 		  AND tch.Is_Deleted = 0
 	</select>
 </mapper>
