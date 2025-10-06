@@ -1103,6 +1103,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 						me.lookupReference('shootDaysCmb').setValue(shootDays);
 					}
 				}
+			if(selectedRecord.get('batchStatus').toLowerCase().includes('sent to gl') || selectedRecord.get('batchStatus').toLowerCase().includes('invoiced-cp')){
+				me.lookupReference('txtcheckPrintDate').setDisabled(true);
+			}
+			else{
+				me.lookupReference('txtcheckPrintDate').enable();
+				}
 			});
 
 			if(selectedRecord.data.invoiceNum ===0){
