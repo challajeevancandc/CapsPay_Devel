@@ -524,6 +524,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                     String locationCode = (String) isLocationExistsInContractWorkLocation.get("locationCode");
                                     String country = (String) isLocationExistsInContractWorkLocation.get("country");
                                     if (setupExists == 0) {
+                                        hourTimecardGross.setWorkState(null);
+                                        hourTimecardGross.setLocationId(0);
+                                        hourTimecardGross.setLocationCode(null);
+                                        hourTimecardGross.setLocationZipCode(null);
                                         hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + " This Location '" + hourTimecardGross.getCity() + "' is not part of Contract Work Location"));
                                         break;
                                     } else {
