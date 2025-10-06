@@ -55,6 +55,12 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			},
 			filterField : true
 		}, {
+			text : 'Client Number',
+			minWidth : 100,
+			align : 'center',
+			dataIndex : 'amCustomerNum',
+			filterField : true
+		}, {
 			text : 'AKA Name',
 			minWidth : 200,
 			dataIndex : 'akaName',
@@ -114,13 +120,6 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			hidden : true,
 			align : 'center',
 			dataIndex : 'allowClientUse'
-		}, {
-			text : 'Client Number',
-			minWidth : 100,
-			hidden : true,
-			align : 'center',
-			dataIndex : 'amCustomerNum',
-			filterField : true
 		}, {
 			text : 'Client Coordinator Email',
 			minWidth : 150,
