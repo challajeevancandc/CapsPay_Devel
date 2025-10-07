@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Excel Viewer</title>
+  <link rel="stylesheet" href="build/production/CapsPay/classic/resources/CapsPay-all.css">
+  <link rel="stylesheet" href="resources/css/CapsPay.css">
+  <script type="text/javascript" src="xlsx.full.min.js"></script>
+  <script>
+    var Ext = window.Ext || {};
+    Ext.beforeLoad = function () {
+      const params = new URLSearchParams(location.search);
+      window.serverEnv = '';
+      window.iconCls = 'save-icon';
+      window.IS_EXCEL_VIEWER_PAGE = true;
+      window.EXCEL_FILE_URL = params.get('file') || null;
+    };
+  </script>
+  <script id="microloader" src="bootstrap.js"></script>
+</head>
+<body></body>

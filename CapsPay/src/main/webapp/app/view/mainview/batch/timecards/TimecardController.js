@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	requires : ['CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindow', 'CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWindow', 'CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow',
 			'CapsPay.view.mainview.batch.timecards.TimecardForm', 'CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeWindow', 'CapsPay.view.mainview.batch.timecards.ErrorWin', 'CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow', 'CapsPay.model.eor.GtnMessage',
 			'CapsPay.view.mainview.batch.timecards.ApproveBatchErrorsWindow', 'CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecard', 'CapsPay.view.common.uploadsearch.UploadSearch','CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSelection',
-		    'CapsPay.view.common.batchwarning.BatchWarningWindow','CapsPay.view.common.excel.ExcelViewerWindow'],
+		    'CapsPay.view.common.batchwarning.BatchWarningWindow','CapsPay.view.common.excel.ExcelViewerWindow','CapsPay.view.common.excel.ExcelViewer'],
 	processStatus : null,
 	batchStatus : null,
 	myMask : null,
@@ -4590,17 +4590,8 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			jsonData : paramsObject,
 			success : function(response) {
 				try {
-					Ext.create('Ext.window.Window', {
-						title: 'Excel Viewer',
-						width: 900,
-						height: 700,
-						layout: 'fit',
-						modal: true,
-						items: [{
-							xtype: 'excelviewer',
-							fileUrl: response.responseText
-						}]
-					}).show();
+					// NEW: full-page viewer in a separate browser tab
+					CapsPay.view.common.excel.ExcelViewer.openExcelInNewTab(response.responseText);
 				} catch (ex) {
 					if (ex.Message) {
 						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);

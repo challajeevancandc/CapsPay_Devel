@@ -13,7 +13,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				'CapsPay.model.timecard.HourTimecard', 'CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow',
 				'CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow' ,'CapsPay.view.timecard.fringe.FringeErrorWindow',
 				'CapsPay.model.eor.Agent', 'Ext.data.Store','CapsPay.view.mainview.batch.timecards.MessagesListStore',
-				'CapsPay.view.common.noteschatpanel.NotesChatPanel','CapsPay.store.NotesStore','CapsPay.view.common.excel.ExcelViewerWindow'],
+				'CapsPay.view.common.noteschatpanel.NotesChatPanel','CapsPay.store.NotesStore',
+		        'CapsPay.view.common.excel.ExcelViewerWindow','CapsPay.view.common.excel.ExcelViewer'],
 	hourcardHeaderDetail : null,
 	modifiedRecords : [],
 	isEnableFringes : true,
@@ -3930,17 +3931,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			jsonData : paramsObject,
 			success : function(response) {
 				try {
-					Ext.create('Ext.window.Window', {
-						title: 'Excel Viewer',
-						width: 900,
-						height: 700,
-						layout: 'fit',
-						modal: true,
-						items: [{
-							xtype: 'excelviewer',
-							fileUrl: response.responseText
-						}]
-					}).show();
+					// NEW: full-page viewer in a separate browser tab
+					CapsPay.view.common.excel.ExcelViewer.openExcelInNewTab(response.responseText);
 				} catch (ex) {
 					if (ex.Message) {
 						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);

@@ -1272,7 +1272,7 @@ public class TimecardController extends ErrorHandlingController {
 
 			
 			try {
-              presignedUrl =  studioPlusOrganizationService.getPresinedURL(referenceString);
+              //presignedUrl =  studioPlusOrganizationService.getPresinedURL(referenceString);
             if(presignedUrl == null || "".equals(presignedUrl)){
                 commonDao.saveAPILog(methodName, "Exception", "Recieved empty presigned url from Studio+.",null);
                 throw new Exception("File is not available in Studio+.");
