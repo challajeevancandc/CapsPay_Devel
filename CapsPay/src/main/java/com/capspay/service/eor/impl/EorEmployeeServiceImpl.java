@@ -1,5 +1,7 @@
 package com.capspay.service.eor.impl;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.EorEmployeeEventProducerFPSProxy;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.client.ProjectDao;
@@ -109,6 +111,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 	@Autowired
 	ClientService clientService;
+
+    @Autowired
+    EorEmployeeEventProducerFPSProxy eorEmployeeEventProducerFPSProxy;
 
 	@Override
 	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String sscn, String lastName,
@@ -1181,17 +1186,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 			}
 			if (eorEmployeeData.getEorEmployeeId() != null && eorEmployeeData.getEorEmployeeId() > 0) {
-				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("employee_id", eorEmployeeData.getEorEmployeeId());
-				input.put("action", action.equals("") ? "Update" : action);
-				input.put("userId", eorEmployeeDataDto.getUpdateUser());
-				CompletableFuture.runAsync(() -> {
-					try {
-						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-					} catch (Exception e) {
-						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-					}
-				});
+				String value = StringUtils.defaultIfEmpty(action, "Update");
+                eorEmployeeEventProducerFPSProxy.sendEvent(new EorEmployeeEventDto(eorEmployeeData.getEorEmployeeId()), ActionType.resolve(value));
 			}
 			return eorEmployeeDataDto;
 
@@ -1225,22 +1221,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			boolean deleted = this.eorEmployeeDao.deleteEorEmployeeData(eorEmployeeId, updateCount, updateUser);
 			if (deleted) {
+                eorEmployeeEventProducerFPSProxy.sendEvent(new EorEmployeeEventDto(eorEmployeeId), ActionType.DELETE);
 				this.eorEmployeeDao.setClientEmployee(eorEmployeeId);
-			}
+            }
 			this.eorEmployeeDao.deleteEorEmployee(eorEmployeeId, updateUser);
 			this.eorEmployeeDao.deleteEorEmployeeEmergencyContact(eorEmployeeId, updateUser);
 			eorEmployeeResultDto.setDeleted(deleted);
-			Map<String, Object> input = new HashMap<String, Object>();
-			input.put("employee_id", eorEmployeeId);
-			input.put("action", "Delete");
-			input.put("userId", updateUser);
-			CompletableFuture.runAsync(() -> {
-				try {
-					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-				} catch (Exception e) {
-					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-				}
-			});
 			return eorEmployeeResultDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
