@@ -4278,10 +4278,6 @@ public class ExternalController extends ErrorHandlingController {
                     timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
                     timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : "Timecard calculation failed.");
 
-                    List <String> fpsWarningsList = timecardService.getFpsTimecardWarningMessages(timecardHeaderId.intValue());
-                    if (fpsWarningsList != null) {
-                        htgWarningMessageList.addAll(fpsWarningsList);
-                    }
                     String fpsWarningsString = joinWarnings(htgWarningMessageList, "\n");
                     if(StringUtils.isNotEmpty(fpsWarningsString)){
                         timecardResponse.put("warnings", fpsWarningsString);
