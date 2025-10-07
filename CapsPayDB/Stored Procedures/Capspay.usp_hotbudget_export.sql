@@ -575,7 +575,7 @@ BEGIN
 	  
 	  --FINAL RESULT
 
-	  SELECT DISTINCT p.Timecard_Header_Id,
+	  SELECT DISTINCT p.Timecard_Header_Id AS timecardHeaderId,
 					  p.aicpCode,
 					  p.employeeName,
 					  p.po,
@@ -588,14 +588,14 @@ BEGIN
 					  p.ot300Hrs,
 					  p.miscTax,
 					  p.miscNonTax,
-					  ISNULL(p.cost_code_desc, '') AS [Line_Code_Description],
-					  ISNULL(f.fringetotal,0.00) AS fringe_1_total,
-					  '' AS fringe_2_total,
+					  ISNULL(p.cost_code_desc, '') AS lineCodeDescription,
+					  ISNULL(f.fringetotal,0.00) AS fringe1Total,
+					  '' AS fringe2Total,
 		              CASE WHEN f.eff_rate_denominator != 0 
 						   THEN CONVERT(DECIMAL(20,2), (f.eff_rate_numerator/f.eff_rate_denominator)*100 )
 						   ELSE 0.00
-		              END AS fringe_1_percentage,
-					  '' AS fringe_2_percentage
+		              END AS fringe1Percentage,
+					  '' AS fringe2Percentage
 	   FROM #pointzerodata p
 	   LEFT JOIN #tresult_fringes f ON p.Timecard_Header_Id = f.idtimecard_header
 									   AND LTRIM(RTRIM(p.employeeName)) = LTRIM(RTRIM(f.employee_name)) 
