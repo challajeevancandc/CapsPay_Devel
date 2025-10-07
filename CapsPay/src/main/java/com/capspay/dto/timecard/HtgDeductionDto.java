@@ -2,6 +2,7 @@ package com.capspay.dto.timecard;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.List;
 
 public class HtgDeductionDto implements Serializable {
 
@@ -93,6 +94,7 @@ public class HtgDeductionDto implements Serializable {
 	private int isLastCanadaDeduction;
 
 	private String wireTemplateId;
+	private List<String> dates;
 	
 	public String getDeductionType() {
 		return deductionType;
@@ -761,4 +763,13 @@ public class HtgDeductionDto implements Serializable {
 	public String getWireTemplateId() {return wireTemplateId;}
 
 	public void setWireTemplateId(String wireTemplateId) {this.wireTemplateId = wireTemplateId;}
+
+	public List<String> getDates() {
+		return dates;
+	}
+
+	public void setDates(List<String> dates) {
+		this.dates = dates;
+	}
+
 }
