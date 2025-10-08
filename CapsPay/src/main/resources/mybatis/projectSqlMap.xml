@@ -467,6 +467,16 @@
                      AND proj.Is_Deleted = 0)
 	</select>
 
+    <select id="existsFPSProjectsByClientId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+        SELECT 1 AS containsFPSProjects
+            WHERE  EXISTS(SELECT 1
+              FROM   CapsPay.Cl_Project proj WITH (NOLOCK)
+              WHERE  proj.Client_Id = #{clientId}
+            AND proj.source = 'capspayone'
+            AND proj.Tenant_ID IS NOT NULL
+            AND proj.Is_Deleted = 0)
+    </select>
+
 	<select id="getAllProjects" parameterType="java.util.Map" resultType="java.util.Map">
 		select proj.project_id AS projectId,
 			   proj.proj_name AS projectName,

@@ -1,5 +1,8 @@
 package com.capspay.service.client.impl;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.ClientEmployeeEventProducerFPSProxy;
+import com.capspay.dto.eor.ClientEmployeeEventDto;
 import com.capspay.utils.CommonUtil;
 import java.util.Date;
 import java.util.List;
@@ -27,6 +30,9 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 
 	@Autowired
 	private ClientEmployeeDao clientEmployeeDao;
+
+    @Autowired
+    private ClientEmployeeEventProducerFPSProxy clientEmployeeEventProducerFPSProxy;
 
 	@Override
 	public List<ClientEmployeeDto> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, String filterParam) throws Exception {
@@ -109,6 +115,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 				clientEmployee.setSource(ApplicationConstants.CLEMP);
 				clientEmployee = this.clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
 				BeanUtils.copyProperties(clientEmployee, clientEmployeeDto);
+                clientEmployeeEventProducerFPSProxy.sendEvent(new ClientEmployeeEventDto(clientEmployeeDto.getEorEmployeeId(), clientEmployeeDto.getClientId()), ActionType.UPDATE);
 			}
 			if(!"".equals(CommonUtil.nullCheck(clientEmployeeDto.getSscn()))) {
 				if (clientEmployeeDto.getSscn().length() >= 5) {
