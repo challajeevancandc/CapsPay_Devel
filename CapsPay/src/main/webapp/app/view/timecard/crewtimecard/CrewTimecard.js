@@ -757,13 +757,78 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Payroll Source',
-					width : 250,
+					width : 160,
 					margin : '0 0 0 7',
 					name : 'timecardPayrollSource',
 					reference : 'timecardPayrollSource'
+				},
+				{
+					xtype: 'segmentedbutton',
+					reference: 'crewTimeFormatToggle',
+					name: 'isStandardTime',
+					allowDepress: false,
+					margin : '18 0 15 0',
+					style: 'margin-top:5px;',
+					defaults: {
+						cls: 'seg-btn-toggle seg-btn-inactive'
+					},
+					items: [
+						{
+							text: 'Standard Time (Clock)',
+							value: 1,
+							cls: 'seg-btn-toggle seg-btn-inactive'
+						},
+						{
+							text: 'Military Time (Decimal)',
+							value: 0,
+							pressed: true,
+							cls: 'seg-btn-toggle seg-btn-active'
+						}
+					],
+					listeners: {
+						toggle: function(segBtn) {
+							segBtn.items.each(function(item) {
+								if (item.pressed) {
+									item.addCls('seg-btn-active');
+									item.removeCls('seg-btn-inactive');
+									var ctrl = segBtn.lookupController();
+									ctrl.onTimeFormatChanged();
+								} else {
+									item.addCls('seg-btn-inactive');
+									item.removeCls('seg-btn-active');
+								}
+							});
+						}
+					}
+				},
+				{
+					xtype: 'button',
+					ui: 'plain',
+					cls: 'time-chart-info-btn',
+					width: 18,
+					height: 18,
+					margin : '23 0 15 0',
+					// tooltip shows on hover
+					tooltip: 'Time Conversion Chart',
+					// small 'i' glyph; replace with iconCls if you have an icon font
+					html: '<span class="time-chart-info-i">i</span>',
+					handler: function(btn) {
+						// prefer lookupController if available
+						var ctrl = btn.lookupController ? btn.lookupController() : (Ext.ComponentQuery.query('#Timecard')[0] && Ext.ComponentQuery.query('#Timecard')[0].getController && Ext.ComponentQuery.query('#Timecard')[0].getController());
+						if (ctrl && ctrl.showTimeConversionPopup) {
+							ctrl.showTimeConversionPopup(null, { showChartImmediately: true });
+						}
+					},
+					listeners: {
+						render: function(btn) {
+							Ext.create('Ext.tip.ToolTip', {
+								target: btn.getEl(),
+								html: 'Time Conversion Chart'
+							});
+						}
+					}
 				}]
 			},
-
 			{
 				xtype : 'fieldcontainer',
 				margin : '0 5 0 5',
@@ -1319,15 +1384,39 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					text : "Hotel to Set Time",
 					dataIndex : 'unPaidTravelHoursTo',
 					reference : 'unPaidTravelHoursToColumn',
-					renderer : 'renderFloatValue',
+					renderer : 'renderPunchTimes',
 					// flex : 1,
 					align : 'right',
 					// hidden : true,
 					hideable : false,
 					editor : {
-						xtype : 'customnumberfield',
+						xtype : 'textfield',   // ✅ textfield instead of numberfield
 						selectOnFocus : true,
-						maxValue : 99
+						hideTrigger : true,
+						keyNavEnabled : false,
+						mouseWheelEnabled : false,
+						validator: function(value) {
+							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
+							return ctrl.validateTimeEntry(value);
+						},
+						listeners : {
+							blur : function(field) {
+								var ctrl = field.lookupController();
+								ctrl.formatTimeEntry(field);
+							},
+							specialkey: function(field, e) {
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+									ctrl.formatTimeEntry(field);  // normalize
+
+									// commit to store
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) {
+										editor.completeEdit();
+									}
+								}
+							}
+						}
 					},
 					width : 100
 				}, {
@@ -1339,16 +1428,47 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					hideable : false,
 					reference : 'timeInColumn',
 					renderer : 'renderPunchTimes',
+					width : 75,
 					editor : {
-						xtype : 'numberfield',
-						selectOnFocus : true,						
-						maxValue : 24,
-						minValue : 0,
+						xtype : 'textfield',   // ✅ textfield instead of numberfield
+						selectOnFocus : true,
 						hideTrigger : true,
 						keyNavEnabled : false,
-						mouseWheelEnabled : false						
-					},
-					width : 75
+						mouseWheelEnabled : false,
+						validator: function(value) {
+							var ctrl = this.lookupController();
+							return ctrl.validateTimeEntry(value);
+						},
+						listeners : {
+							blur : function(field) {
+								var ctrl = field.lookupController();
+								ctrl.formatTimeEntry(field);
+							},
+							specialkey: function(field, e) {
+								var ctrl = field.lookupController();
+
+								// When user presses Enter
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									ctrl.formatTimeEntry(field);
+
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
+
+								// When user presses Tab
+								if (e.getKey() === Ext.EventObject.TAB) {
+									ctrl.formatTimeEntry(field);
+
+									// let the tab key move to the next editable cell
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
+
+									// allow the tab event to continue (don’t stop event propagation)
+									// Ext JS handles focus navigation automatically in CellEditing
+								}
+							}
+						}
+					}
 				}, {
 					xtype : 'checkcolumn',
 					reference : 'ndbColumn',
@@ -1361,29 +1481,65 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : 'NDB Out',
 					dataIndex : 'ndbTimeOut',
-					renderer : 'renderFloatValue',
+					renderer : 'renderPunchTimesNDB',
 					// flex : 1,
 					align : 'right',
 					reference : 'ndbTimeOutColumn',
 					hideable : false,
 					editor : {
-						xtype : 'customnumberfield',
+						xtype : 'textfield',   // ✅ textfield instead of numberfield
 						selectOnFocus : true,
-						maxValue : 36
+						hideTrigger : true,
+						keyNavEnabled : false,
+						mouseWheelEnabled : false,
+						validator: function(value) {
+							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
+							return ctrl.validateTimeEntry(value);
+						},
+						listeners : {
+							blur : function(field) {
+								var ctrl = field.lookupController();
+								ctrl.formatTimeEntry(field);
+							},
+							specialkey: function(field, e) {
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+									ctrl.formatTimeEntry(field);  // normalize
+
+									// commit to store
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) {
+										editor.completeEdit();
+									}
+								}
+							}
+						}
 					},
 					width : 80
 				}, {
 					text : 'NDB In',
 					dataIndex : 'ndbTimeIn',
-					renderer : 'renderFloatValue',
+					renderer : 'renderPunchTimesNDB',
 					// flex : 1,
 					align : 'right',
 					reference : 'ndbTimeInColumn',
 					hideable : false,
 					editor : {
-						xtype : 'customnumberfield',
+						xtype : 'textfield',   // ✅ textfield instead of numberfield
 						selectOnFocus : true,
-						maxValue : 36
+						hideTrigger : true,
+						keyNavEnabled : false,
+						mouseWheelEnabled : false,
+						validator: function(value) {
+							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
+							return ctrl.validateTimeEntry(value);
+						},
+						listeners : {
+							blur : function(field) {
+								var ctrl = field.lookupController();
+								ctrl.formatTimeEntry(field);
+							}
+						}
 					},
 					width : 70
 				}, {
@@ -1405,13 +1561,33 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					renderer : 'renderPunchTimes',
 					hideable : false,
 					editor : {
-						xtype : 'numberfield',
-						selectOnFocus : true,						
-						maxValue : 99,
-						minValue : 0,
+						xtype : 'textfield',   // ✅ textfield instead of numberfield
+						selectOnFocus : true,
 						hideTrigger : true,
 						keyNavEnabled : false,
-						mouseWheelEnabled : false						
+						mouseWheelEnabled : false,
+						validator: function(value) {
+							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
+							return ctrl.validateTimeEntry(value);
+						},
+						listeners : {
+							blur : function(field) {
+								var ctrl = field.lookupController();
+								ctrl.formatTimeEntry(field);
+							},
+							specialkey: function(field, e) {
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+									ctrl.formatTimeEntry(field);  // normalize
+
+									// commit to store
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) {
+										editor.completeEdit();
+									}
+								}
+							}
+						}
 					},
 					width : 90
 				}, {
@@ -1422,16 +1598,36 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					align : 'right',
 					renderer : 'renderPunchTimes',
 					hideable : false,
+					width : 80,
 					editor : {
-						xtype : 'numberfield',
-						selectOnFocus : true,						
-						maxValue : 99,
-						minValue : 0,
+						xtype : 'textfield',   // ✅ textfield instead of numberfield
+						selectOnFocus : true,
 						hideTrigger : true,
 						keyNavEnabled : false,
-						mouseWheelEnabled : false						
-					},					
-					width : 80
+						mouseWheelEnabled : false,
+						validator: function(value) {
+							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
+							return ctrl.validateTimeEntry(value);
+						},
+						listeners : {
+							blur : function(field) {
+								var ctrl = field.lookupController();
+								ctrl.formatTimeEntry(field);
+							},
+							specialkey: function(field, e) {
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+									ctrl.formatTimeEntry(field);  // normalize
+
+									// commit to store
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) {
+										editor.completeEdit();
+									}
+								}
+							}
+						}
+					}
 				}, {
 					xtype : 'checkcolumn',
 					text : 'Walking',
@@ -1456,13 +1652,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					align : 'right',
 					reference : 'meal2TimeOutColumn',
 					editor : {
-						xtype : 'numberfield',
-						selectOnFocus : true,						
-						maxValue : 99,
-						minValue : 0,
+						xtype : 'textfield',   // ✅ textfield instead of numberfield
+						selectOnFocus : true,
 						hideTrigger : true,
 						keyNavEnabled : false,
-						mouseWheelEnabled : false						
+						mouseWheelEnabled : false,
+						validator: function(value) {
+							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
+							return ctrl.validateTimeEntry(value);
+						},
+						listeners : {
+							blur : function(field) {
+								var ctrl = field.lookupController();
+								ctrl.formatTimeEntry(field);
+							}
+						}
 					},
 					width : 90
 				}, {
@@ -1473,13 +1677,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					// flex : 1,
 					align : 'right',
 					editor : {
-						xtype : 'numberfield',
-						selectOnFocus : true,						
-						maxValue : 99,
-						minValue : 0,
+						xtype : 'textfield',   // ✅ textfield instead of numberfield
+						selectOnFocus : true,
 						hideTrigger : true,
 						keyNavEnabled : false,
-						mouseWheelEnabled : false						
+						mouseWheelEnabled : false,
+						validator: function(value) {
+							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
+							return ctrl.validateTimeEntry(value);
+						},
+						listeners : {
+							blur : function(field) {
+								var ctrl = field.lookupController();
+								ctrl.formatTimeEntry(field);
+							}
+						}
 					},
 					width : 80
 				}, {
@@ -1518,16 +1730,36 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					align : 'right',
 					reference : 'timeOutColumn',
 					renderer : 'renderPunchTimes',
+					width : 60,
 					editor : {
-						xtype : 'numberfield',
-						selectOnFocus : true,						
-						maxValue : 99,
-						minValue : 0,
+						xtype : 'textfield',   // ✅ textfield instead of numberfield
+						selectOnFocus : true,
 						hideTrigger : true,
 						keyNavEnabled : false,
-						mouseWheelEnabled : false						
-					},
-					width : 60
+						mouseWheelEnabled : false,
+						validator: function(value) {
+							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
+							return ctrl.validateTimeEntry(value);
+						},
+						listeners : {
+							blur : function(field) {
+								var ctrl = field.lookupController();
+								ctrl.formatTimeEntry(field);
+							},
+							specialkey: function(field, e) {
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+									ctrl.formatTimeEntry(field);  // normalize
+
+									// commit to store
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) {
+										editor.completeEdit();
+									}
+								}
+							}
+						}
+					}
 				}, {
 					text : "Pension Gross",
 					dataIndex : 'pensionGross',
@@ -1536,13 +1768,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					reference : 'pensionGrossColumn',
 					renderer : 'renderFloatValue',
 					editor : {
-						xtype : 'numberfield',
-						selectOnFocus : true,						
-						minValue : 0,
-						maxValue : 999999,
+						xtype : 'textfield',   // ✅ textfield instead of numberfield
+						selectOnFocus : true,
 						hideTrigger : true,
 						keyNavEnabled : false,
-						mouseWheelEnabled : false						
+						mouseWheelEnabled : false,
+						validator: function(value) {
+							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
+							return ctrl.validateTimeEntry(value);
+						},
+						listeners : {
+							blur : function(field) {
+								var ctrl = field.lookupController();
+								ctrl.formatTimeEntry(field);
+							}
+						}
 					},
 					width : 120
 				}, {
@@ -1553,13 +1793,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					reference : 'pensionUnitsColumn',
 					renderer : 'renderFloatValue',
 					editor : {
-						xtype : 'numberfield',
-						selectOnFocus : true,						
-						maxValue : 999999,
-						minValue : 0,
+						xtype : 'textfield',   // ✅ textfield instead of numberfield
+						selectOnFocus : true,
 						hideTrigger : true,
 						keyNavEnabled : false,
-						mouseWheelEnabled : false						
+						mouseWheelEnabled : false,
+						validator: function(value) {
+							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
+							return ctrl.validateTimeEntry(value);
+						},
+						listeners : {
+							blur : function(field) {
+								var ctrl = field.lookupController();
+								ctrl.formatTimeEntry(field);
+							}
+						}
 					},
 					width : 110
 				}, {
@@ -1747,13 +1995,37 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					text : "Set to Hotel Time",
 					dataIndex : 'unPaidTravelHoursFrom',
 					reference : 'unPaidTravelHoursFromColumn',
-					renderer : 'renderFloatValue',
+					renderer : 'renderPunchTimes',
 					// flex : 1,
 					align : 'right',
 					editor : {
-						xtype : 'customnumberfield',
+						xtype : 'textfield',   // ✅ textfield instead of numberfield
 						selectOnFocus : true,
-						maxValue : 99
+						hideTrigger : true,
+						keyNavEnabled : false,
+						mouseWheelEnabled : false,
+						validator: function(value) {
+							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
+							return ctrl.validateTimeEntry(value);
+						},
+						listeners : {
+							blur : function(field) {
+								var ctrl = field.lookupController();
+								ctrl.formatTimeEntry(field);
+							},
+							specialkey: function(field, e) {
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+									ctrl.formatTimeEntry(field);  // normalize
+
+									// commit to store
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) {
+										editor.completeEdit();
+									}
+								}
+							}
+						}
 					},
 					width : 130
 				}, {
@@ -1915,14 +2187,38 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : "Drive Time",
 					dataIndex : 'travelHours',
-					renderer : 'renderFloatValue',
+					renderer : 'renderPunchTimes',
 					// flex : 1,
 					align : 'right',
 					reference : 'driveTimeColumn',
 					editor : {
-						xtype : 'customnumberfield',
+						xtype : 'textfield',   // ✅ textfield instead of numberfield
 						selectOnFocus : true,
-						maxValue : 999
+						hideTrigger : true,
+						keyNavEnabled : false,
+						mouseWheelEnabled : false,
+						validator: function(value) {
+							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
+							return ctrl.validateTimeEntry(value);
+						},
+						listeners : {
+							blur : function(field) {
+								var ctrl = field.lookupController();
+								ctrl.formatTimeEntry(field);
+							},
+							specialkey: function(field, e) {
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+									ctrl.formatTimeEntry(field);  // normalize
+
+									// commit to store
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) {
+										editor.completeEdit();
+									}
+								}
+							}
+						}
 					},
 					width : 90
 				}, {

@@ -106,5 +106,5 @@ public interface CrewTimecardDao {
 
 	String getPayFrequencyByTimecardHeaderId(Long batchId,Integer eorEmployeeId,Long timecardHeaderId) throws Exception;
 
-	List<EorEmployeeCorporationStateDto> getLoanOutVerificationExpiryDates (Integer eorEmployeeId) throws Exception;
+	Integer getIsStandardTimeSelection(Integer clientId, Integer projectId, Long batchId, Long timecardHeaderId);
 }

@@ -91,7 +91,8 @@ CREATE TABLE [HIST].[Cl_Project]
 [Is_Pay_Sheet_Per_Timecard] [bit] NULL,
 [Start_Date] [DATE] NULL, 
 [Record_Inserted_Date] [datetime] NOT NULL  CONSTRAINT [DF_Cl_Project_Record_Inserted_Date]  DEFAULT (getdate()),
-[Project_End_Date] [DATE] NULL
+[Project_End_Date] [DATE] NULL,
+[Is_Standard_Time] [bit] NULL
 ) ON [PRIMARY]
 
 GO

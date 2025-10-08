@@ -186,6 +186,8 @@ public class ProjectDto implements Serializable {
 
 	private int isUpdateTimecardsTaxFrequency = 0;
 
+	private Integer isStandardTime;
+
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -1393,5 +1395,13 @@ public class ProjectDto implements Serializable {
 
 	public void setIsUpdateTimecardsTaxFrequency(int isUpdateTimecardsTaxFrequency) {
 		this.isUpdateTimecardsTaxFrequency = isUpdateTimecardsTaxFrequency;
+	}
+
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
 	}
 }

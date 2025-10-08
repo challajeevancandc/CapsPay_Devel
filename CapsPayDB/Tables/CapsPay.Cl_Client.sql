@@ -87,7 +87,8 @@ CREATE TABLE [CapsPay].[Cl_Client]
 	[Is_AICP_401K] [BIT] NOT NULL CONSTRAINT [DF_Cl_Client_Is_AICP_401K] DEFAULT((0)),
 	[Is_Use_Nondiscretionary_Paycodes] [BIT] NOT NULL CONSTRAINT [DF_Cl_Client_Is_Use_Nondiscretionary_Paycodes] DEFAULT((1)),
 	[Is_Sage_Export] BIT NOT NULL CONSTRAINT [DF_Cl_Client_Is_Sage_Export] DEFAULT((0)),
-	[Is_Pay_Sheet_Per_Timecard] [bit] NULL CONSTRAINT [DF_Cl_Client_Is_Pay_Sheet_Per_Timecard] DEFAULT ((1))
+	[Is_Pay_Sheet_Per_Timecard] [bit] NULL CONSTRAINT [DF_Cl_Client_Is_Pay_Sheet_Per_Timecard] DEFAULT ((1)),
+	[Is_Standard_Time] [bit] NULL
  CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED 
 (
 	[Client_Id] ASC
@@ -266,7 +267,8 @@ INSERT INTO HIST.Cl_Client
 	Is_AICP_401K,
 	Is_Use_Nondiscretionary_Paycodes ,
 	Is_Sage_Export,
-	Is_Pay_Sheet_Per_Timecard
+	Is_Pay_Sheet_Per_Timecard,
+	Is_Standard_Time
 )
 
 SELECT      
@@ -355,7 +357,8 @@ SELECT
 	dd.Is_AICP_401K,
 	dd.Is_Use_Nondiscretionary_Paycodes ,
 	dd.Is_Sage_Export,
-	dd.Is_Pay_Sheet_Per_Timecard
+	dd.Is_Pay_Sheet_Per_Timecard,
+	dd.Is_Standard_Time
       FROM      Inserted id
      INNER JOIN Deleted dd
         ON id.Client_Id = dd.Client_Id
@@ -444,6 +447,7 @@ SELECT
                OR   ISNULL(id.Is_Use_Nondiscretionary_Paycodes, 0) != ISNULL(dd.Is_Use_Nondiscretionary_Paycodes, 0)
                OR   ISNULL(id.Is_Sage_Export, 0) != ISNULL(dd.Is_Sage_Export, 0)
                OR   ISNULL(id.Is_Pay_Sheet_Per_Timecard, 0) != ISNULL(dd.Is_Pay_Sheet_Per_Timecard, 0)
+			   OR   ISNULL(id.Is_Standard_Time, 0) != ISNULL(dd.Is_Standard_Time, 0)
               )
 			   
 			  

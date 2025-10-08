@@ -424,9 +424,12 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
 	@Override
-	public List<EorEmployeeCorporationStateDto> getLoanOutVerificationExpiryDates (Integer eorEmployeeId) throws Exception {
-		logger.info("CrewTimecardDaoImpl -> getLoanOutVerificationExpiryDates eorEmployeeId: "+eorEmployeeId);
-		List<EorEmployeeCorporationStateDto> verificationExpiryDates = sessionTemplate.selectList("crewTimecardSqlMap.getLoanOutVerificationExpiryDates", eorEmployeeId);
-		return verificationExpiryDates;
+	public Integer getIsStandardTimeSelection(Integer clientId, Integer projectId, Long batchId, Long timecardHeaderId) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("batchId", batchId);
+		params.put("clientId", clientId);
+		params.put("projectId", projectId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		return sessionTemplate.selectOne("crewTimecardSqlMap.getIsStandardTimeSelection", params);
 	}
 }

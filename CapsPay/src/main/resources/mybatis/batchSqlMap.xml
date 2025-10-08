@@ -68,7 +68,8 @@
 			   Work_End_Date             AS workEndDate,
 			   Is_Exclude_Weekends       AS isExcludeWeekends,
 			   Is_Combine_To_One_Line    AS isCombineToOneLine,
-			   Is_Pay_Sheet_Per_Timecard AS isPaySheetPerTimecard
+			   Is_Pay_Sheet_Per_Timecard AS isPaySheetPerTimecard,
+			   Is_Standard_Time AS isStandardTime
 		FROM capspay.Pa_Batch WITH (NOLOCK)
 		WHERE Batch_Id = #{id};
 	</select>

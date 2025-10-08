@@ -605,17 +605,13 @@
 	AND tch.timecard_header_id = #{timecardHeaderId}
 	</select>
 
-	<select id="getLoanOutVerificationExpiryDates" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeCorporationStateDto">
-		SELECT  eelocs.Verification_Expiry_Date AS verificationExpiryDate,
-		        eelocs.State AS state
-		FROM CapsPay.Eo_Eor_Loan_Out_Corp AS eeloc
-			INNER JOIN CapsPay.Eo_Eor_Loan_Out_Corp_State AS eelocs
-				ON eelocs.Eor_Loan_Out_Corp_Id = eeloc.Eor_Loan_Out_Corp_Id AND eeloc.Is_Deleted = 0
-			INNER JOIN CapsPay.Eo_Eor_Employee AS eee
-				ON eee.Eor_Loan_Out_Corp_Id = eelocs.Eor_Loan_Out_Corp_Id AND eee.Is_Deleted = 0
-			AND eelocs.Is_Deleted = 0
-			AND Verification_Expiry_Date &lt; GETDATE()
-		WHERE eelocs.Status = 'ACT'
-			AND eee.Eor_Employee_Id = #{eorEmployeeId}
+	<select id="getIsStandardTimeSelection" resultType="java.lang.Integer"  parameterType="java.util.Map">
+		select COALESCE(pb.Is_Standard_Time, proj.Is_Standard_Time, clc.Is_Standard_Time, 0)  AS isStandardTime
+		FROM  Capspay.Pa_Batch pb
+			INNER JOIN Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id
+						AND Proj.is_deleted = 0
+			LEFT OUTER JOIN Capspay.Cl_Client clc WITH ( Nolock ) ON proj.client_id = clc.client_id
+						AND (#{clientId} IS NULL OR clc.Client_Id = #{clientId})
+			where pb.batch_id = #{batchId} AND Pb.is_deleted = 0 AND Pb.project_id = #{projectId}
 	</select>
 </mapper>
