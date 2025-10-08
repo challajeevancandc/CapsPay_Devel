@@ -69,16 +69,16 @@ public interface HourTimecardMapper {
     @Mapping(target = "zipCode", expression = "java(mapVariables(importTimecardDetailsDto, \"zipcode\"))")
     @Mapping(source = "isForeignLocation", target = "isForeignLocation")
 
-    @Mapping(source = "tk1Value", target = "tk1Value")
-    @Mapping(source = "tk2Value", target = "tk2Value")
-    @Mapping(source = "tk3Value", target = "tk3Value")
-    @Mapping(source = "tk4Value", target = "tk4Value")
-    @Mapping(source = "tk5Value", target = "tk5Value")
-    @Mapping(source = "tk6Value", target = "tk6Value")
-    @Mapping(source = "tk7Value", target = "tk7Value")
-    @Mapping(source = "tk8Value", target = "tk8Value")
-    @Mapping(source = "tk9Value", target = "tk9Value")
-    @Mapping(source = "tk10Value", target = "tk10Value")
+    @Mapping(source = "tk1", target = "tk1Value")
+    @Mapping(source = "tk2", target = "tk2Value")
+    @Mapping(source = "tk3", target = "tk3Value")
+    @Mapping(source = "tk4", target = "tk4Value")
+    @Mapping(source = "tk5", target = "tk5Value")
+    @Mapping(source = "tk6", target = "tk6Value")
+    @Mapping(source = "tk7", target = "tk7Value")
+    @Mapping(source = "tk8", target = "tk8Value")
+    @Mapping(source = "tk9", target = "tk9Value")
+    @Mapping(source = "tk10", target = "tk10Value")
 
     HourTimecardGrossDto maptoHourTimecardGrossDto(ImportTimecardDetailsDto importTimecardDetailsDto);
 
