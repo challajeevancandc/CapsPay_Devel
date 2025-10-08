@@ -30,56 +30,41 @@ AS
       /*Usage: Invoicing Screen in the Main App*/
         BEGIN TRY
           -----------Create Temp tables 
-		  IF OBJECT_ID('tempdb..#tmp_ig_fee') IS NOT NULL
-                DROP TABLE #tmp_ig_fee;
+		  DROP TABLE IF EXISTS #tmp_ig_fee;
 
-		  IF OBJECT_ID('tempdb..#tmp_ach_ig_notes') IS NOT NULL
-                DROP TABLE #tmp_ach_ig_notes;
+		  DROP TABLE IF EXISTS #tmp_ach_ig_notes;
 
-		  IF OBJECT_ID('tempdb..#tmp_ig_batch_type') IS NOT NULL
-                DROP TABLE #tmp_ig_batch_type;
+		  DROP TABLE IF EXISTS #tmp_ig_batch_type;
 
-            IF OBJECT_ID('tempdb..#tmp_Ig_List') IS NOT NULL
-                DROP TABLE #tmp_ig_list;
+          DROP TABLE IF EXISTS #tmp_ig_list;
 				
-            IF Object_id('tempdb..#tmp_ig_list_all') IS NOT NULL
-                DROP TABLE #tmp_ig_list_all;				
+          DROP TABLE IF EXISTS #tmp_ig_list_all;				
 
-            IF OBJECT_ID('tempdb..#tmp_Inv_Count') IS NOT NULL
-                DROP TABLE #tmp_inv_count;
+          DROP TABLE IF EXISTS #tmp_inv_count;
 
-            IF OBJECT_ID('tempdb..#tmp_tc_Count') IS NOT NULL
-                DROP TABLE #tmp_tc_count;
+          DROP TABLE IF EXISTS #tmp_tc_count;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_Notes') IS NOT NULL
-                DROP TABLE #tmp_ig_notes;
+          DROP TABLE IF EXISTS #tmp_ig_notes;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_errors') IS NOT NULL
-                DROP TABLE #tmp_ig_errors;
+          DROP TABLE IF EXISTS #tmp_ig_errors;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_warnings') IS NOT NULL
-                DROP TABLE #tmp_ig_warnings;
+          DROP TABLE IF EXISTS #tmp_ig_warnings;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_chks') IS NOT NULL
-                DROP TABLE #tmp_ig_chks;
+          DROP TABLE IF EXISTS #tmp_ig_chks;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_Net_Amount') IS NOT NULL
-                DROP TABLE #tmp_ig_net_amount;
+          DROP TABLE IF EXISTS #tmp_ig_net_amount;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_gross') IS NOT NULL
-                DROP TABLE #tmp_ig_gross;
+          DROP TABLE IF EXISTS #tmp_ig_gross;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_billing') IS NOT NULL
-                DROP TABLE #tmp_ig_billing;
+          DROP TABLE IF EXISTS #tmp_ig_billing;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_fringes') IS NOT NULL
-                DROP TABLE #tmp_ig_fringes;
+          DROP TABLE IF EXISTS #tmp_ig_fringes;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_batch_invoice') IS NOT NULL
-                DROP TABLE #tmp_ig_batch_invoice;
+          DROP TABLE IF EXISTS #tmp_ig_batch_invoice;
 
           ----------------------------------
             DECLARE @V_Total_Ig_Count INT;
+			DECLARE @OptimizeForClient BIT = 0 
 
 			DROP TABLE IF EXISTS #tmp_ig_list_all
           --Total Ig count for Pagination
@@ -101,98 +86,193 @@ AS
         BEGIN
 		 IF (@P_Invoice_Group_Id IS NOT NULL)
 		 BEGIN
-		 INSERT  INTO  #tmp_ig_list_all
-		  SELECT  Ig.Invoice_group_id,
-		  NULL AS Invoice_Num,
-		  NULL AS Batch_Id,
-		  NULL AS Client_Name,
-		  NULL AS Am_Customer_Num,
-		  NULL AS Proj_Name,
-		  NULL AS Credit_Terms,
-		  COALESCE(pb.Report_Group_Id,proj.Report_Group_Id,cl.Report_Group_Id) AS Report_Group_Id,
-		  NULL AS Batch_Type 
-		  FROM CapsPay.Pr_Invoice_Group  Ig 
-		  	 JOIN CapsPay.Pr_Invoice inv
-				ON inv.Invoice_Group_Id = ig.Invoice_Group_Id 
-				 AND inv.Is_Deleted = 0 
-			JOIN CapsPay.Pa_Batch pb
-				ON pb.Invoice_Id = inv.Invoice_Id
-				AND pb.Is_Deleted = 0
-		  JOIN CapsPay.Cl_Client cl ON cl.Client_Id = Ig.Client_Id AND cl.Is_Deleted=0
-		  JOIN CapsPay.Cl_Project proj ON proj.Project_Id = Ig.Project_Id AND proj.Is_Deleted=0
-		  WHERE  Ig.Is_sent_to_accounting = IIF((@P_Show_Active IS NOT NULL AND @P_Show_Active=0),1,0) AND Ig.Is_deleted = 0
-
-		  AND ig.Invoice_Group_Id=@P_Invoice_Group_Id AND ISNULL(ig.status,'')!='Running'  AND ISNULL(ig.status,'')!='ERRORED' 
+			 INSERT  INTO  #tmp_ig_list_all
+			  SELECT  Ig.Invoice_group_id,
+			  NULL AS Invoice_Num,
+			  NULL AS Batch_Id,
+			  NULL AS Client_Name,
+			  NULL AS Am_Customer_Num,
+			  NULL AS Proj_Name,
+			  NULL AS Credit_Terms,
+			  COALESCE(pb.Report_Group_Id,proj.Report_Group_Id,cl.Report_Group_Id) AS Report_Group_Id,
+			  NULL AS Batch_Type 
+			  FROM CapsPay.Pr_Invoice_Group  Ig WITH (NOLOCK)
+		  		 JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK)
+					ON inv.Invoice_Group_Id = ig.Invoice_Group_Id 
+				JOIN CapsPay.Pa_Batch pb WITH (NOLOCK)
+					ON pb.Invoice_Id = inv.Invoice_Id
+				JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
+					ON cl.Client_Id = Ig.Client_Id 
+				JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
+					ON proj.Project_Id = Ig.Project_Id 
+			  WHERE  Ig.Is_sent_to_accounting = IIF((@P_Show_Active IS NOT NULL AND @P_Show_Active=0),1,0) 
+					AND Ig.Is_deleted = 0
+					AND inv.Is_Deleted = 0 
+					AND pb.Is_Deleted = 0
+					AND cl.Is_Deleted = 0
+					AND proj.Is_Deleted=0
+					AND ig.Invoice_Group_Id=@P_Invoice_Group_Id 
+					AND ISNULL(ig.status,'')!='Running'  
+					AND ISNULL(ig.status,'')!='ERRORED';
 		 END;
 		 ELSE
 		 BEGIN
-		INSERT  INTO  #tmp_ig_list_all
-		  SELECT  Ig.Invoice_group_id,
-		  NULL AS Invoice_Num,
-		  NULL AS Batch_Id,
-		  NULL AS Client_Name,
-		  NULL AS Am_Customer_Num,
-		  NULL AS Proj_Name,
-		  NULL AS Credit_Terms,
-		  COALESCE(pb.Report_Group_Id,proj.Report_Group_Id,cl.Report_Group_Id) AS Report_Group_Id,
-		  NULL AS Batch_Type
-		FROM CapsPay.Pr_Invoice_Group  Ig 
-			 JOIN CapsPay.Pr_Invoice inv
-				ON inv.Invoice_Group_Id = ig.Invoice_Group_Id 
-				 AND inv.Is_Deleted = 0 
-			JOIN CapsPay.Pa_Batch pb
-				ON pb.Invoice_Id = inv.Invoice_Id
+			INSERT  INTO  #tmp_ig_list_all
+			  SELECT  Ig.Invoice_group_id,
+			  NULL AS Invoice_Num,
+			  NULL AS Batch_Id,
+			  NULL AS Client_Name,
+			  NULL AS Am_Customer_Num,
+			  NULL AS Proj_Name,
+			  NULL AS Credit_Terms,
+			  COALESCE(pb.Report_Group_Id,proj.Report_Group_Id,cl.Report_Group_Id) AS Report_Group_Id,
+			  NULL AS Batch_Type
+			FROM CapsPay.Pr_Invoice_Group Ig WITH (NOLOCK)
+				 JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK)
+					ON inv.Invoice_Group_Id = ig.Invoice_Group_Id 
+				JOIN CapsPay.Pa_Batch pb WITH (NOLOCK)
+					ON pb.Invoice_Id = inv.Invoice_Id
+				JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
+					ON cl.Client_Id = Ig.Client_Id 
+				JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
+					ON proj.Project_Id = Ig.Project_Id 
+			WHERE  Ig.Is_sent_to_accounting = IIF((@P_Show_Active IS NOT NULL AND @P_Show_Active=0),1,0) 
+				AND Ig.Is_deleted = 0 
+				AND inv.Is_Deleted = 0 
 				AND pb.Is_Deleted = 0
-		  JOIN CapsPay.Cl_Client cl ON cl.Client_Id = Ig.Client_Id AND cl.Is_Deleted=0
-		  JOIN CapsPay.Cl_Project proj ON proj.Project_Id = Ig.Project_Id AND proj.Is_Deleted=0
-		WHERE  Ig.Is_sent_to_accounting = IIF((@P_Show_Active IS NOT NULL AND @P_Show_Active=0),1,0) AND Ig.Is_deleted = 0 AND Ig.is_ready_to_push_fms=1  AND ISNULL(ig.status,'')!='Running' AND ISNULL(ig.status,'')!='ERRORED'
-		   ORDER BY ISNULL(Ig.Sent_To_GL, Ig.Hold_Release_On) DESC OFFSET @P_Pageoffset ROWS FETCH NEXT @P_Pagelimit ROWS ONLY
+				AND cl.Is_Deleted = 0
+				AND proj.Is_Deleted=0
+				AND Ig.is_ready_to_push_fms=1  
+				AND ISNULL(ig.status,'')!='Running' 
+				AND ISNULL(ig.status,'')!='ERRORED'
+			   ORDER BY ISNULL(Ig.Sent_To_GL, Ig.Hold_Release_On) DESC OFFSET @P_Pageoffset ROWS FETCH NEXT @P_Pagelimit ROWS ONLY;
 
-		INSERT  INTO  #tmp_ig_list_all
-		  SELECT  Ig.Invoice_group_id,
-		  NULL AS Invoice_Num,
-		  NULL AS Batch_Id,
-		  NULL AS Client_Name,
-		  NULL AS Am_Customer_Num,
-		  NULL AS Proj_Name,
-		  NULL AS Credit_Terms,
-		  COALESCE(pb.Report_Group_Id,proj.Report_Group_Id,cl.Report_Group_Id) AS Report_Group_Id,
-		  NULL AS Batch_Type
-		FROM CapsPay.Pr_Invoice_Group  Ig
-		 JOIN CapsPay.Pr_Invoice inv
-				ON inv.Invoice_Group_Id = ig.Invoice_Group_Id 
-				 AND inv.Is_Deleted = 0 
-			JOIN CapsPay.Pa_Batch pb
-				ON pb.Invoice_Id = inv.Invoice_Id
+			INSERT  INTO  #tmp_ig_list_all
+			  SELECT  Ig.Invoice_group_id,
+			  NULL AS Invoice_Num,
+			  NULL AS Batch_Id,
+			  NULL AS Client_Name,
+			  NULL AS Am_Customer_Num,
+			  NULL AS Proj_Name,
+			  NULL AS Credit_Terms,
+			  COALESCE(pb.Report_Group_Id,proj.Report_Group_Id,cl.Report_Group_Id) AS Report_Group_Id,
+			  NULL AS Batch_Type
+			FROM CapsPay.Pr_Invoice_Group Ig WITH (NOLOCK)
+			 JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK)
+					ON inv.Invoice_Group_Id = ig.Invoice_Group_Id 
+				JOIN CapsPay.Pa_Batch pb WITH (NOLOCK)
+					ON pb.Invoice_Id = inv.Invoice_Id
+				JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
+					ON cl.Client_Id = Ig.Client_Id 
+				JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
+					ON proj.Project_Id = Ig.Project_Id 
+			WHERE  Ig.Is_sent_to_accounting = IIF((@P_Show_Active IS NOT NULL AND @P_Show_Active=0),1,0) 
+				AND Ig.Is_deleted = 0 
+				AND inv.Is_Deleted = 0 
 				AND pb.Is_Deleted = 0
-		  JOIN CapsPay.Cl_Client cl ON cl.Client_Id = Ig.Client_Id AND cl.Is_Deleted=0
-		  JOIN CapsPay.Cl_Project proj ON proj.Project_Id = Ig.Project_Id AND proj.Is_Deleted=0
-		WHERE  Ig.Is_sent_to_accounting = IIF((@P_Show_Active IS NOT NULL AND @P_Show_Active=0),1,0) AND Ig.Is_deleted = 0 AND Ig.is_ready_to_push_fms=0  AND ISNULL(ig.status,'')!='Running' AND ISNULL(ig.status,'')!='ERRORED'
-		AND ig.File_Reference_Id IS NULL
-		  AND DATEDIFF(HOUR,Ig.Hold_Release_On,GETDATE())>=2
-		  AND DATEDIFF(DAY,Ig.Hold_Release_On,GETDATE())<=2
-		  ORDER BY ISNULL(Ig.Sent_To_GL, Ig.Hold_Release_On) DESC OFFSET @P_Pageoffset ROWS FETCH NEXT @P_Pagelimit ROWS ONLY
+				AND cl.Is_Deleted = 0
+				AND proj.Is_Deleted = 0
+				AND Ig.is_ready_to_push_fms=0  AND ISNULL(ig.status,'')!='Running' AND ISNULL(ig.status,'')!='ERRORED'
+			AND ig.File_Reference_Id IS NULL
+			  AND DATEDIFF(HOUR,Ig.Hold_Release_On,GETDATE())>=2
+			  AND DATEDIFF(DAY,Ig.Hold_Release_On,GETDATE())<=2
+			  ORDER BY ISNULL(Ig.Sent_To_GL, Ig.Hold_Release_On) DESC OFFSET @P_Pageoffset ROWS FETCH NEXT @P_Pagelimit ROWS ONLY;
 
-		   --UPDATE ing SET ing.Is_Ready_To_Push_Fms=0
-		   --FROM CapsPay.Pr_Invoice_Group ing JOIN #tmp_ig_list_all tmp ON tmp.Invoice_group_id = ing.Invoice_Group_Id
-					--AND ing.Is_Deleted=0
+			   --UPDATE ing SET ing.Is_Ready_To_Push_Fms=0
+			   --FROM CapsPay.Pr_Invoice_Group ing JOIN #tmp_ig_list_all tmp ON tmp.Invoice_group_id = ing.Invoice_Group_Id
+						--AND ing.Is_Deleted=0
             END;
 		END;
 	ELSE
+		BEGIN		 
+			IF @P_Eor_Id IS NOT NULL 
+				AND @P_Client_Id IS NOT NULL
+				AND @P_Batch_Type IS NOT NULL 
+				AND @P_Show_Active IS NOT NULL
+				AND @P_Invoice_Group_Id IS NULL
+				AND @P_Invoice_Num IS NULL 
+				AND @P_Batch_Id IS NULL 
+				AND @P_Office_Id IS NULL 
+				AND @P_Project_Id IS NULL 
+				AND @P_Ig_Status IS NULL 
+				AND @P_User_Id IS NULL 
+				AND @P_Pay_Date_From IS NULL 
+				AND @P_Pay_Date_To IS NULL 
+					BEGIN
+						SET @OptimizeForClient = 1
+					END;
+		
+		IF @OptimizeForClient = 1
 		BEGIN
+			DROP TABLE IF EXISTS #tmp_optimized_for_client_and_batch;
+
+			SELECT 
+				cl.Client_id, 
+				cl.Client_Name, 
+				cl.Am_Customer_Num,
+				Proj.Project_id,
+				proj.Proj_Name,
+				proj.Report_Group_Id
+			INTO #tmp_optimized_for_client_and_batch
+			FROM 
+						Capspay.Cl_client cl WITH (NOLOCK) 
+			INNER JOIN	Capspay.Cl_project proj WITH (NOLOCK)
+							ON Cl.Client_id = Proj.Client_id
+			WHERE 
+				 Cl.Is_deleted = 0
+				 AND Proj.Is_deleted = 0
+				 AND Cl.Eor_id = @P_Eor_Id
+				 AND Cl.Client_id = @P_Client_Id;
+
+			INSERT  INTO  #tmp_ig_list_all	
+			SELECT  Ig.Invoice_group_id,inv.Invoice_Num,pb.Batch_Id,cl.Client_Name,cl.Am_Customer_Num,
+				cl.Proj_Name,inv.Credit_Terms,cl.Report_Group_Id,pb.Batch_Type
+			FROM    Capspay.Pr_invoice_group ig WITH (NOLOCK)
+					INNER JOIN Capspay.Pr_invoice inv WITH (NOLOCK)
+						ON Inv.Invoice_group_id = Ig.Invoice_group_id
+					INNER JOIN Capspay.Pa_batch pb WITH (NOLOCK)
+						ON Pb.Invoice_id = Inv.Invoice_id AND pb.Batch_type = @P_Batch_Type												  
+					INNER JOIN #tmp_optimized_for_client_and_batch cl 	
+						ON  cl.Project_id = Pb.Project_id
+			WHERE   Ig.Is_deleted = 0
+					AND Inv.Is_deleted = 0
+					AND Pb.Is_deleted = 0					
+					AND ( ISNULL(@P_show_Auto_Mode, 0) = 0 OR Ig.Is_Auto_Mode = @P_show_Auto_Mode)
+                    AND Ig.Is_finalized = 1                    
+                    AND Ig.Is_sent_to_accounting <> @P_Show_Active                    
+                    AND ( ISNULL(@P_User_Id, 0) = 0
+                          OR Ig.Updated_by = @P_User_Id
+                        )               
+                    AND ( @P_Ig_Status IS NULL
+                          OR ( @P_Show_Active = 1
+                               AND Ig.Is_sent_to_accounting = 0
+                               AND IIF(Ig.Is_checks_printed = 1  AND ig.Status='Processed', IIF(Ig.Is_on_hold = 1, Ig.[status]
+                               + '-cp(H)', Ig.[status] + '-cp'), IIF(ig.Is_Ready_To_Print=1 AND ig.Status='Processed','READY TO PRINT',Ig.[status])) = @P_Ig_Status
+                             )
+                        )
+                    AND ( @P_Batch_Type IS NULL
+                          OR Pb.Batch_type = @P_Batch_Type
+                        )				
+					OPTION(RECOMPILE, MAXDOP 4);
+			END;
+		ELSE
 		INSERT  INTO  #tmp_ig_list_all	
 		SELECT  Ig.Invoice_group_id,inv.Invoice_Num,pb.Batch_Id,cl.Client_Name,cl.Am_Customer_Num,
 		proj.Proj_Name,inv.Credit_Terms,proj.Report_Group_Id,pb.Batch_Type
-            FROM    Capspay.Pr_invoice_group ig
-                    INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_group_id = Ig.Invoice_group_id
-                                                         AND Inv.Is_deleted = 0
-                    INNER JOIN Capspay.Pa_batch pb ON Pb.Invoice_id = Inv.Invoice_id
-                                                      AND Pb.Is_deleted = 0													  
-                    INNER JOIN Capspay.Cl_project proj ON Proj.Project_id = Pb.Project_id
-                                                          AND Proj.Is_deleted = 0
-                    INNER JOIN Capspay.Cl_client cl ON Cl.Client_id = Proj.Client_id
-                                                       AND Cl.Is_deleted = 0
+            FROM    Capspay.Pr_invoice_group ig WITH (NOLOCK)
+                    INNER JOIN Capspay.Pr_invoice inv WITH (NOLOCK)
+						ON Inv.Invoice_group_id = Ig.Invoice_group_id
+                    INNER JOIN Capspay.Pa_batch pb WITH (NOLOCK)
+						ON Pb.Invoice_id = Inv.Invoice_id												  
+                    INNER JOIN Capspay.Cl_project proj WITH (NOLOCK)
+						ON Proj.Project_id = Pb.Project_id
+                    INNER JOIN Capspay.Cl_client cl WITH (NOLOCK) 
+						ON Cl.Client_id = Proj.Client_id
             WHERE   Ig.Is_deleted = 0
+					AND Inv.Is_deleted = 0
+					AND Pb.Is_deleted = 0
+					AND Proj.Is_deleted = 0
+					AND Cl.Is_deleted = 0
                     AND Cl.Eor_id = @P_Eor_Id
 					AND ( ISNULL(@P_show_Auto_Mode, 0) = 0 OR Ig.Is_Auto_Mode = @P_show_Auto_Mode)
                     AND Ig.Is_finalized = 1
@@ -233,20 +313,18 @@ AS
                           OR Pb.Batch_type = @P_Batch_Type
                         )
 					--GROUP BY Ig.Invoice_group_id;
-		END;
+					OPTION(RECOMPILE);
+		END;		
 
-			
-	
-	
-			  CREATE INDEX Ix_tmp_ig_list_all ON #tmp_ig_list_all(Invoice_group_id);
+		CREATE INDEX Ix_tmp_ig_list_all ON #tmp_ig_list_all(Invoice_group_id);
 
-		  SELECT  @V_Total_Ig_Count = Count(DISTINCT Invoice_group_id) FROM #tmp_ig_list_all;
+		SELECT  @V_Total_Ig_Count = Count(DISTINCT Invoice_group_id) FROM #tmp_ig_list_all;
 
-          --Filtered Invoice Groups Ids list
-          CREATE TABLE #tmp_ig_list
-          (
-			Invoice_group_id BIGINT
-          );
+        --Filtered Invoice Groups Ids list
+        CREATE TABLE #tmp_ig_list
+        (
+		Invoice_group_id BIGINT
+        );
 
             INSERT  INTO #tmp_ig_list
 			SELECT     DISTINCT
@@ -255,11 +333,6 @@ AS
 			ORDER BY ig.Invoice_group_id DESC
 					Offset @P_Pageoffset Rows FETCH Next @P_Pagelimit Rows Only;
           
-            CREATE INDEX Ix_tmp_ig_list
-            ON #tmp_ig_list(Invoice_group_id);
-
-			
-
           --Number of Invoices By Invoice Group
             SELECT  tig.Invoice_group_id,
                     COUNT(DISTINCT tig.Invoice_Num) AS Num_of_invoices
@@ -276,9 +349,9 @@ AS
                     COUNT(DISTINCT Tch.Timecard_header_id) AS Num_of_tc
             INTO    #tmp_tc_count
             FROM    #tmp_ig_list_all tig
-                    INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Batch_id = tig.Batch_id
-                                                              AND Tch.Is_deleted = 0
-  
+                    INNER JOIN Capspay.Tc_timecard_header tch WITH (NOLOCK)
+						ON Tch.Batch_id = tig.Batch_id
+            WHERE Tch.Is_deleted = 0  
             GROUP BY tig.Invoice_group_id;
 
 			--Updating Number of batches By Invoice Group
@@ -337,11 +410,11 @@ AS
                                            AND Tx.Parent_table = 'ACHINVG'
                                            AND Tx.Is_deleted = 0
           GROUP      BY
-            Tig.Invoice_group_id
+            Tig.Invoice_group_id;
 
-            CREATE INDEX Ix_tmp_ach_ig_notes
-            ON #tmp_ach_ig_notes(Invoice_group_id)
-            INCLUDE(Num_of_notes);
+        CREATE INDEX Ix_tmp_ach_ig_notes
+        ON #tmp_ach_ig_notes(Invoice_group_id)
+        INCLUDE(Num_of_notes);
 
           --Invoice Group Errors
             SELECT  Tig.Invoice_group_id,
@@ -379,7 +452,7 @@ AS
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Aa_bank_check_num_audit chkaud ON Chkaud.Invoice_group_id = Tig.Invoice_group_id
                                                               AND Chkaud.Is_deleted = 0
-                    INNER JOIN Capspay.Aa_bank bnk ON Bnk.Bank_id = Chkaud.Bank_id
+                    INNER JOIN Capspay.Aa_bank bnk ON Bnk.Bank_id = Chkaud.Bank_id;
                                                       -- AND Bnk.is_deleted = 0;
 
             CREATE INDEX Ix_tmp_ig_chks
@@ -458,7 +531,8 @@ AS
                     INNER JOIN #tmp_ig_list_all inv ON Inv.Invoice_group_id = Tig.Invoice_group_id
             GROUP BY Tig.Invoice_group_id;
 
-			      DROP TABLE IF EXISTS #tmp_CheckDate
+			DROP TABLE IF EXISTS #tmp_CheckDate;
+
             SELECT   ig.Invoice_group_id ,
                     MAX(ps.Pay_Date) AS checkDate
             INTO     #tmp_CheckDate
@@ -467,7 +541,8 @@ AS
                                                     AND ps.Is_Deleted = 0
             GROUP BY ig.Invoice_group_id;
 
-		  DROP TABLE IF EXISTS #coordinator
+		  DROP TABLE IF EXISTS #coordinator;
+
 		  Select keys.Invoice_Group_Id, CONCAT(sysuser.last_name, ' ', sysuser.first_name) AS clientCoordinatorName
 		  INTO #coordinator
 		  From #tmp_ig_list keys
@@ -643,43 +718,33 @@ AS
 
 
           --Drop Temp tables
-            IF OBJECT_ID('tempdb..#tmp_Ig_List') IS NOT NULL
-                DROP TABLE #tmp_ig_list;
+            DROP TABLE IF EXISTS #tmp_ig_list;
 
-            IF OBJECT_ID('tempdb..#tmp_Inv_Count') IS NOT NULL
-                DROP TABLE #tmp_inv_count;
+            DROP TABLE IF EXISTS #tmp_inv_count;
 
-            IF OBJECT_ID('tempdb..#tmp_tc_Count') IS NOT NULL
-                DROP TABLE #tmp_tc_count;
+            DROP TABLE IF EXISTS #tmp_tc_count;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_Notes') IS NOT NULL
-                DROP TABLE #tmp_ig_notes;
+            DROP TABLE IF EXISTS #tmp_ig_notes;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_errors') IS NOT NULL
-                DROP TABLE #tmp_ig_errors;
+            DROP TABLE IF EXISTS #tmp_ig_errors;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_warnings') IS NOT NULL
-                DROP TABLE #tmp_ig_warnings;
+            DROP TABLE IF EXISTS #tmp_ig_warnings;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_chks') IS NOT NULL
-                DROP TABLE #tmp_ig_chks;
+            DROP TABLE IF EXISTS #tmp_ig_chks;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_Net_Amount') IS NOT NULL
-                DROP TABLE #tmp_ig_net_amount;
+            DROP TABLE IF EXISTS #tmp_ig_net_amount;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_gross') IS NOT NULL
-                DROP TABLE #tmp_ig_gross;
+            DROP TABLE IF EXISTS #tmp_ig_gross;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_billing') IS NOT NULL
-                DROP TABLE #tmp_ig_billing;
+            DROP TABLE IF EXISTS #tmp_ig_billing;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_fringes') IS NOT NULL
-                DROP TABLE #tmp_ig_fringes;
+            DROP TABLE IF EXISTS #tmp_ig_fringes;
 
-            IF OBJECT_ID('tempdb..#tmp_ig_batch_invoice') IS NOT NULL
-                DROP TABLE #tmp_ig_batch_invoice;
+            DROP TABLE IF EXISTS #tmp_ig_batch_invoice;
 
 			DROP TABLE IF EXISTS #batches
+
+			DROP TABLE IF EXISTS #tmp_optimized_for_client_and_batch;
 
       ---------------------------------------------------
         END TRY
