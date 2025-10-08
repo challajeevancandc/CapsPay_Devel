@@ -721,68 +721,106 @@
 
 	<select id ="getHourTimecardIssues" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.ImportTimecardMessageDto">
 		<!-- This query retrieves all messages related to a specific timecard header, including import errors and timecard messages -->
-		SELECT message, isResolved, sourceId, importErrorId, severity, isImportError
-		FROM (
-				 SELECT DISTINCT
-					 ie.Msg AS message,
-					 ie.Is_Resolved AS isResolved,
-					 ie.Source_Id AS sourceId,
-					 ie.Import_Error_Id AS importErrorId,
-					 CASE
-						 WHEN ie.Updated_On IS NULL then ie.created_on
-						 WHEN ie.Created_on >= ie.Updated_on THEN ie.Created_on
-						 ELSE ie.Updated_on
-						 END AS latestDate,
-					 ie.Severity AS severity,
-					 1 AS isImportError
-				 FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
-						  LEFT JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
-									ON tch.Timecard_Header_Id = ie.Source_Id
-										AND ie.Source_Type = 'TIMECARD_HEADER'
-										AND ie.Msg IS NOT NULL
-										AND ie.Is_Deleted = 0
-				 WHERE tch.Is_Deleted = 0
-				   AND tch.Timecard_Header_Id = #{timecardHeaderId}
+        SELECT DISTINCT
+            combined.message,
+            combined.isResolved,
+            combined.sourceId,
+            combined.importErrorId,
+            combined.latestDate,
+            combined.severity,
+            combined.isImportError,
+            combined.isCapsValidation
+        FROM (
+        -- ===== HEADER LEVEL IMPORT ERRORS =====
+        SELECT
+            msgDetails.[message],
+            ie.Is_Resolved AS isResolved,
+            ie.Source_Id AS sourceId,
+            ie.Import_Error_Id AS importErrorId,
+            CASE
+            WHEN ie.Updated_On IS NULL THEN ie.Created_On
+            WHEN ie.Created_On >= ie.Updated_On THEN ie.Created_On
+            ELSE ie.Updated_On
+            END AS latestDate,
+            ie.Severity AS severity,
+            CASE
+            WHEN msgDetails.isImportError = 0 THEN 0
+            ELSE 1
+            END AS isImportError,
+            CASE
+            WHEN msgDetails.isCapsValidation = 1 THEN 1
+            ELSE 0
+            END AS isCapsValidation
+        FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+        LEFT JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
+            ON tch.Timecard_Header_Id = ie.Source_Id
+            AND ie.Source_Type = 'TIMECARD_HEADER'
+            AND ie.Msg IS NOT NULL
+            AND ie.Is_Deleted = 0
+        CROSS APPLY OPENJSON(ie.Msg)
+        WITH (
+            [message] NVARCHAR(MAX) '$.message',
+            isImportError INT '$.isImportError',
+            isCapsValidation INT '$.isCapsValidation'
+            ) AS msgDetails
+        WHERE tch.Is_Deleted = 0
+        AND tch.Timecard_Header_Id = #{timecardHeaderId}
 
-				 UNION ALL
+        UNION ALL
 
-				 SELECT DISTINCT
-					 ie.Msg AS message,
-					 ie.Is_Resolved AS isResolved,
-					 ie.Source_Id AS sourceId,
-					 ie.Import_Error_Id AS importErrorId,
-					 CASE
-						WHEN ie.Updated_On IS NULL then ie.created_on
-						WHEN ie.Created_on >= ie.Updated_on THEN ie.Created_on
-						ELSE ie.Updated_on
-						END AS latestDate,
-					 ie.Severity AS severity,
-					 1 AS isImportError
-				 FROM CapsPay.Tc_Timecard_Day tcd WITH (NOLOCK)
-						  LEFT JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
-									ON tcd.Timecard_Day_Id = ie.Source_Id
-										AND ie.Source_Type = 'TIMECARD_DAY'
-										AND ie.Msg IS NOT NULL
-										AND ie.Is_Deleted = 0
-				 WHERE tcd.Is_Deleted = 0
-				   AND tcd.Timecard_Header_Id = #{timecardHeaderId}
+        -- ===== DAY LEVEL IMPORT ERRORS =====
+        SELECT
+            msgDetails.[message],
+            ie.Is_Resolved AS isResolved,
+            ie.Source_Id AS sourceId,
+            ie.Import_Error_Id AS importErrorId,
+            CASE
+            WHEN ie.Updated_On IS NULL THEN ie.Created_On
+            WHEN ie.Created_On >= ie.Updated_On THEN ie.Created_On
+            ELSE ie.Updated_On
+            END AS latestDate,
+            ie.Severity AS severity,
+            CASE
+            WHEN msgDetails.isImportError = 0 THEN 0
+            ELSE 1
+            END AS isImportError,
+            CASE
+            WHEN msgDetails.isCapsValidation = 1 THEN 1
+            ELSE 0
+            END AS isCapsValidation
+        FROM CapsPay.Tc_Timecard_Day tcd WITH (NOLOCK)
+        LEFT JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
+            ON tcd.Timecard_Day_Id = ie.Source_Id
+            AND ie.Source_Type = 'TIMECARD_DAY'
+            AND ie.Msg IS NOT NULL
+            AND ie.Is_Deleted = 0
+        CROSS APPLY OPENJSON(ie.Msg)
+        WITH (
+            [message] NVARCHAR(MAX) '$.message',
+            isImportError INT '$.isImportError',
+            isCapsValidation INT '$.isCapsValidation'
+            ) AS msgDetails
+        WHERE tcd.Is_Deleted = 0
+        AND tcd.Timecard_Header_Id = #{timecardHeaderId}
 
-				 UNION ALL
+        UNION ALL
 
-				 SELECT DISTINCT
-					 tc_msg.Compute_Msg AS message,
-					 ISNULL(tc_msg.Is_Resolved, 0) AS isResolved,
-					 tc_msg.Timecard_Header_Id AS sourceId,
-					 tc_msg.Message_Id AS importErrorId,
-					 tc_msg.Created_On AS latestDate,
-					 tc_msg.Severity AS severity,
-					 0 AS isImportError
-				 FROM CapsPay.Tc_Timecard_Msgs tc_msg WITH (NOLOCK)
-				 WHERE tc_msg.Is_Deleted = 0
-				   AND tc_msg.Timecard_Header_Id = #{timecardHeaderId}
-			 ) AS combined
-		ORDER BY latestDate DESC;
-	</select>
+        -- ===== NORMAL SYSTEM MESSAGES (NO IMPORT JSON) =====
+        SELECT
+            tc_msg.Compute_Msg AS message,
+            ISNULL(tc_msg.Is_Resolved, 0) AS isResolved,
+            tc_msg.Timecard_Header_Id AS sourceId,
+            tc_msg.Message_Id AS importErrorId,
+            tc_msg.Created_On AS latestDate,
+            tc_msg.Severity AS severity,
+            0 AS isImportError,
+            0 AS isCapsValidation
+        FROM CapsPay.Tc_Timecard_Msgs tc_msg WITH (NOLOCK)
+        WHERE tc_msg.Is_Deleted = 0
+            AND tc_msg.Timecard_Header_Id = #{timecardHeaderId}
+        ) AS combined
+        ORDER BY combined.latestDate DESC;
+    </select>
 
 	<select id="getTimecardHeaderIdList" parameterType="java.lang.Long" resultType="java.lang.Long">
 			SELECT

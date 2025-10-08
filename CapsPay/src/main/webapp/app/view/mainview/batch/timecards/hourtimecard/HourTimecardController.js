@@ -1866,6 +1866,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				var isResolved = record.get('isResolved');
 				var severity = record.get('severity');
 				var isImportError = record.get('isImportError');
+                var isCapsValidation = record.get('isCapsValidation') ? record.get('isCapsValidation') : 0;
 				// Business Rule: if selected, unresolved, and error or warning => resolve it
 				if (isImportError === 1 && severity === 'E' && isResolved === 0) {
 					messages.push({
@@ -1875,18 +1876,26 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						importErrorId: record.get('importErrorId'),
 						isImportError: record.get('isImportError'),
 						severity: severity,
-						updateUser: Helper.getLoginUserId()
+						updateUser: Helper.getLoginUserId(),
+                        isCapsValidation: isCapsValidation
 					});
 				} else if (isImportError === 0 && selected && severity === 'E' && isResolved === 0) {
-					messages.push({
-						message: record.get('message'),
-						isResolved: 1,
-						sourceId: record.get('sourceId'),
-						importErrorId: record.get('importErrorId'),
-						isImportError: record.get('isImportError'),
-						severity: severity,
-						updateUser: Helper.getLoginUserId()
-					});
+                    var sourceId = record.get('sourceId');
+                    var hasMatch = hourTimecardDto.hourTimecardGrossList.some(function (grossRec) {
+                        return grossRec.timecardDayId == sourceId || grossRec.timecardHeaderId == sourceId;
+                    });
+                    if (hasMatch) {
+                        messages.push({
+                            message: record.get('message'),
+                            isResolved: 1,
+                            sourceId: record.get('sourceId'),
+                            importErrorId: record.get('importErrorId'),
+                            isImportError: record.get('isImportError'),
+                            severity: severity,
+                            updateUser: Helper.getLoginUserId(),
+                            isCapsValidation: isCapsValidation
+                        });
+                    }
 				} else if (selected && severity === 'W' && isResolved === 0) {
 					messages.push({
 						message: record.get('message'),
@@ -1895,7 +1904,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						importErrorId: record.get('importErrorId'),
 						isImportError: record.get('isImportError'),
 						severity: severity,
-						updateUser: Helper.getLoginUserId()
+						updateUser: Helper.getLoginUserId(),
+                        isCapsValidation: isCapsValidation
 					});
 				}
 			});
@@ -4003,7 +4013,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					importErrorId: record.get('importErrorId'),
 					isImportError: record.get('isImportError'),
 					severity: record.get('severity'),
-					updateUser: Helper.getLoginUserId()
+					updateUser: Helper.getLoginUserId(),
+                    isCapsValidation: record.get('severity') == null ? 0 : record.get('severity')
 				});
 			}
 		});
