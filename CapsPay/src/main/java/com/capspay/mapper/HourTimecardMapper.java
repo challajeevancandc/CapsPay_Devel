@@ -80,8 +80,6 @@ public interface HourTimecardMapper {
     @Mapping(source = "tk9", target = "tk9Value")
     @Mapping(source = "tk10", target = "tk10Value")
 
-    @Mapping(source = "cpjn", target = "cpjn")
-
     HourTimecardGrossDto maptoHourTimecardGrossDto(ImportTimecardDetailsDto importTimecardDetailsDto);
 
     @Mapping(target = "updateCount", ignore = true)
