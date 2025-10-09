@@ -21,4 +21,6 @@ public interface TimecardMessageDao {
 	List<String> checkUnresolvedMsgExists (Long timecardHeaderId, List<String> computeMessages);
 
 	void saveTimecardMessage(TimecardMessage timecardMessage);
+
+	void removeErrorMessage(Long timecardHeaderId);
 }
