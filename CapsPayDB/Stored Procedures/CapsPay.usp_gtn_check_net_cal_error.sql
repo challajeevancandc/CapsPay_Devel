@@ -166,63 +166,118 @@ AS
             SELECT
                  Ssn_masked,
                  Payee,
-                 CASE
-                     WHEN (
-                              Check_amount IS NULL
-                              AND Deposit_amount IS NULL
+                 SUM(   CASE
+                            WHEN (
+                                     Check_amount IS NULL
+                                     AND Deposit_amount IS NULL
+                                 )
+                                 OR
+                                     (
+                                         Payment_status IS NOT NULL
+                                         AND Payment_status = 'V'
+                                         AND
+                                             (
+                                                 (Check_amount < 0)
+                                                 OR (Deposit_amount < 0)
+                                             )
+                                     )
+                                THEN
+                                0
+                            WHEN Payment_status = 'V'
+                                THEN
+                                CASE
+                                    WHEN Payment_type = 'C'
+                                        THEN
+                                        Check_amount
+                                        - (COALESCE(Total_gross, 0)
+                                           - (COALESCE(Tax_fica, 0) + COALESCE(Tax_medi, 0) + COALESCE(Tax_fit, 0)
+                                              + COALESCE(Tax_sit, 0) + COALESCE(Tax_local, 0) + COALESCE(Tax_other, 0)
+                                              + COALESCE(Deduction_amount, 0)
+                                             )
+                                          )
+                                    ELSE
+                                        Deposit_amount
+                                        - (COALESCE(Total_gross, 0)
+                                           - (COALESCE(Tax_fica, 0) + COALESCE(Tax_medi, 0) + COALESCE(Tax_fit, 0)
+                                              + COALESCE(Tax_sit, 0) + COALESCE(Tax_local, 0) + COALESCE(Tax_other, 0)
+                                              + COALESCE(Deduction_amount, 0)
+                                             )
+                                          )
+                                END
+                            ELSE
+                        (COALESCE(Check_amount, 0) + COALESCE(Deposit_amount, 0))
+                        - (COALESCE(Total_gross, 0)
+                           - (COALESCE(Tax_fica, 0) + COALESCE(Tax_medi, 0) + COALESCE(Tax_fit, 0)
+                              + COALESCE(Tax_sit, 0) + COALESCE(Tax_local, 0) + COALESCE(Tax_other, 0)
+                              + COALESCE(Deduction_amount, 0)
+                             )
                           )
-                          OR
-                              (
-                                  Payment_status IS NOT NULL
-                                  AND Payment_status = 'V'
-                                  AND
-                                      (
-                                          (Check_amount < 0)
-                                          OR (Deposit_amount < 0)
-                                      )
-                              )
-                         THEN
-                         0
-                     WHEN Payment_status = 'V'
-                         THEN
-                         CASE
-                             WHEN Payment_type = 'C'
-                                 THEN
-                                 Check_amount
-                                 - (COALESCE(Total_gross, 0)
-                                    - (COALESCE(Tax_fica, 0) + COALESCE(Tax_medi, 0) + COALESCE(Tax_fit, 0)
-                                       + COALESCE(Tax_sit, 0) + COALESCE(Tax_local, 0) + COALESCE(Tax_other, 0)
-                                       + COALESCE(Deduction_amount, 0)
-                                      )
-                                   )
-                             ELSE
-                                 Deposit_amount
-                                 - (COALESCE(Total_gross, 0)
-                                    - (COALESCE(Tax_fica, 0) + COALESCE(Tax_medi, 0) + COALESCE(Tax_fit, 0)
-                                       + COALESCE(Tax_sit, 0) + COALESCE(Tax_local, 0) + COALESCE(Tax_other, 0)
-                                       + COALESCE(Deduction_amount, 0)
-                                      )
-                                   )
-                         END
-                     ELSE
-                 (COALESCE(Check_amount, 0) + COALESCE(Deposit_amount, 0))
-                 - (COALESCE(Total_gross, 0)
-                    - (COALESCE(Tax_fica, 0) + COALESCE(Tax_medi, 0) + COALESCE(Tax_fit, 0) + COALESCE(Tax_sit, 0)
-                       + COALESCE(Tax_local, 0) + COALESCE(Tax_other, 0) + COALESCE(Deduction_amount, 0)
-                      )
-                   )
-                 END AS calculated_value
+                        END
+                    ) AS calculated_value
             INTO #tmp_result
             FROM
-                 #tmp_Net_Cal;
+                 #tmp_Net_Cal
+            GROUP BY
+                 Ssn_masked,
+                 Payee;
 
-            SELECT
-               DISTINCT ISNULL(CONCAT(Ssn_masked, ' ', Payee, ' has Net cal error ', CONVERT(DECIMAL(18, 2), calculated_value)),'') AS Msg
-            FROM
-                #tmp_result
-            WHERE
-                ISNULL(calculated_value, 0.00) != 0.00;
+            IF EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        #tmp_result
+                    WHERE
+                        ISNULL(calculated_value, 0.00) != 0.00
+                )
+                BEGIN
 
+
+                    SELECT
+                        ISNULL(
+                                  CONCAT(
+                                            Ssn_masked, ' ', Payee, ' has Net cal error ',
+                                            CONVERT(DECIMAL(18, 2), calculated_value)
+                                        ), ''
+                              ) AS Msg
+                    FROM
+                        #tmp_result
+                    WHERE
+                        ISNULL(calculated_value, 0.00) != 0.00
+                    UNION ALL
+                    SELECT DISTINCT
+                           CONCAT(
+                                     'calculated Net does not match total of Net on check(s). Total difference of : ',
+                                     SUM(CASE
+                                             -- Logic for subTotal10 (Total Check/Deposit Amount)
+                                             WHEN t1.Payment_status = 'V'
+                                                 THEN
+                                                 CASE
+                                                     WHEN t1.Check_amount < 0
+                                                          OR t1.Deposit_amount < 0
+                                                         THEN
+                                                         0
+                                                     WHEN t1.Payment_type = 'C'
+                                                         THEN
+                                                         t1.Check_amount
+                                                     ELSE
+                                                         t1.Deposit_amount
+                                                 END
+                                             ELSE
+                                                 ISNULL(t1.Check_amount, 0) + ISNULL(t1.Deposit_amount, 0)
+                                         END
+                                        ) -- This is V{subTotal10}
+                                     - (SUM(ISNULL(t1.Total_gross, 0)) -- This is V{subTotal12}
+                                        - (SUM(ISNULL(t1.Tax_medi, 0)) + SUM(ISNULL(t1.Tax_fit, 0))
+                                           + SUM(ISNULL(t1.Tax_sit, 0)) + SUM(ISNULL(t1.Tax_local, 0))
+                                           + SUM(ISNULL(t1.Tax_other, 0)) + SUM(ISNULL(t1.Deduction_amount, 0))
+                                           + SUM(ISNULL(t1.Tax_fica, 0))
+                                          ) -- Sum of V{subTotal4}..V{subTotal9} + V{subTotal3}
+                                       )
+                                 ) AS Msg
+                    FROM
+                           #tmp_Net_Cal t1;
+                END;
         END TRY
         BEGIN CATCH
             SELECT
