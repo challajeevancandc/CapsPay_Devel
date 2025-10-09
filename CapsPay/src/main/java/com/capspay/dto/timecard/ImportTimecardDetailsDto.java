@@ -27,8 +27,16 @@ public class ImportTimecardDetailsDto {
     private Integer contractUnionScheduleOccupationId;
     private String occupationCode;
     private String occupationDescription;
-    private String costCode;
-    private String costCodeDescription;
+    private String tk1;
+    private String tk2;
+    private String tk3;
+    private String tk4;
+    private String tk5;
+    private String tk6;
+    private String tk7;
+    private String tk8;
+    private String tk9;
+    private String tk10;
     private BigDecimal rate;
     private BigDecimal payTypeUnits;
     private Integer payTypeId;
