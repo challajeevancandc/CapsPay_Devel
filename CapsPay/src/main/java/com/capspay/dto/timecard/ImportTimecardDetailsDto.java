@@ -45,6 +45,7 @@ public class ImportTimecardDetailsDto {
     private String payType;
     private BigDecimal payAmount;
     private String notes;
+    private String cpjn;
     private List<ImportTimecardMessageDto> errors;
     private List<ImportTimecardMessageDto> warnings;
 
