@@ -268,17 +268,9 @@ IF (@recordexist = 1)
 											ELSE
 												0
 												END),
-		vacemp.Paysheet_Hours = vacemp.Worked_Hours - vacemp.Paysheet_Hours ,
-		vacemp.Paysheet_Accrued = ISNULL(
-			IIF(
-				ISNULL(vacemp.Is_Front_Loaded, 0) = 1 AND vacemp.Front_Load_Hours > 0,
-				vacemp.Front_Load_Hours,((vacemp.Vacation_Accrued + vacemp.Excess_Hours)-vacemp.Paysheet_Accrued)
-				
-			),
-			0
-			),
-		vacemp.Paysheet_Taken = 	vacemp.Vacation_Taken - vacemp.Paysheet_Taken ,
-
+		vacemp.Paysheet_Hours = 0,
+		vacemp.Paysheet_Accrued = 0,
+		vacemp.Paysheet_Taken = 0,
 		vacemp.Updated_By = @P_User_Id,
 		vacemp.Updated_On = GETDATE()
 		FROM
@@ -348,15 +340,15 @@ FROM
 									CASE WHEN ((vacemp.Vacation_Accrued + vacemp.excess_hours) - histemp.Paysheet_Accrued) >   (vacemp.Vacation_Accrued - vacemp.Vacation_Taken) 
 									     THEN (vacemp.Vacation_Accrued - vacemp.Vacation_Taken)  
 										 WHEN ((vacemp.Vacation_Accrued + vacemp.excess_hours) - histemp.Paysheet_Accrued) < 0 THEN 0 
-										 ELSE ((vacemp.Vacation_Accrued + vacemp.excess_hours) - histemp.Paysheet_Accrued) END ),0),					
+										ELSE (vacemp.Vacation_Accrued ) END ),0),
 				vacemp.Excess_Hours= iif ( (vacemp.Excess_Hours - (histemp.Paysheet_Accrued+histemp.Paysheet_Taken)) < 0 , 0 , (vacemp.Excess_Hours - (histemp.Paysheet_Accrued+histemp.Paysheet_Taken)) ),
                 vacemp.Vacation_Taken = vacemp.Vacation_Taken - histemp.Paysheet_Taken,
                 vacemp.Updated_By = @P_User_Id,
                 vacemp.Updated_On = GETDATE(),
 				vacemp.Last_Paysheet_Id=histemp.Last_Paysheet_Id,				
-				vacemp.Paysheet_Hours=histemp.Paysheet_Hours,
-				vacemp.Paysheet_Accrued=histemp.Paysheet_Accrued,
-				vacemp.Paysheet_Taken=histemp.Paysheet_Taken
+				vacemp.Paysheet_Hours=0,
+				vacemp.Paysheet_Accrued=0,
+				vacemp.Paysheet_Taken=0
 
         FROM
                 CapsPay.Vacation_Accrual_Employee vacemp
