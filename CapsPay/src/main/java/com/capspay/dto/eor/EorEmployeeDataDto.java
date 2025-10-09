@@ -59,7 +59,6 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer employeeUpdateCount;
 	private Integer updateUser;
 	private String userId;
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date updateDatetime;
 	private Integer clientEmployeeAlternateID;
 
@@ -81,7 +80,6 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer pDeleted;
 	private Integer pUpdateCount;
 	private String pUserId;
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date pUpdateDatetime;
 	private Integer permanentAddressIsLatest;
 
@@ -103,7 +101,6 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer mailingDeleted;
 	private Integer mailingUpdateCount;
 	private String mailingUserId;
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date mailingUpdateDatetime;
 	private Integer mailingAddressIsLatest;
 
@@ -122,7 +119,6 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer w4FederalDeleted;
 	private Integer w4FederalUpdateCount;
 	private String w4FederalUserId;
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date w4FederalUpdateDatetime;
 	private Integer w4FederalIsLatest;
 	
@@ -144,7 +140,6 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer currentW4FederalDeleted;
 	private Integer currentW4FederalUpdateCount;
 	private String currentW4FederalUserId;
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date currentW4FederalUpdateDatetime;
 	private Integer currentW4FederalIsLatest;
 
