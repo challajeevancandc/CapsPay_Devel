@@ -3589,7 +3589,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				excludedPaidGross = excludedPaidGross + (payRate * scale * payUnits);
 			}
 		}
-		paidGross = parseFloat(paidGross) - parseFloat(excludedPaidGross);
+		if (parseFloat(excludedPaidGross) > parseFloat(paidGross)) {
+			paidGross =  parseFloat(excludedPaidGross) - parseFloat(paidGross);
+		} else {
+			paidGross = parseFloat(paidGross) - parseFloat(excludedPaidGross);
+		}
 		return paidGross;
 	},
 

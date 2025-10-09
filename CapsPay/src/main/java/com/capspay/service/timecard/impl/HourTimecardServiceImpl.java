@@ -249,6 +249,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if(hourTimecardGrossDto!=null) {
 					if (CommonUtil.nullCheck(hourTimecardGrossDto.getIsExpense()) == 1 || CommonUtil.nullCheck(hourTimecardGrossDto.getIsMisc()) == 1 || CommonUtil.nullCheck(hourTimecardGrossDto.getIsHoliday()) == 1 || CommonUtil.nullCheck(hourTimecardGrossDto.getIsVacation()) == 1) {
 						hourTimecardGrossDto.setActualWorkHours(BigDecimal.ZERO);
+					} else if(hourTimecardGrossDto.getIsExemptIndicator() != null && hourTimecardGrossDto.getIsExemptIndicator() == 1) {
+						hourTimecardGrossDto.setActualWorkHours(BigDecimal.ZERO);
 					} else {
 						hourTimecardGrossDto.setActualWorkHours(CommonUtil.nullCheck(hourTimecardGrossDto.getPayUnits()));
 					}
