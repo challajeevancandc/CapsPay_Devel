@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.EorEmployeeEventProducerFPSProxy;
+import com.capspay.Kafka.service.ProjectEmployeeEventProducerFPSProxy;
 import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.eor.AgentMaintenanceDao;
 import com.capspay.dao.setup.ContractDao;
@@ -19,6 +20,7 @@ import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.combo.*;
 import com.capspay.dto.eor.EorEmployeeEventDto;
+import com.capspay.dto.eor.ProjectEmployeeEventDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
@@ -113,7 +115,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 
 
     @Autowired
-    EorEmployeeEventProducerFPSProxy eorEmployeeEventProducerFPSProxy;
+    ProjectEmployeeEventProducerFPSProxy projectEmployeeEventProducerFPSProxy;
 
 	@Override
 	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter, Integer isShowAllEmployees) throws Exception {
@@ -549,8 +551,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 				
 			}
-            eorEmployeeEventProducerFPSProxy.sendEvent(new EorEmployeeEventDto(projectEmployeeDto.getEorEmployeeId()), ActionType.UPDATE);
-			return projectEmployeeDto;
+            projectEmployeeEventProducerFPSProxy.sendEvent(new ProjectEmployeeEventDto(projectEmployeeDto.getEorEmployeeId(), projectEmployeeDto.getProjectId()), ActionType.UPDATE);
+
+            return projectEmployeeDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
