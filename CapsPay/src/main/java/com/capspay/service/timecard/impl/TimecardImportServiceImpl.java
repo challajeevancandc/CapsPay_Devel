@@ -1256,7 +1256,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 tmsg.setSeverity("E");
                 tmsg.setComputeMessage("Employee record not available with <<"+ lastName + ", " + firstName + ", " + last4Ssn+">>");
             }
-            if(!"".equals(tmsg.getComputeMessage())) {
+           if(!"".equals(CommonUtil.nullCheck(tmsg.getComputeMessage()))) {
                 this.timecardMsgeDao.saveTimecardMessage(tmsg);
             }
         }catch(Exception e){
