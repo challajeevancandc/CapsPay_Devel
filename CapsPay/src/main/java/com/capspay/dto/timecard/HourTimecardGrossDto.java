@@ -22,6 +22,8 @@ public class HourTimecardGrossDto implements Serializable {
 	private String tk8Value;
 	private String tk9Value;
 	private String tk10Value;
+
+	private String cpjn;
 	private Integer payTypeId;
 	private String payType;
 	private String payTypeCode;
