@@ -191,6 +191,8 @@ public class EorEmployeeDataDto implements Serializable {
 	private String corpState;
 	private String corpZip;
 	private String corpCountry;
+    private String corpPhone1;
+    private String corpPhone2;
 	private Integer clientEmployeeId;
 
 	private Integer isNonBinary;
@@ -1515,7 +1517,23 @@ public class EorEmployeeDataDto implements Serializable {
 		this.corpCountry = corpCountry;
 	}
 
-	public Integer getClientEmployeeId() {
+    public String getCorpPhone1() {
+        return corpPhone1;
+    }
+
+    public void setCorpPhone1(String corpPhone1) {
+        this.corpPhone1 = corpPhone1;
+    }
+
+    public String getCorpPhone2() {
+        return corpPhone2;
+    }
+
+    public void setCorpPhone2(String corpPhone2) {
+        this.corpPhone2 = corpPhone2;
+    }
+
+    public Integer getClientEmployeeId() {
 		return clientEmployeeId;
 	}
 

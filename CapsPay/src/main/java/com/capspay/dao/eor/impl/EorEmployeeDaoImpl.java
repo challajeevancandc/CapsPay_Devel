@@ -101,6 +101,13 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDataDetails", params);
     }
 
+	@Override
+	public List<EorEmployeeW4StateDto> getEorEmployeeW4StateDataDetails(Integer eorEmployeeId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeW4StateDataDetails", params);
+	}
+
     @Override
     public List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeClientRehireList");

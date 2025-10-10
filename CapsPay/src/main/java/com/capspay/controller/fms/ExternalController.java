@@ -83,6 +83,7 @@ import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.FileNotesErrorsWarningsService;
 import com.capspay.service.common.NoteService;
+import com.capspay.service.eor.impl.EorEmployeeDataFacade;
 import com.capspay.utils.ParamsEnum;
 import com.capspay.utils.SourceContext;
 import com.capspay.service.eor.EmployeeOnboardingService;
@@ -460,6 +461,9 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     FileNotesErrorsWarningsService fileNotesErrorsWarningsService;
+
+    @Autowired
+    EorEmployeeDataFacade eorEmployeeDataFacade;
 
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -2253,7 +2257,7 @@ public class ExternalController extends ErrorHandlingController {
      */
     @RequestMapping(value = "/fmsController/getSearchEmployeeDetailsByParams", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-    List<EorEmployeeDataDto> getSearchEmployeeDetailsByParams(@RequestBody SearchEmployeeDetailsDto searchEmployeeDetailsDto) throws Exception {
+    List<EorEmployeeDetailedDataDto> getSearchEmployeeDetailsByParams(@RequestBody SearchEmployeeDetailsDto searchEmployeeDetailsDto) throws Exception {
         logger.info("FMS Controller -> getSearchEmployeeDetailsByParams");
 	    String ssn = searchEmployeeDetailsDto.getSsn();
 	    String firstName = searchEmployeeDetailsDto.getFirstName();
@@ -2265,7 +2269,7 @@ public class ExternalController extends ErrorHandlingController {
 	    lastName = escapeHtml(lastName);
 	    last4SSN = escapeHtml(last4SSN);
 	    Integer eorEmployeeId = 0;
-	    List<EorEmployeeDataDto> eorEmployeeDataDtos = null;
+	    List<EorEmployeeDetailedDataDto> eorEmployeeDataDtos = null;
 	    EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
 	    if (CommonUtil.nullCheck(searchEmployeeDetailsDto.getEorId()) == 0) {
 	        throw new Exception("'eorId' is a required field");
@@ -2290,7 +2294,7 @@ public class ExternalController extends ErrorHandlingController {
 	        eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, searchEmployeeDetailsDto.getEorId(), searchEmployeeDetailsDto.getEmployeeTypeId());
 	        if (eorEmpMappingDto != null) {
 	            eorEmployeeId = eorEmpMappingDto.getEorEmployeeId();
-	            eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(searchEmployeeDetailsDto.getEorId(), eorEmployeeId);
+	            eorEmployeeDataDtos = eorEmployeeDataFacade.getEorEmployeeDetailedData(searchEmployeeDetailsDto.getEorId(), eorEmployeeId, searchEmployeeDetailsDto.getClientId());
 	        } else {
 	            throw new Exception(ApplicationConstants.Invalid_SSN);
 	        }
@@ -6204,17 +6208,24 @@ public class ExternalController extends ErrorHandlingController {
         logger.info("External controller->getSearchEmployeeDetailsByParams2");
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            List<EorEmployeeDataDto> eorEmployeeDataDtoList = getSearchEmployeeDetailsByParams(searchEmployeeDetailsDto);
-            if (eorEmployeeDataDtoList != null && eorEmployeeDataDtoList.size() == 1) {
-                response.put("isSuccess", 1);
-                response.put("message", "Eor Employee Data retrieved successfully");
-                response.put("eorEmployeeData", eorEmployeeDataDtoList.get(0));
-            } else if (eorEmployeeDataDtoList != null && eorEmployeeDataDtoList.size() > 1) {
-                response.put("isSuccess", 0);
-                response.put("message", "Multiple Eor Employee Data found for this combination");
-            } else {
+            List<EorEmployeeDetailedDataDto> results =
+                    Optional.ofNullable(getSearchEmployeeDetailsByParams(searchEmployeeDetailsDto))
+                            .orElse(Collections.emptyList());
+
+            if (results.isEmpty()) {
                 response.put("isSuccess", 0);
                 response.put("message", "No Eor Employee Data found for this combination");
+                return response;
+            }
+
+            if (results.size() > 1) {
+                response.put("isSuccess", 0);
+                response.put("message", "Multiple Eor Employee Data found for this combination");
+            }else{
+                // Exactly one logical employee (even if multiple identical records)
+                response.put("isSuccess", 1);
+                response.put("message", "Eor Employee Data retrieved successfully");
+                response.put("eorEmployeeData", results.get(0));
             }
         } catch (Exception e) {
             commonDao.saveAPILog("getSearchEmployeeDetailsByParams2", "Exception", ExceptionUtils.getStackTrace(e), null);
@@ -7347,4 +7358,57 @@ public class ExternalController extends ErrorHandlingController {
         }
         return response;
     }
+
+    @GetMapping(value = "/externalController/getEorRecord", produces = "application/json")
+    @ApiOperation(value = "Get EOR Record", notes = "Fetches an EOR record based on search criteria")
+    public ApiResponse<EorEmployeeDetailedDataDto> getEorRecord(
+            @ApiParam(value = "EOR ID (Required)", required = true)
+            @RequestParam(name = "eorId") Integer eorId,
+            @ApiParam(value = "EOR Employee ID (Required)", required = true)
+            @RequestParam(name = "eorEmployeeId") Integer eorEmployeeId,
+            @ApiParam(value = "client ID (Required)", required = false)
+            @RequestParam(name = "clientId", required = false) Integer clientId
+    ) throws Exception {
+        ApiResponse<EorEmployeeDetailedDataDto> response = new ApiResponse<>();
+
+        // Validate eorId and eorEmployeeId
+        if (CommonUtil.nullCheck(eorId) == 0 || CommonUtil.nullCheck(eorEmployeeId) == 0) {
+            throw CommonUtil.invalidParams;
+        }
+
+        try {
+            List<EorEmployeeDetailedDataDto> results =
+                    Optional.ofNullable(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, clientId))
+                            .orElse(Collections.emptyList());
+
+            if (results.isEmpty()) {
+                response.setSuccess(false);
+                response.setMessage("No Eor Employee Data found for this combination");
+                return response;
+            }
+
+            boolean multipleEmployeeIds =
+                    results.stream()
+                            .map(EorEmployeeDetailedDataDto::getEorEmployeeId)
+                            .distinct()
+                            .limit(2)
+                            .count() > 1;
+
+            if (multipleEmployeeIds) {
+                response.setSuccess(false);
+                response.setMessage("Multiple Eor Employee Data found for this combination");
+            }else{
+                // Exactly one logical employee (even if multiple identical records)
+                response.setSuccess(true);
+                response.setMessage("Eor Employee Data retrieved successfully");
+                response.setData(results.get(0));
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getEorRecord", "Exception", ExceptionUtils.getStackTrace(e), null);
+            response.setSuccess(false);
+            response.setMessage(e.getMessage()==null? "No Eor Employee Data found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage() );
+        }
+        return response;
+    }
+
 }

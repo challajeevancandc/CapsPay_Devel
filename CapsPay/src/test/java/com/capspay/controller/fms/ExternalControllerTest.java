@@ -48,6 +48,7 @@ import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.EmployeeOnboardingService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.PreInvoiceAuditService;
+import com.capspay.service.eor.impl.EorEmployeeDataFacade;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
@@ -80,7 +81,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.core.env.Environment;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.text.SimpleDateFormat;
@@ -89,6 +89,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -234,6 +235,8 @@ class ExternalControllerTest {
     @Mock
     FileNotesErrorsWarningsService fileNotesErrorsWarningsService;
     @Mock
+    EorEmployeeDataFacade eorEmployeeDataFacade;
+    @Mock
     EorEmployeeService eorEmployeeService;
     @Mock
     BatchService batchService;
@@ -274,6 +277,458 @@ class ExternalControllerTest {
     void setUp() {
         objectMapper = new ObjectMapper();
         mockMvc = MockMvcBuilders.standaloneSetup(externalController).build();
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_successSingleEmployee() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+        searchDto.setClientId(1);
+
+        EorEmployeeDetailedDataDto employeeDto = new EorEmployeeDetailedDataDto();
+        employeeDto.setEorId(1);
+        employeeDto.setEorEmployeeId(100);
+        employeeDto.setFirstName("John");
+        employeeDto.setLastName("Doe");
+
+        List<EorEmployeeDetailedDataDto> employeeList = Collections.singletonList(employeeDto);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), anyInt()))
+                .thenReturn(employeeList);
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.message").value("Eor Employee Data retrieved successfully"))
+                .andExpect(jsonPath("$.eorEmployeeData.eorId").value(1))
+                .andExpect(jsonPath("$.eorEmployeeData.eorEmployeeId").value(100));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_errorMultipleRecordsSameEmployee() throws Exception {
+        int eorEmployeeId = 100;
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeDetailedDataDto employeeDto1 = new EorEmployeeDetailedDataDto();
+        employeeDto1.setEorEmployeeId(eorEmployeeId);
+        EorEmployeeDetailedDataDto employeeDto2 = new EorEmployeeDetailedDataDto();
+        employeeDto2.setEorEmployeeId(eorEmployeeId);
+
+        List<EorEmployeeDetailedDataDto> employeeList = Arrays.asList(employeeDto1, employeeDto2);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenReturn(employeeList);
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Multiple Eor Employee Data found for this combination"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_noDataFound() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenReturn(Collections.emptyList());
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_nullDataReturned() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenReturn(null);
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_serviceThrowsException() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenThrow(new RuntimeException("Database error"));
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Database error"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_serviceThrowsExceptionWithNullMessage() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenThrow(new RuntimeException());
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_serviceThrowsExceptionContainingException() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenThrow(new RuntimeException("SQL Exception occurred"));
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Internal Server Error"));
+    }
+
+
+    @Test
+    public void testGetEorRecord_Success() throws Exception {
+        // Arrange
+        Integer eorId = 1;
+        Integer eorEmployeeId = 123;
+
+        EorEmployeeDetailedDataDto mockEmployeeData = new EorEmployeeDetailedDataDto();
+        mockEmployeeData.setEorEmployeeId(eorEmployeeId);
+        mockEmployeeData.setFirstName("John");
+        mockEmployeeData.setLastName("Doe");
+
+        List<EorEmployeeDetailedDataDto> mockResults = Collections.singletonList(mockEmployeeData);
+
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
+                .thenReturn(mockResults);
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", eorId.toString())
+                        .param("eorEmployeeId", eorEmployeeId.toString())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Eor Employee Data retrieved successfully"))
+                .andExpect(jsonPath("$.data.eorEmployeeId").value(eorEmployeeId))
+                .andExpect(jsonPath("$.data.firstName").value("John"))
+                .andExpect(jsonPath("$.data.lastName").value("Doe"));
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
+    }
+
+    @Test
+    public void testGetEorRecord_NoDataFound() throws Exception {
+        // Arrange
+        Integer eorId = 1;
+        Integer eorEmployeeId = 123;
+
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
+                .thenReturn(Collections.emptyList());
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", eorId.toString())
+                        .param("eorEmployeeId", eorEmployeeId.toString())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
+    }
+
+    @Test
+    public void testGetEorRecord_NullDataReturned() throws Exception {
+        // Arrange
+        Integer eorId = 1;
+        Integer eorEmployeeId = 123;
+
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
+                .thenReturn(null);
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", eorId.toString())
+                        .param("eorEmployeeId", eorEmployeeId.toString())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
+    }
+
+    @Test
+    public void testGetEorRecord_MultipleEmployeeIds() throws Exception {
+        // Arrange
+        Integer eorId = 1;
+        Integer eorEmployeeId1 = 123;
+        Integer eorEmployeeId2 = 456;
+
+        EorEmployeeDetailedDataDto mockEmployeeData1 = new EorEmployeeDetailedDataDto();
+        mockEmployeeData1.setEorEmployeeId(eorEmployeeId1);
+        mockEmployeeData1.setFirstName("John");
+
+        EorEmployeeDetailedDataDto mockEmployeeData2 = new EorEmployeeDetailedDataDto();
+        mockEmployeeData2.setEorEmployeeId(eorEmployeeId2);
+        mockEmployeeData2.setFirstName("Jane");
+
+        List<EorEmployeeDetailedDataDto> mockResults = Arrays.asList(mockEmployeeData1, mockEmployeeData2);
+
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId1, null))
+                .thenReturn(mockResults);
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", eorId.toString())
+                        .param("eorEmployeeId", eorEmployeeId1.toString())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Multiple Eor Employee Data found for this combination"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId1, null);
+    }
+
+    @Test
+    public void testGetEorRecord_SingleEmployeeIdMultipleRecords() throws Exception {
+        // Arrange
+        Integer eorId = 1;
+        Integer eorEmployeeId = 123;
+
+        EorEmployeeDetailedDataDto mockEmployeeData1 = new EorEmployeeDetailedDataDto();
+        mockEmployeeData1.setEorEmployeeId(eorEmployeeId);
+        mockEmployeeData1.setFirstName("John");
+
+        EorEmployeeDetailedDataDto mockEmployeeData2 = new EorEmployeeDetailedDataDto();
+        mockEmployeeData2.setEorEmployeeId(eorEmployeeId);
+        mockEmployeeData2.setFirstName("John");
+
+        List<EorEmployeeDetailedDataDto> mockResults = Arrays.asList(mockEmployeeData1, mockEmployeeData2);
+
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
+                .thenReturn(mockResults);
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", eorId.toString())
+                        .param("eorEmployeeId", eorEmployeeId.toString())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Eor Employee Data retrieved successfully"))
+                .andExpect(jsonPath("$.data.eorEmployeeId").value(eorEmployeeId))
+                .andExpect(jsonPath("$.data.firstName").value("John"));
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
+    }
+
+    @Test
+    public void testGetEorRecord_MissingEorId() throws Exception {
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorEmployeeId", "123")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(eorEmployeeDataFacade);
+    }
+
+    @Test
+    public void testGetEorRecord_MissingEorEmployeeId() throws Exception {
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", "1")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(eorEmployeeDataFacade);
+    }
+
+    @Test
+    public void testGetEorRecord_BothParametersMissing() throws Exception {
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(eorEmployeeDataFacade);
+    }
+
+    @Test
+    public void testGetEorRecord_InvalidEorId_Zero() throws Exception {
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", "0")
+                        .param("eorEmployeeId", "123")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$").value("Invalid request parameters"));
+
+        verifyNoInteractions(eorEmployeeDataFacade);
+    }
+
+    @Test
+    public void testGetEorRecord_InvalidEorEmployeeId_Zero() throws Exception {
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", "1")
+                        .param("eorEmployeeId", "0")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$").value("Invalid request parameters"));
+
+        verifyNoInteractions(eorEmployeeDataFacade);
+    }
+
+    @Test
+    public void testGetEorRecord_ServiceException() throws Exception {
+        // Arrange
+        Integer eorId = 1;
+        Integer eorEmployeeId = 123;
+
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
+                .thenThrow(new RuntimeException("Database connection failed"));
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", eorId.toString())
+                        .param("eorEmployeeId", eorEmployeeId.toString())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Database connection failed"));
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
+        verify(commonDao).saveAPILog(eq("getEorRecord"), eq("Exception"), anyString(), isNull());
+    }
+
+    @Test
+    public void testGetEorRecord_ServiceExceptionWithNullMessage() throws Exception {
+        // Arrange
+        Integer eorId = 1;
+        Integer eorEmployeeId = 123;
+
+        RuntimeException exception = new RuntimeException();
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
+                .thenThrow(exception);
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", eorId.toString())
+                        .param("eorEmployeeId", eorEmployeeId.toString())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"));
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
+        verify(commonDao).saveAPILog(eq("getEorRecord"), eq("Exception"), anyString(), isNull());
+    }
+
+    @Test
+    public void testGetEorRecord_ServiceExceptionContainingExceptionKeyword() throws Exception {
+        // Arrange
+        Integer eorId = 1;
+        Integer eorEmployeeId = 123;
+
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
+                .thenThrow(new RuntimeException("SQL Exception occurred"));
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", eorId.toString())
+                        .param("eorEmployeeId", eorEmployeeId.toString())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Internal Server Error"));
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
+        verify(commonDao).saveAPILog(eq("getEorRecord"), eq("Exception"), anyString(), isNull());
+    }
+
+    @Test
+    public void testGetEorRecord_InvalidParameterFormat() throws Exception {
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", "invalid")
+                        .param("eorEmployeeId", "123")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(eorEmployeeDataFacade);
     }
 
     @Test
