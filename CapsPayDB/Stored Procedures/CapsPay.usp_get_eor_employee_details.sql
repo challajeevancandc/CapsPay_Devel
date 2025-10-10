@@ -81,6 +81,7 @@ BEGIN
            Emp_perm_addr.Update_Count AS pUpdateCount,
            Perm_addr_usr.[User_Id] AS pUserId,
            Emp_perm_addr.Updated_On AS pUpdateDatetime,
+           Emp_perm_addr.is_latest AS permanentAddressIsLatest,
            --Mailing Fields
            Emp_mailing_addr.Eor_Employee_Address_Id AS mailingEorEmployeeAddressId,
            Emp_mailing_addr.Addr_Type AS mailingAddressType,
@@ -100,6 +101,7 @@ BEGIN
            Emp_mailing_addr.Update_Count AS mailingUpdateCount,
            Mailing_addr_usr.[User_Id] AS mailingUserId,
            Emp_mailing_addr.Updated_On AS mailingUpdateDatetime,
+           Emp_mailing_addr.is_latest AS mailingAddressIsLatest,
            --W4 Fed Fields
            Emp_w4_fed.Eor_Employee_W4_Fed_Id AS eorEmployeeW4FederalId,
            Emp_w4_fed.Filing_Status AS w4FederalFilingStatus,
