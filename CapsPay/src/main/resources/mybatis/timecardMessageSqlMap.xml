@@ -37,7 +37,7 @@
     </select>
 
 	<select id="getFpsTimecardWarningMessages" parameterType="java.lang.Integer" resultType="java.lang.String">
-		SELECT DISTINCT
+		SELECT
 			tc_msgs.compute_msg AS computeMessage
 		FROM    Capspay.Tc_Timecard_Msgs tc_msgs WITH (NOLOCK)
 		WHERE   tc_msgs.Timecard_Header_Id = #{timecardHeaderId}
