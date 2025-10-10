@@ -18,6 +18,7 @@ import org.apache.http.client.CredentialsProvider;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.impl.client.BasicCredentialsProvider;
 import org.apache.http.message.BasicNameValuePair;
+import org.apache.http.util.EntityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
@@ -69,7 +70,8 @@ public class StudioPlusAuthenticateService {
 					environment.getProperty("STUDIO_PLUS_AUTH_API"), new UrlEncodedFormEntity(urlParameters), headers,
 					provider);
 			final HttpEntity responseEntity = httpResponse.getEntity();
-			if (responseEntity != null && httpResponse.getStatusLine().getStatusCode() == 200) {
+			int statusCode = httpResponse.getStatusLine().getStatusCode();
+			if (responseEntity != null && statusCode == 200) {
 				// String result = EntityUtils.toString(responseEntity);
 				final ObjectMapper objectMapper = new ObjectMapper();
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -77,8 +79,10 @@ public class StudioPlusAuthenticateService {
 						StudioPlusAuthenticationResponseVO.class);
 				// System.out.println(vo.getAccessToken());
 				return vo.getAccessToken();
+			}else{
+				String errorBody = responseEntity != null ? EntityUtils.toString(responseEntity) : "No Response Body";
+				throw new Exception("Studio Plus Authentication Failed with Status Code : "+statusCode+ ", Response: " + errorBody);
 			}
-			return null;
 		} catch (final Exception e) {
 			throw e;
 		}

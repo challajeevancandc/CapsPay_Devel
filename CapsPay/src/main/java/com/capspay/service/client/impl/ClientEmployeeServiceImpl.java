@@ -1,5 +1,8 @@
 package com.capspay.service.client.impl;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.ClientEmployeeEventProducerFPSProxy;
+import com.capspay.dto.eor.ClientEmployeeEventDto;
 import com.capspay.utils.CommonUtil;
 import java.util.Date;
 import java.util.List;
@@ -28,6 +31,9 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 	@Autowired
 	private ClientEmployeeDao clientEmployeeDao;
 
+    @Autowired
+    private ClientEmployeeEventProducerFPSProxy clientEmployeeEventProducerFPSProxy;
+
 	@Override
 	public List<ClientEmployeeDto> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, String filterParam) throws Exception {
 		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
@@ -37,7 +43,9 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 			for(ClientEmployeeDto clientEmployeeDto : clientEmployeeDtoList) {
 				clientEmployeeDto.setSscn(CommonUtil.encryptData(clientEmployeeDto.getSscn()));
 				if(clientEmployeeDto.getAmEmployeeNumber()!=null && !clientEmployeeDto.getAmEmployeeNumber().isEmpty()) {
-					clientEmployeeDto.setMaskedAmEmployeeNumber("XXX-XX-"+clientEmployeeDto.getAmEmployeeNumber().substring(5));
+					if(clientEmployeeDto.getAmEmployeeNumber().length()>5) {
+						clientEmployeeDto.setMaskedAmEmployeeNumber("XXX-XX-" + clientEmployeeDto.getAmEmployeeNumber().substring(5));
+					}
 					clientEmployeeDto.setAmEmployeeNumber(CommonUtil.encryptData(clientEmployeeDto.getAmEmployeeNumber()));
 				}
 			}
@@ -107,11 +115,16 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 				clientEmployee.setSource(ApplicationConstants.CLEMP);
 				clientEmployee = this.clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
 				BeanUtils.copyProperties(clientEmployee, clientEmployeeDto);
+                clientEmployeeEventProducerFPSProxy.sendEvent(new ClientEmployeeEventDto(clientEmployeeDto.getEorEmployeeId(), clientEmployeeDto.getClientId()), ActionType.UPDATE);
 			}
-            clientEmployeeDto.setMaskedSsn("XXX-XX-"+clientEmployeeDto.getSscn().substring(5));
+			if(!"".equals(CommonUtil.nullCheck(clientEmployeeDto.getSscn()))) {
+				if (clientEmployeeDto.getSscn().length() >= 5) {
+					clientEmployeeDto.setMaskedSsn("XXX-XX-" + clientEmployeeDto.getSscn().substring(5));
+				}
+			}
 			if(clientEmployeeDto.getAmEmployeeNumber()!=null && !clientEmployeeDto.getAmEmployeeNumber().isEmpty() && clientEmployeeDto.getAmEmployeeNumber().length()>5){
-			   clientEmployeeDto.setMaskedAmEmployeeNumber("XXX-XX-"+clientEmployeeDto.getAmEmployeeNumber().substring(5));
-			}
+					clientEmployeeDto.setMaskedAmEmployeeNumber("XXX-XX-" + clientEmployeeDto.getAmEmployeeNumber().substring(5));
+				}
 			if(clientEmployeeDto.getClientEmployeeId()!=null && clientEmployeeDto.getClientEmployeeId()>0) {
 				clientEmployeeDto.setSscn(CommonUtil.encryptData(clientEmployeeDto.getSscn()));
 				clientEmployeeDto.setAmEmployeeNumber(CommonUtil.encryptData(clientEmployeeDto.getAmEmployeeNumber()));

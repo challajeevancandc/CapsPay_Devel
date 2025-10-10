@@ -415,6 +415,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('isDoNotDisplayChecks').enable();
 		me.lookupReference('eCAD').enable();
 		me.lookupReference('txtDueDate').setDisabled(true);
+		me.lookupReference('txtcheckPrintDate').enable();
 		if (isClear == true) {
 			me.enableOrDisableButtons(false, true, true, true, true, true, true);
 		}
@@ -877,6 +878,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('payrollSourceCmb').enable();
 		me.lookupReference('arrivalMethodCmb').enable();
 		me.lookupReference('taxFrequencyCombo').enable();
+		me.lookupReference('txtcheckPrintDate').enable();
 		if ((Helper.getLoginData() != null) && (Helper.getLoginData().officeId > 0)) {
 			me.lookupReference('processingOfficeCmb').setValue(Helper.getLoginData().officeId);
 			me.lookupReference('officeInvoiceCmb').setValue(Helper.getLoginData().officeId);
@@ -1102,6 +1104,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 						var shootDays = batchDefaultStore.getCount();
 						me.lookupReference('shootDaysCmb').setValue(shootDays);
 					}
+				}
+			if(selectedRecord.get('batchStatus').toLowerCase().includes('sent to gl') || selectedRecord.get('batchStatus').toLowerCase().includes('invoiced-cp')){
+				me.lookupReference('txtcheckPrintDate').setDisabled(true);
+			}
+			else{
+				me.lookupReference('txtcheckPrintDate').enable();
 				}
 			});
 

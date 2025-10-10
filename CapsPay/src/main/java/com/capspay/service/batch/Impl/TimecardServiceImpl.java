@@ -534,9 +534,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		try {
 
 			timecardDao.updateExistingMessagesForTimecard(timecardHeaderId);
-			Integer isCalcError = 0;
 
-			timecardDao.updateTchOccupation(occupationId, updateUser, timecardHeaderId, isCalcError);
+			timecardDao.updateTchOccupation(occupationId, updateUser, timecardHeaderId);
 			List<GrossDto> grossList = crewTimecardDao.getTimecardGrossList(timecardHeaderId);
 			if (grossList != null && !grossList.isEmpty()) {
 				for (GrossDto grossDto : grossList) {

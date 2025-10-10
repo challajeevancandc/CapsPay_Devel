@@ -1553,7 +1553,9 @@ From batchdefaults
 					   is_cfwt_exempt,
 					   Created_On,
 					   Is_Sick_Pay,
-					   Is_Meal_Penalty)
+					   Is_Meal_Penalty,
+					   Amount_BDefault,
+					   Unit_BDefault)
           SELECT          Zz.timecard_header_id_new AS Idtimecard_header,
                           Tcdnew.timecard_day_id AS Idtimecard_day,
                           Tcg.tk1_val,
@@ -1656,7 +1658,9 @@ From batchdefaults
 						  tcg.is_cfwt_exempt AS is_cfwt_exempt,
 						  Tcg.Created_On,
 						  Tcg.Is_Sick_Pay,
-						  Tcg.Is_Meal_Penalty
+						  Tcg.Is_Meal_Penalty,
+						  Tcg.Amount_BDefault,
+						  Tcg.Unit_BDefault 
           FROM            Capspay.Tc_Timecard_Header Tchnew
           INNER JOIN      #tmp_copy_batch Zz ON Tchnew.timecard_header_id = Zz.timecard_header_id_new
                                                 AND ISNULL(Tchnew.timecard_type_id, 0) = 5

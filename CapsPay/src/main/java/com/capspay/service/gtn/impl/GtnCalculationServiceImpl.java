@@ -258,7 +258,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	
 	@Override
 	public void loadEorEmployeeYtdGross(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> empYtdGrossList) {
-		logger.info("loadEorEmployeeYtdGross Started");
+		//logger.info("loadEorEmployeeYtdGross Started");
 		if (empYtdGrossList != null && !empYtdGrossList.isEmpty()) {
 			for (GtnYtdTaxGrossDto empYtdGross : empYtdGrossList) {
 				if (!(empYtdGross.getIsSupplemental() == 1 && !empYtdGross.getTaxType().equals(TAX_CODE_FIT) && !empYtdGross.getTaxType().contains(TAX_CODE_SIT))) {
@@ -266,7 +266,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 				}
 			}
 		}
-		logger.info("loadEorEmployeeYtdGross Completed");
+		//logger.info("loadEorEmployeeYtdGross Completed");
 	}
 	
 	@Override

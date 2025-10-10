@@ -246,10 +246,11 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 	}
 
 	@Override
-	public String gtnCheckNetCalcError(Long invoiceGroupId, Long eorId) {
+	public List<String> gtnCheckNetCalcError(Long invoiceGroupId, Long eorId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("eorId", eorId);
-		return sessionTemplate.selectOne("checkPrintSqlMap.gtnCheckNetCalcError", params);
+		return sessionTemplate.selectList("checkPrintSqlMap.gtnCheckNetCalcError", params);
+
 	}
 }

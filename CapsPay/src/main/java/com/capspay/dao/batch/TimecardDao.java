@@ -64,7 +64,7 @@ public interface TimecardDao {
 	
 	Integer getTimecardsWithNullEorEmployee(Long batchId);
 	
-	void updateTchOccupation(Integer occupationId, Integer updateUser, Long timecardHeaderId, Integer isCalcError);
+	void updateTchOccupation(Integer occupationId, Integer updateUser, Long timecardHeaderId);
 	
 	List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId, Long batchId);
 	

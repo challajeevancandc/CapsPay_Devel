@@ -279,7 +279,6 @@ class ExternalControllerTest {
 
         mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
                         .param("clientId", "1")
-                        .param("projectId", "2")
                         .param("search", "test@example.com")
                         .param("page", "2")
                         .param("pageSize", "10"))
@@ -300,7 +299,6 @@ class ExternalControllerTest {
 
         mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
                         .param("clientId", "1")
-                        .param("projectId", "")
                         .param("search", "")
                         .param("page", "1")
                         .param("pageSize", "25"))
@@ -346,10 +344,6 @@ class ExternalControllerTest {
         employeeDto.setEorEmployeeId(100);
         employeeDto.setFirstName("John");
         employeeDto.setLastName("Doe");
-        String expectedUpdateDateTimeString = "2025-08-21 10:30:45";
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        simpleDateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
-        employeeDto.setUpdateDatetime(simpleDateFormat.parse(expectedUpdateDateTimeString));
 
         List<EorEmployeeDetailedDataDto> employeeList = Collections.singletonList(employeeDto);
 
@@ -367,8 +361,7 @@ class ExternalControllerTest {
                 .andExpect(jsonPath("$.isSuccess").value(1))
                 .andExpect(jsonPath("$.message").value("Eor Employee Data retrieved successfully"))
                 .andExpect(jsonPath("$.eorEmployeeData.eorId").value(1))
-                .andExpect(jsonPath("$.eorEmployeeData.eorEmployeeId").value(100))
-                .andExpect(jsonPath("$.eorEmployeeData.updateDatetime").value(expectedUpdateDateTimeString));
+                .andExpect(jsonPath("$.eorEmployeeData.eorEmployeeId").value(100));
     }
 
     @Test

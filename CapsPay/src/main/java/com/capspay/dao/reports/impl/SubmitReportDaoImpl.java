@@ -9,6 +9,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dto.reports.HotBudgetDto;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
@@ -525,5 +526,16 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				return selectMapList.get(0);
 			}
 		}
+	}
+
+
+	@Override
+	public List<HotBudgetDto> getHotBudgetData(Long batchId, Long invoiceGroupId, Long invoiceNumber){
+		logger.info("SubmitReportDaoImpl -> getHotBudgetData");
+		Map<String,Object> params=new HashMap<>();
+		params.put("batchId", batchId == 0 ? null : batchId);
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("invoiceNumber", invoiceNumber == 0 ? null : invoiceNumber);
+		return sessionTemplate.selectList("reportSqlMap.getHotBudgetData", params);
 	}
 }

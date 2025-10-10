@@ -14,11 +14,6 @@ public class EorRecordDto implements Serializable {
     private String email;
     private String ssn;
     private String phone1;
-    private String phone2;
-    private Integer eorId;
-    private Integer eorEmployeeId;
-    private String employeeType;
-    private Integer employeeTypeId;
 
     @JsonIgnore
     private Integer totalRecords; // used once, ignored in output if needed
@@ -67,46 +62,6 @@ public class EorRecordDto implements Serializable {
         this.phone1 = phone1;
     }
 
-    public String getPhone2() {
-        return phone2;
-    }
-
-    public void setPhone2(String phone2) {
-        this.phone2 = phone2;
-    }
-
-    public Integer getEorId() {
-        return eorId;
-    }
-
-    public void setEorId(Integer eorId) {
-        this.eorId = eorId;
-    }
-
-    public Integer getEorEmployeeId() {
-        return eorEmployeeId;
-    }
-
-    public void setEorEmployeeId(Integer eorEmployeeId) {
-        this.eorEmployeeId = eorEmployeeId;
-    }
-
-    public String getEmployeeType() {
-        return employeeType;
-    }
-
-    public void setEmployeeType(String employeeType) {
-        this.employeeType = employeeType;
-    }
-
-    public Integer getEmployeeTypeId() {
-        return employeeTypeId;
-    }
-
-    public void setEmployeeTypeId(Integer employeeTypeId) {
-        this.employeeTypeId = employeeTypeId;
-    }
-
     public Integer getTotalRecords() {
         return totalRecords;
     }
@@ -124,11 +79,6 @@ public class EorRecordDto implements Serializable {
         sb.append(", email='").append(email).append('\'');
         sb.append(", ssn=").append(ssn);
         sb.append(", phone1='").append(phone1).append('\'');
-        sb.append(", phone2='").append(phone2).append('\'');
-        sb.append(", eorId=").append(eorId);
-        sb.append(", eorEmployeeId=").append(eorEmployeeId);
-        sb.append(", employeeType='").append(employeeType).append('\'');
-        sb.append(", employeeTypeId=").append(employeeTypeId);
         sb.append(", totalRecords=").append(totalRecords);
         sb.append('}');
         return sb.toString();
