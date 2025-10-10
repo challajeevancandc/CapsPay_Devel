@@ -13,15 +13,13 @@ Ext.define('CapsPay.view.common.excel.ExcelViewer', {
             encodeURIComponent(fileUrl)
         );
 
-        var win = window.open(viewerUrl, '_blank', 'noopener,noreferrer');
+        var win = window.open(viewerUrl, '_blank', 'noopener');
 
-        // Synchronous detection (common case)
-        var blocked = !win || win.closed || typeof win.closed === 'undefined';
-
-        if (blocked) {
+        // Sync detection: ONLY trust a null/undefined return as "blocked".
+        if (!win) {
             Ext.Msg.show({
                 title: 'Pop-up Blocked',
-                msg: 'Please disable the Popup blocker to open the file.TC1',
+                msg: 'Please disable the Popup blocker1 to open the file.',
                 buttons: Ext.Msg.OK,
                 icon: Ext.Msg.ERROR,
                 modal: true
@@ -35,7 +33,7 @@ Ext.define('CapsPay.view.common.excel.ExcelViewer', {
                 if (!win || win.closed) {
                     Ext.Msg.show({
                         title: 'Pop-up Blocked',
-                        msg: 'Please disable the Popup blocker to open the file.TC2',
+                        msg: 'Please disable the Popup blocker2 to open the file.',
                         buttons: Ext.Msg.OK,
                         icon: Ext.Msg.ERROR,
                         modal: true
@@ -47,7 +45,7 @@ Ext.define('CapsPay.view.common.excel.ExcelViewer', {
                 // Accessing win may throw in odd cases; treat as blocked and notify.
                 Ext.Msg.show({
                     title: 'Pop-up Blocked',
-                    msg: 'Please disable the Popup blocker to open the file.TC3',
+                    msg: 'Please disable the Popup blocker3 to open the file.',
                     buttons: Ext.Msg.OK,
                     icon: Ext.Msg.ERROR,
                     modal: true
