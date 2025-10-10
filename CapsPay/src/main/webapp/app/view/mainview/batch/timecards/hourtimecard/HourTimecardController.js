@@ -4014,7 +4014,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					isImportError: record.get('isImportError'),
 					severity: record.get('severity'),
 					updateUser: Helper.getLoginUserId(),
-                    isCapsValidation: record.get('severity') == null ? 0 : record.get('severity')
+                    isCapsValidation: record.get('isCapsValidation') == null ? 0 : record.get('isCapsValidation')
 				});
 			}
 		});

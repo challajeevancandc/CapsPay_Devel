@@ -592,7 +592,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 						}
 					}
-					timecardHeader.setCalcError(1);
+                    if (messagesCount > 0) {
+                        timecardHeader.setCalcError(1);
+                    }
 				}
 
 				if (timecardHeader.getCalcError() == null) {
