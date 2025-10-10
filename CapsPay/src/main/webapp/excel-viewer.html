@@ -17,4 +17,90 @@
   </script>
   <script id="microloader" src="bootstrap.js"></script>
 </head>
-<body></body>
+<body>
+<style>
+  .excel-dl-btn {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 99999;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    font: 600 14px/1.2 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    cursor: pointer;
+    background: #1677ff;
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,.12);
+  }
+  .excel-dl-btn:disabled { opacity: .5; cursor: not-allowed; }
+</style>
+
+<script>
+  (function () {
+    // Use the global set by your beforeLoad hook
+    var url = window.EXCEL_FILE_URL || null;
+
+    // Create button
+    var btn = document.createElement('button');
+    btn.className = 'excel-dl-btn';
+    btn.textContent = 'Download';
+    btn.title = 'Download this Excel file';
+    btn.disabled = !url;
+    document.body.appendChild(btn);
+
+    async function downloadBlob(u, filenameHint) {
+      try {
+        const resp = await fetch(u, { credentials: 'omit', mode: 'cors' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const blob = await resp.blob();
+
+        // Try to infer a filename
+        var filename =
+                filenameHint ||
+                (resp.headers.get('Content-Disposition') || '').split('filename=')[1]?.replace(/["']/g, '') ||
+                (new URL(u)).pathname.split('/').pop() ||
+                'file.xlsx';
+
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(function () {
+          URL.revokeObjectURL(link.href);
+          link.remove();
+        }, 0);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    btn.addEventListener('click', async function () {
+      if (!url) return;
+
+      // 1) Try safe blob download (honors CORS)
+      const ok = await downloadBlob(url);
+
+      // 2) Fallback: open direct URL with "download" hint (may depend on server headers)
+      if (!ok) {
+        const a = document.createElement('a');
+        a.href = url;
+        // Hint a filename if possible
+        try {
+          const u = new URL(url);
+          const name = u.pathname.split('/').pop() || 'file.xlsx';
+          a.setAttribute('download', name);
+        } catch (_) {
+          a.setAttribute('download', 'file.xlsx');
+        }
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    });
+  })();
+</script>
+</body>

@@ -13,9 +13,8 @@ Ext.define('CapsPay.view.common.excel.ExcelViewer', {
             encodeURIComponent(fileUrl)
         );
 
-        var win = window.open(viewerUrl, '_blank', 'noopener');
+        var win = window.open(viewerUrl, '_blank');
 
-        // Sync detection: ONLY trust a null/undefined return as "blocked".
         if (!win) {
             Ext.Msg.show({
                 title: 'Pop-up Blocked',
@@ -26,33 +25,6 @@ Ext.define('CapsPay.view.common.excel.ExcelViewer', {
             });
             return false;
         }
-
-        // Defensive: some browsers create then immediately close blocked windows — double-check shortly after.
-        setTimeout(function () {
-            try {
-                if (!win || win.closed) {
-                    Ext.Msg.show({
-                        title: 'Pop-up Blocked',
-                        msg: 'Please disable the Popup blocker2 to open the file.',
-                        buttons: Ext.Msg.OK,
-                        icon: Ext.Msg.ERROR,
-                        modal: true
-                    });
-                } else {
-                    try { win.focus(); } catch (e) { /* no-op */ }
-                }
-            } catch (e) {
-                // Accessing win may throw in odd cases; treat as blocked and notify.
-                Ext.Msg.show({
-                    title: 'Pop-up Blocked',
-                    msg: 'Please disable the Popup blocker3 to open the file.',
-                    buttons: Ext.Msg.OK,
-                    icon: Ext.Msg.ERROR,
-                    modal: true
-                });
-            }
-        }, 150);
-
         return true;
     }
 });
