@@ -6,15 +6,47 @@
   <link rel="stylesheet" href="build/production/CapsPay/classic/resources/CapsPay-all.css">
   <link rel="stylesheet" href="resources/css/CapsPay.css">
   <script type="text/javascript" src="xlsx.full.min.js"></script>
+
   <script>
     var Ext = window.Ext || {};
     Ext.beforeLoad = function () {
-      const params = new URLSearchParams(location.search);
+      // Flags your app already uses
       window.serverEnv = '';
       window.IS_EXCEL_VIEWER_PAGE = true;
-      window.EXCEL_FILE_URL = params.get('file') || null;
+
+      // 1) Try window.name payload
+      var fileFromName = null;
+      try {
+        if (window.name) {
+          var parsed = JSON.parse(window.name);
+          if (parsed && typeof parsed === 'object' && parsed.fileUrl) {
+            fileFromName = parsed.fileUrl;
+          }
+        }
+      } catch (e) {
+        // ignore parse errors; we'll fall back to query
+      }
+
+      // 2) Fallback to query string (?file=...)
+      var fileFromQuery = null;
+      try {
+        var params = new URLSearchParams(location.search);
+        fileFromQuery = params.get('file');
+      } catch (e) {
+        // very old browsers: you could polyfill URLSearchParams if needed
+      }
+
+      // 3) Choose the source (prefer window.name)
+      window.EXCEL_FILE_URL = fileFromName || fileFromQuery || null;
+
+      // Optional hygiene: clear window.name once read so it can’t leak if the user navigates away
+      // (window.name persists across navigations in the same tab)
+      if (fileFromName) {
+        try { window.name = ''; } catch (e) {}
+      }
     };
   </script>
+
   <script id="microloader" src="bootstrap.js"></script>
 </head>
 <body>
