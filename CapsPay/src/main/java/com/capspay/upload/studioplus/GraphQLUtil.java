@@ -48,7 +48,7 @@ public class GraphQLUtil {
 		List<NameValuePair> postParameters =new  ArrayList<NameValuePair>();
 		postParameters.add(new BasicNameValuePair("query", schema));
 		postParameters.add(new BasicNameValuePair("variables", variables));
-		httpPost.addHeader("Authorization", "Basic " + token);
+		httpPost.addHeader("Authorization", "Bearer " + token);
 		UrlEncodedFormEntity entity  = new UrlEncodedFormEntity(postParameters, Charset.defaultCharset());
 		httpPost.setEntity(entity);
 		logger.info(url);

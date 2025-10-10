@@ -467,8 +467,8 @@ public class StudioPlusOrganizationService {
 
 	public String getPresinedURL(String fileKey) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		String token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
 		try {
+			String token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
 			commonDao.saveAPILog(methodName, "Starting Excel Import fileKey", fileKey, null);
 			// GraphQL Query
 			String query = "query($input: FileKeyUrlInput) { API_getFileUrl(input: $input) { fileUrl } }";
