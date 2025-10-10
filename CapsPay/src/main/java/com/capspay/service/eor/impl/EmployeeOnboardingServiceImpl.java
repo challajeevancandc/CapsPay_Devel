@@ -1909,6 +1909,7 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
                     if (("A".equalsIgnoreCase(eorEmployeeDataDto.getEmployeeStatus()) || "P".equalsIgnoreCase(eorEmployeeDataDto.getEmployeeStatus())) && employeeCorporationDto.getIsActive() == 1 && CommonUtil.nullCheck(employeeCorporationDto.getFedId()).equals(w9FormData.getOnboardingEorEmployeeCorporationDto().getFedId())) {
                         eorEmployeeDataDto.getEorEmployeeCorporationDto().setPhone1(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getPhone1())) ? eorEmployeeDataDto.getEorEmployeeCorporationDto().getPhone1() : w9FormData.getOnboardingEorEmployeeCorporationDto().getPhone1());
                         eorEmployeeDataDto.getEorEmployeeCorporationDto().setLoanOutSubmittedDate(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getLoanOutSubmittedDate())) ? eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoanOutSubmittedDate() : w9FormData.getOnboardingEorEmployeeCorporationDto().getLoanOutSubmittedDate());
+                        eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateUser(w9FormData.getUpdateUser());
                         // Comparing Existing Values With Payload Values For CORP Address
                         if (!CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getAddress1()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getAddress1()))
                                 || !CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCity()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getCity()))
@@ -1918,7 +1919,6 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setCity(w9FormData.getOnboardingEorEmployeeCorporationDto().getCity());
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setState(w9FormData.getOnboardingEorEmployeeCorporationDto().getState());
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setZip(w9FormData.getOnboardingEorEmployeeCorporationDto().getZip());
-                            eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateUser(w9FormData.getUpdateUser());
                             eorEmployeeDataDto.setUpdateUser(w9FormData.getUpdateUser());
                         }
                         if (i9FormData != null) {
