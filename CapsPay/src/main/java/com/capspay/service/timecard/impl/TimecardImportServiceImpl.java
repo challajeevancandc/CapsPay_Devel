@@ -42,6 +42,7 @@ import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.SourceUtil;
+import com.capspay.utils.States;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -493,6 +494,20 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                 isHomeStateRequired = false;
                                 isLocationFound = true;
                             } else {
+                                if(!"".equals(CommonUtil.nullCheck(hourTimecardGross.getWorkState())) && hourTimecardGross.getWorkState().length()>2){
+                                    String workState = States.getStateCode(hourTimecardGross.getWorkState());
+                                    if(!"".equals(CommonUtil.nullCheck(workState))){
+                                        hourTimecardGross.setWorkState(workState);
+                                    } else {
+                                        workState = States.getShortCodeFuzzy(hourTimecardGross.getWorkState());
+                                        if(!"".equals(CommonUtil.nullCheck(workState))){
+                                            hourTimecardGross.setWorkState(workState);
+                                        } else {
+                                            hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Invalid Location State : '" + hourTimecardGross.getWorkState() + "'"));
+                                            break;
+                                        }
+                                    }
+                                }
                                 List<Map<String, Object>> result = projectLocationService.getZipAndLocationByCityAndState(hourTimecardGross.getCity(), hourTimecardGross.getWorkState());
                                 if (result != null && !result.isEmpty()) {
                                     for (Map<String, Object> map : result) {
