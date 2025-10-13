@@ -294,6 +294,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			return;
 		}
 		formFieldValues.isUpdateTimecardsTaxFrequency = me.isUpdateTimecardsTaxFrequency;
+		var toggle = this.lookupReference('projectTimeFormatToggle');
+		var activeVal = toggle ? toggle.getValue() : null;
+		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+		formFieldValues.isStandardTime = activeVal;
         if (me.currentForm.isValid() && me.isValidate()) {
             if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
                 formFieldValues.source = me.lookupReference('source').getValue();
@@ -1244,6 +1248,23 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 					assessmentType.disable();
 				}
 			}
+			var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=projectTimeFormatToggle]')[0];
+			if (segBtn) {
+				// set the correct pressed item based on API value
+				segBtn.setValue(selectedRecord.data.isStandardTime);
+
+				// also update active/inactive styles
+				segBtn.items.each(function(item) {
+					if (item.value == selectedRecord.data.isStandardTime) {
+						item.addCls('seg-btn-active');
+						item.removeCls('seg-btn-inactive');
+					} else {
+						item.addCls('seg-btn-inactive');
+						item.removeCls('seg-btn-active');
+					}
+				});
+			}
+
 
 			me.loadProjectSpecialRule(selectedRecord.data.clientId, selectedRecord.data.projectId);
 			// calling this mixin function to enable the toolbar

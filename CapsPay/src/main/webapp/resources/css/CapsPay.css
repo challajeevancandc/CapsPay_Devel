@@ -1160,3 +1160,73 @@ input[role=combobox] + div.saki-gms-clear {
 	color: #999 !important;
 	cursor: not-allowed !important;
 }
+
+/* Time toggle buttons CSS */
+/* Ensure inline display */
+
+.x-segmented-button {
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	padding: 0 !important;
+}
+
+.x-segmented-button .x-btn {
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	margin: 0 !important;
+}
+
+/* Common pill style */
+.seg-btn-toggle .x-btn-inner {
+
+	border-radius: 20px !important; /* full pill */
+	padding: 6px 16px;
+
+	font-size: 8px;
+	line-height: 12px;
+/*	padding: 4px 12px;
+	border-radius: 12px !important; !* Force full pill *!*/
+	font-weight: normal;
+	white-space: nowrap;
+}
+
+/* Active = blue */
+.seg-btn-active .x-btn-inner {
+	background-color: #5694c2 !important;  /* bright blue */
+	color: #fff !important;
+	opacity: 1;               /* fully visible */
+	font-weight: bold;        /* highlight */
+	border-radius: 8px !important;
+	transition: all 0.2s ease; /* smooth change */
+}
+
+/* Inactive button (OFF state, dull) */
+.seg-btn-inactive .x-btn-inner {
+	background-color: #f0f0f0 !important; /* light gray */
+	color: #999 !important;               /* dull text */
+	opacity: 0.6;                          /* blurred effect */
+	border-radius: 8px !important;
+	transition: all 0.2s ease;             /* smooth change */
+}
+
+.time-chart-info-btn .time-chart-info-i {
+	display: inline-block;
+	width: 16px;
+	height: 16px;
+	line-height: 16px;
+	text-align: center;
+	border-radius: 9px;
+	border: 1px solid #cfcfcf; /* subtle border */
+	background: #ffffff;
+	color: #2b6ea3;            /* theme-friendly blue (tweak as needed) */
+	font-weight: 600;
+	font-size: 11px;
+	box-shadow: 0 1px 0 rgba(0,0,0,0.06);
+}
+.time-chart-info-btn .time-chart-info-i:hover {
+	background: #f5faff;
+	border-color: #9ec0e8;
+	cursor: pointer;
+}

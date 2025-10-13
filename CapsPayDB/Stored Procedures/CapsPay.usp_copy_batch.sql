@@ -686,7 +686,8 @@ From batchdefaults
 					   Rounded_Gross,
 					   Source,
 					   Is_Batch_Default,
-					   Payroll_Source)
+					   Payroll_Source,
+					   Is_Standard_Time)
           SELECT          DISTINCT
                           Tch.location_id,
                           Proj_loc_new.project_location_id,
@@ -812,7 +813,8 @@ From batchdefaults
 						   WHEN usr.client_id IS NULL
                            THEN 'CAPS' 
                            ELSE 'CAPS External'
-                           END AS payroll_source
+                           END AS payroll_source,
+						   tch.Is_Standard_Time
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id
 		      INNER JOIN       CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.is_deleted=0	    

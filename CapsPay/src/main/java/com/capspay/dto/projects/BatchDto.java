@@ -129,6 +129,8 @@ public class BatchDto implements Serializable {
 
 	private int updateTaxFrequenciesForTimecards;
 
+	private Integer isStandardTime;
+
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -975,5 +977,13 @@ public class BatchDto implements Serializable {
 
 	public void setUpdateTaxFrequenciesForTimecards(int updateTaxFrequenciesForTimecards) {
 		this.updateTaxFrequenciesForTimecards = updateTaxFrequenciesForTimecards;
+	}
+
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
 	}
 }
