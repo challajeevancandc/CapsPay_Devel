@@ -82,8 +82,12 @@ AS
         AS (SELECT pb.Batch_Id AS batchId,
                    pb.Office_Id AS officeId,
                    ofc.Office_Abrev AS officeName,
-                   coor.Coordinator_User_Id AS coordinatorUserId,
-				   coor.Coordinator_Type AS CoordinatorType,
+				   coor.Coordinator_User_Id AS CoordinatorUserId,
+				   addcoor.Coordinator_User_Id AS AdditionalCoordinatorUserId, 
+                   coor.Coordinator_Type AS CoordinatorType, 
+				   addcoor.Coordinator_Type AS AdditionalCoordinatorType, 
+				   --coor.Coordinator_User_Id AS coordinatorUserId,
+				   --coor.Coordinator_Type AS CoordinatorType,
                    cl.Client_Id AS clientId,
                    cl.Client_Name AS clientName,
                    proj.Project_Id AS projectId,
@@ -159,6 +163,11 @@ AS
                                                       AND cl.Is_Deleted = 0
                    INNER JOIN CapsPay.Cl_Client_Coordinators coor ON coor.Client_Id = cl.Client_Id
                                                                      AND coor.Is_Deleted = 0
+																	 AND coor.Coordinator_Type = 'M'
+				   LEFT JOIN CapsPay.Cl_Client_Coordinators addcoor ON addcoor.Client_Id = cl.Client_Id
+                                                                     AND addcoor.Is_Deleted = 0
+																	 AND addcoor.Coordinator_Type = 'A'
+																	 AND @P_Is_To_Include_Additional = 1
                    INNER JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = pb.Office_Id
                                                        AND ofc.Is_Deleted = 0
                    LEFT JOIN CapsPay.Payroll_Source ps ON ps.Payroll_Source_Id=pb.Payroll_Soruce_Id
@@ -253,8 +262,12 @@ AS
 	SELECT pb.Batch_Id AS batchId,
                    pb.Office_Id AS officeId,
                    ofc.Office_Abrev AS officeName,
-                   coor.Coordinator_User_Id AS coordinatorUserId,
-				   coor.Coordinator_Type AS CoordinatorType,
+				   coor.Coordinator_User_Id AS CoordinatorUserId,
+				   addcoor.Coordinator_User_Id AS AdditionalCoordinatorUserId,
+                   coor.Coordinator_Type AS CoordinatorType,
+				   addcoor.Coordinator_Type AS AdditionalCoordinatorType,
+                   --coor.Coordinator_User_Id AS coordinatorUserId,
+				   --coor.Coordinator_Type AS CoordinatorType,
                    cl.Client_Id AS clientId,
                    cl.Client_Name AS clientName,
                    proj.Project_Id AS projectId,
@@ -330,6 +343,11 @@ AS
                                                       AND cl.Is_Deleted = 0
                    INNER JOIN CapsPay.Cl_Client_Coordinators coor ON coor.Client_Id = cl.Client_Id
                                                                      AND coor.Is_Deleted = 0
+																	 AND coor.Coordinator_Type = 'M'
+					LEFT JOIN CapsPay.Cl_Client_Coordinators addcoor ON addcoor.Client_Id = cl.Client_Id
+                                                                     AND addcoor.Is_Deleted = 0 
+																	 AND addcoor.Coordinator_Type = 'A' 
+																	 AND @P_Is_To_Include_Additional = 1 
                    INNER JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = pb.Office_Id
                                                        AND ofc.Is_Deleted = 0
                    LEFT JOIN CapsPay.Payroll_Source ps  ON ps.Payroll_Source_Id = pb.Payroll_Soruce_Id
@@ -423,15 +441,16 @@ AS
         AS (SELECT DISTINCT wls.*,
                     ISNULL(sys_mt.User_Id, '') AS masterfiledUpdatedUser,
                     ISNULL(sys_ky.User_Id, '') AS keyedUpdatedUser,
-                    CONCAT(sysusr.Last_Name, ' ', sysusr.First_Name) AS coordinatorName,
-					IIF(CoordinatorType = 'A', CONCAT(sysusr.Last_Name, ' ', sysusr.First_Name), '') AS additionalCoordinatorName,
+                    CONCAT(msysusr.Last_Name, ' ', msysusr.First_Name) AS coordinatorName, 
+					CONCAT(asysusr.Last_Name, ' ', asysusr.First_Name) AS additionalCoordinatorName,
 					ISNULL(sys_qc.User_Id, '') AS qcqaUpdatedUser,
 					ISNULL(sys_user.User_Id, '') AS userId,
 					0 AS totalBatches,
 					0 AS workListHistoryId,
 					'01-details' AS detailType
              FROM   worklisttimecards wls
-                    INNER JOIN CapsPay.Sys_Security_User sysusr ON sysusr.Security_User_Id = wls.coordinatorUserId
+                    INNER JOIN CapsPay.Sys_Security_User msysusr ON msysusr.Security_User_Id = wls.coordinatorUserId 
+					LEFT JOIN CapsPay.Sys_Security_User asysusr ON asysusr.Security_User_Id = wls.AdditionalCoordinatorUserId 
                     LEFT JOIN CapsPay.Sys_Security_User sys_mt ON sys_mt.Security_User_Id = wls.masterfiledUpdatedBy
                     LEFT JOIN CapsPay.Sys_Security_User sys_ky ON sys_ky.Security_User_Id = wls.keyedUpdatedBy
 					LEFT JOIN CapsPay.Sys_Security_User sys_qc ON sys_qc.Security_User_Id = wls.qcqaUpdatedBy
