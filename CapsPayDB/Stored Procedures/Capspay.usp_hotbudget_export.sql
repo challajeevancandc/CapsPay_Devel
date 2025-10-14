@@ -9,12 +9,14 @@ CREATE PROCEDURE Capspay.usp_hotbudget_export
   @P_Batch_Id BIGINT
  ,@P_Invoice_Group_Id BIGINT
  ,@P_Invoice_Number BIGINT
+ ,@P_Rpt_Fmt VARCHAR(20),
+  @P_User_Id INT
 )
 AS
   
 BEGIN
 	  
-	  SET TRANSACTION Isolation Level READ Uncommitted;
+	  SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 
 	  IF (@P_Batch_Id IS NULL AND (@P_Invoice_Number IS NOT NULL OR @P_Invoice_Group_Id IS NOT NULL))
@@ -39,6 +41,7 @@ BEGIN
 	  INNER JOIN CapsPay.Cl_Client cl ON proj.Client_Id = cl.Client_Id AND cl.Is_Deleted = 0
 	  WHERE pb.Is_Deleted = 0
 	  
+	 
 
       DECLARE @Batchid BIGINT
 	  
@@ -52,6 +55,8 @@ BEGIN
 	  WHERE  pb.Batch_Id =@Batchid
 	  AND pb.Is_Deleted =0)
         RETURN;
+
+		
 
 	  DROP TABLE IF EXISTS #tresult_fringes
 
@@ -574,9 +579,9 @@ BEGIN
 
 	  
 	  --FINAL RESULT
-
-	  SELECT DISTINCT p.Timecard_Header_Id AS timecardHeaderId,
-					  p.aicpCode,
+	  DROP TABLE IF EXISTS #final_result
+	  
+	  SELECT DISTINCT p.aicpCode,
 					  p.employeeName,
 					  p.po,
 					  p.pAndW,
@@ -596,11 +601,37 @@ BEGIN
 						   ELSE 0.00
 		              END AS fringe1Percentage,
 					  '' AS fringe2Percentage
+	   INTO #final_result
 	   FROM #pointzerodata p
 	   LEFT JOIN #tresult_fringes f ON p.Timecard_Header_Id = f.idtimecard_header
 									   AND LTRIM(RTRIM(p.employeeName)) = LTRIM(RTRIM(f.employee_name)) 
 									   AND ISNULL(p.aicpCode,'') = ISNULL(f.tk1_val,'')
 
+
+		IF @P_Rpt_Fmt = 'CSV'
+		BEGIN
+		SELECT CONCAT(
+                     'aicpCode', ',', 'employeeName', ',', 'po',',',
+                     'pAndW',',','otBasedOnHrs',',','numDays',',',
+                     'dailyRate',',','ot150Hrs',',','ot200Hrs' ,',','ot300Hrs',',',
+                     'miscTax',',','miscNonTax',',','lineCodeDescription',',',
+                     'fringe1Total',',','fringe2Total',',','fringe1Percentage',',',
+                     'fringe2Percentage'
+                     )
+       UNION ALL
+       SELECT CONCAT(
+                    aicpCode,',', employeeName,',', po, ',',pAndW,',', otBasedOnHrs,',', numDays,',',
+                    dailyRate, ',',ot150Hrs,',', ot200Hrs, ',',ot300Hrs,',', miscTax,',', miscNonTax,',',
+                    lineCodeDescription,',', fringe1Total, ',',fringe2Total,',', fringe1Percentage,',',
+                    fringe2Percentage
+                    )
+       FROM #final_result;
+	   END
+	   ELSE
+	   BEGIN
+	   SELECT *
+	   FROM #final_result
+	   END
 
 	
   END 
