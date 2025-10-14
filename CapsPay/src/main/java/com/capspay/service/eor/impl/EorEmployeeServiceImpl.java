@@ -801,11 +801,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					Date today = Calendar.getInstance().getTime();
 					String effctiveDate = df.format(today);
 
-                    if (!eorEmployeeIds.isEmpty()) {
-                        this.eorEmployeeDao.updateEorEmployeeAddress(StringUtils.join(eorEmployeeIds, ','), "M", eorEmployeeDataDto.getUpdateUser());
+                    if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) != 0) {
+                        this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeDataDto.getEorEmployeeId(), "M");
                     }
-					
-					if (StringUtils.isBlank(eorEmployeeMailingAddress.getMailingAddressLine1())) {
+
+                    if (StringUtils.isBlank(eorEmployeeMailingAddress.getMailingAddressLine1())) {
 						eorEmployeeMailingAddress.setMailingAddressLine1(null);
 					}
 					if (StringUtils.isBlank(eorEmployeeMailingAddress.getMailingAddressLine2())) {
@@ -841,6 +841,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							}
 						}
 					} else {
+                        if (!eorEmployeeIds.isEmpty()) {
+                            this.eorEmployeeDao.updateEorEmployeeAddress(StringUtils.join(eorEmployeeIds, ','), "M", eorEmployeeDataDto.getUpdateUser());
+                        }
                         for (Integer emplId : eorEmployeeIds) {
                             if (emplId.equals(employeeId)) {
                                 eorEmployeeMailingAddress.setMailingEorEmployeeAddressId(null);
