@@ -1082,6 +1082,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('payrollSourceCmb').setValue(6);
 			}
 
+            if (selectedRecord.get('isEtcBatch') == 1 && selectedRecord.get('source') == 'ETC'
+                && (selectedRecord.get('arrivalMethodId') == null || selectedRecord.get('arrivalMethodId') == 0) ) {
+                me.lookupReference('arrivalMethodCmb').setValue(11);
+            }
+
 			if (selectedRecord.get('notes') > 0) {
 				me.lookupReference('txtNoteMessage').setText('** Notes have been entered');
 			} else {
