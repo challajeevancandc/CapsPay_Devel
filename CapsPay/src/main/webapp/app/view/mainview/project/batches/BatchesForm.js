@@ -339,7 +339,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				margin : '0 0 0 10',
 				width : '30%',
 				maxWidth : 180,
-				disabled : true,
 				format : Helper.getDefaultDateFormat(),
 				reference : 'txtDueDate',
 				name : 'dueDate'

@@ -414,7 +414,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('shootDaysCmb').reset();
 		me.lookupReference('isDoNotDisplayChecks').enable();
 		me.lookupReference('eCAD').enable();
-		me.lookupReference('txtDueDate').setDisabled(true);
+
+		//me.lookupReference('txtDueDate').setDisabled(true);
 		me.lookupReference('txtcheckPrintDate').enable();
 		if (isClear == true) {
 			me.enableOrDisableButtons(false, true, true, true, true, true, true);
@@ -902,11 +903,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('isPaySheetPerTimecard').setValue(false);
 			me.lookupReference('isPaySheetPerTimecard').setDisabled(true);
 		}
-		if (me.lookupReference('txtDueDate').getValue () != null) {
+		/*if (me.lookupReference('txtDueDate').getValue () != null) {
 			me.lookupReference('txtDueDate').setDisabled(false);
 		} else {
 			me.lookupReference('txtDueDate').setDisabled(true);
-		}
+
+		}*/
 		var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=batchTimeFormatToggle]')[0];
 		if (segBtn) {
 			segBtn.setValue(0);
@@ -1156,11 +1158,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('arrivalMethodCmb').enable();
 			}
 
-			if (me.lookupReference('txtDueDate').getValue () != null) {
+			/*if (me.lookupReference('txtDueDate').getValue () != null) {
 				me.lookupReference('txtDueDate').setDisabled(false);
 			} else {
 				me.lookupReference('txtDueDate').setDisabled(true);
-			}
+			}*/
 		}
 	},
 
@@ -1703,16 +1705,22 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('txtDueDate').setValue(nextWorkingDate);
 			}
 		}
-		var arrivalTime = me.lookupReference('txtArrivalTime').getValue();
-		var arrivalDateValue = me.lookupReference('txtArrivalDate').getValue();
-		if (arrivalDateValue && arrivalTime) {
-			var isValidTime = me.isValidTimeFormat(arrivalTime);
-			var isValidDate = me.isValidArrivalDate(Ext.Date.format(arrivalDateValue, 'Y-m-d'));
-			if (isValidTime && isValidDate) {
-				var time = me.normalizeTime(arrivalTime);
-				me.calculateDueDate(arrivalDateValue, time);
-			}
+		/*var txtArrivalTime = me.lookupReference('txtArrivalTime');
+		if (Ext.isEmpty(txtArrivalTime.getRawValue())) {
+			Helper.showMessage('Error', 'You must enter Arrival Time', null, Ext.MessageBox.ERROR);
+			txtArrivalTime.focus();
+			return false;
 		}
+		var arrivalDate = me.lookupReference('txtArrivalDate').getValue();
+		var arrivalTime = me.lookupReference('txtArrivalTime').getValue();
+		var dueDateField = me.lookupReference('txtDueDate');
+		if (arrivalDate && arrivalTime) {
+			var formattedDate = Ext.Date.format(arrivalDate, 'Y-m-d');
+			var formattedTime = Ext.Date.format(arrivalTime, 'H:i');
+
+			var dueDate = me.calculateDueDate(arrivalDate, arrivalTime);
+			dueDateField.setValue(dueDate);
+		}*/
 	},
 
 	calculateDueDate : function(arrivalDate, arrivalTime) {
