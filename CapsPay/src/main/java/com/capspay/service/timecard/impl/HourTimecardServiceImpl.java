@@ -262,7 +262,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
 		TimecardDayDto timecardDayDto = new TimecardDayDto();
 		TimecardGrossDto timecardGrossDto = new TimecardGrossDto();
-		TimecardGross timecardGross = new TimecardGross();
 		hourTimecardDto.setUpdateDatetime(DateUtil.getCurrentDate());
 		
 		ClientEmployee clientEmployee = new ClientEmployee();
@@ -685,6 +684,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					hourTimecardGrossList.sort(Comparator.comparing(HourTimecardGrossDto::getActualWorkHours));
 					for (int i = 0; i < hourTimecardGrossList.size(); i++) {
 						TimecardDayDto existingRecord = new TimecardDayDto();
+                        TimecardGross timecardGross = new TimecardGross();
 						projectEmployeeOccupation = new ProjectEmployeeOccupation();
 						HourTimecardGrossDto hourTimecardGross = new HourTimecardGrossDto();
 						ProjectEmployeeOccupationDto detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
@@ -1118,7 +1118,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									}
 								}
 							} else {
-								saveOrUpdateTimecardGross(timecardGross);
+                                timecardGross = saveOrUpdateTimecardGross(timecardGross);
 							}
 							if(CommonUtil.nullCheck(timecardGross.getTimecardDayId()) != 0) {
 								ObjectMapper mapper = new ObjectMapper();
@@ -1134,7 +1134,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
                                         fileNotesErrorsWarningsDto.setUpdateUser(hourTimecardDto.getUpdateUser());
                                         fileNotesErrorsWarningsDto.setFileType(FILE_TYPE_EXCEL_IMPORTS);
                                         fileNotesErrorsWarningsDto.setSourceType("TIMECARD_DAY");
-                                        fileNotesErrorsWarningsDto.setSourceId(timecardGross.getTimecardDayId());
+                                        fileNotesErrorsWarningsDto.setSourceId(timecardGross.getTimecardGrossId());
                                         fileNotesErrorsWarningsDto.setParentTable("TCD");
                                         fileNotesErrorsWarningsDto.getNotes().add(timecardGrossDto.getNotes());
 
@@ -1158,7 +1158,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
                                         fileNotesErrorsWarningsDto.setUpdateUser(hourTimecardDto.getUpdateUser());
                                         fileNotesErrorsWarningsDto.setFileType(FILE_TYPE_EXCEL_IMPORTS);
                                         fileNotesErrorsWarningsDto.setSourceType("TIMECARD_DAY");
-                                        fileNotesErrorsWarningsDto.setSourceId(timecardGross.getTimecardDayId());
+                                        fileNotesErrorsWarningsDto.setSourceId(timecardGross.getTimecardGrossId());
                                         fileNotesErrorsWarningsDto.setParentTable("TCD");
                                         fileNotesErrorsWarningsDto.getNotes().add(timecardGrossDto.getNotes());
 
@@ -1313,7 +1313,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		return occupationId;
 	}
 
-	private void saveOrUpdateTimecardGross(TimecardGross timecardGross) {
+	private TimecardGross saveOrUpdateTimecardGross(TimecardGross timecardGross) {
 		
 		if (timecardGross.getProjectLocationId() == null || timecardGross.getProjectLocationId() == 0) {
 			timecardGross.setProjectLocationId(null);
@@ -1356,7 +1356,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
     	}
 		BigDecimal calcTimecardGross = timecardGross.getGross() == null ? BigDecimal.ZERO : timecardGross.getGross().setScale(2, RoundingMode.HALF_UP);
 		timecardGross.setGross(calcTimecardGross);
-		hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
+        timecardGross = hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
+        return timecardGross;
 	}
 
 	@Override

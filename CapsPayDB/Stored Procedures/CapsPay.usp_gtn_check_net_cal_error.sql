@@ -276,7 +276,13 @@ AS
                                        )
                                  ) AS Msg
                     FROM
-                           #tmp_Net_Cal t1;
+                           #tmp_Net_Cal t1
+                ELSE 
+				BEGIN
+				SELECT '' AS msg
+				FROM #tmp_result
+				WHERE 1=2
+				END 
                 END;
         END TRY
         BEGIN CATCH

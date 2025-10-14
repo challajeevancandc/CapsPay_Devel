@@ -29,8 +29,8 @@ CREATE PROCEDURE Capspay.usp_hotbudget_fringes ( @P_Office_Id        INT,
 										   @P_Is_Gtn				 BIT)
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 
       IF NOT EXISTS (
@@ -39,7 +39,6 @@ AS
      	  INNER JOIN CapsPay.Pr_Invoice inv ON pb.Invoice_Id = inv.Invoice_Id AND inv.Is_Deleted = 0
      	  INNER JOIN CapsPay.Pr_Invoice_Group ig ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND ig.Is_Deleted = 0
      	  WHERE pb.Is_Deleted = 0
-     	  AND ig.Is_Sent_To_Accounting = 1
      	  AND (@P_Batch_Id_From IS NULL OR pb.Batch_Id = @P_Batch_Id_From)
      	  AND (@P_Invoice_Number_From IS NULL OR inv.Invoice_Num = @P_Invoice_Number_From)
      	  AND (@P_Invoice_Group_Id_From IS NULL OR ig.Invoice_Group_Id = @P_Invoice_Group_Id_From)
@@ -48,9 +47,9 @@ AS
      	RETURN
       END
 
-	Declare @V_Office_Id			 INT,
-            @V_Client_Id			 VARCHAR(Max),
-            @V_Project_Id			 VARCHAR(Max),
+	DECLARE @V_Office_Id			 INT,
+            @V_Client_Id			 VARCHAR(MAX),
+            @V_Project_Id			 VARCHAR(MAX),
             @V_Invoice_Group_Id_From INT,
             @V_Invoice_Group_Id_To   INT,
             @V_Invoice_Number_From   BIGINT,
@@ -112,41 +111,29 @@ AS
 	  IF @P_Is_Gtn_Process IS NULL
 		SET @P_Is_Gtn_Process = 0 
 
-      IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
-        DROP TABLE #stt_earnings
+      DROP TABLE IF EXISTS #stt_earnings
 
-      IF OBJECT_ID('tempdb..#stt_billings') IS NOT NULL
-        DROP TABLE #stt_billings
+      DROP TABLE IF EXISTS #stt_billings
 
-      IF OBJECT_ID('tempdb..#stt_fringes') IS NOT NULL
-        DROP TABLE #stt_fringes
+      DROP TABLE IF EXISTS #stt_fringes
 
-      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tworking
+      DROP TABLE IF EXISTS #tworking
 
-      IF OBJECT_ID('tempdb..#tWorkingClone') IS NOT NULL
-        DROP TABLE #tworkingclone
+      DROP TABLE IF EXISTS #tworkingclone
 
-      IF OBJECT_ID('tempdb..#tWorkingEarnings') IS NOT NULL
-        DROP TABLE #tworkingearnings
+      DROP TABLE IF EXISTS #tworkingearnings
 
-      IF OBJECT_ID('tempdb..#tWorkingEarningsClone') IS NOT NULL
-        DROP TABLE #tworkingearningsclone
+      DROP TABLE IF EXISTS #tworkingearningsclone
 
-      IF OBJECT_ID('tempdb..#tmpIDs') IS NOT NULL
-        DROP TABLE #tmpids
+      DROP TABLE IF EXISTS #tmpids
 
-      IF OBJECT_ID('tempdb..#stt_batch_billings') IS NOT NULL
-        DROP TABLE #stt_batch_billings
+      DROP TABLE IF EXISTS #stt_batch_billings
 
-      IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
-        DROP TABLE #tresult
+      DROP TABLE IF EXISTS #tresult
 
-      IF OBJECT_ID('tempdb..#tmp_client_prod_job_num_id') IS NOT NULL
-        DROP TABLE #tmp_client_prod_job_num_id
+      DROP TABLE IF EXISTS #tmp_client_prod_job_num_id
 		
-      IF OBJECT_ID('tempdb..#t') IS NOT NULL
-		DROP TABLE #t
+      DROP TABLE IF EXISTS #t
 
       CREATE TABLE #tmp_client_prod_job_num_id
         (
@@ -801,8 +788,7 @@ AS
 	
 
       --	ids for CC subquery
-      IF OBJECT_ID('tempdb..#stt_earnings2') IS NOT NULL
-        DROP TABLE #stt_earnings2
+      DROP TABLE IF EXISTS #stt_earnings2
 
       SELECT DISTINCT
              ideor,
@@ -811,8 +797,7 @@ AS
       INTO   #stt_earnings2
       FROM   #stt_earnings
 
-      IF OBJECT_ID('tempdb..#stt_billings2') IS NOT NULL
-        DROP TABLE #stt_billings2
+      DROP TABLE IF EXISTS #stt_billings2
 
       SELECT     DISTINCT
                  b.ideor,
@@ -822,8 +807,7 @@ AS
       FROM       #stt_billings b
       INNER JOIN Capspay.Cl_Client cl ON b.idclient = cl.client_id
 
-      IF OBJECT_ID('tempdb..#stt_fringes2') IS NOT NULL
-        DROP TABLE #stt_fringes2
+      DROP TABLE IF EXISTS #stt_fringes2
 
       SELECT     DISTINCT
                  b.ideor,
@@ -833,8 +817,7 @@ AS
       FROM       #stt_fringes b
       INNER JOIN Capspay.Cl_Client cl ON b.idclient = cl.client_id
 
-      IF OBJECT_ID('tempdb..#stt_batch_billings2') IS NOT NULL
-        DROP TABLE #stt_batch_billings2
+      DROP TABLE IF EXISTS #stt_batch_billings2
 
       SELECT     DISTINCT
                  b.ideor,
@@ -845,8 +828,7 @@ AS
       INNER JOIN Capspay.Cl_Project p ON b.idproject = p.project_id
       INNER JOIN Capspay.Cl_Client cl ON p.client_id = cl.client_id
 
-	IF OBJECT_ID('tempdb..#t') IS NOT NULL
-	DROP TABLE #t
+	DROP TABLE IF EXISTS #t
 
 	;with cte as (
 	select * from #stt_earnings2
@@ -2758,38 +2740,27 @@ AS
                     cost_code,
                     employee_name
               
-      IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
-        DROP TABLE #stt_earnings
+      DROP TABLE IF EXISTS #stt_earnings
 
-      IF OBJECT_ID('tempdb..#stt_billings') IS NOT NULL
-        DROP TABLE #stt_billings
+      DROP TABLE IF EXISTS #stt_billings
 
-      IF OBJECT_ID('tempdb..#stt_fringes') IS NOT NULL
-        DROP TABLE #stt_fringes
+      DROP TABLE IF EXISTS #stt_fringes
 
-      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tworking
+      DROP TABLE IF EXISTS #tworking
 
-      IF OBJECT_ID('tempdb..#tWorkingClone') IS NOT NULL
-        DROP TABLE #tworkingclone
+      DROP TABLE IF EXISTS #tworkingclone
 
-      IF OBJECT_ID('tempdb..#tWorkingEarnings') IS NOT NULL
-        DROP TABLE #tworkingearnings
+      DROP TABLE IF EXISTS #tworkingearnings
 
-      IF OBJECT_ID('tempdb..#tWorkingEarningsClone') IS NOT NULL
-        DROP TABLE #tworkingearningsclone
+      DROP TABLE IF EXISTS #tworkingearningsclone
 
-      IF OBJECT_ID('tempdb..#tmpIDs') IS NOT NULL
-        DROP TABLE #tmpids
+      DROP TABLE IF EXISTS #tmpids
 
-      IF OBJECT_ID('tempdb..#stt_batch_billings') IS NOT NULL
-        DROP TABLE #stt_batch_billings
+      DROP TABLE IF EXISTS #stt_batch_billings
 
-      IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
-        DROP TABLE #tresult
+      DROP TABLE IF EXISTS #tresult
 
-	  IF OBJECT_ID('tempdb..#t') IS NOT NULL
-        DROP TABLE #t
+	  DROP TABLE IF EXISTS #t
   END
 
 GO

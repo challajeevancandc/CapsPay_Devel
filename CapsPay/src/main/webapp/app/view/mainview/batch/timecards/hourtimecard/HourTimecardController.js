@@ -1883,7 +1883,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				} else if (isImportError === 0 && selected && severity === 'E' && isResolved === 0) {
                     var sourceId = record.get('sourceId');
                     var hasMatch = hourTimecardDto.hourTimecardGrossList.some(function (grossRec) {
-                        return grossRec.timecardDayId == sourceId || grossRec.timecardHeaderId == sourceId;
+                        return (grossRec.timecardDayId == sourceId || grossRec.timecardGrossId == sourceId) || grossRec.timecardHeaderId == sourceId;
                     });
                     if (hasMatch) {
                         messages.push({

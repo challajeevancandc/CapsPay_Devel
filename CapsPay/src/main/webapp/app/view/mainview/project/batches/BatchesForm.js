@@ -339,7 +339,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				margin : '0 0 0 10',
 				width : '30%',
 				maxWidth : 180,
-				disabled : true,
 				format : Helper.getDefaultDateFormat(),
 				reference : 'txtDueDate',
 				name : 'dueDate'
@@ -467,6 +466,43 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				},
 				listeners : {
 					select : 'onTaxFrequencysSelect'
+				}
+			},
+			{
+				xtype: 'segmentedbutton',
+				reference: 'batchTimeFormatToggle',
+				name: 'isStandardTime',
+				allowDepress: false,
+				margin : '0 0 0 10',
+				style: 'margin-top:5px;',
+				defaults: {
+					cls: 'seg-btn-toggle seg-btn-inactive'
+				},
+				items: [
+					{
+						text: 'Standard Time (Clock)',
+						value: 1,
+						cls: 'seg-btn-toggle seg-btn-inactive'
+					},
+					{
+						text: 'Military Time (Decimal)',
+						value: 0,
+						pressed: true,
+						cls: 'seg-btn-toggle seg-btn-active'
+					}
+				],
+				listeners: {
+					toggle: function(segBtn) {
+						segBtn.items.each(function(item) {
+							if (item.pressed) {
+								item.addCls('seg-btn-active');
+								item.removeCls('seg-btn-inactive');
+							} else {
+								item.addCls('seg-btn-inactive');
+								item.removeCls('seg-btn-active');
+							}
+						});
+					}
 				}
 			}]
 		}, {

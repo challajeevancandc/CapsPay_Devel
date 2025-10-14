@@ -363,6 +363,11 @@ AS
                             AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
                             OR (@P_Invoice_Num_From IS NOT NULL
                                 AND @P_Invoice_Num_From = @P_Invoice_Num_To)))
+			  AND NOT(isnull(Tcha.is_void_check, 0) = 1)
+			     AND ((@P_Is_Show_Adjustment = 0
+                       AND ISNULL(pb.batch_type,'') != 'Adjustment') 
+                       OR (@P_Is_Show_Adjustment = 1)
+                     )
 					 AND ((@P_Is_Reissue_Detail = 0
                        AND ISNULL(pb.batch_type,'') != 'Reissue-Checks') 
                        OR (@P_Is_Reissue_Detail = 1)
@@ -1042,7 +1047,6 @@ AS
       SELECT *,
              @V_Print_Params AS Params
       FROM   #tmp_scr
-	    WHERE  ISNULL(payment_status,'') != 'V'
       ORDER  BY
         order_by_1,
         order_by_2,

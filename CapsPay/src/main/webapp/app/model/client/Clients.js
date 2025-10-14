@@ -285,5 +285,8 @@ Ext.define('CapsPay.model.client.Clients', {
 	},{
 		name : 'contractCount',
 		type : 'int'
+	},{
+		name : 'isStandardTime',
+		type : 'int'
 	}]
 });
