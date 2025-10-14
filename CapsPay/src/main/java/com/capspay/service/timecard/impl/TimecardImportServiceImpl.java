@@ -1262,6 +1262,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 HourTimecardDto messageDto = new HourTimecardDto();
                 List<DeductionTypeDto> deductionList = new ArrayList<>();
                 List<EorEmployeeDeductionDto> eorEmployeeDeductionList = new ArrayList<>();
+                List<EorEmployeeDeductionDto> employeeDeduction = new ArrayList<>();
 
                 messageDto.setBatchId(hourTimecardDto.getBatchId());
                 messageDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
@@ -1294,7 +1295,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             }
                         }
 
-                        if (deductionList != null || !deductionList.isEmpty()) {
+                        if (eorEmployeeDeductionList != null || !eorEmployeeDeductionList.isEmpty()) {
                             allowedDeduction = deductionList.stream()
                                     .filter(eorDeduction -> eorDeduction.getDeductionTypeId().equals(deduction.getDeductionTypeId()))
                                     .collect(Collectors.toList());
@@ -1312,28 +1313,40 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         }
 
                         if (eorEmployeeDeductionList != null && !eorEmployeeDeductionList.isEmpty()) {
-                            boolean matchFound = eorEmployeeDeductionList.stream().anyMatch(eorDeduction ->
-                                    CommonUtil.nullCheck(eorDeduction.getDeductionTypeId()).equals(deduction.getDeductionTypeId()) &&
-                                            CommonUtil.nullCheck(eorDeduction.getCalculateRate()).compareTo(CommonUtil.nullCheck(deduction.getRate())) == 0 &&
-                                            CommonUtil.nullCheck(eorDeduction.getCalculateBy()).equalsIgnoreCase(calcBy)
-                            );
+                            employeeDeduction = eorEmployeeDeductionList.stream()
+                                    .filter(eorDeduction -> eorDeduction.getDeductionTypeId().equals(deduction.getDeductionTypeId()))
+                                    .collect(Collectors.toList());
 
-                            if (matchFound) {
-                                continue;
-                            }
-
-                            boolean mismatchFound = eorEmployeeDeductionList.stream().anyMatch(eorDeduction ->
-                                    CommonUtil.nullCheck(eorDeduction.getDeductionTypeId()).equals(deduction.getDeductionTypeId()) &&
-                                            (CommonUtil.nullCheck(eorDeduction.getCalculateRate()).compareTo(CommonUtil.nullCheck(deduction.getRate())) != 0 ||
-                                                    !CommonUtil.nullCheck(eorDeduction.getCalculateBy()).equalsIgnoreCase(calcBy))
-                            );
-
-                            if (mismatchFound) {
+                            if (employeeDeduction.isEmpty()) {
                                 messageDto.getMessageList().add(
-                                        new MessageDto(1, "EOR Deduction already exists with different rate or calculation for Deduction Type '" + deductionType.getDeductionType() + "', please verify")
+                                        new MessageDto(0, ("".equals(CommonUtil.nullCheck(deduction.getDeductionType())) ? "Deduction Type ID " + deduction.getDeductionTypeId() : "Deduction Type " + deduction.getDeductionType())
+                                                + " is not in the EOR.")
                                 );
-                                continue;
+                            }else{
+                                boolean matchFound = eorEmployeeDeductionList.stream().anyMatch(eorDeduction ->
+                                        CommonUtil.nullCheck(eorDeduction.getDeductionTypeId()).equals(deduction.getDeductionTypeId()) &&
+                                                CommonUtil.nullCheck(eorDeduction.getCalculateRate()).compareTo(CommonUtil.nullCheck(deduction.getRate())) == 0 &&
+                                                CommonUtil.nullCheck(eorDeduction.getCalculateBy()).equalsIgnoreCase(calcBy)
+                                );
+
+                                if (matchFound) {
+                                    continue;
+                                }
+
+                                boolean mismatchFound = eorEmployeeDeductionList.stream().anyMatch(eorDeduction ->
+                                        CommonUtil.nullCheck(eorDeduction.getDeductionTypeId()).equals(deduction.getDeductionTypeId()) &&
+                                                (CommonUtil.nullCheck(eorDeduction.getCalculateRate()).compareTo(CommonUtil.nullCheck(deduction.getRate())) != 0 ||
+                                                        !CommonUtil.nullCheck(eorDeduction.getCalculateBy()).equalsIgnoreCase(calcBy))
+                                );
+
+                                if (mismatchFound) {
+                                    messageDto.getMessageList().add(
+                                            new MessageDto(0, "EOR Deduction already exists with different rate or calculation for Deduction Type '" + deductionType.getDeductionType() + "', please verify")
+                                    );
+                                    continue;
+                                }
                             }
+
                         }
 
                         if (CommonUtil.nullCheck(deductionType.getIsAllowForTc()) == 0) {
