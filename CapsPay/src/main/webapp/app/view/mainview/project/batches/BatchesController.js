@@ -907,6 +907,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		} else {
 			me.lookupReference('txtDueDate').setDisabled(true);
 		}
+		var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=batchTimeFormatToggle]')[0];
+		if (segBtn) {
+			segBtn.setValue(0);
+			segBtn.items.each(function(item) {
+				if (item.value == 0) {
+					item.addCls('seg-btn-active');
+					item.removeCls('seg-btn-inactive');
+				} else {
+					item.addCls('seg-btn-inactive');
+					item.removeCls('seg-btn-active');
+				}
+			});
+			me.lookupReference('batchTimeFormatToggle').enable();
+		}
 		me.afterPayrollSourceCmbRender();
 	},
 
@@ -1021,6 +1035,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 						item.removeCls('seg-btn-active');
 					}
 				});
+				me.lookupReference('batchTimeFormatToggle').disable();
 			}
 			if (isExternalUser == 0){
 				me.lookupReference('locationCmb').setValue(selectedRecord.getData().projectLocationId);
