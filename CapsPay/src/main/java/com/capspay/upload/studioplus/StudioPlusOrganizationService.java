@@ -470,6 +470,7 @@ public class StudioPlusOrganizationService {
 		try {
 			String token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
 			commonDao.saveAPILog(methodName, "Starting Excel Import fileKey", fileKey, null);
+            commonDao.saveAPILog(methodName, "Display Token : ", token, null);
 			// GraphQL Query
 			String query = "query($input: FileKeyUrlInput) { API_getFileUrl(input: $input) { fileUrl } }";
 			logger.info("GraphQL Query: " + query);
@@ -482,6 +483,7 @@ public class StudioPlusOrganizationService {
 			logger.info("GraphQL Response: " + response);
 
 			int statusCode = response.getStatusLine().getStatusCode();
+            String reason = response.getStatusLine().getReasonPhrase();
 			logger.info("GraphQL Response status: " + statusCode);
 
 			if (statusCode == 200) {
@@ -503,7 +505,7 @@ public class StudioPlusOrganizationService {
 			}
 			else {
 				logger.error("Error: Received non-OK status code " + statusCode);
-				commonDao.saveAPILog(methodName, "Error: Received non-OK status code", String.valueOf(statusCode), null);
+				commonDao.saveAPILog(methodName, "Error: Received non-OK status code", String.valueOf(statusCode)+" And the status reason"+ reason, null);
 				throw new Exception("Failed to retrieve excel input file URL: HTTP Status Code: " +statusCode );
 			}
 		} catch (Exception e) {

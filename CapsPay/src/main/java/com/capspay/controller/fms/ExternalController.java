@@ -84,6 +84,7 @@ import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.FileNotesErrorsWarningsService;
 import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.impl.EorEmployeeDataFacade;
+import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.utils.ParamsEnum;
 import com.capspay.utils.SourceContext;
 import com.capspay.service.eor.EmployeeOnboardingService;
@@ -465,6 +466,8 @@ public class ExternalController extends ErrorHandlingController {
     @Autowired
     EorEmployeeDataFacade eorEmployeeDataFacade;
 
+    @Autowired
+    StudioPlusOrganizationService studioPlusOrganizationService;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -7411,4 +7414,15 @@ public class ExternalController extends ErrorHandlingController {
         return response;
     }
 
+    @RequestMapping(value = "/externalController/getPresignedUrl", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody String getPresignedUrl(String fileKey)
+    {
+        String preSgndUrl ="";
+        try {
+            preSgndUrl = studioPlusOrganizationService.getPresinedURL(fileKey);
+        }catch (Exception e){
+            commonDao.saveAPILog("getPresignedUrl", "Exception", ExceptionUtils.getStackTrace(e), null);
+        }
+        return preSgndUrl;
+    }
 }
