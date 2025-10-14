@@ -9,8 +9,7 @@ CREATE PROCEDURE Capspay.usp_hotbudget_export
   @P_Batch_Id BIGINT
  ,@P_Invoice_Group_Id BIGINT
  ,@P_Invoice_Number BIGINT
- ,@P_Rpt_Fmt VARCHAR(20),
-  @P_User_Id INT
+ 
 )
 AS
   
@@ -607,7 +606,7 @@ BEGIN
 									   AND LTRIM(RTRIM(p.employeeName)) = LTRIM(RTRIM(f.employee_name)) 
 									   AND ISNULL(p.aicpCode,'') = ISNULL(f.tk1_val,'')
 
-
+        DECLARE @P_Rpt_Fmt VARCHAR(20)
 		IF @P_Rpt_Fmt = 'CSV'
 		BEGIN
 		SELECT CONCAT(
