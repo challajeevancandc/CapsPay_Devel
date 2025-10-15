@@ -1304,16 +1304,15 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         String calcBy;
                         if (CommonUtil.nullCheck(deduction.getDeductionTypeId()) == 0) {
                             messageDto.getMessageList().add(
-                                    new MessageDto(1, "The " + ("".equals(CommonUtil.nullCheck(deduction.getDeductionType())) ? "Deduction Type ID " + deduction.getDeductionTypeId() : "Deduction Type " + deduction.getDeductionType())
-                                            + " received in Excel with rate '" + deduction.getRate() + "' is not Mapped, please verify.")
+                                    new MessageDto(1, "The " +  deduction.getDeductionType()
+                                            + " received in Excel with '" + deduction.getRate() + "' is not Mapped, please verify")
                             );
                             continue;
                         } else {
                             deductionType = commonDao.getEntityById(DeductionType.class, deduction.getDeductionTypeId());
                             if (deductionType == null || CommonUtil.nullCheck(deductionType.getDeleted()) == 1) {
                                 messageDto.getMessageList().add(
-                                        new MessageDto(1, "The " + ("".equals(CommonUtil.nullCheck(deduction.getDeductionType())) ? "Deduction Type ID " + deduction.getDeductionTypeId() : "Deduction Type " + deduction.getDeductionType())
-                                                + " is not found, please verify.")
+                                        new MessageDto(1, deduction.getDeductionType()+ "is not mapped, Please update the Deduction.")
                                 );
                                 continue;
                             }
@@ -1327,7 +1326,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             if (allowedDeduction.isEmpty()) {
                                 messageDto.getMessageList().add(
                                         new MessageDto(1, ("".equals(CommonUtil.nullCheck(deduction.getDeductionType())) ? "Deduction Type ID " + deduction.getDeductionTypeId() : "Deduction Type " + deduction.getDeductionType())
-                                                + " is not set for EOR.")
+                                                + " is not set for EOR")
                                 );
                                 continue;
                             }
@@ -1343,8 +1342,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
                             if (employeeDeduction.isEmpty()) {
                                 messageDto.getMessageList().add(
-                                        new MessageDto(0, ("".equals(CommonUtil.nullCheck(deduction.getDeductionType())) ? "Deduction Type ID " + deduction.getDeductionTypeId() : "Deduction Type " + deduction.getDeductionType())
-                                                + " is not in the EOR.")
+                                        new MessageDto(0, deduction.getDeductionType()+ " is not in the EOR")
                                 );
                             }else{
                                 boolean matchFound = eorEmployeeDeductionList.stream().anyMatch(eorDeduction ->
@@ -1375,8 +1373,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
                         if (CommonUtil.nullCheck(deductionType.getIsAllowForTc()) == 0) {
                             messageDto.getMessageList().add(
-                                    new MessageDto(1, "The " + ("".equals(CommonUtil.nullCheck(deduction.getDeductionType())) ? "Deduction Type ID " + deduction.getDeductionTypeId() : "Deduction Type " + deduction.getDeductionType())
-                                            + " is not allowed for Timecard, please verify.")
+                                    new MessageDto(1, "The " + deduction.getDeductionType()+ " is specified to not Allowed for TC")
                             );
                             continue;
                         }
@@ -1400,7 +1397,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     }
                 } else {
                     messageDto.getMessageList().add(
-                            new MessageDto(1, "EOR doesn’t exists for the Employee, Please add deductions after Matching the Employee")
+                            new MessageDto(0, "EOR doesn’t exists for the Employee, Please add deductions after Matching the Employee")
                     );
                 }
 
