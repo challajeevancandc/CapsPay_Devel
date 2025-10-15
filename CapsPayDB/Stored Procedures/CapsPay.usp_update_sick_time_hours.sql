@@ -159,21 +159,16 @@ AS
             UPDATE
                 #tmp
             SET
-                Sick_Time_Hours = CASE
-                                      WHEN isSickTimeCalc = 1
-                                          THEN
-                                          G_Hours * 8
+                Sick_Time_Hours = G_Hours * 8
                                           * IIF(Work_Start_Date != Work_End_Date,
                                                 DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1,
-                                                1)
-                                      ELSE
-                                          Sick_Time_Hours
-                                  END,
+                                                1),                                    
                 IsCalculated = 1
             FROM
                 #tmp
             WHERE IsExempt = 1
                 AND IsCalculated = 0
+				AND isSickTimeCalc = 1
                 AND G_Hours <= 1 AND  G_Hours>=-1;
 
 
@@ -225,7 +220,7 @@ AS
             UPDATE
                     tcg
             SET
-                    tcg.Exempt_Hours = #tmp.ExemptHours
+                    tcg.Exempt_Hours = NULL
             FROM
                     CapsPay.Tc_Timecard_Gross tcg
                 JOIN
