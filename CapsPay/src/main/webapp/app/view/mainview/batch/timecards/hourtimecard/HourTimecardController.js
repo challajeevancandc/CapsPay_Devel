@@ -13,7 +13,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				'CapsPay.model.timecard.HourTimecard', 'CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow',
 				'CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow' ,'CapsPay.view.timecard.fringe.FringeErrorWindow',
 				'CapsPay.model.eor.Agent', 'Ext.data.Store','CapsPay.view.mainview.batch.timecards.MessagesListStore',
-				'CapsPay.view.common.noteschatpanel.NotesChatPanel','CapsPay.store.NotesStore'],
+				'CapsPay.view.common.noteschatpanel.NotesChatPanel','CapsPay.store.NotesStore',
+		        'CapsPay.view.common.excel.ExcelViewerWindow','CapsPay.view.common.excel.ExcelViewer'],
 	hourcardHeaderDetail : null,
 	modifiedRecords : [],
 	isEnableFringes : true,
@@ -3944,7 +3945,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			jsonData : paramsObject,
 			success : function(response) {
 				try {
-					window.open(response.responseText, '_blank');
+					// NEW: full-page viewer in a separate browser tab
+					CapsPay.view.common.excel.ExcelViewer.openExcelInNewTab(response.responseText);
 				} catch (ex) {
 					if (ex.Message) {
 						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);

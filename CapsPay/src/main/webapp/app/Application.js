@@ -303,6 +303,15 @@ Ext.define('CapsPay.Application', {
 	},
 	
 	launch: function () {
+		if (window.IS_EXCEL_VIEWER_PAGE) {
+			Ext.create({
+				xtype: 'panel',
+				layout: 'fit',
+				plugins: 'viewport',
+				items: [{ xtype: 'excelviewer', fileUrl: window.EXCEL_FILE_URL }]
+			});
+			return;
+		}
     	//initialize the tooltip
 		var me = this;
     	Ext.tip.QuickTipManager.init();
