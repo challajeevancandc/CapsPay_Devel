@@ -4521,13 +4521,22 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Override
 	@Transactional(readOnly = true)
-	public File hotBudgetReport(Long batchId, Long invoiceGroupId,Long invoiceNumber, HttpServletResponse response) {
+	public File hotBudgetReport(Long batchId, Long invoiceGroupId,Long invoiceNumber, Integer isTcRequest, HttpServletResponse response) {
 		logger.info("SubmitReportServiceImpl -> hotBudgetReport");
 		File hotBudgetFile = null;
 		try {
-			String fileName = "hotbudget_InvoiceGroup_" + invoiceGroupId + ".csv";
+			String fileName = "";
+			if(isTcRequest == 1){
+				fileName = "Hot Budget_Batch Number " + batchId + ".csv";
+			}else{
+				if(CommonUtil.nullCheck(batchId) ==0){
+					fileName = "Hot Budget_Invoice Group ID " + invoiceGroupId + ".csv";
+				}else{
+					fileName = "Hot Budget_Invoice Number " + invoiceNumber + ".csv";
+				}
+			}
 			String filePath = environment.getProperty("FILESERVER_TMPPATH");
-			List<HotBudgetDto> hotBudgetDtoList = submitReportDao.getHotBudgetData(batchId,invoiceGroupId,invoiceNumber);
+			List<HotBudgetDto> hotBudgetDtoList = submitReportDao.getHotBudgetData(batchId,invoiceGroupId);
 			if (hotBudgetDtoList != null && hotBudgetDtoList.size() > 0) {
 				hotBudgetFile = new File(filePath, fileName);
 				FileOutputStream outputStream = new FileOutputStream(hotBudgetFile.getCanonicalPath());

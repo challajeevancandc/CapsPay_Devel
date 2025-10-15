@@ -530,12 +530,11 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 
 
 	@Override
-	public List<HotBudgetDto> getHotBudgetData(Long batchId, Long invoiceGroupId, Long invoiceNumber){
+	public List<HotBudgetDto> getHotBudgetData(Long batchId, Long invoiceGroupId){
 		logger.info("SubmitReportDaoImpl -> getHotBudgetData");
 		Map<String,Object> params=new HashMap<>();
-		params.put("batchId", batchId == 0 ? null : batchId);
-		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("invoiceNumber", invoiceNumber == 0 ? null : invoiceNumber);
+		params.put("batchId", CommonUtil.nullCheck(batchId) == 0 ? null : batchId);
+		params.put("invoiceGroupId", CommonUtil.nullCheck(invoiceGroupId) == 0 ? null : invoiceGroupId);
 		return sessionTemplate.selectList("reportSqlMap.getHotBudgetData", params);
 	}
 }

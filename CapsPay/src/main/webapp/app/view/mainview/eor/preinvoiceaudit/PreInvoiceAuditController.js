@@ -1993,14 +1993,15 @@ onSaveAutoClick : function() {
 			var paramsObject = {
 				batchId : batchId == null || batchId == undefined || batchId == '' || batchId.includes(',') ? 0 : batchId,
 				invoiceGroupId : invoiceGroupId == null || invoiceGroupId == undefined || invoiceGroupId == ''? 0 : invoiceGroupId,
-				invoiceNumber : invoiceNumber == null || invoiceNumber == undefined || invoiceNumber == '' || invoiceNumber.includes(',')? 0 : invoiceNumber
+				invoiceNumber : invoiceNumber == null || invoiceNumber == undefined || invoiceNumber == '' || invoiceNumber.includes(',')? 0 : invoiceNumber,
+				isTcRequest : 0
 			};
 			me.sendAjaxRequestForHotBudget('preInvoiceAuditController/hotBudgetReport', paramsObject);
 		}
 	},
 
 	sendAjaxRequestForHotBudget : function(serviceUrl, paramsObject) {
-		window.open(serviceUrl + "?batchId=" + paramsObject.batchId+"&invoiceGroupId="+paramsObject.invoiceGroupId+"&invoiceNumber="+paramsObject.invoiceNumber ,"_blank");
+		window.open(serviceUrl + "?batchId=" + paramsObject.batchId+"&invoiceGroupId="+paramsObject.invoiceGroupId+"&invoiceNumber="+paramsObject.invoiceNumber+"&isTcRequest="+paramsObject.isTcRequest ,"_blank");
 		return;
 	}
 

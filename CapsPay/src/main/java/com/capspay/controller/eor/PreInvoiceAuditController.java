@@ -122,9 +122,9 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 
 	@RequestMapping(produces = "application/xls", value = "/preInvoiceAuditController/hotBudgetReport", method = RequestMethod.GET)
 	@ResponseBody
-	public FileSystemResource hotBudgetReport(Long batchId, Long invoiceGroupId,Long invoiceNumber, HttpServletResponse response) throws Exception {
+	public FileSystemResource hotBudgetReport(Long batchId, Long invoiceGroupId,Long invoiceNumber, Integer isTcRequest, HttpServletResponse response) throws Exception {
 		logger.info("preInvoiceAuditController -> hotBudgetReport");
-		File report = submitReportService.hotBudgetReport(batchId,invoiceGroupId,invoiceNumber, response);
+		File report = submitReportService.hotBudgetReport(batchId,invoiceGroupId,invoiceNumber, isTcRequest, response);
 		if(report == null) {
 			return null;
 		}

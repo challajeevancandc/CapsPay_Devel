@@ -426,6 +426,6 @@ SELECT
 	</select>
 
 	<select id="getHotBudgetData" parameterType="java.util.Map" resultType="com.capspay.dto.reports.HotBudgetDto">
-		EXEC CapsPay.usp_hotbudget_export #{batchId}, #{invoiceGroupId}, #{invoiceNumber};
+		EXEC CapsPay.rp_hotbudget_report #{batchId},#{invoiceGroupId}, #{rptformat}, #{userId},#{eorId};
 	</select>
 </mapper>

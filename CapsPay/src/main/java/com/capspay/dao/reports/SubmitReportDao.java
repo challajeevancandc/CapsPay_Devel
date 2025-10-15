@@ -79,6 +79,6 @@ public interface SubmitReportDao {
 
 	Map<String, Object> isDiskFormatAvailable(final Integer clientId,final Integer projectId) throws Exception;
 
-	List<HotBudgetDto> getHotBudgetData(Long batchId, Long invoiceGroupId,Long invoiceNumber);
+	List<HotBudgetDto> getHotBudgetData(Long batchId, Long invoiceGroupId);
 
 }
