@@ -1249,7 +1249,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                 else{
                                     hourTimecard.setEorEmployeeId(eorEmpId);
                                     this.timecardMsgeDao.removeErrorMessage(timecardHeaderId);
-                                    tmsg.setSeverity("E");
+                                    tmsg.setSeverity("W");
                                     tmsg.setComputeMessage("The EOR Excel:<< "+ lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, please confirm the Employee Type");
                                     break;
                                 }
