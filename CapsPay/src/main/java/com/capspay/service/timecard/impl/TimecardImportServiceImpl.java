@@ -1341,7 +1341,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
                                 if (mismatchFound) {
                                     messageDto.getMessageList().add(
-                                            new MessageDto(0, "EOR Deduction already exists with different rate or calculation for Deduction Type '" + deductionType.getDeductionType() + "', please verify")
+                                            new MessageDto(0, "The '" + deduction.getDeductionType() + "' received in Excel is "+deduction.getRate() +", please verify")
                                     );
                                     continue;
                                 }
