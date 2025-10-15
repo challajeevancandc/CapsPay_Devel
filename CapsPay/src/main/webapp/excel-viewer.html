@@ -67,44 +67,43 @@
   }
   .excel-dl-btn:disabled { opacity: .5; cursor: not-allowed; }
 </style>
-
 <script>
   (function () {
-    // Use the global set by your beforeLoad hook
-    var url = window.EXCEL_FILE_URL || null;
+    var rawUrl = window.EXCEL_FILE_URL || '';
+    var parsed = new URL(rawUrl, window.location.origin);
+    var url = parsed.href;
 
-    // Create button
-    var btn = document.createElement('button');
+    // Create download button safely
+    const btn = document.createElement('button');
     btn.className = 'excel-dl-btn';
     btn.textContent = 'Download';
     btn.title = 'Download this Excel file';
     btn.disabled = !url;
     document.body.appendChild(btn);
 
-    async function downloadBlob(u, filenameHint) {
+    async function downloadBlob(safeUrl, filenameHint) {
       try {
-        const resp = await fetch(u, { credentials: 'omit', mode: 'cors' });
+        const resp = await fetch(safeUrl, { credentials: 'omit', mode: 'cors' });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const blob = await resp.blob();
 
-        // Try to infer a filename
-        var filename =
+        const blob = await resp.blob();
+        const contentDisposition = resp.headers.get('Content-Disposition') || '';
+        let filename =
                 filenameHint ||
-                (resp.headers.get('Content-Disposition') || '').split('filename=')[1]?.replace(/["']/g, '') ||
-                (new URL(u)).pathname.split('/').pop() ||
+                (contentDisposition.match(/filename="?([^"]+)"?/)?.[1]) ||
+                safeUrl.split('/').pop() ||
                 'file.xlsx';
 
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
-        link.download = filename;
+        link.download = filename.replace(/[^\w.\-]/g, '_'); // sanitize filename
         document.body.appendChild(link);
         link.click();
-        setTimeout(function () {
-          URL.revokeObjectURL(link.href);
-          link.remove();
-        }, 0);
+        URL.revokeObjectURL(link.href);
+        link.remove();
         return true;
       } catch (e) {
+        console.error('Download failed:', e);
         return false;
       }
     }
@@ -112,25 +111,21 @@
     btn.addEventListener('click', async function () {
       if (!url) return;
 
-      // 1) Try safe blob download (honors CORS)
       const ok = await downloadBlob(url);
-
-      // 2) Fallback: open direct URL with "download" hint (may depend on server headers)
       if (!ok) {
-        const a = document.createElement('a');
-        a.href = url;
-        // Hint a filename if possible
         try {
-          const u = new URL(url);
-          const name = u.pathname.split('/').pop() || 'file.xlsx';
-          a.setAttribute('download', name);
+          const parsed = new URL(url);
+          const safeName = parsed.pathname.split('/').pop().replace(/[^\w.\-]/g, '_') || 'file.xlsx';
+          const a = document.createElement('a');
+          a.href = parsed.href;
+          a.download = safeName;
+          a.target = '_blank';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
         } catch (_) {
-          a.setAttribute('download', 'file.xlsx');
+          alert('Invalid file URL');
         }
-        a.target = '_blank';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
       }
     });
   })();
