@@ -277,12 +277,11 @@ AS
                                  ) AS Msg
                     FROM
                            #tmp_Net_Cal t1
+                END 
                 ELSE 
 				BEGIN
-				SELECT '' AS msg
-				FROM #tmp_result
-				WHERE 1=2
-				END 
+				SELECT '' AS msg		
+				
                 END;
         END TRY
         BEGIN CATCH
