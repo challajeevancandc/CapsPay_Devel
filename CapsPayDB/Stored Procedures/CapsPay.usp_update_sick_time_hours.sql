@@ -51,7 +51,8 @@ AS
                             0
                     END                          isSickTimeCalc,
                     tcg.Actual_Work_Hours,
-					hgs.Is_Exempt_Ind
+					hgs.Is_Exempt_Ind,
+					pt.is_worked_hours 
             INTO
                     #tmp
             FROM
@@ -168,6 +169,18 @@ AS
                                       ELSE
                                           Sick_Time_Hours
                                   END,
+                IsCalculated = 1
+            FROM
+                #tmp
+            WHERE IsExempt = 1
+                AND IsCalculated = 0
+                AND G_Hours <= 1 AND  G_Hours>=-1;
+
+
+				UPDATE
+                #tmp
+            SET
+                
                 ExemptHours = Actual_Work_Hours * 8
                               * IIF(Work_Start_Date != Work_End_Date,
                                     DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1,
@@ -176,7 +189,7 @@ AS
             FROM
                 #tmp
             WHERE IsExempt = 1
-                AND IsCalculated = 0
+                AND is_worked_hours = 1
                 AND G_Hours <= 1 AND  G_Hours>=-1;
 
 
