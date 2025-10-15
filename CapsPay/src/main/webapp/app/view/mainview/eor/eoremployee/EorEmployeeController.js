@@ -2261,6 +2261,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				eorEmployeeCorp.corpName = me.lookupReference('txtEorCorpName').getValue();
 				eorEmployeeCorp.eorId = eorId;
 				eorEmployeeCorp.deleted = 0;
+                eorEmployeeCorp.updateUser = Helper.getLoginUserId();
 				eorEmployeeCorp.isLOIReceived = me.lookupReference('loiReceived').getValue() ? 1 : 0;
 				eorEmployeeCorp.isLOIReceivedDate = me.lookupReference('loiReceivedDate').getValue();
 				eorEmployeeCorp.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getValue();

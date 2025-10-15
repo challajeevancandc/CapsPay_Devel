@@ -190,20 +190,8 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	}
 
 	@Override
-	public BigDecimal getEmployeeDeductedAmountForWorkPeriod(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String workPeriodStartDate, String workPeriodEndDate){
-		try{
-			Map<String, Object> params  = new HashMap<String, Object>();
-			params.put("invoiceGroupId", invoiceGroupId);
-			params.put("eorEmployeeId", eorEmployeeId);
-			params.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
-			params.put("workPeriodStartDate", workPeriodStartDate);
-			params.put("workPeriodEndDate", workPeriodEndDate);
-
-			return sessionTemplate.selectOne("gtnDeductionSqlMap.getEmployeeDeductedAmountForWorkPeriod", params);
-		}catch (Exception e) {
-			logger.error("Error in getEmployeeDeductedAmountForWorkPeriod: ", e);
-			return null;
-		}
+	public Integer isCheckPerTimecard(Long batheId) {
+		return sessionTemplate.selectOne("gtnDeductionSqlMap.isCheckPerTimecard", batheId);
 	}
 	
 }

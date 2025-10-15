@@ -210,7 +210,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		if (Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == 0 && Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == 0) {
 			regExp1 = /^[a-zA-Z0-9]*$/;
 		} else {
-			regExp1 = /^[a-zA-Z0-9.-]*$/;
+			regExp1 = /^[a-zA-Z0-9.-_]*$/;
 		}
 		
 		if (Helper.getClientType() == 'COMMERCIAL' && me.isOneDaySag != 1) {
@@ -508,7 +508,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		if (Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == 0 && Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == 0) {
 			regExp1 = /^[a-zA-Z0-9]*$/;
 		} else {
-			regExp1 = /^[a-zA-Z0-9.-]*$/;
+			regExp1 = /^[a-zA-Z0-9.-_]*$/;
 		}
 		
 		

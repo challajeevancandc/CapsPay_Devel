@@ -400,6 +400,8 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	private Integer isGarnishmentExists;
 
+	private Integer isStandardTime;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -1743,5 +1745,13 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setIsGarnishmentExists(Integer isGarnishmentExists) {
 		this.isGarnishmentExists = isGarnishmentExists;
+	}
+
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
 	}
 }

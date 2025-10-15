@@ -414,7 +414,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('shootDaysCmb').reset();
 		me.lookupReference('isDoNotDisplayChecks').enable();
 		me.lookupReference('eCAD').enable();
-		me.lookupReference('txtDueDate').setDisabled(true);
+
+		//me.lookupReference('txtDueDate').setDisabled(true);
+		me.lookupReference('txtcheckPrintDate').enable();
 		if (isClear == true) {
 			me.enableOrDisableButtons(false, true, true, true, true, true, true);
 		}
@@ -877,6 +879,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('payrollSourceCmb').enable();
 		me.lookupReference('arrivalMethodCmb').enable();
 		me.lookupReference('taxFrequencyCombo').enable();
+		me.lookupReference('txtcheckPrintDate').enable();
 		if ((Helper.getLoginData() != null) && (Helper.getLoginData().officeId > 0)) {
 			me.lookupReference('processingOfficeCmb').setValue(Helper.getLoginData().officeId);
 			me.lookupReference('officeInvoiceCmb').setValue(Helper.getLoginData().officeId);
@@ -900,10 +903,25 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('isPaySheetPerTimecard').setValue(false);
 			me.lookupReference('isPaySheetPerTimecard').setDisabled(true);
 		}
-		if (me.lookupReference('txtDueDate').getValue () != null) {
+		/*if (me.lookupReference('txtDueDate').getValue () != null) {
 			me.lookupReference('txtDueDate').setDisabled(false);
 		} else {
 			me.lookupReference('txtDueDate').setDisabled(true);
+
+		}*/
+		var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=batchTimeFormatToggle]')[0];
+		if (segBtn) {
+			segBtn.setValue(0);
+			segBtn.items.each(function(item) {
+				if (item.value == 0) {
+					item.addCls('seg-btn-active');
+					item.removeCls('seg-btn-inactive');
+				} else {
+					item.addCls('seg-btn-inactive');
+					item.removeCls('seg-btn-active');
+				}
+			});
+			me.lookupReference('batchTimeFormatToggle').enable();
 		}
 		me.afterPayrollSourceCmbRender();
 	},
@@ -1007,7 +1025,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			// load record in form
 
 			me.currentForm.loadRecord(selectedRecord);
-
+			var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=batchTimeFormatToggle]')[0];
+			if (segBtn) {
+				segBtn.setValue(selectedRecord.getData().isStandardTime);
+				segBtn.items.each(function(item) {
+					if (item.value == selectedRecord.getData().isStandardTime) {
+						item.addCls('seg-btn-active');
+						item.removeCls('seg-btn-inactive');
+					} else {
+						item.addCls('seg-btn-inactive');
+						item.removeCls('seg-btn-active');
+					}
+				});
+				me.lookupReference('batchTimeFormatToggle').disable();
+			}
 			if (isExternalUser == 0){
 				me.lookupReference('locationCmb').setValue(selectedRecord.getData().projectLocationId);
 			}
@@ -1050,6 +1081,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				&& (!Ext.isEmpty(selectedRecord.get('source')) && selectedRecord.get('source') == 'ETC')) {
 				me.lookupReference('payrollSourceCmb').setValue(6);
 			}
+
+            if (selectedRecord.get('isEtcBatch') == 1 && selectedRecord.get('source') == 'ETC'
+                && (selectedRecord.get('arrivalMethodId') == null || selectedRecord.get('arrivalMethodId') == 0) ) {
+                me.lookupReference('arrivalMethodCmb').setValue(11);
+            }
 
 			if (selectedRecord.get('notes') > 0) {
 				me.lookupReference('txtNoteMessage').setText('** Notes have been entered');
@@ -1103,6 +1139,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 						me.lookupReference('shootDaysCmb').setValue(shootDays);
 					}
 				}
+			if(selectedRecord.get('batchStatus').toLowerCase().includes('sent to gl') || selectedRecord.get('batchStatus').toLowerCase().includes('invoiced-cp')){
+				me.lookupReference('txtcheckPrintDate').setDisabled(true);
+			}
+			else{
+				me.lookupReference('txtcheckPrintDate').enable();
+				}
 			});
 
 			if(selectedRecord.data.invoiceNum ===0){
@@ -1121,11 +1163,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('arrivalMethodCmb').enable();
 			}
 
-			if (me.lookupReference('txtDueDate').getValue () != null) {
+			/*if (me.lookupReference('txtDueDate').getValue () != null) {
 				me.lookupReference('txtDueDate').setDisabled(false);
 			} else {
 				me.lookupReference('txtDueDate').setDisabled(true);
-			}
+			}*/
 		}
 	},
 
@@ -1416,6 +1458,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.batchIdTo = headerBatchCombo.getValue();
 		formValues.taxFrequency = me.lookupReference('taxFrequencyCombo').getValue();
 		formValues.clientReqCheckPrintedDate = me.lookupReference('txtClientRequstedCheckDate').getValue();
+		var toggle = this.lookupReference('batchTimeFormatToggle');
+		var activeVal = toggle ? toggle.getValue() : null;
+		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+		formValues.isStandardTime = activeVal;
 		// formValues.clientId = Helper.getCurrentClientData().clientId;
 
 		var batchDefaultGrid = me.lookupReference('batchDefaultListGrid');

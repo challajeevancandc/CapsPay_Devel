@@ -33,7 +33,7 @@ public class GtnServiceHelper {
 	private static final Logger logger = LoggerFactory.getLogger(GtnServiceHelper.class);
 	
 	public static void addWages(GtnGrossData gtnData, TaxableGrossDto grossRow, int jeddId) {
-		logger.info("addWages - Started");
+		//logger.info("addWages - Started");
 		if (gtnData.getLocationGrossDetails() != null && !gtnData.getLocationGrossDetails().isEmpty()) {
 			// Check for Same geocode
 			for (GtnGrossDataDetail grossDetail : gtnData.getLocationGrossDetails()) {
@@ -121,7 +121,7 @@ public class GtnServiceHelper {
 		
 		gtnData.getLocationGrossDetails().add(grossDetail);
 			
-		logger.info("addWages - Completed");
+		//logger.info("addWages - Completed");
 	}
 	
 	// Update total for fed and state from each location

@@ -68,9 +68,9 @@ AS
       
 	  DECLARE @sql_tch NVARCHAR(1000)
 	  SET @sql_tch = ''
-	  SET @P_Voucher_Num      = CASE WHEN @P_Voucher_Num IS NULL OR @P_Voucher_Num = '' THEN 'NA' END
-	  SET @P_Batch_Id         = CASE WHEN @P_Batch_Id IS NULL OR @P_Batch_Id = '' THEN -1 END 
-	  SET @P_Batch_type       = CASE WHEN @P_Batch_type IS NULL OR @P_Batch_type = '' THEN 'NA' END
+	  SET @P_Voucher_Num      = CASE WHEN @P_Voucher_Num IS NULL OR @P_Voucher_Num = '' THEN 'NA' ELSE @P_Voucher_Num END
+	  SET @P_Batch_Id         = CASE WHEN @P_Batch_Id IS NULL OR @P_Batch_Id = '' THEN -1 ELSE @P_Batch_Id END 
+	  SET @P_Batch_type       = CASE WHEN @P_Batch_type IS NULL OR @P_Batch_type = '' THEN 'NA' ELSE @P_Batch_type END
 
 	
 		
@@ -233,12 +233,12 @@ AS
 
 
 
-		SET @P_Pay_Type         = CASE WHEN @P_Pay_Type IS NULL OR @P_Pay_Type = '' THEN -1 END
-		SET @P_Check_Num        = CASE WHEN @P_Check_Num IS NULL OR @P_Check_Num = '' THEN -1 END
-		SET @P_Work_Start_Date	= CASE WHEN @P_Work_Start_Date IS NULL OR @P_Work_Start_Date = '' THEN '1900-01-01' END
-	    SET @P_Work_End_Date    = CASE WHEN @P_Work_End_Date IS NULL OR @P_Work_End_Date = '' THEN @P_Work_Start_Date END
-		SET @P_Ck_From_Date	    = CASE WHEN @P_Ck_From_Date IS NULL OR @P_Ck_From_Date = '' THEN '1900-01-01' END
-	    SET @P_Ck_End_Date		= CASE WHEN @P_Ck_End_Date IS NULL OR @P_Ck_End_Date = '' THEN @P_Ck_From_Date END 
+		SET @P_Pay_Type         = CASE WHEN @P_Pay_Type IS NULL OR @P_Pay_Type = '' THEN -1 ELSE @P_Pay_Type END
+		SET @P_Check_Num        = CASE WHEN @P_Check_Num IS NULL OR @P_Check_Num = '' THEN -1 ELSE @P_Check_Num END
+		SET @P_Work_Start_Date	= CASE WHEN @P_Work_Start_Date IS NULL OR @P_Work_Start_Date = '' THEN '1900-01-01' ELSE @P_Work_Start_Date END
+	    SET @P_Work_End_Date    = CASE WHEN @P_Work_End_Date IS NULL OR @P_Work_End_Date = '' THEN @P_Work_Start_Date ELSE @P_Work_End_Date END
+		SET @P_Ck_From_Date	    = CASE WHEN @P_Ck_From_Date IS NULL OR @P_Ck_From_Date = '' THEN '1900-01-01' ELSE @P_Ck_From_Date END
+	    SET @P_Ck_End_Date		= CASE WHEN @P_Ck_End_Date IS NULL OR @P_Ck_End_Date = '' THEN @P_Ck_From_Date ELSE @P_Ck_End_Date END 
 
 
 

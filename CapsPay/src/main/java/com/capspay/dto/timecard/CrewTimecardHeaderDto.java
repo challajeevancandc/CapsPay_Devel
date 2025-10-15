@@ -513,6 +513,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private String batchPayrollSource;
 	private String projectSource;
 
+	private Integer isStandardTime;
+
 	public int getIsMinWageError() {
 		return isMinWageError;
 	}
@@ -2469,5 +2471,13 @@ public void setStateMinCallHours(BigDecimal stateMinCallHours) {
 
 	public void setProjectSource(String projectSource) {
 		this.projectSource = projectSource;
+	}
+
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
 	}
 }

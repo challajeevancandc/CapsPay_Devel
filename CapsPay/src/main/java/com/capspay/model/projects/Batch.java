@@ -229,6 +229,9 @@ public class Batch implements Serializable {
 	@Column(name = "Client_Requested_CheckPrint_Date")
 	private String clientReqCheckPrintedDate;
 
+	@Column(name = "Is_Standard_Time")
+	private Integer isStandardTime;
+
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -780,5 +783,13 @@ public class Batch implements Serializable {
 
 	public void setClientReqCheckPrintedDate(String clientReqCheckPrintedDate) {
 		this.clientReqCheckPrintedDate = clientReqCheckPrintedDate;
+	}
+
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
 	}
 }

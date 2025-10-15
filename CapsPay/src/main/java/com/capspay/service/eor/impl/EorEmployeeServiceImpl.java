@@ -799,11 +799,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					Date today = Calendar.getInstance().getTime();
 					String effctiveDate = df.format(today);
 
-                    if (!eorEmployeeIds.isEmpty()) {
-                        this.eorEmployeeDao.updateEorEmployeeAddress(StringUtils.join(eorEmployeeIds, ','), "M", eorEmployeeDataDto.getUpdateUser());
+                    if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) != 0) {
+                        this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeDataDto.getEorEmployeeId(), "M");
                     }
-					
-					if (StringUtils.isBlank(eorEmployeeMailingAddress.getMailingAddressLine1())) {
+
+                    if (StringUtils.isBlank(eorEmployeeMailingAddress.getMailingAddressLine1())) {
 						eorEmployeeMailingAddress.setMailingAddressLine1(null);
 					}
 					if (StringUtils.isBlank(eorEmployeeMailingAddress.getMailingAddressLine2())) {
@@ -839,6 +839,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							}
 						}
 					} else {
+                        if (!eorEmployeeIds.isEmpty()) {
+                            this.eorEmployeeDao.updateEorEmployeeAddress(StringUtils.join(eorEmployeeIds, ','), "M", eorEmployeeDataDto.getUpdateUser());
+                        }
                         for (Integer emplId : eorEmployeeIds) {
                             if (emplId.equals(employeeId)) {
                                 eorEmployeeMailingAddress.setMailingEorEmployeeAddressId(null);
@@ -1028,7 +1031,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeCorporation.setEorEmployeeCorporationId(id);
 							eorEmployeeCorporation.setEorId(existingCorp.get(0).getEorId());
 							eorEmployeeCorporation.setUpdateCount(0);
-							eorEmployeeCorporation.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+							eorEmployeeCorporation.setUpdateUser(CommonUtil.nullCheck(eorEmployeeCorporation.getUpdateUser()) > 0 ? eorEmployeeCorporation.getUpdateUser() : eorEmployeeDataDto.getUpdateUser());
 							eorEmployeeCorporation.setUpdateDatetime(new Date());
 							if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime() != null) {
 								eorEmployeeCorporation.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime()));
@@ -1041,7 +1044,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeCorporation.setEorEmployeeCorporationId(null);
 							eorEmployeeCorporation.setEorId(eorEmployeeDataDto.getEorId());
 							eorEmployeeCorporation.setUpdateCount(0);
-							eorEmployeeCorporation.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+							eorEmployeeCorporation.setUpdateUser(CommonUtil.nullCheck(eorEmployeeCorporation.getUpdateUser()) > 0 ? eorEmployeeCorporation.getUpdateUser() : eorEmployeeDataDto.getUpdateUser());
 							eorEmployeeCorporation.setUpdateDatetime(new Date());
 							eorEmployeeCorporation.setIsLOIReceived(null);
 							eorEmployeeCorporation.setIsLOIReceivedDate(null);
@@ -1055,7 +1058,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 					} else {
 						eorEmployeeCorporation.setUpdateCount(eorEmployeeDataDto.getEorEmployeeCorporationDto().getUpdateCount() + 1);
-						eorEmployeeCorporation.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+						eorEmployeeCorporation.setUpdateUser(CommonUtil.nullCheck(eorEmployeeCorporation.getUpdateUser()) > 0 ? eorEmployeeCorporation.getUpdateUser() : eorEmployeeDataDto.getUpdateUser());
 						eorEmployeeCorporation.setUpdateDatetime(new Date());
 						if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime() != null) {
 							eorEmployeeCorporation.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime()));
@@ -4202,8 +4205,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeMatchList");
 		try {
 			List<EorEmployeeDto> eorEmployeeDtoList = new ArrayList<EorEmployeeDto>();
-			sscn = "%" + sscn;
-			if(alternateEmployeeId != null){
+			if(CommonUtil.nullCheck(sscn).length() <= 4){
+				sscn = "%" + sscn;
+			}
+			else if(alternateEmployeeId != null){
 				sscn="";
 			}
 			eorEmployeeDtoList = eorEmployeeDao.getEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateEmployeeId, taxId);

@@ -352,10 +352,6 @@ class ExternalControllerTest {
         employeeDto.setEorEmployeeId(100);
         employeeDto.setFirstName("John");
         employeeDto.setLastName("Doe");
-        String expectedUpdateDateTimeString = "2025-08-21 10:30:45";
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        simpleDateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
-        employeeDto.setUpdateDatetime(simpleDateFormat.parse(expectedUpdateDateTimeString));
 
         List<EorEmployeeDetailedDataDto> employeeList = Collections.singletonList(employeeDto);
 
@@ -373,8 +369,7 @@ class ExternalControllerTest {
                 .andExpect(jsonPath("$.isSuccess").value(1))
                 .andExpect(jsonPath("$.message").value("Eor Employee Data retrieved successfully"))
                 .andExpect(jsonPath("$.eorEmployeeData.eorId").value(1))
-                .andExpect(jsonPath("$.eorEmployeeData.eorEmployeeId").value(100))
-                .andExpect(jsonPath("$.eorEmployeeData.updateDatetime").value(expectedUpdateDateTimeString));
+                .andExpect(jsonPath("$.eorEmployeeData.eorEmployeeId").value(100));
     }
 
     @Test

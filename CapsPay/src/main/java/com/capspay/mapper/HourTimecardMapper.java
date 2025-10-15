@@ -34,7 +34,6 @@ public interface HourTimecardMapper {
     @Mapping(source = "externalReferenceId", target = "timeCardTrackingId")
     @Mapping(constant = "EXCEL IMPORT", target = "payrollSource")
     @Mapping(source = "timecardDeduction", target = "importTimecardDeduction")
-
     HourTimecardDto mapToHourTimecardDto(ImportTimecardDto importTimecardDto);
 
     // === Mapping for ImportTimecardDetailsDto to HourTimecardGrossDto ===
@@ -46,7 +45,6 @@ public interface HourTimecardMapper {
     @Mapping(source = "contractUnionScheduleOccupationId", target = "contractUnionScheduleOccupationId")
     @Mapping(source = "occupationCode", target = "occupationCode")
     @Mapping(source = "occupationDescription", target = "occupationDescription")
-    @Mapping(source = "costCode", target = "tk1Value")
     @Mapping(source = "rate", target = "payRate")
     @Mapping(source = "payTypeUnits", target = "payUnits")
     @Mapping(source = "payTypeId", target = "payTypeId")
@@ -65,10 +63,23 @@ public interface HourTimecardMapper {
     @Mapping(constant = "", target = "workZone")
     @Mapping(constant = "", target = "workStatus")
     @Mapping(constant = "", target = "expenseLocation")
+
     @Mapping(target = "workState", expression = "java(mapVariables(importTimecardDetailsDto, \"state\"))")
     @Mapping(target = "city", expression = "java(mapVariables(importTimecardDetailsDto, \"city\"))")
     @Mapping(target = "zipCode", expression = "java(mapVariables(importTimecardDetailsDto, \"zipcode\"))")
     @Mapping(source = "isForeignLocation", target = "isForeignLocation")
+
+    @Mapping(source = "tk1", target = "tk1Value")
+    @Mapping(source = "tk2", target = "tk2Value")
+    @Mapping(source = "tk3", target = "tk3Value")
+    @Mapping(source = "tk4", target = "tk4Value")
+    @Mapping(source = "tk5", target = "tk5Value")
+    @Mapping(source = "tk6", target = "tk6Value")
+    @Mapping(source = "tk7", target = "tk7Value")
+    @Mapping(source = "tk8", target = "tk8Value")
+    @Mapping(source = "tk9", target = "tk9Value")
+    @Mapping(source = "tk10", target = "tk10Value")
+
     HourTimecardGrossDto maptoHourTimecardGrossDto(ImportTimecardDetailsDto importTimecardDetailsDto);
 
     @Mapping(target = "updateCount", ignore = true)
