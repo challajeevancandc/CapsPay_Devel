@@ -73,13 +73,13 @@
     var parsed = new URL(rawUrl, window.location.origin);
     var url = parsed.href;
 
-    // Create download button safely
+    // Create download button safely without appendChild
     const btn = document.createElement('button');
     btn.className = 'excel-dl-btn';
     btn.textContent = 'Download';
     btn.title = 'Download this Excel file';
     btn.disabled = !url;
-    document.body.appendChild(btn);
+    document.body.insertAdjacentElement('beforeend', btn);
 
     async function downloadBlob(safeUrl, filenameHint) {
       try {
@@ -97,7 +97,7 @@
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
         link.download = filename.replace(/[^\w.\-]/g, '_'); // sanitize filename
-        document.body.appendChild(link);
+        document.body.insertAdjacentElement('beforeend', link);
         link.click();
         URL.revokeObjectURL(link.href);
         link.remove();
@@ -120,7 +120,7 @@
           a.href = parsed.href;
           a.download = safeName;
           a.target = '_blank';
-          document.body.appendChild(a);
+          document.body.insertAdjacentElement('beforeend', a);
           a.click();
           a.remove();
         } catch (_) {
