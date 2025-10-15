@@ -4,29 +4,13 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE Capspay.usp_hotbudget_fringes ( @P_Office_Id        INT,
-                                           @P_Client_Id        VARCHAR(MAX),
-                                           @P_Project_Id       VARCHAR(MAX),
-                                           @P_Invoice_Group_Id_From INT,
+ALTER PROCEDURE Capspay.rp_hotbudget_fringes (@P_Invoice_Group_Id_From INT,
                                            @P_Invoice_Group_Id_To   INT,
-                                           @P_Invoice_Number_From   BIGINT,
-                                           @P_Invoice_Number_To     BIGINT,
-                                           @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
                                            @P_Batch_Id_From         INT,
                                            @P_Batch_Id_To           INT,
-                                           @P_Work_State_From       VARCHAR(20),
-                                           @P_Resident_State        VARCHAR(20),
-                                           @P_Invoice_Date_From     DATE,
-                                           @P_Invoice_Date_To       DATE,
-                                           @P_Work_Date_From        DATE,
-                                           @P_Work_Date_To          DATE,
                                            @P_Aggregate_By          VARCHAR(50),
-                                           @P_Print_Params          VARCHAR(1),
-                                           @P_Eor_Id                TINYINT,
-                                           @P_User_Id               INT,
-                                           @P_Report_Id             TINYINT,
-										   @P_Is_Gtn_Process          BIT,
-										   @P_Is_Gtn				 BIT)
+                                           @P_Eor_Id                TINYINT
+                                           )
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -40,77 +24,39 @@ AS
      	  INNER JOIN CapsPay.Pr_Invoice_Group ig ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND ig.Is_Deleted = 0
      	  WHERE pb.Is_Deleted = 0
      	  AND (@P_Batch_Id_From IS NULL OR pb.Batch_Id = @P_Batch_Id_From)
-     	  AND (@P_Invoice_Number_From IS NULL OR inv.Invoice_Num = @P_Invoice_Number_From)
      	  AND (@P_Invoice_Group_Id_From IS NULL OR ig.Invoice_Group_Id = @P_Invoice_Group_Id_From)
      	  )
       BEGIN
      	RETURN
       END
 
-	DECLARE @V_Office_Id			 INT,
-            @V_Client_Id			 VARCHAR(MAX),
-            @V_Project_Id			 VARCHAR(MAX),
-            @V_Invoice_Group_Id_From INT,
+	DECLARE @V_Invoice_Group_Id_From INT,
             @V_Invoice_Group_Id_To   INT,
-            @V_Invoice_Number_From   BIGINT,
-            @V_Invoice_Number_To     BIGINT,
-            @V_Client_Prod_Job_Num_Id VARCHAR(MAX),
             @V_Batch_Id_From         INT,
             @V_Batch_Id_To           INT,
-            @V_Work_State_From       VARCHAR(20),
-            @V_Resident_State        VARCHAR(20),
-            @V_Invoice_Date_From     DATE,
-            @V_Invoice_Date_To       DATE,
-            @V_Work_Date_From        DATE,
-            @V_Work_Date_To          DATE,
             @V_Aggregate_By          VARCHAR(50),
-            @V_Print_Params          VARCHAR(1),
-            @V_Eor_Id                TINYINT,
-            @V_User_Id               INT,
-            @V_Report_Id             TINYINT,
-			@V_Is_Gtn_Process          BIT
-
+            @V_Eor_Id                TINYINT
+            
 			  DECLARE @Show_Proj_Name BIT = IIF(
                                   (
                                       @P_Batch_Id_From IS NOT NULL
-                                      OR @P_Invoice_Number_From IS NOT NULL
                                       OR @P_Invoice_Group_Id_From IS NOT NULL
-                                      OR @P_Project_Id IS NOT NULL
+                                      
                                   ),
                                   1,
                                   0);
 
-	SET @V_Office_Id			 =	@P_Office_Id			 
-	SET @V_Client_Id			 =	@P_Client_Id			 
-	SET @V_Project_Id			 =	@P_Project_Id			 
+				 
+				 
 	SET @V_Invoice_Group_Id_From =	@P_Invoice_Group_Id_From 
 	SET @V_Invoice_Group_Id_To   =	@P_Invoice_Group_Id_To   
-	SET @V_Invoice_Number_From   =	@P_Invoice_Number_From   
-	SET @V_Invoice_Number_To     =	@P_Invoice_Number_To     
-	SET @V_Client_Prod_Job_Num_Id=	@P_Client_Prod_Job_Num_Id
 	SET @V_Batch_Id_From         =	@P_Batch_Id_From         
 	SET @V_Batch_Id_To           =	@P_Batch_Id_To           
-	SET @V_Work_State_From       =	@P_Work_State_From       
-	SET @V_Resident_State        =	@P_Resident_State        
-	SET @V_Invoice_Date_From     =	@P_Invoice_Date_From     
-	SET @V_Invoice_Date_To       =	@P_Invoice_Date_To       
-	SET @V_Work_Date_From        =	@P_Work_Date_From        
-	SET @V_Work_Date_To          =	@P_Work_Date_To          
 	SET @V_Aggregate_By          =	@P_Aggregate_By          
-	SET @V_Print_Params          =	@P_Print_Params          
 	SET @V_Eor_Id                =	@P_Eor_Id                
-	SET @V_User_Id               =	@P_User_Id               
-	SET @V_Report_Id             =	@P_Report_Id             
-	SET @V_Is_Gtn_Process        =	@P_Is_Gtn_Process       
+	
 
-
-	DECLARE @Sql NVARCHAR(Max);
-
-
-	  
-	  IF @P_Is_Gtn_Process IS NULL
-		SET @P_Is_Gtn_Process = 0 
-
+	
       DROP TABLE IF EXISTS #stt_earnings
 
       DROP TABLE IF EXISTS #stt_billings
@@ -131,22 +77,9 @@ AS
 
       DROP TABLE IF EXISTS #tresult
 
-      DROP TABLE IF EXISTS #tmp_client_prod_job_num_id
-		
       DROP TABLE IF EXISTS #t
 
-      CREATE TABLE #tmp_client_prod_job_num_id
-        (
-           client_prod_job_num_id VARCHAR(15)
-        )
-
-      SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
-               + REPLACE(@V_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
-
-      EXEC sp_executesql  @Sql
-
       
-
       CREATE TABLE #tworking
         (
            record_type               VARCHAR(50),
@@ -248,45 +181,12 @@ AS
     
       CREATE TABLE #tresult
         (
-		   idtimecard_header         BIGINT,
-           caggregate            VARCHAR(100),
+		   caggregate            VARCHAR(100),
            batch_number          VARCHAR(4096),
            invoice_number        VARCHAR(255),
-           client_name           VARCHAR(100),
-           tk1_name              VARCHAR(20),
-           tk2_name              VARCHAR(20),
-           tk3_name              VARCHAR(20),
-           tk4_name              VARCHAR(20),
-           tk5_name              VARCHAR(20),
-           tk6_name              VARCHAR(20),
-           tk7_name              VARCHAR(20),
-           tk8_name              VARCHAR(20),
-           tk9_name              VARCHAR(20),
-           tk10_name             VARCHAR(20),
-           project_name          VARCHAR(4000),
-           job_number            VARCHAR(255),
-           invoice_date          DATE,
-		   min_invoice_work_date DATE,
-           max_invoice_work_date DATE,
            work_date_first       DATE,
-           work_date_last        DATE,
-           cost_code             VARCHAR(500),
            tk1_val               VARCHAR(20),
-           tk2_val               VARCHAR(20),
-           tk3_val               VARCHAR(20),
-           tk4_val               VARCHAR(20),
-           tk5_val               VARCHAR(20),
-           tk6_val               VARCHAR(20),
-           tk7_val               VARCHAR(20),
-           tk8_val               VARCHAR(20),
-           tk9_val               VARCHAR(20),
-           tk10_val              VARCHAR(20),
-           occupation            VARCHAR(250),
-           union_name            VARCHAR(100),
-           is_corp               SMALLINT,
-           ideor_employee        BIGINT,
            employee_name         VARCHAR(100),
-           social_security       VARCHAR(15),
            regular_unit          DECIMAL(18, 2) DEFAULT 0,
            regular_amount        DECIMAL(18, 2) DEFAULT 0,
            overtime_unit         DECIMAL(18, 2) DEFAULT 0,
@@ -318,27 +218,8 @@ AS
            linetotal             DECIMAL(18, 2) DEFAULT 0,
            eff_rate_numerator    FLOAT DEFAULT 0,
            eff_rate_denominator  FLOAT DEFAULT 0,
-           lbilldedu             SMALLINT,
-           ccattype              VARCHAR(10),
-           ccatdesc              VARCHAR(60),
-           cpono                 VARCHAR(20),
-           ccustprdno            VARCHAR(20),
-           cprddesc              VARCHAR(60),
-           ccostdesc             VARCHAR(250),
-           cempyco               VARCHAR(60),
-           cfedid                VARCHAR(11),
-           logo_path             VARCHAR(200),
-           eor_name              VARCHAR(50),
-           user_name             VARCHAR(50),
-           process_center_name   VARCHAR(50),
-           pc_addr_line_1        VARCHAR(50),
-           pc_addr_line_2        VARCHAR(50),
-           pc_addr_city          VARCHAR(50),
-           pc_addr_state         VARCHAR(50),
-           pc_addr_zip           VARCHAR(50),
-           pc_country            VARCHAR(50),
-           pc_phone              VARCHAR(50)
-        )
+           ccostdesc             VARCHAR(250)
+           )
 
       CREATE TABLE #stt_billings
         (
@@ -700,24 +581,24 @@ AS
         @V_Invoice_Group_Id_To,
         NULL, --@P_Invoice_Id_From
         NULL, --@P_Invoice_Id_To
-        @V_Invoice_Number_From,
-        @V_Invoice_Number_To,
+        NULL,
+        NULL,
         @V_Batch_Id_From,
         @V_Batch_Id_To,
         NULL, --@V_Office_Id
         NULL, --@V_Office_Id
-        @V_Office_Id, --@P_Process_Center_Name_From
-        @V_Office_Id, --@P_Process_Center_Name_To
-        @V_Client_Id,
-        @V_Project_Id,
-        @V_Invoice_Date_From,
-        @V_Invoice_Date_To,
+        NULL, --@P_Process_Center_Name_From
+        null, --@P_Process_Center_Name_To
+        null,
+        null,
+        NULL,
+        NULL,
 	   NULL, --@P_Check_Date_From
 	   NULL, --@P_Check_Date_To
-        @V_Work_Date_From,
-        @V_Work_Date_To,
-        @V_Work_State_From,
-        @V_Work_State_From
+        NULL,
+        NULL,
+        NULL,
+        NULL
 
  
       EXEC [CapsPay].[rp_stt_billings_new_v2]
@@ -726,18 +607,18 @@ AS
         @V_Invoice_Group_Id_To,
         NULL, --@P_Invoice_Id_From
         NULL, --@P_Invoice_Id_To
-        @V_Invoice_Number_From,
-        @V_Invoice_Number_To,
+        NULL,
+        NULL,
         @V_Batch_Id_From,
         @V_Batch_Id_To,
         NULL, --@V_Office_Id_From
         NULL, --@V_Office_Id_To
-        @V_Office_Id, --@P_Process_Center_Name_From
-        @V_Office_Id, --@P_Process_Center_Name_To
-        @V_Client_Id,
-        @V_Project_Id,
-        @V_Invoice_Date_From,
-        @V_Invoice_Date_To,
+        NULL, --@P_Process_Center_Name_From
+        NULL, --@P_Process_Center_Name_To
+        NULL,
+        NULL,
+        NULL,
+        NULL,
         NULL, --@P_Check_Date_From
         NULL  --@P_Check_Date_To
 
@@ -748,18 +629,18 @@ AS
         @V_Invoice_Group_Id_To,
         NULL, --@P_Invoice_Id_From
         NULL, --@P_Invoice_Id_To
-        @V_Invoice_Number_From,
-        @V_Invoice_Number_To,
+        NULL,
+        NULL,
         @V_Batch_Id_From,
         @V_Batch_Id_To,
         NULL, --@V_Office_Id_From
         NULL, --@V_Office_Id_To
-        @V_Office_Id, --@P_Process_Center_Name_From
-        @V_Office_Id, --@P_Process_Center_Name_To
-        @V_Client_Id,
-        @V_Project_Id,
-        @V_Invoice_Date_From,
-        @V_Invoice_Date_To,
+        NULL, --@P_Process_Center_Name_From
+        NULL, --@P_Process_Center_Name_To
+        NULL,
+        NULL,
+        NULL,
+        NULL,
         NULL, --@P_Check_Date_From
         NULL  --@P_Check_Date_To
 
@@ -771,19 +652,19 @@ AS
         @V_Invoice_Group_Id_To,
         NULL, --@P_Invoice_Id_From
         NULL, --@P_Invoice_Id_To
-        @V_Invoice_Number_From,
-        @V_Invoice_Number_To,
+        NULL,
+        NULL,
         @V_Batch_Id_From,
         @V_Batch_Id_To,
         NULL, --@V_Office_Id_From
         NULL, --@V_Office_Id_To
-        @V_Office_Id, --@P_Process_Center_Name_From
-        @V_Office_Id, --@P_Process_Center_Name_To
-        @V_Client_Id,
-        @V_Project_Id,
-        @V_Invoice_Date_From,
-        @V_Invoice_Date_To,
-		@V_Is_Gtn_Process
+        NULL, --@P_Process_Center_Name_From
+        NULL, --@P_Process_Center_Name_To
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+		NULL
 
 	
 
@@ -1271,10 +1152,7 @@ AS
                                                   AND Cl_Client_Prod_Job_Num.is_deleted = 0
       LEFT JOIN Capspay.Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
                                                AND Su_Tracking_Key_Set.is_deleted = 0
-      WHERE     (@V_Resident_State IS NULL
-                  OR @V_Resident_State = Eo_Eor_Employee_Address.state)
-                AND (@V_Client_Prod_Job_Num_Id IS NULL
-                      OR (Cl_Client_Prod_Job_Num.Prod_Job_Num IN (SELECT * FROM   #tmp_client_prod_job_num_id)))
+       OPTION (RECOMPILE)
  
 
 
@@ -1673,13 +1551,7 @@ AS
                                         AND Cf_Fee_Type.is_deleted = 0
       LEFT JOIN  Capspay.Cc_Overhead_Type ON Cc_Overhead_Type.overhead_type_id = Cf_Fee_Type.overhead_type_id
                                              AND Cc_Overhead_Type.is_deleted = 0
-      WHERE      (@V_Work_State_From IS NULL
-                   OR @V_Work_State_From = b.work_state)
-                 AND (@V_Resident_State IS NULL
-                       OR @V_Resident_State = Eo_Eor_Employee_Address.state)
-                AND (@V_Client_Prod_Job_Num_Id IS NULL
-                      OR (Cl_Client_Prod_Job_Num.Prod_Job_Num IN (SELECT *
-                                                                  FROM   #tmp_client_prod_job_num_id)))
+        OPTION (RECOMPILE)
 
 
       INSERT INTO #tworking
@@ -2045,15 +1917,7 @@ AS
       LEFT JOIN Capspay.Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = #tworkingearningsclone.idscheduleoccupation
                                                   AND Hg_Schedule_Occupation.is_deleted = 0
       WHERE     f.fringe_line_pay_to_employee = 0
-                AND (@V_Work_State_From IS NULL
-                      OR @V_Work_State_From = #tworkingearningsclone.work_state)
-                AND (@V_Resident_State IS NULL
-                      OR @V_Resident_State = Eo_Eor_Employee_Address.state)
-                AND (@V_Client_Prod_Job_Num_Id IS NULL
-                      OR (Cl_Client_Prod_Job_Num.Prod_Job_Num IN (SELECT *
-                                                                  FROM   #tmp_client_prod_job_num_id)))
-
-
+	   OPTION (RECOMPILE)                
 
 
       INSERT INTO #tworking
@@ -2420,9 +2284,7 @@ AS
                                        AND Cf_Fee_Type.is_deleted = 0
       LEFT JOIN Capspay.Cc_Overhead_Type ON Cc_Overhead_Type.overhead_type_id = Cf_Fee_Type.overhead_type_id
                                             AND Cc_Overhead_Type.is_deleted = 0
-      WHERE                     (@V_Client_Prod_Job_Num_Id IS NULL
-                      OR (Cl_Client_Prod_Job_Num.Prod_Job_Num IN (SELECT *
-                                                                  FROM   #tmp_client_prod_job_num_id)))
+        OPTION (RECOMPILE)
 
 
 	
@@ -2598,8 +2460,7 @@ AS
 	
 
       INSERT #tresult
-                   (idtimecard_header,
-				    caggregate,
+                   (caggregate,
                     batch_number,
                     work_date_first,
                     tk1_val,
@@ -2637,8 +2498,7 @@ AS
                     eff_rate_denominator,
                     ccostdesc
                     )
-            SELECT idtimecard_header,
-			       aggregateby,
+            SELECT aggregateby,
                    idbatch_group AS batch_number,
                    work_date_first,
                    tk1_val,
@@ -2702,16 +2562,10 @@ AS
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0) + isnull(other2, 0)
                        + isnull(handling_fee, 0)) AS LineTotal,
-				   IIF(@V_Report_Id = 3 , SUM(isnull(fica, 0) + isnull(medicare, 0)
+				   SUM(isnull(fica, 0) + isnull(medicare, 0)
                        + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
                        + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(other2, 0)
-                       + isnull(handling_fee, 0)),                    SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(handling_fee, 0))) AS eff_rate_numerator,
+                       + isnull(handling_fee, 0)) AS eff_rate_numerator,
                    SUM(isnull(regular_amount, 0)
                        + isnull(overtime_amount, 0)
                        + isnull(other_amount, 0)
@@ -2721,24 +2575,22 @@ AS
                    ccostdesc
             FROM   #tworking
             GROUP  BY
-			  idtimecard_header,
               aggregateby,
               idbatch_group,
               work_date_first,
               tk1_val,
               employee_name,
               ccostdesc
+			    OPTION (RECOMPILE)
               
                   SELECT *
                   FROM   #tresult
                   ORDER  BY
-				    idtimecard_header,
                     caggregate,
                     batch_number,
-                    ccustprdno,
-                    ccattype,
-                    cost_code,
+                    tk1_val,
                     employee_name
+
               
       DROP TABLE IF EXISTS #stt_earnings
 
