@@ -295,7 +295,12 @@ SET
 		0
 		),
     vacemp.Vacation_Taken = vacemp.Vacation_Taken - vacemp.Paysheet_Taken,
-    vacemp.Excess_Hours = vacemp.Excess_Hours - vacemp.Paysheet_Accrued,
+	vacemp.Excess_Hours = IIF( (vacemp.Excess_Hours - vacemp.Paysheet_Accrued +vacemp.Paysheet_Taken) <0 , 0,
+									CASE WHEN (vacemp.Excess_Hours - vacemp.Paysheet_Accrued +vacemp.Paysheet_Taken)  <  cal.MaxAccrualHours 
+									   THEN vacemp.Excess_Hours - vacemp.Paysheet_Accrued +vacemp.Paysheet_Taken
+											ELSE
+												0
+												END),
     vacemp.Paysheet_Hours = 0,
     vacemp.Paysheet_Accrued = 0,
     vacemp.Paysheet_Taken = 0,
@@ -441,4 +446,4 @@ COMMIT TRANSACTION UNFINALIZED;
       END Catch;
   END
 
-Go 
+Go   
