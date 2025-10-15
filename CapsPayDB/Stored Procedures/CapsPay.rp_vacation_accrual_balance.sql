@@ -32,7 +32,7 @@ IF (@recordexist = 1)
                 CONVERT(DECIMAL(18, 2), vacemp.Worked_Hours)															AS workedHours,
                 CONVERT(DECIMAL(18, 2), vacemp.Paysheet_Accrued)														AS vacationAccrued,
 				CONVERT(DECIMAL(18, 2), vacemp.Paysheet_Taken)															AS vacationTaken,
-                CONVERT(DECIMAL(18, 2), ISNULL(vacemp.Paysheet_Accrued, 0.00) - ISNULL(vacemp.Paysheet_Taken, 0.00))	AS totalVacationAvailable
+                CONVERT(DECIMAL(18, 2), ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Paysheet_Taken, 0.00))	AS totalVacationAvailable
         FROM
                 CapsPay.Vacation_Accrual_Employee vacemp
 				JOIN CapsPay.Vacation_Accrual vac 
@@ -68,7 +68,8 @@ ELSE
                 CONVERT(DECIMAL(18, 2), vacemp.Worked_Hours)															AS workedHours,
                 CONVERT(DECIMAL(18, 2), vacemp.Paysheet_Accrued)														AS vacationAccrued,
 				 CONVERT(DECIMAL(18, 2), vacemp.Paysheet_Taken)															AS vacationTaken,
-                CONVERT(DECIMAL(18, 2), ISNULL(vacemp.Paysheet_Accrued, 0.00) - ISNULL(vacemp.Paysheet_Taken, 0.00))	AS totalVacationAvailable
+                IIF( ISNULL(pig.Is_Finalized,0)= 0 , 0,
+				CONVERT(DECIMAL(18, 2), ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Paysheet_Taken, 0.00)))	AS totalVacationAvailable
         FROM
                 #maxVacation_Accrual_Employee  ps
             JOIN
@@ -80,6 +81,12 @@ ELSE
           	JOIN CapsPay.Vacation_Accrual vac 
 			    	ON vac.Client_Id = vacemp.Client_Id
 				       AND vac.Is_Deleted=0 AND vac.Is_Active=1 
+			JOIN  CapsPay.Ps_Pay_Sheet           ps1
+                    ON vacemp.Last_Paysheet_Id = ps1.Pay_Sheet_Id
+                       AND  vacemp.Is_Deleted  = 0
+			JOIN CapsPay.Pr_Invoice_Group AS pig 
+					   ON pig.Invoice_Group_Id = ps1.Invoice_Group_Id
+					   AND pig.Is_Deleted = 0
     END;  
     END;
 
