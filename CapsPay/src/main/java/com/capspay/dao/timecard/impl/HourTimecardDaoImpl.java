@@ -173,7 +173,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 			timecardGross.setCreatedOn(new Date());
 		}
 		timecardGross =  entityManager.merge(timecardGross);
-		//entityManager.flush();
+		entityManager.flush();
 		return timecardGross;
 	}
 	
