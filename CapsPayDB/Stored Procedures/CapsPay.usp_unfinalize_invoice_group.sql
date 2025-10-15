@@ -128,7 +128,18 @@ AS
           WHERE  is_finalized = 1
 
           SET @V_Ig_Rows = @@ROWCOUNT
-	        
+		  
+		  --UPDATE unfin_igt
+    --   SET    is_deleted = 1
+	   --FROM   Capspay.Invoice_Group_Totals unfin_igt
+    --   WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
+		  --AND Is_Deleted=0
+
+		  --SET @V_inv_total =@@ROWCOUNT
+         
+	
+	--SELECT
+
 	DECLARE @recordexist TINYINT = 0;
 
 SELECT
@@ -243,50 +254,68 @@ IF (@recordexist = 1)
                     ON vaccacc.Client_Id       = b.Client_Id
                        AND  vaccacc.Is_Deleted = 0
                        AND  vaccacc.Is_Active  = 1;
+					   
+       
 
-		UPDATE vacemp
-	SET    
-		vacemp.Worked_Hours = vacemp.Worked_Hours - vacemp.Paysheet_Hours,
-		vacemp.Vacation_Accrued = ISNULL(
-			IIF(
-				ISNULL(vacemp.Is_Front_Loaded, 0) = 1 AND vacemp.Front_Load_Hours > 0,
-				vacemp.Front_Load_Hours,
-				CASE 
-					WHEN ((vacemp.Vacation_Accrued + vacemp.Excess_Hours) - vacemp.Paysheet_Accrued  - vacemp.Paysheet_Taken) > cal.MaxAccrualHours 
-						THEN cal.MaxAccrualHours 					
-					WHEN  ((vacemp.Vacation_Accrued + vacemp.Excess_Hours) - vacemp.Paysheet_Accrued - vacemp.Paysheet_Taken) < 0  THEN 0 
-							
-							ELSE ((vacemp.Vacation_Accrued + vacemp.Excess_Hours) - vacemp.Paysheet_Accrued - vacemp.Paysheet_Taken)
-				END
-			),
-			0
-			),
-		vacemp.Vacation_Taken = vacemp.Vacation_Taken - vacemp.Paysheet_Taken,		
-		vacemp.Excess_Hours = IIF( (vacemp.Excess_Hours - vacemp.Paysheet_Accrued +vacemp.Paysheet_Taken) <0 , 0,
-									CASE WHEN (vacemp.Excess_Hours - vacemp.Paysheet_Accrued +vacemp.Paysheet_Taken)  <  cal.MaxAccrualHours 
-									   THEN vacemp.Excess_Hours - vacemp.Paysheet_Accrued +vacemp.Paysheet_Taken
-											ELSE
-												0
-												END),
-		vacemp.Paysheet_Hours = 0,
-		vacemp.Paysheet_Accrued = 0,
-		vacemp.Paysheet_Taken = 0,
-		vacemp.Updated_By = @P_User_Id,
-		vacemp.Updated_On = GETDATE()
-		FROM
-			#tmp_invoice_group_id ig
-		JOIN
-			CapsPay.Ps_Pay_Sheet              ps
-			ON ps.Invoice_Group_Id = ig.invoice_group_id
-			AND ps.is_deleted=0
-		JOIN	CapsPay.Vacation_Accrual_Employee vacemp
-			ON   ps.Pay_Sheet_Id    = vacemp.Last_Paysheet_Id
-				   AND  vacemp.Is_Deleted = 0
-				   AND vacemp.Is_Exclude_From_Calculation=0
-		  JOIN
-					#vaccdetails                      cal
-						ON cal.Client_Id            = vacemp.Client_Id
-						   AND  cal.Eor_Employee_Id = vacemp.Eor_Employee_Id
+    --    UPDATE
+    --            vacemp
+    --    SET    
+    --            vacemp.Worked_Hours = vacemp.Worked_Hours - vacemp.Paysheet_Hours,
+    --            vacemp.Vacation_Accrued = IIF(ISNULL(vacemp.Is_Front_Loaded,0)=1 AND vacemp.Front_Load_Hours>0,vacemp.Front_Load_Hours,
+
+				--CASE WHEN ((vacemp.Vacation_Accrued+ vacemp.excess_hours)-vacemp.Paysheet_Accrued))>cal.MaxAccrualHours
+
+				--THEN cal.MaxAccrualHours
+				--ELSE
+                
+				--((vacemp.Vacation_Accrued+ vacemp.excess_hours) -vacemp.Paysheet_Accrued)),				
+    --            vacemp.Vacation_Taken = vacemp.Vacation_Taken - vacemp.Paysheet_Taken,
+				--vacemp.Excess_Hours=vacemp.Excess_Hours-vacemp.Paysheet_Accrued,
+				--vacemp.Paysheet_Hours=0,
+				--vacemp.Paysheet_Accrued=0,
+				--vacemp.Paysheet_Taken=0,
+    --            vacemp.Updated_By = @P_User_Id,
+    --            vacemp.Updated_On = GETDATE()
+
+
+
+	UPDATE vacemp
+SET    
+    vacemp.Worked_Hours = vacemp.Worked_Hours - vacemp.Paysheet_Hours,
+    vacemp.Vacation_Accrued = ISNULL(
+        IIF(
+            ISNULL(vacemp.Is_Front_Loaded, 0) = 1 AND vacemp.Front_Load_Hours > 0,
+            vacemp.Front_Load_Hours,
+            CASE 
+                WHEN ((vacemp.Vacation_Accrued + vacemp.Excess_Hours) - vacemp.Paysheet_Accrued) > cal.MaxAccrualHours
+                    THEN cal.MaxAccrualHours
+                ELSE ((vacemp.Vacation_Accrued + vacemp.Excess_Hours) - vacemp.Paysheet_Accrued)
+            END
+        ),
+		0
+		),
+    vacemp.Vacation_Taken = vacemp.Vacation_Taken - vacemp.Paysheet_Taken,
+    vacemp.Excess_Hours = vacemp.Excess_Hours - vacemp.Paysheet_Accrued,
+    vacemp.Paysheet_Hours = 0,
+    vacemp.Paysheet_Accrued = 0,
+    vacemp.Paysheet_Taken = 0,
+    vacemp.Updated_By = @P_User_Id,
+    vacemp.Updated_On = GETDATE()
+    FROM
+        #tmp_invoice_group_id ig
+	JOIN
+        CapsPay.Ps_Pay_Sheet              ps
+		ON ps.Invoice_Group_Id = ig.invoice_group_id
+		AND ps.is_deleted=0
+	JOIN	CapsPay.Vacation_Accrual_Employee vacemp
+        ON   ps.Pay_Sheet_Id    = vacemp.Last_Paysheet_Id
+               AND  vacemp.Is_Deleted = 0
+			   AND vacemp.Is_Exclude_From_Calculation=0
+      JOIN
+                #vaccdetails                      cal
+                    ON cal.Client_Id            = vacemp.Client_Id
+                       AND  cal.Eor_Employee_Id = vacemp.Eor_Employee_Id
+
 
     END;
 
@@ -319,8 +348,7 @@ FROM
                 vacemp.Paysheet_Hours,
                 vacemp.Paysheet_Accrued,
                 vacemp.Paysheet_Taken,
-				vacemp.excess_hours,
-				vacemp.Vacation_Taken
+				vacemp.excess_hours
         INTO    #histVacation_Accrual_Employee
         FROM
                 #maxVacation_Accrual_Employee  ps
@@ -335,17 +363,13 @@ FROM
         UPDATE
                 vacemp
         SET
-                vacemp.Worked_Hours = vacemp.Worked_Hours - histemp.Paysheet_Hours,               
-				vacemp.Vacation_Accrued = ISNULL(IIF(ISNULL(vacemp.Is_Front_Loaded,0)=1 AND vacemp.Front_Load_Hours>0,vacemp.Front_Load_Hours,
-									CASE WHEN ((vacemp.Vacation_Accrued + vacemp.excess_hours) - histemp.Paysheet_Accrued) >   (vacemp.Vacation_Accrued - vacemp.Vacation_Taken) 
-									     THEN (vacemp.Vacation_Accrued - vacemp.Vacation_Taken)  
-										 WHEN ((vacemp.Vacation_Accrued + vacemp.excess_hours) - histemp.Paysheet_Accrued) < 0 THEN 0 
-										ELSE (vacemp.Vacation_Accrued ) END ),0),
-				vacemp.Excess_Hours= iif ( (vacemp.Excess_Hours - (histemp.Paysheet_Accrued+histemp.Paysheet_Taken)) < 0 , 0 , (vacemp.Excess_Hours - (histemp.Paysheet_Accrued+histemp.Paysheet_Taken)) ),
+                vacemp.Worked_Hours = vacemp.Worked_Hours - histemp.Paysheet_Hours,
+                vacemp.Vacation_Accrued = ISNULL(IIF(ISNULL(vacemp.Is_Front_Loaded,0)=1 AND vacemp.Front_Load_Hours>0,vacemp.Front_Load_Hours,((vacemp.Vacation_Accrued + histemp.excess_hours) - histemp.Paysheet_Accrued)),0),
+				vacemp.Excess_Hours=vacemp.Excess_Hours - histemp.excess_hours,
                 vacemp.Vacation_Taken = vacemp.Vacation_Taken - histemp.Paysheet_Taken,
                 vacemp.Updated_By = @P_User_Id,
                 vacemp.Updated_On = GETDATE(),
-				vacemp.Last_Paysheet_Id=histemp.Last_Paysheet_Id,				
+				vacemp.Last_Paysheet_Id=histemp.Last_Paysheet_Id,
 				vacemp.Paysheet_Hours=0,
 				vacemp.Paysheet_Accrued=0,
 				vacemp.Paysheet_Taken=0
