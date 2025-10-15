@@ -1008,7 +1008,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeCorporation.setEorEmployeeCorporationId(id);
 							eorEmployeeCorporation.setEorId(existingCorp.get(0).getEorId());
 							eorEmployeeCorporation.setUpdateCount(0);
-							eorEmployeeCorporation.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+							eorEmployeeCorporation.setUpdateUser(CommonUtil.nullCheck(eorEmployeeCorporation.getUpdateUser()) > 0 ? eorEmployeeCorporation.getUpdateUser() : eorEmployeeDataDto.getUpdateUser());
 							eorEmployeeCorporation.setUpdateDatetime(new Date());
 							if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime() != null) {
 								eorEmployeeCorporation.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime()));
@@ -1021,7 +1021,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeCorporation.setEorEmployeeCorporationId(null);
 							eorEmployeeCorporation.setEorId(eorEmployeeDataDto.getEorId());
 							eorEmployeeCorporation.setUpdateCount(0);
-							eorEmployeeCorporation.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+							eorEmployeeCorporation.setUpdateUser(CommonUtil.nullCheck(eorEmployeeCorporation.getUpdateUser()) > 0 ? eorEmployeeCorporation.getUpdateUser() : eorEmployeeDataDto.getUpdateUser());
 							eorEmployeeCorporation.setUpdateDatetime(new Date());
 							eorEmployeeCorporation.setIsLOIReceived(null);
 							eorEmployeeCorporation.setIsLOIReceivedDate(null);
@@ -1035,7 +1035,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 					} else {
 						eorEmployeeCorporation.setUpdateCount(eorEmployeeDataDto.getEorEmployeeCorporationDto().getUpdateCount() + 1);
-						eorEmployeeCorporation.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+						eorEmployeeCorporation.setUpdateUser(CommonUtil.nullCheck(eorEmployeeCorporation.getUpdateUser()) > 0 ? eorEmployeeCorporation.getUpdateUser() : eorEmployeeDataDto.getUpdateUser());
 						eorEmployeeCorporation.setUpdateDatetime(new Date());
 						if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime() != null) {
 							eorEmployeeCorporation.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(eorEmployeeDataDto.getEorEmployeeCorporationDto().getLoiUpdateDatetime()));
