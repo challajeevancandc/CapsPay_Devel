@@ -4,102 +4,72 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE Capspay.usp_hotbudget_export
+CREATE PROCEDURE Capspay.rp_hotbudget_report
 (
   @P_Batch_Id BIGINT
  ,@P_Invoice_Group_Id BIGINT
- ,@P_Invoice_Number BIGINT
- 
+ ,@P_Rpt_Fmt VARCHAR(20)
+ ,@P_User_Id INT
+ ,@P_Eor_Id  TINYINT
 )
 AS
   
 BEGIN
 	  
 	  SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+	  
+	  DROP TABLE IF EXISTS #temp_batches
+	  CREATE table #temp_batches
+	  (
+	  batch_id BIGINT
+	  )
+	  
+	  
 
-
-	  IF (@P_Batch_Id IS NULL AND (@P_Invoice_Number IS NOT NULL OR @P_Invoice_Group_Id IS NOT NULL))
+	  IF (@P_Batch_Id IS NULL AND @P_Invoice_Group_Id IS NOT NULL)
 	  BEGIN
 	  
-	  SELECT @P_Batch_Id = pb.Batch_Id
+	  INSERT into #temp_batches (batch_id)
+	  SELECT distinct pb.Batch_Id
 	  FROM CapsPay.Pa_Batch pb
 	  INNER JOIN CapsPay.Pr_Invoice inv ON pb.Invoice_Id = inv.Invoice_Id AND inv.Is_Deleted = 0
 	  INNER JOIN CapsPay.Pr_Invoice_Group ig ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND ig.Is_Deleted = 0
 	  WHERE pb.Is_Deleted = 0
-	  AND (@P_Invoice_Number IS NULL OR inv.Invoice_Num = @P_Invoice_Number)
-	  AND (@P_Invoice_Group_Id IS NULL OR ig.Invoice_Group_Id = @P_Invoice_Group_Id)
+	  AND ig.Invoice_Group_Id = @P_Invoice_Group_Id
+	  
+	  SELECT @P_Eor_Id = eor_id from CapsPay.Pr_Invoice_Group where Invoice_Group_Id = @P_Invoice_Group_Id and Is_Deleted = 0
 	  
 	  END
-
-
-	  DECLARE @P_Eor_Id INT
-
+	  ELSE
+	  BEGIN
+	  
+	  INSERT INTO #temp_batches(batch_id)
+	  SELECT @P_Batch_Id
+	  
 	  SELECT @P_Eor_Id = cl.Eor_Id
-	  FROM CapsPay.Pa_Batch pb
+	  FROM #temp_batches t
+	  INNER JOIN CapsPay.Pa_Batch pb on t.batch_id = pb.batch_id
 	  INNER JOIN CapsPay.Cl_Project proj ON pb.Project_Id = proj.Project_Id AND proj.Is_Deleted = 0
 	  INNER JOIN CapsPay.Cl_Client cl ON proj.Client_Id = cl.Client_Id AND cl.Is_Deleted = 0
 	  WHERE pb.Is_Deleted = 0
 	  
+	  END
+
+	  CREATE INDEX ix_temp_batches_batch_id
+	  ON #temp_batches(batch_id)
 	 
-
-      DECLARE @Batchid BIGINT
-	  
-      SET @Batchid = COALESCE(@P_Batch_Id, 0)
-	  
-      IF @Batchid = 0
-		RETURN;
-
-	  IF NOT EXISTS (SELECT 1
-	  FROM CapsPay.Pa_Batch pb
-	  WHERE  pb.Batch_Id =@Batchid
-	  AND pb.Is_Deleted =0)
-        RETURN;
-
 		
 
 	  DROP TABLE IF EXISTS #tresult_fringes
 
 	  CREATE TABLE #tresult_fringes
         (
-		   idtimecard_header         BIGINT,
-           caggregate            VARCHAR(100),
+		   caggregate            VARCHAR(100),
            batch_number          VARCHAR(4096),
            invoice_number        VARCHAR(255),
-           client_name           VARCHAR(100),
-           tk1_name              VARCHAR(20),
-           tk2_name              VARCHAR(20),
-           tk3_name              VARCHAR(20),
-           tk4_name              VARCHAR(20),
-           tk5_name              VARCHAR(20),
-           tk6_name              VARCHAR(20),
-           tk7_name              VARCHAR(20),
-           tk8_name              VARCHAR(20),
-           tk9_name              VARCHAR(20),
-           tk10_name             VARCHAR(20),
-           project_name          VARCHAR(4000),
-           job_number            VARCHAR(255),
-           invoice_date          DATE,
-		   min_invoice_work_date DATE,
-           max_invoice_work_date DATE,
            work_date_first       DATE,
-           work_date_last        DATE,
-           cost_code             VARCHAR(500),
            tk1_val               VARCHAR(20),
-           tk2_val               VARCHAR(20),
-           tk3_val               VARCHAR(20),
-           tk4_val               VARCHAR(20),
-           tk5_val               VARCHAR(20),
-           tk6_val               VARCHAR(20),
-           tk7_val               VARCHAR(20),
-           tk8_val               VARCHAR(20),
-           tk9_val               VARCHAR(20),
-           tk10_val              VARCHAR(20),
-           occupation            VARCHAR(250),
-           union_name            VARCHAR(100),
-           is_corp               SMALLINT,
-           ideor_employee        BIGINT,
            employee_name         VARCHAR(100),
-           social_security       VARCHAR(15),
            regular_unit          DECIMAL(18, 2) DEFAULT 0,
            regular_amount        DECIMAL(18, 2) DEFAULT 0,
            overtime_unit         DECIMAL(18, 2) DEFAULT 0,
@@ -131,33 +101,76 @@ BEGIN
            linetotal             DECIMAL(18, 2) DEFAULT 0,
            eff_rate_numerator    FLOAT DEFAULT 0,
            eff_rate_denominator  FLOAT DEFAULT 0,
-           lbilldedu             SMALLINT,
-           ccattype              VARCHAR(10),
-           ccatdesc              VARCHAR(60),
-           cpono                 VARCHAR(20),
-           ccustprdno            VARCHAR(20),
-           cprddesc              VARCHAR(60),
-           ccostdesc             VARCHAR(250),
-           cempyco               VARCHAR(60),
-           cfedid                VARCHAR(11),
-           logo_path             VARCHAR(200),
-           eor_name              VARCHAR(50),
-           user_name             VARCHAR(50),
-           process_center_name   VARCHAR(50),
-           pc_addr_line_1        VARCHAR(50),
-           pc_addr_line_2        VARCHAR(50),
-           pc_addr_city          VARCHAR(50),
-           pc_addr_state         VARCHAR(50),
-           pc_addr_zip           VARCHAR(50),
-           pc_country            VARCHAR(50),
-           pc_phone              VARCHAR(50)
-        )
+           ccostdesc             VARCHAR(250)
+           )
 
 	  DROP TABLE IF EXISTS #tmp_gross_lines
 
-      SELECT *
-      INTO   #tmp_gross_lines
-      FROM   (SELECT tch.Timecard_Header_Id,
+	  CREATE TABLE #tmp_gross_lines
+	  (
+	  Timecard_Header_Id	bigint
+	  ,Work_Start_Date	date
+	  ,Work_End_Date	date
+	  ,Location_Id	smallint
+	  ,Geocode	varchar(100)
+	  ,Actual_Work_Hours	decimal(20,6)
+	  ,pay_units	decimal(20,6)
+	  ,pay_amount	decimal(20,6)
+	  ,Is_Taxable	bit
+	  ,is_fringeable	bit
+	  ,hourly_scale_rate	decimal(20,6)
+	  ,benefit_hourly_scale_rate	decimal(20,6)
+	  ,scale	decimal(20,6)
+	  ,is_vacation	int
+	  ,is_holiday	decimal(20,6)
+	  ,is_feesable	bit
+	  ,is_expense	bit
+	  ,Schedule_Occupation_Id	int
+	  ,Project_Location_Id	int
+	  ,Project_Employee_Id	int
+	  ,is_supplemental_pay	bit
+	  ,Contract_Id	int
+	  ,Union_Local_Id	int
+	  ,tk1_val	varchar(100)
+	  ,multiplier	decimal(20,6)
+	  ,Pay_Type_Code	varchar(100)
+	  ,Timecard_Day_Id	bigint
+	  ,Occupation_Id	int
+	  )
+	  
+
+      INSERT INTO #tmp_gross_lines
+      (
+          Timecard_Header_Id,
+          Work_Start_Date,
+          Work_End_Date,
+          Location_Id,
+          Geocode,
+          Actual_Work_Hours,
+          pay_units,
+          pay_amount,
+          Is_Taxable,
+          is_fringeable,
+          hourly_scale_rate,
+          benefit_hourly_scale_rate,
+          scale,
+          is_vacation,
+          is_holiday,
+          is_feesable,
+          is_expense,
+          Schedule_Occupation_Id,
+          Project_Location_Id,
+          Project_Employee_Id,
+          is_supplemental_pay,
+          Contract_Id,
+          Union_Local_Id,
+          tk1_val,
+          multiplier,
+          Pay_Type_Code,
+          Timecard_Day_Id,
+          Occupation_Id
+      )
+      SELECT tch.Timecard_Header_Id,
                      tcg.Work_Start_Date,
                      tcg.Work_End_Date,
                      tcg.Location_Id,
@@ -185,15 +198,44 @@ BEGIN
                      tcg.pay_type_code AS Pay_Type_Code,
                      tcg.Timecard_Day_Id,
                      tcg.Occupation_Id
-              FROM   Capspay.Tc_Timecard_Header tch
-                     INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                                 AND tcg.is_deleted = 0
-                     INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                                       AND pb.is_deleted = 0
-              WHERE  tch.is_deleted = 0
-                     AND pb.Batch_Id = @Batchid
-              --Expenses
-              UNION ALL
+              FROM   #temp_batches t
+			  INNER JOIN Capspay.Pa_Batch pb ON t.batch_id = pb.batch_id  AND pb.is_deleted = 0
+			  INNER JOIN Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id AND tch.is_deleted = 0
+              INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id AND tcg.is_deleted = 0
+			  OPTION (RECOMPILE)
+              
+			  --Expenses
+              INSERT INTO #tmp_gross_lines
+      (
+          Timecard_Header_Id,
+          Work_Start_Date,
+          Work_End_Date,
+          Location_Id,
+          Geocode,
+          Actual_Work_Hours,
+          pay_units,
+          pay_amount,
+          Is_Taxable,
+          is_fringeable,
+          hourly_scale_rate,
+          benefit_hourly_scale_rate,
+          scale,
+          is_vacation,
+          is_holiday,
+          is_feesable,
+          is_expense,
+          Schedule_Occupation_Id,
+          Project_Location_Id,
+          Project_Employee_Id,
+          is_supplemental_pay,
+          Contract_Id,
+          Union_Local_Id,
+          tk1_val,
+          multiplier,
+          Pay_Type_Code,
+          Timecard_Day_Id,
+          Occupation_Id
+      )
               SELECT tch.Timecard_Header_Id,
                      tce.expense_date AS Work_start_Date,
                      tce.expense_date AS Work_End_Date,
@@ -222,20 +264,46 @@ BEGIN
                      exp_def.expense_code AS Pay_Type_Code,
                      NULL AS Timecard_Day_Id,
                      tch.Occupation_Id
-              FROM   Capspay.Tc_Timecard_Header tch
-                     INNER JOIN CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
-                                                          AND tce.is_deleted = 0
-                     INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                                       AND pb.is_deleted = 0
-                     INNER JOIN CapsPay.Cl_Project_Location cpl ON cpl.Project_Location_Id = tce.Project_Location_Id
-                                                                   AND cpl.Is_Deleted = 0
-                     INNER JOIN Capspay.As_Expense_Definition exp_def (NOLOCK) ON exp_def.expense_definition_id = tce.expense_definition_id
-                                                                                  AND exp_def.is_deleted = 0
-              WHERE  tch.is_deleted = 0
-                     AND tch.timecard_type_id != 5
-                     AND pb.Batch_Id = @Batchid
-              --Other Pay
-              UNION ALL
+              FROM #temp_batches t
+			  INNER JOIN Capspay.Pa_Batch pb ON t.batch_id = pb.batch_id AND pb.is_deleted = 0
+			  INNER JOIN Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id AND tch.is_deleted = 0 AND tch.timecard_type_id != 5
+              INNER JOIN CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id AND tce.is_deleted = 0
+              INNER JOIN CapsPay.Cl_Project_Location cpl ON cpl.Project_Location_Id = tce.Project_Location_Id AND cpl.Is_Deleted = 0
+              INNER JOIN Capspay.As_Expense_Definition exp_def (NOLOCK) ON exp_def.expense_definition_id = tce.expense_definition_id AND exp_def.is_deleted = 0
+			  OPTION (RECOMPILE)
+              
+			  --Other Pay
+              INSERT INTO #tmp_gross_lines
+      (
+          Timecard_Header_Id,
+          Work_Start_Date,
+          Work_End_Date,
+          Location_Id,
+          Geocode,
+          Actual_Work_Hours,
+          pay_units,
+          pay_amount,
+          Is_Taxable,
+          is_fringeable,
+          hourly_scale_rate,
+          benefit_hourly_scale_rate,
+          scale,
+          is_vacation,
+          is_holiday,
+          is_feesable,
+          is_expense,
+          Schedule_Occupation_Id,
+          Project_Location_Id,
+          Project_Employee_Id,
+          is_supplemental_pay,
+          Contract_Id,
+          Union_Local_Id,
+          tk1_val,
+          multiplier,
+          Pay_Type_Code,
+          Timecard_Day_Id,
+          Occupation_Id
+      )
               SELECT tch.Timecard_Header_Id,
                      tco.Other_Pay_Date AS work_start_date,
                      tco.Other_Pay_Date AS Work_End_Date,
@@ -264,22 +332,58 @@ BEGIN
                      other_pay_def.other_pay_code AS Pay_Type_Code,
                      NULL AS Timecard_Day_Id,
                      tch.Occupation_Id
-              FROM   Capspay.Tc_Timecard_Header tch
-                     INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
-                                                            AND tco.is_deleted = 0
-                     INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                                       AND pb.is_deleted = 0
-                     INNER JOIN CapsPay.Cl_Project_Location cpl ON cpl.Project_Location_Id = tch.Project_Location_Id
-                                                                   AND cpl.Is_Deleted = 0
-                     INNER JOIN Capspay.As_Other_Pay_Definition other_pay_def (NOLOCK) ON other_pay_def.other_pay_definition_id = tco.other_pay_definition_id
-                                                                                          AND other_pay_def.is_deleted = 0
-              WHERE  tch.is_deleted = 0
-                     AND tch.timecard_type_id != 5
-                     AND pb.Batch_Id = @Batchid) a;
+              FROM  #temp_batches t 
+			  INNER JOIN Capspay.Pa_Batch pb ON t.batch_id = pb.batch_id AND pb.is_deleted = 0 
+			  INNER JOIN Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id AND tch.is_deleted = 0 AND tch.timecard_type_id != 5
+              INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id AND tco.is_deleted = 0
+              INNER JOIN CapsPay.Cl_Project_Location cpl ON cpl.Project_Location_Id = tch.Project_Location_Id AND cpl.Is_Deleted = 0
+              INNER JOIN Capspay.As_Other_Pay_Definition other_pay_def (NOLOCK) ON other_pay_def.other_pay_definition_id = tco.other_pay_definition_id 
+																					AND other_pay_def.is_deleted = 0
+				OPTION (RECOMPILE)
 
 	  DROP TABLE IF EXISTS #pointzerodata
 
-      SELECT pz.Timecard_Header_Id,
+	  CREATE TABLE #pointzerodata
+		(
+	    Timecard_Header_Id	bigint
+		,aicpCode	varchar(150)
+		,employeeName	varchar(150)
+		,po	varchar(10)
+		,pAndW	varchar(10)
+		,otBasedOnHrs	decimal(20,4)
+		,numDays	int
+		,dailyRate	decimal(20,4)
+		,ot150Hrs	decimal(20,4)
+		,ot200Hrs	decimal(20,4)
+		,ot300Hrs	decimal(20,4)
+		,miscTax	decimal(20,4)
+		,miscNonTax	decimal(20,4)
+		,cost_group_id	int
+		,Eor_Id	tinyint
+		,cost_code_desc	varchar(250)
+		)
+
+
+		INSERT INTO #pointzerodata
+		(
+		    Timecard_Header_Id,
+		    aicpCode,
+		    employeeName,
+		    po,
+		    pAndW,
+		    otBasedOnHrs,
+		    numDays,
+		    dailyRate,
+		    ot150Hrs,
+		    ot200Hrs,
+		    ot300Hrs,
+		    miscTax,
+		    miscNonTax,
+		    cost_group_id,
+		    Eor_Id,
+		    cost_code_desc
+		)
+		SELECT pz.Timecard_Header_Id,
 			 aicp_code AS aicpCode,
              employeename AS employeeName,
              '' AS po,
@@ -302,8 +406,8 @@ BEGIN
              CONVERT(DECIMAL(20, 2), Round(Sum(misc_tax), 2)) AS miscTax,
              CONVERT(DECIMAL(20, 2), Round(Sum(misc_non_tax), 2)) AS miscNonTax,
 			 cost_group_id,
-			 Eor_Id
-	  INTO #pointzerodata
+			 Eor_Id,
+			 cost_code_desc
       FROM   (SELECT tch.timecard_header_id,
                      tch.start_of_week,
                      tcg.tk1_val AS AICP_Code,
@@ -445,8 +549,10 @@ BEGIN
                          END) AS Misc_non_tax,
                      unionLocal.union_id union_id,
 					 COALESCE(pr.cost_group_id, cl.cost_group_id) AS cost_group_id,
-					 cl.Eor_Id
-              FROM   Capspay.Tc_Timecard_Header tch
+					 cl.Eor_Id,
+					 CONVERT(VARCHAR(250),NULL) AS cost_code_desc
+              FROM   #temp_batches t
+					 INNER JOIN Capspay.Tc_Timecard_Header tch ON t.batch_id = tch.batch_id AND tch.is_deleted = 0
                      INNER JOIN Capspay.Ax_Union_Local unionLocal ON unionLocal.union_local_id = tch.union_local_id
                                                                      AND unionLocal.is_deleted = 0
                      INNER JOIN #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
@@ -468,23 +574,20 @@ BEGIN
                                              Max(tcg1.work_start_date) work_start_date,
                                              Min(tcg1.multiplier) AS min_mult_on_day,
                                              tcg1.is_expense
-                                      FROM   Capspay.Tc_Timecard_Header tch1
-                                             INNER JOIN Capspay.Tc_Timecard_Day td1 ON tch1.timecard_header_id = td1.timecard_header_id
+                                      FROM #temp_batches t
+									  INNER JOIN Capspay.Tc_Timecard_Header tch1 ON T.batch_id = tch1.batch_id AND tch1.is_deleted = 0
+                                      INNER JOIN Capspay.Tc_Timecard_Day td1 ON tch1.timecard_header_id = td1.timecard_header_id
                                                                                        AND 0 = td1.is_deleted
-                                             INNER JOIN #tmp_gross_lines tcg1 ON tch1.timecard_header_id = tcg1.timecard_header_id
+                                      INNER JOIN #tmp_gross_lines tcg1 ON tch1.timecard_header_id = tcg1.timecard_header_id
                                                                                  AND td1.timecard_day_id = tcg1.timecard_day_id
                                                                                  AND Substring(tcg1.pay_type_code, 1, 2) != 'FR'
                                                                                  AND ( tcg1.pay_type_code = 'REG'
                                                                                         OR tcg1.pay_type_code = 'OREG' )
-                                      WHERE  tch1.batch_id = @Batchid
-                                             AND tch1.is_deleted = 0
-                                      GROUP  BY tch1.timecard_header_id,
+                                       GROUP  BY tch1.timecard_header_id,
                                                 td1.timecard_day_id,
                                                 tcg1.is_expense) md ON md.timecard_header_id = tch.timecard_header_id
                                                                        AND md.work_start_date = tcg.work_start_date
                                                                        AND md.is_expense = tcg.is_expense
-              WHERE  tch.batch_id = @Batchid
-                     AND tch.is_deleted = 0
               GROUP  BY Concat(( Isnull(Concat(ee.last_name, ', '), '') ), Isnull(ee.first_name, '')),-- EmployeeName,
                         cl.ignore_premium_ot,
                         tch.start_of_week,
@@ -513,7 +616,8 @@ BEGIN
                 END,-- otBasedOnHrs,
                 daily_rate,
 				cost_group_id,
-				Eor_Id
+				Eor_Id,
+				cost_code_desc
       HAVING
       -- (numDays + dailyRate + ot150Hrs + ot200Hrs + ot300Hrs + miscTax + miscNonTax) > 0
       Sum(num_days) + daily_rate
@@ -526,10 +630,9 @@ BEGIN
                 timecard_header_id,
                 start_of_week,
                 aicp_code,
-                Sum(num_days) DESC;
+                Sum(num_days) DESC
+		
 
-	  ALTER TABLE #pointzerodata
-	  ADD cost_code_desc VARCHAR(250)
 	
 	  UPDATE p
       SET p.cost_code_desc = cgd.Description
@@ -542,7 +645,7 @@ BEGIN
       INNER JOIN Capspay.Cc_Cost_Code cc ON cc.cost_code_id = cgd.cost_code_id
                                          AND cc.eor_id = cg.eor_id
                                          AND cc.is_deleted = 0
-                                         AND isnull((cc.tk1_val), '') = p.aicpCode
+                                         AND ISNULL((cc.tk1_val), '') = p.aicpCode
                                          AND cc.acct_type = cg.acct_type
       INNER JOIN Capspay.Cc_Cat_Type ct ON ct.cat_type_id = cgd.cat_type_id
                                         AND ct.eor_id = cg.eor_id
@@ -551,35 +654,122 @@ BEGIN
 	  --SELECT * FROM #pointzerodata
 
 	  INSERT INTO #tresult_fringes
-	  EXEC Capspay.usp_hotbudget_fringes 
-      null, --@P_Office_Id        INT,
-      null, --@P_Client_Id        VARCHAR(MAX),
-      null, --@P_Project_Id       VARCHAR(MAX),
+	  EXEC Capspay.rp_hotbudget_fringes 
       @P_Invoice_Group_Id, --@P_Invoice_Group_Id_From INT,
       @P_Invoice_Group_Id, --@P_Invoice_Group_Id_To   INT,
-      @P_Invoice_Number, --@P_Invoice_Number_From   BIGINT,
-      @P_Invoice_Number, --@P_Invoice_Number_To     BIGINT,
-      null, --@P_Client_Prod_Job_Num_Id VARCHAR(MAX),
       @P_Batch_Id, --@P_Batch_Id_From         INT,
       @P_Batch_Id, --@P_Batch_Id_To           INT,
-      null, --@P_Work_State_From       VARCHAR(20),
-      null, --@P_Resident_State        VARCHAR(20),
-      null, --@P_Invoice_Date_From     DATE,
-      null, --@P_Invoice_Date_To       DATE,
-      null, --@P_Work_Date_From        DATE,
-      null, --@P_Work_Date_To          DATE,
-      null, --@P_Aggregate_By          VARCHAR(50),
-      null, --@P_Print_Params          VARCHAR(1),
-      @P_Eor_Id, --@P_Eor_Id                TINYINT,
-      null, --@P_User_Id               INT,
-      null, --@P_Report_Id             TINYINT,
-      null, --@P_Is_Gtn_Process          BIT,
-      null --@P_Is_Gtn				 BIT
+      NULL, --@P_Aggregate_By          VARCHAR(50),
+      @P_Eor_Id --@P_Eor_Id                TINYINT,
+      WITH RECOMPILE;
 
+	  CREATE INDEX ix_tresult_fringes_empaicp
+	  ON #tresult_fringes(employee_name, tk1_val)
+
+	  DROP TABLE IF EXISTS #pointzero_result
+      
+	  CREATE TABLE #pointzero_result
+	  (
+	  aicpCode	varchar(150)
+      ,employeeName	varchar(150)
+      ,po	varchar(10)
+      ,pAndW	varchar(10)
+      ,otBasedOnHrs	decimal(20,2)
+      ,numDays	int
+      ,dailyRate	decimal(20,2)
+      ,ot150Hrs	decimal(20,2)
+      ,ot200Hrs	decimal(20,2)
+      ,ot300Hrs	decimal(20,2)
+      ,miscTax	decimal(20,2)
+      ,miscNonTax	decimal(20,2)
+      ,cost_code_desc	varchar(250)
+	  )
+
+	  INSERT INTO #pointzero_result
+	  (
+	      aicpCode,
+	      employeeName,
+	      po,
+	      pAndW,
+	      otBasedOnHrs,
+	      numDays,
+	      dailyRate,
+	      ot150Hrs,
+	      ot200Hrs,
+	      ot300Hrs,
+	      miscTax,
+	      miscNonTax,
+	      cost_code_desc
+	  )
+	  SELECT DISTINCT p.aicpCode,
+					  p.employeeName,
+					  p.po,
+					  p.pAndW,
+					  SUM(p.otBasedOnHrs) as otBasedOnHrs,
+					  SUM(p.numDays) as numDays,
+					  p.dailyRate,
+					  SUM(p.ot150Hrs) as ot150Hrs,
+					  SUM(p.ot200Hrs) as ot200Hrs,
+					  SUM(p.ot300Hrs) as ot300Hrs,
+					  SUM(p.miscTax) as miscTax,
+					  SUM(p.miscNonTax) as miscNonTax,
+					  p.cost_code_desc
+	   FROM #pointzerodata p
+	   GROUP BY p.aicpCode,
+				p.employeeName,
+				p.po,
+				p.pAndW,
+				p.dailyRate,
+				p.cost_code_desc
+		
+
+		CREATE INDEX ix_pointzero_result_emp_aicp
+		ON #pointzero_result (employeeName, aicpCode)
 	  
 	  --FINAL RESULT
 	  DROP TABLE IF EXISTS #final_result
+
+	  CREATE TABLE #final_result
+	  (
+      aicpCode	varchar(150)
+      ,employeeName	varchar(150)
+      ,po	varchar(10)
+      ,pAndW	varchar(10)
+      ,otBasedOnHrs	decimal(20,2)
+      ,numDays	int
+      ,dailyRate	decimal(20,2)
+      ,ot150Hrs	decimal(20,2)
+      ,ot200Hrs	decimal(20,2)
+      ,ot300Hrs	decimal(20,2)
+      ,miscTax	decimal(20,2)
+      ,miscNonTax	decimal(20,2)
+      ,lineCodeDescription	varchar(250)
+      ,fringe1Total	decimal(20,2)
+      ,fringe2Total	varchar(10)
+      ,fringe1Percentage	decimal(20,2)
+      ,fringe2Percentage	varchar(10)
+      )
 	  
+	  INSERT INTO #final_result
+	  (
+	      aicpCode,
+	      employeeName,
+	      po,
+	      pAndW,
+	      otBasedOnHrs,
+	      numDays,
+	      dailyRate,
+	      ot150Hrs,
+	      ot200Hrs,
+	      ot300Hrs,
+	      miscTax,
+	      miscNonTax,
+	      lineCodeDescription,
+	      fringe1Total,
+	      fringe2Total,
+	      fringe1Percentage,
+	      fringe2Percentage
+	  )
 	  SELECT DISTINCT p.aicpCode,
 					  p.employeeName,
 					  p.po,
@@ -600,14 +790,13 @@ BEGIN
 						   ELSE 0.00
 		              END AS fringe1Percentage,
 					  '' AS fringe2Percentage
-	   INTO #final_result
-	   FROM #pointzerodata p
-	   LEFT JOIN #tresult_fringes f ON p.Timecard_Header_Id = f.idtimecard_header
-									   AND LTRIM(RTRIM(p.employeeName)) = LTRIM(RTRIM(f.employee_name)) 
+	   FROM #pointzero_result p
+	   LEFT JOIN #tresult_fringes f ON LTRIM(RTRIM(p.employeeName)) = LTRIM(RTRIM(f.employee_name)) 
 									   AND ISNULL(p.aicpCode,'') = ISNULL(f.tk1_val,'')
+		
+									   
 
-        DECLARE @P_Rpt_Fmt VARCHAR(20)
-		IF @P_Rpt_Fmt = 'CSV'
+       IF @P_Rpt_Fmt = 'CSV'
 		BEGIN
 		SELECT CONCAT(
                      'aicpCode', ',', 'employeeName', ',', 'po',',',
@@ -619,9 +808,9 @@ BEGIN
                      )
        UNION ALL
        SELECT CONCAT(
-                    aicpCode,',', employeeName,',', po, ',',pAndW,',', otBasedOnHrs,',', numDays,',',
+                    aicpCode,',', REPLACE(employeeName,',',''),',', po, ',',pAndW,',', otBasedOnHrs,',', numDays,',',
                     dailyRate, ',',ot150Hrs,',', ot200Hrs, ',',ot300Hrs,',', miscTax,',', miscNonTax,',',
-                    lineCodeDescription,',', fringe1Total, ',',fringe2Total,',', fringe1Percentage,',',
+                    REPLACE(lineCodeDescription,',',''),',', fringe1Total, ',',fringe2Total,',', fringe1Percentage,',',
                     fringe2Percentage
                     )
        FROM #final_result;
