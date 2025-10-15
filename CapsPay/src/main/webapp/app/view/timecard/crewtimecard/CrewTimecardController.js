@@ -8220,6 +8220,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 		var activeVal = toggle.getValue(); // 1 = Standard, 0 = Military
 
+		var field = me.lookupReference('timeEntryField');
+
 		if (activeVal == 1) { // Standard Time (Clock)
 			var clockRegex = /^([0-9]|0[0-9]|1\d|2[0-3]):([0-5]?\d)$/;
 			if (!clockRegex.test(value)) {
@@ -8244,6 +8246,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var decimalPart = parts[1];
 				if (decimalPart.length === 1) decimalPart = decimalPart + "0"; // normalize .5 → .50
 				if (allowedMinuteDecimals.indexOf(decimalPart) === -1) {
+					if (field) field.setValue('');
 					me.showTimeConversionPopup("Invalid time entry, Please refer to the Time conversion chart");
 					return "Invalid time entry, Please refer to the Time conversion chart";
 				}
