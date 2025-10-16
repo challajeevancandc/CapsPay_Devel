@@ -470,7 +470,7 @@ public class StudioPlusOrganizationService {
 		try {
 			String token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
 			commonDao.saveAPILog(methodName, "Starting Excel Import fileKey", fileKey, null);
-            commonDao.saveAPILog(methodName, "Display Token : ", token, null);
+            //commonDao.saveAPILog(methodName, "Display Token : ", token, null);
 			// GraphQL Query
 			String query = "query($input: FileKeyUrlInput) { API_getFileUrl(input: $input) { fileUrl } }";
 			logger.info("GraphQL Query: " + query);
