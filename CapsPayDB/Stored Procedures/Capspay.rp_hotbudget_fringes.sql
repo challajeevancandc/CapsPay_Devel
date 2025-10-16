@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE Capspay.rp_hotbudget_fringes (@P_Invoice_Group_Id_From INT,
+CREATE PROCEDURE Capspay.rp_hotbudget_fringes (@P_Invoice_Group_Id_From INT,
                                            @P_Invoice_Group_Id_To   INT,
                                            @P_Batch_Id_From         INT,
                                            @P_Batch_Id_To           INT,
