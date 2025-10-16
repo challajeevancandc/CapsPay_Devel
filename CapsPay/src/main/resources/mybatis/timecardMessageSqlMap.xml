@@ -58,14 +58,13 @@
 			AND Is_Deleted = 0
 	</select>
 	<update id="removeErrorMessage">
-		UPDATE CapsPay.Tc_Timecard_Msgs
-		SET Is_Resolved = 1
-		WHERE Timecard_Header_Id = #{timecardHeaderId}
-		    AND Compute_Msg in(
-			'SSN cannot be blank',
-			'Neither EOR Employee ID nor Client Alternate ID is provided'
-			)
-          AND Is_Resolved = 0
+        UPDATE CapsPay.Tc_Timecard_Msgs
+        SET is_deleted = 1
+        WHERE Timecard_Header_Id = #{timecardHeaderId}
+          AND Compute_Msg in(
+                 'SSN cannot be blank',
+                 'Neither EOR Employee ID nor Client Alternate ID is provided'
+            )
           AND Is_Deleted = 0
 	</update>
 </mapper>

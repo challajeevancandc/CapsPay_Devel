@@ -40,6 +40,7 @@ import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.common.CommonService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.common.FileNotesErrorsWarningsService;
 import com.capspay.service.common.NoteService;
@@ -47,7 +48,6 @@ import com.capspay.service.htg.HtgService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
-import com.capspay.service.timecard.TimecardImportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
@@ -152,7 +152,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	private TimecardMessageDao timecardMessageDao;
 
     @Autowired
-    TimecardImportService timecardImportService;
+    CommonService commonService;
 
 	Integer isProjectLocationCreated = 0;
 
@@ -1285,7 +1285,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			hourTimecardDto.setMessageList(new ArrayList<>());
             if(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId())==0){
-                timecardImportService.mapImportTimeCardEmployee(hourTimecardDto);
+                commonService.mapImportTimeCardEmployee(hourTimecardDto);
             }
 			return hourTimecardDto;
 		} catch (Exception e) {

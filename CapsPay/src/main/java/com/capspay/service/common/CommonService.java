@@ -10,6 +10,7 @@ import com.capspay.dto.common.FileFormatTypeDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
+import com.capspay.dto.timecard.HourTimecardDto;
 
 public interface CommonService {
 
@@ -30,5 +31,6 @@ public interface CommonService {
 	List<InvoiceNumberSageExportDto> getInvoiceNumbersForSageExport();
 
 	void updateInvoiceNumberTImestamp(Long invoiceId) throws Exception;
+    void mapImportTimeCardEmployee(HourTimecardDto hourTimecard);
 }
 

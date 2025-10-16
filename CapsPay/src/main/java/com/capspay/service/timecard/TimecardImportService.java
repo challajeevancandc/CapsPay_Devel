@@ -13,6 +13,4 @@ public interface TimecardImportService {
 
     HourTimecardDto saveHourTimecard(ImportTimecardDto importTimecardDto) throws Exception;
     Map<String, Object> validateTimecardDates(List<HourTimecardGrossDto> hourTimecardGrossList) throws Exception;
-
-    void mapImportTimeCardEmployee(HourTimecardDto hrTmc);
 }
