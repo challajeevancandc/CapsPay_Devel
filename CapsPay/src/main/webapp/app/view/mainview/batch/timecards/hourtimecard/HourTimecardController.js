@@ -1243,18 +1243,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (workEndDate > maxDate) {
 			isFutureDate = true;
 		}
+        return {
+            isOldDate: isOldDate,
+            isFutureDate: isFutureDate
+        };
 	},
 	validateWorkStartAndEndDate : function(hourcardGross, isUpdateClick, isSaveAsNewClick) {
 		var me = this;
 		var isOldDate = false;
 		var isFutureDate = false;
-		if (isUpdateClick) {
-			if (hourcardGross.get('timecardGrossId') <= 0) {
-				me.checkDate(isOldDate, isFutureDate);
-			}
-		} else {
-			me.checkDate(isOldDate, isFutureDate);
-		}
+        var result = me.checkDate(isOldDate, isFutureDate);
+        isOldDate = result.isOldDate;
+        isFutureDate = result.isFutureDate;
 
 		if (me.getStore('hourTimecardList').getCount() > 0) {
 			var duplicate = false;
