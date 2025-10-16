@@ -480,8 +480,8 @@
 		WHERE  proj_loc.is_deleted = 0
 		  AND proj_loc.Project_Id = #{projectId}
 		  AND (#{zipCode} IS NULL or proj_loc.zip = #{zipCode})
-		  AND (#{city} IS NULL or loc.City = #{city})
-		  AND (#{state} IS NULL or loc.Loc_State = #{state});
+		  AND (#{city} IS NULL or proj_loc.City = #{city})
+		  AND (#{state} IS NULL or proj_loc.State = #{state});
 	</select>
 
 	<select id="getZipAndLocationByCityAndState" parameterType="java.util.Map" resultType="java.util.Map">

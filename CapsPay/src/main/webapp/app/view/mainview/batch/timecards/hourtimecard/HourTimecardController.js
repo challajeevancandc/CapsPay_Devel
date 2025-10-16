@@ -13,8 +13,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				'CapsPay.model.timecard.HourTimecard', 'CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow',
 				'CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow' ,'CapsPay.view.timecard.fringe.FringeErrorWindow',
 				'CapsPay.model.eor.Agent', 'Ext.data.Store','CapsPay.view.mainview.batch.timecards.MessagesListStore',
-				'CapsPay.view.common.noteschatpanel.NotesChatPanel','CapsPay.store.NotesStore',
-		        'CapsPay.view.common.excel.ExcelViewerWindow','CapsPay.view.common.excel.ExcelViewer'],
+				'CapsPay.view.common.noteschatpanel.NotesChatPanel','CapsPay.store.NotesStore'],
 	hourcardHeaderDetail : null,
 	modifiedRecords : [],
 	isEnableFringes : true,
@@ -1244,18 +1243,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (workEndDate > maxDate) {
 			isFutureDate = true;
 		}
+        return {
+            isOldDate: isOldDate,
+            isFutureDate: isFutureDate
+        };
 	},
 	validateWorkStartAndEndDate : function(hourcardGross, isUpdateClick, isSaveAsNewClick) {
 		var me = this;
 		var isOldDate = false;
 		var isFutureDate = false;
-		if (isUpdateClick) {
-			if (hourcardGross.get('timecardGrossId') <= 0) {
-				me.checkDate(isOldDate, isFutureDate);
-			}
-		} else {
-			me.checkDate(isOldDate, isFutureDate);
-		}
+        var result = me.checkDate(isOldDate, isFutureDate);
+        isOldDate = result.isOldDate;
+        isFutureDate = result.isFutureDate;
 
 		if (me.getStore('hourTimecardList').getCount() > 0) {
 			var duplicate = false;
@@ -3945,8 +3944,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			jsonData : paramsObject,
 			success : function(response) {
 				try {
-					// NEW: full-page viewer in a separate browser tab
-					CapsPay.view.common.excel.ExcelViewer.openExcelInNewTab(response.responseText);
+					window.open(response.responseText, '_blank');
 				} catch (ex) {
 					if (ex.Message) {
 						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);
