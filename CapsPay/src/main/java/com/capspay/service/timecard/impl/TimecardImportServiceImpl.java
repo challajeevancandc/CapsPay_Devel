@@ -1309,7 +1309,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             }
                         }
 
-                        if (eorEmployeeDeductionList != null || !eorEmployeeDeductionList.isEmpty()) {
+                        if (deductionList != null || !deductionList.isEmpty()) {
                             allowedDeduction = deductionList.stream()
                                     .filter(eorDeduction -> eorDeduction.getDeductionTypeId().equals(deduction.getDeductionTypeId()))
                                     .collect(Collectors.toList());
@@ -1321,45 +1321,42 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                 );
                                 continue;
                             }
-                            calcBy = CommonUtil.nullCheck(allowedDeduction.get(0).getCalculateBy());
-                        } else {
-                            calcBy = "";
                         }
 
-                        if (eorEmployeeDeductionList != null && !eorEmployeeDeductionList.isEmpty()) {
-                            employeeDeduction = eorEmployeeDeductionList.stream()
-                                    .filter(eorDeduction -> eorDeduction.getDeductionTypeId().equals(deduction.getDeductionTypeId()))
-                                    .collect(Collectors.toList());
+                        employeeDeduction = eorEmployeeDeductionList.stream()
+                                .filter(eorDeduction -> eorDeduction.getDeductionTypeId().equals(deduction.getDeductionTypeId()))
+                                .collect(Collectors.toList());
 
-                            if (employeeDeduction.isEmpty()) {
-                                messageDto.getMessageList().add(
-                                        new MessageDto(0, deduction.getDeductionType()+ " is not in the EOR")
-                                );
-                            }else{
-                                boolean matchFound = eorEmployeeDeductionList.stream().anyMatch(eorDeduction ->
-                                        CommonUtil.nullCheck(eorDeduction.getDeductionTypeId()).equals(deduction.getDeductionTypeId()) &&
-                                                CommonUtil.nullCheck(eorDeduction.getCalculateRate()).compareTo(CommonUtil.nullCheck(deduction.getRate())) == 0 &&
-                                                CommonUtil.nullCheck(eorDeduction.getCalculateBy()).equalsIgnoreCase(calcBy)
-                                );
+                        if (employeeDeduction.isEmpty()) {
+                            messageDto.getMessageList().add(
+                                    new MessageDto(0, deduction.getDeductionType() + " is not in the EOR")
+                            );
+                        } else {
+                            calcBy = CommonUtil.nullCheck(employeeDeduction.get(0).getCalculateBy());
 
-                                if (matchFound) {
-                                    continue;
-                                }
+                            String finalCalcBy = calcBy;
+                            boolean matchFound = eorEmployeeDeductionList.stream().anyMatch(eorDeduction ->
+                                    CommonUtil.nullCheck(eorDeduction.getDeductionTypeId()).equals(deduction.getDeductionTypeId()) &&
+                                            CommonUtil.nullCheck(eorDeduction.getCalculateRate()).compareTo(CommonUtil.nullCheck(deduction.getRate())) == 0 &&
+                                            CommonUtil.nullCheck(eorDeduction.getCalculateBy()).equalsIgnoreCase(finalCalcBy)
+                            );
 
-                                boolean mismatchFound = eorEmployeeDeductionList.stream().anyMatch(eorDeduction ->
-                                        CommonUtil.nullCheck(eorDeduction.getDeductionTypeId()).equals(deduction.getDeductionTypeId()) &&
-                                                (CommonUtil.nullCheck(eorDeduction.getCalculateRate()).compareTo(CommonUtil.nullCheck(deduction.getRate())) != 0 ||
-                                                        !CommonUtil.nullCheck(eorDeduction.getCalculateBy()).equalsIgnoreCase(calcBy))
-                                );
-
-                                if (mismatchFound) {
-                                    messageDto.getMessageList().add(
-                                            new MessageDto(0, "The '" + deduction.getDeductionType() + "' received in Excel is "+deduction.getRate() +", please verify")
-                                    );
-                                    continue;
-                                }
+                            if (matchFound) {
+                                continue;
                             }
 
+                            boolean mismatchFound = eorEmployeeDeductionList.stream().anyMatch(eorDeduction ->
+                                    CommonUtil.nullCheck(eorDeduction.getDeductionTypeId()).equals(deduction.getDeductionTypeId()) &&
+                                            (CommonUtil.nullCheck(eorDeduction.getCalculateRate()).compareTo(CommonUtil.nullCheck(deduction.getRate())) != 0 ||
+                                                    !CommonUtil.nullCheck(eorDeduction.getCalculateBy()).equalsIgnoreCase(calcBy))
+                            );
+
+                            if (mismatchFound) {
+                                messageDto.getMessageList().add(
+                                        new MessageDto(0, "The '" + deduction.getDeductionType() + "' received in Excel is " + deduction.getRate() + ", please verify")
+                                );
+                                continue;
+                            }
                         }
 
                         if (CommonUtil.nullCheck(deductionType.getIsAllowForTc()) == 0) {

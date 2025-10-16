@@ -2598,6 +2598,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardMessage.setProcessType("HTG");
 				timecardMsgeDao.insertTimecardMessageData(timecardMessage);
 			}
+			boolean isErrorExists = hourTimecardDto.getMessageList().stream().anyMatch(msg -> msg.getIsError() == 1);
+			if(isErrorExists) timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
 		}
 	}
 }
