@@ -2,6 +2,7 @@ package com.capspay.dao.timecard.impl;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.timecard.HourTimecardDao;
+import com.capspay.dto.client.ClientProdJobNumberDto;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
@@ -434,5 +435,13 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		params.put("timecardHeaderId", taxFrequencyHeaderRequest.getTimecardHeaderId());
 		params.put("projectId", taxFrequencyHeaderRequest.getProjectId());
 		return sessionTemplate.selectOne("hourTimecardSqlMap.getPayFrequencyByOrder", params);
+	}
+
+	@Override
+	public ClientProdJobNumberDto getCpjnDetails(Integer clientId, String cpjn) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("clientId", clientId);
+		params.put("cpjn", cpjn);
+		return sessionTemplate.selectOne("hourTimecardSqlMap.getCpjnDetails", params);
 	}
 }
