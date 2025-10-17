@@ -244,6 +244,7 @@ AS
                     t.IsExempt = 1
                   
                 AND t.Work_Start_Date = t.Work_End_Date
+				AND t.IsExemptHoursCalc = 0
                 AND EXISTS
                 (
                     SELECT
