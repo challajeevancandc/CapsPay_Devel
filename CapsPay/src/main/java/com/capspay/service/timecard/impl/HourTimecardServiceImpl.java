@@ -1,6 +1,5 @@
 package com.capspay.service.timecard.impl;
 
-import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
@@ -19,6 +18,7 @@ import com.capspay.dto.common.FileNotesErrorsWarningsDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
@@ -40,25 +40,21 @@ import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
-import com.capspay.service.common.CommonService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.common.FileNotesErrorsWarningsService;
-import com.capspay.service.common.NoteService;
-import com.capspay.service.htg.HtgService;
+import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
-import com.capspay.utils.EmailService;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.FILE_TYPE_EXCEL_IMPORTS;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 import com.capspay.utils.SourceUtil;
 import com.capspay.utils.TimecardHeaderStatusUtils;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -69,13 +65,11 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -93,9 +87,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	TimecardMessageDao timecardMsgDao;
 	
 	@Autowired
-	HtgService htgService;
-	
-	@Autowired
 	CrewTimecardDao crewTimecardDao;
 	
 	@Autowired
@@ -108,15 +99,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	TimecardService timecardService;
 	
 	@Autowired
-	Environment environment;
-
-	@Autowired
-	EmailService emailService;
-	
-	@Autowired
-	TimecardMessageDao timecardMsgeDao;
-	
-	@Autowired
 	TimecardDao timecardDao;
 
 	@Autowired
@@ -127,8 +109,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	ContractUnionDao contractUnionDao;
 	@Autowired
 	private ProjectEmployeeDao projectEmployeeDao;
-	@Autowired
-	HourTimecardController hourTimecardController;
 
 	@Autowired
 	private ExpenseDao expensesDao;
@@ -143,16 +123,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	FileNotesErrorsWarningsService fileNotesErrorsWarningsService;
 
 	@Autowired
-	private NoteService noteService;
-
-	@Autowired
 	private NoteDao noteDao;
 
-	@Autowired
-	private TimecardMessageDao timecardMessageDao;
-
     @Autowired
-    CommonService commonService;
+    EorEmployeeService eorEmployeeService;
 
 	Integer isProjectLocationCreated = 0;
 
@@ -1261,12 +1235,16 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						"\n" + "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY."));
 			}
 
+            if(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId())==0){
+                this.mapImportTimeCardEmployee(hourTimecardDto);
+            }
+
 			if(CommonUtil.nullCheck(hourTimecardDto.getTimecardHeaderId()) != 0 && hourTimecardDto.getMessageList() != null && !hourTimecardDto.getMessageList().isEmpty()) {
 				List<String> incomingMessages = hourTimecardDto.getMessageList().stream()
 						.map(MessageDto::getMessage)
 						.distinct()
 						.collect(Collectors.toList());
-				List<String> unresolvedMsgs = timecardMsgeDao.checkUnresolvedMsgExists(hourTimecardDto.getTimecardHeaderId(), incomingMessages);
+				List<String> unresolvedMsgs = timecardMsgDao.checkUnresolvedMsgExists(hourTimecardDto.getTimecardHeaderId(), incomingMessages);
 				for(MessageDto message : hourTimecardDto.getMessageList()) {
 					if (!unresolvedMsgs.contains(message.getMessage())) {
 						TimecardMessage timecardMessage = new TimecardMessage();
@@ -1279,14 +1257,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						timecardMessage.setIsDeleted(0);
 						timecardMessage.setCreatedOn(DateUtil.getFullDate());
 						timecardMessage.setProcessType("HTG");
-						timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+						timecardMsgDao.insertTimecardMessageData(timecardMessage);
 					}
 				}
 			}
 			hourTimecardDto.setMessageList(new ArrayList<>());
-            if(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId())==0){
-                commonService.mapImportTimeCardEmployee(hourTimecardDto);
-            }
 			return hourTimecardDto;
 		} catch (Exception e) {
 			TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
@@ -1861,7 +1836,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								timecardMessage.setIsDeleted(0);
 								timecardMessage.setCreatedOn(DateUtil.getFullDate());
 								timecardMessage.setProcessType("HTG-HOMEERROR");
-								timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+								timecardMsgDao.insertTimecardMessageData(timecardMessage);
 								timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("HTGHOMEERROR"));
 								hourTimecardDto.setCalcError(1);
 							} else {
@@ -1890,7 +1865,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardMsg.setIsDeleted(0);
 					timecardMsg.setCreatedOn(DateUtil.getFullDate());
 					timecardMsg.setProcessType("HTG");
-					timecardMsgeDao.insertTimecardMessageData(timecardMsg);
+					timecardMsgDao.insertTimecardMessageData(timecardMsg);
 					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("HTGHOMEERROR"));
 					hourTimecardDto.setCalcError(1);
 					return hourTimecardDto;
@@ -2462,7 +2437,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (timecardMessage != null) {
 						timecardMessage.setIsResolved(1); // Set resolved flag
 						timecardMessage.setUpdateUser(updateUser);
-						timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+						timecardMsgDao.insertTimecardMessageData(timecardMessage);
 					} else {
 						commonDao.saveAPILog("resolveHourtimecardWarnings",
 								"resolve Hourtimecard Errors & Warnings",
@@ -2561,7 +2536,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardMessage.setIsDeleted(0);
 				timecardMessage.setCreatedOn(DateUtil.getFullDate());
 				timecardMessage.setProcessType("HTG");
-				timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+				timecardMsgDao.insertTimecardMessageData(timecardMessage);
 			}
 			boolean isErrorExists = hourTimecardDto.getMessageList().stream().anyMatch(msg -> msg.getIsError() == 1);
 			if(isErrorExists) timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
@@ -2572,4 +2547,86 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public void deleteExistingGrosses(Long timecardHeaderId) {
 		hourTimecardDao.deleteExistingGrosses(timecardHeaderId);
 	}
+
+    public void mapImportTimeCardEmployee(HourTimecardDto hourTimecard){
+        List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
+        String firstName = CommonUtil.nullCheck(hourTimecard.getFirstName()),lastName = CommonUtil.nullCheck(hourTimecard.getLastName()),sscn = CommonUtil.nullCheck(hourTimecard.getSsn()),taxId=hourTimecard.getTaxId(),last4Ssn = "";
+        Integer alternateEmployeeId = hourTimecard.getClientEmployeeAlternateID(), eorId = hourTimecard.getEorId(), projEmpId = hourTimecard.getProjectEmployeeId(),clEmpId = hourTimecard.getClientEmployeeId(), updatedUserId = hourTimecard.getUpdateUser(), clntId = hourTimecard.getClientId();
+        Long batchId =hourTimecard.getBatchId(),timecardHeaderId = hourTimecard.getTimecardHeaderId();
+        if(sscn.length()>3)
+        { last4Ssn = sscn.substring(sscn.length()-4);}
+        // default message
+//        TimecardMessage tmsg = new TimecardMessage();
+//        tmsg.setBatchId(batchId);
+//        tmsg.setProcessType("EmployeeMapping");
+//        tmsg.setTimecardHeaderId(timecardHeaderId);
+//        tmsg.setUpdateUser(updatedUserId);
+//        tmsg.setSSN(sscn);
+//        tmsg.setCreatedOn(new Date());
+//        tmsg.setIsDeleted(0);
+        try{
+            List<EorEmployeeDto> eorMappingEmpList = this.eorEmployeeService.getEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateEmployeeId,taxId);
+
+            if (eorMappingEmpList.size() == 1) {
+                String resp = timecardService.matchEorEmployeeToTimecard(eorId,batchId ,timecardHeaderId, projEmpId,clEmpId , eorMappingEmpList.get(0).getEorEmployeeId(), updatedUserId,clntId);
+                if (!"SUCCESS".equalsIgnoreCase(resp)) {
+                    hourTimecard.getMessageList().add(new MessageDto(1, "The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee."));
+//                    tmsg.setSeverity("E");
+//                    tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee");
+                }
+                else{
+                    hourTimecard.setEorEmployeeId(eorMappingEmpList.get(0).getEorEmployeeId());
+                    this.timecardMsgDao.removeErrorMessage(timecardHeaderId);
+                }
+            } else if (eorMappingEmpList.size() > 1) {
+                String ssnStr = eorMappingEmpList.get(0).getSsn();
+                String empType = eorMappingEmpList.get(0).getEmployeeType();
+                for (EorEmployeeDto eem : eorMappingEmpList) {
+                    if (eem != null) {
+                        if (!ssnStr.equals(eem.getSsn())) {
+                            hourTimecard.getMessageList().add(new MessageDto(1, "There are multiple EOR’s for the Excel:<<" + lastName + ", " + firstName + ">> Record."));
+//                            tmsg.setSeverity("E");
+//                            tmsg.setComputeMessage("There are multiple EOR’s for the Excel:<<" + lastName + ", " + firstName + ">> Record");
+                        } else if (!empType.equals(eem.getEmployeeType())) {
+                            Integer eorEmpId = this.eorEmployeeService.getLatestEorEmployeeIdByPaySheet(eorId,ssnStr);
+                            if(CommonUtil.nullCheck(eorEmpId)==0){
+                                hourTimecard.getMessageList().add(new MessageDto(1, "The EOR Excel:<<" + lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, Please select the appropriate value."));
+//                                tmsg.setSeverity("E");
+//                                tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, Please select the appropriate value");
+                                break;
+                            }
+                            if((eorMappingEmpList.get(0).getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))
+                                    || (eorMappingEmpList.get(1).getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))){
+                                String resp = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projEmpId,clEmpId, eorEmpId,updatedUserId, clntId);
+                                if (!"SUCCESS".equalsIgnoreCase(resp)) {
+                                    hourTimecard.getMessageList().add(new MessageDto(1, "The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee."));
+//                                    tmsg.setSeverity("E");
+//                                    tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee");
+                                    break;
+                                }
+                                else{
+                                    hourTimecard.setEorEmployeeId(eorEmpId);
+                                    this.timecardMsgDao.removeErrorMessage(timecardHeaderId);
+                                    hourTimecard.getMessageList().add(new MessageDto(0, "The EOR Excel:<< "+ lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, please confirm the Employee Type."));
+//                                    tmsg.setSeverity("W");
+//                                    tmsg.setComputeMessage("The EOR Excel:<< "+ lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, please confirm the Employee Type");
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            else if(eorMappingEmpList.size()  == 0){
+                hourTimecard.getMessageList().add(new MessageDto(1, "Employee record not available with <<"+ lastName + ", " + firstName + ", " + last4Ssn+">>"));
+//                tmsg.setSeverity("E");
+//                tmsg.setComputeMessage("Employee record not available with <<"+ lastName + ", " + firstName + ", " + last4Ssn+">>");
+            }
+//            if(!"".equals(CommonUtil.nullCheck(tmsg.getComputeMessage()))) {
+//                this.timecardMsgDao.saveTimecardMessage(tmsg);
+//            }
+        }catch(Exception e){
+            commonDao.saveAPILog("saveImportTimecardEmpMapping", "Exception", ExceptionUtils.getStackTrace(e), hourTimecard.getUpdateUser() == null ? "" : hourTimecard.getUpdateUser() + "");
+        }
+    }
 }

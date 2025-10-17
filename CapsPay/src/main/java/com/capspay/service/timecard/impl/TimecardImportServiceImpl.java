@@ -3,15 +3,12 @@ package com.capspay.service.timecard.impl;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorEmployeeDao;
-import com.capspay.dao.eor.TimecardMessageDao;
-import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.PayTypeDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
-import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.setup.DeductionTypeDto;
@@ -25,7 +22,6 @@ import com.capspay.dto.timecard.ImportTimecardDto;
 import com.capspay.dto.timecard.ImportTimecardMessageDto;
 import com.capspay.dto.timecard.PayTypeDto;
 import com.capspay.mapper.HourTimecardMapper;
-import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.setup.DeductionType;
 import com.capspay.service.batch.BatchDeductionService;
 import com.capspay.service.batch.TimecardService;
@@ -81,12 +77,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     private final CommonDao commonDao;
     private final HourTimecardDao hourTimecardDao;
     private final TrackingKeySetService trackingKeySetService;
-    private final TimecardMessageDao timecardMsgeDao;
     private final HtgDeductionService htgDeductionService;
     private final FringeService fringeService;
     private final TimecardIoService timecardIoService;
     private final TimecardService timecardService;
-    private final CrewTimecardDao crewTimecardDao;
     private final EorEmployeeService eorEmployeeService;
     private final DeductionService deductionService;
     private final BatchDeductionService batchDeductionService;
@@ -102,12 +96,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             CommonDao commonDao,
             HourTimecardDao hourTimecardDao,
             TrackingKeySetService trackingKeySetService,
-            TimecardMessageDao timecardMsgeDao,
             HtgDeductionService htgDeductionService,
             FringeService fringeService,
             TimecardIoService timecardIoService,
             TimecardService timecardService,
-            CrewTimecardDao crewTimecardDao,
             EorEmployeeService eorEmployeeService,
             DeductionService deductionService,
             BatchDeductionService batchDeductionService
@@ -122,12 +114,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
         this.commonDao = commonDao;
         this.hourTimecardDao = hourTimecardDao;
         this.trackingKeySetService = trackingKeySetService;
-        this.timecardMsgeDao = timecardMsgeDao;
         this.htgDeductionService = htgDeductionService;
         this.fringeService = fringeService;
         this.timecardIoService = timecardIoService;
         this.timecardService = timecardService;
-        this.crewTimecardDao = crewTimecardDao;
         this.eorEmployeeService = eorEmployeeService;
         this.deductionService = deductionService;
         this.batchDeductionService = batchDeductionService;
