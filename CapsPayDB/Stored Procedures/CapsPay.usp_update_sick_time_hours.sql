@@ -51,7 +51,8 @@ AS
                             0
                     END                          isSickTimeCalc,
                     tcg.Actual_Work_Hours,
-					hgs.Is_Exempt_Ind
+					hgs.Is_Exempt_Ind,
+					 0                            AS IsExemptHoursCalc
             INTO
                     #tmp
             FROM
@@ -158,25 +159,32 @@ AS
             UPDATE
                 #tmp
             SET
-                Sick_Time_Hours = CASE
-                                      WHEN isSickTimeCalc = 1
-                                          THEN
-                                          G_Hours * 8
+                Sick_Time_Hours = G_Hours * 8
                                           * IIF(Work_Start_Date != Work_End_Date,
                                                 DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1,
-                                                1)
-                                      ELSE
-                                          Sick_Time_Hours
-                                  END,
-                ExemptHours = Actual_Work_Hours * 8
-                              * IIF(Work_Start_Date != Work_End_Date,
-                                    DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1,
-                                    1),
+                                                1),                                    
                 IsCalculated = 1
             FROM
                 #tmp
             WHERE IsExempt = 1
                 AND IsCalculated = 0
+				AND isSickTimeCalc = 1
+                AND G_Hours <= 1 AND  G_Hours>=-1;
+
+
+				UPDATE
+                #tmp
+            SET
+                
+                ExemptHours = Actual_Work_Hours * 8
+                              * IIF(Work_Start_Date != Work_End_Date,
+                                    DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1,
+                                    1),
+                IsExemptHoursCalc = 1
+            FROM
+                #tmp
+            WHERE IsExempt = 1
+                AND IsExemptHoursCalc = 0
                 AND G_Hours <= 1 AND  G_Hours>=-1;
 
 
@@ -212,7 +220,7 @@ AS
             UPDATE
                     tcg
             SET
-                    tcg.Exempt_Hours = #tmp.ExemptHours
+                    tcg.Exempt_Hours = NULL
             FROM
                     CapsPay.Tc_Timecard_Gross tcg
                 JOIN
@@ -236,6 +244,7 @@ AS
                     t.IsExempt = 1
                   
                 AND t.Work_Start_Date = t.Work_End_Date
+				AND t.IsExemptHoursCalc = 0
                 AND EXISTS
                 (
                     SELECT
