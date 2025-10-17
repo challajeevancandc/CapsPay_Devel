@@ -3,15 +3,12 @@ package com.capspay.service.timecard.impl;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorEmployeeDao;
-import com.capspay.dao.eor.TimecardMessageDao;
-import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.PayTypeDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
-import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.setup.DeductionTypeDto;
@@ -25,7 +22,6 @@ import com.capspay.dto.timecard.ImportTimecardDto;
 import com.capspay.dto.timecard.ImportTimecardMessageDto;
 import com.capspay.dto.timecard.PayTypeDto;
 import com.capspay.mapper.HourTimecardMapper;
-import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.setup.DeductionType;
 import com.capspay.service.batch.BatchDeductionService;
 import com.capspay.service.batch.TimecardService;
@@ -83,12 +79,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     private final CommonDao commonDao;
     private final HourTimecardDao hourTimecardDao;
     private final TrackingKeySetService trackingKeySetService;
-    private final TimecardMessageDao timecardMsgeDao;
     private final HtgDeductionService htgDeductionService;
     private final FringeService fringeService;
     private final TimecardIoService timecardIoService;
     private final TimecardService timecardService;
-    private final CrewTimecardDao crewTimecardDao;
     private final EorEmployeeService eorEmployeeService;
     private final DeductionService deductionService;
     private final BatchDeductionService batchDeductionService;
@@ -104,12 +98,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             CommonDao commonDao,
             HourTimecardDao hourTimecardDao,
             TrackingKeySetService trackingKeySetService,
-            TimecardMessageDao timecardMsgeDao,
             HtgDeductionService htgDeductionService,
             FringeService fringeService,
             TimecardIoService timecardIoService,
             TimecardService timecardService,
-            CrewTimecardDao crewTimecardDao,
             EorEmployeeService eorEmployeeService,
             DeductionService deductionService,
             BatchDeductionService batchDeductionService
@@ -124,12 +116,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
         this.commonDao = commonDao;
         this.hourTimecardDao = hourTimecardDao;
         this.trackingKeySetService = trackingKeySetService;
-        this.timecardMsgeDao = timecardMsgeDao;
         this.htgDeductionService = htgDeductionService;
         this.fringeService = fringeService;
         this.timecardIoService = timecardIoService;
         this.timecardService = timecardService;
-        this.crewTimecardDao = crewTimecardDao;
         this.eorEmployeeService = eorEmployeeService;
         this.deductionService = deductionService;
         this.batchDeductionService = batchDeductionService;
@@ -155,14 +145,11 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             // field Validation
             fieldValidation(hourTimecardDto);
             hourTimecardDto.setExternalReferenceId(importTimecardDto.getExternalReferenceId());
+            if(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId())==0) {
+                hourTimecardDto.setTaxId(importTimecardDto.getTaxId());
+            }
             // Save timecard
             hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
-            
-            //map eorEmployee
-            if(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId())==0){
-                hourTimecardDto.setTaxId(importTimecardDto.getTaxId());
-                mapImportTimeCardEmployee(hourTimecardDto);
-            }
             //save deductions
             this.saveDeductions(hourTimecardDto);
             //Calculate Fringes and deductions
@@ -689,36 +676,36 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     String workStartDate = "";
                     if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()))) {
                         hourTimecardGross.setWorkStartDate("");
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, "Work start date is required."));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto("Work start date is required.", 0, 1));
                     } else {
                         workStartDate = hourTimecardGross.getWorkStartDate() + " - ";
                     }
 
                     if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkEndDate()))) {
                         hourTimecardGross.setWorkEndDate("");
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Work end date is required."));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Work end date is required.", 0, 1));
                     }
                     if (hourTimecardGross.getProjectLocationId() == null && hourTimecardGross.getLocationZipCode() == null && hourTimecardGross.getLocationCode() == null) {
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Project location detail is required."));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Project location detail is required.", 0, 1));
                     }
                     if (hourTimecardGross.getContractUnionScheduleOccupationId() == null) {
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Contract is required."));
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Union is required."));
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Schedule is required."));
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Occupation is required."));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Contract is required.", 0, 1));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Union is required.", 0, 1));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Schedule is required.", 0, 1));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Occupation is required.", 0, 1));
                     }
                     if (hourTimecardGross.getPayType() == null) {
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Pay type is required."));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Pay type is required.", 0, 1));
                     }
 
                     if (CommonUtil.nullCheck(hourTimecardGross.getPayRate()).compareTo(BigDecimal.ZERO.setScale(2)) <= 0) {
                         hourTimecardGross.setPayRate(BigDecimal.ZERO);
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Pay rate must be greater than zero."));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Pay rate must be greater than zero.", 0, 1));
                     }
 
                     if (CommonUtil.nullCheck(hourTimecardGross.getPayUnits()).compareTo(BigDecimal.ZERO.setScale(2)) <= 0) {
                         hourTimecardGross.setPayUnits(BigDecimal.ZERO);
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Pay units must be greater than zero."));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Pay units must be greater than zero.", 0, 1));
                     }
                 }
 
@@ -760,22 +747,22 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             start = formatter.parse(CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate()));
                             end = formatter.parse(hourTimecardGross.getWorkEndDate());
                         } catch (Exception e) {
-                            hourTimecardDto.getMessageList().add(new MessageDto(1, "Work Start/End Date must be Valid!"));
+                            hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto("Work Start/End Date must be Valid!", 0, 1));
                         }
                         workStartDate = hourTimecardGross.getWorkStartDate() + " - ";
 
                         if (start != null && end != null && start.after(end)) {
-                            hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Work End Date must be after Work Start Date!"));
+                            hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Work End Date must be after Work Start Date!", 0, 1));
                         }
                         if (start != null && end != null) {
                             LocalDate startDate = start.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
                             LocalDate endDate = end.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 
                             if (startDate.isBefore(sixMonthsPast) || startDate.isAfter(sixMonthsFuture)) {
-                                hourTimecardDto.getMessageList().add(new MessageDto(0, workStartDate + "Work Start Date is 6 months before/after the current date"));
+                                hourTimecardGross.getGrossWarnings().add(new ImportTimecardMessageDto(workStartDate + "Work Start Date is 6 months before/after the current date.", 0, 1));
                             }
                             if (endDate.isAfter(sixMonthsFuture)) {
-                                hourTimecardDto.getMessageList().add(new MessageDto(0, workStartDate + "Work End Date is 6 months after the current date"));
+                                hourTimecardGross.getGrossWarnings().add(new ImportTimecardMessageDto(workStartDate + "Work End Date is 6 months after the current date.", 0, 1));
                             }
                         }
 
@@ -786,21 +773,21 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             String tkName = getTkName(trackingKeySetDto, i);
 
                             if (isTrackingKeySetRequired(trackingKeySetDto, i) && EMPTY_STRING.equals(CommonUtil.nullCheck(tkValue))) {
-                                hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + tkName + " is required"));
+                                hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + tkName + " is required", 0, 1));
                             }
 
                             if (isTrackingKeySetNotAllowed(trackingKeySetDto, i) && !EMPTY_STRING.equals(CommonUtil.nullCheck(tkValue))) {
-                                hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + tkValue + " is not allowed"));
+                                hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + tkValue + " is not allowed", 0, 1));
                             }
                         }
                     }
 
                     if (hourTimecardDto.getEmployeeTypeId() != 1 && hourTimecardDto.getEmployeeTypeId() != 2 && hourTimecardDto.getEorId() == 1) {
                         if (!"US".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getWorkCountry()))) {
-                            hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "NRA Employees with Foreign Location is not allowed."));
+                            hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "NRA Employees with Foreign Location is not allowed.", 0, 1));
                         }
                         if (CommonUtil.nullCheck(hourTimecardGross.getOccupationDescription()).contains("FOREIGN")) {
-                            hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "NRA Employees with Foreign Title is not allowed."));
+                            hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "NRA Employees with Foreign Title is not allowed.", 0, 1));
                         }
                     }
 
@@ -865,37 +852,37 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     }
 
                     if (hourTimecardGross.getOccupationCode() != null && hourTimecardGross.getOccupationCode().length() > 20) {
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Recevied Occupation Code is longer than 20 characters, truncated to first 20 characters."));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Recevied Occupation Code is longer than 20 characters, truncated to first 20 characters.", 0, 1));
                         hourTimecardGross.setOccupationCode(hourTimecardGross.getOccupationCode().substring(0, 20));
                     }
 
                     if (hourTimecardGross.getOccupationDescription() != null && hourTimecardGross.getOccupationDescription().length() > 255) {
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Recevied Occupation Description is longer than 255 characters, truncated to first 255 characters."));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Recevied Occupation Description is longer than 255 characters, truncated to first 255 characters.", 0, 1));
                         hourTimecardGross.setOccupationDescription(hourTimecardGross.getOccupationDescription().substring(0, 255));
                     }
 
                     if (hourTimecardGross.getLocationZipCode() != null && hourTimecardGross.getLocationZipCode().length() > 10) {
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Recevied Location Zip Code is longer than 10 characters, truncated to first 10 characters."));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Recevied Location Zip Code is longer than 10 characters, truncated to first 10 characters.", 0, 1));
                         hourTimecardGross.setLocationZipCode(hourTimecardGross.getLocationZipCode().substring(0, 10));
                     }
 
                     if (hourTimecardGross.getLocationCode() != null && hourTimecardGross.getLocationCode().length() > 15) {
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Recevied Location Code is longer than 15 characters, truncated to first 15 characters."));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Recevied Location Code is longer than 15 characters, truncated to first 15 characters.", 0, 1));
                         hourTimecardGross.setLocationCode(hourTimecardGross.getLocationCode().substring(0, 15));
                     }
 
                     if (hourTimecardGross.getPayType() != null && hourTimecardGross.getPayType().length() > 20) {
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Recevied Pay Type is longer than 20 characters, truncated to first 20 characters."));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Recevied Pay Type is longer than 20 characters, truncated to first 20 characters.", 0, 1));
                         hourTimecardGross.setPayType(hourTimecardGross.getPayType().substring(0, 20));
                     }
 
                     if(hourTimecardGross.getPayTypeCode() != null && hourTimecardGross.getPayTypeCode().length() > 50) {
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate +"Recevied Pay Type Code is longer than 50 characters, truncated to first 50 characters."));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Recevied Pay Type Code is longer than 50 characters, truncated to first 50 characters.", 0, 1));
                         hourTimecardGross.setPayTypeCode(hourTimecardGross.getPayTypeCode().substring(0, 50));
                     }
 
                     if(hourTimecardGross.getPayTypeCodeDescription() != null && hourTimecardGross.getPayTypeCodeDescription().length() > 40) {
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Recevied Pay Type Code Description is longer than 40 characters, truncated to first 40 characters."));
+                        hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Recevied Pay Type Code Description is longer than 40 characters, truncated to first 40 characters.", 0, 1));
                         hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayTypeCodeDescription().substring(0, 40));
                     }
 
@@ -903,7 +890,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         String value = getTkValue(hourTimecardGross, i);
                         if (value != null && value.length() > 20) {
                             String message = workStartDate + "Recevied tracking key " + i + " value is longer than 20 characters, truncated to first 20 characters.";
-                            hourTimecardDto.getMessageList().add(new MessageDto(1, message));
+                            hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(message, 0, 1));
                             setTkValue(hourTimecardGross, i, value.substring(0, 20));
                         }
                     }
@@ -1189,84 +1176,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             }
         } catch (Exception e) {
             throw new RuntimeException("Error in calculating fringes and deductions: " + e.getMessage(), e);
-        }
-
-    }
-
-    @Transactional
-    public void mapImportTimeCardEmployee(HourTimecardDto hourTimecard){
-        List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
-        String firstName = CommonUtil.nullCheck(hourTimecard.getFirstName()),lastName = CommonUtil.nullCheck(hourTimecard.getLastName()),sscn = CommonUtil.nullCheck(hourTimecard.getSsn()),taxId=hourTimecard.getTaxId(),last4Ssn = "";
-        Integer alternateEmployeeId = hourTimecard.getClientEmployeeAlternateID(), eorId = hourTimecard.getEorId(), projEmpId = hourTimecard.getProjectEmployeeId(),clEmpId = hourTimecard.getClientEmployeeId(), updatedUserId = hourTimecard.getUpdateUser(), clntId = hourTimecard.getClientId();
-        Long batchId =hourTimecard.getBatchId(),timecardHeaderId = hourTimecard.getTimecardHeaderId();
-          if(sscn.length()>3)
-          { last4Ssn = sscn.substring(sscn.length()-4);}
-        // default message
-        TimecardMessage tmsg = new TimecardMessage();
-        tmsg.setBatchId(batchId);
-        tmsg.setProcessType("EmployeeMapping");
-        tmsg.setTimecardHeaderId(timecardHeaderId);
-        tmsg.setUpdateUser(updatedUserId);
-        tmsg.setSSN(sscn);
-        tmsg.setCreatedOn(new Date());
-        tmsg.setIsDeleted(0);
-        try{
-            List<EorEmployeeDto> eorMappingEmpList = this.eorEmployeeService.getEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateEmployeeId,taxId);
-
-            if (eorMappingEmpList.size() == 1) {
-                String resp = timecardService.matchEorEmployeeToTimecard(eorId,batchId ,timecardHeaderId, projEmpId,clEmpId , eorMappingEmpList.get(0).getEorEmployeeId(), updatedUserId,clntId);
-                if (!"SUCCESS".equalsIgnoreCase(resp)) {
-                    tmsg.setSeverity("E");
-                    tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee");
-                }
-                else{
-                hourTimecard.setEorEmployeeId(eorMappingEmpList.get(0).getEorEmployeeId());    
-                this.timecardMsgeDao.removeErrorMessage(timecardHeaderId);
-                }
-            } else if (eorMappingEmpList.size() > 1) {
-                String ssnStr = eorMappingEmpList.get(0).getSsn();
-                String empType = eorMappingEmpList.get(0).getEmployeeType();
-                for (EorEmployeeDto eem : eorMappingEmpList) {
-                    if (eem != null) {
-                        if (!ssnStr.equals(eem.getSsn())) {
-                            tmsg.setSeverity("E");
-                            tmsg.setComputeMessage("There are multiple EOR’s for the Excel:<<" + lastName + ", " + firstName + ">> Record");
-                        } else if (!empType.equals(eem.getEmployeeType())) {
-                            Integer eorEmpId = this.eorEmployeeService.getLatestEorEmployeeIdByPaySheet(eorId,ssnStr);
-                            if(CommonUtil.nullCheck(eorEmpId)==0){
-                                tmsg.setSeverity("E");
-                                tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, Please select the appropriate value");
-                                break;
-                            }
-                            if((eorMappingEmpList.get(0).getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))
-                                || (eorMappingEmpList.get(1).getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))){
-                                String resp = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projEmpId,clEmpId, eorEmpId,updatedUserId, clntId);
-                               if (!"SUCCESS".equalsIgnoreCase(resp)) {
-                                    tmsg.setSeverity("E");
-                                    tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee");
-                                    break;
-                                }
-                                else{
-                                    hourTimecard.setEorEmployeeId(eorEmpId);
-                                    this.timecardMsgeDao.removeErrorMessage(timecardHeaderId);
-                                    tmsg.setSeverity("W");
-                                    tmsg.setComputeMessage("The EOR Excel:<< "+ lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, please confirm the Employee Type");
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            else if(eorMappingEmpList.size()  == 0){
-                tmsg.setSeverity("E");
-                tmsg.setComputeMessage("Employee record not available with <<"+ lastName + ", " + firstName + ", " + last4Ssn+">>");
-            }
-           if(!"".equals(CommonUtil.nullCheck(tmsg.getComputeMessage()))) {
-                this.timecardMsgeDao.saveTimecardMessage(tmsg);
-            }
-        }catch(Exception e){
-            commonDao.saveAPILog("saveImportTimecardEmpMapping", "Exception", ExceptionUtils.getStackTrace(e), hourTimecard.getUpdateUser() == null ? "" : hourTimecard.getUpdateUser() + "");
         }
 
     }

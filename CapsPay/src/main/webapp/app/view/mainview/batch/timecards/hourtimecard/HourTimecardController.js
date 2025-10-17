@@ -1234,18 +1234,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (workEndDate > maxDate) {
 			isFutureDate = true;
 		}
+        return {
+            isOldDate: isOldDate,
+            isFutureDate: isFutureDate
+        };
 	},
 	validateWorkStartAndEndDate : function(hourcardGross, isUpdateClick, isSaveAsNewClick) {
 		var me = this;
 		var isOldDate = false;
 		var isFutureDate = false;
-		if (isUpdateClick) {
-			if (hourcardGross.get('timecardGrossId') <= 0) {
-				me.checkDate(isOldDate, isFutureDate);
-			}
-		} else {
-			me.checkDate(isOldDate, isFutureDate);
-		}
+        var result = me.checkDate(isOldDate, isFutureDate);
+        isOldDate = result.isOldDate;
+        isFutureDate = result.isFutureDate;
 
 		if (me.getStore('hourTimecardList').getCount() > 0) {
 			var duplicate = false;
@@ -1857,6 +1857,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				var isResolved = record.get('isResolved');
 				var severity = record.get('severity');
 				var isImportError = record.get('isImportError');
+                var isCapsValidation = record.get('isCapsValidation') ? record.get('isCapsValidation') : 0;
 				// Business Rule: if selected, unresolved, and error or warning => resolve it
 				if (isImportError === 1 && severity === 'E' && isResolved === 0) {
 					messages.push({
@@ -1866,18 +1867,26 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						importErrorId: record.get('importErrorId'),
 						isImportError: record.get('isImportError'),
 						severity: severity,
-						updateUser: Helper.getLoginUserId()
+						updateUser: Helper.getLoginUserId(),
+                        isCapsValidation: isCapsValidation
 					});
 				} else if (isImportError === 0 && selected && severity === 'E' && isResolved === 0) {
-					messages.push({
-						message: record.get('message'),
-						isResolved: 1,
-						sourceId: record.get('sourceId'),
-						importErrorId: record.get('importErrorId'),
-						isImportError: record.get('isImportError'),
-						severity: severity,
-						updateUser: Helper.getLoginUserId()
-					});
+                    var sourceId = record.get('sourceId');
+                    var hasMatch = hourTimecardDto.hourTimecardGrossList.some(function (grossRec) {
+                        return (grossRec.timecardDayId == sourceId || grossRec.timecardGrossId == sourceId) || grossRec.timecardHeaderId == sourceId;
+                    });
+                    if (hasMatch) {
+                        messages.push({
+                            message: record.get('message'),
+                            isResolved: 1,
+                            sourceId: record.get('sourceId'),
+                            importErrorId: record.get('importErrorId'),
+                            isImportError: record.get('isImportError'),
+                            severity: severity,
+                            updateUser: Helper.getLoginUserId(),
+                            isCapsValidation: isCapsValidation
+                        });
+                    }
 				} else if (selected && severity === 'W' && isResolved === 0) {
 					messages.push({
 						message: record.get('message'),
@@ -1886,7 +1895,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						importErrorId: record.get('importErrorId'),
 						isImportError: record.get('isImportError'),
 						severity: severity,
-						updateUser: Helper.getLoginUserId()
+						updateUser: Helper.getLoginUserId(),
+                        isCapsValidation: isCapsValidation
 					});
 				}
 			});
@@ -3991,7 +4001,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					importErrorId: record.get('importErrorId'),
 					isImportError: record.get('isImportError'),
 					severity: record.get('severity'),
-					updateUser: Helper.getLoginUserId()
+					updateUser: Helper.getLoginUserId(),
+                    isCapsValidation: record.get('isCapsValidation') == null ? 0 : record.get('isCapsValidation')
 				});
 			}
 		});
