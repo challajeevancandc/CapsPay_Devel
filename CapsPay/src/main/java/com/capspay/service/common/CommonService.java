@@ -6,9 +6,11 @@ import java.util.List;
 import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
+import com.capspay.dto.common.FileFormatTypeDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
+
 public interface CommonService {
 
 	List<CountryDto> getCountryList(String filterParam);

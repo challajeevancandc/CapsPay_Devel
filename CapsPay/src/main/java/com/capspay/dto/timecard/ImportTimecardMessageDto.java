@@ -17,11 +17,4 @@ public class ImportTimecardMessageDto implements Serializable {
     private Integer isImportError;
     private String severity;
     private Integer updateUser;
-    private Integer isCapsValidation;
-
-    public ImportTimecardMessageDto(String message, Integer isImportError, Integer isCapsValidation) {
-        this.message = message;
-        this.isImportError = isImportError;
-        this.isCapsValidation = isCapsValidation;
-    }
 }

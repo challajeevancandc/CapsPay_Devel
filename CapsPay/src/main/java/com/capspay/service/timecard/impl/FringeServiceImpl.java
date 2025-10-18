@@ -307,7 +307,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			while (fringeDetails != null && fringeDetails.getTimecardHeaderId() == previousTimecardHeaderId) {
 
 				if (fringeDetails.getIsExpired() == 1) {
-
 					timecardMessage.setSeverity("E");
 					timecardMessage.setBatchId(fringeDetails.getBatchId());
 					timecardMessage.setUpdateUser(fringeDetails.getUpdateUser());
@@ -323,16 +322,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						timecardMessage.setTimecardHeaderId(null);
 					}
 					timecardMessage.setCreatedOn(new Date());
-                    if ("HRC".equalsIgnoreCase(CommonUtil.nullCheck(fringeDetails.getTimecardType()))) {
-                        List<String> fringeMsg = new ArrayList<>();
-                        fringeMsg.add(timecardMessage.getComputeMessage());
-                        List<String> unresolvedMsgs = timecardMessageDao.checkUnresolvedMsgExists(timecardMessage.getTimecardHeaderId(), fringeMsg);
-                        if (!unresolvedMsgs.contains(timecardMessage.getComputeMessage())) {
-                            timecardMessageDao.insertTimecardMessageData(timecardMessage);
-                        }
-                    } else {
-                        timecardMessageDao.insertTimecardMessageData(timecardMessage);
-                    }
+					timecardMessageDao.insertTimecardMessageData(timecardMessage);
 					result = -1;
 				}
 
@@ -2267,11 +2257,10 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			params.put("timecardHeaderId", timecardHeaderId);
 			params.put("processType", FRINGE);
 			params.put("updateUser", userId);
-            TimecardHeaderDto timecard = fringeDao.fetchTimecardHeaderDataById(timecardHeaderId);
-            if (timecard!=null && CommonUtil.nullCheck(timecard.getTimecardTypeId()) != 5) {
-                // Delete timeCardMessages
-                timecardMessageDao.deleteTimecardFringeMessage(params);
-            }
+
+			// Delete timeCardMessages
+			timecardMessageDao.deleteTimecardFringeMessage(params);
+
 			//Delete both employer and employee fringe records
 			if (calculateEmployeeFringes) {
 				currentEmployeeFringeTotal = fetchCurrentPaycardGrossFringeForTimecardHeader(timecardHeaderId);
@@ -2288,20 +2277,25 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if (calculateFringes) {
 				// 1st Pass - Holiday and Vacation (Pay to Employee) only
 				previousFringeRuleDetails = null;
+
 				if (calculateEmployeeFringes) {
+
 					isFringeWritten = false;
 
 					if (processResultSet(1, timecardHeaderId, userId, previousFringeRuleDetails, employeeTotal, 0, crewTimecardDao.get401KAmount(timecardHeaderId)) == 0) {
 						result = 0;
 					}
+
 					if (result >= 0 && isFringeWritten) {
 						hourTimecardDao.updatePayCodesForFringes(timecardHeaderId ,Long.valueOf(batchId));
 						TimecardFringeDto fringeDetails = new TimecardFringeDto();
 						fringeDetails.setBatchId(batchId);
 						fringeDetails.setTimecardHeaderId(timecardHeaderId);
 						fringeDetails.setUpdateUser(userId);
+
+						TimecardHeaderDto timecard = fringeDao.fetchTimecardHeaderDataById(timecardHeaderId);
 						if(timecard!=null) {
-							if (CommonUtil.nullCheck(timecard.getTimecardTypeId()) == 5) {
+							if ("5".equals(CommonUtil.nullCheck(timecard.getTimecardTypeId()))) {
 								//Write "Pay To Employee" Fringe Rows to Pay Card Gross using tc_employee_fringe_to_pc_pay_card_gross_insert
 								fringeDao.insertPayCardGrossForEmployeeFringe(fringeDetails);
 								fringeDao.refreshTimecardHeader(timecard);
