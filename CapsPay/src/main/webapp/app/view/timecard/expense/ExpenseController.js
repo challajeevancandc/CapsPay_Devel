@@ -1705,6 +1705,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			timeout: 36000,
 			method : 'GET',
 			params : {
+				'clientId' : Helper.getClientId(),
 				'eorEmployeeId' : eorEmployeeId
 			},
 			success : function(response, opts) {
@@ -1738,6 +1739,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			timeout: 36000,
 			method : 'GET',
 			params : {
+                'clientId' : Helper.getClientId(),
 				'eorEmployeeId' : me.eorEmployeeId
 			},
 			success : function(response, opts) {

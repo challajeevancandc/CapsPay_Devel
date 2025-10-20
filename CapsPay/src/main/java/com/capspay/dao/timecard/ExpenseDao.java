@@ -45,7 +45,7 @@ public interface ExpenseDao {
 
 	Integer isValidContract(Integer contractId, Integer projectId);
 
-	List<String> getPaidDatesForEmployee(Integer eorEmployeeId);
+	List<String> getPaidDatesForEmployee(Integer clientId, Integer eorEmployeeId);
 
-	List<String> getKitRentalDatesForEmployee(Integer eorEmployeeId);
+	List<String> getKitRentalDatesForEmployee(Integer clientId, Integer eorEmployeeId);
 }
