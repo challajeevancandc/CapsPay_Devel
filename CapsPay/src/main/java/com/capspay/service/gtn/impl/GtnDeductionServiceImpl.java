@@ -135,7 +135,11 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 									}else{
 										dto.setIsNotTaken(1);
 									}*/
-									if("P".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy()))) dto.setIsNotTaken(0);
+									if("P".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy()))){
+										dto.setIsNotTaken(0);
+									}else{
+										dto.setIsNotTaken(1);
+									}
 								}
 						}else if("PC".equals(dto.getPayCycle())){
 							if("F".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy()))) {
