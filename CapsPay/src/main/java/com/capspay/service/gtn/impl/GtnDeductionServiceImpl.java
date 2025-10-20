@@ -130,7 +130,12 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 									seenTypeIds.add(typeId);
 
 								} else {
-									if("P".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy())) && this.isSameWorkDate(filteredList, workPeriodKey)){
+									/*if("P".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy())) && this.isSameWorkDate(filteredList, workPeriodKey)){
+										dto.setIsNotTaken(0);
+									}else{
+										dto.setIsNotTaken(1);
+									}*/
+									if("P".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy()))){
 										dto.setIsNotTaken(0);
 									}else{
 										dto.setIsNotTaken(1);

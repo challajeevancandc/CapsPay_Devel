@@ -22,23 +22,63 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 			pack : 'start'
 		},
 		items : [{
+			columnWidth : .40,
+			xtype : 'combo',
+			selectOnFocus : true,
+			valueField : 'searchType',
+			displayField : 'searchBy',
+			reference : 'empSearchCombo',
+			value : 'SSN',
+			queryMode : 'local',
+			forceSelection : true,
+			bind : {
+				store : '{eorEmployeeSearchComboList}'
+			},
+			listConfig : {
+				minWidth : 300
+			},
+			name : '',
+			listeners : {
+				change : 'onEmpSearchComboSelect'
+			}
+		}, {
+			columnWidth : .25,
+			// width : 100,
 			xtype : 'textfield',
-			fieldLabel : 'Enter SSN',
 			margin : '0 0 0 10',
 			reference : 'txtSSN',
-			width : 180,
-			labelWidth : 70,
+			width : '100%',
+			maxWidth : 100,
+			// name : 'ssn',
 			maskType : 'ssn',
 			maskRe : /[+0-9]/,
+			hasFocus : true,
 			listeners : {
 				specialkey : 'onEnterKeyPressed'
 			}
 		}, {
-			xtype : 'button',
-			text : 'lookup',
+			columnWidth : .25,
+			xtype : 'customtextfield',
 			margin : '0 0 0 10',
+			reference : 'txtEmployee',
+			hidden : true,
+			width : '100%',
+			maxWidth : 100,
+			name : '',
 			listeners : {
-				click : 'onLookUpBtnClick'
+				specialkey : 'onEnterKeyPressed'
+			}
+		}, {
+			columnWidth : .25,
+			xtype : 'customtextfield',
+			margin : '0 0 0 10',
+			reference : 'txtEmployee1',
+			hidden : true,
+			width : '100%',
+			maxWidth : 100,
+			name : '',
+			listeners : {
+				specialkey : 'onEnterKeyPressed'
 			}
 		}]
 	}],

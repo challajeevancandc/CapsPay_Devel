@@ -23,7 +23,7 @@ public interface ExpenseService {
 
 	Integer isValidContract(Integer contractId, Integer projectId);
 
-	List<String> getPaidDatesForEmployee(Integer eorEmployeeId) throws Exception;
+	List<String> getPaidDatesForEmployee(Integer clientId, Integer eorEmployeeId) throws Exception;
 
-	List<String> getKitRentalDatesForEmployee(Integer eorEmployeeId) throws Exception;
+	List<String> getKitRentalDatesForEmployee(Integer clientId,Integer eorEmployeeId) throws Exception;
 }

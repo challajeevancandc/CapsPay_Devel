@@ -140,7 +140,7 @@ AS
                     Is_Paper_Less,
                     params
                 )
-            --*/
+            --*/ for simple check register 2 paramerters are hardcoded in generating reports
             EXEC CapsPay.rp_simple_check_register
                 @P_Office = NULL,                               -- tinyint
                 @P_Client_Id = NULL,                            -- varchar(max)
@@ -157,10 +157,10 @@ AS
                 @P_Check_Date_From = NULL,                      -- date
                 @P_Check_Date_To = NULL,                        -- date
                 @P_Aggregate_By = NULL,                         -- varchar(50)
-                @P_Is_Show_Adjustment = NULL,                   -- bit
+                @P_Is_Show_Adjustment = 1,                      -- bit
                 @P_Eor_Id = @P_Eor_id,                          -- tinyint
                 @P_User_Id = NULL,                              -- int
-                @P_Is_Reissue_Detail = NULL;                    -- bit
+                @P_Is_Reissue_Detail = 1;                       -- bit
 
             DROP TABLE IF EXISTS #tmp_result;
             SELECT
@@ -234,11 +234,11 @@ AS
 
 
                     SELECT
-                        ISNULL(
-                                  CONCAT(
-                                            Ssn_masked, ' ', Payee, ' has Net cal error ',
-                                            CONVERT(DECIMAL(18, 2), calculated_value)
-                                        ), ''
+                        ISNULL(CONCAT(
+                                         'Check printing is not allowed, Invoice contains a Net Calculation Error for ',
+                                         Ssn_masked, ' ', Payee, CONVERT(DECIMAL(18, 2), calculated_value),
+                                         '  Please resolve before proceeding.'
+                                     ),' '
                               ) AS Msg
                     FROM
                         #tmp_result
@@ -276,12 +276,13 @@ AS
                                        )
                                  ) AS Msg
                     FROM
-                           #tmp_Net_Cal t1
-                END 
-                ELSE 
-				BEGIN
-				SELECT '' AS msg		
-				
+                           #tmp_Net_Cal t1;
+                END;
+            ELSE
+                BEGIN
+                    SELECT
+                        '' AS msg;
+
                 END;
         END TRY
         BEGIN CATCH

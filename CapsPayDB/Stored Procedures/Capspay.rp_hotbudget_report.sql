@@ -101,41 +101,43 @@ BEGIN
            linetotal             DECIMAL(18, 2) DEFAULT 0,
            eff_rate_numerator    FLOAT DEFAULT 0,
            eff_rate_denominator  FLOAT DEFAULT 0,
-           ccostdesc             VARCHAR(250)
+           ccostdesc             VARCHAR(250),
+		   union_phw			 DECIMAL(18, 2) DEFAULT 0,
+		   employer_fringes      DECIMAL(18, 2) DEFAULT 0
            )
 
 	  DROP TABLE IF EXISTS #tmp_gross_lines
 
 	  CREATE TABLE #tmp_gross_lines
 	  (
-	  Timecard_Header_Id	bigint
-	  ,Work_Start_Date	date
-	  ,Work_End_Date	date
-	  ,Location_Id	smallint
-	  ,Geocode	varchar(100)
-	  ,Actual_Work_Hours	decimal(20,6)
-	  ,pay_units	decimal(20,6)
-	  ,pay_amount	decimal(20,6)
-	  ,Is_Taxable	bit
-	  ,is_fringeable	bit
-	  ,hourly_scale_rate	decimal(20,6)
-	  ,benefit_hourly_scale_rate	decimal(20,6)
-	  ,scale	decimal(20,6)
-	  ,is_vacation	int
-	  ,is_holiday	decimal(20,6)
-	  ,is_feesable	bit
-	  ,is_expense	bit
-	  ,Schedule_Occupation_Id	int
-	  ,Project_Location_Id	int
-	  ,Project_Employee_Id	int
-	  ,is_supplemental_pay	bit
-	  ,Contract_Id	int
-	  ,Union_Local_Id	int
-	  ,tk1_val	varchar(100)
-	  ,multiplier	decimal(20,6)
-	  ,Pay_Type_Code	varchar(100)
-	  ,Timecard_Day_Id	bigint
-	  ,Occupation_Id	int
+	  Timecard_Header_Id	BIGINT
+	  ,Work_Start_Date	DATE
+	  ,Work_End_Date	DATE
+	  ,Location_Id	SMALLINT
+	  ,Geocode	VARCHAR(100)
+	  ,Actual_Work_Hours	DECIMAL(20,6)
+	  ,pay_units	DECIMAL(20,6)
+	  ,pay_amount	DECIMAL(20,6)
+	  ,Is_Taxable	BIT
+	  ,is_fringeable	BIT
+	  ,hourly_scale_rate	DECIMAL(20,6)
+	  ,benefit_hourly_scale_rate	DECIMAL(20,6)
+	  ,scale	DECIMAL(20,6)
+	  ,is_vacation	INT
+	  ,is_holiday	DECIMAL(20,6)
+	  ,is_feesable	BIT
+	  ,is_expense	BIT
+	  ,Schedule_Occupation_Id	INT
+	  ,Project_Location_Id	INT
+	  ,Project_Employee_Id	INT
+	  ,is_supplemental_pay	BIT
+	  ,Contract_Id	INT
+	  ,Union_Local_Id	INT
+	  ,tk1_val	VARCHAR(100)
+	  ,multiplier	DECIMAL(20,6)
+	  ,Pay_Type_Code	VARCHAR(100)
+	  ,Timecard_Day_Id	BIGINT
+	  ,Occupation_Id	INT
 	  )
 	  
 
@@ -345,22 +347,22 @@ BEGIN
 
 	  CREATE TABLE #pointzerodata
 		(
-	    Timecard_Header_Id	bigint
-		,aicpCode	varchar(150)
-		,employeeName	varchar(150)
-		,po	varchar(10)
-		,pAndW	varchar(10)
-		,otBasedOnHrs	decimal(20,4)
-		,numDays	int
-		,dailyRate	decimal(20,4)
-		,ot150Hrs	decimal(20,4)
-		,ot200Hrs	decimal(20,4)
-		,ot300Hrs	decimal(20,4)
-		,miscTax	decimal(20,4)
-		,miscNonTax	decimal(20,4)
-		,cost_group_id	int
-		,Eor_Id	tinyint
-		,cost_code_desc	varchar(250)
+	    Timecard_Header_Id	BIGINT
+		,aicpCode	VARCHAR(150)
+		,employeeName	VARCHAR(150)
+		,po	VARCHAR(10)
+		,pAndW	VARCHAR(10)
+		,otBasedOnHrs	DECIMAL(20,4)
+		,numDays	INT
+		,dailyRate	DECIMAL(20,4)
+		,ot150Hrs	DECIMAL(20,4)
+		,ot200Hrs	DECIMAL(20,4)
+		,ot300Hrs	DECIMAL(20,4)
+		,miscTax	DECIMAL(20,4)
+		,miscNonTax	DECIMAL(20,4)
+		,cost_group_id	INT
+		,Eor_Id	TINYINT
+		,cost_code_desc	VARCHAR(250)
 		)
 
 
@@ -391,20 +393,20 @@ BEGIN
              CASE
                WHEN union_id = 'DGA'
                     AND daily_rate > 0
-                    AND tch_daily_rate > 0 THEN Round(ot_based_on_hrs * daily_rate / tch_daily_rate, 0)
-               ELSE Round(ot_based_on_hrs, 2)
+                    AND tch_daily_rate > 0 THEN ROUND(ot_based_on_hrs * daily_rate / tch_daily_rate, 0)
+               ELSE ROUND(ot_based_on_hrs, 2)
              END AS otBasedOnHrs,
-             Sum(CASE
+             SUM(CASE
 				WHEN union_id = 'DGA'
                     AND daily_rate > 0
-                    AND tch_daily_rate > 0 AND Round(ot_based_on_hrs * daily_rate / tch_daily_rate, 0) > 12 THEN 0 
+                    AND tch_daily_rate > 0 AND ROUND(ot_based_on_hrs * daily_rate / tch_daily_rate, 0) > 12 THEN 0 
 				ELSE num_days END) AS numDays,  --CPY-38: DGA ONLY = WHEN OT BASED @ 1.5X OR 2X NO NEED TO SHOW DAYS
-             CONVERT(DECIMAL(20, 2), Round(daily_rate, 2)) AS dailyRate,
-             CONVERT(DECIMAL(20, 4), Round(Sum(ot150_hrs), 4)) AS ot150Hrs,
-             CONVERT(DECIMAL(20, 4), Round(Sum(ot200_hrs), 4)) AS ot200Hrs,
-             CONVERT(DECIMAL(20, 4), Round(Sum(ot300_hrs), 4)) AS ot300Hrs,
-             CONVERT(DECIMAL(20, 2), Round(Sum(misc_tax), 2)) AS miscTax,
-             CONVERT(DECIMAL(20, 2), Round(Sum(misc_non_tax), 2)) AS miscNonTax,
+             CONVERT(DECIMAL(20, 2), ROUND(daily_rate, 2)) AS dailyRate,
+             CONVERT(DECIMAL(20, 4), ROUND(SUM(ot150_hrs), 4)) AS ot150Hrs,
+             CONVERT(DECIMAL(20, 4), ROUND(SUM(ot200_hrs), 4)) AS ot200Hrs,
+             CONVERT(DECIMAL(20, 4), ROUND(SUM(ot300_hrs), 4)) AS ot300Hrs,
+             CONVERT(DECIMAL(20, 2), ROUND(SUM(misc_tax), 2)) AS miscTax,
+             CONVERT(DECIMAL(20, 2), ROUND(SUM(misc_non_tax), 2)) AS miscNonTax,
 			 cost_group_id,
 			 Eor_Id,
 			 cost_code_desc
@@ -745,9 +747,9 @@ BEGIN
       ,miscNonTax	decimal(20,2)
       ,lineCodeDescription	varchar(250)
       ,fringe1Total	decimal(20,2)
-      ,fringe2Total	varchar(10)
+      ,fringe2Total	decimal(20,2)
       ,fringe1Percentage	decimal(20,2)
-      ,fringe2Percentage	varchar(10)
+      ,fringe2Percentage	decimal(20,2)
       )
 	  
 	  INSERT INTO #final_result
@@ -783,13 +785,16 @@ BEGIN
 					  p.miscTax,
 					  p.miscNonTax,
 					  ISNULL(p.cost_code_desc, '') AS lineCodeDescription,
-					  ISNULL(f.fringetotal,0.00) AS fringe1Total,
-					  '' AS fringe2Total,
-		              CASE WHEN f.eff_rate_denominator != 0 
-						   THEN CONVERT(DECIMAL(20,2), (f.eff_rate_numerator/f.eff_rate_denominator)*100 )
+					  ISNULL(f.union_phw,0.00) AS fringe1Total,
+					  ISNULL(f.employer_fringes,0.00) AS fringe2Total,
+					  CASE WHEN f.eff_rate_denominator != 0 
+						   THEN CONVERT(DECIMAL(20,2), (f.union_phw/f.eff_rate_denominator)*100 )
 						   ELSE 0.00
 		              END AS fringe1Percentage,
-					  '' AS fringe2Percentage
+					  CASE WHEN f.eff_rate_denominator != 0 
+						   THEN CONVERT(DECIMAL(20,2), (f.employer_fringes/f.eff_rate_denominator)*100 )
+						   ELSE 0.00
+		              END AS fringe2Percentage
 	   FROM #pointzero_result p
 	   LEFT JOIN #tresult_fringes f ON LTRIM(RTRIM(p.employeeName)) = LTRIM(RTRIM(f.employee_name)) 
 									   AND ISNULL(p.aicpCode,'') = ISNULL(f.tk1_val,'')
@@ -803,15 +808,13 @@ BEGIN
                      'pAndW',',','otBasedOnHrs',',','numDays',',',
                      'dailyRate',',','ot150Hrs',',','ot200Hrs' ,',','ot300Hrs',',',
                      'miscTax',',','miscNonTax',',','lineCodeDescription',',',
-                     'fringe1Total',',','fringe2Total',',','fringe1Percentage',',',
-                     'fringe2Percentage'
+					 'UnionPHW',',','EmployerFringes',',','UnionPHW%',',','EmployerFringes%'
                      )
        UNION ALL
        SELECT CONCAT(
                     aicpCode,',', REPLACE(employeeName,',',''),',', po, ',',pAndW,',', otBasedOnHrs,',', numDays,',',
                     dailyRate, ',',ot150Hrs,',', ot200Hrs, ',',ot300Hrs,',', miscTax,',', miscNonTax,',',
-                    REPLACE(lineCodeDescription,',',''),',', fringe1Total, ',',fringe2Total,',', fringe1Percentage,',',
-                    fringe2Percentage
+                    REPLACE(lineCodeDescription,',',''),',', fringe1Total,',', fringe2Total,',', fringe1Percentage,',', fringe2Percentage
                     )
        FROM #final_result;
 	   END
