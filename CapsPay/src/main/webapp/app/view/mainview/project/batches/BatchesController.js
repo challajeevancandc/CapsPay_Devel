@@ -1809,21 +1809,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		return true;
 	},
 
-	onTaxFrequencysSelect : function() {
-		var me = this;
-		Ext.Msg.show({
-			title : 'Info',
-			msg :  'Do you want to update all existing timecards that have not been Invoiced?',
-			buttons : Ext.Msg.YESNO,
-			icon : Ext.Msg.QUESTION,
-			fn : function(btn) {
-				if (btn == 'yes') {
-					me.isUpdateTimecardsTaxFrequency = true;
-				}
-			}
-		});
-	},
-
 	updateTaxFrequenciesForTimecards : function(taxFrequency) {
 		var me = this;
 		var batchId = me.lookupReference('batchNumber').getValue();
