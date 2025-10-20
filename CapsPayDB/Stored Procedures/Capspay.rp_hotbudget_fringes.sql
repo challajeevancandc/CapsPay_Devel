@@ -218,7 +218,9 @@ AS
            linetotal             DECIMAL(18, 2) DEFAULT 0,
            eff_rate_numerator    FLOAT DEFAULT 0,
            eff_rate_denominator  FLOAT DEFAULT 0,
-           ccostdesc             VARCHAR(250)
+           ccostdesc             VARCHAR(250),
+		   union_phw			 DECIMAL(18, 2) DEFAULT 0,
+		   employer_fringes      DECIMAL(18, 2) DEFAULT 0
            )
 
       CREATE TABLE #stt_billings
@@ -2496,7 +2498,9 @@ AS
                     linetotal,
                     eff_rate_numerator,
                     eff_rate_denominator,
-                    ccostdesc
+                    ccostdesc,
+					union_phw,
+					employer_fringes
                     )
             SELECT aggregateby,
                    idbatch_group AS batch_number,
@@ -2572,7 +2576,15 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   ccostdesc
+                   ccostdesc,
+				   SUM(isnull(phw, 0)) AS union_phw,
+				   SUM(isnull(fica, 0) + isnull(medicare, 0)
+                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
+                       + isnull(other_tax, 0)
+					   + isnull(vacation_paid, 0)
+                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
+                       + isnull(holiday, 0) + isnull(other2, 0)
+                       + isnull(handling_fee, 0)) AS employer_fringes
             FROM   #tworking
             GROUP  BY
               aggregateby,
