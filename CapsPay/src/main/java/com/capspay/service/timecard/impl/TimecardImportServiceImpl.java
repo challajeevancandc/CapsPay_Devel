@@ -894,10 +894,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         hourTimecardGross.setPayTypeCode(hourTimecardGross.getPayTypeCode().substring(0, 50));
                     }
 
-                    if(hourTimecardGross.getPayTypeCodeDescription() != null && hourTimecardGross.getPayTypeCodeDescription().length() > 40) {
+                    /*if(hourTimecardGross.getPayTypeCodeDescription() != null && hourTimecardGross.getPayTypeCodeDescription().length() > 40) {
                         hourTimecardGross.getGrossErrors().add(new ImportTimecardMessageDto(workStartDate + "Recevied Pay Type Code Description is longer than 40 characters, truncated to first 40 characters.", 0, 1));
                         hourTimecardGross.setPayTypeCodeDescription(hourTimecardGross.getPayTypeCodeDescription().substring(0, 40));
-                    }
+                    }*/
 
                     for (int i = 1; i <= 10; i++) {
                         String value = getTkValue(hourTimecardGross, i);
