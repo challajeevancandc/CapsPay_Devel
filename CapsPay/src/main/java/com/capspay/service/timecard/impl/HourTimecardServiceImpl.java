@@ -1235,10 +1235,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						"\n" + "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY."));
 			}
 
-            if(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId())==0){
-                this.mapImportTimeCardEmployee(hourTimecardDto);
-            }
-
 			if(CommonUtil.nullCheck(hourTimecardDto.getTimecardHeaderId()) != 0 && hourTimecardDto.getMessageList() != null && !hourTimecardDto.getMessageList().isEmpty()) {
 				List<String> incomingMessages = hourTimecardDto.getMessageList().stream()
 						.map(MessageDto::getMessage)
@@ -1263,6 +1259,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
                 boolean isErrorExists = hourTimecardDto.getMessageList().stream().anyMatch(msg -> msg.getIsError() == 1);
                 if(isErrorExists) timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
 			}
+            if(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId())==0){
+                this.mapImportTimeCardEmployee(hourTimecardDto);
+            }
 			hourTimecardDto.setMessageList(new ArrayList<>());
 			return hourTimecardDto;
 		} catch (Exception e) {
@@ -2555,26 +2554,26 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
         String firstName = CommonUtil.nullCheck(hourTimecard.getFirstName()),lastName = CommonUtil.nullCheck(hourTimecard.getLastName()),sscn = CommonUtil.nullCheck(hourTimecard.getSsn()),taxId=hourTimecard.getTaxId(),last4Ssn = "";
         Integer alternateEmployeeId = hourTimecard.getClientEmployeeAlternateID(), eorId = hourTimecard.getEorId(), projEmpId = hourTimecard.getProjectEmployeeId(),clEmpId = hourTimecard.getClientEmployeeId(), updatedUserId = hourTimecard.getUpdateUser(), clntId = hourTimecard.getClientId();
         Long batchId =hourTimecard.getBatchId(),timecardHeaderId = hourTimecard.getTimecardHeaderId();
-        if(sscn.length()>3)
-        { last4Ssn = sscn.substring(sscn.length()-4);}
+        if (sscn.length()>3) {
+           last4Ssn = sscn.substring(sscn.length()-4);
+        }
         // default message
-//        TimecardMessage tmsg = new TimecardMessage();
-//        tmsg.setBatchId(batchId);
-//        tmsg.setProcessType("EmployeeMapping");
-//        tmsg.setTimecardHeaderId(timecardHeaderId);
-//        tmsg.setUpdateUser(updatedUserId);
-//        tmsg.setSSN(sscn);
-//        tmsg.setCreatedOn(new Date());
-//        tmsg.setIsDeleted(0);
+        TimecardMessage tmsg = new TimecardMessage();
+        tmsg.setBatchId(batchId);
+        tmsg.setProcessType("EmployeeMapping");
+        tmsg.setTimecardHeaderId(timecardHeaderId);
+        tmsg.setUpdateUser(updatedUserId);
+        tmsg.setSSN(sscn);
+        tmsg.setCreatedOn(new Date());
+        tmsg.setIsDeleted(0);
         try{
             List<EorEmployeeDto> eorMappingEmpList = this.eorEmployeeService.getEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateEmployeeId,taxId);
-
             if (eorMappingEmpList.size() == 1) {
                 String resp = timecardService.matchEorEmployeeToTimecard(eorId,batchId ,timecardHeaderId, projEmpId,clEmpId , eorMappingEmpList.get(0).getEorEmployeeId(), updatedUserId,clntId);
                 if (!"SUCCESS".equalsIgnoreCase(resp)) {
-                    hourTimecard.getMessageList().add(new MessageDto(1, "The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee."));
-//                    tmsg.setSeverity("E");
-//                    tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee");
+                    //hourTimecard.getMessageList().add(new MessageDto(1, "The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee."));
+                    tmsg.setSeverity("E");
+                    tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee");
                 }
                 else{
                     hourTimecard.setEorEmployeeId(eorMappingEmpList.get(0).getEorEmployeeId());
@@ -2586,47 +2585,51 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
                 for (EorEmployeeDto eem : eorMappingEmpList) {
                     if (eem != null) {
                         if (!ssnStr.equals(eem.getSsn())) {
-                            hourTimecard.getMessageList().add(new MessageDto(1, "There are multiple EOR’s for the Excel:<<" + lastName + ", " + firstName + ">> Record."));
-//                            tmsg.setSeverity("E");
-//                            tmsg.setComputeMessage("There are multiple EOR’s for the Excel:<<" + lastName + ", " + firstName + ">> Record");
+                            //hourTimecard.getMessageList().add(new MessageDto(1, "There are multiple EOR’s for the Excel:<<" + lastName + ", " + firstName + ">> Record."));
+                            tmsg.setSeverity("E");
+                            tmsg.setComputeMessage("There are multiple EOR’s for the Excel:<<" + lastName + ", " + firstName + ">> Record");
                         } else if (!empType.equals(eem.getEmployeeType())) {
                             Integer eorEmpId = this.eorEmployeeService.getLatestEorEmployeeIdByPaySheet(eorId,ssnStr);
                             if(CommonUtil.nullCheck(eorEmpId)==0){
-                                hourTimecard.getMessageList().add(new MessageDto(1, "The EOR Excel:<<" + lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, Please select the appropriate value."));
-//                                tmsg.setSeverity("E");
-//                                tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, Please select the appropriate value");
+                                //hourTimecard.getMessageList().add(new MessageDto(1, "The EOR Excel:<<" + lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, Please select the appropriate value."));
+                                tmsg.setSeverity("E");
+                                tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, Please select the appropriate value");
                                 break;
                             }
                             if((eorMappingEmpList.get(0).getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))
                                     || (eorMappingEmpList.get(1).getEorEmployeeId()+"").equals(CommonUtil.nullCheck(eorEmpId+""))){
                                 String resp = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projEmpId,clEmpId, eorEmpId,updatedUserId, clntId);
                                 if (!"SUCCESS".equalsIgnoreCase(resp)) {
-                                    hourTimecard.getMessageList().add(new MessageDto(1, "The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee."));
-//                                    tmsg.setSeverity("E");
-//                                    tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee");
+                                    //hourTimecard.getMessageList().add(new MessageDto(1, "The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee."));
+                                    tmsg.setSeverity("E");
+                                    tmsg.setComputeMessage("The EOR Excel:<<" + lastName + ", " + firstName + ">>  Unable to map the employee");
                                     break;
                                 }
                                 else{
                                     hourTimecard.setEorEmployeeId(eorEmpId);
                                     this.timecardMsgDao.removeErrorMessage(timecardHeaderId);
-                                    hourTimecard.getMessageList().add(new MessageDto(0, "The EOR Excel:<< "+ lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, please confirm the Employee Type."));
-//                                    tmsg.setSeverity("W");
-//                                    tmsg.setComputeMessage("The EOR Excel:<< "+ lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, please confirm the Employee Type");
+                                    //hourTimecard.getMessageList().add(new MessageDto(0, "The EOR Excel:<< "+ lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, please confirm the Employee Type."));
+                                    tmsg.setSeverity("W");
+                                    tmsg.setComputeMessage("The EOR Excel:<< "+ lastName + ", " + firstName + ">> is assigned to multiple Employee Type’s, please confirm the Employee Type");
                                     break;
                                 }
                             }
                         }
                     }
                 }
-            }
-            else if(eorMappingEmpList.size()  == 0){
+            } else if(eorMappingEmpList.size()  == 0) {
                 hourTimecard.getMessageList().add(new MessageDto(1, "Employee record not available with <<"+ lastName + ", " + firstName + ", " + last4Ssn+">>"));
-//                tmsg.setSeverity("E");
-//                tmsg.setComputeMessage("Employee record not available with <<"+ lastName + ", " + firstName + ", " + last4Ssn+">>");
+                tmsg.setSeverity("E");
+                tmsg.setComputeMessage("Employee record not available with <<"+ lastName + ", " + firstName + ", " + last4Ssn+">>");
             }
-//            if(!"".equals(CommonUtil.nullCheck(tmsg.getComputeMessage()))) {
-//                this.timecardMsgDao.saveTimecardMessage(tmsg);
-//            }
+            if(!"".equals(CommonUtil.nullCheck(tmsg.getComputeMessage()))) {
+                List<String> timecardMsg = new ArrayList<>();
+                timecardMsg.add(tmsg.getComputeMessage());
+                List<String> unresolvedMsgs = timecardMsgDao.checkUnresolvedMsgExists(timecardHeaderId, timecardMsg);
+                if (!unresolvedMsgs.contains(tmsg.getComputeMessage())) {
+                    this.timecardMsgDao.saveTimecardMessage(tmsg);
+                }
+            }
         }catch(Exception e){
             commonDao.saveAPILog("saveImportTimecardEmpMapping", "Exception", ExceptionUtils.getStackTrace(e), hourTimecard.getUpdateUser() == null ? "" : hourTimecard.getUpdateUser() + "");
         }
