@@ -157,11 +157,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 					expand: function (combo) {
 						if (!Permission.getIsMasterAdmin()) { // ← non-admin
 							var store = combo.getStore();
-							var rec = store && store.findRecord('corpType', 'P', 0, false, true, true);
-							if (rec && rec.get('disabled') !== true) {
-								rec.set('disabled', true);
-								store.commitChanges();
-							}
+                            // List of corpTypes to disable for non-admins
+                            var disableTypes = ['P', 'K'];
+                            Ext.Array.forEach(disableTypes, function (type) {
+                                var rec = store && store.findRecord('corpType', type, 0, false, true, true);
+                                if (rec && rec.get('disabled') !== true) {
+                                    rec.set('disabled', true);
+                                }
+                            });
 							var picker = combo.getPicker && combo.getPicker();
 							if (picker && picker.refresh) {
 								picker.refresh(); // re-render with template (tpl)
