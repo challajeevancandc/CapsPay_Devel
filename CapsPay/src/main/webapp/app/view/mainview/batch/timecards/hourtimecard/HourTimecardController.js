@@ -13,7 +13,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				'CapsPay.model.timecard.HourTimecard', 'CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow',
 				'CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow' ,'CapsPay.view.timecard.fringe.FringeErrorWindow',
 				'CapsPay.model.eor.Agent', 'Ext.data.Store','CapsPay.view.mainview.batch.timecards.MessagesListStore',
-				'CapsPay.view.common.noteschatpanel.NotesChatPanel','CapsPay.store.NotesStore'],
+				'CapsPay.view.common.noteschatpanel.NotesChatPanel','CapsPay.store.NotesStore',
+		        'CapsPay.view.common.excel.ExcelViewerWindow','CapsPay.view.common.excel.ExcelViewer'],
 	hourcardHeaderDetail : null,
 	modifiedRecords : [],
 	isEnableFringes : true,
@@ -3931,31 +3932,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	onimportFileBtnClick: function()
 	{
 		var me=this;
-		var paramsObject = {
-			importFileReference : me.hourcardHeaderDetail.data.importFileReference
-		};
-		Ext.Ajax.request({
-			url : "timecardController/getImportFileByBatchId",
-			timeout : 360000,
-			method : 'POST',
-			headers : {
-				"Accept" : "application/json"
-			},
-			jsonData : paramsObject,
-			success : function(response) {
-				try {
-					window.open(response.responseText, '_blank');
-				} catch (ex) {
-					if (ex.Message) {
-						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);
-					}
-				}
-			},failure: function(response) {
-				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
-				}
+		var importFileReference = me.timecardData.importFileReference;
+		try {
+			// NEW: full-page viewer in a separate browser tab
+			CapsPay.view.common.excel.ExcelViewer.openExcelInNewTab(importFileReference);
+		} catch (ex) {
+			if (ex.Message) {
+				Ext.Msg.alert('Error', 'Exception: ' + ex.Message);
 			}
-		});
+		}
 	},
 
 	renderTypeIcon: function (val) {

@@ -9,40 +9,50 @@
 
   <script>
     var Ext = window.Ext || {};
+
     Ext.beforeLoad = function () {
-      // Flags your app already uses
       window.serverEnv = '';
       window.IS_EXCEL_VIEWER_PAGE = true;
 
-      // 1) Try window.name payload
-      var fileFromName = null;
+      // --- Step 1: Try to extract importFileReference from window.name ---
+      let importFileReference = null;
       try {
         if (window.name) {
-          var parsed = JSON.parse(window.name);
-          if (parsed && typeof parsed === 'object' && parsed.fileUrl) {
-            fileFromName = parsed.fileUrl;
+          const parsed = JSON.parse(window.name);
+          if (parsed && typeof parsed === 'object' && parsed.importFileReference) {
+            importFileReference = parsed.importFileReference;
           }
         }
       } catch (e) {
-        // ignore parse errors; we'll fall back to query
+        console.warn('Invalid window.name JSON:', e);
       }
 
-      // 2) Fallback to query string (?file=...)
-      var fileFromQuery = null;
-      try {
-        var params = new URLSearchParams(location.search);
-        fileFromQuery = params.get('file');
-      } catch (e) {
-        // very old browsers: you could polyfill URLSearchParams if needed
-      }
+      // --- Step 2: Build params and call backend if we have a reference ---
+      if (importFileReference) {
 
-      // 3) Choose the source (prefer window.name)
-      window.EXCEL_FILE_URL = fileFromName || fileFromQuery || null;
+        fetch('timecardController/getImportFileByBatchId', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ importFileReference })
+        }).then(resp => resp.text())
+                .then(fileUrl => {
+                  if (fileUrl) {
+                    window.EXCEL_FILE_URL = fileUrl;
+                    console.log('EXCEL_FILE_URL set to:', fileUrl);
+                  } else {
+                    console.error('Response did not contain a file URL.');
+                  }
+                })
+                .catch(err => console.error('Fetch failed:', err));
 
-      // Optional hygiene: clear window.name once read so it can’t leak if the user navigates away
-      // (window.name persists across navigations in the same tab)
-      if (fileFromName) {
-        try { window.name = ''; } catch (e) {}
+        // Optional hygiene: clear window.name once read
+        try {
+          window.name = '';
+        } catch (e) {
+          console.warn('Unable to clear window.name', e);
+        }
+      } else {
+        console.warn('No importFileReference found in window.name');
       }
     };
   </script>
@@ -68,12 +78,25 @@
   .excel-dl-btn:disabled { opacity: .5; cursor: not-allowed; }
 </style>
 <script>
-  (function () {
-    var rawUrl = window.EXCEL_FILE_URL || '';
-    var parsed = new URL(rawUrl, window.location.origin);
-    var url = parsed.href;
+  (async function () {
+    // Wait until window.EXCEL_FILE_URL is populated (max 5s)
+    const waitForUrl = async (timeout = 5000) => {
+      const start = Date.now();
+      while (!window.EXCEL_FILE_URL && Date.now() - start < timeout) {
+        await new Promise(r => setTimeout(r, 100));
+      }
+      return window.EXCEL_FILE_URL || '';
+    };
 
-    // Create download button safely without appendChild
+    const rawUrl = await waitForUrl();
+    if (!rawUrl) {
+      console.error('No Excel file URL available.');
+      return;
+    }
+
+    const parsed = new URL(rawUrl, window.location.origin);
+    const url = parsed.href;
+
     const btn = document.createElement('button');
     btn.className = 'excel-dl-btn';
     btn.textContent = 'Download';
