@@ -4541,8 +4541,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				hotBudgetFile = new File(filePath, fileName);
 				FileOutputStream outputStream = new FileOutputStream(hotBudgetFile.getCanonicalPath());
 				for (HotBudgetDto hotBudgetDto : hotBudgetDtoList) {
-					String line = "\"" + hotBudgetDto.getTimecardHeaderId() + "\","
-							+ "\"" + hotBudgetDto.getAicpCode() + "\","
+					String line ="\"" + hotBudgetDto.getAicpCode() + "\","
 							+ "\"" + hotBudgetDto.getEmployeeName() + "\","
 							+ "\"" + hotBudgetDto.getPo() + "\","
 							+ "\"" + hotBudgetDto.getPAndW() + "\","

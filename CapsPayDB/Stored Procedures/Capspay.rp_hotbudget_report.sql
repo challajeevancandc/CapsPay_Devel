@@ -804,11 +804,11 @@ BEGIN
        IF @P_Rpt_Fmt = 'CSV'
 		BEGIN
 		SELECT CONCAT(
-                     'aicpCode', ',', 'employeeName', ',', 'po',',',
-                     'pAndW',',','otBasedOnHrs',',','numDays',',',
-                     'dailyRate',',','ot150Hrs',',','ot200Hrs' ,',','ot300Hrs',',',
-                     'miscTax',',','miscNonTax',',','lineCodeDescription',',',
-					 'UnionPHW',',','EmployerFringes',',','UnionPHW%',',','EmployerFringes%'
+                     'AICP Code', ',', 'Employee Name', ',', 'PO',',',
+                     'P&W',',','OT Based on Hrs',',','Num Days',',',
+                     'Daily Rate',',','OT 1.5 Hrs',',','OT 2.0 Hrs' ,',','OT 3.0 Hrs',',',
+                     'Misc Tax',',','Misc Non-Tax',',','Line Code Description',',',
+					 'Union PHW',',','Employer Fringes',',','Union PHW %',',','Employer Fringes %'
                      )
        UNION ALL
        SELECT CONCAT(
