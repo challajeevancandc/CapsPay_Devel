@@ -537,7 +537,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		if (Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == 0 && Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == 0) {
 			regExp1 = /^[a-zA-Z0-9]*$/;
 		} else {
-			regExp1 = /^[a-zA-Z0-9.-_]*$/;
+			regExp1 = /^[-a-zA-Z0-9._]*$/;
 		}
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			me.lookupReference('deleteButton').disable();
@@ -1027,7 +1027,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		if (Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == 0 && Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == 0) {
 			regExp1 = /^[a-zA-Z0-9]*$/;
 		} else {
-			regExp1 = /^[a-zA-Z0-9.-_]*$/;
+			regExp1 = /^[-a-zA-Z0-9._]*$/;
 		}
 		
 		if (me.isValidContent()) {
