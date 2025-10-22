@@ -47,6 +47,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
@@ -56,6 +57,8 @@ import java.util.stream.Collectors;
 import static com.capspay.utils.ApplicationConstants.*;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
+import static org.apache.commons.lang3.ObjectUtils.defaultIfNull;
+import com.capspay.dto.eor.EorEmployeeDataDto;
 
 /**
  * This service class performs CRUD operation for the (eor employee) table
@@ -729,7 +732,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 								eorEmployeePermanentAddress2.setpEorEmployeeAddressId(null);
 								eorEmployeePermanentAddress2.setpEorEmployeeId(emplId);
 								eorEmployeePermanentAddress2 =	this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(eorEmployeePermanentAddress2);
-							}
+                                if(eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")){
+                                    updateEorEmployeeLoanOutAddressWithPermanentAddress(emplId,eorEmployeePermanentAddress2);
+                                }
+                            }
 							}
 					}
 					
@@ -794,11 +800,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					Date today = Calendar.getInstance().getTime();
 					String effctiveDate = df.format(today);
 
-					if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) != 0) {
-						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeDataDto.getEorEmployeeId(), "M");
-					}
-					
-					if (StringUtils.isBlank(eorEmployeeMailingAddress.getMailingAddressLine1())) {
+                    if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) != 0) {
+                        this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeDataDto.getEorEmployeeId(), "M");
+                    }
+
+                    if (StringUtils.isBlank(eorEmployeeMailingAddress.getMailingAddressLine1())) {
 						eorEmployeeMailingAddress.setMailingAddressLine1(null);
 					}
 					if (StringUtils.isBlank(eorEmployeeMailingAddress.getMailingAddressLine2())) {
@@ -834,9 +840,27 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							}
 						}
 					} else {
-						eorEmployeeMailingAddress.setMailingEorEmployeeAddressId(null);
-						eorEmployeeMailingAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeeMailingAddress(eorEmployeeMailingAddress);
-					}
+                        if (!eorEmployeeIds.isEmpty()) {
+                            this.eorEmployeeDao.updateEorEmployeeAddress(StringUtils.join(eorEmployeeIds, ','), "M", eorEmployeeDataDto.getUpdateUser());
+                        }
+                        for (Integer emplId : eorEmployeeIds) {
+                            if (emplId.equals(employeeId)) {
+                                eorEmployeeMailingAddress.setMailingEorEmployeeAddressId(null);
+                                eorEmployeeMailingAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeeMailingAddress(eorEmployeeMailingAddress);
+                                BeanUtils.copyProperties(eorEmployeeMailingAddress, eorEmployeeDataDto);
+                            } else {
+                                EorEmployeeMailingAddress eorEmployeeMailingAddress2 = new EorEmployeeMailingAddress();
+                                BeanUtils.copyProperties(eorEmployeeMailingAddress, eorEmployeeMailingAddress2);
+                                eorEmployeeMailingAddress2.setMailingEorEmployeeAddressId(null);
+                                eorEmployeeMailingAddress2.setMailingEorEmployeeId(emplId);
+                                eorEmployeeMailingAddress2 = this.eorEmployeeDao.saveOrUpdateEorEmployeeMailingAddress(eorEmployeeMailingAddress2);
+                                if (eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
+                                    updateEorEmployeeCorpAddressWithMailingAddress(emplId, eorEmployeeMailingAddress2);
+                                }
+
+                            }
+                        }
+                    }
 					BeanUtils.copyProperties(eorEmployeeMailingAddress, eorEmployeeDataDto);
 				}
 
@@ -1207,6 +1231,83 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 	}
+
+    private void updateEorEmployeeLoanOutAddressWithPermanentAddress(Integer emplId, EorEmployeePermanentAddress permanentAddress) {
+        updateEorEmployeeCorpAddress(
+                emplId,
+                permanentAddress,
+                dto -> defaultIfNull(dto.getIsSameAsPermanentAddress(), 0) == 1,
+                this::mapPermanentAddressToCorp
+        );
+    }
+
+    private void updateEorEmployeeCorpAddressWithMailingAddress(Integer emplId, EorEmployeeMailingAddress mailingAddress) {
+        updateEorEmployeeCorpAddress(
+                emplId,
+                mailingAddress,
+                dto -> defaultIfNull(dto.getIsSameAsMailingAddress(), 0) == 1,
+                this::mapMailingAddressToCorp
+        );
+    }
+
+    private void mapPermanentAddressToCorp(EorEmployeeCorporation corp, EorEmployeePermanentAddress address) {
+        corp.setAddress1(address.getpAddressLine1());
+        corp.setAddress2(address.getpAddressLine2());
+        corp.setCity(address.getpCity());
+        corp.setState(address.getpState());
+        corp.setCountry(address.getpCountry());
+        corp.setZip(address.getpZip());
+    }
+
+    private void mapMailingAddressToCorp(EorEmployeeCorporation corp, EorEmployeeMailingAddress address) {
+        corp.setAddress1(address.getMailingAddressLine1());
+        corp.setAddress2(address.getMailingAddressLine2());
+        corp.setCity(address.getMailingCity());
+        corp.setState(address.getMailingState());
+        corp.setCountry(address.getMailingCountry());
+        corp.setZip(address.getMailingZip());
+    }
+
+    private <T> void updateEorEmployeeCorpAddress(Integer emplId,
+                                                  T address,
+                                                  Predicate<EorEmployeeCorporationDto> filter,
+                                                  BiConsumer<EorEmployeeCorporation, T> addressMapper) {
+        EorEmployeeData eorEmployeeData = this.eorEmployeeDao.getEorEmployeeDataById(emplId);
+        if (eorEmployeeData == null) {
+            return;
+        }
+
+        List<EorEmployeeCorporationDto> corpList = this.eorEmployeeDao.getEorEmployeeCorporationById(eorEmployeeData.getEorEmployeeCorporationId());
+        if (corpList == null || corpList.isEmpty()) {
+            return;
+        }
+
+        corpList.stream()
+                .filter(filter)
+                .findFirst()
+                .ifPresent(dto -> updateCorporationAddress(dto, address, addressMapper, eorEmployeeData.getUpdateUser()));
+    }
+
+    private <T> void updateCorporationAddress(EorEmployeeCorporationDto dto,
+                                              T address,
+                                              BiConsumer<EorEmployeeCorporation, T> addressMapper,
+                                              Integer updateUser) {
+        try {
+            EorEmployeeCorporation corp = this.eorEmployeeDao.getEorEmployeeCorporationEntityById(dto.getEorEmployeeCorporationId());
+
+            addressMapper.accept(corp, address);
+            corp.setUpdateCount(defaultIfNull(dto.getUpdateCount(), 0) + 1);
+            corp.setUpdateDatetime(new Date());
+            corp.setUpdateUser(updateUser);
+
+            this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporation(corp);
+        } catch (Exception ex) {
+            logger.error("Exception in Class : {} and Method : {} : {}",
+                    ex.getStackTrace()[1].getClassName(),
+                    ex.getStackTrace()[1].getMethodName(),
+                    ex.getMessage());
+        }
+    }
 
 	private String getFormattedAddress(String addressLine) {
 		
@@ -3072,6 +3173,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (StringUtils.isBlank(eorEmployeeCorporationDto.getCorpName())) {
 				errorMsg += errorMsg.length()>0 ? " | 'corpName' is a required field" : "'corpName' is a required field";
 			}
+            if (CommonUtil.nullCheck(eorEmployeeCorporationDto.getCorpName()).length() > 45 ) {
+                errorMsg += errorMsg.length()>0 ? " | 'corpName' cannot exceed 45 characters" : "'corpName' cannot exceed 45 characters";
+            }
 			if (CommonUtil.nullCheck(eorEmployeeCorporationDto.getAddress1()).length() > 50) {
 				errorMsg += errorMsg.length()>0 ? " | Corporation Address Line 1 shouldn't exceed 50 characters" : "Corporation Address Line 1 shouldn't exceed 50 characters";
 			}
@@ -4100,7 +4204,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationStateDtoList(corporationStateDetails);
 		return eorEmployeeDataDto.getEorEmployeeCorporationDto();
 	}
-
 	@Override
 	public List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String sscn, Integer eorId, Integer alternateEmployeeId,String taxId) {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeMatchList");
@@ -4125,4 +4228,5 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		Integer eorEmployeeId = eorEmployeeDao.getLatestEorEmployeeIdByPaySheet(eorId,ssn);
 		return eorEmployeeId;
 	}
+
 }
