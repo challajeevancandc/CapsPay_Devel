@@ -56,6 +56,8 @@ import java.util.stream.Collectors;
 import static com.capspay.utils.ApplicationConstants.*;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
+import static org.apache.commons.lang3.ObjectUtils.defaultIfNull;
+import com.capspay.dto.eor.EorEmployeeDataDto;
 
 /**
  * This service class performs CRUD operation for the (eor employee) table
@@ -797,7 +799,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) != 0) {
 						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeDataDto.getEorEmployeeId(), "M");
 					}
-					
+
 					if (StringUtils.isBlank(eorEmployeeMailingAddress.getMailingAddressLine1())) {
 						eorEmployeeMailingAddress.setMailingAddressLine1(null);
 					}
@@ -3072,6 +3074,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (StringUtils.isBlank(eorEmployeeCorporationDto.getCorpName())) {
 				errorMsg += errorMsg.length()>0 ? " | 'corpName' is a required field" : "'corpName' is a required field";
 			}
+            if (CommonUtil.nullCheck(eorEmployeeCorporationDto.getCorpName()).length() > 45 ) {
+                errorMsg += errorMsg.length()>0 ? " | 'corpName' cannot exceed 45 characters" : "'corpName' cannot exceed 45 characters";
+            }
 			if (CommonUtil.nullCheck(eorEmployeeCorporationDto.getAddress1()).length() > 50) {
 				errorMsg += errorMsg.length()>0 ? " | Corporation Address Line 1 shouldn't exceed 50 characters" : "Corporation Address Line 1 shouldn't exceed 50 characters";
 			}
