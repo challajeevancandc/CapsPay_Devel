@@ -7480,7 +7480,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					if (Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == 0 && Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == 0) {
 						regExp1 = /^[a-zA-Z0-9]*$/;
 					} else {
-						regExp1 = /^[a-zA-Z0-9.-]*$/;
+						regExp1 = /^[-a-zA-Z0-9._]*$/;
 					}
 					/* if ((workStatus != "" && workStatus.toUpperCase() == "HOL" && workStatus.toUpperCase() != "HOLNOPAY" && workStatus.toUpperCase() != "HOLPAY") || me.getFloatValue(record.get('timeOut')) != 0) { */
 					if ((workStatus != "") || me.getFloatValue(timeOutVal) != 0) {
