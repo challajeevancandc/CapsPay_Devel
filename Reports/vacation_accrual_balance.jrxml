@@ -24,7 +24,9 @@
 	<detail>
 		<band height="9">
 			<staticText>
-				<reportElement uuid="8771b2dc-370d-4788-a940-cdadaa17793b" x="32" y="0" width="91" height="9"/>
+				<reportElement uuid="8771b2dc-370d-4788-a940-cdadaa17793b" x="32" y="0" width="91" height="9">
+					<printWhenExpression><![CDATA[!($F{vacationAccrued} == null || $F{vacationAccrued}.toString().trim().isEmpty())]]></printWhenExpression>
+				</reportElement>
 				<textElement textAlignment="Left">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
@@ -38,7 +40,9 @@
 				<textFieldExpression><![CDATA[$F{vacationAccrued}+"/"+$F{vacationTaken}+"/"+$F{totalVacationAvailable}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="c97d6312-5640-4be8-8537-746fe9c61392" x="0" y="0" width="32" height="9"/>
+				<reportElement uuid="c97d6312-5640-4be8-8537-746fe9c61392" x="0" y="0" width="32" height="9">
+					<printWhenExpression><![CDATA[!($F{vacationAccrued} == null || $F{vacationAccrued}.toString().trim().isEmpty())]]></printWhenExpression>
+				</reportElement>
 				<textElement textAlignment="Center">
 					<font fontName="Arial" size="7" isBold="true" isUnderline="false"/>
 				</textElement>
