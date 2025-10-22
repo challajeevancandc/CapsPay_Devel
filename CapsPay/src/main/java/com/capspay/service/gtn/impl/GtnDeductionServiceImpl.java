@@ -120,7 +120,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						Set<Integer> seenTypeIds = seenTypeIdsByPeriod.get(workPeriodKey);
 
 						if ("AP".equals(dto.getPayCycle())) {
-								if (!seenTypeIds.contains(typeId)) {
+								if (!seenTypeIds.contains(typeId) && "F".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy()))) {
 									if (this.isDateInPreviousDeductions(filteredList, dates)) {
 										dto.setIsNotTaken(1);
 									} else {
@@ -252,7 +252,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						//deductionDto.setCalculatedDeduction(gtnDeductionDto.getCalculateRate());
 						if(CommonUtil.nullCheck(gtnDeductionDto.getIsNotTaken()) == 0 
 								&& "EOR".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getDeductionType())) 
-								&& "F".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getCalcOn())) 
+								&& "F".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getCalculateBy()))
 								&& "AP".equals(gtnDeductionDto.getPayCycle())) {
 							//get pay period and pay period date from the Employess's Deductions client.
 							Map<String, Object> payPeriodMap = gtnDeductionDao.getPayPeriodAndPayPeriodDate(gtnDeductionDto.getEorEmployeeDeductionId(), gtnDeductionDto.getEorEmployeeId());
