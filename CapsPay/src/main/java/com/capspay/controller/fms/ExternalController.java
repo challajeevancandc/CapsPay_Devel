@@ -7349,7 +7349,7 @@ public class ExternalController extends ErrorHandlingController {
                 response.setMessage("No document found for batch ID: " + request.getBatchId());
             } else {
                 response.setSuccess(true);
-                response.setMessage("Successfully retrieved document ID");
+                response.setMessage("Successfully uploaded document ID");
                 response.setData(data);
             }
         } catch (Exception e) {

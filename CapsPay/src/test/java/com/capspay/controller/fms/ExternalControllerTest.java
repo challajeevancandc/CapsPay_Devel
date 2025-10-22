@@ -933,7 +933,7 @@ class ExternalControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.message").value("Successfully retrieved document ID"))
+                .andExpect(jsonPath("$.message").value("Successfully uploaded document ID"))
                 .andExpect(jsonPath("$.data.documentId").value("DOC123456"));
 
         verify(preInvoiceAuditService, times(1)).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
