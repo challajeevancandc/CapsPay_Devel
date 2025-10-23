@@ -28,6 +28,8 @@ import com.capspay.dao.setup.UnionDao;
 import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
+import com.capspay.dto.batch.PreInvoiceAuditUploadResponseDto;
+import com.capspay.dto.batch.PreInvoiceAuditUploadRequestDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.eor.*;
 import com.capspay.dto.projects.LocationDto;
@@ -66,6 +68,7 @@ import com.capspay.service.timecard.*;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -78,6 +81,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import java.util.*;
 
@@ -86,6 +90,7 @@ import static com.capspay.utils.SourceUtil.CAPSPAYONE;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -265,7 +270,10 @@ class ExternalControllerTest {
     @BeforeEach
     void setUp() {
         objectMapper = new ObjectMapper();
-        mockMvc = MockMvcBuilders.standaloneSetup(externalController).build();
+        LocalValidatorFactoryBean validatorFactoryBean = new LocalValidatorFactoryBean();
+        validatorFactoryBean.setMessageInterpolator(new ParameterMessageInterpolator());
+        validatorFactoryBean.afterPropertiesSet();
+        mockMvc = MockMvcBuilders.standaloneSetup(externalController).setValidator(validatorFactoryBean).build();
     }
 
     @Test
@@ -1201,6 +1209,167 @@ class ExternalControllerTest {
 
         verify(userService).isExternalUser(100, null, null);
         verify(clientDao).getclientDetailsByclientId(1);
+    }
+
+    @Test
+    public void testUploadPreInvoiceAudit_Success_ValidDocumentId() throws Exception {
+        // Given
+        PreInvoiceAuditUploadRequestDto request = new PreInvoiceAuditUploadRequestDto();
+        request.setEorId(1);
+        request.setBatchId(123L);
+
+        PreInvoiceAuditUploadResponseDto mockResponse = new PreInvoiceAuditUploadResponseDto("DOC123456");
+
+        when(preInvoiceAuditService.uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class)))
+                .thenReturn(mockResponse);
+
+        // When & Then
+        mockMvc.perform(post("/externalController/uploadPreInvoiceAudit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Successfully uploaded document ID"))
+                .andExpect(jsonPath("$.data.documentId").value("DOC123456"));
+
+        verify(preInvoiceAuditService, times(1)).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
+    }
+
+    @Test
+    public void testUploadPreInvoiceAudit_Failure_NullData() throws Exception {
+        // Given
+        PreInvoiceAuditUploadRequestDto request = new PreInvoiceAuditUploadRequestDto();
+        request.setEorId(1);
+        request.setBatchId(123L);
+
+        when(preInvoiceAuditService.uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class)))
+                .thenReturn(null);
+
+        // When & Then
+        mockMvc.perform(post("/externalController/uploadPreInvoiceAudit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("No document found for batch ID: 123"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(preInvoiceAuditService, times(1)).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
+    }
+
+    @Test
+    public void testUploadPreInvoiceAudit_Failure_EmptyDocumentId() throws Exception {
+        // Given
+        PreInvoiceAuditUploadRequestDto request = new PreInvoiceAuditUploadRequestDto();
+        request.setEorId(1);
+        request.setBatchId(456L);
+
+        PreInvoiceAuditUploadResponseDto mockResponse = new PreInvoiceAuditUploadResponseDto("");
+
+        when(preInvoiceAuditService.uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class)))
+                .thenReturn(mockResponse);
+
+        // When & Then
+        mockMvc.perform(post("/externalController/uploadPreInvoiceAudit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("No document found for batch ID: 456"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(preInvoiceAuditService, times(1)).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
+    }
+
+    @Test
+    public void testUploadPreInvoiceAudit_Failure_NullDocumentId() throws Exception {
+        // Given
+        PreInvoiceAuditUploadRequestDto request = new PreInvoiceAuditUploadRequestDto();
+        request.setEorId(2);
+        request.setBatchId(789L);
+
+        PreInvoiceAuditUploadResponseDto mockResponse = new PreInvoiceAuditUploadResponseDto(null);
+
+        when(preInvoiceAuditService.uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class)))
+                .thenReturn(mockResponse);
+
+        // When & Then
+        mockMvc.perform(post("/externalController/uploadPreInvoiceAudit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("No document found for batch ID: 789"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(preInvoiceAuditService, times(1)).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
+    }
+
+    @Test
+    public void testUploadPreInvoiceAudit_Exception_ServiceThrowsException() throws Exception {
+        // Given
+        PreInvoiceAuditUploadRequestDto request = new PreInvoiceAuditUploadRequestDto();
+        request.setEorId(3);
+        request.setBatchId(999L);
+
+        String exceptionMessage = "Database connection failed";
+        when(preInvoiceAuditService.uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class)))
+                .thenThrow(new RuntimeException(exceptionMessage));
+
+        // When & Then
+        mockMvc.perform(post("/externalController/uploadPreInvoiceAudit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Internal server error: " + exceptionMessage))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(preInvoiceAuditService, times(1)).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
+    }
+
+    @Test
+    public void testUploadPreInvoiceAudit_ValidationError_MissingEorId() throws Exception {
+        // Given
+        PreInvoiceAuditUploadRequestDto request = new PreInvoiceAuditUploadRequestDto();
+        request.setBatchId(123L);
+        // eorId is null, which should trigger validation error
+
+        // When & Then
+        mockMvc.perform(post("/externalController/uploadPreInvoiceAudit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+
+        verify(preInvoiceAuditService, never()).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
+    }
+
+    @Test
+    public void testUploadPreInvoiceAudit_ValidationError_MissingBatchId() throws Exception {
+        // Given
+        PreInvoiceAuditUploadRequestDto request = new PreInvoiceAuditUploadRequestDto();
+        request.setEorId(1);
+        // batchId is null, which should trigger validation error
+
+        // When & Then
+        mockMvc.perform(post("/externalController/uploadPreInvoiceAudit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andDo(print())
+                .andExpect(status().isBadRequest());
+
+        verify(preInvoiceAuditService, never()).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
+    }
+
+    @Test
+    public void testUploadPreInvoiceAudit_ValidationError_EmptyRequestBody() throws Exception {
+        // When & Then
+        mockMvc.perform(post("/externalController/uploadPreInvoiceAudit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+
+        verify(preInvoiceAuditService, never()).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
     }
 
     // Helper methods

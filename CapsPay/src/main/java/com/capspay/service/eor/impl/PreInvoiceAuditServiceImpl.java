@@ -24,12 +24,18 @@ import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.BatchEventDto;
+import com.capspay.dto.batch.PreInvoiceAuditUploadRequestDto;
+import com.capspay.dto.batch.PreInvoiceAuditUploadResponseDto;
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.model.timecard.TimecardHeader;
+import com.capspay.quartz.schedule.vo.FMSDataVO;
+import com.capspay.quartz.schedule.vo.StudioPlusFileUploadVO;
+import com.capspay.service.eor.PreInvoicePacketService;
 import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.timecard.FringeService;
+import com.capspay.utils.UploadTypeEnum;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -153,6 +159,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Autowired
 	InvoiceGroupService invoiceGroupService;
+
+    @Autowired
+    PreInvoicePacketService preInvoicePacketService;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -853,7 +862,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, ERRORED);
 			invoiceGroupService.sendEventOnInvoiceGroupChange(invoiceGroupId);
 		}
-		
+
 		if(StringUtils.isNotEmpty(result.getStatus()) && result.getStatus().equalsIgnoreCase(PROCESSED) 
 				//&& result.getIsFinalized()==1 
 				&& !StringUtils.isBlank(approveStatus) 
@@ -1220,5 +1229,53 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		return invoiceGroupStatusList;
 	}
 
+    @Override
+    public PreInvoiceAuditUploadResponseDto uploadPreInvoiceAuditDocument(PreInvoiceAuditUploadRequestDto preInvoiceAuditUploadRequestDto) throws Exception {
+        try {
+            InvoiceGroupDto invoiceGroupByBatchId = invoiceDao.getUnfinalizedProcessedInvoiceGroupByBatchId(preInvoiceAuditUploadRequestDto.getBatchId());
+            if (invoiceGroupByBatchId == null || invoiceGroupByBatchId.getInvoiceGroupId() == null) {
+                logger.warn("No invoice group found for batchId: {}", preInvoiceAuditUploadRequestDto.getBatchId());
+                return new PreInvoiceAuditUploadResponseDto(null);
+            }
 
+            List<PreInvoiceAuditDto> preInvoiceAuditList = this.getPreInvoiceAuditList(
+                    preInvoiceAuditUploadRequestDto.getEorId(),
+                    invoiceGroupByBatchId.getInvoiceGroupId(),
+                    null, null, null, 0, null, null, null, null, null, 0, 1, "", "");
+
+            if (CollectionUtils.isEmpty(preInvoiceAuditList)) {
+                logger.warn("No pre-invoice audit data found for eorId: {} and invoiceGroupId: {}",
+                        preInvoiceAuditUploadRequestDto.getEorId(), invoiceGroupByBatchId.getInvoiceGroupId());
+                return new PreInvoiceAuditUploadResponseDto(null);
+            }
+
+            // Process only the first item directly instead of using stream
+            PreInvoiceAuditDto auditItem = preInvoiceAuditList.get(0);
+            auditItem.setType(UploadTypeEnum.PREINVOICE);
+
+            StudioPlusFileUploadVO uploadVO = new StudioPlusFileUploadVO();
+            uploadVO.setInvoiceGroupId(invoiceGroupByBatchId.getInvoiceGroupId().intValue());
+            uploadVO.setBatches(String.valueOf(preInvoiceAuditUploadRequestDto.getBatchId()));
+
+            String fileReferenceId = null;
+
+            Map<String, FMSDataVO> responseMap = preInvoicePacketService.processInvoicePacket(auditItem, null, null, uploadVO);
+
+            if (responseMap != null && responseMap.containsKey("FMS-DATA")) {
+                FMSDataVO fmsData = responseMap.get("FMS-DATA");
+                if (fmsData != null) {
+                    fileReferenceId = fmsData.getFileRefId();
+                }
+            }
+
+            return new PreInvoiceAuditUploadResponseDto(fileReferenceId);
+
+        } catch (Exception e) {
+            logger.error("Error uploading pre-invoice audit document for batchId: {}, eorId: {}.",
+                    preInvoiceAuditUploadRequestDto.getBatchId(),
+                    preInvoiceAuditUploadRequestDto.getEorId(),
+                    e);
+            throw e;
+        }
+    }
 }
