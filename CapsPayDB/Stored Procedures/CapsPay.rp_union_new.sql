@@ -2912,9 +2912,9 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                          OR iap != 0.00))
                    OR @V_Fring_Count != 0)
       ORDER  BY
-        benefit_group,
-        rate_group,
         aggregate_by,
+		benefit_group,
+        rate_group,
         union_id,
         contract_type,
         contract_name,
