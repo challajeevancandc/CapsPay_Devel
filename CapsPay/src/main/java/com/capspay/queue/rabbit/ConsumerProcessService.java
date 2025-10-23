@@ -952,7 +952,7 @@ public class ConsumerProcessService {
 			try {
 				List<String> messagesList = checkPrintDao.gtnCheckNetCalcError(job.getInvoiceGroupId(), Long.valueOf(job.getEorId()));
 
-				if (!messagesList.isEmpty() && messagesList.size() > 0) {
+				if (!messagesList.isEmpty() && messagesList.size() > 1) {
 					for (String messages :messagesList) {
 						InvoiceMessage invoiceMessage = new InvoiceMessage();
 						invoiceMessage.setInvoiceGroupId(job.getInvoiceGroupId());
