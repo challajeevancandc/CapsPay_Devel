@@ -95,7 +95,6 @@ public class HtgDeductionDto implements Serializable {
 
 	private String wireTemplateId;
 	private List<String> dates;
-	private String workPeriodKey;
 	
 	public String getDeductionType() {
 		return deductionType;
@@ -773,11 +772,4 @@ public class HtgDeductionDto implements Serializable {
 		this.dates = dates;
 	}
 
-	public String getWorkPeriodKey() {
-		return workPeriodKey;
-	}
-
-	public void setWorkPeriodKey(String workPeriodKey) {
-		this.workPeriodKey = workPeriodKey;
-	}
 }

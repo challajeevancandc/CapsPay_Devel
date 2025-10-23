@@ -36,5 +36,4 @@ public interface GtnDeductionDao {
 
 	BigDecimal getEmployeeFlatDeductedAmount(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String startPayPeriodDate, String endPayPeriodDate, Integer clientParentId, Integer clientId);
 
-	Integer isCheckPerTimecard (Long batheId);
 }

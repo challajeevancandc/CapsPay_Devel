@@ -63,12 +63,4 @@
 		EXEC CapsPay.usp_gtn_get_employee_flat_deducted_amount #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{startPayPeriodDate}, #{endPayPeriodDate}, #{clientParentId}, #{clientId};
 	</select>
 
-	<select id="isCheckPerTimecard" resultType="java.lang.Integer" parameterType = "java.lang.Long">
-		SELECT ISNULL(Is_Pay_Sheet_Per_Timecard ,0)
-		FROM CapsPay.Pa_Batch WITH(NOLOCK)
-		WHERE Batch_Id = #{batchId}
-		AND Is_Deleted = 0;
-	</select>
-
-
 </mapper>

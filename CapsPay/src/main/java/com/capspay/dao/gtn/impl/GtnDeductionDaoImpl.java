@@ -188,10 +188,5 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 			return null;
 		}
 	}
-
-	@Override
-	public Integer isCheckPerTimecard(Long batheId) {
-		return sessionTemplate.selectOne("gtnDeductionSqlMap.isCheckPerTimecard", batheId);
-	}
 	
 }
