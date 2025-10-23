@@ -988,7 +988,9 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			</subreport>
 			<subreport>
 				<reportElement uuid="ac54a1fa-1ed9-4d09-967b-e8c18799a09f" x="0" y="181" width="572" height="40"/>
-				<subreportParameter name="idpay_sheet"/>
+				<subreportParameter name="idpay_sheet">
+					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
+				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "vacation_accrual_balance.jasper"]]></subreportExpression>
 			</subreport>
