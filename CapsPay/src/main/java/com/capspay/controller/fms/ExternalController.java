@@ -171,8 +171,9 @@ import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletResponse;
+import javax.validation.Valid;
+
 import io.swagger.annotations.ApiParam;
-import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -7333,6 +7334,29 @@ public class ExternalController extends ErrorHandlingController {
             response.setSuccess(false);
             response.setMessage(e.getMessage()==null? "No Eor Employee Data found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage() );
         }
+        return response;
+    }
+
+    @PostMapping(path = "/externalController/uploadPreInvoiceAudit", produces = "application/json")
+    public ApiResponse<PreInvoiceAuditUploadResponseDto> uploadPreInvoiceAudit(@Valid @RequestBody PreInvoiceAuditUploadRequestDto request) {
+        ApiResponse<PreInvoiceAuditUploadResponseDto> response = new ApiResponse<>();
+
+        try {
+            PreInvoiceAuditUploadResponseDto data = preInvoiceAuditService.uploadPreInvoiceAuditDocument(request);
+
+            if (data == null || StringUtils.isEmpty(data.getDocumentId())) {
+                response.setSuccess(false);
+                response.setMessage("No document found for batch ID: " + request.getBatchId());
+            } else {
+                response.setSuccess(true);
+                response.setMessage("Successfully uploaded document ID");
+                response.setData(data);
+            }
+        } catch (Exception e) {
+            response.setSuccess(false);
+            response.setMessage("Internal server error: " + e.getMessage());
+        }
+
         return response;
     }
 

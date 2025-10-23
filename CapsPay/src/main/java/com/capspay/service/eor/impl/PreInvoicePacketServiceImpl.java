@@ -13,6 +13,7 @@ import org.apache.commons.io.FilenameUtils;
 
 import org.apache.commons.lang3.StringUtils;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -218,6 +219,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 					fileDetailsVo =	createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 					
 					//If files not available on Capspay-directory then below process will re-generate them
+                    String fileReferenceId = null;
 					if(reportFilesMap.keySet()!=null) {
 						for(Map.Entry<String, String> entry : reportFilesMap.entrySet()) {
 							String batchFile = entry.getKey();
@@ -257,6 +259,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 							}else if(preInvoiceAuditDto.getType() == UploadTypeEnum.CLIENTBEA){
 								invoiceDao.updateStudioPlusClientBEAUploadRefId(preInvoiceAuditDto.getInvoiceGroupId(), response.getFileReferenceId());
 							}
+                            fileReferenceId = response.getFileReferenceId();
 
 						}
 					}
@@ -264,6 +267,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 
 					FMSDataVO fmsDataVO = new FMSDataVO();
 					fmsDataVO.setUploadedtoFMS(status);
+                    fmsDataVO.setFileRefId(fileReferenceId);
 
 					if(fileDetailsVo.isFileUploadedtoStudioPlus()) {
 						responseMap.put("FMS-DATA", fmsDataVO);
@@ -284,6 +288,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			}
 			
 		} catch (Exception e) {
+            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PreInvoicePacketServiceImpl", "Exception "+ ExceptionUtils.getStackTrace(e), CommonUtil.nullCheck(preInvoiceAuditDto.getUpdateUser()+""));
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			errorMsg = errorMsg.isEmpty() ? "Error Processing Invoice group id " + preInvoiceAuditDto.getInvoiceGroupId() +"\n" : errorMsg;
 			throw new Exception(errorMsg);
