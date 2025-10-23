@@ -622,6 +622,16 @@
 			</xsd:sequence>
 		</xsd:complexType>
 	</xsd:element>
+	<xsd:element name="STEVersionsRequest"/>
+	<xsd:element name="STEVersionsResponse">
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element name="versions" type="xsd:string" minOccurs="1" maxOccurs="unbounded"/>
+				<xsd:element name="transactionStamp" type="ste-xml:transactionStampType"/>
+				<xsd:element name="errorStatus" type="ste-xml:errorType"/>
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
 	<xsd:element name="ErrorResponse">
 		<xsd:complexType>
 			<xsd:all>
@@ -824,6 +834,7 @@
 			<xsd:enumeration value="Overtime"/>
 			<xsd:enumeration value="CanadaQPIP_Bonus"/>
 			<xsd:enumeration value="CanadaQuebecLabourStandards"/>
+			<xsd:enumeration value="MinisterHousingAllowance"/>
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:simpleType name="calcMethodValues">
