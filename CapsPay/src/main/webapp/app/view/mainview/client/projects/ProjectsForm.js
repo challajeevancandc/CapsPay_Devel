@@ -1261,15 +1261,15 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				},
 				items: [
 					{
-						text: 'Standard Time (Clock)',
-						value: 1,
-						cls: 'seg-btn-toggle seg-btn-inactive'
-					},
-					{
-						text: 'Military Time (Decimal)',
+						text: 'Military Decimals',
 						value: 0,
 						pressed: true,
 						cls: 'seg-btn-toggle seg-btn-active'
+					},
+					{
+						text: 'Military Minutes',
+						value: 1,
+						cls: 'seg-btn-toggle seg-btn-inactive'
 					}
 				],
 				listeners: {
