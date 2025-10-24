@@ -234,4 +234,14 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		rentalDates = sessionTemplate.selectList("expenseSqlMap.getKitRentalDatesForEmployee", params);
 		return rentalDates == null || rentalDates.isEmpty() ? null : rentalDates;
 	}
+
+    @Override
+    public Integer checkingDeletedDatesForKitRental (Integer clientId, Integer eorEmployeeId, String deletedDates) {
+        Map<String, Object> params  = new HashMap<String, Object>();
+        params.put("clientId", clientId);
+        params.put("eorEmployeeId", eorEmployeeId);
+        params.put("deletedDates", deletedDates);
+        Integer checkingDeletedDatesForKitRental = sessionTemplate.selectOne("expenseSqlMap.checkingDeletedDatesForKitRental", params);
+        return checkingDeletedDatesForKitRental;
+    }
 }

@@ -44,6 +44,7 @@ import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.common.Note;
 import com.capspay.model.setup.Contract;
+import com.capspay.model.timecard.Expense;
 import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
@@ -57,6 +58,7 @@ import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.service.timecard.ExpenseService;
 import com.capspay.utils.ApplicationConstants;
 import static com.capspay.utils.ApplicationConstants.DATE_FORMAT;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
@@ -70,6 +72,8 @@ import com.capspay.utils.EmailService;
 
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 import static com.capspay.utils.HtgConstants.HTG;
+
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -184,6 +188,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	private LookupDao lookupDao;
+
+    @Autowired
+    ExpenseService expenseService;
 
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -673,7 +680,22 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			crewTimecardDto.setIsCalcError(1);
 			crewTimecardDto.getMessageList().add(new MessageDto(1, "Expenses " + inActiveExpenses + " is inactive."));
 		}
-
+        if (crewTimecardDto.getExpenseList() != null && !crewTimecardDto.getExpenseList().isEmpty() && crewTimecardDto.getDeletedDates() != null && !crewTimecardDto.getDeletedDates().isEmpty()) {
+            this.checkingExpenseToDelete(crewTimecardDto.getExpenseList(), crewTimecardDto.getDeletedDates(), crewTimecardDto.getUpdateUser());
+        } else {
+            List<ExpenseDto> expenseDtoList = new ArrayList<ExpenseDto>();
+            expenseDtoList = expenseService.getTimecardExpenseList(crewTimecardDto.getTimecardHeaderId(), 0);
+            if (expenseDtoList != null && !expenseDtoList.isEmpty() && crewTimecardDto.getDeletedDates() != null && !crewTimecardDto.getDeletedDates().isEmpty()) {
+                this.checkingExpenseToDelete(expenseDtoList, crewTimecardDto.getDeletedDates(), crewTimecardDto.getUpdateUser());
+            }
+        }
+        if (CommonUtil.nullCheck(crewTimecardDto.getEorEmployeeId()) > 0 && crewTimecardDto.getDeletedDates() != null && !crewTimecardDto.getDeletedDates().isEmpty()) {
+            String deletedDatesJson = new ObjectMapper().writeValueAsString(crewTimecardDto.getDeletedDates());
+            Integer isExpenseExist = expenseDao.checkingDeletedDatesForKitRental(crewTimecardDto.getClientId(), crewTimecardDto.getEorEmployeeId(), deletedDatesJson);
+            if (isExpenseExist == 1) {
+                crewTimecardDto.getMessageList().add(new MessageDto(0, "The Selected grossline has expense created in other timecard"));
+            }
+        }
 		// Save time card details if everything okay.
 		if (crewTimecardDto.getIsSucces() == 1) {
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
@@ -3429,4 +3451,32 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		int day = date.getDate();
 		return day <= 15 ? "1-15" : "16-EOM";
 	}
+
+    public void checkingExpenseToDelete (List<ExpenseDto> expenseDtoList, List<String> deletedDates, Integer updateUser) throws Exception {
+        List<Long> expenseIdsToDelete = new ArrayList<>();
+        for (ExpenseDto expense : expenseDtoList) {
+            // Only check KIT RENTAL - NON-TAXABLE (id = 7)
+            if (expense.getExpenseDefinitionId() == 7 && expense.getRentalDays() != null) {
+                ObjectMapper mapper = new ObjectMapper();
+                List<String> rentalDates = mapper.readValue(expense.getRentalDays(), new TypeReference<List<String>>() {});
+                boolean hasMatch = deletedDates.stream().anyMatch(rentalDates::contains);// Check if any deletedDate exists in rentalDates
+                if (hasMatch) {
+                    expenseIdsToDelete.add(expense.getTimecardExpenseId());
+                }
+            }
+        }
+        if (!expenseIdsToDelete.isEmpty()) {
+            for (Long expenseId : expenseIdsToDelete) {
+                Expense expense = new Expense();
+                expense = getEntityById(Expense.class, expenseId);
+                if (expense != null) {
+                    expense.setUpdateUser(updateUser);
+                    expense.setUpdateCount(CommonUtil.nullCheck(expense.getUpdateCount()) + 1);
+                    expense.setUpdateDatetime(new Date());
+                    expense.setDeleted(1);
+                    expenseService.saveOrUpdateExpenseToDao(expense);
+                }
+            }
+        }
+    }
 }

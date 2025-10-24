@@ -48,4 +48,6 @@ public interface ExpenseDao {
 	List<String> getPaidDatesForEmployee(Integer clientId, Integer eorEmployeeId);
 
 	List<String> getKitRentalDatesForEmployee(Integer clientId, Integer eorEmployeeId);
+
+    Integer checkingDeletedDatesForKitRental (Integer clientId, Integer eorEmployeeId, String deletedDates);
 }

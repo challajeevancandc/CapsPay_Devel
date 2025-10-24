@@ -979,6 +979,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
       WHERE      tce.is_deleted = 0
+				 AND tce.expense_definition_id != 7
 
       INSERT INTO CapsPay.Tc_Other_Pay
                   (other_pay_definition_id,
@@ -2098,6 +2099,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
       WHERE      tce.is_deleted = 0
+				 AND tce.expense_definition_id != 7
 
       INSERT INTO CapsPay.Tc_Other_Pay
                   (other_pay_definition_id,

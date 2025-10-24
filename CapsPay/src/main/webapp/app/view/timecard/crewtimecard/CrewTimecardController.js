@@ -5293,6 +5293,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					return;
 				}
 			}
+            var oldDayList = me.crewTimecardData.timecardDayList || [];
 			var timecardHeaderDetail = me.lookupReference('timecardHeaderPanel');
 			var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore();
 			var crewTimecardData = timecardHeaderDetail.getValues();
@@ -5636,7 +5637,19 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 
 				crewTimecardData.timecardDayList = timecardDayList;
-
+                var newDayList = crewTimecardData.timecardDayList || [];
+                // Find deleted records
+                var deletedDates = [];
+                Ext.Array.each(oldDayList, function(oldRec) {
+                    var match = Ext.Array.findBy(newDayList, function(newRec) {
+                        return newRec.timecardDayId === oldRec.timecardDayId;
+                    });
+                    // If record exists but marked deleted, or removed entirely
+                    if (!match || (match && match.deleted === 1)) {
+                        deletedDates.push(oldRec.gridDate);
+                    }
+                });
+                crewTimecardData.deletedDates = deletedDates;
 				if(!Ext.isEmpty(Helper.getCurrentClientData().hasPayPeriod) && Helper.getCurrentClientData().hasPayPeriod === 1
 					&& !Ext.isEmpty(Helper.getCurrentClientData().payPeriodSOW) && Helper.getCurrentClientData().payPeriodSOW.toLowerCase() === 'Semi-monthly'.toLowerCase()) {
 					var gridDates = timecardDayList.filter(function(p) { return p.deleted !== 1 && !Ext.isEmpty(p.workStatusDescription); }).map(function(p) { return p.gridDate; });
@@ -6049,7 +6062,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}
 			expenseViewController.workDates = workedDates;
-			expenseViewController.startOfWeek = me.crewTimecardData.startOfWeek;
+            var rawDate = me.lookupReference('startofWeekField').getValue();
+            expenseViewController.startOfWeek = Ext.Date.format(rawDate, 'Y-m-d');
+            //expenseViewController.startOfWeek = me.crewTimecardData.startOfWeek;
 			expenseView.show();
 			expenseViewController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
 			expenseViewController.contractId = me.crewTimecardData.contractId;

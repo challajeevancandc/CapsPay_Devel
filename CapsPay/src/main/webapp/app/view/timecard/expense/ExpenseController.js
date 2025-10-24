@@ -318,7 +318,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 
 	onClearBtnClick : function(btn) {
 		var me = this;
-		me.kitRentalDates = [];
 		me.resetToDefaults();
 	},
 
@@ -442,7 +441,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					return Ext.Date.format(parsed, "m/d/y");
 				});
 
-				var kitRentalDates = me.kitRentalDates || [];
+                var kitRentalDates = (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != "") ? me.kitRentalDates : [];
 				if (Ext.isString(kitRentalDates)) {
 					try {
 						kitRentalDates = Ext.decode(kitRentalDates);

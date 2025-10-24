@@ -311,7 +311,9 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 			throw e;
 		}
 	}
+
+    @Override
+    public void saveOrUpdateExpenseToDao(Expense expense) {
+        expenseDao.saveOrUpdateExpense(expense);
+    }
 }
-
-		
-

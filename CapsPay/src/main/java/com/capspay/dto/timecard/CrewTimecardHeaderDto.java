@@ -515,6 +515,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private Integer isStandardTime;
 
+    private List<String> deletedDates = new ArrayList<>();
+
 	public int getIsMinWageError() {
 		return isMinWageError;
 	}
@@ -2480,4 +2482,11 @@ public void setStateMinCallHours(BigDecimal stateMinCallHours) {
 	public void setIsStandardTime(Integer isStandardTime) {
 		this.isStandardTime = isStandardTime;
 	}
+
+    public List<String> getDeletedDates () {
+        return deletedDates;
+    }
+    public void setDeletedDates (List<String> deletedDates) {
+        this.deletedDates = deletedDates;
+    }
 }
