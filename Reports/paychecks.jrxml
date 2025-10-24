@@ -1070,7 +1070,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<reportElement uuid="af25548f-131b-431d-a9f0-66a3cb44d40d" x="365" y="0" width="90" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
-				<textElement textAlignment="Right">
+				<textElement textAlignment="Left">
 					<font size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Total Worked Hours/Units]]></text>
@@ -1079,7 +1079,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<reportElement uuid="6b0c4174-338e-46e0-a343-918f99881ed9" x="456" y="0" width="66" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
-				<textElement textAlignment="Right">
+				<textElement textAlignment="Center" verticalAlignment="Top">
 					<font size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Total Hours/Units]]></text>

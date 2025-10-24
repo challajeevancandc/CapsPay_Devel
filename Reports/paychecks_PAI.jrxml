@@ -989,7 +989,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="50">
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="857cbf8c-70d2-40b6-b0d9-793ffe6329c8" x="385" y="11" width="80" height="11">
+				<reportElement uuid="857cbf8c-70d2-40b6-b0d9-793ffe6329c8" x="382" y="11" width="80" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -998,7 +998,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$V{worked_hours}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="7f140900-4c2b-4eee-afac-d33d35f6ba1c" x="477" y="11" width="48" height="11">
+				<reportElement uuid="7f140900-4c2b-4eee-afac-d33d35f6ba1c" x="475" y="11" width="48" height="11">
 					<printWhenExpression><![CDATA[$F{is_features}.compareTo(true) == 0 ?
     new Boolean(false)
     :
@@ -1072,7 +1072,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Gross]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="98edd63e-b065-491d-869d-b0dabe10edec" x="359" y="0" width="106" height="11">
+				<reportElement uuid="98edd63e-b065-491d-869d-b0dabe10edec" x="356" y="0" width="106" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1081,10 +1081,10 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Worked Hours/Units]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="41f1984b-b5f4-4e31-aafb-7612c737b844" x="465" y="0" width="60" height="11">
+				<reportElement uuid="41f1984b-b5f4-4e31-aafb-7612c737b844" x="462" y="0" width="63" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
-				<textElement textAlignment="Right">
+				<textElement textAlignment="Left">
 					<font size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Total Hours/Units]]></text>
