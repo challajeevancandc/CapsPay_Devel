@@ -2076,105 +2076,81 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	showTimeConversionPopup: function(message, options) {
 		var me = this;
 		options = options || {};
-		// If caller explicitly requests not to show chart, honor it. Default: show chart.
-		var showChart = (options.showChartImmediately !== false);
+		var showChartInitially = !!options.showChartImmediately; // false = default: chart hidden
 
-		// normalize message
-		message = message || '';
+		message = message || 'Invalid time entry, Please refer to the Time conversion chart';
 
 		var win = Ext.getCmp('timeConversionPopup');
 
 		if (!win) {
-			// create chart panel (visible by default)
 			var chartPanel = Ext.create('Ext.panel.Panel', {
 				itemId: 'chartPanel',
 				html: me.buildTimeConversionHtml(),
 				bodyPadding: 10,
 				border: false,
-				autoScroll: true,    // Ext4/5
-				// scrollable: true, // Ext6+
-				flex: 1,
-				hidden: !showChart
+				autoScroll: true,
+				hidden: true
 			});
 
-			// message panel
 			var msgPanel = Ext.create('Ext.panel.Panel', {
 				itemId: 'msgPanel',
-				html: Ext.String.htmlEncode(message),
-				bodyPadding: '4 8 2 8',
+				html: Ext.String.htmlEncode(message) +
+					'<br/><br/><a href="#" class="open-time-chart">Time Conversion Chart</a>',
+				bodyPadding: '6 8 4 8',
 				border: false,
-				height: message ? 40 : 0,
-				hidden: !message
+				height: 50,
+				hidden: false
 			});
 
 			win = Ext.create('Ext.window.Window', {
 				id: 'timeConversionPopup',
 				title: 'Time Conversion Chart',
 				width: 540,
-				height: 520,
+				autoHeight: true,
 				modal: true,
 				resizable: true,
 				layout: 'fit',
 				items: [{
 					xtype: 'container',
 					layout: { type: 'vbox', align: 'stretch' },
-					items: [
-						msgPanel,
-						chartPanel
-					]
+					items: [ msgPanel, chartPanel ]
 				}],
 				listeners: {
 					afterrender: function(w) {
-						// refresh chart HTML in case theme/fonts changed
-						var p = w.down('#chartPanel');
-						if (p) {
-							p.update(me.buildTimeConversionHtml());
-							if (showChart) p.show();
-						}
+						// Delegate hyperlink click → reveal chart
+						w.getEl().on('click', function(e, t) {
+							var el = Ext.get(t);
+							if (el.hasCls('open-time-chart') || el.up('.open-time-chart')) {
+								var cp = w.down('#chartPanel');
+								if (cp) {
+									cp.show();
+									win.setHeight(520);   // ✅ expand only after click
+									win.center();          // force layout update
+								}
+								e.stopEvent();
+							}
+						}, null, { delegate: 'a.open-time-chart' });
 					}
-				},
-				buttons: [{
-					text: 'Close',
-					handler: function() {
-						win.close();
-					}
-				}]
-			});
-		} else {
-			// update existing window
-			var chartPanel = win.down('#chartPanel');
-			var msgPanel = win.down('#msgPanel');
-
-			if (chartPanel) {
-				// always update the chart HTML (fixes stale/empty content)
-				chartPanel.update(me.buildTimeConversionHtml());
-				// ensure it is visible if requested
-				if (showChart) chartPanel.show();
-				chartPanel.setHeight('auto');
-			}
-
-			if (msgPanel) {
-				if (message) {
-					msgPanel.update(Ext.String.htmlEncode(message));
-					msgPanel.show();
-					msgPanel.setHeight(70);
-				} else {
-					msgPanel.hide();
-					msgPanel.setHeight(0);
 				}
+			});
+
+		} else {
+			var cp = win.down('#chartPanel');
+			var mp = win.down('#msgPanel');
+
+			if (cp) {
+				cp.update(me.buildTimeConversionHtml());
+				cp.setVisible(showChartInitially);
+			}
+			if (mp) {
+				mp.update(Ext.String.htmlEncode(message) +
+					'<br/><br/><a href="#" class="open-time-chart">Time Conversion Chart</a>');
+				mp.show();
 			}
 		}
 
-		// show and center; make sure window is big enough for the chart
 		win.show();
 		win.center();
-
-		// ensure chartPanel is visible and scrollable
-		var cp = win.down('#chartPanel');
-		if (cp) {
-			cp.update(me.buildTimeConversionHtml());
-			cp.show();
-		}
 	},
 
 

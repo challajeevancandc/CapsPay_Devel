@@ -1182,12 +1182,15 @@ input[role=combobox] + div.saki-gms-clear {
 .seg-btn-toggle .x-btn-inner {
 
 	border-radius: 20px !important; /* full pill */
-	padding: 6px 16px;
 
-	font-size: 8px;
-	line-height: 12px;
-/*	padding: 4px 12px;
-	border-radius: 12px !important; !* Force full pill *!*/
+
+	font-size: 12px;           /* bigger text */
+	line-height: 16px;         /* adjusts height */
+	padding: 8px 18px;
+
+
+	/*	padding: 4px 12px;
+        border-radius: 12px !important; !* Force full pill *!*/
 	font-weight: normal;
 	white-space: nowrap;
 }
