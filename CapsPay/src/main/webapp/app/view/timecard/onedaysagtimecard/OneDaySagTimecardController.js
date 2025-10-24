@@ -556,6 +556,150 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			me.getEorEmployeeList(params);
 		}
 	},
+
+    getExternalEorEmployee : function(params, employeeSearchWindow) {
+        var me = this;
+        var ssn = me.lookupReference('txtSSN').getValue();
+        var eorEmployeeExternalSearchStore = me.getStore('eorEmpolyeeExternalSearchList');
+        eorEmployeeExternalSearchStore.getProxy().setExtraParams({
+            'eorId' : Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue(),
+            'clientId' : Helper.getClientId(),
+            'SSCN' : params
+        });
+        eorEmployeeExternalSearchStore.load(function(records, operation, success) {
+            if (success) {
+                Ext.MessageBox.hide();
+                if (eorEmployeeExternalSearchStore.getCount() == 0) {
+                    me.isExternalUser = 1;
+                    me.lookupReference('ssnField').setValue(ssn);
+                    me.lookupReference('lastNameField').hide();
+                    me.lookupReference('lastNameTextField').show();
+                    me.lookupReference('firstNameField').hide();
+                    me.lookupReference('firstNameTextField').show();
+                    me.getCrewTimecardDefaultsSettingByExternalSsn(params, employeeSearchWindow);
+                } else if (eorEmployeeExternalSearchStore.getCount() == 1) {
+                    var selectedRecord = eorEmployeeExternalSearchStore.getAt(0);
+                    me.isExternalUser = 0;
+                    me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+                    // #1541: External Users cannot enter new employee into 2 different projects
+                    me.lookupReference('ssnField').setValue(params);
+
+                    me.lookupReference('lastNameTextField').hide();
+                    me.lookupReference('lastNameField').show();
+                    me.lookupReference('lastNameField').setValue(selectedRecord.get('lastName'));
+
+                    me.lookupReference('firstNameField').show();
+                    me.lookupReference('firstNameField').setValue(selectedRecord.get('firstName'));
+                    me.lookupReference('firstNameTextField').hide();
+                    // populate the defaults for this employee
+                    me.getCrewTimecardDefaultsSettingBySsn(selectedRecord, employeeSearchWindow);
+                }
+            }
+        });
+    },
+
+    getCrewTimecardDefaultsSettingBySsn : function(selectedRecord, eorEmployeeSearchWindow) {
+        var me = this;
+        var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+
+        var timecardDetailStore = Helper.getStoreObject('timecardController/getTimecardHeaderDetails', 'CapsPay.model.batch.Timecard', {
+            'batchId' : headerBatchId
+        }, false);
+        timecardDetailStore.load(function(records, operation, success) {
+            if (success) {
+                var timecardDetail = Ext.decode(operation._response.responseText);
+                var payrollSource = timecardDetail.payrollSourceId;
+                var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+
+                // Call to get payroll source id
+                if(payrollSource == 10){
+                    me.lookupReference('eorEmployeeIdField').setValue(selectedRecord.get('eorEmployeeId'));
+                    me.lookupReference('ssnField').setValue(selectedRecord.get('ssn'));
+                    me.lookupReference('ssnTextField').setValue(selectedRecord.get('ssn'));
+                    me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+                    me.lookupReference('lastNameField').setValue(selectedRecord.get('lastName'));
+                    me.lookupReference('firstNameField').setValue(selectedRecord.get('firstName'));
+                    me.lookupReference('lastNameTextField').setValue(selectedRecord.get('lastName'));
+                    me.lookupReference('firstNameTextField').setValue(selectedRecord.get('firstName'));
+                    me.lookupReference('employeeTypeField').setValue(selectedRecord.get('employeeType'));
+                    me.lookupReference('addressField').setValue(selectedRecord.get('fullAddress'));
+                    me.lookupReference('corporationNameField').setValue(selectedRecord.get('corporationName'));
+                    if(!Helper.isClientUser()) {
+                        me.lookupReference('timecardPayrollSource').setValue(selectedRecord.get('timecardPayrollSource'));
+                    }
+                    if(me.crewTimecardData == null || me.retainTimesForNextTimecard == 1 || me.inputNextTimecard == 1){
+                        me.retainTimesForNextTimecard = 0;
+                        me.inputNextTimecard = 0;
+                        Helper.showProgressWin('Loading...', 'Please wait...');
+                        var extraParams = {
+                            'eorId' : eorId.getValue(),
+                            'clientId' : Helper.getCurrentClientData().clientId,
+                            'projectId' : Helper.getCurrentProjectData().projectId,
+                            'batchId' : Helper.getBatchId(),
+                            'sscn' : selectedRecord.get('ssn'),
+                            'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
+                            'timecardHeaderId' : null,
+                            'timecardType' : Helper.getTimecardType(),
+                            'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0
+                        };
+                        var storeObject = Helper.getStoreObject("crewTimecardController/getCrewTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
+                        storeObject.load(function(records, operation, success) {
+                            if (success) {
+                                if (operation._response.responseText != "") {
+                                    if (eorEmployeeSearchWindow != null) {
+                                        eorEmployeeSearchWindow.destroy();
+                                    }
+                                    var crewTimecardData = Ext.decode(operation._response.responseText);
+                                    me.sagTimecardData = crewTimecardData;
+                                    // load crew timecard
+                                    me.loadTimecard(crewTimecardData, 'Read');
+                                }
+                            }
+                        });
+
+                    }
+                }
+                else{
+                    try {
+                        Helper.showProgressWin('Loading...', 'Please wait...');
+                        var extraParams = {
+                            'eorId' : eorId.getValue(),
+                            'clientId' : Helper.getCurrentClientData().clientId,
+                            'projectId' : Helper.getCurrentProjectData().projectId,
+                            'batchId' : Helper.getBatchId(),
+                            'sscn' : selectedRecord.get('ssn'),
+                            'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
+                            'timecardHeaderId' : null,
+                            'timecardType' : Helper.getTimecardType(),
+                            'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0,
+                            'agentName': selectedRecord.get('agentName'),
+                            'agentAddress': selectedRecord.get('agentAddress')
+                        };
+                        var storeObject = Helper.getStoreObject("crewTimecardController/getCrewTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
+                        storeObject.load(function(records, operation, success) {
+                            if (success) {
+                                if (operation._response.responseText != "") {
+                                    if (eorEmployeeSearchWindow != null) {
+                                        eorEmployeeSearchWindow.destroy();
+                                    }
+                                    var crewTimecardData = Ext.decode(operation._response.responseText);
+                                    me.sagTimecardData = crewTimecardData;
+                                    // load crew timecard
+                                    me.loadTimecard(crewTimecardData, 'Read');
+                                    me.isClientProdJobNumSetupExists = crewTimecardData.isClientProdJobNumSetupExists;
+                                }
+                            }
+                        });
+                    } catch (e) {
+                        Ext.MessageBox.hide();
+                        Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+                        throw e;
+                    }
+                }
+
+            }
+        });
+    },
 	
 	getEorEmployeeList : function(params) {
 		var me = this;
@@ -617,6 +761,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 						// populate the defaults for this employee
 						me.getCrewTimecardDefaultsSettingBySsn(selectedRecord, hourCardEmployeeSearchWindow);
+						me.lookupReference('oneDaySagVoucherForm').enable();
 					}
 				} else {
 					if (params.searchType == "SSN4LastName") {
