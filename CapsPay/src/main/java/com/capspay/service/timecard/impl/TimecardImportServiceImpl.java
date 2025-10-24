@@ -649,7 +649,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             hourTimecardGross.setClientProductionJobNumberId(clientProdJobNumberDto.getClientProductionJobNumberId());
                             hourTimecardGross.setProductionJobNumberDescription(clientProdJobNumberDto.getProductionJobNumberDescription());
                         } else {
-                            hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "CPJN details not found for CPJN: " + cpjn));
+                            hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + " Excel CPJN " + cpjn + " value  does not exists in CapsPay"));
                         }
                     }
                 }
