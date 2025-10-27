@@ -2810,10 +2810,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					});
 				}
 			}
-			if (crewTimecardData.timecardDayList.length > 0) {
-				if (crewTimecardData.timecardDayList[0].timecardDayId != null) {
-					me.lookupReference('crewTimeFormatToggle').disable();
-				}
+
+
+			if (crewTimecardData.timecardHeaderId > 0) {
+				me.lookupReference('crewTimeFormatToggle').disable();
 			}
 
 			// load timecard day data
