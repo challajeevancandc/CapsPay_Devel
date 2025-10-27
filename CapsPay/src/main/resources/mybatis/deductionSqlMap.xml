@@ -33,4 +33,9 @@
     <select id="getW2CodeTypeDtoList" parameterType="java.util.Map"  resultType = "com.capspay.dto.combo.W2CodeTypeDto">
      SELECT W2_Code_Id AS w2CodeId,W2_Code AS w2Code, Description AS description  FROM CapsPay.Pr_W2_Code WHERE Is_Deleted = 0 ORDER BY w2Code
     </select>
+	<select id="verifyNegativeAdjustment" parameterType="java.lang.Long"  resultType = "java.lang.Integer">
+		select isnull(Is_Negative_Adjustment,0) isNegativeAdjustment
+		from capspay.Tc_Timecard_Header_Adjustment with(nolock)
+		where timecard_header_id = #{timecardHeaderId}
+	</select>
 </mapper>
