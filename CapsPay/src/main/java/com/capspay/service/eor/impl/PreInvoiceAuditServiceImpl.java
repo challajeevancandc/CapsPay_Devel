@@ -163,6 +163,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
     @Autowired
     PreInvoicePacketService preInvoicePacketService;
 
+
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
 		logger.info("PreInvoiceAuditServiceImpl -> getPreInvoiceAuditList");
@@ -1034,7 +1035,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			if (!garnishmentService.processEmployeeGarnishments(invoiceGroupId, payDate, updateUser)) {
 				return ERRORED;
 			}
-			
+
+			// Vacation Accrual Calculation
+			gtnService.vacationAccrualCalculation(postGtnDto, invGrpDetails);
+
 			// RUN PRORATION BILLING / SPLIT GTN BILLING
 			postGtnDto = gtnService.runProrateBillingProcess(postGtnDto, invGrpDetails);
 			
