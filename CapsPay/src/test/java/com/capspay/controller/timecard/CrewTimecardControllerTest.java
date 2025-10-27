@@ -5,25 +5,31 @@ import com.capspay.Kafka.service.TimecardEventProducerFPSProxy;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
+import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.model.eor.TimecardMessage;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.timecard.*;
 import com.capspay.utils.ApplicationConstants;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.hamcrest.Matchers.containsString;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -103,6 +109,4 @@ class CrewTimecardControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(content().string(containsString("unable to process request")));
     }
-
-
 }

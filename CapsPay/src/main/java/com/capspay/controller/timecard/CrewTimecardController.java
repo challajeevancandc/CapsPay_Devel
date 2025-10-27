@@ -462,7 +462,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			TimecardMessage timecardMessage = new TimecardMessage();
-			timecardMessage.setSeverity("V");
+			timecardMessage.setSeverity("W");
 			timecardMessage.setBatchId(crewTimecardHeaderDto.getBatchId());
 			timecardMessage.setUpdateUser(crewTimecardHeaderDto.getUpdateUser());
 			timecardMessage.setTimecardHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
