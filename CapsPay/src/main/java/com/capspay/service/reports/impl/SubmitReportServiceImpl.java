@@ -46,6 +46,7 @@ import javax.naming.InitialContext;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 
+import com.capspay.dto.reports.HotBudgetDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.Project;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -4516,5 +4517,55 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		} else {
 			commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report not found for Client Disk Fromat : "+clientDiskFromat, userId);
 		}
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public File hotBudgetReport(Long batchId, Long invoiceGroupId,Long invoiceNumber, Integer isTcRequest, HttpServletResponse response) {
+		logger.info("SubmitReportServiceImpl -> hotBudgetReport");
+		File hotBudgetFile = null;
+		try {
+			String fileName = "";
+			if(isTcRequest == 1){
+				fileName = "Hot Budget_Batch Number " + batchId + ".csv";
+			}else{
+				if(CommonUtil.nullCheck(batchId) ==0){
+					fileName = "Hot Budget_Invoice Group ID " + invoiceGroupId + ".csv";
+				}else{
+					fileName = "Hot Budget_Invoice Number " + invoiceNumber + ".csv";
+				}
+			}
+			String filePath = environment.getProperty("FILESERVER_TMPPATH");
+			List<HotBudgetDto> hotBudgetDtoList = submitReportDao.getHotBudgetData(batchId,invoiceGroupId);
+			if (hotBudgetDtoList != null && hotBudgetDtoList.size() > 0) {
+				hotBudgetFile = new File(filePath, fileName);
+				FileOutputStream outputStream = new FileOutputStream(hotBudgetFile.getCanonicalPath());
+				for (HotBudgetDto hotBudgetDto : hotBudgetDtoList) {
+					String line ="\"" + hotBudgetDto.getAicpCode() + "\","
+							+ "\"" + hotBudgetDto.getEmployeeName() + "\","
+							+ "\"" + hotBudgetDto.getPo() + "\","
+							+ "\"" + hotBudgetDto.getPAndW() + "\","
+							+ "\"" + hotBudgetDto.getOtBasedOnHrs() + "\","
+							+ "\"" + hotBudgetDto.getNumDays() + "\","
+							+ "\"" + hotBudgetDto.getDailyRate() + "\","
+							+ "\"" + hotBudgetDto.getOt150Hrs() + "\","
+							+ "\"" + hotBudgetDto.getOt200Hrs() + "\","
+							+ "\"" + hotBudgetDto.getOt300Hrs() + "\","
+							+ "\"" + hotBudgetDto.getMiscTax() + "\","
+							+ "\"" + hotBudgetDto.getMiscNonTax() + "\","
+							+ "\"" + hotBudgetDto.getLineCodeDescription() + "\","
+							+ "\"" + hotBudgetDto.getFringe1Total() + "\","
+							+ "\"" + hotBudgetDto.getFringe2Total() + "\","
+							+ "\"" + hotBudgetDto.getFringe1Percentage() + "\","
+							+ "\"" + hotBudgetDto.getFringe2Percentage() + "\"\n";
+					outputStream.write(line.getBytes());
+				}
+				outputStream.close();
+			}
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error(e.getLocalizedMessage());
+		}
+		return hotBudgetFile;
 	}
 }
