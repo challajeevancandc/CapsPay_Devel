@@ -2110,82 +2110,106 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	showTimeConversionPopup: function(message, options) {
 		var me = this;
 		options = options || {};
-		var showChartInitially = !!options.showChartImmediately; // false = default: chart hidden
+		var showChartInitially = !!options.showChartImmediately;
 
-		message = message || 'Invalid time entry, Please refer to the Time conversion chart';
+		// Only show warning message when not opened from tooltip
+		if (!showChartInitially) {
+			message = message || 'Invalid time entry, Please refer to the Time conversion chart';
+		} else {
+			message = ''; // no message for tooltip click
+		}
 
 		var win = Ext.getCmp('timeConversionPopup');
 
 		if (!win) {
+			// --- CHART PANEL (scrollable) ---
 			var chartPanel = Ext.create('Ext.panel.Panel', {
 				itemId: 'chartPanel',
 				html: me.buildTimeConversionHtml(),
 				bodyPadding: 10,
 				border: false,
-				autoScroll: true,
-				hidden: true
+				autoScroll: true,     // (Ext 4/5)
+				flex: 1,              // IMPORTANT so it grows & scrolls
+				hidden: !showChartInitially
 			});
+
+			// --- MESSAGE PANEL ---
+			var htmlMsg = '';
+			if (message) htmlMsg += Ext.String.htmlEncode(message);
+			if (!showChartInitially) htmlMsg += '<br/><br/><a href="#" class="open-time-chart">Time Conversion Chart</a>';
 
 			var msgPanel = Ext.create('Ext.panel.Panel', {
 				itemId: 'msgPanel',
-				html: Ext.String.htmlEncode(message) +
-					'<br/><br/><a href="#" class="open-time-chart">Time Conversion Chart</a>',
+				html: htmlMsg,
 				bodyPadding: '6 8 4 8',
 				border: false,
-				height: 50,
-				hidden: false
+				height: htmlMsg ? 50 : 0,
+				hidden: !htmlMsg
 			});
 
+			// --- WINDOW ---
 			win = Ext.create('Ext.window.Window', {
 				id: 'timeConversionPopup',
 				title: 'Time Conversion Chart',
-				width: 540,
-				autoHeight: true,
+				width: 600,
+				height: 520,             // Fix height for scroll
 				modal: true,
 				resizable: true,
 				layout: 'fit',
 				items: [{
 					xtype: 'container',
-					layout: { type: 'vbox', align: 'stretch' },
-					items: [ msgPanel, chartPanel ]
+					layout: {type: 'vbox', align: 'stretch'},
+					items: [msgPanel, chartPanel]
 				}],
 				listeners: {
-					afterrender: function(w) {
-						// Delegate hyperlink click → reveal chart
-						w.getEl().on('click', function(e, t) {
+					afterrender: function (w) {
+						// delegate hyperlink click → reveal chart
+						w.getEl().on('click', function (e, t) {
 							var el = Ext.get(t);
 							if (el.hasCls('open-time-chart') || el.up('.open-time-chart')) {
 								var cp = w.down('#chartPanel');
 								if (cp) {
 									cp.show();
-									win.setHeight(520);   // ✅ expand only after click
-									win.center();          // force layout update
+									w.doLayout();   // ✅ recalc layout so scroll works
 								}
 								e.stopEvent();
 							}
-						}, null, { delegate: 'a.open-time-chart' });
+						}, null, {delegate: 'a.open-time-chart'});
 					}
-				}
+				},
+				buttons: [{
+					text: 'Close',
+					handler: function () {
+						win.close();
+					}
+				}]
 			});
 
 		} else {
-			var cp = win.down('#chartPanel');
-			var mp = win.down('#msgPanel');
+			// --- UPDATE EXISTING WINDOW ---
+			var chartPanel = win.down('#chartPanel');
+			var msgPanel = win.down('#msgPanel');
 
-			if (cp) {
-				cp.update(me.buildTimeConversionHtml());
-				cp.setVisible(showChartInitially);
+			if (chartPanel) {
+				chartPanel.update(me.buildTimeConversionHtml());
+				chartPanel.setVisible(showChartInitially);
 			}
-			if (mp) {
-				mp.update(Ext.String.htmlEncode(message) +
-					'<br/><br/><a href="#" class="open-time-chart">Time Conversion Chart</a>');
-				mp.show();
+			if (msgPanel) {
+				var htmlMsg = '';
+				if (message) htmlMsg += Ext.String.htmlEncode(message);
+				if (!showChartInitially) {
+					htmlMsg += '<br/><br/><a href="#" class="open-time-chart">Time Conversion Chart</a>';
+				}
+				msgPanel.update(htmlMsg);
+				msgPanel.setVisible(!!htmlMsg);
 			}
+			win.doLayout();
 		}
 
 		win.show();
 		win.center();
 	},
+
 
 
 // Helper: build HTML for Time Conversion Chart
