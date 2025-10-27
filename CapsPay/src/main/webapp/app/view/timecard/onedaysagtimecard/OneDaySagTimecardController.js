@@ -517,17 +517,18 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	
 	getEorEmployeeList : function(params) {
 		var me = this;
-		var eorEmployeeSearchWindow = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
-		var eorEmployeeSearchViewController = eorEmployeeSearchWindow.getController();
+		var hourCardEmployeeSearchWindow = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
+		var hourCardEmployeeSearchViewController = hourCardEmployeeSearchWindow.getController();
 		// pass parent controller to pop up window
-		eorEmployeeSearchViewController.parentViewController = me;
+		hourCardEmployeeSearchViewController.parentViewController = me;
 		Helper.showProgressWin('Loading...', 'Please wait...');
-		eorEmployeeSearchViewController.lookupReference('empSearchCombo').setValue(params.searchType);
-		eorEmployeeSearchViewController.lookupReference('empSearchCombo').setReadOnly(true);
+		var employeeSearchCombo = me.lookupReference('empSearchCombo');
+		var searchType = employeeSearchCombo.getValue();
+		hourCardEmployeeSearchViewController.lookupReference('empSearchCombo').setValue(params.searchType);
 		if (params.searchType == "SSN") {
-			eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(params.searchBy);
+			hourCardEmployeeSearchViewController.lookupReference('txtSSN').setValue(params.searchBy);
 		}
-		var eorEmployeeCheckSearchStore = eorEmployeeSearchViewController.getStore('eorEmpolyeeSearchList');
+		var eorEmployeeCheckSearchStore = hourCardEmployeeSearchViewController.getStore('eorEmpolyeeSearchList');
 		eorEmployeeCheckSearchStore.getProxy().setExtraParams(params);
 		eorEmployeeCheckSearchStore.load(function(records, operation, success) {
 			if (success) {
