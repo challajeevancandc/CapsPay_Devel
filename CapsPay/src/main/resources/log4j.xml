@@ -25,6 +25,17 @@
 		</layout>
 	</appender>
 
+	<!-- 🔇 Disable Crystal reports logs -->
+	<logger name="com.crystaldecisions">
+		<level value="OFF"/>
+	</logger>
+	<logger name="com.crystaldecisions12">
+		<level value="OFF"/>
+	</logger>
+	<logger name="com.businessobjects">
+		<level value="OFF"/>
+	</logger>
+
 	<root>
 		<level value="INFO" />
 		<!-- the new appender was used here -->
