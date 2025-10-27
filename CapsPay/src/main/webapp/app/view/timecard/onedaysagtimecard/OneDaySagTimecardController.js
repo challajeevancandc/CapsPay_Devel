@@ -438,24 +438,80 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	loadEorEmployeeList : function() {
 		var me = this;
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-		var searchType = "SSN";
+		var employeeSearchCombo = me.lookupReference('empSearchCombo');
+		var searchType = employeeSearchCombo.getValue();
+		var clientId = Helper.getClientId();
 		var params = {
 			'eorId' : eorId,
 			'searchType' : searchType,
-			'searchBy' : ''
+			'searchBy' : '',
+			'clientId' : clientId
 		};
+		if (employeeSearchCombo.getRawValue().trim().length < 0) {
+			Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
+			return false;
+		}
+		if(searchType == 'clientEmployeeAlternateID') {
+			var clientEmployeeAlternateID = me.lookupReference('txtEmployee').getValue();
+			if(clientEmployeeAlternateID == null || clientEmployeeAlternateID.trim() == '') {
+				Helper.showMessage('Info', "A valid Alternate ID is required.", null, Ext.MessageBox.INFO);
+				return false;
+			}
+		}
 		if (searchType == "SSN") {
-			var txtSSN = me.lookupReference('txtSSN');
-			var ssn = txtSSN.getValue();
+			var ssn = me.lookupReference('txtSSN').getValue();
 			ssn = ssn.replace(/-/g, "");
 			var regExp = /^\d{9}$/;
 			if (!regExp.test(ssn)) {
 				Helper.showMessage('Invalid Search', "Search must be a valid SSN with 9 digits.", null, Ext.MessageBox.INFO);
-				txtSSN.focus();
 				return;
 			}
 			params.searchBy = ssn;
-			me.getEorEmployeeList(params, ssn);
+			if (!Helper.isClientUser()) {
+				me.getEorEmployeeList(params);
+			} else {
+				me.getExternalEorEmployee(ssn);
+			}
+
+		} else if (searchType == "ETCEmployeeID") {
+			var alternateEmployeeID = me.lookupReference('txtEmployee').getValue();
+			params.searchBy = alternateEmployeeID;
+			me.getEorEmployeeList(params);
+		} else if (searchType == "clientEmployeeAlternateID") {
+			var clientEmployeeAlternateID = me.lookupReference('txtEmployee').getValue();
+			params.searchBy = clientEmployeeAlternateID;
+			me.getEorEmployeeList(params);
+		} else if (searchType == "SSN4LastName") {
+			var ssn = me.lookupReference('txtEmployee').getValue();
+			var lastName = me.lookupReference('txtEmployee1').getValue();
+			lastName = lastName.replace(/'/g, "''");
+			ssn = ssn.replace(/-/g, "");
+			var regExp = /^\d{4}$/;
+			if (!regExp.test(ssn)) {
+				Helper.showMessage('Invalid Search', "Search must be the last 4 digits of the SSN with or without a partial or whole Last name.", null, Ext.MessageBox.INFO);
+				return;
+			}
+			params.searchBy = ssn + '' + lastName;
+			me.getEorEmployeeList(params);// ssn n lastname
+		} else if (searchType == "Phone") {
+			var phone = me.lookupReference('txtEmployee').getValue();
+			params.searchBy = phone;
+			me.getEorEmployeeList(params);
+		} else if (searchType == "Corp") {
+			var corporation = me.lookupReference('txtEmployee').getValue();
+			params.searchBy = corporation;
+			me.getEorEmployeeList(params);
+		} else if (searchType == "CorpFedId") {
+			var corporationFedId = me.lookupReference('txtEmployee').getValue();
+			params.searchBy = corporationFedId;
+			me.getEorEmployeeList(params);
+		} else {
+			var lastName = me.lookupReference('txtEmployee').getValue();
+			var firstName = me.lookupReference('txtEmployee1').getValue();
+			lastName = lastName.replace(/'/g, "''");
+			firstName = firstName.replace(/'/g, "''");
+			params.searchBy = lastName + '#' + firstName;
+			me.getEorEmployeeList(params);
 		}
 	},
 	
@@ -476,24 +532,63 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		eorEmployeeCheckSearchStore.load(function(records, operation, success) {
 			if (success) {
 				Ext.MessageBox.hide();
+				for(var i=0; i<eorEmployeeCheckSearchStore.getCount(); i++) {
+					if(eorEmployeeCheckSearchStore.getAt(i).get('clientEmployeeAlternateID') == null || eorEmployeeCheckSearchStore.getAt(i).get('clientEmployeeAlternateID') == 0) {
+						var index = eorEmployeeCheckSearchStore.findBy(function (record, id) {
+							return record.get('eorEmployeeId') == eorEmployeeCheckSearchStore.getAt(i).get('eorEmployeeId');
+						});
+						if (index >= 0) {
+							eorEmployeeCheckSearchStore.getAt(index).data.clientEmployeeAlternateID = '';
+							eorEmployeeCheckSearchStore.getAt(index).commit();
+						}
+					}
+				}
 				if (eorEmployeeCheckSearchStore.getCount() == 0) {
-					eorEmployeeSearchWindow.destroy();
-					Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
-					me.lookupReference('txtSSN').focus();
+					hourCardEmployeeSearchWindow.destroy();
+					// Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
+					if (searchType == "SSN") {
+						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (searchType == "ETCEmployeeID") {
+						Helper.showMessage('No Employee', 'No Employee with this Alternate Employee ID ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (searchType == "SSN4LastName") {
+						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (searchType == "Names") {
+						Helper.showMessage('No Employee', 'No Employee with this Last Name ' + me.lookupReference('txtEmployee').getValue() + ', First Name with ' + me.lookupReference('txtEmployee1').getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (searchType == "Phone") {
+						Helper.showMessage('No Employee', 'No Employee with phone1 like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (searchType == "Corp") {
+						Helper.showMessage('No Employee', 'No Employee with Corp Name like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (searchType == "CorpFedId") {
+						Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+					}else if (searchType == "clientEmployeeAlternateID") {
+						Helper.showMessage('No Employee', 'No Employee with this Client Employee Alternate ID ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+					}
 				} else if (eorEmployeeCheckSearchStore.getCount() == 1) {
 					var selectedRecord = eorEmployeeCheckSearchStore.getAt(0);
 					var ssn = me.lookupReference('txtSSN').getValue();
 					ssn = ssn.replace(/-/g, "");
-					if (selectedRecord.get('ssn') != ssn) {
-						eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
-						eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
+					if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
+						hourCardEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
+						hourCardEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
 					} else {
+						me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 						// populate the defaults for this employee
-						me.getSagTimecardDefaultsSettingBySsn(selectedRecord, eorEmployeeSearchWindow);
+						me.getCrewTimecardDefaultsSettingBySsn(selectedRecord, hourCardEmployeeSearchWindow);
+					}
+				} else {
+					if (params.searchType == "SSN4LastName") {
+						hourCardEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
+						hourCardEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
+					} else if (params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" ||params.searchType == "ETCEmployeeID" || params.searchType == "clientEmployeeAlternateID") {
+						hourCardEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
+					} else {
+						hourCardEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
+						hourCardEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
 					}
 				}
 			}
 		});
+		me.lookupReference('empSearchCombo').setValue('SSN');
 	},
 
 	loadTimecard : function(sagTimecardData, request) {
@@ -1506,6 +1601,40 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		} else {
 			Helper.showMessage('No Employee', 'No EOR Employee found with this SSN ' + me.lookupReference('ssnField').getValue() + '.', null, Ext.MessageBox.ERROR);
 		}
+	},
+
+	onEmpSearchComboSelect : function(cmb, record, eOpts) {
+		var me = this;
+		var empSearch = cmb.getValue();
+		var txtSSN = me.lookupReference('txtSSN');
+		var txtEmployee = me.lookupReference('txtEmployee');
+		var txtEmployee1 = me.lookupReference('txtEmployee1');
+		if (empSearch == 'SSN') {
+			txtSSN.show();
+			txtEmployee.hide();
+			txtEmployee1.hide();
+			txtSSN.reset();
+			me.onFocusAfterEmpSearch(txtSSN);
+		} else if (empSearch == 'SSN4LastName' || empSearch == 'Names') {
+			txtSSN.hide();
+			txtEmployee.show();
+			txtEmployee1.show();
+			txtEmployee.reset();
+			txtEmployee1.reset();
+			me.onFocusAfterEmpSearch(txtEmployee);
+		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'ETCEmployeeID'||empSearch == 'clientEmployeeAlternateID') {
+			txtSSN.hide();
+			txtEmployee.show();
+			txtEmployee1.hide();
+			txtEmployee.reset();
+			me.onFocusAfterEmpSearch(txtEmployee);
+		}
+	},
+
+	onFocusAfterEmpSearch : function(txtfield) {
+		Ext.Function.defer(function(){
+			txtfield.focus();
+		}, 100);
 	}
 
 });
