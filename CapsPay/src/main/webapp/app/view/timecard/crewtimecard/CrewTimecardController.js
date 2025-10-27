@@ -8246,8 +8246,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var decimalPart = parts[1];
 				if (decimalPart.length === 1) decimalPart = decimalPart + "0"; // normalize .5 → .50
 				if (allowedMinuteDecimals.indexOf(decimalPart) === -1) {
-					if (field) field.setValue('');
 					me.showTimeConversionPopup("Invalid time entry, Please refer to the Time conversion chart");
+					if (field) field.setValue('');
 					return "Invalid time entry, Please refer to the Time conversion chart";
 				}
 			}
@@ -8524,7 +8524,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								var cp = w.down('#chartPanel');
 								if (cp) {
 									cp.show();
-									w.doLayout();   // ✅ recalc layout so scroll works
+									w.updateLayout();   // ✅ recalc layout so scroll works
 								}
 								e.stopEvent();
 							}
@@ -8557,7 +8557,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				msgPanel.update(htmlMsg);
 				msgPanel.setVisible(!!htmlMsg);
 			}
-			win.doLayout();
+			win.updateLayout();
 		}
 
 		win.show();
