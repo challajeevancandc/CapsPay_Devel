@@ -104,7 +104,9 @@ ECAD DATE NULL,
 [Direct_Deposit_Date] [DATE] NULL,
 [Tax_Frequency] [VARCHAR] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Client_Requested_CheckPrint_Date] [DATE] NULL,
-[Is_Standard_Time] [bit] NULL
+[Is_Standard_Time] [bit] NULL,
+[Estimated_Gross] [decimal] (20, 2) NULL CONSTRAINT [DF_Pa_Batch_Estimated_Gross] DEFAULT ((0.00)),
+[Expected_Timecard_Count]INT NULL CONSTRAINT [DF_Pa_Batch_Expected_Timecard_Count] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
@@ -305,10 +307,12 @@ AS
 		Is_Pay_Sheet_Per_Timecard,
         Arrival_Method_Id,
         Check_Print_Date,
-	Direct_Deposit_Date,
-	Tax_Frequency,
-	Client_Requested_CheckPrint_Date,
-	Is_Standard_Time
+		Direct_Deposit_Date,
+		Tax_Frequency,
+		Client_Requested_CheckPrint_Date,
+		Is_Standard_Time,
+		Estimated_Gross,
+		Expected_Timecard_Count
     )
     SELECT dd.Batch_Id,
            dd.Project_Id,
@@ -411,10 +415,12 @@ AS
 		   dd.Is_Pay_Sheet_Per_Timecard,
            dd.Arrival_Method_Id,
            dd.Check_Print_Date,
-	   dd.Direct_Deposit_Date,
-	   dd.Tax_Frequency,
-	   dd.Client_Requested_CheckPrint_Date,
-	   dd.Is_Standard_Time
+		   dd.Direct_Deposit_Date,
+		   dd.Tax_Frequency,
+		   dd.Client_Requested_CheckPrint_Date,
+		   dd.Is_Standard_Time,
+		   dd.Estimated_Gross,
+		   dd.Expected_Timecard_Count
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Batch_Id = dd.Batch_Id
@@ -531,6 +537,8 @@ AS
 			  OR ISNULL(dd.Tax_Frequency, '') != ISNULL(id.Tax_Frequency, '')
 			  OR ISNULL(dd.Client_Requested_CheckPrint_Date, '') != ISNULL(id.Client_Requested_CheckPrint_Date, '')
 			  OR ISNULL(dd.Is_Standard_Time, '') != ISNULL(id.Is_Standard_Time, '')
+			  OR ISNULL(dd.Estimated_Gross, 0.00) != ISNULL(id.Estimated_Gross, 0.00)
+			  OR ISNULL(dd.Expected_Timecard_Count, 0) != ISNULL(id.Expected_Timecard_Count, 0)
           );
   END 
 

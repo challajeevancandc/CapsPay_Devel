@@ -1,6 +1,7 @@
 package com.capspay.model.projects;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -231,6 +232,12 @@ public class Batch implements Serializable {
 
 	@Column(name = "Is_Standard_Time")
 	private Integer isStandardTime;
+
+    @Column(name = "Estimated_Gross")
+    private BigDecimal estimatedGross;
+
+    @Column(name = "Expected_Timecard_Count")
+    private Integer expectedTimecardCount;
 
 	public Long getBatchId() {
 		return batchId;
@@ -792,4 +799,17 @@ public class Batch implements Serializable {
 	public void setIsStandardTime(Integer isStandardTime) {
 		this.isStandardTime = isStandardTime;
 	}
+
+    public BigDecimal getEstimatedGross() {
+        return estimatedGross;
+    }
+    public void setEstimatedGross(BigDecimal estimatedGross) {
+        this.estimatedGross = estimatedGross;
+    }
+    public Integer getExpectedTimecardCount() {
+        return expectedTimecardCount;
+    }
+    public void setExpectedTimecardCount(Integer expectedTimecardCount) {
+        this.expectedTimecardCount = expectedTimecardCount;
+    }
 }

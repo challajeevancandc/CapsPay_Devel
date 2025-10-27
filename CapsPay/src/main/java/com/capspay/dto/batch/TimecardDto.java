@@ -96,6 +96,8 @@ public class TimecardDto implements Serializable {
 
 	private Integer batchWarningCount;
 	private Integer isTimecardWarnings;
+    private BigDecimal expectedTimecardGross = BigDecimal.ZERO;
+    private Integer expectedTimecardCount = 0;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -716,4 +718,17 @@ public class TimecardDto implements Serializable {
 	public void setIsTimecardWarnings(Integer isTimecardWarnings) {
 		this.isTimecardWarnings = isTimecardWarnings;
 	}
+
+    public BigDecimal getExpectedTimecardGross() {
+        return expectedTimecardGross;
+    }
+    public void setExpectedTimecardGross(BigDecimal expectedTimecardGross) {
+        this.expectedTimecardGross = expectedTimecardGross;
+    }
+    public Integer getExpectedTimecardCount() {
+        return expectedTimecardCount;
+    }
+    public void setExpectedTimecardCount(Integer expectedTimecardCount) {
+        this.expectedTimecardCount = expectedTimecardCount;
+    }
 }
