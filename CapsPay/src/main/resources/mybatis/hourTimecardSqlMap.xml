@@ -814,7 +814,7 @@
 			[CapsPay].cl_client_prod_job_num WITH (NOLOCK)
 		WHERE
 			Client_Id = #{clientId}
-		  AND Prod_job_Num = #{cpjn}
+		  AND (Prod_job_Num = #{cpjn} or Description = #{cpjn})
 		  AND is_deleted = 0
 		  AND GETDATE() BETWEEN valid_from AND valid_to
 		ORDER BY
