@@ -8,6 +8,7 @@ import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.PayTypeDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
+import com.capspay.dto.client.ClientProdJobNumberDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
@@ -651,6 +652,16 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         }
 
                         hourTimecardGross.setSkipDayTC(true);
+                    }
+                    String cpjn =   CommonUtil.nullCheck(hourTimecardGross.getCpjn());
+                    if (!EMPTY_STRING.equals(cpjn)) {
+                        ClientProdJobNumberDto clientProdJobNumberDto = hourTimecardDao.getCpjnDetails(hourTimecardDto.getClientId(), cpjn);
+                        if (clientProdJobNumberDto != null && clientProdJobNumberDto.getClientProductionJobNumberId()!= null) {
+                            hourTimecardGross.setClientProductionJobNumberId(clientProdJobNumberDto.getClientProductionJobNumberId());
+                            hourTimecardGross.setProductionJobNumberDescription(clientProdJobNumberDto.getProductionJobNumberDescription());
+                        } else {
+                            hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + " Excel CPJN " + cpjn + " value  does not exists in CapsPay"));
+                        }
                     }
                 }
             }

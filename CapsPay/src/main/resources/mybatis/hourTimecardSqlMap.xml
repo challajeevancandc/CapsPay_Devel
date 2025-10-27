@@ -805,4 +805,20 @@
 		WHERE
 			pb.batch_id = #{batchId} AND pb.Is_Deleted = 0
 	</select>
+
+	<select id="getCpjnDetails" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientProdJobNumberDto">
+		SELECT TOP 1
+        client_prod_job_num_id AS clientProductionJobNumberId,
+				Description AS productionJobNumberDescription
+		FROM
+			[CapsPay].cl_client_prod_job_num WITH (NOLOCK)
+		WHERE
+			Client_Id = #{clientId}
+		  AND Prod_job_Num = #{cpjn}
+		  AND is_deleted = 0
+		  AND GETDATE() BETWEEN valid_from AND valid_to
+		ORDER BY
+			Created_on DESC
+	</select>
+
 </mapper>

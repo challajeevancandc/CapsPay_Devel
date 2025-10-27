@@ -74,6 +74,8 @@ public class HourTimecardGrossDto implements Serializable {
 	private BigDecimal scale;
 	private BigDecimal payAmount;
 	private Integer clientProductionJobNumberId;
+
+	private String cpjn;
 	private String productionJobNumberDescription;
 	private Integer isProduction=0; // isOnProd
 	private String voucherNumber;
@@ -670,6 +672,13 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setProductionJobNumberDescription(String productionJobNumberDescription) {
 		this.productionJobNumberDescription = productionJobNumberDescription;
+	}
+
+	public String getCpjn() {
+		return cpjn;
+	}
+	public void setCpjn(String cpjn) {
+		this.cpjn = cpjn;
 	}
 
 	public Integer getIsProduction() {
