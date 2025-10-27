@@ -1251,13 +1251,9 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					align : 'stretch',
 					pack : 'start'
 				},
-				defaults : {
-					labelWidth : 160,
-					width : '50%'
-				},
 				items : [{
 					xtype: 'segmentedbutton',
-					reference: 'timeFormatToggle',
+					reference: 'clientTimeFormatToggle',
 					name: 'isStandardTime',
 					allowDepress: false,
 					style: 'margin-top:5px;',
