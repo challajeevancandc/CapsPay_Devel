@@ -168,8 +168,13 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 
 		BeanUtils.copyProperties(timecardDeduction, timecardDeductionDto);
 		// Calculating fringes for 401K deductions
+			//verifyNegativeAdjustment
+		Integer isNegativeAdjustment = deductionDao.verifyNegativeAdjustment(timecardDeductionDto.getTimecardHeaderId());
+		if(CommonUtil.nullCheck(result) == 0)
+		{
 		Integer result = fringeService.calculateTimeCardFringes(timecardDeductionDto.getTimecardHeaderId(), timecardDeductionDto.getUpdateUser(), true, true);
 		if(CommonUtil.nullCheck(result) >= 0) timecardIoService.updatePayCodes(timecardDeductionDto.getTimecardHeaderId(), timecardDeductionDto.getBatchId());
+		}
 		return timecardDeductionDto;
 	}
 	

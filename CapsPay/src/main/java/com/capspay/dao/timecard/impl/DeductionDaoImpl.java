@@ -90,5 +90,13 @@ public class DeductionDaoImpl implements DeductionDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
+	@Override
+	public Integer verifyNegativeAdjustment(Long timecardHeaderId){
+		logger.info("DeductionDaoImpl -> verifyNegativeAdjustment");
+		Integer result = 0;
+		result = sessionTemplate.selectOne("deductionSqlMap.verifyNegativeAdjustment", timecardHeaderId);
+		return result = result != null?result:0;
+	}
 	
 }
