@@ -137,4 +137,5 @@ public interface GtnService {
 	
 	void calculateHandlingFeeByTimecard(Long invoiceGroupId) throws Exception;
 
+	void vacationAccrualCalculation(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails);
 }
