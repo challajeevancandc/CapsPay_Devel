@@ -336,7 +336,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     }
                 }
             } else {
-               // hourTimecardDto.getMessageList().add(new MessageDto(0, "Neither EOR Employee ID nor Client Alternate ID is provided"));
+                hourTimecardDto.getMessageList().add(new MessageDto(0, "Neither EOR Employee ID nor Client Alternate ID is provided"));
                 hourTimecardDto.setIsPEDraft(1);
                 hourTimecardDto.setIsCEDraft(1);
                 hourTimecardDto.setEorEmployeeId(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) > 0 ? hourTimecardDto.getEorEmployeeId() : null);
@@ -734,11 +734,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             if (contractIds.size() > 1) {
                 hourTimecardDto.getMessageList().add(new MessageDto(0, "There is more than one contract within this hourcard. Please key only one contract per hourcard."));
             }
-            /*
+
             if(EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getSsn()))) {
                 hourTimecardDto.getMessageList().add(new MessageDto(1, "SSN cannot be blank"));
             }
-            */
 
             if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardDto.getFirstName()))) {
                 hourTimecardDto.getMessageList().add(new MessageDto(1, "First Name cannot be blank"));
