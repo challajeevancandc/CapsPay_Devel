@@ -1397,7 +1397,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						mouseWheelEnabled : false,
 						validator: function(value) {
 							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value);
+							return ctrl.validateTimeEntry(value, this);
 						},
 						listeners : {
 							blur : function(field) {
@@ -1405,15 +1405,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
-								if (e.getKey() === Ext.EventObject.ENTER) {
-									var ctrl = field.lookupController();
-									ctrl.formatTimeEntry(field);  // normalize
-
-									// commit to store
+								if (!e || !e.getKey) return;
+								var ctrl = field.lookupController();
+								if (e.getKey() === Ext.event.Event.ENTER) {
+									ctrl.formatTimeEntry(field);
 									var editor = field.up('editor');
-									if (editor && editor.completeEdit) {
-										editor.completeEdit();
-									}
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
+								if (e.getKey() === Ext.event.Event.TAB) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
 						}
@@ -1434,10 +1436,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						selectOnFocus : true,
 						hideTrigger : true,
 						keyNavEnabled : false,
+						maxValue : 24,
 						mouseWheelEnabled : false,
 						validator: function(value) {
 							var ctrl = this.lookupController();
-							return ctrl.validateTimeEntry(value);
+							return ctrl.validateTimeEntry(value, this);
 						},
 						listeners : {
 							blur : function(field) {
@@ -1445,26 +1448,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
+								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-
-								// When user presses Enter
-								if (e.getKey() === Ext.EventObject.ENTER) {
+								if (e.getKey() === Ext.event.Event.ENTER) {
 									ctrl.formatTimeEntry(field);
-
 									var editor = field.up('editor');
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
-
-								// When user presses Tab
-								if (e.getKey() === Ext.EventObject.TAB) {
+								if (e.getKey() === Ext.event.Event.TAB) {
 									ctrl.formatTimeEntry(field);
-
-									// let the tab key move to the next editable cell
 									var editor = field.up('editor');
 									if (editor && editor.completeEdit) editor.completeEdit();
-
-									// allow the tab event to continue (don’t stop event propagation)
-									// Ext JS handles focus navigation automatically in CellEditing
 								}
 							}
 						}
@@ -1490,11 +1484,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						xtype : 'textfield',   // ✅ textfield instead of numberfield
 						selectOnFocus : true,
 						hideTrigger : true,
+						maxValue : 36,
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						validator: function(value) {
 							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value);
+							return ctrl.validateTimeEntry(value, this);
 						},
 						listeners : {
 							blur : function(field) {
@@ -1502,15 +1497,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
-								if (e.getKey() === Ext.EventObject.ENTER) {
-									var ctrl = field.lookupController();
-									ctrl.formatTimeEntry(field);  // normalize
-
-									// commit to store
+								if (!e || !e.getKey) return;
+								var ctrl = field.lookupController();
+								if (e.getKey() === Ext.event.Event.ENTER) {
+									ctrl.formatTimeEntry(field);
 									var editor = field.up('editor');
-									if (editor && editor.completeEdit) {
-										editor.completeEdit();
-									}
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
+								if (e.getKey() === Ext.event.Event.TAB) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
 						}
@@ -1528,16 +1525,31 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						xtype : 'textfield',   // ✅ textfield instead of numberfield
 						selectOnFocus : true,
 						hideTrigger : true,
+						maxValue : 36,
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						validator: function(value) {
 							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value);
+							return ctrl.validateTimeEntry(value, this);
 						},
 						listeners : {
 							blur : function(field) {
 								var ctrl = field.lookupController();
 								ctrl.formatTimeEntry(field);
+							},
+							specialkey: function(field, e) {
+								if (!e || !e.getKey) return;
+								var ctrl = field.lookupController();
+								if (e.getKey() === Ext.event.Event.ENTER) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
+								if (e.getKey() === Ext.event.Event.TAB) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
 							}
 						}
 					},
@@ -1565,10 +1577,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						selectOnFocus : true,
 						hideTrigger : true,
 						keyNavEnabled : false,
+						maxValue : 99,
 						mouseWheelEnabled : false,
 						validator: function(value) {
 							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value);
+							return ctrl.validateTimeEntry(value, this);
 						},
 						listeners : {
 							blur : function(field) {
@@ -1576,15 +1589,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
-								if (e.getKey() === Ext.EventObject.ENTER) {
-									var ctrl = field.lookupController();
-									ctrl.formatTimeEntry(field);  // normalize
-
-									// commit to store
+								if (!e || !e.getKey) return;
+								var ctrl = field.lookupController();
+								if (e.getKey() === Ext.event.Event.ENTER) {
+									ctrl.formatTimeEntry(field);
 									var editor = field.up('editor');
-									if (editor && editor.completeEdit) {
-										editor.completeEdit();
-									}
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
+								if (e.getKey() === Ext.event.Event.TAB) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
 						}
@@ -1604,10 +1619,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						selectOnFocus : true,
 						hideTrigger : true,
 						keyNavEnabled : false,
+						maxValue : 99,
 						mouseWheelEnabled : false,
 						validator: function(value) {
 							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value);
+							return ctrl.validateTimeEntry(value, this);
 						},
 						listeners : {
 							blur : function(field) {
@@ -1615,15 +1631,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
-								if (e.getKey() === Ext.EventObject.ENTER) {
-									var ctrl = field.lookupController();
-									ctrl.formatTimeEntry(field);  // normalize
-
-									// commit to store
+								if (!e || !e.getKey) return;
+								var ctrl = field.lookupController();
+								if (e.getKey() === Ext.event.Event.ENTER) {
+									ctrl.formatTimeEntry(field);
 									var editor = field.up('editor');
-									if (editor && editor.completeEdit) {
-										editor.completeEdit();
-									}
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
+								if (e.getKey() === Ext.event.Event.TAB) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
 						}
@@ -1655,16 +1673,31 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						xtype : 'textfield',   // ✅ textfield instead of numberfield
 						selectOnFocus : true,
 						hideTrigger : true,
+						maxValue : 99,
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						validator: function(value) {
 							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value);
+							return ctrl.validateTimeEntry(value, this);
 						},
 						listeners : {
 							blur : function(field) {
 								var ctrl = field.lookupController();
 								ctrl.formatTimeEntry(field);
+							},
+							specialkey: function(field, e) {
+								if (!e || !e.getKey) return;
+								var ctrl = field.lookupController();
+								if (e.getKey() === Ext.event.Event.ENTER) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
+								if (e.getKey() === Ext.event.Event.TAB) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
 							}
 						}
 					},
@@ -1681,15 +1714,30 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						selectOnFocus : true,
 						hideTrigger : true,
 						keyNavEnabled : false,
+						maxValue : 99,
 						mouseWheelEnabled : false,
 						validator: function(value) {
 							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value);
+							return ctrl.validateTimeEntry(value, this);
 						},
 						listeners : {
 							blur : function(field) {
 								var ctrl = field.lookupController();
 								ctrl.formatTimeEntry(field);
+							},
+							specialkey: function(field, e) {
+								if (!e || !e.getKey) return;
+								var ctrl = field.lookupController();
+								if (e.getKey() === Ext.event.Event.ENTER) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
+								if (e.getKey() === Ext.event.Event.TAB) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
 							}
 						}
 					},
@@ -1735,11 +1783,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						xtype : 'textfield',   // ✅ textfield instead of numberfield
 						selectOnFocus : true,
 						hideTrigger : true,
+						maxValue : 99,
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						validator: function(value) {
 							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value);
+							return ctrl.validateTimeEntry(value, this);
 						},
 						listeners : {
 							blur : function(field) {
@@ -1747,15 +1796,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
-								if (e.getKey() === Ext.EventObject.ENTER) {
-									var ctrl = field.lookupController();
-									ctrl.formatTimeEntry(field);  // normalize
-
-									// commit to store
+								if (!e || !e.getKey) return;
+								var ctrl = field.lookupController();
+								if (e.getKey() === Ext.event.Event.ENTER) {
+									ctrl.formatTimeEntry(field);
 									var editor = field.up('editor');
-									if (editor && editor.completeEdit) {
-										editor.completeEdit();
-									}
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
+								if (e.getKey() === Ext.event.Event.TAB) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
 						}
@@ -1768,21 +1819,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					reference : 'pensionGrossColumn',
 					renderer : 'renderFloatValue',
 					editor : {
-						xtype : 'textfield',   // ✅ textfield instead of numberfield
+						xtype : 'numberfield',
 						selectOnFocus : true,
+						maxValue : 999999,
+						minValue : 0,
 						hideTrigger : true,
 						keyNavEnabled : false,
-						mouseWheelEnabled : false,
-						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value);
-						},
-						listeners : {
-							blur : function(field) {
-								var ctrl = field.lookupController();
-								ctrl.formatTimeEntry(field);
-							}
-						}
+						mouseWheelEnabled : false
 					},
 					width : 120
 				}, {
@@ -1793,21 +1836,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					reference : 'pensionUnitsColumn',
 					renderer : 'renderFloatValue',
 					editor : {
-						xtype : 'textfield',   // ✅ textfield instead of numberfield
+						xtype : 'numberfield',
 						selectOnFocus : true,
+						maxValue : 999999,
+						minValue : 0,
 						hideTrigger : true,
 						keyNavEnabled : false,
-						mouseWheelEnabled : false,
-						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value);
-						},
-						listeners : {
-							blur : function(field) {
-								var ctrl = field.lookupController();
-								ctrl.formatTimeEntry(field);
-							}
-						}
+						mouseWheelEnabled : false
 					},
 					width : 110
 				}, {
@@ -2003,10 +2038,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						selectOnFocus : true,
 						hideTrigger : true,
 						keyNavEnabled : false,
+						maxValue : 99,
 						mouseWheelEnabled : false,
 						validator: function(value) {
 							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value);
+							return ctrl.validateTimeEntry(value, this);
 						},
 						listeners : {
 							blur : function(field) {
@@ -2014,15 +2050,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
-								if (e.getKey() === Ext.EventObject.ENTER) {
-									var ctrl = field.lookupController();
-									ctrl.formatTimeEntry(field);  // normalize
-
-									// commit to store
+								if (!e || !e.getKey) return;
+								var ctrl = field.lookupController();
+								if (e.getKey() === Ext.event.Event.ENTER) {
+									ctrl.formatTimeEntry(field);
 									var editor = field.up('editor');
-									if (editor && editor.completeEdit) {
-										editor.completeEdit();
-									}
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
+								if (e.getKey() === Ext.event.Event.TAB) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
 						}
@@ -2195,11 +2233,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						xtype : 'textfield',   // ✅ textfield instead of numberfield
 						selectOnFocus : true,
 						hideTrigger : true,
+						maxValue : 999,
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						validator: function(value) {
 							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value);
+							return ctrl.validateTimeEntry(value, this);
 						},
 						listeners : {
 							blur : function(field) {
@@ -2207,15 +2246,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
-								if (e.getKey() === Ext.EventObject.ENTER) {
-									var ctrl = field.lookupController();
-									ctrl.formatTimeEntry(field);  // normalize
-
-									// commit to store
+								if (!e || !e.getKey) return;
+								var ctrl = field.lookupController();
+								if (e.getKey() === Ext.event.Event.ENTER) {
+									ctrl.formatTimeEntry(field);
 									var editor = field.up('editor');
-									if (editor && editor.completeEdit) {
-										editor.completeEdit();
-									}
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
+								if (e.getKey() === Ext.event.Event.TAB) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
 						}

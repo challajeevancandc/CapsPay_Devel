@@ -1277,7 +1277,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 						item.removeCls('seg-btn-active');
 					}
 				});
-				me.lookupReference('projectTimeFormatToggle').disable();
 			}
 
 
