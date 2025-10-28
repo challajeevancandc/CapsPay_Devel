@@ -206,7 +206,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public void saveOrUpdateEorTaxes(EorTax eorTax) {
-		logger.info("GtnCalculationDaoImpl -> saveOrUpdateEorTaxes");
+		//logger.info("GtnCalculationDaoImpl -> saveOrUpdateEorTaxes");
 		entityManager.persist(eorTax);
 		entityManager.flush();
 	}
@@ -300,7 +300,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public void saveOrUpdateBillingTaxes(BillingTax billingTax) {
-		logger.info("GtnCalculationDaoImpl -> saveOrUpdateBillingTaxes");
+		//logger.info("GtnCalculationDaoImpl -> saveOrUpdateBillingTaxes");
 		entityManager.persist(billingTax);
 		entityManager.flush();
 	}
@@ -737,7 +737,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	@Override
 	public 	int isOptOUtTax(Long timecardHeaderId, String taxType) {
-		logger.info("GtnCalculationDaoImpl -> isOptOUtTax");
+		//logger.info("GtnCalculationDaoImpl -> isOptOUtTax");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("taxType", taxType);
