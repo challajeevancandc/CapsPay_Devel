@@ -537,24 +537,26 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 	}
 
 	private void generateClientBatchEntryAuditReportFromSubmitReport(PreInvoiceAuditDto preInvoiceAuditDto) throws Exception {
+		String sanitizedFileName = FilenameUtils.getName(preInvoiceAuditDto.getClientBatchEntryRpName());
+
 		Map<String, String> parameterMap = this.prepareClientBatchEntryAuditRequest(preInvoiceAuditDto);
 		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
-				preInvoiceAuditDto.getClientBatchEntryRpName() + ".pdf");
+				sanitizedFileName + ".pdf");
 		if(!resultFile.exists()) {
 			submitReportService.buildReport(parameterMap);
 			resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
-					preInvoiceAuditDto.getClientBatchEntryRpName() + ".pdf");
+					sanitizedFileName + ".pdf");
 			File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"),
-					preInvoiceAuditDto.getClientBatchEntryRpName() + ".jprint");
-			JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(),
-					resultFile.getAbsolutePath());
-			try {
-				if(resultFile.exists()) {
-					jprintFile.delete();
-				}
-			} catch (Exception e) {
-				logger.error("File delete failed");
-			}
+					sanitizedFileName + ".jprint");
+            JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(),
+                    resultFile.getAbsolutePath());
+            try {
+                if(resultFile.exists()) {
+                    jprintFile.delete();
+                }
+            } catch (Exception e) {
+                logger.error("File delete failed");
+            }
 		}
 	}
 	
