@@ -8228,14 +8228,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		return day <= 15 ? '1-15' : '16-EOM';
 	},
 
-	validateTimeEntry : function(value) {
+	validateTimeEntry : function(value, field) {
 		var me = this;
 		var toggle = this.lookupReference('crewTimeFormatToggle');
 		if (!toggle) return true;
 
 		var activeVal = toggle.getValue(); // 1 = Standard, 0 = Military
 
-		var field = me.lookupReference('timeEntryField');
 
 		if (activeVal == 1) { // Standard Time (Clock)
 			var clockRegex = /^([0-9]|0[0-9]|1\d|2[0-3]):([0-5]?\d)$/;
@@ -8245,9 +8244,19 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				return "Enter time in HH:MM (24-hour format)";
 			}
 		} else { // Military Time (Decimal)
-			var decimalRegex = /^(?:2[0-4]|1?\d)(\.\d{1,2})?$/;
+
+			var parts = value.split('.');
+			var max = field && field.maxValue;
+			if (max && parts.length >= 1) {
+				var hourPart = parseInt(parts[0], 10);
+				if (hourPart > max) {
+					if (field) field.setValue('');
+				}
+			}
+			// ✅ allow any HOURS, only check format of decimal part if present
+			var decimalRegex = /^\d+(\.\d{0,2})?$/;   // allow digits or digits.oneOrTwoDigit
 			if (!decimalRegex.test(value)) {
-				return "Enter decimal hours (0 - 24, e.g. 7.50)";
+				return "Enter decimal hours (e.g. 7.50)";
 			}
 
 			var allowedMinuteDecimals = [
@@ -8256,16 +8265,30 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				"50","52","53","55","57","58","60","62","63","65","67","68","70","72","73",
 				"75","77","78","80","82","83","85","87","88","90","92","93","95","97","98"
 			];
+
 			var parts = value.split('.');
+
+			// ✅ Only validate minutes if decimal part exists
 			if (parts.length === 2) {
 				var decimalPart = parts[1];
-				if (decimalPart.length === 1) decimalPart = decimalPart + "0"; // normalize .5 → .50
+
+				// If user typed just `7.` or `12.` → do NOT show error yet
+				if (decimalPart === "") {
+					return true;
+				}
+
+				// Normalize 1-digit decimals to 2-digit
+				if (decimalPart.length === 1) decimalPart += "0";
+
+				// Validate ONLY minute-equivalent
 				if (allowedMinuteDecimals.indexOf(decimalPart) === -1) {
 					me.showTimeConversionPopup("Invalid time entry, Please refer to the Time conversion chart");
 					if (field) field.setValue('');
 					return "Invalid time entry, Please refer to the Time conversion chart";
 				}
 			}
+
+			return true;
 		}
 		return true;
 	},
@@ -8318,74 +8341,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			if (val.indexOf('.') === -1) {
 				if (val.length > 2) {
-					// e.g. 730 -> 7.30
-					var h = val.substr(0, val.length - 2);
-					var d = val.substr(val.length - 2);
-					val = parseInt(h, 10) + '.' + d;
+					// ✅ treat as whole hours (no minute splitting)
+					val = parseInt(val, 10) + '.00';
+
 				} else if (val.length === 2) {
-					// Handle two-digit cases more intelligently
-					var num = parseInt(val, 10);
-					if (num <= 24) {
-						// Treat as full hour, e.g. 12 -> 12.00
-						val = num + '.00';
-					} else {
-						// Treat as compressed decimal style, e.g. 75 -> 7.50
-						var h2 = val.substr(0, 1);
-						var d2 = val.substr(1, 1);
-						val = parseInt(h2, 10) + '.' + (parseInt(d2, 10) * 10);
-					}
+					// e.g. 12 -> 12.00 and still allow future conversion by minute validation
+					val = parseInt(val, 10) + '.00';
+
 				} else {
-					// single-digit -> 7 -> 7.00
+					// single digit -> 7 -> 7.00
 					val = val + '.00';
 				}
 			}
 			field.setValue(val);
 		}
-
-		/*if (activeVal == 1 || activeVal === 'STANDARD') {
-			// Standard (Clock)
-
-			if (/^\d+(\.\d+)?$/.test(val)) {
-				// If user entered decimal → convert to HH:mm
-				var num = parseFloat(val);
-				var hours = Math.floor(num);
-				var minutes = Math.round((num - hours) * 60);
-				field.setValue(
-					Ext.String.leftPad(hours, 2, '0') + ':' +
-					Ext.String.leftPad(minutes, 2, '0')
-				);
-			} else if (val.indexOf(':') === -1 && val.indexOf('.') === -1) {
-				// If user just typed e.g. 730 → convert to 07:30
-				if (/^\d{3,4}$/.test(val)) {
-					var h = val.length === 3 ? val.substr(0,1) : val.substr(0,2);
-					var m = val.length === 3 ? val.substr(1,2) : val.substr(2,2);
-					field.setValue(
-						Ext.String.leftPad(h, 2, '0') + ':' +
-						Ext.String.leftPad(m, 2, '0')
-					);
-				} else {
-					field.setValue(val + ':'); // fallback
-				}
-			}
-			// else already looks like HH:mm → leave it alone
-		} else {
-			// Military (Decimal)
-
-			if (val.indexOf(':') !== -1) {
-				// Convert HH:mm to decimal
-				var parts = val.split(':');
-				var h = parseInt(parts[0], 10) || 0;
-				var m = parseInt(parts[1], 10) || 0;
-				var decimal = h + m / 60;
-				field.setValue(decimal.toFixed(2).replace(/\.00$/, '')); // strip .00
-			} else {
-				// Normalize decimals
-				var num = parseFloat(val);
-				if (!isNaN(num)) {
-					field.setValue(num.toFixed(2).replace(/\.00$/, ''));
-				}
-			}
-		}*/
 	},
 
 	formatAsClock: function (value) {

@@ -1037,7 +1037,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 						item.removeCls('seg-btn-active');
 					}
 				});
-				me.lookupReference('batchTimeFormatToggle').disable();
 			}
 			if (isExternalUser == 0){
 				me.lookupReference('locationCmb').setValue(selectedRecord.getData().projectLocationId);
