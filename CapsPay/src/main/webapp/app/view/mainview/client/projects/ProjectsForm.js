@@ -1255,7 +1255,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				reference: 'projectTimeFormatToggle',
 				name: 'isStandardTime',
 				allowDepress: false,
-				style: 'margin-top:5px;',
+				margin : '0 0 0 10',
+				style: 'margin-top:-2px;',
 				defaults: {
 					cls: 'seg-btn-toggle seg-btn-inactive'
 				},
