@@ -4527,7 +4527,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			String fileName = "";
 			if(isTcRequest == 1){
-				fileName = "Hot Budget_Batch Number " + batchId + ".csv";
+				fileName = "Hot Budget_Batch " + batchId + ".csv";
 			}else{
 				if(CommonUtil.nullCheck(batchId) ==0){
 					fileName = "Hot Budget_Invoice Group ID " + invoiceGroupId + ".csv";
