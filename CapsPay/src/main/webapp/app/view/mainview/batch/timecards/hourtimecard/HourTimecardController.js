@@ -32,6 +32,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	modifiedHourscardTk : [],
 	copyEntrieRecords : [],
 	updatedHourtimecard : false,
+	isDailyPay : null,
+	isSickTimeHours : null,
 	// control: {
 	// 	'noteschatpanel button[reference=sendButton]': {
 	// 		click: 'onNotesSendButtonClick'
@@ -799,9 +801,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				me.lookupReference('calculateRateField').setValue(record.get("scaleRate"));
 			}
 		}
-
 		var payAmountField = me.lookupReference('payAmountField');
 		payAmountField.setValue(me.calculatePayAmount(me.lookupReference('calculateRateField'), me.lookupReference('scaleField'), me.lookupReference('payUnitsField')));
+		var payTypeField = me.lookupReference('payTypeTxtField');
+		var payUnitsField = me.lookupReference('payUnitsField');
+		var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
+		var isExemptJobCheck = (jobDescription != null && jobDescription.indexOf("EXEMPT") >= 0 && jobDescription.indexOf("NON EXEMPT") < 0);
+		if (isExemptJobCheck && Helper.getEorId() === 1 && payTypeField != undefined
+			&& payTypeField.getValue() != null && payUnitsField != undefined
+			&& payUnitsField.getValue() != null) {
+			me.calculateAmount();
+		}
 	},
 	onScaleEnter : function(field, e) {
 		if (e.getKey() == e.ENTER) {
@@ -981,14 +991,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var workEndDate = me.lookupReference('workEndDateField').getValue();
 		var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
 		var payUnitsField = me.lookupReference('payUnitsField');
-		
-		if ((jobDescription != null && jobDescription.indexOf("EXEMPT") >= 0 && jobDescription.indexOf("NON EXEMPT") < 0) || Helper.getEorId() == '3') {
-			if (me.daysBetween(new Date(workStartDate), new Date(workEndDate)) > 0 && parseFloat(payUnitsField.getValue()) == 1.00) {
-				return 8 * (me.daysBetween(new Date(workStartDate), new Date(workEndDate)) + 1);
-			} else if (parseFloat(payUnitsField.getValue()) <= 1.00) {
-				return parseFloat(payUnitsField.getValue()) * 8;
-			} else {
-				return parseFloat(payUnitsField.getValue());
+		if ( me.isSickTimeHours === 1 && workStartDate != null && workEndDate != null
+			&& parseFloat(payUnitsField.getValue()) <= 1.00) {
+			var betweenDays = me.daysBetween(new Date(workStartDate), new Date(workEndDate)) + 1;
+			if (Helper.getEorId() === 3 && me.isDailyPay === 1) {
+				return (parseFloat(payUnitsField.getValue()) * 8) * betweenDays;
+			} else if (Helper.getEorId() === 1 && (me.isDailyPay === 1 || (jobDescription != null && jobDescription.indexOf("EXEMPT") >= 0 && jobDescription.indexOf("NON EXEMPT") < 0))) {
+				return (parseFloat(payUnitsField.getValue()) * 8) * betweenDays;
 			}
 		}
 		return parseFloat(payUnitsField.getValue());
@@ -2447,8 +2456,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							me.lookupReference('expenseLocationField').setValue('');
 						}
 						if (payTypeRecord[0].isSickTimeAccrual == 1) {
+							me.isSickTimeHours = payTypeRecord[0].isSickTimeAccrual;
+							me.isDailyPay = payTypeRecord[0].isDailyPay;
 							me.lookupReference('sickTimeHoursField').show();
 							Permission.getIsMasterAdmin() ? me.lookupReference('overrideSickTimeHours').show() : me.lookupReference('overrideSickTimeHours').hide();
+							me.calculateAmount();
 						} else {
 							me.lookupReference('sickTimeHoursField').hide();
 							me.lookupReference('overrideSickTimeHours').hide();
