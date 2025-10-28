@@ -114,7 +114,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 						item.removeCls('seg-btn-active');
 					}
 				});
-				me.lookupReference('clientTimeFormatToggle').disable();
 			}
 			if (!Permission.isUserAuthorized("ClClient_ProdCo_Update",null)) {
 				me.lookupReference('ccProdCoCombo').disable();
