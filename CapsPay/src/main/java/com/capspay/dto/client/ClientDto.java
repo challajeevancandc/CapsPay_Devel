@@ -115,6 +115,8 @@ public class ClientDto implements Serializable {
 	private Integer isPaySheetPerTimecard;
 	private Integer contractCount;
 
+	private Integer isStandardTime;
+
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -931,5 +933,13 @@ public class ClientDto implements Serializable {
 
 	public void setContractCount(Integer contractCount) {
 		this.contractCount = contractCount;
+	}
+
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
 	}
 }

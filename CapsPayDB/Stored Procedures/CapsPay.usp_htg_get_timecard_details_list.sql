@@ -194,7 +194,8 @@ AS
                     isHideUnpaidTravel           BIT,
 					timecardPayrollSource 		 VARCHAR(150),
                     projectSource 		         VARCHAR(150),
-                    batchPayrollSource 		     VARCHAR(150)
+                    batchPayrollSource 		     VARCHAR(150),
+					isStandardTime 				 BIT
                 );
 
             INSERT INTO #timecard_details
@@ -293,7 +294,8 @@ AS
                     isPayPremiumOt,
 					timecardPayrollSource,
                     projectSource,
-                    batchPayrollSource
+                    batchPayrollSource,
+					isStandardTime
                 )
                         SELECT  DISTINCT
                                 ISNULL(tch.Timecard_Header_Id, -1)                                            AS timecardHeaderId,
@@ -410,7 +412,8 @@ AS
 									WHEN proj.Source = 'CapsPay-Int' THEN 'CAPS'
 									ELSE ISNULL(proj.Source, '')
 								END AS projectSource,
-                                ISNULL(ps.Payroll_Source,pb.Source) as batchPayrollSource
+                                ISNULL(ps.Payroll_Source,pb.Source) as batchPayrollSource,
+								ISNULL(tch.Is_Standard_Time, 0)  AS isStandardTime
                         FROM
                                 #timecards                 t
                             JOIN
@@ -1151,7 +1154,8 @@ AS
 					@isCPJNAvailable AS isClientProdJobNumSetupExists,
                     t.timecardPayrollSource AS timecardPayrollSource,
                     t.batchPayrollSource AS batchPayrollSource,
-                    t.projectSource AS projectSource
+                    t.projectSource AS projectSource,
+					t.isStandardTime AS isStandardTime
             FROM
                     #timecard_details               t
                 INNER JOIN

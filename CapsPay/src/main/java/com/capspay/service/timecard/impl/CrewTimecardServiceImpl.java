@@ -345,7 +345,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				Date newDate2 = new Date(tempDate.getTime() + (24 * 3600000));
 				tempDate = new Date(newDate2.getTime());
 			}
-
+			Integer getIsStandardTimeSelection = crewTimecardDao.getIsStandardTimeSelection(clientId, projectId, batchId, 0L);
+			crewTimecardDto.setIsStandardTime(getIsStandardTimeSelection);
 			//update holiday
 			crewTimecardDto = updateHolidays(crewTimecardDto, false);
 

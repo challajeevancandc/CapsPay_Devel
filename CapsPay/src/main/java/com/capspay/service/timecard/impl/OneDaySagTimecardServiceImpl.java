@@ -144,7 +144,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		}
 		//update holiday
 		oneDaySagHeaderDto = updateHolidays(oneDaySagHeaderDto);
-		
+
+		Integer getIsStandardTimeSelection = crewTimecardDao.getIsStandardTimeSelection(clientId, projectId, batchId, 0L);
+		oneDaySagHeaderDto.setIsStandardTime(getIsStandardTimeSelection);
 		// Reading Employee timecard details that match with SSN
 		timecardList = this.oneDaySagTimecardDao.getTimecardDefaultsSettingBySsn(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId);
 		

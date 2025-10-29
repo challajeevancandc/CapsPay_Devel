@@ -194,7 +194,8 @@ AS
 					  ISNULL(t1.Is_Pay_Sheet_Per_Timecard, 0) AS isPaySheetPerTimecard,
 					  t1.Estimated_Wrap_Date AS estimatedWrapDate,
 					  t1.[start_date] AS startDate,
-                      t1.Project_End_Date AS projectEndDate
+                      t1.Project_End_Date AS projectEndDate,
+					  COALESCE(t1.Is_Standard_Time, t2.Is_Standard_Time, 0)  AS isStandardTime
       INTO            #project_list
       FROM            Capspay.Cl_Project t1 WITH ( Nolock )
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr WITH ( Nolock ) ON t1.project_special_rule_id = psr.project_special_rule_id
@@ -582,7 +583,8 @@ AS
 	  isPaySheetPerTimecard,
 	  estimatedWrapDate,
 	  startDate,
-      projectEndDate
+      projectEndDate,
+	  isStandardTime
 	  )
       SELECT 0 AS projectLocationId1,
              0 AS projectLocationId2,
@@ -727,7 +729,8 @@ AS
 			 0 AS isPaySheetPerTimecard,
 			 '' AS estimatedWrapDate,
 			 '' AS startDate,
-            '' AS projectEndDate
+            '' AS projectEndDate,
+			'' AS isStandardTime
       FROM   #tmp_pre_results;
 
       SELECT *

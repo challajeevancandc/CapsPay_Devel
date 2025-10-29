@@ -99,6 +99,22 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				me.loadDefaultClientParentList();
 				me.currentForm.loadRecord(selectedRecord);
 			}
+			var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=timeFormatToggle]')[0];
+			if (segBtn) {
+				// set the correct pressed item based on API value
+				segBtn.setValue(selectedRecord.data.isStandardTime);
+
+				// also update active/inactive styles
+				segBtn.items.each(function(item) {
+					if (item.value == selectedRecord.data.isStandardTime) {
+						item.addCls('seg-btn-active');
+						item.removeCls('seg-btn-inactive');
+					} else {
+						item.addCls('seg-btn-inactive');
+						item.removeCls('seg-btn-active');
+					}
+				});
+			}
 			if (!Permission.isUserAuthorized("ClClient_ProdCo_Update",null)) {
 				me.lookupReference('ccProdCoCombo').disable();
 			}
@@ -301,6 +317,10 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
 		formFieldValues.projectCategory = me.lookupReference('projectCategoryCmb').getRawValue();
 		formFieldValues.ccProdCo = me.lookupReference('ccProdCoCombo').getValue();
+		var toggle = this.lookupReference('timeFormatToggle');
+		var activeVal = toggle ? toggle.getValue() : null;
+		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+		formFieldValues.isStandardTime = activeVal;
 		delete formFieldValues.productionCompanyName;
 		delete formFieldValues.producerNumber;
 		delete formFieldValues.producerName;

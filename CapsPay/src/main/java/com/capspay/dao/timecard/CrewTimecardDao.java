@@ -7,6 +7,7 @@ import java.util.Map;
 import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.ProcessTimecardDto;
+import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.AutomateIngestionTimecardDto;
@@ -104,4 +105,6 @@ public interface CrewTimecardDao {
     void calculateNonDiscretionaryGrossOT(Long timecardHeaderId, Integer updatedUser);
 
 	String getPayFrequencyByTimecardHeaderId(Long batchId,Integer eorEmployeeId,Long timecardHeaderId) throws Exception;
+
+	Integer getIsStandardTimeSelection(Integer clientId, Integer projectId, Long batchId, Long timecardHeaderId);
 }

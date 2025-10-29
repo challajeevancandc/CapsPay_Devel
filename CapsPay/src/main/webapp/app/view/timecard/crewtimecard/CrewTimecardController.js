@@ -2121,7 +2121,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	loadTimecardDayData: function(crewTimecardData, request) {
 		var me = this;
 		var crewTimecardGridStore = me.lookupReference('crewTimecardGrid').getStore();
-		
 		if (request != 'Refresh') {
 			if (me.requestType == 'CopyTimesNewEmployee') {
 				var noOfDaysForCopyTimes = Ext.create('Ext.data.Store');
@@ -2189,7 +2188,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						record.scaleOtRate = '';
 					}
 				}
-				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);					
+				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);
 			}
 		
 		} else {
@@ -2793,6 +2792,30 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				errorList.push('Allow Partial Work should be Checked if No of days is less than Guaranteed Days');
 				me.showErrors(errorList);
 			}
+			if (crewTimecardData.isStandardTime != null) {
+				var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=crewTimeFormatToggle]')[0];
+				if (segBtn) {
+					// set the correct pressed item based on API value
+					segBtn.setValue(crewTimecardData.isStandardTime);
+
+					// also update active/inactive styles
+					segBtn.items.each(function (item) {
+						if (item.value == crewTimecardData.isStandardTime) {
+							item.addCls('seg-btn-active');
+							item.removeCls('seg-btn-inactive');
+						} else {
+							item.addCls('seg-btn-inactive');
+							item.removeCls('seg-btn-active');
+						}
+					});
+				}
+			}
+			if (crewTimecardData.timecardDayList.length > 0) {
+				if (crewTimecardData.timecardDayList[0].timecardDayId != null) {
+					me.lookupReference('crewTimeFormatToggle').disable();
+				}
+			}
+
 			// load timecard day data
 			me.loadTimecardDayData(crewTimecardData, request);
 			// setting totals
@@ -2818,6 +2841,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				clientEmployeeAlternateId = clientEmployeeAlternateId == 0 ? "" : clientEmployeeAlternateId;
 				timecardHeaderRecord.set('clientEmployeeAlternateId', clientEmployeeAlternateId);
 			}
+
 			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
 			var lastNameTextField = me.lookupReference('lastNameTextField');
 			var firstNameTextField = me.lookupReference('firstNameTextField');
@@ -3109,7 +3133,56 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if(!Helper.isClientUser()){
 				me.lookupReference('w4InfoButton').show();
 			}
-
+			var grid = me.lookupReference('crewTimecardGrid');
+			var store = grid.getStore();
+			if (crewTimecardData.isStandardTime == 1) {
+				store.each(function (rec) {
+					if (rec.get('timeIn') != "") {
+						var timeIn = me.convertMilitaryToStandard(rec.get('timeIn'));
+						rec.set('timeIn', timeIn);
+					}
+					if (rec.get('ndbTimeOut') != "") {
+						var ndbTimeOut = me.convertMilitaryToStandard(rec.get('ndbTimeOut'));
+						rec.set('ndbTimeOut', ndbTimeOut);
+					}
+					if (rec.get('ndbTimeIn') != "") {
+						var ndbTimeIn = me.convertMilitaryToStandard(rec.get('ndbTimeIn'));
+						rec.set('ndbTimeIn', ndbTimeIn);
+					}
+					if (rec.get('meal1TimeOut') != "") {
+						var meal1TimeOut = me.convertMilitaryToStandard(rec.get('meal1TimeOut'));
+						rec.set('meal1TimeOut', meal1TimeOut);
+					}
+					if (rec.get('meal1TimeIn') != "") {
+						var meal1TimeIn = me.convertMilitaryToStandard(rec.get('meal1TimeIn'));
+						rec.set('meal1TimeIn', meal1TimeIn);
+					}
+					if (rec.get('meal2TimeOut') != "") {
+						var meal2TimeOut = me.convertMilitaryToStandard(rec.get('meal2TimeOut'));
+						rec.set('meal2TimeOut', meal2TimeOut);
+					}
+					if (rec.get('meal2TimeIn') != "") {
+						var meal2TimeIn = me.convertMilitaryToStandard(rec.get('meal2TimeIn'));
+						rec.set('meal2TimeIn', meal2TimeIn);
+					}
+					if (rec.get('timeOut') != "") {
+						var timeOut = me.convertMilitaryToStandard(rec.get('timeOut'));
+						rec.set('timeOut', timeOut);
+					}
+					if (rec.get('unPaidTravelHoursFrom') != "") {
+						var unPaidTravelHoursFrom = me.convertMilitaryToStandard(rec.get('unPaidTravelHoursFrom'));
+						rec.set('unPaidTravelHoursFrom', unPaidTravelHoursFrom);
+					}
+					if (rec.get('travelHours') != "") {
+						var travelHours = me.convertMilitaryToStandard(rec.get('travelHours'));
+						rec.set('travelHours', travelHours);
+					}
+					if (rec.get('unPaidTravelHoursTo') != "") {
+						var unPaidTravelHoursTo = me.convertMilitaryToStandard(rec.get('unPaidTravelHoursTo'));
+						rec.set('unPaidTravelHoursTo', unPaidTravelHoursTo);
+					}
+				});
+			}
 			Ext.MessageBox.hide();
 		} catch (e) {
 			//me.retainColumns = false;
@@ -5406,11 +5479,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 				
 				timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore();
-
+				var toggle = this.lookupReference('crewTimeFormatToggle');
+				var activeVal = toggle ? toggle.getValue() : null;
+				if (Ext.isArray(activeVal)) activeVal = activeVal[0];
 				for (var i = 0; i < timecardDayGridStore.getCount(); i++ ) {
 					var timecardDay = timecardDayGridStore.getAt(i).getData();
 
 					delete timecardDay['id'];
+
 					// timecardDay.gridDate = Ext.util.Format.date(timecardDay.gridDate, 'Y-m-d');
 					timecardDay.isAdditionalSpot = (timecardDay.isAdditionalSpot ? 1 : 0);
 					timecardDay.isApplyGracePeriod1 = (timecardDay.isApplyGracePeriod1 ? 1 : 0);
@@ -5439,7 +5515,45 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					timecardDay.isWork = (timecardDay.isWork ? 1 : 0);
 					timecardDay.isWalkingMeal1 = (timecardDay.isWalkingMeal1 ? 1 : 0);
 					timecardDay.isWalkingMeal2 = (timecardDay.isWalkingMeal2 ? 1 : 0);
-					
+
+					// Convert Standard to Militery time when Standard time selected
+
+					if (activeVal == 1) {
+						if (timecardDay.timeIn != "") {
+							timecardDay.timeIn = me.convertStandardTimeToMilitery(timecardDay.timeIn);
+						}
+						if (timecardDay.timeOut != "") {
+							timecardDay.timeOut = me.convertStandardTimeToMilitery(timecardDay.timeOut);
+						}
+						if (timecardDay.ndbTimeOut != "") {
+							timecardDay.ndbTimeOut = me.convertStandardTimeToMilitery(timecardDay.ndbTimeOut);
+						}
+						if (timecardDay.ndbTimeIn != "") {
+							timecardDay.ndbTimeIn = me.convertStandardTimeToMilitery(timecardDay.ndbTimeIn);
+						}
+						if (timecardDay.meal1TimeOut != "") {
+							timecardDay.meal1TimeOut = me.convertStandardTimeToMilitery(timecardDay.meal1TimeOut);
+						}
+						if (timecardDay.meal1TimeIn != "") {
+							timecardDay.meal1TimeIn = me.convertStandardTimeToMilitery(timecardDay.meal1TimeIn);
+						}
+						if (timecardDay.meal2TimeOut != "") {
+							timecardDay.meal2TimeOut = me.convertStandardTimeToMilitery(timecardDay.meal2TimeOut);
+						}
+						if (timecardDay.meal2TimeIn != "") {
+							timecardDay.meal2TimeIn = me.convertStandardTimeToMilitery(timecardDay.meal2TimeIn);
+						}
+						if (timecardDay.unPaidTravelHoursFrom != "") {
+							timecardDay.unPaidTravelHoursFrom = me.convertStandardTimeToMilitery(timecardDay.unPaidTravelHoursFrom);
+						}
+						if (timecardDay.travelHours != "") {
+							timecardDay.travelHours = me.convertStandardTimeToMilitery(timecardDay.travelHours);
+						}
+						if (timecardDay.unPaidTravelHoursTo != "") {
+							timecardDay.unPaidTravelHoursTo = me.convertStandardTimeToMilitery(timecardDay.unPaidTravelHoursTo);
+						}
+					}
+
 					var workStatusList = me.getStore('workStatusComboList');
 					var isShowPensionGross = 0, isShowPensionUnits = 0;
 					var workStatusIndex = workStatusList.findExact('workStatusDescription', timecardDay.workStatusDescription);
@@ -5535,6 +5649,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 				}
 				crewTimecardData.updateDatetime = me.crewTimecardData.updateDatetime;
+				crewTimecardData.isStandardTime = activeVal;
 				//console.log(timecardDayList);
 				var change = false;
 				for (var i = 0; i < timecardDayList.length; i++ ) {
@@ -6525,13 +6640,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		
 	},
 
-	renderPunchTimes : function(value, metaData, record, recordIndex, colIndex) {
+	renderPunchTimes : function(value, metaData, record) {
 		var me = this;
 		var dataIndex = metaData.column.dataIndex;
+		var toggle = this.lookupReference('crewTimeFormatToggle');
+		var activeVal = toggle ? toggle.getValue() : null;
+		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
 		try {
 			if (Helper.getClientType() == 'VENUE' || (Helper.getCurrentClientData().isAllowEmployeePunch != null ? Helper.getCurrentClientData().isAllowEmployeePunch : 0) == 1) {
 				var color = 0;
-				
+
 				if (value != null) {
 					var punchTimeIn = (record.get('punchTimeIn') != null && record.get('punchTimeIn') != '') ? record.get('punchTimeIn') : 0;
 					var punchTimeOut = (record.get('punchTimeOut') != null && record.get('punchTimeOut') != '') ? record.get('punchTimeOut') : 0;
@@ -6543,34 +6661,54 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					var punchTimeMeal1Out = (record.get('punchTimeMeal1Out') != null && record.get('punchTimeMeal1Out') != '') ? record.get('punchTimeMeal1Out') : 0;
 
 					if ((dataIndex == "timeIn" && value == punchTimeIn && (punchTimeIn > 0 || punchTimeOut > 0)) || (dataIndex == "timeOut" && value == punchTimeOut) || (dataIndex == "meal1TimeOut" && value == punchTimeMeal1Out)
-							|| (dataIndex == "meal1TimeIn" && value == punchTimeMeal1In)) {
+						|| (dataIndex == "meal1TimeIn" && value == punchTimeMeal1In)) {
 						color = 1;
 					} else {
 						if ((dataIndex == "timeIn") || (dataIndex == "timeOut") || (dataIndex == "meal1TimeOut") || (dataIndex == "meal1TimeIn")) {
 							color = 2;
 						} else {
 							if ((dataIndex == "timeIn" && value != punchTimeIn && punchTimeIn > 0) || (dataIndex == "timeOut" && value != punchTimeOut && punchTimeOut > 0) || (dataIndex == "meal1TimeOut" && value != punchTimeMeal1In && punchTimeMeal1In > 0)
-									|| (dataIndex == "meal1TimeIn" && value != punchTimeMeal1In && punchTimeMeal1In > 0)) {
+								|| (dataIndex == "meal1TimeIn" && value != punchTimeMeal1In && punchTimeMeal1In > 0)) {
 								color = 2;
 							}
 						}
 					}
-					
-					
 
 					if (color == 1) {
-						return "<b style=\"font-weight: bold; color: blue;\">" + Ext.util.Format.number(value, "0.00") + "</b>";
+						return "<b style=\"font-weight: bold; color: blue;\">" + me.formatAsClock(value) + "</b>";
 					} else {
 						if (color == 2) {
-							return "<b style=\"font-weight: bold; color: red;\">" + Ext.util.Format.number(value, "0.00") + "</b>";
+							return "<b style=\"font-weight: bold; color: red;\">" + value + "</b>";
 
 						} else {
-							return Ext.util.Format.number(value, "0.00");
+							return value;
 						}
 					}
 				} else {
 					return "";
 				}
+			} else {
+				if (activeVal == 1) {
+					return me.formatAsClock(value);
+				} else {
+					return Ext.util.Format.number(value, "0.00");
+				}
+			}
+		} catch (e) {
+			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+			throw e;
+		}
+	},
+
+	renderPunchTimesNDB : function(value, metaData, record) {
+		var me = this;
+		var dataIndex = metaData.column.dataIndex;
+		var toggle = this.lookupReference('crewTimeFormatToggle');
+		var activeVal = toggle ? toggle.getValue() : null;
+		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+		try {
+			if (activeVal == 1) {
+				return me.formatAsClock(value);
 			} else {
 				return Ext.util.Format.number(value, "0.00");
 			}
@@ -6578,7 +6716,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
 		}
-
 	},
 
 	// timecard day grid code
@@ -8074,5 +8211,434 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var d = new Date(date);
 		var day = d.getDate();
 		return day <= 15 ? '1-15' : '16-EOM';
+	},
+
+	validateTimeEntry : function(value) {
+		var me = this;
+		var toggle = this.lookupReference('crewTimeFormatToggle');
+		if (!toggle) return true;
+
+		var activeVal = toggle.getValue(); // 1 = Standard, 0 = Military
+
+		if (activeVal == 1) { // Standard Time (Clock)
+			var clockRegex = /^([0-9]|0[0-9]|1\d|2[0-3]):([0-5]?\d)$/;
+			if (!clockRegex.test(value)) {
+				return "Enter time in HH:mm (24-hour format)";
+			} else if (value == null) {
+				return "Enter time in HH:mm (24-hour format)";
+			}
+		} else { // Military Time (Decimal)
+			var decimalRegex = /^(?:2[0-4]|1?\d)(\.\d{1,2})?$/;
+			if (!decimalRegex.test(value)) {
+				return "Enter decimal hours (0 - 24, e.g. 7.50)";
+			}
+
+			var allowedMinuteDecimals = [
+				"00","02","03","05","07","08","10","12","13","15","17","18","20","22","23",
+				"25","27","28","30","32","33","35","37","38","40","42","43","45","47","48",
+				"50","52","53","55","57","58","60","62","63","65","67","68","70","72","73",
+				"75","77","78","80","82","83","85","87","88","90","92","93","95","97","98"
+			];
+			var parts = value.split('.');
+			if (parts.length === 2) {
+				var decimalPart = parts[1];
+				if (decimalPart.length === 1) decimalPart = decimalPart + "0"; // normalize .5 → .50
+				if (allowedMinuteDecimals.indexOf(decimalPart) === -1) {
+					me.showTimeConversionPopup("Invalid time entry, Please refer to the Time conversion chart");
+					return "Invalid time entry, Please refer to the Time conversion chart";
+				}
+			}
+		}
+		return true;
+	},
+
+	formatTimeEntry: function(field) {
+		var val = field.getValue();
+		if (val === null || val === undefined || val === '') return;
+
+		val = String(val).trim();
+
+		var toggle = this.lookupReference('crewTimeFormatToggle');
+		var activeVal = toggle ? toggle.getValue() : null;
+		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+
+		if (/^\d+$/.test(val)) {
+			val = String(parseInt(val, 10));
+		}
+
+		if (activeVal == 1 || activeVal === 'STANDARD') {
+			// 🔵 Standard (Clock): replace . with :
+			if (val.indexOf('.') !== -1) {
+				// Replace dot with colon
+				val = val.replace('.', ':');
+			}
+
+			if (val.indexOf(':') !== -1) {
+				// Normalize H:m or HH:m into HH:mm
+				var parts = val.split(':');
+				var h = Ext.String.leftPad(parts[0] || '0', 2, '0');
+				var m = Ext.String.leftPad(parts[1] || '0', 2, '0');
+				val = h + ':' + m;
+			} else {
+				// Pure digits, normalize
+				if (val.length > 2) {
+					var h2 = val.substr(0, val.length - 2);
+					var m2 = val.substr(val.length - 2);
+					val = Ext.String.leftPad(h2, 2, '0') + ':' + Ext.String.leftPad(m2, 2, '0');
+				} else {
+					val = Ext.String.leftPad(val, 2, '0') + ':00';
+				}
+			}
+			field.setValue(val);
+
+		} else {
+			// 🔵 Military (Decimal): replace : with .
+			if (val.indexOf(':') !== -1) {
+				// Replace colon with dot if typed standard style
+				val = val.replace(':', '.');
+			}
+
+			if (val.indexOf('.') === -1) {
+				if (val.length > 2) {
+					// e.g. 730 -> 7.30
+					var h = val.substr(0, val.length - 2);
+					var d = val.substr(val.length - 2);
+					val = parseInt(h, 10) + '.' + d;
+				} else if (val.length === 2) {
+					// Handle two-digit cases more intelligently
+					var num = parseInt(val, 10);
+					if (num <= 24) {
+						// Treat as full hour, e.g. 12 -> 12.00
+						val = num + '.00';
+					} else {
+						// Treat as compressed decimal style, e.g. 75 -> 7.50
+						var h2 = val.substr(0, 1);
+						var d2 = val.substr(1, 1);
+						val = parseInt(h2, 10) + '.' + (parseInt(d2, 10) * 10);
+					}
+				} else {
+					// single-digit -> 7 -> 7.00
+					val = val + '.00';
+				}
+			}
+			field.setValue(val);
+		}
+
+		/*if (activeVal == 1 || activeVal === 'STANDARD') {
+			// Standard (Clock)
+
+			if (/^\d+(\.\d+)?$/.test(val)) {
+				// If user entered decimal → convert to HH:mm
+				var num = parseFloat(val);
+				var hours = Math.floor(num);
+				var minutes = Math.round((num - hours) * 60);
+				field.setValue(
+					Ext.String.leftPad(hours, 2, '0') + ':' +
+					Ext.String.leftPad(minutes, 2, '0')
+				);
+			} else if (val.indexOf(':') === -1 && val.indexOf('.') === -1) {
+				// If user just typed e.g. 730 → convert to 07:30
+				if (/^\d{3,4}$/.test(val)) {
+					var h = val.length === 3 ? val.substr(0,1) : val.substr(0,2);
+					var m = val.length === 3 ? val.substr(1,2) : val.substr(2,2);
+					field.setValue(
+						Ext.String.leftPad(h, 2, '0') + ':' +
+						Ext.String.leftPad(m, 2, '0')
+					);
+				} else {
+					field.setValue(val + ':'); // fallback
+				}
+			}
+			// else already looks like HH:mm → leave it alone
+		} else {
+			// Military (Decimal)
+
+			if (val.indexOf(':') !== -1) {
+				// Convert HH:mm to decimal
+				var parts = val.split(':');
+				var h = parseInt(parts[0], 10) || 0;
+				var m = parseInt(parts[1], 10) || 0;
+				var decimal = h + m / 60;
+				field.setValue(decimal.toFixed(2).replace(/\.00$/, '')); // strip .00
+			} else {
+				// Normalize decimals
+				var num = parseFloat(val);
+				if (!isNaN(num)) {
+					field.setValue(num.toFixed(2).replace(/\.00$/, ''));
+				}
+			}
+		}*/
+	},
+
+	formatAsClock: function (value) {
+		if (!value) return '';
+		value = String(value).trim();
+
+		// already has ":" → return as is
+		if (value.indexOf(':') !== -1) {
+			return value;
+		}
+
+		// fallback: if digits only, append :00
+		return Ext.String.leftPad(value, 2, '0') + ':00';
+	},
+
+	onTimeFormatChanged: function() {
+		var me = this;
+		var grid = me.lookupReference('crewTimecardGrid');
+		var store = grid.getStore();
+		store.each(function(rec) {
+			if (rec.get('timeIn') != "") {
+				rec.set('timeIn', null);
+			}
+			if (rec.get('ndbTimeOut') != "") {
+				rec.set('ndbTimeOut', null);
+			}
+			if (rec.get('ndbTimeIn') != "") {
+				rec.set('ndbTimeIn', null);
+			}
+			if (rec.get('meal1TimeOut') != "") {
+				rec.set('meal1TimeOut', null);
+			}
+			if (rec.get('meal1TimeIn') != "") {
+				rec.set('meal1TimeIn', null);
+			}
+			if (rec.get('meal2TimeOut') != "") {
+				rec.set('meal2TimeOut', null);
+			}
+			if (rec.get('meal2TimeIn') != "") {
+				rec.set('meal2TimeIn', null);
+			}
+			if (rec.get('timeOut') != "") {
+				rec.set('timeOut', null);
+			}
+			if (rec.get('unPaidTravelHoursFrom') != "") {
+				rec.set('unPaidTravelHoursFrom', null);
+			}
+			if (rec.get('travelHours') != "") {
+				rec.set('travelHours', null);
+			}
+			if (rec.get('unPaidTravelHoursTo') != "") {
+				rec.set('unPaidTravelHoursTo', null);
+			}
+		});
+		// me.validateTimeEntry(null);
+	},
+
+	convertStandardTimeToMilitery : function(value) {
+		var me = this;
+		if (!value) return '';
+
+		// Expect input like "07:30" or "7:05"
+		var parts = value.split(':');
+		if (parts.length !== 2) {
+			return value; // not a valid clock format, just return it
+		}
+
+		var h = parseInt(parts[0], 10) || 0;
+		var m = parseInt(parts[1], 10) || 0;
+
+		// Decimal hours = hours + minutes/60
+		var decimal = h + (m / 60);
+
+		// Format to 2 decimal places, strip trailing .00
+		return decimal.toFixed(2).replace(/\.00$/, '');
+	},
+
+	convertMilitaryToStandard : function(decimalTime) {
+		if (decimalTime == null || decimalTime === '') return '';
+
+		var num = parseFloat(decimalTime);
+		if (isNaN(num)) return decimalTime;
+
+		var hours = Math.floor(num);
+		var minutes = Math.round((num - hours) * 60);
+
+		return Ext.String.leftPad(hours, 2, '0') + ':' +
+			Ext.String.leftPad(minutes, 2, '0');
+	},
+
+	showTimeConversionPopup: function(message, options) {
+		var me = this;
+		options = options || {};
+		// If caller explicitly requests not to show chart, honor it. Default: show chart.
+		var showChart = (options.showChartImmediately !== false);
+
+		// normalize message
+		message = message || '';
+
+		var win = Ext.getCmp('timeConversionPopup');
+
+		if (!win) {
+			// create chart panel (visible by default)
+			var chartPanel = Ext.create('Ext.panel.Panel', {
+				itemId: 'chartPanel',
+				html: me.buildTimeConversionHtml(),
+				bodyPadding: 10,
+				border: false,
+				autoScroll: true,    // Ext4/5
+				// scrollable: true, // Ext6+
+				flex: 1,
+				hidden: !showChart
+			});
+
+			// message panel
+			var msgPanel = Ext.create('Ext.panel.Panel', {
+				itemId: 'msgPanel',
+				html: Ext.String.htmlEncode(message),
+				bodyPadding: 8,
+				border: false,
+				height: message ? 70 : 0,
+				hidden: !message
+			});
+
+			win = Ext.create('Ext.window.Window', {
+				id: 'timeConversionPopup',
+				title: 'Time Conversion Chart',
+				width: 540,
+				height: 520,
+				modal: true,
+				resizable: true,
+				layout: 'fit',
+				items: [{
+					xtype: 'container',
+					layout: { type: 'vbox', align: 'stretch' },
+					items: [
+						msgPanel,
+						chartPanel
+					]
+				}],
+				listeners: {
+					afterrender: function(w) {
+						// refresh chart HTML in case theme/fonts changed
+						var p = w.down('#chartPanel');
+						if (p) {
+							p.update(me.buildTimeConversionHtml());
+							if (showChart) p.show();
+						}
+					}
+				},
+				buttons: [{
+					text: 'Close',
+					handler: function() {
+						win.close();
+					}
+				}]
+			});
+		} else {
+			// update existing window
+			var chartPanel = win.down('#chartPanel');
+			var msgPanel = win.down('#msgPanel');
+
+			if (chartPanel) {
+				// always update the chart HTML (fixes stale/empty content)
+				chartPanel.update(me.buildTimeConversionHtml());
+				// ensure it is visible if requested
+				if (showChart) chartPanel.show();
+				chartPanel.setHeight('auto');
+			}
+
+			if (msgPanel) {
+				if (message) {
+					msgPanel.update(Ext.String.htmlEncode(message));
+					msgPanel.show();
+					msgPanel.setHeight(70);
+				} else {
+					msgPanel.hide();
+					msgPanel.setHeight(0);
+				}
+			}
+		}
+
+		// show and center; make sure window is big enough for the chart
+		win.show();
+		win.center();
+
+		// ensure chartPanel is visible and scrollable
+		var cp = win.down('#chartPanel');
+		if (cp) {
+			cp.update(me.buildTimeConversionHtml());
+			cp.show();
+		}
+	},
+
+
+
+// Helper: build HTML for Time Conversion Chart
+	buildTimeConversionHtml: function() {
+		var allowedMinuteDecimals = [
+			"02","03","05","07","08","10","12","13","15","17","18","20","22","23",
+			"25","27","28","30","32","33","35","37","38","40","42","43","45","47","48",
+			"50","52","53","55","57","58","60","62","63","65","67","68","70","72","73",
+			"75","77","78","80","82","83","85","87","88","90","92","93","95","97","98"
+		];
+
+		var rows = [];
+
+		// Main title
+		rows.push('<div style="padding-bottom:8px; text-align:center; font-weight:bold;font-size:20px;">Time Conversion Chart – Minutes to Decimal Hours</div>');
+		rows.push('<div style="padding-bottom:8px; text-align:center; font-weight:bold;font-size:16px;">How to enter in & out times by the minute in CAPS Pay:</div>');
+		// CSS for sticky headers and styling
+		rows.push(
+			'<style>' +
+			'.time-chart-table { width:100%; border-collapse:collapse; }' +
+			'.time-chart-table thead tr th { position: sticky; top: 0; background: #fff; z-index: 5; }' +
+			'.time-chart-table thead tr.header2 th { top: 28px; background: #fff; z-index: 4; }' +
+
+			// center everything
+			'.time-chart-table th, .time-chart-table td { text-align: center; }' +
+
+			// styling for the red labels row (header1)
+			'.time-chart-table thead tr.header1 th { color: #b30000; font-size:15px; font-weight:700; padding:8px; border-bottom:1px solid #ddd; }' +
+
+			// styling for the column headers (header2)
+			'.time-chart-table thead tr.header2 th { padding:8px; border-bottom:2px solid #ddd; }' +
+
+			// tbody rows
+			'.time-chart-table tbody td { padding:6px; border-bottom:1px solid #f2f2f2; }' +
+			'</style>'
+		);
+
+		// table start
+		rows.push('<table class="time-chart-table">');
+
+		// Thead: header1 has two ths (one per column) so red labels align above each column.
+		rows.push(
+			'<thead>' +
+
+			// Red labels aligned per column
+			'<tr class="header1">' +
+			'<th>Standard Time (Clock)</th>' +
+			'<th>Military Time (Decimal)</th>' +
+			'</tr>' +
+
+			// Column headers (Minutes / Decimal)
+			'<tr class="header2">' +
+			'<th>Minutes</th>' +
+			'<th>Decimal</th>' +
+			'</tr>' +
+
+			'</thead>'
+		);
+
+		rows.push('<tbody>');
+
+		for (var i = 0; i < allowedMinuteDecimals.length; i++) {
+			var dp = parseInt(allowedMinuteDecimals[i], 10);
+			// convert hundredths to minutes roughly (for display)
+			var mins = Math.round((dp / 100) * 60);
+			var mm = Ext.String.leftPad(String(mins), 2, '0');
+
+			rows.push(
+				'<tr>' +
+				'<td>' + mm + ' min</td>' +
+				'<td>.' + Ext.String.leftPad(allowedMinuteDecimals[i], 2, '0') + '</td>' +
+				'</tr>'
+			);
+		}
+
+		rows.push('</tbody></table>');
+		return rows.join('');
 	}
+
 });	
