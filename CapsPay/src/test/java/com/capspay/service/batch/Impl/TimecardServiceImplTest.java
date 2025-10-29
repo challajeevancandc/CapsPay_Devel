@@ -423,4 +423,73 @@ class TimecardServiceImplTest {
         assertThat(result).contains("reimbursements");
         assertThat(result).contains("\"expenseName\":\"Mileage\"");
     }
+
+
+    @Test
+    void getTimecardDetailsByBatchId_returnsEmptyString_whenNumericFieldsAreInvalid() throws Exception {
+        //GIVEN - Test that the method handles NumberFormatException gracefully
+        Long timecardHeaderId = 12345L;
+        Integer tcOutputId = 1;
+
+        List<Map<String, Object>> tcDetails = new ArrayList<>();
+        Map<String, Object> tcDetail = new HashMap<>();
+        tcDetail.put("timecardHeaderId", 12345L);
+        tcDetail.put("batchId", 100L);
+        tcDetail.put("batchStatus", "APPROVED");
+        tcDetail.put("isCalcError", false);
+        tcDetail.put("updatedOn", "2025-10-28");
+        tcDetail.put("updatedBy", "testUser");
+        tcDetail.put("eorEmployeeId", "not_a_number"); // Invalid value that will cause NumberFormatException
+        tcDetail.put("eorId", 123);
+        tcDetail.put("employeeTypeId", 1);
+        tcDetail.put("employeeType", "W2");
+        tcDetail.put("timecardDayId", 1L);
+        tcDetail.put("gridDate", "2025-10-20");
+        tcDetail.put("projectId", 500);
+        tcDetails.add(tcDetail);
+
+        when(timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, tcOutputId)).thenReturn(tcDetails);
+
+        //WHEN
+        String result = timecardServiceImpl.getTimecardDetailsByBatchId(timecardHeaderId);
+
+        //THEN - Method should handle the exception and return empty string
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void getTimecardDetailsByBatchId_returnsEmptyString_whenEorIdIsInvalid() throws Exception {
+        //GIVEN - Test that the method handles NumberFormatException gracefully for eorId
+        Long timecardHeaderId = 12345L;
+        Integer tcOutputId = 1;
+
+        List<Map<String, Object>> tcDetails = new ArrayList<>();
+        Map<String, Object> tcDetail = new HashMap<>();
+        tcDetail.put("timecardHeaderId", 12345L);
+        tcDetail.put("batchId", 100L);
+        tcDetail.put("batchStatus", "APPROVED");
+        tcDetail.put("isCalcError", false);
+        tcDetail.put("updatedOn", "2025-10-28");
+        tcDetail.put("updatedBy", "testUser");
+        tcDetail.put("eorEmployeeId", 999);
+        tcDetail.put("eorId", "invalid"); // Invalid value that will cause NumberFormatException
+        tcDetail.put("employeeTypeId", 1);
+        tcDetail.put("employeeType", "W2");
+        tcDetail.put("timecardDayId", 1L);
+        tcDetail.put("gridDate", "2025-10-20");
+        tcDetail.put("projectId", 500);
+        tcDetails.add(tcDetail);
+
+        when(timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, tcOutputId)).thenReturn(tcDetails);
+
+        //WHEN
+        String result = timecardServiceImpl.getTimecardDetailsByBatchId(timecardHeaderId);
+
+        //THEN - Method should handle the exception and return empty string
+        assertThat(result).isEmpty();
+    }
+
+
+
+
 }
