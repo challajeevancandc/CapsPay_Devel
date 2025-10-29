@@ -127,6 +127,7 @@ public class BatchDto implements Serializable {
 	private String taxFrequency;
 	private String clientReqCheckPrintedDate;
 	private int updateTaxFrequenciesForTimecards;
+
 	private Integer isStandardTime;
     private BigDecimal estimatedGross = BigDecimal.ZERO;
     private Integer expectedTimecardCount = 0;

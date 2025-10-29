@@ -1849,6 +1849,40 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		}
 	},
 
+	onEmpSearchComboSelect : function(cmb, record, eOpts) {
+		var me = this;
+		var empSearch = cmb.getValue();
+		var txtSSN = me.lookupReference('txtSSN');
+		var txtEmployee = me.lookupReference('txtEmployee');
+		var txtEmployee1 = me.lookupReference('txtEmployee1');
+		if (empSearch == 'SSN') {
+			txtSSN.show();
+			txtEmployee.hide();
+			txtEmployee1.hide();
+			txtSSN.reset();
+			me.onFocusAfterEmpSearch(txtSSN);
+		} else if (empSearch == 'SSN4LastName' || empSearch == 'Names') {
+			txtSSN.hide();
+			txtEmployee.show();
+			txtEmployee1.show();
+			txtEmployee.reset();
+			txtEmployee1.reset();
+			me.onFocusAfterEmpSearch(txtEmployee);
+		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'ETCEmployeeID'||empSearch == 'clientEmployeeAlternateID') {
+			txtSSN.hide();
+			txtEmployee.show();
+			txtEmployee1.hide();
+			txtEmployee.reset();
+			me.onFocusAfterEmpSearch(txtEmployee);
+		}
+	},
+
+	onFocusAfterEmpSearch : function(txtfield) {
+		Ext.Function.defer(function(){
+			txtfield.focus();
+		}, 100);
+	},
+
 	onTimeFormatChanged: function() {
 		var me = this;
 		me.lookupReference('meal1StartField').setValue('');
@@ -2253,39 +2287,5 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 
 		rows.push('</tbody></table>');
 		return rows.join('');
-	},
-
-	onEmpSearchComboSelect : function(cmb, record, eOpts) {
-		var me = this;
-		var empSearch = cmb.getValue();
-		var txtSSN = me.lookupReference('txtSSN');
-		var txtEmployee = me.lookupReference('txtEmployee');
-		var txtEmployee1 = me.lookupReference('txtEmployee1');
-		if (empSearch == 'SSN') {
-			txtSSN.show();
-			txtEmployee.hide();
-			txtEmployee1.hide();
-			txtSSN.reset();
-			me.onFocusAfterEmpSearch(txtSSN);
-		} else if (empSearch == 'SSN4LastName' || empSearch == 'Names') {
-			txtSSN.hide();
-			txtEmployee.show();
-			txtEmployee1.show();
-			txtEmployee.reset();
-			txtEmployee1.reset();
-			me.onFocusAfterEmpSearch(txtEmployee);
-		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'ETCEmployeeID'||empSearch == 'clientEmployeeAlternateID') {
-			txtSSN.hide();
-			txtEmployee.show();
-			txtEmployee1.hide();
-			txtEmployee.reset();
-			me.onFocusAfterEmpSearch(txtEmployee);
-		}
-	},
-
-	onFocusAfterEmpSearch : function(txtfield) {
-		Ext.Function.defer(function(){
-			txtfield.focus();
-		}, 100);
 	}
 });

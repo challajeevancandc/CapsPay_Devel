@@ -301,7 +301,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 								blur : 'formatTimeEntry', // normalize
 								specialkey: function(field, e) {
 									// Detect the ENTER key
-									if (e.getKey() === Ext.EventObject.ENTER) {
+									if (e.getKey() === Ext.event.Event.ENTER) {
 										var ctrl = field.lookupController();
 
 										// call your normalize/format method
@@ -329,7 +329,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 								blur : 'formatTimeEntry', // normalize
 								specialkey: function(field, e) {
 									// Detect the ENTER key
-									if (e.getKey() === Ext.EventObject.ENTER) {
+									if (e.getKey() === Ext.event.Event.ENTER) {
 										var ctrl = field.lookupController();
 
 										// call your normalize/format method
@@ -374,7 +374,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 								blur : 'formatTimeEntry', // normalize
 								specialkey: function(field, e) {
 									// Detect the ENTER key
-									if (e.getKey() === Ext.EventObject.ENTER) {
+									if (e.getKey() === Ext.event.Event.ENTER) {
 										var ctrl = field.lookupController();
 
 										// call your normalize/format method
@@ -402,7 +402,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 								blur : 'formatTimeEntry', // normalize
 								specialkey: function(field, e) {
 									// Detect the ENTER key
-									if (e.getKey() === Ext.EventObject.ENTER) {
+									if (e.getKey() === Ext.event.Event.ENTER) {
 										var ctrl = field.lookupController();
 
 										// call your normalize/format method
@@ -446,7 +446,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 								blur : 'formatTimeEntry', // normalize
 								specialkey: function(field, e) {
 									// Detect the ENTER key
-									if (e.getKey() === Ext.EventObject.ENTER) {
+									if (e.getKey() === Ext.event.Event.ENTER) {
 										var ctrl = field.lookupController();
 
 										// call your normalize/format method
@@ -475,7 +475,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 								blur : 'formatTimeEntry', // normalize
 								specialkey: function(field, e) {
 									// Detect the ENTER key
-									if (e.getKey() === Ext.EventObject.ENTER) {
+									if (e.getKey() === Ext.event.Event.ENTER) {
 										var ctrl = field.lookupController();
 
 										// call your normalize/format method
@@ -514,7 +514,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 								blur : 'formatTimeEntry', // normalize
 								specialkey: function(field, e) {
 									// Detect the ENTER key
-									if (e.getKey() === Ext.EventObject.ENTER) {
+									if (e.getKey() === Ext.event.Event.ENTER) {
 										var ctrl = field.lookupController();
 
 										// call your normalize/format method
@@ -543,7 +543,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 								blur : 'formatTimeEntry', // normalize
 								specialkey: function(field, e) {
 									// Detect the ENTER key
-									if (e.getKey() === Ext.EventObject.ENTER) {
+									if (e.getKey() === Ext.event.Event.ENTER) {
 										var ctrl = field.lookupController();
 
 										// call your normalize/format method
@@ -611,7 +611,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							blur : 'formatTimeEntry', // normalize
 							specialkey: function(field, e) {
 								// Detect the ENTER key
-								if (e.getKey() === Ext.EventObject.ENTER) {
+								if (e.getKey() === Ext.event.Event.ENTER) {
 									var ctrl = field.lookupController();
 
 									// call your normalize/format method
@@ -640,7 +640,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							blur : 'formatTimeEntry', // normalize
 							specialkey: function(field, e) {
 								// Detect the ENTER key
-								if (e.getKey() === Ext.EventObject.ENTER) {
+								if (e.getKey() === Ext.event.Event.ENTER) {
 									var ctrl = field.lookupController();
 
 									// call your normalize/format method
@@ -667,7 +667,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							blur : 'formatTimeEntry', // normalize
 							specialkey: function(field, e) {
 								// Detect the ENTER key
-								if (e.getKey() === Ext.EventObject.ENTER) {
+								if (e.getKey() === Ext.event.Event.ENTER) {
 									var ctrl = field.lookupController();
 
 									// call your normalize/format method
@@ -694,7 +694,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							blur : 'formatTimeEntry', // normalize
 							specialkey: function(field, e) {
 								// Detect the ENTER key
-								if (e.getKey() === Ext.EventObject.ENTER) {
+								if (e.getKey() === Ext.event.Event.ENTER) {
 									var ctrl = field.lookupController();
 
 									// call your normalize/format method
