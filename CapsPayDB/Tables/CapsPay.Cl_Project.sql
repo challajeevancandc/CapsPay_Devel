@@ -92,7 +92,8 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [Tenant_Id] [INT] NULL,
 [Is_Pay_Sheet_Per_Timecard] [bit] NULL,
 [Start_Date] [DATE] NULL,
-[Project_End_Date] [DATE] NULL
+[Project_End_Date] [DATE] NULL,
+[Is_Standard_Time] [bit] NULL
  CONSTRAINT PK_Cl_Project PRIMARY KEY CLUSTERED 
 (
 	[Project_Id] ASC
@@ -284,7 +285,8 @@ Source,
 Tenant_Id,
 Is_Pay_Sheet_Per_Timecard,
 Start_Date,
-Project_End_Date
+Project_End_Date,
+Is_Standard_Time
 )
 
 SELECT      
@@ -378,7 +380,8 @@ dd.Source,
 dd.Tenant_Id,
 dd.Is_Pay_Sheet_Per_Timecard,
 dd.Start_Date,
-dd.Project_End_Date
+dd.Project_End_Date,
+dd.Is_Standard_Time
       FROM      Inserted id
      INNER JOIN Deleted dd
         ON id.Project_Id = dd.Project_Id
@@ -472,6 +475,6 @@ dd.Project_End_Date
                OR   ISNULL(id.Is_Pay_Sheet_Per_Timecard, 0) != ISNULL(dd.Is_Pay_Sheet_Per_Timecard, 0)
                OR   ISNULL(id.Start_Date, '') != ISNULL(dd.Start_Date, '')
                OR   ISNULL(id.Project_End_Date, '') != ISNULL(dd.Project_End_Date, ''))	   
-			  
+			   OR   ISNULL(id.Is_Standard_Time, 0) != ISNULL(dd.Is_Standard_Time, 0)
   END;
   GO

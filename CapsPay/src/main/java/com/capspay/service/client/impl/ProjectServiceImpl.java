@@ -1668,6 +1668,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if ("".equals(projectDto.getPayFrequency()) || projectDto.getPayFrequency() == null) {
 				projectDto.setPayFrequency(null);
 			}
+			projectDto.setIsStandardTime((CommonUtil.nullCheck(projectDto.getIsStandardTime())));
 
 			if("".equals(projectDto.getEstimatedWrapDate())) {
 				projectDto.setEstimatedWrapDate(null);

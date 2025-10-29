@@ -390,6 +390,8 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				client.setAchDebitSpecialRequirements(0);
 			}
 			client.setIsPaySheetPerTimecard((CommonUtil.nullCheck(client.getIsPaySheetPerTimecard())));
+
+			client.setIsStandardTime((CommonUtil.nullCheck(client.getIsStandardTime())));
 			client = this.clientDao.saveOrUpdateClient(client);
 			if (client.getDeleted() == 1) {
 				clientDao.deleteClientUser(client.getClientId(), client.getUpdateUser());

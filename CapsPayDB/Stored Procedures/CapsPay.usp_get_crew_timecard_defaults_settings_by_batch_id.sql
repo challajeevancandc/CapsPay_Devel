@@ -104,7 +104,8 @@ AS
 					WHEN proj.Source = 'CapsPay-Int' THEN 'CAPS'
 					ELSE ISNULL(proj.Source, '')
 				END AS projectSource,
-                ISNULL(ps.Payroll_Source,pb.Source) as batchPayrollSource
+                ISNULL(ps.Payroll_Source,pb.Source) as batchPayrollSource,
+				COALESCE(pb.Is_Standard_Time, proj.Is_Standard_Time, clc.Is_Standard_Time, 0)  AS isStandardTime
         FROM
                 CapsPay.Pa_Batch                pb WITH (NOLOCK)
             INNER JOIN
