@@ -988,7 +988,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="4599817c-3919-4d43-9e08-12832476420f" x="0" y="161" width="572" height="20"/>
+				<reportElement uuid="4599817c-3919-4d43-9e08-12832476420f" x="0" y="161" width="572" height="30"/>
 				<subreportParameter name="pid_paysheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -996,7 +996,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime_covid.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="fc9437a1-fa2e-4ecb-86b0-74f1b6cbc096" x="0" y="181" width="572" height="45"/>
+				<reportElement uuid="546b8cdf-64d4-4187-8c6a-61dbe3ad48b5" x="0" y="191" width="572" height="35"/>
 				<subreportParameter name="idpay_sheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
 				</subreportParameter>
