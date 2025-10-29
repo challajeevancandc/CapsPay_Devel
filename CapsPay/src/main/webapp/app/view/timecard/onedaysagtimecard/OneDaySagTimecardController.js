@@ -1881,7 +1881,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		Ext.Function.defer(function(){
 			txtfield.focus();
 		}, 100);
-	}
+	},
 
 	onTimeFormatChanged: function() {
 		var me = this;

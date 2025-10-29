@@ -8220,9 +8220,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 		var activeVal = toggle.getValue(); // 1 = Standard, 0 = Military
 
+		var parts = value.split('.');
+		var max = field && field.maxValue;
+		if (max && parts.length >= 1) {
+			var hourPart = parseInt(parts[0], 10);
+			if (hourPart > max) {
+				if (field) field.setValue('');
+			}
+		}
 
 		if (activeVal == 1) { // Standard Time (Clock)
-			var clockRegex = /^([0-9]|0[0-9]|1\d|2[0-3]):([0-5]?\d)$/;
+			var clockRegex = /^\d+:(?:[0-5]\d)$/;
 			if (!clockRegex.test(value)) {
 				return "Enter time in HH:MM (24-hour format)";
 			} else if (value == null) {
@@ -8230,14 +8238,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 		} else { // Military Time (Decimal)
 
-			var parts = value.split('.');
-			var max = field && field.maxValue;
-			if (max && parts.length >= 1) {
-				var hourPart = parseInt(parts[0], 10);
-				if (hourPart > max) {
-					if (field) field.setValue('');
-				}
-			}
+
 			// ✅ allow any HOURS, only check format of decimal part if present
 			var decimalRegex = /^\d+(\.\d{0,2})?$/;   // allow digits or digits.oneOrTwoDigit
 			if (!decimalRegex.test(value)) {
