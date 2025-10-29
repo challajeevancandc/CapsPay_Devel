@@ -8219,14 +8219,22 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (!toggle) return true;
 
 		var activeVal = toggle.getValue(); // 1 = Standard, 0 = Military
-
-		var parts = value.split('.');
-		var max = field && field.maxValue;
-		if (max && parts.length >= 1) {
-			var hourPart = parseInt(parts[0], 10);
-			if (hourPart > max) {
-				if (field) field.setValue('');
+		if (/^\d{4}$/.test(value)) {
+			if (activeVal == 1) {
+				// STANDARD → insert :
+				// e.g. "735"→"7:35", "1234"→"12:34"
+				var h = value.slice(0, value.length - 2);
+				var m = value.slice(-2);
+				value = Ext.String.leftPad(h, 2, '0') + ':' + Ext.String.leftPad(m, 2, '0');
+			} else {
+				// MILITARY → insert .
+				// e.g. "735"→"7.35", "1234"→"12.34"
+				var h = value.slice(0, value.length - 2);
+				var m = value.slice(-2);
+				value = parseInt(h, 10) + '.' + m;
 			}
+			// reflect normalized value back to field BEFORE other checks
+			if (field) field.setValue(value);
 		}
 
 		if (activeVal == 1) { // Standard Time (Clock)
@@ -8237,12 +8245,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				return "Enter time in HH:MM (24-hour format)";
 			}
 		} else { // Military Time (Decimal)
-
-
 			// ✅ allow any HOURS, only check format of decimal part if present
 			var decimalRegex = /^\d+(\.\d{0,2})?$/;   // allow digits or digits.oneOrTwoDigit
-			if (!decimalRegex.test(value)) {
+			if (value == "") {
 				return "Enter decimal hours (e.g. 7.50)";
+			} else  if (!decimalRegex.test(value)) {
+				return "Invalid Time Format.";
 			}
 
 			var allowedMinuteDecimals = [
@@ -8268,9 +8276,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 				// Validate ONLY minute-equivalent
 				if (allowedMinuteDecimals.indexOf(decimalPart) === -1) {
-					me.showTimeConversionPopup("Invalid time entry, Please refer to the Time conversion chart");
-					if (field) field.setValue('');
-					return "Invalid time entry, Please refer to the Time conversion chart";
+					// me.showTimeConversionPopup("Invalid time entry, Please refer to the Time conversion chart");
+					return "Invalid Time Format.";
 				}
 			}
 
@@ -8281,7 +8288,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	formatTimeEntry: function(field) {
 		var val = field.getValue();
-		if (val === null || val === undefined || val === '') return;
+		if (val === null || val === undefined || val === ''|| val === '0.00' || val === '0:00'|| val === '0.0' || val === '0:0' || val === '00') {
+			field.setValue('');
+			return true;
+		}
 
 		val = String(val).trim();
 
@@ -8293,11 +8303,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			val = String(parseInt(val, 10));
 		}
 
-		if (activeVal == 1 || activeVal === 'STANDARD') {
+		if (/^\d{4}$/.test(val)) {
+			if (activeVal == 1) {
+				val = val.substr(0,2) + ':' + val.substr(2);
+			} else {
+				val = val.substr(0,2) + '.' + val.substr(2);
+			}
+		}
+
+		if (activeVal == 1) {
 			// 🔵 Standard (Clock): replace . with :
 			if (val.indexOf('.') !== -1) {
-				// Replace dot with colon
-				val = val.replace('.', ':');
+				return "Invalid Time Format.";
 			}
 
 			if (val.indexOf(':') !== -1) {
@@ -8316,13 +8333,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					val = Ext.String.leftPad(val, 2, '0') + ':00';
 				}
 			}
-			field.setValue(val);
 
+			field.setValue(val);
+			var parts = val.split('.');
+			var max = field && field.maxValue;
+			if (max && parts.length >= 1) {
+				var hourPart = parseInt(parts[0], 10);
+				if (hourPart > max) {
+					if (field) field.setValue('');
+				}
+			}
 		} else {
 			// 🔵 Military (Decimal): replace : with .
 			if (val.indexOf(':') !== -1) {
 				// Replace colon with dot if typed standard style
-				val = val.replace(':', '.');
+				return "Invalid Time Format.";
 			}
 
 			if (val.indexOf('.') === -1) {
@@ -8339,7 +8364,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					val = val + '.00';
 				}
 			}
+
 			field.setValue(val);
+			var parts = val.split('.');
+			var max = field && field.maxValue;
+			if (max && parts.length >= 1) {
+				var hourPart = parseInt(parts[0], 10);
+				if (hourPart > max) {
+					if (field) field.setValue('');
+				}
+			}
 		}
 	},
 
