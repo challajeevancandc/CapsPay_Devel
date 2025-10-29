@@ -102,9 +102,15 @@ public class TimecardDaoImpl implements TimecardDao {
 		if ("totalgross".equalsIgnoreCase(sortColumn)) {
 			orderCols = "totalgross "+sortOrder+", lastName, firstName, ssn, startOfWeek";
 		}
-		if (sortColumn.equalsIgnoreCase("timecardHeaderId")) {
+		if ("timecardHeaderId".equalsIgnoreCase(sortColumn)) {
 			orderCols = "timecardHeaderId "+ sortOrder +",firstName, lastName, ssn, startOfWeek";
 		}
+        if ("errorsCount".equalsIgnoreCase(sortColumn)) {
+            orderCols = "errorsCount "+sortOrder+", lastName, firstName, ssn, startOfWeek";
+        }
+        if ("warningsCount".equalsIgnoreCase(sortColumn)) {
+            orderCols = "warningsCount "+sortOrder+", lastName, firstName, ssn, startOfWeek";
+        }
 		if (orderCols.isEmpty()) {
 			orderCols = "lastName "+sortOrder+", firstName, ssn, startOfWeek";
 		}
