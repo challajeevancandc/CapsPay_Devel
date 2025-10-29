@@ -1074,6 +1074,20 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		if(isClientOnboardedToStudioPlus == 1 || isClientEnabledForAutomation == 1){
 			me.lookupReference('isOnboardedToStudioPlus').setValue(1);
 		}
+		var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=projectTimeFormatToggle]')[0];
+		if (segBtn) {
+			segBtn.setValue(0);
+			segBtn.items.each(function(item) {
+				if (item.value == 0) {
+					item.addCls('seg-btn-active');
+					item.removeCls('seg-btn-inactive');
+				} else {
+					item.addCls('seg-btn-inactive');
+					item.removeCls('seg-btn-active');
+				}
+			});
+			me.lookupReference('projectTimeFormatToggle').enable();
+		}
 		/*var projectCategoryId= clientDetails.get('projectCategoryId');
 		me.lookupReference('projectCategoryCmb').setValue(projectCategoryId);*/
 	},
@@ -1263,6 +1277,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 						item.removeCls('seg-btn-active');
 					}
 				});
+				me.lookupReference('projectTimeFormatToggle').disable();
 			}
 
 
