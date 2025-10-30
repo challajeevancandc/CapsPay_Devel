@@ -727,12 +727,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				iconCls : 'pt-zero-icon',
 				reference : 'tbPointZeroBtn'
 			},
-			{
-				xtype : 'button',
-				text : 'Hot Budget',
-				reference : 'btnHotBudget',
-				handler : 'onHotBudgettBtnClick'
-			},
 
 			/*
 			 * { xtype : 'tbseparator', reference : 'tbPointZeroBtnSep' },

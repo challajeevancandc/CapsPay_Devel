@@ -4607,30 +4607,5 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			batchErrs = '</br>' + '<span style="color:#A52A2A;" class="bw-grid-adjustment-cp">Batch Errors: </span>&nbsp;' + Helper._currentBatchData.batchErrors;
 		}
 	return batchErrs;
-	},
-
-	onHotBudgettBtnClick: function(btn){
-		var me = this;
-		if (me.checkBatchSelectedOrNot()) {
-			var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchId');
-			var paramsObject = {
-				batchId : batchId,
-				invoiceGroupId :  '',
-				invoiceNumber : '',
-				isTcRequest : 1
-
-			};
-			me.sendAjaxRequestForHotBudget('preInvoiceAuditController/hotBudgetReport', paramsObject);
-		}
-	},
-
-	sendAjaxRequestForHotBudget : function(serviceUrl, paramsObject) {
-		var params = "?batchId=" + paramsObject.batchId
-			+ "&invoiceGroupId=" + paramsObject.invoiceGroupId
-			+ "&invoiceNumber=" + paramsObject.invoiceNumber
-			+ "&isTcRequest=" + paramsObject.isTcRequest;
-		window.open(serviceUrl +params , "_blank");
-		return;
 	}
-
 });
