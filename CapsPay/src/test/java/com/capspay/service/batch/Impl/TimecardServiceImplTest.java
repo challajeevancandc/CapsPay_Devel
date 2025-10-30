@@ -34,7 +34,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -189,4 +191,305 @@ class TimecardServiceImplTest {
             .isInstanceOf(RuntimeException.class)
             .hasMessage("Database connection error");
     }
+
+    @Test
+    void getTimecardDetailsByBatchId_returnsTimecardDetailsWithEmployeeFields() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12345L;
+        Integer tcOutputId = 1;
+        Integer expenseOutputId = 2;
+
+        List<Map<String, Object>> tcDetails = new ArrayList<>();
+        Map<String, Object> tcDetail = new java.util.HashMap<>();
+        tcDetail.put("timecardHeaderId", 12345L);
+        tcDetail.put("batchId", 100L);
+        tcDetail.put("batchStatus", "APPROVED");
+        tcDetail.put("isCalcError", false);
+        tcDetail.put("updatedOn", "2025-10-28");
+        tcDetail.put("updatedBy", "testUser");
+        tcDetail.put("headerItemId", "H001");
+        tcDetail.put("timecardType", "CREW");
+        tcDetail.put("startOfWeek", "2025-10-20");
+        tcDetail.put("projectId", 500);
+        tcDetail.put("notes", "Test notes");
+        tcDetail.put("isCfwtExempt", false);
+        tcDetail.put("isPayPremiumOt", false);
+        tcDetail.put("projectLocationId", 1);
+        tcDetail.put("rateUnit", "HOURLY");
+        tcDetail.put("guaranteeDays", 0);
+        tcDetail.put("hireLocationId", 1);
+        tcDetail.put("projectLocationName", "Studio A");
+        tcDetail.put("hireLocationCode", "LA");
+        tcDetail.put("hireLocationName", "Los Angeles");
+        tcDetail.put("eorEmployeeId", 999);
+        tcDetail.put("eorId", 123);
+        tcDetail.put("employeeTypeId", 456);
+        tcDetail.put("employeeType", "W2");
+        tcDetail.put("occCode", "OCC001");
+        tcDetail.put("occDesc", "Camera Operator");
+        tcDetail.put("unionId", "IA");
+        tcDetail.put("unionLocalId", 600);
+        tcDetail.put("unionDescription", "IATSE Local 600");
+        tcDetail.put("negotiationRate", "50.00");
+        tcDetail.put("guaranteeHours", "8.00");
+        tcDetail.put("timecardDayId", 1L);
+        tcDetail.put("gridDate", "2025-10-20");
+        tcDetail.put("isHalfDay", false);
+        tcDetail.put("timeIn", "8.00");
+        tcDetail.put("timeOut", "17.00");
+        tcDetail.put("isNdb", false);
+        tcDetails.add(tcDetail);
+
+        when(timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, tcOutputId)).thenReturn(tcDetails);
+        when(timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, expenseOutputId)).thenReturn(new ArrayList<>());
+
+        //WHEN
+        String result = timecardServiceImpl.getTimecardDetailsByBatchId(timecardHeaderId);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isNotEmpty();
+        assertThat(result).contains("\"eorId\":123");
+        assertThat(result).contains("\"employeeTypeId\":456");
+        assertThat(result).contains("\"empType\":\"W2\"");
+        assertThat(result).contains("\"batchId\":100");
+        assertThat(result).contains("\"batchStatus\":\"APPROVED\"");
+    }
+
+    @Test
+    void getTimecardDetailsByBatchId_returnsEmptyWhenNoTimecardDetailsFound() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 99999L;
+        Integer tcOutputId = 1;
+
+        when(timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, tcOutputId)).thenReturn(new ArrayList<>());
+
+        //WHEN
+        String result = timecardServiceImpl.getTimecardDetailsByBatchId(timecardHeaderId);
+
+        //THEN
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void getTimecardDetailsByBatchId_handlesNullEmployeeFieldsGracefully() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12345L;
+        Integer tcOutputId = 1;
+        Integer expenseOutputId = 2;
+
+        List<Map<String, Object>> tcDetails = new ArrayList<>();
+        Map<String, Object> tcDetail = new java.util.HashMap<>();
+        tcDetail.put("timecardHeaderId", 12345L);
+        tcDetail.put("batchId", 100L);
+        tcDetail.put("batchStatus", "PENDING");
+        tcDetail.put("isCalcError", false);
+        tcDetail.put("updatedOn", "2025-10-28");
+        tcDetail.put("updatedBy", "testUser");
+        tcDetail.put("headerItemId", "H001");
+        tcDetail.put("timecardType", "CREW");
+        tcDetail.put("startOfWeek", "2025-10-20");
+        tcDetail.put("projectId", 500);
+        tcDetail.put("eorEmployeeId", 999);
+        tcDetail.put("eorId", null);
+        tcDetail.put("employeeTypeId", null);
+        tcDetail.put("employeeType", null);
+        tcDetail.put("occCode", "OCC001");
+        tcDetail.put("occDesc", "Camera Operator");
+        tcDetail.put("unionId", "IA");
+        tcDetail.put("unionLocalId", 600);
+        tcDetail.put("unionDescription", "IATSE Local 600");
+        tcDetail.put("timecardDayId", 1L);
+        tcDetail.put("gridDate", "2025-10-20");
+        tcDetails.add(tcDetail);
+
+        when(timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, tcOutputId)).thenReturn(tcDetails);
+        when(timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, expenseOutputId)).thenReturn(new ArrayList<>());
+
+        //WHEN
+        String result = timecardServiceImpl.getTimecardDetailsByBatchId(timecardHeaderId);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isNotEmpty();
+    }
+
+    @Test
+    void getTimecardDetailsByBatchId_includesMultipleTimecards() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12345L;
+        Integer tcOutputId = 1;
+        Integer expenseOutputId = 2;
+
+        List<Map<String, Object>> tcDetails = new ArrayList<>();
+
+        Map<String, Object> tcDetail1 = new java.util.HashMap<>();
+        tcDetail1.put("timecardHeaderId", 12345L);
+        tcDetail1.put("batchId", 100L);
+        tcDetail1.put("batchStatus", "APPROVED");
+        tcDetail1.put("isCalcError", false);
+        tcDetail1.put("updatedOn", "2025-10-28");
+        tcDetail1.put("updatedBy", "testUser");
+        tcDetail1.put("eorEmployeeId", 999);
+        tcDetail1.put("eorId", 123);
+        tcDetail1.put("employeeTypeId", 1);
+        tcDetail1.put("employeeType", "W2");
+        tcDetail1.put("timecardDayId", 1L);
+        tcDetail1.put("gridDate", "2025-10-20");
+        tcDetail1.put("projectId", 500);
+        tcDetail1.put("unionId", "IA");
+        tcDetail1.put("unionLocalId", 600);
+        tcDetails.add(tcDetail1);
+
+        Map<String, Object> tcDetail2 = new java.util.HashMap<>();
+        tcDetail2.put("timecardHeaderId", 12346L);
+        tcDetail2.put("batchId", 100L);
+        tcDetail2.put("batchStatus", "APPROVED");
+        tcDetail2.put("isCalcError", false);
+        tcDetail2.put("updatedOn", "2025-10-28");
+        tcDetail2.put("updatedBy", "testUser");
+        tcDetail2.put("eorEmployeeId", 888);
+        tcDetail2.put("eorId", 456);
+        tcDetail2.put("employeeTypeId", 2);
+        tcDetail2.put("employeeType", "1099");
+        tcDetail2.put("timecardDayId", 2L);
+        tcDetail2.put("gridDate", "2025-10-20");
+        tcDetail2.put("projectId", 500);
+        tcDetail2.put("unionId", "IA");
+        tcDetail2.put("unionLocalId", 600);
+        tcDetails.add(tcDetail2);
+
+        when(timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, tcOutputId)).thenReturn(tcDetails);
+        when(timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, expenseOutputId)).thenReturn(new ArrayList<>());
+
+        //WHEN
+        String result = timecardServiceImpl.getTimecardDetailsByBatchId(timecardHeaderId);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).contains("\"eorId\":123");
+        assertThat(result).contains("\"eorId\":456");
+        assertThat(result).contains("\"empType\":\"W2\"");
+        assertThat(result).contains("\"empType\":\"1099\"");
+    }
+
+    @Test
+    void getTimecardDetailsByBatchId_includesExpenseDetails() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12345L;
+        Integer tcOutputId = 1;
+        Integer expenseOutputId = 2;
+
+        List<Map<String, Object>> tcDetails = new ArrayList<>();
+        Map<String, Object> tcDetail = new java.util.HashMap<>();
+        tcDetail.put("timecardHeaderId", 12345L);
+        tcDetail.put("batchId", 100L);
+        tcDetail.put("batchStatus", "APPROVED");
+        tcDetail.put("isCalcError", false);
+        tcDetail.put("updatedOn", "2025-10-28");
+        tcDetail.put("updatedBy", "testUser");
+        tcDetail.put("eorEmployeeId", 999);
+        tcDetail.put("eorId", 123);
+        tcDetail.put("employeeTypeId", 1);
+        tcDetail.put("employeeType", "W2");
+        tcDetail.put("timecardDayId", 1L);
+        tcDetail.put("gridDate", "2025-10-20");
+        tcDetail.put("projectId", 500);
+        tcDetail.put("unionId", "IA");
+        tcDetail.put("unionLocalId", 600);
+        tcDetails.add(tcDetail);
+
+        List<Map<String, Object>> expenseList = new ArrayList<>();
+        Map<String, Object> expense = new java.util.HashMap<>();
+        expense.put("timecardExpenseId", 1L);
+        expense.put("expenseDate", "2025-10-20");
+        expense.put("expenseItemId", "EXP001");
+        expense.put("expenseName", "Mileage");
+        expense.put("expenseDefId", 10);
+        expense.put("expenseQuantity", "100");
+        expense.put("expenseRate", "0.67");
+        expense.put("expenseTotal", "67.00");
+        expenseList.add(expense);
+
+        when(timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, tcOutputId)).thenReturn(tcDetails);
+        when(timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, expenseOutputId)).thenReturn(expenseList);
+
+        //WHEN
+        String result = timecardServiceImpl.getTimecardDetailsByBatchId(timecardHeaderId);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).contains("\"eorId\":123");
+        assertThat(result).contains("reimbursements");
+        assertThat(result).contains("\"expenseName\":\"Mileage\"");
+    }
+
+
+    @Test
+    void getTimecardDetailsByBatchId_returnsEmptyString_whenNumericFieldsAreInvalid() throws Exception {
+        //GIVEN - Test that the method handles NumberFormatException gracefully
+        Long timecardHeaderId = 12345L;
+        Integer tcOutputId = 1;
+
+        List<Map<String, Object>> tcDetails = new ArrayList<>();
+        Map<String, Object> tcDetail = new HashMap<>();
+        tcDetail.put("timecardHeaderId", 12345L);
+        tcDetail.put("batchId", 100L);
+        tcDetail.put("batchStatus", "APPROVED");
+        tcDetail.put("isCalcError", false);
+        tcDetail.put("updatedOn", "2025-10-28");
+        tcDetail.put("updatedBy", "testUser");
+        tcDetail.put("eorEmployeeId", "not_a_number"); // Invalid value that will cause NumberFormatException
+        tcDetail.put("eorId", 123);
+        tcDetail.put("employeeTypeId", 1);
+        tcDetail.put("employeeType", "W2");
+        tcDetail.put("timecardDayId", 1L);
+        tcDetail.put("gridDate", "2025-10-20");
+        tcDetail.put("projectId", 500);
+        tcDetails.add(tcDetail);
+
+        when(timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, tcOutputId)).thenReturn(tcDetails);
+
+        //WHEN
+        String result = timecardServiceImpl.getTimecardDetailsByBatchId(timecardHeaderId);
+
+        //THEN - Method should handle the exception and return empty string
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void getTimecardDetailsByBatchId_returnsEmptyString_whenEorIdIsInvalid() throws Exception {
+        //GIVEN - Test that the method handles NumberFormatException gracefully for eorId
+        Long timecardHeaderId = 12345L;
+        Integer tcOutputId = 1;
+
+        List<Map<String, Object>> tcDetails = new ArrayList<>();
+        Map<String, Object> tcDetail = new HashMap<>();
+        tcDetail.put("timecardHeaderId", 12345L);
+        tcDetail.put("batchId", 100L);
+        tcDetail.put("batchStatus", "APPROVED");
+        tcDetail.put("isCalcError", false);
+        tcDetail.put("updatedOn", "2025-10-28");
+        tcDetail.put("updatedBy", "testUser");
+        tcDetail.put("eorEmployeeId", 999);
+        tcDetail.put("eorId", "invalid"); // Invalid value that will cause NumberFormatException
+        tcDetail.put("employeeTypeId", 1);
+        tcDetail.put("employeeType", "W2");
+        tcDetail.put("timecardDayId", 1L);
+        tcDetail.put("gridDate", "2025-10-20");
+        tcDetail.put("projectId", 500);
+        tcDetails.add(tcDetail);
+
+        when(timecardDao.getTimecardDetailsByBatchId(timecardHeaderId, tcOutputId)).thenReturn(tcDetails);
+
+        //WHEN
+        String result = timecardServiceImpl.getTimecardDetailsByBatchId(timecardHeaderId);
+
+        //THEN - Method should handle the exception and return empty string
+        assertThat(result).isEmpty();
+    }
+
+
+
+
 }

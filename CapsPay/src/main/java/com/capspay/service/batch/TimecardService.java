@@ -113,6 +113,7 @@ public interface TimecardService {
 	String getTimcardDetails(Long timecardHeaderId)throws Exception;
 
 	String getTimecardDetailsByBatchId(Long timecardHeaderId)throws Exception;
+
 	void isFileUploaded(Long batchId) throws Exception;
 
 
