@@ -1125,11 +1125,6 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				checkNumberDto.setErrorMessage(message);
 				return checkNumberDto;
 			}
-			message = checkPrintDao.gtnCheckNetCalcError(checkNumberDto.getInvoiceGroupId(), checkNumberDto.getEorId());
-			if (StringUtils.isNotBlank(message)) {
-				checkNumberDto.setErrorMessage(message);
-				return checkNumberDto;
-			}
 			
 			// update check numbers to PS_PAYMENT
 			updated = checkPrintDao.applyCheckNumbersToPayments(checkNumberDto);
