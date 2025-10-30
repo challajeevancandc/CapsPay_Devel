@@ -478,6 +478,28 @@ public class ConsumerProcessService {
 						if(invoiceGroupIds != null){
 							automateChecksPrintService.processAutoChecksPrint(invoiceGroupIds);
 						}
+						List<String> messagesList = checkPrintDao.gtnCheckNetCalcError(printJobDto.getInvoiceGroupId(), Long.valueOf(printJobDto.getEorId()));
+
+						if (!messagesList.isEmpty()) {
+							for (String messages :messagesList) {
+								InvoiceMessage invoiceMessage = new InvoiceMessage();
+								invoiceMessage.setInvoiceGroupId(printJobDto.getInvoiceGroupId());
+								invoiceMessage.setSeverity(ERROR);
+								invoiceMessage.setMessage(messages);
+								invoiceMessage.setMessageType("CheckPrint-NetCalc");
+								invoiceMessage.setDeleted(0);
+								invoiceMessage.setCreatedUser(Integer.valueOf(printJobDto.getUserId()));
+								invoiceMessage.setCreatedDatetime(new Date());
+								if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
+									invoiceMessage.setInvoiceGroupId(null);
+								}
+								if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
+									invoiceMessage.setInvoiceSheetId(null);
+								}
+								this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+								gtnCalculationService.updateInvoiceGroupStatus(printJobDto.getInvoiceGroupId(), GtnConstants.ERRORED);
+							}
+						}
 					} catch (Exception e) {
 						commonDao.saveAPILog(methodName, "checkForErroredInvoiceGroup", "Error in checkForErroredInvoiceGroup :  " + ExceptionUtils.getStackTrace(e),  null);
 					}
@@ -947,30 +969,6 @@ public class ConsumerProcessService {
 		String msg= "";
 		for (PrintJobDto job : printJobs) {
 			try {
-				List<String> messagesList = checkPrintDao.gtnCheckNetCalcError(job.getInvoiceGroupId(), Long.valueOf(job.getEorId()));
-
-				if (!messagesList.isEmpty()) {
-					for (String messages :messagesList) {
-						InvoiceMessage invoiceMessage = new InvoiceMessage();
-						invoiceMessage.setInvoiceGroupId(job.getInvoiceGroupId());
-						invoiceMessage.setSeverity(ERROR);
-						invoiceMessage.setMessage(messages);
-						invoiceMessage.setMessageType("CheckPrint-NetCalc");
-						invoiceMessage.setDeleted(0);
-						invoiceMessage.setCreatedUser(Integer.valueOf(job.getUserId()));
-						invoiceMessage.setCreatedDatetime(new Date());
-						if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
-							invoiceMessage.setInvoiceGroupId(null);
-						}
-						if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
-							invoiceMessage.setInvoiceSheetId(null);
-						}
-						job.setErrorMessage(messages);
-						this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-						gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
-					}
-				}
-
 				if(!job.getIsAutoMode().equalsIgnoreCase("Y")) {
 
 					//gtnCalculationService.updateInvoiceProcesStatus(job.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
