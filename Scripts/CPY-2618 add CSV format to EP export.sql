@@ -18,7 +18,7 @@ ELSE
 				   ,0
 				   ,0
 				   ,getdate()
-				   ,47069
+				   ,53042
 				   ,'');
 	END
 
@@ -66,13 +66,13 @@ BEGIN
 			   ,0
 			   ,0
 			   ,GETDATE()
-			   ,52746
+			   ,53042
 			   ,0
 			   ,NULL
 			   ,1
 			   ,0
-			   ,'XLS'
-			   ,'rp_cost_code_export_ep';
+			   ,'CSV'
+			   ,'rp_cost_code_export_ep_csv_2';
 
 			   SELECT @report_id = Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_COST_CODE_EXPORT_EP_CSV_2' AND Is_Deleted = 0;
 			   IF @Report_Id IS NOT NULL AND EXISTS (SELECT Report_Id FROM CapsPay.rp_report WHERE Report_Code = 'TJ_COST_CODE_EXPORT_EP_CSV_2' AND Is_Deleted = 0)
@@ -104,9 +104,9 @@ BEGIN
 						   ,[Is_Deleted]
 						   ,0
 						   ,GETDATE()
-						   ,52746
+						   ,53042
 					FROM CapsPay.rp_report_param 
-					WHERE Report_Id = (SELECT Report_Id FROM CapsPay.rp_report WHERE Report_Code = 'TJ_COST_CODE_EXPORT_EP_CSV_2' AND Is_Deleted = 0) AND Is_Deleted = 0;
+					WHERE Report_Id = (SELECT Report_Id FROM CapsPay.rp_report WHERE Report_Code = 'TJ_COST_CODE_EXPORT_EP_CSV_1' AND Is_Deleted = 0) AND Is_Deleted = 0;
 			   END
 	COMMIT;
 END;
