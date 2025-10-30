@@ -816,12 +816,14 @@ BEGIN
                     dailyRate, ',',ot150Hrs,',', ot200Hrs, ',',ot300Hrs,',', miscTax,',', miscNonTax,',',
                     REPLACE(lineCodeDescription,',',''),',', fringe1Total,',', fringe2Total,',', fringe1Percentage,',', fringe2Percentage
                     )
-       FROM #final_result;
+       FROM #final_result
+       ORDER BY employeeName,aicpCode,numDays
 	   END
 	   ELSE
 	   BEGIN
 	   SELECT *
 	   FROM #final_result
+       ORDER BY employeeName,aicpCode,numDays
 	   END
 
 	
