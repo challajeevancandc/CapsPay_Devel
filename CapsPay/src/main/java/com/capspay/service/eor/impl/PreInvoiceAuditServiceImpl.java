@@ -1034,7 +1034,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			if (!garnishmentService.processEmployeeGarnishments(invoiceGroupId, payDate, updateUser)) {
 				return ERRORED;
 			}
-			
+
+			// Vacation Accrual Calculation
+			gtnService.vacationAccrualCalculation(postGtnDto, invGrpDetails);
+
 			// RUN PRORATION BILLING / SPLIT GTN BILLING
 			postGtnDto = gtnService.runProrateBillingProcess(postGtnDto, invGrpDetails);
 			
