@@ -68,8 +68,6 @@ public interface CheckPrintDao {
 
 	void vacationAccrualCalculation(Long invoiceGroupId, Integer updateBy);
 
-
-	List<String> gtnCheckNetCalcError(Long invoiceGroupId, Long eorId);
-
+	String gtnCheckNetCalcError(Long invoiceGroupId, Long eorId);
 
 }
