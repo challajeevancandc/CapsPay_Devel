@@ -217,7 +217,7 @@ AS
                  #tmp_Net_Cal;
 
             SELECT
-               DISTINCT ISNULL(CONCAT(Ssn_masked, ' ', Payee, ' has Net cal error ', CONVERT(DECIMAL(18, 2), calculated_value)),'') AS Msg
+               ISNULL(CONCAT(Ssn_masked, ' ', Payee, ' has Net cal error ', CONVERT(DECIMAL(18, 2), calculated_value)),'') AS Msg
             FROM
                 #tmp_result
             WHERE
