@@ -1653,6 +1653,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecard.setHireLocationName(headerWise.get(0).get("hireLocationName") == null || String.valueOf(headerWise.get(0).get("hireLocationName")).isEmpty() ? null : headerWise.get(0).get("hireLocationName").toString());
 
 				employee.setEorEmployeeId(headerWise.get(0).get("eorEmployeeId") == null ? null: Integer.parseInt(headerWise.get(0).get("eorEmployeeId").toString()));
+				employee.setEorId(headerWise.get(0).get("eorId") == null ? null : Integer.parseInt(headerWise.get(0).get("eorId").toString()));
+				employee.setEmployeeTypeId(headerWise.get(0).get("employeeTypeId") == null ? null : Integer.parseInt(headerWise.get(0).get("employeeTypeId").toString()));
+				employee.setEmpType(headerWise.get(0).get("employeeType") == null ? null : headerWise.get(0).get("employeeType").toString());
 				timecard.setEmployee(employee);
 
 				occupation.setOccCode(headerWise.get(0).get("occCode") == null ? null : headerWise.get(0).get("occCode").toString());

@@ -49,6 +49,8 @@ BEGIN
                tch.Start_Of_Week AS startOfWeek,
                tch.Eor_Employee_Id AS eorEmployeeId,
                emp_type.Employee_Type_Id AS employeeTypeId,
+               emp_type.Employee_Type AS employeeType,
+               emp.Eor_Id AS eorId,
                sched_occ_header.Description AS occDesc,
                sched_occ_header.Occ_Code AS occCode,
                sched_occ.Description AS dayOccDesc,
