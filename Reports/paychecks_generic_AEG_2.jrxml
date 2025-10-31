@@ -3,9 +3,9 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
-	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="823"/>
+	<property name="ireport.y" value="240"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -924,7 +924,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		<band height="9">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
-		<band height="250">
+		<band height="281">
 			<subreport>
 				<reportElement uuid="cf000e54-4e17-4965-829c-cca83e972bf9" x="0" y="1" width="572" height="110"/>
 				<subreportParameter name="pseparate_expense_check_flag">
@@ -952,7 +952,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_earnings_CheckStub.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="d4c7c969-80c9-4597-ae5b-878d0f4168a7" positionType="FixRelativeToBottom" x="0" y="181" width="572" height="60"/>
+				<reportElement uuid="d4c7c969-80c9-4597-ae5b-878d0f4168a7" positionType="FixRelativeToBottom" x="0" y="221" width="572" height="60"/>
 				<subreportParameter name="pidpay_sheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -995,6 +995,14 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime_covid.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="2080f6f4-6fdc-4531-bc1e-6c3a3ed4d9a6" x="0" y="181" width="572" height="40"/>
+				<subreportParameter name="idpay_sheet">
+					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "vacation_accrual_balance.jasper"]]></subreportExpression>
 			</subreport>
 		</band>
 		<band height="50">
