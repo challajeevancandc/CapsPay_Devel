@@ -1503,12 +1503,25 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									var result = ctrl.validateTimeEntry(field.getValue(), field);
 									if (result !== true) {
 										field.markInvalid(result);
+										e.stopEvent();
+										editor.allowCommit = false;
 										return;
 									}
 									ctrl.formatTimeEntry(field);
 									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
+							},
+							beforeeditcomplete: function(editor, value, startValue) {
+								// 🔴 Prevent commit if marked invalid
+								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+									return false;
+								}
+								// 🔴 Prevent commit if our flag says invalid
+								if (editor.allowCommit === false) {
+									return false;
+								}
+								return true; // ✅ allow commit normally
 							}
 						}
 					}
