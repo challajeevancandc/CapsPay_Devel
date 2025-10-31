@@ -8238,6 +8238,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 
 		if (activeVal == 1) { // Standard Time (Clock)
+
+			var standardRegex =  /^\d+(\:\d{0,2})?$/;
+			if (!standardRegex.test(value)) {
+				return "Invalid Time Format.";
+			}
 			if (value.indexOf(':') !== -1) {
 				var parts = value.split(':');
 				var minutes = parts[1];
@@ -8334,34 +8339,47 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 
 		if (activeVal == 1) {
-			// 🔵 Standard (Clock): replace . with :
 			if (val.indexOf('.') !== -1) {
 				return "Invalid Time Format.";
 			}
 
-			if (val.indexOf(':') !== -1) {
-				// Normalize H:m or HH:m into HH:mm
-				var parts = val.split(':');
-				var h = Ext.String.leftPad(parts[0] || '0', 2, '0');
-				var m = Ext.String.leftPad(parts[1] || '0', 2, '0');
-				val = h + ':' + m;
-			} else {
-				// Pure digits, normalize
+			if (val.indexOf(':') === -1) {
 				if (val.length > 2) {
-					var h2 = val.substr(0, val.length - 2);
-					var m2 = val.substr(val.length - 2);
-					val = Ext.String.leftPad(h2, 2, '0') + ':' + Ext.String.leftPad(m2, 2, '0');
+					// ✅ treat as whole hours (no minute splitting)
+					val = parseInt(val, 10) + ':00';
+
+				} else if (val.length === 2) {
+					// e.g. 12 -> 12.00 and still allow future conversion by minute validation
+					val = parseInt(val, 10) + ':00';
+
 				} else {
-					val = Ext.String.leftPad(val, 2, '0') + ':00';
+					// single digit -> 7 -> 7.00
+					val = val + ':00';
 				}
 			}
 
 			field.setValue(val);
-			var parts = val.split('.');
+			var parts = val.split(':');
 			var max = field && field.maxValue;
+
 			if (max && parts.length >= 1) {
 				var hourPart = parseInt(parts[0], 10);
+				var minutePart = parts.length > 1 ? parseInt(parts[1], 10) : 0;
+
+				// ✅ Check if hour exceeds max
 				if (hourPart > max) {
+					field.setValue('');
+					return "Invalid Time Format.";
+				}
+
+				// ✅ Check if minutes are valid (00–59)
+				if (!isNaN(minutePart) && minutePart > 59) {
+					field.setValue('');
+					return "Invalid Time Format.";
+				}
+
+				// ✅ If hour = max, minutes must be 00 (since 24:00 is the limit)
+				if (hourPart === max && minutePart > 0) {
 					field.setValue('');
 					return "Invalid Time Format.";
 				}
@@ -8391,9 +8409,25 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			field.setValue(val);
 			var parts = val.split('.');
 			var max = field && field.maxValue;
+
 			if (max && parts.length >= 1) {
 				var hourPart = parseInt(parts[0], 10);
+				var minutePart = parts.length > 1 ? parseInt(parts[1], 10) : 0;
+
+				// ✅ Check if hour exceeds max
 				if (hourPart > max) {
+					field.setValue('');
+					return "Invalid Time Format.";
+				}
+
+				// ✅ Check if minutes are valid (00–59)
+				if (!isNaN(minutePart) && minutePart > 59) {
+					field.setValue('');
+					return "Invalid Time Format.";
+				}
+
+				// ✅ If hour = max, minutes must be 00 (since 24:00 is the limit)
+				if (hourPart === max && minutePart > 0) {
 					field.setValue('');
 					return "Invalid Time Format.";
 				}
@@ -8420,40 +8454,50 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var store = grid.getStore();
 		store.each(function(rec) {
 			if (rec.get('timeIn') != "") {
-				rec.set('timeIn', null);
+				var timeIn = me.convertTimeEntry(rec.get('timeIn'));
+				rec.set('timeIn', timeIn);
 			}
 			if (rec.get('ndbTimeOut') != "") {
-				rec.set('ndbTimeOut', null);
+				var ndbTimeOut = me.convertTimeEntry(rec.get('ndbTimeOut'));
+				rec.set('ndbTimeOut', ndbTimeOut);
 			}
 			if (rec.get('ndbTimeIn') != "") {
-				rec.set('ndbTimeIn', null);
+				var ndbTimeIn = me.convertTimeEntry(rec.get('ndbTimeIn'));
+				rec.set('ndbTimeIn', ndbTimeIn);
 			}
 			if (rec.get('meal1TimeOut') != "") {
-				rec.set('meal1TimeOut', null);
+				var meal1TimeOut = me.convertTimeEntry(rec.get('meal1TimeOut'));
+				rec.set('meal1TimeOut', meal1TimeOut);
 			}
 			if (rec.get('meal1TimeIn') != "") {
-				rec.set('meal1TimeIn', null);
+				var meal1TimeIn = me.convertTimeEntry(rec.get('meal1TimeIn'));
+				rec.set('meal1TimeIn', meal1TimeIn);
 			}
 			if (rec.get('meal2TimeOut') != "") {
-				rec.set('meal2TimeOut', null);
+				var meal2TimeOut = me.convertTimeEntry(rec.get('meal2TimeOut'));
+				rec.set('meal2TimeOut', meal2TimeOut);
 			}
 			if (rec.get('meal2TimeIn') != "") {
-				rec.set('meal2TimeIn', null);
+				var meal2TimeIn = me.convertTimeEntry(rec.get('meal2TimeIn'));
+				rec.set('meal2TimeIn', meal2TimeIn);
 			}
 			if (rec.get('timeOut') != "") {
-				rec.set('timeOut', null);
+				var timeOut = me.convertTimeEntry(rec.get('timeOut'));
+				rec.set('timeOut', timeOut);
 			}
 			if (rec.get('unPaidTravelHoursFrom') != "") {
-				rec.set('unPaidTravelHoursFrom', null);
+				var unPaidTravelHoursFrom = me.convertTimeEntry(rec.get('unPaidTravelHoursFrom'));
+				rec.set('unPaidTravelHoursFrom', unPaidTravelHoursFrom);
 			}
 			if (rec.get('travelHours') != "") {
-				rec.set('travelHours', null);
+				var travelHours = me.convertTimeEntry(rec.get('travelHours'));
+				rec.set('travelHours', travelHours);
 			}
 			if (rec.get('unPaidTravelHoursTo') != "") {
-				rec.set('unPaidTravelHoursTo', null);
+				var unPaidTravelHoursTo = me.convertTimeEntry(rec.get('unPaidTravelHoursTo'));
+				rec.set('unPaidTravelHoursTo', unPaidTravelHoursTo);
 			}
 		});
-		// me.validateTimeEntry(null);
 	},
 
 	convertStandardTimeToMilitery : function(value) {
@@ -8668,6 +8712,56 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 		rows.push('</tbody></table>');
 		return rows.join('');
+	},
+
+	convertTimeEntry : function(val) {
+		var toggle = this.lookupReference('crewTimeFormatToggle');
+		var activeVal = toggle ? toggle.getValue() : null;
+		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+		if (activeVal == 1) {
+			// Standard (Clock)
+			var convertedValue;
+			if (/^\d+(\.\d+)?$/.test(val)) {
+				// If user entered decimal → convert to HH:mm
+				var num = parseFloat(val);
+				var hours = Math.floor(num);
+				var minutes = Math.round((num - hours) * 60);
+				convertedValue =
+					Ext.String.leftPad(hours, 2, '0') + ':' +
+					Ext.String.leftPad(minutes, 2, '0');
+			} else if (val.indexOf(':') === -1 && val.indexOf('.') === -1) {
+				// If user just typed e.g. 730 → convert to 07:30
+				if (/^\d{3,4}$/.test(val)) {
+					var h = val.length === 3 ? val.substr(0,1) : val.substr(0,2);
+					var m = val.length === 3 ? val.substr(1,2) : val.substr(2,2);
+					convertedValue =
+						Ext.String.leftPad(h, 2, '0') + ':' +
+						Ext.String.leftPad(m, 2, '0');
+				} else {
+					convertedValue = val + ':'; // fallback
+				}
+			}
+			return convertedValue;
+			// else already looks like HH:mm → leave it alone
+		} else {
+			// Military (Decimal)
+			var convertedMiltValue;
+			if (val.indexOf(':') !== -1) {
+				// Convert HH:mm to decimal
+				var parts = val.split(':');
+				var h = parseInt(parts[0], 10) || 0;
+				var m = parseInt(parts[1], 10) || 0;
+				var decimal = h + m / 60;
+				convertedMiltValue = decimal.toFixed(2).replace(/\.00$/, ''); // strip .00
+			} else {
+				// Normalize decimals
+				var num = parseFloat(val);
+				if (!isNaN(num)) {
+					convertedMiltValue = num.toFixed(2).replace(/\.00$/, '');
+				}
+			}
+			return convertedMiltValue;
+		}
 	}
 
 });	
