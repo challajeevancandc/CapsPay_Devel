@@ -288,8 +288,11 @@ SET
             vacemp.Front_Load_Hours,
 			( iif (vacemp.Excess_Hours > 0,
             CASE 
-                WHEN ((vacemp.Vacation_Accrued + vacemp.Excess_Hours) - vacemp.Paysheet_Accrued) > cal.MaxAccrualHours 
-                    THEN cal.MaxAccrualHours 
+                WHEN (
+				((vacemp.Vacation_Accrued + vacemp.Excess_Hours) - vacemp.Paysheet_Accrued) 
+				- (vacemp.Vacation_Taken - vacemp.Paysheet_Taken))
+					> cal.MaxAccrualHours 
+						THEN cal.MaxAccrualHours 
                 ELSE ((vacemp.Vacation_Accrued + vacemp.Excess_Hours) - vacemp.Paysheet_Accrued)
             END,
 			  ( vacemp.Vacation_Accrued -  vacemp.Paysheet_Accrued)))
