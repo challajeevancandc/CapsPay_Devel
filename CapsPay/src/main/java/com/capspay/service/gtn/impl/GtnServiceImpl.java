@@ -1252,11 +1252,4 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			throw e;
 		}
 	}
-
-	@Override
-	public void vacationAccrualCalculation(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails) {
-		logger.info("GtnServiceImpl -> vacationAccrualCalculation");
-		saveInvoiceLog(postGtnDto.getInvoiceGroupId(), (int)postGtnDto.getUpdateUser(), "CalcVacationAccrual", invGrpDetails);
-		checkPrintDao.vacationAccrualCalculation(postGtnDto.getInvoiceGroupId(), (int) postGtnDto.getUpdateUser());
-	}
 }
