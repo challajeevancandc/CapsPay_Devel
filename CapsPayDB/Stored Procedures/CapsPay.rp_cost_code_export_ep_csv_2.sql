@@ -445,11 +445,15 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 		--update #tResultFinal set tk1 = '4901' WHERE fringe_code IS NOT NULL
 
         UPDATE #tResultFinal set tk5_val = 'NQ' WHERE fringe_code in ('FICA','MED','FUI','POS')
-		update #tResultFinal set tk5_val = 'QE' WHERE fringe_code in ('CASTEVER',  'HFGEX','WC')	
-		update #tResultFinal set tk5_val = 'QW' WHERE fringe_code NOT  in ('FICA','MED','FUI','POS','CASTEVER',  'HFGEX','WC') 	
+		update #tResultFinal set tk5_val = 'QE' WHERE fringe_code in ('CASTEVER',  'HFGEX')	
+		update #tResultFinal set tk5_val = 'QW' WHERE fringe_code NOT  in ('FICA','MED','FUI','POS','CASTEVER',  'HFGEX') 	
 
-		update #tResultFinal set tk1='4399' WHERE fringe_code in ('DVFEVERY', 'CFEVERY')
-		update #tResultFinal set tk1_val=15340 WHERE fringe_code in ('CASTEVER', 'POS',  'HFGEX')	 
+		update #tResultFinal set tk1='4399' WHERE fringe_code in ('DVFEVERY', 'CFEVERY','PH-P')
+		update #tResultFinal set tk1='6811',tk1_val=15340 WHERE fringe_code in ('POS')
+
+
+		update #tResultFinal set tk1_val=150340 WHERE fringe_code in ('CASTEVER',  'HFGEX')	 
+		
 
 		
 		/*		update #tResultFinal set tk5_val = 'NQ' WHERE fringe_code in ('FICA', 'FUI', 'MED')
@@ -817,7 +821,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
         DROP TABLE #tWorking
-	 -Cleaning end
+	
   END 
 
 GO
