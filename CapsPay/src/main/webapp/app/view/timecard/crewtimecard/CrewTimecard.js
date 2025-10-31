@@ -970,13 +970,38 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 			// autoHeight : true,
 			height : 424,
 			selModel : 'cellmodel',
-			plugins : {
-				ptype : 'cellediting',
-				clicksToEdit : 1,
-				listeners : {
-					beforeedit : 'onGridEditorBeforeEdit'
+			plugins: [{
+				ptype: 'cellediting',
+				clicksToEdit: 1,
+				listeners: {
+					// ✅ When user commits edit (Enter/Tab)
+					validateedit: function (editor, context) {
+						// if field cleared out, commit as blank instead of restoring
+						if (
+							context.value === null ||
+							context.value === undefined ||
+							context.value === ''
+						) {
+							context.record.set(context.field, '');  // commit empty value
+							return true; // allow commit
+						}
+						return true;
+					},
+					edit: function (editor, context) {
+						// handle final formatting if needed after edit
+						var grid = editor.grid,
+							column = context.column,
+							editorField = column.getEditor();
+						if (editorField) {
+							var ctrl = editorField.lookupController && editorField.lookupController();
+							if (ctrl && ctrl.formatTimeEntry) {
+								ctrl.formatTimeEntry(editorField);
+							}
+						}
+					}
 				}
-			},
+			}]
+			,
 			// flex : 1,
 			reference : 'crewTimecardGrid',
 			itemId : 'crewTimecardGridId',
@@ -1424,40 +1449,64 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : 'Time In',
 					dataIndex : 'timeIn',
-					// flex : 1,
 					align : 'right',
-					// hidden : true,
 					hideable : false,
 					reference : 'timeInColumn',
 					renderer : 'renderPunchTimes',
 					width : 75,
-					editor : {
-						xtype : 'textfield',   // ✅ textfield instead of numberfield
-						selectOnFocus : true,
-						hideTrigger : true,
-						keyNavEnabled : false,
-						maxValue : 24,
-						mouseWheelEnabled : false,
+					editor: {
+						xtype: 'textfield',
+						selectOnFocus: true,
+						hideTrigger: true,
+						keyNavEnabled: false,
+						maxValue: 24,
+						mouseWheelEnabled: false,
+						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						validateOnBlur: true,
+						validateOnChange: true,
 						validator: function(value) {
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
 							var ctrl = this.lookupController();
-							return ctrl.validateTimeEntry(value, this);
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
+							},
+							blur: function(field) {
 								var ctrl = field.lookupController();
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
-								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
@@ -1480,33 +1529,59 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					align : 'right',
 					reference : 'ndbTimeOutColumn',
 					hideable : false,
-					editor : {
-						xtype : 'textfield',   // ✅ textfield instead of numberfield
-						selectOnFocus : true,
-						hideTrigger : true,
+					editor: {
+						xtype: 'textfield',
+						selectOnFocus: true,
+						hideTrigger: true,
+						keyNavEnabled: false,
 						maxValue : 36,
-						keyNavEnabled : false,
-						mouseWheelEnabled : false,
+						mouseWheelEnabled: false,
+						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						validateOnBlur: true,
+						validateOnChange: true,
 						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
+							var ctrl = this.lookupController();
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
+							},
+							blur: function(field) {
 								var ctrl = field.lookupController();
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
-								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
@@ -1521,33 +1596,59 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					align : 'right',
 					reference : 'ndbTimeInColumn',
 					hideable : false,
-					editor : {
-						xtype : 'textfield',   // ✅ textfield instead of numberfield
-						selectOnFocus : true,
-						hideTrigger : true,
+					editor: {
+						xtype: 'textfield',
+						selectOnFocus: true,
+						hideTrigger: true,
+						keyNavEnabled: false,
 						maxValue : 36,
-						keyNavEnabled : false,
-						mouseWheelEnabled : false,
+						mouseWheelEnabled: false,
+						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						validateOnBlur: true,
+						validateOnChange: true,
 						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
+							var ctrl = this.lookupController();
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
+							},
+							blur: function(field) {
 								var ctrl = field.lookupController();
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
-								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
@@ -1572,33 +1673,59 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					align : 'right',
 					renderer : 'renderPunchTimes',
 					hideable : false,
-					editor : {
-						xtype : 'textfield',   // ✅ textfield instead of numberfield
-						selectOnFocus : true,
-						hideTrigger : true,
-						keyNavEnabled : false,
-						maxValue : 99,
-						mouseWheelEnabled : false,
+					editor: {
+						xtype: 'textfield',
+						selectOnFocus: true,
+						hideTrigger: true,
+						keyNavEnabled: false,
+						maxValue: 99,
+						mouseWheelEnabled: false,
+						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						validateOnBlur: true,
+						validateOnChange: true,
 						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
+							var ctrl = this.lookupController();
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
+							},
+							blur: function(field) {
 								var ctrl = field.lookupController();
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
-								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
@@ -1614,33 +1741,59 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					renderer : 'renderPunchTimes',
 					hideable : false,
 					width : 80,
-					editor : {
-						xtype : 'textfield',   // ✅ textfield instead of numberfield
-						selectOnFocus : true,
-						hideTrigger : true,
-						keyNavEnabled : false,
-						maxValue : 99,
-						mouseWheelEnabled : false,
+					editor: {
+						xtype: 'textfield',
+						selectOnFocus: true,
+						hideTrigger: true,
+						keyNavEnabled: false,
+						maxValue: 99,
+						mouseWheelEnabled: false,
+						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						validateOnBlur: true,
+						validateOnChange: true,
 						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
+							var ctrl = this.lookupController();
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
+							},
+							blur: function(field) {
 								var ctrl = field.lookupController();
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
-								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
@@ -1669,33 +1822,59 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					// flex : 1,
 					align : 'right',
 					reference : 'meal2TimeOutColumn',
-					editor : {
-						xtype : 'textfield',   // ✅ textfield instead of numberfield
-						selectOnFocus : true,
-						hideTrigger : true,
-						maxValue : 99,
-						keyNavEnabled : false,
-						mouseWheelEnabled : false,
+					editor: {
+						xtype: 'textfield',
+						selectOnFocus: true,
+						hideTrigger: true,
+						keyNavEnabled: false,
+						maxValue: 99,
+						mouseWheelEnabled: false,
+						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						validateOnBlur: true,
+						validateOnChange: true,
 						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
+							var ctrl = this.lookupController();
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
+							},
+							blur: function(field) {
 								var ctrl = field.lookupController();
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
-								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
@@ -1709,33 +1888,59 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					renderer : 'renderFloatValue',
 					// flex : 1,
 					align : 'right',
-					editor : {
-						xtype : 'textfield',   // ✅ textfield instead of numberfield
-						selectOnFocus : true,
-						hideTrigger : true,
-						keyNavEnabled : false,
-						maxValue : 99,
-						mouseWheelEnabled : false,
+					editor: {
+						xtype: 'textfield',
+						selectOnFocus: true,
+						hideTrigger: true,
+						keyNavEnabled: false,
+						maxValue: 99,
+						mouseWheelEnabled: false,
+						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						validateOnBlur: true,
+						validateOnChange: true,
 						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
+							var ctrl = this.lookupController();
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
+							},
+							blur: function(field) {
 								var ctrl = field.lookupController();
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
-								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
@@ -1779,33 +1984,59 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					reference : 'timeOutColumn',
 					renderer : 'renderPunchTimes',
 					width : 60,
-					editor : {
-						xtype : 'textfield',   // ✅ textfield instead of numberfield
-						selectOnFocus : true,
-						hideTrigger : true,
-						maxValue : 99,
-						keyNavEnabled : false,
-						mouseWheelEnabled : false,
+					editor: {
+						xtype: 'textfield',
+						selectOnFocus: true,
+						hideTrigger: true,
+						keyNavEnabled: false,
+						maxValue: 99,
+						mouseWheelEnabled: false,
+						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						validateOnBlur: true,
+						validateOnChange: true,
 						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
+							var ctrl = this.lookupController();
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
+							},
+							blur: function(field) {
 								var ctrl = field.lookupController();
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
-								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
@@ -2033,33 +2264,59 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					renderer : 'renderPunchTimes',
 					// flex : 1,
 					align : 'right',
-					editor : {
-						xtype : 'textfield',   // ✅ textfield instead of numberfield
-						selectOnFocus : true,
-						hideTrigger : true,
-						keyNavEnabled : false,
-						maxValue : 99,
-						mouseWheelEnabled : false,
+					editor: {
+						xtype: 'textfield',
+						selectOnFocus: true,
+						hideTrigger: true,
+						keyNavEnabled: false,
+						maxValue: 99,
+						mouseWheelEnabled: false,
+						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						validateOnBlur: true,
+						validateOnChange: true,
 						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
+							var ctrl = this.lookupController();
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
+							},
+							blur: function(field) {
 								var ctrl = field.lookupController();
 								ctrl.formatTimeEntry(field);
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
-								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
@@ -2229,38 +2486,64 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					// flex : 1,
 					align : 'right',
 					reference : 'driveTimeColumn',
-					editor : {
-						xtype : 'textfield',   // ✅ textfield instead of numberfield
-						selectOnFocus : true,
-						hideTrigger : true,
-						maxValue : 999,
-						keyNavEnabled : false,
-						mouseWheelEnabled : false,
-						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
-						},
-						listeners : {
-							blur : function(field) {
-								var ctrl = field.lookupController();
-								ctrl.formatTimeEntry(field);
-							},
-							specialkey: function(field, e) {
-								if (!e || !e.getKey) return;
-								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
+						editor: {
+							xtype: 'textfield',
+							selectOnFocus: true,
+							hideTrigger: true,
+							keyNavEnabled: false,
+							maxValue: 999,
+							mouseWheelEnabled: false,
+							msgTarget: 'side', // show tooltip on the side (like your screenshot)
+							validateOnBlur: true,
+							validateOnChange: true,
+							validator: function(value) {
+								if (value === null || value === undefined || value.trim() === '') {
+									this.clearInvalid(); // user cleared manually
+									return true;
 								}
-								if (e.getKey() === Ext.event.Event.TAB) {
+
+								var ctrl = this.lookupController();
+								var result = ctrl.validateTimeEntry(value, this);
+
+								if (result !== true) {
+									this.markInvalid(result);
+									return result;
+								}
+
+								this.clearInvalid();
+								return true;
+							},
+
+							listeners: {
+								// keep red border until user fixes manually
+								validitychange: function(field, isValid) {
+									if (!isValid) {
+										return; // keep showing error
+									}
+									field.clearInvalid();
+								},
+								blur: function(field) {
+									var ctrl = field.lookupController();
 									ctrl.formatTimeEntry(field);
+								},
+								specialkey: function(field, e) {
+									if (!e || !e.getKey) return;
+									var ctrl = field.lookupController();
 									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
+
+									if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+										var result = ctrl.validateTimeEntry(field.getValue(), field);
+										if (result !== true) {
+											field.markInvalid(result);
+											return;
+										}
+										ctrl.formatTimeEntry(field);
+										field.clearInvalid();
+										if (editor && editor.completeEdit) editor.completeEdit();
+									}
 								}
 							}
-						}
-					},
+						},
 					width : 90
 				}, {
 					text : 'Work Location',
