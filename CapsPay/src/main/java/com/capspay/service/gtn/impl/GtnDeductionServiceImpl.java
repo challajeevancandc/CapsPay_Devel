@@ -121,7 +121,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 
 						if ("AP".equals(dto.getPayCycle())) {
 								if (!seenTypeIds.contains(typeId) && "F".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy()))) {
-									if (this.isDateInPreviousDeductions(filteredList, dates)) {
+									if (this.isDateInPreviousDeductions(filteredList, dates, typeId)) {
 										dto.setIsNotTaken(1);
 									} else {
 										dto.setIsNotTaken(0);
@@ -891,13 +891,13 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		return workPeriods;
 	}
 
-	private boolean isDateInPreviousDeductions(List<HtgDeductionDto> deductionList, List<String> actualDateRange) {
+	private boolean isDateInPreviousDeductions(List<HtgDeductionDto> deductionList, List<String> actualDateRange, int deductionTypeId) {
 		for (int j = 0; j < deductionList.size(); j++) {
 			HtgDeductionDto deduction = deductionList.get(j);
 			List<String> dateRange = deduction.getDates(); // Assuming this method exists
 
 			for (String actualDate : actualDateRange) {
-				if (dateRange.contains(actualDate)) {
+				if (dateRange.contains(actualDate) && deduction.getDeductionTypeId().equals(deductionTypeId)) {
 					return true; // Found a match
 				}
 			}
