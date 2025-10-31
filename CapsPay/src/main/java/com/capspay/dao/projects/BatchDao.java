@@ -142,4 +142,6 @@ public interface BatchDao {
 	Integer getMainCoordinatorOfficeId(Integer clientId) throws Exception;
 
 	Long getInvoiceGroupIdByBatchId(Long batchId);
+
+	List<Long> getBatchIdsByInvoice(Long invoiceGroupId, Long invoiceNumber) throws Exception;
 }

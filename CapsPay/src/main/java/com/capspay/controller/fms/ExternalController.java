@@ -5752,6 +5752,15 @@ public class ExternalController extends ErrorHandlingController {
                 throw CommonUtil.invalidParams;
             }
 
+            if (CommonUtil.nullCheck(batchId) == 0 && (CommonUtil.nullCheck(invoiceGroupId) != 0 || CommonUtil.nullCheck(invoiceNumber) != 0)) {
+                List<Long> batchIds = batchDao.getBatchIdsByInvoice(invoiceGroupId,invoiceNumber);
+                if(!batchIds.isEmpty()){
+                    batchId = batchIds.get(0);
+                } else{
+                    throw new Exception("No batch found for this invoice");
+                }
+            }
+
             RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
             HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
 

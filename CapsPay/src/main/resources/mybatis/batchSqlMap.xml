@@ -743,4 +743,16 @@
 		where pb.batch_id = #{batchId}
 	</select>
 
+	<select id="getBatchIdsByInvoice" parameterType="java.util.Map" resultType="java.lang.Long">
+		SELECT pb.batch_Id
+		FROM CapsPay.pa_batch pb WITH (NOLOCK)
+				 JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK) ON inv.Invoice_Id = pb.Invoice_Id
+			AND inv.Is_Deleted=0
+				 JOIN CapsPay.Pr_Invoice_Group ing WITH (NOLOCK) ON ing.Invoice_Group_Id = inv.Invoice_Group_Id
+			AND ing.Is_Deleted=0
+		WHERE inv.Invoice_Group_Id= #{invoiceGroupId}
+		  AND (inv.Invoice_numbers =  #{invoiceGroupId} or ISNULL( #{invoiceGroupId},0)=0)
+			AND pb.Is_Deleted = 0;
+	</select>
+
 </mapper>
