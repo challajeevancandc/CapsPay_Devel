@@ -23,12 +23,24 @@ AS
                       tch.travel_to_arrive AS tc_timecard_detail_travel_to_arrive,
                       tch.sag_makeup_ward_to_in AS tc_timecard_detail_sag_makeup_ward_to_in,
                       tch.sag_makeup_ward_to_out AS tc_timecard_detail_sag_makeup_ward_to_out,
-                      tch.g_time_in AS tc_timecard_detail_g_In,
-                      tch.g_time_m1_out AS tc_timecard_detail_g_m1_Out,
-                      tch.g_time_m1_in AS tc_timecard_detail_g_m1_In,
-                      tch.g_time_m2_out AS tc_timecard_detail_g_m2_Out,
-                      tch.g_time_m2_in AS tc_timecard_detail_g_m2_In,
-                      tch.g_time_out AS tc_timecard_detail_g_Out,
+                     IIF(tch.Is_Standard_Time = 1,
+						REPLACE(CONVERT(VARCHAR(10),CONVERT(INT, tch.g_time_in) + CONVERT(DECIMAL(4,2),(CONVERT(DECIMAL(4,2), tch.g_time_in-CONVERT(INT, tch.g_time_in))*0.6))),'.',':'),
+							CONVERT(VARCHAR(10),tch.g_time_in)) AS tc_timecard_detail_g_In,
+					  IIF(tch.Is_Standard_Time = 1,
+						REPLACE(CONVERT(VARCHAR(10),CONVERT(INT, tch.g_time_m1_out) + CONVERT(DECIMAL(4,2),(CONVERT(DECIMAL(4,2), tch.g_time_m1_out-CONVERT(INT, tch.g_time_m1_out))*0.6))),'.',':'),
+							CONVERT(VARCHAR(10),tch.g_time_m1_out)) AS tc_timecard_detail_g_m1_Out,
+					  IIF(tch.Is_Standard_Time = 1,
+						REPLACE(CONVERT(VARCHAR(10),CONVERT(INT, tch.g_time_m1_in) + CONVERT(DECIMAL(4,2),(CONVERT(DECIMAL(4,2), tch.g_time_m1_in-CONVERT(INT, tch.g_time_m1_in))*0.6))),'.',':'),
+							CONVERT(VARCHAR(10),tch.g_time_m1_in)) AS tc_timecard_detail_g_m1_In,
+					  IIF(tch.Is_Standard_Time = 1,
+						REPLACE(CONVERT(VARCHAR(10),CONVERT(INT, tch.g_time_m2_out) + CONVERT(DECIMAL(4,2),(CONVERT(DECIMAL(4,2), tch.g_time_m2_out-CONVERT(INT, tch.g_time_m2_out))*0.6))),'.',':'),
+							CONVERT(VARCHAR(10),tch.g_time_m2_out)) AS tc_timecard_detail_g_m2_Out,
+                      IIF(tch.Is_Standard_Time = 1,
+						REPLACE(CONVERT(VARCHAR(10),CONVERT(INT, tch.g_time_m2_in) + CONVERT(DECIMAL(4,2),(CONVERT(DECIMAL(4,2), tch.g_time_m2_in-CONVERT(INT, tch.g_time_m2_in))*0.6))),'.',':'),
+							CONVERT(VARCHAR(10),tch.g_time_m2_in)) AS tc_timecard_detail_g_m2_In,
+                      IIF(tch.Is_Standard_Time = 1,
+						REPLACE(CONVERT(VARCHAR(10),CONVERT(INT, tch.g_time_out) + CONVERT(DECIMAL(4,2),(CONVERT(DECIMAL(4,2), tch.g_time_out-CONVERT(INT, tch.g_time_out))*0.6))),'.',':'),
+							CONVERT(VARCHAR(10),tch.g_time_out)) AS tc_timecard_detail_g_Out,
                       tch.g_time_set_dismissal AS tc_timecard_detail_g_time_set_dismissal,
                       tch.sag_makeup_ward_from_in AS tc_timecard_detail_sag_makeup_ward_from_in,
                       tch.sag_makeup_ward_from_out AS tc_timecard_detail_sag_makeup_ward_from_out,
@@ -94,7 +106,8 @@ AS
                                                                                        ''
                                                                                      ELSE
                                                                                        concat('.', COALESCE(tcd.tk5_val, ''))
-                                                                                   END) AS Cost_Code
+                                                                                   END) AS Cost_Code,
+								tch.Is_Standard_Time
                        FROM       Capspay.Tc_Timecard_Header tch
                        INNER JOIN Capspay.Tc_Timecard_Day tcd ON tch.timecard_header_id = tcd.timecard_header_id
                                                                  AND tcd.is_deleted = 0
