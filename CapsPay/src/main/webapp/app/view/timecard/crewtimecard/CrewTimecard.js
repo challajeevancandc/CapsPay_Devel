@@ -1490,10 +1490,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								}
 								field.clearInvalid();
 							},
-							blur: function(field) {
-								var ctrl = field.lookupController();
-								ctrl.formatTimeEntry(field);
-							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
