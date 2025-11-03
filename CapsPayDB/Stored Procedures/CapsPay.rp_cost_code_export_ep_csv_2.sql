@@ -449,7 +449,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 		update #tResultFinal set tk5_val = 'QW' WHERE fringe_code NOT  in ('FICA','MED','FUI','POS','CASTEVER',  'HFGEX') 	
 
 		update #tResultFinal set tk1='4399' WHERE fringe_code in ('DVFEVERY', 'CFEVERY','PH-P')
-		update #tResultFinal set tk1='6811',tk1_val=15340 WHERE fringe_code in ('POS')
+		update #tResultFinal set tk1='6811',tk1_val=150340 WHERE fringe_code in ('POS')
 
 
 		update #tResultFinal set tk1_val=150340 WHERE fringe_code in ('CASTEVER',  'HFGEX')	 
