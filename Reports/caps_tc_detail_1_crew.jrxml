@@ -25,8 +25,8 @@ $P{detail_header_key}]]>
 	<field name="tc_timecard_detail_g_Holiday" class="java.lang.Short"/>
 	<field name="tc_timecard_detail_g_Travel" class="java.lang.Short"/>
 	<field name="tc_timecard_detail_g_ndb" class="java.lang.Short"/>
-	<field name="tc_timecard_detail_travel_to_leave" class="java.math.BigDecimal"/>
-	<field name="tc_timecard_detail_travel_to_arrive" class="java.math.BigDecimal"/>
+	<field name="tc_timecard_detail_travel_to_leave" class="java.lang.String"/>
+	<field name="tc_timecard_detail_travel_to_arrive" class="java.lang.String"/>
 	<field name="tc_timecard_detail_sag_makeup_ward_to_in" class="java.math.BigDecimal"/>
 	<field name="tc_timecard_detail_sag_makeup_ward_to_out" class="java.math.BigDecimal"/>
 	<field name="tc_timecard_detail_g_In" class="java.lang.String"/>
@@ -38,8 +38,8 @@ $P{detail_header_key}]]>
 	<field name="tc_timecard_detail_g_time_set_dismissal" class="java.math.BigDecimal"/>
 	<field name="tc_timecard_detail_sag_makeup_ward_from_in" class="java.math.BigDecimal"/>
 	<field name="tc_timecard_detail_sag_makeup_ward_from_out" class="java.math.BigDecimal"/>
-	<field name="tc_timecard_detail_travel_from_leave" class="java.math.BigDecimal"/>
-	<field name="tc_timecard_detail_travel_from_arrive" class="java.math.BigDecimal"/>
+	<field name="tc_timecard_detail_travel_from_leave" class="java.lang.String"/>
+	<field name="tc_timecard_detail_travel_from_arrive" class="java.lang.String"/>
 	<field name="card_has_set_dismissal" class="java.lang.Integer"/>
 	<field name="w_status" class="java.lang.String"/>
 	<field name="pay_rate" class="java.math.BigDecimal"/>
@@ -193,8 +193,7 @@ $P{detail_header_key}]]>
 			<textField pattern="##0.00" isBlankWhenNull="false">
 				<reportElement uuid="c4b6b696-f6f4-4c81-bd5b-57a5d8142655" key="textField" x="120" y="7" width="25" height="13">
 					<printWhenExpression><![CDATA[$F{tc_timecard_detail_g_In}!=null &&
-new Boolean($F{tc_timecard_detail_g_In}!= "0.00")
-]]></printWhenExpression>
+new Boolean($F{tc_timecard_detail_g_In}!= "0.00")]]></printWhenExpression>
 				</reportElement>
 				<box>
 					<topPen lineWidth="0.0" lineColor="#000000"/>
@@ -209,8 +208,7 @@ new Boolean($F{tc_timecard_detail_g_In}!= "0.00")
 			</textField>
 			<textField pattern="##0.00" isBlankWhenNull="false">
 				<reportElement uuid="c0056e48-4910-42a9-b5ea-90e2c5546fbe" key="textField" x="163" y="2" width="25" height="11">
-					<printWhenExpression><![CDATA[
-$F{tc_timecard_detail_g_m1_Out}!= null &&
+					<printWhenExpression><![CDATA[$F{tc_timecard_detail_g_m1_Out}!= null &&
 new Boolean($F{tc_timecard_detail_g_m1_Out}!= "0.00")]]></printWhenExpression>
 				</reportElement>
 				<box>
@@ -258,8 +256,7 @@ new Boolean($F{tc_timecard_detail_g_m2_Out}!= "0.00")]]></printWhenExpression>
 			</textField>
 			<textField pattern="##0.00" isBlankWhenNull="false">
 				<reportElement uuid="45a94402-7824-4746-a906-213633aa626a" key="textField" x="190" y="14" width="25" height="11">
-					<printWhenExpression><![CDATA[
-$F{tc_timecard_detail_g_m2_In} !=null &&
+					<printWhenExpression><![CDATA[$F{tc_timecard_detail_g_m2_In} !=null &&
 new Boolean($F{tc_timecard_detail_g_m2_In}!= "0.00")]]></printWhenExpression>
 				</reportElement>
 				<box>
@@ -276,8 +273,7 @@ new Boolean($F{tc_timecard_detail_g_m2_In}!= "0.00")]]></printWhenExpression>
 			<textField pattern="##0.00" isBlankWhenNull="false">
 				<reportElement uuid="e9580e48-e2b2-44c4-91e4-1b425c2cd654" key="textField" x="217" y="7" width="25" height="13">
 					<printWhenExpression><![CDATA[$F{tc_timecard_detail_g_Out} != null &&
-new Boolean($F{tc_timecard_detail_g_Out}!= "0.00")
-]]></printWhenExpression>
+new Boolean($F{tc_timecard_detail_g_Out}!= "0.00")]]></printWhenExpression>
 				</reportElement>
 				<box>
 					<topPen lineWidth="0.0" lineColor="#000000"/>
@@ -398,8 +394,8 @@ new Boolean($F{tc_timecard_detail_g_Out}!= "0.00")
 			</line>
 			<textField pattern="##0.00" isBlankWhenNull="false">
 				<reportElement uuid="96ca3b8f-88f5-4b4b-9acd-023ee44f9375" key="textField" x="93" y="2" width="25" height="11">
-					<printWhenExpression><![CDATA[((java.math.BigDecimal)$F{tc_timecard_detail_travel_to_leave}).compareTo(java.math.BigDecimal.ZERO) != 0
-]]></printWhenExpression>
+					<printWhenExpression><![CDATA[new Boolean($F{tc_timecard_detail_travel_to_leave} != null) &&
+								new Boolean($F{tc_timecard_detail_travel_to_leave} != "0.00")]]></printWhenExpression>
 				</reportElement>
 				<box>
 					<topPen lineWidth="0.0" lineColor="#000000"/>
@@ -414,7 +410,8 @@ new Boolean($F{tc_timecard_detail_g_Out}!= "0.00")
 			</textField>
 			<textField pattern="##0.00" isBlankWhenNull="false">
 				<reportElement uuid="312e201f-b6c8-4af7-86b5-a9a5ae6c2d56" key="textField" x="93" y="14" width="25" height="11">
-					<printWhenExpression><![CDATA[new Boolean($F{tc_timecard_detail_travel_to_arrive}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
+					<printWhenExpression><![CDATA[new Boolean($F{tc_timecard_detail_travel_to_arrive} != null) &&
+								new Boolean($F{tc_timecard_detail_travel_to_arrive} != "0.00")]]></printWhenExpression>
 				</reportElement>
 				<box>
 					<topPen lineWidth="0.0" lineColor="#000000"/>
@@ -435,7 +432,8 @@ new Boolean($F{tc_timecard_detail_g_Out}!= "0.00")
 			</line>
 			<textField pattern="##0.00" isBlankWhenNull="false">
 				<reportElement uuid="fbb75c9f-861d-4eeb-aaef-ff4a5d2d535a" key="textField" x="244" y="2" width="25" height="11">
-					<printWhenExpression><![CDATA[new Boolean($F{tc_timecard_detail_travel_from_leave}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
+					<printWhenExpression><![CDATA[new Boolean($F{tc_timecard_detail_travel_from_leave} != null) &&
+								new Boolean($F{tc_timecard_detail_travel_from_leave} != "0.00")]]></printWhenExpression>
 				</reportElement>
 				<box>
 					<topPen lineWidth="0.0" lineColor="#000000"/>
@@ -450,7 +448,8 @@ new Boolean($F{tc_timecard_detail_g_Out}!= "0.00")
 			</textField>
 			<textField pattern="##0.00" isBlankWhenNull="false">
 				<reportElement uuid="66233d72-83a9-463f-8ffb-93767672a437" key="textField" x="244" y="14" width="25" height="11">
-					<printWhenExpression><![CDATA[new Boolean($F{tc_timecard_detail_travel_from_arrive}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
+					<printWhenExpression><![CDATA[new Boolean($F{tc_timecard_detail_travel_from_arrive} != null) &&
+								new Boolean($F{tc_timecard_detail_travel_from_arrive} != "0.00")]]></printWhenExpression>
 				</reportElement>
 				<box>
 					<topPen lineWidth="0.0" lineColor="#000000"/>
