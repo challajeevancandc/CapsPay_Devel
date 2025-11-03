@@ -5879,13 +5879,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						if(radioCheck != undefined && radioCheck.length > 0){
 							radioCheck.forEach(radioCheckFunction);
 							function radioCheckFunction(radio, index){
-								if(cmb.getValue() != "M" && selectedState == "IA" && radio.fieldLabel == "Spouse Works"){
-									radio.setValue({paramValue : false});
-									radio.disable();
-								} else if(cmb.getValue() == "M" && selectedState == "IA" && radio.fieldLabel == "Spouse Works"){
+								if(selectedState == "IA" && (radio.fieldLabel == "Spouse Works" || radio.fieldLabel == "Non Resident Certificate")) {
+									//radio.setValue({paramValue : false});
+									radio.hide();
+								} else if(selectedState == "IA" && (radio.fieldLabel == "Spouse Works" || radio.fieldLabel == "Non Resident Certificate")) {
 									var value = spouseField.data.paramValue == "true" ? true : false;
-									radio.enable();
-									radio.setValue({paramValue : value});
+									radio.hide();
+									//radio.setValue({paramValue : value});
 								}
                             }
 						}
@@ -6312,8 +6312,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			if(radioCheck != undefined && radioCheck.length > 0){
 				radioCheck.forEach(radioSpouseCheckFunction);
 				function radioSpouseCheckFunction(radio, index){
-					if(me.filingStatusField.data.paramValue != "M" && selectedState == "IA" && radio.fieldLabel == "Spouse Works"){
-						radio.disable();
+					if(selectedState == "IA" && (radio.fieldLabel == "Spouse Works"  || radio.fieldLabel == "Non Resident Certificate")) {
+						radio.hide();
 					}
 				}
 			}
