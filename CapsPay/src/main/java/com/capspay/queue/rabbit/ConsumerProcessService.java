@@ -950,30 +950,6 @@ public class ConsumerProcessService {
 		String msg= "";
 		for (PrintJobDto job : printJobs) {
 			try {
-				List<String> messagesList = checkPrintDao.gtnCheckNetCalcError(job.getInvoiceGroupId(), Long.valueOf(job.getEorId()));
-
-				if (!messagesList.isEmpty() && messagesList.size() > 1) {
-					for (String messages :messagesList) {
-						InvoiceMessage invoiceMessage = new InvoiceMessage();
-						invoiceMessage.setInvoiceGroupId(job.getInvoiceGroupId());
-						invoiceMessage.setSeverity(ERROR);
-						invoiceMessage.setMessage(messages);
-						invoiceMessage.setMessageType("CheckPrint-NetCalc");
-						invoiceMessage.setDeleted(0);
-						invoiceMessage.setCreatedUser(Integer.valueOf(job.getUserId()));
-						invoiceMessage.setCreatedDatetime(new Date());
-						if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
-							invoiceMessage.setInvoiceGroupId(null);
-						}
-						if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
-							invoiceMessage.setInvoiceSheetId(null);
-						}
-						job.setErrorMessage(messages);
-						this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-						gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
-					}
-				}
-
 				if(!job.getIsAutoMode().equalsIgnoreCase("Y")) {
 
 					//gtnCalculationService.updateInvoiceProcesStatus(job.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
