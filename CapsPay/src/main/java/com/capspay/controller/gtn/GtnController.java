@@ -3,6 +3,7 @@ package com.capspay.controller.gtn;
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.ERROR;
 import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
@@ -37,6 +38,7 @@ import javax.servlet.http.HttpSession;
 
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.projects.BatchService;
 import com.capspay.utils.*;
 import org.apache.commons.collections4.CollectionUtils;
@@ -480,12 +482,40 @@ public class GtnController  extends ErrorHandlingController {
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		List<Long> excludedinvoiceGrpIds = new ArrayList<Long>();
 		List<PrintJobDto> printJobs2=new ArrayList<PrintJobDto>();
-		List<Integer> checksPrintedInvoiceGroupList =new ArrayList<>();
+		List<Integer> checksPrintedInvoiceGroupList = new ArrayList<>();
+		boolean checkNetCalc = false;
 		try {
 			for(PrintJobDto prntJbdto:printJobs) {
 				if(CommonUtil.nullCheck(prntJbdto.getIsReprintChecks()) != 1) {
 					invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
 				}
+				List<String> messagesList = gtnService.gtnCheckNetCalcError(prntJbdto.getInvoiceGroupId(), Long.valueOf(prntJbdto.getEorId()));
+
+				if (!messagesList.isEmpty() && messagesList.size() > 1) {
+					for (String messages :messagesList) {
+						InvoiceMessage invoiceMessage = new InvoiceMessage();
+						invoiceMessage.setInvoiceGroupId(prntJbdto.getInvoiceGroupId());
+						invoiceMessage.setSeverity(ERROR);
+						invoiceMessage.setMessage("Net Calc Error");
+						invoiceMessage.setMessageType("CheckPrint-NetCalc");
+						invoiceMessage.setDeleted(0);
+						invoiceMessage.setCreatedUser(Integer.valueOf(prntJbdto.getUserId()));
+						invoiceMessage.setCreatedDatetime(new Date());
+						if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
+							invoiceMessage.setInvoiceGroupId(null);
+						}
+						if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
+							invoiceMessage.setInvoiceSheetId(null);
+						}
+						checkNetCalc = true;
+						prntJbdto.setErrorMessage("Net Calc Error");
+						this.gtnService.saveInvoiceMessage(invoiceMessage);
+						gtnCalculationService.updateInvoiceGroupStatus(prntJbdto.getInvoiceGroupId(), GtnConstants.ERRORED);
+					}
+				 }
+			}
+			if (checkNetCalc) {
+				return null;
 			}
 			commonDao.saveAPILog(methodName, step, "Entered in to Check print with invoiceGroups " + StringUtils.join(invoiceGroupIds, ','), printJobs.get(0).getUserId() + "");
 			try {

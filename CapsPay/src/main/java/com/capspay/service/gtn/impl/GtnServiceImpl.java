@@ -9,7 +9,9 @@ import java.util.stream.Collectors;
 
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
+import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.batch.BatchEventDto;
+import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.utils.CommonUtil;
 import org.apache.commons.beanutils.BeanUtils;
@@ -112,7 +114,10 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 
 	@Autowired
 	InvoiceGroupService invoiceGroupService;
-	
+
+	@Autowired
+	InvoiceMessageDao invoiceMessageDao;
+
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public GtnBatchInfoDto createInvoiceGroup(Long batchId, Integer updateUser, String payDate) throws Exception {
@@ -1251,5 +1256,23 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			commonDao.saveAPILog(methodName, "GTN", "Exception Message"+e.getStackTrace(),  null);
 			throw e;
 		}
+	}
+
+	@Override
+	public List<String> gtnCheckNetCalcError(Long invoiceGroupId, Long eorId) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "gtnCheckNetCalcError",  null);
+		try {
+			List<String> messagesList = checkPrintDao.gtnCheckNetCalcError(invoiceGroupId, Long.valueOf(eorId));
+			return messagesList;
+		} catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message"+e.getStackTrace(),  null);
+			throw e;
+		}
+	}
+
+	@Override
+	public void saveInvoiceMessage(InvoiceMessage invoiceMessage) {
+		invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 	}
 }
