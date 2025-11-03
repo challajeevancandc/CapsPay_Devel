@@ -7350,4 +7350,26 @@ public class ExternalController extends ErrorHandlingController {
         return response;
     }
 
+    @PostMapping(path = "/externalController/uploadInvoice", produces = "application/json")
+    public ApiResponse<InvoiceUploadResponseDto> uploadPreInvoiceAudit(@Valid @RequestBody InvoiceUploadRequestDto request) {
+        ApiResponse<InvoiceUploadResponseDto> response = new ApiResponse<>();
+
+        try {
+            PreInvoiceAuditUploadResponseDto data = preInvoiceAuditService.uploadPreInvoiceAuditDocument(request);
+
+            if (data == null || StringUtils.isEmpty(data.getDocumentId())) {
+                response.setSuccess(false);
+                response.setMessage("No document found for batch ID: " + request.getBatchId());
+            } else {
+                response.setSuccess(true);
+                response.setMessage("Successfully uploaded document ID");
+                response.setData(data);
+            }
+        } catch (Exception e) {
+            response.setSuccess(false);
+            response.setMessage("Internal server error: " + e.getMessage());
+        }
+
+        return response;
+    }
 }

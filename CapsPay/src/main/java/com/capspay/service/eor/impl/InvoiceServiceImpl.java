@@ -8,7 +8,8 @@ import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dao.projects.BatchDao;
-import com.capspay.dto.batch.BatchEventDto;
+import com.capspay.dto.batch.*;
+import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
@@ -16,15 +17,14 @@ import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.ClientCoordinatorEmailDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.gtn.InvoiceMessage;
+import com.capspay.quartz.schedule.vo.FMSDataVO;
+import com.capspay.quartz.schedule.vo.StudioPlusFileUploadVO;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
 import com.capspay.service.eor.InvoiceService;
 import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.service.reports.SubmitReportService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.EmailService;
-import com.capspay.utils.ProcessTypeEnum;
+import com.capspay.utils.*;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -447,6 +447,56 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		} catch (Exception e) {
 			logger.error("unable to send event for invoice groups: " + invoiceGroupIds, e);
 		}
-
 	}
+
+	@Override
+	public InvoiceUploadResponseDto uploadInvoiceDocument(InvoiceUploadRequestDto invoiceUploadRequestDto) throws Exception {
+		try {
+			InvoiceGroupDto invoiceGroupByBatchId = invoiceDao.getUnfinalizedProcessedInvoiceGroupByBatchId(invoiceUploadRequestDto.getBatchId());
+			if (invoiceGroupByBatchId == null || invoiceGroupByBatchId.getInvoiceGroupId() == null) {
+				logger.warn("No invoice group found for batchId: {}", invoiceUploadRequestDto.getBatchId());
+				return new InvoiceUploadResponseDto(null);
+			}
+
+			List<PreInvoiceAuditDto> preInvoiceAuditList = this.getPreInvoiceAuditList(
+					invoiceUploadRequestDto.getEorId(),
+					invoiceGroupByBatchId.getInvoiceGroupId(),
+					null, null, null, 0, null, null, null, null, null, 0, 1, "", "");
+
+			if (CollectionUtils.isEmpty(preInvoiceAuditList)) {
+				logger.warn("No pre-invoice audit data found for eorId: {} and invoiceGroupId: {}",
+						preInvoiceAuditUploadRequestDto.getEorId(), invoiceGroupByBatchId.getInvoiceGroupId());
+				return new InvoiceUploadResponseDto(null);
+			}
+
+			// Process only the first item directly instead of using stream
+			PreInvoiceAuditDto auditItem = preInvoiceAuditList.get(0);
+			auditItem.setType(UploadTypeEnum.INVOICE);
+
+			StudioPlusFileUploadVO uploadVO = new StudioPlusFileUploadVO();
+			uploadVO.setInvoiceGroupId(invoiceGroupByBatchId.getInvoiceGroupId().intValue());
+			uploadVO.setBatches(String.valueOf(invoiceUploadRequestDto.getBatchId()));
+
+			String fileReferenceId = null;
+
+			Map<String, FMSDataVO> responseMap = preInvoicePacketService.processInvoicePacket(auditItem, null, null, uploadVO);
+
+			if (responseMap != null && responseMap.containsKey("FMS-DATA")) {
+				FMSDataVO fmsData = responseMap.get("FMS-DATA");
+				if (fmsData != null) {
+					fileReferenceId = fmsData.getFileRefId();
+				}
+			}
+
+			return new InvoiceUploadResponseDto(fileReferenceId);
+
+		} catch (Exception e) {
+			logger.error("Error uploading pre-invoice audit document for batchId: {}, eorId: {}.",
+					InvoiceUploadRequestDto.getBatchId(),
+					InvoiceUploadRequestDto.getEorId(),
+					e);
+			throw e;
+		}
+	}
+
 }

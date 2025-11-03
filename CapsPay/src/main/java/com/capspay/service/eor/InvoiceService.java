@@ -3,6 +3,10 @@ package com.capspay.service.eor;
 import java.util.Date;
 import java.util.List;
 
+import com.capspay.dto.batch.InvoiceUploadRequestDto;
+import com.capspay.dto.batch.InvoiceUploadResponseDto;
+import com.capspay.dto.batch.PreInvoiceAuditUploadRequestDto;
+import com.capspay.dto.batch.PreInvoiceAuditUploadResponseDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
@@ -46,4 +50,5 @@ public interface InvoiceService {
 
 	public void saveApproved(List<String> invoiceGroupIds,Integer updateUser)throws Exception;
 
+	InvoiceUploadResponseDto uploadInvoiceDocument(InvoiceUploadRequestDto invoiceUploadRequestDto) throws Exception;
 }
