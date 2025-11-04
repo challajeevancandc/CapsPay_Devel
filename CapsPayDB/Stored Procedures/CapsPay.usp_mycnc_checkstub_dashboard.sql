@@ -21,8 +21,7 @@ CREATE PROCEDURE [CapsPay].[usp_mycnc_checkstub_dashboard] @P_SSN VARCHAR(9), @P
   
   SET @V_End_Date = ISNULL(@V_End_Date,@V_Start_Date);
   
-  IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
-  DROP TABLE #tmp_results;
+  DROP TABLE IF EXISTS #tmp_results;
   
   CREATE TABLE #tmp_results
   (  paysheetid     INT,
@@ -34,6 +33,8 @@ CREATE PROCEDURE [CapsPay].[usp_mycnc_checkstub_dashboard] @P_SSN VARCHAR(9), @P
   checkgross     DECIMAL(20, 6),
   projecttitle   VARCHAR(50),
   weekEndingDate DATE,
+  payPeriodStartDate DATE,
+  payPeriodEndDate   DATE,
   workState      Varchar(10),
   workCountry    Varchar(15),
   checkStatus    Varchar(1),
@@ -52,6 +53,8 @@ CREATE PROCEDURE [CapsPay].[usp_mycnc_checkstub_dashboard] @P_SSN VARCHAR(9), @P
   checkgross    ,
   projecttitle  ,
   weekEndingDate,
+  payPeriodStartDate,
+  payPeriodEndDate,	
   workState     ,
   workCountry   ,
   checkStatus   ,
@@ -68,6 +71,8 @@ CREATE PROCEDURE [CapsPay].[usp_mycnc_checkstub_dashboard] @P_SSN VARCHAR(9), @P
   0.00 AS checkGross,
   proj.proj_name AS projectTitle,
   CONVERT(DATE, NULL) AS weekEndingDate,
+  ISNULL(ps.Pay_Period_Start_Date, CONVERT(DATE, NULL)) AS payPeriodStartDate,
+   ISNULL(ps.Pay_Period_End_Date, CONVERT(DATE, NULL))   AS payPeriodEndDate,
   CONVERT(VARCHAR(10), NULL) AS workState,
   CONVERT(VARCHAR(10), NULL) AS workCountry,
   iif (pp.payment_status IS NULL , '', pp.payment_status) as checkStatus,
@@ -101,18 +106,9 @@ CREATE PROCEDURE [CapsPay].[usp_mycnc_checkstub_dashboard] @P_SSN VARCHAR(9), @P
   
   
   -- Create a temporary table to store work dates
-  IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
-  DROP TABLE #tworking_pp;
-  
-  CREATE TABLE #tworking_pp
-  (
-  paysheetid INT PRIMARY KEY,
-  reportid INT,
-  pay_period_start DATE,
-  pay_period_end DATE
-  );
   
   
+  DROP TABLE IF EXISTS #tmp_gross_details
   Create table #tmp_gross_details
   (paysheetid INT,
   work_start_date date,
@@ -192,222 +188,71 @@ CREATE PROCEDURE [CapsPay].[usp_mycnc_checkstub_dashboard] @P_SSN VARCHAR(9), @P
   
   CREATE CLUSTERED INDEX IX_#tmp_gross_details_PaysheetId ON #tmp_gross_details (paysheetid);
   
-  
-  INSERT INTO #tworking_pp (paysheetid, reportid, pay_period_start, pay_period_end)
-  SELECT res.paysheetid,
-  res.reportid,
-  ISNULL(MIN(gd.work_start_date), res.paydate) AS pay_period_start,
-  ISNULL(MAX(gd.work_end_date), res.paydate) AS pay_period_end
-  FROM #tmp_results res
-  LEFT JOIN #tmp_gross_details gd ON res.paysheetid = gd.paysheetid
-  GROUP BY res.paysheetid, res.reportid, res.paydate;
-  
-  
-  -- Process each paysheet based on its reportid
-  DECLARE @process_paysheetid INT, @process_reportid INT, @pay_period_end DATE, @weekEndingDate DATE
-  
-  -- Define a cursor to process each record
-  DECLARE report_cursor CURSOR FOR
-  SELECT paysheetid, reportid, pay_period_end
-  FROM #tworking_pp
-  ORDER BY paysheetid;
-  
-  OPEN report_cursor;
-  FETCH NEXT FROM report_cursor INTO @process_paysheetid, @process_reportid, @pay_period_end;
-  
-  WHILE @@FETCH_STATUS = 0
-  BEGIN
-  
-  SET @weekEndingDate = NULL;
-  
-  -- Map report ID to the corresponding logic
-  IF @process_reportid = 1054  -- @P_Report_Id = 1 - Payroll Check Generic - Static Pay Period
-  BEGIN
-  -- Sunday to Saturday pay period
-  SET @weekEndingDate = DATEADD(DAY, 7 - DATEPART(WEEKDAY, @pay_period_end), @pay_period_end);
-  END
-  ELSE IF @process_reportid = 1078  -- @P_Report_Id = 2 - Payroll Check Generic - Semi-monthly
-  BEGIN
-  -- Semi-monthly (1-15 or 16-EOM)
-  IF DATEPART(DAY, @pay_period_end) <= 15
-  SET @weekEndingDate = DATEADD(DAY, 15 - DATEPART(DAY, @pay_period_end), @pay_period_end);
-  ELSE
-  SET @weekEndingDate = EOMONTH(@pay_period_end);
-  END
-  ELSE IF @process_reportid = 1079  -- @P_Report_Id = 3 - Payroll Check Generic - Biweekly (Sun-sat)
-  BEGIN
-  -- Use the biweekly schedule starting from 12/26/2021
-  DECLARE @biweek_start DATE = '12/26/2021';
-  DECLARE @current_date DATE = @biweek_start;
-  
-  WHILE @current_date <= @pay_period_end
-  BEGIN
-  IF @pay_period_end BETWEEN @current_date AND DATEADD(DAY, 13, @current_date)
-  BEGIN
-  SET @weekEndingDate = DATEADD(DAY, 13, @current_date);
-  BREAK;
-  END
-  SET @current_date = DATEADD(DAY, 14, @current_date);
-  END
-  END
-  ELSE IF @process_reportid = 1080  -- @P_Report_Id = 4 - Payroll Check Generic - Weekly (Mon-Sun)
-  BEGIN
-  -- Monday to Sunday pay period
-  DECLARE @dayOfWeek INT = DATEPART(WEEKDAY, @pay_period_end);
-  IF @dayOfWeek = 1 -- Sunday
-  SET @weekEndingDate = @pay_period_end;
-  ELSE
-  SET @weekEndingDate = DATEADD(DAY, 8 - @dayOfWeek, @pay_period_end);
-  END
-  ELSE IF @process_reportid = 1086  -- @P_Report_Id = 5 - Payroll Check Generic - Biweekly (Sun-sat)
-  BEGIN
-  -- Use the biweekly schedule starting from 01/01/2023
-  DECLARE @biweek_start5 DATE = '01/01/2023';
-  DECLARE @current_date5 DATE = @biweek_start5;
-  
-  WHILE @current_date5 <= @pay_period_end
-  BEGIN
-  IF @pay_period_end BETWEEN @current_date5 AND DATEADD(DAY, 13, @current_date5)
-  BEGIN
-  SET @weekEndingDate = DATEADD(DAY, 13, @current_date5);
-  BREAK;
-  END
-  SET @current_date5 = DATEADD(DAY, 14, @current_date5);
-  END
-  END
-  ELSE IF @process_reportid = 1097  -- @P_Report_Id = 6 - Payroll Check Generic - Biweekly (Sat-Fri)
-  BEGIN
-  -- Use the biweekly schedule starting from 12/31/2022
-  DECLARE @biweek_start6 DATE = '12/31/2022';
-  DECLARE @current_date6 DATE = @biweek_start6;
-  
-  WHILE @current_date6 <= @pay_period_end
-  BEGIN
-  IF @pay_period_end BETWEEN @current_date6 AND DATEADD(DAY, 13, @current_date6)
-  BEGIN
-  SET @weekEndingDate = DATEADD(DAY, 13, @current_date6);
-  BREAK;
-  END
-  SET @current_date6 = DATEADD(DAY, 14, @current_date6);
-  END
-  END
-  ELSE IF @process_reportid = 1099  -- @P_Report_Id = 7 - Payroll Check Generic - Biweekly (Thu-wed)
-  BEGIN
-  -- Use the biweekly schedule starting from 2022-12-22
-  DECLARE @biweek_start7 DATE = '2022-12-22';
-  DECLARE @current_date7 DATE = @biweek_start7;
-  
-  WHILE @current_date7 <= @pay_period_end
-  BEGIN
-  IF @pay_period_end BETWEEN @current_date7 AND DATEADD(DAY, 13, @current_date7)
-  BEGIN
-  SET @weekEndingDate = DATEADD(DAY, 13, @current_date7);
-  BREAK;
-  END
-  SET @current_date7 = DATEADD(DAY, 14, @current_date7);
-  END
-  END
-  ELSE IF @process_reportid = 1100  -- @P_Report_Id = 8 - Payroll Check Generic - Biweekly (Mon-Sun)
-  BEGIN
-  -- Use the biweekly schedule starting from 12/19/2022
-  DECLARE @biweek_start8 DATE = '12/19/2022';
-  DECLARE @current_date8 DATE = @biweek_start8;
-  
-  WHILE @current_date8 <= @pay_period_end
-  BEGIN
-  IF @pay_period_end BETWEEN @current_date8 AND DATEADD(DAY, 13, @current_date8)
-  BEGIN
-  SET @weekEndingDate = DATEADD(DAY, 13, @current_date8);
-  BREAK;
-  END
-  SET @current_date8 = DATEADD(DAY, 14, @current_date8);
-  END
-  END
-  ELSE IF @process_reportid = 1098  -- @P_Report_Id = 9 - Payroll Check Generic - weekly (Thu-wed)
-  BEGIN
-  -- Use the weekly schedule starting from 2022-12-22
-  DECLARE @week_start9 DATE = '2022-12-22';
-  DECLARE @current_date9 DATE = @week_start9;
-  
-  WHILE @current_date9 <= @pay_period_end
-  BEGIN
-  IF @pay_period_end BETWEEN @current_date9 AND DATEADD(DAY, 6, @current_date9)
-  BEGIN
-  SET @weekEndingDate = DATEADD(DAY, 6, @current_date9);
-  BREAK;
-  END
-  SET @current_date9 = DATEADD(DAY, 7, @current_date9);
-  END
-  END
-  ELSE IF @process_reportid = 1101  -- @P_Report_Id = 10 - Payroll Check Generic - Biweekly (Mon-Sun-12/26/2022)
-  BEGIN
-  -- Use the biweekly schedule starting from 12/26/2022
-  DECLARE @biweek_start10 DATE = '12/26/2022';
-  DECLARE @current_date10 DATE = @biweek_start10;
-  
-  WHILE @current_date10 <= @pay_period_end
-  BEGIN
-  IF @pay_period_end BETWEEN @current_date10 AND DATEADD(DAY, 13, @current_date10)
-  BEGIN
-  SET @weekEndingDate = DATEADD(DAY, 13, @current_date10);
-  BREAK;
-  END
-  SET @current_date10 = DATEADD(DAY, 14, @current_date10);
-  END
-  END
-  ELSE IF @process_reportid = 1104  -- @P_Report_Id = 11 - Payroll Check Generic - weekly (Sat-Fri)
-  BEGIN
-  -- Use the weekly schedule starting from 12/31/2022
-  DECLARE @week_start11 DATE = '12/31/2022';
-  DECLARE @current_date11 DATE = @week_start11;
-  
-  WHILE @current_date11 <= @pay_period_end
-  BEGIN
-  IF @pay_period_end BETWEEN @current_date11 AND DATEADD(DAY, 6, @current_date11)
-  BEGIN
-  SET @weekEndingDate = DATEADD(DAY, 6, @current_date11);
-  BREAK;
-  END
-  SET @current_date11 = DATEADD(DAY, 7, @current_date11);
-  END
-  END
-  ELSE IF @process_reportid = 1122  -- @P_Report_Id = 13 - Payroll Check Generic - Weekly (Tues-Mon)
-  BEGIN
-  -- Use the weekly schedule starting from 01/02/2024
-  DECLARE @week_start13 DATE = '01/02/2024';
-  DECLARE @current_date13 DATE = @week_start13;
-  
-  WHILE @current_date13 <= @pay_period_end
-  BEGIN
-  IF @pay_period_end BETWEEN @current_date13 AND DATEADD(DAY, 6, @current_date13)
-  BEGIN
-  SET @weekEndingDate = DATEADD(DAY, 6, @current_date13);
-  BREAK;
-  END
-  SET @current_date13 = DATEADD(DAY, 7, @current_date13);
-  END
-  END
-  
-  -- If weekEndingDate is  NULL, use paydate
-  IF @weekEndingDate IS NULL
-  BEGIN
-  -- Get paydate for this paysheet
-  SELECT @weekEndingDate = paydate
-  FROM #tmp_results
-  WHERE paysheetid = @process_paysheetid;
-  END
-  
-  -- Update the weekEndingDate in the results table
-  UPDATE #tmp_results
-  SET weekEndingDate = @weekEndingDate
-  WHERE paysheetid = @process_paysheetid;
-  
-  FETCH NEXT FROM report_cursor INTO @process_paysheetid, @process_reportid, @pay_period_end;
-  END
-  
-  CLOSE report_cursor;
-  DEALLOCATE report_cursor;
-  
+  -- Create and populate pay period dates from helper SP
+       
+            DROP TABLE IF EXISTS #pay_periods_from_helper;
+        CREATE TABLE #pay_periods_from_helper
+            (
+                Pay_Sheet_Id     BIGINT,								 
+                pay_period_start DATE,					 
+                pay_period_end   DATE
+            );
+																  
+        DECLARE
+            @paysheetid     BIGINT,
+            @invoicegroupid BIGINT,
+            @reportid       INT;
+									 																		 
+        DECLARE payperiod_cursor CURSOR FOR
+            SELECT  DISTINCT
+                    ps.Pay_Sheet_Id,
+                    ps.Invoice_Group_Id,
+                    ps.Report_Id
+            FROM
+                    #tmp_results         tmp
+                JOIN
+                    CapsPay.Ps_Pay_Sheet ps
+                        ON ps.Pay_Sheet_Id = tmp.paysheetid
+                           AND ps.Is_Deleted = 0
+            WHERE
+                    ps.Pay_Period_Start_Date IS NULL
+                    AND ps.Pay_Period_End_Date IS NULL;
+        OPEN payperiod_cursor;
+        FETCH NEXT FROM payperiod_cursor
+        INTO
+            @paysheetid,
+            @invoicegroupid,
+            @reportid;
+
+        WHILE @@FETCH_STATUS = 0
+            BEGIN
+                INSERT INTO #pay_periods_from_helper
+                EXEC [CapsPay].[usp_update_check_report_ids_in_pay_sheet]
+                    @P_Invoice_Group_Id = @invoicegroupid,
+                    @P_Report_Id = @reportid,
+                    @P_Report_Group_Id = NULL,
+                    @P_Pay_Sheet_Id = @paysheetid,
+                    @P_Output = 1;							 
+
+                FETCH NEXT FROM payperiod_cursor
+                INTO
+                    @paysheetid,
+                    @invoicegroupid,
+                    @reportid;
+            END;
+
+        CLOSE payperiod_cursor;
+        DEALLOCATE payperiod_cursor;
+			  
+       update tmp
+        SET
+                payPeriodStartDate = helper.pay_period_start,
+                payPeriodEndDate = helper.pay_period_end
+        FROM
+                #tmp_results             tmp
+            JOIN
+                #pay_periods_from_helper helper
+                    ON tmp.paysheetid = helper.Pay_Sheet_Id;
   
   UPDATE Res
   SET    res.checkgross = ISNULL(gross.pay_amount, 0)
@@ -439,7 +284,9 @@ CREATE PROCEDURE [CapsPay].[usp_mycnc_checkstub_dashboard] @P_SSN VARCHAR(9), @P
   checkamount,
   checkgross,
   projecttitle,
-  weekEndingDate,
+  NULL as weekEndingDate,
+  payPeriodStartDate AS 'payStartDate',
+  payPeriodEndDate AS 'payEndDate',
   workState,
   workCountry,
   checkStatus,
@@ -450,13 +297,10 @@ CREATE PROCEDURE [CapsPay].[usp_mycnc_checkstub_dashboard] @P_SSN VARCHAR(9), @P
   ORDER BY paydate DESC;
   
   -- Clean up temporary tables
-  IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
-  DROP TABLE #tmp_results;
+
+  DROP TABLE IF EXISTS #tmp_results;
   
-  IF OBJECT_ID('tempdb..#tmp_gross_details') IS NOT NULL
-  DROP TABLE #tmp_gross_details;
-  
-  IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
-  DROP TABLE #tworking_pp;
+  DROP TABLE IF EXISTS #tmp_gross_details;
+ 
   END;
   GO
