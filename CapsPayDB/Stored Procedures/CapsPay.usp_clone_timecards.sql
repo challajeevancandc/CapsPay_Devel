@@ -1569,7 +1569,7 @@ AS
                                 clone_tce.Schedule_Occupation_Id,
                                 clone_tce.project_employee_expense_id,
                                 clone_tce.Is_Nondiscretionary,
-								clone_tce.Expense_Tracking_Id,
+								null,
 								clone_tce.Rental_Days
                         FROM
                                 CapsPay.Tc_Timecard_Header    tch
