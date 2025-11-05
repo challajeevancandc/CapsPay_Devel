@@ -3,9 +3,9 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
-	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="299"/>
+	<property name="ireport.y" value="635"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -918,9 +918,35 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		<band height="9">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
-		<band height="208">
+		<band height="239">
 			<subreport>
-				<reportElement uuid="d10b059f-9ba3-4720-8c4c-ea1d39d0c7b6" positionType="FixRelativeToBottom" x="0" y="148" width="576" height="60"/>
+				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="1" width="576" height="123"/>
+				<subreportParameter name="pseparate_expense_check_flag">
+					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pcheck_page">
+					<subreportParameterExpression><![CDATA[$F{check_page}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pvoid_status">
+					<subreportParameterExpression><![CDATA[$F{void_status}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pCheckType">
+					<subreportParameterExpression><![CDATA[$P{pCheckType}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pis_reissue_prior_year_check">
+					<subreportParameterExpression><![CDATA[$F{is_reissue_prior_year_check}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pid_paysheet">
+					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pInvoiceGroupId">
+					<subreportParameterExpression><![CDATA[]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_earnings_new.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="d10b059f-9ba3-4720-8c4c-ea1d39d0c7b6" positionType="FixRelativeToBottom" x="0" y="189" width="576" height="50"/>
 				<subreportParameter name="check_page">
 					<subreportParameterExpression><![CDATA[$F{check_page}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -931,7 +957,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "EmployerContributions.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="9dd65edd-61c6-4835-b560-8c18e8ba2b30" x="0" y="100" width="576" height="13"/>
+				<reportElement uuid="9dd65edd-61c6-4835-b560-8c18e8ba2b30" x="0" y="124" width="576" height="29"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -957,7 +983,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="ca1f56d2-7308-4bcc-95cc-677219984339" x="0" y="113" width="576" height="20"/>
+				<reportElement uuid="ca1f56d2-7308-4bcc-95cc-677219984339" x="0" y="152" width="576" height="20"/>
 				<subreportParameter name="pid_paysheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -965,41 +991,15 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime_covid.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="c26118f0-1174-4464-b9e6-054a1e07f47c" x="0" y="133" width="576" height="15"/>
+				<reportElement uuid="c26118f0-1174-4464-b9e6-054a1e07f47c" x="0" y="172" width="576" height="17"/>
 				<subreportParameter name="idpay_sheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
 				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "vacation_accrual_balance.jasper"]]></subreportExpression>
 			</subreport>
-			<subreport>
-				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="0" width="576" height="62"/>
-				<subreportParameter name="pseparate_expense_check_flag">
-					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="pcheck_page">
-					<subreportParameterExpression><![CDATA[$F{check_page}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="pvoid_status">
-					<subreportParameterExpression><![CDATA[$F{void_status}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="pCheckType">
-					<subreportParameterExpression><![CDATA[$P{pCheckType}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="pis_reissue_prior_year_check">
-					<subreportParameterExpression><![CDATA[$F{is_reissue_prior_year_check}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="pid_paysheet">
-					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="pInvoiceGroupId">
-					<subreportParameterExpression><![CDATA[]]></subreportParameterExpression>
-				</subreportParameter>
-				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
-				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_earnings_new.jasper"]]></subreportExpression>
-			</subreport>
 		</band>
-		<band height="40">
+		<band height="50">
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="857cbf8c-70d2-40b6-b0d9-793ffe6329c8" x="375" y="11" width="80" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
@@ -1075,7 +1075,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{customer_name}+", "+$F{controlling_employer_address}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="af25548f-131b-431d-a9f0-66a3cb44d40d" x="350" y="0" width="105" height="11">
+				<reportElement uuid="af25548f-131b-431d-a9f0-66a3cb44d40d" x="365" y="0" width="90" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1084,7 +1084,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Worked Hours/Units]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="6b0c4174-338e-46e0-a343-918f99881ed9" x="452" y="0" width="69" height="11">
+				<reportElement uuid="6b0c4174-338e-46e0-a343-918f99881ed9" x="456" y="0" width="66" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1103,7 +1103,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			</staticText>
 		</band>
 		<band/>
-		<band height="50">
+		<band height="20">
 			<line>
 				<reportElement uuid="c46ad5f0-6bb2-4019-a233-f7a5e47a563e" x="0" y="1" width="572" height="1"/>
 				<graphicElement>
@@ -1111,7 +1111,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</graphicElement>
 			</line>
 		</band>
-		<band height="198">
+		<band height="217">
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="6eaeb61c-2ba2-4dea-9d5c-c8a1e3d87ca5" key="nonCNBVersion" x="48" y="133" width="323" height="57">
 					<printWhenExpression><![CDATA[!($F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK"))]]></printWhenExpression>
@@ -1276,7 +1276,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{void_watermark_text}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="16180931-bfe9-4319-b943-89048267db3f" x="336" y="187" width="72" height="9">
+				<reportElement uuid="16180931-bfe9-4319-b943-89048267db3f" x="342" y="190" width="72" height="9">
 					<printWhenExpression><![CDATA[($F{payment_type}).equals("D") ? Boolean.TRUE : Boolean.FALSE]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Bottom" markup="none">
@@ -1379,7 +1379,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<imageExpression><![CDATA["caps_check_signature.gif"]]></imageExpression>
 			</image>
 		</band>
-		<band height="9">
+		<band height="10">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
 		<band height="23">
@@ -1391,6 +1391,6 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{micr_line}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="10"/>
+		<band/>
 	</detail>
 </jasperReport>
