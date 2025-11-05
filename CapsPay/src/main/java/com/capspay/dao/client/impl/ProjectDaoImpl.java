@@ -625,4 +625,9 @@ public class ProjectDaoImpl implements ProjectDao {
 
 		return result;
 	}
+
+	@Override
+	public Integer getIsStandardTimeData(Integer clientId) {
+		return sessionTemplate.selectOne("projectSqlMap.getIsStandardTimeData", clientId);
+	}
 }
