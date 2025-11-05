@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="565"/>
+	<property name="ireport.y" value="299"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -920,33 +920,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="208">
 			<subreport>
-				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="1" width="572" height="62"/>
-				<subreportParameter name="pseparate_expense_check_flag">
-					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="pcheck_page">
-					<subreportParameterExpression><![CDATA[$F{check_page}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="pvoid_status">
-					<subreportParameterExpression><![CDATA[$F{void_status}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="pCheckType">
-					<subreportParameterExpression><![CDATA[$P{pCheckType}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="pis_reissue_prior_year_check">
-					<subreportParameterExpression><![CDATA[$F{is_reissue_prior_year_check}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="pid_paysheet">
-					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="pInvoiceGroupId">
-					<subreportParameterExpression><![CDATA[]]></subreportParameterExpression>
-				</subreportParameter>
-				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
-				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_earnings_new.jasper"]]></subreportExpression>
-			</subreport>
-			<subreport>
-				<reportElement uuid="d10b059f-9ba3-4720-8c4c-ea1d39d0c7b6" positionType="FixRelativeToBottom" x="0" y="148" width="572" height="60"/>
+				<reportElement uuid="d10b059f-9ba3-4720-8c4c-ea1d39d0c7b6" positionType="FixRelativeToBottom" x="0" y="148" width="576" height="60"/>
 				<subreportParameter name="check_page">
 					<subreportParameterExpression><![CDATA[$F{check_page}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -957,7 +931,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "EmployerContributions.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="9dd65edd-61c6-4835-b560-8c18e8ba2b30" x="0" y="63" width="572" height="50"/>
+				<reportElement uuid="9dd65edd-61c6-4835-b560-8c18e8ba2b30" x="0" y="100" width="576" height="13"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -983,7 +957,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="ca1f56d2-7308-4bcc-95cc-677219984339" x="0" y="113" width="572" height="20"/>
+				<reportElement uuid="ca1f56d2-7308-4bcc-95cc-677219984339" x="0" y="113" width="576" height="20"/>
 				<subreportParameter name="pid_paysheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -991,12 +965,38 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime_covid.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="c26118f0-1174-4464-b9e6-054a1e07f47c" x="0" y="133" width="572" height="15"/>
+				<reportElement uuid="c26118f0-1174-4464-b9e6-054a1e07f47c" x="0" y="133" width="576" height="15"/>
 				<subreportParameter name="idpay_sheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
 				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "vacation_accrual_balance.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="0" width="576" height="62"/>
+				<subreportParameter name="pseparate_expense_check_flag">
+					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pcheck_page">
+					<subreportParameterExpression><![CDATA[$F{check_page}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pvoid_status">
+					<subreportParameterExpression><![CDATA[$F{void_status}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pCheckType">
+					<subreportParameterExpression><![CDATA[$P{pCheckType}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pis_reissue_prior_year_check">
+					<subreportParameterExpression><![CDATA[$F{is_reissue_prior_year_check}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pid_paysheet">
+					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pInvoiceGroupId">
+					<subreportParameterExpression><![CDATA[]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_earnings_new.jasper"]]></subreportExpression>
 			</subreport>
 		</band>
 		<band height="40">
