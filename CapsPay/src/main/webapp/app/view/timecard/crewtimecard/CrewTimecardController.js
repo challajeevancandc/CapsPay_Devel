@@ -8238,12 +8238,26 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 
 		if (activeVal == 1) { // Standard Time (Clock)
-			var clockRegex = /^([0-9]|0[0-9]|1\d|2[0-3]):([0-5]?\d)$/;
-			if (!clockRegex.test(value)) {
-				return "Enter time in HH:MM (24-hour format)";
-			} else if (value == null) {
-				return "Enter time in HH:MM (24-hour format)";
+			if (value.indexOf(':') !== -1) {
+				var parts = value.split(':');
+				var minutes = parts[1];
+
+				// allow incomplete typing like "12:" or "12:3"
+				if (minutes === "" || minutes === undefined || minutes.length === 1) {
+					return true;
+				}
+
+				// final minute check (NOW ignore hours completely)
+				if (parseInt(minutes, 10) > 59) {
+					return "Invalid Time Format.";
+				}
+
+				// if minutes are valid and exactly 2 digits, accept
+				return true;
 			}
+
+			// If no ":" yet — allow typing (don't validate hours)
+			return true;
 		} else { // Military Time (Decimal)
 			var parts = value.split('.');
 			var max = field && field.maxValue;
@@ -8348,7 +8362,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (max && parts.length >= 1) {
 				var hourPart = parseInt(parts[0], 10);
 				if (hourPart > max) {
-					if (field) field.setValue('');
+					field.setValue('');
+					return "Invalid Time Format.";
 				}
 			}
 		} else {
@@ -8379,7 +8394,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (max && parts.length >= 1) {
 				var hourPart = parseInt(parts[0], 10);
 				if (hourPart > max) {
-					if (field) field.setValue('');
+					field.setValue('');
+					return "Invalid Time Format.";
 				}
 			}
 		}
