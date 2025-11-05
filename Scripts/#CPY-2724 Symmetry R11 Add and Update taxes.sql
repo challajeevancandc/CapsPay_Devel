@@ -229,10 +229,3 @@ SET Is_Exclude_Billing = 0,
 WHERE  Tax_Type IN ('21-083-0000-OLF-000')
 AND Is_Deleted=0;
 
-UPDATE CapsPay.Pr_Tax_Type
-SET Is_Exclude_Billing = 0,
-    Is_Exclude_Eor = 0,
-    Updated_By = 10347,
-    Updated_On = GETDATE()
-WHERE  Tax_Type IN ('08-000-0000-ER_SUTA_SC-063')
-AND Is_Deleted=0;
