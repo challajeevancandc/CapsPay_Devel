@@ -496,7 +496,7 @@ public class GtnController  extends ErrorHandlingController {
 						InvoiceMessage invoiceMessage = new InvoiceMessage();
 						invoiceMessage.setInvoiceGroupId(prntJbdto.getInvoiceGroupId());
 						invoiceMessage.setSeverity(ERROR);
-						invoiceMessage.setMessage("Net Calc Error");
+						invoiceMessage.setMessage(messages);
 						invoiceMessage.setMessageType("CheckPrint-NetCalc");
 						invoiceMessage.setDeleted(0);
 						invoiceMessage.setCreatedUser(Integer.valueOf(prntJbdto.getUserId()));
@@ -508,7 +508,7 @@ public class GtnController  extends ErrorHandlingController {
 							invoiceMessage.setInvoiceSheetId(null);
 						}
 						checkNetCalc = true;
-						prntJbdto.setErrorMessage("Net Calc Error");
+						prntJbdto.setErrorMessage(messages);
 						this.gtnService.saveInvoiceMessage(invoiceMessage);
 						gtnCalculationService.updateInvoiceGroupStatus(prntJbdto.getInvoiceGroupId(), GtnConstants.ERRORED);
 					}
