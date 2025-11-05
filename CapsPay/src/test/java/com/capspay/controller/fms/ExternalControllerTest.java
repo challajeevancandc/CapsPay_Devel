@@ -855,6 +855,365 @@ class ExternalControllerTest {
         verify(projectLocationService, never()).projectLocationValidations(any(), anyInt());
     }
 
+    // Tests for getClientDetailsByClientId endpoint
+    @Test
+    public void testGetClientDetailsByClientId_Success_WithParentAndChildClients() throws Exception {
+        // Arrange
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 1);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        Map<String, Object> parentClientData = new LinkedHashMap<>();
+        parentClientData.put("clientId", 1);
+        parentClientData.put("clientName", "Parent Client");
+        parentClientData.put("clientParentId", null);
+        parentClientData.put("eorId", 10);
+        parentClientData.put("isDeleted", false);
+
+        Map<String, Object> childClientData1 = new LinkedHashMap<>();
+        childClientData1.put("clientId", 2);
+        childClientData1.put("clientName", "Child Client 1");
+        childClientData1.put("clientParentId", 1);
+        childClientData1.put("eorId", 11);
+        childClientData1.put("isDeleted", false);
+
+        Map<String, Object> childClientData2 = new LinkedHashMap<>();
+        childClientData2.put("clientId", 3);
+        childClientData2.put("clientName", "Child Client 2");
+        childClientData2.put("clientParentId", 1);
+        childClientData2.put("eorId", 12);
+        childClientData2.put("isDeleted", true);
+
+        List<Map<String, Object>> dbResponses = Arrays.asList(parentClientData, childClientData1, childClientData2);
+
+        when(userService.isExternalUser(100, null, null)).thenReturn(1);
+        when(clientDao.getclientDetailsByclientId(1)).thenReturn(dbResponses);
+
+        // Act & Assert
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.message").value("Client details retrieved successfully"))
+                .andExpect(jsonPath("$.clientDetails.clientId").value(1))
+                .andExpect(jsonPath("$.clientDetails.clientName").value("Parent Client"))
+                .andExpect(jsonPath("$.clientDetails.eorId").value(10))
+                .andExpect(jsonPath("$.clientDetails.clientParentId").doesNotExist())
+                .andExpect(jsonPath("$.clientDetails.isDeleted").value(0))
+                .andExpect(jsonPath("$.clientDetails.childClients").isArray())
+                .andExpect(jsonPath("$.clientDetails.childClients.length()").value(2))
+                .andExpect(jsonPath("$.clientDetails.childClients[0].clientId").value(2))
+                .andExpect(jsonPath("$.clientDetails.childClients[0].eorId").value(11))
+                .andExpect(jsonPath("$.clientDetails.childClients[0].isDeleted").value(0))
+                .andExpect(jsonPath("$.clientDetails.childClients[1].clientId").value(3))
+                .andExpect(jsonPath("$.clientDetails.childClients[1].eorId").value(12))
+                .andExpect(jsonPath("$.clientDetails.childClients[1].isDeleted").value(1));
+
+        verify(userService).isExternalUser(100, null, null);
+        verify(clientDao).getclientDetailsByclientId(1);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Success_ParentClientWithEorId() throws Exception {
+        // Arrange
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 1);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        Map<String, Object> parentClientData = new LinkedHashMap<>();
+        parentClientData.put("clientId", 1);
+        parentClientData.put("clientName", "Parent Client");
+        parentClientData.put("clientParentId", null);
+        parentClientData.put("eorId", 999);
+        parentClientData.put("isDeleted", null);
+
+        List<Map<String, Object>> dbResponses = Collections.singletonList(parentClientData);
+
+        when(userService.isExternalUser(100, null, null)).thenReturn(1);
+        when(clientDao.getclientDetailsByclientId(1)).thenReturn(dbResponses);
+
+        // Act & Assert
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.message").value("Client details retrieved successfully"))
+                .andExpect(jsonPath("$.clientDetails.clientId").value(1))
+                .andExpect(jsonPath("$.clientDetails.eorId").value(999))
+                .andExpect(jsonPath("$.clientDetails.isDeleted").value(0))
+                .andExpect(jsonPath("$.clientDetails.childClients").isArray())
+                .andExpect(jsonPath("$.clientDetails.childClients.length()").value(0));
+
+        verify(userService).isExternalUser(100, null, null);
+        verify(clientDao).getclientDetailsByclientId(1);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Success_ParentClientWithParentId() throws Exception {
+        // Arrange
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 5);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        Map<String, Object> parentClientData = new LinkedHashMap<>();
+        parentClientData.put("clientId", 5);
+        parentClientData.put("clientName", "Child as Parent");
+        parentClientData.put("clientParentId", 3);
+        parentClientData.put("eorId", 50);
+        parentClientData.put("isDeleted", false);
+
+        List<Map<String, Object>> dbResponses = Collections.singletonList(parentClientData);
+
+        when(userService.isExternalUser(100, null, null)).thenReturn(1);
+        when(clientDao.getclientDetailsByclientId(5)).thenReturn(dbResponses);
+
+        // Act & Assert
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.message").value("Client details retrieved successfully"))
+                .andExpect(jsonPath("$.clientDetails.clientId").value(5))
+                .andExpect(jsonPath("$.clientDetails.eorId").value(50))
+                .andExpect(jsonPath("$.clientDetails.clientParentId").value(3));
+
+        verify(userService).isExternalUser(100, null, null);
+        verify(clientDao).getclientDetailsByclientId(5);
+    }
+
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_ClientNotFound_NullResponse() throws Exception {
+        // Arrange
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 999);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        when(userService.isExternalUser(100, null, null)).thenReturn(1);
+        when(clientDao.getclientDetailsByclientId(999)).thenReturn(null);
+
+        // Act & Assert
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Client details not found."))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verify(userService).isExternalUser(100, null, null);
+        verify(clientDao).getclientDetailsByclientId(999);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_MissingClientId() throws Exception {
+        // Arrange
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        // Act & Assert
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Missing Valid parameter"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verifyNoInteractions(userService);
+        verifyNoInteractions(clientDao);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_ExtraInvalidParameter() throws Exception {
+        // Arrange
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 1);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+        requestParams.put("invalidParam", "someValue");
+
+        // Act & Assert
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Invalid parameter: invalidParam"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verifyNoInteractions(userService);
+        verifyNoInteractions(clientDao);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_ZeroClientId() throws Exception {
+        // Arrange
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 0);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        // Act & Assert
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Invalid request parameters"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verifyNoInteractions(userService);
+        verifyNoInteractions(clientDao);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_InvalidParameterType() throws Exception {
+        // Arrange - This triggers the catch block at line 4887 (ClassCastException during parameter extraction)
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", "invalidString");  // String instead of Integer causes ClassCastException
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        // Act & Assert
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Invalid request parameters"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verifyNoInteractions(userService);
+        verifyNoInteractions(clientDao);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_InvalidSource() throws Exception {
+        // Arrange
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 1);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "INVALID_SOURCE");
+
+        // Act & Assert
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Invalid Source"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verifyNoInteractions(userService);
+        verifyNoInteractions(clientDao);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_InvalidUser() throws Exception {
+        // Arrange
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 1);
+        requestParams.put("updateUser", 999);
+        requestParams.put("source", "CAPSPAY");
+
+        when(userService.isExternalUser(999, null, null)).thenReturn(0);
+
+        // Act & Assert
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Invalid User"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verify(userService).isExternalUser(999, null, null);
+        verifyNoInteractions(clientDao);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_DaoThrowsException() throws Exception {
+        // Arrange
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 1);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        when(userService.isExternalUser(100, null, null)).thenReturn(1);
+        when(clientDao.getclientDetailsByclientId(1)).thenThrow(new RuntimeException("Database error"));
+
+        // Act & Assert
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Database error"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verify(userService).isExternalUser(100, null, null);
+        verify(clientDao).getclientDetailsByclientId(1);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_DaoThrowsExceptionWithNullMessage() throws Exception {
+        // Arrange
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 1);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        RuntimeException exception = new RuntimeException();
+        when(userService.isExternalUser(100, null, null)).thenReturn(1);
+        when(clientDao.getclientDetailsByclientId(1)).thenThrow(exception);
+
+        // Act & Assert
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Client details not found for this combination"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verify(userService).isExternalUser(100, null, null);
+        verify(clientDao).getclientDetailsByclientId(1);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_ExceptionContainingExceptionKeyword() throws Exception {
+        // Arrange
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 1);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        when(userService.isExternalUser(100, null, null)).thenReturn(1);
+        when(clientDao.getclientDetailsByclientId(1)).thenThrow(new RuntimeException("SQL Exception occurred"));
+
+        // Act & Assert
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Internal Server Error"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+
+        verify(userService).isExternalUser(100, null, null);
+        verify(clientDao).getclientDetailsByclientId(1);
+    }
+
     // Helper methods
     private ProjectDto createValidProjectDto() {
         ProjectDto projectDto = new ProjectDto();
