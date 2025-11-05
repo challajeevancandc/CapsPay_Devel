@@ -434,8 +434,10 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
                 SELECT     Ps.eor_employee_id,
                            CASE
-                             WHEN Ig.eor_id = 1 THEN
-                               Tcb.work_state
+                             WHEN Ig.eor_id = 1 AND isnull(cl.Is_Force_Wc_On_Res,0) = 1 THEN
+                               Emp_addr.state 
+							               WHEN Ig.eor_id = 1 AND isnull(cl.Is_Force_Wc_On_Res,0) = 0 THEN 
+							                 Tcb.work_state
                              ELSE
                                COALESCE(Emp_addr.state, sui_state.sui_state, tcb.work_state)
                            END AS Work_state
@@ -449,6 +451,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
                 INNER JOIN Capspay.Tc_Timecard_Billing_Workers_Comp tcb ON Tcb.timecard_header_id = Tch.timecard_header_id
                                                                            AND Tcb.is_deleted = 0
+                INNER JOIN Capspay.Cl_Client cl on cl.client_id = ig.client_id and cl.is_deleted = 0	
                 LEFT JOIN  #tmp_employee_sui_state sui_state ON sui_state.eor_employee_id = ps.eor_employee_id
                 WHERE      Ps.is_deleted = 0
                            AND Emp.is_deleted = 0
