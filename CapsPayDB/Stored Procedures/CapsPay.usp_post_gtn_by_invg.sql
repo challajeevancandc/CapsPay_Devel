@@ -462,10 +462,12 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                 GROUP      BY
                   Ps.eor_employee_id,
                   CASE
-                    WHEN Ig.eor_id = 1 THEN
-                      Tcb.work_state
-                    ELSE
-                      COALESCE(Emp_addr.state, sui_state.sui_state, tcb.work_state)
+                    WHEN Ig.eor_id = 1 AND isnull(cl.Is_Force_Wc_On_Res,0) = 1 THEN
+                     Emp_addr.state 
+					          WHEN Ig.eor_id = 1 AND isnull(cl.Is_Force_Wc_On_Res,0) = 0 THEN 
+					           Tcb.work_state
+                             ELSE
+                    COALESCE(Emp_addr.state, sui_state.sui_state, tcb.work_state)
                   END;
 
                 INSERT INTO Capspay.Pr_Invoice_Messages
