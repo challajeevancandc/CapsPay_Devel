@@ -647,5 +647,12 @@
 		ORDER BY base.lastName, base.firstName
 		OFFSET #{offset} ROWS FETCH NEXT #{rows} ROWS ONLY;
 	</select>
+
+	<select id="getIsStandardTimeData" parameterType = "java.lang.Integer" resultType = "java.lang.Integer">
+		SELECT Is_Standard_Time AS isStandardTime
+		FROM CapsPay.Cl_Client WITH (NOLOCK)
+		WHERE Client_Id = #{clientId}
+		  AND Is_Deleted = 0
+	</select>
 </mapper>
 

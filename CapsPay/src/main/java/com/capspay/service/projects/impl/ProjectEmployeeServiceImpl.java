@@ -599,7 +599,8 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					timecardHeader.setContractId(projectEmployeeDto.getContractId());
 					timecardHeader.setTotalExpenses(projectEmployeeDto.getTotalExpenses());
 					timecardHeader.setIsSickTimeAccrual(projectEmployeeDto.getIsSickTimeAccrual());
-					
+					Integer isStandardTime = batchDao.getIsStandardTimeData(batch.getProjectId());
+					timecardHeader.setIsStandardTime(isStandardTime);
 					if (projectEmployeeDto.getTimecardHeaderId() != null) {
 						timecardHeader.setTimecardHeaderId(projectEmployeeDto.getTimecardHeaderId());
 					}

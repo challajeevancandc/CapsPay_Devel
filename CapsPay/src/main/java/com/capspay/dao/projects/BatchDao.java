@@ -144,4 +144,6 @@ public interface BatchDao {
 	Long getInvoiceGroupIdByBatchId(Long batchId);
 
 	List<Long> getBatchIdsByInvoice(Long invoiceGroupId, Long invoiceNumber) throws Exception;
+
+    Integer getIsStandardTimeData(Integer projectId);
 }

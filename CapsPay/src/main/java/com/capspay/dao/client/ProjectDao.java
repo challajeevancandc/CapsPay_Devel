@@ -135,4 +135,6 @@ public interface ProjectDao {
     Long getBatchIsFinalized(Long batchId);
 
 	List<EorRecordDto> getEorRecordList(EorSearchRequestDto eorSearchRequestDto) throws Exception;
+
+	public Integer getIsStandardTimeData(Integer clientId);
 }
