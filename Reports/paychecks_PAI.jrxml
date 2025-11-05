@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="240"/>
+	<property name="ireport.y" value="634"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -914,9 +914,9 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		<band height="9">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
-		<band height="208">
+		<band height="239">
 			<subreport>
-				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="1" width="576" height="62"/>
+				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="1" width="576" height="123"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -942,7 +942,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_earnings.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="6dff9bcd-d773-45c7-964e-ce58e9a7716c" positionType="FixRelativeToBottom" x="0" y="148" width="576" height="60"/>
+				<reportElement uuid="6dff9bcd-d773-45c7-964e-ce58e9a7716c" positionType="FixRelativeToBottom" x="0" y="189" width="576" height="50"/>
 				<subreportParameter name="pidpay_sheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -953,7 +953,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "EmployerContributions.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="5f04d9a8-f17b-4d42-82de-e1f2c2bcb09e" x="0" y="100" width="576" height="13"/>
+				<reportElement uuid="5f04d9a8-f17b-4d42-82de-e1f2c2bcb09e" x="0" y="124" width="576" height="29"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -979,7 +979,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="f1cf4469-c6e8-4d51-bd25-817407051731" x="0" y="113" width="576" height="20"/>
+				<reportElement uuid="f1cf4469-c6e8-4d51-bd25-817407051731" x="0" y="152" width="576" height="20"/>
 				<subreportParameter name="pid_paysheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -987,7 +987,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime_covid.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="a1ae7e74-c7fd-4690-9b89-ba558d91585f" x="0" y="133" width="576" height="15"/>
+				<reportElement uuid="a1ae7e74-c7fd-4690-9b89-ba558d91585f" x="0" y="172" width="576" height="17"/>
 				<subreportParameter name="idpay_sheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -1071,7 +1071,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{customer_name}+", "+$F{controlling_employer_address}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="efe3808a-5acc-45d5-a7b0-3aa0b322b713" x="523" y="0" width="46" height="11">
+				<reportElement uuid="efe3808a-5acc-45d5-a7b0-3aa0b322b713" x="525" y="0" width="47" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1080,7 +1080,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Gross]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="98edd63e-b065-491d-869d-b0dabe10edec" x="357" y="0" width="105" height="11">
+				<reportElement uuid="98edd63e-b065-491d-869d-b0dabe10edec" x="359" y="0" width="106" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1089,7 +1089,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Worked Hours/Units]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="41f1984b-b5f4-4e31-aafb-7612c737b844" x="454" y="0" width="69" height="11">
+				<reportElement uuid="41f1984b-b5f4-4e31-aafb-7612c737b844" x="465" y="0" width="60" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1099,7 +1099,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			</staticText>
 		</band>
 		<band/>
-		<band height="50">
+		<band height="15">
 			<line>
 				<reportElement uuid="c46ad5f0-6bb2-4019-a233-f7a5e47a563e" x="0" y="1" width="572" height="1"/>
 				<graphicElement>
@@ -1107,7 +1107,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</graphicElement>
 			</line>
 		</band>
-		<band height="198">
+		<band height="217">
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="6eaeb61c-2ba2-4dea-9d5c-c8a1e3d87ca5" key="nonCNBVersion" x="48" y="133" width="323" height="57">
 					<printWhenExpression><![CDATA[!($F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK"))]]></printWhenExpression>
@@ -1378,7 +1378,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		<band height="9">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
-		<band height="23">
+		<band height="26">
 			<textField>
 				<reportElement uuid="db07d1d0-9952-4877-b810-7c0971e8cb6b" key="Default(L0,T0,W419,H13)" x="0" y="10" width="419" height="13"/>
 				<textElement textAlignment="Right" verticalAlignment="Bottom">
