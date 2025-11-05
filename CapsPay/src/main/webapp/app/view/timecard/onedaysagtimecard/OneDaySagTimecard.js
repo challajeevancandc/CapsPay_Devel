@@ -288,7 +288,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						title : 'Meal 1',
 						layout : 'hbox',
 						items : [{
-							xtype : 'numberfield',
+							xtype : 'textfield',
 							name : 'meal1Start',
 							reference : 'meal1StartField',
 							width : 50,
@@ -297,11 +297,26 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							allowDecimals : true,
-							decimalSeparator : '.',
-							decimalPrecision : 2
+							listeners : {
+								blur : 'formatTimeEntry', // normalize
+								specialkey: function(field, e) {
+									// Detect the ENTER key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+
+										// call your normalize/format method
+										ctrl.formatTimeEntry(field);
+
+										// optionally commit the edit if used inside a grid editor
+										var editor = field.up('editor');
+										if (editor && editor.completeEdit) {
+											editor.completeEdit();
+										}
+									}
+								}
+							}
 						}, {
-							xtype : 'numberfield',
+							xtype : 'textfield',
 							name : 'meal1Finish',
 							reference : 'meal1FinishField',
 							width : 50,
@@ -310,9 +325,24 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							allowDecimals : true,
-							decimalSeparator : '.',
-							decimalPrecision : 2
+							listeners : {
+								blur : 'formatTimeEntry', // normalize
+								specialkey: function(field, e) {
+									// Detect the ENTER key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+
+										// call your normalize/format method
+										ctrl.formatTimeEntry(field);
+
+										// optionally commit the edit if used inside a grid editor
+										var editor = field.up('editor');
+										if (editor && editor.completeEdit) {
+											editor.completeEdit();
+										}
+									}
+								}
+							}
 						}, {
 							xtype : 'checkbox',
 							name : 'meal1Grace',
@@ -331,7 +361,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							margin : '0 0 0 5'
 						},
 						items : [{
-							xtype : 'numberfield',
+							xtype : 'textfield',
 							name : 'meal2Start',
 							reference : 'meal2StartField',
 							width : 50,
@@ -340,11 +370,26 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							allowDecimals : true,
-							decimalSeparator : '.',
-							decimalPrecision : 2
+							listeners : {
+								blur : 'formatTimeEntry', // normalize
+								specialkey: function(field, e) {
+									// Detect the ENTER key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+
+										// call your normalize/format method
+										ctrl.formatTimeEntry(field);
+
+										// optionally commit the edit if used inside a grid editor
+										var editor = field.up('editor');
+										if (editor && editor.completeEdit) {
+											editor.completeEdit();
+										}
+									}
+								}
+							}
 						}, {
-							xtype : 'numberfield',
+							xtype : 'textfield',
 							name : 'meal2Finish',
 							reference : 'meal2FinishField',
 							width : 50,
@@ -353,9 +398,24 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							allowDecimals : true,
-							decimalSeparator : '.',
-							decimalPrecision : 2
+							listeners : {
+								blur : 'formatTimeEntry', // normalize
+								specialkey: function(field, e) {
+									// Detect the ENTER key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+
+										// call your normalize/format method
+										ctrl.formatTimeEntry(field);
+
+										// optionally commit the edit if used inside a grid editor
+										var editor = field.up('editor');
+										if (editor && editor.completeEdit) {
+											editor.completeEdit();
+										}
+									}
+								}
+							}
 						}, {
 							xtype : 'checkbox',
 							name : 'meal2Wrap',
@@ -373,7 +433,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							labelAlign : 'top'
 						},
 						items : [{
-							xtype : 'numberfield',
+							xtype : 'textfield',
 							name : 'travelStartBeforeWork',
 							reference : 'travelStartBeforeWorkField',
 							width : 50,
@@ -382,11 +442,26 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							allowDecimals : true,
-							decimalSeparator : '.',
-							decimalPrecision : 2
+							listeners : {
+								blur : 'formatTimeEntry', // normalize
+								specialkey: function(field, e) {
+									// Detect the ENTER key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+
+										// call your normalize/format method
+										ctrl.formatTimeEntry(field);
+
+										// optionally commit the edit if used inside a grid editor
+										var editor = field.up('editor');
+										if (editor && editor.completeEdit) {
+											editor.completeEdit();
+										}
+									}
+								}
+							}
 						}, {
-							xtype : 'numberfield',
+							xtype : 'textfield',
 							name : 'travelFinishBeforeWork',
 							reference : 'travelFinishBeforeWorkField',
 							width : 50,
@@ -396,9 +471,24 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							allowDecimals : true,
-							decimalSeparator : '.',
-							decimalPrecision : 2
+							listeners : {
+								blur : 'formatTimeEntry', // normalize
+								specialkey: function(field, e) {
+									// Detect the ENTER key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+
+										// call your normalize/format method
+										ctrl.formatTimeEntry(field);
+
+										// optionally commit the edit if used inside a grid editor
+										var editor = field.up('editor');
+										if (editor && editor.completeEdit) {
+											editor.completeEdit();
+										}
+									}
+								}
+							}
 						}]
 					}, {
 						xtype : 'fieldset',
@@ -411,7 +501,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						// margin : '0 0 0 5'
 						},
 						items : [{
-							xtype : 'numberfield',
+							xtype : 'textfield',
 							name : 'travelStartAfterWork',
 							reference : 'travelStartAfterWorkField',
 							width : 50,
@@ -420,11 +510,26 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							allowDecimals : true,
-							decimalSeparator : '.',
-							decimalPrecision : 2
+							listeners : {
+								blur : 'formatTimeEntry', // normalize
+								specialkey: function(field, e) {
+									// Detect the ENTER key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+
+										// call your normalize/format method
+										ctrl.formatTimeEntry(field);
+
+										// optionally commit the edit if used inside a grid editor
+										var editor = field.up('editor');
+										if (editor && editor.completeEdit) {
+											editor.completeEdit();
+										}
+									}
+								}
+							}
 						}, {
-							xtype : 'numberfield',
+							xtype : 'textfield',
 							name : 'travelFinishAfterWork',
 							width : 50,
 							reference : 'travelFinishAfterWorkField',
@@ -434,9 +539,24 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							allowDecimals : true,
-							decimalSeparator : '.',
-							decimalPrecision : 2
+							listeners : {
+								blur : 'formatTimeEntry', // normalize
+								specialkey: function(field, e) {
+									// Detect the ENTER key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+
+										// call your normalize/format method
+										ctrl.formatTimeEntry(field);
+
+										// optionally commit the edit if used inside a grid editor
+										var editor = field.up('editor');
+										if (editor && editor.completeEdit) {
+											editor.completeEdit();
+										}
+									}
+								}
+							}
 						}]
 					}]
 				}, {
@@ -477,7 +597,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						uncheckedValue : 0,
 						fieldLabel : 'NDB'
 					}, {
-						xtype : 'numberfield',
+						xtype : 'textfield',
 						name : 'ndbStart',
 						reference : 'ndbStartField',
 						width : 50,
@@ -487,11 +607,26 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						allowNegative : false,
-						allowDecimals : true,
-						decimalSeparator : '.',
-						decimalPrecision : 2
+						listeners : {
+							blur : 'formatTimeEntry', // normalize
+							specialkey: function(field, e) {
+								// Detect the ENTER key
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+
+									// call your normalize/format method
+									ctrl.formatTimeEntry(field);
+
+									// optionally commit the edit if used inside a grid editor
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) {
+										editor.completeEdit();
+									}
+								}
+							}
+						}
 					}, {
-						xtype : 'numberfield',
+						xtype : 'textfield',
 						name : 'ndbEnd',
 						reference : 'ndbEndField',
 						width : 50,
@@ -501,27 +636,142 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						allowNegative : false,
-						allowDecimals : true,
-						decimalSeparator : '.',
-						decimalPrecision : 2
+						listeners : {
+							blur : 'formatTimeEntry', // normalize
+							specialkey: function(field, e) {
+								// Detect the ENTER key
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+
+									// call your normalize/format method
+									ctrl.formatTimeEntry(field);
+
+									// optionally commit the edit if used inside a grid editor
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) {
+										editor.completeEdit();
+									}
+								}
+							}
+						}
 					}, {
-						xtype : 'customnumberfield',
+						xtype : 'textfield',
 						name : 'workStartingTime',
 						width : 80,
 						margin : '0 0 0 5',
 						maxValue : 24,
 						minValue : 0,
 						reference : 'workStartingTimeField',
-						fieldLabel : 'Starting Time'
+						fieldLabel : 'Starting Time',
+						listeners : {
+							blur : 'formatTimeEntry', // normalize
+							specialkey: function(field, e) {
+								// Detect the ENTER key
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+
+									// call your normalize/format method
+									ctrl.formatTimeEntry(field);
+
+									// optionally commit the edit if used inside a grid editor
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) {
+										editor.completeEdit();
+									}
+								}
+							}
+						}
 					}, {
-						xtype : 'customnumberfield',
+						xtype : 'textfield',
 						name : 'workEndTime',
 						width : 100,
 						margin : '0 0 0 5',
 						maxValue : 48,
 						minValue : 0,
 						reference : 'workEndTimeField',
-						fieldLabel : 'Dismissal Time'
+						fieldLabel : 'Dismissal Time',
+						listeners : {
+							blur : 'formatTimeEntry', // normalize
+							specialkey: function(field, e) {
+								// Detect the ENTER key
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+
+									// call your normalize/format method
+									ctrl.formatTimeEntry(field);
+
+									// optionally commit the edit if used inside a grid editor
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) {
+										editor.completeEdit();
+									}
+								}
+							}
+						}
+					}, {
+						xtype: 'segmentedbutton',
+						reference: 'oneDayTimeFormatToggle',
+						name: 'isStandardTime',
+						allowDepress: false,
+						margin : '18 0 15 0',
+						style: 'margin-top:5px;',
+						defaults: {
+							cls: 'seg-btn-toggle seg-btn-inactive'
+						},
+						items: [
+							{
+								text: 'Military Decimals',
+								value: 0,
+								pressed: true,
+								cls: 'seg-btn-toggle seg-btn-active'
+							},
+							{
+								text: 'Military Minutes',
+								value: 1,
+								cls: 'seg-btn-toggle seg-btn-inactive'
+							}
+						],
+						listeners: {
+							toggle: function(segBtn) {
+								segBtn.items.each(function(item) {
+									if (item.pressed) {
+										item.addCls('seg-btn-active');
+										item.removeCls('seg-btn-inactive');
+										var ctrl = segBtn.lookupController();
+										ctrl.onTimeFormatChanged();
+									} else {
+										item.addCls('seg-btn-inactive');
+										item.removeCls('seg-btn-active');
+									}
+								});
+							}
+						}
+					}, {
+						xtype: 'button',
+						ui: 'plain',
+						cls: 'time-chart-info-btn',
+						width: 18,
+						height: 18,
+						margin : '23 0 15 0',
+						// tooltip shows on hover
+						tooltip: 'Time Conversion Chart',
+						// small 'i' glyph; replace with iconCls if you have an icon font
+						html: '<span class="time-chart-info-i">i</span>',
+						handler: function(btn) {
+							// prefer lookupController if available
+							var ctrl = btn.lookupController ? btn.lookupController() : (Ext.ComponentQuery.query('#Timecard')[0] && Ext.ComponentQuery.query('#Timecard')[0].getController && Ext.ComponentQuery.query('#Timecard')[0].getController());
+							if (ctrl && ctrl.showTimeConversionPopup) {
+								ctrl.showTimeConversionPopup(null, { showChartImmediately: true });
+							}
+						},
+						listeners: {
+							render: function(btn) {
+								Ext.create('Ext.tip.ToolTip', {
+									target: btn.getEl(),
+									html: 'Time Conversion Chart'
+								});
+							}
+						}
 					}]
 				}, {
 					xtype : 'fieldcontainer',

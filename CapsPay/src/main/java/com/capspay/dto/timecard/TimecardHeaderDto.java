@@ -124,6 +124,7 @@ public class TimecardHeaderDto implements Serializable {
 	private List<NoteDto> notesData;
 	private String externalReferenceId;
 	private String payrollSource;
+	private Integer isStandardTime;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -938,5 +939,13 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setPayrollSource(String payrollSource) {
 		this.payrollSource = payrollSource;
+	}
+
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
 	}
 }

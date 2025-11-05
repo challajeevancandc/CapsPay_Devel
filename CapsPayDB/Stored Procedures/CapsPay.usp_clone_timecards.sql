@@ -695,7 +695,8 @@ AS
                     Last_Name,
                     Paid_Gross,
                     Source,
-                    Is_Batch_Default
+                    Is_Batch_Default,
+					Is_Standard_Time
                 )
                         SELECT  DISTINCT
                                 Tch.Location_Id,
@@ -771,7 +772,8 @@ AS
                                 Tch.Last_Name,
                                 Tch.Paid_Gross,
                                 'Clone'                           AS Source,
-                                Tch.Is_Batch_Default
+                                Tch.Is_Batch_Default,
+								Tch.Is_Standard_Time
                         FROM
                                 CapsPay.Tc_Timecard_Header Tch
                             INNER JOIN

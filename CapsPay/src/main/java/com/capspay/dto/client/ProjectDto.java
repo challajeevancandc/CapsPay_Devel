@@ -184,6 +184,8 @@ public class ProjectDto implements Serializable {
 
 	private String  projectEndDate;
 
+	private Integer isStandardTime;
+
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -1383,5 +1385,13 @@ public class ProjectDto implements Serializable {
 
 	public void setProjectEndDate(String projectEndDate) {
 		this.projectEndDate = projectEndDate;
+	}
+
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
 	}
 }

@@ -294,7 +294,9 @@ public class Project implements Serializable {
 
 	@Column(name = "Project_End_Date")
 	private String projectEndDate;
-	
+
+	@Column(name = "Is_Standard_Time")
+	private Integer isStandardTime;
 
 	public Integer getExtrasProjectTypeId() {
 		return extrasProjectTypeId;
@@ -1036,5 +1038,13 @@ public class Project implements Serializable {
 
 	public void setProjectEndDate(String projectEndDate) {
 		this.projectEndDate = projectEndDate;
+	}
+
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
 	}
 }

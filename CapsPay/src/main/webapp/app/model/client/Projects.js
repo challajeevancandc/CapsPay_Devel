@@ -373,5 +373,8 @@ Ext.define('CapsPay.model.client.Projects', {
 	}, {
 		name : 'projectEndDate',
 		type : 'string'
+	}, {
+		name : 'isStandardTime',
+		type : 'int'
 	}]
 });

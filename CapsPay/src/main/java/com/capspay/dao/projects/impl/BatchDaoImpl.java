@@ -686,4 +686,9 @@ public class BatchDaoImpl implements BatchDao {
 		Long invoiceGroupId = sessionTemplate.selectOne("batchSqlMap.getInvoiceGroupIdByBatchId", batchId);
 		return invoiceGroupId;
 	}
+
+	@Override
+	public Integer getIsStandardTimeData(Integer projectId) {
+		return sessionTemplate.selectOne("batchSqlMap.getIsStandardTimeData", projectId);
+	}
 }

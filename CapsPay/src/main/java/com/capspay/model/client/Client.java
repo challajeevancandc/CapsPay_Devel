@@ -279,6 +279,9 @@ public class Client implements Serializable {
 	@Column(name = "Is_Pay_Sheet_Per_Timecard")
 	private Integer isPaySheetPerTimecard;
 
+	@Column(name = "Is_Standard_Time")
+	private Integer isStandardTime;
+
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -960,4 +963,11 @@ public class Client implements Serializable {
 		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
 	}
 
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
+	}
 }

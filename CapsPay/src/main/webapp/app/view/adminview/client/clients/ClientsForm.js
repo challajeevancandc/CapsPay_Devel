@@ -613,7 +613,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					},
 					maxWidth : 250,
 					format : 'm/d/Y'
-				},{
+				}, {
 					xtype: 'displayfield',
 					maxWidth: 30,
 					flex: 1,
@@ -627,7 +627,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				fieldLabel : 'Check per Timecard',
 				inputValue : 1,
 				uncheckedValue : 0,
-				flex : 1,
+				maxWidth : 200,
 				margin : '0 0 0 0',
 				name : 'isPaySheetPerTimecard',
 				reference : 'isPaySheetPerTimecard'
@@ -1243,6 +1243,49 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					flex : 1,
 					labelWidth : 175,
 					readOnly : false
+				}]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start'
+				},
+				items : [{
+					xtype: 'segmentedbutton',
+					reference: 'clientTimeFormatToggle',
+					name: 'isStandardTime',
+					allowDepress: false,
+					style: 'margin-top:5px;',
+					defaults: {
+						cls: 'seg-btn-toggle seg-btn-inactive'
+					},
+					items: [
+						{
+							text: 'Military Decimals',
+							value: 0,
+							pressed: true,
+							cls: 'seg-btn-toggle seg-btn-active'
+						},
+						{
+							text: 'Military Minutes',
+							value: 1,
+							cls: 'seg-btn-toggle seg-btn-inactive'
+						}
+					],
+					listeners: {
+						toggle: function(segBtn) {
+							segBtn.items.each(function(item) {
+								if (item.pressed) {
+									item.addCls('seg-btn-active');
+									item.removeCls('seg-btn-inactive');
+								} else {
+									item.addCls('seg-btn-inactive');
+									item.removeCls('seg-btn-active');
+								}
+							});
+						}
+					}
 				}]
 			}]
 		}]
