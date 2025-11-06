@@ -399,6 +399,42 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			reference : 'txtContactEmail',
 			name : 'contactEmail'
 		}, {
+			xtype: 'segmentedbutton',
+			reference: 'projectTimeFormatToggle',
+			name: 'isStandardTime',
+			allowDepress: false,
+			margin : '0 0 0 10',
+			style: 'margin-top:-2px;',
+			defaults: {
+				cls: 'seg-btn-toggle seg-btn-inactive'
+			},
+			items: [
+				{
+					text: 'Military Decimals',
+					value: 0,
+					pressed: true,
+					cls: 'seg-btn-toggle seg-btn-active'
+				},
+				{
+					text: 'Military Minutes',
+					value: 1,
+					cls: 'seg-btn-toggle seg-btn-inactive'
+				}
+			],
+			listeners: {
+				toggle: function(segBtn) {
+					segBtn.items.each(function(item) {
+						if (item.pressed) {
+							item.addCls('seg-btn-active');
+							item.removeCls('seg-btn-inactive');
+						} else {
+							item.addCls('seg-btn-inactive');
+							item.removeCls('seg-btn-active');
+						}
+					});
+				}
+			}
+		},{
 			xtype : 'fieldcontainer',
 			labelWidth : 120,
 			margin : '0 0 0 10',
@@ -1250,43 +1286,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 					select : 'onTaxFrequencysSelect'
 				}
 			},
-			{
-				xtype: 'segmentedbutton',
-				reference: 'projectTimeFormatToggle',
-				name: 'isStandardTime',
-				allowDepress: false,
-				margin : '0 0 0 10',
-				style: 'margin-top:-2px;',
-				defaults: {
-					cls: 'seg-btn-toggle seg-btn-inactive'
-				},
-				items: [
-					{
-						text: 'Military Decimals',
-						value: 0,
-						pressed: true,
-						cls: 'seg-btn-toggle seg-btn-active'
-					},
-					{
-						text: 'Military Minutes',
-						value: 1,
-						cls: 'seg-btn-toggle seg-btn-inactive'
-					}
-				],
-				listeners: {
-					toggle: function(segBtn) {
-						segBtn.items.each(function(item) {
-							if (item.pressed) {
-								item.addCls('seg-btn-active');
-								item.removeCls('seg-btn-inactive');
-							} else {
-								item.addCls('seg-btn-inactive');
-								item.removeCls('seg-btn-active');
-							}
-						});
-					}
-				}
-			}, {
+			 {
 				xtype : 'checkbox',
 				fieldLabel : 'Exclude from WComp Validation',
 				labelWidth : 280,

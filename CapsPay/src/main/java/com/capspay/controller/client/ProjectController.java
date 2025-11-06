@@ -248,4 +248,15 @@ public class ProjectController extends ErrorHandlingController {
 	void updateTaxFrequenciesForTimecards(Long projectId, String taxFrequency) throws Exception {
 		projectService.updateTaxFrequenciesForTimecardsAndBatches(projectId, taxFrequency);
 	}
+
+	@RequestMapping(value = "/projectController/getIsStandardTimeData", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Integer getIsStandardTimeData(@RequestParam Integer clientId) throws Exception {
+		logger.info("projectController -> getIsStandardTimeData");
+		try {
+			return projectService.getIsStandardTimeData(clientId);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 }
