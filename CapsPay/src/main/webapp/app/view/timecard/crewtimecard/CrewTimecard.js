@@ -818,15 +818,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						if (ctrl && ctrl.showTimeConversionPopup) {
 							ctrl.showTimeConversionPopup(null, { showChartImmediately: true });
 						}
-					},
-					listeners: {
-						render: function(btn) {
-							Ext.create('Ext.tip.ToolTip', {
-								target: btn.getEl(),
-								html: 'Time Conversion Chart'
-							});
-						}
 					}
+					// listeners: {
+					// 	render: function(btn) {
+					// 		Ext.create('Ext.tip.ToolTip', {
+					// 			target: btn.getEl(),
+					// 			html: 'Time Conversion Chart'
+					// 		});
+					// 	}
+					// }
 				}]
 			},
 			{
