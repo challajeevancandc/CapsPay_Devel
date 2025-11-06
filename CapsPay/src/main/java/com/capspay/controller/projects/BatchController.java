@@ -461,4 +461,15 @@ public class BatchController extends ErrorHandlingController  {
 		batchIds.add(batchId);
 		batchService.updateCheckPrintDate(batchIds, checkPrintDate, 1);
 	}
+
+	@RequestMapping(value = "/batchController/getIsStandardTimeData", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Integer getIsStandardTimeData(@RequestParam Integer projectId) throws Exception {
+		logger.info("projectController -> getIsStandardTimeData");
+		try {
+			return batchService.getIsStandardTimeData(projectId);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 }

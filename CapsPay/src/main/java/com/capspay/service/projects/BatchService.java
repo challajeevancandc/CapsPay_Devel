@@ -93,4 +93,5 @@ public interface BatchService {
 
 	void updateCheckPrintDate(List<Long> batchId, String checkPrintDate, int fromBatch) throws Exception;
 
+    Integer getIsStandardTimeData(Integer projectId);
 }

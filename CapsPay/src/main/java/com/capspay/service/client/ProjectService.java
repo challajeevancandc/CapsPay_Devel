@@ -67,4 +67,6 @@ public interface ProjectService {
 
 	List<EorRecordDto> getEorRecordList(EorSearchRequestDto eorSearchRequestDto) throws Exception;
 
+	public Integer getIsStandardTimeData(Integer clientId);
+
 }
