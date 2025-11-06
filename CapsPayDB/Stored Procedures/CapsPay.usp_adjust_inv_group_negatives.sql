@@ -508,13 +508,15 @@ AS
           INNER JOIN #tmp_adjust_billing_neg_timecards sel ON sel.timecard_header_id_old = tcb.timecard_header_id
           WHERE      tcb.is_deleted = 0
 
-		  ;with selPaySheets
-		  AS
-		  (SELECT     DISTINCT
+		  -- ;with selPaySheets
+		  -- AS
+		  -- (
+        SELECT     DISTINCT
                                 tch.pay_sheet_id,
                                 tch_old.pay_sheet_id AS pay_sheet_id_old,
                                 MAX(tch.timecard_header_id) AS Timecard_Header_Id,
-                                MAX(tch_old.timecard_header_id) AS Timecard_Header_Id_old
+                                MAX(tch_old.timecard_header_id) AS Timecard_Header_Id_old 
+                     INTO #selPaySheets
                      FROM       #tmp_neg_timecards zz
                      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = zz.timecard_header_id
                                                                   AND tch.is_deleted = 0
@@ -530,7 +532,8 @@ AS
                                 AND ISNULL(tcha.is_void_check, 0) = 1
                      GROUP      BY
                       tch.pay_sheet_id,
-                      tch_old.pay_sheet_id)
+                      tch_old.pay_sheet_id
+                      --)
           -- ps_payment for void check
           INSERT INTO Capspay.Ps_Payment
                       (pay_sheet_id,
@@ -580,9 +583,13 @@ AS
                                                 AND ps.is_deleted = 0
           INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
                                                     AND ig.is_deleted = 0
-          INNER JOIN selPaySheets sel ON sel.pay_sheet_id_old = pmt.pay_sheet_id
+          INNER JOIN #selPaySheets sel ON sel.pay_sheet_id_old = pmt.pay_sheet_id
           WHERE      pmt.is_deleted = 0
                      AND ISNULL(pmt.payment_status, '') = ''
+
+
+                     
+
 
           -- Adjustment inside "Week" Window - START
           -- OK to write negative PS_DEDUCTIONS for Garnishments and MTFs
@@ -666,6 +673,31 @@ AS
           ORDER      BY
             timecard_header_id,
             eor_employee_garnishment_id
+
+
+          DROP TABLE IF EXISTS #updatenegativepaymentrecord;
+          
+          SELECT pmt.Ps_Payment_Id,(ABS(pmt.amount) + ABS(ded.amount)) * -1 AS amount
+          INTO #updatenegativepaymentrecord
+          FROM #selPaySheets sel
+          INNER JOIN Capspay.Ps_Payment pmt ON pmt.Pay_Sheet_Id = sel.Pay_Sheet_Id
+          INNER JOIN Capspay.Ps_Pay_Sheet ps 
+            ON pmt.pay_sheet_id = ps.pay_sheet_id AND ps.is_deleted = 0
+          INNER JOIN Capspay.Tc_Timecard_Header tch 
+            ON tch.pay_sheet_id = ps.pay_sheet_id AND tch.is_deleted = 0
+          INNER JOIN #tmp_tc_neg_deductions ded 
+            ON ded.timecard_header_id = tch.timecard_header_id
+          INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha 
+            ON tcha.timecard_header_id = tch.timecard_header_id AND tcha.is_deleted = 0            
+          WHERE pmt.is_deleted = 0
+            AND ISNULL(pmt.payment_status, '') = 'V'
+            AND ISNULL(tcha.is_force_garnishments_refund, 0) = 0
+
+            UPDATE pmt SET pmt.Amount=upmt.amount
+            FROM #updatenegativepaymentrecord upmt
+            INNER JOIN CapsPay.Ps_Payment pmt ON pmt.Ps_Payment_Id = upmt.Ps_Payment_Id
+            WHERE pmt.Is_Deleted=0
+
 
           INSERT INTO Capspay.Tc_Timecard_Deduction
                       (timecard_header_id,
