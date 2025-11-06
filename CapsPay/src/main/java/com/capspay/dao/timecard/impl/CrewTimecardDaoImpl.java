@@ -363,15 +363,16 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
 	@Override
-	public BigDecimal get401KAmount (Long timecardHeaderId) throws Exception {
-		BigDecimal deductionAmount401K = BigDecimal.ZERO;
+	public List<Map<String, Object>>  get401KDeductionDetails (Long timecardHeaderId) throws Exception {
+		List<Map<String, Object>> ded401KDetails = new ArrayList<>();
 		try {
-			deductionAmount401K = sessionTemplate.selectOne("crewTimecardSqlMap.get401KDeductionAmount", timecardHeaderId);
-			return deductionAmount401K != null ? deductionAmount401K : BigDecimal.ZERO;
+			ded401KDetails = sessionTemplate.selectList("crewTimecardSqlMap.get401KDeductionDetails", timecardHeaderId);
+			return ded401KDetails;
 		} catch (Exception e) {
 			throw e;
 		}
 	}
+
 	@Override
 	public int checkTimecardModified(Long timecardHeaderId, String updateDatetime) {
 		Map<String, Object> params = new HashMap<String, Object>();
