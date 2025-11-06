@@ -170,6 +170,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			});
 			costGroupStore.load();
 		}
+		me.getIsStandardTimeData(clientCmb.getValue());
 		me.loadProjectSpecialRule(clientCmb.getValue(), null);
 
 	},
@@ -1074,20 +1075,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		if(isClientOnboardedToStudioPlus == 1 || isClientEnabledForAutomation == 1){
 			me.lookupReference('isOnboardedToStudioPlus').setValue(1);
 		}
-		var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=projectTimeFormatToggle]')[0];
-		if (segBtn) {
-			segBtn.setValue(0);
-			segBtn.items.each(function(item) {
-				if (item.value == 0) {
-					item.addCls('seg-btn-active');
-					item.removeCls('seg-btn-inactive');
-				} else {
-					item.addCls('seg-btn-inactive');
-					item.removeCls('seg-btn-active');
-				}
-			});
-			me.lookupReference('projectTimeFormatToggle').enable();
-		}
+
+		me.getIsStandardTimeData(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord())
 		/*var projectCategoryId= clientDetails.get('projectCategoryId');
 		me.lookupReference('projectCategoryCmb').setValue(projectCategoryId);*/
 	},
@@ -1476,6 +1465,47 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				var taxFrequency = response.responseText;
 				me.lookupReference('taxFrequencyCombo').setValue(taxFrequency);
 				Ext.MessageBox.hide();
+			}
+		});
+	},
+
+	getIsStandardTimeData : function(clientId) {
+		var me = this;
+		var paramsObject = {
+			clientId : clientId
+		};
+
+		Ext.Ajax.request({
+			url : 'projectController/getIsStandardTimeData',
+			timeout : 360000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=projectTimeFormatToggle]')[0];
+				var standardFlag = parseInt(response.responseText, 10);
+				if (segBtn) {
+					// set the correct pressed item based on API value
+					segBtn.setValue(standardFlag);
+
+					// also update active/inactive styles
+					segBtn.items.each(function(item) {
+						if (item.value == standardFlag) {
+							item.addCls('seg-btn-active');
+							item.removeCls('seg-btn-inactive');
+						} else {
+							item.addCls('seg-btn-inactive');
+							item.removeCls('seg-btn-active');
+						}
+					});
+					me.lookupReference('projectTimeFormatToggle').enable();
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
 			}
 		});
 	}

@@ -461,8 +461,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batch.setCreatedUser(batchDto.getCreatedUser());
 					batch.setisDoNotDisplayChecks(0);
 					batch.setIsPaySheetPerTimecard(CommonUtil.nullCheck(batch.getIsPaySheetPerTimecard()));
-					Integer isStandardTime = batchDao.getIsStandardTimeData(batch.getProjectId());
-					batch.setIsStandardTime(isStandardTime);
 					batch = batchDao.saveOrUpdateBatch(batch);
 					batchDao.updateBatchArrivalDate(batch.getBatchId(), batch.getArrivalDate(), batch.getArrivalTime());
 					
@@ -1793,6 +1791,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				}
 			}
 		}
+	}
+
+	@Override
+	public Integer getIsStandardTimeData(Integer projectId) {
+		return batchDao.getIsStandardTimeData(projectId);
 	}
 
 	public static void validateClientRequestDate(String clientDateStr) {
