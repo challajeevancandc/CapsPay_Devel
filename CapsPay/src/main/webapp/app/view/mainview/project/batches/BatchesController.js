@@ -385,7 +385,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		reportGroupStore.load();
 
 		isExternalUser == 1 ? me.lookupReference('batchesDefaultBtn').hide(): me.lookupReference('batchesDefaultBtn').disable();
-
+		me.getIsStandardTimeData(projectCmb.getValue());
 		me.loadProjectSpecialRule(null, projectCmb.getValue());
 
 	},
@@ -909,20 +909,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('txtDueDate').setDisabled(true);
 
 		}*/
-		var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=batchTimeFormatToggle]')[0];
-		if (segBtn) {
-			segBtn.setValue(0);
-			segBtn.items.each(function(item) {
-				if (item.value == 0) {
-					item.addCls('seg-btn-active');
-					item.removeCls('seg-btn-inactive');
-				} else {
-					item.addCls('seg-btn-inactive');
-					item.removeCls('seg-btn-active');
-				}
-			});
-			me.lookupReference('batchTimeFormatToggle').enable();
-		}
+
+		me.getIsStandardTimeData(Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue());
 		me.afterPayrollSourceCmbRender();
 	},
 
@@ -1931,6 +1919,47 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			params: paramsObject,
 			success: function (response) {
 
+			}
+		});
+	},
+
+	getIsStandardTimeData : function(projectId) {
+		var me = this;
+		var paramsObject = {
+			projectId : projectId
+		};
+
+		Ext.Ajax.request({
+			url : 'batchController/getIsStandardTimeData',
+			timeout : 360000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=batchTimeFormatToggle]')[0];
+				var standardFlag = parseInt(response.responseText, 10);
+				if (segBtn) {
+					// set the correct pressed item based on API value
+					segBtn.setValue(standardFlag);
+
+					// also update active/inactive styles
+					segBtn.items.each(function(item) {
+						if (item.value == standardFlag) {
+							item.addCls('seg-btn-active');
+							item.removeCls('seg-btn-inactive');
+						} else {
+							item.addCls('seg-btn-inactive');
+							item.removeCls('seg-btn-active');
+						}
+					});
+					me.lookupReference('batchTimeFormatToggle').enable();
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
 			}
 		});
 	}

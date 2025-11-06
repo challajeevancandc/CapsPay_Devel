@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="432"/>
+	<property name="ireport.y" value="605"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -926,7 +926,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="239">
 			<subreport>
-				<reportElement uuid="cf000e54-4e17-4965-829c-cca83e972bf9" x="0" y="1" width="572" height="67"/>
+				<reportElement uuid="cf000e54-4e17-4965-829c-cca83e972bf9" x="0" y="1" width="576" height="123"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -952,7 +952,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_earnings_CheckStub.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="d4c7c969-80c9-4597-ae5b-878d0f4168a7" positionType="FixRelativeToBottom" x="0" y="178" width="572" height="60"/>
+				<reportElement uuid="d4c7c969-80c9-4597-ae5b-878d0f4168a7" positionType="FixRelativeToBottom" x="0" y="189" width="576" height="50"/>
 				<subreportParameter name="pidpay_sheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -963,7 +963,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "EmployerContributions.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="1ab42583-41fc-4bef-9243-5111119cfaa1" x="0" y="68" width="572" height="50"/>
+				<reportElement uuid="1ab42583-41fc-4bef-9243-5111119cfaa1" x="0" y="124" width="576" height="29"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -989,7 +989,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="4599817c-3919-4d43-9e08-12832476420f" x="0" y="118" width="572" height="20"/>
+				<reportElement uuid="4599817c-3919-4d43-9e08-12832476420f" x="0" y="152" width="576" height="20"/>
 				<subreportParameter name="pid_paysheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -997,7 +997,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime_covid.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="2080f6f4-6fdc-4531-bc1e-6c3a3ed4d9a6" x="0" y="138" width="572" height="40"/>
+				<reportElement uuid="2080f6f4-6fdc-4531-bc1e-6c3a3ed4d9a6" x="0" y="172" width="576" height="17"/>
 				<subreportParameter name="idpay_sheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -1109,7 +1109,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			</staticText>
 		</band>
 		<band/>
-		<band height="2">
+		<band height="10">
 			<line>
 				<reportElement uuid="fb1ae5c6-398d-4a4f-ab68-f4c8f6aaec1f" x="0" y="1" width="572" height="1"/>
 				<graphicElement>
@@ -1117,7 +1117,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</graphicElement>
 			</line>
 		</band>
-		<band height="198">
+		<band height="217">
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="262e1051-16c9-4fd7-999e-4dc5357a867b" key="nonCNBVersion" x="48" y="133" width="323" height="57">
 					<printWhenExpression><![CDATA[!($F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK"))]]></printWhenExpression>

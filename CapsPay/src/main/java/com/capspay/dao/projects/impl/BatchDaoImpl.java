@@ -695,4 +695,14 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("invoiceNumber", CommonUtil.nullCheck(invoiceNumber) == 0 ? null : invoiceNumber);
 		return sessionTemplate.selectList("batchSqlMap.getBatchIdsByInvoice", params);
 	}
+
+	@Override
+	public Integer getIsStandardTimeData(Integer projectId) {
+		return sessionTemplate.selectOne("batchSqlMap.getIsStandardTimeData", projectId);
+	}
+
+	@Override
+	public Integer getIsStandardTimeDataFromBatch(Long batchId) {
+		return sessionTemplate.selectOne("batchSqlMap.getIsStandardTimeDataFromBatch", batchId);
+	}
 }

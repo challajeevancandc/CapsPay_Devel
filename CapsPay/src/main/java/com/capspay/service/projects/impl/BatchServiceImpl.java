@@ -1793,6 +1793,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 	}
 
+	@Override
+	public Integer getIsStandardTimeData(Integer projectId) {
+		return batchDao.getIsStandardTimeData(projectId);
+	}
+
 	public static void validateClientRequestDate(String clientDateStr) {
 		LocalDate today = LocalDate.now();
 		LocalDate clientDate = LocalDate.parse(clientDateStr, FORMATTER);

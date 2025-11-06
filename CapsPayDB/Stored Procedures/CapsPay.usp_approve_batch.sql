@@ -266,7 +266,7 @@ AS
                              tcg.is_on_prod,
                              tcg.work_day_num,
 							 sched_occ.Schedule_Id,
-                             CASE WHEN (tcg.Work_Start_Date IS NULL OR tcg.Work_End_Date IS NULL OR tcd.G_Date IS NULL)
+                             CASE WHEN (tcg.Work_Start_Date IS NULL OR tcg.Work_End_Date IS NULL )
                              THEN 1 ELSE 0 END AS isEmptyWorkDate,
                              clemp.First_Name,
                              clemp.Last_Name,

@@ -18,9 +18,6 @@
 	<background>
 		<band splitType="Stretch"/>
 	</background>
-	<columnHeader>
-		<band height="9"/>
-	</columnHeader>
 	<detail>
 		<band height="9">
 			<staticText>

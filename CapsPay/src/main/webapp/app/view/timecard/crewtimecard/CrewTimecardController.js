@@ -2813,8 +2813,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 
 			if (crewTimecardData.timecardHeaderId > 0) {
-				me.lookupReference('crewTimeFormatToggle').disable();
+				var timecardList = crewTimecardData.timecardDayList;
+				var hasTimecardDayId = timecardList.some(function(item) {
+					return item.timecardDayId !== null && item.timecardDayId !== undefined;
+				});
+				if (hasTimecardDayId) {
+					me.lookupReference('crewTimeFormatToggle').disable();
+				}
 			}
+
+
 
 			// load timecard day data
 			me.loadTimecardDayData(crewTimecardData, request);

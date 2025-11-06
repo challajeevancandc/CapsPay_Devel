@@ -2065,4 +2065,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 		return result;
 	}
+
+	@Override
+	public Integer getIsStandardTimeData(Integer clientId) {
+		return projectDao.getIsStandardTimeData(clientId);
+	}
 }

@@ -755,4 +755,17 @@
 			AND pb.Is_Deleted = 0;
 	</select>
 
+	<select id="getIsStandardTimeData" parameterType = "java.lang.Integer" resultType = "java.lang.Integer">
+		SELECT Is_Standard_Time AS isStandardTime
+		FROM CapsPay.Cl_Project WITH (NOLOCK)
+		WHERE Project_Id = #{projectId}
+		  AND Is_Deleted = 0
+	</select>
+	<select id="getIsStandardTimeDataFromBatch" parameterType = "java.lang.Long" resultType = "java.lang.Integer">
+		SELECT Is_Standard_Time AS isStandardTime
+		FROM CapsPay.Pa_Batch WITH (NOLOCK)
+		WHERE Batch_Id = #{batchId}
+		  AND Is_Deleted = 0
+	</select>
+
 </mapper>

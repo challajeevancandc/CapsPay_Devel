@@ -818,15 +818,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						if (ctrl && ctrl.showTimeConversionPopup) {
 							ctrl.showTimeConversionPopup(null, { showChartImmediately: true });
 						}
-					},
-					listeners: {
-						render: function(btn) {
-							Ext.create('Ext.tip.ToolTip', {
-								target: btn.getEl(),
-								html: 'Time Conversion Chart'
-							});
-						}
 					}
+					// listeners: {
+					// 	render: function(btn) {
+					// 		Ext.create('Ext.tip.ToolTip', {
+					// 			target: btn.getEl(),
+					// 			html: 'Time Conversion Chart'
+					// 		});
+					// 	}
+					// }
 				}]
 			},
 			{
@@ -1827,7 +1827,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : "Meal2 Out",
 					dataIndex : 'meal2TimeOut',
-					renderer : 'renderFloatValue',
+					renderer : 'renderPunchTimes',
 					// flex : 1,
 					align : 'right',
 					reference : 'meal2TimeOutColumn',
@@ -1894,7 +1894,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					text : "Meal2 In",
 					dataIndex : 'meal2TimeIn',
 					reference : 'meal2TimeInColumn',
-					renderer : 'renderFloatValue',
+					renderer : 'renderPunchTimes',
 					// flex : 1,
 					align : 'right',
 					editor: {

@@ -148,7 +148,7 @@ BEGIN
         '4270-00-00',           -- Rev_Gl_Acct - varchar(30)
         '5710-00-00',           -- Exp_Gl_Acct - varchar(30)
         '2490-KY-00',           -- Lia_Gl_Acct - varchar(30)
-        NULL,                   -- Mastertax_Code - varchar(30)
+        'CRITTENKYOLF',                   -- Mastertax_Code - varchar(30)
         NULL,                   -- Wage_Base_Type - varchar(2)
         0,                      -- Is_Deleted - bit
         0,                      -- Update_Count - int
@@ -205,6 +205,7 @@ AND Is_Deleted=0;
 UPDATE CapsPay.Pr_Tax_Type
 SET Is_Exclude_Billing = 0,
     Is_Exclude_Eor = 0,
+    mastertax_code='BRADWELLKYOLF',
     Updated_By = 10347,
     Updated_On = GETDATE()
 WHERE  Tax_Type IN ('21-000-486336-OLF-000')
@@ -213,6 +214,7 @@ AND Is_Deleted=0;
 UPDATE CapsPay.Pr_Tax_Type
 SET Is_Exclude_Billing = 0,
     Is_Exclude_Eor = 0,
+    mastertax_code='POWELLKYOLF',
     Updated_By = 10347,
     Updated_On = GETDATE()
 WHERE  Tax_Type IN ('21-197-0000-OLF-000')
@@ -221,7 +223,9 @@ AND Is_Deleted=0;
 UPDATE CapsPay.Pr_Tax_Type
 SET Is_Exclude_Billing = 0,
     Is_Exclude_Eor = 0,
+    mastertax_code='GRAVESKYOLF',
     Updated_By = 10347,
     Updated_On = GETDATE()
 WHERE  Tax_Type IN ('21-083-0000-OLF-000')
 AND Is_Deleted=0;
+
