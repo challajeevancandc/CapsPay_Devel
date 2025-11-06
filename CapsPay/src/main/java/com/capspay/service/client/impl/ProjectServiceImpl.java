@@ -390,9 +390,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					project.setUpdateCount(0);
 					project.setUpdateDatetime(new Date());
 					project.setIsPaySheetPerTimecard(CommonUtil.nullCheck(project.getIsPaySheetPerTimecard()));
-
-					Integer isStandardTime = projectDao.getIsStandardTimeData(project.getClientId());
-					project.setIsStandardTime(isStandardTime);
 					whileListProject(projectDto, project);
 					project = this.projectDao.saveOrUpdateProject(project);
 
@@ -2081,5 +2078,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 
 		return result;
+	}
+
+	@Override
+	public Integer getIsStandardTimeData(Integer clientId) {
+		return projectDao.getIsStandardTimeData(clientId);
 	}
 }

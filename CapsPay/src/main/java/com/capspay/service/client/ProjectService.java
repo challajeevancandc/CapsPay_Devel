@@ -66,4 +66,5 @@ public interface ProjectService {
     void updateTaxFrequenciesForTimecardsAndBatches(Long projectId, String taxFrequency) throws Exception;
 
 	List<EorRecordDto> getEorRecordList(EorSearchRequestDto eorSearchRequestDto) throws Exception;
+	public Integer getIsStandardTimeData(Integer clientId);
 }

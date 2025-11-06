@@ -91,4 +91,5 @@ public interface BatchService {
 	public String calculateDueDate(String arrivalDate, String arrivalTime) throws Exception;
 	void updateCheckPrintDate(List<Long> batchId, String checkPrintDate, int fromBatch) throws Exception;
 
+    Integer getIsStandardTimeData(Integer projectId);
 }
