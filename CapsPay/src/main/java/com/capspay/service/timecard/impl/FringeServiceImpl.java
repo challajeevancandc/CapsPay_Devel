@@ -1665,7 +1665,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			//Er Match Max Calculation
 			BigDecimal frAmount = BigDecimal.ZERO;
 			if (fringeDetails.getIs401kFringeType() == 1) {
-				if(matchMaxPercent.compareTo(BigDecimal.ZERO) > 0 && finalDedAmount.compareTo(BigDecimal.ZERO) > 0){
+				if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && finalDedAmount.compareTo(BigDecimal.ZERO) > 0){
 					if(quantity.compareTo(BigDecimal.ZERO) > 0){
 						frAmount = this.getFinalFringeRateCalculation(finalDedAmount, matchMaxPercent, quantity.multiply(fringeDetails.getMultiplierAmount()));
 						fringeDetails.setErMatchMaxPercentRate(frAmount.divide(quantity.multiply(fringeDetails.getMultiplierAmount()), 8, RoundingMode.HALF_UP));
@@ -1781,7 +1781,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			BigDecimal frAmount = BigDecimal.ZERO;
 			fringeDetails.setFringeQuantity(fringeDetails.getTotalGross().add(npAmount));
 			if (fringeDetails.getIs401kFringeType() == 1) {
-				if(matchMaxPercent.compareTo(BigDecimal.ZERO) > 0 && finalDedAmount.compareTo(BigDecimal.ZERO) > 0){
+				if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && finalDedAmount.compareTo(BigDecimal.ZERO) > 0){
 					frAmount = this.getFinalFringeRateCalculation(finalDedAmount, matchMaxPercent, fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()));
 					fringeDetails.setErMatchMaxPercentRate(frAmount.divide(fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()), 8, RoundingMode.HALF_UP));
 				} else {
@@ -2312,7 +2312,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				previousFringeRuleDetails = null;
 				if (calculateEmployeeFringes) {
 					isFringeWritten = false;
-
 					if (processResultSet(1, timecardHeaderId, userId, previousFringeRuleDetails, employeeTotal, 0, crewTimecardDao.get401KDeductionDetails (timecardHeaderId)) == 0) {
 						result = 0;
 					}
@@ -2348,7 +2347,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			//update firngescheduleoccupation to avoid mismatch
 			fringeDao.updateFringeScheduleOccupationDetails(timecardHeaderId,userId);
-			} catch (Exception e) {
+		} catch (Exception e) {
 			result = -1;
 			String exceptionMsg = "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage()+ ":" + ExceptionUtils.getStackTrace(e);
 			commonDao.saveAPILog(methodName,"calculateFringes" + timecardHeaderId, exceptionMsg, String.valueOf(userId));
