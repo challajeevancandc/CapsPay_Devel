@@ -71,6 +71,12 @@
 		},
 		"SetTaxListResponse": {
 			"$ref": "#/definitions/.SetTaxListResponse"
+		},
+		"STEVersionsRequest": {
+			"$ref": "#/definitions/.STEVersionsRequest"
+		},
+		"STEVersionsResponse": {
+			"$ref": "#/definitions/.STEVersionsResponse"
 		}
 	},
 	"additionalProperties": false,
@@ -625,6 +631,33 @@
 			],
 			"additionalProperties": false
 		},
+		".STEVersionsRequest": {
+			"additionalProperties": false,
+			"type": "object"
+		},
+		".STEVersionsResponse": {
+			"type": "object",
+			"properties": {
+				"versions": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				},
+				"transactionStamp": {
+					"$ref": "#/definitions/transactionStampType"
+				}
+			},
+			"required": [
+				"errorStatus",
+				"transactionStamp",
+				"versions"
+			],
+			"additionalProperties": false
+		},
 		"benefitType": {
 			"type": "object",
 			"properties": {
@@ -966,7 +999,8 @@
 						"TaxIDList",
 						"GrossUp",
 						"GetSchema",
-						"AccountInfo"
+						"AccountInfo",
+						"STEVersions"
 					]
 				}
 			},
@@ -2545,7 +2579,8 @@
 				"CanadaHealthServiceFund",
 				"Overtime",
 				"CanadaQPIP_Bonus",
-				"CanadaQuebecLabourStandards"
+				"CanadaQuebecLabourStandards",
+				"MinisterHousingAllowance"
 			],
 			"type": "string"
 		}
