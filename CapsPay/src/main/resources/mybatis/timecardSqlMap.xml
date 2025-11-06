@@ -650,11 +650,11 @@
 	 	EXEC CapsPay.usp_get_SSN_List_For_Clone_Timecards #{ssn}, #{eorId};
 	 </select>
 	 
-	 <select id="cloneTimecards" parameterType="java.util.Map" resultType = "java.lang.String">
+	 <select id="cloneTimecards" parameterType="java.util.Map" resultType="com.capspay.model.timecard.TimecardHeader">
 	 	EXEC Capspay.usp_clone_timecards #{timecardHeaderId}, #{eorEmployeeIds}, #{updateUser}, #{errorMsg};
 	 </select>
 
-	 <select id="getHomePlanContract" parameterType="java.util.Map" resultType="java.lang.Integer">		       
+    <select id="getHomePlanContract" parameterType="java.util.Map" resultType="java.lang.Integer">
 		EXEC CapsPay.usp_get_home_plan_contract #{eorEmployeeId}, #{unionlocalId}
      </select>
 

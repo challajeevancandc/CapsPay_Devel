@@ -76,7 +76,7 @@ public interface TimecardService {
 	
 	List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String ssn,Integer clientId) throws Exception;
 		
-	String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) throws Exception;
+	List<TimecardHeader> cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) throws Exception;
 
 	public Integer getHomePlanContract(Integer unionlocalId, Integer eorEmployeeId) throws Exception;
 
