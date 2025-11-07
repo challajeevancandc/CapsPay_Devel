@@ -1012,8 +1012,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 			me.currentForm.loadRecord(selectedRecord);
 			var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=batchTimeFormatToggle]')[0];
+			try{
 			if (segBtn) {
-				segBtn.setValue(selectedRecord.getData().isStandardTime);
+				//segBtn.setValue(selectedRecord.getData().isStandardTime);
 				segBtn.items.each(function(item) {
 					if (item.value == selectedRecord.getData().isStandardTime) {
 						item.addCls('seg-btn-active');
@@ -1024,6 +1025,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					}
 				});
 			}
+			}catch(e){}
 			if (isExternalUser == 0){
 				me.lookupReference('locationCmb').setValue(selectedRecord.getData().projectLocationId);
 			}
@@ -1953,9 +1955,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			success : function(response) {
 				var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=batchTimeFormatToggle]')[0];
 				var standardFlag = parseInt(response.responseText, 10);
+				try{
 				if (segBtn) {
 					// set the correct pressed item based on API value
-					segBtn.setValue(standardFlag);
+					//segBtn.setValue(standardFlag);
 
 					// also update active/inactive styles
 					segBtn.items.each(function(item) {
@@ -1969,6 +1972,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					});
 					me.lookupReference('batchTimeFormatToggle').enable();
 				}
+				}catch(e){}
 			},
 			failure : function(response) {
 				if (response.responseText) {
