@@ -27,7 +27,8 @@ AS
                         COALESCE(pr.Report_Group_Id, cl.Report_Group_Id)                                           AS reportGroupId,
                         IIF((ISNULL(cl.Is_Pay_Sheet_Per_Timecard, 0) = 1 AND ISNULL(pr.Is_Pay_Sheet_Per_Timecard, 0) = 1),
                         1,
-                        0)                                                                                         AS isPaySheetPerTimecard
+                        0)                                                                                         AS isPaySheetPerTimecard,
+						pr.is_standard_time AS isStandardTime
                 FROM
                         CapsPay.Cl_Client      cl
                     JOIN

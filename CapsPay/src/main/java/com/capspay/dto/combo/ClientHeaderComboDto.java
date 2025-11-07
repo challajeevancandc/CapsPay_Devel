@@ -83,7 +83,9 @@ public class ClientHeaderComboDto implements Serializable {
 	private Integer isPaySheetPerTimecard;
 	private Integer hasPayPeriod;
 	private String payPeriodSOW;
-	
+
+	private Integer isStandardTime;
+
 	public Integer getIsAllowSpecialCharacterTKValues() {
 		return isAllowSpecialCharacterTKValues;
 	}
@@ -679,5 +681,13 @@ public class ClientHeaderComboDto implements Serializable {
 
 	public void setHasPayPeriod(Integer hasPayPeriod) {
 		this.hasPayPeriod = hasPayPeriod;
+	}
+
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
 	}
 }

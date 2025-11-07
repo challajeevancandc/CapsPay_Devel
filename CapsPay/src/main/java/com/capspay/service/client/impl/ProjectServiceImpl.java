@@ -1951,6 +1951,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				} else {
 					projectDto.setIsPaySheetPerTimecard(0);
 				}
+				projectDto.setIsStandardTime(defaultValues.getIsStandardTime());
 			} else {
 				existingProjectDto = clientDao.getEntityById(Project.class, projectDto.getProjectId());
 				//set default values for existing projet
@@ -1982,6 +1983,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectDto.setIsUpdateFMSOrg(true);
 				}
 				projectDto.setIsPaySheetPerTimecard(CommonUtil.nullCheck(existingProjectDto.getIsPaySheetPerTimecard()));
+				projectDto.setIsStandardTime(existingProjectDto.getIsStandardTime());
 				if (defaultValues.getIsOnboardedToStudioPlus() == 1 || defaultValues.getIsEnabledForAutomation() == 1) {
 					projectDto.setIsOnboardedToStudioPlus(1);
 				} else {

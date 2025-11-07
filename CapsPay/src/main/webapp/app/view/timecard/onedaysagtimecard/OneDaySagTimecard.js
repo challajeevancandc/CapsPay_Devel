@@ -86,7 +86,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 		xtype : 'form',
 		reference : 'oneDaySagVoucherForm',
 		// frame : true,
-		width : 892,
+		width : 920,
 		layout : {
 			type : 'vbox'
 		},
@@ -297,22 +297,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							listeners : {
-								blur : 'formatTimeEntry', // normalize
-								specialkey: function(field, e) {
-									// Detect the ENTER key
-									if (e.getKey() === Ext.event.Event.ENTER) {
-										var ctrl = field.lookupController();
+							msgTarget: 'qtip',
+							validateOnBlur: true,
+							validateOnChange: true,
 
-										// call your normalize/format method
-										ctrl.formatTimeEntry(field);
-
-										// optionally commit the edit if used inside a grid editor
-										var editor = field.up('editor');
-										if (editor && editor.completeEdit) {
-											editor.completeEdit();
-										}
-									}
+							// Dynamically check which mode we're in
+							validator: function(value) {
+								var ctrl = this.lookupController();
+								return ctrl.validateAndFormatTime(value, this);
+							},
+							listeners: {
+								blur: function(field) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
 								}
 							}
 						}, {
@@ -325,22 +322,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							listeners : {
-								blur : 'formatTimeEntry', // normalize
-								specialkey: function(field, e) {
-									// Detect the ENTER key
-									if (e.getKey() === Ext.event.Event.ENTER) {
-										var ctrl = field.lookupController();
+							msgTarget: 'qtip',
+							validateOnBlur: true,
+							validateOnChange: true,
 
-										// call your normalize/format method
-										ctrl.formatTimeEntry(field);
-
-										// optionally commit the edit if used inside a grid editor
-										var editor = field.up('editor');
-										if (editor && editor.completeEdit) {
-											editor.completeEdit();
-										}
-									}
+							// Dynamically check which mode we're in
+							validator: function(value) {
+								var ctrl = this.lookupController();
+								return ctrl.validateAndFormatTime(value, this);
+							},
+							listeners: {
+								blur: function(field) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
 								}
 							}
 						}, {
@@ -370,22 +364,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							listeners : {
-								blur : 'formatTimeEntry', // normalize
-								specialkey: function(field, e) {
-									// Detect the ENTER key
-									if (e.getKey() === Ext.event.Event.ENTER) {
-										var ctrl = field.lookupController();
+							msgTarget: 'qtip',
+							validateOnBlur: true,
+							validateOnChange: true,
 
-										// call your normalize/format method
-										ctrl.formatTimeEntry(field);
-
-										// optionally commit the edit if used inside a grid editor
-										var editor = field.up('editor');
-										if (editor && editor.completeEdit) {
-											editor.completeEdit();
-										}
-									}
+							// Dynamically check which mode we're in
+							validator: function(value) {
+								var ctrl = this.lookupController();
+								return ctrl.validateAndFormatTime(value, this);
+							},
+							listeners: {
+								blur: function(field) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
 								}
 							}
 						}, {
@@ -398,22 +389,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							listeners : {
-								blur : 'formatTimeEntry', // normalize
-								specialkey: function(field, e) {
-									// Detect the ENTER key
-									if (e.getKey() === Ext.event.Event.ENTER) {
-										var ctrl = field.lookupController();
+							msgTarget: 'qtip',
+							validateOnBlur: true,
+							validateOnChange: true,
 
-										// call your normalize/format method
-										ctrl.formatTimeEntry(field);
-
-										// optionally commit the edit if used inside a grid editor
-										var editor = field.up('editor');
-										if (editor && editor.completeEdit) {
-											editor.completeEdit();
-										}
-									}
+							// Dynamically check which mode we're in
+							validator: function(value) {
+								var ctrl = this.lookupController();
+								return ctrl.validateAndFormatTime(value, this);
+							},
+							listeners: {
+								blur: function(field) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
 								}
 							}
 						}, {
@@ -442,22 +430,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							listeners : {
-								blur : 'formatTimeEntry', // normalize
-								specialkey: function(field, e) {
-									// Detect the ENTER key
-									if (e.getKey() === Ext.event.Event.ENTER) {
-										var ctrl = field.lookupController();
+							msgTarget: 'qtip',
+							validateOnBlur: true,
+							validateOnChange: true,
 
-										// call your normalize/format method
-										ctrl.formatTimeEntry(field);
-
-										// optionally commit the edit if used inside a grid editor
-										var editor = field.up('editor');
-										if (editor && editor.completeEdit) {
-											editor.completeEdit();
-										}
-									}
+							// Dynamically check which mode we're in
+							validator: function(value) {
+								var ctrl = this.lookupController();
+								return ctrl.validateAndFormatTime(value, this);
+							},
+							listeners: {
+								blur: function(field) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
 								}
 							}
 						}, {
@@ -471,22 +456,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							listeners : {
-								blur : 'formatTimeEntry', // normalize
-								specialkey: function(field, e) {
-									// Detect the ENTER key
-									if (e.getKey() === Ext.event.Event.ENTER) {
-										var ctrl = field.lookupController();
+							msgTarget: 'qtip',
+							validateOnBlur: true,
+							validateOnChange: true,
 
-										// call your normalize/format method
-										ctrl.formatTimeEntry(field);
-
-										// optionally commit the edit if used inside a grid editor
-										var editor = field.up('editor');
-										if (editor && editor.completeEdit) {
-											editor.completeEdit();
-										}
-									}
+							// Dynamically check which mode we're in
+							validator: function(value) {
+								var ctrl = this.lookupController();
+								return ctrl.validateAndFormatTime(value, this);
+							},
+							listeners: {
+								blur: function(field) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
 								}
 							}
 						}]
@@ -510,22 +492,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							listeners : {
-								blur : 'formatTimeEntry', // normalize
-								specialkey: function(field, e) {
-									// Detect the ENTER key
-									if (e.getKey() === Ext.event.Event.ENTER) {
-										var ctrl = field.lookupController();
+							msgTarget: 'qtip',
+							validateOnBlur: true,
+							validateOnChange: true,
 
-										// call your normalize/format method
-										ctrl.formatTimeEntry(field);
-
-										// optionally commit the edit if used inside a grid editor
-										var editor = field.up('editor');
-										if (editor && editor.completeEdit) {
-											editor.completeEdit();
-										}
-									}
+							// Dynamically check which mode we're in
+							validator: function(value) {
+								var ctrl = this.lookupController();
+								return ctrl.validateAndFormatTime(value, this);
+							},
+							listeners: {
+								blur: function(field) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
 								}
 							}
 						}, {
@@ -539,22 +518,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							listeners : {
-								blur : 'formatTimeEntry', // normalize
-								specialkey: function(field, e) {
-									// Detect the ENTER key
-									if (e.getKey() === Ext.event.Event.ENTER) {
-										var ctrl = field.lookupController();
+							msgTarget: 'qtip',
+							validateOnBlur: true,
+							validateOnChange: true,
 
-										// call your normalize/format method
-										ctrl.formatTimeEntry(field);
-
-										// optionally commit the edit if used inside a grid editor
-										var editor = field.up('editor');
-										if (editor && editor.completeEdit) {
-											editor.completeEdit();
-										}
-									}
+							// Dynamically check which mode we're in
+							validator: function(value) {
+								var ctrl = this.lookupController();
+								return ctrl.validateAndFormatTime(value, this);
+							},
+							listeners: {
+								blur: function(field) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
 								}
 							}
 						}]
@@ -562,6 +538,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 				}, {
 					xtype : 'fieldcontainer',
 					layout : 'hbox',
+					align: 'middle',
 					defaults : {
 						labelSeparator : '',
 						labelAlign : 'top'
@@ -607,22 +584,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						allowNegative : false,
-						listeners : {
-							blur : 'formatTimeEntry', // normalize
-							specialkey: function(field, e) {
-								// Detect the ENTER key
-								if (e.getKey() === Ext.event.Event.ENTER) {
-									var ctrl = field.lookupController();
+						msgTarget: 'qtip',
+						validateOnBlur: true,
+						validateOnChange: true,
 
-									// call your normalize/format method
-									ctrl.formatTimeEntry(field);
-
-									// optionally commit the edit if used inside a grid editor
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) {
-										editor.completeEdit();
-									}
-								}
+						// Dynamically check which mode we're in
+						validator: function(value) {
+							var ctrl = this.lookupController();
+							return ctrl.validateAndFormatTime(value, this);
+						},
+						listeners: {
+							blur: function(field) {
+								var ctrl = field.lookupController();
+								ctrl.validateAndFormatTime(field.getValue(), field, true);
 							}
 						}
 					}, {
@@ -636,76 +610,69 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						allowNegative : false,
-						listeners : {
-							blur : 'formatTimeEntry', // normalize
-							specialkey: function(field, e) {
-								// Detect the ENTER key
-								if (e.getKey() === Ext.event.Event.ENTER) {
-									var ctrl = field.lookupController();
+						msgTarget: 'qtip',
+						validateOnBlur: true,
+						validateOnChange: true,
 
-									// call your normalize/format method
-									ctrl.formatTimeEntry(field);
-
-									// optionally commit the edit if used inside a grid editor
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) {
-										editor.completeEdit();
-									}
-								}
+						// Dynamically check which mode we're in
+						validator: function(value) {
+							var ctrl = this.lookupController();
+							return ctrl.validateAndFormatTime(value, this);
+						},
+						listeners: {
+							blur: function(field) {
+								var ctrl = field.lookupController();
+								ctrl.validateAndFormatTime(field.getValue(), field, true);
 							}
 						}
-					}, {
+					},{
 						xtype : 'textfield',
 						name : 'workStartingTime',
 						width : 80,
+						height: 26, // fixes height, prevents layout resize
+						style: 'margin-top: 0px;',
 						margin : '0 0 0 5',
 						maxValue : 24,
 						minValue : 0,
 						reference : 'workStartingTimeField',
 						fieldLabel : 'Starting Time',
-						listeners : {
-							blur : 'formatTimeEntry', // normalize
-							specialkey: function(field, e) {
-								// Detect the ENTER key
-								if (e.getKey() === Ext.event.Event.ENTER) {
-									var ctrl = field.lookupController();
+						msgTarget: 'qtip',
+						validateOnBlur: true,
+						validateOnChange: true,
 
-									// call your normalize/format method
-									ctrl.formatTimeEntry(field);
-
-									// optionally commit the edit if used inside a grid editor
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) {
-										editor.completeEdit();
-									}
-								}
+						// Dynamically check which mode we're in
+						validator: function(value) {
+							var ctrl = this.lookupController();
+							return ctrl.validateAndFormatTime(value, this);
+						},
+						listeners: {
+							blur: function(field) {
+								var ctrl = field.lookupController();
+								ctrl.validateAndFormatTime(field.getValue(), field, true);
 							}
 						}
 					}, {
-						xtype : 'textfield',
-						name : 'workEndTime',
-						width : 100,
-						margin : '0 0 0 5',
-						maxValue : 48,
-						minValue : 0,
-						reference : 'workEndTimeField',
-						fieldLabel : 'Dismissal Time',
-						listeners : {
-							blur : 'formatTimeEntry', // normalize
-							specialkey: function(field, e) {
-								// Detect the ENTER key
-								if (e.getKey() === Ext.event.Event.ENTER) {
-									var ctrl = field.lookupController();
+						xtype: 'textfield',
+						name: 'workEndTime',
+						width: 100,
+						margin: '0 0 0 5',
+						maxValue: 48,
+						minValue: 0,
+						reference: 'workEndTimeField',
+						fieldLabel: 'Dismissal Time',
+						msgTarget: 'qtip',
+						validateOnBlur: true,
+						validateOnChange: true,
 
-									// call your normalize/format method
-									ctrl.formatTimeEntry(field);
-
-									// optionally commit the edit if used inside a grid editor
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) {
-										editor.completeEdit();
-									}
-								}
+						// Dynamically check which mode we're in
+						validator: function(value) {
+							var ctrl = this.lookupController();
+							return ctrl.validateAndFormatTime(value, this);
+						},
+						listeners: {
+							blur: function(field) {
+								var ctrl = field.lookupController();
+								ctrl.validateAndFormatTime(field.getValue(), field, true);
 							}
 						}
 					}, {
@@ -762,14 +729,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							var ctrl = btn.lookupController ? btn.lookupController() : (Ext.ComponentQuery.query('#Timecard')[0] && Ext.ComponentQuery.query('#Timecard')[0].getController && Ext.ComponentQuery.query('#Timecard')[0].getController());
 							if (ctrl && ctrl.showTimeConversionPopup) {
 								ctrl.showTimeConversionPopup(null, { showChartImmediately: true });
-							}
-						},
-						listeners: {
-							render: function(btn) {
-								Ext.create('Ext.tip.ToolTip', {
-									target: btn.getEl(),
-									html: 'Time Conversion Chart'
-								});
 							}
 						}
 					}]
