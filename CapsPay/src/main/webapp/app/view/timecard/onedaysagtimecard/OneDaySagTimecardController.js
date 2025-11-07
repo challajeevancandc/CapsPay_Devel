@@ -1885,174 +1885,281 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 
 	onTimeFormatChanged: function() {
 		var me = this;
-		me.lookupReference('meal1StartField').setValue('');
-		me.lookupReference('meal1FinishField').setValue('');
-		me.lookupReference('meal2StartField').setValue('');
-		me.lookupReference('meal2FinishField').setValue('');
-		me.lookupReference('travelStartBeforeWorkField').setValue('');
-		me.lookupReference('travelFinishBeforeWorkField').setValue('');
-		me.lookupReference('travelStartAfterWorkField').setValue('');
-		me.lookupReference('travelFinishAfterWorkField').setValue('');
-		me.lookupReference('ndbStartField').setValue('');
-		me.lookupReference('ndbEndField').setValue('');
-		me.lookupReference('workStartingTimeField').setValue('');
-		me.lookupReference('workEndTimeField').setValue('');
+		var meal1StartField = me.lookupReference('meal1StartField').getValue();
+		var mealConvertedValue = me.convertTimeEntry(meal1StartField);
+		if (mealConvertedValue != undefined) {
+			me.lookupReference('meal1StartField').setValue(mealConvertedValue);
+		}
+
+		var meal1FinishField = me.lookupReference('meal1FinishField').getValue();
+		var mealFConvertedValue = me.convertTimeEntry(meal1FinishField);
+		if (mealFConvertedValue != undefined) {
+			me.lookupReference('meal1FinishField').setValue(mealFConvertedValue);
+		}
+
+		var meal2StartField = me.lookupReference('meal2StartField').getValue();
+		var meal2ConValue = me.convertTimeEntry(meal2StartField);
+		if (meal2ConValue != undefined) {
+			me.lookupReference('meal2StartField').setValue(meal2ConValue);
+		}
+
+		var meal2FinishField = me.lookupReference('meal2FinishField').getValue();
+		var meal2FConValue = me.convertTimeEntry(meal2FinishField);
+		if (meal2FConValue != undefined) {
+			me.lookupReference('meal2FinishField').setValue(meal2FConValue);
+		}
+
+		var travelStartBeforeWorkField = me.lookupReference('travelStartBeforeWorkField').getValue();
+		var travelStartConValue = me.convertTimeEntry(travelStartBeforeWorkField);
+		if (travelStartConValue != undefined) {
+			me.lookupReference('travelStartBeforeWorkField').setValue(travelStartConValue);
+		}
+
+		var travelFinishBeforeWorkField = me.lookupReference('travelFinishBeforeWorkField').getValue();
+		var travelFinishConValue = me.convertTimeEntry(travelFinishBeforeWorkField);
+		if (travelFinishConValue != undefined) {
+			me.lookupReference('travelFinishBeforeWorkField').setValue(travelFinishConValue);
+		}
+
+		var travelStartAfterWorkField = me.lookupReference('travelStartAfterWorkField').getValue();
+		var travelStartAfterConValue = me.convertTimeEntry(travelStartAfterWorkField);
+		if (travelStartAfterConValue != undefined) {
+			me.lookupReference('travelStartAfterWorkField').setValue(travelStartAfterConValue);
+		}
+
+		var travelFinishAfterWorkField = me.lookupReference('travelFinishAfterWorkField').getValue();
+		var travelFinishAfterConValue = me.convertTimeEntry(travelFinishAfterWorkField);
+		if (travelFinishAfterConValue != undefined) {
+			me.lookupReference('travelFinishAfterWorkField').setValue(travelFinishAfterConValue);
+		}
+
+		var ndbStartField = me.lookupReference('ndbStartField').getValue();
+		var ndbStartConValue = me.convertTimeEntry(ndbStartField);
+		if (ndbStartConValue != undefined) {
+			me.lookupReference('ndbStartField').setValue(ndbStartConValue);
+		}
+
+		var ndbEndField = me.lookupReference('ndbEndField').getValue();
+		var ndbEndConValue = me.convertTimeEntry(ndbEndField);
+		if (ndbEndConValue != undefined) {
+			me.lookupReference('ndbEndField').setValue(ndbEndConValue);
+		}
+
+		var workStartingTimeField = me.lookupReference('workStartingTimeField').getValue();
+		var workStartingConValue = me.convertTimeEntry(workStartingTimeField);
+		if(workStartingConValue != undefined) {
+			me.lookupReference('workStartingTimeField').setValue(workStartingConValue);
+		}
+
+		var workEndTimeField = me.lookupReference('workEndTimeField').getValue();
+		var workEndConValue = me.convertTimeEntry(workEndTimeField);
+		if (workEndConValue != undefined) {
+			me.lookupReference('workEndTimeField').setValue(workEndConValue);
+		}
 	},
 
-	formatTimeEntry: function(field) {
-		if (!field || !field.getValue || !field.setValue) return;
-
-		var me = this;
-		var val = field.getValue();
-
-		// no value — nothing to do
-		if (!val) {
-			this.clearInvalid(field);
-			return;
-		}
-
-		val = String(val).trim();
-
-		// get the toggle value (supports array values)
-		var toggle = this.lookupReference && this.lookupReference('oneDayTimeFormatToggle');
+	convertTimeEntry : function(val) {
+		var toggle = this.lookupReference('oneDayTimeFormatToggle');
 		var activeVal = toggle ? toggle.getValue() : null;
 		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
-
-		// normalize active mode
-		var mode = (activeVal === 1 || String(activeVal).toUpperCase() === 'STANDARD') ? 'STANDARD' : 'MILITARY';
-
-		// regexes and allowed decimals (kept same as original)
-		var clockRegex = /^([0-9]|0[0-9]|1\d|2[0-3]):([0-5]?\d)$/;
-		var decimalRegex = /^(?:2[0-4]|1?\d)(\.\d{1,2})?$/;
-		var allowedMinuteDecimals = [
-			"00","02","03","05","07","08","10","12","13","15","17","18","20","22","23",
-			"25","27","28","30","32","33","35","37","38","40","42","43","45","47","48",
-			"50","52","53","55","57","58","60","62","63","65","67","68","70","72","73",
-			"75","77","78","80","82","83","85","87","88","90","92","93","95","97","98"
-		];
-
-		// helper to mark invalid (works with Ext field API)
-
-		// If user entered only digits, collapse leading zeros (so "0075" -> "75")
-		if (/^\d+$/.test(val)) {
-			val = String(parseInt(val, 10));
-		}
-
-		// ----------------- STANDARD mode (HH:mm) -----------------
-		if (mode === 'STANDARD') {
-			// Accept a dot as user convenience (7.30 -> 7:30)
-			if (val.indexOf('.') !== -1) {
-				val = val.replace('.', ':');
-			}
-
-			// If contains colon, normalize parts to HH:mm
-			if (val.indexOf(':') !== -1) {
-				var parts = val.split(':');
-				var h = Ext.String.leftPad(parts[0] || '0', 2, '0');
-				var m = Ext.String.leftPad(parts[1] || '0', 2, '0');
-				var normalized = h + ':' + m;
-
-				// validate using clock regex
-				if (!clockRegex.test(normalized)) {
-					me.markInvalid(field, "Enter time in HH:mm (24-hour format)");
-					return;
+		if (val != '') {
+			if (activeVal == 1) {
+				// Standard (Clock)
+				if (val != 0) {
+					var convertedValue;
+					if (/^\d+(\.\d+)?$/.test(val)) {
+						// If user entered decimal → convert to HH:mm
+						var num = parseFloat(val);
+						var hours = Math.floor(num);
+						var minutes = Math.round((num - hours) * 60);
+						convertedValue =
+							Ext.String.leftPad(hours, 2, '0') + ':' +
+							Ext.String.leftPad(minutes, 2, '0');
+					} else if (val.indexOf(':') === -1 && val.indexOf('.') === -1) {
+						// If user just typed e.g. 730 → convert to 07:30
+						if (/^\d{3,4}$/.test(val)) {
+							var h = val.length === 3 ? val.substr(0, 1) : val.substr(0, 2);
+							var m = val.length === 3 ? val.substr(1, 2) : val.substr(2, 2);
+							convertedValue =
+								Ext.String.leftPad(h, 2, '0') + ':' +
+								Ext.String.leftPad(m, 2, '0');
+						} else {
+							convertedValue = val + ':'; // fallback
+						}
+					}
+					return convertedValue;
 				} else {
-					me.clearInvalid(field);
-					field.setValue(normalized);
-					return;
+					return 0;
 				}
-			}
-
-			// Pure digits: interpret as hours+minutes (like your original logic)
-			if (val.length > 2) {
-				var h2 = val.substr(0, val.length - 2);
-				var m2 = val.substr(val.length - 2);
-				var normalized2 = Ext.String.leftPad(h2, 2, '0') + ':' + Ext.String.leftPad(m2, 2, '0');
-
-				if (!clockRegex.test(normalized2)) {
-					me.markInvalid(field, "Enter time in HH:mm (24-hour format)");
-					return;
-				} else {
-					me.clearInvalid(field);
-					field.setValue(normalized2);
-					return;
-				}
+				// else already looks like HH:mm → leave it alone
 			} else {
-				// 1-2 digits -> hours, minutes default to 00
-				var normalized3 = Ext.String.leftPad(val, 2, '0') + ':00';
-				if (!clockRegex.test(normalized3)) {
-					markInvalid(field, "Enter time in HH:mm (24-hour format)");
-					return;
+				// Military (Decimal)
+				var convertedMiltValue;
+				if (val.indexOf(':') !== -1) {
+					// Convert HH:mm to decimal
+					var parts = val.split(':');
+					var h = parseInt(parts[0], 10) || 0;
+					var m = parseInt(parts[1], 10) || 0;
+					var decimal = h + m / 60;
+					convertedMiltValue = decimal.toFixed(2).replace(/\.00$/, ''); // strip .00
 				} else {
-					me.clearInvalid(field);
-					field.setValue(normalized3);
-					return;
+					// Normalize decimals
+					var num = parseFloat(val);
+					if (!isNaN(num)) {
+						convertedMiltValue = num.toFixed(2).replace(/\.00$/, '');
+					}
 				}
+				return convertedMiltValue;
 			}
 		}
-
-		// ----------------- MILITARY mode (decimal) -----------------
-		// Replace colon with dot if typed as clock style
-		if (val.indexOf(':') !== -1) {
-			val = val.replace(':', '.');
+	},
+	
+	validateAndFormatTime: function(value, field, applyFormatting) {
+		var me = this;
+		if (!field || value == null || value === '') {
+			field.clearInvalid();
+			return true;
 		}
 
-		// If there's no decimal point, convert based on digits length
-		if (val.indexOf('.') === -1) {
-			if (val.length > 2) {
-				// e.g. 730 -> 7.30
-				var h = val.substr(0, val.length - 2);
-				var d = val.substr(val.length - 2);
-				val = parseInt(h, 10) + '.' + d;
-			} else if (val.length === 2) {
-				// Handle two-digit cases more intelligently
-				var num = parseInt(val, 10);
-				if (num <= 24) {
-					// Treat as full hour, e.g. 12 -> 12.00
-					val = num + '.00';
-				} else {
-					// Treat as compressed decimal style, e.g. 75 -> 7.50
-					var h2 = val.substr(0, 1);
-					var d2 = val.substr(1, 1);
-					val = parseInt(h2, 10) + '.' + (parseInt(d2, 10) * 10);
-				}
+		value = String(value).trim();
+
+		var toggle = this.lookupReference('oneDayTimeFormatToggle');
+		var activeVal = toggle ? toggle.getValue() : 0; // 1 = Standard, 0 = Military
+		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+
+		var maxValue = field.maxValue != null ? parseFloat(field.maxValue) : null;
+		var minValue = field.minValue != null ? parseFloat(field.minValue) : null;
+
+		// normalize 4-digit numeric to time
+		if (/^\d{4}$/.test(value)) {
+			var h = value.slice(0, value.length - 2);
+			var m = value.slice(-2);
+			if (activeVal == 1) {
+				value = Ext.String.leftPad(h, 2, '0') + ':' + Ext.String.leftPad(m, 2, '0');
 			} else {
-				// single-digit -> 7 -> 7.00
-				val = val + '.00';
+				value = parseInt(h, 10) + '.' + m;
 			}
-		} else {
-			// has decimal point; normalize decimal part to 2 digits if needed
-			var p = val.split('.');
-			if (p.length === 2) {
-				var dp = p[1];
-				if (dp.length === 1) dp = dp + '0';
-				val = p[0] + '.' + dp;
-			}
+			if (applyFormatting) field.setValue(value);
 		}
 
-		// Validate decimal format
-		if (!decimalRegex.test(val)) {
-			me.markInvalid(field, "Enter decimal hours (0 - 24, e.g. 7.50)");
-			return;
-		} else {
-			// ensure decimal minutes part is allowed (if present)
-			var parts = val.split('.');
-			if (parts.length === 2) {
-				var decimalPart = parts[1];
-				if (decimalPart.length === 1) decimalPart = decimalPart + '0';
-				if (allowedMinuteDecimals.indexOf(decimalPart) === -1) {
-					me.showTimeConversionPopup("Invalid time entry, Please refer to the Time conversion chart");
-					// return "Invalid time entry, Please refer to the Time conversion chart";
-					me.markInvalid(field, "Invalid time entry, Please refer to the Time conversion chart");
-					return;
+		// convert pure digits like "9" or "930"
+		if (/^\d+$/.test(value)) {
+			value = String(parseInt(value, 10));
+			if (activeVal == 1) {
+				if (value.length > 2) value = value.slice(0, -2) + ':' + value.slice(-2);
+				else value = value + ':00';
+			} else {
+				if (value.length > 2) value = value.slice(0, -2) + '.' + value.slice(-2);
+				else value = value + '.00';
+			}
+			if (applyFormatting) field.setValue(value);
+		}
+
+		// ===============================
+		// ===== STANDARD TIME (HH:mm) ===
+		// ===============================
+		if (activeVal == 1) {
+			if (value.indexOf('.') !== -1) {
+				field.markInvalid("Invalid Time Format.");
+				return "Invalid Time Format.";
+			}
+
+			var regex = /^\d{1,2}:\d{2}$/;
+			if (!regex.test(value)) {
+				field.markInvalid("Invalid Time Format.");
+				return "Invalid Time Format.";
+			}
+
+			var parts = value.split(':');
+			var hour = parseInt(parts[0], 10);
+			var minute = parseInt(parts[1], 10);
+
+			if (isNaN(hour) || isNaN(minute) || minute > 59) {
+				field.markInvalid("Invalid Time Format.");
+				return "Invalid Time Format.";
+			}
+
+			// apply max/min validations if defined
+			if (maxValue != null) {
+				if (hour > maxValue || (hour === maxValue && minute > 0)) {
+					field.markInvalid("Invalid Time Format.");
+					return "Invalid Time Format.";
 				}
 			}
+			if (minValue != null) {
+				if (hour < minValue) {
+					field.markInvalid("Invalid Time Format.");
+					return "Invalid Time Format.";
+				}
+			}
+
+			// reformat cleanly
+			if (applyFormatting) {
+				var formatted = Ext.String.leftPad(hour, 2, '0') + ':' + Ext.String.leftPad(minute, 2, '0');
+				field.setValue(formatted);
+			}
+
+			field.clearInvalid();
+			return true;
 		}
 
-		// If we reach here, decimal is valid
-		me.clearInvalid(field);
-		field.setValue(parts && parts.length === 2 ? parts[0] + '.' + (parts[1].length === 1 ? parts[1] + '0' : parts[1]) : val);
-		return;
+			// ===============================
+			// ===== MILITARY DECIMAL ========
+		// ===============================
+		else {
+			if (value.indexOf(':') !== -1) {
+				field.markInvalid("Invalid Time Format.");
+				return "Invalid Time Format.";
+			}
+
+			var decimalRegex = /^\d+(\.\d{0,2})?$/;
+			if (!decimalRegex.test(value)) {
+				field.markInvalid("Invalid Time Format.");
+				return "Invalid Time Format.";
+			}
+
+			if (value.indexOf('.') === -1) {
+				if (value.length === 1) value = value + '.00';
+				else if (value.length === 2) value = parseInt(value, 10) + '.00';
+				else value = parseInt(value, 10) + '.00';
+				if (applyFormatting) field.setValue(value);
+			}
+
+			var parts = value.split('.');
+			var hourPart = parseInt(parts[0], 10);
+			var decimalPart = parts.length > 1 ? parts[1] : "00";
+
+			if (decimalPart.length === 1) decimalPart += '0';
+
+			var allowedMinuteDecimals = [
+				"00", "02", "03", "05", "07", "08", "10", "12", "13", "15", "17", "18", "20", "22", "23",
+				"25", "27", "28", "30", "32", "33", "35", "37", "38", "40", "42", "43", "45", "47", "48",
+				"50", "52", "53", "55", "57", "58", "60", "62", "63", "65", "67", "68", "70", "72", "73",
+				"75", "77", "78", "80", "82", "83", "85", "87", "88", "90", "92", "93", "95", "97", "98"
+			];
+
+			if (allowedMinuteDecimals.indexOf(decimalPart) === -1) {
+				field.markInvalid("Invalid Time Format.");
+				return "Invalid Time Format.";
+			}
+
+			if (maxValue != null) {
+				var numericValue = parseFloat(hourPart + '.' + decimalPart);
+				if (numericValue > maxValue) {
+					field.markInvalid("Invalid Time Format.");
+					return "Invalid Time Format.";
+				}
+			}
+
+			if (minValue != null && hourPart < minValue) {
+				field.markInvalid("Invalid Time Format.");
+				return "Invalid Time Format.";
+			}
+
+			if (applyFormatting) field.setValue(hourPart + '.' + decimalPart);
+			field.clearInvalid();
+			return true;
+		}
 	},
 
 	markInvalid : function(field, message) {

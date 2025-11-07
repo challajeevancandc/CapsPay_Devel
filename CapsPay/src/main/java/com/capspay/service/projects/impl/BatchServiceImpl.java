@@ -737,6 +737,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
 		batchDto.setMessage(null);
+
 		if ("CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
 			batchDto.setIsExternalUser(1);
 			batchDto.setIsInternalUse(0);
@@ -802,6 +803,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 		details = detailsList.get(0);
 
+		batchDto.setIsStandardTime(details.getIsStandardTime());
 
 		if(getSourceByValue(13).equalsIgnoreCase(batchDto.getSource())) {
 			officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId(), batchDto.getEmail());
@@ -934,6 +936,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			if (batchDto.getIsInternalUse() == null) {
 				batchDto.setIsInternalUse(CommonUtil.nullCheck(batchDto.getIsInternalUse()));
 			}
+
 			batchDto.setDeleted(CommonUtil.nullCheck(batchDto.getDeleted()));
 
 			if (officeList != null && !officeList.isEmpty()) {
