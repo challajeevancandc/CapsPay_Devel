@@ -1076,7 +1076,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			me.lookupReference('isOnboardedToStudioPlus').setValue(1);
 		}
 
-		me.getIsStandardTimeData(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord())
+		me.getIsStandardTimeData(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().id);
 		/*var projectCategoryId= clientDetails.get('projectCategoryId');
 		me.lookupReference('projectCategoryCmb').setValue(projectCategoryId);*/
 	},
