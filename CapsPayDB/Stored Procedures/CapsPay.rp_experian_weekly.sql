@@ -12,7 +12,6 @@ CREATE PROCEDURE [CapsPay].[rp_experian_weekly] (
 										   @P_File_Type			 INT = 1	--1 = EE Payroll, 2 = Location, 3 = Paycode
 )
 AS
-
    BEGIN
 
 
@@ -31,14 +30,14 @@ AS
 		@P_User_Id            BIGINT = 47069,
 		@P_File_Type		  INT = 1
 
-	EXEC [CapsPay].[rp_experian_weekly] @P_Invoice_Group_From
-                                        , @P_Invoice_Group_To
-										, @P_Invoice_Date_From
-										, @P_Invoice_Date_To
-										, @P_Rpt_Fmt
-										, @P_User_Id
-										, @P_Eor_Id
-										, @P_File_Type
+	EXEC [CapsPay].[rp_experian_weekly_10222025] @P_Invoice_Group_From	=NULL
+                                        , @P_Invoice_Group_To	=NULL
+										, @P_Invoice_Date_From	=NULL
+										, @P_Invoice_Date_To	=NULL
+										, @P_Rpt_Fmt			=NULL
+										, @P_User_Id			=NULL
+										, @P_Eor_Id				=1
+										, @P_File_Type			=1
 */
 
 	IF OBJECT_ID('tempdb..#pe_pay_rate') IS NOT NULL
@@ -1068,6 +1067,7 @@ AS
       (
          recordType VARCHAR(20),
 		 sortOrder  VARCHAR(500),
+
          data        VARCHAR(MAX)
       );
 
@@ -1077,6 +1077,22 @@ AS
 		 sortOrder  VARCHAR(500),
          data        VARCHAR(MAX)
       );
+	  --Added on CPY-2368
+		DROP TABLE IF EXISTS #tmp_InvoiceGroupFiltered
+
+									
+        SELECT igrp.invoice_group_id, igrp.pay_date, igrp.Client_Id
+		INTO #tmp_InvoiceGroupFiltered
+        FROM CapsPay.Pr_Invoice_Group igrp WITH (NOLOCK)
+        WHERE igrp.eor_id = @P_Eor_Id
+          AND igrp.is_deleted = 0
+          AND igrp.is_error = 0
+          AND igrp.is_sent_to_accounting = 1
+							 
+          AND (@P_Invoice_Group_From IS NULL OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
+								
+          AND (@P_Invoice_Date_From IS NULL OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
+
 
 
     -- core query
@@ -1165,59 +1181,51 @@ AS
     INTO       #final_empinfo
     FROM       (SELECT     paysht.eor_employee_id,
                            MAX(tcg.timecard_gross_id) AS tcgid
-                FROM       capspay.Pr_Invoice_Group igrp
-                INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
-                                                          AND igrp.is_deleted = 0
-                                                          AND igrp.is_error = 0
-                                                          AND igrp.is_sent_to_accounting = 1
-                                                          AND paysht.is_deleted = 0
-                INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+                FROM       #tmp_InvoiceGroupFiltered igrp
+                INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
+                                                                     AND paysht.is_deleted = 0
+                INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                              AND hed.is_deleted = 0
-                INNER JOIN CapsPay.tc_timecard_gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
+                INNER JOIN CapsPay.tc_timecard_gross tcg WITH (NOLOCK) ON  hed.timecard_header_id = tcg.timecard_header_id
                                                             AND tcg.is_deleted = 0
-                INNER JOIN capspay.Su_Location loc ON tcg.location_id = loc.location_id AND loc.Is_Deleted = 0
-                INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.Is_Deleted = 0
+                INNER JOIN capspay.Su_Location loc WITH (NOLOCK) ON  tcg.location_id = loc.location_id AND loc.Is_Deleted = 0
+                INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.Is_Deleted = 0
 				join capspay.aa_employee_type et
-				on emp.employee_type_id = et.employee_type_id
+				WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 				and et.is_deleted = 0
 				and et.employee_type != 'CORP'
-                INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.Is_Deleted = 0
-				LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+                INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.Is_Deleted = 0
+				LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
-                WHERE      igrp.eor_id = @P_Eor_Id
-                           AND (@P_Invoice_Group_From IS NULL
-                                 OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
-                           AND (@P_Invoice_Date_From IS NULL
-                                 OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
-                           AND emas.ssn NOT LIKE '9%'
+                WHERE      emas.ssn NOT LIKE '9%'
                            --AND loc.country = 'US'
 						   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
                 GROUP      BY
                   paysht.eor_employee_id
 				) zz
-    INNER JOIN CapsPay.tc_timecard_gross tcg ON zz.tcgid = tcg.timecard_gross_id
+    INNER JOIN CapsPay.tc_timecard_gross tcg WITH (NOLOCK) ON  zz.tcgid = tcg.timecard_gross_id
                                                 AND tcg.is_deleted = 0
-    INNER JOIN capspay.Tc_Timecard_Header hed ON tcg.timecard_header_id = hed.timecard_header_id
+    INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  tcg.timecard_header_id = hed.timecard_header_id
                                                  AND hed.is_deleted = 0
-    INNER JOIN capspay.Ps_Pay_Sheet paysht ON hed.pay_sheet_id = paysht.pay_sheet_id
+    INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  hed.pay_sheet_id = paysht.pay_sheet_id
                                               AND paysht.is_deleted = 0
-    INNER JOIN capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id AND occ.Is_Deleted = 0
-    INNER JOIN capspay.Su_Location loc ON tcg.location_id = loc.location_id AND loc.Is_Deleted = 0
-    INNER JOIN capspay.Eo_Eor_Employee emp ON zz.eor_employee_id = emp.eor_employee_id AND emp.Is_Deleted = 0
+    INNER JOIN capspay.Hg_Schedule_Occupation occ WITH (NOLOCK) ON  tcg.schedule_occupation_id = occ.schedule_occupation_id AND occ.Is_Deleted = 0
+    INNER JOIN capspay.Su_Location loc WITH (NOLOCK) ON  tcg.location_id = loc.location_id AND loc.Is_Deleted = 0
+    INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  zz.eor_employee_id = emp.eor_employee_id AND emp.Is_Deleted = 0
 	join capspay.aa_employee_type et
-	on emp.employee_type_id = et.employee_type_id
+	WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 	and et.is_deleted = 0
 	and et.employee_type != 'CORP'
-    INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.Is_Deleted = 0 --and emas.SSN = '096526098'
-    INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON zz.eor_employee_id = eadd.eor_employee_id
+    INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.Is_Deleted = 0 --and emas.SSN = '096526098'
+    INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  zz.eor_employee_id = eadd.eor_employee_id
 														AND eadd.Is_Deleted = 0
 														AND eadd.is_latest = 1
 														AND eadd.addr_type = 'P'
-    INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = hed.batch_id
+    INNER JOIN CapsPay.Pa_Batch pb WITH (NOLOCK) ON  pb.batch_id = hed.batch_id
                                       AND pb.is_deleted = 0
-    INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
+    INNER JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON  proj.project_id = pb.project_id
                                       AND proj.is_deleted = 0
-	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 									  AND tcha.is_deleted = 0
     WHERE      --eadd.country = 'US' 
 	 (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'));
@@ -1233,46 +1241,38 @@ AS
 			MAX(tcg.work_end_date) as work_end_date
 	INTO #lastworkdate
 	FROM #final_empinfo A
-	INNER JOIN capspay.Ps_Pay_Sheet paysht ON paysht.Eor_Employee_Id = A.Eor_Employee_Id
+	INNER JOIN capspay.Ps_Pay_Sheet paysht WITH(NOLOCK) ON paysht.Eor_Employee_Id = A.Eor_Employee_Id
 												AND paysht.is_deleted = 0
-	INNER JOIN capspay.Pr_Invoice_Group igrp ON igrp.invoice_group_id = paysht.invoice_group_id
-												AND igrp.is_deleted = 0
-												AND igrp.is_error = 0
-												AND igrp.is_sent_to_accounting = 1
-	INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+	INNER JOIN #tmp_InvoiceGroupFiltered igrp  ON  igrp.invoice_group_id = paysht.invoice_group_id
+	INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
 													AND hed.is_deleted = 0
-	INNER JOIN CapsPay.tc_timecard_gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
+	INNER JOIN CapsPay.tc_timecard_gross tcg WITH (NOLOCK) ON  hed.timecard_header_id = tcg.timecard_header_id
 												AND tcg.is_deleted = 0
-	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
-	WHERE      igrp.eor_id = @P_Eor_Id
-				AND (@P_Invoice_Group_From IS NULL
-						OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
-				AND (@P_Invoice_Date_From IS NULL
-						OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
-				AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
+	WHERE      (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
 	GROUP      BY
 		paysht.eor_employee_id
 
 	--testing
 	--select '#lastworkdate', * from #lastworkdate --where eor_employee_id = 1457201
-
-
-	 -- alt hire dates: use earliest work date if employee doesn't have the eor hire date
-    SELECT     paysht.eor_employee_id,
+	declare  @backup_hiredate table ( Eor_Employee_Id int,  althiredate datetime)
+	
+	insert into @backup_hiredate
+	-- alt hire dates: use earliest work date if employee doesn't have the eor hire date
+	SELECT     paysht.eor_employee_id,
                MIN(tcg.work_start_date) althiredate
-    INTO       #backup_hiredate
     FROM       capspay.Pr_Invoice_Group igrp
-    INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
+    INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
                                               AND igrp.is_deleted = 0
                                               AND igrp.is_error = 0
                                               AND igrp.is_sent_to_accounting = 1
                                               AND paysht.is_deleted = 0
-    INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+    INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                  AND hed.is_deleted = 0
-    INNER JOIN CapsPay.tc_timecard_gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
+    INNER JOIN CapsPay.tc_timecard_gross tcg WITH (NOLOCK) ON  hed.timecard_header_id = tcg.timecard_header_id
                                                 AND tcg.is_deleted = 0
-	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
     WHERE      igrp.eor_id = @P_Eor_Id
                --AND (@P_Invoice_Group_From IS NULL
@@ -1284,7 +1284,7 @@ AS
     GROUP      BY
       paysht.eor_employee_id;
 
-   CREATE INDEX idx_backup_hiredate ON #backup_hiredate (eor_employee_id);
+   --CREATE INDEX idx_backup_hiredate ON #backup_hiredate (eor_employee_id);
 
    /*
     -- final query
@@ -1372,29 +1372,21 @@ AS
                --    'E'
                --END AS verdiv
     INTO       #emppayinfo
-    FROM       capspay.Pr_Invoice_Group igrp
-    INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
-                                              AND igrp.is_deleted = 0
-                                              AND igrp.is_error = 0
-                                              AND igrp.is_sent_to_accounting = 1
-                                              AND paysht.is_deleted = 0
-    INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.Is_Deleted = 0
+    FROM       #tmp_InvoiceGroupFiltered igrp
+    INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id AND paysht.is_deleted = 0                                            
+    INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.Is_Deleted = 0
 	join capspay.aa_employee_type et
-	on emp.employee_type_id = et.employee_type_id
+	WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 	and et.is_deleted = 0
 	and et.employee_type != 'CORP'
     INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.Is_Deleted = 0
-    INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+    INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 														AND eadd.Is_Deleted = 0
 														AND eadd.is_latest = 1
 														AND eadd.addr_type = 'P'
-    WHERE      (@P_Invoice_Group_From IS NULL
-                 OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
-               AND (@P_Invoice_Date_From IS NULL
-                     OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
-               AND igrp.eor_id = @P_Eor_Id
+    WHERE      
                --AND eadd.country = 'US'
-               AND emas.ssn NOT LIKE '9%'
+               emas.ssn NOT LIKE '9%'
 
 	CREATE INDEX idx_emp_pay_info ON #emppayinfo (eor_employee_id);
 
@@ -1406,34 +1398,34 @@ AS
            SUM(grs) ytdgross
     INTO   #ytdgross
     FROM   (SELECT     paysht.eor_employee_id,
-					   payty.pay_type,
+					   payty.pay_type, 
 					   tcg.work_state,
 					   occ.description as occ_description,
                        SUM(tcg.g_gross) AS grs
             FROM       capspay.Pr_Invoice_Group igrp
-            INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
+            INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
                                                       AND igrp.is_deleted = 0
                                                       AND igrp.is_error = 0
                                                       AND igrp.is_sent_to_accounting = 1
                                                       AND paysht.is_deleted = 0
-            INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+            INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                          AND hed.is_deleted = 0
-            INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
+            INNER JOIN CapsPay.vw_tc_timecard_gross tcg WITH (NOLOCK) ON  hed.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
 														--AND tcg.Is_Taxable = 1
-			INNER JOIN capspay.Pr_Pay_Type payty ON tcg.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+			INNER JOIN capspay.Pr_Pay_Type payty WITH (NOLOCK) ON  tcg.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
 			join capspay.aa_employee_type et
-			on emp.employee_type_id = et.employee_type_id
+			WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 			and et.is_deleted = 0
 			and et.employee_type != 'CORP'
-			INNER JOIN capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+			INNER JOIN capspay.Hg_Schedule_Occupation occ WITH (NOLOCK) ON  tcg.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 																AND eadd.Is_Deleted = 0
 																AND eadd.is_latest = 1
 																AND eadd.addr_type = 'P'
-			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE      (@P_Invoice_Group_From IS NULL
                          OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
@@ -1455,29 +1447,29 @@ AS
 					   occ.description as occ_description,
                        SUM(tce.expense_amount) AS grs
             FROM       capspay.Pr_Invoice_Group igrp
-            INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
+            INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
                                                       AND igrp.is_deleted = 0
                                                       AND igrp.is_error = 0
                                                       AND igrp.is_sent_to_accounting = 1
                                                       AND paysht.is_deleted = 0
-            INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+            INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                          AND hed.is_deleted = 0
-            INNER JOIN CapsPay.vw_tc_expense tce ON hed.timecard_header_id = tce.timecard_header_id
+            INNER JOIN CapsPay.vw_tc_expense tce WITH (NOLOCK) ON  hed.timecard_header_id = tce.timecard_header_id
                                                  AND tce.is_deleted = 0
 												 --AND tce.Is_Taxable = 1
-			INNER JOIN capspay.Pr_Pay_Type payty ON tce.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+			INNER JOIN capspay.Pr_Pay_Type payty WITH (NOLOCK) ON  tce.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
 			join capspay.aa_employee_type et
-			on emp.employee_type_id = et.employee_type_id
+			WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 			and et.is_deleted = 0
 			and et.employee_type != 'CORP'
-			INNER JOIN capspay.Hg_Schedule_Occupation occ ON tce.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+			INNER JOIN capspay.Hg_Schedule_Occupation occ WITH (NOLOCK) ON  tce.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 																AND eadd.Is_Deleted = 0
 																AND eadd.is_latest = 1
 																AND eadd.addr_type = 'P'
-			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE      igrp.pay_date BETWEEN @start_date_ytd AND @end_date
                        AND igrp.eor_id = @P_Eor_Id
@@ -1496,29 +1488,29 @@ AS
 					   occ.description as occ_description,
                        SUM(tco.other_pay_total_gross) AS grs
             FROM       capspay.Pr_Invoice_Group igrp
-            INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
+            INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
                                                       AND igrp.is_deleted = 0
                                                       AND igrp.is_error = 0
                                                       AND igrp.is_sent_to_accounting = 1
                                                       AND paysht.is_deleted = 0
-            INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+            INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                          AND hed.is_deleted = 0
-            INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON hed.timecard_header_id = tco.timecard_header_id
+            INNER JOIN CapsPay.vw_Tc_Other_Pay tco WITH (NOLOCK) ON  hed.timecard_header_id = tco.timecard_header_id
                                                    AND tco.is_deleted = 0
 												   --AND tco.Is_Taxable = 1
-			INNER JOIN capspay.Pr_Pay_Type payty ON tco.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+			INNER JOIN capspay.Pr_Pay_Type payty WITH (NOLOCK) ON  tco.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
 			join capspay.aa_employee_type et
-			on emp.employee_type_id = et.employee_type_id
+			WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 			and et.is_deleted = 0
 			and et.employee_type != 'CORP'
-			INNER JOIN capspay.Hg_Schedule_Occupation occ ON tco.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+			INNER JOIN capspay.Hg_Schedule_Occupation occ WITH (NOLOCK) ON  tco.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 																AND eadd.Is_Deleted = 0
 																AND eadd.is_latest = 1
 																AND eadd.addr_type = 'P'
-			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE      igrp.pay_date BETWEEN @start_date_ytd AND @end_date
                        AND igrp.eor_id = @P_Eor_Id
@@ -1594,29 +1586,29 @@ AS
                                0
                            END) miscpay
             FROM       capspay.Pr_Invoice_Group igrp
-            INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
+            INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
                                                       AND igrp.is_deleted = 0
                                                       AND igrp.is_error = 0
                                                       AND igrp.is_sent_to_accounting = 1
                                                       AND paysht.is_deleted = 0
-            INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+            INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                          AND hed.is_deleted = 0
-            INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
+            INNER JOIN CapsPay.vw_tc_timecard_gross tcg WITH (NOLOCK) ON  hed.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
 														AND tcg.Is_Taxable = 1
-            INNER JOIN capspay.Pr_Pay_Type payty ON tcg.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+            INNER JOIN capspay.Pr_Pay_Type payty WITH (NOLOCK) ON  tcg.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
 			join capspay.aa_employee_type et
-			on emp.employee_type_id = et.employee_type_id
+			WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 			and et.is_deleted = 0
 			and et.employee_type != 'CORP'
-			INNER JOIN capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+			INNER JOIN capspay.Hg_Schedule_Occupation occ WITH (NOLOCK) ON  tcg.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 																AND eadd.Is_Deleted = 0
 																AND eadd.is_latest = 1
 																AND eadd.addr_type = 'P'
-			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE      igrp.pay_date BETWEEN @start_date_ytd AND @end_date
                        AND igrp.eor_id = @P_Eor_Id
@@ -1672,29 +1664,29 @@ AS
                                0
                            END) miscpay
             FROM       capspay.Pr_Invoice_Group igrp
-            INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
+            INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
                                                       AND igrp.is_deleted = 0
                                                       AND igrp.is_error = 0
                                                       AND igrp.is_sent_to_accounting = 1
                                                       AND paysht.is_deleted = 0
-            INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+            INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                          AND hed.is_deleted = 0
-            INNER JOIN CapsPay.vw_tc_expense tce ON hed.timecard_header_id = tce.timecard_header_id
+            INNER JOIN CapsPay.vw_tc_expense tce WITH (NOLOCK) ON  hed.timecard_header_id = tce.timecard_header_id
                                                  AND tce.is_deleted = 0
 												 AND tce.Is_Taxable = 1
-            INNER JOIN capspay.Pr_Pay_Type payty ON tce.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+            INNER JOIN capspay.Pr_Pay_Type payty WITH (NOLOCK) ON  tce.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
 			join capspay.aa_employee_type et
-			on emp.employee_type_id = et.employee_type_id
+			WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 			and et.is_deleted = 0
 			and et.employee_type != 'CORP'
-			INNER JOIN capspay.Hg_Schedule_Occupation occ ON tce.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+			INNER JOIN capspay.Hg_Schedule_Occupation occ WITH (NOLOCK) ON  tce.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 																AND eadd.Is_Deleted = 0
 																AND eadd.is_latest = 1
 																AND eadd.addr_type = 'P'
-			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE      igrp.pay_date BETWEEN @start_date_ytd AND @end_date
                        AND igrp.eor_id = @P_Eor_Id
@@ -1751,29 +1743,29 @@ AS
                                0
                            END) miscpay
             FROM       capspay.Pr_Invoice_Group igrp
-            INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
+            INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
                                                       AND igrp.is_deleted = 0
                                                       AND igrp.is_error = 0
                                                       AND igrp.is_sent_to_accounting = 1
                                                       AND paysht.is_deleted = 0
-            INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+            INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                          AND hed.is_deleted = 0
-            INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON hed.timecard_header_id = tco.timecard_header_id
+            INNER JOIN CapsPay.vw_Tc_Other_Pay tco WITH (NOLOCK) ON  hed.timecard_header_id = tco.timecard_header_id
                                                    AND tco.is_deleted = 0
 												   AND tco.Is_Taxable = 1
-            INNER JOIN capspay.Pr_Pay_Type payty ON tco.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+            INNER JOIN capspay.Pr_Pay_Type payty WITH (NOLOCK) ON  tco.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
 			join capspay.aa_employee_type et
-			on emp.employee_type_id = et.employee_type_id
+			WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 			and et.is_deleted = 0
 			and et.employee_type != 'CORP'
-			INNER JOIN capspay.Hg_Schedule_Occupation occ ON tco.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+			INNER JOIN capspay.Hg_Schedule_Occupation occ WITH (NOLOCK) ON  tco.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 																AND eadd.is_deleted = 0
 																AND eadd.is_latest = 1
 																AND eadd.addr_type = 'P'
-			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 																AND tcha.is_deleted = 0
             WHERE      igrp.pay_date BETWEEN @start_date_ytd AND @end_date
                        AND igrp.eor_id = @P_Eor_Id
@@ -1835,27 +1827,20 @@ AS
 				MAX(hed.Pay_Rate) as rate, 
 				MAX(hed.Rate_Units) AS rate_units
 	INTO #pe_pay_rate
-    FROM       capspay.Pr_Invoice_Group igrp
-    INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
-                                                AND igrp.is_deleted = 0
-                                                AND igrp.is_error = 0
-                                                AND igrp.is_sent_to_accounting = 1
-                                                AND paysht.is_deleted = 0
-    INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+    FROM       #tmp_InvoiceGroupFiltered igrp
+    INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
+                                                         AND paysht.is_deleted = 0
+    INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
 												AND hed.is_deleted = 0
- --   INNER JOIN capspay.Em_Occupation occ ON hed.Occupation_Id = occ.Occupation_Id
+ --   INNER JOIN capspay.Em_Occupation occ WITH (NOLOCK) ON  hed.Occupation_Id = occ.Occupation_Id
 	--											AND occ.is_deleted = 0
 	--INNER JOIN capspay.Hg_Schedule_Occupation socc ON occ.schedule_occupation_id = socc.schedule_occupation_id 
 	--											AND socc.Is_Deleted = 0
 	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
     WHERE
-        (@P_Invoice_Group_From IS NULL
-			OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
-        AND (@P_Invoice_Date_From IS NULL
-            OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
-        AND igrp.eor_id = @P_Eor_Id
-		AND (tcha.adjustment_type is null or tcha.adjustment_type NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
+       
+		 (tcha.adjustment_type is null or tcha.adjustment_type NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
 	GROUP BY hed.Eor_Employee_Id--, socc.description, igrp.pay_date;
 
 /* not used                       
@@ -2157,36 +2142,28 @@ AS
 			   MIN(tcg.work_start_date) as work_start_date,
 			   MAX(tcg.work_end_date) as work_end_date
     INTO       #wedate
-    FROM       capspay.Pr_Invoice_Group igrp
-    INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
-                                              AND igrp.is_deleted = 0
-                                              AND igrp.is_error = 0
-                                              AND igrp.is_sent_to_accounting = 1
-                                              AND paysht.is_deleted = 0
-    INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+    FROM       #tmp_InvoiceGroupFiltered igrp
+    INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
+                                                            AND paysht.is_deleted = 0
+    INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                  AND hed.is_deleted = 0
-    INNER JOIN CapsPay.tc_timecard_gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
+    INNER JOIN CapsPay.tc_timecard_gross tcg WITH (NOLOCK) ON  hed.timecard_header_id = tcg.timecard_header_id
                                                 AND tcg.is_deleted = 0
-    INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id and emp.Is_Deleted = 0
+    INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id and emp.Is_Deleted = 0
 	join capspay.aa_employee_type et
-	on emp.employee_type_id = et.employee_type_id
+	WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 	and et.is_deleted = 0
 	and et.employee_type != 'CORP'
-    INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id and emas.Is_Deleted = 0
-    INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+    INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id and emas.Is_Deleted = 0
+    INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 														AND eadd.is_deleted = 0
 														AND eadd.is_latest = 1
 														AND eadd.addr_type = 'P'
-	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
     WHERE
-      (@P_Invoice_Group_From IS NULL
-        OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
-      AND (@P_Invoice_Date_From IS NULL
-            OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
-      AND igrp.eor_id = @P_EOR_ID
       --AND eadd.country = 'US'
-      AND emas.ssn NOT LIKE '9%'
+       emas.ssn NOT LIKE '9%'
       AND tcg.work_end_date IS NOT NULL
 	  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
     GROUP      BY
@@ -2201,42 +2178,35 @@ AS
     FROM       (SELECT     DISTINCT
                            paysht.eor_employee_id,
                            paysht.pay_sheet_id
-                FROM       capspay.Pr_Invoice_Group igrp
-                INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
-                                                          AND igrp.is_deleted = 0
-                                                          AND igrp.is_error = 0
-                                                          AND igrp.is_sent_to_accounting = 1
-                                                          AND paysht.is_deleted = 0
-                INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+                FROM       #tmp_InvoiceGroupFiltered igrp
+                INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
+                                                                    AND paysht.is_deleted = 0
+                INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                              AND hed.is_deleted = 0
-                INNER JOIN CapsPay.tc_timecard_gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
+                INNER JOIN CapsPay.tc_timecard_gross tcg WITH (NOLOCK) ON  hed.timecard_header_id = tcg.timecard_header_id
                                                             AND tcg.is_deleted = 0
-                INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id and emp.Is_Deleted = 0
+                INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id and emp.Is_Deleted = 0
 				join capspay.aa_employee_type et
-				on emp.employee_type_id = et.employee_type_id
+				WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 				and et.is_deleted = 0
 				and et.employee_type != 'CORP'
-                INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id and emas.Is_Deleted = 0
-                INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+                INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id and emas.Is_Deleted = 0
+                INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 																	AND eadd.is_deleted = 0
 																	AND eadd.is_latest = 1
 																	AND eadd.addr_type = 'P'
-				LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+				LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
                 WHERE
-                 (@P_Invoice_Group_From IS NULL
-                   OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
-                 AND (@P_Invoice_Date_From IS NULL
-                       OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
-                 AND igrp.eor_id = @P_Eor_Id
+                 
                  --AND eadd.country = 'US'
-                 AND emas.ssn NOT LIKE '9%'
+                  emas.ssn NOT LIKE '9%'
                  AND tcg.work_end_date IS NULL
 				 AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
 			) zz
-    INNER JOIN capspay.Tc_Timecard_Header hed ON zz.pay_sheet_id = hed.pay_sheet_id
+    INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  zz.pay_sheet_id = hed.pay_sheet_id
                                                  AND hed.is_deleted = 0
-    INNER JOIN capspay.Tc_Timecard_Day tcd ON hed.timecard_header_id = tcd.timecard_header_id
+    INNER JOIN capspay.Tc_Timecard_Day tcd WITH (NOLOCK) ON  hed.timecard_header_id = tcd.timecard_header_id
                                               AND tcd.is_deleted = 0
     GROUP      BY
       zz.eor_employee_id,
@@ -2267,38 +2237,30 @@ AS
 					   tcg.work_state,
 					   occ.Description as occ_description,
                        SUM(tcg.g_gross) AS grs
-            FROM       capspay.Pr_Invoice_Group igrp
-            INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
-                                                      AND igrp.is_deleted = 0
-                                                      AND igrp.is_error = 0
-                                                      AND igrp.is_sent_to_accounting = 1
-                                                      AND paysht.is_deleted = 0
-            INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+            FROM      #tmp_InvoiceGroupFiltered igrp
+            INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
+                                                                AND paysht.is_deleted = 0
+            INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                       AND hed.is_deleted = 0
-            INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
+            INNER JOIN CapsPay.vw_tc_timecard_gross tcg WITH (NOLOCK) ON  hed.timecard_header_id = tcg.timecard_header_id
                                                       AND tcg.is_deleted = 0
-			INNER JOIN capspay.Pr_Pay_Type payty ON tcg.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+			INNER JOIN capspay.Pr_Pay_Type payty WITH (NOLOCK) ON  tcg.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
 			join capspay.aa_employee_type et
-			on emp.employee_type_id = et.employee_type_id
+			WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 			and et.is_deleted = 0
 			and et.employee_type != 'CORP'
-			INNER JOIN capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+			INNER JOIN capspay.Hg_Schedule_Occupation occ WITH (NOLOCK) ON  tcg.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 																	AND eadd.is_deleted = 0
 																	AND eadd.is_latest = 1
 																	AND eadd.addr_type = 'P'
-			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE
-              (@P_Invoice_Group_From IS NULL
-                OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
-              AND (@P_Invoice_Date_From IS NULL
-                    OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
-              AND igrp.eor_id = @P_EOR_ID
               --AND eadd.country = 'US'
-              AND emas.ssn NOT LIKE '9%'
+              emas.ssn NOT LIKE '9%'
 			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
               paysht.eor_employee_id,
@@ -2327,38 +2289,31 @@ AS
 					   tce.work_state,
 					   occ.Description as occ_description,
                        SUM(tce.expense_amount) AS grs
-            FROM       capspay.Pr_Invoice_Group igrp
-            INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
-                                                      AND igrp.is_deleted = 0
-                                                      AND igrp.is_error = 0
-                                                      AND igrp.is_sent_to_accounting = 1
-                                                      AND paysht.is_deleted = 0
-            INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+            FROM       #tmp_InvoiceGroupFiltered igrp
+            INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
+                                                                  AND paysht.is_deleted = 0
+            INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                       AND hed.is_deleted = 0
-            INNER JOIN CapsPay.vw_tc_expense tce ON hed.timecard_header_id = tce.timecard_header_id
+            INNER JOIN CapsPay.vw_tc_expense tce WITH (NOLOCK) ON  hed.timecard_header_id = tce.timecard_header_id
 													  AND tce.is_deleted = 0
-			INNER JOIN capspay.Pr_Pay_Type payty ON tce.Pay_Type_Id = payty.pay_type_id AND payty.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+			INNER JOIN capspay.Pr_Pay_Type payty WITH (NOLOCK) ON  tce.Pay_Type_Id = payty.pay_type_id AND payty.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
 			join capspay.aa_employee_type et
-			on emp.employee_type_id = et.employee_type_id
+			WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 			and et.is_deleted = 0
 			and et.employee_type != 'CORP'
-			INNER JOIN capspay.Hg_Schedule_Occupation occ ON tce.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+			INNER JOIN capspay.Hg_Schedule_Occupation occ WITH (NOLOCK) ON  tce.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 																	AND eadd.is_deleted = 0
 																	AND eadd.is_latest = 1
 																	AND eadd.addr_type = 'P'
-			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE
-              (@P_Invoice_Group_From IS NULL
-                OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
-              AND (@P_Invoice_Date_From IS NULL
-                    OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
-              AND igrp.eor_id = @P_EOR_ID
+             
               --AND eadd.country = 'US'
-              AND emas.ssn NOT LIKE '9%'
+               emas.ssn NOT LIKE '9%'
 			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
               paysht.eor_employee_id,
@@ -2387,38 +2342,31 @@ AS
 					   tco.work_state,
 					   occ.Description as occ_description,
                        SUM(tco.other_pay_total_gross) AS grs
-            FROM       capspay.Pr_Invoice_Group igrp
-            INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
-                                                      AND igrp.is_deleted = 0
-                                                      AND igrp.is_error = 0
-                                                      AND igrp.is_sent_to_accounting = 1
-                                                      AND paysht.is_deleted = 0
-            INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+            FROM       #tmp_InvoiceGroupFiltered igrp
+            INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
+                                                                 AND paysht.is_deleted = 0
+            INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                          AND hed.is_deleted = 0
-            INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON hed.timecard_header_id = tco.timecard_header_id
+            INNER JOIN CapsPay.vw_Tc_Other_Pay tco WITH (NOLOCK) ON  hed.timecard_header_id = tco.timecard_header_id
                                                    AND tco.is_deleted = 0
-			INNER JOIN capspay.Pr_Pay_Type payty ON tco.Pay_Type_Id = payty.pay_type_id AND payty.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+			INNER JOIN capspay.Pr_Pay_Type payty WITH (NOLOCK) ON  tco.Pay_Type_Id = payty.pay_type_id AND payty.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
 			join capspay.aa_employee_type et
-			on emp.employee_type_id = et.employee_type_id
+			WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 			and et.is_deleted = 0
 			and et.employee_type != 'CORP'
-			INNER JOIN capspay.Hg_Schedule_Occupation occ ON tco.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+			INNER JOIN capspay.Hg_Schedule_Occupation occ WITH (NOLOCK) ON  tco.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 																	AND eadd.is_deleted = 0
 																	AND eadd.is_latest = 1
 																	AND eadd.addr_type = 'P'
-			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE
-              (@P_Invoice_Group_From IS NULL
-                OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
-              AND (@P_Invoice_Date_From IS NULL
-                    OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
-              AND igrp.eor_id = @P_EOR_ID
+              
               --AND eadd.country = 'US'
-              AND emas.ssn NOT LIKE '9%'
+               emas.ssn NOT LIKE '9%'
 			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
               paysht.eor_employee_id,
@@ -2673,39 +2621,32 @@ AS
                              ELSE
                                0
                            END) AS miscpay
-            FROM       capspay.Pr_Invoice_Group igrp
-            INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
-                                                      AND igrp.is_deleted = 0
-                                                      AND igrp.is_error = 0
-                                                      AND igrp.is_sent_to_accounting = 1
-                                                      AND paysht.is_deleted = 0
-            INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+            FROM       #tmp_InvoiceGroupFiltered igrp
+            INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
+                                                       AND paysht.is_deleted = 0
+            INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                          AND hed.is_deleted = 0
-            INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
+            INNER JOIN CapsPay.vw_tc_timecard_gross tcg WITH (NOLOCK) ON  hed.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
-            INNER JOIN capspay.Pr_Pay_Type payty ON tcg.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
-            INNER JOIN capspay.Su_Location loc ON hed.location_id = loc.location_id AND loc.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+            INNER JOIN capspay.Pr_Pay_Type payty WITH (NOLOCK) ON  tcg.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
+            INNER JOIN capspay.Su_Location loc WITH (NOLOCK) ON  hed.location_id = loc.location_id AND loc.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
 			join capspay.aa_employee_type et
-			on emp.employee_type_id = et.employee_type_id
+			WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 			and et.is_deleted = 0
 			and et.employee_type != 'CORP'
-			INNER JOIN capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+			INNER JOIN capspay.Hg_Schedule_Occupation occ WITH (NOLOCK) ON  tcg.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 																AND eadd.is_deleted = 0
 																AND eadd.is_latest = 1
 																AND eadd.addr_type = 'P'
-			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE
-              (@P_Invoice_Group_From IS NULL
-                OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
-              AND (@P_Invoice_Date_From IS NULL
-                    OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
-              AND igrp.eor_id = @P_EOR_ID
+              
               --AND eadd.country = 'US'
-              AND paysht.check_number IS NOT NULL
+               paysht.check_number IS NOT NULL
               AND emas.ssn NOT LIKE '9%'
   			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
@@ -2838,39 +2779,32 @@ AS
                              ELSE
                                0
                            END) AS miscpay
-            FROM       capspay.Pr_Invoice_Group igrp
-            INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
-                                                      AND igrp.is_deleted = 0
-                                                      AND igrp.is_error = 0
-                                                      AND igrp.is_sent_to_accounting = 1
-                                                      AND paysht.is_deleted = 0
-            INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+            FROM      #tmp_InvoiceGroupFiltered igrp
+            INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
+                                                                 AND paysht.is_deleted = 0
+            INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                          AND hed.is_deleted = 0
-            INNER JOIN CapsPay.vw_tc_expense tce ON hed.timecard_header_id = tce.timecard_header_id
+            INNER JOIN CapsPay.vw_tc_expense tce WITH (NOLOCK) ON  hed.timecard_header_id = tce.timecard_header_id
                                                  AND tce.is_deleted = 0
-            INNER JOIN capspay.Pr_Pay_Type payty ON tce.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
-            INNER JOIN capspay.Su_Location loc ON hed.location_id = loc.location_id AND loc.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+            INNER JOIN capspay.Pr_Pay_Type payty WITH (NOLOCK) ON  tce.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
+            INNER JOIN capspay.Su_Location loc WITH (NOLOCK) ON  hed.location_id = loc.location_id AND loc.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
 			join capspay.aa_employee_type et
-			on emp.employee_type_id = et.employee_type_id
+			WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 			and et.is_deleted = 0
 			and et.employee_type != 'CORP'
-			INNER JOIN capspay.Hg_Schedule_Occupation occ ON tce.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+			INNER JOIN capspay.Hg_Schedule_Occupation occ WITH (NOLOCK) ON  tce.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 																	AND eadd.is_deleted = 0
                                                                AND eadd.is_latest = 1
                                                                AND eadd.addr_type = 'P'
-			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE
-              (@P_Invoice_Group_From IS NULL
-                OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
-              AND (@P_Invoice_Date_From IS NULL
-                    OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
-              AND igrp.eor_id = @P_EOR_ID
+              
               --AND eadd.country = 'US'
-              AND paysht.check_number IS NOT NULL
+               paysht.check_number IS NOT NULL
               AND emas.ssn NOT LIKE '9%'
   			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
@@ -3003,39 +2937,32 @@ AS
                              ELSE
                                0
                            END) AS miscpay
-            FROM       capspay.Pr_Invoice_Group igrp
-            INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
-                                                      AND igrp.is_deleted = 0
-                                                      AND igrp.is_error = 0
-                                                      AND igrp.is_sent_to_accounting = 1
+            FROM       #tmp_InvoiceGroupFiltered igrp
+            INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
                                                       AND paysht.is_deleted = 0
-            INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+            INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                          AND hed.is_deleted = 0
-            INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON hed.timecard_header_id = tco.timecard_header_id
+            INNER JOIN CapsPay.vw_Tc_Other_Pay tco WITH (NOLOCK) ON  hed.timecard_header_id = tco.timecard_header_id
                                                    AND tco.is_deleted = 0
-            INNER JOIN capspay.Pr_Pay_Type payty ON tco.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
-            INNER JOIN capspay.Su_Location loc ON hed.location_id = loc.location_id AND loc.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+            INNER JOIN capspay.Pr_Pay_Type payty WITH (NOLOCK) ON  tco.pay_type_id = payty.pay_type_id AND payty.is_deleted = 0
+            INNER JOIN capspay.Su_Location loc WITH (NOLOCK) ON  hed.location_id = loc.location_id AND loc.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
 			join capspay.aa_employee_type et
-			on emp.employee_type_id = et.employee_type_id
+			WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 			and et.is_deleted = 0
 			and et.employee_type != 'CORP'
-			INNER JOIN capspay.Hg_Schedule_Occupation occ ON tco.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
-            INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+			INNER JOIN capspay.Hg_Schedule_Occupation occ WITH (NOLOCK) ON  tco.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
+            INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 																	AND eadd.is_deleted = 0
                                                                AND eadd.is_latest = 1
                                                                AND eadd.addr_type = 'P'
-			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE
-              (@P_Invoice_Group_From IS NULL
-                OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
-              AND (@P_Invoice_Date_From IS NULL
-                    OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
-              AND igrp.eor_id = @P_EOR_ID
+              
               --AND eadd.country = 'US'
-              AND paysht.check_number IS NOT NULL
+               paysht.check_number IS NOT NULL
               AND emas.ssn NOT LIKE '9%'
   			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
@@ -3082,7 +3009,7 @@ AS
 	  pay_type,
 	  occ_description;
 
-	CREATE INDEX idx_gross_breakout ON #gross_breakout (eor_employee_id, pay_sheet_id);
+	CREATE INDEX idx_gross_breakout ON  #gross_breakout (eor_employee_id, pay_sheet_id);
 
 	/*
     -- HOURS
@@ -3225,24 +3152,24 @@ AS
                     --		when tcg.work_start_date != tcg.work_end_date then (datediff(d,tcg.work_start_date,tcg.work_end_date) + 1) * 8
                     --		else tcg.G_Hours * 8 end) as hrs
                     FROM       capspay.Pr_Invoice_Group igrp
-                    INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
+                    INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
                                                               AND igrp.is_deleted = 0
                                                               AND igrp.is_error = 0
                                                               AND igrp.is_sent_to_accounting = 1
                                                               AND paysht.is_deleted = 0
-                    INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+                    INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                                  AND hed.is_deleted = 0
-                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
+                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg WITH (NOLOCK) ON  hed.timecard_header_id = tcg.timecard_header_id
                                                                 AND tcg.is_deleted = 0
-					INNER JOIN Capspay.pr_pay_type pt on tcg.Pay_Type_Id = pt.pay_type_id
+					INNER JOIN Capspay.pr_pay_type pt WITH (NOLOCK) ON  tcg.Pay_Type_Id = pt.pay_type_id
 																AND pt.is_deleted = 0
-                    INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+                    INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
 					join capspay.aa_employee_type et
-					on emp.employee_type_id = et.employee_type_id
+					WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 					and et.is_deleted = 0
 					and et.employee_type != 'CORP'
-                    INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
-                    INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+                    INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
+                    INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 																	AND eadd.is_deleted = 0
                                                                        AND eadd.is_latest = 1
                                                                        AND eadd.addr_type = 'P'
@@ -3635,40 +3562,33 @@ AS
                     --	,sum(distinct case 
                     --		when tcg.work_start_date != tcg.work_end_date then (datediff(d,tcg.work_start_date,tcg.work_end_date) + 1) * 8
                     --		else tcg.G_Hours * 8 end) as hrs
-                    FROM       capspay.Pr_Invoice_Group igrp
-                    INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
-                                                              AND igrp.is_deleted = 0
-                                                              AND igrp.is_error = 0
-                                                              AND igrp.is_sent_to_accounting = 1
+                    FROM       #tmp_InvoiceGroupFiltered igrp
+                    INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
                                                               AND paysht.is_deleted = 0
-                    INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+                    INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                                  AND hed.is_deleted = 0
-                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
+                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg WITH (NOLOCK) ON  hed.timecard_header_id = tcg.timecard_header_id
                                                                 AND tcg.is_deleted = 0
-					INNER JOIN Capspay.pr_pay_type pt on tcg.Pay_Type_Id = pt.pay_type_id
+					INNER JOIN Capspay.pr_pay_type pt WITH (NOLOCK) ON  tcg.Pay_Type_Id = pt.pay_type_id
 																AND pt.is_deleted = 0
-                    INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+                    INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
 					join capspay.aa_employee_type et
-					on emp.employee_type_id = et.employee_type_id
+					WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 					and et.is_deleted = 0
 					and et.employee_type != 'CORP'
-                    INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
-                    INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+                    INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
+                    INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 																	AND eadd.is_deleted = 0
                                                                        AND eadd.is_latest = 1
                                                                        AND eadd.addr_type = 'P'
-                    INNER JOIN capspay.Cl_Client cli ON igrp.client_id = cli.client_id and cli.is_deleted = 0
-                    INNER JOIN capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
-                    INNER JOIN capspay.Hg_Schedule sch ON occ.schedule_id = sch.schedule_id and sch.is_deleted = 0
-					LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+                    INNER JOIN capspay.Cl_Client cli WITH (NOLOCK) ON  igrp.client_id = cli.client_id and cli.is_deleted = 0
+                    INNER JOIN capspay.Hg_Schedule_Occupation occ WITH (NOLOCK) ON  tcg.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
+                    INNER JOIN capspay.Hg_Schedule sch WITH (NOLOCK) ON  occ.schedule_id = sch.schedule_id and sch.is_deleted = 0
+					LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
                     WHERE
-                     (@P_Invoice_Group_From IS NULL
-                       OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
-                     AND (@P_Invoice_Date_From IS NULL
-                           OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
-                     AND igrp.eor_id = @P_EOR_ID
-                     AND paysht.check_number IS NOT NULL
+                    
+                      paysht.check_number IS NOT NULL
                      --AND eadd.country = 'US'
 					 AND emas.ssn NOT LIKE '9%'
                      --AND MONTH(work_start_date) = MONTH(work_end_date)
@@ -4605,31 +4525,31 @@ AS
                     --		when tcg.work_start_date != tcg.work_end_date then (datediff(d,tcg.work_start_date,tcg.work_end_date) + 1) * 8
                     --		else tcg.G_Hours * 8 end) as hrs
                     FROM       capspay.Pr_Invoice_Group igrp
-                    INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
+                    INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
                                                               AND igrp.is_deleted = 0
                                                               AND igrp.is_error = 0
                                                               AND igrp.is_sent_to_accounting = 1
                                                               AND paysht.is_deleted = 0
-                    INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+                    INNER JOIN capspay.Tc_Timecard_Header hed WITH (NOLOCK) ON  paysht.pay_sheet_id = hed.pay_sheet_id
                                                                  AND hed.is_deleted = 0
-                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
+                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg WITH (NOLOCK) ON  hed.timecard_header_id = tcg.timecard_header_id
                                                                 AND tcg.is_deleted = 0
-					INNER JOIN Capspay.pr_pay_type pt on tcg.Pay_Type_Id = pt.pay_type_id
+					INNER JOIN Capspay.pr_pay_type pt WITH (NOLOCK) ON  tcg.Pay_Type_Id = pt.pay_type_id
 																AND pt.is_deleted = 0
-                    INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+                    INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
 					join capspay.aa_employee_type et
-					on emp.employee_type_id = et.employee_type_id
+					WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 					and et.is_deleted = 0
 					and et.employee_type != 'CORP'
-                    INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
-                    INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+                    INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
+                    INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 																	AND eadd.is_deleted = 0
                                                                        AND eadd.is_latest = 1
                                                                        AND eadd.addr_type = 'P'
-                    INNER JOIN capspay.Cl_Client cli ON igrp.client_id = cli.client_id and cli.is_deleted = 0
-                    INNER JOIN capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
-                    INNER JOIN capspay.Hg_Schedule sch ON occ.schedule_id = sch.schedule_id and sch.is_deleted = 0
-					LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+                    INNER JOIN capspay.Cl_Client cli WITH (NOLOCK) ON  igrp.client_id = cli.client_id and cli.is_deleted = 0
+                    INNER JOIN capspay.Hg_Schedule_Occupation occ WITH (NOLOCK) ON  tcg.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
+                    INNER JOIN capspay.Hg_Schedule sch WITH (NOLOCK) ON  occ.schedule_id = sch.schedule_id and sch.is_deleted = 0
+					LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha WITH (NOLOCK) ON  hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
                     WHERE
                      (@P_Invoice_Group_From IS NULL
@@ -4653,7 +4573,7 @@ AS
 	  work_state,
 	  occ_description;
 
-	CREATE INDEX idx_tmpytdhours ON #tmpytdhours (eor_employee_id, pay_sheet_id);
+	CREATE INDEX idx_tmpytdhours ON  #tmpytdhours (eor_employee_id, pay_sheet_id);
 
 	/* -- this is for when work start and end date not in the same month, when there is a work date range looks like the sick time hours can be used for the work hours in above
     --STANDARD HOURS2
@@ -4726,7 +4646,7 @@ AS
                                END AS work_end_date,
                                paysht.check_number
                     FROM       capspay.Pr_Invoice_Group igrp
-                    INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
+                    INNER JOIN capspay.Ps_Pay_Sheet paysht WITH (NOLOCK) ON  igrp.invoice_group_id = paysht.invoice_group_id
                                                               AND igrp.is_deleted = 0
                                                               AND igrp.is_error = 0
                                                               AND igrp.is_sent_to_accounting = 1
@@ -4891,13 +4811,13 @@ AS
     FROM       #gross tcg
     INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = tcg.pay_sheet_id
 											AND tch.is_deleted = 0
-    INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+    INNER JOIN CapsPay.Pa_Batch pb WITH (NOLOCK) ON  pb.batch_id = tch.batch_id
 											AND pb.is_deleted = 0
-    INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
+    INNER JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON  proj.project_id = pb.project_id
 											AND proj.is_deleted = 0
-    INNER JOIN capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+    INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  tch.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
 	--join capspay.aa_employee_type et
-	--on emp.employee_type_id = et.employee_type_id
+	--WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 	--and et.is_deleted = 0
 	--and et.employee_type != 'CORP'
 	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON tch.Timecard_Header_Id = tcha.Timecard_Header_Id
@@ -5152,13 +5072,13 @@ AS
     --INNER JOIN capspay.Ps_Pay_Sheet paysht ON #gross.eor_employee_id = paysht.eor_employee_id
     --                                          AND #gross.pay_sheet_id = paysht.pay_sheet_id
 				--							  AND paysht.Is_Deleted = 0
-    INNER JOIN capspay.Eo_Eor_Employee emp ON #gross.eor_employee_id = emp.eor_employee_id AND emp.Is_Deleted = 0
+    INNER JOIN capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON  #gross.eor_employee_id = emp.eor_employee_id AND emp.Is_Deleted = 0
 	join capspay.aa_employee_type et
-	on emp.employee_type_id = et.employee_type_id
+	WITH (NOLOCK) ON  emp.employee_type_id = et.employee_type_id
 	and et.is_deleted = 0
 	and et.employee_type != 'CORP'
-    INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.Is_Deleted = 0
-    INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+    INNER JOIN capspay.Eo_Eor_Employee_Master emas WITH (NOLOCK) ON  emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.Is_Deleted = 0
+    INNER JOIN capspay.Eo_Eor_Employee_Address eadd WITH (NOLOCK) ON  emp.eor_employee_id = eadd.eor_employee_id
 													   AND eadd.Is_Deleted = 0
                                                        AND eadd.is_latest = 1
                                                        AND eadd.addr_type = 'P'
@@ -5369,7 +5289,7 @@ AS
 	FROM   #final_breakout A
 	JOIN #final_empinfo B on B.Eor_Employee_Id = A.Eor_Employee_Id --and B.Pay_Date = A.paydate
 	JOIN #pe_pay_rate F on F.Eor_Employee_Id = A.Eor_Employee_Id --and F.pasofdate = A.paydate and F.occ_description = A.occ_description
-	LEFT JOIN #backup_hiredate H on H.Eor_Employee_Id = A.Eor_Employee_Id		--  use the original hire date
+	LEFT JOIN @backup_hiredate H on H.Eor_Employee_Id = A.Eor_Employee_Id		--  use the original hire date
 	LEFT JOIN #lastworkdate W on W.Eor_Employee_Id = A.Eor_Employee_Id
 	--JOIN #gross G on G.Eor_Employee_Id = A.Eor_Employee_Id and G.pay_type = A.pay_type and G.Pay_Date = A.paydate --and G.work_state = A.work_state
 	LEFT JOIN #ytdgross C on C.Eor_Employee_Id = A.Eor_Employee_Id and C.pay_type = A.pay_type and C.work_state = A.work_state and C.occ_description = A.occ_description
@@ -5779,4 +5699,3 @@ AS
 	
 
 END 
-
