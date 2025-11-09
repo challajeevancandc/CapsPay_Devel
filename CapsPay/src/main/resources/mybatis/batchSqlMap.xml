@@ -750,7 +750,7 @@
 		  AND Is_Deleted = 0
 	</select>
 	<select id="getIsStandardTimeDataFromBatch" parameterType = "java.lang.Long" resultType = "java.lang.Integer">
-		SELECT Is_Standard_Time AS isStandardTime
+		SELECT ISNULL(Is_Standard_Time, 0) AS isStandardTime
 		FROM CapsPay.Pa_Batch WITH (NOLOCK)
 		WHERE Batch_Id = #{batchId}
 		  AND Is_Deleted = 0
