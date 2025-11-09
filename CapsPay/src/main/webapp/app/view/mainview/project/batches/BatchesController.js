@@ -1011,19 +1011,21 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			// load record in form
 
 			me.currentForm.loadRecord(selectedRecord);
-			var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=batchTimeFormatToggle]')[0];
-			if (segBtn) {
-				segBtn.setValue(selectedRecord.getData().isStandardTime);
-				segBtn.items.each(function(item) {
-					if (item.value == selectedRecord.getData().isStandardTime) {
-						item.addCls('seg-btn-active');
-						item.removeCls('seg-btn-inactive');
-					} else {
-						item.addCls('seg-btn-inactive');
-						item.removeCls('seg-btn-active');
-					}
-				});
-			}
+			Ext.defer(function() {
+				var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=batchTimeFormatToggle]')[0];
+				if (segBtn && segBtn.items && segBtn.items.length > 0) {
+					segBtn.setValue(selectedRecord.getData().isStandardTime);
+					segBtn.items.each(function(item) {
+						if (item.value == selectedRecord.getData().isStandardTime) {
+							item.addCls('seg-btn-active');
+							item.removeCls('seg-btn-inactive');
+						} else {
+							item.addCls('seg-btn-inactive');
+							item.removeCls('seg-btn-active');
+						}
+					});
+				}
+			}, 200);
 			if (isExternalUser == 0){
 				me.lookupReference('locationCmb').setValue(selectedRecord.getData().projectLocationId);
 			}
