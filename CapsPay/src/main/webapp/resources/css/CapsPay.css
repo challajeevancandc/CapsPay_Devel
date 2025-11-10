@@ -1185,8 +1185,8 @@ input[role=combobox] + div.saki-gms-clear {
 
 
 	font-size: 12px;           /* bigger text */
-	line-height: 16px;         /* adjusts height */
-	padding: 8px 18px;
+	line-height: 14px;         /* adjusts height */
+	padding: 7px 16px;
 
 
 	/*	padding: 4px 12px;

@@ -2130,7 +2130,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				 * noOfDaysForCopyTimes.filterBy(function(record){ if (record.get('timecardDayId') != null && record.get('timecardDayId') != 0) return true; }); var temp = noOfDaysForCopyTimes.data; var temp1 = me.lookupReference('crewTimecardGrid').getStore().data; if
 				 * (temp1.length != 7) { me.lookupReference('crewTimecardGrid').getStore().data = temp; noOfDaysForCopyTimes.data = temp1; }
 				 */
-		
+				var toggle = this.lookupReference('crewTimeFormatToggle');
+				var activeVal = toggle ? toggle.getValue() : null;
+				if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+
 				for (var i = 0; i < crewTimecardData.timecardDayList.length; i++ ) {
 					var record = crewTimecardData.timecardDayList[i];
 		
@@ -2139,6 +2142,42 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var gridDate = record.gridDate;
 						var isContractUnionHoliday = record.isContractUnionHoliday;
 						var isHoliday = record.isHoliday;
+						// convert time before making it null
+						if (activeVal == 1) {
+							if (dayCopyTimes.data.timeIn != "") {
+								dayCopyTimes.data.timeIn = me.convertStandardTimeToMilitery(dayCopyTimes.data.timeIn);
+							}
+							if (dayCopyTimes.data.timeOut != "") {
+								dayCopyTimes.data.timeOut = me.convertStandardTimeToMilitery(dayCopyTimes.data.timeOut);
+							}
+							if (dayCopyTimes.data.ndbTimeOut != "") {
+								dayCopyTimes.data.ndbTimeOut = me.convertStandardTimeToMilitery(dayCopyTimes.data.ndbTimeOut);
+							}
+							if (dayCopyTimes.data.ndbTimeIn != "") {
+								dayCopyTimes.data.ndbTimeIn = me.convertStandardTimeToMilitery(dayCopyTimes.data.ndbTimeIn);
+							}
+							if (dayCopyTimes.data.meal1TimeOut != "") {
+								dayCopyTimes.data.meal1TimeOut = me.convertStandardTimeToMilitery(dayCopyTimes.data.meal1TimeOut);
+							}
+							if (dayCopyTimes.data.meal1TimeIn != "") {
+								dayCopyTimes.data.meal1TimeIn = me.convertStandardTimeToMilitery(dayCopyTimes.data.meal1TimeIn);
+							}
+							if (dayCopyTimes.data.meal2TimeOut != "") {
+								dayCopyTimes.data.meal2TimeOut = me.convertStandardTimeToMilitery(dayCopyTimes.data.meal2TimeOut);
+							}
+							if (dayCopyTimes.data.meal2TimeIn != "") {
+								dayCopyTimes.data.meal2TimeIn = me.convertStandardTimeToMilitery(dayCopyTimes.data.meal2TimeIn);
+							}
+							if (dayCopyTimes.data.unPaidTravelHoursFrom != "") {
+								dayCopyTimes.data.unPaidTravelHoursFrom = me.convertStandardTimeToMilitery(dayCopyTimes.data.unPaidTravelHoursFrom);
+							}
+							if (dayCopyTimes.data.travelHours != "") {
+								dayCopyTimes.data.travelHours = me.convertStandardTimeToMilitery(dayCopyTimes.data.travelHours);
+							}
+							if (dayCopyTimes.data.unPaidTravelHoursTo != "") {
+								dayCopyTimes.data.unPaidTravelHoursTo = me.convertStandardTimeToMilitery(dayCopyTimes.data.unPaidTravelHoursTo);
+							}
+						}
 						dayCopyTimes = dayCopyTimes.copy(null);
 						Ext.apply(record, dayCopyTimes.data);
 						record.gridDate = gridDate;
@@ -2177,8 +2216,60 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 				}
 				noOfDaysForCopyTimes = null;
+				if (activeVal == 1) {
+					for(var i = 0; i < crewTimecardData.timecardDayList.length; i++) {
+						var rec = crewTimecardData.timecardDayList[i];
+
+					}
+				}
 				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);
-				//me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
+				for (var i = 0; i < crewTimecardGridStore.getCount(); i++ ) {
+					var rec = me.getStore('timecardDayList').getAt(i);
+					if (rec.get('timeIn') != "") {
+						var timeIn = me.convertMilitaryToStandard(rec.get('timeIn'));
+						rec.set('timeIn', timeIn);
+					}
+					if (rec.get('ndbTimeOut') != "") {
+						var ndbTimeOut = me.convertMilitaryToStandard(rec.get('ndbTimeOut'));
+						rec.set('ndbTimeOut', ndbTimeOut);
+					}
+					if (rec.get('ndbTimeIn') != "") {
+						var ndbTimeIn = me.convertMilitaryToStandard(rec.get('ndbTimeIn'));
+						rec.set('ndbTimeIn', ndbTimeIn);
+					}
+					if (rec.get('meal1TimeOut') != "") {
+						var meal1TimeOut = me.convertMilitaryToStandard(rec.get('meal1TimeOut'));
+						rec.set('meal1TimeOut', meal1TimeOut);
+					}
+					if (rec.get('meal1TimeIn') != "") {
+						var meal1TimeIn = me.convertMilitaryToStandard(rec.get('meal1TimeIn'));
+						rec.set('meal1TimeIn', meal1TimeIn);
+					}
+					if (rec.get('meal2TimeOut') != "") {
+						var meal2TimeOut = me.convertMilitaryToStandard(rec.get('meal2TimeOut'));
+						rec.set('meal2TimeOut', meal2TimeOut);
+					}
+					if (rec.get('meal2TimeIn') != "") {
+						var meal2TimeIn = me.convertMilitaryToStandard(rec.get('meal2TimeIn'));
+						rec.set('meal2TimeIn', meal2TimeIn);
+					}
+					if (rec.get('timeOut') != "") {
+						var timeOut = me.convertMilitaryToStandard(rec.get('timeOut'));
+						rec.set('timeOut', timeOut);
+					}
+					if (rec.get('unPaidTravelHoursFrom') != "") {
+						var unPaidTravelHoursFrom = me.convertMilitaryToStandard(rec.get('unPaidTravelHoursFrom'));
+						rec.set('unPaidTravelHoursFrom', unPaidTravelHoursFrom);
+					}
+					if (rec.get('travelHours') != "") {
+						var travelHours = me.convertMilitaryToStandard(rec.get('travelHours'));
+						rec.set('travelHours', travelHours);
+					}
+					if (rec.get('unPaidTravelHoursTo') != "") {
+						var unPaidTravelHoursTo = me.convertMilitaryToStandard(rec.get('unPaidTravelHoursTo'));
+						rec.set('unPaidTravelHoursTo', unPaidTravelHoursTo);
+					}
+				}
 				me.checkBatchDefaultsForRetainTC();
 			} else {
 				// set default work status as 'HOL' if holidayColumn is checked
@@ -2792,22 +2883,24 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				errorList.push('Allow Partial Work should be Checked if No of days is less than Guaranteed Days');
 				me.showErrors(errorList);
 			}
-			if (crewTimecardData.isStandardTime != null) {
-				var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=crewTimeFormatToggle]')[0];
-				if (segBtn) {
-					// set the correct pressed item based on API value
-					segBtn.setValue(crewTimecardData.isStandardTime);
+			if (me.requestType != 'CopyTimesNewEmployee') {
+				if (crewTimecardData.isStandardTime != null) {
+					var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=crewTimeFormatToggle]')[0];
+					if (segBtn) {
+						// set the correct pressed item based on API value
+						segBtn.setValue(crewTimecardData.isStandardTime);
 
-					// also update active/inactive styles
-					segBtn.items.each(function (item) {
-						if (item.value == crewTimecardData.isStandardTime) {
-							item.addCls('seg-btn-active');
-							item.removeCls('seg-btn-inactive');
-						} else {
-							item.addCls('seg-btn-inactive');
-							item.removeCls('seg-btn-active');
-						}
-					});
+						// also update active/inactive styles
+						segBtn.items.each(function (item) {
+							if (item.value == crewTimecardData.isStandardTime) {
+								item.addCls('seg-btn-active');
+								item.removeCls('seg-btn-inactive');
+							} else {
+								item.addCls('seg-btn-inactive');
+								item.removeCls('seg-btn-active');
+							}
+						});
+					}
 				}
 			}
 
