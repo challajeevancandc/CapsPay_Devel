@@ -1958,7 +1958,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				try{
 				if (segBtn) {
 					// set the correct pressed item based on API value
-					//segBtn.setValue(standardFlag);
+					segBtn.setValue(standardFlag);
 
 					// also update active/inactive styles
 					segBtn.items.each(function(item) {
