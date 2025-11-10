@@ -1965,6 +1965,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				} else {
 					projectDto.setIsPaySheetPerTimecard(0);
 				}
+				projectDto.setIsStandardTime(0);
 			} else {
 				existingProjectDto = clientDao.getEntityById(Project.class, projectDto.getProjectId());
 				//set default values for existing projet

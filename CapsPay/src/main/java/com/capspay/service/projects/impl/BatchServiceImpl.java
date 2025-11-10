@@ -801,7 +801,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 
 		details = detailsList.get(0);
-
+		batchDto.setIsStandardTime(0);
 
 		if(getSourceByValue(13).equalsIgnoreCase(batchDto.getSource())) {
 			officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId(), batchDto.getEmail());
