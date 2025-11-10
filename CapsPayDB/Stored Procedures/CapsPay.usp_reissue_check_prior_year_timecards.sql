@@ -209,7 +209,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                  is_calc_error,
 				 tch.Rounded_Gross,
 				 'Adjustment',
-				 is_standard_time
+				 tch.is_standard_time
       FROM       Capspay.Tc_Timecard_Header tch
       INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
