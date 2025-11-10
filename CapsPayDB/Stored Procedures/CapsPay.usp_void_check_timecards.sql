@@ -159,7 +159,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                    is_calc_error,
 				   Rounded_Gross,
 				   Payroll_Source,
-				   is_standard_time
+				   is_standard_time)
       SELECT     DISTINCT
                  location_id,
                  project_location_id,
