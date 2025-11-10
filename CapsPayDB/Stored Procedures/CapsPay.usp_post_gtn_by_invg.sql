@@ -199,7 +199,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 								                  tcg.Pay_Type,
 								                  tcg.Pay_Type_Code,
 								                  'Gross' AS showdescription,
-												           inv.Invoice_Group_Id
+												           inv.Invoice_Group_Id,
+                                                           tch.Eor_Employee_Id
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN Capspay.Tc_Timecard_Day tcd ( NOLOCK ) ON tcd.timecard_header_id = tch.timecard_header_id
                                                                             AND tcd.is_deleted = 0
@@ -235,7 +236,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 								                  tcg.Pay_Type,
 								                  tcg.Pay_Type_Code,
 								                  'Gross' AS showdescription,
-												           inv.Invoice_Group_Id
+												           inv.Invoice_Group_Id,
+                                                           tch.Eor_Employee_Id
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                               AND tcg.is_deleted = 0
@@ -271,7 +273,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 								                  NULL AS Pay_Type,
 								                  NULL AS Pay_Type_Code,
 								                 'Expense' AS showdescription,
-												          inv.Invoice_Group_Id
+												          inv.Invoice_Group_Id,
+                                                           tch.Eor_Employee_Id
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN CapsPay.vw_tc_expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
                                                                        AND tce.is_deleted = 0
@@ -305,7 +308,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 								                   NULL AS Pay_Type,
 								                   NULL AS Pay_Type_Code,
 								                  'OtherPay' AS showdescription,
-												           inv.Invoice_Group_Id
+												           inv.Invoice_Group_Id,
+                                                           tch.Eor_Employee_Id
                         FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                         INNER JOIN CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
                                                                           AND tco.is_deleted = 0
@@ -329,6 +333,87 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
                 CREATE INDEX Ix_#tmp_gross_lines_project_location_id
                   ON #tmp_gross_lines(project_location_id);
+
+                        DROP TABLE IF EXISTS #emp;
+                        SELECT DISTINCT
+                                Eor_Employee_Id
+                        INTO #emp
+                        FROM #tmp_gross_lines
+                        WHERE EXISTS
+                        (
+                            SELECT 1
+                            FROM CapsPay.Pr_Invoice_Group ig
+                                JOIN CapsPay.Ps_Pay_Sheet ps
+                                    ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
+                                        AND ps.Is_Deleted = 0
+                                JOIN CapsPay.Tc_Timecard_Header tch
+                                    ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                                        AND tch.Is_Deleted = 0
+                                JOIN CapsPay.Ps_Eor_Tax tax
+                                    ON tax.Timecard_Header_Id = tch.Timecard_Header_Id
+                                        AND tax.Is_Deleted = 0
+                            WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
+                                    AND tax.Tax_Type_Id = 4528
+                                    AND tax.Amount > 0
+                        );
+                        DROP TABLE IF EXISTS #taxoverwithheldlist;
+                        SELECT DISTINCT PS.Ssn,
+                                PS.First_Name,
+                                PS.Last_Name,
+								ps.Eor_Employee_Id,
+								taxlocals.taxlimit
+                                INTO #taxoverwithheldlist
+                        FROM CapsPay.Ps_Pay_Sheet PS
+                            JOIN CapsPay.Pr_Invoice_Group ig
+                                ON ig.Invoice_Group_Id = PS.Invoice_Group_Id
+                                    AND ig.Is_Deleted = 0
+                            JOIN CapsPay.Aa_Eor_Status eorstatus
+                                ON eorstatus.Eor_Year = PS.Pay_Year
+                                    AND eorstatus.Eor_Id = ig.Eor_Id
+                            JOIN CapsPay.Tc_Timecard_Header tch
+                                ON tch.Pay_Sheet_Id = PS.Pay_Sheet_Id
+                                    AND tch.Is_Deleted = 0
+                            JOIN CapsPay.Ps_Eor_Tax tax
+                                ON tax.Timecard_Header_Id = tch.Timecard_Header_Id
+                                    AND tax.Is_Deleted = 0
+                            JOIN CapsPay.Symmetry_Taxes_Tax_Locals taxlocals
+                                ON taxlocals.uTaxID = tax.Tax_Type
+                                    AND YEAR(taxlocals.taxEffectiveDate) = PS.Pay_Year
+                        WHERE eorstatus.Eor_Status != 'Closed'
+                                AND tax.Tax_Type_Id = 4528
+                                AND PS.Is_Deleted = 0
+                        GROUP BY PS.Ssn,
+                                 PS.First_Name,
+                                 PS.Last_Name,
+								 ps.Eor_Employee_Id,
+								 taxlocals.taxlimit
+                        HAVING SUM(tax.Amount) > taxlocals.taxlimit
+                        ORDER BY PS.Eor_Employee_Id;
+
+				IF EXISTS (SELECT 1 FROM #taxoverwithheldlist)
+					BEGIN
+				 INSERT INTO Capspay.Pr_Invoice_Messages
+                            (invoice_id,
+                             invoice_sheet_id,
+                             message_type,-- AS Process_Type,
+                             [message],-- AS compute_msg,
+                             is_deleted,-- AS Deleted,
+                             created_on,
+                             created_by,
+                             invoice_group_id,
+                             severity)
+                SELECT       NULL AS Invoice_id,
+                             NULL AS Invoice_sheet_id,
+                            'GTN' AS Message_type,
+						    CONCAT(twhl.ssn, ' - ', twhl.first_name, ' ',twhl.last_name,' Eor Employee Id(',CONVERT(VARCHAR(50), twhl.eor_employee_id),') is exceeding the FICA YTD limit.') AS [Message],
+                            0 AS Deleted,
+                            GETDATE() AS Created_on,
+                            @P_User_Id AS Created_by,
+                            @P_Invoice_Group_Id,
+                           'E' AS Severity
+				FROM #taxoverwithheldlist twhl
+				   END;
+				
 
                 IF OBJECT_ID('tempdb..#tmp_employee_sui_state') IS NOT NULL
                   DROP TABLE #tmp_employee_sui_state;
@@ -435,9 +520,9 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                 SELECT     Ps.eor_employee_id,
                            CASE
                              WHEN Ig.eor_id = 1 AND isnull(cl.Is_Force_Wc_On_Res,0) = 1 THEN
-                               Emp_addr.state 
-							               WHEN Ig.eor_id = 1 AND isnull(cl.Is_Force_Wc_On_Res,0) = 0 THEN 
-							                 Tcb.work_state
+								Emp_addr.state 
+					         WHEN Ig.eor_id = 1 AND isnull(cl.Is_Force_Wc_On_Res,0) = 0 THEN 
+                               Tcb.work_state
                              ELSE
                                COALESCE(Emp_addr.state, sui_state.sui_state, tcb.work_state)
                            END AS Work_state
@@ -451,7 +536,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
                 INNER JOIN Capspay.Tc_Timecard_Billing_Workers_Comp tcb ON Tcb.timecard_header_id = Tch.timecard_header_id
                                                                            AND Tcb.is_deleted = 0
-                INNER JOIN Capspay.Cl_Client cl on cl.client_id = ig.client_id and cl.is_deleted = 0	
+				INNER JOIN Capspay.Cl_Client cl on cl.client_id = ig.client_id and cl.is_deleted = 0	
                 LEFT JOIN  #tmp_employee_sui_state sui_state ON sui_state.eor_employee_id = ps.eor_employee_id
                 WHERE      Ps.is_deleted = 0
                            AND Emp.is_deleted = 0
@@ -463,11 +548,11 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                   Ps.eor_employee_id,
                   CASE
                     WHEN Ig.eor_id = 1 AND isnull(cl.Is_Force_Wc_On_Res,0) = 1 THEN
-                     Emp_addr.state 
-					          WHEN Ig.eor_id = 1 AND isnull(cl.Is_Force_Wc_On_Res,0) = 0 THEN 
-					           Tcb.work_state
-                             ELSE
-                    COALESCE(Emp_addr.state, sui_state.sui_state, tcb.work_state)
+					  Emp_addr.state 
+					WHEN Ig.eor_id = 1 AND isnull(cl.Is_Force_Wc_On_Res,0) = 0 THEN 
+                      Tcb.work_state
+                    ELSE
+                      COALESCE(Emp_addr.state, sui_state.sui_state, tcb.work_state)
                   END;
 
                 INSERT INTO Capspay.Pr_Invoice_Messages
