@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="feeTypeGroupSqlMap">
+
+	<!-- Get paginated list of fee type groups -->
+	<select id="getFeeTypeGroupList" parameterType="java.util.Map" resultType="com.capspay.dto.setup.FeeTypeGroupDto">
+		SELECT
+			t1.Fee_Type_Group_Id AS feeTypeGroupId,
+			t1.Fee_Type_Id AS feeTypeId,
+			t1.Update_Count AS updateCount,
+			t1.Created_On AS createDatetime,
+			t1.Updated_On AS updateDatetime,
+			t1.Updated_By AS updateUser
+		FROM
+			capspay.Cf_Fee_Type_Group t1 WITH (NOLOCK)
+		WHERE
+			t1.Is_Deleted = 0
+		ORDER BY t1.Fee_Type_Id
+	</select>
+
+	<!-- Soft delete fee type group -->
+	<update id="deleteFeeTypeGroup" parameterType="java.util.Map">
+		UPDATE capspay.Cf_Fee_Type_Group
+		SET
+			Is_Deleted = 1,
+			Updated_On = GETDATE(),
+			Updated_By = #{updateUser}
+		WHERE
+			Fee_Type_Group_Id = #{feeTypeGroupId}
+	</update>
+
+	<!-- Get fee types not associated to any fee type group -->
+	<select id="findFeeTypesNotInGroup" parameterType="java.util.Map" resultType="com.capspay.model.setup.FeeType">
+		SELECT
+			t1.Fee_Type_Id AS feeTypeId,
+			t1.Fee_Type AS feeType,
+			t1.Status AS status,
+			t1.Is_Deleted AS deleted,
+			t1.Update_Count AS updateCount,
+			t1.Created_On AS createDatetime,
+			t1.Created_By AS createUser,
+			t1.Updated_On AS updateDatetime,
+			t1.Updated_By AS updateUser
+		FROM
+			capspay.Cf_Fee_Type t1 WITH (NOLOCK)
+		WHERE
+			t1.Is_Deleted = 0
+			AND t1.Status = 'Active'
+			AND t1.Fee_Type_Id NOT IN (
+				SELECT Fee_Type_Id
+				FROM capspay.Cf_Fee_Type_Group WITH (NOLOCK)
+				WHERE Is_Deleted = 0
+				<if test="feeTypeGroupId != null">
+					AND Fee_Type_Group_Id != #{feeTypeGroupId}
+				</if>
+			)
+		ORDER BY t1.Fee_Type_Id
+	</select>
+
+	<!-- Find fee type group by fee type id (including soft-deleted) -->
+	<select id="findByFeeTypeId" parameterType="java.lang.Integer" resultType="com.capspay.model.setup.FeeTypeGroup">
+		SELECT
+			Fee_Type_Group_Id AS feeTypeGroupId,
+			Fee_Type_Id AS feeTypeId,
+			Is_Deleted AS deleted,
+			Update_Count AS updateCount,
+			Created_On AS createDatetime,
+			Created_By AS createUser,
+			Updated_On AS updateDatetime,
+			Updated_By AS updateUser
+		FROM
+			capspay.Cf_Fee_Type_Group WITH (NOLOCK)
+		WHERE
+			Fee_Type_Id = #{feeTypeId}
+	</select>
+
+	<!-- Get all non-deleted fee type groups -->
+	<select id="findAllActive" resultType="com.capspay.model.setup.FeeTypeGroup">
+		SELECT
+			Fee_Type_Group_Id AS feeTypeGroupId,
+			Fee_Type_Id AS feeTypeId,
+			Is_Deleted AS deleted,
+			Update_Count AS updateCount,
+			Created_On AS createDatetime,
+			Created_By AS createUser,
+			Updated_On AS updateDatetime,
+			Updated_By AS updateUser
+		FROM
+			capspay.Cf_Fee_Type_Group WITH (NOLOCK)
+		WHERE
+			Is_Deleted = 0
+		ORDER BY Fee_Type_Group_Id
+	</select>
+
+	<!-- Find fee type group by ID -->
+	<select id="findById" parameterType="java.lang.Integer" resultType="com.capspay.model.setup.FeeTypeGroup">
+		SELECT
+			Fee_Type_Group_Id AS feeTypeGroupId,
+			Fee_Type_Id AS feeTypeId,
+			Is_Deleted AS deleted,
+			Update_Count AS updateCount,
+			Created_On AS createDatetime,
+			Created_By AS createUser,
+			Updated_On AS updateDatetime,
+			Updated_By AS updateUser
+		FROM
+			capspay.Cf_Fee_Type_Group WITH (NOLOCK)
+		WHERE
+			Fee_Type_Group_Id = #{feeTypeGroupId}
+	</select>
+
+	<!-- Find fee type by ID -->
+	<select id="findFeeTypeById" parameterType="java.lang.Integer" resultType="com.capspay.model.setup.FeeType">
+		SELECT
+			Fee_Type_Id AS feeTypeId,
+			Fee_Type AS feeType,
+			Status AS status,
+			Is_Deleted AS deleted,
+			Update_Count AS updateCount,
+			Created_On AS createDatetime,
+			Created_By AS createUser,
+			Updated_On AS updateDatetime,
+			Updated_By AS updateUser
+		FROM
+			capspay.Cf_Fee_Type WITH (NOLOCK)
+		WHERE
+			Fee_Type_Id = #{feeTypeId}
+	</select>
+
+	<!-- Find fee type groups by multiple fee type IDs (including soft-deleted) -->
+	<select id="findByFeeTypeIds" parameterType="java.util.Map" resultType="com.capspay.model.setup.FeeTypeGroup">
+		SELECT
+			Fee_Type_Group_Id AS feeTypeGroupId,
+			Fee_Type_Id AS feeTypeId,
+			Is_Deleted AS deleted,
+			Update_Count AS updateCount,
+			Created_On AS createDatetime,
+			Created_By AS createUser,
+			Updated_On AS updateDatetime,
+			Updated_By AS updateUser
+		FROM
+			capspay.Cf_Fee_Type_Group WITH (NOLOCK)
+		WHERE
+			Fee_Type_Id IN
+			<foreach item="item" index="index" collection="feeTypeIds" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+	</select>
+
+	<!-- Bulk soft-delete fee type groups -->
+	<update id="bulkSoftDelete" parameterType="java.util.Map">
+		UPDATE capspay.Cf_Fee_Type_Group
+		SET
+			Is_Deleted = 1,
+			Updated_On = GETDATE()
+		WHERE
+			Fee_Type_Group_Id IN
+			<foreach item="item" index="index" collection="groupIds" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+	</update>
+
+	<!-- Find existing fee type IDs for validation -->
+	<select id="findExistingFeeTypeIds" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT
+			Fee_Type_Id
+		FROM
+			capspay.Cf_Fee_Type WITH (NOLOCK)
+		WHERE
+			Is_Deleted = 0
+			AND Status = 'Active'
+			AND Fee_Type_Id IN
+			<foreach item="item" index="index" collection="feeTypeIds" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+	</select>
+
+</mapper>
+
