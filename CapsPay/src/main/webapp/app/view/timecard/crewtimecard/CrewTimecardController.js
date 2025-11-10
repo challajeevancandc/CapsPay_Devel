@@ -1944,6 +1944,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		me.lookupReference('workLocationCombo').focus(false, 10);
 		// load header detail
 		me.loadDependentCombo(crewTimecardData, request);
+		// convert data
 		if(!Helper.isClientUser()) {
 			me.updatePayrollSourceColor(crewTimecardData.timecardPayrollSource);
 		}
@@ -8272,14 +8273,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			// If no ":" yet — allow typing (don't validate hours)
 			return true;
 		} else { // Military Time (Decimal)
-			var parts = value.split('.');
-			var max = field && field.maxValue;
-			if (max && parts.length >= 1) {
-				var hourPart = parseInt(parts[0], 10);
-				if (hourPart > max) {
-					if (field) field.setValue('');
-				}
-			}
 			// ✅ allow any HOURS, only check format of decimal part if present
 			var decimalRegex = /^\d+(\.\d{0,2})?$/;   // allow digits or digits.oneOrTwoDigit
 			if (value == "") {
