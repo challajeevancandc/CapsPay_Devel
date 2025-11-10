@@ -737,11 +737,13 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
 		batchDto.setMessage(null);
+
 		if ("CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
 			batchDto.setIsExternalUser(1);
 			batchDto.setIsInternalUse(0);
 			batchDto.setPayrollSource("FPS");
 			batchDto.setArrivalMethod("FPS");
+			batchDto.setIsStandardTime(0);
 		} else {
 			String currentDate = LocalDate.now().format(dateFormatter);
 			if(EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFirstEarnedDate()))){
@@ -801,20 +803,18 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 
 		details = detailsList.get(0);
-		batchDto.setIsStandardTime(0);
+		officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId(), batchDto.getEmail());
+		if (officeList != null && !officeList.isEmpty()) {
+			Integer userId = officeList.get(0).get("userId") != null ? Integer.parseInt(officeList.get(0).get("userId").toString()) : 0;
+			batchDto.setUpdateUser(userId);
+			batchDto.setCreatedUser(userId);
+		} else {
+			batchDto.setIsErrored(1);
+			batchDto.setErrorMessage("No active coordinator found");
+			return batchDto;
+		}
 
-		if(getSourceByValue(13).equalsIgnoreCase(batchDto.getSource())) {
-			officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId(), batchDto.getEmail());
-			if (officeList != null && !officeList.isEmpty()) {
-				Integer userId = officeList.get(0).get("userId") != null ? Integer.parseInt(officeList.get(0).get("userId").toString()) : 0;
-				batchDto.setUpdateUser(userId);
-				batchDto.setCreatedUser(userId);
-			} else {
-				batchDto.setIsErrored(1);
-				batchDto.setErrorMessage("No active coordinator found");
-				return batchDto;
-			}
-		}else {
+		if (!getSourceByValue(13).equalsIgnoreCase(batchDto.getSource())) {
 			Integer officeId = this.getMainCoordinatorOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId());
 			if (CommonUtil.nullCheck(officeId) == 0) {
 				batchDto.setNotes("No active coordinator found for processing office");
@@ -934,6 +934,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			if (batchDto.getIsInternalUse() == null) {
 				batchDto.setIsInternalUse(CommonUtil.nullCheck(batchDto.getIsInternalUse()));
 			}
+
 			batchDto.setDeleted(CommonUtil.nullCheck(batchDto.getDeleted()));
 
 			if (officeList != null && !officeList.isEmpty()) {
