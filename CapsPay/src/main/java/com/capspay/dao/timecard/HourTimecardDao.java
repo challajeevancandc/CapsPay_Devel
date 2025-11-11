@@ -113,5 +113,7 @@ public interface HourTimecardDao {
 	String getTaxFrequency(TaxFrequencyHeaderRequest taxFrequencyHeaderRequest);
 
 	ClientProdJobNumberDto getCpjnDetails(Integer clientId, String cpjn);
+
+	 Boolean hasCreatedCountMetEstimatedCount (Long batchId, Integer projectId);
 }
  

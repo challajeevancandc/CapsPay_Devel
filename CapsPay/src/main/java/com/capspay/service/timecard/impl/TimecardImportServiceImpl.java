@@ -37,13 +37,14 @@ import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardImportService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.SourceUtil;
 import com.capspay.utils.States;
 import org.apache.commons.lang.exception.ExceptionUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -88,6 +89,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     private final BatchDeductionService batchDeductionService;
     private final LocationService locationService;
 
+    @Autowired
+    StudioPlusOrganizationService studioPlusOrganizationService;
+
     public TimecardImportServiceImpl(
             HourTimecardMapper hourTimecardMapper,
             HourTimecardService hourTimecardService,
@@ -108,6 +112,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             BatchDeductionService batchDeductionService,
             LocationService locationService
     ) {
+            BatchDeductionService batchDeductionService) {
         this.hourTimecardMapper = hourTimecardMapper;
         this.hourTimecardService = hourTimecardService;
         this.contractUnionScheduleOccupationService = contractUnionScheduleOccupationService;
@@ -153,6 +158,15 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             }
             // Save timecard
             hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+
+            // Update import file status if all timecards are created for the batch
+            if(hourTimecardDao.hasCreatedCountMetEstimatedCount(hourTimecardDto.getBatchId(), hourTimecardDto.getProjectId())){
+              int statusCode =  studioPlusOrganizationService.updateImportFleStatus(hourTimecardDto.getImportFileReference());
+              if (statusCode != 200){
+                hourTimecardDto.getMessageList().add(new MessageDto(0, "Failed to update excel import file status in Studio+ for file reference: " + hourTimecardDto.getImportFileReference()));
+              }
+            }
+
             //save deductions
             this.saveDeductions(hourTimecardDto);
             //Calculate Fringes and deductions
