@@ -382,6 +382,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                         WHERE eorstatus.Eor_Status != 'Closed'
                                 AND tax.Tax_Type_Id = 4528
                                 AND PS.Is_Deleted = 0
+                                AND ig.is_finalized = 1
                         GROUP BY PS.Ssn,
                                  PS.First_Name,
                                  PS.Last_Name,
