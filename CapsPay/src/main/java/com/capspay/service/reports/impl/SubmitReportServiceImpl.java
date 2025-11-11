@@ -1506,7 +1506,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		reportEvents.add(buildStart);
 
 		/******** Build the call *****/
-		String storedProcedure = report.getStoreProcedureName(); 
+		String storedProcedure = report.getStoreProcedureName();
+		// Validate stored procedure name to prevent SQL injection
+		if (storedProcedure == null || !storedProcedure.matches("^[a-zA-Z0-9_]+$")) {
+			throw new IllegalArgumentException("Invalid stored procedure name: " + storedProcedure);
+		}
 		ReportEvent callSproc = new ReportEvent("'" + storedProcedure + "' CALL");
 		reportEvents.add(callSproc);
 		StringBuffer call = new StringBuffer();
