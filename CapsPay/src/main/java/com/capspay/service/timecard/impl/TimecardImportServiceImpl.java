@@ -112,7 +112,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             BatchDeductionService batchDeductionService,
             LocationService locationService
     ) {
-            BatchDeductionService batchDeductionService) {
         this.hourTimecardMapper = hourTimecardMapper;
         this.hourTimecardService = hourTimecardService;
         this.contractUnionScheduleOccupationService = contractUnionScheduleOccupationService;
