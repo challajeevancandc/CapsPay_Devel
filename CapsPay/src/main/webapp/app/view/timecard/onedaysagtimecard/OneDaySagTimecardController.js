@@ -1071,7 +1071,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 					sagTimecardData.meal2Finish = me.convertMilitaryToStandard(sagTimecardData.meal2Finish);
 				}
 				if (sagTimecardData.travelStartBeforeWork != "") {
-					sagTimecardData.travelFinishBeforeWork = me.convertMilitaryToStandard(sagTimecardData.travelStartBeforeWork);
+					sagTimecardData.travelStartBeforeWork = me.convertMilitaryToStandard(sagTimecardData.travelStartBeforeWork);
+				}
+				if (sagTimecardData.travelFinishBeforeWork != "") {
+					sagTimecardData.travelFinishBeforeWork = me.convertMilitaryToStandard(sagTimecardData.travelFinishBeforeWork);
 				}
 				if (sagTimecardData.travelStartAfterWork != "") {
 					sagTimecardData.travelStartAfterWork = me.convertMilitaryToStandard(sagTimecardData.travelStartAfterWork);
