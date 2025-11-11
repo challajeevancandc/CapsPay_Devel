@@ -87,6 +87,11 @@ public class LocationDaoImpl implements LocationDao {
 		params.put("eorId", eorId);
 		return externalRSessionTemplate.selectList("locationSqlMap.getlocationlistByParams", params);
 	}
+
+	@Override
+	public String getCountryByLocationCode(String locationCode) throws Exception{
+		return externalRSessionTemplate.selectOne("locationSqlMap.getCountryByLocationCode", locationCode);
+	}
 	
 
 	public void setEntityManager(EntityManager entityManager) {

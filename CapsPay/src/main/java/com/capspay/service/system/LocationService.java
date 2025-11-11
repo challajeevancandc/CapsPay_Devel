@@ -17,4 +17,6 @@ public interface LocationService {
 	List<Map<String, Object>> getAllLocationsByParams(String filter, Integer rowCount, Integer startIndex) throws Exception;
 
 	List<Map<String, Object>> getlocationlistByParams(String searchString, Integer eorId) throws Exception;
+
+	String getCountryByLocationCode(String locationCode) throws Exception;
 }
