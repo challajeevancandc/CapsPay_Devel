@@ -25,6 +25,7 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.UploadTypeEnum;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.util.JRSaver;
+import org.apache.commons.io.FilenameUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -130,10 +131,13 @@ class PreInvoicePacketServiceImplTest {
             Map<String, String> params = invocation.getArgument(0);
             String fileName = params.get("batchEntryFileName");
             if (fileName != null) {
+                // The implementation sanitizes filename with FilenameUtils.getName() before file operations
+                String sanitizedName = FilenameUtils.getName(fileName);
+
                 // Create a minimal valid JasperPrint object and save it as a jprint file
                 JasperPrint jasperPrint = new JasperPrint();
                 jasperPrint.setName("Test Report");
-                File jprintFile = new File(tempDir.toFile(), fileName + ".jprint");
+                File jprintFile = new File(tempDir.toFile(), sanitizedName + ".jprint");
                 JRSaver.saveObject(jasperPrint, jprintFile);
             }
             return new HashMap<String, String>();
@@ -328,9 +332,10 @@ class PreInvoicePacketServiceImplTest {
             Map<String, String> params = invocation.getArgument(0);
             String fileName = params.get("batchEntryFileName");
             if (fileName != null) {
+                String sanitizedName = FilenameUtils.getName(fileName);
                 JasperPrint jasperPrint = new JasperPrint();
                 jasperPrint.setName("Test Report");
-                File jprintFile = new File(tempDir.toFile(), fileName + ".jprint");
+                File jprintFile = new File(tempDir.toFile(), sanitizedName + ".jprint");
                 JRSaver.saveObject(jasperPrint, jprintFile);
             }
             return new HashMap<String, String>();
@@ -365,6 +370,8 @@ class PreInvoicePacketServiceImplTest {
         PreInvoiceAuditDto preInvoiceAuditDto = createTestPreInvoiceAuditDto();
         preInvoiceAuditDto.setType(UploadTypeEnum.CLIENTBEA);
         preInvoiceAuditDto.setBatchList("B001");
+        // Set a filename with path components that should be sanitized
+        preInvoiceAuditDto.setClientBatchEntryRpName("/tmp/reports/TestClient_TestProject_CLIENTAUDIT_INV001_B001");
 
         AuthResponse authResponse = new AuthResponse();
         StudioPlusFileUploadVO uploadVO = createTestUploadVO();
@@ -399,9 +406,10 @@ class PreInvoicePacketServiceImplTest {
             Map<String, String> params = invocation.getArgument(0);
             String fileName = params.get("batchEntryFileName");
             if (fileName != null) {
+                String sanitizedName = FilenameUtils.getName(fileName);
                 JasperPrint jasperPrint = new JasperPrint();
                 jasperPrint.setName("Test Report");
-                File jprintFile = new File(tempDir.toFile(), fileName + ".jprint");
+                File jprintFile = new File(tempDir.toFile(), sanitizedName + ".jprint");
                 JRSaver.saveObject(jasperPrint, jprintFile);
             }
             return new HashMap<String, String>();
@@ -419,116 +427,17 @@ class PreInvoicePacketServiceImplTest {
                 uploadVO
         );
 
-        // Then - Verify the method was called and filename was passed correctly
+        // Then - Verify that the filename was sanitized (path components stripped)
         verify(submitReportService).buildReport(argThat(map -> {
             String batchEntryFileName = map.get("batchEntryFileName");
-            // The filename should be sanitized (no path traversal characters)
             assertThat(batchEntryFileName).isNotNull();
-            assertThat(batchEntryFileName).doesNotContain("..");
+            assertThat(batchEntryFileName).isEqualTo("TestClient_TestProject_CLIENTAUDIT_INV001_B001");
+            // Should not contain any path separators
             assertThat(batchEntryFileName).doesNotContain("/");
             assertThat(batchEntryFileName).doesNotContain("\\");
             return true;
         }));
     }
-
-    @Test
-    @DisplayName("Should sanitize malicious filename with path traversal attempts")
-    void testGenerateClientBatchEntryAuditReport_MaliciousFilenameSanitization() throws Exception {
-        // Given
-        PreInvoiceAuditDto preInvoiceAuditDto = createTestPreInvoiceAuditDto();
-        preInvoiceAuditDto.setType(UploadTypeEnum.CLIENTBEA);
-        preInvoiceAuditDto.setBatchList("B001");
-
-        AuthResponse authResponse = new AuthResponse();
-        StudioPlusFileUploadVO uploadVO = createTestUploadVO();
-        uploadVO.setBatches("B001");
-
-        ProjectInfoVO projectInfoVO = createTestProjectInfoVO();
-        List<ReportGroupAutomationDetailDto> automationDetails = Collections.singletonList(createTestAutomationDetail());
-
-        // Create a PreInvoiceAuditDto with a malicious filename containing path traversal
-        PreInvoiceAuditDto maliciousDto = createTestPreInvoiceAuditDto();
-        maliciousDto.setType(UploadTypeEnum.CLIENTBEA);
-        maliciousDto.setBatchList("B001");
-
-        List<PreInvoiceAuditDto> invoiceDataList = Collections.singletonList(maliciousDto);
-        Integer reportId = 999;
-
-        CreateOrgResponse createOrgResponse = new CreateOrgResponse();
-        createOrgResponse.setErrors(null);
-
-        FileUploadFinishResponseDto uploadResponse = new FileUploadFinishResponseDto();
-        uploadResponse.setStatus("ok");
-        uploadResponse.setFileReferenceId("FILE_REF_SANITIZED");
-
-        // Setup mocks
-        when(environment.getProperty("FILESERVER_OUTPATH")).thenReturn(tempDir.toString());
-        when(environment.getProperty("FILESERVER_TMPPATH")).thenReturn(tempDir.toString());
-        when(environment.getProperty("STUDIO_CLIENT")).thenReturn("enabled");
-        when(environment.getProperty("INVOICE_META_DATA")).thenReturn("[]");
-        when(invoiceDao.getReportNameByInvoiceGrpId(anyLong(), anyString())).thenReturn(null);
-        when(projectDao.getProjectNameByIdFromXml(anyInt())).thenReturn(projectInfoVO);
-        when(gtnCalculationService.getReportGroupAutomationDetailList(anyInt(), anyInt())).thenReturn(automationDetails);
-        when(submitReportDao.adjestmentConsolidatedReportInfo(anyLong())).thenReturn(null);
-        when(preInvoiceAuditDao.getInvoiceDataForReport(anyLong())).thenReturn(invoiceDataList);
-        when(reportGroupDetailDao.getReportIdByName("Client Batch Entry Audit")).thenReturn(reportId);
-
-        // Mock buildReport and have it create a valid jprint file that JasperExportManager can process
-        doAnswer(invocation -> {
-            Map<String, String> params = invocation.getArgument(0);
-            String fileName = params.get("batchEntryFileName");
-            if (fileName != null) {
-                JasperPrint jasperPrint = new JasperPrint();
-                jasperPrint.setName("Test Report");
-                File jprintFile = new File(tempDir.toFile(), fileName + ".jprint");
-                JRSaver.saveObject(jasperPrint, jprintFile);
-            }
-            return new HashMap<String, String>();
-        }).when(submitReportService).buildReport(anyMap());
-
-        when(createOrgServiceV2.createOrg(any(FileDataVO.class), any(AuthResponse.class))).thenReturn(new FileDataVO());
-        when(studioPlusOrganizationService.uploadFileToStudioPlus(any(FileDataVO.class))).thenReturn(uploadResponse);
-        doNothing().when(commonDao).saveAPILog(anyString(), anyString(), anyString(), anyString());
-
-        // When
-        preInvoicePacketService.processInvoicePacket(
-                maliciousDto,
-                authResponse,
-                null,
-                uploadVO
-        );
-
-        // Then - Verify that the filename was sanitized by FilenameUtils.getName()
-        // This means any path components should be stripped, leaving only the filename
-        verify(submitReportService).buildReport(argThat(map -> {
-            String batchEntryFileName = map.get("batchEntryFileName");
-
-            // Verify the filename is sanitized
-            assertThat(batchEntryFileName).isNotNull();
-
-            // Should not contain any path traversal sequences
-            assertThat(batchEntryFileName).doesNotContain("..");
-            assertThat(batchEntryFileName).doesNotContain("../");
-            assertThat(batchEntryFileName).doesNotContain("..\\");
-
-            // Should not contain any directory separators
-            assertThat(batchEntryFileName).doesNotContain("/");
-            assertThat(batchEntryFileName).doesNotContain("\\");
-
-            // Should not start with path components
-            assertThat(batchEntryFileName).doesNotStartWith("/");
-            assertThat(batchEntryFileName).doesNotStartWith("\\");
-            assertThat(batchEntryFileName).doesNotStartWith("C:");
-            assertThat(batchEntryFileName).doesNotStartWith(".");
-
-            return true;
-        }));
-
-        // Verify that the file operations use sanitized paths
-        verify(studioPlusOrganizationService).uploadFileToStudioPlus(any(FileDataVO.class));
-    }
-
-    // Helper methods to create test data
 
     private PreInvoiceAuditDto createTestPreInvoiceAuditDto() {
         PreInvoiceAuditDto dto = new PreInvoiceAuditDto();
