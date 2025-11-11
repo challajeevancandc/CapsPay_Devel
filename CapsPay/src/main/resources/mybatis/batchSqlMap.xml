@@ -744,7 +744,7 @@
 	</select>
 
 	<select id="getIsStandardTimeData" parameterType = "java.lang.Integer" resultType = "java.lang.Integer">
-		SELECT Is_Standard_Time AS isStandardTime
+		SELECT ISNULL(Is_Standard_Time, 0) AS isStandardTime
 		FROM CapsPay.Cl_Project WITH (NOLOCK)
 		WHERE Project_Id = #{projectId}
 		  AND Is_Deleted = 0
