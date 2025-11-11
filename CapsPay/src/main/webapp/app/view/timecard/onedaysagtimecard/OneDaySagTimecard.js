@@ -307,9 +307,28 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 								return ctrl.validateAndFormatTime(value, this);
 							},
 							listeners: {
-								blur: function(field) {
+								blur: function (field) {
 									var ctrl = field.lookupController();
 									ctrl.validateAndFormatTime(field.getValue(), field, true);
+								},
+								specialkey: function (field, e) {
+									// Check for Enter key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+										ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+										// Optionally, move focus to next field after pressing Enter
+										var form = field.up('form');
+										if (form) {
+											form.getForm().getFields().each(function (f, idx) {
+												if (f === field) {
+													var next = form.getForm().getFields().getAt(idx + 1);
+													if (next) next.focus();
+													return false; // break loop
+												}
+											});
+										}
+									}
 								}
 							}
 						}, {
@@ -332,9 +351,28 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 								return ctrl.validateAndFormatTime(value, this);
 							},
 							listeners: {
-								blur: function(field) {
+								blur: function (field) {
 									var ctrl = field.lookupController();
 									ctrl.validateAndFormatTime(field.getValue(), field, true);
+								},
+								specialkey: function (field, e) {
+									// Check for Enter key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+										ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+										// Optionally, move focus to next field after pressing Enter
+										var form = field.up('form');
+										if (form) {
+											form.getForm().getFields().each(function (f, idx) {
+												if (f === field) {
+													var next = form.getForm().getFields().getAt(idx + 1);
+													if (next) next.focus();
+													return false; // break loop
+												}
+											});
+										}
+									}
 								}
 							}
 						}, {
@@ -374,9 +412,28 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 								return ctrl.validateAndFormatTime(value, this);
 							},
 							listeners: {
-								blur: function(field) {
+								blur: function (field) {
 									var ctrl = field.lookupController();
 									ctrl.validateAndFormatTime(field.getValue(), field, true);
+								},
+								specialkey: function (field, e) {
+									// Check for Enter key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+										ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+										// Optionally, move focus to next field after pressing Enter
+										var form = field.up('form');
+										if (form) {
+											form.getForm().getFields().each(function (f, idx) {
+												if (f === field) {
+													var next = form.getForm().getFields().getAt(idx + 1);
+													if (next) next.focus();
+													return false; // break loop
+												}
+											});
+										}
+									}
 								}
 							}
 						}, {
@@ -399,9 +456,28 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 								return ctrl.validateAndFormatTime(value, this);
 							},
 							listeners: {
-								blur: function(field) {
+								blur: function (field) {
 									var ctrl = field.lookupController();
 									ctrl.validateAndFormatTime(field.getValue(), field, true);
+								},
+								specialkey: function (field, e) {
+									// Check for Enter key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+										ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+										// Optionally, move focus to next field after pressing Enter
+										var form = field.up('form');
+										if (form) {
+											form.getForm().getFields().each(function (f, idx) {
+												if (f === field) {
+													var next = form.getForm().getFields().getAt(idx + 1);
+													if (next) next.focus();
+													return false; // break loop
+												}
+											});
+										}
+									}
 								}
 							}
 						}, {
@@ -440,9 +516,28 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 								return ctrl.validateAndFormatTime(value, this);
 							},
 							listeners: {
-								blur: function(field) {
+								blur: function (field) {
 									var ctrl = field.lookupController();
 									ctrl.validateAndFormatTime(field.getValue(), field, true);
+								},
+								specialkey: function (field, e) {
+									// Check for Enter key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+										ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+										// Optionally, move focus to next field after pressing Enter
+										var form = field.up('form');
+										if (form) {
+											form.getForm().getFields().each(function (f, idx) {
+												if (f === field) {
+													var next = form.getForm().getFields().getAt(idx + 1);
+													if (next) next.focus();
+													return false; // break loop
+												}
+											});
+										}
+									}
 								}
 							}
 						}, {
@@ -466,9 +561,28 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 								return ctrl.validateAndFormatTime(value, this);
 							},
 							listeners: {
-								blur: function(field) {
+								blur: function (field) {
 									var ctrl = field.lookupController();
 									ctrl.validateAndFormatTime(field.getValue(), field, true);
+								},
+								specialkey: function (field, e) {
+									// Check for Enter key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+										ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+										// Optionally, move focus to next field after pressing Enter
+										var form = field.up('form');
+										if (form) {
+											form.getForm().getFields().each(function (f, idx) {
+												if (f === field) {
+													var next = form.getForm().getFields().getAt(idx + 1);
+													if (next) next.focus();
+													return false; // break loop
+												}
+											});
+										}
+									}
 								}
 							}
 						}]
@@ -502,9 +616,28 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 								return ctrl.validateAndFormatTime(value, this);
 							},
 							listeners: {
-								blur: function(field) {
+								blur: function (field) {
 									var ctrl = field.lookupController();
 									ctrl.validateAndFormatTime(field.getValue(), field, true);
+								},
+								specialkey: function (field, e) {
+									// Check for Enter key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+										ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+										// Optionally, move focus to next field after pressing Enter
+										var form = field.up('form');
+										if (form) {
+											form.getForm().getFields().each(function (f, idx) {
+												if (f === field) {
+													var next = form.getForm().getFields().getAt(idx + 1);
+													if (next) next.focus();
+													return false; // break loop
+												}
+											});
+										}
+									}
 								}
 							}
 						}, {
@@ -528,9 +661,28 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 								return ctrl.validateAndFormatTime(value, this);
 							},
 							listeners: {
-								blur: function(field) {
+								blur: function (field) {
 									var ctrl = field.lookupController();
 									ctrl.validateAndFormatTime(field.getValue(), field, true);
+								},
+								specialkey: function (field, e) {
+									// Check for Enter key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+										ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+										// Optionally, move focus to next field after pressing Enter
+										var form = field.up('form');
+										if (form) {
+											form.getForm().getFields().each(function (f, idx) {
+												if (f === field) {
+													var next = form.getForm().getFields().getAt(idx + 1);
+													if (next) next.focus();
+													return false; // break loop
+												}
+											});
+										}
+									}
 								}
 							}
 						}]
@@ -594,9 +746,28 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							return ctrl.validateAndFormatTime(value, this);
 						},
 						listeners: {
-							blur: function(field) {
+							blur: function (field) {
 								var ctrl = field.lookupController();
 								ctrl.validateAndFormatTime(field.getValue(), field, true);
+							},
+							specialkey: function (field, e) {
+								// Check for Enter key
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+									// Optionally, move focus to next field after pressing Enter
+									var form = field.up('form');
+									if (form) {
+										form.getForm().getFields().each(function (f, idx) {
+											if (f === field) {
+												var next = form.getForm().getFields().getAt(idx + 1);
+												if (next) next.focus();
+												return false; // break loop
+											}
+										});
+									}
+								}
 							}
 						}
 					}, {
@@ -646,9 +817,28 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							return ctrl.validateAndFormatTime(value, this);
 						},
 						listeners: {
-							blur: function(field) {
+							blur: function (field) {
 								var ctrl = field.lookupController();
 								ctrl.validateAndFormatTime(field.getValue(), field, true);
+							},
+							specialkey: function (field, e) {
+								// Check for Enter key
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+									// Optionally, move focus to next field after pressing Enter
+									var form = field.up('form');
+									if (form) {
+										form.getForm().getFields().each(function (f, idx) {
+											if (f === field) {
+												var next = form.getForm().getFields().getAt(idx + 1);
+												if (next) next.focus();
+												return false; // break loop
+											}
+										});
+									}
+								}
 							}
 						}
 					}, {
@@ -670,9 +860,28 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							return ctrl.validateAndFormatTime(value, this);
 						},
 						listeners: {
-							blur: function(field) {
+							blur: function (field) {
 								var ctrl = field.lookupController();
 								ctrl.validateAndFormatTime(field.getValue(), field, true);
+							},
+							specialkey: function (field, e) {
+								// Check for Enter key
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+									// Optionally, move focus to next field after pressing Enter
+									var form = field.up('form');
+									if (form) {
+										form.getForm().getFields().each(function (f, idx) {
+											if (f === field) {
+												var next = form.getForm().getFields().getAt(idx + 1);
+												if (next) next.focus();
+												return false; // break loop
+											}
+										});
+									}
+								}
 							}
 						}
 					}, {
