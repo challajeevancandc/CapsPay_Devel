@@ -141,4 +141,6 @@ public interface GtnService {
 	List<String> gtnCheckNetCalcError(Long invoiceGroupId, Long eorId);
 
 	void saveInvoiceMessage(InvoiceMessage invoiceMessage);
+
+    boolean checkForNetCalError(Long invoiceGroupId, Long eorId, Integer userId) throws Exception;
 }

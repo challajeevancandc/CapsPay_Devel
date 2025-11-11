@@ -1,5 +1,6 @@
 package com.capspay.service.gtn.impl;
 
+import static com.capspay.utils.ApplicationConstants.ERROR;
 import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 
 import java.math.BigDecimal;
@@ -14,6 +15,7 @@ import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.utils.CommonUtil;
+import com.capspay.utils.GtnConstants;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -1257,6 +1259,35 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			throw e;
 		}
 	}
+
+    @Override
+    public boolean checkForNetCalError(Long invoiceGroupId, Long eorId, Integer userId) throws Exception {
+        List<String> messagesList = this.gtnCheckNetCalcError(invoiceGroupId, eorId);
+        boolean checkNetCalc = false;
+        if (!messagesList.isEmpty() && messagesList.size() > 1) {
+            for (String messages :messagesList) {
+                InvoiceMessage invoiceMessage = new InvoiceMessage();
+                invoiceMessage.setInvoiceGroupId(invoiceGroupId);
+                invoiceMessage.setSeverity(ERROR);
+                invoiceMessage.setMessage(messages);
+                invoiceMessage.setMessageType("CheckPrint-NetCalc");
+                invoiceMessage.setDeleted(0);
+                invoiceMessage.setCreatedUser(userId);
+                invoiceMessage.setCreatedDatetime(new Date());
+                if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
+                    invoiceMessage.setInvoiceGroupId(null);
+                }
+                if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
+                    invoiceMessage.setInvoiceSheetId(null);
+                }
+                checkNetCalc = true;
+                //prntJbdto.setErrorMessage(messages);
+                this.saveInvoiceMessage(invoiceMessage);
+                gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
+            }
+        }
+        return checkNetCalc;
+    }
 
 	@Override
 	public List<String> gtnCheckNetCalcError(Long invoiceGroupId, Long eorId) {
