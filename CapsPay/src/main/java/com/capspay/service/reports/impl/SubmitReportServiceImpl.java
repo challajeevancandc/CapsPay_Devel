@@ -397,18 +397,41 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			File baseDir = null;
 			boolean useOutPath = false;
+			String exportDir = report.getExportDirectory();
+			String userName = parametersCopy.get("userName");
+
+			// Validate the directory inputs to avoid unwanted paths
+			if (StringUtils.isNotBlank(exportDir) && !isValidDirectory(exportDir)) {
+				results.put("ERROR", "Invalid directory name detected in exportDirectory. Possible path traversal attempt.");
+				return results;
+			}
+			if (StringUtils.isNotBlank(userName) && !isValidDirectory(userName)) {
+				results.put("ERROR", "Invalid directory name detected in userName. Possible path traversal attempt.");
+				return results;
+			}
+
 			if (report.isChild()) {
-				if (StringUtils.isNotBlank(report.getExportDirectory())) {
-					baseDir = new File(eorExportDirectory.getCanonicalPath(), report.getExportDirectory());
+				if (StringUtils.isNotBlank(exportDir)) {
+					baseDir = new File(eorExportDirectory.getCanonicalPath(), exportDir);
 				}
 				else {
-					baseDir = new File(eorExportDirectory.getCanonicalPath(), parametersCopy.get("userName"));
+					baseDir = new File(eorExportDirectory.getCanonicalPath(), userName);
 				}
-			} else if (StringUtils.isNotBlank(report.getExportDirectory())) {
-				baseDir = new File(eorExportDirectory.getCanonicalPath(), report.getExportDirectory());
+			} else if (StringUtils.isNotBlank(exportDir)) {
+				baseDir = new File(eorExportDirectory.getCanonicalPath(), exportDir);
 			} else {
 				baseDir = new File(environment.getProperty("FILESERVER_OUTPATH"));
 				useOutPath = true;
+			}
+
+			// Normalize path and ensure it’s within the allowed directory
+			String canonicalBaseDirPath = baseDir.getCanonicalPath();
+			String canonicalEorExportDirectory = new File(String.valueOf(eorExportDirectory)).getCanonicalPath();
+
+			// Path traversal check: Ensure the directory is inside the allowed base path
+			if (!canonicalBaseDirPath.startsWith(canonicalEorExportDirectory)) {
+				results.put("ERROR", "Path traversal attempt detected. The requested Export directory is outside the allowed base directory.");
+				return results;
 			}
 
 			// Run makeDir to be sure it is there
@@ -548,15 +571,29 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			File baseDir = null;
 			boolean useOutPath = false;
+
+			String exportDir = report.getExportDirectory();
+			String userName = parametersCopy.get("userName");
+
+			// Validate the directory inputs to avoid unwanted paths
+			if (StringUtils.isNotBlank(exportDir) && !isValidDirectory(exportDir)) {
+				results.put("ERROR", "Invalid directory name detected in exportDirectory. Possible path traversal attempt.");
+				return results;
+			}
+			if (StringUtils.isNotBlank(userName) && !isValidDirectory(userName)) {
+				results.put("ERROR", "Invalid directory name detected in userName. Possible path traversal attempt.");
+				return results;
+			}
+
 			if (report.isChild()) {
-				if (StringUtils.isNotBlank(report.getExportDirectory())) {
-					baseDir = new File(eorExportDirectory, report.getExportDirectory());
+				if (StringUtils.isNotBlank(exportDir)) {
+					baseDir = new File(eorExportDirectory, exportDir);
 				}
 				else {
-					baseDir = new File(eorExportDirectory, parametersCopy.get("userName"));
+					baseDir = new File(eorExportDirectory, userName);
 				}
-			} else if (StringUtils.isNotBlank(report.getExportDirectory())) {
-				baseDir = new File(eorExportDirectory, report.getExportDirectory());
+			} else if (StringUtils.isNotBlank(exportDir)) {
+				baseDir = new File(eorExportDirectory, exportDir);
 			} else {
 				baseDir = new File(environment.getProperty("FILESERVER_OUTPATH"));
 				useOutPath = true;
@@ -638,6 +675,19 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		results.put("reportSubmitType", parameters.get("reportSubmitType"));
 		return results;
+	}
+
+	// Validate directory name (sanitization)
+	private boolean isValidDirectory(String dir) {
+		// Reject directory traversal patterns like '../', '..\', or absolute paths
+		if (dir.contains("../") || dir.contains("..\\") || dir.equals("..")) {
+			return false;
+		}
+		// Reject absolute paths (e.g., starts with '/' or 'C:\')
+		if (dir.startsWith("/") || dir.startsWith("\\") || dir.matches("^[A-Za-z]:\\\\.*")) {
+			return false;
+		}
+		return true;
 	}
 
 	private Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath, boolean isScheduleFMS) throws Exception {
