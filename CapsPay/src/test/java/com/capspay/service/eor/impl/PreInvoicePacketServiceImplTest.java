@@ -23,6 +23,8 @@ import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.UploadTypeEnum;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.util.JRSaver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,7 +38,9 @@ import org.springframework.core.env.Environment;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
@@ -119,11 +123,27 @@ class PreInvoicePacketServiceImplTest {
         when(submitReportDao.adjestmentConsolidatedReportInfo(anyLong())).thenReturn(null);
         when(preInvoiceAuditDao.getInvoiceDataForReport(anyLong())).thenReturn(invoiceDataList);
         when(reportGroupDetailDao.getReportIdByName("Client Batch Entry Audit")).thenReturn(reportId);
+
+        // Mock buildReport and have it create a valid jprint file that JasperExportManager can process
+        // This simulates what the real buildReport does
+        doAnswer(invocation -> {
+            Map<String, String> params = invocation.getArgument(0);
+            String fileName = params.get("batchEntryFileName");
+            if (fileName != null) {
+                // Create a minimal valid JasperPrint object and save it as a jprint file
+                JasperPrint jasperPrint = new JasperPrint();
+                jasperPrint.setName("Test Report");
+                File jprintFile = new File(tempDir.toFile(), fileName + ".jprint");
+                JRSaver.saveObject(jasperPrint, jprintFile);
+            }
+            return new HashMap<String, String>();
+        }).when(submitReportService).buildReport(anyMap());
+
         when(createOrgServiceV2.createOrg(any(FileDataVO.class), any(AuthResponse.class))).thenReturn(new FileDataVO());
         when(studioPlusOrganizationService.uploadFileToStudioPlus(any(FileDataVO.class))).thenReturn(uploadResponse);
         doNothing().when(commonDao).saveAPILog(anyString(), anyString(), anyString(), anyString());
 
-        // Note: PDF file does NOT exist, so generateClientBatchEntryAuditReportFromSubmitReport should be called
+        // Note: PDF file does NOT exist initially, so generateClientBatchEntryAuditReportFromSubmitReport should be called
 
         // When
         preInvoicePacketService.processInvoicePacket(
@@ -302,6 +322,20 @@ class PreInvoicePacketServiceImplTest {
         when(submitReportDao.adjestmentConsolidatedReportInfo(anyLong())).thenReturn(null);
         when(preInvoiceAuditDao.getInvoiceDataForReport(anyLong())).thenReturn(invoiceDataList);
         when(reportGroupDetailDao.getReportIdByName("Client Batch Entry Audit")).thenReturn(reportId);
+
+        // Mock buildReport and have it create a valid jprint file that JasperExportManager can process
+        doAnswer(invocation -> {
+            Map<String, String> params = invocation.getArgument(0);
+            String fileName = params.get("batchEntryFileName");
+            if (fileName != null) {
+                JasperPrint jasperPrint = new JasperPrint();
+                jasperPrint.setName("Test Report");
+                File jprintFile = new File(tempDir.toFile(), fileName + ".jprint");
+                JRSaver.saveObject(jasperPrint, jprintFile);
+            }
+            return new HashMap<String, String>();
+        }).when(submitReportService).buildReport(anyMap());
+
         when(createOrgServiceV2.createOrg(any(FileDataVO.class), any(AuthResponse.class))).thenReturn(new FileDataVO());
         when(studioPlusOrganizationService.uploadFileToStudioPlus(any(FileDataVO.class))).thenReturn(uploadResponse);
         doNothing().when(commonDao).saveAPILog(anyString(), anyString(), anyString(), anyString());
@@ -359,6 +393,20 @@ class PreInvoicePacketServiceImplTest {
         when(submitReportDao.adjestmentConsolidatedReportInfo(anyLong())).thenReturn(null);
         when(preInvoiceAuditDao.getInvoiceDataForReport(anyLong())).thenReturn(invoiceDataList);
         when(reportGroupDetailDao.getReportIdByName("Client Batch Entry Audit")).thenReturn(reportId);
+
+        // Mock buildReport and have it create a valid jprint file that JasperExportManager can process
+        doAnswer(invocation -> {
+            Map<String, String> params = invocation.getArgument(0);
+            String fileName = params.get("batchEntryFileName");
+            if (fileName != null) {
+                JasperPrint jasperPrint = new JasperPrint();
+                jasperPrint.setName("Test Report");
+                File jprintFile = new File(tempDir.toFile(), fileName + ".jprint");
+                JRSaver.saveObject(jasperPrint, jprintFile);
+            }
+            return new HashMap<String, String>();
+        }).when(submitReportService).buildReport(anyMap());
+
         when(createOrgServiceV2.createOrg(any(FileDataVO.class), any(AuthResponse.class))).thenReturn(new FileDataVO());
         when(studioPlusOrganizationService.uploadFileToStudioPlus(any(FileDataVO.class))).thenReturn(uploadResponse);
         doNothing().when(commonDao).saveAPILog(anyString(), anyString(), anyString(), anyString());
@@ -424,6 +472,20 @@ class PreInvoicePacketServiceImplTest {
         when(submitReportDao.adjestmentConsolidatedReportInfo(anyLong())).thenReturn(null);
         when(preInvoiceAuditDao.getInvoiceDataForReport(anyLong())).thenReturn(invoiceDataList);
         when(reportGroupDetailDao.getReportIdByName("Client Batch Entry Audit")).thenReturn(reportId);
+
+        // Mock buildReport and have it create a valid jprint file that JasperExportManager can process
+        doAnswer(invocation -> {
+            Map<String, String> params = invocation.getArgument(0);
+            String fileName = params.get("batchEntryFileName");
+            if (fileName != null) {
+                JasperPrint jasperPrint = new JasperPrint();
+                jasperPrint.setName("Test Report");
+                File jprintFile = new File(tempDir.toFile(), fileName + ".jprint");
+                JRSaver.saveObject(jasperPrint, jprintFile);
+            }
+            return new HashMap<String, String>();
+        }).when(submitReportService).buildReport(anyMap());
+
         when(createOrgServiceV2.createOrg(any(FileDataVO.class), any(AuthResponse.class))).thenReturn(new FileDataVO());
         when(studioPlusOrganizationService.uploadFileToStudioPlus(any(FileDataVO.class))).thenReturn(uploadResponse);
         doNothing().when(commonDao).saveAPILog(anyString(), anyString(), anyString(), anyString());
