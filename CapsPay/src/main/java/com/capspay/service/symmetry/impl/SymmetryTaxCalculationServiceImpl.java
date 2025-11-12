@@ -2279,7 +2279,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				// To calculate Washington
 				if(stateGrossDto.getStateCode().equals("53") && gtnData.getApplicableTaxList().containsKey("53-000-0000-LTI-000")) {
 					ste.setJurisdictionData("53-000-0000-LTI-000",
-							gtnData.getResLocationCode(),
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
 							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
 							Money.zero(),
