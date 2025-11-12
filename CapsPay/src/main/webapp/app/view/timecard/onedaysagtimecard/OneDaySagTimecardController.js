@@ -1783,12 +1783,28 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	},
 
 	getFloatValue : function(value) {
+		var me = this;
+		var toggle = this.lookupReference('oneDayTimeFormatToggle');
+		var activeVal = toggle ? toggle.getValue() : null;
+		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+
 		if (Ext.isEmpty(value)) {
 			return 0;
-		} else {
-			return parseFloat(value);
 		}
-
+		value = String(value).trim();
+		if (activeVal == 0) {
+			if (/^\d+\.\d+$/.test(value)) {
+				return parseFloat(value);
+			}
+		} else {
+			if (/^\d{1,2}:\d{2}$/.test(value)) {
+				var parts = value.split(':');
+				var hours = parseInt(parts[0], 10);
+				var minutes = parseInt(parts[1], 10);
+				return hours + (minutes / 60);
+			}
+		}
+		return parseFloat(value) || 0;
 	},
 	
 	onW4InfoBtnClick :function(btn) {

@@ -1369,40 +1369,88 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					text : 'Mkup In',
 					dataIndex : 'sagMakeUpWardToIn',
 					reference : 'sagMakeUpWardToInColumn',
-					renderer : 'renderFloatValue',
+					renderer : 'renderPunchTimes',
 					// flex : 1,
 					align : 'right',
 					// hidden : true,
 					hideable : false,
 					editor : {
-						xtype : 'numberfield',
+						xtype : 'textfield',
 						selectOnFocus : true,
 						maxValue : 24,
 						minValue : 0, // prevents negative numbers
 						// Remove spinner buttons, and arrow key and mouse wheel listeners
 						hideTrigger : true,
 						keyNavEnabled : false,
-						mouseWheelEnabled : false
+						mouseWheelEnabled : false,
+						validator: function(value) {
+							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
+							return ctrl.validateTimeEntry(value, this);
+						},
+						listeners : {
+							blur : function(field) {
+								var ctrl = field.lookupController();
+								ctrl.formatTimeEntry(field);
+							},
+							specialkey: function(field, e) {
+								if (!e || !e.getKey) return;
+								var ctrl = field.lookupController();
+								if (e.getKey() === Ext.event.Event.ENTER) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
+								if (e.getKey() === Ext.event.Event.TAB) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
+							}
+						}
 					},
 					width : 80
 				}, {
 					text : 'Mkup Out',
 					dataIndex : 'sagMakeUpWardToOut',
 					reference : 'sagMakeUpWardToOutColumn',
-					renderer : 'renderFloatValue',
+					renderer : 'renderPunchTimes',
 					// flex : 1,
 					align : 'right',
 					// hidden : true,
 					hideable : false,
 					editor : {
-						xtype : 'numberfield',
+						xtype : 'textfield',
 						selectOnFocus : true,
 						maxValue : 24,
 						minValue : 0, // prevents negative numbers
 						// Remove spinner buttons, and arrow key and mouse wheel listeners
 						hideTrigger : true,
 						keyNavEnabled : false,
-						mouseWheelEnabled : false
+						mouseWheelEnabled : false,
+						validator: function(value) {
+							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
+							return ctrl.validateTimeEntry(value, this);
+						},
+						listeners : {
+							blur : function(field) {
+								var ctrl = field.lookupController();
+								ctrl.formatTimeEntry(field);
+							},
+							specialkey: function(field, e) {
+								if (!e || !e.getKey) return;
+								var ctrl = field.lookupController();
+								if (e.getKey() === Ext.event.Event.ENTER) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
+								if (e.getKey() === Ext.event.Event.TAB) {
+									ctrl.formatTimeEntry(field);
+									var editor = field.up('editor');
+									if (editor && editor.completeEdit) editor.completeEdit();
+								}
+							}
+						}
 					},
 					width : 90
 				}, {
