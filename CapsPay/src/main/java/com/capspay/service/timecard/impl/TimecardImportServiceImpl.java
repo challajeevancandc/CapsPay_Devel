@@ -161,8 +161,11 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             // Update import file status if all timecards are created for the batch
             if(hourTimecardDao.hasCreatedCountMetEstimatedCount(hourTimecardDto.getBatchId(), hourTimecardDto.getProjectId())){
               int statusCode =  studioPlusOrganizationService.updateImportFleStatus(hourTimecardDto.getImportFileReference());
-              if (statusCode != 200){
-                hourTimecardDto.getMessageList().add(new MessageDto(0, "Failed to update excel import file status in Studio+ for file reference: " + hourTimecardDto.getImportFileReference()));
+              if (statusCode == 200){
+                  commonDao.saveAPILog("updateImportFleStatus", "Completed", "Excel import file status in Studio+ has been updated with Completed  for the Batch : "+ hourTimecardDto.getBatchId()+", File Reference Id : "+hourTimecardDto.getImportFileReference(), "");
+                }
+              else{
+                  hourTimecardDto.getMessageList().add(new MessageDto(0, "Failed to update excel import file status in Studio+ for File Reference: " + hourTimecardDto.getImportFileReference()));
               }
             }
 
