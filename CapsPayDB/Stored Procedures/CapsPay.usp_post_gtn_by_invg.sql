@@ -1012,19 +1012,21 @@ AND ps.Is_Deleted=0 and
         Invoice_Group_Id,
         Severity
     )
-            SELECT
+            SELECT DISTINCT 
                     NULL               AS Invoice_id,
                     NULL               AS Invoice_sheet_id,
                     'GTN'              AS Message_type,
-                    CONCAT(
-                              ps.Ssn, ' - ', ps.First_Name, ' ', ps.Last_Name, ' Eor Employee Id(',
-                              CONVERT(VARCHAR(50), ps.Eor_Employee_Id), ') is exceeding the Tax Override Amount.'
-                          )            AS [Message],
+                        CONCAT(
+        ps.Ssn, ' - ', ps.First_Name, ' ', ps.Last_Name,
+        ' (EOR Employee Id ', ps.Eor_Employee_Id, ') ',
+        'Tax Override amount (', ISNULL(tco.Tax_Override_Amount,0.00), ') ',
+        'is LESS than GTN calculated tax (',  ISNULL(tco.Calculated_Tax,0.00), ').'
+    ),            AS [Message],
                     0                  AS Deleted,
                     GETDATE()          AS Created_on,
                     @P_User_Id         AS Created_by,
                     @P_Invoice_Group_Id,
-                    'E'                AS Severity
+                    'W'                AS Severity
             FROM
                     CapsPay.Pr_Invoice_Group   ig
                 JOIN
@@ -1068,19 +1070,21 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
         Invoice_Group_Id,
         Severity
     )
-            SELECT
+            SELECT DISTINCT
                     NULL               AS Invoice_id,
                     NULL               AS Invoice_sheet_id,
                     'GTN'              AS Message_type,
                     CONCAT(
-                              ps.Ssn, ' - ', ps.First_Name, ' ', ps.Last_Name, ' Eor Employee Id(',
-                              CONVERT(VARCHAR(50), ps.Eor_Employee_Id), ') is Tax Amount 0.'
-                          )            AS [Message],
+        ps.Ssn, ' - ', ps.First_Name, ' ', ps.Last_Name,
+        ' (EOR Employee Id ', ps.Eor_Employee_Id, ') ',
+        'Tax Override amount (', ISNULL(tco.Tax_Override_Amount,0.00), ') ',
+        'is entered but GTN calculated tax is 0.'
+    )            AS [Message],
                     0                  AS Deleted,
                     GETDATE()          AS Created_on,
                     @P_User_Id         AS Created_by,
                     @P_Invoice_Group_Id,
-                    'E'                AS Severity
+                    'W'                AS Severity
             FROM
                     CapsPay.Pr_Invoice_Group   ig
                 JOIN
