@@ -1670,9 +1670,10 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 							cb.setValue(false);
 							cb.setDisabled(true);
 						}
-					} else if (isUpdate === 1 && !isApiDate) {
-						cb.setDisabled(true);
 					}
+                    // else if (isUpdate === 1 && !isApiDate) {
+					// 	cb.setDisabled(true);
+					// }
 				}
 				// if no matches found, disable everything
 				if (selectedCount === 0 && isUpdate === 0) {
