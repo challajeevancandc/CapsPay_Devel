@@ -2911,7 +2911,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var hasTimecardDayId = timecardList.some(function(item) {
 					return item.timecardDayId !== null && item.timecardDayId !== undefined;
 				});
-				if (hasTimecardDayId && (crewTimecardData.batchType != 'Adjustment' || crewTimecardData.totalGross < 0)) {
+				if (hasTimecardDayId && crewTimecardData.batchStatus.toLowerCase() == 'open' && (crewTimecardData.batchType != 'Adjustment' || crewTimecardData.totalGross < 0)) {
 					me.lookupReference('crewTimeFormatToggle').disable();
 				}
 			}
