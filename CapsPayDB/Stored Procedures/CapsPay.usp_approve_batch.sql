@@ -543,7 +543,7 @@ AND
 	  SELECT
         DISTINCT 
 		 concat('xxx-xx-',RIGHT(Ssn,4), ' - ', First_Name, ' ', Last_Name,' Timecard Header Id ',Timecard_Header_Id, ' Empty work dates are not allowed') AS Error_msg,
-		1
+		0
     FROM #tmp_gross_lines
     WHERE isEmptyWorkDate=1
 
