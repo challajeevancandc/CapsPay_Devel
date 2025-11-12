@@ -1458,6 +1458,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						} catch (ex) {
 							// Hide the progress bar upon success of operation
 							Ext.MessageBox.hide();
+							me.onRefreshBtnClick();
 							if (ex.Message) {
 								Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 							}

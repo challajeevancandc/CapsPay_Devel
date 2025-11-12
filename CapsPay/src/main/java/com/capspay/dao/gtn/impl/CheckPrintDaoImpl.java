@@ -244,4 +244,13 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 		params.put("updatedBy", updateBy);
 		sessionTemplate.update("checkPrintSqlMap.vacationAccrualCalculation", params);
 	}
+
+	@Override
+	public List<String> gtnCheckNetCalcError(Long invoiceGroupId, Long eorId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("eorId", eorId);
+		return sessionTemplate.selectList("checkPrintSqlMap.gtnCheckNetCalcError", params);
+
+	}
 }
