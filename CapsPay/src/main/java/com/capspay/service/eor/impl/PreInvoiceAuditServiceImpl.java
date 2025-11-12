@@ -840,11 +840,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
 		}
 		
-		// Checking Net Calc Error
-        boolean checkNetCalc = gtnService.checkForNetCalError(invoiceGroupId, Long.valueOf(eorId), updateUser);
-        if (checkNetCalc) {
-            result.setStatus(ERRORED);
-        }
 		if(!result.getStatus().equalsIgnoreCase(ERRORED)) {
 			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, PROCESSED);
 		}else {
@@ -853,6 +848,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, ERRORED);
 			invoiceGroupService.sendEventOnInvoiceGroupChange(invoiceGroupId);
 		}
+			
 		
 		if(StringUtils.isNotEmpty(result.getStatus()) && result.getStatus().equalsIgnoreCase(PROCESSED) 
 				//&& result.getIsFinalized()==1 

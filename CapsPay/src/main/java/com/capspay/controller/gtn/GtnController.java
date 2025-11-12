@@ -3,7 +3,6 @@ package com.capspay.controller.gtn;
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.ApplicationConstants.ERROR;
 import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
@@ -18,7 +17,13 @@ import java.io.UnsupportedEncodingException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -32,8 +37,6 @@ import javax.servlet.http.HttpSession;
 
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
-import com.capspay.model.gtn.InvoiceMessage;
-import com.capspay.model.projects.PayrollInput;
 import com.capspay.service.projects.BatchService;
 import com.capspay.utils.*;
 import org.apache.commons.collections4.CollectionUtils;
@@ -476,17 +479,12 @@ public class GtnController  extends ErrorHandlingController {
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		List<Long> excludedinvoiceGrpIds = new ArrayList<Long>();
 		List<PrintJobDto> printJobs2=new ArrayList<PrintJobDto>();
-		List<Integer> checksPrintedInvoiceGroupList = new ArrayList<>();
-		boolean checkNetCalc = false;
+		List<Integer> checksPrintedInvoiceGroupList =new ArrayList<>();
 		try {
 			for(PrintJobDto prntJbdto:printJobs) {
 				if(CommonUtil.nullCheck(prntJbdto.getIsReprintChecks()) != 1) {
 					invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
 				}
-				checkNetCalc = gtnService.checkForNetCalError(prntJbdto.getInvoiceGroupId(), prntJbdto.getEorId(), prntJbdto.getUserId());
-			}
-			if (checkNetCalc) {
-				return null;
 			}
 			commonDao.saveAPILog(methodName, step, "Entered in to Check print with invoiceGroups " + StringUtils.join(invoiceGroupIds, ','), printJobs.get(0).getUserId() + "");
 			try {
@@ -571,16 +569,10 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("Invoice Group Id is :" + printJobs.get(0).getInvoiceGroupId());
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		List<Integer> checksPrintedInvoiceGroupList =new ArrayList<>();
-		boolean checkNetCalc = false;
 		try {
 			for (PrintJobDto printJobDto : printJobs) {
 				invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
-			// for Auto checkpring
-                checkNetCalc = gtnService.checkForNetCalError(printJobDto.getInvoiceGroupId(), printJobDto.getEorId(), printJobDto.getUserId());
-            }
-            if (checkNetCalc) {
-                return null;
-            }
+			}
 			commonDao.saveAPILog(methodName, step, "Auto check Print Started with  InvoiceGroups " + StringUtils.join(invoiceGroupIds, ','), printJobs.get(0).getUserId() + "");
 			try {
 				invoiceGroupIds = submitReportService.getInvoiceGroupIdsByProcessStatus(invoiceGroupIds);
@@ -1195,22 +1187,12 @@ public class GtnController  extends ErrorHandlingController {
 		if (isReadyToPrintInvGrps) {
 			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed to Ready to print. Please select another Invoice Group.");
 		}
-		 // CHecking Net Calc Error
-        Iterator<PreInvoiceAuditDto> itr = invoiceGroupList.iterator();
-        while (itr.hasNext()) {
-            PreInvoiceAuditDto dto = itr.next();
-            boolean checkNetCalc = gtnService.checkForNetCalError(dto.getInvoiceGroupId(), Long.valueOf(dto.getEorId()),dto.getUpdateUser());
-            if (checkNetCalc) {
-                // Remove from list
-                itr.remove();
-            }
-        }
 		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
 		List<Long> batchIds = batchService.getBatchIdsByInvoiceGroupId(invoiceGroupList.get(0).getInvoiceGroupId());
 		batchService.updateCheckPrintDate(batchIds, checkPrintDate, 0);
 		//Inserting into checks print queue
 		for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
-			// Auto checkprint in invoicing screen
+			
 			if(StringUtils.isNotEmpty(preInvoiceAuditDto.getStatus()) && preInvoiceAuditDto.getStatus().equalsIgnoreCase(PROCESSED) 
 					//&& result.getIsFinalized()==1 
 					&& !StringUtils.isBlank(approvalStatus) 
@@ -1247,7 +1229,8 @@ public class GtnController  extends ErrorHandlingController {
 						logger.info("gtnController -> after setting msg in the loop");
 					}
 				}
-		}
+		}		
+		
 		return "Success";
 	}
 	

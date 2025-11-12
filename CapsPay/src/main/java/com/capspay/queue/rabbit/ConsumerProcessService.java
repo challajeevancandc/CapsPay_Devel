@@ -27,7 +27,6 @@ import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.eor.InvoiceDao;
-import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.common.ExternalRequestDto;
@@ -41,7 +40,6 @@ import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 import com.capspay.model.gtn.InvoiceGroup;
-import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.service.eor.EmployeeOnboardingService;
 import com.capspay.service.eor.EorEmployeeService;
@@ -230,9 +228,6 @@ public class ConsumerProcessService {
 	@Autowired
 	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 
-	@Autowired
-	CheckPrintDao checkPrintDao;
-
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		ObjectMapper mapper = new ObjectMapper();
@@ -409,7 +404,6 @@ public class ConsumerProcessService {
 				commonDao.saveAPILog(methodName, "GTN", "Invoice group with pension adjustment flag"+isPensionAdjustment , preInvoiceBatchDataVO.getUpdatedUser().toString());
 				preInvoiceAuditService.runAfterGtnProcessFromConsumer(preInvoiceBatchDataVO.getBatchInfo(), preInvoiceBatchDataVO.getResult(), preInvoiceBatchDataVO.getUpdatedUser());
 				this.runInvoice(preInvoiceBatchDataVO.getBatchInfo().getBatchId(), preInvoiceBatchDataVO.getResult(), isPensionAdjustment);
-
 				/*
 				preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, preInvoiceBatchDataVO.getResult().getUpdateUser());
 				List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
@@ -446,8 +440,6 @@ public class ConsumerProcessService {
 				}
 				submitReportService.updateBatchInvoiceOffice(preInvoice.getInvoiceGroupId());
 				submitReportService.generateReports(preInvoice, preInvoice.isAutomated());
-
-
 				/*if(CommonUtil.nullCheck(isfinalized)==0) {
 				preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, Integer.parseInt(preInvoice.getUserId()));
 				List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
@@ -477,28 +469,6 @@ public class ConsumerProcessService {
 						Long invoiceGroupIds = preInvoiceAuditDao.checkForErroredInvoiceGroup(printJobDto.getInvoiceGroupId());
 						if(invoiceGroupIds != null){
 							automateChecksPrintService.processAutoChecksPrint(invoiceGroupIds);
-						}
-						List<String> messagesList = checkPrintDao.gtnCheckNetCalcError(printJobDto.getInvoiceGroupId(), Long.valueOf(printJobDto.getEorId()));
-
-						if (!messagesList.isEmpty()) {
-							for (String messages :messagesList) {
-								InvoiceMessage invoiceMessage = new InvoiceMessage();
-								invoiceMessage.setInvoiceGroupId(printJobDto.getInvoiceGroupId());
-								invoiceMessage.setSeverity(ERROR);
-								invoiceMessage.setMessage(messages);
-								invoiceMessage.setMessageType("CheckPrint-NetCalc");
-								invoiceMessage.setDeleted(0);
-								invoiceMessage.setCreatedUser(Integer.valueOf(printJobDto.getUserId()));
-								invoiceMessage.setCreatedDatetime(new Date());
-								if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
-									invoiceMessage.setInvoiceGroupId(null);
-								}
-								if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
-									invoiceMessage.setInvoiceSheetId(null);
-								}
-								this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-								gtnCalculationService.updateInvoiceGroupStatus(printJobDto.getInvoiceGroupId(), GtnConstants.ERRORED);
-							}
 						}
 					} catch (Exception e) {
 						commonDao.saveAPILog(methodName, "checkForErroredInvoiceGroup", "Error in checkForErroredInvoiceGroup :  " + ExceptionUtils.getStackTrace(e),  null);
