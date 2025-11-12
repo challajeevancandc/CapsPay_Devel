@@ -204,7 +204,9 @@ new Boolean($F{tc_timecard_detail_g_In}!= "0:00")]]></printWhenExpression>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7" pdfFontName="Helvetica"/>
 				</textElement>
-				<textFieldExpression><![CDATA[!$F{tc_timecard_detail_g_In}.trim().equals("0:00")
+				<textFieldExpression><![CDATA[$F{tc_timecard_detail_g_In} != null &&
+!$F{tc_timecard_detail_g_In}.trim().equals("0:00") &&
+!$F{tc_timecard_detail_g_In}.trim().equals("0.00")
     ? $F{tc_timecard_detail_g_In}
     : ""]]></textFieldExpression>
 			</textField>
@@ -254,7 +256,7 @@ new Boolean($F{tc_timecard_detail_g_m1_In} != "0.00")]]></printWhenExpression>
 				<reportElement uuid="030c92d7-28ac-4957-a250-927ffb9c48d3" key="textField" x="163" y="14" width="25" height="11">
 					<printWhenExpression><![CDATA[new Boolean($F{tc_timecard_detail_g_m2_Out} != null) &&
 new Boolean($F{tc_timecard_detail_g_m2_Out}!= "0:00") &&
-new Boolean($F{tc_timecard_detail_g_m2_Out} != "0.00")	]]></printWhenExpression>
+new Boolean($F{tc_timecard_detail_g_m2_Out} != "0.00")]]></printWhenExpression>
 				</reportElement>
 				<box>
 					<topPen lineWidth="0.0" lineColor="#000000"/>
@@ -290,8 +292,7 @@ new Boolean($F{tc_timecard_detail_g_m2_In} != "0.00")]]></printWhenExpression>
 !$F{tc_timecard_detail_g_m2_In}.trim().equals("0:00") &&
 !$F{tc_timecard_detail_g_m2_In}.trim().equals("0.00")
     ? $F{tc_timecard_detail_g_m2_In}
-    : ""
-]]></textFieldExpression>
+    : ""]]></textFieldExpression>
 			</textField>
 			<textField pattern="##0.00" isBlankWhenNull="false">
 				<reportElement uuid="e9580e48-e2b2-44c4-91e4-1b425c2cd654" key="textField" x="217" y="7" width="25" height="13">
@@ -307,7 +308,9 @@ new Boolean($F{tc_timecard_detail_g_Out}!= "0:00")]]></printWhenExpression>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7" pdfFontName="Helvetica"/>
 				</textElement>
-				<textFieldExpression><![CDATA[!$F{tc_timecard_detail_g_Out}.trim().equals("0:00")
+				<textFieldExpression><![CDATA[$F{tc_timecard_detail_g_Out} != null &&
+!$F{tc_timecard_detail_g_Out}.trim().equals("0:00") &&
+!$F{tc_timecard_detail_g_Out}.trim().equals("0.00")
     ? $F{tc_timecard_detail_g_Out}
     : ""]]></textFieldExpression>
 			</textField>
@@ -481,8 +484,7 @@ new Boolean($F{tc_timecard_detail_g_Out}!= "0:00")]]></printWhenExpression>
 !$F{tc_timecard_detail_travel_from_leave}.trim().equals("0:00") &&
 !$F{tc_timecard_detail_travel_from_leave}.trim().equals("0.00")
     ? $F{tc_timecard_detail_travel_from_leave}
-    : ""
-	]]></textFieldExpression>
+    : ""]]></textFieldExpression>
 			</textField>
 			<textField pattern="##0.00" isBlankWhenNull="false">
 				<reportElement uuid="66233d72-83a9-463f-8ffb-93767672a437" key="textField" x="244" y="14" width="25" height="11">
