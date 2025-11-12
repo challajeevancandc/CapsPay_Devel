@@ -144,7 +144,7 @@ AS
 					  format(Pb.Check_Print_Date, 'yyyy-MM-dd') AS checkPrintDate,
 					  isnull(Pb.Tax_Frequency, '') AS taxFrequency,
 					  FORMAT(Pb.Client_Requested_CheckPrint_Date, 'yyyy-MM-dd') AS clientReqCheckPrintedDate,
-					  COALESCE(pb.Is_Standard_Time, proj.Is_Standard_Time, clc.Is_Standard_Time, 0)  AS isStandardTime,
+					  ISNULL(pb.Is_Standard_Time, 0)  AS isStandardTime,
 					  ISNULL(pb.Estimated_Gross, 0) AS estimatedGross,
 					  ISNULL(pb.Expected_Timecard_Count, 0) AS expectedTimecardCount
 					  INTO #batches
