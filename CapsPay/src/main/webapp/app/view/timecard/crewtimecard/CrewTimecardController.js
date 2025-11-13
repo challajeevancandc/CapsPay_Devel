@@ -2886,6 +2886,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				} else {
 					me.lookupReference('crewTimeFormatToggle').enable();
 				}
+			} else {
+				me.lookupReference('crewTimeFormatToggle').enable();
 			}
 
 
