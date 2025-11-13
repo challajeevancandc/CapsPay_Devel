@@ -74,8 +74,12 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
                 IF @P_IsAdjust_Taxes_Billing = 0
                   BEGIN
-                      IF OBJECT_ID('tempdb..#tmp_garn_amnts') IS NOT NULL
-                        DROP TABLE #tmp_garn_amnts;
+						IF OBJECT_ID('tempdb..#tmp_garn_amnts') IS NOT NULL
+                        DROP TABLE #tmp_garn_amnts;				
+						IF OBJECT_ID('tempdb..#tmp_employee_wc_billed') IS NOT NULL
+                        DROP TABLE #tmp_employee_wc_billed;
+						IF OBJECT_ID('tempdb..#tmp_employee_gross') IS NOT NULL
+                        DROP TABLE #tmp_employee_gross;
 
                       SELECT     tch.timecard_header_id,
                                  SUM(isnull(garn.amount, 0)) AS garnishmentAmount
@@ -338,13 +342,14 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                         SELECT DISTINCT
                                 Eor_Employee_Id
                         INTO #emp
-                        FROM #tmp_gross_lines
+                        FROM #tmp_gross_lines tcg
                         WHERE EXISTS
                         (
                             SELECT 1
                             FROM CapsPay.Pr_Invoice_Group ig
                                 JOIN CapsPay.Ps_Pay_Sheet ps
                                     ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
+                                        AND ps.eor_employee_id = tcg.eor_employee_id
                                         AND ps.Is_Deleted = 0
                                 JOIN CapsPay.Tc_Timecard_Header tch
                                     ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -360,10 +365,13 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                         SELECT DISTINCT PS.Ssn,
                                 PS.First_Name,
                                 PS.Last_Name,
-								ps.Eor_Employee_Id,
-								taxlocals.taxlimit
+							                  ps.Eor_Employee_Id,
+								                taxlocals.taxlimit
                                 INTO #taxoverwithheldlist
-                        FROM CapsPay.Ps_Pay_Sheet PS
+                        FROM #emp emp 
+                            JOIN CapsPay.Ps_Pay_Sheet PS 
+                                ON ps.eor_employee_id = emp.eor_employee_id 
+                                   AND ps.is_deleted = 0              
                             JOIN CapsPay.Pr_Invoice_Group ig
                                 ON ig.Invoice_Group_Id = PS.Invoice_Group_Id
                                     AND ig.Is_Deleted = 0
@@ -379,15 +387,15 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                             JOIN CapsPay.Symmetry_Taxes_Tax_Locals taxlocals
                                 ON taxlocals.uTaxID = tax.Tax_Type
                                     AND YEAR(taxlocals.taxEffectiveDate) = PS.Pay_Year
-                        WHERE eorstatus.Eor_Status != 'Closed'
+                        WHERE ISNULL(eorstatus.Eor_Status,'') != 'Closed'
                                 AND tax.Tax_Type_Id = 4528
                                 AND PS.Is_Deleted = 0
-                                AND ig.is_finalized = 1
+						                    AND ig.is_finalized = 1
                         GROUP BY PS.Ssn,
                                  PS.First_Name,
                                  PS.Last_Name,
-								 ps.Eor_Employee_Id,
-								 taxlocals.taxlimit
+								                 ps.Eor_Employee_Id,
+								                 taxlocals.taxlimit
                         HAVING SUM(tax.Amount) > taxlocals.taxlimit
                         ORDER BY PS.Eor_Employee_Id;
 
@@ -403,7 +411,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                              created_by,
                              invoice_group_id,
                              severity)
-                SELECT       NULL AS Invoice_id,
+                SELECT  DISTINCT
+                             NULL AS Invoice_id,
                              NULL AS Invoice_sheet_id,
                             'GTN' AS Message_type,
 						    CONCAT(twhl.ssn, ' - ', twhl.first_name, ' ',twhl.last_name,' Eor Employee Id(',CONVERT(VARCHAR(50), twhl.eor_employee_id),') is exceeding the FICA YTD limit.') AS [Message],
