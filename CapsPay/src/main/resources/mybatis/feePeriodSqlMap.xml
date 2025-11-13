@@ -61,9 +61,9 @@
 		WHERE
 			Is_Deleted = 0
 			AND (
-				(Start_Date >= #{yearStart} AND Start_Date <= #{yearEnd})
-				OR (End_Date >= #{yearStart} AND End_Date <= #{yearEnd})
-				OR (Start_Date < #{yearStart} AND End_Date > #{yearEnd})
+				(Start_Date &gt;= #{yearStart} AND Start_Date &lt;= #{yearEnd})
+				OR (End_Date &gt;= #{yearStart} AND End_Date &lt;= #{yearEnd})
+				OR (Start_Date &lt; #{yearStart} AND End_Date &gt; #{yearEnd})
 			)
 		ORDER BY Start_Date DESC
 	</select>
@@ -85,8 +85,8 @@
 			capspay.Cf_Fee_Period WITH (NOLOCK)
 		WHERE
 			Is_Deleted = 0
-			AND Start_Date <= #{endDate}
-			AND End_Date >= #{startDate}
+			AND Start_Date &lt;= #{endDate}
+			AND End_Date &gt;= #{startDate}
 			<if test="excludeFeePeriodId != null">
 				AND Fee_Period_Id != #{excludeFeePeriodId}
 			</if>
