@@ -457,13 +457,14 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                   INCLUDE(Sui_state);
 
                 SELECT     Ps.eor_employee_id,
-                           CASE
-                             WHEN Ig.eor_id = 1
-                                  AND Loc.country = 'US' THEN
-                               Tcg.work_state
+                          CASE
+                             WHEN Ig.eor_id = 1 AND Loc.country = 'US'  AND isnull(cl.Is_Force_Wc_On_Res,0) = 1 THEN
+                               Emp_addr.state 
+							               WHEN Ig.eor_id = 1 AND Loc.country = 'US' AND isnull(cl.Is_Force_Wc_On_Res,0) = 0 THEN 
+						                   Tcg.work_state
                              ELSE
                                COALESCE(Emp_addr.state, sui_state.sui_state, tcg.work_state)
-                           END AS Work_state,
+                          END AS Work_state,
                            Tch.timecard_header_id,
                            SUM(Tcg.pay_amount) AS Gross_amount,
 						   tcg.isExcludeFromWCompValidation
@@ -509,10 +510,11 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                   Tch.timecard_header_id,
 				  tcg.isExcludeFromWCompValidation,
                   CASE
-                    WHEN Ig.eor_id = 1
-                         AND Loc.country = 'US' THEN
-                      Tcg.work_state
-                    ELSE
+                      WHEN Ig.eor_id = 1 AND Loc.country = 'US'  AND isnull(cl.Is_Force_Wc_On_Res,0) = 1 THEN
+                               Emp_addr.state 
+							        WHEN Ig.eor_id = 1 AND Loc.country = 'US' AND isnull(cl.Is_Force_Wc_On_Res,0) = 0 THEN 
+						               Tcg.work_state
+                      ELSE
                       COALESCE(Emp_addr.state, sui_state.sui_state, tcg.work_state)
                   END
                 HAVING
