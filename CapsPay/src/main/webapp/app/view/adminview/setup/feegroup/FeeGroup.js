@@ -79,7 +79,19 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 			minWidth: 150,
 			xtype: 'datecolumn',
 			format: 'm/d/Y',
-			filterField: true
+			filterField: true,
+			renderer: function(value) {
+				if (!value) return '';
+				if (typeof value === 'string') {
+					// Try to parse the string as a date
+					var parsed = new Date(value);
+					if (!isNaN(parsed.getTime())) {
+						return Ext.Date.format(parsed, 'm/d/Y');
+					}
+					return value;
+				}
+				return Ext.Date.format(value, 'm/d/Y');
+			}
 		}, {
 			text: 'Arrival End Date',
 			dataIndex: 'arrivalEndDate',
@@ -87,7 +99,19 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 			minWidth: 150,
 			xtype: 'datecolumn',
 			format: 'm/d/Y',
-			filterField: true
+			filterField: true,
+			renderer: function(value) {
+				if (!value) return '';
+				if (typeof value === 'string') {
+					// Try to parse the string as a date
+					var parsed = new Date(value);
+					if (!isNaN(parsed.getTime())) {
+						return Ext.Date.format(parsed, 'm/d/Y');
+					}
+					return value;
+				}
+				return Ext.Date.format(value, 'm/d/Y');
+			}
 		}, {
 			text: 'Per Person Cap Amount',
 			dataIndex: 'capAmount',
@@ -95,7 +119,10 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 			minWidth: 180,
 			align: 'right',
 			renderer: function(value) {
-				return Ext.util.Format.currency(value, '$', 2);
+				if (value === null || value === undefined || value === '') return '';
+				var numValue = parseFloat(value);
+				if (isNaN(numValue)) return value;
+				return Ext.util.Format.currency(numValue, '$', 2);
 			},
 			filterField: true
 		}, {

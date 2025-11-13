@@ -3,25 +3,21 @@ Ext.define('CapsPay.model.setup.FeeGroup', {
 	fields: [
 		{ name: 'feeGroupId', type: 'int', mapping: 'feePeriodId' },
 		{ name: 'feePeriodId', type: 'int' }, // Backend field name
-		{ name: 'startDate', type: 'date', dateFormat: 'Y-m-d' },
-		{ name: 'endDate', type: 'date', dateFormat: 'Y-m-d' },
+		{ name: 'startDate', type: 'date', dateFormat: 'c' },
+		{ name: 'endDate', type: 'date', dateFormat: 'c' },
 		// Frontend convenience fields (mapped from startDate/endDate)
-		{ name: 'arrivalStartDate', type: 'date', dateFormat: 'Y-m-d', convert: function(v, record) {
-			return record.get('startDate') || v;
-		}},
-		{ name: 'arrivalEndDate', type: 'date', dateFormat: 'Y-m-d', convert: function(v, record) {
-			return record.get('endDate') || v;
-		}},
+		{ name: 'arrivalStartDate', type: 'date', dateFormat: 'c' },
+		{ name: 'arrivalEndDate', type: 'date', dateFormat: 'c' },
 		{ name: 'capAmount', type: 'number' },
 		{ name: 'deleted', type: 'int', defaultValue: 0, mapping: 'isDeleted' },
 		{ name: 'isDeleted', type: 'int', defaultValue: 0 }, // Backend field name
 		{ name: 'updateCount', type: 'int', defaultValue: 0 },
-		{ name: 'createDatetime', type: 'date', dateFormat: 'Y-m-d H:i:s', mapping: 'createdOn' },
-		{ name: 'createdOn', type: 'date', dateFormat: 'Y-m-d H:i:s' }, // Backend field name
+		{ name: 'createDatetime', type: 'date', dateFormat: 'c', mapping: 'createdOn' },
+		{ name: 'createdOn', type: 'date', dateFormat: 'c' }, // Backend field name
 		{ name: 'createUser', type: 'int', mapping: 'createdBy' },
 		{ name: 'createdBy', type: 'int' }, // Backend field name
-		{ name: 'updateDatetime', type: 'date', dateFormat: 'Y-m-d H:i:s', mapping: 'updatedOn' },
-		{ name: 'updatedOn', type: 'date', dateFormat: 'Y-m-d H:i:s' }, // Backend field name
+		{ name: 'updateDatetime', type: 'date', dateFormat: 'c', mapping: 'updatedOn' },
+		{ name: 'updatedOn', type: 'date', dateFormat: 'c' }, // Backend field name
 		{ name: 'updateUser', type: 'int', mapping: 'updatedBy' },
 		{ name: 'updatedBy', type: 'int' } // Backend field name
 	],
