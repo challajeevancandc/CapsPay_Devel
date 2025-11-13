@@ -1344,27 +1344,59 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						mouseWheelEnabled : false,// prevents negative numbers
 						// Remove spinner buttons, and arrow key and mouse wheel listeners
 						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
+							var ctrl = this.lookupController();
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
-								var ctrl = field.lookupController();
-								ctrl.formatTimeEntry(field);
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										e.stopEvent();
+										editor.allowCommit = false;
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
+							},
+							beforeeditcomplete: function(editor, value, startValue) {
+								// 🔴 Prevent commit if marked invalid
+								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+									return false;
 								}
+								// 🔴 Prevent commit if our flag says invalid
+								if (editor.allowCommit === false) {
+									return false;
+								}
+								return true; // ✅ allow commit normally
 							}
 						}
 					},
@@ -1388,27 +1420,59 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
+							var ctrl = this.lookupController();
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
-								var ctrl = field.lookupController();
-								ctrl.formatTimeEntry(field);
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										e.stopEvent();
+										editor.allowCommit = false;
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
+							},
+							beforeeditcomplete: function(editor, value, startValue) {
+								// 🔴 Prevent commit if marked invalid
+								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+									return false;
 								}
+								// 🔴 Prevent commit if our flag says invalid
+								if (editor.allowCommit === false) {
+									return false;
+								}
+								return true; // ✅ allow commit normally
 							}
 						}
 					},
@@ -1432,27 +1496,59 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
+							var ctrl = this.lookupController();
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
-								var ctrl = field.lookupController();
-								ctrl.formatTimeEntry(field);
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										e.stopEvent();
+										editor.allowCommit = false;
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
+							},
+							beforeeditcomplete: function(editor, value, startValue) {
+								// 🔴 Prevent commit if marked invalid
+								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+									return false;
 								}
+								// 🔴 Prevent commit if our flag says invalid
+								if (editor.allowCommit === false) {
+									return false;
+								}
+								return true; // ✅ allow commit normally
 							}
 						}
 					},
@@ -1476,27 +1572,59 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
+							var ctrl = this.lookupController();
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
-								var ctrl = field.lookupController();
-								ctrl.formatTimeEntry(field);
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										e.stopEvent();
+										editor.allowCommit = false;
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
+							},
+							beforeeditcomplete: function(editor, value, startValue) {
+								// 🔴 Prevent commit if marked invalid
+								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+									return false;
 								}
+								// 🔴 Prevent commit if our flag says invalid
+								if (editor.allowCommit === false) {
+									return false;
+								}
+								return true; // ✅ allow commit normally
 							}
 						}
 					},
@@ -2447,27 +2575,59 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
+							var ctrl = this.lookupController();
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
-								var ctrl = field.lookupController();
-								ctrl.formatTimeEntry(field);
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										e.stopEvent();
+										editor.allowCommit = false;
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
+							},
+							beforeeditcomplete: function(editor, value, startValue) {
+								// 🔴 Prevent commit if marked invalid
+								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+									return false;
 								}
+								// 🔴 Prevent commit if our flag says invalid
+								if (editor.allowCommit === false) {
+									return false;
+								}
+								return true; // ✅ allow commit normally
 							}
 						}
 					},
@@ -2491,27 +2651,59 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
+							var ctrl = this.lookupController();
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
-								var ctrl = field.lookupController();
-								ctrl.formatTimeEntry(field);
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										e.stopEvent();
+										editor.allowCommit = false;
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
+							},
+							beforeeditcomplete: function(editor, value, startValue) {
+								// 🔴 Prevent commit if marked invalid
+								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+									return false;
 								}
+								// 🔴 Prevent commit if our flag says invalid
+								if (editor.allowCommit === false) {
+									return false;
+								}
+								return true; // ✅ allow commit normally
 							}
 						}
 					},
@@ -2533,27 +2725,59 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
+							var ctrl = this.lookupController();
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
-								var ctrl = field.lookupController();
-								ctrl.formatTimeEntry(field);
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										e.stopEvent();
+										editor.allowCommit = false;
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
+							},
+							beforeeditcomplete: function(editor, value, startValue) {
+								// 🔴 Prevent commit if marked invalid
+								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+									return false;
 								}
+								// 🔴 Prevent commit if our flag says invalid
+								if (editor.allowCommit === false) {
+									return false;
+								}
+								return true; // ✅ allow commit normally
 							}
 						}
 					},
@@ -2573,27 +2797,59 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						validator: function(value) {
-							var ctrl = Ext.ComponentQuery.query('#Timecard')[0].getController();
-							return ctrl.validateTimeEntry(value, this);
+							if (value === null || value === undefined || value.trim() === '') {
+								this.clearInvalid(); // user cleared manually
+								return true;
+							}
+
+							var ctrl = this.lookupController();
+							var result = ctrl.validateTimeEntry(value, this);
+
+							if (result !== true) {
+								this.markInvalid(result);
+								return result;
+							}
+
+							this.clearInvalid();
+							return true;
 						},
-						listeners : {
-							blur : function(field) {
-								var ctrl = field.lookupController();
-								ctrl.formatTimeEntry(field);
+
+						listeners: {
+							// keep red border until user fixes manually
+							validitychange: function(field, isValid) {
+								if (!isValid) {
+									return; // keep showing error
+								}
+								field.clearInvalid();
 							},
 							specialkey: function(field, e) {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
-								if (e.getKey() === Ext.event.Event.ENTER) {
+								var editor = field.up('editor');
+
+								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+									var result = ctrl.validateTimeEntry(field.getValue(), field);
+									if (result !== true) {
+										field.markInvalid(result);
+										e.stopEvent();
+										editor.allowCommit = false;
+										return;
+									}
 									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
+									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
-								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
-									var editor = field.up('editor');
-									if (editor && editor.completeEdit) editor.completeEdit();
+							},
+							beforeeditcomplete: function(editor, value, startValue) {
+								// 🔴 Prevent commit if marked invalid
+								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+									return false;
 								}
+								// 🔴 Prevent commit if our flag says invalid
+								if (editor.allowCommit === false) {
+									return false;
+								}
+								return true; // ✅ allow commit normally
 							}
 						}
 					},
