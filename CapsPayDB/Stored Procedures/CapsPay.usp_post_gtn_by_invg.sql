@@ -1011,6 +1011,123 @@ AND ps.Is_Deleted=0 and
             AND vacacc.Is_Active  = 1
     );
 
+	INSERT INTO CapsPay.Pr_Invoice_Messages
+    (
+        Invoice_Id,
+        Invoice_Sheet_Id,
+        Message_Type, -- AS Process_Type,
+        [Message],    -- AS compute_msg,
+        Is_Deleted,   -- AS Deleted,
+        Created_On,
+        Created_By,
+        Invoice_Group_Id,
+        Severity
+    )
+            SELECT DISTINCT 
+                    NULL               AS Invoice_id,
+                    NULL               AS Invoice_sheet_id,
+                    'GTN'              AS Message_type,
+                        CONCAT(
+        ps.Ssn, ' - ', ps.First_Name, ' ', ps.Last_Name,
+        ' (EOR Employee Id ', ps.Eor_Employee_Id, ') ',
+        'Tax Override amount (', ISNULL(tco.Tax_Override_Amount,0.00), ') ',
+        'is LESS than GTN calculated tax (',  ISNULL(tco.Calculated_Tax,0.00), ').'
+    ),            AS [Message],
+                    0                  AS Deleted,
+                    GETDATE()          AS Created_on,
+                    @P_User_Id         AS Created_by,
+                    @P_Invoice_Group_Id,
+                    'W'                AS Severity
+            FROM
+                    CapsPay.Pr_Invoice_Group   ig
+                JOIN
+                    CapsPay.Pr_Invoice         inv
+                        ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+                           AND inv.Is_Deleted = 0
+                JOIN
+                    CapsPay.Pa_Batch           pb
+                        ON pb.Invoice_Id = inv.Invoice_Id
+                           AND pb.Is_Deleted = 0
+                JOIN
+                    CapsPay.Tc_Timecard_Header tch
+                        ON tch.Batch_Id = pb.Batch_Id
+                           AND tch.Is_Deleted = 0
+                JOIN
+                    CapsPay.Tc_Tax_Override    tco
+                        ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
+                           AND tco.Is_Deleted = 0
+                JOIN
+                    CapsPay.Ps_Pay_Sheet       ps
+                        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+                           AND ps.Is_Deleted = 0
+                JOIN
+                    CapsPay.Pr_Tax_Type        pt
+                        ON pt.Tax_Type_Id = tco.Tax_Type_Id
+                           AND pt.Is_Deleted = 0
+            WHERE
+                    ig.Invoice_Group_Id = @P_Invoice_Group_Id
+                    AND tco.Tax_Override_Amount IS NOT NULL
+                    AND tco.Tax_Override_Amount < tco.Calculated_Tax;
+
+INSERT INTO CapsPay.Pr_Invoice_Messages
+    (
+        Invoice_Id,
+        Invoice_Sheet_Id,
+        Message_Type, -- AS Process_Type,
+        [Message],    -- AS compute_msg,
+        Is_Deleted,   -- AS Deleted,
+        Created_On,
+        Created_By,
+        Invoice_Group_Id,
+        Severity
+    )
+            SELECT DISTINCT
+                    NULL               AS Invoice_id,
+                    NULL               AS Invoice_sheet_id,
+                    'GTN'              AS Message_type,
+                    CONCAT(
+        ps.Ssn, ' - ', ps.First_Name, ' ', ps.Last_Name,
+        ' (EOR Employee Id ', ps.Eor_Employee_Id, ') ',
+        'Tax Override amount (', ISNULL(tco.Tax_Override_Amount,0.00), ') ',
+        'is entered but GTN calculated tax is 0.'
+    )            AS [Message],
+                    0                  AS Deleted,
+                    GETDATE()          AS Created_on,
+                    @P_User_Id         AS Created_by,
+                    @P_Invoice_Group_Id,
+                    'W'                AS Severity
+            FROM
+                    CapsPay.Pr_Invoice_Group   ig
+                JOIN
+                    CapsPay.Pr_Invoice         inv
+                        ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+                           AND inv.Is_Deleted = 0
+                JOIN
+                    CapsPay.Pa_Batch           pb
+                        ON pb.Invoice_Id = inv.Invoice_Id
+                           AND pb.Is_Deleted = 0
+                JOIN
+                    CapsPay.Tc_Timecard_Header tch
+                        ON tch.Batch_Id = pb.Batch_Id
+                           AND tch.Is_Deleted = 0
+                JOIN
+                    CapsPay.Tc_Tax_Override    tco
+                        ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
+                           AND tco.Is_Deleted = 0
+                JOIN
+                    CapsPay.Ps_Pay_Sheet       ps
+                        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+                           AND ps.Is_Deleted = 0
+                JOIN
+                    CapsPay.Pr_Tax_Type        pt
+                        ON pt.Tax_Type_Id = tco.Tax_Type_Id
+                           AND pt.Is_Deleted = 0
+            WHERE
+                    ig.Invoice_Group_Id = @P_Invoice_Group_Id
+                    AND ISNULL(tco.Tax_Override_Amount, 0) > 0
+                    AND ISNULL(tco.Calculated_Tax, 0) = 0;
+
+
                 -- Check for bad net amounts
                 INSERT INTO Capspay.Pr_Invoice_Messages
                             (invoice_id,
@@ -1454,3 +1571,4 @@ INSERT INTO Capspay.Pr_Invoice_Messages
           THROW;
       END CATCH;
   END;
+GO
