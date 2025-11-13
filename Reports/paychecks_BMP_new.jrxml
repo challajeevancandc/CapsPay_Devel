@@ -1006,7 +1006,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$V{worked_hours}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="cf94702b-5d5d-401f-929d-d41546c86221" x="477" y="11" width="48" height="25">
+				<reportElement uuid="cf94702b-5d5d-401f-929d-d41546c86221" x="474" y="11" width="48" height="25">
 					<printWhenExpression><![CDATA[$F{is_features}.compareTo(true) == 0 ?
     new Boolean(false)
     :
@@ -1071,7 +1071,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{customer_name}+", "+$F{controlling_employer_address}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="04a9109f-7ef6-4092-ab04-ace589cec89e" x="454" y="0" width="71" height="11">
+				<reportElement uuid="04a9109f-7ef6-4092-ab04-ace589cec89e" x="453" y="0" width="69" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1080,7 +1080,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Hours/Units]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="1215515a-2e83-4b52-82ac-3fef38878792" x="353" y="0" width="110" height="11">
+				<reportElement uuid="1215515a-2e83-4b52-82ac-3fef38878792" x="350" y="0" width="105" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
