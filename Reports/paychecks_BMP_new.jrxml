@@ -997,7 +997,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="55">
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="8e62be7e-1a13-4a69-89bb-5f0be25c3f1d" x="384" y="11" width="80" height="25">
+				<reportElement uuid="8e62be7e-1a13-4a69-89bb-5f0be25c3f1d" x="375" y="11" width="80" height="25">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
