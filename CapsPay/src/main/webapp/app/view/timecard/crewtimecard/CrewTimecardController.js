@@ -5672,6 +5672,25 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						if (timecardDay.sagMakeUpWardToOut != "") {
 							timecardDay.sagMakeUpWardToOut = me.convertStandardTimeToMilitery(timecardDay.sagMakeUpWardToOut);
 						}
+
+						if (timecardDay.sagMakeUpWardFromIn != "") {
+							timecardDay.sagMakeUpWardFromIn = me.convertStandardTimeToMilitery(timecardDay.sagMakeUpWardFromIn);
+						}
+						if (timecardDay.sagMakeUpWardFromOut != "") {
+							timecardDay.sagMakeUpWardFromOut  = me.convertStandardTimeToMilitery(timecardDay.sagMakeUpWardFromOut);
+						}
+						if (timecardDay.travelFromLeave != "") {
+							timecardDay.travelFromLeave = me.convertStandardTimeToMilitery(timecardDay.travelFromLeave);
+						}
+						if (timecardDay.travelToLeave != "") {
+							timecardDay.travelToLeave = me.convertStandardTimeToMilitery(timecardDay.travelToLeave);
+						}
+						if (timecardDay.travelFromArrive != "") {
+							timecardDay.travelFromArrive = me.convertStandardTimeToMilitery(timecardDay.travelFromArrive);
+						}
+						if (timecardDay.travelToArrive != "") {
+							timecardDay.travelToArrive = me.convertStandardTimeToMilitery(timecardDay.travelToArrive);
+						}
 					}
 
 					var workStatusList = me.getStore('workStatusComboList');
