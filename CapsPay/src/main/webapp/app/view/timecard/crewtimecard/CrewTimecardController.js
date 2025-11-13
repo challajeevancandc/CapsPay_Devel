@@ -2184,6 +2184,24 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							if (dayCopyTimes.data.sagMakeUpWardToIn != "") {
 								dayCopyTimes.data.sagMakeUpWardToIn = me.convertStandardTimeToMilitery(dayCopyTimes.data.sagMakeUpWardToIn);
 							}
+							if (dayCopyTimes.data.sagMakeUpWardFromIn != "") {
+								dayCopyTimes.data.sagMakeUpWardFromIn = me.convertStandardTimeToMilitery(dayCopyTimes.data.sagMakeUpWardFromIn);
+							}
+							if (dayCopyTimes.data.sagMakeUpWardFromOut != "") {
+								dayCopyTimes.data.sagMakeUpWardFromOut  = me.convertStandardTimeToMilitery(dayCopyTimes.data.sagMakeUpWardFromOut);
+							}
+							if (dayCopyTimes.data.travelFromLeave != "") {
+								dayCopyTimes.data.travelFromLeave = me.convertStandardTimeToMilitery(dayCopyTimes.data.travelFromLeave);
+							}
+							if (dayCopyTimes.data.travelToLeave != "") {
+								dayCopyTimes.data.travelToLeave = me.convertStandardTimeToMilitery(dayCopyTimes.data.travelToLeave);
+							}
+							if (dayCopyTimes.data.travelFromArrive != "") {
+								dayCopyTimes.data.travelFromArrive = me.convertStandardTimeToMilitery(dayCopyTimes.data.travelFromArrive);
+							}
+							if (dayCopyTimes.data.travelToArrive != "") {
+								dayCopyTimes.data.travelToArrive = me.convertStandardTimeToMilitery(dayCopyTimes.data.travelToArrive);
+							}
 						}
 						dayCopyTimes = dayCopyTimes.copy(null);
 						Ext.apply(record, dayCopyTimes.data);
@@ -3249,6 +3267,33 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					if (rec.get('sagMakeUpWardToOut') != "") {
 						var sagMakeUpWardToOut = me.convertMilitaryToStandard(rec.get('sagMakeUpWardToOut'));
 						rec.set('sagMakeUpWardToOut', sagMakeUpWardToOut);
+					}
+					if (rec.get('sagMakeUpWardFromIn') != "") {
+						var sagMakeUpWardFromIn = me.convertMilitaryToStandard(rec.get('sagMakeUpWardFromIn'));
+						rec.set('sagMakeUpWardFromIn', sagMakeUpWardFromIn);
+					}
+
+					if (rec.get('sagMakeUpWardFromOut') != "") {
+						var sagMakeUpWardFromOut = me.convertMilitaryToStandard(rec.get('sagMakeUpWardFromOut'));
+						rec.set('sagMakeUpWardFromOut', sagMakeUpWardFromOut);
+					}
+					if (rec.get('travelFromLeave') != "") {
+						var travelFromLeave = me.convertMilitaryToStandard(rec.get('travelFromLeave'));
+						rec.set('travelFromLeave', travelFromLeave);
+					}
+
+					if (rec.get('travelToLeave') != "") {
+						var travelToLeave = me.convertMilitaryToStandard(rec.get('travelToLeave'));
+						rec.set('travelToLeave', travelToLeave);
+					}
+					if (rec.get('travelFromArrive') != "") {
+						var travelFromArrive = me.convertMilitaryToStandard(rec.get('travelFromArrive'));
+						rec.set('travelFromArrive', travelFromArrive);
+					}
+
+					if (rec.get('travelToArrive') != "") {
+						var travelToArrive = me.convertMilitaryToStandard(rec.get('travelToArrive'));
+						rec.set('travelToArrive', travelToArrive);
 					}
 				});
 			}
@@ -8581,6 +8626,33 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (rec.get('sagMakeUpWardToOut') != "") {
 				var sagMakeUpWardToOut = me.convertTimeEntry(rec.get('sagMakeUpWardToOut'));
 				rec.set('sagMakeUpWardToOut', sagMakeUpWardToOut);
+			}
+			if (rec.get('sagMakeUpWardFromIn') != "") {
+				var sagMakeUpWardFromIn = me.convertTimeEntry(rec.get('sagMakeUpWardFromIn'));
+				rec.set('sagMakeUpWardFromIn', sagMakeUpWardFromIn);
+			}
+
+			if (rec.get('sagMakeUpWardFromOut') != "") {
+				var sagMakeUpWardFromOut = me.convertTimeEntry(rec.get('sagMakeUpWardFromOut'));
+				rec.set('sagMakeUpWardFromOut', sagMakeUpWardFromOut);
+			}
+			if (rec.get('travelFromLeave') != "") {
+				var travelFromLeave = me.convertTimeEntry(rec.get('travelFromLeave'));
+				rec.set('travelFromLeave', travelFromLeave);
+			}
+
+			if (rec.get('travelToLeave') != "") {
+				var travelToLeave = me.convertTimeEntry(rec.get('travelToLeave'));
+				rec.set('travelToLeave', travelToLeave);
+			}
+			if (rec.get('travelFromArrive') != "") {
+				var travelFromArrive = me.convertTimeEntry(rec.get('travelFromArrive'));
+				rec.set('travelFromArrive', travelFromArrive);
+			}
+
+			if (rec.get('travelToArrive') != "") {
+				var travelToArrive = me.convertTimeEntry(rec.get('travelToArrive'));
+				rec.set('travelToArrive', travelToArrive);
 			}
 		});
 	},
