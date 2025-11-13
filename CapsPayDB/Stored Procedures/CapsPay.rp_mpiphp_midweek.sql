@@ -222,7 +222,7 @@ CREATE PROCEDURE [CapsPay].[rp_mpiphp_midweek]
 
       CREATE TABLE #tmp_job_id
         (
-           job_id INT
+           job_id VARCHAR(20)
         );
 
       SET @Sql = 'INSERT INTO #tmp_job_id Select '
