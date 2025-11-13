@@ -1032,7 +1032,7 @@ AND ps.Is_Deleted=0 and
         ' (EOR Employee Id ', ps.Eor_Employee_Id, ') ',
         'Tax Override amount (', ISNULL(tco.Tax_Override_Amount,0.00), ') ',
         'is LESS than GTN calculated tax (',  ISNULL(tco.Calculated_Tax,0.00), ').'
-    ),            AS [Message],
+    )            AS [Message],
                     0                  AS Deleted,
                     GETDATE()          AS Created_on,
                     @P_User_Id         AS Created_by,
