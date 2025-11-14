@@ -26,11 +26,8 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 
 		me.loadFeeGroupsForYear(currentYear);
 
-		// Reload fee types
-		Ext.defer(function() {
-			me.loadSubscribedFeeTypesAutomatically();
-			me.loadAvailableFeeTypesAutomatically();
-		}, 500, me);
+		// Don't reload fee types on view activate to preserve user changes in the tables
+		// Fee types are loaded once on initial render via afterViewRender
 	},
 
 	afterViewRender: function() {
@@ -263,15 +260,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 						return null;
 					};
 
-					var normalizeAudit = function(item) {
-						return {
-							createDatetime: parseDate(item.createDatetime || item.createdOn),
-							updateDatetime: parseDate(item.updateDatetime || item.updatedOn)
-						};
-					};
-
 					var mappedData = rawData.map(function(item) {
-						var audit = normalizeAudit(item);
 						return {
 							feeGroupId: item.feePeriodId,
 							feePeriodId: item.feePeriodId,
@@ -282,8 +271,8 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 							capAmount: item.capAmount != null ? parseFloat(item.capAmount) : null,
 							updateCount: item.updateCount,
 							deleted: item.deleted || item.isDeleted,
-							createDatetime: audit.createDatetime,
-							updateDatetime: audit.updateDatetime
+							createDatetime: parseDate(item.createDatetime),
+							updateDatetime: parseDate(item.updateDatetime)
 						};
 					});
 					store.loadData(mappedData);
@@ -508,8 +497,8 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 						arrivalEndDate: data.endDate,
 						capAmount: data.capAmount,
 						updateCount: data.updateCount,
-						createDatetime: data.createDatetime || data.createdOn,
-						updateDatetime: data.updateDatetime || data.updatedOn
+						createDatetime: data.createDatetime,
+						updateDatetime: data.updateDatetime
 					};
 					var year = (startDateField.getValue() || new Date()).getFullYear();
 					me.loadFeeGroupsForYear(year);

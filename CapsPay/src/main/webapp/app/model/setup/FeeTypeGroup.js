@@ -8,26 +8,20 @@ Ext.define('CapsPay.model.setup.FeeTypeGroup', {
         { name: 'deleted', type: 'int', defaultValue: 0, mapping: 'isDeleted' },
         { name: 'isDeleted', type: 'int', defaultValue: 0 },
         { name: 'updateCount', type: 'int', defaultValue: 0 },
-        { name: 'createDatetime', type: 'date', dateFormat: 'Y-m-d H:i:s', mapping: 'createdOn',
+        { name: 'createDatetime', type: 'date', dateFormat: 'Y-m-d H:i:s',
           convert: function(v){
             if(!v) return null; if(Ext.isDate(v)) return v;
             return Ext.Date.parse(v,'Y-m-d H:i:s') || Ext.Date.parse(v,'c') || new Date(v);
           }
         },
-        /** @deprecated Use createDatetime */
-        { name: 'createdOn', type: 'date', dateFormat: 'Y-m-d H:i:s' },
-        { name: 'createUser', type: 'int', mapping: 'createdBy' },
-        { name: 'createdBy', type: 'int' },
-        { name: 'updateDatetime', type: 'date', dateFormat: 'Y-m-d H:i:s', mapping: 'updatedOn',
+        { name: 'createUser', type: 'int' },
+        { name: 'updateDatetime', type: 'date', dateFormat: 'Y-m-d H:i:s',
           convert: function(v){
             if(!v) return null; if(Ext.isDate(v)) return v;
             return Ext.Date.parse(v,'Y-m-d H:i:s') || Ext.Date.parse(v,'c') || new Date(v);
           }
         },
-        /** @deprecated Use updateDatetime */
-        { name: 'updatedOn', type: 'date', dateFormat: 'Y-m-d H:i:s' },
-        { name: 'updateUser', type: 'int', mapping: 'updatedBy' },
-        { name: 'updatedBy', type: 'int' }
+        { name: 'updateUser', type: 'int' }
     ],
     idProperty: 'feeTypeGroupId',
     proxy: {
