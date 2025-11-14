@@ -3,6 +3,8 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 	mixins: ['CapsPay.util.CommonToolbarFunction'],
 	alias: 'controller.setup-feegroup-viewctrl',
 
+	debugEnabled: true, // flag to enable extra diagnostics
+
 	init: function() {
 		var me = this;
 		console.log('FeeGroupController -> init called');
@@ -60,11 +62,12 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		var subscribedStore = subscribedGrid.getStore();
 		console.log('Subscribed store found:', subscribedStore);
 
+		// First, get the list of fee type group IDs (subscribed fee types)
 		Ext.Ajax.request({
 			url: 'feeTypeGroupController/getFeeTypeGroupList',
 			method: 'GET',
 			params: {
-				_dc: new Date().getTime() // Cache buster to ensure fresh data
+				_dc: new Date().getTime()
 			},
 			success: function(response) {
 				console.log('Subscribed fee types response received');
@@ -75,22 +78,85 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 					var rawData = result.data || [];
 					console.log('Raw subscribed data count:', rawData.length);
 
-					// Enhanced mapping to handle different backend response structures
-					var mappedData = rawData.map(function(item) {
-						// Try to get feeType and description from various possible sources
-						var feeTypeValue = item.feeType || (item.feeTypeObj ? item.feeTypeObj.feeType : null) || 'Fee Type ' + item.feeTypeId;
-						var descriptionValue = item.description || (item.feeTypeObj ? item.feeTypeObj.description : null) || '';
+					if (rawData.length === 0) {
+						subscribedStore.loadData([]);
+						console.log('No subscribed fee types found');
+						return;
+					}
 
-						return {
-							feeTypeGroupId: item.feeTypeGroupId,
-							feeTypeId: item.feeTypeId,
-							feeType: feeTypeValue,
-							description: descriptionValue
-						};
+					// Now we need to get the details (feeType name and description) for each feeTypeId
+					// We'll load all fee types and then filter by the subscribed IDs
+					Ext.Ajax.request({
+						url: 'feeTypeController/getFeeTypeList',
+						method: 'GET',
+						params: {
+							page: 0,
+							startIndex: 0,
+							pageSize: 1000,
+							sortColumn: 'feeTypeId',
+							sortDirection: 'ASC',
+							filter: '',
+							_dc: new Date().getTime()
+						},
+						success: function(detailsResponse) {
+							var detailsResult = Ext.decode(detailsResponse.responseText);
+							console.log('Fee types details result:', detailsResult);
+
+							if (detailsResult.success && detailsResult.data) {
+								var allFeeTypes = detailsResult.data;
+
+								// Create a map of feeTypeId -> fee type details
+								var feeTypeMap = {};
+								allFeeTypes.forEach(function(feeType) {
+									feeTypeMap[feeType.feeTypeId] = {
+										feeType: feeType.feeType,
+										description: feeType.description
+									};
+								});
+
+								// Map the subscribed data with the fee type details
+								var mappedData = rawData.map(function(item) {
+									var feeTypeDetails = feeTypeMap[item.feeTypeId] || {};
+
+									return {
+										feeTypeGroupId: item.feeTypeGroupId,
+										feeTypeId: item.feeTypeId,
+										feeType: feeTypeDetails.feeType || '', // removed placeholder mock label
+										description: feeTypeDetails.description || ''
+									};
+								});
+
+								console.log('Mapped subscribed data with details:', mappedData);
+								subscribedStore.loadData(mappedData);
+								console.log('Subscribed store loaded with', subscribedStore.getCount(), 'records');
+							} else {
+								console.error('Failed to get fee type details');
+								// Load without details
+								var mappedData = rawData.map(function(item) {
+									return {
+										feeTypeGroupId: item.feeTypeGroupId,
+										feeTypeId: item.feeTypeId,
+										feeType: '', // leave blank instead of mock
+										description: ''
+									};
+								});
+								subscribedStore.loadData(mappedData);
+							}
+						},
+						failure: function(response) {
+							console.error('Failed to load fee type details:', response);
+							// Load without details
+							var mappedData = rawData.map(function(item) {
+								return {
+									feeTypeGroupId: item.feeTypeGroupId,
+									feeTypeId: item.feeTypeId,
+									feeType: '',
+									description: ''
+								};
+							});
+							subscribedStore.loadData(mappedData);
+						}
 					});
-					console.log('Mapped subscribed data:', mappedData);
-					subscribedStore.loadData(mappedData);
-					console.log('Subscribed store loaded with', subscribedStore.getCount(), 'records');
 				} else {
 					console.error('Subscribed fee types error:', result.message);
 					Helper.showMessage('Error', result.message, null, Ext.MessageBox.ERROR);
@@ -186,51 +252,40 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 					var rawData = result.data || [];
 					console.log('Raw fee periods count:', rawData.length);
 
-					// Map backend fields to frontend model
-					var mappedData = rawData.map(function(item) {
-						console.log('Processing item:', item);
+					var parseDate = function(dateValue) {
+						if (!dateValue) return null;
+						if (dateValue instanceof Date) return dateValue;
+						var formats = ['c', 'Y-m-d', 'Y-m-d H:i:s', 'Y-m-d\\TH:i:s', 'Y-m-d\\TH:i:s.u'];
+						for (var i = 0; i < formats.length; i++) {
+							var parsed = Ext.Date.parse(dateValue, formats[i]);
+							if (parsed) { return parsed; }
+						}
+						return null;
+					};
 
-						// Parse dates - try multiple formats
-						var parseDate = function(dateValue) {
-							if (!dateValue) return null;
-							if (dateValue instanceof Date) return dateValue;
-
-							// Try different date formats
-							var formats = ['c', 'Y-m-d', 'Y-m-d H:i:s', 'Y-m-d\\TH:i:s', 'Y-m-d\\TH:i:s.u'];
-							for (var i = 0; i < formats.length; i++) {
-								var parsed = Ext.Date.parse(dateValue, formats[i]);
-								if (parsed) {
-									console.log('Date parsed successfully with format:', formats[i], 'Value:', dateValue, 'Result:', parsed);
-									return parsed;
-								}
-							}
-							console.warn('Could not parse date:', dateValue);
-							return null;
-						};
-
-						var startDateParsed = parseDate(item.startDate);
-						var endDateParsed = parseDate(item.endDate);
-						var capAmountParsed = item.capAmount != null ? parseFloat(item.capAmount) : null;
-
-						console.log('Start date:', item.startDate, '-> parsed:', startDateParsed);
-						console.log('End date:', item.endDate, '-> parsed:', endDateParsed);
-						console.log('Cap amount:', item.capAmount, '-> parsed:', capAmountParsed);
-
+					var normalizeAudit = function(item) {
 						return {
-							feeGroupId: item.feePeriodId,
-							feePeriodId: item.feePeriodId,
-							arrivalStartDate: startDateParsed,
-							arrivalEndDate: endDateParsed,
-							startDate: startDateParsed,
-							endDate: endDateParsed,
-							capAmount: capAmountParsed,
-							updateCount: item.updateCount,
-							deleted: item.deleted || item.isDeleted,
 							createDatetime: parseDate(item.createDatetime || item.createdOn),
 							updateDatetime: parseDate(item.updateDatetime || item.updatedOn)
 						};
+					};
+
+					var mappedData = rawData.map(function(item) {
+						var audit = normalizeAudit(item);
+						return {
+							feeGroupId: item.feePeriodId,
+							feePeriodId: item.feePeriodId,
+							arrivalStartDate: parseDate(item.startDate),
+							arrivalEndDate: parseDate(item.endDate),
+							startDate: parseDate(item.startDate),
+							endDate: parseDate(item.endDate),
+							capAmount: item.capAmount != null ? parseFloat(item.capAmount) : null,
+							updateCount: item.updateCount,
+							deleted: item.deleted || item.isDeleted,
+							createDatetime: audit.createDatetime,
+							updateDatetime: audit.updateDatetime
+						};
 					});
-					console.log('Mapped fee periods:', mappedData);
 					store.loadData(mappedData);
 					console.log('Fee periods store loaded with', store.getCount(), 'records');
 				} else {
@@ -263,16 +318,37 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		var subscribedGrid = me.lookupReference('subscribedFeeTypesGrid');
 		var selection = availableGrid.getSelection();
 
+		console.log('=== ADD FEE TYPES - START ===');
+		console.log('Selected records:', selection.length);
+
 		if (selection.length === 0) {
 			Helper.showMessage('Information', 'Please select at least one fee type to add.', null, Ext.MessageBox.INFO);
 			return;
 		}
 
 		Ext.Array.each(selection, function(record) {
-			subscribedGrid.getStore().add(record.copy());
+			var rawId = record.get('feeTypeId');
+			var feeTypeId = parseInt(rawId, 10);
+			if (isNaN(feeTypeId) || feeTypeId <= 0) {
+				console.warn('[AddFeeTypes] Skipping invalid feeTypeId value:', rawId);
+				return; // skip invalid id
+			}
+			var newRecord = Ext.create('CapsPay.model.setup.FeeTypeGroup', {
+				feeTypeGroupId: null,
+				feeTypeId: feeTypeId,
+				feeType: record.get('feeType') || '',
+				description: record.get('description') || '',
+				deleted: 0
+			});
+			if (this.debugEnabled) {
+				console.log('[AddFeeTypes] Added subscribed record:', newRecord.getData());
+			}
+			subscribedGrid.getStore().add(newRecord);
 			availableGrid.getStore().remove(record);
 		});
 
+		console.log('Total subscribed after add:', subscribedGrid.getStore().getCount());
+		console.log('=== ADD FEE TYPES - COMPLETE ===');
 		me.markFormDirty();
 	},
 
@@ -282,16 +358,35 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		var subscribedGrid = me.lookupReference('subscribedFeeTypesGrid');
 		var selection = subscribedGrid.getSelection();
 
+		console.log('=== REMOVE FEE TYPES - START ===');
+		console.log('Selected records:', selection.length);
+
 		if (selection.length === 0) {
 			Helper.showMessage('Information', 'Please select at least one fee type to remove.', null, Ext.MessageBox.INFO);
 			return;
 		}
 
 		Ext.Array.each(selection, function(record) {
-			availableGrid.getStore().add(record.copy());
+			var rawId = record.get('feeTypeId');
+			var feeTypeId = parseInt(rawId, 10);
+			if (isNaN(feeTypeId) || feeTypeId <= 0) {
+				console.warn('[RemoveFeeTypes] Skipping invalid feeTypeId value:', rawId);
+				return;
+			}
+			var newRecord = Ext.create('CapsPay.model.setup.FeeType', {
+				feeTypeId: feeTypeId,
+				feeType: record.get('feeType') || '',
+				description: record.get('description') || ''
+			});
+			if (this.debugEnabled) {
+				console.log('[RemoveFeeTypes] Returned available record:', newRecord.getData());
+			}
+			availableGrid.getStore().add(newRecord);
 			subscribedGrid.getStore().remove(record);
 		});
 
+		console.log('Total subscribed after remove:', subscribedGrid.getStore().getCount());
+		console.log('=== REMOVE FEE TYPES - COMPLETE ===');
 		me.markFormDirty();
 	},
 
@@ -403,7 +498,6 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 				var result = Ext.decode(response.responseText);
 				if (result.success) {
 					Helper.showMessage('Success', result.message || 'Fee Period saved successfully.', null, Ext.MessageBox.INFO);
-					// map backend response to model data structure
 					var data = result.data || {};
 					var mapped = {
 						feeGroupId: data.feePeriodId,
@@ -414,13 +508,11 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 						arrivalEndDate: data.endDate,
 						capAmount: data.capAmount,
 						updateCount: data.updateCount,
-						createDatetime: data.createdOn,
-						updateDatetime: data.updatedOn
+						createDatetime: data.createDatetime || data.createdOn,
+						updateDatetime: data.updateDatetime || data.updatedOn
 					};
-					// Reload store and select updated/created record
 					var year = (startDateField.getValue() || new Date()).getFullYear();
 					me.loadFeeGroupsForYear(year);
-					// defer selection after load
 					Ext.defer(function(){
 						var grid = me.lookupReference('feeGroupGrid');
 						var s = grid.getStore();
@@ -478,100 +570,159 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 
 	onSubmitFeeTypes: function() {
 		var me = this;
+		var subscribedStore = this.lookupReference('subscribedFeeTypesGrid').getStore();
+		var feeTypeIds = []; var invalidRows = [];
+		subscribedStore.each(function(record){ var rawId = record.get('feeTypeId'); var id = parseInt(rawId,10); if(!isNaN(id)&&id>0){ feeTypeIds.push(id);} else { invalidRows.push(rawId);} });
+		if (invalidRows.length){ Helper.showMessage('Error','Invalid fee type IDs detected: '+invalidRows.join(', '), null, Ext.MessageBox.ERROR); return; }
+		if (!feeTypeIds.length){ Helper.showMessage('Information','No fee types to submit.', null, Ext.MessageBox.INFO); return; }
 
-		var subscribedStore = me.lookupReference('subscribedFeeTypesGrid').getStore();
-		var feeTypeIds = [];
-		subscribedStore.each(function(record) {
-			feeTypeIds.push(record.get('feeTypeId'));
-		});
+		// Preflight validation
+		me.preflightFeeTypeIds(feeTypeIds, function(validIds, invalidIds){
+			if (invalidIds.length){
+				Helper.showMessage('Warning','Some selected Fee Type IDs are invalid/inactive and will be excluded: '+invalidIds.join(', '), null, Ext.MessageBox.WARNING);
+			}
+			if (!validIds.length){ Helper.showMessage('Error','All selected Fee Type IDs are invalid/inactive. Aborting sync.', null, Ext.MessageBox.ERROR); return; }
 
-		if (feeTypeIds.length === 0) {
-			Helper.showMessage('Information', 'No fee types to submit.', null, Ext.MessageBox.INFO);
-			return;
-		}
-
-		Ext.MessageBox.confirm('Confirm', 'Are you sure you want to synchronize fee types?', function(btn) {
-			if (btn === 'yes') {
+			Ext.MessageBox.confirm('Confirm', 'Synchronize '+validIds.length+' fee types?', function(btn){
+				if (btn !== 'yes') return;
 				Ext.Ajax.request({
-					url: 'feeTypeGroupController/syncFeeTypeGroups',
-					method: 'POST',
-					jsonData: feeTypeIds,
-					success: function(response) {
-						var result = Ext.decode(response.responseText);
-						if (result.success) {
-							Helper.showMessage('Success', 'Fee types synchronized successfully.', null, Ext.MessageBox.INFO);
-							me.loadSubscribedFeeTypesAutomatically();
-							me.loadAvailableFeeTypesAutomatically();
+					url:'feeTypeGroupController/syncFeeTypeGroups', method:'POST', jsonData: validIds,
+					success: function(response){
+						var result = Ext.decode(response.responseText); var data = result.data || [];
+						if (result.success){
+							Helper.showMessage('Success','Fee types synchronized successfully. '+ data.length +' fee type groups are now active.', null, Ext.MessageBox.INFO);
+							me.loadSubscribedFeeTypesAutomatically(); me.loadAvailableFeeTypesAutomatically();
+							if (data.length === 0 && validIds.length > 0){ me.extendedZeroResultDiagnosis(validIds); }
 						} else {
 							Helper.showMessage('Error', result.message, null, Ext.MessageBox.ERROR);
 						}
 					},
-					failure: function(response) {
-						Helper.showMessage('Error', 'Failed to synchronize fee types.', null, Ext.MessageBox.ERROR);
-					}
+					failure: function(resp){ Helper.showMessage('Error','Failed to synchronize fee types.', null, Ext.MessageBox.ERROR); }
 				});
-			}
+			});
 		});
 	},
 
-	syncFeeTypeGroups: function(feeTypeIds) {
+	diagnoseSynchronization: function() {
 		var me = this;
-
+		console.log('=== DIAGNOSE SYNC - START ===');
+		var subscribedStore = me.lookupReference('subscribedFeeTypesGrid') && me.lookupReference('subscribedFeeTypesGrid').getStore();
+		if (!subscribedStore) { console.warn('[Diagnose] subscribed store missing'); return; }
+		var expectedIds = [];
+		subscribedStore.each(function(r){ var id = parseInt(r.get('feeTypeId'),10); if(!isNaN(id)&&id>0) expectedIds.push(id);});
+		console.log('[Diagnose] Expected feeTypeIds from UI:', expectedIds);
+		// Step 1: Fetch existing groups
 		Ext.Ajax.request({
-			url: 'feeTypeGroupController/syncFeeTypeGroups',
-			method: 'POST',
-			jsonData: feeTypeIds,
-			success: function(response) {
-				var result = Ext.decode(response.responseText);
-				if (result.success) {
-					console.log('Fee Type Groups synchronized successfully');
-					me.loadSubscribedFeeTypesAutomatically();
-					me.loadAvailableFeeTypesAutomatically();
-				} else {
-					Helper.showMessage('Warning', 'Fee period saved but fee types sync failed: ' + result.message, null, Ext.MessageBox.WARNING);
-				}
+			url: 'feeTypeGroupController/getFeeTypeGroupList', method: 'GET', params:{ _dc: Date.now() },
+			success: function(resp){
+				var result = Ext.decode(resp.responseText)||{}; console.log('[Diagnose] Raw groups response:', result);
+				var groups = result.success && Array.isArray(result.data)? result.data : [];
+				var currentIds = groups.map(function(g){return g.feeTypeId;});
+				console.log('[Diagnose] Current persisted feeTypeIds:', currentIds);
+				var expectedSet = new Set(expectedIds); var currentSet = new Set(currentIds);
+				var missing = expectedIds.filter(function(id){return !currentSet.has(id);});
+				var extra = currentIds.filter(function(id){return !expectedSet.has(id);});
+				console.log('[Diagnose] Missing (expected not persisted):', missing);
+				console.log('[Diagnose] Extra (persisted not expected):', extra);
+				// Step 2: Check availability list (fees not associated) to see if missing IDs appear there
+				Ext.Ajax.request({
+					url: 'feeTypeGroupController/getFeesNotAssociatedToFeeTypeGroup', method:'GET', params:{ _dc: Date.now() },
+					success: function(aResp){
+						var aRes = Ext.decode(aResp.responseText)||{}; var avail = aRes.success && Array.isArray(aRes.data)? aRes.data: [];
+						var availIds = avail.map(function(a){ return a.feeTypeId; });
+						var missingButAvailable = missing.filter(function(id){ return availIds.indexOf(id) !== -1; });
+						console.log('[Diagnose] Missing IDs that appear in available list (treated as ungrouped):', missingButAvailable);
+						// Step 3: Fetch master fee types list to validate existence
+						Ext.Ajax.request({
+							url: 'feeTypeController/getFeeTypeList', method:'GET', params:{page:0,startIndex:0,pageSize:1000,sortColumn:'feeTypeId',sortDirection:'ASC',filter:'', _dc: Date.now()},
+							success: function(mResp){
+								var mRes = Ext.decode(mResp.responseText)||{}; var master = mRes.success && Array.isArray(mRes.data)? mRes.data: [];
+								var masterSet = new Set(master.map(function(m){return m.feeTypeId;}));
+								var missingNotInMaster = missing.filter(function(id){return !masterSet.has(id);});
+								console.log('[Diagnose] Missing IDs NOT found in master fee type list (possibly inactive/deleted):', missingNotInMaster);
+								var summary = [];
+								summary.push('Expected: '+expectedIds.length+' | Persisted: '+currentIds.length);
+								if (missing.length) summary.push('Missing: '+missing.join(','));
+								if (extra.length) summary.push('Extra: '+extra.join(','));
+								if (missingNotInMaster.length) summary.push('Missing not in master (inactive/deleted?): '+missingNotInMaster.join(','));
+								if (missingButAvailable.length) summary.push('Missing but in available (treated as ungrouped): '+missingButAvailable.join(','));
+								var msg = 'Diagnosis Complete:\n'+summary.join('\n');
+								Helper.showMessage('Synchronization Diagnosis', msg, null, Ext.MessageBox.INFO);
+							},
+							failure: function(){ console.warn('[Diagnose] Master fee type list fetch failed'); }
+						});
+					},
+					failure: function(){ console.warn('[Diagnose] Available list fetch failed'); }
+				});
 			},
-			failure: function(response) {
-				Helper.showMessage('Warning', 'Fee period saved but fee types sync failed', null, Ext.MessageBox.WARNING);
-			}
+			failure: function(){ console.warn('[Diagnose] Group list fetch failed'); }
 		});
 	},
 
-	onRefreshBtnClick: function(btn) {
+	/**
+	 * Preflight validation: ensure selected feeTypeIds exist in master fee type list before sync.
+	 * Calls callback(validIds, invalidIds) when done.
+	 */
+	preflightFeeTypeIds: function(feeTypeIds, callback) {
 		var me = this;
-		console.log('FeeGroupController -> onRefreshBtnClick called');
+		if (!feeTypeIds || !feeTypeIds.length) { callback([], []); return; }
+		Ext.Ajax.request({
+			url: 'feeTypeController/getFeeTypeList', method: 'GET',
+			params: { page: 0, startIndex: 0, pageSize: 2000, sortColumn: 'feeTypeId', sortDirection: 'ASC', filter: '', _dc: Date.now() },
+			success: function(resp) {
+				var result = Ext.decode(resp.responseText) || {};
+				var master = result.success && Array.isArray(result.data) ? result.data : [];
+				var masterSet = new Set(master.map(function(m){return m.feeTypeId;}));
+				var valid = feeTypeIds.filter(function(id){ return masterSet.has(id); });
+				var invalid = feeTypeIds.filter(function(id){ return !masterSet.has(id); });
+				callback(valid, invalid);
+			},
+			failure: function(){ callback([], feeTypeIds.slice()); }
+		});
+	},
 
-		// Get the current year from the filter combo
-		var yearCombo = me.lookupReference('yearFilterCombo');
-		var currentYear = yearCombo ? yearCombo.getValue() : new Date().getFullYear();
-
-		// Clear and reset the form
-		var form = me.lookupReference('feeGroupForm');
-		if (form) {
-			form.reset();
-		}
-
-		// Disable form buttons (delete, duplicate, copy)
-		me.disableButtonsOnListReload(form);
-
-		// Clear the fee type grids
-		var subscribedGrid = me.lookupReference('subscribedFeeTypesGrid');
-		var availableGrid = me.lookupReference('availableFeeTypesGrid');
-
-		if (subscribedGrid && subscribedGrid.getStore()) {
-			subscribedGrid.getStore().removeAll();
-		}
-		if (availableGrid && availableGrid.getStore()) {
-			availableGrid.getStore().removeAll();
-		}
-
-		// Reload the fee groups for the current year
-		me.loadFeeGroupsForYear(currentYear);
-
-		// Reload fee types
-		me.loadSubscribedFeeTypesAutomatically();
-		me.loadAvailableFeeTypesAutomatically();
-
-		console.log('FeeGroupController -> Refresh completed');
+	/**
+	 * Extended post-sync diagnosis invoked when backend returns zero groups but we sent >0 IDs.
+	 */
+	extendedZeroResultDiagnosis: function(originalIds) {
+		var me = this;
+		console.warn('[ExtendedDiagnosis] Starting deep dive for zero sync result. Payload size:', originalIds.length);
+		// Step 1: Re-fetch groups (active)
+		Ext.Ajax.request({
+			url: 'feeTypeGroupController/getFeeTypeGroupList', method:'GET', params:{ _dc: Date.now() },
+			success: function(gResp){
+				var gRes = Ext.decode(gResp.responseText)||{};
+				var groups = gRes.success && Array.isArray(gRes.data)? gRes.data: [];
+				console.log('[ExtendedDiagnosis] Active groups returned:', groups.length);
+				// Step 2: Fetch unassociated list
+				Ext.Ajax.request({
+					url:'feeTypeGroupController/getFeesNotAssociatedToFeeTypeGroup', method:'GET', params:{ _dc: Date.now() },
+					success: function(aResp){
+						var aRes = Ext.decode(aResp.responseText)||{}; var available = aRes.success && Array.isArray(aRes.data)? aRes.data: [];
+						var availableIds = new Set(available.map(function(a){return a.feeTypeId;}));
+						var inAvailable = originalIds.filter(function(id){return availableIds.has(id);});
+						// Step 3: Master list validation
+						Ext.Ajax.request({
+							url:'feeTypeController/getFeeTypeList', method:'GET', params:{ page:0,startIndex:0,pageSize:2000,sortColumn:'feeTypeId',sortDirection:'ASC',filter:'', _dc: Date.now() },
+							success: function(mResp){
+								var mRes = Ext.decode(mResp.responseText)||{}; var master = mRes.success && Array.isArray(mRes.data)? mRes.data: [];
+								var masterSet = new Set(master.map(function(m){return m.feeTypeId;}));
+								var invalid = originalIds.filter(function(id){return !masterSet.has(id);});
+								var summary = [];
+								summary.push('Original IDs sent: '+originalIds.length);
+								summary.push('Active groups now: '+groups.length);
+								summary.push('IDs appearing as available (not grouped): '+inAvailable.length + (inAvailable.length? ' -> '+inAvailable.join(','):'') );
+								if (invalid.length) summary.push('IDs invalid/inactive (not in master list): '+invalid.join(','));
+								var msg = 'Synchronization reported success but zero groups returned. Deep diagnosis:\n'+summary.join('\n');
+								Helper.showMessage('Synchronization Diagnosis', msg, null, Ext.MessageBox.WARNING);
+							},
+							failure: function(){ Helper.showMessage('Synchronization Diagnosis', 'Failed master list fetch during diagnosis.', null, Ext.MessageBox.WARNING); }
+						});
+					},
+					failure: function(){ Helper.showMessage('Synchronization Diagnosis', 'Failed available list fetch during diagnosis.', null, Ext.MessageBox.WARNING); }
+				});
+			},
+			failure: function(){ Helper.showMessage('Synchronization Diagnosis', 'Failed active group fetch during diagnosis.', null, Ext.MessageBox.WARNING); }
+		});
 	}
 });
