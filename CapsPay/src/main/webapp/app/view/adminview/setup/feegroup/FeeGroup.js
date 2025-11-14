@@ -17,6 +17,11 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 		type: 'setup-feegroup-viewmodel'
 	},
 
+	listeners: {
+		afterrender: 'afterViewRender',
+		activate: 'onViewActivate'
+	},
+
 	gridReference: 'feeGroupGrid',
 	formReference: 'feeGroupForm',
 

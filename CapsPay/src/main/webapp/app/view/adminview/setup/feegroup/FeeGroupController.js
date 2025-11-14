@@ -251,16 +251,11 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 			me.currentFeeGroupId = selectedRecord.get('feeGroupId');
 			me.currentForm = this.lookupReference('feeGroupForm');
 			me.currentForm.loadRecord(selectedRecord);
-			me.loadFeeTypeGroups(selectedRecord.get('feeGroupId'));
+			// No longer loading fee types on record selection
 			me.enableButtonsOnRecordSelection(this.currentForm);
 		}
 	},
 
-	loadFeeTypeGroups: function(feeGroupId) {
-		var me = this;
-		me.loadSubscribedFeeTypesAutomatically();
-		me.loadAvailableFeeTypesAutomatically();
-	},
 
 	onAddFeeTypes: function(btn) {
 		var me = this;
