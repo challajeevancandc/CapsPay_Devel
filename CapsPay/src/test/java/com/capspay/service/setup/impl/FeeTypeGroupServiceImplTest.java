@@ -56,10 +56,12 @@ public class FeeTypeGroupServiceImplTest {
         feeType1 = new FeeType();
         feeType1.setFeeTypeId(1);
         feeType1.setFeeType("Type1");
+        feeType1.setDescription("Description 1");
 
         feeType2 = new FeeType();
         feeType2.setFeeTypeId(2);
         feeType2.setFeeType("Type2");
+        feeType2.setDescription("Description 2");
 
         // Setup FeeTypeGroup entities
         feeTypeGroup1 = new FeeTypeGroup();
@@ -78,11 +80,15 @@ public class FeeTypeGroupServiceImplTest {
         feeTypeGroupDto1 = new FeeTypeGroupDto();
         feeTypeGroupDto1.setFeeTypeGroupId(1);
         feeTypeGroupDto1.setFeeTypeId(1);
+        feeTypeGroupDto1.setFeeType("Type1");
+        feeTypeGroupDto1.setDescription("Description 1");
         feeTypeGroupDto1.setDeleted(0);
 
         feeTypeGroupDto2 = new FeeTypeGroupDto();
         feeTypeGroupDto2.setFeeTypeGroupId(2);
         feeTypeGroupDto2.setFeeTypeId(2);
+        feeTypeGroupDto2.setFeeType("Type2");
+        feeTypeGroupDto2.setDescription("Description 2");
         feeTypeGroupDto2.setDeleted(0);
     }
 
@@ -92,9 +98,23 @@ public class FeeTypeGroupServiceImplTest {
     public void testGetFeeTypeGroupList_Success() {
         // Arrange
         List<FeeTypeGroup> feeTypeGroups = Arrays.asList(feeTypeGroup1, feeTypeGroup2);
+        List<FeeType> feeTypes = Arrays.asList(feeType1, feeType2);
+
+        // Create DTOs without feeType and description (as mapper would)
+        FeeTypeGroupDto dtoFromMapper1 = new FeeTypeGroupDto();
+        dtoFromMapper1.setFeeTypeGroupId(1);
+        dtoFromMapper1.setFeeTypeId(1);
+        dtoFromMapper1.setDeleted(0);
+
+        FeeTypeGroupDto dtoFromMapper2 = new FeeTypeGroupDto();
+        dtoFromMapper2.setFeeTypeGroupId(2);
+        dtoFromMapper2.setFeeTypeId(2);
+        dtoFromMapper2.setDeleted(0);
+
         when(feeTypeGroupDao.findAllFeeTypeGroups()).thenReturn(feeTypeGroups);
-        when(feeTypeGroupMapper.toDto(feeTypeGroup1)).thenReturn(feeTypeGroupDto1);
-        when(feeTypeGroupMapper.toDto(feeTypeGroup2)).thenReturn(feeTypeGroupDto2);
+        when(feeTypeGroupDao.findFeeTypesByIds(Arrays.asList(1, 2))).thenReturn(feeTypes);
+        when(feeTypeGroupMapper.toDto(feeTypeGroup1)).thenReturn(dtoFromMapper1);
+        when(feeTypeGroupMapper.toDto(feeTypeGroup2)).thenReturn(dtoFromMapper2);
 
         // Act
         List<FeeTypeGroupDto> result = feeTypeGroupService.getFeeTypeGroupList();
@@ -103,9 +123,14 @@ public class FeeTypeGroupServiceImplTest {
         assertThat(result).isNotNull();
         assertThat(result).hasSize(2);
         assertThat(result.get(0).getFeeTypeGroupId()).isEqualTo(1);
+        assertThat(result.get(0).getFeeType()).isEqualTo("Type1");
+        assertThat(result.get(0).getDescription()).isEqualTo("Description 1");
         assertThat(result.get(1).getFeeTypeGroupId()).isEqualTo(2);
+        assertThat(result.get(1).getFeeType()).isEqualTo("Type2");
+        assertThat(result.get(1).getDescription()).isEqualTo("Description 2");
 
         verify(feeTypeGroupDao).findAllFeeTypeGroups();
+        verify(feeTypeGroupDao).findFeeTypesByIds(anyList());
         verify(feeTypeGroupMapper, times(2)).toDto(any(FeeTypeGroup.class));
     }
 
@@ -131,7 +156,23 @@ public class FeeTypeGroupServiceImplTest {
     public void testGetFeesNotAssociatedToFeeTypeGroup_Success() {
         // Arrange
         List<FeeType> unassociatedFeeTypes = Arrays.asList(feeType1, feeType2);
+
+        // Create DTOs with fee type information (as mapper would)
+        FeeTypeGroupDto dtoFromMapper1 = new FeeTypeGroupDto();
+        dtoFromMapper1.setFeeTypeId(1);
+        dtoFromMapper1.setFeeType("Type1");
+        dtoFromMapper1.setDescription("Description 1");
+        dtoFromMapper1.setDeleted(0);
+
+        FeeTypeGroupDto dtoFromMapper2 = new FeeTypeGroupDto();
+        dtoFromMapper2.setFeeTypeId(2);
+        dtoFromMapper2.setFeeType("Type2");
+        dtoFromMapper2.setDescription("Description 2");
+        dtoFromMapper2.setDeleted(0);
+
         when(feeTypeGroupDao.findFeeTypesNotInGroup(null)).thenReturn(unassociatedFeeTypes);
+        when(feeTypeGroupMapper.feeTypeToDtoForUnassociated(feeType1)).thenReturn(dtoFromMapper1);
+        when(feeTypeGroupMapper.feeTypeToDtoForUnassociated(feeType2)).thenReturn(dtoFromMapper2);
 
         // Act
         List<FeeTypeGroupDto> result = feeTypeGroupService.getFeesNotAssociatedToFeeTypeGroup(null);
@@ -140,11 +181,17 @@ public class FeeTypeGroupServiceImplTest {
         assertThat(result).isNotNull();
         assertThat(result).hasSize(2);
         assertThat(result.get(0).getFeeTypeId()).isEqualTo(1);
+        assertThat(result.get(0).getFeeType()).isEqualTo("Type1");
+        assertThat(result.get(0).getDescription()).isEqualTo("Description 1");
         assertThat(result.get(0).getDeleted()).isEqualTo(0);
         assertThat(result.get(1).getFeeTypeId()).isEqualTo(2);
+        assertThat(result.get(1).getFeeType()).isEqualTo("Type2");
+        assertThat(result.get(1).getDescription()).isEqualTo("Description 2");
         assertThat(result.get(1).getDeleted()).isEqualTo(0);
 
         verify(feeTypeGroupDao).findFeeTypesNotInGroup(null);
+        verify(feeTypeGroupMapper).feeTypeToDtoForUnassociated(feeType1);
+        verify(feeTypeGroupMapper).feeTypeToDtoForUnassociated(feeType2);
     }
 
     @Test
@@ -168,10 +215,12 @@ public class FeeTypeGroupServiceImplTest {
     public void testSyncFeeTypeGroups_CreateNewGroups() {
         // Arrange
         List<Integer> feeTypeIds = Arrays.asList(1, 2);
+        List<FeeType> feeTypes = Arrays.asList(feeType1, feeType2);
 
         when(feeTypeGroupDao.findExistingFeeTypeIds(anyList())).thenReturn(feeTypeIds);
         when(feeTypeGroupDao.findByFeeTypeIds(anyList())).thenReturn(Collections.emptyList());
         when(feeTypeGroupDao.findAllActive()).thenReturn(Collections.emptyList());
+        when(feeTypeGroupDao.findFeeTypesByIds(anyList())).thenReturn(feeTypes);
 
         FeeTypeGroup savedGroup1 = new FeeTypeGroup();
         savedGroup1.setFeeTypeGroupId(1);
@@ -183,10 +232,21 @@ public class FeeTypeGroupServiceImplTest {
         savedGroup2.setFeeTypeId(2);
         savedGroup2.setDeleted(0);
 
+        // Create DTOs without feeType/description (as mapper would)
+        FeeTypeGroupDto dtoFromMapper1 = new FeeTypeGroupDto();
+        dtoFromMapper1.setFeeTypeGroupId(1);
+        dtoFromMapper1.setFeeTypeId(1);
+        dtoFromMapper1.setDeleted(0);
+
+        FeeTypeGroupDto dtoFromMapper2 = new FeeTypeGroupDto();
+        dtoFromMapper2.setFeeTypeGroupId(2);
+        dtoFromMapper2.setFeeTypeId(2);
+        dtoFromMapper2.setDeleted(0);
+
         when(feeTypeGroupDao.saveOrUpdateFeeTypeGroup(any(FeeTypeGroup.class)))
             .thenReturn(savedGroup1, savedGroup2);
         when(feeTypeGroupMapper.toDto(any(FeeTypeGroup.class)))
-            .thenReturn(feeTypeGroupDto1, feeTypeGroupDto2);
+            .thenReturn(dtoFromMapper1, dtoFromMapper2);
 
         // Act
         List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(feeTypeIds);
@@ -194,9 +254,15 @@ public class FeeTypeGroupServiceImplTest {
         // Assert
         assertThat(result).isNotNull();
         assertThat(result).hasSize(2);
+        // Verify enrichment populated feeType and description
+        assertThat(result.get(0).getFeeType()).isEqualTo("Type1");
+        assertThat(result.get(0).getDescription()).isEqualTo("Description 1");
+        assertThat(result.get(1).getFeeType()).isEqualTo("Type2");
+        assertThat(result.get(1).getDescription()).isEqualTo("Description 2");
 
         verify(feeTypeGroupDao).findExistingFeeTypeIds(anyList());
         verify(feeTypeGroupDao).findByFeeTypeIds(anyList());
+        verify(feeTypeGroupDao).findFeeTypesByIds(anyList());
         verify(feeTypeGroupDao, times(2)).saveOrUpdateFeeTypeGroup(any(FeeTypeGroup.class));
         verify(feeTypeGroupMapper, times(2)).toDto(any(FeeTypeGroup.class));
     }

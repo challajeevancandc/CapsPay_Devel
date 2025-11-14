@@ -6,6 +6,7 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
 import com.capspay.dto.setup.FeeTypeGroupDto;
+import com.capspay.model.setup.FeeType;
 import com.capspay.model.setup.FeeTypeGroup;
 
 /**
@@ -42,5 +43,21 @@ public interface FeeTypeGroupMapper {
 	@Mapping(target = "createDatetime", ignore = true)
 	@Mapping(target = "createUser", ignore = true)
 	void updateEntityFromDto(FeeTypeGroupDto feeTypeGroupDto, @MappingTarget FeeTypeGroup feeTypeGroup);
+
+	/**
+	 * Map FeeType entity to FeeTypeGroupDto for unassociated fee types
+	 * Maps fee type information and sets deleted to 0
+	 *
+	 * @param feeType FeeType entity
+	 * @return FeeTypeGroupDto with fee type information
+	 */
+	@Mapping(target = "feeTypeGroupId", ignore = true)
+	@Mapping(target = "deleted", constant = "0")
+	@Mapping(target = "updateCount", constant = "0")
+	@Mapping(target = "createDatetime", ignore = true)
+	@Mapping(target = "createUser", ignore = true)
+	@Mapping(target = "updateDatetime", ignore = true)
+	@Mapping(target = "updateUser", ignore = true)
+	FeeTypeGroupDto feeTypeToDtoForUnassociated(FeeType feeType);
 }
 

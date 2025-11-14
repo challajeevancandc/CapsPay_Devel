@@ -4,22 +4,6 @@
 
 <mapper namespace="feeTypeGroupSqlMap">
 
-	<!-- Get paginated list of fee type groups -->
-	<select id="getFeeTypeGroupList" parameterType="java.util.Map" resultType="com.capspay.dto.setup.FeeTypeGroupDto">
-		SELECT
-			t1.Fee_Type_Group_Id AS feeTypeGroupId,
-			t1.Fee_Type_Id AS feeTypeId,
-			t1.Update_Count AS updateCount,
-			t1.Created_On AS createDatetime,
-			t1.Updated_On AS updateDatetime,
-			t1.Updated_By AS updateUser
-		FROM
-			capspay.Cf_Fee_Type_Group t1 WITH (NOLOCK)
-		WHERE
-			t1.Is_Deleted = 0
-		ORDER BY t1.Fee_Type_Id
-	</select>
-
 	<!-- Soft delete fee type group -->
 	<update id="deleteFeeTypeGroup" parameterType="java.util.Map">
 		UPDATE capspay.Cf_Fee_Type_Group
@@ -36,6 +20,7 @@
 		SELECT
 			t1.Fee_Type_Id AS feeTypeId,
 			t1.Fee_Type AS feeType,
+			t1.description AS description,
 			t1.Status AS status,
 			t1.Is_Deleted AS deleted,
 			t1.Update_Count AS updateCount,
@@ -97,6 +82,7 @@
 		SELECT
 			Fee_Type_Id AS feeTypeId,
 			Fee_Type AS feeType,
+			description AS description,
 			Status AS status,
 			Is_Deleted AS deleted,
 			Update_Count AS updateCount,
@@ -107,6 +93,27 @@
 			capspay.Cf_Fee_Type WITH (NOLOCK)
 		WHERE
 			Fee_Type_Id = #{feeTypeId}
+	</select>
+
+	<!-- Find multiple fee types by IDs (batch fetch) -->
+	<select id="findFeeTypesByIds" parameterType="java.util.Map" resultType="com.capspay.model.setup.FeeType">
+		SELECT
+			Fee_Type_Id AS feeTypeId,
+			Fee_Type AS feeType,
+			description AS description,
+			Status AS status,
+			Is_Deleted AS deleted,
+			Update_Count AS updateCount,
+			Created_On AS createDatetime,
+			Updated_On AS updateDatetime,
+			Updated_By AS updateUser
+		FROM
+			capspay.Cf_Fee_Type WITH (NOLOCK)
+		WHERE
+			Fee_Type_Id IN
+			<foreach item="item" index="index" collection="feeTypeIds" open="(" separator="," close=")">
+				#{item}
+			</foreach>
 	</select>
 
 	<!-- Find fee type groups by multiple fee type IDs (including soft-deleted) -->

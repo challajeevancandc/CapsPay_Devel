@@ -17,6 +17,8 @@ public class FeeTypeGroupDto implements Serializable {
 
 	private Integer feeTypeGroupId;
 	private Integer feeTypeId;
+    private String feeType;
+    private String description;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date createDatetime;
