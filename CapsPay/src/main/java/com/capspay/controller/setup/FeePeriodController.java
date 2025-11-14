@@ -6,6 +6,7 @@ import com.capspay.dto.setup.FeePeriodDto;
 import com.capspay.service.setup.FeePeriodService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -13,7 +14,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.validation.Valid;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * REST Controller for FeePeriod operations
@@ -91,15 +94,28 @@ public class FeePeriodController extends ErrorHandlingController {
 
     /**
      * Create a new fee period
+     * Validates JSR-303 constraints (@NotNull, @DecimalMin) before processing
      *
      * @param feePeriodDto FeePeriodDto
+     * @param bindingResult BindingResult for validation errors
      * @return ApiResponse with created fee period
      */
     @RequestMapping(value = "/createFeePeriod", method = RequestMethod.POST, headers = "Accept=application/json")
-    public @ResponseBody ApiResponse<FeePeriodDto> createFeePeriod(@RequestBody FeePeriodDto feePeriodDto) {
+    public @ResponseBody ApiResponse<FeePeriodDto> createFeePeriod(
+            @Valid @RequestBody FeePeriodDto feePeriodDto,
+            BindingResult bindingResult) {
         logger.info("FeePeriodController -> createFeePeriod");
 
         ApiResponse<FeePeriodDto> response = new ApiResponse<>();
+
+        // Check JSR-303 validation errors
+        if (bindingResult.hasErrors()) {
+            String validationErrors = formatValidationErrors(bindingResult);
+            logger.warn("Validation failed for createFeePeriod: {}", validationErrors);
+            response.setSuccess(false);
+            response.setMessage("Validation failed: " + validationErrors);
+            return response;
+        }
 
         try {
             FeePeriodDto encodedDto = encodeClass(FeePeriodDto.class, feePeriodDto);
@@ -118,15 +134,28 @@ public class FeePeriodController extends ErrorHandlingController {
 
     /**
      * Update an existing fee period
+     * Validates JSR-303 constraints (@NotNull, @DecimalMin) before processing
      *
      * @param feePeriodDto FeePeriodDto
+     * @param bindingResult BindingResult for validation errors
      * @return ApiResponse with updated fee period
      */
     @RequestMapping(value = "/updateFeePeriod", method = RequestMethod.PUT, headers = "Accept=application/json")
-    public @ResponseBody ApiResponse<FeePeriodDto> updateFeePeriod(@RequestBody FeePeriodDto feePeriodDto) {
+    public @ResponseBody ApiResponse<FeePeriodDto> updateFeePeriod(
+            @Valid @RequestBody FeePeriodDto feePeriodDto,
+            BindingResult bindingResult) {
         logger.info("FeePeriodController -> updateFeePeriod feePeriodId: {}", feePeriodDto.getFeePeriodId());
 
         ApiResponse<FeePeriodDto> response = new ApiResponse<>();
+
+        // Check JSR-303 validation errors
+        if (bindingResult.hasErrors()) {
+            String validationErrors = formatValidationErrors(bindingResult);
+            logger.warn("Validation failed for updateFeePeriod: {}", validationErrors);
+            response.setSuccess(false);
+            response.setMessage("Validation failed: " + validationErrors);
+            return response;
+        }
 
         try {
             FeePeriodDto encodedDto = encodeClass(FeePeriodDto.class, feePeriodDto);
@@ -167,6 +196,18 @@ public class FeePeriodController extends ErrorHandlingController {
         }
 
         return response;
+    }
+
+    /**
+     * Format validation errors into a readable message
+     *
+     * @param bindingResult BindingResult containing validation errors
+     * @return Formatted error message
+     */
+    private String formatValidationErrors(BindingResult bindingResult) {
+        return bindingResult.getFieldErrors().stream()
+                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .collect(Collectors.joining(", "));
     }
 }
 

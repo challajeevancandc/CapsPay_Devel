@@ -3,6 +3,7 @@ package com.capspay.controller.setup;
 import com.capspay.dto.setup.FeePeriodDto;
 import com.capspay.service.setup.FeePeriodService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,6 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
@@ -23,6 +25,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -55,7 +58,16 @@ class FeePeriodControllerTest {
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(feePeriodController).build();
+        // Configure validator to avoid EL dependency
+        LocalValidatorFactoryBean validatorFactoryBean = new LocalValidatorFactoryBean();
+        validatorFactoryBean.setMessageInterpolator(new ParameterMessageInterpolator());
+        validatorFactoryBean.afterPropertiesSet();
+
+        // Build MockMvc with validator support for @Valid annotation
+        mockMvc = MockMvcBuilders.standaloneSetup(feePeriodController)
+                .setValidator(validatorFactoryBean)
+                .build();
+
         objectMapper = new ObjectMapper();
         dateFormat = new SimpleDateFormat("yyyy-MM-dd");
     }
@@ -266,15 +278,14 @@ class FeePeriodControllerTest {
 
     /**
      * Test createFeePeriod endpoint - validation error scenario
+     * With @Valid annotation, validation errors are caught at controller level
+     * Service is never called when validation fails
      */
     @Test
     void createFeePeriod_withInvalidData_shouldHandleValidationError() throws Exception {
         // Arrange
         FeePeriodDto inputDto = new FeePeriodDto();
-        // Missing required fields
-
-        when(feePeriodService.createFeePeriod(any(FeePeriodDto.class)))
-                .thenThrow(new IllegalArgumentException("Validation failed"));
+        // Missing required fields - will fail @Valid validation
 
         // Act & Assert
         mockMvc.perform(post("/feePeriodController/createFeePeriod")
@@ -282,9 +293,11 @@ class FeePeriodControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(inputDto)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(false));
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Validation failed")));
 
-        verify(feePeriodService).createFeePeriod(any(FeePeriodDto.class));
+        // Verify service was never called due to validation failure at controller level
+        verify(feePeriodService, never()).createFeePeriod(any(FeePeriodDto.class));
     }
 
     /**
@@ -400,6 +413,198 @@ class FeePeriodControllerTest {
 
         verify(feePeriodService).deleteFeePeriod(feePeriodId);
     }
+
+    // ==================== JSR-303 BEAN VALIDATION TESTS ====================
+
+    /**
+     * Test createFeePeriod endpoint - null startDate validation
+     */
+    @Test
+    void createFeePeriod_withNullStartDate_shouldReturnValidationError() throws Exception {
+        // Arrange
+        FeePeriodDto inputDto = new FeePeriodDto();
+        inputDto.setStartDate(null); // Invalid - @NotNull
+        inputDto.setEndDate(dateFormat.parse("2024-12-31"));
+        inputDto.setCapAmount(new BigDecimal("10000.00"));
+
+        // Act & Assert
+        mockMvc.perform(post("/feePeriodController/createFeePeriod")
+                        .header("Accept", "application/json")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(inputDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("startDate")));
+
+        verify(feePeriodService, never()).createFeePeriod(any());
+    }
+
+    /**
+     * Test createFeePeriod endpoint - null endDate validation
+     */
+    @Test
+    void createFeePeriod_withNullEndDate_shouldReturnValidationError() throws Exception {
+        // Arrange
+        FeePeriodDto inputDto = new FeePeriodDto();
+        inputDto.setStartDate(dateFormat.parse("2024-01-01"));
+        inputDto.setEndDate(null); // Invalid - @NotNull
+        inputDto.setCapAmount(new BigDecimal("10000.00"));
+
+        // Act & Assert
+        mockMvc.perform(post("/feePeriodController/createFeePeriod")
+                        .header("Accept", "application/json")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(inputDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("endDate")));
+
+        verify(feePeriodService, never()).createFeePeriod(any());
+    }
+
+    /**
+     * Test createFeePeriod endpoint - null capAmount validation
+     */
+    @Test
+    void createFeePeriod_withNullCapAmount_shouldReturnValidationError() throws Exception {
+        // Arrange
+        FeePeriodDto inputDto = new FeePeriodDto();
+        inputDto.setStartDate(dateFormat.parse("2024-01-01"));
+        inputDto.setEndDate(dateFormat.parse("2024-12-31"));
+        inputDto.setCapAmount(null); // Invalid - @NotNull
+
+        // Act & Assert
+        mockMvc.perform(post("/feePeriodController/createFeePeriod")
+                        .header("Accept", "application/json")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(inputDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("capAmount")));
+
+        verify(feePeriodService, never()).createFeePeriod(any());
+    }
+
+    /**
+     * Test createFeePeriod endpoint - negative capAmount validation
+     */
+    @Test
+    void createFeePeriod_withNegativeCapAmount_shouldReturnValidationError() throws Exception {
+        // Arrange
+        FeePeriodDto inputDto = new FeePeriodDto();
+        inputDto.setStartDate(dateFormat.parse("2024-01-01"));
+        inputDto.setEndDate(dateFormat.parse("2024-12-31"));
+        inputDto.setCapAmount(new BigDecimal("-100.00")); // Invalid - @DecimalMin
+
+        // Act & Assert
+        mockMvc.perform(post("/feePeriodController/createFeePeriod")
+                        .header("Accept", "application/json")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(inputDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("capAmount")));
+
+        verify(feePeriodService, never()).createFeePeriod(any());
+    }
+
+    /**
+     * Test createFeePeriod endpoint - multiple validation errors
+     */
+    @Test
+    void createFeePeriod_withMultipleValidationErrors_shouldReturnAllErrors() throws Exception {
+        // Arrange
+        FeePeriodDto inputDto = new FeePeriodDto();
+        inputDto.setStartDate(null); // Invalid
+        inputDto.setEndDate(null); // Invalid
+        inputDto.setCapAmount(null); // Invalid
+
+        // Act & Assert
+        mockMvc.perform(post("/feePeriodController/createFeePeriod")
+                        .header("Accept", "application/json")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(inputDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("startDate")))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("endDate")))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("capAmount")));
+
+        verify(feePeriodService, never()).createFeePeriod(any());
+    }
+
+    /**
+     * Test updateFeePeriod endpoint - null startDate validation
+     */
+    @Test
+    void updateFeePeriod_withNullStartDate_shouldReturnValidationError() throws Exception {
+        // Arrange
+        FeePeriodDto inputDto = new FeePeriodDto();
+        inputDto.setFeePeriodId(1);
+        inputDto.setStartDate(null); // Invalid - @NotNull
+        inputDto.setEndDate(dateFormat.parse("2024-12-31"));
+        inputDto.setCapAmount(new BigDecimal("10000.00"));
+
+        // Act & Assert
+        mockMvc.perform(put("/feePeriodController/updateFeePeriod")
+                        .header("Accept", "application/json")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(inputDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("startDate")));
+
+        verify(feePeriodService, never()).updateFeePeriod(any());
+    }
+
+    /**
+     * Test updateFeePeriod endpoint - negative capAmount validation
+     */
+    @Test
+    void updateFeePeriod_withNegativeCapAmount_shouldReturnValidationError() throws Exception {
+        // Arrange
+        FeePeriodDto inputDto = new FeePeriodDto();
+        inputDto.setFeePeriodId(1);
+        inputDto.setStartDate(dateFormat.parse("2024-01-01"));
+        inputDto.setEndDate(dateFormat.parse("2024-12-31"));
+        inputDto.setCapAmount(new BigDecimal("-500.00")); // Invalid - @DecimalMin
+
+        // Act & Assert
+        mockMvc.perform(put("/feePeriodController/updateFeePeriod")
+                        .header("Accept", "application/json")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(inputDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("capAmount")));
+
+        verify(feePeriodService, never()).updateFeePeriod(any());
+    }
+
+    /**
+     * Test createFeePeriod endpoint - zero capAmount is valid
+     */
+    @Test
+    void createFeePeriod_withZeroCapAmount_shouldBeValid() throws Exception {
+        // Arrange
+        FeePeriodDto inputDto = createFeePeriod(null, "2024-01-01", "2024-12-31", "0.00");
+        FeePeriodDto createdDto = createFeePeriod(1, "2024-01-01", "2024-12-31", "0.00");
+
+        when(feePeriodService.createFeePeriod(any(FeePeriodDto.class))).thenReturn(createdDto);
+
+        // Act & Assert
+        mockMvc.perform(post("/feePeriodController/createFeePeriod")
+                        .header("Accept", "application/json")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(inputDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.capAmount").value(0.00));
+
+        verify(feePeriodService).createFeePeriod(any(FeePeriodDto.class));
+    }
+
+    // ==================== HELPER METHODS ====================
 
     /**
      * Helper method to create a FeePeriodDto for testing

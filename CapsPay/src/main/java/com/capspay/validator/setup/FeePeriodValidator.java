@@ -6,18 +6,15 @@ import com.capspay.model.setup.FeePeriod;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
-import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
-import javax.validation.ConstraintViolation;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Spring Validator for FeePeriod business rules
- * Combines JSR-303 Bean Validation with custom business validation
- * Implements Spring's Validator interface for better integration
- * Separated from service layer for better testability and reusability
+ * Spring Validator for FeePeriod custom business rules
+ * Focuses on business logic validation (date ranges, overlaps)
+ * JSR-303 Bean Validation (@NotNull, @DecimalMin) should be handled at controller layer using @Valid
+ * This separation follows Spring MVC best practices and avoids EL dependency issues
  *
  * @author CAPSPay
  */
@@ -25,7 +22,6 @@ import java.util.stream.Collectors;
 public class FeePeriodValidator implements Validator {
 
 	private final FeePeriodDao feePeriodDao;
-	private final javax.validation.Validator javaxValidator;
 
 	/**
 	 * Constructor-based injection
@@ -34,11 +30,6 @@ public class FeePeriodValidator implements Validator {
 	 */
 	public FeePeriodValidator(FeePeriodDao feePeriodDao) {
 		this.feePeriodDao = feePeriodDao;
-
-		// Initialize JSR-303 Bean Validator
-		LocalValidatorFactoryBean factory = new LocalValidatorFactoryBean();
-		factory.afterPropertiesSet();
-		this.javaxValidator = factory;
 	}
 
 	/**
@@ -83,6 +74,7 @@ public class FeePeriodValidator implements Validator {
 	 * Core validation logic with optional exclusion for overlap checking
 	 * Consolidates validation flow to eliminate code duplication
 	 * Uses sequential validation pattern for easy extensibility
+	 * Note: JSR-303 validation (@NotNull, etc.) should be done at controller layer with @Valid
 	 *
 	 * @param target Target object to validate
 	 * @param excludeFeePeriodId Fee period ID to exclude from overlap check (null for new records)
@@ -91,15 +83,8 @@ public class FeePeriodValidator implements Validator {
 	private void validateWithExclusion(Object target, Integer excludeFeePeriodId, Errors errors) {
 		FeePeriodDto feePeriodDto = (FeePeriodDto) target;
 
-		// Step 1: Run JSR-303 Bean Validation (@NotNull, etc.)
-		validateBean(feePeriodDto, errors);
-
-		// Early exit if basic field validation fails
-		if (errors.hasFieldErrors()) {
-			return;
-		}
-
-		// Step 2: Validate date range logic
+		// Step 1: Validate date range logic (only if dates are present)
+		// Note: @NotNull validation happens at controller layer
 		validateDateRange(feePeriodDto, errors);
 
 		// Early exit if date range is invalid
@@ -107,27 +92,11 @@ public class FeePeriodValidator implements Validator {
 			return;
 		}
 
-		// Step 3: Validate no overlap with other periods
+		// Step 2: Validate no overlap with other periods
 		validateNoOverlap(feePeriodDto, excludeFeePeriodId, errors);
 
 	}
 
-	/**
-	 * Validate using JSR-303 Bean Validation annotations
-	 * Processes @NotNull, @Size, @Pattern, etc. annotations on the DTO
-	 *
-	 * @param feePeriodDto FeePeriodDto to validate
-	 * @param errors Errors object to collect validation errors
-	 */
-	private void validateBean(FeePeriodDto feePeriodDto, Errors errors) {
-		Set<ConstraintViolation<FeePeriodDto>> violations = javaxValidator.validate(feePeriodDto);
-
-		for (ConstraintViolation<FeePeriodDto> violation : violations) {
-			String propertyPath = violation.getPropertyPath().toString();
-			String message = violation.getMessage();
-			errors.rejectValue(propertyPath, "validation.constraint", message);
-		}
-	}
 
 	/**
 	 * Validate that start date is not after end date
