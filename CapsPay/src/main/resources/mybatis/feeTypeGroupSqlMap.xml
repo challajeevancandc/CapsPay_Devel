@@ -40,14 +40,12 @@
 			t1.Is_Deleted AS deleted,
 			t1.Update_Count AS updateCount,
 			t1.Created_On AS createDatetime,
-			t1.Created_By AS createUser,
 			t1.Updated_On AS updateDatetime,
 			t1.Updated_By AS updateUser
 		FROM
 			capspay.Cf_Fee_Type t1 WITH (NOLOCK)
 		WHERE
 			t1.Is_Deleted = 0
-			AND t1.Status = 'Active'
 			AND t1.Fee_Type_Id NOT IN (
 				SELECT Fee_Type_Id
 				FROM capspay.Cf_Fee_Type_Group WITH (NOLOCK)
@@ -57,23 +55,6 @@
 				</if>
 			)
 		ORDER BY t1.Fee_Type_Id
-	</select>
-
-	<!-- Find fee type group by fee type id (including soft-deleted) -->
-	<select id="findByFeeTypeId" parameterType="java.lang.Integer" resultType="com.capspay.model.setup.FeeTypeGroup">
-		SELECT
-			Fee_Type_Group_Id AS feeTypeGroupId,
-			Fee_Type_Id AS feeTypeId,
-			Is_Deleted AS deleted,
-			Update_Count AS updateCount,
-			Created_On AS createDatetime,
-			Created_By AS createUser,
-			Updated_On AS updateDatetime,
-			Updated_By AS updateUser
-		FROM
-			capspay.Cf_Fee_Type_Group WITH (NOLOCK)
-		WHERE
-			Fee_Type_Id = #{feeTypeId}
 	</select>
 
 	<!-- Get all non-deleted fee type groups -->
@@ -120,7 +101,6 @@
 			Is_Deleted AS deleted,
 			Update_Count AS updateCount,
 			Created_On AS createDatetime,
-			Created_By AS createUser,
 			Updated_On AS updateDatetime,
 			Updated_By AS updateUser
 		FROM

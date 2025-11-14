@@ -37,27 +37,11 @@ public interface FeeTypeGroupDao {
 	List<FeeType> findFeeTypesNotInGroup(Integer feeTypeGroupId);
 
 	/**
-	 * Find fee type group by fee type id (including soft-deleted)
-	 *
-	 * @param feeTypeId Fee type id
-	 * @return FeeTypeGroup entity or null if not found
-	 */
-	FeeTypeGroup findByFeeTypeId(Integer feeTypeId);
-
-	/**
 	 * Get all non-deleted fee type groups
 	 *
 	 * @return List of FeeTypeGroup entities
 	 */
 	List<FeeTypeGroup> findAllActive();
-
-	/**
-	 * Find fee type by ID
-	 *
-	 * @param feeTypeId Fee type ID
-	 * @return FeeType entity or null if not found
-	 */
-	FeeType findFeeTypeById(Integer feeTypeId);
 
 	/**
 	 * Find fee type groups by multiple fee type IDs (including soft-deleted)

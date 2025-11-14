@@ -74,30 +74,12 @@ public class FeeTypeGroupDaoImpl implements FeeTypeGroupDao {
 	}
 
 	/**
-	 * Find fee type group by fee type id using MyBatis (including soft-deleted)
-	 */
-	@Override
-	public FeeTypeGroup findByFeeTypeId(Integer feeTypeId) {
-		logger.debug("FeeTypeGroupDaoImpl -> findByFeeTypeId feeTypeId: {}", feeTypeId);
-		return sessionTemplate.selectOne("feeTypeGroupSqlMap.findByFeeTypeId", feeTypeId);
-	}
-
-	/**
 	 * Get all non-deleted fee type groups using MyBatis
 	 */
 	@Override
 	public List<FeeTypeGroup> findAllActive() {
 		logger.debug("FeeTypeGroupDaoImpl -> findAllActive");
 		return sessionTemplate.selectList("feeTypeGroupSqlMap.findAllActive");
-	}
-
-	/**
-	 * Find fee type by ID using JPA
-	 */
-	@Override
-	public FeeType findFeeTypeById(Integer feeTypeId) {
-		logger.debug("FeeTypeGroupDaoImpl -> findFeeTypeById feeTypeId: {}", feeTypeId);
-		return entityManager.find(FeeType.class, feeTypeId);
 	}
 
 	/**
