@@ -233,7 +233,7 @@ CREATE PROCEDURE [CapsPay].[usp_mycnc_checkstub_dashboard] @P_SSN VARCHAR(9), @P
                     @P_Report_Group_Id = NULL,
                     @P_Pay_Sheet_Id = @paysheetid,
                     @P_Output = 1
-                    with recomlie						 
+                    WITH RECOMPILE						 
 
                 FETCH NEXT FROM payperiod_cursor
                 INTO
