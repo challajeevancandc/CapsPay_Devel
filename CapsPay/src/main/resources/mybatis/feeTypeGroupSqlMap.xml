@@ -150,7 +150,6 @@
 			capspay.Cf_Fee_Type WITH (NOLOCK)
 		WHERE
 			Is_Deleted = 0
-			AND Status = 'Active'
 			AND Fee_Type_Id IN
 			<foreach item="item" index="index" collection="feeTypeIds" open="(" separator="," close=")">
 				#{item}
