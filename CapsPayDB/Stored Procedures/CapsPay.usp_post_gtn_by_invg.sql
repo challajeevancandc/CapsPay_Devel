@@ -35,6 +35,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       DECLARE @V_Reissue_Batch BIT = 0;
 	    DECLARE @V_Geocode_missing BIT = 0;
 	    DECLARE @V_Payment_Unmapped BIT = 0;
+      DECLARE @V_FICA_limit_exceeded BIT = 0;
+      
 
       SELECT TOP 1 @V_Reissue_Batch = 1
       FROM   CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
@@ -421,7 +423,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                             @P_User_Id AS Created_by,
                             @P_Invoice_Group_Id,
                            'E' AS Severity
-				FROM #taxoverwithheldlist twhl
+				FROM #taxoverwithheldlist twhl;
+              SELECT  @V_FICA_limit_exceeded = @@ROWCOUNT;
 				   END;
 				
 
@@ -1414,6 +1417,7 @@ INSERT INTO Capspay.Pr_Invoice_Messages
 					          + ISNULL(@V_Incorrect_Employee_Id_Count,0)
 					          + ISNULL(@V_Geocode_missing,0)
 					          + ISNULL(@V_Payment_Unmapped,0)
+                    + ISNULL(@V_FICA_limit_exceeded, 0)
 					         ) > 0				
                   BEGIN
                       SET @P_Return_Code = -1;
