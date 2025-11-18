@@ -2,6 +2,7 @@ package com.capspay.dto.setup;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Date;
 
 import javax.validation.constraints.DecimalMin;
@@ -24,12 +25,12 @@ public class FeePeriodDto implements Serializable {
 	private Integer feePeriodId;
 
 	@NotNull(message = "Start date is required")
-	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
-	private Date startDate;
+	@JsonFormat(pattern = "yyyy-MM-dd")
+	private LocalDate startDate;
 
 	@NotNull(message = "End date is required")
-	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
-	private Date endDate;
+	@JsonFormat(pattern = "yyyy-MM-dd")
+	private LocalDate endDate;
 
 	@NotNull(message = "Cap amount is required")
 	@DecimalMin(value = "0.0", message = "Cap amount must be non-negative")

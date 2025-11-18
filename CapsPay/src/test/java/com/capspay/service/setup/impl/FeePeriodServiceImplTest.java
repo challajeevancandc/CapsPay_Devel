@@ -14,9 +14,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.validation.Errors;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Arrays;
-import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -52,18 +51,13 @@ public class FeePeriodServiceImplTest {
 
     private FeePeriodDto feePeriodDto;
     private FeePeriod feePeriod;
-    private Date startDate;
-    private Date endDate;
+    private LocalDate startDate;
+    private LocalDate endDate;
 
     @BeforeEach
     public void setUp() {
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(2024, Calendar.JANUARY, 1, 0, 0, 0);
-        calendar.set(Calendar.MILLISECOND, 0);
-        startDate = calendar.getTime();
-
-        calendar.set(2024, Calendar.DECEMBER, 31, 0, 0, 0);
-        endDate = calendar.getTime();
+        startDate = LocalDate.of(2024, 1, 1);
+        endDate = LocalDate.of(2024, 12, 31);
 
         feePeriodDto = new FeePeriodDto();
         feePeriodDto.setStartDate(startDate);
@@ -349,11 +343,8 @@ public class FeePeriodServiceImplTest {
         feePeriod1.setStartDate(startDate);
         feePeriod1.setEndDate(endDate);
 
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(2025, Calendar.JANUARY, 1, 0, 0, 0);
-        Date startDate2025 = calendar.getTime();
-        calendar.set(2025, Calendar.DECEMBER, 31, 0, 0, 0);
-        Date endDate2025 = calendar.getTime();
+        LocalDate startDate2025 = LocalDate.of(2025, 1, 1);
+        LocalDate endDate2025 = LocalDate.of(2025, 12, 31);
 
         FeePeriod feePeriod2 = new FeePeriod();
         feePeriod2.setFeePeriodId(2);

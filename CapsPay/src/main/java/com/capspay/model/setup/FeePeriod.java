@@ -4,6 +4,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -35,13 +36,11 @@ public class FeePeriod implements Serializable {
 	@Column(name = "Fee_Period_Id")
 	private Integer feePeriodId;
 
-	@Temporal(TemporalType.DATE)
 	@Column(name = "Start_Date")
-	private Date startDate;
+	private LocalDate startDate;
 
-	@Temporal(TemporalType.DATE)
 	@Column(name = "End_Date")
-	private Date endDate;
+	private LocalDate endDate;
 
 	@Column(name = "Cap_Amount")
 	private BigDecimal capAmount;
