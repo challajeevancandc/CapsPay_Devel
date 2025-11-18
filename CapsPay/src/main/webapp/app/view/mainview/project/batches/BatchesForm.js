@@ -29,7 +29,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			text : 'Save',
 			handler : 'onSaveValidateForm',
 			iconCls : 'save-icon',
-			reference : 'tbSaveBtn'
+			reference : 'tbSaveBtn',
+			listeners: {
+				click: 'beforeSaveClick'
+			},
 		}, {
 			text : 'Delete',
 			handler : 'onDeleteBtnClick',
