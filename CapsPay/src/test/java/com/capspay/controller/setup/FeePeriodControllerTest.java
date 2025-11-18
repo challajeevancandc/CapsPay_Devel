@@ -3,6 +3,7 @@ package com.capspay.controller.setup;
 import com.capspay.dto.setup.FeePeriodDto;
 import com.capspay.service.setup.FeePeriodService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +17,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -54,7 +55,6 @@ class FeePeriodControllerTest {
     @InjectMocks
     private FeePeriodController feePeriodController;
 
-    private SimpleDateFormat dateFormat;
 
     @BeforeEach
     void setUp() {
@@ -68,8 +68,9 @@ class FeePeriodControllerTest {
                 .setValidator(validatorFactoryBean)
                 .build();
 
+        // Configure ObjectMapper to support Java 8 date/time types (LocalDate, LocalDateTime, etc.)
         objectMapper = new ObjectMapper();
-        dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+        objectMapper.registerModule(new JavaTimeModule());
     }
 
     /**
@@ -424,7 +425,7 @@ class FeePeriodControllerTest {
         // Arrange
         FeePeriodDto inputDto = new FeePeriodDto();
         inputDto.setStartDate(null); // Invalid - @NotNull
-        inputDto.setEndDate(dateFormat.parse("2024-12-31"));
+        inputDto.setEndDate(LocalDate.of(2024, 12, 31));
         inputDto.setCapAmount(new BigDecimal("10000.00"));
 
         // Act & Assert
@@ -446,7 +447,7 @@ class FeePeriodControllerTest {
     void createFeePeriod_withNullEndDate_shouldReturnValidationError() throws Exception {
         // Arrange
         FeePeriodDto inputDto = new FeePeriodDto();
-        inputDto.setStartDate(dateFormat.parse("2024-01-01"));
+        inputDto.setStartDate(LocalDate.of(2024, 1, 1));
         inputDto.setEndDate(null); // Invalid - @NotNull
         inputDto.setCapAmount(new BigDecimal("10000.00"));
 
@@ -469,8 +470,8 @@ class FeePeriodControllerTest {
     void createFeePeriod_withNullCapAmount_shouldReturnValidationError() throws Exception {
         // Arrange
         FeePeriodDto inputDto = new FeePeriodDto();
-        inputDto.setStartDate(dateFormat.parse("2024-01-01"));
-        inputDto.setEndDate(dateFormat.parse("2024-12-31"));
+        inputDto.setStartDate(LocalDate.of(2024, 1, 1));
+        inputDto.setEndDate(LocalDate.of(2024, 12, 31));
         inputDto.setCapAmount(null); // Invalid - @NotNull
 
         // Act & Assert
@@ -492,8 +493,8 @@ class FeePeriodControllerTest {
     void createFeePeriod_withNegativeCapAmount_shouldReturnValidationError() throws Exception {
         // Arrange
         FeePeriodDto inputDto = new FeePeriodDto();
-        inputDto.setStartDate(dateFormat.parse("2024-01-01"));
-        inputDto.setEndDate(dateFormat.parse("2024-12-31"));
+        inputDto.setStartDate(LocalDate.of(2024, 1, 1));
+        inputDto.setEndDate(LocalDate.of(2024, 12, 31));
         inputDto.setCapAmount(new BigDecimal("-100.00")); // Invalid - @DecimalMin
 
         // Act & Assert
@@ -542,7 +543,7 @@ class FeePeriodControllerTest {
         FeePeriodDto inputDto = new FeePeriodDto();
         inputDto.setFeePeriodId(1);
         inputDto.setStartDate(null); // Invalid - @NotNull
-        inputDto.setEndDate(dateFormat.parse("2024-12-31"));
+        inputDto.setEndDate(LocalDate.of(2024, 12, 31));
         inputDto.setCapAmount(new BigDecimal("10000.00"));
 
         // Act & Assert
@@ -565,8 +566,8 @@ class FeePeriodControllerTest {
         // Arrange
         FeePeriodDto inputDto = new FeePeriodDto();
         inputDto.setFeePeriodId(1);
-        inputDto.setStartDate(dateFormat.parse("2024-01-01"));
-        inputDto.setEndDate(dateFormat.parse("2024-12-31"));
+        inputDto.setStartDate(LocalDate.of(2024, 1, 1));
+        inputDto.setEndDate(LocalDate.of(2024, 12, 31));
         inputDto.setCapAmount(new BigDecimal("-500.00")); // Invalid - @DecimalMin
 
         // Act & Assert
@@ -619,13 +620,9 @@ class FeePeriodControllerTest {
         FeePeriodDto dto = new FeePeriodDto();
         dto.setFeePeriodId(id);
 
-        try {
-            dto.setStartDate(dateFormat.parse(startDate));
-            dto.setEndDate(dateFormat.parse(endDate));
-        } catch (Exception e) {
-            // In real test, this shouldn't happen with valid test data
-            throw new RuntimeException("Invalid date format in test data", e);
-        }
+        // Parse yyyy-MM-dd format to LocalDate
+        dto.setStartDate(LocalDate.parse(startDate));
+        dto.setEndDate(LocalDate.parse(endDate));
 
         dto.setCapAmount(new BigDecimal(capAmount));
         dto.setDeleted(0);
