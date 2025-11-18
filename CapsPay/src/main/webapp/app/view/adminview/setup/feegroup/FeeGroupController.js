@@ -38,12 +38,30 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		var currentYear = new Date().getFullYear();
 		me.loadFeeGroupsForYear(currentYear);
 
+
 		// Defer loading fee types to ensure grids are fully rendered and backend is ready
 		Ext.defer(function() {
 			console.log('FeeGroupController -> Loading fee types automatically');
 			me.loadSubscribedFeeTypesAutomatically();
 			me.loadAvailableFeeTypesAutomatically();
 		}, 1000, me);
+	},
+
+	onRefreshFeeGroupGrid: function() {
+		var me = this;
+		console.log('FeeGroupController -> Refresh button clicked - Loading fresh data from backend');
+
+		var yearCombo = me.lookupReference('yearFilterCombo');
+		var currentYear = yearCombo ? yearCombo.getValue() : new Date().getFullYear();
+
+		console.log('Refreshing fee groups for year:', currentYear);
+		me.loadFeeGroupsForYear(currentYear);
+	},
+
+	onRefreshBtnClick: function() {
+		var me = this;
+		console.log('FeeGroupController -> onRefreshBtnClick (from CustomForm) - Refreshing Fee Group grid');
+		me.onRefreshFeeGroupGrid();
 	},
 
 	loadSubscribedFeeTypesAutomatically: function() {
@@ -252,7 +270,20 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 					var parseDate = function(dateValue) {
 						if (!dateValue) return null;
 						if (dateValue instanceof Date) return dateValue;
-						var formats = ['c', 'Y-m-d', 'Y-m-d H:i:s', 'Y-m-d\\TH:i:s', 'Y-m-d\\TH:i:s.u'];
+
+						// Check if it's a simple date string (Y-m-d format)
+						var simpleDateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.test(dateValue);
+						if (simpleDateMatch) {
+							// Parse manually to avoid timezone issues
+							var parts = dateValue.split('-');
+							var year = parseInt(parts[0], 10);
+							var month = parseInt(parts[1], 10) - 1; // Month is 0-indexed
+							var day = parseInt(parts[2], 10);
+							return new Date(year, month, day);
+						}
+
+						// For other formats, try ExtJS parsing
+						var formats = ['c', 'Y-m-d H:i:s', 'Y-m-d\\TH:i:s', 'Y-m-d\\TH:i:s.u'];
 						for (var i = 0; i < formats.length; i++) {
 							var parsed = Ext.Date.parse(dateValue, formats[i]);
 							if (parsed) { return parsed; }
@@ -457,8 +488,16 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		var values = form.getValues();
 		var record = form.getRecord();
 
+		// Parse and format capAmount to ensure 2 decimal precision
+		var capAmount = parseFloat(values.capAmount);
+		if (isNaN(capAmount)) {
+			Helper.showMessage('Validation Error', 'Please enter a valid Fee Cap Amount.', null, Ext.MessageBox.ERROR);
+			return;
+		}
+		capAmount = parseFloat(capAmount.toFixed(2));
+
 		var payload = {
-			capAmount: values.capAmount,
+			capAmount: capAmount,
 			updateCount: values.updateCount || 0
 		};
 
@@ -466,10 +505,18 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		var endDateField = me.lookupReference('arrivalEndDateField');
 
 		if (startDateField.getValue()) {
-			payload.startDate = Ext.Date.format(startDateField.getValue(), 'Y-m-d');
+			var startDate = startDateField.getValue();
+			// Format date manually to avoid timezone issues
+			payload.startDate = startDate.getFullYear() + '-' +
+				String(startDate.getMonth() + 1).padStart(2, '0') + '-' +
+				String(startDate.getDate()).padStart(2, '0');
 		}
 		if (endDateField.getValue()) {
-			payload.endDate = Ext.Date.format(endDateField.getValue(), 'Y-m-d');
+			var endDate = endDateField.getValue();
+			// Format date manually to avoid timezone issues
+			payload.endDate = endDate.getFullYear() + '-' +
+				String(endDate.getMonth() + 1).padStart(2, '0') + '-' +
+				String(endDate.getDate()).padStart(2, '0');
 		}
 		if (values.feeGroupId || record) {
 			payload.feePeriodId = values.feeGroupId || record.get('feeGroupId');
@@ -572,22 +619,20 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 			}
 			if (!validIds.length){ Helper.showMessage('Error','All selected Fee Type IDs are invalid/inactive. Aborting sync.', null, Ext.MessageBox.ERROR); return; }
 
-			Ext.MessageBox.confirm('Confirm', 'Synchronize '+validIds.length+' fee types?', function(btn){
-				if (btn !== 'yes') return;
-				Ext.Ajax.request({
-					url:'feeTypeGroupController/syncFeeTypeGroups', method:'POST', jsonData: validIds,
-					success: function(response){
-						var result = Ext.decode(response.responseText); var data = result.data || [];
-						if (result.success){
-							Helper.showMessage('Success','Fee types synchronized successfully. '+ data.length +' fee type groups are now active.', null, Ext.MessageBox.INFO);
-							me.loadSubscribedFeeTypesAutomatically(); me.loadAvailableFeeTypesAutomatically();
-							if (data.length === 0 && validIds.length > 0){ me.extendedZeroResultDiagnosis(validIds); }
-						} else {
-							Helper.showMessage('Error', result.message, null, Ext.MessageBox.ERROR);
-						}
-					},
-					failure: function(resp){ Helper.showMessage('Error','Failed to synchronize fee types.', null, Ext.MessageBox.ERROR); }
-				});
+			// Execute synchronization directly without confirmation
+			Ext.Ajax.request({
+				url:'feeTypeGroupController/syncFeeTypeGroups', method:'POST', jsonData: validIds,
+				success: function(response){
+					var result = Ext.decode(response.responseText); var data = result.data || [];
+					if (result.success){
+						Helper.showMessage('Success','Fee types synchronized successfully.', null, Ext.MessageBox.INFO);
+						me.loadSubscribedFeeTypesAutomatically(); me.loadAvailableFeeTypesAutomatically();
+						if (data.length === 0 && validIds.length > 0){ me.extendedZeroResultDiagnosis(validIds); }
+					} else {
+						Helper.showMessage('Error', result.message, null, Ext.MessageBox.ERROR);
+					}
+				},
+				failure: function(resp){ Helper.showMessage('Error','Failed to synchronize fee types.', null, Ext.MessageBox.ERROR); }
 			});
 		});
 	},

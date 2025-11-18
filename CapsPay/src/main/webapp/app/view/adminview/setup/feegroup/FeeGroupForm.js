@@ -111,6 +111,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 							allowBlank: false,
 							decimalPrecision: 2,
 							minValue: 0,
+							value: 0.00,
 							hideTrigger: true,
 							fieldStyle: 'text-align: right;',
 							flex: 1,

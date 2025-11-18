@@ -59,6 +59,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 		region: 'center',
 		xtype: 'customgrid',
 		enableGridFilter: true,
+		enableGridRefreshBtn: false,
 		modelName: 'CapsPay.model.setup.FeeGroup',
 		reference: 'feeGroupGrid',
 		bind: {
