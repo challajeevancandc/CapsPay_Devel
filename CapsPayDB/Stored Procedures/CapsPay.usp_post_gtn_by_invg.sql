@@ -417,7 +417,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                              NULL AS Invoice_id,
                              NULL AS Invoice_sheet_id,
                             'GTN' AS Message_type,
-						    CONCAT(twhl.ssn, ' - ', twhl.first_name, ' ',twhl.last_name,' Eor Employee Id(',CONVERT(VARCHAR(50), twhl.eor_employee_id),') is exceeding the FICA YTD limit.') AS [Message],
+						    CONCAT('xxx-xx-',RIGHT(twhl.ssn,4), ' - ', twhl.first_name, ' ',twhl.last_name,' Eor Employee Id(',CONVERT(VARCHAR(50), twhl.eor_employee_id),') is exceeding the FICA YTD limit.') AS [Message],
                             0 AS Deleted,
                             GETDATE() AS Created_on,
                             @P_User_Id AS Created_by,
