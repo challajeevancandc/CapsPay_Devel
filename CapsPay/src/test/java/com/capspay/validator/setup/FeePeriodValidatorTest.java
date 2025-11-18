@@ -12,9 +12,8 @@ import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.Errors;
 
 import java.math.BigDecimal;
-import java.util.Calendar;
+import java.time.LocalDate;
 import java.util.Collections;
-import java.util.Date;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -41,20 +40,15 @@ public class FeePeriodValidatorTest {
 
     private FeePeriodDto feePeriodDto;
     private Errors errors;
-    private Date startDate;
-    private Date endDate;
+    private LocalDate startDate;
+    private LocalDate endDate;
 
     @BeforeEach
     public void setUp() {
         validator = new FeePeriodValidator(feePeriodDao);
 
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(2024, Calendar.JANUARY, 1, 0, 0, 0);
-        calendar.set(Calendar.MILLISECOND, 0);
-        startDate = calendar.getTime();
-
-        calendar.set(2024, Calendar.DECEMBER, 31, 0, 0, 0);
-        endDate = calendar.getTime();
+        startDate = LocalDate.of(2024, 1, 1);
+        endDate = LocalDate.of(2024, 12, 31);
 
         feePeriodDto = new FeePeriodDto();
         feePeriodDto.setStartDate(startDate);
@@ -89,12 +83,11 @@ public class FeePeriodValidatorTest {
     @Test
     public void testValidateForCreate_StartDateAfterEndDate_HasError() {
         // Arrange
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(2024, Calendar.DECEMBER, 31, 0, 0, 0);
-        feePeriodDto.setStartDate(calendar.getTime());
+        LocalDate endDateBefore = LocalDate.of(2024, 12, 31);
+        LocalDate startDateAfter = LocalDate.of(2024, 1, 1);
 
-        calendar.set(2024, Calendar.JANUARY, 1, 0, 0, 0);
-        feePeriodDto.setEndDate(calendar.getTime());
+        feePeriodDto.setStartDate(endDateBefore);
+        feePeriodDto.setEndDate(startDateAfter);
 
         // Act
         validator.validateForCreate(feePeriodDto, errors);
@@ -113,7 +106,7 @@ public class FeePeriodValidatorTest {
         // Arrange
         feePeriodDto.setStartDate(startDate);
         feePeriodDto.setEndDate(startDate);
-        when(feePeriodDao.findOverlappingPeriods(any(Date.class), any(Date.class), isNull()))
+        when(feePeriodDao.findOverlappingPeriods(any(LocalDate.class), any(LocalDate.class), isNull()))
                 .thenReturn(Collections.emptyList());
 
         // Act

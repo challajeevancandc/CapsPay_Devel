@@ -106,7 +106,7 @@ public class FeePeriodValidator implements Validator {
 	 */
 	private void validateDateRange(FeePeriodDto feePeriodDto, Errors errors) {
 		if (feePeriodDto.getStartDate() != null && feePeriodDto.getEndDate() != null) {
-			if (feePeriodDto.getStartDate().after(feePeriodDto.getEndDate())) {
+			if (feePeriodDto.getStartDate().isAfter(feePeriodDto.getEndDate())) {
 				errors.rejectValue("startDate", "date.range.invalid",
 					"Start date cannot be greater than end date");
 			}

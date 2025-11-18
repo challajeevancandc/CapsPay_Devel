@@ -14,9 +14,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -54,9 +58,57 @@ public class FeeTypeGroupServiceImpl extends ConcurrencyControllServiceUtility i
 
 		List<FeeTypeGroup> feeTypeGroups = feeTypeGroupDao.findAllFeeTypeGroups();
 
-		return feeTypeGroups.stream()
+		if (feeTypeGroups.isEmpty()) {
+			return Collections.emptyList();
+		}
+
+		// Map entities to DTOs
+		List<FeeTypeGroupDto> dtos = feeTypeGroups.stream()
 			.map(feeTypeGroupMapper::toDto)
 			.collect(Collectors.toList());
+
+		// Enrich DTOs with feeType and description information
+		enrichDtosWithFeeTypeInfo(dtos);
+
+		return dtos;
+	}
+
+	/**
+	 * Enrich DTOs with feeType and description from FeeType entities
+	 * Uses batch fetching to avoid N+1 queries
+	 *
+	 * @param dtos List of FeeTypeGroupDto to enrich
+	 */
+	private void enrichDtosWithFeeTypeInfo(List<FeeTypeGroupDto> dtos) {
+		if (dtos == null || dtos.isEmpty()) {
+			return;
+		}
+
+		// Collect all unique fee type IDs
+		List<Integer> feeTypeIds = dtos.stream()
+			.map(FeeTypeGroupDto::getFeeTypeId)
+			.filter(Objects::nonNull)
+			.distinct()
+			.collect(Collectors.toList());
+
+		if (feeTypeIds.isEmpty()) {
+			return;
+		}
+
+		// Batch fetch all FeeType entities to avoid N+1 queries
+		Map<Integer, FeeType> feeTypeMap = feeTypeGroupDao.findFeeTypesByIds(feeTypeIds).stream()
+			.collect(Collectors.toMap(FeeType::getFeeTypeId, Function.identity()));
+
+		// Populate FeeType details in each DTO
+		dtos.forEach(dto -> {
+			if (dto.getFeeTypeId() != null) {
+				FeeType feeType = feeTypeMap.get(dto.getFeeTypeId());
+				if (feeType != null) {
+					dto.setFeeType(feeType.getFeeType());
+					dto.setDescription(feeType.getDescription());
+				}
+			}
+		});
 	}
 
 	/**
@@ -72,14 +124,9 @@ public class FeeTypeGroupServiceImpl extends ConcurrencyControllServiceUtility i
 
 		List<FeeType> unassociatedFeeTypes = feeTypeGroupDao.findFeeTypesNotInGroup(feeTypeGroupId);
 
-		// Convert FeeType entities to FeeTypeGroupDto (with null feeTypeGroupId since not grouped yet)
+		// Convert FeeType entities to FeeTypeGroupDto using mapper
 		return unassociatedFeeTypes.stream()
-			.map(feeType -> {
-				FeeTypeGroupDto dto = new FeeTypeGroupDto();
-				dto.setFeeTypeId(feeType.getFeeTypeId());
-				dto.setDeleted(0);
-				return dto;
-			})
+			.map(feeTypeGroupMapper::feeTypeToDtoForUnassociated)
 			.collect(Collectors.toList());
 	}
 
@@ -90,7 +137,7 @@ public class FeeTypeGroupServiceImpl extends ConcurrencyControllServiceUtility i
 	 * - Soft-deletes fee type groups not included in the provided list
 	 * Performance optimized with bulk operations to avoid N+1 queries
 	 * @param feeTypeIds List of fee type IDs to synchronize
-	 * @return List of synchronized fee type groups
+	 * @return List of synchronized fee type groups with feeType and description
 	 */
 	@Override
 	public List<FeeTypeGroupDto> syncFeeTypeGroups(List<Integer> feeTypeIds) {
@@ -119,20 +166,23 @@ public class FeeTypeGroupServiceImpl extends ConcurrencyControllServiceUtility i
 		List<FeeTypeGroup> existingGroups = feeTypeGroupDao.findByFeeTypeIds(
 			new ArrayList<>(validFeeTypeIds));
 
-        // Process existing groups (restore if soft-deleted, or keep active)
-        List<FeeTypeGroupDto> result = existingGroups.stream().map(this::processExistingGroup).collect(Collectors.toList());
-        Set<Integer> processedFeeTypeIds = result.stream().map(FeeTypeGroupDto::getFeeTypeId).collect(Collectors.toSet());
+		// Process existing groups (restore if soft-deleted, or keep active)
+		List<FeeTypeGroupDto> result = existingGroups.stream().map(this::processExistingGroup).collect(Collectors.toList());
+		Set<Integer> processedFeeTypeIds = result.stream().map(FeeTypeGroupDto::getFeeTypeId).collect(Collectors.toSet());
 
 		// Create new groups for fee types that don't have groups yet
-        validFeeTypeIds.stream()
-                .filter(feeTypeId -> !processedFeeTypeIds.contains(feeTypeId))
-                .map(this::createNewFeeTypeGroup)
-                .map(feeTypeGroupMapper::toDto)
-                .forEach(result::add);
+		validFeeTypeIds.stream()
+			.filter(feeTypeId -> !processedFeeTypeIds.contains(feeTypeId))
+			.map(this::createNewFeeTypeGroup)
+			.map(feeTypeGroupMapper::toDto)
+			.forEach(result::add);
 
 		// Bulk soft-delete groups not in the request
 		// When validFeeTypeIds is empty, this naturally soft-deletes all active groups
 		softDeleteGroupsNotInSet(validFeeTypeIds);
+
+		// Enrich all DTOs with feeType and description information
+		enrichDtosWithFeeTypeInfo(result);
 
 		logger.info("Sync completed: {} fee type groups active", result.size());
 		return result;

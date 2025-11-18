@@ -21,6 +21,22 @@ public interface FeeTypeGroupDao {
 	List<FeeTypeGroup> findAllFeeTypeGroups();
 
 	/**
+	 * Find fee type entity by ID
+	 *
+	 * @param feeTypeId Fee type ID
+	 * @return FeeType entity or null if not found
+	 */
+	FeeType findFeeTypeById(Integer feeTypeId);
+
+	/**
+	 * Find multiple fee type entities by their IDs
+	 *
+	 * @param feeTypeIds List of fee type IDs
+	 * @return List of FeeType entities
+	 */
+	List<FeeType> findFeeTypesByIds(List<Integer> feeTypeIds);
+
+	/**
 	 * Save or update fee type group entity
 	 *
 	 * @param feeTypeGroup FeeTypeGroup entity
