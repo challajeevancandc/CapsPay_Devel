@@ -83,40 +83,28 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 			dataIndex: 'arrivalStartDate',
 			flex: 1,
 			minWidth: 150,
-			xtype: 'datecolumn',
-			format: 'm/d/Y',
 			filterField: true,
 			renderer: function(value) {
 				if (!value) return '';
-				if (typeof value === 'string') {
-					// Try to parse the string as a date
-					var parsed = new Date(value);
-					if (!isNaN(parsed.getTime())) {
-						return Ext.Date.format(parsed, 'm/d/Y');
-					}
-					return value;
+				if (Ext.isDate(value)) {
+					return  value.format("YYYY-MM-DD");
 				}
-				return Ext.Date.format(value, 'm/d/Y');
+				return value;
 			}
 		}, {
 			text: 'Arrival End Date',
 			dataIndex: 'arrivalEndDate',
 			flex: 1,
 			minWidth: 150,
-			xtype: 'datecolumn',
-			format: 'm/d/Y',
 			filterField: true,
 			renderer: function(value) {
 				if (!value) return '';
-				if (typeof value === 'string') {
-					// Try to parse the string as a date
-					var parsed = new Date(value);
-					if (!isNaN(parsed.getTime())) {
-						return Ext.Date.format(parsed, 'm/d/Y');
-					}
-					return value;
+				if (Ext.isDate(value)) {
+					// Format date using local time components to avoid timezone issues
+
+                    return  value.format("YYYY-MM-DD");
 				}
-				return Ext.Date.format(value, 'm/d/Y');
+				return value;
 			}
 		}, {
 			text: 'Per Person Cap Amount',

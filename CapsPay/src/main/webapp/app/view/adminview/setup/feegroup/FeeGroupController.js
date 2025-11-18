@@ -259,55 +259,22 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 				_dc: new Date().getTime() // Cache buster to ensure fresh data
 			},
 			success: function(response) {
-				console.log('Fee periods response received');
 				var result = Ext.decode(response.responseText);
-				console.log('Fee periods result:', result);
 
 				if (result.success) {
 					var rawData = result.data || [];
-					console.log('Raw fee periods count:', rawData.length);
+					console.log('DEBUG -> Raw data sample:', rawData[0]);
 
-					var parseDate = function(dateValue) {
-						if (!dateValue) return null;
-						if (dateValue instanceof Date) return dateValue;
+					// Use store's proxy reader to properly convert data through model
+					store.loadRawData(result);
 
-						// Check if it's a simple date string (Y-m-d format)
-						var simpleDateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.test(dateValue);
-						if (simpleDateMatch) {
-							// Parse manually to avoid timezone issues
-							var parts = dateValue.split('-');
-							var year = parseInt(parts[0], 10);
-							var month = parseInt(parts[1], 10) - 1; // Month is 0-indexed
-							var day = parseInt(parts[2], 10);
-							return new Date(year, month, day);
-						}
-
-						// For other formats, try ExtJS parsing
-						var formats = ['c', 'Y-m-d H:i:s', 'Y-m-d\\TH:i:s', 'Y-m-d\\TH:i:s.u'];
-						for (var i = 0; i < formats.length; i++) {
-							var parsed = Ext.Date.parse(dateValue, formats[i]);
-							if (parsed) { return parsed; }
-						}
-						return null;
-					};
-
-					var mappedData = rawData.map(function(item) {
-						return {
-							feeGroupId: item.feePeriodId,
-							feePeriodId: item.feePeriodId,
-							arrivalStartDate: parseDate(item.startDate),
-							arrivalEndDate: parseDate(item.endDate),
-							startDate: parseDate(item.startDate),
-							endDate: parseDate(item.endDate),
-							capAmount: item.capAmount != null ? parseFloat(item.capAmount) : null,
-							updateCount: item.updateCount,
-							deleted: item.deleted || item.isDeleted,
-							createDatetime: parseDate(item.createDatetime),
-							updateDatetime: parseDate(item.updateDatetime)
-						};
-					});
-					store.loadData(mappedData);
 					console.log('Fee periods store loaded with', store.getCount(), 'records');
+					// Check what's actually in the store
+					if (store.getCount() > 0) {
+						var firstRecord = store.getAt(0);
+						console.log('DEBUG -> First record arrivalStartDate:', firstRecord.get('arrivalStartDate'));
+						console.log('DEBUG -> First record arrivalStartDate type:', typeof firstRecord.get('arrivalStartDate'));
+					}
 				} else {
 					console.error('Fee periods error:', result.message);
 					Helper.showMessage('Error', result.message, null, Ext.MessageBox.ERROR);
@@ -510,6 +477,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 			payload.startDate = startDate.getFullYear() + '-' +
 				String(startDate.getMonth() + 1).padStart(2, '0') + '-' +
 				String(startDate.getDate()).padStart(2, '0');
+            console.log(startDate);
 		}
 		if (endDateField.getValue()) {
 			var endDate = endDateField.getValue();
@@ -517,6 +485,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 			payload.endDate = endDate.getFullYear() + '-' +
 				String(endDate.getMonth() + 1).padStart(2, '0') + '-' +
 				String(endDate.getDate()).padStart(2, '0');
+                console.log(endDate);
 		}
 		if (values.feeGroupId || record) {
 			payload.feePeriodId = values.feeGroupId || record.get('feeGroupId');

@@ -3,11 +3,71 @@ Ext.define('CapsPay.model.setup.FeeGroup', {
 	fields: [
 		{ name: 'feeGroupId', type: 'int', mapping: 'feePeriodId' },
 		{ name: 'feePeriodId', type: 'int' }, // Backend field name
-		{ name: 'startDate', type: 'date', dateFormat: 'c' },
-		{ name: 'endDate', type: 'date', dateFormat: 'c' },
+		{ name: 'startDate', type: 'date', dateFormat: 'Y-m-d',
+			convert: function(v) {
+				if (!v) return null;
+				if (Ext.isDate(v)) return v;
+				// Parse Y-m-d format without timezone conversion
+				if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+					var parts = v.split('-');
+					return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+				}
+				return Ext.Date.parse(v, 'Y-m-d') || Ext.Date.parse(v, 'c') || new Date(v);
+			}
+		},
+		{ name: 'endDate', type: 'date', dateFormat: 'Y-m-d',
+			convert: function(v) {
+				if (!v) return null;
+				if (Ext.isDate(v)) return v;
+				// Parse Y-m-d format without timezone conversion
+				if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+					var parts = v.split('-');
+					return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+				}
+				return Ext.Date.parse(v, 'Y-m-d') || Ext.Date.parse(v, 'c') || new Date(v);
+			}
+		},
 		// Frontend convenience fields (mapped from startDate/endDate)
-		{ name: 'arrivalStartDate', type: 'date', dateFormat: 'c' },
-		{ name: 'arrivalEndDate', type: 'date', dateFormat: 'c' },
+		{ name: 'arrivalStartDate', type: 'date', dateFormat: 'Y-m-d', mapping: 'startDate',
+			convert: function(v) {
+				console.log('MODEL CONVERT arrivalStartDate -> Input:', v, 'Type:', typeof v);
+				if (!v) return null;
+				if (Ext.isDate(v)) {
+					console.log('MODEL CONVERT arrivalStartDate -> Already a Date:', v);
+					return v;
+				}
+				// Parse Y-m-d format without timezone conversion
+				if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+					var parts = v.split('-');
+					var result = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+					console.log('MODEL CONVERT arrivalStartDate -> Parsed Y-m-d:', v, '-> Result:', result);
+					return result;
+				}
+				var fallback = Ext.Date.parse(v, 'Y-m-d') || Ext.Date.parse(v, 'c') || new Date(v);
+				console.log('MODEL CONVERT arrivalStartDate -> Fallback parse:', fallback);
+				return fallback;
+			}
+		},
+		{ name: 'arrivalEndDate', type: 'date', dateFormat: 'Y-m-d', mapping: 'endDate',
+			convert: function(v) {
+				console.log('MODEL CONVERT arrivalEndDate -> Input:', v, 'Type:', typeof v);
+				if (!v) return null;
+				if (Ext.isDate(v)) {
+					console.log('MODEL CONVERT arrivalEndDate -> Already a Date:', v);
+					return v;
+				}
+				// Parse Y-m-d format without timezone conversion
+				if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+					var parts = v.split('-');
+					var result = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+					console.log('MODEL CONVERT arrivalEndDate -> Parsed Y-m-d:', v, '-> Result:', result);
+					return result;
+				}
+				var fallback = Ext.Date.parse(v, 'Y-m-d') || Ext.Date.parse(v, 'c') || new Date(v);
+				console.log('MODEL CONVERT arrivalEndDate -> Fallback parse:', fallback);
+				return fallback;
+			}
+		},
 		{ name: 'capAmount', type: 'number' },
 		{ name: 'deleted', type: 'int', defaultValue: 0, mapping: 'isDeleted' },
 		{ name: 'isDeleted', type: 'int', defaultValue: 0 }, // Backend field name
