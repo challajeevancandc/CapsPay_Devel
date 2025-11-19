@@ -580,8 +580,8 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				if(record.get('batchStatus') != null && (record.get('batchStatus') == "Submitted" || record.get('batchStatus') == "Submitted/ETC")){
                 	return 'bw-grid-worklist-purple-cp';
                 }
-				if (record.get('dueDate') != null
-						&& record.get('dueDate') < Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat())) {
+				if (record.get('checkPrintDate') != null
+						&& record.get('checkPrintDate') < Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat())) {
 					return 'bw-grid-worklist-cp';
 				}
 			}

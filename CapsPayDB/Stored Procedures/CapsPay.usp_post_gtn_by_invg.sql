@@ -35,6 +35,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       DECLARE @V_Reissue_Batch BIT = 0;
 	    DECLARE @V_Geocode_missing BIT = 0;
 	    DECLARE @V_Payment_Unmapped BIT = 0;
+      DECLARE @V_FICA_limit_exceeded BIT = 0;
+      
 
       SELECT TOP 1 @V_Reissue_Batch = 1
       FROM   CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
@@ -415,13 +417,14 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                              NULL AS Invoice_id,
                              NULL AS Invoice_sheet_id,
                             'GTN' AS Message_type,
-						    CONCAT(twhl.ssn, ' - ', twhl.first_name, ' ',twhl.last_name,' Eor Employee Id(',CONVERT(VARCHAR(50), twhl.eor_employee_id),') is exceeding the FICA YTD limit.') AS [Message],
+						    CONCAT('xxx-xx-',RIGHT(twhl.ssn,4), ' - ', twhl.first_name, ' ',twhl.last_name,' Eor Employee Id(',CONVERT(VARCHAR(50), twhl.eor_employee_id),') is exceeding the FICA YTD limit.') AS [Message],
                             0 AS Deleted,
                             GETDATE() AS Created_on,
                             @P_User_Id AS Created_by,
                             @P_Invoice_Group_Id,
                            'E' AS Severity
-				FROM #taxoverwithheldlist twhl
+				FROM #taxoverwithheldlist twhl;
+              SELECT  @V_FICA_limit_exceeded = @@ROWCOUNT;
 				   END;
 				
 
@@ -1032,7 +1035,7 @@ AND ps.Is_Deleted=0 and
         ' (EOR Employee Id ', ps.Eor_Employee_Id, ') ',
         'Tax Override amount (', ISNULL(tco.Tax_Override_Amount,0.00), ') ',
         'is LESS than GTN calculated tax (',  ISNULL(tco.Calculated_Tax,0.00), ').'
-    ),            AS [Message],
+    )            AS [Message],
                     0                  AS Deleted,
                     GETDATE()          AS Created_on,
                     @P_User_Id         AS Created_by,
@@ -1414,6 +1417,7 @@ INSERT INTO Capspay.Pr_Invoice_Messages
 					          + ISNULL(@V_Incorrect_Employee_Id_Count,0)
 					          + ISNULL(@V_Geocode_missing,0)
 					          + ISNULL(@V_Payment_Unmapped,0)
+                    + ISNULL(@V_FICA_limit_exceeded, 0)
 					         ) > 0				
                   BEGIN
                       SET @P_Return_Code = -1;

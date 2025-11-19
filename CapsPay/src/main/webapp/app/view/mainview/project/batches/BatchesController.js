@@ -1507,6 +1507,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (me.lookupReference('arrivalMethodCmb') != undefined || me.lookupReference('arrivalMethodCmb') != null) {
 			arrivalMethodCmb = me.lookupReference('arrivalMethodCmb');
 		}
+		var clientReqCheckDate = me.lookupReference('txtClientRequstedCheckDate');
+		var today = Ext.Date.clearTime(new Date());
 		var timestamp = new Date(new Date());
 		if (!Helper.isClientUser()) {
 			/*if (txtDueDate.getRawValue().length < 10) {
@@ -1585,8 +1587,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					return false;
 				}
 			}
-		}
-		else {
+		} else {
 			if (batchLocation == null || batchLocation == ""){
 				Helper.showMessage('Error', 'You must select a default work-location for the batch', null, Ext.MessageBox.ERROR);
 				locationCmbExternal.focus();
@@ -1651,6 +1652,43 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 		}
 		return true;
+	},
+
+	beforeSaveClick: function(btn, e) {
+		var me = this;
+		var clientReqCheckDate = me.lookupReference('txtClientRequstedCheckDate');
+		var today = Ext.Date.clearTime(new Date());
+		var timestamp = new Date(new Date());
+		if (!Helper.isClientUser()) {
+			if (clientReqCheckDate.getRawValue() != "") {
+				if (clientReqCheckDate.getRawValue() <= Ext.Date.format(timestamp, 'Y-m-d')) {
+					// 1. Show warning message
+					var checkPrintDateField = this.lookupReference('txtcheckPrintDate');
+					if (checkPrintDateField) {
+						checkPrintDateField.setValue(today);
+					}
+					var tomorrow = Ext.Date.add(today, Ext.Date.DAY, 1);
+					clientReqCheckDate.setValue(tomorrow);
+					Ext.Msg.show({
+						title: 'Information',
+						message: 'The entered Client Requested Deposit Date is in the past. ' +
+							'The system has defaulted the Check Print Date to today. ' +
+							'Please contact the client to confirm the correct deposit date.',
+						buttons: Ext.Msg.OK,
+						icon: Ext.Msg.INFO,
+						fn: function(btnText) {
+							me.onSaveValidateForm(btn, e);
+						}
+					});
+				} else {
+					me.onSaveValidateForm(btn, e);
+				}
+			} else {
+				me.onSaveValidateForm(btn, e);
+			}
+		} else {
+			me.onSaveValidateForm(btn, e);
+		}
 	},
 
 	onSelectBatchType : function(cmb, record, eOpts) {

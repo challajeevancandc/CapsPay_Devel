@@ -22,8 +22,8 @@ BEGIN
             Work_End_Date DATE
         );
 
-
-
+		IF (@P_Pay_Sheet_Id IS NOT NULL)
+		BEGIN 
         INSERT INTO #tmp_gross_lines
         SELECT tch.Pay_Sheet_Id,
                tcg.Work_Start_Date AS Work_Start_Date,
@@ -36,16 +36,7 @@ BEGIN
                 ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcg.Is_Deleted = 0
         WHERE ps.Is_Deleted = 0
-              AND
-              (
-                  @P_Invoice_Group_Id IS NULL
-                  OR ps.Invoice_Group_Id = @P_Invoice_Group_Id
-              )
-              AND
-              (
-                  @P_Pay_Sheet_Id IS NULL
-                  OR ps.Pay_Sheet_Id = @P_Pay_Sheet_Id
-              );
+                  AND  ps.Pay_Sheet_Id = @P_Pay_Sheet_Id
         --Expenses  
         INSERT INTO #tmp_gross_lines
         SELECT tch.Pay_Sheet_Id,
@@ -61,16 +52,8 @@ BEGIN
         WHERE ps.Is_Deleted = 0
               AND tch.Is_Deleted = 0
               AND ISNULL(tch.Timecard_Type_Id, 0) != 5
-              AND
-              (
-                  @P_Invoice_Group_Id IS NULL
-                  OR ps.Invoice_Group_Id = @P_Invoice_Group_Id
-              )
-              AND
-              (
-                  @P_Pay_Sheet_Id IS NULL
-                  OR ps.Pay_Sheet_Id = @P_Pay_Sheet_Id
-              );
+              AND  ps.Pay_Sheet_Id = @P_Pay_Sheet_Id
+
 
         --Other Pay  
         INSERT INTO #tmp_gross_lines
@@ -86,17 +69,58 @@ BEGIN
                    AND tco.Is_Deleted = 0
         WHERE ps.Is_Deleted = 0
               AND ISNULL(tch.Timecard_Type_Id, 0) != 5
-              AND
-              (
-                  @P_Invoice_Group_Id IS NULL
-                  OR ps.Invoice_Group_Id = @P_Invoice_Group_Id
-              )
-              AND
-              (
-                  @P_Pay_Sheet_Id IS NULL
-                  OR ps.Pay_Sheet_Id = @P_Pay_Sheet_Id
-              );
+              AND  ps.Pay_Sheet_Id = @P_Pay_Sheet_Id
+			  END 
+			  ELSE 
+			  BEGIN 
 
+			          INSERT INTO #tmp_gross_lines
+        SELECT tch.Pay_Sheet_Id,
+               tcg.Work_Start_Date AS Work_Start_Date,
+               tcg.Work_End_Date AS Work_End_Date
+        FROM CapsPay.Ps_Pay_Sheet ps
+            INNER JOIN CapsPay.Tc_Timecard_Header tch
+                ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                   AND tch.Is_Deleted = 0
+            INNER JOIN CapsPay.Tc_Timecard_Gross tcg
+                ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                   AND tcg.Is_Deleted = 0
+        WHERE ps.Is_Deleted = 0
+              AND ps.Invoice_Group_Id = @P_Invoice_Group_Id
+              
+        --Expenses  
+        INSERT INTO #tmp_gross_lines
+        SELECT tch.Pay_Sheet_Id,
+               tce.Expense_Date AS Work_Start_Date,
+               tce.Expense_Date AS Work_End_Date
+        FROM CapsPay.Ps_Pay_Sheet ps
+            INNER JOIN CapsPay.Tc_Timecard_Header tch
+                ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                   AND tch.Is_Deleted = 0
+            INNER JOIN CapsPay.Tc_Expense tce
+                ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
+                   AND tce.Is_Deleted = 0
+        WHERE ps.Is_Deleted = 0
+              AND tch.Is_Deleted = 0
+              AND ISNULL(tch.Timecard_Type_Id, 0) != 5
+              AND ps.Invoice_Group_Id = @P_Invoice_Group_Id
+
+        --Other Pay  
+        INSERT INTO #tmp_gross_lines
+        SELECT tch.Pay_Sheet_Id,
+               tco.Other_Pay_Date AS Work_Start_Date,
+               tco.Other_Pay_Date AS Work_End_Date
+        FROM CapsPay.Ps_Pay_Sheet ps
+            INNER JOIN CapsPay.Tc_Timecard_Header tch
+                ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                   AND tch.Is_Deleted = 0
+            INNER JOIN CapsPay.Tc_Other_Pay tco
+                ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
+                   AND tco.Is_Deleted = 0
+        WHERE ps.Is_Deleted = 0
+              AND ISNULL(tch.Timecard_Type_Id, 0) != 5
+              AND ps.Invoice_Group_Id = @P_Invoice_Group_Id
+			  END 
 
 		DROP TABLE IF EXISTS #ttworking_pp;
 		CREATE TABLE #ttworking_pp
