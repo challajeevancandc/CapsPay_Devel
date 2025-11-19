@@ -3,6 +3,7 @@ package com.capspay.dao.setup;
 import com.capspay.model.setup.FeePeriod;
 
 import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -59,7 +60,7 @@ public interface FeePeriodDao {
      * @param excludeFeePeriodId Fee period ID to exclude (null for new records)
      * @return List of overlapping FeePeriod entities
      */
-    List<FeePeriod> findOverlappingPeriods(LocalDate startDate, LocalDate endDate, Integer excludeFeePeriodId);
+    List<FeePeriod> findOverlappingPeriods(Date startDate, Date endDate, Integer excludeFeePeriodId);
 
     /**
      * Get distinct years from start dates of all active fee periods
@@ -68,4 +69,3 @@ public interface FeePeriodDao {
      */
     List<Integer> findDistinctYears();
 }
-

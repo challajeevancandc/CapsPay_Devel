@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
 
+import java.sql.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -122,9 +123,13 @@ public class FeePeriodValidator implements Validator {
 	 */
 	private void validateNoOverlap(FeePeriodDto feePeriodDto, Integer excludeFeePeriodId, Errors errors) {
 		if (feePeriodDto.getStartDate() != null && feePeriodDto.getEndDate() != null) {
+			// Convert LocalDate to java.sql.Date for DAO call
+			Date startDate = Date.valueOf(feePeriodDto.getStartDate());
+			Date endDate = Date.valueOf(feePeriodDto.getEndDate());
+
 			List<FeePeriod> overlappingPeriods = feePeriodDao.findOverlappingPeriods(
-				feePeriodDto.getStartDate(),
-				feePeriodDto.getEndDate(),
+				startDate,
+				endDate,
 				excludeFeePeriodId
 			);
 

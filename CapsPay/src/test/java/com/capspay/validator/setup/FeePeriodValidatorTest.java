@@ -12,6 +12,7 @@ import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.Errors;
 
 import java.math.BigDecimal;
+import java.sql.Date;
 import java.time.LocalDate;
 import java.util.Collections;
 
@@ -83,11 +84,11 @@ public class FeePeriodValidatorTest {
     @Test
     public void testValidateForCreate_StartDateAfterEndDate_HasError() {
         // Arrange
-        LocalDate endDateBefore = LocalDate.of(2024, 12, 31);
+        LocalDate endDateBefore = LocalDate.of(2023, 12, 31);
         LocalDate startDateAfter = LocalDate.of(2024, 1, 1);
 
-        feePeriodDto.setStartDate(endDateBefore);
-        feePeriodDto.setEndDate(startDateAfter);
+        feePeriodDto.setStartDate(startDateAfter);
+        feePeriodDto.setEndDate(endDateBefore);
 
         // Act
         validator.validateForCreate(feePeriodDto, errors);
@@ -106,7 +107,7 @@ public class FeePeriodValidatorTest {
         // Arrange
         feePeriodDto.setStartDate(startDate);
         feePeriodDto.setEndDate(startDate);
-        when(feePeriodDao.findOverlappingPeriods(any(LocalDate.class), any(LocalDate.class), isNull()))
+        when(feePeriodDao.findOverlappingPeriods(any(Date.class), any(Date.class), isNull()))
                 .thenReturn(Collections.emptyList());
 
         // Act
@@ -121,7 +122,9 @@ public class FeePeriodValidatorTest {
     @Test
     public void testValidateForCreate_NoOverlappingPeriods_NoError() {
         // Arrange
-        when(feePeriodDao.findOverlappingPeriods(eq(startDate), eq(endDate), isNull()))
+        Date sqlStartDate = Date.valueOf(startDate);
+        Date sqlEndDate = Date.valueOf(endDate);
+        when(feePeriodDao.findOverlappingPeriods(eq(sqlStartDate), eq(sqlEndDate), isNull()))
                 .thenReturn(Collections.emptyList());
 
         // Act
@@ -129,18 +132,21 @@ public class FeePeriodValidatorTest {
 
         // Assert
         assertThat(errors.hasErrors()).isFalse();
-        verify(feePeriodDao).findOverlappingPeriods(eq(startDate), eq(endDate), isNull());
+        verify(feePeriodDao).findOverlappingPeriods(eq(sqlStartDate), eq(sqlEndDate), isNull());
     }
 
     @Test
     public void testValidateForCreate_HasOverlappingPeriod_HasError() {
         // Arrange
+        Date sqlStartDate = Date.valueOf(startDate);
+        Date sqlEndDate = Date.valueOf(endDate);
+
         FeePeriod overlappingPeriod = new FeePeriod();
         overlappingPeriod.setFeePeriodId(99);
-        overlappingPeriod.setStartDate(startDate);
-        overlappingPeriod.setEndDate(endDate);
+        overlappingPeriod.setStartDate(sqlStartDate);
+        overlappingPeriod.setEndDate(sqlEndDate);
 
-        when(feePeriodDao.findOverlappingPeriods(eq(startDate), eq(endDate), isNull()))
+        when(feePeriodDao.findOverlappingPeriods(eq(sqlStartDate), eq(sqlEndDate), isNull()))
                 .thenReturn(Collections.singletonList(overlappingPeriod));
 
         // Act
@@ -164,9 +170,11 @@ public class FeePeriodValidatorTest {
     public void testValidateForUpdate_ExcludesSelfFromOverlapCheck() {
         // Arrange
         Integer existingFeePeriodId = 1;
+        Date sqlStartDate = Date.valueOf(startDate);
+        Date sqlEndDate = Date.valueOf(endDate);
 
         // Mock returns empty list, meaning overlap check excludes the current period
-        when(feePeriodDao.findOverlappingPeriods(eq(startDate), eq(endDate), eq(existingFeePeriodId)))
+        when(feePeriodDao.findOverlappingPeriods(eq(sqlStartDate), eq(sqlEndDate), eq(existingFeePeriodId)))
                 .thenReturn(Collections.emptyList());
 
         // Act
@@ -174,20 +182,22 @@ public class FeePeriodValidatorTest {
 
         // Assert
         assertThat(errors.hasErrors()).isFalse();
-        verify(feePeriodDao).findOverlappingPeriods(eq(startDate), eq(endDate), eq(existingFeePeriodId));
+        verify(feePeriodDao).findOverlappingPeriods(eq(sqlStartDate), eq(sqlEndDate), eq(existingFeePeriodId));
     }
 
     @Test
     public void testValidateForUpdate_OverlapsWithOtherPeriod_HasError() {
         // Arrange
         Integer existingFeePeriodId = 1;
+        Date sqlStartDate = Date.valueOf(startDate);
+        Date sqlEndDate = Date.valueOf(endDate);
 
         FeePeriod overlappingPeriod = new FeePeriod();
         overlappingPeriod.setFeePeriodId(2);
-        overlappingPeriod.setStartDate(startDate);
-        overlappingPeriod.setEndDate(endDate);
+        overlappingPeriod.setStartDate(sqlStartDate);
+        overlappingPeriod.setEndDate(sqlEndDate);
 
-        when(feePeriodDao.findOverlappingPeriods(eq(startDate), eq(endDate), eq(existingFeePeriodId)))
+        when(feePeriodDao.findOverlappingPeriods(eq(sqlStartDate), eq(sqlEndDate), eq(existingFeePeriodId)))
                 .thenReturn(Collections.singletonList(overlappingPeriod));
 
         // Act
@@ -207,9 +217,10 @@ public class FeePeriodValidatorTest {
     @Test
     public void testValidateForCreate_OneDayPeriod_NoError() {
         // Arrange
+        Date sqlStartDate = Date.valueOf(startDate);
         feePeriodDto.setStartDate(startDate);
         feePeriodDto.setEndDate(startDate); // Same day
-        when(feePeriodDao.findOverlappingPeriods(eq(startDate), eq(startDate), isNull()))
+        when(feePeriodDao.findOverlappingPeriods(eq(sqlStartDate), eq(sqlStartDate), isNull()))
                 .thenReturn(Collections.emptyList());
 
         // Act
