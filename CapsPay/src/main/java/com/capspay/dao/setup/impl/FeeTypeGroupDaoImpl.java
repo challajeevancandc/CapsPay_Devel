@@ -119,16 +119,18 @@ public class FeeTypeGroupDaoImpl implements FeeTypeGroupDao {
 	}
 
 	/**
-	 * Bulk soft-delete fee type groups using MyBatis
+	 * Bulk soft-delete fee type groups using MyBatis with audit support
 	 */
 	@Override
-	public int bulkSoftDelete(List<Integer> groupIds) {
-		logger.debug("FeeTypeGroupDaoImpl -> bulkSoftDelete count: {}", groupIds != null ? groupIds.size() : 0);
+	public int bulkSoftDelete(List<Integer> groupIds, Integer userId) {
+		logger.debug("FeeTypeGroupDaoImpl -> bulkSoftDelete count: {}, userId: {}",
+				groupIds != null ? groupIds.size() : 0, userId);
 		if (groupIds == null || groupIds.isEmpty()) {
 			return 0;
 		}
 		Map<String, Object> parameterMap = new HashMap<>();
 		parameterMap.put("groupIds", groupIds);
+		parameterMap.put("updateUser", userId);
 		return sessionTemplate.update("feeTypeGroupSqlMap.bulkSoftDelete", parameterMap);
 	}
 

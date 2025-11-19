@@ -2,6 +2,7 @@ package com.capspay.service.setup.impl;
 
 import com.capspay.dao.setup.FeeTypeGroupDao;
 import com.capspay.dto.setup.FeeTypeGroupDto;
+import com.capspay.dto.setup.SyncFeeTypeGroupsRequest;
 import com.capspay.mapper.setup.FeeTypeGroupMapper;
 import com.capspay.model.setup.FeeType;
 import com.capspay.model.setup.FeeTypeGroup;
@@ -19,7 +20,9 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -249,7 +252,9 @@ public class FeeTypeGroupServiceImplTest {
             .thenReturn(dtoFromMapper1, dtoFromMapper2);
 
         // Act
-        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(feeTypeIds);
+        Integer userId = 1;
+        SyncFeeTypeGroupsRequest request = new SyncFeeTypeGroupsRequest(feeTypeIds, userId);
+        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(request);
 
         // Assert
         assertThat(result).isNotNull();
@@ -302,7 +307,9 @@ public class FeeTypeGroupServiceImplTest {
             .thenReturn(feeTypeGroupDto1, feeTypeGroupDto2);
 
         // Act
-        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(feeTypeIds);
+        Integer userId = 1;
+        SyncFeeTypeGroupsRequest request = new SyncFeeTypeGroupsRequest(feeTypeIds, userId);
+        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(request);
 
         // Assert
         assertThat(result).isNotNull();
@@ -321,6 +328,7 @@ public class FeeTypeGroupServiceImplTest {
         // Arrange
         List<Integer> feeTypeIds = Arrays.asList(1, 2);
 
+
         FeeTypeGroup activeGroup1 = new FeeTypeGroup();
         activeGroup1.setFeeTypeGroupId(1);
         activeGroup1.setFeeTypeId(1);
@@ -338,15 +346,17 @@ public class FeeTypeGroupServiceImplTest {
         when(feeTypeGroupMapper.toDto(activeGroup2)).thenReturn(feeTypeGroupDto2);
 
         // Act
-        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(feeTypeIds);
+        Integer userId = 1;
+        SyncFeeTypeGroupsRequest request = new SyncFeeTypeGroupsRequest(feeTypeIds, userId);
+        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(request);
 
         // Assert
         assertThat(result).isNotNull();
         assertThat(result).hasSize(2);
 
-        // Verify no save operations (groups already active)
+        // Verify no save operations (groups already active, no deletes needed)
         verify(feeTypeGroupDao, never()).saveOrUpdateFeeTypeGroup(any(FeeTypeGroup.class));
-        verify(feeTypeGroupDao, never()).bulkSoftDelete(anyList());
+        verify(feeTypeGroupDao, never()).bulkSoftDelete(anyList(), anyInt());
     }
 
     @Test
@@ -368,21 +378,25 @@ public class FeeTypeGroupServiceImplTest {
         when(feeTypeGroupDao.findExistingFeeTypeIds(anyList())).thenReturn(feeTypeIds);
         when(feeTypeGroupDao.findByFeeTypeIds(anyList())).thenReturn(Collections.singletonList(activeGroup1));
         when(feeTypeGroupDao.findAllActive()).thenReturn(Arrays.asList(activeGroup1, activeGroup2));
-        when(feeTypeGroupDao.bulkSoftDelete(anyList())).thenReturn(1);
+        when(feeTypeGroupDao.bulkSoftDelete(anyList(), anyInt())).thenReturn(1);
         when(feeTypeGroupMapper.toDto(activeGroup1)).thenReturn(feeTypeGroupDto1);
 
         // Act
-        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(feeTypeIds);
+        Integer userId = 1;
+        SyncFeeTypeGroupsRequest request = new SyncFeeTypeGroupsRequest(feeTypeIds, userId);
+        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(request);
 
         // Assert
         assertThat(result).isNotNull();
         assertThat(result).hasSize(1);
 
-        // Verify group 2 was soft-deleted
-        ArgumentCaptor<List<Integer>> captor = ArgumentCaptor.forClass(List.class);
-        verify(feeTypeGroupDao).bulkSoftDelete(captor.capture());
-        List<Integer> deletedIds = captor.getValue();
+        // Verify group 2 was soft-deleted via bulkSoftDelete with userId
+        ArgumentCaptor<List<Integer>> idsCaptor = ArgumentCaptor.forClass(List.class);
+        ArgumentCaptor<Integer> userIdCaptor = ArgumentCaptor.forClass(Integer.class);
+        verify(feeTypeGroupDao).bulkSoftDelete(idsCaptor.capture(), userIdCaptor.capture());
+        List<Integer> deletedIds = idsCaptor.getValue();
         assertThat(deletedIds).contains(2);
+        assertThat(userIdCaptor.getValue()).isEqualTo(userId);
     }
 
     @Test
@@ -398,17 +412,19 @@ public class FeeTypeGroupServiceImplTest {
         when(feeTypeGroupDao.findExistingFeeTypeIds(anyList())).thenReturn(Collections.emptyList());
         when(feeTypeGroupDao.findByFeeTypeIds(anyList())).thenReturn(Collections.emptyList());
         when(feeTypeGroupDao.findAllActive()).thenReturn(Collections.singletonList(activeGroup));
-        when(feeTypeGroupDao.bulkSoftDelete(anyList())).thenReturn(1);
+        when(feeTypeGroupDao.bulkSoftDelete(anyList(), anyInt())).thenReturn(1);
 
         // Act
-        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(feeTypeIds);
+        Integer userId = 1;
+        SyncFeeTypeGroupsRequest request = new SyncFeeTypeGroupsRequest(feeTypeIds, userId);
+        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(request);
 
         // Assert
         assertThat(result).isNotNull();
         assertThat(result).isEmpty();
 
-        // Verify all active groups are soft-deleted
-        verify(feeTypeGroupDao).bulkSoftDelete(anyList());
+        // Verify all active groups are soft-deleted with userId
+        verify(feeTypeGroupDao).bulkSoftDelete(anyList(), eq(userId));
     }
 
     @Test
@@ -419,7 +435,9 @@ public class FeeTypeGroupServiceImplTest {
         when(feeTypeGroupDao.findAllActive()).thenReturn(Collections.emptyList());
 
         // Act
-        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(null);
+        Integer userId = 1;
+        SyncFeeTypeGroupsRequest request = new SyncFeeTypeGroupsRequest(null, userId);
+        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(request);
 
         // Assert
         assertThat(result).isNotNull();
@@ -451,7 +469,9 @@ public class FeeTypeGroupServiceImplTest {
         when(feeTypeGroupMapper.toDto(group2)).thenReturn(feeTypeGroupDto2);
 
         // Act
-        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(feeTypeIds);
+        Integer userId = 1;
+        SyncFeeTypeGroupsRequest request = new SyncFeeTypeGroupsRequest(feeTypeIds, userId);
+        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(request);
 
         // Assert
         assertThat(result).isNotNull();
@@ -485,7 +505,9 @@ public class FeeTypeGroupServiceImplTest {
             .thenReturn(feeTypeGroupDto1, feeTypeGroupDto2);
 
         // Act
-        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(feeTypeIds);
+        Integer userId = 1;
+        SyncFeeTypeGroupsRequest request = new SyncFeeTypeGroupsRequest(feeTypeIds, userId);
+        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(request);
 
         // Assert
         assertThat(result).isNotNull();
@@ -520,7 +542,9 @@ public class FeeTypeGroupServiceImplTest {
             .thenReturn(feeTypeGroupDto1, feeTypeGroupDto2);
 
         // Act
-        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(feeTypeIds);
+        Integer userId = 1;
+        SyncFeeTypeGroupsRequest request = new SyncFeeTypeGroupsRequest(feeTypeIds, userId);
+        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(request);
 
         // Assert
         assertThat(result).isNotNull();
@@ -559,7 +583,7 @@ public class FeeTypeGroupServiceImplTest {
         when(feeTypeGroupDao.findExistingFeeTypeIds(anyList())).thenReturn(feeTypeIds);
         when(feeTypeGroupDao.findByFeeTypeIds(anyList())).thenReturn(Arrays.asList(activeGroup1, deletedGroup2));
         when(feeTypeGroupDao.findAllActive()).thenReturn(Arrays.asList(activeGroup1, activeGroup4));
-        when(feeTypeGroupDao.bulkSoftDelete(anyList())).thenReturn(1);
+        when(feeTypeGroupDao.bulkSoftDelete(anyList(), anyInt())).thenReturn(1);
 
         FeeTypeGroup restoredGroup2 = new FeeTypeGroup();
         restoredGroup2.setFeeTypeGroupId(2);
@@ -586,7 +610,9 @@ public class FeeTypeGroupServiceImplTest {
         when(feeTypeGroupMapper.toDto(newGroup3)).thenReturn(dto3);
 
         // Act
-        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(feeTypeIds);
+        Integer userId = 1;
+        SyncFeeTypeGroupsRequest request = new SyncFeeTypeGroupsRequest(feeTypeIds, userId);
+        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(request);
 
         // Assert
         assertThat(result).isNotNull();
@@ -596,8 +622,8 @@ public class FeeTypeGroupServiceImplTest {
         // Verify group 2 was restored and group 3 was created
         verify(feeTypeGroupDao, times(2)).saveOrUpdateFeeTypeGroup(any(FeeTypeGroup.class));
 
-        // Verify group 4 was soft-deleted
-        verify(feeTypeGroupDao).bulkSoftDelete(anyList());
+        // Verify group 4 was soft-deleted via bulkSoftDelete with userId
+        verify(feeTypeGroupDao).bulkSoftDelete(anyList(), eq(1));
     }
 
     @Test
@@ -622,14 +648,17 @@ public class FeeTypeGroupServiceImplTest {
         when(feeTypeGroupMapper.toDto(activeGroup2)).thenReturn(feeTypeGroupDto2);
 
         // Act
-        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(feeTypeIds);
+        Integer userId = 1;
+        SyncFeeTypeGroupsRequest request = new SyncFeeTypeGroupsRequest(feeTypeIds, userId);
+        List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(request);
 
         // Assert
         assertThat(result).isNotNull();
         assertThat(result).hasSize(2);
 
-        // Verify no bulk delete was called
-        verify(feeTypeGroupDao, never()).bulkSoftDelete(anyList());
+        // Verify no groups were deleted (all groups in request are already active)
+        verify(feeTypeGroupDao, never()).saveOrUpdateFeeTypeGroup(any(FeeTypeGroup.class));
+        verify(feeTypeGroupDao, never()).bulkSoftDelete(anyList(), anyInt());
     }
 }
 

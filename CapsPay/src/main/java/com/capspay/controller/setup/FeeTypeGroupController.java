@@ -2,6 +2,7 @@ package com.capspay.controller.setup;
 
 import java.util.List;
 
+import com.capspay.dto.setup.SyncFeeTypeGroupsRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -98,17 +99,19 @@ public class FeeTypeGroupController extends ErrorHandlingController {
 	 * Restores (undeletes) existing groups that were soft-deleted
 	 * Soft-deletes groups not included in the request
 	 *
-	 * @param feeTypeIds List of fee type IDs to synchronize
+	 * @param request SyncFeeTypeGroupsRequest containing fee type IDs and user ID for audit
 	 * @return ApiResponse with list of synchronized fee type groups
 	 */
 	@RequestMapping(value = "/syncFeeTypeGroups", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody ApiResponse<List<FeeTypeGroupDto>> syncFeeTypeGroups(@RequestBody List<Integer> feeTypeIds) {
-		logger.info("FeeTypeGroupController -> syncFeeTypeGroups with " + (feeTypeIds != null ? feeTypeIds.size() : 0) + " fee types");
+	public @ResponseBody ApiResponse<List<FeeTypeGroupDto>> syncFeeTypeGroups(@RequestBody SyncFeeTypeGroupsRequest request) {
+		logger.info("FeeTypeGroupController -> syncFeeTypeGroups with " +
+				(request != null && request.getFeeTypeIds() != null ? request.getFeeTypeIds().size() : 0) +
+				" fee types by user: " + (request != null ? request.getUserId() : null));
 
 		ApiResponse<List<FeeTypeGroupDto>> response = new ApiResponse<>();
 
 		try {
-			List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(feeTypeIds);
+			List<FeeTypeGroupDto> result = feeTypeGroupService.syncFeeTypeGroups(request);
 			response.setSuccess(true);
 			response.setMessage("Fee Type Groups synchronized successfully");
 			response.setData(result);

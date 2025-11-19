@@ -71,9 +71,10 @@ public interface FeeTypeGroupDao {
 	 * Bulk soft-delete fee type groups by their IDs
 	 *
 	 * @param groupIds List of fee type group IDs to soft-delete
+	 * @param userId User ID for audit field (updateUser)
 	 * @return Number of rows affected
 	 */
-	int bulkSoftDelete(List<Integer> groupIds);
+	int bulkSoftDelete(List<Integer> groupIds, Integer userId);
 
 	/**
 	 * Validate if fee types exist
