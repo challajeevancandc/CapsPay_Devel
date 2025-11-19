@@ -284,13 +284,6 @@
 			<version>3.5.11</version>
 		</dependency>
 
-		<!-- MyBatis Java 8 Date/Time Type Handlers -->
-		<dependency>
-			<groupId>org.mybatis</groupId>
-			<artifactId>mybatis-typehandlers-jsr310</artifactId>
-			<version>1.0.2</version>
-		</dependency>
-
 		<!-- <dependency>
 			<groupId>javax.mail</groupId>
 			<artifactId>mail</artifactId>

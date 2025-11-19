@@ -9,7 +9,8 @@ import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import java.time.LocalDate;
+import java.util.Date;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -82,9 +83,15 @@ public class FeePeriodDaoImpl implements FeePeriodDao {
     public List<FeePeriod> findAllActiveByYear(Integer year) {
         logger.debug("FeePeriodDaoImpl -> findAllActiveByYear year: {}", year);
 
-        // Create start and end dates for the year using LocalDate
-        LocalDate yearStart = LocalDate.of(year, 1, 1);
-        LocalDate yearEnd = LocalDate.of(year, 12, 31);
+        // Create start and end dates for the year using java.sql.Date
+        Calendar cal = Calendar.getInstance();
+        cal.set(year, Calendar.JANUARY, 1, 0, 0, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        Date yearStart = new Date(cal.getTimeInMillis());
+
+        cal.set(year, Calendar.DECEMBER, 31, 23, 59, 59);
+        cal.set(Calendar.MILLISECOND, 999);
+        Date yearEnd = new Date(cal.getTimeInMillis());
 
         Map<String, Object> parameterMap = new HashMap<>();
         parameterMap.put("yearStart", yearStart);
@@ -98,7 +105,7 @@ public class FeePeriodDaoImpl implements FeePeriodDao {
      * Checks if any existing period overlaps with the given date range
      */
     @Override
-    public List<FeePeriod> findOverlappingPeriods(LocalDate startDate, LocalDate endDate, Integer excludeFeePeriodId) {
+    public List<FeePeriod> findOverlappingPeriods(Date startDate, Date endDate, Integer excludeFeePeriodId) {
         logger.debug("FeePeriodDaoImpl -> findOverlappingPeriods startDate: {}, endDate: {}", startDate, endDate);
 
         Map<String, Object> parameterMap = new HashMap<>();

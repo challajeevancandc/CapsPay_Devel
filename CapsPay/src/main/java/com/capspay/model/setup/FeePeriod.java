@@ -4,8 +4,8 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.Date;
+import java.sql.Date;
+import java.sql.Timestamp;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -21,6 +21,7 @@ import javax.persistence.TemporalType;
 /**
  * Entity representing a Fee Period
  * Uses JPA lifecycle callbacks for automatic audit field management
+ * Uses java.sql.Date for date fields (no time) and java.sql.Timestamp for timestamp fields
  *
  * @author CAPSPay
  */
@@ -37,10 +38,12 @@ public class FeePeriod implements Serializable {
 	private Integer feePeriodId;
 
 	@Column(name = "Start_Date")
-	private LocalDate startDate;
+	@Temporal(TemporalType.DATE)
+	private Date startDate;
 
 	@Column(name = "End_Date")
-	private LocalDate endDate;
+	@Temporal(TemporalType.DATE)
+	private Date endDate;
 
 	@Column(name = "Cap_Amount")
 	private BigDecimal capAmount;
@@ -53,14 +56,14 @@ public class FeePeriod implements Serializable {
 
 	@Column(name = "Created_On", updatable = false)
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date createDatetime;
+	private Timestamp createDatetime;
 
 	@Column(name = "Created_By", updatable = false)
 	private Integer createUser;
 
 	@Column(name = "Updated_On")
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date updateDatetime;
+	private Timestamp updateDatetime;
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
@@ -71,7 +74,7 @@ public class FeePeriod implements Serializable {
 	 */
 	@PrePersist
 	protected void onCreate() {
-		Date now = new Date();
+		Timestamp now = new Timestamp(System.currentTimeMillis());
 		if (this.createDatetime == null) {
 			this.createDatetime = now;
 		}
@@ -92,7 +95,7 @@ public class FeePeriod implements Serializable {
 	 */
 	@PreUpdate
 	protected void onUpdate() {
-		this.updateDatetime = new Date();
+		this.updateDatetime = new Timestamp(System.currentTimeMillis());
 		if (this.updateCount != null) {
 			this.updateCount++;
 		}

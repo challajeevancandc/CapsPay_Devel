@@ -14,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.validation.Errors;
 
 import java.math.BigDecimal;
+import java.sql.Date;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
@@ -68,8 +69,8 @@ public class FeePeriodServiceImplTest {
 
         feePeriod = new FeePeriod();
         feePeriod.setFeePeriodId(1);
-        feePeriod.setStartDate(startDate);
-        feePeriod.setEndDate(endDate);
+        feePeriod.setStartDate(Date.valueOf(startDate));
+        feePeriod.setEndDate(Date.valueOf(endDate));
         feePeriod.setCapAmount(new BigDecimal("10000.00"));
         feePeriod.setDeleted(0);
         feePeriod.setUpdateCount(0);
@@ -146,20 +147,19 @@ public class FeePeriodServiceImplTest {
     public void testUpdateFeePeriod_Success() {
         // Arrange
         feePeriodDto.setFeePeriodId(1);
-        feePeriodDto.setCapAmount(new BigDecimal("15000.00"));
 
         FeePeriod existingFeePeriod = new FeePeriod();
         existingFeePeriod.setFeePeriodId(1);
-        existingFeePeriod.setStartDate(startDate);
-        existingFeePeriod.setEndDate(endDate);
+        existingFeePeriod.setStartDate(Date.valueOf(startDate));
+        existingFeePeriod.setEndDate(Date.valueOf(endDate));
         existingFeePeriod.setCapAmount(new BigDecimal("10000.00"));
         existingFeePeriod.setDeleted(0);
         existingFeePeriod.setUpdateCount(0);
 
         FeePeriod updatedFeePeriod = new FeePeriod();
         updatedFeePeriod.setFeePeriodId(1);
-        updatedFeePeriod.setStartDate(startDate);
-        updatedFeePeriod.setEndDate(endDate);
+        updatedFeePeriod.setStartDate(Date.valueOf(startDate));
+        updatedFeePeriod.setEndDate(Date.valueOf(endDate));
         updatedFeePeriod.setCapAmount(new BigDecimal("15000.00"));
         updatedFeePeriod.setDeleted(0);
         updatedFeePeriod.setUpdateCount(1);
@@ -340,16 +340,16 @@ public class FeePeriodServiceImplTest {
         // Arrange
         FeePeriod feePeriod1 = new FeePeriod();
         feePeriod1.setFeePeriodId(1);
-        feePeriod1.setStartDate(startDate);
-        feePeriod1.setEndDate(endDate);
+        feePeriod1.setStartDate(Date.valueOf(startDate));
+        feePeriod1.setEndDate(Date.valueOf(endDate));
 
         LocalDate startDate2025 = LocalDate.of(2025, 1, 1);
         LocalDate endDate2025 = LocalDate.of(2025, 12, 31);
 
         FeePeriod feePeriod2 = new FeePeriod();
         feePeriod2.setFeePeriodId(2);
-        feePeriod2.setStartDate(startDate2025);
-        feePeriod2.setEndDate(endDate2025);
+        feePeriod2.setStartDate(Date.valueOf(startDate2025));
+        feePeriod2.setEndDate(Date.valueOf(endDate2025));
 
         List<FeePeriod> feePeriods = Arrays.asList(feePeriod1, feePeriod2);
 
@@ -385,8 +385,8 @@ public class FeePeriodServiceImplTest {
 
         FeePeriod feePeriod1 = new FeePeriod();
         feePeriod1.setFeePeriodId(1);
-        feePeriod1.setStartDate(startDate);
-        feePeriod1.setEndDate(endDate);
+        feePeriod1.setStartDate(Date.valueOf(startDate));
+        feePeriod1.setEndDate(Date.valueOf(endDate));
 
         List<FeePeriod> feePeriods = java.util.Collections.singletonList(feePeriod1);
 
