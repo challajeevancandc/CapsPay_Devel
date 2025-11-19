@@ -81,7 +81,6 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		var subscribedStore = subscribedGrid.getStore();
 		console.log('Subscribed store found:', subscribedStore);
 
-		// First, get the list of fee type group IDs (subscribed fee types)
 		Ext.Ajax.request({
 			url: 'feeTypeGroupController/getFeeTypeGroupList',
 			method: 'GET',
@@ -103,79 +102,18 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 						return;
 					}
 
-					// Now we need to get the details (feeType name and description) for each feeTypeId
-					// We'll load all fee types and then filter by the subscribed IDs
-					Ext.Ajax.request({
-						url: 'feeTypeController/getFeeTypeList',
-						method: 'GET',
-						params: {
-							page: 0,
-							startIndex: 0,
-							pageSize: 1000,
-							sortColumn: 'feeTypeId',
-							sortDirection: 'ASC',
-							filter: '',
-							_dc: new Date().getTime()
-						},
-						success: function(detailsResponse) {
-							var detailsResult = Ext.decode(detailsResponse.responseText);
-							console.log('Fee types details result:', detailsResult);
-
-							if (detailsResult.success && detailsResult.data) {
-								var allFeeTypes = detailsResult.data;
-
-								// Create a map of feeTypeId -> fee type details
-								var feeTypeMap = {};
-								allFeeTypes.forEach(function(feeType) {
-									feeTypeMap[feeType.feeTypeId] = {
-										feeType: feeType.feeType,
-										description: feeType.description
-									};
-								});
-
-								// Map the subscribed data with the fee type details
-								var mappedData = rawData.map(function(item) {
-									var feeTypeDetails = feeTypeMap[item.feeTypeId] || {};
-
-									return {
-										feeTypeGroupId: item.feeTypeGroupId,
-										feeTypeId: item.feeTypeId,
-										feeType: feeTypeDetails.feeType || '', // removed placeholder mock label
-										description: feeTypeDetails.description || ''
-									};
-								});
-
-								console.log('Mapped subscribed data with details:', mappedData);
-								subscribedStore.loadData(mappedData);
-								console.log('Subscribed store loaded with', subscribedStore.getCount(), 'records');
-							} else {
-								console.error('Failed to get fee type details');
-								// Load without details
-								var mappedData = rawData.map(function(item) {
-									return {
-										feeTypeGroupId: item.feeTypeGroupId,
-										feeTypeId: item.feeTypeId,
-										feeType: '', // leave blank instead of mock
-										description: ''
-									};
-								});
-								subscribedStore.loadData(mappedData);
-							}
-						},
-						failure: function(response) {
-							console.error('Failed to load fee type details:', response);
-							// Load without details
-							var mappedData = rawData.map(function(item) {
-								return {
-									feeTypeGroupId: item.feeTypeGroupId,
-									feeTypeId: item.feeTypeId,
-									feeType: '',
-									description: ''
-								};
-							});
-							subscribedStore.loadData(mappedData);
-						}
+					var mappedData = rawData.map(function(item) {
+						return {
+							feeTypeGroupId: item.feeTypeGroupId,
+							feeTypeId: item.feeTypeId,
+							feeType: item.feeType || '',
+							description: item.description || ''
+						};
 					});
+
+					console.log('Mapped subscribed data:', mappedData);
+					subscribedStore.loadData(mappedData);
+					console.log('Subscribed store loaded with', subscribedStore.getCount(), 'records');
 				} else {
 					console.error('Subscribed fee types error:', result.message);
 					Helper.showMessage('Error', result.message, null, Ext.MessageBox.ERROR);
