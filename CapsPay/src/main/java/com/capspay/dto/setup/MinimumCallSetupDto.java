@@ -38,6 +38,8 @@ public class MinimumCallSetupDto implements Serializable {
 	private Integer contractTypeId;
 	private Integer projectSpecialRuleId;
 	private Integer projectCategoryId;
+    private BigDecimal workHoursMoreThan;
+    private BigDecimal minCall;
 
 	public Integer getMinimumCallSetupId() {
 		return minimumCallSetupId;
@@ -279,4 +281,19 @@ public class MinimumCallSetupDto implements Serializable {
 		this.projectCategoryId = projectCategoryId;
 	}
 
+    public BigDecimal getWorkHoursMoreThan() {
+        return workHoursMoreThan;
+    }
+
+    public void setWorkHoursMoreThan(BigDecimal workHoursMoreThan) {
+        this.workHoursMoreThan = workHoursMoreThan;
+    }
+
+    public BigDecimal getMinCall() {
+        return minCall;
+    }
+
+    public void setMinCall(BigDecimal minCall) {
+        this.minCall = minCall;
+    }
 }

@@ -84,6 +84,12 @@ public class MinimumCallSetup implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
+    @Column(name = "Work_Hours_More_Than", precision = 9, scale = 2)
+    private BigDecimal workHoursMoreThan;
+
+    @Column(name = "Min_Call", precision = 9, scale = 2)
+    private BigDecimal minCall;
+
 	public Integer getContractId() {
 		return contractId;
 	}
@@ -260,4 +266,19 @@ public class MinimumCallSetup implements Serializable {
 		this.minimumCallSetupId = minimumCallSetupId;
 	}
 
+    public BigDecimal getWorkHoursMoreThan() {
+        return workHoursMoreThan;
+    }
+
+    public void setWorkHoursMoreThan(BigDecimal workHoursMoreThan) {
+        this.workHoursMoreThan = workHoursMoreThan;
+    }
+
+    public BigDecimal getMinCall() {
+        return minCall;
+    }
+
+    public void setMinCall(BigDecimal minCall) {
+        this.minCall = minCall;
+    }
 }

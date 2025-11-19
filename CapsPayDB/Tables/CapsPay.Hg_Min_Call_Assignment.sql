@@ -24,7 +24,9 @@ CREATE TABLE [CapsPay].[Hg_Min_Call_Assignment]
 [Budget_Type_Id] [tinyint] NULL,
 [Project_Category_Id] [tinyint] NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Work_Hours_More_Than] [decimal](9, 2) NOT NULL CONSTRAINT [DF_Hg_Min_Call_Assignment_Work_Hours_More_Than] DEFAULT(0.00),
+[Min_Call] [decimal](9, 2) NOT NULL CONSTRAINT [DF_Hg_Min_Call_Assignment_Min_Call] DEFAULT(0.00)
  CONSTRAINT [PK_Hg_Min_Call_Assignment] PRIMARY KEY CLUSTERED 
 (
 	[Hg_Min_Call_Assignment_Id] ASC
