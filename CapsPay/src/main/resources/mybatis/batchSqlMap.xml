@@ -750,7 +750,7 @@
 			AND inv.Is_Deleted=0
 				 JOIN CapsPay.Pr_Invoice_Group ing WITH (NOLOCK) ON ing.Invoice_Group_Id = inv.Invoice_Group_Id
 			AND ing.Is_Deleted=0
-		WHERE inv.Invoice_Group_Id= #{invoiceGroupId}
+		WHERE (inv.Invoice_Group_Id= #{invoiceGroupId} or ISNULL( #{invoiceGroupId},0)=0)
 		  AND (inv.Invoice_Num =  #{invoiceNumber} or ISNULL( #{invoiceNumber},0)=0)
 			AND pb.Is_Deleted = 0;
 	</select>
