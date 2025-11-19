@@ -114,5 +114,25 @@
 		ORDER BY year DESC
 	</select>
 
+	<!-- Find fee period by date to get cap amount -->
+	<select id="findByDate" parameterType="java.util.Date" resultType="com.capspay.model.setup.FeePeriod">
+		SELECT
+			Fee_Period_Id AS feePeriodId,
+			Start_Date AS startDate,
+			End_Date AS endDate,
+			Cap_Amount AS capAmount,
+			Is_Deleted AS deleted,
+			Update_Count AS updateCount,
+			Created_On AS createDatetime,
+			Created_By AS createUser,
+			Updated_On AS updateDatetime,
+			Updated_By AS updateUser
+		FROM
+			capspay.Cf_Fee_Period WITH (NOLOCK)
+		WHERE
+			Is_Deleted = 0
+			AND #{date} BETWEEN Start_Date AND End_Date
+	</select>
+
 </mapper>
 

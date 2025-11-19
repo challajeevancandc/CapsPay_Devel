@@ -2,7 +2,6 @@ package com.capspay.dao.setup;
 
 import com.capspay.model.setup.FeePeriod;
 
-import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
@@ -68,4 +67,12 @@ public interface FeePeriodDao {
      * @return List of distinct years in descending order
      */
     List<Integer> findDistinctYears();
+
+    /**
+     * Find fee period by date - returns period where date falls between start and end dates
+     *
+     * @param date Date to check
+     * @return FeePeriod entity or null if no period found for the given date
+     */
+    FeePeriod findByDate(Date date);
 }

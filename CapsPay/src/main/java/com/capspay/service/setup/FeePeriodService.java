@@ -2,7 +2,9 @@ package com.capspay.service.setup;
 
 import com.capspay.dto.setup.FeePeriodDto;
 
+import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Service interface for FeePeriod operations
@@ -55,5 +57,15 @@ public interface FeePeriodService {
 	 * @return List of distinct years in descending order
 	 */
 	List<Integer> getDistinctYears();
+
+	/**
+	 * Get fee period for a given date
+	 * Finds the fee period where the given date falls between start and end dates
+	 *
+	 * @param date Date to check
+	 * @return Optional containing the fee period DTO if found, empty Optional otherwise
+	 * @throws IllegalArgumentException if date is null
+	 */
+	Optional<FeePeriodDto> getFeePeriodByDate(Date date);
 }
 

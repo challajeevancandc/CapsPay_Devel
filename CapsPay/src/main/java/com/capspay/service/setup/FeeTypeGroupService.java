@@ -36,5 +36,7 @@ public interface FeeTypeGroupService {
 	 * @return List of synchronized FeeTypeGroupDto
 	 */
 	List<FeeTypeGroupDto> syncFeeTypeGroups(List<Integer> feeTypeIds);
+
+    FeeTypeGroupDto getFeeTypeGroupByFeeTypeId(Integer feeTypeId);
 }
 

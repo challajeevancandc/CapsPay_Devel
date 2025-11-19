@@ -124,5 +124,14 @@ public class FeePeriodDaoImpl implements FeePeriodDao {
         logger.debug("FeePeriodDaoImpl -> findDistinctYears");
         return sessionTemplate.selectList("feePeriodSqlMap.findDistinctYears");
     }
+
+    /**
+     * Find fee period by date - returns period where date falls between start and end dates
+     */
+    @Override
+    public FeePeriod findByDate(Date date) {
+        logger.debug("FeePeriodDaoImpl -> findByDate date: {}", date);
+        return sessionTemplate.selectOne("feePeriodSqlMap.findByDate", date);
+    }
 }
 

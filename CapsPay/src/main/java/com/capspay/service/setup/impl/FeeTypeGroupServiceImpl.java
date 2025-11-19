@@ -242,5 +242,23 @@ public class FeeTypeGroupServiceImpl extends ConcurrencyControllServiceUtility i
 		feeTypeGroup.setFeeTypeId(feeTypeId);
 		return feeTypeGroupDao.saveOrUpdateFeeTypeGroup(feeTypeGroup);
 	}
+
+    @Override
+    @Transactional(readOnly = true)
+    public FeeTypeGroupDto getFeeTypeGroupByFeeTypeId(Integer feeTypeId) {
+        logger.info("FeeTypeGroupServiceImpl -> getFeeTypeGroupByFeeTypeId feeTypeId: {}", feeTypeId);
+
+        FeeTypeGroup feeTypeGroup = feeTypeGroupDao.findByFeeType(feeTypeId);
+        if (feeTypeGroup == null) {
+            return null;
+        }
+
+        FeeTypeGroupDto dto = feeTypeGroupMapper.toDto(feeTypeGroup);
+
+        // Enrich DTO with feeType and description information
+        enrichDtosWithFeeTypeInfo(Collections.singletonList(dto));
+
+        return dto;
+    }
 }
 

@@ -26,7 +26,7 @@ public interface FeeTypeGroupDao {
 	 * @param feeTypeId Fee type ID
 	 * @return FeeType entity or null if not found
 	 */
-	FeeType findFeeTypeById(Integer feeTypeId);
+	FeeTypeGroup findByFeeType(Integer feeTypeId);
 
 	/**
 	 * Find multiple fee type entities by their IDs

@@ -15,6 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.Errors;
 
+import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -168,6 +170,34 @@ public class FeePeriodServiceImpl extends ConcurrencyControllServiceUtility impl
     public List<Integer> getDistinctYears() {
         logger.info("FeePeriodServiceImpl -> getDistinctYears");
         return feePeriodDao.findDistinctYears();
+    }
+
+    /**
+     * Get fee period for a given date
+     * Finds the fee period where the given date falls between start and end dates
+     *
+     * @param date Date to check
+     * @return Optional containing the fee period DTO if found, empty Optional otherwise
+     * @throws IllegalArgumentException if date is null
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<FeePeriodDto> getFeePeriodByDate(Date date) {
+        logger.info("FeePeriodServiceImpl -> getFeePeriodByDate date: {}", date);
+
+        if (date == null) {
+            logger.warn("Date parameter is null");
+            throw new IllegalArgumentException("Date cannot be null");
+        }
+
+        FeePeriod feePeriod = feePeriodDao.findByDate(date);
+
+        if (feePeriod == null) {
+            logger.info("No fee period found for date: {}", date);
+            return Optional.empty();
+        }
+
+        return Optional.ofNullable(feePeriodMapper.toDto(feePeriod));
     }
 
     /**

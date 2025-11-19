@@ -10,7 +10,9 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 
+import com.capspay.service.setup.FeeCalculationService;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,6 +47,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	
 	@Autowired
 	InvoiceMessageDao invoiceMessageDao;
+
+    @Autowired
+    FeeCalculationService feeCalculationService;
 	
 	HashMap<Integer, BigDecimal> feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>();
 	
@@ -376,6 +381,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
 							}
 						}
+
+                        Optional<BigDecimal> capAmountByDateAndFeeGroup = feeCalculationService.getCapAmountByDateAndFeeGroup(gtnTimecardBillingDto.getBatchId(), clientId, gtnTimecardBillingDto.getFeeTypeId());
+                        if (capAmountByDateAndFeeGroup.isPresent()) {
+                            gtnTimecardBillingDto.setFeesable(capAmountByDateAndFeeGroup.get());
+                        }
 						
 						if (gtnTimecardBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0 || gtnTimecardBillingDto.getCalculatedOn().compareTo(BigDecimal.ZERO) > 0) {
 							
