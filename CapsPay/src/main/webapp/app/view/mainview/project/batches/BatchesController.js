@@ -1587,21 +1587,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					return false;
 				}
 			}
-			if (clientReqCheckDate.getRawValue() < Ext.Date.format(timestamp, 'Y-m-d')) {
-				// 1. Show warning message
-				var checkPrintDateField = this.lookupReference('txtcheckPrintDate');
-				if (checkPrintDateField) {
-					checkPrintDateField.setValue(today);
-				}
-				var tomorrow = Ext.Date.add(today, Ext.Date.DAY, 1);
-				clientReqCheckDate.setValue(tomorrow);
-				Helper.showMessage('Error', 'The entered Client Requested Deposit Date is in the past. '
-					+ 'The system has defaulted the Check Print Date to today. '
-					+ 'Please contact the client to confirm the correct deposit date.', null, Ext.MessageBox.ERROR);
-
-				return false;
-			}
-
 		} else {
 			if (batchLocation == null || batchLocation == ""){
 				Helper.showMessage('Error', 'You must select a default work-location for the batch', null, Ext.MessageBox.ERROR);
@@ -1676,19 +1661,33 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var timestamp = new Date(new Date());
 		if (!Helper.isClientUser()) {
 			if (clientReqCheckDate.getRawValue() != "") {
-				if (clientReqCheckDate.getRawValue() < Ext.Date.format(timestamp, 'Y-m-d')) {
+				if (clientReqCheckDate.getRawValue() <= Ext.Date.format(timestamp, 'Y-m-d')) {
+					// 1. Show warning message
 					var checkPrintDateField = this.lookupReference('txtcheckPrintDate');
 					if (checkPrintDateField) {
 						checkPrintDateField.setValue(today);
 					}
 					var tomorrow = Ext.Date.add(today, Ext.Date.DAY, 1);
 					clientReqCheckDate.setValue(tomorrow);
-					Helper.showMessage('Error', 'The entered Client Requested Deposit Date is in the past. '
-						+ 'The system has defaulted the Check Print Date to today. '
-						+ 'Please contact the client to confirm the correct deposit date.', null, Ext.MessageBox.ERROR);
-					return false;
+					Ext.Msg.show({
+						title: 'Information',
+						message: 'The entered Client Requested Deposit Date is in the past. ' +
+							'The system has defaulted the Check Print Date to today. ' +
+							'Please contact the client to confirm the correct deposit date.',
+						buttons: Ext.Msg.OK,
+						icon: Ext.Msg.INFO,
+						fn: function(btnText) {
+							me.onSaveValidateForm(btn, e);
+						}
+					});
+				} else {
+					me.onSaveValidateForm(btn, e);
 				}
+			} else {
+				me.onSaveValidateForm(btn, e);
 			}
+		} else {
+			me.onSaveValidateForm(btn, e);
 		}
 	},
 
