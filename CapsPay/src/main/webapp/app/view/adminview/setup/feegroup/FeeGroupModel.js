@@ -37,20 +37,15 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupModel', {
 			}
 		},
 
-		yearComboList: {
-			fields: ['year', 'displayYear'],
-			autoLoad: true,
-			proxy: {
-				type: 'memory',
-				reader: {
-					type: 'json'
-				}
-			},
-			data: [
-				{ year: 2024, displayYear: '2024' },
-				{ year: 2025, displayYear: '2025' },
-				{ year: 2026, displayYear: '2026' }
-			]
+	yearComboList: {
+		fields: ['year', 'displayYear'],
+		autoLoad: false, // Load manually in controller
+		proxy: {
+			type: 'memory',
+			reader: {
+				type: 'json'
+			}
 		}
+	}
 	}
 });

@@ -27,6 +27,12 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 				hidden: true
 			}, {
 				xtype: 'customtextfield',
+				fieldLabel: 'Fee Period Id (Backend)',
+				reference: 'txtFeePeriodId',
+				name: 'feePeriodId',
+				hidden: true
+			}, {
+				xtype: 'customtextfield',
 				fieldLabel: 'UpdateCount',
 				hidden: true,
 				name: 'updateCount'

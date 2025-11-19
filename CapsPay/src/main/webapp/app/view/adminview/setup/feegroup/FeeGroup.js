@@ -47,10 +47,10 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 			displayField: 'displayYear',
 			queryMode: 'local',
 			editable: false,
+			emptyText: 'Select Year...',
 			bind: {
 				store: '{yearComboList}'
 			},
-			value: new Date().getFullYear(),
 			listeners: {
 				change: 'onYearChange'
 			}
@@ -87,7 +87,8 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 			renderer: function(value) {
 				if (!value) return '';
 				if (Ext.isDate(value)) {
-					return  value.format("YYYY-MM-DD");
+					// Use Ext.Date.format for native Date objects
+					return Ext.Date.format(value, 'Y-m-d');
 				}
 				return value;
 			}
@@ -100,9 +101,8 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 			renderer: function(value) {
 				if (!value) return '';
 				if (Ext.isDate(value)) {
-					// Format date using local time components to avoid timezone issues
-
-                    return  value.format("YYYY-MM-DD");
+					// Use Ext.Date.format for native Date objects
+					return Ext.Date.format(value, 'Y-m-d');
 				}
 				return value;
 			}

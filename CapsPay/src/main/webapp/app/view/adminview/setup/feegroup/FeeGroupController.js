@@ -34,10 +34,14 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		var me = this;
 		console.log('FeeGroupController -> afterViewRender started - Loading initial data');
 
-		// Always load fresh data when the view is rendered
-		var currentYear = new Date().getFullYear();
-		me.loadFeeGroupsForYear(currentYear);
-
+		// Load distinct years from backend first
+		me.loadDistinctYears(function(selectedYear) {
+			// After years are loaded and year combo is set, load fee groups for that year
+			console.log('Year combo initialized, loading fee groups for year:', selectedYear);
+			if (selectedYear) {
+				me.loadFeeGroupsForYear(selectedYear);
+			}
+		});
 
 		// Defer loading fee types to ensure grids are fully rendered and backend is ready
 		Ext.defer(function() {
@@ -239,6 +243,114 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		});
 	},
 
+	loadDistinctYears: function(callback) {
+		var me = this;
+		console.log('FeeGroupController -> loadDistinctYears - Fetching years from backend');
+
+		Ext.Ajax.request({
+			url: 'feePeriodController/getDistinctYears',
+			method: 'GET',
+			params: {
+				_dc: new Date().getTime() // Cache buster
+			},
+			success: function(response) {
+				var result = Ext.decode(response.responseText);
+				console.log('Distinct years response:', result);
+
+				if (result.success && result.data && result.data.length > 0) {
+					// Backend returns array of integers: [2024, 2025, 2026]
+					// Transform to objects with year and displayYear
+					var yearData = [];
+					Ext.each(result.data, function(yearValue) {
+						yearData.push({
+							year: yearValue,
+							displayYear: String(yearValue)
+						});
+					});
+
+					console.log('Transformed year data:', yearData);
+
+					// Load data into the year combo store
+					var yearStore = me.getStore('yearComboList');
+					if (yearStore) {
+						yearStore.loadData(yearData);
+						console.log('Year combo loaded with', yearStore.getCount(), 'years');
+
+						// Set current year as default value (WITHOUT triggering change event yet)
+						var currentYear = new Date().getFullYear();
+						var yearCombo = me.lookupReference('yearFilterCombo');
+						if (yearCombo) {
+							var selectedYear;
+							// Check if current year exists in the data
+							var currentYearRecord = yearStore.findRecord('year', currentYear);
+							if (currentYearRecord) {
+								selectedYear = currentYear;
+								yearCombo.suspendEvents();
+								yearCombo.setValue(currentYear);
+								yearCombo.resumeEvents();
+							} else if (yearData.length > 0) {
+								// Default to the most recent year (last in array)
+								selectedYear = yearData[yearData.length - 1].year;
+								yearCombo.suspendEvents();
+								yearCombo.setValue(selectedYear);
+								yearCombo.resumeEvents();
+							}
+
+							console.log('Year combo set to:', selectedYear);
+							if (callback) callback(selectedYear);
+						}
+					}
+				} else {
+					console.warn('No years returned from backend, using current year as fallback');
+					// Fallback: use current year only
+					var currentYear = new Date().getFullYear();
+					var fallbackData = [
+						{ year: currentYear, displayYear: String(currentYear) }
+					];
+
+					var yearStore = me.getStore('yearComboList');
+					if (yearStore) {
+						yearStore.loadData(fallbackData);
+					}
+
+					var yearCombo = me.lookupReference('yearFilterCombo');
+					if (yearCombo) {
+						yearCombo.suspendEvents();
+						yearCombo.setValue(currentYear);
+						yearCombo.resumeEvents();
+					}
+
+					if (callback) callback(currentYear);
+				}
+			},
+			failure: function(response) {
+				console.error('Failed to load distinct years:', response);
+
+				// Fallback: use current year
+				var currentYear = new Date().getFullYear();
+				var fallbackData = [
+					{ year: currentYear, displayYear: String(currentYear) }
+				];
+
+				var yearStore = me.getStore('yearComboList');
+				if (yearStore) {
+					yearStore.loadData(fallbackData);
+				}
+
+				var yearCombo = me.lookupReference('yearFilterCombo');
+				if (yearCombo) {
+					yearCombo.suspendEvents();
+					yearCombo.setValue(currentYear);
+					yearCombo.resumeEvents();
+				}
+
+				Helper.showMessage('Warning', 'Failed to load years from backend. Using current year.', null, Ext.MessageBox.WARNING);
+
+				if (callback) callback(currentYear);
+			}
+		});
+	},
+
 	onYearChange: function(combo, newValue, oldValue) {
 		var me = this;
 		if (newValue) {
@@ -248,8 +360,16 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 
 	loadFeeGroupsForYear: function(year) {
 		var me = this;
+		console.log('=== LOAD FEE GROUPS FOR YEAR ===');
 		console.log('FeeGroupController -> loadFeeGroupsForYear:', year);
 		var store = me.getStore('setupFeeGroupList');
+
+		if (!store) {
+			console.error('ERROR: setupFeeGroupList store not found!');
+			return;
+		}
+
+		console.log('Store found, current record count:', store.getCount());
 
 		Ext.Ajax.request({
 			url: 'feePeriodController/getFeePeriodList',
@@ -259,29 +379,49 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 				_dc: new Date().getTime() // Cache buster to ensure fresh data
 			},
 			success: function(response) {
+				console.log('Raw backend response received');
 				var result = Ext.decode(response.responseText);
+				console.log('Decoded result:', result);
 
 				if (result.success) {
 					var rawData = result.data || [];
-					console.log('DEBUG -> Raw data sample:', rawData[0]);
+					console.log('Backend returned', rawData.length, 'records');
+					console.log('Raw data sample:', rawData[0]);
+					console.log('Full raw data:', rawData);
 
 					// Use store's proxy reader to properly convert data through model
 					store.loadRawData(result);
 
-					console.log('Fee periods store loaded with', store.getCount(), 'records');
+					console.log('After loadRawData - Fee periods store loaded with', store.getCount(), 'records');
+
 					// Check what's actually in the store
 					if (store.getCount() > 0) {
 						var firstRecord = store.getAt(0);
-						console.log('DEBUG -> First record arrivalStartDate:', firstRecord.get('arrivalStartDate'));
-						console.log('DEBUG -> First record arrivalStartDate type:', typeof firstRecord.get('arrivalStartDate'));
+						console.log('=== FIRST RECORD DETAILS ===');
+						console.log('arrivalStartDate:', firstRecord.get('arrivalStartDate'));
+						console.log('arrivalStartDate type:', typeof firstRecord.get('arrivalStartDate'));
+						console.log('feeGroupId:', firstRecord.get('feeGroupId'));
+						console.log('feePeriodId:', firstRecord.get('feePeriodId'));
+						console.log('capAmount:', firstRecord.get('capAmount'));
+						console.log('Full record data:', firstRecord.getData());
+						console.log('=========================');
+					} else {
+						console.warn('WARNING: Store is empty after loadRawData!');
+						console.warn('Attempting to diagnose...');
+						console.warn('Result structure:', Object.keys(result));
+						console.warn('Result.data type:', typeof result.data);
+						console.warn('Result.data is array?', Array.isArray(result.data));
 					}
 				} else {
 					console.error('Fee periods error:', result.message);
 					Helper.showMessage('Error', result.message, null, Ext.MessageBox.ERROR);
 				}
+				console.log('=================================');
 			},
 			failure: function(response) {
 				console.error('Fee periods request failed:', response);
+				console.error('Response status:', response.status);
+				console.error('Response text:', response.responseText);
 				Helper.showMessage('Error', 'Failed to load fee periods', null, Ext.MessageBox.ERROR);
 			}
 		});
@@ -291,6 +431,14 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		if (selectedRecord != undefined) {
 			var me = this;
 			me.currentFeeGroupId = selectedRecord.get('feeGroupId');
+			console.log('=== RECORD SELECTION DIAGNOSIS ===');
+			console.log('Index in grid:', index);
+			console.log('feeGroupId:', selectedRecord.get('feeGroupId'));
+			console.log('feePeriodId:', selectedRecord.get('feePeriodId'));
+			console.log('Record ID (from getId()):', selectedRecord.getId());
+			console.log('Full record data:', selectedRecord.getData());
+			console.log('================================');
+
 			me.currentForm = this.lookupReference('feeGroupForm');
 			me.currentForm.loadRecord(selectedRecord);
 			// No longer loading fee types on record selection
@@ -546,27 +694,79 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 
 		Ext.MessageBox.confirm('Confirm Delete', 'Are you sure you want to delete this fee period?', function(btn) {
 			if (btn === 'yes') {
-				var feePeriodId = record.get('feeGroupId');
+				// Try to get the ID from multiple possible sources to ensure we get the correct value
+				var feePeriodId = record.get('feePeriodId') || record.get('feeGroupId');
 
+				console.log('=== DELETE DIAGNOSIS ===');
+				console.log('Record data:', record.getData());
+				console.log('feeGroupId:', record.get('feeGroupId'));
+				console.log('feePeriodId:', record.get('feePeriodId'));
+				console.log('Selected feePeriodId for deletion:', feePeriodId);
+				console.log('======================');
+
+				if (!feePeriodId) {
+					Helper.showMessage('Error', 'Cannot determine fee period ID for deletion.', null, Ext.MessageBox.ERROR);
+					return;
+				}
+
+				console.log('Sending DELETE request to: feePeriodController/deleteFeePeriod');
+				console.log('With feePeriodId:', feePeriodId);
 
 				Ext.Ajax.request({
-					url: 'feePeriodController/deleteFeePeriod',
+					url: 'feePeriodController/deleteFeePeriod?feePeriodId=' + feePeriodId,
 					method: 'DELETE',
-					params: {
-						feePeriodId: feePeriodId
+					headers: {
+						'Accept': 'application/json',
+						'Content-Type': 'application/json'
 					},
 					success: function(response) {
+						console.log('DELETE success callback - response:', response);
+						console.log('Response status:', response.status);
+						console.log('Response text:', response.responseText);
+
 						var result = Ext.decode(response.responseText);
+						console.log('Decoded result:', result);
+
 						if (result.success) {
 							Helper.showMessage('Success', result.message, null, Ext.MessageBox.INFO);
-							me.loadFeeGroupsForYear(new Date().getFullYear());
+							var yearCombo = me.lookupReference('yearFilterCombo');
+							var currentYear = yearCombo ? yearCombo.getValue() : new Date().getFullYear();
+							me.loadFeeGroupsForYear(currentYear);
 							form.reset();
 						} else {
+							console.error('Backend returned success=false:', result.message);
 							Helper.showMessage('Error', result.message, null, Ext.MessageBox.ERROR);
 						}
 					},
 					failure: function(response) {
-						Helper.showMessage('Error', 'Failed to delete fee period', null, Ext.MessageBox.ERROR);
+						console.error('=== DELETE FAILED ===');
+						console.error('Response object:', response);
+						console.error('Status code:', response.status);
+						console.error('Status text:', response.statusText);
+						console.error('Response text:', response.responseText);
+						console.error('Response headers:', response.getAllResponseHeaders());
+						console.error('====================');
+
+						var errorMessage = 'Failed to delete fee period';
+
+						// Try to decode response for more details
+						if (response.responseText) {
+							try {
+								var errorResult = Ext.decode(response.responseText);
+								if (errorResult && errorResult.message) {
+									errorMessage = errorResult.message;
+								}
+							} catch (e) {
+								console.error('Could not parse error response:', e);
+							}
+						}
+
+						// Add status code to error message
+						if (response.status) {
+							errorMessage += ' (HTTP ' + response.status + ': ' + response.statusText + ')';
+						}
+
+						Helper.showMessage('Error', errorMessage, null, Ext.MessageBox.ERROR);
 					}
 				});
 			}
