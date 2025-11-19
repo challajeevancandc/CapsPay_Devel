@@ -54,9 +54,8 @@ public class FeeTypeGroupDaoImpl implements FeeTypeGroupDao {
 	 * Find fee type entity by ID using MyBatis
 	 */
 	@Override
-	public FeeType findFeeTypeById(Integer feeTypeId) {
-		logger.debug("FeeTypeGroupDaoImpl -> findFeeTypeById feeTypeId: {}", feeTypeId);
-		return sessionTemplate.selectOne("feeTypeGroupSqlMap.findFeeTypeById", feeTypeId);
+	public FeeTypeGroup findByFeeType(Integer feeTypeId) {
+		return sessionTemplate.selectOne("feeTypeGroupSqlMap.findByFeeType", feeTypeId);
 	}
 
 	/**

@@ -78,21 +78,20 @@
 	</select>
 
 	<!-- Find fee type by ID -->
-	<select id="findFeeTypeById" parameterType="java.lang.Integer" resultType="com.capspay.model.setup.FeeType">
-		SELECT
-			Fee_Type_Id AS feeTypeId,
-			Fee_Type AS feeType,
-			description AS description,
-			Status AS status,
-			Is_Deleted AS deleted,
-			Update_Count AS updateCount,
-			Created_On AS createDatetime,
-			Updated_On AS updateDatetime,
-			Updated_By AS updateUser
-		FROM
-			capspay.Cf_Fee_Type WITH (NOLOCK)
-		WHERE
-			Fee_Type_Id = #{feeTypeId}
+	<select id="findByFeeType" parameterType="java.lang.Integer" resultType="com.capspay.model.setup.FeeType">
+        SELECT
+            Fee_Type_Group_Id AS feeTypeGroupId,
+            Fee_Type_Id AS feeTypeId,
+            Is_Deleted AS deleted,
+            Update_Count AS updateCount,
+            Created_On AS createDatetime,
+            Created_By AS createUser,
+            Updated_On AS updateDatetime,
+            Updated_By AS updateUser
+        FROM
+            capspay.Cf_Fee_Type_Group WITH (NOLOCK)
+        WHERE
+            Fee_Type_Id = #{feeTypeId}
 	</select>
 
 	<!-- Find multiple fee types by IDs (batch fetch) -->

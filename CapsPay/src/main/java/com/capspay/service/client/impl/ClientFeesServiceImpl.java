@@ -78,7 +78,12 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 	}
 
-	public void setClientFeesDao(ClientFeesDao clientFeesDao) {
+    @Override
+    public ClientFeesDto getClientFeeByClientIdAndFeeTypeId(Integer clientId, Integer feeTypeId) throws Exception {
+        return clientFeesDao.getClientFeeByClientIdAndFeeType(clientId, feeTypeId);
+    }
+
+    public void setClientFeesDao(ClientFeesDao clientFeesDao) {
 		this.clientFeesDao = clientFeesDao;
 	}
 

@@ -606,5 +606,134 @@ public class FeePeriodServiceImplTest {
 
         verify(feePeriodDao).findById(null);
     }
+
+    // ==================== GET FEE PERIOD BY DATE TESTS ====================
+
+    @Test
+    public void testGetFeePeriodByDate_Success() {
+        // Arrange
+        java.util.Date testDate = new java.util.Date();
+        BigDecimal expectedCapAmount = new BigDecimal("15000.00");
+
+        FeePeriod feePeriodEntity = new FeePeriod();
+        feePeriodEntity.setFeePeriodId(1);
+        feePeriodEntity.setCapAmount(expectedCapAmount);
+        feePeriodEntity.setStartDate(Date.valueOf(startDate));
+        feePeriodEntity.setEndDate(Date.valueOf(endDate));
+
+        FeePeriodDto expectedDto = new FeePeriodDto();
+        expectedDto.setFeePeriodId(1);
+        expectedDto.setCapAmount(expectedCapAmount);
+        expectedDto.setStartDate(startDate);
+        expectedDto.setEndDate(endDate);
+
+        when(feePeriodDao.findByDate(testDate)).thenReturn(feePeriodEntity);
+        when(feePeriodMapper.toDto(feePeriodEntity)).thenReturn(expectedDto);
+
+        // Act
+        java.util.Optional<FeePeriodDto> result = feePeriodService.getFeePeriodByDate(testDate);
+
+        // Assert
+        assertThat(result).isPresent();
+        assertThat(result.get().getFeePeriodId()).isEqualTo(1);
+        assertThat(result.get().getCapAmount()).isEqualByComparingTo(expectedCapAmount);
+        assertThat(result.get().getStartDate()).isEqualTo(startDate);
+        assertThat(result.get().getEndDate()).isEqualTo(endDate);
+
+        verify(feePeriodDao).findByDate(testDate);
+        verify(feePeriodMapper).toDto(feePeriodEntity);
+    }
+
+    @Test
+    public void testGetFeePeriodByDate_NoFeePeriodFound() {
+        // Arrange
+        java.util.Date testDate = new java.util.Date();
+        when(feePeriodDao.findByDate(testDate)).thenReturn(null);
+
+        // Act
+        java.util.Optional<FeePeriodDto> result = feePeriodService.getFeePeriodByDate(testDate);
+
+        // Assert
+        assertThat(result).isEmpty();
+
+        verify(feePeriodDao).findByDate(testDate);
+        verify(feePeriodMapper, never()).toDto(any());
+    }
+
+    @Test
+    public void testGetFeePeriodByDate_NullDate() {
+        // Arrange
+        java.util.Date nullDate = null;
+
+        // Act & Assert
+        assertThatThrownBy(() -> feePeriodService.getFeePeriodByDate(nullDate))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Date cannot be null");
+
+        verify(feePeriodDao, never()).findByDate(any());
+    }
+
+    @Test
+    public void testGetFeePeriodByDate_MapperReturnsNull() {
+        // Arrange - edge case where mapper might return null
+        java.util.Date testDate = new java.util.Date();
+
+        FeePeriod feePeriodEntity = new FeePeriod();
+        feePeriodEntity.setFeePeriodId(1);
+
+        when(feePeriodDao.findByDate(testDate)).thenReturn(feePeriodEntity);
+        when(feePeriodMapper.toDto(feePeriodEntity)).thenReturn(null);
+
+        // Act
+        java.util.Optional<FeePeriodDto> result = feePeriodService.getFeePeriodByDate(testDate);
+
+        // Assert
+        assertThat(result).isEmpty();
+
+        verify(feePeriodDao).findByDate(testDate);
+        verify(feePeriodMapper).toDto(feePeriodEntity);
+    }
+
+    @Test
+    public void testGetFeePeriodByDate_AllFieldsPopulated() {
+        // Arrange
+        java.util.Date testDate = new java.util.Date();
+        BigDecimal capAmount = new BigDecimal("20000.00");
+
+        FeePeriod feePeriodEntity = new FeePeriod();
+        feePeriodEntity.setFeePeriodId(5);
+        feePeriodEntity.setCapAmount(capAmount);
+        feePeriodEntity.setStartDate(Date.valueOf(startDate));
+        feePeriodEntity.setEndDate(Date.valueOf(endDate));
+        feePeriodEntity.setDeleted(0);
+        feePeriodEntity.setUpdateCount(3);
+
+        FeePeriodDto expectedDto = new FeePeriodDto();
+        expectedDto.setFeePeriodId(5);
+        expectedDto.setCapAmount(capAmount);
+        expectedDto.setStartDate(startDate);
+        expectedDto.setEndDate(endDate);
+        expectedDto.setDeleted(0);
+        expectedDto.setUpdateCount(3);
+
+        when(feePeriodDao.findByDate(testDate)).thenReturn(feePeriodEntity);
+        when(feePeriodMapper.toDto(feePeriodEntity)).thenReturn(expectedDto);
+
+        // Act
+        java.util.Optional<FeePeriodDto> result = feePeriodService.getFeePeriodByDate(testDate);
+
+        // Assert
+        assertThat(result).isPresent();
+        FeePeriodDto dto = result.get();
+        assertThat(dto.getFeePeriodId()).isEqualTo(5);
+        assertThat(dto.getCapAmount()).isEqualByComparingTo(capAmount);
+        assertThat(dto.getStartDate()).isEqualTo(startDate);
+        assertThat(dto.getEndDate()).isEqualTo(endDate);
+        assertThat(dto.getDeleted()).isEqualTo(0);
+        assertThat(dto.getUpdateCount()).isEqualTo(3);
+
+        verify(feePeriodDao).findByDate(testDate);
+        verify(feePeriodMapper).toDto(feePeriodEntity);
+    }
 }
 
