@@ -1,3 +1,9 @@
+console.log('╔══════════════════════════════════════════════════════════╗');
+console.log('║  FeeGroupController.js LOADED - Version: NEW_v2         ║');
+console.log('║  Timestamp:', new Date().toISOString(), '             ║');
+console.log('║  onFeeGroupSelect method EXISTS:', typeof this !== 'undefined');
+console.log('╚══════════════════════════════════════════════════════════╝');
+
 Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 	extend: 'Ext.app.ViewController',
 	mixins: ['CapsPay.util.CommonToolbarFunction'],
@@ -474,22 +480,74 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 	},
 
 	onGridRecordSelect: function(view, selectedRecord, item, index, event) {
-		if (selectedRecord != undefined) {
-			var me = this;
-			me.currentFeeGroupId = selectedRecord.get('feeGroupId');
-			console.log('=== RECORD SELECTION DIAGNOSIS ===');
-			console.log('Index in grid:', index);
-			console.log('feeGroupId:', selectedRecord.get('feeGroupId'));
-			console.log('feePeriodId:', selectedRecord.get('feePeriodId'));
-			console.log('Record ID (from getId()):', selectedRecord.getId());
-			console.log('Full record data:', selectedRecord.getData());
-			console.log('================================');
+		var me = this;
 
-			me.currentForm = this.lookupReference('feeGroupForm');
-			me.currentForm.loadRecord(selectedRecord);
-			// No longer loading fee types on record selection
-			me.enableButtonsOnRecordSelection(this.currentForm);
+		console.log('');
+		console.log('========================================');
+		console.log('=== onGridRecordSelect CALLED (CustomGrid listener) ===');
+		console.log('========================================');
+		console.log('Time:', new Date().toLocaleTimeString());
+		console.log('Clicked feeGroupId:', selectedRecord ? selectedRecord.get('feeGroupId') : 'null');
+		console.log('Previous currentFeeGroupId:', me.currentFeeGroupId);
+		console.log('Index:', index);
+		console.log('========================================');
+
+		if (!selectedRecord) {
+			console.log('No record selected, returning');
+			return;
 		}
+
+		var clickedFeeGroupId = selectedRecord.get('feeGroupId');
+		var grid = me.lookupReference('feeGroupGrid');
+		var selModel = grid.getSelectionModel();
+
+		// Check if clicking the same record that's already selected
+		if (me.currentFeeGroupId && me.currentFeeGroupId === clickedFeeGroupId) {
+			console.log('>>> SAME RECORD CLICKED - DESELECTING <<<');
+
+			// Deselect the row
+			selModel.deselect(selectedRecord);
+
+			// Clear the form
+			var form = me.lookupReference('feeGroupForm');
+			if (form) {
+				console.log('Clearing form...');
+				form.reset();
+				me.disableButtonsOnListReload(form);
+			}
+
+			// Clear tracking
+			me.currentFeeGroupId = null;
+			me.currentForm = null;
+
+			console.log('Row deselected and form cleared');
+			console.log('========================================');
+			console.log('');
+			return;
+		}
+
+		// New record selected - load it
+		console.log('>>> NEW RECORD SELECTED - LOADING <<<');
+		console.log('feeGroupId:', clickedFeeGroupId);
+		console.log('feePeriodId:', selectedRecord.get('feePeriodId'));
+		console.log('arrivalStartDate:', selectedRecord.get('arrivalStartDate'));
+		console.log('arrivalEndDate:', selectedRecord.get('arrivalEndDate'));
+		console.log('capAmount:', selectedRecord.get('capAmount'));
+
+		me.currentFeeGroupId = clickedFeeGroupId;
+		me.currentForm = me.lookupReference('feeGroupForm');
+
+		if (me.currentForm) {
+			console.log('Loading record into form...');
+			me.currentForm.loadRecord(selectedRecord);
+			me.enableButtonsOnRecordSelection(me.currentForm);
+			console.log('Record loaded successfully');
+		} else {
+			console.log('ERROR: Form not found!');
+		}
+
+		console.log('========================================');
+		console.log('');
 	},
 
 

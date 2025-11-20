@@ -1,3 +1,8 @@
+console.log('╔══════════════════════════════════════════════════════════╗');
+console.log('║  FeeGroup.js LOADED - Version: NEW_CODE_20251120_v2     ║');
+console.log('║  Timestamp:', new Date().toISOString(), '             ║');
+console.log('╚══════════════════════════════════════════════════════════╝');
+
 Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 	extend: 'Ext.form.Panel',
 	xtype: 'setup-feegroup',
@@ -148,18 +153,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 
 		selModel: {
 			type: 'rowmodel',
-			allowDeselect: true // Allow deselection of rows
-		},
-		listeners: {
-			itemmousedown: function(view, record, item, index, e) {
-				var selModel = view.getSelectionModel();
-				if (selModel.isSelected(record)) {
-					selModel.deselect(record);
-					// Prevent default selection behavior
-					e.preventDefault();
-					return false;
-				}
-			}
+			mode: 'SINGLE'
 		}
 	}, {
 		region: 'south',
