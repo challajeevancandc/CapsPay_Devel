@@ -194,17 +194,31 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 				name : 'prod'
 			}]
 		}, {
-			xtype : 'customtextarea',
-			width : '65%',
-			maxWidth : 350,
-			height : 100,
-			margin : '0 0 0 10px',
-			name : 'description',
-			reference : 'dspDescription',
-			submitValue : false,
-			editable : false
-		}
+            xtype : 'container',
 
+            layout : 'anchor',
+            items : [{
+                xtype: 'customtextarea',
+                width: '100%',
+                maxWidth: 350,
+                height: 100,
+                margin: '0 0 0 10px',
+                name: 'description',
+                reference: 'dspDescription',
+                submitValue: false,
+                editable: false
+            }, {
+                xtype: 'checkbox',
+                fieldLabel: '111 MP Approved',
+                labelWidth: 110,
+                inputValue: 1,
+                uncheckedValue: 0,
+                margin: '13 0 0 15',
+                width: '30%',
+                maxWidth: 110,
+                name: 'is111MpApproved',
+            }]
+        }
 		]
 	}, {
 		xtype : 'combo',

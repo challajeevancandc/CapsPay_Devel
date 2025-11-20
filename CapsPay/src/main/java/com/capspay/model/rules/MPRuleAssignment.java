@@ -81,6 +81,8 @@ public class MPRuleAssignment implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
+    @Column(name = "Is_111_MP_Approved")
+    private Integer is111MpApproved;
 	
 	public Integer getMealPenaltyAssignmentId() {
 		return mealPenaltyAssignmentId;
@@ -234,5 +236,12 @@ public class MPRuleAssignment implements Serializable {
 	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
 		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
-	
+
+    public Integer getIs111MpApproved() {
+        return is111MpApproved;
+    }
+
+    public void setIs111MpApproved(Integer is111MpApproved) {
+        this.is111MpApproved = is111MpApproved;
+    }
 }
