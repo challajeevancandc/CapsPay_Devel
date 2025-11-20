@@ -76,23 +76,22 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 							format: Helper.getDefaultDateFormat(),
 							allowBlank: false,
 							flex: 1,
-						listeners: {
-							change: function(field, newValue, oldValue) {
-								var form = field.up('form');
-								var endDateField = form.down('[reference=arrivalEndDateField]');
-								if (newValue && endDateField.getValue()) {
-									// Ensure both values are Date objects
-									var startDate = Ext.isDate(newValue) ? newValue : null;
-									var endDate = Ext.isDate(endDateField.getValue()) ? endDateField.getValue() : null;
+							listeners: {
+								change: function(field, newValue, oldValue) {
+									var form = field.up('form');
+									var endDateField = form.down('[reference=arrivalEndDateField]');
+									if (newValue && endDateField.getValue()) {
+										var startDate = Ext.isDate(newValue) ? newValue : null;
+										var endDate = Ext.isDate(endDateField.getValue()) ? endDateField.getValue() : null;
 
-									if (startDate && endDate) {
-										if (startDate.getFullYear() !== endDate.getFullYear()) {
-											Helper.showMessage('Warning', 'Start and End dates must be in the same year.', null, Ext.MessageBox.WARNING);
+										if (startDate && endDate) {
+											if (startDate.getFullYear() !== endDate.getFullYear()) {
+												Helper.showMessage('Warning', 'Start and End dates must be in the same year.', null, Ext.MessageBox.WARNING);
+											}
 										}
 									}
 								}
 							}
-						}
 						}, {
 							xtype: 'datefield',
 							fieldLabel: 'Arrival End Date',
@@ -101,26 +100,25 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 							format: Helper.getDefaultDateFormat(),
 							allowBlank: false,
 							flex: 1,
-						listeners: {
-							change: function(field, newValue, oldValue) {
-								var form = field.up('form');
-								var startDateField = form.down('[reference=arrivalStartDateField]');
-								if (newValue && startDateField.getValue()) {
-									// Ensure both values are Date objects
-									var endDate = Ext.isDate(newValue) ? newValue : null;
-									var startDate = Ext.isDate(startDateField.getValue()) ? startDateField.getValue() : null;
+							listeners: {
+								change: function(field, newValue, oldValue) {
+									var form = field.up('form');
+									var startDateField = form.down('[reference=arrivalStartDateField]');
+									if (newValue && startDateField.getValue()) {
+										var endDate = Ext.isDate(newValue) ? newValue : null;
+										var startDate = Ext.isDate(startDateField.getValue()) ? startDateField.getValue() : null;
 
-									if (endDate && startDate) {
-										if (endDate.getFullYear() !== startDate.getFullYear()) {
-											Helper.showMessage('Warning', 'Start and End dates must be in the same year.', null, Ext.MessageBox.WARNING);
-										}
-										if (endDate < startDate) {
-											Helper.showMessage('Warning', 'End Date must be on or after Start Date.', null, Ext.MessageBox.WARNING);
+										if (endDate && startDate) {
+											if (endDate.getFullYear() !== startDate.getFullYear()) {
+												Helper.showMessage('Warning', 'Start and End dates must be in the same year.', null, Ext.MessageBox.WARNING);
+											}
+											if (endDate < startDate) {
+												Helper.showMessage('Warning', 'End Date must be on or after Start Date.', null, Ext.MessageBox.WARNING);
+											}
 										}
 									}
 								}
 							}
-						}
 						}, {
 							xtype: 'customnumberfield',
 							fieldLabel: 'Fee Cap Amount',

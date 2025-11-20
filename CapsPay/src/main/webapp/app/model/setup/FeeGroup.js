@@ -2,12 +2,11 @@ Ext.define('CapsPay.model.setup.FeeGroup', {
 	extend: 'Ext.data.Model',
 	fields: [
 		{ name: 'feeGroupId', type: 'int', mapping: 'feePeriodId' },
-		{ name: 'feePeriodId', type: 'int' }, // Backend field name
+		{ name: 'feePeriodId', type: 'int' },
 		{ name: 'startDate', type: 'date', dateFormat: 'Y-m-d',
 			convert: function(v) {
 				if (!v) return null;
 				if (Ext.isDate(v)) return v;
-				// Parse Y-m-d format without timezone conversion
 				if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
 					var parts = v.split('-');
 					return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
@@ -19,7 +18,6 @@ Ext.define('CapsPay.model.setup.FeeGroup', {
 			convert: function(v) {
 				if (!v) return null;
 				if (Ext.isDate(v)) return v;
-				// Parse Y-m-d format without timezone conversion
 				if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
 					var parts = v.split('-');
 					return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
@@ -27,50 +25,35 @@ Ext.define('CapsPay.model.setup.FeeGroup', {
 				return Ext.Date.parse(v, 'Y-m-d') || Ext.Date.parse(v, 'c') || new Date(v);
 			}
 		},
-		// Frontend convenience fields (mapped from startDate/endDate)
 		{ name: 'arrivalStartDate', type: 'date', dateFormat: 'Y-m-d', mapping: 'startDate',
 			convert: function(v) {
-				console.log('MODEL CONVERT arrivalStartDate -> Input:', v, 'Type:', typeof v);
 				if (!v) return null;
 				if (Ext.isDate(v)) {
-					console.log('MODEL CONVERT arrivalStartDate -> Already a Date:', v);
 					return v;
 				}
-				// Parse Y-m-d format without timezone conversion
 				if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
 					var parts = v.split('-');
-					var result = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-					console.log('MODEL CONVERT arrivalStartDate -> Parsed Y-m-d:', v, '-> Result:', result);
-					return result;
+					return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
 				}
-				var fallback = Ext.Date.parse(v, 'Y-m-d') || Ext.Date.parse(v, 'c') || new Date(v);
-				console.log('MODEL CONVERT arrivalStartDate -> Fallback parse:', fallback);
-				return fallback;
+				return Ext.Date.parse(v, 'Y-m-d') || Ext.Date.parse(v, 'c') || new Date(v);
 			}
 		},
 		{ name: 'arrivalEndDate', type: 'date', dateFormat: 'Y-m-d', mapping: 'endDate',
 			convert: function(v) {
-				console.log('MODEL CONVERT arrivalEndDate -> Input:', v, 'Type:', typeof v);
 				if (!v) return null;
 				if (Ext.isDate(v)) {
-					console.log('MODEL CONVERT arrivalEndDate -> Already a Date:', v);
 					return v;
 				}
-				// Parse Y-m-d format without timezone conversion
 				if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
 					var parts = v.split('-');
-					var result = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-					console.log('MODEL CONVERT arrivalEndDate -> Parsed Y-m-d:', v, '-> Result:', result);
-					return result;
+					return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
 				}
-				var fallback = Ext.Date.parse(v, 'Y-m-d') || Ext.Date.parse(v, 'c') || new Date(v);
-				console.log('MODEL CONVERT arrivalEndDate -> Fallback parse:', fallback);
-				return fallback;
+				return Ext.Date.parse(v, 'Y-m-d') || Ext.Date.parse(v, 'c') || new Date(v);
 			}
 		},
 		{ name: 'capAmount', type: 'number' },
 		{ name: 'deleted', type: 'int', defaultValue: 0, mapping: 'isDeleted' },
-		{ name: 'isDeleted', type: 'int', defaultValue: 0 }, // Backend field name
+		{ name: 'isDeleted', type: 'int', defaultValue: 0 },
 		{ name: 'updateCount', type: 'int', defaultValue: 0 },
 		{ name: 'createDatetime', type: 'date', dateFormat: 'c',
 			convert: function(v) {
@@ -108,7 +91,6 @@ Ext.define('CapsPay.model.setup.FeeGroup', {
 			type: 'json',
 			writeAllFields: false,
 			rootProperty: 'data',
-			// Transform frontend fields to backend fields
 			transform: {
 				fn: function(data, request) {
 					var transformed = {
@@ -118,7 +100,6 @@ Ext.define('CapsPay.model.setup.FeeGroup', {
 						capAmount: data.capAmount,
 						updateCount: data.updateCount
 					};
-					// Only include ID for update operations
 					if (request.getAction() === 'update') {
 						transformed.feePeriodId = data.feeGroupId || data.feePeriodId;
 					}

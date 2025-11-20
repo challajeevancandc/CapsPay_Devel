@@ -1,7 +1,3 @@
-console.log('╔══════════════════════════════════════════════════════════╗');
-console.log('║  FeeGroup.js LOADED - Version: NEW_CODE_20251120_v2     ║');
-console.log('║  Timestamp:', new Date().toISOString(), '             ║');
-console.log('╚══════════════════════════════════════════════════════════╝');
 
 Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 	extend: 'Ext.form.Panel',
@@ -59,15 +55,6 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 			listeners: {
 				change: 'onYearChange'
 			}
-		}, {
-			xtype: 'button',
-			text: 'Clear',
-			handler: function(btn) {
-				var grid = btn.up('setup-feegroup').down('customgrid');
-				if (grid && grid.getSelectionModel) {
-					grid.getSelectionModel().deselectAll();
-				}
-			}
 		}]
 	}, {
 		region: 'center',
@@ -101,7 +88,6 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 			renderer: function(value) {
 				if (!value) return '';
 				if (Ext.isDate(value)) {
-					// Use Ext.Date.format for native Date objects
 					return Ext.Date.format(value, 'Y-m-d');
 				}
 				return value;
@@ -115,7 +101,6 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 			renderer: function(value) {
 				if (!value) return '';
 				if (Ext.isDate(value)) {
-					// Use Ext.Date.format for native Date objects
 					return Ext.Date.format(value, 'Y-m-d');
 				}
 				return value;
