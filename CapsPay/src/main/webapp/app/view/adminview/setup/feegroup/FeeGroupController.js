@@ -845,12 +845,32 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 
 		console.log('Submitting fee type IDs to backend:', feeTypeIds);
 
-		// Send to backend - let backend handle all validation
-		Ext.Ajax.request({
+		// Show loading message with progress bar
+		console.log('Showing loading message...');
+		Ext.MessageBox.show({
+			title: 'Submitting Fee Types',
+			msg: 'Processing your changes, please wait...',
+			progressText: 'Synchronizing...',
+			width: 300,
+			progress: true,
+			closable: false,
+			wait: {
+				interval: 200
+			}
+		});
+
+
+		Ext.defer(function() {
+			console.log('Sending AJAX request...');
+			// Send to backend - let backend handle all validation
+			Ext.Ajax.request({
 			url: 'feeTypeGroupController/syncFeeTypeGroups',
 			method: 'POST',
 			jsonData: feeTypeIds,
 			success: function(response) {
+				// Hide loading message
+				Ext.MessageBox.hide();
+
 				var result = Ext.decode(response.responseText);
 
 				if (result.success) {
@@ -865,6 +885,9 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 				}
 			},
 			failure: function(response) {
+				// Hide loading message
+				Ext.MessageBox.hide();
+
 				console.error('Fee type synchronization failed:', response);
 
 				// Try to parse error message from backend
@@ -883,5 +906,6 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 				Helper.showMessage('Error', errorMessage, null, Ext.MessageBox.ERROR);
 			}
 		});
+		}, 100);
 	}
 });

@@ -54,6 +54,15 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 			listeners: {
 				change: 'onYearChange'
 			}
+		}, {
+			xtype: 'button',
+			text: 'Clear',
+			handler: function(btn) {
+				var grid = btn.up('setup-feegroup').down('customgrid');
+				if (grid && grid.getSelectionModel) {
+					grid.getSelectionModel().deselectAll();
+				}
+			}
 		}]
 	}, {
 		region: 'center',
@@ -137,8 +146,20 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 			hidden: true
 		}],
 
+		selModel: {
+			type: 'rowmodel',
+			allowDeselect: true // Allow deselection of rows
+		},
 		listeners: {
-			itemclick: 'onGridRecordSelect'
+			itemmousedown: function(view, record, item, index, e) {
+				var selModel = view.getSelectionModel();
+				if (selModel.isSelected(record)) {
+					selModel.deselect(record);
+					// Prevent default selection behavior
+					e.preventDefault();
+					return false;
+				}
+			}
 		}
 	}, {
 		region: 'south',
