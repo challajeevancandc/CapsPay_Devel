@@ -546,8 +546,11 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 				String(endDate.getMonth() + 1).padStart(2, '0') + '-' +
 				String(endDate.getDate()).padStart(2, '0');
 		}
-		if (values.feeGroupId || record) {
-			payload.feePeriodId = values.feeGroupId || record.get('feeGroupId');
+
+		// Only set feePeriodId if there's an ACTIVE record loaded (not after delete)
+		// Check both the tracking variable and the record to ensure it's a legitimate update
+		if (me.currentFeeGroupId && record) {
+			payload.feePeriodId = record.get('feeGroupId') || record.get('feePeriodId');
 		}
 
 		var isUpdate = !!payload.feePeriodId;
@@ -573,6 +576,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 					var year = (startDateField.getValue() || new Date()).getFullYear();
 
 					form.reset();
+					form.loadRecord(Ext.create('CapsPay.model.setup.FeeGroup'));
 					me.disableButtonsOnListReload(form);
 
 					var grid = me.lookupReference('feeGroupGrid');
@@ -603,6 +607,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 
 		if (form) {
 			form.reset();
+			form.loadRecord(Ext.create('CapsPay.model.setup.FeeGroup'));
 			me.disableButtonsOnListReload(form);
 		}
 
@@ -647,6 +652,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 							Helper.showMessage('Success', result.message, null, Ext.MessageBox.INFO);
 
 							form.reset();
+							form.loadRecord(Ext.create('CapsPay.model.setup.FeeGroup'));
 							me.disableButtonsOnListReload(form);
 
 							var grid = me.lookupReference('feeGroupGrid');
