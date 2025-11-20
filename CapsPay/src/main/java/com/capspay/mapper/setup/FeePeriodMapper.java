@@ -40,6 +40,7 @@ public interface FeePeriodMapper {
      */
     @Mapping(source = "startDate", target = "startDate", qualifiedByName = "localDateToDate")
     @Mapping(source = "endDate", target = "endDate", qualifiedByName = "localDateToDate")
+    @Mapping(source = "createUser", target = "updateUser")
     FeePeriod toEntity(FeePeriodDto feePeriodDto);
 
     /**
