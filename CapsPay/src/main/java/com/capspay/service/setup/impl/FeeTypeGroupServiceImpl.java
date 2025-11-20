@@ -2,6 +2,7 @@ package com.capspay.service.setup.impl;
 
 import com.capspay.dao.setup.FeeTypeGroupDao;
 import com.capspay.dto.setup.FeeTypeGroupDto;
+import com.capspay.dto.setup.SyncFeeTypeGroupsRequest;
 import com.capspay.mapper.setup.FeeTypeGroupMapper;
 import com.capspay.model.setup.FeeType;
 import com.capspay.model.setup.FeeTypeGroup;
@@ -136,13 +137,16 @@ public class FeeTypeGroupServiceImpl extends ConcurrencyControllServiceUtility i
 	 * - Restores (undeletes) existing fee type groups that were soft-deleted
 	 * - Soft-deletes fee type groups not included in the provided list
 	 * Performance optimized with bulk operations to avoid N+1 queries
-	 * @param feeTypeIds List of fee type IDs to synchronize
+	 * @param request SyncFeeTypeGroupsRequest containing fee type IDs and user ID for audit
 	 * @return List of synchronized fee type groups with feeType and description
 	 */
 	@Override
-	public List<FeeTypeGroupDto> syncFeeTypeGroups(List<Integer> feeTypeIds) {
-		logger.info("FeeTypeGroupServiceImpl -> syncFeeTypeGroups with {} fee types",
-			feeTypeIds != null ? feeTypeIds.size() : 0);
+	public List<FeeTypeGroupDto> syncFeeTypeGroups(SyncFeeTypeGroupsRequest request) {
+		List<Integer> feeTypeIds = request.getFeeTypeIds();
+		Integer userId = request.getUserId();
+
+		logger.info("FeeTypeGroupServiceImpl -> syncFeeTypeGroups with {} fee types by user: {}",
+			feeTypeIds != null ? feeTypeIds.size() : 0, userId);
 
 		// Normalize input: remove nulls, invalid IDs, and duplicates
 		Set<Integer> requestedFeeTypeIds = CollectionUtils.emptyIfNull(feeTypeIds).stream()
@@ -167,19 +171,21 @@ public class FeeTypeGroupServiceImpl extends ConcurrencyControllServiceUtility i
 			new ArrayList<>(validFeeTypeIds));
 
 		// Process existing groups (restore if soft-deleted, or keep active)
-		List<FeeTypeGroupDto> result = existingGroups.stream().map(this::processExistingGroup).collect(Collectors.toList());
+		List<FeeTypeGroupDto> result = existingGroups.stream()
+			.map(group -> processExistingGroup(group, userId))
+			.collect(Collectors.toList());
 		Set<Integer> processedFeeTypeIds = result.stream().map(FeeTypeGroupDto::getFeeTypeId).collect(Collectors.toSet());
 
 		// Create new groups for fee types that don't have groups yet
 		validFeeTypeIds.stream()
 			.filter(feeTypeId -> !processedFeeTypeIds.contains(feeTypeId))
-			.map(this::createNewFeeTypeGroup)
+			.map(feeTypeId -> createNewFeeTypeGroup(feeTypeId, userId))
 			.map(feeTypeGroupMapper::toDto)
 			.forEach(result::add);
 
 		// Bulk soft-delete groups not in the request
 		// When validFeeTypeIds is empty, this naturally soft-deletes all active groups
-		softDeleteGroupsNotInSet(validFeeTypeIds);
+		softDeleteGroupsNotInSet(validFeeTypeIds, userId);
 
 		// Enrich all DTOs with feeType and description information
 		enrichDtosWithFeeTypeInfo(result);
@@ -192,11 +198,12 @@ public class FeeTypeGroupServiceImpl extends ConcurrencyControllServiceUtility i
 
 	/**
 	 * Soft-delete fee type groups whose feeTypeId is not in the provided set
-	 * Uses bulk operation for better performance
+	 * Uses bulk operation for better performance while tracking audit information
 	 *
 	 * @param requestedFeeTypeIds Set of fee type IDs to keep
+	 * @param userId User ID for audit field (updateUser)
 	 */
-	private void softDeleteGroupsNotInSet(Set<Integer> requestedFeeTypeIds) {
+	private void softDeleteGroupsNotInSet(Set<Integer> requestedFeeTypeIds, Integer userId) {
 		List<Integer> groupIdsToDelete = feeTypeGroupDao.findAllActive().stream()
 			.filter(group -> group.getFeeTypeId() == null
 				|| !requestedFeeTypeIds.contains(group.getFeeTypeId()))
@@ -204,8 +211,8 @@ public class FeeTypeGroupServiceImpl extends ConcurrencyControllServiceUtility i
 			.collect(Collectors.toList());
 
 		if (!groupIdsToDelete.isEmpty()) {
-			int deleted = feeTypeGroupDao.bulkSoftDelete(groupIdsToDelete);
-			logger.debug("Bulk soft-deleted {} fee type groups not in request", deleted);
+			int deleted = feeTypeGroupDao.bulkSoftDelete(groupIdsToDelete, userId);
+			logger.debug("Bulk soft-deleted {} fee type groups not in request by user {}", deleted, userId);
 		}
 	}
 
@@ -213,14 +220,16 @@ public class FeeTypeGroupServiceImpl extends ConcurrencyControllServiceUtility i
 	 * Process an existing fee type group - restore if soft-deleted, or return as-is if active
 	 *
 	 * @param existingGroup Existing FeeTypeGroup (may be soft-deleted or active)
+	 * @param userId User ID for audit field (updateUser)
 	 * @return FeeTypeGroupDto
 	 */
-	private FeeTypeGroupDto processExistingGroup(FeeTypeGroup existingGroup) {
+	private FeeTypeGroupDto processExistingGroup(FeeTypeGroup existingGroup, Integer userId) {
 		if (existingGroup.getDeleted() == 1) {
 			// Restore soft-deleted group
 			logger.debug("Restoring FeeTypeGroup ID: {} for feeTypeId: {}",
 				existingGroup.getFeeTypeGroupId(), existingGroup.getFeeTypeId());
 			existingGroup.setDeleted(0);
+			existingGroup.setUpdateUser(userId);
 			FeeTypeGroup restored = feeTypeGroupDao.saveOrUpdateFeeTypeGroup(existingGroup);
 			return feeTypeGroupMapper.toDto(restored);
 		} else {
@@ -235,11 +244,14 @@ public class FeeTypeGroupServiceImpl extends ConcurrencyControllServiceUtility i
 	 * Note: feeTypeId is pre-validated by caller (syncFeeTypeGroups)
 	 *
 	 * @param feeTypeId Fee type ID (guaranteed to be non-null, > 0, and existing)
+	 * @param userId User ID for audit field (createUser)
 	 * @return Created FeeTypeGroup entity
 	 */
-	private FeeTypeGroup createNewFeeTypeGroup(Integer feeTypeId) {
+	private FeeTypeGroup createNewFeeTypeGroup(Integer feeTypeId, Integer userId) {
 		FeeTypeGroup feeTypeGroup = new FeeTypeGroup();
 		feeTypeGroup.setFeeTypeId(feeTypeId);
+		feeTypeGroup.setCreateUser(userId);
+		feeTypeGroup.setUpdateUser(userId);
 		return feeTypeGroupDao.saveOrUpdateFeeTypeGroup(feeTypeGroup);
 	}
 

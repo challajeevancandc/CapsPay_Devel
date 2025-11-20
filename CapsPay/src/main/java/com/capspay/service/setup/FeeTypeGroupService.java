@@ -3,6 +3,7 @@ package com.capspay.service.setup;
 import java.util.List;
 
 import com.capspay.dto.setup.FeeTypeGroupDto;
+import com.capspay.dto.setup.SyncFeeTypeGroupsRequest;
 
 /**
  * Service interface for FeeTypeGroup operations
@@ -32,10 +33,10 @@ public interface FeeTypeGroupService {
 	 * - Restores (undeletes) existing fee type groups that were soft-deleted
 	 * - Soft-deletes fee type groups not included in the provided list
 	 *
-	 * @param feeTypeIds List of fee type IDs to synchronize (null or empty will delete all)
+	 * @param request SyncFeeTypeGroupsRequest containing fee type IDs and user ID for audit
 	 * @return List of synchronized FeeTypeGroupDto
 	 */
-	List<FeeTypeGroupDto> syncFeeTypeGroups(List<Integer> feeTypeIds);
+	List<FeeTypeGroupDto> syncFeeTypeGroups(SyncFeeTypeGroupsRequest request);
 
     FeeTypeGroupDto getFeeTypeGroupByFeeTypeId(Integer feeTypeId);
 }

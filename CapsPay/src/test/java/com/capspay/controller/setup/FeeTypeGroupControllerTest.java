@@ -1,6 +1,7 @@
 package com.capspay.controller.setup;
 
 import com.capspay.dto.setup.FeeTypeGroupDto;
+import com.capspay.dto.setup.SyncFeeTypeGroupsRequest;
 import com.capspay.service.setup.FeeTypeGroupService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,7 +20,7 @@ import java.util.Date;
 import java.util.List;
 
 import static org.hamcrest.Matchers.hasSize;
-import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -194,19 +195,22 @@ class FeeTypeGroupControllerTest {
     void syncFeeTypeGroups_withValidFeeTypeIds_shouldReturnSynchronizedGroups() throws Exception {
         // Arrange
         List<Integer> feeTypeIds = Arrays.asList(101, 102, 103);
+        Integer userId = 1;
+        SyncFeeTypeGroupsRequest request = new SyncFeeTypeGroupsRequest(feeTypeIds, userId);
+
         List<FeeTypeGroupDto> syncedGroups = Arrays.asList(
                 createFeeTypeGroup(1, 101),
                 createFeeTypeGroup(2, 102),
                 createFeeTypeGroup(3, 103)
         );
 
-        when(feeTypeGroupService.syncFeeTypeGroups(anyList())).thenReturn(syncedGroups);
+        when(feeTypeGroupService.syncFeeTypeGroups(any(SyncFeeTypeGroupsRequest.class))).thenReturn(syncedGroups);
 
         // Act & Assert
         mockMvc.perform(post("/feeTypeGroupController/syncFeeTypeGroups")
                         .header("Accept", "application/json")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(feeTypeIds)))
+                        .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.message").value("Fee Type Groups synchronized successfully"))
@@ -219,7 +223,7 @@ class FeeTypeGroupControllerTest {
                 .andExpect(jsonPath("$.data[2].feeTypeGroupId").value(3))
                 .andExpect(jsonPath("$.data[2].feeTypeId").value(103));
 
-        verify(feeTypeGroupService).syncFeeTypeGroups(anyList());
+        verify(feeTypeGroupService).syncFeeTypeGroups(any(SyncFeeTypeGroupsRequest.class));
     }
 
     /**
@@ -229,22 +233,24 @@ class FeeTypeGroupControllerTest {
     void syncFeeTypeGroups_withEmptyList_shouldReturnEmptyResult() throws Exception {
         // Arrange
         List<Integer> feeTypeIds = Collections.emptyList();
+        Integer userId = 1;
+        SyncFeeTypeGroupsRequest request = new SyncFeeTypeGroupsRequest(feeTypeIds, userId);
         List<FeeTypeGroupDto> syncedGroups = Collections.emptyList();
 
-        when(feeTypeGroupService.syncFeeTypeGroups(anyList())).thenReturn(syncedGroups);
+        when(feeTypeGroupService.syncFeeTypeGroups(any(SyncFeeTypeGroupsRequest.class))).thenReturn(syncedGroups);
 
         // Act & Assert
         mockMvc.perform(post("/feeTypeGroupController/syncFeeTypeGroups")
                         .header("Accept", "application/json")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(feeTypeIds)))
+                        .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.message").value("Fee Type Groups synchronized successfully"))
                 .andExpect(jsonPath("$.data").isArray())
                 .andExpect(jsonPath("$.data", hasSize(0)));
 
-        verify(feeTypeGroupService).syncFeeTypeGroups(anyList());
+        verify(feeTypeGroupService).syncFeeTypeGroups(any(SyncFeeTypeGroupsRequest.class));
     }
 
     /**
@@ -254,20 +260,22 @@ class FeeTypeGroupControllerTest {
     void syncFeeTypeGroups_whenExceptionThrown_shouldReturnErrorResponse() throws Exception {
         // Arrange
         List<Integer> feeTypeIds = Arrays.asList(101, 102);
+        Integer userId = 1;
+        SyncFeeTypeGroupsRequest request = new SyncFeeTypeGroupsRequest(feeTypeIds, userId);
 
-        when(feeTypeGroupService.syncFeeTypeGroups(anyList()))
+        when(feeTypeGroupService.syncFeeTypeGroups(any(SyncFeeTypeGroupsRequest.class)))
                 .thenThrow(new RuntimeException("Synchronization failed"));
 
         // Act & Assert
         mockMvc.perform(post("/feeTypeGroupController/syncFeeTypeGroups")
                         .header("Accept", "application/json")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(feeTypeIds)))
+                        .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.message").value("Error synchronizing fee type groups: Synchronization failed"));
 
-        verify(feeTypeGroupService).syncFeeTypeGroups(anyList());
+        verify(feeTypeGroupService).syncFeeTypeGroups(any(SyncFeeTypeGroupsRequest.class));
     }
 
     /**
@@ -290,4 +298,3 @@ class FeeTypeGroupControllerTest {
         return dto;
     }
 }
-

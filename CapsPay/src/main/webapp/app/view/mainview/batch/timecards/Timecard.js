@@ -96,12 +96,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 					handler : 'onSearchBtnClick'
 				}]
 			}, {
-				fieldLabel : 'Total TC',
-				reference : 'dspTimecards'
-			}, {
                 fieldLabel : 'Expected TC',
                 reference : 'dspExpectedTimecards'
             }, {
+				fieldLabel : 'Total TC',
+				reference : 'dspTimecards'
+			}, {
 				fieldLabel : 'Flagged',
 				reference : 'dspFlagged'
 			}, {

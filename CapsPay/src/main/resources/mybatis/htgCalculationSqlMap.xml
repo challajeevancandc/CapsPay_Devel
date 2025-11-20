@@ -448,7 +448,9 @@
 			TOP(1)
 			hmca.Min_Call_Hours AS minimumCallHours,
 			hmca.Rpv_Min_Call_Hours AS rpvMinCallHours,
-			hmca.Rpv_Min_Call_Mult AS rpvMinCallMultiplier
+			hmca.Rpv_Min_Call_Mult AS rpvMinCallMultiplier,
+            hmca.Work_Hours_More_Than AS workHoursMoreThan,
+            hmca.Min_Call AS minCall
 		FROM CapsPay.Hg_Min_Call_Assignment hmca WITH (NOLOCK) 
 		INNER JOIN CapsPay.Hg_Contract hc WITH (NOLOCK) ON hc.Contract_Id = hmca.Contract_Id AND hc.Is_Deleted = 0 
 		LEFT OUTER JOIN CapsPay.Hg_Union_Contract huc WITH (NOLOCK) ON huc.Contract_Id = hc.Contract_Id 

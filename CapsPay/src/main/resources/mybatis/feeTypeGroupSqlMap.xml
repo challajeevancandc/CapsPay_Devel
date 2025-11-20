@@ -181,12 +181,13 @@
 			</foreach>
 	</select>
 
-	<!-- Bulk soft-delete fee type groups -->
+	<!-- Bulk soft-delete fee type groups with audit support -->
 	<update id="bulkSoftDelete" parameterType="java.util.Map">
 		UPDATE capspay.Cf_Fee_Type_Group
 		SET
 			Is_Deleted = 1,
-			Updated_On = GETDATE()
+			Updated_On = GETDATE(),
+			Updated_By = #{updateUser}
 		WHERE
 			Fee_Type_Group_Id IN
 			<foreach item="item" index="index" collection="groupIds" open="(" separator="," close=")">

@@ -905,8 +905,8 @@
 			JOIN CapsPay.Cl_Project proj
 		WITH (NOLOCK)
 		ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted = 0
-		WHERE pb.Batch_Id = #{batch_id}
-		  AND proj.Project_Id = #{project_id}
+		WHERE pb.Batch_Id = #{batchId}
+		  AND proj.Project_Id = #{projectId}
 		  AND pb.Is_Deleted = 0
 		GROUP BY
 			pb.Expected_Timecard_Count;

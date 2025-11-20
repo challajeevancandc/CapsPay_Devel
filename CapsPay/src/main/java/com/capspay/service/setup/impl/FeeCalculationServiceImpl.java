@@ -1,5 +1,6 @@
 package com.capspay.service.setup.impl;
 
+import com.capspay.dto.client.ClientFeesDto;
 import com.capspay.dto.setup.FeePeriodDto;
 import com.capspay.dto.setup.FeeTypeGroupDto;
 import com.capspay.model.projects.Batch;
@@ -16,6 +17,7 @@ import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -37,60 +39,69 @@ public class FeeCalculationServiceImpl implements FeeCalculationService {
     }
 
     @Override
-    public Optional<BigDecimal> getCapAmountByDateAndFeeGroup(Long batchId, Integer clientId, Integer feeTypeId) {
-        if (batchId == null) {
-            throw new IllegalArgumentException("Batch ID cannot be null");
-        }
-        if (clientId == null) {
-            throw new IllegalArgumentException("Client ID cannot be null");
-        }
-        if (feeTypeId == null) {
-            throw new IllegalArgumentException("Fee type ID cannot be null");
-        }
+    public Optional<BigDecimal> getCapAmount(Long batchId, Integer clientId, Integer feeTypeId) {
+        // Validate required parameters
+        Objects.requireNonNull(batchId, "Batch ID cannot be null");
+        Objects.requireNonNull(clientId, "Client ID cannot be null");
+        Objects.requireNonNull(feeTypeId, "Fee type ID cannot be null");
 
-        // Validate that the client has this fee type configured
-        try {
-            clientFeesService.getClientFeeByClientIdAndFeeTypeId(clientId, feeTypeId);
-        } catch (Exception e) {
-            logger.warn("Client fee not found for clientId: {} and feeTypeId: {}. Error: {}",
-                    clientId, feeTypeId, e.getMessage());
+        // Validate client has this fee type configured
+        if (!isClientFeeConfigured(clientId, feeTypeId)) {
             return Optional.empty();
         }
 
-        // Get the fee type group for the given fee type
-        FeeTypeGroupDto feeTypeGroupDto = feeTypeGroupService.getFeeTypeGroupByFeeTypeId(feeTypeId);
-        if (feeTypeGroupDto == null) {
+        // Validate fee type group exists
+        FeeTypeGroupDto feeTypeGroup = feeTypeGroupService.getFeeTypeGroupByFeeTypeId(feeTypeId);
+        if (feeTypeGroup == null) {
             logger.warn("Fee type group not found for feeTypeId: {}", feeTypeId);
             return Optional.empty();
         }
 
-        // Get the batch by ID
-        Batch batch;
+        // Parse batch arrival date and return cap amount for the fee period
+        return parseBatchArrivalDate(batchId)
+                .flatMap(feePeriodService::getFeePeriodByDate)
+                .map(FeePeriodDto::getCapAmount);
+    }
+
+    /**
+     * Validates that the client has the specified fee type configured
+     */
+    private boolean isClientFeeConfigured(Integer clientId, Integer feeTypeId) {
         try {
-            batch = batchService.getBatchById(batchId);
+            ClientFeesDto clientFee = clientFeesService.getClientFeeByClientIdAndFeeTypeId(clientId, feeTypeId);
+            if (clientFee == null) {
+                logger.warn("Client fee not found for clientId: {} and feeTypeId: {}", clientId, feeTypeId);
+                return false;
+            }
+            return true;
+        } catch (Exception e) {
+            logger.warn("Client fee not found for clientId: {} and feeTypeId: {}. Error: {}",
+                    clientId, feeTypeId, e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Retrieves and parses the arrival date from the batch
+     */
+    private Optional<Date> parseBatchArrivalDate(Long batchId) {
+        try {
+            Batch batch = batchService.getBatchById(batchId);
+            String arrivalDate = batch.getArrivalDate();
+
+            if (arrivalDate == null || arrivalDate.trim().isEmpty()) {
+                logger.error("Arrival date is null or empty for batchId: {}", batchId);
+                return Optional.empty();
+            }
+
+            SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_FORMAT_PATTERN);
+            return Optional.of(dateFormat.parse(arrivalDate));
+        } catch (ParseException e) {
+            logger.error("Failed to parse arrival date for batchId: {}", batchId, e);
+            return Optional.empty();
         } catch (Exception e) {
             logger.error("Failed to retrieve batch for batchId: {}", batchId, e);
             return Optional.empty();
         }
-
-        // Validate arrival date exists
-        if (batch.getArrivalDate() == null || batch.getArrivalDate().trim().isEmpty()) {
-            logger.error("Arrival date is null or empty for batchId: {}", batchId);
-            return Optional.empty();
-        }
-
-        // Parse the arrival date
-        Date date;
-        try {
-            SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_FORMAT_PATTERN);
-            date = dateFormat.parse(batch.getArrivalDate());
-        } catch (ParseException e) {
-            logger.error("Failed to parse arrival date: {} for batchId: {}",
-                    batch.getArrivalDate(), batchId, e);
-            return Optional.empty();
-        }
-
-        // Return the cap amount
-        return feePeriodService.getFeePeriodByDate(date).map(FeePeriodDto::getCapAmount);
     }
 }

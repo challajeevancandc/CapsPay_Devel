@@ -803,21 +803,29 @@ BEGIN
 
        IF @P_Rpt_Fmt = 'CSV'
 		BEGIN
-		SELECT CONCAT(
-                     'AICP Code', ',', 'Employee Name', ',', 'PO',',',
-                     'P&W',',','OT Based on Hrs',',','Num Days',',',
-                     'Daily Rate',',','OT 1.5 Hrs',',','OT 2.0 Hrs' ,',','OT 3.0 Hrs',',',
-                     'Misc Tax',',','Misc Non-Tax',',','Line Code Description',',',
-					 'Union PHW',',','Employer Fringes',',','Union PHW %',',','Employer Fringes %'
-                     )
-       UNION ALL
-       SELECT CONCAT(
-                    aicpCode,',', REPLACE(employeeName,',',''),',', po, ',',pAndW,',', otBasedOnHrs,',', numDays,',',
-                    dailyRate, ',',ot150Hrs,',', ot200Hrs, ',',ot300Hrs,',', miscTax,',', miscNonTax,',',
-                    REPLACE(lineCodeDescription,',',''),',', fringe1Total,',', fringe2Total,',', fringe1Percentage,',', fringe2Percentage
-                    )
-       FROM #final_result
-       ORDER BY employeeName,aicpCode,numDays
+		            WITH SortedData AS (
+                SELECT *,
+                ROW_NUMBER() OVER (ORDER BY employeeName, aicpCode, numDays) AS rn
+                FROM #final_result
+            )
+            SELECT FinalOutput
+            FROM (
+                    SELECT 0 AS rn,
+                        CONCAT(
+                            'AICP Code', ',', 'Employee Name', ',', 'PO', ',', 'P&W', ',', 'OT Based on Hrs', ',', 'Num Days', ',',
+                            'Daily Rate', ',', 'OT 1.5 Hrs', ',', 'OT 2.0 Hrs', ',', 'OT 3.0 Hrs', ',', 'Misc Tax', ',', 'Misc Non-Tax', ',',
+                            'Line Code Description', ',', 'Union PHW', ',', 'Employer Fringes', ',', 'Union PHW %', ',', 'Employer Fringes %'
+                        ) AS FinalOutput
+                UNION ALL
+                    SELECT rn,
+                        CONCAT(
+                                aicpCode, ',', REPLACE(employeeName, ',', ''), ',', po, ',', pAndW, ',', otBasedOnHrs, ',', numDays, ',',
+                                dailyRate, ',', ot150Hrs, ',', ot200Hrs, ',', ot300Hrs, ',', miscTax, ',', miscNonTax, ',',
+                                REPLACE(lineCodeDescription, ',', ''), ',', fringe1Total, ',', fringe2Total, ',', fringe1Percentage, ',', fringe2Percentage
+                    ) AS FinalOutput
+                    FROM SortedData
+            ) AS Combined
+            ORDER BY rn;
 	   END
 	   ELSE
 	   BEGIN

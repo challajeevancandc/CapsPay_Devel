@@ -1851,6 +1851,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			List<ClientHeaderComboDto> clientDetails = null;
 			if ("CapsPayOne".equalsIgnoreCase(projectDto.getSource()) || "".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser() + ""))) {
 				projectDto.setIsExternalUser(1);
+				projectDto.setIsStandardTime(1);
 			}
 			clientDetails = clientService.getCurrentClientDetailByClientIdAndISExternalForALL(projectDto.getClientId(), projectDto.getUpdateUser());
 			if (CollectionUtils.isEmpty(clientDetails)) {
@@ -1951,7 +1952,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				} else {
 					projectDto.setIsPaySheetPerTimecard(0);
 				}
-				projectDto.setIsStandardTime(0);
 			} else {
 				existingProjectDto = clientDao.getEntityById(Project.class, projectDto.getProjectId());
 				//set default values for existing projet
