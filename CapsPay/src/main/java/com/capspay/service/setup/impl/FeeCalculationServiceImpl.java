@@ -58,7 +58,7 @@ public class FeeCalculationServiceImpl implements FeeCalculationService {
             // Validate fee type group exists
             FeeTypeGroupDto feeTypeGroup = feeTypeGroupService.getFeeTypeGroupByFeeTypeId(feeTypeId);
             if (feeTypeGroup == null) {
-                logger.warn("Fee type group not found for feeTypeId: {}", feeTypeId);
+                commonDao.saveAPILog("getCapAmount", "INVOICE", "unable to find fee type " + feeTypeId, null);
                 return Optional.empty();
             }
 
@@ -81,13 +81,12 @@ public class FeeCalculationServiceImpl implements FeeCalculationService {
         try {
             ClientFeesDto clientFee = clientFeesService.getClientFeeByClientIdAndFeeTypeId(clientId, feeTypeId);
             if (clientFee == null) {
-                logger.warn("Client fee not found for clientId: {} and feeTypeId: {}", clientId, feeTypeId);
+                commonDao.saveAPILog("getCapAmount", "INVOICE", "unable to find client fee with values " + clientId + " , " + feeTypeId, null);
                 return false;
             }
             return true;
         } catch (Exception e) {
-            logger.warn("Client fee not found for clientId: {} and feeTypeId: {}. Error: {}",
-                    clientId, feeTypeId, e.getMessage());
+            commonDao.saveAPILog("getCapAmount", "INVOICE", "error client fee " + clientId + " , " + feeTypeId + " : " + ExceptionUtils.getStackTrace(e), null);
             return false;
         }
     }
@@ -101,17 +100,17 @@ public class FeeCalculationServiceImpl implements FeeCalculationService {
             String arrivalDate = batch.getArrivalDate();
 
             if (arrivalDate == null || arrivalDate.trim().isEmpty()) {
-                logger.error("Arrival date is null or empty for batchId: {}", batchId);
+                commonDao.saveAPILog("getCapAmount", "INVOICE", "unable to batch arrival date for batch id" + batchId, null);
                 return Optional.empty();
             }
 
             SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_FORMAT_PATTERN);
             return Optional.of(dateFormat.parse(arrivalDate));
         } catch (ParseException e) {
-            logger.error("Failed to parse arrival date for batchId: {}", batchId, e);
+            commonDao.saveAPILog("getCapAmount", "INVOICE", "error parsing date for batch id " + batchId + " : " + ExceptionUtils.getStackTrace(e), null);
             return Optional.empty();
         } catch (Exception e) {
-            logger.error("Failed to retrieve batch for batchId: {}", batchId, e);
+            commonDao.saveAPILog("getCapAmount", "INVOICE", "error getting date for batch id " + batchId + " : " + ExceptionUtils.getStackTrace(e), null);
             return Optional.empty();
         }
     }

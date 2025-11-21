@@ -1,5 +1,6 @@
 package com.capspay.service.setup.impl;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.setup.FeePeriodDao;
 import com.capspay.dto.setup.FeePeriodDto;
 import com.capspay.mapper.setup.FeePeriodMapper;
@@ -15,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.Errors;
 
-import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -36,18 +36,13 @@ public class FeePeriodServiceImpl extends ConcurrencyControllServiceUtility impl
     private final FeePeriodDao feePeriodDao;
     private final FeePeriodMapper feePeriodMapper;
     private final FeePeriodValidator feePeriodValidator;
+    private final CommonDao commonDao;
 
-    /**
-     * Constructor-based injection
-     *
-     * @param feePeriodDao       FeePeriodDao
-     * @param feePeriodMapper    FeePeriodMapper
-     * @param feePeriodValidator FeePeriodValidator
-     */
-    public FeePeriodServiceImpl(FeePeriodDao feePeriodDao, FeePeriodMapper feePeriodMapper, FeePeriodValidator feePeriodValidator) {
+    public FeePeriodServiceImpl(FeePeriodDao feePeriodDao, FeePeriodMapper feePeriodMapper, FeePeriodValidator feePeriodValidator, CommonDao commonDao) {
         this.feePeriodDao = feePeriodDao;
         this.feePeriodMapper = feePeriodMapper;
         this.feePeriodValidator = feePeriodValidator;
+        this.commonDao = commonDao;
     }
 
     /**
@@ -193,7 +188,7 @@ public class FeePeriodServiceImpl extends ConcurrencyControllServiceUtility impl
         FeePeriod feePeriod = feePeriodDao.findByDate(date);
 
         if (feePeriod == null) {
-            logger.info("No fee period found for date: {}", date);
+            commonDao.saveAPILog("getCapAmount", "INVOICE", "unable to fee period by date" + date, null);
             return Optional.empty();
         }
 
