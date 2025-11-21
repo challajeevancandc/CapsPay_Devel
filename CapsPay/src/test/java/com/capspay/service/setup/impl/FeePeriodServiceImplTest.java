@@ -1,5 +1,6 @@
 package com.capspay.service.setup.impl;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.setup.FeePeriodDao;
 import com.capspay.dto.setup.FeePeriodDto;
 import com.capspay.mapper.setup.FeePeriodMapper;
@@ -46,6 +47,9 @@ public class FeePeriodServiceImplTest {
 
     @Mock
     private FeePeriodValidator feePeriodValidator;
+
+    @Mock
+    private CommonDao commonDao;
 
     @InjectMocks
     private FeePeriodServiceImpl feePeriodService;
