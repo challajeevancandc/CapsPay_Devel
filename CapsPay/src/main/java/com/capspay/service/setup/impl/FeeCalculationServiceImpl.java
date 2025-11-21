@@ -10,6 +10,7 @@ import com.capspay.service.projects.BatchService;
 import com.capspay.service.setup.FeeCalculationService;
 import com.capspay.service.setup.FeePeriodService;
 import com.capspay.service.setup.FeeTypeGroupService;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,14 +53,15 @@ public class FeeCalculationServiceImpl implements FeeCalculationService {
             Objects.requireNonNull(feeTypeId, "Fee type ID cannot be null");
 
             // Validate client has this fee type configured
-            if (!isClientFeeConfigured(clientId, feeTypeId)) {
+            if (!isClientFeeConfiguredAsDefault(clientId, feeTypeId)) {
+                commonDao.saveAPILog("getCapAmount", "INVOICE", "client fee not set as default: client:" + clientId +" feeTypeId: " + feeTypeId, null);
                 return Optional.empty();
             }
 
             // Validate fee type group exists
             FeeTypeGroupDto feeTypeGroup = feeTypeGroupService.getFeeTypeGroupByFeeTypeId(feeTypeId);
             if (feeTypeGroup == null) {
-                commonDao.saveAPILog("getCapAmount", "INVOICE", "unable to find fee type " + feeTypeId, null);
+                commonDao.saveAPILog("getCapAmount", "INVOICE", "unable to find fee type group for feeTypeId: " + feeTypeId, null);
                 return Optional.empty();
             }
 
@@ -76,16 +78,16 @@ public class FeeCalculationServiceImpl implements FeeCalculationService {
     }
 
     /**
-     * Validates that the client has the specified fee type configured
+     * Validates that the client has the specified fee type configured as default
      */
-    private boolean isClientFeeConfigured(Integer clientId, Integer feeTypeId) {
+    private boolean isClientFeeConfiguredAsDefault(Integer clientId, Integer feeTypeId) {
         try {
             ClientFeesDto clientFee = clientFeesService.getClientFeeByClientIdAndFeeTypeId(clientId, feeTypeId);
             if (clientFee == null) {
                 commonDao.saveAPILog("getCapAmount", "INVOICE", "unable to find client fee with values " + clientId + " , " + feeTypeId, null);
                 return false;
             }
-            return true;
+            return clientFee.getIsDefault() == 1;
         } catch (Exception e) {
             commonDao.saveAPILog("getCapAmount", "INVOICE", "error client fee " + clientId + " , " + feeTypeId + " : " + ExceptionUtils.getStackTrace(e), null);
             return false;
