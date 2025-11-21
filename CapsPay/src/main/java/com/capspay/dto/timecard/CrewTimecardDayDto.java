@@ -236,6 +236,9 @@ public class CrewTimecardDayDto implements Serializable {
 	private int isRateLessThanExemptWage;
 
 	private BigDecimal crewCallTime;
+
+    private BigDecimal workHoursMoreThan;
+    private BigDecimal minCall;
 	
 	public Long getTimecardDayId() {
 		return timecardDayId;
@@ -1747,4 +1750,20 @@ public class CrewTimecardDayDto implements Serializable {
 	public void setCrewCallTime(BigDecimal crewCallTime) {
 		this.crewCallTime = crewCallTime;
 	}
+
+    public  BigDecimal getWorkHoursMoreThan() {
+        return workHoursMoreThan;
+    }
+
+    public void setWorkHoursMoreThan(BigDecimal workHoursMoreThan) {
+        this.workHoursMoreThan = workHoursMoreThan;
+    }
+
+    public BigDecimal getMinCall() {
+        return minCall;
+    }
+
+    public void setMinCall(BigDecimal minCall) {
+        this.minCall = minCall;
+    }
 }
