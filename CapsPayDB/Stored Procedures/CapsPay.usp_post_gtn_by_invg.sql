@@ -1031,10 +1031,10 @@ AND ps.Is_Deleted=0 and
                     NULL               AS Invoice_sheet_id,
                     'GTN'              AS Message_type,
                         CONCAT(
-        ps.Ssn, ' - ', ps.First_Name, ' ', ps.Last_Name,
+             'XXX-XX-', RIGHT(ps.Ssn, 4), ' - ', ps.First_Name, ' ', ps.Last_Name,
         ' (EOR Employee Id ', ps.Eor_Employee_Id, ') ',
         'Tax Override amount (', ISNULL(tco.Tax_Override_Amount,0.00), ') ',
-        'is LESS than GTN calculated tax (',  ISNULL(tco.Calculated_Tax,0.00), ').'
+        'is LESS than GTN calculated tax (',  ISNULL(tco.Calculated_Tax,0.00), ') ',IIF(ISNULL(pt.State,'')!='','for State: ',' '), ISNULL(pt.State,'')
     )            AS [Message],
                     0                  AS Deleted,
                     GETDATE()          AS Created_on,
@@ -1089,10 +1089,10 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                     NULL               AS Invoice_sheet_id,
                     'GTN'              AS Message_type,
                     CONCAT(
-        ps.Ssn, ' - ', ps.First_Name, ' ', ps.Last_Name,
+        'XXX-XX-', RIGHT(ps.Ssn, 4), ' - ', ps.First_Name, ' ', ps.Last_Name,
         ' (EOR Employee Id ', ps.Eor_Employee_Id, ') ',
         'Tax Override amount (', ISNULL(tco.Tax_Override_Amount,0.00), ') ',
-        'is entered but GTN calculated tax is 0.'
+        'is entered but GTN calculated tax is 0 ',IIF(ISNULL(pt.State,'')!='','for State: ',' '), ISNULL(pt.State,'')
     )            AS [Message],
                     0                  AS Deleted,
                     GETDATE()          AS Created_on,
