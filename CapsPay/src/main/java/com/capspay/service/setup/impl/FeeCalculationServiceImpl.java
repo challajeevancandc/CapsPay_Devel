@@ -1,5 +1,6 @@
 package com.capspay.service.setup.impl;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.client.ClientFeesDto;
 import com.capspay.dto.setup.FeePeriodDto;
 import com.capspay.dto.setup.FeeTypeGroupDto;
@@ -9,6 +10,7 @@ import com.capspay.service.projects.BatchService;
 import com.capspay.service.setup.FeeCalculationService;
 import com.capspay.service.setup.FeePeriodService;
 import com.capspay.service.setup.FeeTypeGroupService;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -30,37 +32,44 @@ public class FeeCalculationServiceImpl implements FeeCalculationService {
     private final FeeTypeGroupService feeTypeGroupService;
     private final ClientFeesService clientFeesService;
     private final BatchService batchService;
+    private final CommonDao commonDao;
 
-    public FeeCalculationServiceImpl(FeePeriodService feePeriodService, FeeTypeGroupService feeTypeGroupService, ClientFeesService clientFeesService, BatchService batchService) {
+    public FeeCalculationServiceImpl(FeePeriodService feePeriodService, FeeTypeGroupService feeTypeGroupService, ClientFeesService clientFeesService, BatchService batchService, CommonDao commonDao) {
         this.feePeriodService = feePeriodService;
         this.feeTypeGroupService = feeTypeGroupService;
         this.clientFeesService = clientFeesService;
         this.batchService = batchService;
+        this.commonDao = commonDao;
     }
 
     @Override
     public Optional<BigDecimal> getCapAmount(Long batchId, Integer clientId, Integer feeTypeId) {
-        // Validate required parameters
-        Objects.requireNonNull(batchId, "Batch ID cannot be null");
-        Objects.requireNonNull(clientId, "Client ID cannot be null");
-        Objects.requireNonNull(feeTypeId, "Fee type ID cannot be null");
+        try {
+            // Validate required parameters
+            Objects.requireNonNull(batchId, "Batch ID cannot be null");
+            Objects.requireNonNull(clientId, "Client ID cannot be null");
+            Objects.requireNonNull(feeTypeId, "Fee type ID cannot be null");
 
-        // Validate client has this fee type configured
-        if (!isClientFeeConfigured(clientId, feeTypeId)) {
+            // Validate client has this fee type configured
+            if (!isClientFeeConfigured(clientId, feeTypeId)) {
+                return Optional.empty();
+            }
+
+            // Validate fee type group exists
+            FeeTypeGroupDto feeTypeGroup = feeTypeGroupService.getFeeTypeGroupByFeeTypeId(feeTypeId);
+            if (feeTypeGroup == null) {
+                logger.warn("Fee type group not found for feeTypeId: {}", feeTypeId);
+                return Optional.empty();
+            }
+
+            // Parse batch arrival date and return cap amount for the fee period
+            return parseBatchArrivalDate(batchId)
+                    .flatMap(feePeriodService::getFeePeriodByDate)
+                    .map(FeePeriodDto::getCapAmount);
+        } catch (Exception e) {
+            commonDao.saveAPILog("getCapAmount", "INVOICE", "error getting cap amount " + ExceptionUtils.getStackTrace(e), null);
             return Optional.empty();
         }
-
-        // Validate fee type group exists
-        FeeTypeGroupDto feeTypeGroup = feeTypeGroupService.getFeeTypeGroupByFeeTypeId(feeTypeId);
-        if (feeTypeGroup == null) {
-            logger.warn("Fee type group not found for feeTypeId: {}", feeTypeId);
-            return Optional.empty();
-        }
-
-        // Parse batch arrival date and return cap amount for the fee period
-        return parseBatchArrivalDate(batchId)
-                .flatMap(feePeriodService::getFeePeriodByDate)
-                .map(FeePeriodDto::getCapAmount);
     }
 
     /**
