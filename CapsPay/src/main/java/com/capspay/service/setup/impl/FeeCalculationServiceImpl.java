@@ -63,9 +63,11 @@ public class FeeCalculationServiceImpl implements FeeCalculationService {
             }
 
             // Parse batch arrival date and return cap amount for the fee period
-            return parseBatchArrivalDate(batchId)
+            Optional<BigDecimal> capAmount = parseBatchArrivalDate(batchId)
                     .flatMap(feePeriodService::getFeePeriodByDate)
                     .map(FeePeriodDto::getCapAmount);
+            capAmount.ifPresent(bigDecimal -> commonDao.saveAPILog("getCapAmount", "INVOICE", "cap amount: " + bigDecimal.toString(), null));
+            return capAmount;
         } catch (Exception e) {
             commonDao.saveAPILog("getCapAmount", "INVOICE", "error getting cap amount " + ExceptionUtils.getStackTrace(e), null);
             return Optional.empty();

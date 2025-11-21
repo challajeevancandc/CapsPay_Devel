@@ -124,7 +124,7 @@
 	</select>
 
 	<!-- Find fee type by ID -->
-	<select id="findByFeeType" parameterType="java.lang.Integer" resultType="com.capspay.model.setup.FeeType">
+	<select id="findByFeeType" parameterType="java.lang.Integer" resultType="com.capspay.model.setup.FeeTypeGroup">
         SELECT
             Fee_Type_Group_Id AS feeTypeGroupId,
             Fee_Type_Id AS feeTypeId,
