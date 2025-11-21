@@ -45,6 +45,7 @@ public class FeeCalculationServiceImpl implements FeeCalculationService {
     @Override
     public Optional<BigDecimal> getCapAmount(Long batchId, Integer clientId, Integer feeTypeId) {
         try {
+            commonDao.saveAPILog("getCapAmount", "INVOICE", "reviewing getCapAmount " + batchId + ", " + clientId + " ," + feeTypeId, null);
             // Validate required parameters
             Objects.requireNonNull(batchId, "Batch ID cannot be null");
             Objects.requireNonNull(clientId, "Client ID cannot be null");
