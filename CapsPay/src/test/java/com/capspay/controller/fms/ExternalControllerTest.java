@@ -515,7 +515,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetEorRecord_Success() throws Exception {
-        // Arrange
+
         Integer eorId = 1;
         Integer eorEmployeeId = 123;
 
@@ -529,7 +529,6 @@ class ExternalControllerTest {
         when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
                 .thenReturn(mockResults);
 
-        // Act & Assert
         mockMvc.perform(get("/externalController/getEorRecord")
                         .param("eorId", eorId.toString())
                         .param("eorEmployeeId", eorEmployeeId.toString())
@@ -546,14 +545,13 @@ class ExternalControllerTest {
 
     @Test
     public void testGetEorRecord_NoDataFound() throws Exception {
-        // Arrange
+
         Integer eorId = 1;
         Integer eorEmployeeId = 123;
 
         when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
                 .thenReturn(Collections.emptyList());
 
-        // Act & Assert
         mockMvc.perform(get("/externalController/getEorRecord")
                         .param("eorId", eorId.toString())
                         .param("eorEmployeeId", eorEmployeeId.toString())
@@ -568,14 +566,13 @@ class ExternalControllerTest {
 
     @Test
     public void testGetEorRecord_NullDataReturned() throws Exception {
-        // Arrange
+
         Integer eorId = 1;
         Integer eorEmployeeId = 123;
 
         when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
                 .thenReturn(null);
 
-        // Act & Assert
         mockMvc.perform(get("/externalController/getEorRecord")
                         .param("eorId", eorId.toString())
                         .param("eorEmployeeId", eorEmployeeId.toString())
@@ -590,7 +587,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetEorRecord_MultipleEmployeeIds() throws Exception {
-        // Arrange
+
         Integer eorId = 1;
         Integer eorEmployeeId1 = 123;
         Integer eorEmployeeId2 = 456;
@@ -608,7 +605,6 @@ class ExternalControllerTest {
         when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId1, null))
                 .thenReturn(mockResults);
 
-        // Act & Assert
         mockMvc.perform(get("/externalController/getEorRecord")
                         .param("eorId", eorId.toString())
                         .param("eorEmployeeId", eorEmployeeId1.toString())
@@ -623,7 +619,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetEorRecord_SingleEmployeeIdMultipleRecords() throws Exception {
-        // Arrange
+
         Integer eorId = 1;
         Integer eorEmployeeId = 123;
 
@@ -640,7 +636,6 @@ class ExternalControllerTest {
         when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
                 .thenReturn(mockResults);
 
-        // Act & Assert
         mockMvc.perform(get("/externalController/getEorRecord")
                         .param("eorId", eorId.toString())
                         .param("eorEmployeeId", eorEmployeeId.toString())
@@ -656,7 +651,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetEorRecord_MissingEorId() throws Exception {
-        // Act & Assert
+
         mockMvc.perform(get("/externalController/getEorRecord")
                         .param("eorEmployeeId", "123")
                         .contentType(MediaType.APPLICATION_JSON))
@@ -667,7 +662,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetEorRecord_MissingEorEmployeeId() throws Exception {
-        // Act & Assert
+
         mockMvc.perform(get("/externalController/getEorRecord")
                         .param("eorId", "1")
                         .contentType(MediaType.APPLICATION_JSON))
@@ -678,7 +673,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetEorRecord_BothParametersMissing() throws Exception {
-        // Act & Assert
+
         mockMvc.perform(get("/externalController/getEorRecord")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
@@ -688,7 +683,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetEorRecord_InvalidEorId_Zero() throws Exception {
-        // Act & Assert
+
         mockMvc.perform(get("/externalController/getEorRecord")
                         .param("eorId", "0")
                         .param("eorEmployeeId", "123")
@@ -701,7 +696,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetEorRecord_InvalidEorEmployeeId_Zero() throws Exception {
-        // Act & Assert
+
         mockMvc.perform(get("/externalController/getEorRecord")
                         .param("eorId", "1")
                         .param("eorEmployeeId", "0")
@@ -714,14 +709,13 @@ class ExternalControllerTest {
 
     @Test
     public void testGetEorRecord_ServiceException() throws Exception {
-        // Arrange
+
         Integer eorId = 1;
         Integer eorEmployeeId = 123;
 
         when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
                 .thenThrow(new RuntimeException("Database connection failed"));
 
-        // Act & Assert
         mockMvc.perform(get("/externalController/getEorRecord")
                         .param("eorId", eorId.toString())
                         .param("eorEmployeeId", eorEmployeeId.toString())
@@ -736,7 +730,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetEorRecord_ServiceExceptionWithNullMessage() throws Exception {
-        // Arrange
+
         Integer eorId = 1;
         Integer eorEmployeeId = 123;
 
@@ -744,7 +738,6 @@ class ExternalControllerTest {
         when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
                 .thenThrow(exception);
 
-        // Act & Assert
         mockMvc.perform(get("/externalController/getEorRecord")
                         .param("eorId", eorId.toString())
                         .param("eorEmployeeId", eorEmployeeId.toString())
@@ -759,14 +752,13 @@ class ExternalControllerTest {
 
     @Test
     public void testGetEorRecord_ServiceExceptionContainingExceptionKeyword() throws Exception {
-        // Arrange
+
         Integer eorId = 1;
         Integer eorEmployeeId = 123;
 
         when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
                 .thenThrow(new RuntimeException("SQL Exception occurred"));
 
-        // Act & Assert
         mockMvc.perform(get("/externalController/getEorRecord")
                         .param("eorId", eorId.toString())
                         .param("eorEmployeeId", eorEmployeeId.toString())
@@ -781,7 +773,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetEorRecord_InvalidParameterFormat() throws Exception {
-        // Act & Assert
+
         mockMvc.perform(get("/externalController/getEorRecord")
                         .param("eorId", "invalid")
                         .param("eorEmployeeId", "123")
@@ -793,7 +785,7 @@ class ExternalControllerTest {
 
     @Test
     public void testSaveOrUpdateProject_ProjectLocationValidation_Success() throws Exception {
-        // Arrange
+
         ProjectDto projectDto = createValidProjectDto();
         projectDto.setProjectLocationList(createValidLocationList(4)); //Test the boundary case of exactly 4 locations
 
@@ -806,7 +798,6 @@ class ExternalControllerTest {
 
         String requestJson = objectMapper.writeValueAsString(projectDto);
 
-        // Act & Assert
         mockMvc.perform(post("/fmsController/saveOrUpdateProject")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
@@ -818,7 +809,7 @@ class ExternalControllerTest {
 
     @Test
     public void testSaveOrUpdateProject_ProjectLocationValidation_TooManyLocations() throws Exception {
-        // Arrange
+
         ProjectDto projectDto = createValidProjectDto();
         projectDto.setProjectLocationList(createValidLocationList(5));
 
@@ -829,7 +820,6 @@ class ExternalControllerTest {
 
         String requestJson = objectMapper.writeValueAsString(projectDto);
 
-        // Act & Assert
         mockMvc.perform(post("/fmsController/saveOrUpdateProject")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
@@ -843,7 +833,7 @@ class ExternalControllerTest {
 
     @Test
     public void testSaveOrUpdateProject_ProjectLocationValidation_CapsPayOneSource_AllowsMoreThan4() throws Exception {
-        // Arrange
+
         ProjectDto projectDto = createValidProjectDto();
         projectDto.setSource(CAPSPAYONE.name());
         projectDto.setProjectLocationList(createValidLocationList(5)); // 5 locations - should pass for CapsPayOne
@@ -857,7 +847,6 @@ class ExternalControllerTest {
 
         String requestJson = objectMapper.writeValueAsString(projectDto);
 
-        // Act & Assert
         mockMvc.perform(post("/fmsController/saveOrUpdateProject")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
@@ -869,7 +858,7 @@ class ExternalControllerTest {
 
     @Test
     public void testSaveOrUpdateProject_ProjectLocationValidation_NullLocationList() throws Exception {
-        // Arrange
+
         ProjectDto projectDto = createValidProjectDto();
         projectDto.setProjectLocationList(null);
 
@@ -881,7 +870,6 @@ class ExternalControllerTest {
 
         String requestJson = objectMapper.writeValueAsString(projectDto);
 
-        // Act & Assert
         mockMvc.perform(post("/fmsController/saveOrUpdateProject")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
@@ -893,7 +881,7 @@ class ExternalControllerTest {
 
     @Test
     public void testSaveOrUpdateProject_ProjectLocationValidation_EmptyLocationList() throws Exception {
-        // Arrange
+
         ProjectDto projectDto = createValidProjectDto();
         projectDto.setProjectLocationList(new ArrayList<>());
 
@@ -905,7 +893,6 @@ class ExternalControllerTest {
 
         String requestJson = objectMapper.writeValueAsString(projectDto);
 
-        // Act & Assert
         mockMvc.perform(post("/fmsController/saveOrUpdateProject")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
@@ -1076,10 +1063,9 @@ class ExternalControllerTest {
         verify(preInvoiceAuditService, never()).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
     }
 
-    // Tests for getClientDetailsByClientId endpoint
     @Test
     public void testGetClientDetailsByClientId_Success_WithParentAndChildClients() throws Exception {
-        // Arrange
+
         Map<String, Object> requestParams = new HashMap<>();
         requestParams.put("clientId", 1);
         requestParams.put("updateUser", 100);
@@ -1111,7 +1097,6 @@ class ExternalControllerTest {
         when(userService.isExternalUser(100, null, null)).thenReturn(1);
         when(clientDao.getclientDetailsByclientId(1)).thenReturn(dbResponses);
 
-        // Act & Assert
         mockMvc.perform(post("/externalController/getClientDetailsByClientId")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestParams)))
@@ -1138,7 +1123,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetClientDetailsByClientId_Success_ParentClientWithEorId() throws Exception {
-        // Arrange
+
         Map<String, Object> requestParams = new HashMap<>();
         requestParams.put("clientId", 1);
         requestParams.put("updateUser", 100);
@@ -1156,7 +1141,6 @@ class ExternalControllerTest {
         when(userService.isExternalUser(100, null, null)).thenReturn(1);
         when(clientDao.getclientDetailsByclientId(1)).thenReturn(dbResponses);
 
-        // Act & Assert
         mockMvc.perform(post("/externalController/getClientDetailsByClientId")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestParams)))
@@ -1175,7 +1159,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetClientDetailsByClientId_Success_ParentClientWithParentId() throws Exception {
-        // Arrange
+
         Map<String, Object> requestParams = new HashMap<>();
         requestParams.put("clientId", 5);
         requestParams.put("updateUser", 100);
@@ -1193,7 +1177,6 @@ class ExternalControllerTest {
         when(userService.isExternalUser(100, null, null)).thenReturn(1);
         when(clientDao.getclientDetailsByclientId(5)).thenReturn(dbResponses);
 
-        // Act & Assert
         mockMvc.perform(post("/externalController/getClientDetailsByClientId")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestParams)))
@@ -1211,7 +1194,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetClientDetailsByClientId_Failure_ClientNotFound_NullResponse() throws Exception {
-        // Arrange
+
         Map<String, Object> requestParams = new HashMap<>();
         requestParams.put("clientId", 999);
         requestParams.put("updateUser", 100);
@@ -1220,7 +1203,6 @@ class ExternalControllerTest {
         when(userService.isExternalUser(100, null, null)).thenReturn(1);
         when(clientDao.getclientDetailsByclientId(999)).thenReturn(null);
 
-        // Act & Assert
         mockMvc.perform(post("/externalController/getClientDetailsByClientId")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestParams)))
@@ -1235,12 +1217,11 @@ class ExternalControllerTest {
 
     @Test
     public void testGetClientDetailsByClientId_Failure_MissingClientId() throws Exception {
-        // Arrange
+
         Map<String, Object> requestParams = new HashMap<>();
         requestParams.put("updateUser", 100);
         requestParams.put("source", "CAPSPAY");
 
-        // Act & Assert
         mockMvc.perform(post("/externalController/getClientDetailsByClientId")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestParams)))
@@ -1255,14 +1236,13 @@ class ExternalControllerTest {
 
     @Test
     public void testGetClientDetailsByClientId_Failure_ExtraInvalidParameter() throws Exception {
-        // Arrange
+
         Map<String, Object> requestParams = new HashMap<>();
         requestParams.put("clientId", 1);
         requestParams.put("updateUser", 100);
         requestParams.put("source", "CAPSPAY");
         requestParams.put("invalidParam", "someValue");
 
-        // Act & Assert
         mockMvc.perform(post("/externalController/getClientDetailsByClientId")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestParams)))
@@ -1277,13 +1257,12 @@ class ExternalControllerTest {
 
     @Test
     public void testGetClientDetailsByClientId_Failure_ZeroClientId() throws Exception {
-        // Arrange
+
         Map<String, Object> requestParams = new HashMap<>();
         requestParams.put("clientId", 0);
         requestParams.put("updateUser", 100);
         requestParams.put("source", "CAPSPAY");
 
-        // Act & Assert
         mockMvc.perform(post("/externalController/getClientDetailsByClientId")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestParams)))
@@ -1304,7 +1283,6 @@ class ExternalControllerTest {
         requestParams.put("updateUser", 100);
         requestParams.put("source", "CAPSPAY");
 
-        // Act & Assert
         mockMvc.perform(post("/externalController/getClientDetailsByClientId")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestParams)))
@@ -1319,13 +1297,12 @@ class ExternalControllerTest {
 
     @Test
     public void testGetClientDetailsByClientId_Failure_InvalidSource() throws Exception {
-        // Arrange
+
         Map<String, Object> requestParams = new HashMap<>();
         requestParams.put("clientId", 1);
         requestParams.put("updateUser", 100);
         requestParams.put("source", "INVALID_SOURCE");
 
-        // Act & Assert
         mockMvc.perform(post("/externalController/getClientDetailsByClientId")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestParams)))
@@ -1340,7 +1317,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetClientDetailsByClientId_Failure_InvalidUser() throws Exception {
-        // Arrange
+
         Map<String, Object> requestParams = new HashMap<>();
         requestParams.put("clientId", 1);
         requestParams.put("updateUser", 999);
@@ -1348,7 +1325,6 @@ class ExternalControllerTest {
 
         when(userService.isExternalUser(999, null, null)).thenReturn(0);
 
-        // Act & Assert
         mockMvc.perform(post("/externalController/getClientDetailsByClientId")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestParams)))
@@ -1363,7 +1339,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetClientDetailsByClientId_Failure_DaoThrowsException() throws Exception {
-        // Arrange
+
         Map<String, Object> requestParams = new HashMap<>();
         requestParams.put("clientId", 1);
         requestParams.put("updateUser", 100);
@@ -1372,7 +1348,6 @@ class ExternalControllerTest {
         when(userService.isExternalUser(100, null, null)).thenReturn(1);
         when(clientDao.getclientDetailsByclientId(1)).thenThrow(new RuntimeException("Database error"));
 
-        // Act & Assert
         mockMvc.perform(post("/externalController/getClientDetailsByClientId")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestParams)))
@@ -1387,7 +1362,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetClientDetailsByClientId_Failure_DaoThrowsExceptionWithNullMessage() throws Exception {
-        // Arrange
+
         Map<String, Object> requestParams = new HashMap<>();
         requestParams.put("clientId", 1);
         requestParams.put("updateUser", 100);
@@ -1397,7 +1372,6 @@ class ExternalControllerTest {
         when(userService.isExternalUser(100, null, null)).thenReturn(1);
         when(clientDao.getclientDetailsByclientId(1)).thenThrow(exception);
 
-        // Act & Assert
         mockMvc.perform(post("/externalController/getClientDetailsByClientId")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestParams)))
@@ -1412,7 +1386,7 @@ class ExternalControllerTest {
 
     @Test
     public void testGetClientDetailsByClientId_Failure_ExceptionContainingExceptionKeyword() throws Exception {
-        // Arrange
+
         Map<String, Object> requestParams = new HashMap<>();
         requestParams.put("clientId", 1);
         requestParams.put("updateUser", 100);
@@ -1421,7 +1395,6 @@ class ExternalControllerTest {
         when(userService.isExternalUser(100, null, null)).thenReturn(1);
         when(clientDao.getclientDetailsByclientId(1)).thenThrow(new RuntimeException("SQL Exception occurred"));
 
-        // Act & Assert
         mockMvc.perform(post("/externalController/getClientDetailsByClientId")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestParams)))
@@ -1434,8 +1407,6 @@ class ExternalControllerTest {
         verify(userService).isExternalUser(100, null, null);
         verify(clientDao).getclientDetailsByclientId(1);
     }
-
-    // Additional tests to increase coverage to 10%
 
     @Test
     public void testGetEorIdByClientId_ValidClientId_ReturnsEorId() throws Exception {
@@ -1504,8 +1475,6 @@ class ExternalControllerTest {
         }
         return locations;
     }
-
-    // ==================== NEGATIVE TEST CASES ====================
 
     // Negative tests for getEorRecordList
     @Test
@@ -1862,8 +1831,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-
-    // Additional boundary and edge case tests
     @Test
     public void testGetEorRecordList_BoundaryPageSize_Minimum() throws Exception {
         when(projectService.getEorRecordList(any(EorSearchRequestDto.class)))
@@ -1937,9 +1904,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // ==================== ADDITIONAL ENDPOINT TESTS (2 per endpoint minimum) ====================
-
-    // Tests for getCountryList endpoint
     @Test
     public void testGetCountryList_Success() throws Exception {
         mockMvc.perform(get("/fmsController/getCountryList"))
@@ -1952,7 +1916,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for getW4StateParamsList endpoint
     @Test
     public void testGetW4StateParamsList_Success() throws Exception {
         mockMvc.perform(get("/fmsController/getW4StateParamsList")
@@ -1969,7 +1932,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for saveOrUpdateNote endpoint
     @Test
     public void testSaveOrUpdateNote_Success() throws Exception {
         String noteJson = "{\"noteText\":\"Test note\",\"updateUser\":1}";
@@ -1988,7 +1950,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for updateBatchStatus endpoint
     @Test
     public void testUpdateBatchStatus_Success() throws Exception {
         String batchJson = "{\"batchId\":1,\"batchStatus\":\"COMPLETED\",\"updateUser\":1}";
@@ -2007,7 +1968,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for uploadFileScanStatus endpoint
     @Test
     public void testUploadFileScanStatus_Success() throws Exception {
         String uploadJson = "{\"fileInputId\":1,\"fileScanStatus\":\"CLEAN\",\"updateUser\":1}";
@@ -2026,7 +1986,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for processAutomationTimecards endpoint
     @Test
     public void testProcessAutomationTimecards_Success() throws Exception {
         String automationJson = "{\"action\":\"CONVERT\",\"userId\":1}";
@@ -2047,7 +2006,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for updateAutomationTimecards endpoint
     @Test
     public void testUpdateAutomationTimecards_Success() throws Exception {
         String automationJson = "{\"action\":\"UPDATE\",\"userId\":1}";
@@ -2066,7 +2024,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for saveEorEmployeeDraftData endpoint
     @Test
     public void testSaveEorEmployeeDraftData_Success() throws Exception {
         String employeeJson = "{\"eorEmployeeId\":1,\"firstName\":\"John\",\"lastName\":\"Doe\",\"updateUser\":1}";
@@ -2087,7 +2044,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for updatePaperlessW2OptIn endpoint
     @Test
     public void testUpdatePaperlessW2OptIn_Success() throws Exception {
         String w2Json = "{\"PID\":\"123456789\",\"userId\":1,\"w2PaperlessOptIn\":1}";
@@ -2108,7 +2064,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for saveOrUpdateEorEmployeeDirectDeposit endpoint
     @Test
     public void testSaveOrUpdateEorEmployeeDirectDeposit_Success() throws Exception {
         String ddJson = "{\"eorEmployeeId\":1,\"accountNumber\":\"12345\",\"routingNumber\":\"67890\",\"updateUser\":1}";
@@ -2127,7 +2082,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for saveOrUpdateEorEmployeeData endpoint
     @Test
     public void testSaveOrUpdateEorEmployeeData_Success() throws Exception {
         String employeeJson = "{\"eorEmployeeId\":1,\"firstName\":\"Jane\",\"lastName\":\"Smith\",\"updateUser\":1}";
@@ -2148,7 +2102,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for saveOrUpdateEorEmployeeW4State endpoint
     @Test
     public void testSaveOrUpdateEorEmployeeW4State_Success() throws Exception {
         String w4Json = "{\"eorEmployeeId\":1,\"stateId\":1,\"updateUser\":1}";
@@ -2167,7 +2120,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for saveOrUpdateEorEmployeeDeduction endpoint
     @Test
     public void testSaveOrUpdateEorEmployeeDeduction_Success() throws Exception {
         String deductionJson = "{\"eorEmployeeId\":1,\"deductionType\":\"401K\",\"amount\":100,\"updateUser\":1}";
@@ -2186,7 +2138,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for saveOrUpdateEorEmployeeDD endpoint
     @Test
     public void testSaveOrUpdateEorEmployeeDD_Success() throws Exception {
         String ddJson = "{\"eorEmployeeId\":1,\"bankName\":\"Test Bank\",\"updateUser\":1}";
@@ -2205,7 +2156,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for getEorEmployeeSearchByParams endpoint
     @Test
     public void testGetEorEmployeeSearchByParams_Success() throws Exception {
         mockMvc.perform(get("/fmsController/getEorEmployeeSearchByParams")
@@ -2230,7 +2180,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for saveOrUpdateEorEmployeeMinorTrustFund endpoint
     @Test
     public void testSaveOrUpdateEorEmployeeMinorTrustFund_Success() throws Exception {
         String trustJson = "{\"eorEmployeeId\":1,\"trustFundAmount\":1000,\"updateUser\":1}";
@@ -2249,7 +2198,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for createEmployeeDataByForm endpoint
     @Test
     public void testCreateEmployeeDataByForm_Success() throws Exception {
         String formJson = "{\"firstName\":\"New\",\"lastName\":\"Employee\",\"ssn\":\"999999999\",\"updateUser\":1}";
@@ -2270,7 +2218,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for updateEmployeeDataByForm endpoint
     @Test
     public void testUpdateEmployeeDataByForm_Success() throws Exception {
         String formJson = "{\"eorEmployeeId\":1,\"firstName\":\"Updated\",\"lastName\":\"Employee\",\"updateUser\":1}";
@@ -2291,7 +2238,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getSearchEmployeeDetailsByParams endpoint
     @Test
     public void testGetSearchEmployeeDetailsByParams_Success() throws Exception {
         String searchJson = "{\"eorId\":1,\"ssn\":\"123456789\"}";
@@ -2312,7 +2258,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for getProjectWorkLocationList endpoint
     @Test
     public void testGetProjectWorkLocationList_Success() throws Exception {
         String requestJson = "{\"projectId\":1}";
@@ -2333,7 +2278,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for saveOrUpdateProjectCoordinator endpoint
     @Test
     public void testSaveOrUpdateProjectCoordinator_Success() throws Exception {
         String coordJson = "{\"projectId\":1,\"coordinatorId\":1,\"updateUser\":1}";
@@ -2354,7 +2298,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for saveOrUpdateProjectLocation endpoint
     @Test
     public void testSaveOrUpdateProjectLocation_Success() throws Exception {
         String locationJson = "{\"projectId\":1,\"locationId\":1,\"updateUser\":1}";
@@ -2373,7 +2316,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for getContractTypeList endpoint
     @Test
     public void testGetContractTypeList_Success() throws Exception {
         String requestJson = "{\"clientId\":1}";
@@ -2392,7 +2334,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for saveOrUpdateBatch endpoint
     @Test
     public void testSaveOrUpdateBatch_Success() throws Exception {
         String batchJson = "{\"batchId\":1,\"batchName\":\"Test Batch\",\"updateUser\":1}";
@@ -2413,7 +2354,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for getProjectLocationList endpoint
     @Test
     public void testGetProjectLocationList_Success() throws Exception {
         String requestJson = "{\"projectId\":1}";
@@ -2434,7 +2374,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getProjectList endpoint
     @Test
     public void testGetProjectList_Success() throws Exception {
         String requestJson = "{\"clientId\":1}";
@@ -2455,7 +2394,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for getTrackingKeyDetailsByParam endpoint
     @Test
     public void testGetTrackingKeyDetailsByParam_Success() throws Exception {
         String requestJson = "{\"trackingKey\":\"TK001\"}";
@@ -2476,7 +2414,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getProjectEmpolyeeList endpoint
     @Test
     public void testGetProjectEmployeeList_Success() throws Exception {
         String requestJson = "{\"projectId\":1}";
@@ -2497,7 +2434,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getUnionLocalComboListByParams endpoint
     @Test
     public void testGetUnionLocalComboListByParams_Success() throws Exception {
         String requestJson = "{\"unionId\":1}";
@@ -2516,7 +2452,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getJobTitlesByParams endpoint
     @Test
     public void testGetJobTitlesByParams_Success() throws Exception {
         String requestJson = "{\"projectId\":1}";
@@ -2537,7 +2472,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for saveEorEmployeeAsDraftData endpoint
     @Test
     public void testSaveEorEmployeeAsDraftData_Success() throws Exception {
         String employeeJson = "{\"eorEmployeeId\":1,\"firstName\":\"Test\",\"updateUser\":1}";
@@ -2556,7 +2490,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for getCostCodeByParam endpoint
     @Test
     public void testGetCostCodeByParam_Success() throws Exception {
         String requestJson = "{\"projectId\":1}";
@@ -2575,7 +2508,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getScaleRatebyDates endpoint
     @Test
     public void testGetScaleRateByDates_Success() throws Exception {
         String requestJson = "{\"startDate\":\"2025-01-01\",\"endDate\":\"2025-12-31\"}";
@@ -2594,7 +2526,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getProjectSettingByProjectId endpoint
     @Test
     public void testGetProjectSettingByProjectId_Success() throws Exception {
         String requestJson = "{\"projectId\":1}";
@@ -2615,7 +2546,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for saveTimecard endpoint
     @Test
     public void testSaveTimecard_Success() throws Exception {
         String timecardJson = "{\"timecardId\":1,\"hours\":8,\"updateUser\":1}";
@@ -2636,7 +2566,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for updateTimecard endpoint
     @Test
     public void testUpdateTimecard_Success() throws Exception {
         String timecardJson = "{\"timecardId\":1,\"hours\":10,\"updateUser\":1}";
@@ -2655,7 +2584,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for moveTimecards endpoint
     @Test
     public void testMoveTimecards_Success() throws Exception {
         String requestJson = "{\"timecardIds\":[1,2,3],\"targetBatchId\":5}";
@@ -2676,7 +2604,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for getInvoiceGroupTotalsByReport endpoint
     @Test
     public void testGetInvoiceGroupTotalsByReport_Success() throws Exception {
         String requestJson = "{\"invoiceGroupId\":1}";
@@ -2697,7 +2624,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for performApprovePreinvoice endpoint
     @Test
     public void testPerformApprovePreinvoice_Success() throws Exception {
         String requestJson = "{\"preInvoiceId\":1,\"approveUser\":1}";
@@ -2718,7 +2644,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for deleteTimecards endpoint
     @Test
     public void testDeleteTimecards_Success() throws Exception {
         String requestJson = "{\"timecardIds\":[1,2,3],\"deleteUser\":1}";
@@ -2739,7 +2664,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for getTimecardDetails endpoint
     @Test
     public void testGetTimecardDetails_Success() throws Exception {
         String requestJson = "{\"timecardId\":1}";
@@ -2758,7 +2682,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for unconsolidate endpoint
     @Test
     public void testUnconsolidate_Success() throws Exception {
         String requestJson = "{\"batchId\":1,\"updateUser\":1}";
@@ -2779,7 +2702,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for reOpenBatch endpoint
     @Test
     public void testReOpenBatch_Success() throws Exception {
         String requestJson = "{\"batchId\":1,\"updateUser\":1}";
@@ -2817,7 +2739,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getReimbursementsList endpoint
     @Test
     public void testGetReimbursementsList_Success() throws Exception {
         String requestJson = "{\"employeeId\":1}";
@@ -2838,7 +2759,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getWorkStatusByParams endpoint
     @Test
     public void testGetWorkStatusByParams_Success() throws Exception {
         String requestJson = "{\"statusId\":1}";
@@ -2857,7 +2777,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getContractAndScheduleInformationByParams endpoint
     @Test
     public void testGetContractAndScheduleInformationByParams_Success() throws Exception {
         String requestJson = "{\"contractId\":1}";
@@ -2878,9 +2797,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // ==================== ADDITIONAL V2 AND EXTERNAL CONTROLLER ENDPOINTS ====================
-
-    // Tests for v2/getW4StateParamsList endpoint
     @Test
     public void testGetW4StateParamsListV2_Success() throws Exception {
         mockMvc.perform(get("/externalController/v2/getW4StateParamsList")
@@ -2897,7 +2813,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for v2/saveOrUpdateEorEmployeeData endpoint
     @Test
     public void testSaveOrUpdateEorEmployeeDataV2_Success() throws Exception {
         String employeeJson = "{\"eorEmployeeId\":1,\"firstName\":\"Test\",\"lastName\":\"User\",\"updateUser\":1}";
@@ -2916,7 +2831,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for v2/updateEmployeeDataByForm endpoint
     @Test
     public void testUpdateEmployeeDataByFormV2_Success() throws Exception {
         String formJson = "{\"eorEmployeeId\":1,\"firstName\":\"Updated\",\"updateUser\":1}";
@@ -2937,7 +2851,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for v2/saveOrUpdateEorEmployeeW4State endpoint
     @Test
     public void testSaveOrUpdateEorEmployeeW4StateV2_Success() throws Exception {
         String w4Json = "{\"eorEmployeeId\":1,\"stateId\":1,\"updateUser\":1}";
@@ -2956,7 +2869,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for v2/saveOrUpdateEorEmployeeDD endpoint
     @Test
     public void testSaveOrUpdateEorEmployeeDDV2_Success() throws Exception {
         String ddJson = "{\"eorEmployeeId\":1,\"accountNumber\":\"123456\",\"updateUser\":1}";
@@ -2975,7 +2887,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Tests for v2/getEorIdByClientId endpoint
     @Test
     public void testGetEorIdByClientIdV2_Success() throws Exception {
         String requestJson = "{\"clientId\":1}";
@@ -2996,7 +2907,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getContractUnionScheduleListByContractUnionId endpoint
     @Test
     public void testGetContractUnionScheduleListByContractUnionId_Success() throws Exception {
         String requestJson = "{\"contractUnionId\":1}";
@@ -3015,7 +2925,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getContractUnionScheduleOccupationListByScheduleId endpoint
     @Test
     public void testGetContractUnionScheduleOccupationListByScheduleId_Success() throws Exception {
         String requestJson = "{\"scheduleId\":1}";
@@ -3036,7 +2945,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getContractListByProjectId endpoint
     @Test
     public void testGetContractListByProjectId_Success() throws Exception {
         String requestJson = "{\"projectId\":1}";
@@ -3055,7 +2963,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getProjectDetailsByParams endpoint
     @Test
     public void testGetProjectDetailsByParams_Success() throws Exception {
         String requestJson = "{\"projectId\":1,\"clientId\":1}";
@@ -3076,7 +2983,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getlocationlistByParams endpoint
     @Test
     public void testGetLocationListByParams_Success() throws Exception {
         String requestJson = "{\"stateId\":1}";
@@ -3095,7 +3001,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getOccupationListByParams endpoint
     @Test
     public void testGetOccupationListByParams_Success() throws Exception {
         String requestJson = "{\"occupationId\":1}";
@@ -3116,7 +3021,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getOccupationListByClientParentId endpoint
     @Test
     public void testGetOccupationListByClientParentId_Success() throws Exception {
         String requestJson = "{\"clientParentId\":1}";
@@ -3137,7 +3041,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getContractUnionScheduleOccupationListByPrams endpoint
     @Test
     public void testGetContractUnionScheduleOccupationListByParams_Success() throws Exception {
         String requestJson = "{\"contractId\":1,\"unionId\":1,\"scheduleId\":1}";
@@ -3158,7 +3061,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for getEorEmployeeDeductionByEorEmployeeId endpoint
     @Test
     public void testGetEorEmployeeDeductionByEorEmployeeId_Success() throws Exception {
         String requestJson = "{\"eorEmployeeId\":1}";
@@ -3179,7 +3081,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Additional tests for comprehensive coverage
     @Test
     public void testGetContractUnionScheduleListByContractUnionId_NullBody() throws Exception {
         mockMvc.perform(post("/externalController/getContractUnionScheduleListByContractUnionId")
