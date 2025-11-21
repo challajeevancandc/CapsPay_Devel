@@ -49,6 +49,9 @@ public class FringeRuleLineDetail implements Serializable {
 	@Column(name = "max_units")
 	private BigDecimal maximumUnits;
 
+	@Column(name = "Min_Units_Daily")
+	private BigDecimal minimumUnitsDaily;
+
 	@Column(name = "Max_Units_Daily")
 	private BigDecimal maximumUnitsDaily;
 
@@ -184,6 +187,14 @@ public class FringeRuleLineDetail implements Serializable {
 
 	public void setMaximumUnits(BigDecimal maximumUnits) {
 		this.maximumUnits = maximumUnits;
+	}
+
+	public BigDecimal getMinimumUnitsDaily() {
+		return minimumUnitsDaily;
+	}
+
+	public void setMinimumUnitsDaily(BigDecimal minimumUnitsDaily) {
+		this.minimumUnitsDaily = minimumUnitsDaily;
 	}
 
 	public BigDecimal getMaximumUnitsDaily() {

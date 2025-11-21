@@ -942,6 +942,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setRoundingCode(fringeDetails.getRoundingCode());
 		previousFringeDetails.setMinimumUnits(fringeDetails.getMinimumUnits());
 		previousFringeDetails.setMaximumUnits(fringeDetails.getMaximumUnits());
+		previousFringeDetails.setMinimumUnitsDaily(fringeDetails.getMinimumUnitsDaily());
 		previousFringeDetails.setMaximumUnitsDaily(fringeDetails.getMaximumUnitsDaily());
 		previousFringeDetails.setCapDaily(fringeDetails.getCapDaily());
 		previousFringeDetails.setMinAmtDaily(fringeDetails.getMinAmtDaily());
@@ -1201,7 +1202,15 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 		
 		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("DAY") && fringeDetails.getPensionHours().compareTo(BigDecimal.ZERO) > 0) {
-			//Payment based on a Day 
+			//Payment based on a Day
+
+			BigDecimal maxHours = fringeDetails.getPensionHours();
+			BigDecimal updatedMaxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, fringeDetails.getPensionHours());
+
+			if(updatedMaxHours.compareTo(maxHours) > 0) {
+				timecardTotalFringeHours = timecardTotalFringeHours.add(updatedMaxHours.subtract(maxHours));
+			}
+
 			fringeDetails.setFringeQuantity(new BigDecimal("1"));
 			if (fringeDetails.getIsShiftFringes().equals(1) && fringeDetails.getTimecardTypeId().equals(5)) {
 				if (fringeDetails.getHasPayPeriod().equals(1) && !fringeDetails.getPayPeriodSOW().isEmpty() && !fringeDetails.getPayPeriodStartDate().isEmpty()) {
@@ -1241,7 +1250,14 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 
 		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("1/5GGROSS")) {
-			
+
+			BigDecimal maxHours = fringeDetails.getPensionHours();
+			BigDecimal updatedMaxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, fringeDetails.getPensionHours());
+
+			if(updatedMaxHours.compareTo(maxHours) > 0) {
+				timecardTotalFringeHours = timecardTotalFringeHours.add(updatedMaxHours.subtract(maxHours));
+			}
+
 			if ((fringeDetails.getPayRate().compareTo(BigDecimal.ZERO) > 0)
 			  && (fringeDetails.getWorkDayNumber() >= 1)
 			  && (fringeDetails.getWorkDayNumber() <= 5)
@@ -1294,6 +1310,13 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("WEEK")) {
 			
 			//Payment based on a Week 
+			BigDecimal maxHours = fringeDetails.getPensionHours();
+			BigDecimal updatedMaxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, fringeDetails.getPensionHours());
+
+			if(updatedMaxHours.compareTo(maxHours) > 0) {
+				timecardTotalFringeHours = timecardTotalFringeHours.add(updatedMaxHours.subtract(maxHours));
+			}
+
 			fringeDetails.setFringeQuantity(new BigDecimal("1"));
 			fringeDetails.setFringeAmount(new BigDecimal("1").multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
@@ -1304,21 +1327,32 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 			
 		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("GROSS")) {
-			
+
 			//Total Gross for the day
+			BigDecimal maxHours = fringeDetails.getPensionHours();
+			BigDecimal updatedMaxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, fringeDetails.getPensionHours());
+
+			if(updatedMaxHours.compareTo(maxHours) > 0) {
+				timecardTotalFringeHours = timecardTotalFringeHours.add(updatedMaxHours.subtract(maxHours));
+			}
+
 			fringeDetails.setFringeQuantity(fringeDetails.getTotalGross().add(npAmount));
 			fringeDetails.setFringeAmount(fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
 			fringeDetails.setCalculatedBy("%");
 			return;
-			
 		}
 		
 		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("GGROSS")) {
-		
-			//Guaranteed Gross
-			
-			if ((fringeDetails.getPayTypeCode().equalsIgnoreCase("WEEK")) 
+
+			BigDecimal maxHours = fringeDetails.getPensionHours();
+			BigDecimal updatedMaxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, fringeDetails.getPensionHours());
+
+			if(updatedMaxHours.compareTo(maxHours) > 0) {
+				timecardTotalFringeHours = timecardTotalFringeHours.add(updatedMaxHours.subtract(maxHours));
+			}
+
+			if ((fringeDetails.getPayTypeCode().equalsIgnoreCase("WEEK"))
 			  || (((fringeDetails.getPayTypeCode().equalsIgnoreCase("DAY"))
 			    || (fringeDetails.getPayTypeCode().equalsIgnoreCase("REG"))
 			    || (fringeDetails.getPayTypeCode().equalsIgnoreCase("COGST"))
@@ -1339,7 +1373,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				fringeDetails.setFringeAmount(BigDecimal.ZERO);
 				fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
 				fringeDetails.setCalculatedBy("%");
-				
+
 			}
 
 			return;
@@ -1347,7 +1381,14 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 		
 		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("GROSSPEN")) {
-			
+
+			BigDecimal maxHours = fringeDetails.getPensionHours();
+			BigDecimal updatedMaxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, fringeDetails.getPensionHours());
+
+			if(updatedMaxHours.compareTo(maxHours) > 0) {
+				timecardTotalFringeHours = timecardTotalFringeHours.add(updatedMaxHours.subtract(maxHours));
+			}
+
 			//Total Fringeable Gross for the day
 			fringeDetails.setFringeQuantity(fringeDetails.getFringeableAmount().add(npAmount));
 			fringeDetails.setFringeAmount(fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
@@ -1375,7 +1416,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					maxHours = fringeDetails.getMaximumUnitsDaily();
 					
 				}
-				
+
 			}
 
 			if (fringeDetails.getMaximumUnits().compareTo(new BigDecimal("0.00")) > 0) {
@@ -1396,16 +1437,15 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						
 					}
 					else {
-
+						maxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, maxHours);
 						timecardTotalFringeHours = timecardTotalFringeHours.add(maxHours);
 
 					}
 					
 				}
 				
-			}
-			else {
-
+			} else {
+				maxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, maxHours);
 				timecardTotalFringeHours = timecardTotalFringeHours.add(maxHours);
 
 			}
@@ -1424,7 +1464,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			if (additionalHours.compareTo(BigDecimal.ZERO) > 0) {
 
-				maxHours = additionalHours;	
+				maxHours = additionalHours;
 
 			}
 
@@ -1436,7 +1476,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					maxHours = fringeDetails.getMaximumUnitsDaily();
 					
 				}
-				
 			}
 
 			if (fringeDetails.getMaximumUnits().compareTo(BigDecimal.ZERO) > 0) {
@@ -1457,7 +1496,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						
 					}
 					else {
-
+						maxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, maxHours);
 						timecardTotalFringeHours = timecardTotalFringeHours.add(maxHours);
 
 					}
@@ -1466,12 +1505,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				
 			}
 			else {
-
+				maxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, maxHours);
 				timecardTotalFringeHours = timecardTotalFringeHours.add(maxHours);
 
 			}
 
-			BigDecimal hourlyRate = fringeDetails.getHourlyScaleRate();			
+			BigDecimal hourlyRate = fringeDetails.getHourlyScaleRate();
 
 			if (fringeDetails.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0) {
 
@@ -1548,22 +1587,20 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						
 					}
 					else {
-
+						maxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, maxHours);
 						timecardTotalFringeHours = timecardTotalFringeHours.add(maxHours);
 
 					}
 					
 				}
 				
-			}
-			else {
-
+			} else {
+				maxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, maxHours);
 				timecardTotalFringeHours = timecardTotalFringeHours.add(maxHours);
 
 			}
 
-			BigDecimal hourlyRate = fringeDetails.getHourlyScaleRate();			
-
+			BigDecimal hourlyRate = fringeDetails.getHourlyScaleRate();
 					
 			if ((hourlyRate.compareTo(BigDecimal.ZERO) > 0) 
 			  && (maxHours.compareTo(BigDecimal.ZERO) > 0)) {
@@ -1637,16 +1674,16 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						
 					}
 					else {
-
+						maxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, maxHours);
 						timecardTotalFringeHours = timecardTotalFringeHours.add(maxHours);
 
 					}
 					
 				}
 				
-			}
-			else {
+			} else {
 
+				maxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, maxHours);
 				timecardTotalFringeHours = timecardTotalFringeHours.add(maxHours);
 
 			}
@@ -1687,7 +1724,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		  || (fringeDetails.getMultiplierCode().equalsIgnoreCase("1XSCHWG"))
 		  || (fringeDetails.getMultiplierCode().equalsIgnoreCase("1XSC"))) {
 
-			BigDecimal maxHours = BigDecimal.ZERO;
+			BigDecimal maxHours;
 
 			if (fringeDetails.getMultiplierCode().equalsIgnoreCase("1XSC")) {
 
@@ -1712,9 +1749,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						maxHours = fringeDetails.getMaximumUnitsDaily();
 						
 					}
-					
 				}
-				
+
 			}
 
 			if (fringeDetails.getMaximumUnits().compareTo(BigDecimal.ZERO) > 0) {
@@ -1736,20 +1772,21 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					}
 					else {
 
+						maxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, maxHours);
 						timecardTotalFringeHours = timecardTotalFringeHours.add(maxHours);
 
 					}
-					
+
 				}
-				
+
 			}
 			else {
-
+				maxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, maxHours);
 				timecardTotalFringeHours = timecardTotalFringeHours.add(maxHours);
 
 			}
 
-			BigDecimal hourlyRate = fringeDetails.getHourlyScaleRate();			
+			BigDecimal hourlyRate = fringeDetails.getHourlyScaleRate();
 
 			if (fringeDetails.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0) {
 
@@ -1790,12 +1827,30 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			} else {
 				frAmount = fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
 			}
+
+			BigDecimal maxHours = fringeDetails.getPensionHours();
+			BigDecimal updatedMaxHours = evaluateFringeMinimumUnitsDaily(fringeDetails, fringeDetails.getPensionHours());
+
+			if(updatedMaxHours.compareTo(maxHours) > 0) {
+				timecardTotalFringeHours = timecardTotalFringeHours.add(updatedMaxHours.subtract(maxHours));
+			}
+
 			fringeDetails.setFringeAmount(frAmount);
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
 			fringeDetails.setCalculatedBy("%");
 			return;
 		}
 	}
+
+	public BigDecimal evaluateFringeMinimumUnitsDaily(FringeRuleDetailDto fringeDetails, BigDecimal fringeHours) {
+		//fringeHours has been added, now check fringeHours for Minimum Units Daily
+		//Check if Minimum Units Daily applies
+		if (fringeDetails.getMinimumUnitsDaily().compareTo(BigDecimal.ZERO) > 0) {
+			return fringeHours.max(fringeDetails.getMinimumUnitsDaily());
+		}
+		return fringeHours;
+	}
+
 	public void postCalc(FringeRuleDetailDto fringeDetails) { 
 		 
 				int episodeKey = -1;
