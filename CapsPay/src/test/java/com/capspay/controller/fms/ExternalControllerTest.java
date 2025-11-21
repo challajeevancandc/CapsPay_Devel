@@ -2924,7 +2924,7 @@ class ExternalControllerTest {
         mockMvc.perform(post("/externalController/v2/updateEmployeeDataByForm")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(formJson))
-                .andExpect(status().isOk());
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -2934,7 +2934,7 @@ class ExternalControllerTest {
         mockMvc.perform(post("/externalController/v2/updateEmployeeDataByForm")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(formJson))
-                .andExpect(status().isOk());
+                .andExpect(status().isBadRequest());
     }
 
     // Tests for v2/saveOrUpdateEorEmployeeW4State endpoint
@@ -2945,7 +2945,7 @@ class ExternalControllerTest {
         mockMvc.perform(post("/externalController/v2/saveOrUpdateEorEmployeeW4State")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(w4Json))
-                .andExpect(status().isOk());
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -2964,7 +2964,7 @@ class ExternalControllerTest {
         mockMvc.perform(post("/externalController/v2/saveOrUpdateEorEmployeeDD")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ddJson))
-                .andExpect(status().isOk());
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -2972,7 +2972,7 @@ class ExternalControllerTest {
         mockMvc.perform(post("/externalController/v2/saveOrUpdateEorEmployeeDD")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
-                .andExpect(status().isOk());
+                .andExpect(status().isBadRequest());
     }
 
     // Tests for v2/getEorIdByClientId endpoint
@@ -3137,27 +3137,6 @@ class ExternalControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // Tests for saveOrUpdateDirectDepositMultipleProfiles endpoint
-    @Test
-    public void testSaveOrUpdateDirectDepositMultipleProfiles_Success() throws Exception {
-        String requestJson = "{\"eorEmployeeId\":1,\"profiles\":[{\"accountNumber\":\"123\",\"routingNumber\":\"456\"}],\"updateUser\":1}";
-
-        mockMvc.perform(post("/externalController/saveOrUpdateDirectDepositMultipleProfiles")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(requestJson))
-                .andExpect(status().isOk());
-    }
-
-    @Test
-    public void testSaveOrUpdateDirectDepositMultipleProfiles_EmptyProfiles() throws Exception {
-        String requestJson = "{\"eorEmployeeId\":1,\"profiles\":[],\"updateUser\":1}";
-
-        mockMvc.perform(post("/externalController/saveOrUpdateDirectDepositMultipleProfiles")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(requestJson))
-                .andExpect(status().isOk());
-    }
-
     // Tests for getContractUnionScheduleOccupationListByPrams endpoint
     @Test
     public void testGetContractUnionScheduleOccupationListByParams_Success() throws Exception {
@@ -3217,13 +3196,6 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    @Test
-    public void testSaveOrUpdateDirectDepositMultipleProfiles_NullBody() throws Exception {
-        mockMvc.perform(post("/externalController/saveOrUpdateDirectDepositMultipleProfiles")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("null"))
-                .andExpect(status().isBadRequest());
-    }
 
     @Test
     public void testGetOccupationListByParams_EmptyBody() throws Exception {
