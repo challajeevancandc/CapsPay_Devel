@@ -27,7 +27,8 @@ CREATE TABLE [CapsPay].[Hg_Ot_Rule_Assignment]
 [Project_Category_Id] [tinyint] NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
-[Hourly_Pay_Rate] [VARCHAR] (10) NULL 
+[Hourly_Pay_Rate] [VARCHAR] (10) NULL,
+[Is_111_Line_Producer_OT_Approved] [bit] NULL
  CONSTRAINT [PK_Hg_Ot_Rule_Assignment] PRIMARY KEY CLUSTERED 
 (
 	[Ot_Rule_Assignment_Id] ASC

@@ -288,7 +288,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
         } else if (minCall > 0 && workHoursMoreThan <= 0) {
             Helper.showMessage('Error', 'Work Hours More Than is required when Min Call is greater than 0.', null, Ext.MessageBox.ERROR);
             return;
-        } else if (minCallHours > 0 && (minCall <= minCallHours)) {
+        } else if (minCallHours > 0 && workHoursMoreThan > 0 && (minCall <= minCallHours)) {
             Helper.showMessage('Error', 'Min Call must be greater than Minimum Call Hours.', null, Ext.MessageBox.ERROR);
             return;
         }

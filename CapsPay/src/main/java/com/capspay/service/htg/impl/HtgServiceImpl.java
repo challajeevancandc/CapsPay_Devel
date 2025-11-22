@@ -94,14 +94,18 @@ public class HtgServiceImpl implements HtgService
 					&& htgDetails.getIsOnCallPayGoldOtOnly() == 0) {
 				
 				if (timecardDay.getMinimumCallHours().compareTo(BigDecimal.ZERO) > 0) {
-					if (guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
+                    if (CommonUtil.nullCheck(timecardDay.getWorkHoursMoreThan()).compareTo(BigDecimal.ZERO) > 0) {
+                        if ((guaranteeHours.compareTo(timecardDay.getWorkHoursMoreThan()) < 0 || guaranteeHours.compareTo(timecardDay.getWorkHoursMoreThan()) == 0)
+                             && guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
+                            guaranteeHours = timecardDay.getMinimumCallHours();
+                        } else if (guaranteeHours.compareTo(timecardDay.getWorkHoursMoreThan()) > 0
+                                   && guaranteeHours.compareTo(CommonUtil.nullCheck(timecardDay.getMinCall())) < 0) {
+                            guaranteeHours = timecardDay.getMinCall();
+                            hoursPerDay = guaranteeHours;
+                        }
+                    } else if (guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
 						guaranteeHours = timecardDay.getMinimumCallHours();
-					} else if (timecardDay.getWorkHoursMoreThan().compareTo(BigDecimal.ZERO) > 0
-                             && guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) > 0
-                             && guaranteeHours.compareTo(timecardDay.getMinCall()) < 0) {
-                        guaranteeHours = timecardDay.getMinCall();
-                        hoursPerDay = guaranteeHours;
-                    }
+					}
 				} else {
 					// If there is no day level min call hours, compare against header level
 					if (guaranteeHours.compareTo(htgDetails.getMinimumCallHours()) < 0) {
@@ -183,13 +187,17 @@ public class HtgServiceImpl implements HtgService
 						&& timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getGuaranteeHours() : tch.getGuaranteeHours();
 
 				if (timecardDay.getMinimumCallHours().compareTo(BigDecimal.ZERO) > 0) {
-					if (guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
-						guaranteeHours = timecardDay.getMinimumCallHours();
-					} else if (timecardDay.getWorkHoursMoreThan().compareTo(BigDecimal.ZERO) > 0
-                            && guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) > 0
-                            && guaranteeHours.compareTo(timecardDay.getMinCall()) < 0) {
-                        guaranteeHours = timecardDay.getMinCall();
-                        hoursPerDay = guaranteeHours;
+                    if (CommonUtil.nullCheck(timecardDay.getWorkHoursMoreThan()).compareTo(BigDecimal.ZERO) > 0) {
+                        if ((guaranteeHours.compareTo(timecardDay.getWorkHoursMoreThan()) < 0 || guaranteeHours.compareTo(timecardDay.getWorkHoursMoreThan()) == 0)
+                                && guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
+                            guaranteeHours = timecardDay.getMinimumCallHours();
+                        } else if (guaranteeHours.compareTo(timecardDay.getWorkHoursMoreThan()) > 0
+                                   && guaranteeHours.compareTo(CommonUtil.nullCheck(timecardDay.getMinCall())) < 0) {
+                            guaranteeHours = timecardDay.getMinCall();
+                            hoursPerDay = guaranteeHours;
+                        }
+                    } else if (guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
+                        guaranteeHours = timecardDay.getMinimumCallHours();
                     }
 				} else {
 					// If there is no day level min call hours, compare against header level
@@ -361,9 +369,18 @@ public class HtgServiceImpl implements HtgService
 		
 		// Check total worked hours against minimum call set up and guarantee hours.
 		if (timecardDay.getMinimumCallHours().compareTo(BigDecimal.ZERO) > 0) {
-			if (totalHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
-				totalHours = timecardDay.getMinimumCallHours();
-			}
+            if (CommonUtil.nullCheck(timecardDay.getWorkHoursMoreThan()).compareTo(BigDecimal.ZERO) > 0) {
+                if ((totalHours.compareTo(timecardDay.getWorkHoursMoreThan()) < 0 || totalHours.compareTo(timecardDay.getWorkHoursMoreThan()) == 0)
+                        && totalHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
+                    totalHours = timecardDay.getMinimumCallHours();
+                } else if (totalHours.compareTo(timecardDay.getWorkHoursMoreThan()) > 0
+                        && totalHours.compareTo(CommonUtil.nullCheck(timecardDay.getMinCall())) < 0) {
+                    totalHours = timecardDay.getMinCall();
+                    hoursPerDay = totalHours;
+                }
+            } else if (totalHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
+                totalHours = timecardDay.getMinimumCallHours();
+            }
 		} else {
 			// If there is no day level min call hours, compare against header level
 			if (totalHours.compareTo(htgDetails.getMinimumCallHours()) < 0) {
@@ -374,12 +391,6 @@ public class HtgServiceImpl implements HtgService
 		if (totalHours.compareTo(tch.getGuaranteeHours())  < 0 ) {
 			totalHours = tch.getGuaranteeHours();
 		}
-        if (timecardDay.getWorkHoursMoreThan().compareTo(BigDecimal.ZERO) > 0
-                && totalHours.compareTo(timecardDay.getMinimumCallHours()) > 0
-                && totalHours.compareTo(timecardDay.getMinCall()) < 0) {
-            totalHours = timecardDay.getMinCall();
-            hoursPerDay = totalHours;
-        }
 		timecardDay.setActaulHours(totalHours);
 		if (timecardDay.getIsMeal1Ignored() == 0) {
 			timecardDay.setActaulHours(timecardDay.getActaulHours().subtract(meal1Hours));

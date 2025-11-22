@@ -92,23 +92,40 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 		name : 'budgetTypeId',
 		reference : 'budgetCmb'
 	}, {
-		xtype : 'combo',
-		selectOnFocus : true,
-		queryMode : 'local',
-		displayField : 'value',
-		valueField : 'lookupId',
-		fieldLabel : 'Special Rule',
-		anchor : '100%',
-		maxWidth : 325,
-		listConfig : {
-			minWidth : 250
-		},
-		bind : {
-			store : '{specialRuleComboList}'
-		},
-		name : 'projectSpecialRuleId',
-		reference : 'projectSpecialRuleCmb'
-	}, {
+        xtype : 'fieldcontainer',
+        width : '100%',
+        layout : {
+            type : 'hbox'
+        },
+        items : [{
+            xtype : 'combo',
+            selectOnFocus : true,
+            queryMode : 'local',
+            displayField : 'value',
+            valueField : 'lookupId',
+            fieldLabel : 'Special Rule',
+            anchor : '100%',
+            maxWidth : 325,
+            listConfig : {
+                minWidth : 250
+            },
+            bind : {
+                store : '{specialRuleComboList}'
+            },
+            name : 'projectSpecialRuleId',
+            reference : 'projectSpecialRuleCmb'
+        }, {
+            xtype : 'checkbox',
+            fieldLabel : '111 Line Producer OT Approved',
+            labelWidth : 190,
+            inputValue : 1,
+            uncheckedValue : 0,
+            margin : '0 0 0 15',
+            width : '30%',
+            maxWidth : 150,
+            name : 'is111LineProducerOtApproved'
+        }]
+    }, {
 		xtype : 'combo',
 		selectOnFocus : true,
 		queryMode : 'local',

@@ -250,6 +250,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
                     name: 'workHoursMoreThan',
                     value: 0.00,
                     width: 270,
+                    maxLength: 5,
                     labelWidth: 150,
                     allowBlank: true,
                     margin: '0 0 5 20'
@@ -260,6 +261,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
                     name: 'minCall',
                     value: 0.00,
                     width: 190,
+                    maxLength: 5,
                     labelWidth: 70,
                     allowBlank: true,
                     margin: '0 20 5 20'

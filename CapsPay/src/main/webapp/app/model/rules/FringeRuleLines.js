@@ -126,6 +126,9 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 		name : 'maximumUnits',
 		type : 'float'
 	}, {
+		name : 'minimunUnitsDaily',
+		type : 'float'
+	}, {
 		name : 'maximumUnitsDaily',
 		type : 'float'
 	}, {
