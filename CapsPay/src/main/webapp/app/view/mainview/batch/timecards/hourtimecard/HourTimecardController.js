@@ -1679,9 +1679,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	},
 	onSaveHourCardBtnClick : function() {
 		var me = this;
-		 me.copyEntrieRecords.forEach(function(record){
-			me.modifiedRecords.push(record);
-		 });
+			if (me.modifiedRecords && me.modifiedRecords.length > 0) {
+			Ext.Array.each(me.copyEntrieRecords, function(record) {
+				var exists = Ext.Array.some(me.modifiedRecords, function(rec) {
+					return rec.data.timecardDayId === record.data.timecardDayId;
+				});
+				if (!exists) {
+					me.modifiedRecords.push(record);
+				}
+			});
+			} else {
+			// modifiedRecords is empty → push all
+			Ext.Array.each(me.copyEntrieRecords, function(rec) {
+				me.modifiedRecords.push(rec);
+			});
+			}
+
 
 		if (me.modifiedRecords.length == 0) {
 			Helper.showMessage('Warning', "No changes have been made to the HourCard.", null, Ext.MessageBox.WARNING);
