@@ -1682,7 +1682,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			if (me.modifiedRecords && me.modifiedRecords.length > 0) {
 			Ext.Array.each(me.copyEntrieRecords, function(record) {
 				var exists = Ext.Array.some(me.modifiedRecords, function(rec) {
-					return rec.data.timecardDayId === record.data.timecardDayId;
+					return String(rec.data.timecardDayId) === String(record.data.timecardDayId);
+            });
 				});
 				if (!exists) {
 					me.modifiedRecords.push(record);
