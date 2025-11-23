@@ -152,6 +152,7 @@ BEGIN
         (
             Client_Id INT,
             Eor_Employee_Id INT,
+            Last_Paysheet_Id BIGINT,
             band INT,
             Wait_Period INT,
             Hire_Date DATETIME,
@@ -170,6 +171,7 @@ BEGIN
         (
             Client_Id,
             Eor_Employee_Id,
+            Last_Paysheet_Id,
             band,
             Wait_Period,
             Hire_Date,
@@ -183,6 +185,7 @@ BEGIN
         )
         SELECT vacacc.Client_Id,
                vacemp.Eor_Employee_Id,
+               vacemp.Last_Paysheet_Id,
                CASE
                    WHEN (
                             vacacc.Band5_Duration = 0
@@ -230,7 +233,9 @@ BEGIN
                vacemp.Paysheet_Hours,
                vacemp.Paysheet_Accrued,
                vacemp.Paysheet_Taken
-        FROM CapsPay.Pr_Invoice_Group ig
+        FROM #tmp_invoice_group_id i
+            JOIN CapsPay.Pr_Invoice_Group ig
+                ON ig.Invoice_Group_Id = i.invoice_group_id
             JOIN CapsPay.Ps_Pay_Sheet ps
                 ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
                    AND ps.Is_Deleted = 0
@@ -363,7 +368,8 @@ BEGIN
             UPDATE b
             SET b.Paysheet_Hours = h.Paysheet_Hours,
                 b.Paysheet_Accrued = h.Paysheet_Accrued,
-                b.Paysheet_Taken = h.Paysheet_Taken
+                b.Paysheet_Taken = h.Paysheet_Taken,
+                b.Last_Paysheet_Id = h.Last_Paysheet_Id
             FROM #vaccdetails b
                 JOIN #histVacation_Accrual_Employee h
                     ON b.Client_Id = h.client_id
@@ -389,15 +395,18 @@ BEGIN
                                                ) > cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken)
                                                    + vacemp.Vacation_Taken THEN
                                               cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken) + vacemp.Vacation_Taken
-                                          WHEN (ISNULL((vacemp.Worked_Hours - cal.Paysheet_Hours)
-                                                             * cal.AccrualRate, 0)) > cal.MaxAccrualHours
-                                                                                 + (-1 * cal.Paysheet_Taken)
-                                                                                 + vacemp.Vacation_Taken THEN
+                                          WHEN (ISNULL((vacemp.Worked_Hours - cal.Paysheet_Hours) * cal.AccrualRate, 0)) > cal.MaxAccrualHours
+                                                                                                                           + (-1
+                                                                                                                              * cal.Paysheet_Taken
+                                                                                                                             )
+                                                                                                                           + vacemp.Vacation_Taken THEN
                                               cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken) + vacemp.Vacation_Taken
                                           WHEN (ISNULL(vacemp.Vacation_Accrued, 0)) > cal.MaxAccrualHours
                                                                                       + (-1 * cal.Paysheet_Taken)
                                                                                       + vacemp.Vacation_Taken THEN
                                               cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken) + vacemp.Vacation_Taken
+                                          WHEN ISNULL((vacemp.Worked_Hours - cal.Paysheet_Hours) * cal.AccrualRate, 0) = 0.00 THEN
+                                              0.00
                                           ELSE
             (vacemp.Vacation_Accrued + ISNULL((vacemp.Worked_Hours - cal.Paysheet_Hours) * cal.AccrualRate, 0))
                                       END,
@@ -405,7 +414,7 @@ BEGIN
             vacemp.Vacation_Taken = vacemp.Vacation_Taken - cal.Paysheet_Taken,
             vacemp.Updated_By = @P_User_Id,
             vacemp.Updated_On = GETDATE(),
-            vacemp.Last_Paysheet_Id = vacemp.Last_Paysheet_Id,
+            vacemp.Last_Paysheet_Id = cal.Last_Paysheet_Id,
             vacemp.Paysheet_Hours = 0,
             vacemp.Paysheet_Accrued = 0,
             vacemp.Paysheet_Taken = 0
