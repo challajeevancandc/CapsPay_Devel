@@ -128,7 +128,7 @@ AS
           WHERE  is_finalized = 1
 
           SET @V_Ig_Rows = @@ROWCOUNT
-		  
+	  
 
 
 	DECLARE @recordexist TINYINT = 0;
@@ -187,8 +187,10 @@ DROP TABLE IF EXISTS #band;
                 vacacc.Wait_Period,
                 vacemp.Hire_Date
         INTO    #band
-        FROM CapsPay.Vacation_Accrual_Employee vacemp
-
+        FROM CapsPay.Pr_Invoice_Group ig
+        JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = ig.Invoice_Group_Id AND ps.Is_Deleted=0
+        JOIN CapsPay.Vacation_Accrual_Employee vacemp ON vacemp.Eor_Employee_Id = ps.Eor_Employee_Id AND vacemp.Is_Deleted=0
+        AND vacemp.Client_Id = ig.Client_Id
             JOIN
                 CapsPay.Vacation_Accrual          vacacc
                     ON vacacc.Client_Id       = vacemp.Client_Id
@@ -264,18 +266,21 @@ SET vacemp.Worked_Hours = vacemp.Worked_Hours - vacemp.Paysheet_Hours,
              AND vacemp.Excess_Hours > (vacemp.Paysheet_Accrued - vacemp.Paysheet_Taken)
             THEN vacemp.Vacation_Accrued
 			
-        /* 4. Excess < paysheet delta, result < max cap */
-        WHEN vacemp.Excess_Hours > 0
-             AND vacemp.Excess_Hours < (vacemp.Paysheet_Accrued - vacemp.Paysheet_Taken)
-             AND (
-                    vacemp.Vacation_Accrued + vacemp.Excess_Hours 
-                    - vacemp.Vacation_Taken 
-                    - (vacemp.Paysheet_Accrued - vacemp.Paysheet_Taken)
-                 ) < cal.MaxAccrualHours
-            THEN
-                vacemp.Vacation_Accrued
-                + vacemp.Excess_Hours
-                - vacemp.Paysheet_Accrued
+    /* 4. Excess < paysheet delta, result < max cap */
+    WHEN vacemp.Excess_Hours > 0
+         AND vacemp.Excess_Hours < (vacemp.Paysheet_Accrued - vacemp.Paysheet_Taken)
+         AND (vacemp.Vacation_Accrued + vacemp.Excess_Hours - vacemp.Vacation_Taken
+              - (vacemp.Paysheet_Accrued - vacemp.Paysheet_Taken)
+             ) < cal.MaxAccrualHours AND vacemp.Vacation_Accrued>=vacemp.Paysheet_Accrued THEN
+        vacemp.Vacation_Accrued + vacemp.Excess_Hours - vacemp.Paysheet_Accrued
+
+    /* 4.1 Excess < paysheet delta, result < max cap */
+    WHEN vacemp.Excess_Hours > 0
+         AND vacemp.Excess_Hours < (vacemp.Paysheet_Accrued - vacemp.Paysheet_Taken)
+         AND (vacemp.Vacation_Accrued + vacemp.Excess_Hours - vacemp.Vacation_Taken
+              - (vacemp.Paysheet_Accrued - vacemp.Paysheet_Taken)
+             ) < cal.MaxAccrualHours AND vacemp.Vacation_Accrued<vacemp.Paysheet_Accrued THEN
+        0
 				
         /* 5. Excess < paysheet delta, result equals max cap */
         WHEN vacemp.Excess_Hours > 0
@@ -313,12 +318,15 @@ SET vacemp.Worked_Hours = vacemp.Worked_Hours - vacemp.Paysheet_Hours,
                               END,
     vacemp.Excess_Hours = CASE
                               WHEN vacemp.Vacation_Accrued = (cal.MaxAccrualHours + vacemp.Paysheet_Taken) THEN
-                                  vacemp.Excess_Hours
+                                  IIF(vacemp.Excess_Hours
                                   - (vacemp.Vacation_Accrued + vacemp.Excess_Hours
                                      - (cal.MaxAccrualHours + vacemp.Paysheet_Taken)
-                                    )
+                                    )>0,vacemp.Excess_Hours
+                                  - (vacemp.Vacation_Accrued + vacemp.Excess_Hours
+                                     - (cal.MaxAccrualHours + vacemp.Paysheet_Taken)
+                                    ),0)
                               WHEN vacemp.Vacation_Accrued > (cal.MaxAccrualHours + vacemp.Paysheet_Taken) THEN
-                                  vacemp.Excess_Hours - (vacemp.Paysheet_Accrued - vacemp.Paysheet_Taken)
+                                  IIF(vacemp.Excess_Hours - (vacemp.Paysheet_Accrued - vacemp.Paysheet_Taken)>0,vacemp.Excess_Hours - (vacemp.Paysheet_Accrued - vacemp.Paysheet_Taken),0)
                               ELSE
                                   vacemp.Excess_Hours
                           END,
@@ -404,8 +412,16 @@ FROM
          AND vacemp.Excess_Hours < (histemp.Paysheet_Accrued - histemp.Paysheet_Taken)
          AND (vacemp.Vacation_Accrued + vacemp.Excess_Hours - vacemp.Vacation_Taken
               - (histemp.Paysheet_Accrued - histemp.Paysheet_Taken)
-             ) < cal.MaxAccrualHours THEN
-        vacemp.Vacation_Accrued + vacemp.Excess_Hours - vacemp.Paysheet_Accrued
+             ) < cal.MaxAccrualHours AND vacemp.Vacation_Accrued>=histemp.Paysheet_Accrued THEN
+        vacemp.Vacation_Accrued + vacemp.Excess_Hours - histemp.Paysheet_Accrued
+
+    /* 4.1 Excess < paysheet delta, result < max cap */
+    WHEN vacemp.Excess_Hours > 0
+         AND vacemp.Excess_Hours < (histemp.Paysheet_Accrued - histemp.Paysheet_Taken)
+         AND (vacemp.Vacation_Accrued + vacemp.Excess_Hours - vacemp.Vacation_Taken
+              - (histemp.Paysheet_Accrued - histemp.Paysheet_Taken)
+             ) < cal.MaxAccrualHours AND vacemp.Vacation_Accrued<histemp.Paysheet_Accrued THEN
+        0
 
     /* 5. Excess < paysheet delta, result equals max cap */
     WHEN vacemp.Excess_Hours > 0
@@ -438,12 +454,15 @@ FROM
     END,
                 vacemp.Excess_Hours = CASE
                               WHEN vacemp.Vacation_Accrued = (cal.MaxAccrualHours + histemp.Paysheet_Taken) THEN
-                                  vacemp.Excess_Hours
+                                  IIF(vacemp.Excess_Hours
                                   - (vacemp.Vacation_Accrued + vacemp.Excess_Hours
                                      - (cal.MaxAccrualHours + histemp.Paysheet_Taken)
-                                    )
+                                    )>0,vacemp.Excess_Hours
+                                  - (vacemp.Vacation_Accrued + vacemp.Excess_Hours
+                                     - (cal.MaxAccrualHours + histemp.Paysheet_Taken)
+                                    ),0)
                               WHEN vacemp.Vacation_Accrued > (cal.MaxAccrualHours + histemp.Paysheet_Taken) THEN
-                                  vacemp.Excess_Hours - (histemp.Paysheet_Accrued - histemp.Paysheet_Taken)
+                                  IIF(vacemp.Excess_Hours - (histemp.Paysheet_Accrued - histemp.Paysheet_Taken)>0,vacemp.Excess_Hours - (histemp.Paysheet_Accrued - histemp.Paysheet_Taken),0)
                               ELSE
                                   vacemp.Excess_Hours
                           END,
