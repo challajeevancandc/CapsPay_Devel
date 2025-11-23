@@ -1012,7 +1012,15 @@ AND ps.Is_Deleted=0 and
             cl.Client_Id        = vacacc.Client_Id
             AND vacacc.Is_Deleted = 0
             AND vacacc.Is_Active  = 1
-    );
+    )
+    AND NOT EXISTS (
+        SELECT 1
+        FROM CapsPay.Pr_Invoice_Messages m
+        WHERE m.Invoice_Group_Id = @P_Invoice_Group_Id
+          AND m.Message_Type = 'GTN'
+          AND m.Is_Deleted = 0
+          AND m.[Message] = CONCAT('xxx-xx-',RIGHT(empm.ssn,4), ' - ', empm.first_name, ' ', empm.last_name, ' Employee not added to vacation accrual policy')
+          )
 
 	INSERT INTO CapsPay.Pr_Invoice_Messages
     (
@@ -1031,7 +1039,7 @@ AND ps.Is_Deleted=0 and
                     NULL               AS Invoice_sheet_id,
                     'GTN'              AS Message_type,
                         CONCAT(
-             'XXX-XX-', RIGHT(ps.Ssn, 4), ' - ', ps.First_Name, ' ', ps.Last_Name,
+           'XXX-XX-', RIGHT(ps.Ssn, 4), ' - ', ps.First_Name, ' ', ps.Last_Name,
         ' (EOR Employee Id ', ps.Eor_Employee_Id, ') ',
         'Tax Override amount (', ISNULL(tco.Tax_Override_Amount,0.00), ') ',
         'is LESS than GTN calculated tax (',  ISNULL(tco.Calculated_Tax,0.00), ') ',IIF(ISNULL(pt.State,'')!='','for State: ',' '), ISNULL(pt.State,'')
@@ -1070,7 +1078,21 @@ AND ps.Is_Deleted=0 and
             WHERE
                     ig.Invoice_Group_Id = @P_Invoice_Group_Id
                     AND tco.Tax_Override_Amount IS NOT NULL
-                    AND tco.Tax_Override_Amount < tco.Calculated_Tax;
+                    AND tco.Tax_Override_Amount < tco.Calculated_Tax
+					AND NOT EXISTS (
+        SELECT 1
+        FROM CapsPay.Pr_Invoice_Messages m
+        WHERE m.Invoice_Group_Id = @P_Invoice_Group_Id
+          AND m.Message_Type = 'GTN'
+          AND m.Is_Deleted = 0
+          AND m.[Message] = CONCAT(
+                'XXX-XX-', RIGHT(ps.Ssn, 4), ' - ', ps.First_Name, ' ', ps.Last_Name,
+                ' (EOR Employee Id ', ps.Eor_Employee_Id, ') ',
+                'Tax Override amount (', ISNULL(tco.Tax_Override_Amount,0.00), ') ',
+                'is LESS than GTN calculated tax (', ISNULL(tco.Calculated_Tax,0.00), ') ',
+                IIF(ISNULL(pt.State,'')!='','for State: ',' '), ISNULL(pt.State,'')
+          )
+    );
 
 INSERT INTO CapsPay.Pr_Invoice_Messages
     (
@@ -1128,7 +1150,20 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
             WHERE
                     ig.Invoice_Group_Id = @P_Invoice_Group_Id
                     AND ISNULL(tco.Tax_Override_Amount, 0) > 0
-                    AND ISNULL(tco.Calculated_Tax, 0) = 0;
+                    AND ISNULL(tco.Calculated_Tax, 0) = 0
+					AND NOT EXISTS (
+        SELECT 1
+        FROM CapsPay.Pr_Invoice_Messages m
+        WHERE m.Invoice_Group_Id = @P_Invoice_Group_Id
+          AND m.Message_Type = 'GTN'
+          AND m.Is_Deleted = 0
+          AND m.[Message] = CONCAT(
+        'XXX-XX-', RIGHT(ps.Ssn, 4), ' - ', ps.First_Name, ' ', ps.Last_Name,
+        ' (EOR Employee Id ', ps.Eor_Employee_Id, ') ',
+        'Tax Override amount (', ISNULL(tco.Tax_Override_Amount,0.00), ') ',
+        'is entered but GTN calculated tax is 0 ',IIF(ISNULL(pt.State,'')!='','for State: ',' '), ISNULL(pt.State,'')
+    )
+    );
 
 
                 -- Check for bad net amounts
