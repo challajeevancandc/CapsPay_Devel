@@ -74,6 +74,20 @@ AS
                 ps.Pay_Sheet_Id,
                 ig.Client_Id;
 
+                DROP TABLE IF EXISTS #distinctemployees;
+
+        CREATE TABLE #distinctemployees
+        (Eor_Employee_Id INT,
+        Client_Id INT)
+
+        INSERT INTO #distinctemployees
+        (
+            Eor_Employee_Id,
+            Client_Id
+        )
+        SELECT DISTINCT Eor_Employee_Id,Client_Id
+        FROM #workedHours
+
         DROP TABLE IF EXISTS #band;
         SELECT
                 vacacc.Client_Id,
@@ -114,8 +128,9 @@ AS
                 vacacc.Wait_Period,
                 vacemp.Hire_Date
         INTO    #band
-        FROM CapsPay.Vacation_Accrual_Employee vacemp
-
+        FROM #distinctemployees de
+        JOIN CapsPay.Vacation_Accrual_Employee vacemp ON vacemp.Eor_Employee_Id = de.Eor_Employee_Id
+        AND vacemp.Client_Id = de.Client_Id
             JOIN
                 CapsPay.Vacation_Accrual          vacacc
                     ON vacacc.Client_Id       = vacemp.Client_Id
@@ -205,7 +220,7 @@ AS
                  vacemp.Last_Paysheet_Id = cal.Pay_Sheet_Id,
                  vacemp.Worked_Hours = vacemp.Worked_Hours + ISNULL(cal.workedHours, 0),
 
-				 Excess_Hours=	CASE  
+				 /*Excess_Hours=	CASE  
 							WHEN ((vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0)) - (vacemp.Vacation_Taken + cal.vacctaken)) >= cal.MaxAccrualHours THEN
 							   CASE 
 							   WHEN vacemp.Excess_Hours > 0 THEN 
@@ -216,7 +231,7 @@ AS
 						 END
 						  ELSE 
 							   ISNULL(vacemp.Excess_Hours,0)
-						END,  
+						END,*/  
 
                    vacemp.Vacation_Accrued =  CASE 
 											  WHEN  ISNULL(vacemp.Is_Front_Loaded,1)=1 AND vacemp.Front_Load_Hours>0
