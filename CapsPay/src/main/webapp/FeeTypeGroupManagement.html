@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Fee Type Group Management - CAPSPay</title>
+
+    <!-- ExtJS CSS -->
+    <link rel="stylesheet" type="text/css" href="ext/classic/theme-triton/resources/theme-triton-all.css">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <style>
+        .custom-btn-green {
+            background-color: #28a745 !important;
+            color: white !important;
+        }
+        .custom-btn-orange {
+            background-color: #fd7e14 !important;
+            color: white !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- ExtJS Library -->
+    <script type="text/javascript" src="ext/ext-all.js"></script>
+    <script type="text/javascript" src="ext/classic/theme-triton/theme-triton.js"></script>
+
+    <!-- Helper Mock (simplified version for standalone testing) -->
+    <script type="text/javascript">
+        var Helper = {
+            showMessage: function(title, message, callback, icon) {
+                Ext.MessageBox.show({
+                    title: title,
+                    message: message,
+                    buttons: Ext.MessageBox.OK,
+                    icon: icon || Ext.MessageBox.INFO,
+                    fn: callback
+                });
+            },
+            getDefaultDateFormat: function() {
+                return 'm/d/Y';
+            }
+        };
+    </script>
+
+    <!-- Application Models -->
+    <script type="text/javascript" src="app/model/setup/FeeType.js"></script>
+    <script type="text/javascript" src="app/model/setup/FeeTypeGroup.js"></script>
+
+    <!-- Application View Components -->
+    <script type="text/javascript" src="app/view/adminview/setup/feetypegroup/FeeTypeGroupModel.js"></script>
+    <script type="text/javascript" src="app/view/adminview/setup/feetypegroup/FeeTypeGroupController.js"></script>
+    <script type="text/javascript" src="app/view/adminview/setup/feetypegroup/FeeTypeGroup.js"></script>
+
+    <!-- Application Initialization -->
+    <script type="text/javascript">
+        Ext.onReady(function() {
+            Ext.create('Ext.container.Viewport', {
+                layout: 'fit',
+                items: [{
+                    xtype: 'setup-feetypegroup'
+                }]
+            });
+        });
+    </script>
+</body>
+</html>
+
