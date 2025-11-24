@@ -385,9 +385,11 @@ BEGIN
                                           WHEN ISNULL(vacemp.Is_Front_Loaded, 0) = 1
                                                AND vacemp.Front_Load_Hours > 0 THEN
                                               vacemp.Front_Load_Hours
+
+
                                           WHEN ((vacemp.Vacation_Accrued
-                                                 + ISNULL(
-                                                             cal.Paysheet_Hours
+                                                 - ISNULL(
+                                                             (cal.Paysheet_Hours-cal.Paysheet_Taken)
                                                              * cal.AccrualRate,
                                                              0
                                                          )
@@ -395,11 +397,11 @@ BEGIN
                                                ) > cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken)
                                                    + vacemp.Vacation_Taken
                                                    AND cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken)
-                                                   + vacemp.Vacation_Taken<=(vacemp.Worked_Hours - cal.Paysheet_Hours)*cal.AccrualRate THEN
+                                                   + vacemp.Vacation_Taken<=(vacemp.Worked_Hours-vacemp.Vacation_Taken - (cal.Paysheet_Hours-cal.Paysheet_Taken))*cal.AccrualRate THEN
                                               cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken) + vacemp.Vacation_Taken
                                           WHEN ((vacemp.Vacation_Accrued
-                                                 + ISNULL(
-                                                             cal.Paysheet_Hours
+                                                 - ISNULL(
+                                                             (cal.Paysheet_Hours-cal.Paysheet_Taken)
                                                              * cal.AccrualRate,
                                                              0
                                                          )
@@ -407,9 +409,21 @@ BEGIN
                                                ) > cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken)
                                                    + vacemp.Vacation_Taken
                                                    AND cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken)
-                                                   + vacemp.Vacation_Taken>(vacemp.Worked_Hours - cal.Paysheet_Hours)*cal.AccrualRate THEN
-                                              (vacemp.Worked_Hours - cal.Paysheet_Hours)*cal.AccrualRate
-                                          WHEN (ISNULL((vacemp.Worked_Hours - cal.Paysheet_Hours) * cal.AccrualRate, 0)) > cal.MaxAccrualHours
+                                                   + vacemp.Vacation_Taken>(vacemp.Worked_Hours-vacemp.Vacation_Taken - (cal.Paysheet_Hours-cal.Paysheet_Taken))*cal.AccrualRate THEN
+                                              (vacemp.Worked_Hours-vacemp.Vacation_Taken - (cal.Paysheet_Hours-cal.Paysheet_Taken))*cal.AccrualRate
+                                          WHEN ((vacemp.Vacation_Accrued
+                                                 - ISNULL(
+                                                             (cal.Paysheet_Hours-cal.Paysheet_Taken)
+                                                             * cal.AccrualRate,
+                                                             0
+                                                         )
+                                                )
+                                               ) < cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken)
+                                                   + vacemp.Vacation_Taken
+                                                   AND cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken)
+                                                   + vacemp.Vacation_Taken>(vacemp.Worked_Hours-vacemp.Vacation_Taken - (cal.Paysheet_Hours-cal.Paysheet_Taken))*cal.AccrualRate THEN
+                                              (vacemp.Worked_Hours-vacemp.Vacation_Taken - (cal.Paysheet_Hours-cal.Paysheet_Taken))*cal.AccrualRate
+                                          WHEN (ISNULL((vacemp.Worked_Hours-vacemp.Vacation_Taken - (cal.Paysheet_Hours-cal.Paysheet_Taken)) * cal.AccrualRate, 0)) > cal.MaxAccrualHours
                                                                                                                            + (-1
                                                                                                                               * cal.Paysheet_Taken
                                                                                                                              )
@@ -419,10 +433,10 @@ BEGIN
                                                                                       + (-1 * cal.Paysheet_Taken)
                                                                                       + vacemp.Vacation_Taken THEN
                                               cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken) + vacemp.Vacation_Taken
-                                          WHEN ISNULL((vacemp.Worked_Hours - cal.Paysheet_Hours) * cal.AccrualRate, 0) = 0.00 THEN
+                                          WHEN ISNULL((vacemp.Worked_Hours-vacemp.Vacation_Taken - (cal.Paysheet_Hours-cal.Paysheet_Taken)) * cal.AccrualRate, 0) = 0.00 THEN
                                               0.00
                                           ELSE
-            (vacemp.Vacation_Accrued + ISNULL((vacemp.Worked_Hours - cal.Paysheet_Hours) * cal.AccrualRate, 0))
+            0*(vacemp.Vacation_Accrued + ISNULL((vacemp.Worked_Hours-vacemp.Vacation_Taken - (cal.Paysheet_Hours-cal.Paysheet_Taken)) * cal.AccrualRate, 0))
                                       END,
             vacemp.Excess_Hours = 0,
             vacemp.Vacation_Taken = vacemp.Vacation_Taken - cal.Paysheet_Taken,
