@@ -194,7 +194,8 @@ AS
                 wh.workedHours,
                 vs.band,
                 vs.AccrualRate,
-                vs.MaxAccrualHours,              
+                vs.MaxAccrualHours,
+                wh.vaccqulifedhoursforaccural,
 			    CONVERT(DECIMAL(18, 6), vs.AccrualRate) * CONVERT(DECIMAL(18, 6), wh.vaccqulifedhoursforaccural) AS accruedbalance,
 			
                 CONVERT(DECIMAL(18, 6), wh.vacctaken)                                                            AS vacctaken,
@@ -244,14 +245,14 @@ AS
                                                    cal.MaxAccrualHours + cal.vacctaken + vacemp.Vacation_Taken
                                                WHEN (ISNULL(vacemp.Vacation_Accrued, 0)) > cal.MaxAccrualHours + cal.vacctaken + vacemp.Vacation_Taken THEN
                                                    cal.MaxAccrualHours + cal.vacctaken + vacemp.Vacation_Taken
-                                               WHEN ((vacemp.Worked_Hours + cal.workedHours) * cal.AccrualRate) - (vacemp.Vacation_Taken + cal.vacctaken) != vacemp.Vacation_Accrued
+                                               WHEN (((vacemp.Worked_Hours-vacemp.Vacation_Taken-cal.vacctaken) + cal.vaccqulifedhoursforaccural) * cal.AccrualRate) - (vacemp.Vacation_Taken + cal.vacctaken) != vacemp.Vacation_Accrued
                                                                                                                                                              + cal.accruedbalance
-                                                    AND ((vacemp.Worked_Hours + cal.workedHours) * cal.AccrualRate)
+                                                    AND (((vacemp.Worked_Hours-vacemp.Vacation_Taken-cal.vacctaken) + cal.vaccqulifedhoursforaccural) * cal.AccrualRate)
                                                         - (vacemp.Vacation_Taken + cal.vacctaken) <= cal.MaxAccrualHours THEN
-                                           ((vacemp.Worked_Hours + cal.workedHours) * cal.AccrualRate)
-                                               WHEN ((vacemp.Worked_Hours + cal.workedHours) * cal.AccrualRate) - (vacemp.Vacation_Taken + cal.vacctaken) != vacemp.Vacation_Accrued
+                                           (((vacemp.Worked_Hours-vacemp.Vacation_Taken-cal.vacctaken) + cal.vaccqulifedhoursforaccural) * cal.AccrualRate)
+                                               WHEN (((vacemp.Worked_Hours-vacemp.Vacation_Taken-cal.vacctaken) + cal.vaccqulifedhoursforaccural) * cal.AccrualRate) - (vacemp.Vacation_Taken + cal.vacctaken) != vacemp.Vacation_Accrued
                                                                                                                                                              + cal.accruedbalance
-                                                    AND ((vacemp.Worked_Hours + cal.workedHours) * cal.AccrualRate)
+                                                    AND (((vacemp.Worked_Hours-vacemp.Vacation_Taken-cal.vacctaken) + cal.vaccqulifedhoursforaccural) * cal.AccrualRate)
                                                         - (vacemp.Vacation_Taken + cal.vacctaken) > cal.MaxAccrualHours THEN
                                                    cal.MaxAccrualHours
                                                ELSE
