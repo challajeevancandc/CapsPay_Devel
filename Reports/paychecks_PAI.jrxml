@@ -989,7 +989,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="50">
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="857cbf8c-70d2-40b6-b0d9-793ffe6329c8" x="385" y="11" width="80" height="11">
+				<reportElement uuid="857cbf8c-70d2-40b6-b0d9-793ffe6329c8" x="375" y="11" width="80" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1013,7 +1013,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$V{total_hours}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="0bc7a4c5-1927-49ce-92dc-7977e63e9e0e" x="525" y="11" width="47" height="11">
+				<reportElement uuid="0bc7a4c5-1927-49ce-92dc-7977e63e9e0e" x="523" y="11" width="46" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1072,7 +1072,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Gross]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="98edd63e-b065-491d-869d-b0dabe10edec" x="357" y="0" width="105" height="11">
+				<reportElement uuid="98edd63e-b065-491d-869d-b0dabe10edec" x="350" y="0" width="105" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1081,7 +1081,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Worked Hours/Units]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="41f1984b-b5f4-4e31-aafb-7612c737b844" x="454" y="0" width="69" height="11">
+				<reportElement uuid="41f1984b-b5f4-4e31-aafb-7612c737b844" x="455" y="0" width="69" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
