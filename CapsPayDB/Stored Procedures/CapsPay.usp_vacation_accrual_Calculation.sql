@@ -233,22 +233,30 @@ AS
 							   ISNULL(vacemp.Excess_Hours,0)
 						END,*/  
 
-                   vacemp.Vacation_Accrued =  CASE 
-											  WHEN  ISNULL(vacemp.Is_Front_Loaded,1)=1 AND vacemp.Front_Load_Hours>0
-											      THEN vacemp.Front_Load_Hours
-                                              WHEN ((vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0))) > cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
-                                                  THEN
-                                                  cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
-                                              WHEN (ISNULL(cal.accruedbalance, 0)) > cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
-                                                  THEN
-                                                  cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
-                                              WHEN (ISNULL(vacemp.Vacation_Accrued, 0)) > cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
-                                                  THEN
-                                                  cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
-											  ELSE
-                                              
-                                                 (vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0))
-                                              END,
+                   vacemp.Vacation_Accrued =  CASE
+                                               WHEN ISNULL(vacemp.Is_Front_Loaded, 1) = 1
+                                                    AND vacemp.Front_Load_Hours > 0 THEN
+                                                   vacemp.Front_Load_Hours
+                                               WHEN ((vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0))) > cal.MaxAccrualHours + cal.vacctaken
+                                                                                                                  + vacemp.Vacation_Taken THEN
+                                                   cal.MaxAccrualHours + cal.vacctaken + vacemp.Vacation_Taken
+                                               WHEN (ISNULL(cal.accruedbalance, 0)) > cal.MaxAccrualHours + cal.vacctaken + vacemp.Vacation_Taken THEN
+                                                   cal.MaxAccrualHours + cal.vacctaken + vacemp.Vacation_Taken
+                                               WHEN (ISNULL(vacemp.Vacation_Accrued, 0)) > cal.MaxAccrualHours + cal.vacctaken + vacemp.Vacation_Taken THEN
+                                                   cal.MaxAccrualHours + cal.vacctaken + vacemp.Vacation_Taken
+                                               WHEN ((vacemp.Worked_Hours + cal.workedHours) * cal.AccrualRate) - (vacemp.Vacation_Taken + cal.vacctaken) != vacemp.Vacation_Accrued
+                                                                                                                                                             + cal.accruedbalance
+                                                    AND ((vacemp.Worked_Hours + cal.workedHours) * cal.AccrualRate)
+                                                        - (vacemp.Vacation_Taken + cal.vacctaken) <= cal.MaxAccrualHours THEN
+                                           ((vacemp.Worked_Hours + cal.workedHours) * cal.AccrualRate)
+                                               WHEN ((vacemp.Worked_Hours + cal.workedHours) * cal.AccrualRate) - (vacemp.Vacation_Taken + cal.vacctaken) != vacemp.Vacation_Accrued
+                                                                                                                                                             + cal.accruedbalance
+                                                    AND ((vacemp.Worked_Hours + cal.workedHours) * cal.AccrualRate)
+                                                        - (vacemp.Vacation_Taken + cal.vacctaken) > cal.MaxAccrualHours THEN
+                                                   cal.MaxAccrualHours
+                                               ELSE
+                                           (vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0))
+                                           END,
                 vacemp.Vacation_Taken = vacemp.Vacation_Taken + cal.vacctaken,
                 vacemp.Paysheet_Hours = cal.workedHours,
                 vacemp.Paysheet_Taken = cal.vacctaken,
