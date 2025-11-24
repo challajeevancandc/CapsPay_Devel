@@ -101,7 +101,9 @@
 				    t1.Is_Use_Nondiscretionary_Paycodes as isUseNondiscretionaryPaycodes,
 				    ISNULL(t1.Is_Pay_Sheet_Per_Timecard, 0) as isPaySheetPerTimecard,
 				  	ISNULL((ccc.contCount), 0) AS contractCount,
-				  ISNULL(t1.Is_Standard_Time, 0) as isStandardTime
+				    ISNULL(t1.Is_Standard_Time, 0) as isStandardTime,
+				    ISNULL(t1.Is_111_Line_Producer_OT_Approved, horas.Is_111_Line_Producer_OT_Approved, 0) AS is111LineProducerOtApproved,
+				    ISNULL(t1.Is_111_MP_Approved, hmpas.Is_111_MP_Approved, 0) AS is111MpApproved
           FROM      capspay.cl_client t1 WITH ( NOLOCK )
           			LEFT JOIN capspay.cl_project_special_rule psr WITH ( NOLOCK ) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
           			LEFT JOIN capspay.cl_client_type clt WITH ( NOLOCK ) ON t1.client_type_id = clt.client_type_id AND clt.is_deleted = 0
@@ -140,7 +142,23 @@
 								AND cl.eor_id = #{eorId}
 								GROUP BY cc.Client_Id
 							) ccc ON ccc.Client_Id = t1.Client_Id
-          WHERE     t1.is_deleted = 0
+
+					    LEFT JOIN (
+								SELECT
+								CASE
+								WHEN MAX(hg.Is_111_MP_Approved) = 1 THEN 1
+								ELSE 0
+								END AS Is111MPApproved
+								FROM capspay.cl_client c
+								JOIN CapsPay.Cl_Client_Contract cc
+								ON cc.Client_Id = c.Client_Id
+								JOIN capspay.hg_ot_rule_assignment hg
+								ON hg.Client_Contract_Id = cc.Client_Contract_Id
+								WHERE c.Client_Id = t1.Client_Id) AS Is111MPApproved
+				LEFT OUTER JOIN CapsPay.Cl_Client_Contract clcc WITH (NOLOCK) ON clcc.Client_Id = t1.Client_Id AND clcc.Is_Deleted = 0
+			    LEFT OUTER JOIN capspay.hg_ot_rule_assignment horas WITH (NOLOCK) ON horas.contract_id = clcc.contract_id AND horas.Is_Deleted = 0
+			    LEFT OUTER JOIN capspay.hg_meal_penalty_assignment hmpas WITH (NOLOCK) ON hmpas.contract_id = clcc.contract_id AND hmpas.Is_Deleted = 0
+		WHERE     t1.is_deleted = 0
                     AND t1.eor_id = #{eorId}
                     AND (#{clientId} IS NULL OR t1.Client_Id = #{clientId})
 			        ${filterParams}

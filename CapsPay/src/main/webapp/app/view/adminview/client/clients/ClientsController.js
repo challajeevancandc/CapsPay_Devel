@@ -136,6 +136,17 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				});
 				projectSpecialRuleCmbStore.load();
 			}
+			if (selectedRecord.data.is111LineProducerOtApproved == 0) {
+				me.lookupReference('is111LineProducerOtApproved').hide();
+			} else {
+				me.lookupReference('is111LineProducerOtApproved').setValue(1);
+			}
+
+			if (selectedRecord.data.is111MpApproved == 0) {
+				me.lookupReference('is111MpApproved').hide();
+			} else {
+				me.lookupReference('is111MpApproved').setValue(1);
+			}
 		}
 	},
 	// Refreshing the grid data
@@ -164,6 +175,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			'eorId' : eorCmb.getValue()
 		});
 		clientParentComboStore.load();
+		me.lookupReference('is111LineProducerOtApproved').enable();
+		me.lookupReference('is111MpApproved').enable();
 	},
 	// Reseting the form
 	onClearBtnClick : function(btn) {

@@ -1,6 +1,6 @@
 /**
  * Client - clients form view
- * 
+ *
  * @author kshahu
  */
 
@@ -343,8 +343,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				fieldLabel : 'Volume Based Rebate',
 				inputValue : 1,
 				uncheckedValue : 0,
-				name : 'isVolumeBasedRebate' 
-			}] 
+				name : 'isVolumeBasedRebate'
+			}]
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -485,7 +485,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					click : 'onOnboardedToStudioPlusChecked'
 				}
 			}]
-				
+
 			},{
 
 				xtype : 'container',
@@ -622,7 +622,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					style: 'color: blue',
 					reference: 'payPeriodStartDateDay',
 				}]
-		},{
+			},{
 				xtype : 'checkbox',
 				fieldLabel : 'Check per Timecard',
 				inputValue : 1,
@@ -675,7 +675,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 		}, {
 			columnWidth : .55,
 			xtype : 'container',
-			maxWidth : 750,
+			maxWidth : 850,
 			margin : '0 0 0 10',
 			layout : {
 				type : 'vbox',
@@ -705,67 +705,74 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				xtype : 'fieldcontainer',
 				layout : {
 					type : 'hbox',
-					align : 'stretch',
-					pack : 'start'
+					align : 'middle'
 				},
-				defaults : {
-					labelWidth : 160,
-					width : '50%',
-					inputValue : 1,
-					uncheckedValue : 0
-				},
-				items : [{
-					xtype : 'checkbox',
-					fieldLabel : 'Allow External Use',
-					name : 'allowClientUse',
-					reference : 'allowClientUseCheckBox',
-					bind : {
-						disabled : '{!rfActive.checked}'
+				items : [
+					{
+						xtype : 'checkbox',
+						fieldLabel : 'Allow External Use',
+						labelWidth : 160,
+						width : 190,
+						name : 'allowClientUse'
 					},
-					listeners : {
-						change : 'onAllowExternalUseChange'
+					{
+						xtype : 'checkbox',
+						fieldLabel : 'Hide Gross From Project User',
+						labelWidth : 170,
+						width : 200,
+						name : 'hideGrossFromProjectUser',
+						margin : '0 0 0 10'
 					},
-					maxWidth : 200
-				}, {
-					xtype : 'checkbox',
-					fieldLabel : 'Hide Gross From Project User',
-					name : 'hideGrossFromProjectUser',
-					margin : '0 0 0 15',
-					labelWidth : 170,
-					maxWidth : 200
-				}, {
-					xtype : 'checkbox',
-					fieldLabel : 'is Egnyte',
-					name : 'isEgnyte',
-					margin : '0 0 0 10',
-					labelWidth : 55,
-					maxWidth : 80
-				}, {
-					xtype : 'checkbox',
-					fieldLabel : 'has Outstanding Balance',
-					name : 'hasOutstandingBalance',
-					margin : '0 0 0 5',
-					labelWidth : 60,
-					maxWidth : 220,
-					hidden : true
-				}]
+					{
+						xtype : 'checkbox',
+						fieldLabel : 'is Egnyte',
+						labelWidth : 60,
+						width : 85,
+						name : 'isEgnyte',
+						margin : '0 0 0 10'
+					},
+					{
+						xtype : 'checkbox',
+						fieldLabel : '111 MP APPROVED',
+						name : 'is111MpApproved',
+						labelWidth : 110,
+						reference : 'is111MpApproved',
+						inputValue : 1,
+						uncheckedValue : 0,
+						margin : '0 0 0 10'
+					}
+				]
 			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				fieldLabel : 'Default Project Special Rule',
-				name : 'projectSpecialRuleId',
-				valueField : 'lookupId',
-				displayField : 'value',
-				queryMode : 'local',
-				listConfig : {
-					minWidth : 500
+				xtype : 'fieldcontainer',
+				layout : {
+					type : 'hbox',
+					align : 'middle'
 				},
-				bind : {
-					store : '{projectSpecialRuleComboList}'
-				},
-				maxWidth : 500,
-				reference : 'projectSpecialRuleCmb',
-				disabled : true
+				items : [
+					{
+						xtype : 'combo',
+						fieldLabel : 'Default Project Special Rule',
+						name : 'projectSpecialRuleId',
+						reference : 'projectSpecialRuleCmb',
+						valueField : 'lookupId',
+						displayField : 'value',
+						queryMode : 'local',
+						bind : { store : '{projectSpecialRuleComboList}' },
+						labelWidth : 160,
+						width : 350
+					},
+					{
+						xtype : 'checkbox',
+						fieldLabel : '111 LINE PRODUCER OT APPROVED',
+						name : 'is111LineProducerOtApproved',
+						reference : 'is111LineProducerOtApproved',
+						labelWidth : 210,
+						width : 250,
+						margin : '0 0 0 15',
+						inputValue : 1,
+						uncheckedValue : 0,
+					}
+				]
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -1075,7 +1082,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 						minWidth : 100
 					},
 					reference : 'ccProdCoCombo',
-					name : 'ccProdCo'					
+					name : 'ccProdCo'
 				}, {
 					xtype : 'textfield',
 					fieldLabel : "ProdCo Name",
