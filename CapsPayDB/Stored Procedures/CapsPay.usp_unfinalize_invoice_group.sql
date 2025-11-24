@@ -422,6 +422,10 @@ BEGIN
                                                AND cal.newTotalWorkedHours * cal.AccrualRate < cal.MaxAccrualHours
                                                                                                - cal.newTotalVacationTaken THEN
                                               cal.newTotalWorkedHours * cal.AccrualRate
+                                          WHEN cal.newTotalVacationAccrued > cal.MaxAccrualHours THEN
+                                              cal.MaxAccrualHours + cal.newTotalVacationTaken
+                                          WHEN cal.newTotalVacationAccrued < cal.newTotalWorkedHours * cal.AccrualRate THEN
+                                              cal.MaxAccrualHours + cal.newTotalVacationTaken
                                           ELSE
                                               cal.newTotalVacationAccrued
                                       END,
