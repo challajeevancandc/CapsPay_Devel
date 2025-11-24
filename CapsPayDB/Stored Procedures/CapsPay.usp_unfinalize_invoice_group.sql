@@ -38,95 +38,107 @@ BEGIN
     BEGIN TRANSACTION UNFINALIZED;
 
     BEGIN TRY
-          IF @P_Invoice_Group_Id IS NULL
-              OR @P_User_Id IS NULL
-            BEGIN
-                SET @P_Rows_Updated = -1
+        IF @P_Invoice_Group_Id IS NULL
+           OR @P_User_Id IS NULL
+        BEGIN
+            SET @P_Rows_Updated = -1;
 
-                RETURN
-            END
+            RETURN;
+        END;
 
-          SET @P_Rows_Updated = 0
-          SET @V_Is_Finalized = 0
+        SET @P_Rows_Updated = 0;
+        SET @V_Is_Finalized = 0;
 
-          IF EXISTS(SELECT     1
-                    FROM       Capspay.Pr_Invoice_Group ig
-                    INNER JOIN #tmp_invoice_group_id tmp ON tmp.invoice_group_id = ig.invoice_group_id
-                    WHERE      ig.is_finalized = 0)
-            BEGIN
-                SET @P_Rows_Updated = -1
+        IF EXISTS
+        (
+            SELECT 1
+            FROM CapsPay.Pr_Invoice_Group ig
+                INNER JOIN #tmp_invoice_group_id tmp
+                    ON tmp.invoice_group_id = ig.Invoice_Group_Id
+            WHERE ig.Is_Finalized = 0
+        )
+        BEGIN
+            SET @P_Rows_Updated = -1;
 
-                SELECT     @V_Error_Msg = concat('Cannot unfinalize Invoice Group ', MAX(ig.invoice_group_id))
-                FROM       Capspay.Pr_Invoice_Group ig
-                INNER JOIN #tmp_invoice_group_id tmp ON tmp.invoice_group_id = ig.invoice_group_id
-                WHERE      ig.is_finalized = 0
+            SELECT @V_Error_Msg = CONCAT('Cannot unfinalize Invoice Group ', MAX(ig.Invoice_Group_Id))
+            FROM CapsPay.Pr_Invoice_Group ig
+                INNER JOIN #tmp_invoice_group_id tmp
+                    ON tmp.invoice_group_id = ig.Invoice_Group_Id
+            WHERE ig.Is_Finalized = 0;
 
-                RETURN
-            END
-          UPDATE Capspay.Pa_Batch
-          SET    batch_status = 'Invoiced',
-                 updated_by = @P_User_Id
-          FROM   Capspay.Pa_Batch pb
-                 INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
-                 INNER JOIN #tmp_invoice_group_id ig ON ig.invoice_group_id = inv.invoice_group_id
-          WHERE  pb.is_deleted = 0
-                 AND inv.is_deleted = 0
+            RETURN;
+        END;
+        UPDATE CapsPay.Pa_Batch
+        SET Batch_Status = 'Invoiced',
+            Updated_By = @P_User_Id
+        FROM CapsPay.Pa_Batch pb
+            INNER JOIN CapsPay.Pr_Invoice inv
+                ON inv.Invoice_Id = pb.Invoice_Id
+            INNER JOIN #tmp_invoice_group_id ig
+                ON ig.invoice_group_id = inv.Invoice_Group_Id
+        WHERE pb.Is_Deleted = 0
+              AND inv.Is_Deleted = 0;
 
-          UPDATE Capspay.Aa_Bank_Check_Num_Audit
-          SET    is_deleted = 1,
-                 updated_by = @P_User_Id
-          FROM   Capspay.Aa_Bank_Check_Num_Audit bank_audit
-                 INNER JOIN #tmp_invoice_group_id ig ON ig.invoice_group_id = bank_audit.invoice_group_id
+        UPDATE CapsPay.Aa_Bank_Check_Num_Audit
+        SET Is_Deleted = 1,
+            Updated_By = @P_User_Id
+        FROM CapsPay.Aa_Bank_Check_Num_Audit bank_audit
+            INNER JOIN #tmp_invoice_group_id ig
+                ON ig.invoice_group_id = bank_audit.Invoice_Group_Id;
 
-          SET @V_Bank_Check_Rows = @@ROWCOUNT
+        SET @V_Bank_Check_Rows = @@ROWCOUNT;
 
-          UPDATE Capspay.Ps_Payment
-          SET    is_deleted = 1
-          FROM   Capspay.Ps_Payment pp
-                 INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = pp.pay_sheet_id
-                                                       AND ps.is_deleted = 0
-                                                       AND pp.payment_status != 'V'
-                 INNER JOIN #tmp_invoice_group_id ig ON ig.invoice_group_id = ps.invoice_group_id
-          WHERE  pp.is_deleted = 0
+        UPDATE CapsPay.Ps_Payment
+        SET Is_Deleted = 1
+        FROM CapsPay.Ps_Payment pp
+            INNER JOIN CapsPay.Ps_Pay_Sheet ps
+                ON ps.Pay_Sheet_Id = pp.Pay_Sheet_Id
+                   AND ps.Is_Deleted = 0
+                   AND pp.Payment_Status != 'V'
+            INNER JOIN #tmp_invoice_group_id ig
+                ON ig.invoice_group_id = ps.Invoice_Group_Id
+        WHERE pp.Is_Deleted = 0;
 
-          SET @V_Payment_Rows = @@ROWCOUNT
-		  
-          UPDATE ps
-          SET    ps.Check_Number=NULL
-          FROM   Capspay.Ps_Pay_Sheet ps
-                 INNER JOIN #tmp_invoice_group_id ig ON ig.invoice_group_id = ps.invoice_group_id
-          WHERE  ps.is_deleted = 0
+        SET @V_Payment_Rows = @@ROWCOUNT;
 
-          SET @V_Paysheet_Rows = @@ROWCOUNT
+        UPDATE ps
+        SET ps.Check_Number = NULL
+        FROM CapsPay.Ps_Pay_Sheet ps
+            INNER JOIN #tmp_invoice_group_id ig
+                ON ig.invoice_group_id = ps.Invoice_Group_Id
+        WHERE ps.Is_Deleted = 0;
 
-          UPDATE Capspay.Pr_Invoice_Group
-          SET    is_finalized = 0,
-                 finalized_date = NULL,
-                 is_check_numbers_assigned = 0,
-                 is_checks_printed = 0,
-                 is_on_hold = 1,
-                 updated_on = GETDATE(),
-                 updated_by = @P_User_Id,
-				 checks_printed_on= NULL,
-				 dd_effective_date = NULL,
-				 Process_Status = NULL,
-				 Invoice_Rpt_Name = NULL,
-				 Approval_Status=NULL,
-				 Is_Auto_Mode=0,
-				 Auto_Fields_Updated_On=NULL,
-				 Auto_Fields_Updated_By=NULL,
-				 Is_Ready_To_Print=0,
-				 Bank_Id=NULL,
-				 is_Approved=0,
-				 Approved_on=NULL,
-				 Approved_By=NULL,
-				  Is_Invoice_Total_Mismatch=0,
-				  is_net_calc_error=0
-          FROM   Capspay.Pr_Invoice_Group ig
-                 INNER JOIN #tmp_invoice_group_id tmp ON ig.invoice_group_id = tmp.invoice_group_id
-          WHERE  is_finalized = 1
+        SET @V_Paysheet_Rows = @@ROWCOUNT;
 
-          SET @V_Ig_Rows = @@ROWCOUNT
+        UPDATE CapsPay.Pr_Invoice_Group
+        SET Is_Finalized = 0,
+            Finalized_Date = NULL,
+            Is_Check_Numbers_Assigned = 0,
+            Is_Checks_Printed = 0,
+            Is_On_Hold = 1,
+            Updated_On = GETDATE(),
+            Updated_By = @P_User_Id,
+            Checks_Printed_On = NULL,
+            Dd_Effective_Date = NULL,
+            Process_Status = NULL,
+            Invoice_Rpt_Name = NULL,
+            Approval_Status = NULL,
+            Is_Auto_Mode = 0,
+            Auto_Fields_Updated_On = NULL,
+            Auto_Fields_Updated_By = NULL,
+            Is_Ready_To_Print = 0,
+            Bank_Id = NULL,
+            Is_Approved = 0,
+            Approved_on = NULL,
+            Approved_By = NULL,
+            Is_Invoice_Total_Mismatch = 0,
+            Is_Net_Calc_Error = 0
+        FROM CapsPay.Pr_Invoice_Group ig
+            INNER JOIN #tmp_invoice_group_id tmp
+                ON ig.Invoice_Group_Id = tmp.invoice_group_id
+        WHERE Is_Finalized = 1;
+
+        SET @V_Ig_Rows = @@ROWCOUNT;
 
 
 
@@ -159,12 +171,15 @@ BEGIN
             Worked_Hours DECIMAL(18, 6),
             Vacation_Accrued DECIMAL(18, 6),
             Vacation_Taken DECIMAL(18, 6),
-            Excess_Hours DECIMAL(18, 6),
             Paysheet_Hours DECIMAL(18, 6),
             Paysheet_Accrued DECIMAL(18, 6),
             Paysheet_Taken DECIMAL(18, 6),
             AccrualRate DECIMAL(18, 6),
-            MaxAccrualHours DECIMAL(18, 6)
+            MaxAccrualHours DECIMAL(18, 6),
+            newTotalWorkedHours DECIMAL(18, 6),
+            newTotalVacationAccrued DECIMAL(18, 6),
+            newTotalVacationTaken DECIMAL(18, 6),
+            newVacationAccrualBalance DECIMAL(18, 6)
         );
 
         INSERT INTO #vaccdetails
@@ -178,10 +193,13 @@ BEGIN
             Worked_Hours,
             Vacation_Accrued,
             Vacation_Taken,
-            Excess_Hours,
             Paysheet_Hours,
             Paysheet_Accrued,
-            Paysheet_Taken
+            Paysheet_Taken,
+            newTotalWorkedHours,
+            newTotalVacationAccrued,
+            newTotalVacationTaken,
+            newVacationAccrualBalance
         )
         SELECT vacacc.Client_Id,
                vacemp.Eor_Employee_Id,
@@ -229,10 +247,13 @@ BEGIN
                vacemp.Worked_Hours,
                vacemp.Vacation_Accrued,
                vacemp.Vacation_Taken,
-               vacemp.Excess_Hours,
                vacemp.Paysheet_Hours,
                vacemp.Paysheet_Accrued,
-               vacemp.Paysheet_Taken
+               vacemp.Paysheet_Taken,
+               CONVERT(DECIMAL(18, 6), NULL) AS newTotalWorkedHours,
+               CONVERT(DECIMAL(18, 6), NULL) AS newTotalVacationAccrued,
+               CONVERT(DECIMAL(18, 6), NULL) AS newTotalVacationTaken,
+               CONVERT(DECIMAL(18, 6), NULL) AS newVacationAccrualBalance
         FROM #tmp_invoice_group_id i
             JOIN CapsPay.Pr_Invoice_Group ig
                 ON ig.Invoice_Group_Id = i.invoice_group_id
@@ -377,6 +398,14 @@ BEGIN
 
         END;
 
+        UPDATE vac
+        SET vac.newTotalWorkedHours = vac.Worked_Hours - vac.Paysheet_Hours,
+            vac.newTotalVacationAccrued = vac.Vacation_Accrued - vac.Paysheet_Accrued,
+            vac.newTotalVacationTaken = vac.Vacation_Taken - vac.Paysheet_Taken,
+            vac.newVacationAccrualBalance = (vac.Vacation_Accrued - vac.Paysheet_Accrued) - vac.Vacation_Taken
+                                            - vac.Paysheet_Taken
+        FROM #vaccdetails vac;
+
 
         UPDATE vacemp
         SET vacemp.Worked_Hours = vacemp.Worked_Hours - cal.Paysheet_Hours,
@@ -385,58 +414,16 @@ BEGIN
                                           WHEN ISNULL(vacemp.Is_Front_Loaded, 0) = 1
                                                AND vacemp.Front_Load_Hours > 0 THEN
                                               vacemp.Front_Load_Hours
-
-
-                                          WHEN ((vacemp.Vacation_Accrued
-                                                 - ISNULL(
-                                                             (cal.Paysheet_Hours-cal.Paysheet_Taken)
-                                                             * cal.AccrualRate,
-                                                             0
-                                                         )
-                                                )
-                                               ) > cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken)
-                                                   + vacemp.Vacation_Taken
-                                                   AND cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken)
-                                                   + vacemp.Vacation_Taken<=(vacemp.Worked_Hours-vacemp.Vacation_Taken - (cal.Paysheet_Hours-cal.Paysheet_Taken))*cal.AccrualRate THEN
-                                              cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken) + vacemp.Vacation_Taken
-                                          WHEN ((vacemp.Vacation_Accrued
-                                                 - ISNULL(
-                                                             (cal.Paysheet_Hours-cal.Paysheet_Taken)
-                                                             * cal.AccrualRate,
-                                                             0
-                                                         )
-                                                )
-                                               ) > cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken)
-                                                   + vacemp.Vacation_Taken
-                                                   AND cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken)
-                                                   + vacemp.Vacation_Taken>(vacemp.Worked_Hours-vacemp.Vacation_Taken - (cal.Paysheet_Hours-cal.Paysheet_Taken))*cal.AccrualRate THEN
-                                              (vacemp.Worked_Hours-vacemp.Vacation_Taken - (cal.Paysheet_Hours-cal.Paysheet_Taken))*cal.AccrualRate
-                                          WHEN ((vacemp.Vacation_Accrued
-                                                 - ISNULL(
-                                                             (cal.Paysheet_Hours-cal.Paysheet_Taken)
-                                                             * cal.AccrualRate,
-                                                             0
-                                                         )
-                                                )
-                                               ) < cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken)
-                                                   + vacemp.Vacation_Taken
-                                                   AND cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken)
-                                                   + vacemp.Vacation_Taken>(vacemp.Worked_Hours-vacemp.Vacation_Taken - (cal.Paysheet_Hours-cal.Paysheet_Taken))*cal.AccrualRate THEN
-                                              (vacemp.Worked_Hours-vacemp.Vacation_Taken - (cal.Paysheet_Hours-cal.Paysheet_Taken))*cal.AccrualRate
-                                          WHEN (ISNULL((vacemp.Worked_Hours-vacemp.Vacation_Taken - (cal.Paysheet_Hours-cal.Paysheet_Taken)) * cal.AccrualRate, 0)) > cal.MaxAccrualHours
-                                                                                                                           + (-1
-                                                                                                                              * cal.Paysheet_Taken
-                                                                                                                             )
-                                                                                                                           + vacemp.Vacation_Taken THEN
-                                              cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken) + vacemp.Vacation_Taken
-                                          WHEN (ISNULL(vacemp.Vacation_Accrued, 0)) > cal.MaxAccrualHours
-                                                                                      + (-1 * cal.Paysheet_Taken)
-                                                                                      + vacemp.Vacation_Taken THEN
-                                              cal.MaxAccrualHours + (-1 * cal.Paysheet_Taken) + vacemp.Vacation_Taken
-                                          WHEN ISNULL((vacemp.Worked_Hours-vacemp.Vacation_Taken - (cal.Paysheet_Hours-cal.Paysheet_Taken)) * cal.AccrualRate, 0) = 0.00 THEN
-                                              0.00
+                                          WHEN cal.newVacationAccrualBalance > cal.MaxAccrualHours
+                                               AND cal.newTotalWorkedHours * cal.AccrualRate = cal.MaxAccrualHours
+                                                                                               - cal.newTotalVacationTaken THEN
+                                              cal.MaxAccrualHours - cal.newTotalVacationTaken
+                                          WHEN cal.newVacationAccrualBalance > cal.MaxAccrualHours
+                                               AND cal.newTotalWorkedHours * cal.AccrualRate < cal.MaxAccrualHours
+                                                                                               - cal.newTotalVacationTaken THEN
+                                              cal.newTotalWorkedHours * cal.AccrualRate
                                           ELSE
-            0*(vacemp.Vacation_Accrued + ISNULL((vacemp.Worked_Hours-vacemp.Vacation_Taken - (cal.Paysheet_Hours-cal.Paysheet_Taken)) * cal.AccrualRate, 0))
+                                              cal.newTotalVacationAccrued
                                       END,
             vacemp.Excess_Hours = 0,
             vacemp.Vacation_Taken = vacemp.Vacation_Taken - cal.Paysheet_Taken,
@@ -452,23 +439,24 @@ BEGIN
                    AND cal.Eor_Employee_Id = vacemp.Eor_Employee_Id
                    AND vacemp.Is_Deleted = 0
                    AND vacemp.Is_Exclude_From_Calculation = 0;
-                   
-          -- Delete Garnishment Credits as IG has been unfinalized
-          UPDATE Capspay.Eo_Eor_Employee_Garnishment_Credit
-          SET    is_deleted = 1,
-                 updated_on = GETDATE(),
-                 updated_by = @P_User_Id
-          FROM   Capspay.Eo_Eor_Employee_Garnishment_Credit eor_gar_cred
-                 INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = eor_gar_cred.pay_sheet_id
-                 INNER JOIN #tmp_invoice_group_id ig ON ig.invoice_group_id = sheet.invoice_group_id
 
-          IF OBJECT_ID('tempdb..#tmp_minor_trust_fund_credit') IS NOT NULL
-            DROP TABLE #tmp_minor_trust_fund_credit
+        -- Delete Garnishment Credits as IG has been unfinalized
+        UPDATE CapsPay.Eo_Eor_Employee_Garnishment_Credit
+        SET Is_Deleted = 1,
+            Updated_On = GETDATE(),
+            Updated_By = @P_User_Id
+        FROM CapsPay.Eo_Eor_Employee_Garnishment_Credit eor_gar_cred
+            INNER JOIN CapsPay.Ps_Pay_Sheet sheet
+                ON sheet.Pay_Sheet_Id = eor_gar_cred.Pay_Sheet_Id
+            INNER JOIN #tmp_invoice_group_id ig
+                ON ig.invoice_group_id = sheet.Invoice_Group_Id;
 
-          SET @V_Tot_Rows = @V_Payment_Rows + @V_Ig_Rows
-                            + @V_Bank_Check_Rows+@V_Paysheet_Rows
-							--+ @V_inv_total
-          SET @P_Rows_Updated = @V_Tot_Rows
+        IF OBJECT_ID('tempdb..#tmp_minor_trust_fund_credit') IS NOT NULL
+            DROP TABLE #tmp_minor_trust_fund_credit;
+
+        SET @V_Tot_Rows = @V_Payment_Rows + @V_Ig_Rows + @V_Bank_Check_Rows + @V_Paysheet_Rows;
+        --+ @V_inv_total
+        SET @P_Rows_Updated = @V_Tot_Rows;
         COMMIT TRANSACTION UNFINALIZED;
     END TRY
     BEGIN CATCH
