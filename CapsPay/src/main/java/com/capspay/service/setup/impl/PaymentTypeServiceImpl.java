@@ -5,6 +5,8 @@ import java.util.Date;
 import java.util.List;
 
 import java.util.Map;
+
+import com.capspay.utils.IntString;
 import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -113,6 +115,9 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 			paymentType.setUpdateDatetime(new Date());
 			paymentType.setIsDailyPay(CommonUtil.nullCheck(paymentType.getIsDailyPay()));
 			paymentType.setIsExcludeFromVacationAccruals(CommonUtil.nullCheck(paymentType.getIsExcludeFromVacationAccruals()));
+			paymentType.setIsAutoDeductionDefault(CommonUtil.nullCheck(paymentType.getIsAutoDeductionDefault()));
+			paymentType.setIsApplyAutoDeduction(CommonUtil.nullCheck(paymentType.getIsApplyAutoDeduction()));
+			paymentType.setDeductionTypeId(CommonUtil.nullCheck(paymentType.getDeductionTypeId()));
 			paymentType = this.paymentTypeDao.saveOrUpdatePaymentType(paymentType);
 			BeanUtils.copyProperties(paymentType, paymentTypeDto);
 			return paymentTypeDto;
@@ -156,6 +161,11 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 	
 	public void setPaymentTypeDao(PaymentTypeDao paymentTypeDao) {
 		this.paymentTypeDao = paymentTypeDao;
+	}
+
+	public List<IntString> getDeductionTypeList() throws Exception {
+		logger.info("PaymentTypeServiceImpl -> getDeductionTypeList " );
+		return paymentTypeDao.getDeductionTypeList();
 	}
 
 }

@@ -56,6 +56,19 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeModel', {
 				id : 'I',
 				value : 'Inactive'
 			}]
+		},
+		deductionTypeList : {
+			fields: ['id', 'value'],
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'paymentTypeController/getDeductionTypeList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	/* declaration end */
 	}

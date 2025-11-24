@@ -137,5 +137,14 @@ Ext.define('CapsPay.model.setup.PaymentType', {
 	},{
 		name : 'isExcludeFromVacationAccruals',
         type : 'int'
+	},{
+		name : 'isAutoDeductionDefault',
+		type : 'int'
+	},{
+		name : 'isApplyAutoDeduction',
+		type : 'int'
+	},{
+		name : 'deductionTypeId',
+		type : 'int'
 	}]
 });

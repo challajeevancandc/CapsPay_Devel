@@ -767,6 +767,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										maxLength : 50,
 										reference : 'expenseLocationField',
 										name : 'expenseLocation'
+									},{
+										xtype : 'checkbox',
+										fieldLabel : 'Auto Deduction Default',
+										labelWidth : 100,
+										margin : '0 0 0 5',
+										width : '25%',
+										maxWidth : 145,
+										name : 'isAutoDeductionDefault',
+										inputValue: 1,
+										uncheckedValue: 0,
 									}]
 								}, {
 									xtype : 'form',

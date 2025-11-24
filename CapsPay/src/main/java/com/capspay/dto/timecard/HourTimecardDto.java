@@ -219,6 +219,11 @@ public class HourTimecardDto implements Serializable {
 	private List<ImportTimecardDeductionDto> importTimecardDeduction;
 	private String taxId;
 
+	private Integer isAutoDeductionDefault;
+
+	private String deductionType;
+
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -1574,5 +1579,17 @@ public class HourTimecardDto implements Serializable {
 
 	public void setTaxId(String taxId) {
 		this.taxId = taxId;
+	}
+	public Integer getIsAutoDeductionDefault() {
+		return isAutoDeductionDefault;
+	}
+	public void setIsAutoDeductionDefault(Integer isAutoDeductionDefault) {
+		this.isAutoDeductionDefault = isAutoDeductionDefault;
+	}
+	public String getDeductionType() {
+		return deductionType;
+	}
+	public void setDeductionType(String deductionType) {
+		this.deductionType = deductionType;
 	}
 }

@@ -92,6 +92,27 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 			dataIndex : 'revenueMaskCorp',
 			filterField : true
 		}, {
+			text : 'Auto Deduction Default',
+			minWidth : 100,
+			dataIndex : 'isAutoDeductionDefault',
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
+			}
+		}, {
+			text : 'Apply Auto Deduction',
+			minWidth : 100,
+			dataIndex : 'isApplyAutoDeduction',
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
+			}
+		}, {
+			text : 'Deduction Type',
+			minWidth : 150,
+			hidden : true,
+			dataIndex : 'deductionTypeId'
+		}, {
 			text : 'Is Vacation',
 			minWidth : 100,
 			hidden : true,

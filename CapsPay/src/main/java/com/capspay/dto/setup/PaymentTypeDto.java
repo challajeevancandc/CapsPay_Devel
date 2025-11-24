@@ -53,6 +53,10 @@ public class PaymentTypeDto implements Serializable {
 	private Integer isMealPenalty;
 	private Integer isDailyPay;
 	private Integer isExcludeFromVacationAccruals;
+	private Integer isAutoDeductionDefault;
+	private Integer isApplyAutoDeduction;
+
+	private Integer deductionTypeId;
 
 	public Integer getPaymentTypeId() {
 		return paymentTypeId;
@@ -412,5 +416,23 @@ public class PaymentTypeDto implements Serializable {
 
 	public void setIsExcludeFromVacationAccruals(Integer isExcludeFromVacationAccruals) {
 		this.isExcludeFromVacationAccruals = isExcludeFromVacationAccruals;
+	}
+	public Integer getIsAutoDeductionDefault() {
+		return isAutoDeductionDefault;
+	}
+	public void setIsAutoDeductionDefault(Integer isAutoDeductionDefault) {
+		this.isAutoDeductionDefault = isAutoDeductionDefault;
+	}
+	public Integer getIsApplyAutoDeduction() {
+		return isApplyAutoDeduction;
+	}
+	public void setIsApplyAutoDeduction(Integer isApplyAutoDeduction) {
+		this.isApplyAutoDeduction = isApplyAutoDeduction;
+	}
+	public Integer getDeductionTypeId() {
+		return deductionTypeId;
+	}
+	public void setDeductionTypeId(Integer deductionTypeId) {
+		this.deductionTypeId = deductionTypeId;
 	}
 }

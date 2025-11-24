@@ -79,7 +79,51 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			width : '50%',
 			maxWidth : 300,
 			name : 'status'
-		}]
+		},{
+			xtype : 'checkbox',
+			fieldLabel : 'Auto Deduction Default',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 145,
+			name : 'isAutoDeductionDefault',
+			inputValue: 1,
+			uncheckedValue: 0,
+			listeners: {
+				change: function(cb, newValue) {
+					var combo = cb.up('form').down('[name=deductionTypeId]');
+					if (newValue) {
+						combo.show();
+						combo.setDisabled(false);
+						combo.allowBlank = false;   // required when visible
+					} else {
+						combo.hide();
+						combo.setDisabled(true);
+						combo.setValue(0);           // save 0 when disabled
+						combo.allowBlank = true;
+					}
+				}
+			}
+		}, {
+			xtype : 'combo',
+			selectOnFocus : true,
+			fieldLabel : 'Deduction Type',
+			bind : {
+				store : '{deductionTypeList}'
+			},
+			valueField : 'id',
+			displayField : 'value',
+			queryMode : 'local',
+			forceSelection : true,
+			labelWidth : 160,
+			width : '50%',
+			maxWidth : 300,
+			name : 'deductionTypeId',
+			hidden: true,        // initially hidden
+			disabled: true,      // disabled until checkbox checked
+			allowBlank: true     // allow empty when hidden
+		}
+		]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
@@ -114,6 +158,16 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			labelWidth : 160,
 			maxWidth : 300,
 			name : 'sortOrder'
+		},{
+			xtype : 'checkbox',
+			fieldLabel : 'Apply Auto Deduction',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 145,
+			name : 'isApplyAutoDeduction',
+			inputValue: 1,
+			uncheckedValue: 0
 		}]
 	}, {
 		xtype : 'container',

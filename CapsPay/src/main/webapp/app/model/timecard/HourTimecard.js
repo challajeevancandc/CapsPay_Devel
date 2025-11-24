@@ -201,6 +201,9 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 	}, {
 		name:'clientEmployeeAlternateID',
 		type:'int'
+	}, {
+		name:'isAutoDeductionDefault',
+		type:'int'
 	}]
 
 });
