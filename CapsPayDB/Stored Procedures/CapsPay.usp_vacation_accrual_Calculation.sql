@@ -237,15 +237,19 @@ BEGIN
                                           cal.MaxAccrualHours + cal.newTotalVacationTaken
                                       WHEN cal.newVacationAccrualBalance = cal.MaxAccrualHours THEN
                                           cal.newVacationAccrualBalance
-                                      WHEN cal.newTotalVacationAccrued != cal.newTotalWorkedHours * cal.AccrualRate THEN
-                                          cal.newTotalWorkedHours * cal.AccrualRate
+                                      WHEN cal.newTotalVacationAccrued != cal.newTotalWorkedHours * cal.AccrualRate
+                                           AND cal.newTotalWorkedHours * cal.AccrualRate > cal.MaxAccrualHours
+                                           AND cal.MaxAccrualHours < cal.newTotalVacationTaken THEN
+                                          cal.MaxAccrualHours + cal.newTotalVacationTaken
+                                      WHEN cal.newTotalVacationAccrued > cal.MaxAccrualHours THEN
+                                          cal.MaxAccrualHours
                                       ELSE
                                           cal.newTotalVacationAccrued
                                   END,
         vacemp.Vacation_Taken = cal.newTotalVacationTaken,
         vacemp.Paysheet_Hours = cal.workedHours,
         vacemp.Paysheet_Taken = cal.vacctaken,
-        vacemp.Paysheet_Accrued = ISNULL(cal.workedHours*cal.AccrualRate, 0),
+        vacemp.Paysheet_Accrued = ISNULL(cal.workedHours * cal.AccrualRate, 0),
         vacemp.Updated_By = @P_Updated_By,
         vacemp.Updated_On = GETDATE(),
         vacemp.Is_Eligible = cal.Is_Eligible
