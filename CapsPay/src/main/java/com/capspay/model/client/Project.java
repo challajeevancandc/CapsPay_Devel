@@ -298,6 +298,12 @@ public class Project implements Serializable {
 	@Column(name = "Is_Standard_Time")
 	private Integer isStandardTime;
 
+	@Column(name = "Is_111_Line_Producer_OT_Approved")
+	private Integer is111LineProducerOtApproved;
+
+	@Column(name = "Is_111_MP_Approved")
+	private Integer is111MpApproved;
+
 	public Integer getExtrasProjectTypeId() {
 		return extrasProjectTypeId;
 	}

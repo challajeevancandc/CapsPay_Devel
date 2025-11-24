@@ -299,6 +299,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var activeVal = toggle ? toggle.getValue() : null;
 		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
 		formFieldValues.isStandardTime = activeVal;
+		formFieldValues.is111LineProducerOtApproved = me.lookupReference('is111LineProducerOtApproved');
+		formFieldValues.is111MpApproved = me.lookupReference('is111MpApproved');
         if (me.currentForm.isValid() && me.isValidate()) {
             if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
                 formFieldValues.source = me.lookupReference('source').getValue();
@@ -1077,6 +1079,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 
 		me.getIsStandardTimeData(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().id);
+		me.lookupReference('is111LineProducerOtApproved').enable();
+		me.lookupReference('is111MpApproved').enable();
 		/*var projectCategoryId= clientDetails.get('projectCategoryId');
 		me.lookupReference('projectCategoryCmb').setValue(projectCategoryId);*/
 	},
@@ -1268,6 +1272,17 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				});
 			}
 
+			if (selectedRecord.data.is111LineProducerOtApproved == 0) {
+				me.lookupReference('is111LineProducerOtApproved').hide();
+			} else {
+				me.lookupReference('is111LineProducerOtApproved').setValue(1);
+			}
+
+			if (selectedRecord.data.is111MpApproved == 0) {
+				me.lookupReference('is111MpApproved').hide();
+			} else {
+				me.lookupReference('is111MpApproved').setValue(1);
+			}
 
 			me.loadProjectSpecialRule(selectedRecord.data.clientId, selectedRecord.data.projectId);
 			// calling this mixin function to enable the toolbar
