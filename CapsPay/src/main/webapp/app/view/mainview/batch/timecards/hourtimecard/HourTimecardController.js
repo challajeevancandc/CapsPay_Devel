@@ -1692,9 +1692,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                             if (String(rec.data.id) === String(record.data.id)) {
                                 exists = true;
                             }
-                            exists = false; // Required for Rhino parser
                 });
-            } catch (e) {
+} catch (e) {
                // console.error("Error comparing timecardDayId:", e);
             }
 
