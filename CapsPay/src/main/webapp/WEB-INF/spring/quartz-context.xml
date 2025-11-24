@@ -286,7 +286,7 @@
     <!-- Run the job every day 06AM -->
     <bean id="cronTriggergenerateExcelImportExceptionRpt" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="generateExcelImportExceptionRpt" />
-        <property name="cronExpression" value="0 0 6 ? * MON-FRI *" />
+        <property name="cronExpression" value="0 0 6 ? * FRI *" />
     </bean>
 
     <!-- Run the job every day 5 minutes -->
