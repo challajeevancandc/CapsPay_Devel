@@ -245,7 +245,7 @@ BEGIN
         vacemp.Vacation_Taken = cal.newTotalVacationTaken,
         vacemp.Paysheet_Hours = cal.workedHours,
         vacemp.Paysheet_Taken = cal.vacctaken,
-        vacemp.Paysheet_Accrued = ISNULL(cal.accruedbalance, 0),
+        vacemp.Paysheet_Accrued = ISNULL(cal.workedHours*cal.AccrualRate, 0),
         vacemp.Updated_By = @P_Updated_By,
         vacemp.Updated_On = GETDATE(),
         vacemp.Is_Eligible = cal.Is_Eligible
