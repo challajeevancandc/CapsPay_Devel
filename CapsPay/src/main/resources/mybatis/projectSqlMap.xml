@@ -654,5 +654,12 @@
 		WHERE Client_Id = #{clientId}
 		  AND Is_Deleted = 0
 	</select>
+
+	<select id="isLineProducerAndMpApproved" parameterType = "java.lang.Integer" resultType="com.capspay.dto.projects.MporOtApprovalStatusDto">
+		SELECT ISNULL(Is_111_MP_Approved, 0) AS is111MpApproved, ISNULL(Is_111_Line_Producer_OT_Approved, 0) AS is111LineProducerOtApproved
+		FROM CapsPay.Cl_Client WITH (NOLOCK)
+		WHERE Client_Id = #{clientId}
+		  AND Is_Deleted = 0
+	</select>
 </mapper>
 

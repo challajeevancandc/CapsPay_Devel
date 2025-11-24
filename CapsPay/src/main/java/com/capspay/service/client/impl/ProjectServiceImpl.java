@@ -2072,4 +2072,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	public Integer getIsStandardTimeData(Integer clientId) {
 		return projectDao.getIsStandardTimeData(clientId);
 	}
+
+	@Override
+	public MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer clientId) {
+		MporOtApprovalStatusDto mporOtApprovalStatusDto = projectDao.isLineProducerAndMpApproved(clientId);
+		return mporOtApprovalStatusDto;
+	}
 }
