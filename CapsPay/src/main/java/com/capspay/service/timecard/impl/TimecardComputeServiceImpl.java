@@ -2405,6 +2405,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			tcd.setMinimumCallHours(tch.getMinCallHours());
 		} else {
 			tcd.setMinimumCallHours(minCallDetails.getMinimumCallHours());
+            tcd.setMinCall(minCallDetails.getMinCall());
+            tcd.setWorkHoursMoreThan(minCallDetails.getWorkHoursMoreThan());
 		}
 
 	}
