@@ -3907,6 +3907,19 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus()+" | "+"SSN : "+ssn.substring(5, 9)+" | "+"LastName : "+onBoardingDirectDepositDto.getLastName()+" | "+"FirstName : "+onBoardingDirectDepositDto.getFirstName(), trackingId, sourceValue, onBoardingDirectDepositDto.getUpdateUser());
 				return errorMessage = ApplicationConstants.Inactivating_DD;
 			}
+            onBoardingDirectDepositDto.getDirectDeposits().forEach(dto -> {
+                dto.setBankAccount(
+                        Optional.ofNullable(dto.getBankAccount())
+                                .map(val -> val.replaceAll("[^0-9]", ""))
+                                .orElse(null)
+                );
+
+                dto.setBankRoute(
+                        Optional.ofNullable(dto.getBankRoute())
+                                .map(val -> val.replaceAll("[^0-9]", ""))
+                                .orElse(null)
+                );
+            });
 			errorMessage = this.validateOnboardingEorEmployeeDirectDepositData(onBoardingDirectDepositDto);
 			if (!ApplicationConstants.EMPTY_STRING.equals(errorMessage)) {
 				onBoardingDirectDepositDto.setIsDDSkipped(1);

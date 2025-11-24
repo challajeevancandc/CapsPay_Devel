@@ -655,6 +655,12 @@ public class ExternalController extends ErrorHandlingController {
                                     totalPercent = totalPercent + eorEmployeeDirectDeposit.getPercentAmount();
                                 }
                                 eorEmployeeDirectDeposit.setIsFMSRequest(1);
+                                eorEmployeeDirectDeposit.setBankAccount(Optional.ofNullable(eorEmployeeDirectDeposit.getBankAccount())
+                                                        .map(val -> val.replaceAll("[^0-9]", ""))
+                                                        .orElse(null));
+                                eorEmployeeDirectDeposit.setBankRoute(Optional.ofNullable(eorEmployeeDirectDeposit.getBankRoute())
+                                                        .map(val -> val.replaceAll("[^0-9]", ""))
+                                                        .orElse(null));
                                 eorEmployeeDirectDeposit.setLastPayrollInputId(payrollInput.getPayrollInputId());
                                 fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
                             }
@@ -1317,6 +1323,19 @@ public class ExternalController extends ErrorHandlingController {
                 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
                 lastPayrollInputId = payrollInput.getPayrollInputId();
             }
+            eorEmployeeDirectDepositDto.forEach(dto -> {
+                dto.setBankAccount(
+                        Optional.ofNullable(dto.getBankAccount())
+                                .map(val -> val.replaceAll("[^0-9]", ""))
+                                .orElse(null)
+                );
+
+                dto.setBankRoute(
+                        Optional.ofNullable(dto.getBankRoute())
+                                .map(val -> val.replaceAll("[^0-9]", ""))
+                                .orElse(null)
+                );
+            });
             errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
             if (StringUtils.isEmpty(errorMessage)) {
                 if (eorEmployeeDirectDepositDto.get(0).getEorEmployeePaymentId() == null || eorEmployeeDirectDepositDto.get(0).getEorEmployeePaymentId() < 1) {
