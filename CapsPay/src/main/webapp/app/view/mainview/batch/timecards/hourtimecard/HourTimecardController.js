@@ -1679,9 +1679,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	},
 	onSaveHourCardBtnClick : function() {
 		var me = this;
-		me.copyEntrieRecords.forEach(function(record){
-			me.modifiedRecords.push(record);
-		 });
+		if (me.copyEntrieRecords && me.copyEntrieRecords.length > 0) {
+			if (me.modifiedRecords && me.modifiedRecords.length > 0) {
+				Ext.Array.each(me.copyEntrieRecords, function (record) {
+					var exists = false;
+					try {
+						Ext.Array.each(me.modifiedRecords, function (rec) {
+							if (String(rec.data.id) === String(record.data.id)) {
+								exists = true;
+							}
+						});
+					} catch (e) {
+						// console.error("Error comparing timecardDayId:", e);
+					}
+					if (!exists) {
+						me.modifiedRecords.push(record);
+					}
+				});
+			} else {
+				// modifiedRecords is empty → push all
+				Ext.Array.each(me.copyEntrieRecords, function (rec) {
+					me.modifiedRecords.push(rec);
+				});
+			}
+		}
 
 		if (me.modifiedRecords.length == 0) {
 			Helper.showMessage('Warning', "No changes have been made to the HourCard.", null, Ext.MessageBox.WARNING);
@@ -3759,10 +3780,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 	duplicateGrossLine : function(selectedRecord,copyEntriesStartDate){
 		var me = this;
+		var uniqueId = Ext.data.identifier.Uuid.Global.generate();
 		var hourcardGross = Ext.create('CapsPay.model.timecard.HourTimecardGross');
 		hourcardGross.set('workStartDate', Ext.util.Format.date(copyEntriesStartDate, 'Y-m-d'));
 		hourcardGross.set('workEndDate', Ext.util.Format.date(copyEntriesStartDate, 'Y-m-d'));
-		hourcardGross.set('Id', 0);
+		hourcardGross.set('id', uniqueId);
 		hourcardGross.set('timecardHeaderId', selectedRecord.data.timecardHeaderId);
 		hourcardGross.set('timecardDayId', selectedRecord.data.timecardDayId);
 		hourcardGross.set('timecardDayId', selectedRecord.data.timecardDayId);
