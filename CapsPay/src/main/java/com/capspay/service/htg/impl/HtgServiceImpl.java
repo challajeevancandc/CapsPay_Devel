@@ -112,6 +112,7 @@ public class HtgServiceImpl implements HtgService
 	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 	SimpleDateFormat sdfShort = new SimpleDateFormat("MM/dd");
 	Integer totalWeeklyMPs=0;
+	private BigDecimal minCallHoursPerDay = BigDecimal.ZERO;
 	@Override
 	public void applyHtgRules(HtgTimecardHeaderDto tch, HtgTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails, HtgOtRule otRule, HtgMpRule mpRule, 
 			HtgNpRule npRule, HtgCodRule codRule, int dayIndex) throws Exception {
@@ -119,6 +120,7 @@ public class HtgServiceImpl implements HtgService
 		BigDecimal totalHours = BigDecimal.ZERO;
 		BigDecimal meal1Hours = BigDecimal.ZERO;
 		BigDecimal meal2Hours = BigDecimal.ZERO;
+        minCallHoursPerDay = BigDecimal.ZERO;
 		htgDetails.setTotalHours(BigDecimal.ZERO);
 		htgDetails.setTotalElapsedHours(BigDecimal.ZERO);
 		htgDetails.setIsCodChange(0);
@@ -164,7 +166,7 @@ public class HtgServiceImpl implements HtgService
                         } else if (guaranteeHours.compareTo(timecardDay.getWorkHoursMoreThan()) > 0
                                    && guaranteeHours.compareTo(CommonUtil.nullCheck(timecardDay.getMinCall())) < 0) {
                             guaranteeHours = timecardDay.getMinCall();
-                            hoursPerDay = guaranteeHours;
+                            minCallHoursPerDay = guaranteeHours;
                         }
                     } else if (guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
 						guaranteeHours = timecardDay.getMinimumCallHours();
@@ -257,7 +259,7 @@ public class HtgServiceImpl implements HtgService
                         } else if (guaranteeHours.compareTo(timecardDay.getWorkHoursMoreThan()) > 0
                                    && guaranteeHours.compareTo(CommonUtil.nullCheck(timecardDay.getMinCall())) < 0) {
                             guaranteeHours = timecardDay.getMinCall();
-                            hoursPerDay = guaranteeHours;
+                            minCallHoursPerDay = guaranteeHours;
                         }
                     } else if (guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
                         guaranteeHours = timecardDay.getMinimumCallHours();
@@ -445,7 +447,7 @@ public class HtgServiceImpl implements HtgService
                 } else if (totalHours.compareTo(timecardDay.getWorkHoursMoreThan()) > 0
                         && totalHours.compareTo(CommonUtil.nullCheck(timecardDay.getMinCall())) < 0) {
                     totalHours = timecardDay.getMinCall();
-                    hoursPerDay = totalHours;
+                    minCallHoursPerDay = totalHours;
                 }
             } else if (totalHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
                 totalHours = timecardDay.getMinimumCallHours();
@@ -986,7 +988,9 @@ public class HtgServiceImpl implements HtgService
 			dailyMaxHours = timecardDay.getStateMinimumCallHours();
 			timecardDay.setIsStateMinCallHours(1);
 		}
-
+        if (dailyMaxHours.compareTo(minCallHoursPerDay) < 0) {
+            dailyMaxHours = minCallHoursPerDay;
+        }
 		BigDecimal paidHours = BigDecimal.ZERO;
 		for (HtgDayPunchData punchData : modifiedPunchList) {
 			if (PUNCH_TYPE_WORK.equalsIgnoreCase(punchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equalsIgnoreCase(punchData.getPunchType())) {
