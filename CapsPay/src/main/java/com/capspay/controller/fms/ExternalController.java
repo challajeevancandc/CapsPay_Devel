@@ -2896,7 +2896,7 @@ public class ExternalController extends ErrorHandlingController {
             }
             List<Map<String, Object>> response = new ArrayList<Map<String, Object>>();
             List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
-            unionComboDtoList = this.unionDao.getUnionLocalComboListByParams(clientId, projectId, locationId, contractType, 0);
+            unionComboDtoList = this.unionDao.getUnionLocalComboListByParams(clientId, projectId, locationId, contractType, 1);
             if (unionComboDtoList != null && unionComboDtoList.size() > 0) {
                 unionComboDtoList.stream().forEach(
                         unionComboDto -> {
