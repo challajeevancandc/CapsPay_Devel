@@ -40,12 +40,10 @@ public class FeePeriodDto implements Serializable {
 
 	private Integer updateCount = 0;
 
-	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date createDatetime;
 
 	private Integer createUser;
 
-	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date updateDatetime;
 
 	private Integer updateUser;

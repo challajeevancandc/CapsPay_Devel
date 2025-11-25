@@ -475,11 +475,17 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		}
 	},
 
+	/**
+	 * Validates date range constraints for arrival start and end dates.
+	 * Ensures end date is after start date and both dates are in the same calendar year.
+	 * @returns {Boolean} True if validation passes, false otherwise
+	 */
 	validateDateRange: function() {
 		var me = this;
 		var startDate = me.lookupReference('arrivalStartDateField').getValue();
 		var endDate = me.lookupReference('arrivalEndDateField').getValue();
 
+		// Allow save if either date is missing (handled by allowBlank validation)
 		if (!startDate || !endDate) {
 			return true;
 		}
@@ -496,6 +502,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 
 		return true;
 	},
+
 
 	onSaveBtnClick: function() {
 		var me = this;
