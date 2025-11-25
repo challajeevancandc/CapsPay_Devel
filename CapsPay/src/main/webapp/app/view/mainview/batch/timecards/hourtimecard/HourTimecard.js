@@ -777,6 +777,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										name : 'isAutoDeductionDefault',
 										inputValue: 1,
 										uncheckedValue: 0,
+										reference: 'isAutoDeductionDefault',
+										listeners: {
+											change: 'onAutoDeductionDefaultChange'
+										}
+									}, {
+										xtype : 'displayfield',
+										margin : '5 0 0 10',
+										width : 150,
+										submitValue : false,
+										fieldCls : 'displayfield-hourcard',
+										reference : 'deductionType',
+										name : 'deductionType',
+										hidden : true
 									}]
 								}, {
 									xtype : 'form',
