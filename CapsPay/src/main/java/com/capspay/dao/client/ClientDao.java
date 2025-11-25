@@ -10,6 +10,7 @@ import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ClientProdCoHierarchyDto;
 import com.capspay.dto.combo.ClientTKComboDto;
+import com.capspay.dto.combo.ClientTypeDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientTrainingTrustLimitMet;
 import com.capspay.model.client.Project;
@@ -84,4 +85,6 @@ public interface ClientDao {
 	List<Map<String, Object>> getAllClients(Integer eorId, Integer clientId, Integer parentClientId,String searchString) throws Exception;
 
 	List<Map<String, Object>> getParentClients(Integer eorId,String searchString) throws Exception;
+
+	List<ClientTypeDto> getActiveClientTypes();
 }

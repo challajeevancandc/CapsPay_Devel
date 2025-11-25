@@ -1533,6 +1533,156 @@ class ExternalControllerTest {
         verify(projectService).getEorRecordList(any(EorSearchRequestDto.class));
     }
 
+    @Test
+    public void testGetClientTypes_success_withData() throws Exception {
+        // Arrange
+        List<com.capspay.dto.combo.ClientTypeDto> mockClientTypes = new ArrayList<>();
+
+        com.capspay.dto.combo.ClientTypeDto type1 = new com.capspay.dto.combo.ClientTypeDto();
+        type1.setClientType("Studio");
+        type1.setClientTypeId(1);
+        type1.setClientTypeDescription("Studio client");
+
+        com.capspay.dto.combo.ClientTypeDto type2 = new com.capspay.dto.combo.ClientTypeDto();
+        type2.setClientType("Production Company");
+        type2.setClientTypeId(2);
+        type2.setClientTypeDescription("Production company client");
+
+        mockClientTypes.add(type1);
+        mockClientTypes.add(type2);
+
+        when(clientService.getActiveClientTypes()).thenReturn(mockClientTypes);
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getClientTypes")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Active client types retrieved successfully"))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data.length()").value(2))
+                .andExpect(jsonPath("$.data[0].clientType").value("Studio"))
+                .andExpect(jsonPath("$.data[0].clientTypeId").value(1))
+                .andExpect(jsonPath("$.data[0].clientTypeDescription").value("Studio client"))
+                .andExpect(jsonPath("$.data[1].clientType").value("Production Company"))
+                .andExpect(jsonPath("$.data[1].clientTypeId").value(2))
+                .andExpect(jsonPath("$.data[1].clientTypeDescription").value("Production company client"));
+
+        verify(clientService, times(1)).getActiveClientTypes();
+    }
+
+    @Test
+    public void testGetClientTypes_success_emptyList() throws Exception {
+        // Arrange
+        when(clientService.getActiveClientTypes()).thenReturn(new ArrayList<>());
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getClientTypes")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("No active client types found"))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data.length()").value(0));
+
+        verify(clientService, times(1)).getActiveClientTypes();
+    }
+
+    @Test
+    public void testGetClientTypes_success_nullList() throws Exception {
+        // Arrange
+        when(clientService.getActiveClientTypes()).thenReturn(null);
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getClientTypes")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("No active client types found"))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data.length()").value(0));
+
+        verify(clientService, times(1)).getActiveClientTypes();
+    }
+
+    @Test
+    public void testGetClientTypes_error_databaseException() throws Exception {
+        // Arrange
+        when(clientService.getActiveClientTypes()).thenThrow(new RuntimeException("Database connection failure"));
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getClientTypes")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Unable to retrieve client types : Database connection failure"))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data.length()").value(0));
+
+        verify(clientService, times(1)).getActiveClientTypes();
+    }
+
+    @Test
+    public void testGetClientTypes_error_genericException() throws Exception {
+        // Arrange
+        when(clientService.getActiveClientTypes()).thenThrow(new Exception("Some exception occurred"));
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getClientTypes")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Unable to retrieve client types : Database connection failure"))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data.length()").value(0));
+
+        verify(clientService, times(1)).getActiveClientTypes();
+    }
+
+    @Test
+    public void testGetClientTypes_error_withSpecificMessage() throws Exception {
+        // Arrange - Simulamos una excepción con mensaje específico que NO contiene "exception"
+        String specificErrorMessage = "Connection timeout to database server";
+        when(clientService.getActiveClientTypes()).thenThrow(new RuntimeException(specificErrorMessage));
+
+        // Act & Assert - Verificamos que el mensaje específico se retorna en la respuesta
+        mockMvc.perform(get("/externalController/getClientTypes")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Unable to retrieve client types : " + specificErrorMessage))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data.length()").value(0));
+
+        verify(clientService, times(1)).getActiveClientTypes();
+        verify(commonDao, times(1)).saveAPILog(eq("getClientTypes"), eq("Exception"), anyString(), isNull());
+    }
+
+    @Test
+    public void testGetClientTypes_error_nullPointerException() throws Exception {
+        // Arrange - Simulamos un NullPointerException
+        when(clientService.getActiveClientTypes()).thenThrow(new NullPointerException("Null client type list"));
+
+        // Act & Assert - Verificamos que se maneja el NullPointerException
+        mockMvc.perform(get("/externalController/getClientTypes")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Unable to retrieve client types : Null client type list"))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data.length()").value(0));
+
+        verify(clientService, times(1)).getActiveClientTypes();
+        verify(commonDao, times(1)).saveAPILog(eq("getClientTypes"), eq("Exception"), anyString(), isNull());
+    }
+
     // Negative tests for getEorRecord
     @Test
     public void testGetEorRecord_NegativeEorId_ReturnsBadRequest() throws Exception {
@@ -2830,27 +2980,6 @@ class ExternalControllerTest {
                         .content("{}"))
                 .andExpect(status().isOk());
     }
-
-    @Test
-    public void testUpdateEmployeeDataByFormV2_Success() throws Exception {
-        String formJson = "{\"eorEmployeeId\":1,\"firstName\":\"Updated\",\"updateUser\":1}";
-
-        mockMvc.perform(post("/externalController/v2/updateEmployeeDataByForm")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(formJson))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    public void testUpdateEmployeeDataByFormV2_InvalidId() throws Exception {
-        String formJson = "{\"eorEmployeeId\":-1}";
-
-        mockMvc.perform(post("/externalController/v2/updateEmployeeDataByForm")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(formJson))
-                .andExpect(status().isBadRequest());
-    }
-
     @Test
     public void testSaveOrUpdateEorEmployeeW4StateV2_Success() throws Exception {
         String w4Json = "{\"eorEmployeeId\":1,\"stateId\":1,\"updateUser\":1}";

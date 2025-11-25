@@ -25,6 +25,7 @@ import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.combo.ArrivalMethodDto;
+import com.capspay.dto.combo.ClientTypeDto;
 import com.capspay.dto.combo.ContractComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.ContractUnionComboDto;
@@ -7373,6 +7374,42 @@ public class ExternalController extends ErrorHandlingController {
         } catch (Exception e) {
             response.setSuccess(false);
             response.setMessage("Internal server error: " + e.getMessage());
+        }
+
+        return response;
+    }
+
+    @GetMapping(value = "/externalController/getClientTypes", produces = "application/json")
+    @ApiOperation(value = "Get Active Client Types", notes = "Retrieves all active client types")
+    public ApiResponse<List<ClientTypeDto>> getClientTypes() {
+        logger.info("ExternalController -> getClientTypes - Start");
+        ApiResponse<List<ClientTypeDto>> response = new ApiResponse<>();
+
+        try {
+            List<ClientTypeDto> clientTypes = clientService.getActiveClientTypes();
+
+            if (clientTypes == null || clientTypes.isEmpty()) {
+                response.setSuccess(true);
+                response.setMessage("No active client types found");
+                response.setData(Collections.emptyList());
+            } else {
+                response.setSuccess(true);
+                response.setMessage("Active client types retrieved successfully");
+                response.setData(clientTypes);
+            }
+
+            logger.info("ExternalController -> getClientTypes - End. Retrieved {} client types",
+                    clientTypes != null ? clientTypes.size() : 0);
+
+        } catch (Exception e) {
+            logger.error("ExternalController -> getClientTypes - Error: {}", ExceptionUtils.getStackTrace(e));
+            commonDao.saveAPILog("getClientTypes", "Exception", ExceptionUtils.getStackTrace(e), null);
+            response.setSuccess(false);
+            response.setMessage("Unable to retrieve client types : " +
+                    (e.getMessage() != null && !e.getMessage().toLowerCase().contains("exception")
+                            ? e.getMessage()
+                            : "Database connection failure"));
+            response.setData(Collections.emptyList());
         }
 
         return response;
