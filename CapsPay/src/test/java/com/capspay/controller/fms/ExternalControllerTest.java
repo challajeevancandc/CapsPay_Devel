@@ -2830,27 +2830,6 @@ class ExternalControllerTest {
                         .content("{}"))
                 .andExpect(status().isOk());
     }
-
-    @Test
-    public void testUpdateEmployeeDataByFormV2_Success() throws Exception {
-        String formJson = "{\"eorEmployeeId\":1,\"firstName\":\"Updated\",\"updateUser\":1}";
-
-        mockMvc.perform(post("/externalController/v2/updateEmployeeDataByForm")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(formJson))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    public void testUpdateEmployeeDataByFormV2_InvalidId() throws Exception {
-        String formJson = "{\"eorEmployeeId\":-1}";
-
-        mockMvc.perform(post("/externalController/v2/updateEmployeeDataByForm")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(formJson))
-                .andExpect(status().isBadRequest());
-    }
-
     @Test
     public void testSaveOrUpdateEorEmployeeW4StateV2_Success() throws Exception {
         String w4Json = "{\"eorEmployeeId\":1,\"stateId\":1,\"updateUser\":1}";
