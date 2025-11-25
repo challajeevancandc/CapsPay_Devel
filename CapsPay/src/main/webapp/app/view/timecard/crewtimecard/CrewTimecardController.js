@@ -8415,7 +8415,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 		if (activeVal == 1) { // Standard Time (Clock)
 
-			var standardRegex =  /^\d+(\:\d{0,2})?$/;
+			var standardRegex =  /^$|^\d+(?:\:\d{0,2})?$/;
 			if (!standardRegex.test(value)) {
 				return "Invalid Time Format.";
 			}
@@ -8445,7 +8445,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 
 			// ✅ allow any HOURS, only check format of decimal part if present
-			var decimalRegex = /^\d+(\.\d{0,2})?$/;   // allow digits or digits.oneOrTwoDigit
+			var decimalRegex = /^$|^\d+(?:\.\d{0,2})?$/;   // allow digits or digits.oneOrTwoDigit
 			if (value == "") {
 				return "Enter decimal hours (e.g. 7.50)";
 			} else  if (!decimalRegex.test(value)) {
@@ -8487,7 +8487,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	formatTimeEntry: function(field) {
 		var val = field.getValue();
-		if (val === null || val === undefined || val === ''|| val === '0.00' || val === '0:00'|| val === '0.0'
+		if (val === null || val === undefined || val === '0.00' || val === '0:00'|| val === '0.0'
 			|| val === '0:0' || val === '00' || val === '00.00' || val === '00:00') {
 			field.setValue('');
 			return true;
@@ -8526,7 +8526,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				} else if (val.length === 2) {
 					val = parseInt(val, 10) + ':00';
 
-				} else {
+				} else if (val != "") {
 					// single digit -> 7 -> 7.00
 					val = '0' + val + ':00';
 				}
