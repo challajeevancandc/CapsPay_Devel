@@ -39,6 +39,11 @@ Ext.define('CapsPay.model.rules.VacationAccrualEmployee', {
     },{
         name: 'isExcludeFromCalculation',
         type: 'int'
-    }
-    ]
+    },{
+        name :'flatRate',
+        type : 'float'
+    },{
+        name :'isPerPayPeriod',
+        type : 'int'
+    }]
 });

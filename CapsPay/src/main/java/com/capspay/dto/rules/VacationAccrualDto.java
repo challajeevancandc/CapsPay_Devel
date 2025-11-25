@@ -4,6 +4,8 @@ import javax.persistence.Column;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.math.BigDecimal;
 import java.util.List;
 @Data
 @Setter
@@ -30,5 +32,6 @@ public class VacationAccrualDto {
     private Double band3OverrideAccrualRate;
     private Double band4OverrideAccrualRate;
     private Double band5OverrideAccrualRate;
-
+    private Integer isPerPayPeriod = 0;
+    private BigDecimal flatRate = BigDecimal.ZERO;
 }
