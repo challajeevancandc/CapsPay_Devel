@@ -1577,6 +1577,45 @@ class ExternalControllerTest {
 
         verify(clientService, times(1)).getActiveClientTypes();
     }
+
+    @Test
+    public void testGetClientTypes_error_withSpecificMessage() throws Exception {
+        // Arrange - Simulamos una excepción con mensaje específico que NO contiene "exception"
+        String specificErrorMessage = "Connection timeout to database server";
+        when(clientService.getActiveClientTypes()).thenThrow(new RuntimeException(specificErrorMessage));
+
+        // Act & Assert - Verificamos que el mensaje específico se retorna en la respuesta
+        mockMvc.perform(get("/externalController/getClientTypes")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Unable to retrieve client types : " + specificErrorMessage))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data.length()").value(0));
+
+        verify(clientService, times(1)).getActiveClientTypes();
+        verify(commonDao, times(1)).saveAPILog(eq("getClientTypes"), eq("Exception"), anyString(), isNull());
+    }
+
+    @Test
+    public void testGetClientTypes_error_nullPointerException() throws Exception {
+        // Arrange - Simulamos un NullPointerException
+        when(clientService.getActiveClientTypes()).thenThrow(new NullPointerException("Null client type list"));
+
+        // Act & Assert - Verificamos que se maneja el NullPointerException
+        mockMvc.perform(get("/externalController/getClientTypes")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Unable to retrieve client types : Null client type list"))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data.length()").value(0));
+
+        verify(clientService, times(1)).getActiveClientTypes();
+        verify(commonDao, times(1)).saveAPILog(eq("getClientTypes"), eq("Exception"), anyString(), isNull());
+    }
 }
 
 
