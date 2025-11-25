@@ -545,4 +545,14 @@
 		  AND (#{searchString} IS NULL OR pcl.Client_Name LIKE #{searchString} + '%' OR pcl.Am_Customer_Num LIKE #{searchString} + '%')
 		order by clientId
 	</select>
+
+	<select id="getActiveClientTypes" resultType="com.capspay.dto.combo.ClientTypeDto">
+		SELECT
+			client_type AS clientType,
+			client_type_id AS clientTypeId,
+			client_type_description AS clientTypeDescription
+		FROM CapsPay.cl_client_type WITH (NOLOCK)
+		WHERE is_deleted = 0
+		ORDER BY client_type_id
+	</select>
 </mapper>

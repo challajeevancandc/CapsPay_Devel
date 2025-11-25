@@ -24,6 +24,7 @@ import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ClientProdCoHierarchyDto;
 import com.capspay.dto.combo.ClientTKComboDto;
+import com.capspay.dto.combo.ClientTypeDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientTrainingTrustLimitMet;
 import com.capspay.model.client.Project;
@@ -344,5 +345,11 @@ public class ClientDaoImpl implements ClientDao {
 		params.put("eorId", eorId);
 		params.put("searchString", searchString);
 		return sessionTemplate.selectList("clientSqlMap.getParentClients", params);
+	}
+
+	@Override
+	public List<ClientTypeDto> getActiveClientTypes() {
+		logger.info("ClientDaoImpl -> getActiveClientTypes");
+		return sessionTemplate.selectList("clientSqlMap.getActiveClientTypes");
 	}
 }
