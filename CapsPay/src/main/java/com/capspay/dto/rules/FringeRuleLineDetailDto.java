@@ -20,7 +20,7 @@ public class FringeRuleLineDetailDto implements Serializable {
 	private String roundingCode;
 	private BigDecimal minimumUnits;
 	private BigDecimal maximumUnits;
-	private BigDecimal minimumUnitsDaily;
+	private BigDecimal minimumUnitsDaily = BigDecimal.valueOf(0.0000);
 	private BigDecimal maximumUnitsDaily;
 	private BigDecimal capDaily;
 	private BigDecimal capEpisode;
