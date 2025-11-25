@@ -14,5 +14,5 @@ public interface FeeCalculationService {
      * @return Optional containing cap amount if found and valid, empty otherwise
      * @throws IllegalArgumentException if date or feeGroupId is null
      */
-    Optional<BigDecimal> getCapAmount(Long batchId, Integer clientId, Integer feeTypeId);
+    Optional<BigDecimal> getFeePeriodCapAmount(Long batchId, Integer clientId, Integer feeTypeId);
 }

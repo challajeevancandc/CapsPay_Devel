@@ -2445,6 +2445,24 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					}
 					if (payTypeRecord[0] != undefined) {
 						me.payTypeInformation = payTypeRecord[0];
+
+						me.lookupReference('isAutoDeductionDefault').show();
+
+						if (payTypeRecord[0].isApplyAutoDeduction == 1) {
+							me.lookupReference('isAutoDeductionDefault').setValue(1);
+						}else {
+							me.lookupReference('isAutoDeductionDefault').setValue(0);
+						}
+
+						var showType = me.lookupReference('isAutoDeductionDefault').getValue();
+
+						if (showType) {
+							me.lookupReference('deductionType').show();
+							me.lookupReference('deductionType').setValue(payTypeRecord[0].deductionType || 'No default value selected');
+						} else {
+							me.lookupReference('deductionType').hide();
+						}
+
 						me.lookupReference('payTypeIdTxtField').setValue(payTypeRecord[0].payTypeId);
 						me.lookupReference('payTypeTxtField').setValue(payTypeRecord[0].payType);
 						me.lookupReference('scaleField').setValue(payTypeRecord[0].scale);
@@ -4108,5 +4126,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var date = new Date(date);
 		var day = date.getDate();
 		return day <= 15 ? '1-15' : '16-EOM';
+	},
+	onAutoDeductionDefaultChange: function(checkbox, newValue) {
+		var me = this;
+		if (newValue) {
+			me.lookupReference('deductionType').show();
+			var payInfo = me.payTypeInformation;
+			if (payInfo) {
+				me.lookupReference('deductionType')
+					.setValue(payInfo.deductionType || 'No default value selected');
+			}
+		} else {
+			me.lookupReference('deductionType').hide();
+		}
 	}
 });

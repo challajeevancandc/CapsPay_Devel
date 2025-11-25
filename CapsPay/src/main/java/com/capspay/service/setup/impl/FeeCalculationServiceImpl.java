@@ -44,7 +44,7 @@ public class FeeCalculationServiceImpl implements FeeCalculationService {
     }
 
     @Override
-    public Optional<BigDecimal> getCapAmount(Long batchId, Integer clientId, Integer feeTypeId) {
+    public Optional<BigDecimal> getFeePeriodCapAmount(Long batchId, Integer clientId, Integer feeTypeId) {
         try {
             commonDao.saveAPILog("getCapAmount", "INVOICE", "reviewing getCapAmount " + batchId + ", " + clientId + " ," + feeTypeId, null);
             // Validate required parameters
@@ -58,10 +58,10 @@ public class FeeCalculationServiceImpl implements FeeCalculationService {
                 return Optional.empty();
             }
 
-            // Validate fee type group exists
+            // Validate fee type group exists and is active
             FeeTypeGroupDto feeTypeGroup = feeTypeGroupService.getFeeTypeGroupByFeeTypeId(feeTypeId);
-            if (feeTypeGroup == null) {
-                commonDao.saveAPILog("getCapAmount", "INVOICE", "unable to find fee type group for feeTypeId: " + feeTypeId, null);
+            if (!isValidFeeTypeGroup(feeTypeGroup)) {
+                commonDao.saveAPILog("getCapAmount", "INVOICE", "unable to find active fee type group for feeTypeId: " + feeTypeId, null);
                 return Optional.empty();
             }
 
@@ -92,6 +92,17 @@ public class FeeCalculationServiceImpl implements FeeCalculationService {
             commonDao.saveAPILog("getCapAmount", "INVOICE", "error client fee " + clientId + " , " + feeTypeId + " : " + ExceptionUtils.getStackTrace(e), null);
             return false;
         }
+    }
+
+    /**
+     * Validates that the fee type group exists and is not deleted
+     */
+    private boolean isValidFeeTypeGroup(FeeTypeGroupDto feeTypeGroup) {
+        if (feeTypeGroup == null) {
+            return false;
+        }
+        Integer deletedFlag = ObjectUtils.defaultIfNull(feeTypeGroup.getDeleted(), 0);
+        return deletedFlag != 1;
     }
 
     /**

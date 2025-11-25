@@ -95,7 +95,7 @@ class FeeCalculationServiceImplTest {
                 .thenReturn(Optional.of(feePeriodDto));
 
         // When
-        Optional<BigDecimal> result = feeCalculationService.getCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
 
         // Then
         assertThat(result).isPresent();
@@ -108,7 +108,7 @@ class FeeCalculationServiceImplTest {
     @DisplayName("Should return empty when any required parameter is null")
     void shouldReturnEmptyWhenAnyParameterIsNull(Long batchId, Integer clientId, Integer feeTypeId) {
         // When
-        Optional<BigDecimal> result = feeCalculationService.getCapAmount(batchId, clientId, feeTypeId);
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(batchId, clientId, feeTypeId);
 
         // Then
         assertThat(result).isEmpty();
@@ -123,7 +123,7 @@ class FeeCalculationServiceImplTest {
                 .thenReturn(clientFeesDto);
 
         // When
-        Optional<BigDecimal> result = feeCalculationService.getCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
 
         // Then
         assertThat(result).isEmpty();
@@ -138,7 +138,7 @@ class FeeCalculationServiceImplTest {
                 .thenReturn(null);
 
         // When
-        Optional<BigDecimal> result = feeCalculationService.getCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
 
         // Then
         assertThat(result).isEmpty();
@@ -153,7 +153,7 @@ class FeeCalculationServiceImplTest {
                 .thenThrow(new RuntimeException("Database error"));
 
         // When
-        Optional<BigDecimal> result = feeCalculationService.getCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
 
         // Then
         assertThat(result).isEmpty();
@@ -170,11 +170,73 @@ class FeeCalculationServiceImplTest {
                 .thenReturn(null);
 
         // When
-        Optional<BigDecimal> result = feeCalculationService.getCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
 
         // Then
         assertThat(result).isEmpty();
         verify(batchService, never()).getBatchById(any());
+    }
+
+    @Test
+    @DisplayName("Should return empty when fee type group is marked as deleted")
+    void shouldReturnEmptyWhenFeeTypeGroupIsDeleted() throws Exception {
+        // Given
+        feeTypeGroupDto.setDeleted(1);
+        when(clientFeesService.getClientFeeByClientIdAndFeeTypeId(CLIENT_ID, FEE_TYPE_ID))
+                .thenReturn(clientFeesDto);
+        when(feeTypeGroupService.getFeeTypeGroupByFeeTypeId(FEE_TYPE_ID))
+                .thenReturn(feeTypeGroupDto);
+
+        // When
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
+
+        // Then
+        assertThat(result).isEmpty();
+        verify(batchService, never()).getBatchById(any());
+    }
+
+    @Test
+    @DisplayName("Should succeed when fee type group deleted flag is null")
+    void shouldSucceedWhenFeeTypeGroupDeletedFlagIsNull() throws Exception {
+        // Given
+        feeTypeGroupDto.setDeleted(null);
+        when(clientFeesService.getClientFeeByClientIdAndFeeTypeId(CLIENT_ID, FEE_TYPE_ID))
+                .thenReturn(clientFeesDto);
+        when(feeTypeGroupService.getFeeTypeGroupByFeeTypeId(FEE_TYPE_ID))
+                .thenReturn(feeTypeGroupDto);
+        when(batchService.getBatchById(BATCH_ID))
+                .thenReturn(batch);
+        when(feePeriodService.getFeePeriodByDate(any(Date.class)))
+                .thenReturn(Optional.of(feePeriodDto));
+
+        // When
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
+
+        // Then
+        assertThat(result).isPresent();
+        assertThat(result.get()).isEqualByComparingTo(CAP_AMOUNT);
+    }
+
+    @Test
+    @DisplayName("Should succeed when fee type group deleted flag is zero")
+    void shouldSucceedWhenFeeTypeGroupDeletedFlagIsZero() throws Exception {
+        // Given
+        feeTypeGroupDto.setDeleted(0);
+        when(clientFeesService.getClientFeeByClientIdAndFeeTypeId(CLIENT_ID, FEE_TYPE_ID))
+                .thenReturn(clientFeesDto);
+        when(feeTypeGroupService.getFeeTypeGroupByFeeTypeId(FEE_TYPE_ID))
+                .thenReturn(feeTypeGroupDto);
+        when(batchService.getBatchById(BATCH_ID))
+                .thenReturn(batch);
+        when(feePeriodService.getFeePeriodByDate(any(Date.class)))
+                .thenReturn(Optional.of(feePeriodDto));
+
+        // When
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
+
+        // Then
+        assertThat(result).isPresent();
+        assertThat(result.get()).isEqualByComparingTo(CAP_AMOUNT);
     }
 
     @Test
@@ -187,7 +249,7 @@ class FeeCalculationServiceImplTest {
                 .thenThrow(new RuntimeException("Database error"));
 
         // When
-        Optional<BigDecimal> result = feeCalculationService.getCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
 
         // Then
         assertThat(result).isEmpty();
@@ -206,7 +268,7 @@ class FeeCalculationServiceImplTest {
                 .thenReturn(batch);
 
         // When
-        Optional<BigDecimal> result = feeCalculationService.getCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
 
         // Then
         assertThat(result).isEmpty();
@@ -226,7 +288,7 @@ class FeeCalculationServiceImplTest {
                 .thenReturn(batch);
 
         // When
-        Optional<BigDecimal> result = feeCalculationService.getCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
 
         // Then
         assertThat(result).isEmpty();
@@ -246,7 +308,7 @@ class FeeCalculationServiceImplTest {
                 .thenReturn(batch);
 
         // When
-        Optional<BigDecimal> result = feeCalculationService.getCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
 
         // Then
         assertThat(result).isEmpty();
@@ -265,7 +327,7 @@ class FeeCalculationServiceImplTest {
                 .thenThrow(new RuntimeException("Database error"));
 
         // When
-        Optional<BigDecimal> result = feeCalculationService.getCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
 
         // Then
         assertThat(result).isEmpty();
@@ -285,7 +347,7 @@ class FeeCalculationServiceImplTest {
                 .thenReturn(Optional.empty());
 
         // When
-        Optional<BigDecimal> result = feeCalculationService.getCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
 
         // Then
         assertThat(result).isEmpty();
@@ -305,7 +367,7 @@ class FeeCalculationServiceImplTest {
                 .thenThrow(new RuntimeException("Database error"));
 
         // When
-        Optional<BigDecimal> result = feeCalculationService.getCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
 
         // Then
         assertThat(result).isEmpty();
@@ -326,7 +388,7 @@ class FeeCalculationServiceImplTest {
                 .thenReturn(Optional.of(feePeriodDto));
 
         // When
-        Optional<BigDecimal> result = feeCalculationService.getCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
+        Optional<BigDecimal> result = feeCalculationService.getFeePeriodCapAmount(BATCH_ID, CLIENT_ID, FEE_TYPE_ID);
 
         // Then
         assertThat(result).isPresent();

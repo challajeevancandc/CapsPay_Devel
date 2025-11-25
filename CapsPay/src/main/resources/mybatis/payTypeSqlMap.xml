@@ -88,8 +88,14 @@
 					t1.Is_SDI_Exempt AS isSDIExempt,
 					t1.Is_Sick_Pay AS isSickPay,
 					t1.Is_Meal_Penalty AS isMealPenalty,
-					t1.Is_Daily_Pay AS isDailyPay
+					t1.Is_Daily_Pay AS isDailyPay,
+					t1.Is_Auto_Deduction_Default AS isAutoDeductionDefault,
+					t1.Is_Apply_Auto_Deduction AS isApplyAutoDeduction,
+					dt.Deduction_Type as deductionType
 			FROM    capspay.pr_pay_type t1
+					LEFT JOIN
+					Capspay.Pr_Deduction_Type dt
+					ON dt.Deduction_Type_Id = t1.Deduction_Type_Id
 			        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
 			WHERE   t1.is_deleted = 0
 			        AND t1.pay_type = #{payType}

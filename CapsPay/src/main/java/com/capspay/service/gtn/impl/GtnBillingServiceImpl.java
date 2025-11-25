@@ -382,7 +382,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							}
 						}
 
-                        Optional<BigDecimal> capAmountByDateAndFeeGroup = feeCalculationService.getCapAmount(gtnTimecardBillingDto.getBatchId(), clientId, gtnTimecardBillingDto.getFeeTypeId());
+                        Optional<BigDecimal> capAmountByDateAndFeeGroup = feeCalculationService.getFeePeriodCapAmount(gtnTimecardBillingDto.getBatchId(), clientId, gtnTimecardBillingDto.getFeeTypeId());
                         if (capAmountByDateAndFeeGroup.isPresent()) {
                             gtnTimecardBillingDto.setFeesable(capAmountByDateAndFeeGroup.get());
                         }
