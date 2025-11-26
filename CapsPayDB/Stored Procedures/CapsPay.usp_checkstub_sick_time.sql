@@ -20,12 +20,12 @@ BEGIN
 
    DECLARE @PIs_Do_Not_Show_Sick_Time BIT =0
 
-   DECLARE @paysheet TABLE (Pay_Sheet_Id BIGINT, Eor_Employee_Id INT, Pay_Date DATE
+   DECLARE @tbl_pay_sheet TABLE (Pay_Sheet_Id BIGINT, Eor_Employee_Id INT, Pay_Date DATE
    ,Invoice_Group_Id BIGINT
    ,Client_Id INT, Client_Sick_Time_Pool_Id INT, Am_Customer_Num VARCHAR(15)
    )
 
-   INSERT INTO @paysheet
+   INSERT INTO @tbl_pay_sheet
    SELECT Pay_Sheet_Id, Eor_Employee_Id, sheet.Pay_Date, sheet.Invoice_Group_Id
    ,cl.Client_Id, Client_Sick_Time_Pool_Id, cl.Am_Customer_Num
    FROM CapsPay.Ps_Pay_Sheet  sheet 
@@ -45,10 +45,7 @@ BEGIN
 		ON cl.Client_Id = proj.Client_Id
 			AND cl.Is_Deleted = 0
    WHERE sheet.Is_Deleted = 0
-   AND sheet.Pay_Sheet_Id = @P_Pay_Sheet_Id
-
-  -- CREATE NONCLUSTERED INDEX  IX_#paysheet_PaySheetId  ON #paysheet (Pay_Sheet_Id, Eor_Employee_Id, Pay_Date, Invoice_Group_Id)
-
+   AND sheet.Pay_Sheet_Id = @V_Pay_Sheet_Id
 
    SELECT @PIs_Do_Not_Show_Sick_Time=1
    WHERE EXISTS (
@@ -122,8 +119,6 @@ BEGIN
             DEFAULT ((0)),
         pay_sheet_id INT
     );
-
-	  
 
     DROP TABLE IF EXISTS #tworking1;
     CREATE TABLE #tworking1
@@ -209,7 +204,7 @@ BEGIN
 		rule_name VARCHAR(200)
     );
 
-	DECLARE @Inser_accrual2qry TABLE  (Eor_Employee_Id int null,
+	DECLARE @tbl_accrual2 TABLE  (Eor_Employee_Id int null,
     Client_Id int null,
     Work_State varchar(50),
     City varchar(100),
@@ -400,7 +395,7 @@ BEGIN
                                    MAX(sp.Last_Run_Date) AS Last_Run_Date,
                                    MAX(sp.Processeed_History_Id) AS Processeed_History_Id,
                                    ps.Pay_Sheet_Id AS pay_sheet_id
-                            FROM @Paysheet ps
+                            FROM @tbl_pay_sheet ps
                                 JOIN CapsPay.Sick_Time_Accrual_Processed_History_Data sp 
                                     ON ps.Eor_Employee_Id = sp.Eor_Employee_Id                                
                             WHERE   ps.Client_Id = sp.Client_Id
@@ -464,7 +459,7 @@ BEGIN
                                    MAX(sp.Last_Run_Date) AS Last_Run_Date,
                                    MAX(sp.Pool_Processeed_History_Id) AS Pool_Processeed_History_Id,
                                    ps.Pay_Sheet_Id AS pay_sheet_id
-                            FROM @Paysheet ps 
+                            FROM @tbl_pay_sheet ps 
                                 JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data sp
                                     ON ps.Eor_Employee_Id = sp.Eor_Employee_Id                                
                             WHERE  ps.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
@@ -488,10 +483,8 @@ BEGIN
         ) AS c
             ON c.Pool_Processeed_History_Id = psph.Pool_Processeed_History_Id;
 	
-
 --Added on CPY-235
-
-INSERT INTO @Inser_accrual2qry
+INSERT INTO @tbl_accrual2
 SELECT sheet.Eor_Employee_Id,
         sheet.Client_Id,
         Work_State,
@@ -501,7 +494,7 @@ SELECT sheet.Eor_Employee_Id,
         MAX(stapd.Last_Worked_Date) AS Last_Worked_Date,
         sheet.Pay_Sheet_Id,
 		sheet.Client_Sick_Time_Pool_Id
-FROM @Paysheet sheet
+FROM @tbl_pay_sheet sheet
 	INNER JOIN CapsPay.Sick_Time_Accrual_Processed_History_Data stapd 
 		ON sheet.Eor_Employee_Id = stapd.Eor_Employee_Id
     INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickrule 
@@ -576,7 +569,7 @@ INSERT INTO #taccrual2
                    MAX(stapd.Last_Worked_Date) AS Last_Worked_Date,
                    sheet.Pay_Sheet_Id,
                    stapd.Pay_Type_Id
-            FROM @Paysheet sheet
+            FROM @tbl_pay_sheet sheet
 				INNER JOIN CapsPay.Sick_Time_Accrual_Processed_History_Data stapd 
 				ON sheet.Eor_Employee_Id = stapd.Eor_Employee_Id
                 INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickrule 
@@ -709,7 +702,7 @@ INSERT INTO #taccrual2
               ) AS Is_Display_YTD_Sick_Time_Used,
 			  sick.Rule_Name
     FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd 
-        INNER JOIN @Inser_accrual2qry t1
+        INNER JOIN @tbl_accrual2 t1
             ON t1.Employee_accrual_id = stapd.Processeed_History_Id
                AND stapd.Is_Eligible = 1
         LEFT JOIN #accrued_hours acc_hours 
@@ -837,7 +830,7 @@ INSERT INTO #taccrual2
               ) AS Is_Display_YTD_Sick_Time_Used,
 			  sick.Rule_Name
     FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd 
-        INNER JOIN @Inser_accrual2qry t1
+        INNER JOIN @tbl_accrual2 t1
             ON t1.Employee_accrual_id = stapd.Processeed_History_Id
                AND stapd.Is_Eligible = 1
         LEFT JOIN #accrued_hours acc_hours
@@ -939,7 +932,7 @@ INSERT INTO #taccrual2
 		   1 AS Is_Display_YTD_Sick_Time_Used,
 			  sick.Rule_Name
     FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd 
-        INNER JOIN @Inser_accrual2qry t1
+        INNER JOIN @tbl_accrual2 t1
             ON t1.Employee_accrual_id = stapd.Processeed_History_Id
                AND stapd.Is_Eligible = 1
         LEFT JOIN #accrued_hours acc_hours
@@ -959,8 +952,7 @@ INSERT INTO #taccrual2
                AND cesr.Sick_Time_Rule_Id = sick.Rule_Id
                AND cesr.Client_Id = stapd.Client_Id
                AND cesr.Is_Deleted = 0
-			   AND cesr.Is_Apply_Sick_Time = 1
-      
+			   AND cesr.Is_Apply_Sick_Time = 1      
     WHERE t1.Client_Sick_Time_Pool_Id IS NULL    
                AND sick.Rule_Name='GENERAL SICK TIME'
     GROUP BY stapd.Work_State,
@@ -1068,7 +1060,7 @@ INSERT INTO #taccrual2
                    MAX(stapd.Last_Paid_Date) AS Last_paid_date,
                    MAX(stapd.Last_Worked_Date) AS Last_Worked_Date,
                    sheet.Pay_Sheet_Id
-            FROM @Paysheet sheet 
+            FROM @tbl_pay_sheet sheet 
 				INNER JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data stapd  ON sheet.Eor_Employee_Id = stapd.Eor_Employee_Id
                 INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickrule 
                     ON sickrule.Rule_Id = stapd.rule_id
@@ -1142,7 +1134,6 @@ INSERT INTO #taccrual2
              t1.Pay_Sheet_Id,
 			 sick.Rule_Name;
 
-	
 		
     /*---- Covid Sick Time balances---------------------*/
     INSERT INTO #taccrual2
@@ -1186,7 +1177,7 @@ INSERT INTO #taccrual2
                    MAX(stapd.Last_Worked_Date) AS Last_Worked_Date,
                    sheet.Pay_Sheet_Id,
                    stapd.Pay_Type_Id
-            FROM @Paysheet sheet 
+            FROM @tbl_pay_sheet sheet 
 				INNER JOIN CapsPay.Sick_Time_Accrual_Processed_History_Data stapd  ON sheet.Eor_Employee_Id = stapd.Eor_Employee_Id
                 INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickrule 
                     ON sickrule.Rule_Id = stapd.rule_id
@@ -1349,7 +1340,7 @@ INSERT INTO #taccrual2
            0,
 		   acc.rule_id
     FROM #taccrual acc
-        JOIN @Paysheet AS ps
+        JOIN @tbl_pay_sheet AS ps
             ON ps.Pay_Sheet_Id = acc.pay_sheet_id
     WHERE ISNULL(Is_Covid_Sick_Time, 0) = 0
           AND ps.Pay_Sheet_Id = @V_Pay_Sheet_Id
@@ -1579,8 +1570,7 @@ INSERT INTO #taccrual2
     (
         SELECT 1 FROM #tworking1 WHERE work_state LIKE 'CA%'
     );
-
-          
+      
     UPDATE wc
     SET wc.hours1 = acc.taken_hours
     FROM #tworking1 wc
@@ -1596,7 +1586,6 @@ INSERT INTO #taccrual2
             ON acc.pay_sheet_id = wc.pay_sheet_id
     WHERE acc.Verbiage = 'CA COVID-19 Supp Sick - Covered Reason'
           AND wc.Is_Covid_Sick_Time = 1;
-
 
     DROP TABLE IF EXISTS #tresultser;
     CREATE TABLE #tresultser
@@ -1811,8 +1800,6 @@ LEFT JOIN CapsPay.Pr_Pay_Type ptr  ON w1.Pay_Type_Id=ptr.Pay_Type_Id
              Is_Covid_Sick_Time OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
 			 END	
 
-
-
     SET @V_Sql = N'Select id,
                     is_accrual,
                     pay_date,
@@ -1843,7 +1830,6 @@ LEFT JOIN CapsPay.Pr_Pay_Type ptr  ON w1.Pay_Type_Id=ptr.Pay_Type_Id
 		            rule_name2,
 		            rule_name3  From #tresultser ';
 
-	
     EXEC sp_executesql @Statement = @V_Sql;
 
 
