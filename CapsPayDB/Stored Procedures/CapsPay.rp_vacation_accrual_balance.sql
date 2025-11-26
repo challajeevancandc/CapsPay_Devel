@@ -3,7 +3,7 @@ SET ANSI_NULLS ON;
 GO
 CREATE PROCEDURE CapsPay.rp_vacation_accrual_balance @P_Pay_Sheet_Id BIGINT
 AS
-    BEGIN
+   BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 		

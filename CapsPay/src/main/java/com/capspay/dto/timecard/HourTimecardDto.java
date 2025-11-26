@@ -162,7 +162,7 @@ public class HourTimecardDto implements Serializable {
 	private int isEnableFringes;
 	private Long timecardHeaderOverridenFromId;
 	private Integer isOverride;
-	private Integer isHomeState=0;
+	private Integer isHomeState = 0;
 	private Integer isPensionAdjustment = 0;
 	
 	private Integer homeStateLocationId;
@@ -170,7 +170,7 @@ public class HourTimecardDto implements Serializable {
 	private String homeStateWorkLocation;
 	private String locationCode;
 	private BigDecimal roundedGross = BigDecimal.ZERO;
-	private String source;	
+	private String source;
 	// list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
 	
@@ -206,6 +206,23 @@ public class HourTimecardDto implements Serializable {
 	private Integer trackingKeySetId;
 	private Integer isPEDraft;
 	private Integer isCEDraft;
+	private List<String> noteList = new ArrayList<>();
+
+	private String externalReferenceId;
+
+	private String payrollSource;
+
+	private Integer isContractError;
+	private Integer hasPayPeriod;
+	private String payPeriodSOW;
+	private String last4Ssn;
+	private List<ImportTimecardDeductionDto> importTimecardDeduction;
+	private String taxId;
+
+	private Integer isAutoDeductionDefault;
+
+	private String deductionType;
+
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1319,6 +1336,7 @@ public class HourTimecardDto implements Serializable {
 	public void setMessageList(List<MessageDto> messageList) {
 		this.messageList = messageList;
 	}
+
 	public String getSource() {
 		return source;
 	}
@@ -1460,8 +1478,8 @@ public class HourTimecardDto implements Serializable {
 	}
 
 	public List<ImportTimecardMessageDto> getImportTimecardMessageList() {
-			return importTimecardMessageList;
-		}
+		return importTimecardMessageList;
+	}
 
 	public void setImportTimecardMessageList(List<ImportTimecardMessageDto> importTimecardMessageList) {
 		this.importTimecardMessageList = importTimecardMessageList;
@@ -1489,5 +1507,89 @@ public class HourTimecardDto implements Serializable {
 
 	public void setIsCEDraft(Integer isCEDraft) {
 		this.isCEDraft = isCEDraft;
+	}
+
+	public List<String> getNoteList() {
+		return noteList;
+	}
+
+	public void setNoteList(List<String> noteList) {
+		this.noteList = noteList;
+	}
+
+	public String getExternalReferenceId() {
+		return externalReferenceId;
+	}
+
+	public void setExternalReferenceId(String externalReferenceId) {
+		this.externalReferenceId = externalReferenceId;
+	}
+
+	public String getPayrollSource() {
+		return payrollSource;
+	}
+
+	public void setPayrollSource(String payrollSource) {
+		this.payrollSource = payrollSource;
+	}
+
+	public Integer getIsContractError() {
+		return isContractError;
+	}
+
+	public void setIsContractError(Integer isContractError) {
+		this.isContractError = isContractError;
+	}
+
+	public Integer getHasPayPeriod() {
+		return hasPayPeriod;
+	}
+
+	public void setHasPayPeriod(Integer hasPayPeriod) {
+		this.hasPayPeriod = hasPayPeriod;
+	}
+
+	public String getPayPeriodSOW() {
+		return payPeriodSOW;
+	}
+
+	public void setPayPeriodSOW(String payPeriodSOW) {
+		this.payPeriodSOW = payPeriodSOW;
+	}
+
+	public String getLast4Ssn() {
+		return last4Ssn;
+	}
+
+	public void setLast4Ssn(String last4Ssn) {
+		this.last4Ssn = last4Ssn;
+	}
+
+	public List<ImportTimecardDeductionDto> getImportTimecardDeduction() {
+		return importTimecardDeduction;
+	}
+
+	public void setImportTimecardDeduction(List<ImportTimecardDeductionDto> importTimecardDeduction) {
+		this.importTimecardDeduction = importTimecardDeduction;
+	}
+
+	public String getTaxId() {
+		return taxId;
+	}
+
+	public void setTaxId(String taxId) {
+		this.taxId = taxId;
+	}
+	public Integer getIsAutoDeductionDefault() {
+		return isAutoDeductionDefault;
+	}
+	public void setIsAutoDeductionDefault(Integer isAutoDeductionDefault) {
+		this.isAutoDeductionDefault = isAutoDeductionDefault;
+	}
+	public String getDeductionType() {
+		return deductionType;
+	}
+	public void setDeductionType(String deductionType) {
+		this.deductionType = deductionType;
 	}
 }

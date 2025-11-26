@@ -9,7 +9,8 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Msgs]
 [Severity] [varchar] (3) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Compute_Msg] [varchar] (8000) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Deleted] [smallint] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Is_Resolved] [BIT] CONSTRAINT DF_Tc_Timecard_Msgs_Is_Resolved DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Msgs] ADD CONSTRAINT [PK_Tc_Timecard_Msgs] PRIMARY KEY CLUSTERED  ([Message_Id]) ON [PRIMARY]

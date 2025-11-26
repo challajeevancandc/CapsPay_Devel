@@ -220,6 +220,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private Integer contractId;
 
 	private List<Map<String,String>> holidayDates;
+	private List<Map<String,Object>> projectSpecialRuleList;
 
 	public int getIsCommercialCard() {
 		return isCommercialCard;
@@ -1290,5 +1291,13 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setHolidayDates(List<Map<String, String>> holidayDates) {
 		this.holidayDates = holidayDates;
+	}
+
+	public List<Map<String, Object>> getProjectSpecialRuleList() {
+		return projectSpecialRuleList;
+	}
+
+	public void setProjectSpecialRuleList(List<Map<String, Object>> projectSpecialRuleList) {
+		this.projectSpecialRuleList = projectSpecialRuleList;
 	}
 }

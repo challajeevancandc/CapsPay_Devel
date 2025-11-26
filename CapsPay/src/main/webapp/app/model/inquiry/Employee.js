@@ -100,6 +100,15 @@ Ext.define('CapsPay.model.inquiry.Employee', {
 	}, {
 		name : 'pensionAmount',
 		type : 'float'
+	}, {
+		name : 'isTaxable',
+		type : 'int'
+	}, {
+		name : 'isWorkedHours',
+		type : 'int'
+	}, {
+		name : 'payTypeDescription',
+		type : 'string'
 	}]
 
 });

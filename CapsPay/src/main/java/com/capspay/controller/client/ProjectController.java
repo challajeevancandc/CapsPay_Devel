@@ -11,6 +11,7 @@ import com.capspay.Kafka.service.ProjectEventProducerFPSProxy;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import javax.annotation.Nullable;
 
+import com.capspay.dto.projects.MporOtApprovalStatusDto;
 import com.capspay.dto.projects.ProjectEventDto;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import org.slf4j.Logger;
@@ -180,6 +181,9 @@ public class ProjectController extends ErrorHandlingController {
 				return projectDto;
 			}
 			projectDto = projectService.saveOrUpdateProject(projectDto);
+			if (projectDto.getIsUpdateTimecardsTaxFrequency() == 1) {
+				projectService.updateTaxFrequenciesForTimecardsAndBatches(projectDto.getProjectId().longValue(), projectDto.getPayFrequency());
+			}
 			Integer projectId = projectDto.getProjectId();
 			if (projectId != null && projectId > 0) {
 				String action = isNewProject == 0 ? projectDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
@@ -241,6 +245,33 @@ public class ProjectController extends ErrorHandlingController {
 		} catch(Exception e) {
 			logger.error("error in creating Org for project " + paramId + " errorMessage " + e.getMessage());
 			commonDao.saveAPILog(methodName,paramId, "error in creating Org for project "+paramId+" errorMessage " + e.getMessage(),fileDataVO.getCreatedBy()+"");
+		}
+	}
+
+	@RequestMapping(value = "/projectController/updateTaxFrequenciesForTimecardsAndBatches", method = RequestMethod.POST,headers = "Accept=application/json")
+	void updateTaxFrequenciesForTimecards(Long projectId, String taxFrequency) throws Exception {
+		projectService.updateTaxFrequenciesForTimecardsAndBatches(projectId, taxFrequency);
+	}
+
+	@RequestMapping(value = "/projectController/getIsStandardTimeData", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Integer getIsStandardTimeData(@RequestParam Integer clientId) throws Exception {
+		logger.info("projectController -> getIsStandardTimeData");
+		try {
+			return projectService.getIsStandardTimeData(clientId);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+
+	@RequestMapping(value = "/projectController/isLineProducerAndMpApproved", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	MporOtApprovalStatusDto isLineProducerAndMpApproved(@RequestParam Integer clientId) throws Exception {
+		logger.info("projectController -> isLineProducerAndMpApproved");
+		try {
+			return projectService.isLineProducerAndMpApproved(clientId);
+		} catch (Exception e) {
+			throw e;
 		}
 	}
 }

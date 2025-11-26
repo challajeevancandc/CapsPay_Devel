@@ -161,6 +161,14 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 		return sessionTemplate.selectOne("clientEmployeeSqlMap.getClientEmployeeByClientIdAndEorEmployeeId", params);
 	}
 
+    @Override
+    public List<ClientEmployeeDto> getClientEmployeesWithFPSProjectsByEorEmployeeId(Integer eorEmployeeId) {
+        logger.info("ClientEmployeeDaoImpl -> getClientEmployeeWithFPSProjectsByEorEmployeeId");
+        Map<String, Object> params = new HashMap<String, Object>();
+        params.put("eorEmployeeId", eorEmployeeId);
+        return sessionTemplate.selectList("clientEmployeeSqlMap.getClientEmployeesWithFPSProjectsByEorEmployeeId", params);
+    }
+
 	@Override
 	public boolean checkClientEmployeeInUse(Integer clientEmployeeId) {
 		logger.info("ClientEmployeeDaoImpl -> getClientEmployeeByClientIdAndEorEmployeeId");

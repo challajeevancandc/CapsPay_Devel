@@ -37,11 +37,11 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                 type: 'hbox',
                 pack: 'start'
             },
-            maxWidth: 520,
+            maxWidth: 540,
             items: [{
                 columnWidth: 1.76,
                 //frame: true,
-                height: 270,
+                height: 295,
                 xtype: 'form',
                 margin: '0 0 0 35',
                 maxWidth: 520,
@@ -550,7 +550,100 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                     decimalPrecision: 6,
                                     hidden: true
                                 }]
-                        },{
+                        }, {
+                            xtype: 'form',
+                            border: false,
+                            style: 'padding-top : 10px;',
+                            layout: 'hbox',
+                            align: 'center',
+                            margin: '0 0 0 50',
+                            reference: 'Band5Form',
+                            defaults: {
+                                labelSeparator: ''
+                            },
+                            items: [{
+                                xtype: 'displayfield',
+                                fieldLabel: 'Band 5 ',
+                                labelWidth: 100,
+                                margin: '0 0 0 10'
+                            }, {
+                                xtype: 'customnumberfield',
+                                hidden: true,
+                                name: 'vacationAccrualId'
+                            }, {
+                                width: 75,
+                                xtype: 'customnumberfield',
+                                name: 'band5Duration',
+                                hideTrigger: true,
+                                margin: '0 0 0 -50',
+                                allowDecimals: false,
+                                allowExponential: false,
+                                value: '0',
+                                minValue: 0, // prevents negative numbers
+                                allowNegative: false,
+                                maxValue: 9999,
+                                decimalPrecision: 0
+                            }, {
+                                margin: '0 0 0 10',
+                                width: 76,
+                                xtype: 'customnumberfield',
+                                name: 'band5AccrualHours',
+                                allowDecimals: false,
+                                allowExponential: false,
+                                value: '0',
+                                minValue: 0, // prevents negative numbers
+                                hideTrigger: true,
+                                allowNegative: false,
+                                maxValue: 9999,
+                                decimalPrecision: 0,
+                                listeners: {
+                                    change: 'onBand5AccrualHoursChange'
+                                }
+                            }, {
+                                margin: '0 0 0 10',
+                                width: 75,
+                                xtype: 'customnumberfield',
+                                name: 'band5MaxAccrualHours',
+                                allowDecimals: false,
+                                allowExponential: false,
+                                value: '0',
+                                minValue: 0, // prevents negative numbers
+                                allowNegative: false,
+                                maxValue: 9999,
+                                referene: 'band5MaxAccrualHours',
+                                hideTrigger: true,
+                                decimalPrecision: 0
+                            },
+                            {
+                                margin: '0 0 0 10',
+                                width: 75,
+                                xtype: 'displayfield',
+                                name: 'band5AccrualRate',
+                                hideTrigger: true,
+                                referene: 'band5AccrualRate',
+                                allowNegative: false,
+                                decimalPrecision: 6,
+                                allowDecimals: false,
+                                allowExponential: false,
+                                value: 0,
+                                minValue: 0
+                            },{
+                                margin: '0 0 0 10',
+                                width: 75,
+                                xtype: 'customnumberfield',
+                                name: 'band5OverrideAccrualRate',
+                                //allowDecimals: false,
+                                //allowExponential: false,
+                                value: '0',
+                                minValue: 0, // prevents negative numbers
+                                allowNegative: false,
+                                hideTrigger: true,
+                                referene: 'band5OverrideAccrualRate',
+                                maxValue: 9999,
+                                decimalPrecision: 6,
+                                hidden: true
+                            }]
+                        }, {
                             columnWidth: 1.76,
                             xtype: 'container',
                             margin: '5 0 0 35',
@@ -636,20 +729,17 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
             xtype: 'container',
             layout: 'vbox',
             width: 2,
-            height: 250,
+            height: 295,
             margin: '6 0 0 20',
             style: 'background-color: #2488AF;'
-
         },{
             columnWidth: 0.5,
             xtype: 'container',
-
             items: [{
                 xtype: 'form',
                 width: 520,
                 // frame: true,
-                height: 256,
-
+                height: 295,
                 reference: 'vacationEmpSearchForm',
                 items: [{
                     xtype: 'customtextfield',
@@ -684,33 +774,79 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     maxLength: 45,
                     width: 275
                 }, {
-                    xtype: 'customtextfield',
-                    selectOnFocus: true,
-                    fieldLabel: 'First Name',
-                    labelSeparator: '',
-                    labelWidth: 100,
-                    margin: '0 0 0 69',
-                    flex: 2,
-                    reference: 'txtFirstName',
-                    readOnly: true,
-                    fieldCls: 'displayfield-crew',
-                    style: 'padding-top : 7px;',
-                    maxLength: 45,
-                    width: 275
+                    columnWidth: 0.5,
+                    xtype: 'container',
+                    margin: '0 0 0 0',
+                    layout: {
+                        type: 'hbox',
+                        align: 'stretch'
+                    },
+                    items:[{
+                        xtype: 'customtextfield',
+                        selectOnFocus: true,
+                        fieldLabel: 'First Name',
+                        labelSeparator: '',
+                        labelWidth: 100,
+                        margin: '0 0 0 69',
+                        reference: 'txtFirstName',
+                        readOnly: true,
+                        fieldCls: 'displayfield-crew',
+                        style: 'padding-top : 7px;',
+                        maxLength: 45,
+                        width: 275
+                    }, {
+                        xtype: 'checkbox',
+                        fieldLabel: 'Per Pay Period',
+                        width: 120,
+                        margin: '10 0 0 10',
+                        labelWidth: 90,
+                        inputValue: 1,
+                        uncheckedValue: 0,
+                        name: 'isPerPayPeriod',
+                        reference: 'isPerPayPeriod',
+                        listeners: {
+                            change: 'onPerPayPeriodChange'
+                        },
+                        checked: false
+                    }]
                 }, {
-                    xtype: 'customtextfield',
-                    selectOnFocus: true,
-                    labelSeparator: '',
-                    fieldLabel: 'Employee Type',
-                    readOnly: true,
-                    margin: '0 0 0 68',
-                    labelWidth: 100,
-                    flex: 2,
-                    reference: 'txtEmployeeType',
-                    fieldCls: 'displayfield-crew',
-                    style: 'padding-top : 7px;',
-                    maxLength: 45,
-                    width: 275
+                    columnWidth: 1.76,
+                    xtype: 'container',
+                    margin: '0 0 0 0',
+                    //maxWidth: 550,
+                    layout: {
+                        type: 'hbox',
+                        align: 'stretch'
+                    },
+                    items:[{
+                        xtype: 'customtextfield',
+                        selectOnFocus: true,
+                        labelSeparator: '',
+                        fieldLabel: 'Employee Type',
+                        readOnly: true,
+                        margin: '0 0 0 68',
+                        labelWidth: 100,
+                        reference: 'txtEmployeeType',
+                        fieldCls: 'displayfield-crew',
+                        style: 'padding-top : 7px;',
+                        maxLength: 45,
+                        width: 275
+                    }, {
+                        xtype: 'customnumberfield',
+                        fieldLabel: 'Flat Rate',
+                        reference: 'flatRate',
+                        name: 'flatRate',
+                        labelWidth: 55,
+                        width: 167,
+                        margin: '10 0 0 10',
+                        decimalPrecision: 2,
+                        minValue: 0,
+                        maxValue: 99,
+                        maxLength: 5,
+                        disabled: true,
+                        allowBlank: false,
+                        value: null
+                    }]
                 },{
                     xtype: 'datefield',
                     maxWidth: 215,
@@ -743,11 +879,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         reference: 'isExcludeFromCalculation',
                         style: 'padding-top : 7px;',
                         labelWidth: 150
-                    },{
-                        xtype: 'hiddenfield',
-                        name : 'vacationAccrualEmployeeId',
-                        reference: 'vacationAccrualEmployeeId'
-                    },{
+                    }, {
                         xtype: 'checkbox',
                         width: 100,
                         margin: '7 0 0 20',

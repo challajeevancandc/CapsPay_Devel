@@ -33,11 +33,11 @@ public interface TimecardService {
 	
 	public List<OccupationcodeComboDto> getOccupationCodeList(Integer projectEmployeeId) throws Exception;
 	
-	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser ) throws Exception;
+	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractUnionScheduleOccupationId, String employeeName, String ssnn) throws Exception;
 	
 	Map<String, String> generateTcReport(Map<String, String> parameters) throws Exception;
 
-	public String matchEorEmployeeToTimecard(int eorId, Long batchId, Long timecardHeaderId, Integer projectEmployeeId, Integer clientEmployeeId, Integer eorEmployeeId, Integer updateUser) throws Exception;
+	public String matchEorEmployeeToTimecard(int eorId, Long batchId, Long timecardHeaderId, Integer projectEmployeeId, Integer clientEmployeeId, Integer eorEmployeeId, Integer updateUser, Integer clientId) throws Exception;
 	
 	public String moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser) throws Exception;
 	
@@ -76,7 +76,7 @@ public interface TimecardService {
 	
 	List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String ssn,Integer clientId) throws Exception;
 		
-	String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) throws Exception;
+	List<TimecardHeader> cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) throws Exception;
 
 	public Integer getHomePlanContract(Integer unionlocalId, Integer eorEmployeeId) throws Exception;
 
@@ -113,6 +113,7 @@ public interface TimecardService {
 	String getTimcardDetails(Long timecardHeaderId)throws Exception;
 
 	String getTimecardDetailsByBatchId(Long timecardHeaderId)throws Exception;
+
 	void isFileUploaded(Long batchId) throws Exception;
 
 
@@ -127,6 +128,6 @@ public interface TimecardService {
 	public List<Integer> getTimecardHeaderIdByBatchId(Long batchId);
 
 	void insertFpsMessages(TimecardMessage timecardMessage) throws Exception;
-	String getFpsTimecardWarningMessages(Integer timecardHeaderId);
 
+	List<String> getFpsTimecardWarningMessages(Integer timecardHeaderId);
 }

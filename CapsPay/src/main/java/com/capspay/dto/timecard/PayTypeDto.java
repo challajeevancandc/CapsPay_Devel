@@ -79,6 +79,12 @@ public class PayTypeDto implements Serializable {
 
 	private Integer isWorkedHours;
 
+	private Integer isDailyPay;
+
+	private Integer isAutoDeductionDefault;
+	private Integer isApplyAutoDeduction;
+	private String deductionType;
+
 	public Integer getPayTypeId() {
 		return payTypeId;
 	}
@@ -357,5 +363,30 @@ public class PayTypeDto implements Serializable {
 
 	public void setIsWorkedHours(Integer isWorkedHours) {
 		this.isWorkedHours = isWorkedHours;
+	}
+
+	public Integer getIsDailyPay() {
+		return isDailyPay;
+	}
+	public void setIsDailyPay(Integer isDailyPay) {
+		this.isDailyPay = isDailyPay;
+	}
+	public Integer getIsAutoDeductionDefault() {
+		return isAutoDeductionDefault;
+	}
+	public void setIsAutoDeductionDefault(Integer isAutoDeductionDefault) {
+		this.isAutoDeductionDefault = isAutoDeductionDefault;
+	}
+	public Integer getIsApplyAutoDeduction() {
+		return isApplyAutoDeduction;
+	}
+	public void setIsApplyAutoDeduction(Integer isApplyAutoDeduction) {
+		this.isApplyAutoDeduction = isApplyAutoDeduction;
+	}
+	public String getDeductionType() {
+		return deductionType;
+	}
+	public void setDeductionType(String deductionType) {
+		this.deductionType = deductionType;
 	}
 }

@@ -158,7 +158,8 @@ public class HtgTimecardDayDto implements Serializable {
 	private Integer sohRuleId;
 
 	private int isStateMinCallHours = 0;
-	
+    private BigDecimal workHoursMoreThan;
+    private BigDecimal minCall;
 
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
@@ -1008,4 +1009,20 @@ public class HtgTimecardDayDto implements Serializable {
 	public void setSohRuleId(Integer sohRuleId) {
 		this.sohRuleId = sohRuleId;
 	}
+
+    public BigDecimal getWorkHoursMoreThan() {
+        return workHoursMoreThan;
+    }
+
+    public void setWorkHoursMoreThan(BigDecimal workHoursMoreThan) {
+        this.workHoursMoreThan = workHoursMoreThan;
+    }
+
+    public BigDecimal getMinCall() {
+        return minCall;
+    }
+
+    public void setMinCall(BigDecimal minCall) {
+        this.minCall = minCall;
+    }
 }

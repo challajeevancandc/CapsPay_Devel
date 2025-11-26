@@ -46,6 +46,7 @@ import javax.naming.InitialContext;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 
+import com.capspay.dto.reports.HotBudgetDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.Project;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -396,18 +397,41 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			File baseDir = null;
 			boolean useOutPath = false;
+			String exportDir = report.getExportDirectory();
+			String userName = parametersCopy.get("userName");
+
+			// Validate the directory inputs to avoid unwanted paths
+			if (StringUtils.isNotBlank(exportDir) && !isValidDirectory(exportDir)) {
+				results.put("ERROR", "Invalid directory name detected in exportDirectory. Possible path traversal attempt.");
+				return results;
+			}
+			if (StringUtils.isNotBlank(userName) && !isValidDirectory(userName)) {
+				results.put("ERROR", "Invalid directory name detected in userName. Possible path traversal attempt.");
+				return results;
+			}
+
 			if (report.isChild()) {
-				if (StringUtils.isNotBlank(report.getExportDirectory())) {
-					baseDir = new File(eorExportDirectory.getCanonicalPath(), report.getExportDirectory());
+				if (StringUtils.isNotBlank(exportDir)) {
+					baseDir = new File(eorExportDirectory.getCanonicalPath(), exportDir);
 				}
 				else {
-					baseDir = new File(eorExportDirectory.getCanonicalPath(), parametersCopy.get("userName"));
+					baseDir = new File(eorExportDirectory.getCanonicalPath(), userName);
 				}
-			} else if (StringUtils.isNotBlank(report.getExportDirectory())) {
-				baseDir = new File(eorExportDirectory.getCanonicalPath(), report.getExportDirectory());
+			} else if (StringUtils.isNotBlank(exportDir)) {
+				baseDir = new File(eorExportDirectory.getCanonicalPath(), exportDir);
 			} else {
 				baseDir = new File(environment.getProperty("FILESERVER_OUTPATH"));
 				useOutPath = true;
+			}
+
+			// Normalize path and ensure it’s within the allowed directory
+			String canonicalBaseDirPath = baseDir.getCanonicalPath();
+			String canonicalEorExportDirectory = new File(String.valueOf(eorExportDirectory)).getCanonicalPath();
+
+			// Path traversal check: Ensure the directory is inside the allowed base path
+			if (!canonicalBaseDirPath.startsWith(canonicalEorExportDirectory)) {
+				results.put("ERROR", "Path traversal attempt detected. The requested Export directory is outside the allowed base directory.");
+				return results;
 			}
 
 			// Run makeDir to be sure it is there
@@ -547,15 +571,29 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			File baseDir = null;
 			boolean useOutPath = false;
+
+			String exportDir = report.getExportDirectory();
+			String userName = parametersCopy.get("userName");
+
+			// Validate the directory inputs to avoid unwanted paths
+			if (StringUtils.isNotBlank(exportDir) && !isValidDirectory(exportDir)) {
+				results.put("ERROR", "Invalid directory name detected in exportDirectory. Possible path traversal attempt.");
+				return results;
+			}
+			if (StringUtils.isNotBlank(userName) && !isValidDirectory(userName)) {
+				results.put("ERROR", "Invalid directory name detected in userName. Possible path traversal attempt.");
+				return results;
+			}
+
 			if (report.isChild()) {
-				if (StringUtils.isNotBlank(report.getExportDirectory())) {
-					baseDir = new File(eorExportDirectory, report.getExportDirectory());
+				if (StringUtils.isNotBlank(exportDir)) {
+					baseDir = new File(eorExportDirectory, exportDir);
 				}
 				else {
-					baseDir = new File(eorExportDirectory, parametersCopy.get("userName"));
+					baseDir = new File(eorExportDirectory, userName);
 				}
-			} else if (StringUtils.isNotBlank(report.getExportDirectory())) {
-				baseDir = new File(eorExportDirectory, report.getExportDirectory());
+			} else if (StringUtils.isNotBlank(exportDir)) {
+				baseDir = new File(eorExportDirectory, exportDir);
 			} else {
 				baseDir = new File(environment.getProperty("FILESERVER_OUTPATH"));
 				useOutPath = true;
@@ -637,6 +675,19 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		results.put("reportSubmitType", parameters.get("reportSubmitType"));
 		return results;
+	}
+
+	// Validate directory name (sanitization)
+	private boolean isValidDirectory(String dir) {
+		// Reject directory traversal patterns like '../', '..\', or absolute paths
+		if (dir.contains("../") || dir.contains("..\\") || dir.equals("..")) {
+			return false;
+		}
+		// Reject absolute paths (e.g., starts with '/' or 'C:\')
+		if (dir.startsWith("/") || dir.startsWith("\\") || dir.matches("^[A-Za-z]:\\\\.*")) {
+			return false;
+		}
+		return true;
 	}
 
 	private Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath, boolean isScheduleFMS) throws Exception {
@@ -815,7 +866,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				try {
 					if(report!=null && "Auto_Timecard_Review_Report".equalsIgnoreCase(report.getReportName())) {
 						contextConnection = context.lookup("java:comp/env/jdbc/capspayReport" + dbConnectionNumber);
-					}else {
+					} else if (report != null && "Wire Transaction Report".equalsIgnoreCase(report.getReportName())) {
+						contextConnection = context.lookup("java:comp/env/jdbc/capspayReport" + dbConnectionNumber);
+					} else {
 						contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport" + dbConnectionNumber);
 					}
 				} catch (Exception e) {
@@ -825,7 +878,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			if ((dbConnectionNumber == 0) || (contextConnection == null)) {
 				if(report!=null && "Auto_Timecard_Review_Report".equalsIgnoreCase(report.getReportName())) {
 					contextConnection = context.lookup("java:comp/env/jdbc/capspayReport");
-				}else {
+				} else if (report != null && "Wire Transaction Report".equalsIgnoreCase(report.getReportName())) {
+					contextConnection = context.lookup("java:comp/env/jdbc/capspayReport");
+				} else {
 					contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport");
 				}				
 			}
@@ -1502,7 +1557,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		reportEvents.add(buildStart);
 
 		/******** Build the call *****/
-		String storedProcedure = report.getStoreProcedureName(); 
+		String storedProcedure = report.getStoreProcedureName();
+		// Validate stored procedure name to prevent SQL injection
+		if (storedProcedure == null || !storedProcedure.matches("^[a-zA-Z0-9_]+$")) {
+			throw new IllegalArgumentException("Invalid stored procedure name: " + storedProcedure);
+		}
 		ReportEvent callSproc = new ReportEvent("'" + storedProcedure + "' CALL");
 		reportEvents.add(callSproc);
 		StringBuffer call = new StringBuffer();
@@ -4512,5 +4571,55 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		} else {
 			commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report not found for Client Disk Fromat : "+clientDiskFromat, userId);
 		}
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public File hotBudgetReport(Long batchId, Long invoiceGroupId,Long invoiceNumber, Integer isTcRequest, HttpServletResponse response) {
+		logger.info("SubmitReportServiceImpl -> hotBudgetReport");
+		File hotBudgetFile = null;
+		try {
+			String fileName = "";
+			if(isTcRequest == 1){
+				fileName = "Hot Budget_Batch " + batchId + ".csv";
+			}else{
+				if(CommonUtil.nullCheck(batchId) ==0){
+					fileName = "Hot Budget_Invoice Group ID " + invoiceGroupId + ".csv";
+				}else{
+					fileName = "Hot Budget_Invoice Number " + invoiceNumber + ".csv";
+				}
+			}
+			String filePath = environment.getProperty("FILESERVER_TMPPATH");
+			List<HotBudgetDto> hotBudgetDtoList = submitReportDao.getHotBudgetData(batchId,invoiceGroupId);
+			if (hotBudgetDtoList != null && hotBudgetDtoList.size() > 0) {
+				hotBudgetFile = new File(filePath, fileName);
+				FileOutputStream outputStream = new FileOutputStream(hotBudgetFile.getCanonicalPath());
+				for (HotBudgetDto hotBudgetDto : hotBudgetDtoList) {
+					String line ="\"" + hotBudgetDto.getAicpCode() + "\","
+							+ "\"" + hotBudgetDto.getEmployeeName() + "\","
+							+ "\"" + hotBudgetDto.getPo() + "\","
+							+ "\"" + hotBudgetDto.getPAndW() + "\","
+							+ "\"" + hotBudgetDto.getOtBasedOnHrs() + "\","
+							+ "\"" + hotBudgetDto.getNumDays() + "\","
+							+ "\"" + hotBudgetDto.getDailyRate() + "\","
+							+ "\"" + hotBudgetDto.getOt150Hrs() + "\","
+							+ "\"" + hotBudgetDto.getOt200Hrs() + "\","
+							+ "\"" + hotBudgetDto.getOt300Hrs() + "\","
+							+ "\"" + hotBudgetDto.getMiscTax() + "\","
+							+ "\"" + hotBudgetDto.getMiscNonTax() + "\","
+							+ "\"" + hotBudgetDto.getLineCodeDescription() + "\","
+							+ "\"" + hotBudgetDto.getFringe1Total() + "\","
+							+ "\"" + hotBudgetDto.getFringe2Total() + "\","
+							+ "\"" + hotBudgetDto.getFringe1Percentage() + "\","
+							+ "\"" + hotBudgetDto.getFringe2Percentage() + "\"\n";
+					outputStream.write(line.getBytes());
+				}
+				outputStream.close();
+			}
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error(e.getLocalizedMessage());
+		}
+		return hotBudgetFile;
 	}
 }

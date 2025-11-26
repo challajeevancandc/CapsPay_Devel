@@ -99,6 +99,22 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				me.loadDefaultClientParentList();
 				me.currentForm.loadRecord(selectedRecord);
 			}
+			var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=clientTimeFormatToggle]')[0];
+			if (segBtn) {
+				// set the correct pressed item based on API value
+				segBtn.setValue(selectedRecord.data.isStandardTime);
+
+				// also update active/inactive styles
+				segBtn.items.each(function(item) {
+					if (item.value == selectedRecord.data.isStandardTime) {
+						item.addCls('seg-btn-active');
+						item.removeCls('seg-btn-inactive');
+					} else {
+						item.addCls('seg-btn-inactive');
+						item.removeCls('seg-btn-active');
+					}
+				});
+			}
 			if (!Permission.isUserAuthorized("ClClient_ProdCo_Update",null)) {
 				me.lookupReference('ccProdCoCombo').disable();
 			}
@@ -110,6 +126,26 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			me.enableButtonsOnRecordSelection(me.currentForm);
 			if(selectedRecord.data.payPeriodSOW == '' || selectedRecord.data.payPeriodSOW == null){
 				me.lookupReference('payPeriodSOWCombo').setValue('Weekly');
+			}
+
+			if(selectedRecord.data.contractCount > 0) {
+				me.lookupReference('projectSpecialRuleCmb').enable();
+				var projectSpecialRuleCmbStore = this.getStore('projectSpecialRuleComboList');
+				projectSpecialRuleCmbStore.getProxy().setExtraParams({
+					'clientId' : selectedRecord.data.clientId
+				});
+				projectSpecialRuleCmbStore.load();
+			}
+			if (selectedRecord.data.oTRuleIs111LineProducerOtApproved == 0) {
+				me.lookupReference('is111LineProducerOtApproved').hide();
+			} else {
+				me.lookupReference('is111LineProducerOtApproved').show();
+			}
+
+			if (selectedRecord.data.mPRuleIs111MpApproved == 0) {
+				me.lookupReference('is111MpApproved').hide();
+			} else {
+				me.lookupReference('is111MpApproved').show();
 			}
 		}
 	},
@@ -128,6 +164,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		me.reloadGrid(me.lookupReference('clientsGrid'), me.lookupReference('clientsForm'));
 		me.lookupReference('ccProdCoCombo').enable();
 		me.loadDefaultClientParentList();
+		me.clearProjectSpecialRuleCmb();
 	},
 	loadDefaultClientParentList : function() {
 		var me = this;
@@ -138,6 +175,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			'eorId' : eorCmb.getValue()
 		});
 		clientParentComboStore.load();
+		me.lookupReference('is111LineProducerOtApproved').show();
+		me.lookupReference('is111MpApproved').show();
 	},
 	// Reseting the form
 	onClearBtnClick : function(btn) {
@@ -145,6 +184,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		me.resetFormFields(me.lookupReference('clientsForm'));
 		me.loadDefaultClientParentList();
 		me.lookupReference('payPeriodSOWCombo').setValue('Weekly');
+		me.clearProjectSpecialRuleCmb();
 	},
 	onClienTypeSelect : function(cmb, rec, eOpts) {
 		var me = this;
@@ -290,6 +330,10 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
 		formFieldValues.projectCategory = me.lookupReference('projectCategoryCmb').getRawValue();
 		formFieldValues.ccProdCo = me.lookupReference('ccProdCoCombo').getValue();
+		var toggle = this.lookupReference('clientTimeFormatToggle');
+		var activeVal = toggle ? toggle.getValue() : null;
+		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+		formFieldValues.isStandardTime = activeVal;
 		delete formFieldValues.productionCompanyName;
 		delete formFieldValues.producerNumber;
 		delete formFieldValues.producerName;
@@ -331,7 +375,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				Ext.Msg.alert('Warning', '\'Pay Period \' and \'Pay Period Start Date\' are required fields');
 				return;
 			}
-			else if(Ext.isEmpty(formFieldValues.payPeriodSOW) || Ext.isEmpty(formFieldValues.payPeriodStartDate)){
+			else if(Ext.isEmpty(formFieldValues.payPeriodSOW) || (Ext.isEmpty(formFieldValues.payPeriodStartDate) && formFieldValues.payPeriodSOW.toLowerCase() != 'Semi-monthly'.toLowerCase())){
 				var msg = '';
 				Ext.isEmpty(formFieldValues.payPeriodSOW) ? msg ='Pay Period ' : Ext.isEmpty(formFieldValues.payPeriodStartDate) ? msg = 'Pay Period Start Date' : '';
 				Ext.Msg.alert('Warning', msg + ' is a required field');
@@ -527,5 +571,12 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				"Accept": "application/json"
 			}
 		});
+	},
+
+	clearProjectSpecialRuleCmb: function() {
+		var me = this;
+		me.lookupReference('projectSpecialRuleCmb').setValue(null);
+		me.lookupReference('projectSpecialRuleCmb').getStore().removeAll();
+		me.lookupReference('projectSpecialRuleCmb').disable();
 	}
 });

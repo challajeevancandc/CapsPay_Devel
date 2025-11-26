@@ -490,6 +490,7 @@ AS
 								AND unionLocal.union_id != 'DGA'  --CPY-38
                                 AND tcg.pay_type_code in ('REG', 'OREG')  --cpy-38
                                 AND cl.ignore_premium_ot = 2
+                                AND tcg.multiplier NOT IN (165, 175, 220, 233.3, 330, 350)
                                 AND ( ( tcg.multiplier > 100
                                         AND tcg.multiplier < 150 )
                                        OR ( tcg.multiplier > 150  

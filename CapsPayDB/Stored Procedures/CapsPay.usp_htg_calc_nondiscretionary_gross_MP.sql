@@ -39,7 +39,12 @@ AS
                     tcg.Work_State,
 					tcg.G_Calc_Pay_Rate															AS Calc_Pay_Rate,
 					pb.Batch_Type																AS BatchType,
-					tch.Timecard_Type_Id														AS Timecard_TypeId
+					tch.Timecard_Type_Id														AS Timecard_TypeId,
+					CASE WHEN tch.Timecard_Type_Id = 1 
+							  AND (DATEPART(WEEKDAY,tcg.Work_Start_Date) IN (1,7) AND pt.Pay_Type = '15' )
+								THEN 1 
+									ELSE pt.Is_Regular_Pay		 
+										END  AS Regular_Pay
             INTO    #tmp_keys
             FROM
                     CapsPay.Tc_Timecard_Header tch
@@ -73,8 +78,6 @@ AS
                 JOIN
                     CapsPay.Pr_Pay_Type        pt
                         ON pt.Pay_Type_Id = tcg.Pay_Type_Id
-                           AND pt.Description = 'STRAIGHT-TIME'
-                           AND pt.Is_Regular_Pay = 1
             WHERE
                     tcg.Timecard_Header_Id = @P_Timecard_Header_Id
                     AND tcg.Is_Actual_Work = 1
@@ -89,7 +92,10 @@ AS
                     tcg.Work_State,
 					tcg.G_Calc_Pay_Rate,
 					pb.Batch_Type,		
-					tch.Timecard_Type_Id
+					tch.Timecard_Type_Id,
+					pt.Is_Regular_Pay,
+					tcg.Work_Start_Date,
+					pt.Pay_Type
             ORDER BY
                     1;
 
@@ -180,6 +186,7 @@ AS
             INTO #tmp_total_work_hours
             FROM
                  #tmp_keys
+				 WHERE Regular_Pay = 1
             GROUP BY
                  Timecard_Header_Id;
 
@@ -191,7 +198,7 @@ AS
                     IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, twh.total_work_hours) AS g_hours,
                     Rate_Units,
 					CASE  WHEN Timecard_TypeId  = 1 
-							THEN Calc_Pay_Rate +(tcg.nondiscgross / twh.total_work_hours)
+							THEN tch.G_Calc_Pay_Rate +(tcg.nondiscgross / twh.total_work_hours)
 							ELSE 
                     CASE
                         WHEN Rate_Units IN (
@@ -215,6 +222,7 @@ AS
                     #tmp_keys                 tmpkey
                         ON tmpkey.Timecard_Header_Id = tcg.Timecard_Header_Id
                            AND tmpkey.G_Date = tch.Work_Start_Date
+						   AND tmpkey.Work_State = 'CA'
                 JOIN
                     #tmp_total_work_hours     twh
                         ON twh.Timecard_Header_Id = tcg.Timecard_Header_Id;

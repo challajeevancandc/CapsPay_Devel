@@ -32,6 +32,8 @@ public class TimecardHeaderDetailsDto implements Serializable {
 	private Integer payrollSourceId;
 	private String payrollSource;
 	private String  importFileReference;
+    private BigDecimal expectedTimecardGross = BigDecimal.ZERO;
+    private Integer expectedTimecardCount = 0;
 
 	public Integer getTimecardCount() {
 		return timecardCount;
@@ -224,4 +226,17 @@ public class TimecardHeaderDetailsDto implements Serializable {
 	public void setImportFileReference(String importFileReference) {
 		this.importFileReference = importFileReference;
 	}
+
+    public BigDecimal getExpectedTimecardGross() {
+        return expectedTimecardGross;
+    }
+    public void setExpectedTimecardGross(BigDecimal expectedTimecardGross) {
+        this.expectedTimecardGross = expectedTimecardGross;
+    }
+    public Integer getExpectedTimecardCount() {
+        return expectedTimecardCount;
+    }
+    public void setExpectedTimecardCount(Integer expectedTimecardCount) {
+        this.expectedTimecardCount = expectedTimecardCount;
+    }
 }

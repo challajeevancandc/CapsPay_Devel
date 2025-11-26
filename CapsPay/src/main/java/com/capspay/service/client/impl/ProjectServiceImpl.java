@@ -5,8 +5,6 @@ import com.capspay.Kafka.service.ProjectEventProducerFPSProxy;
 import com.capspay.Kafka.service.ProjectLocationEventProducerFPSProxy;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
-import com.capspay.dao.common.PayrollModificationsNotifierDao;
-import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.setup.ContractDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.security.UserDao;
@@ -21,18 +19,20 @@ import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectLocationResponse;
 import com.capspay.dto.common.ProjectResponse;
 import com.capspay.dto.common.ProjectSettingResponseDto;
+import com.capspay.dto.eor.EorRecordDto;
+import com.capspay.dto.eor.EorSearchRequestDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.Project;
+import com.capspay.model.projects.Batch;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 import com.capspay.service.batch.TimecardService;
-import com.capspay.service.client.ClientCoordinatorService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -74,6 +74,7 @@ import java.util.stream.Collectors;
 
 import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.LongUtils.isNullOrNonPositive;
 
 @Service(value = "projectService")
 @Transactional
@@ -103,12 +104,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	Environment environment;
 	
 	@Autowired
-	EmailService emailService;
-	
-	@Autowired
-	ClientCoordinatorService coordinatorService;
-	
-	@Autowired
 	TimecardService timecardService;
 	
 	@Autowired
@@ -121,9 +116,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	LookupService lookupService;
 
 	@Autowired
-	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
-	
-	@Autowired
 	CommonDao commonDao;
 	
 	@Autowired
@@ -134,9 +126,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 	@Autowired
 	ClientDao clientDao;
-
-	@Autowired
-	ProjectLocationDao projectLocationDao;
 
 	@Autowired
 	ProjectLocationEventProducerFPSProxy projectLocationEventProducerFPSProxy;
@@ -329,11 +318,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if(CommonUtil.nullCheck(projectDto.getTenantId())==0){
 				projectDto.setTenantId(null);
 			}
-			if("".equals(projectDto.getEstimatedWrapDate())){
+			if("".equals(projectDto.getEstimatedWrapDate())) {
 				projectDto.setEstimatedWrapDate(null);
 			}
 			if("".equals(projectDto.getStartDate())){
 				projectDto.setStartDate(null);
+			}
+			if("".equals(projectDto.getProjectEndDate())){
+				projectDto.setProjectEndDate(null);
 			}
 			projectDto.setProjectName(CommonUtil.nullCheck(projectDto.getProjectName()).trim());
 			// Checks for dulpicate projects
@@ -465,6 +457,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (project.getDeleted() != 1) {
 				ProjectLocationDto projectLocationDto = new ProjectLocationDto();
 				Boolean update = false;
+
 				// Project Location 1
 				if (projectDto.getLocationId1() != null && projectDto.getIsLatestProjectLocation1() == 1) {
 					if (projectDto.getProjectLocationId1() == null || projectDto.getProjectLocationId1() <= 0) {
@@ -899,7 +892,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 			}
 			
-			if(projectInfo != null && !projectDto.getIsDataMigration()) {
+			/*if(projectInfo != null && !projectDto.getIsDataMigration()) { // Removed sending API as requirement mentioned in CPY-86
 				commonDao.saveAPILog(methodName, "Studio", "- Params for White Listing in IPCP for project id " + projectDto.getProjectId()+" ,IsEnabledForAutomation()" +projectInfo.getIsEnabledForAutomation()+" ,IsOnboardedToStudioPlus(): "+projectDto.getIsOnboardedToStudioPlus()+" ,IsWhiteListedInIPCP(): "+projectDto.getIsWhiteListedInIPCP(), projectDto.getUpdateUser() + "");
 				if(CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) == 1) {
 					if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1 
@@ -947,7 +940,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						throw new Exception("Client is not Enabled for Automation for project id : "+projectDto.getProjectId());
 					}
 				}
-			}
+			}*/
 		}else {
 			logger.info("Studio Plus Properties are not configured for project id : "+projectDto.getProjectId());
 			commonDao.saveAPILog(methodName, "Studio", "Client is not Enabled for Automation for project id " + projectDto.getProjectId(), projectDto.getUpdateUser() + "");
@@ -1122,19 +1115,17 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				return message;
 			}
 
-			if (projectDto.getProjectLocationList() != null) {
-				if (projectDto.getProjectLocationList().size() > 4) {
-					message = "Only 4 Project Locations are allowed.";
-					return message;
-				} else if (projectDto.getProjectLocationList().size() <= 0 && !"CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
-					message = "Found empty Project Location request";
-					return message;
-				}
+            if (!CapsPayOneSource.equalsIgnoreCase(projectDto.getSource())) {
+                if (projectDto.getProjectLocationList() == null || projectDto.getProjectLocationList().isEmpty()) {
+                    message = "Found empty Project Location request";
+                    return message;
+                }
 
-			} else if (!"CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
-				message = "Found empty Project Location request";
-				return message;
-			}
+                if (projectDto.getProjectLocationList().size() > 4) {
+                    message = "Only 4 Project Locations are allowed.";
+                    return message;
+                }
+            }
 
 			if (CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
 				if(!projectDto.getIsDataMigration()){
@@ -1508,8 +1499,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				 return CommonUtil.invalidParams.getMessage();
 			 } else if (projectUser.getEmail()!=null && projectUser.getEmail().length() > 100) {
 				 return "Email should not exceed 100 characters";
-			 } else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {
-				 return "Email can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com";
+			 } else if (!EmailValidatorUtil.isValidEmail(projectUser.getEmail())) {
+				 return "Email can accept only characters A–Z, a–z, 0–9,!#$%&'*+/=?^_{|}~\". This field should be an email address in the format : user_name@example.co.uk, user-name@example.travel. \"user@name\"@example.com , user%example.com@example.org, customer/department=shipping@example.com";
 			 }
 			 if (projectUser.getFirstName()!=null && !projectUser.getFirstName().isEmpty() && projectUser.getFirstName().length() > 100) {
 				 return "First Name should not exceed 100 characters";
@@ -1577,8 +1568,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	@Override
-	@Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
 	public String saveOrUpdateProject(ProjectDto projectDto, List<SecurityUserDto> projectUser, List<LocationDto> projectLocationList) throws Exception {
+		logger.info("Project ServiceImpl -> saveOrUpdateProject");
+		return this.saveOrUpdateProject(projectDto, projectUser, projectLocationList, ApplicationConstants.EMPTY_STRING);
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
+	public String saveOrUpdateProject(ProjectDto projectDto, List<SecurityUserDto> projectUser, List<LocationDto> projectLocationList, String requestSource) throws Exception {
 		ProjectResponse responseListVo = new ProjectResponse();
 		List<ProjectLocationResponse> responseListVo1 = null;
 		Integer projectId = null;
@@ -1657,6 +1654,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if ("".equals(projectDto.getPayFrequency()) || projectDto.getPayFrequency() == null) {
 				projectDto.setPayFrequency(null);
 			}
+			projectDto.setIsStandardTime((CommonUtil.nullCheck(projectDto.getIsStandardTime())));
+
+			if("".equals(projectDto.getEstimatedWrapDate())) {
+				projectDto.setEstimatedWrapDate(null);
+			} else if(projectDto.getEstimatedWrapDate() != null) {
+				projectDto.setProjectEndDate(projectDto.getEstimatedWrapDate());
+			}
 
 			projectDto.setProjectName(CommonUtil.nullCheck(projectDto.getProjectName()).trim());
 			// Checks for dulpicate projects
@@ -1714,7 +1718,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					throw new Exception("Job number cannot be duplicated.");
 
 				} else {
-					BeanUtils.copyProperties(projectDto, project, "contactEmail", "contactName", "contactPhone");
+					if (CapsPayOneSource.equalsIgnoreCase(requestSource)) {
+						BeanUtils.copyProperties(projectDto, project, "contactEmail", "contactName", "contactPhone", "costGroupId");
+					} else {
+						BeanUtils.copyProperties(projectDto, project, "contactEmail", "contactName", "contactPhone");
+					}
+
 					project.setUpdateCount(projectDto.getUpdateCount() + 1);
 					project.setUpdateDatetime(new Date());
 					whileListProject(projectDto, project);
@@ -1842,6 +1851,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			List<ClientHeaderComboDto> clientDetails = null;
 			if ("CapsPayOne".equalsIgnoreCase(projectDto.getSource()) || "".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser() + ""))) {
 				projectDto.setIsExternalUser(1);
+				projectDto.setIsStandardTime(1);
 			}
 			clientDetails = clientService.getCurrentClientDetailByClientIdAndISExternalForALL(projectDto.getClientId(), projectDto.getUpdateUser());
 			if (CollectionUtils.isEmpty(clientDetails)) {
@@ -1973,6 +1983,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectDto.setIsUpdateFMSOrg(true);
 				}
 				projectDto.setIsPaySheetPerTimecard(CommonUtil.nullCheck(existingProjectDto.getIsPaySheetPerTimecard()));
+				projectDto.setIsStandardTime(existingProjectDto.getIsStandardTime());
 				if (defaultValues.getIsOnboardedToStudioPlus() == 1 || defaultValues.getIsEnabledForAutomation() == 1) {
 					projectDto.setIsOnboardedToStudioPlus(1);
 				} else {
@@ -2021,5 +2032,50 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	public List<Map<String, Object>> getCostCodes(Integer projectId,String costCode,String description) throws Exception {
 		logger.info("ProjectServiceImpl --> getCostCodes - Entered for project id : "+projectId);
 		return projectDao.getCostCodes(projectId,costCode,description);
+	}
+
+	@Override
+	public void updateTaxFrequenciesForTimecardsAndBatches(Long projectId, String taxFrequency) throws Exception {
+		logger.info("ProjectServiceImpl --> updateTaxFrequenciesForTimecardsAndBatches - Entered for project id : " + projectId);
+		if (projectId != null && projectId > 0 && taxFrequency != null && !taxFrequency.isEmpty()) {
+			List<Long> batchIds = projectDao.getBatchesByProjectId(projectId);
+			if (batchIds != null && !batchIds.isEmpty()) {
+				for (Long batchId : batchIds) {
+					Long isFinalized = projectDao.getBatchIsFinalized(batchId);
+					if (isNullOrNonPositive(isFinalized)) {
+						Batch batch = getEntityById(Batch.class, batchId);
+						batch.setTaxFrequency(taxFrequency);
+						batchService.updateTaxFrequenciesForTimecards(batchId, taxFrequency);
+					}
+				}
+			}
+		}
+	}
+
+	public List<EorRecordDto> getEorRecordList(EorSearchRequestDto eorSearchRequestDto) throws Exception {
+		if (logger.isInfoEnabled()) {
+			logger.info("Entered getEorRecordList with request: {}", eorSearchRequestDto);
+		}
+
+		List<EorRecordDto> result = projectDao.getEorRecordList(eorSearchRequestDto);
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Fetched {} EOR records for clientId={}",
+					(result != null ? result.size() : 0),
+					eorSearchRequestDto.getClientId());
+		}
+
+		return result;
+	}
+
+	@Override
+	public Integer getIsStandardTimeData(Integer clientId) {
+		return projectDao.getIsStandardTimeData(clientId);
+	}
+
+	@Override
+	public MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer clientId) {
+		MporOtApprovalStatusDto mporOtApprovalStatusDto = projectDao.isLineProducerAndMpApproved(clientId);
+		return mporOtApprovalStatusDto;
 	}
 }

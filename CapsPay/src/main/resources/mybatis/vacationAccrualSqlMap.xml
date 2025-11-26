@@ -33,7 +33,12 @@
 			   acc.Band1_Override_Accrual_Rate as band1OverrideAccrualRate,
 			   acc.Band2_Override_Accrual_Rate as band2OverrideAccrualRate,
 			   acc.Band3_Override_Accrual_Rate as band3OverrideAccrualRate,
-			   acc.Band4_Override_Accrual_Rate as band4OverrideAccrualRate
+			   acc.Band4_Override_Accrual_Rate as band4OverrideAccrualRate,
+			   acc.Band5_Duration as band5Duration,
+			   acc.Band5_Accrual_Hours as band5AccrualHours,
+			   acc.Band5_Max_Accrual_Hours as band5MaxAccrualHours,
+			   acc.Band5_Accrual_Rate as band5AccrualRate,
+			   acc.Band5_Override_Accrual_Rate as band5OverrideAccrualRate
 		from CapsPay.Vacation_Accrual acc  WITH ( NOLOCK )
          LEFT JOIN capspay.sys_security_user t2 WITH ( NOLOCK ) ON acc.updated_by = t2.security_user_id
 		where acc.client_id =#{clientId} and acc.is_deleted = 0;
@@ -53,7 +58,9 @@
 			   emp.Is_Front_Loaded AS isFrontLoaded,
 			   emp.Front_Load_Hours AS frontLoadHours,
 			   emp.Updated_On AS updateDatetime,
-			   usr.User_Id AS updateUser
+			   usr.User_Id AS updateUser,
+               emp.Is_Per_Pay_Period AS isPerPayPeriod,
+               emp.Flat_Rate AS flatRate
 		from capspay.vacation_accrual_employee emp WITH ( NOLOCK )
 		LEFT JOIN capspay.sys_security_user usr WITH ( NOLOCK ) ON emp.updated_by = usr.security_user_id
 		where emp.Eor_Employee_Id =#{eorEmployeeId}

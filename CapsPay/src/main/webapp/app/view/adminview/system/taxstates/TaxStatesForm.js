@@ -96,12 +96,12 @@ Ext.define('CapsPay.view.adminview.system.taxstates.TaxStatesForm', {
 		padding : '5 5 0 0',
 		name : 'isAffectsOtRule',
 		reference:'isAffectsOtRule',
-		 bind : {
-		 disabled : '{!isNondiscretionary.checked}'
-		 },
-		 listeners : {
-		 	change : 'onAffectsOtRuleClick'
-		 }
+		bind : {
+		disabled : '{!isNondiscretionary.checked}'
+		},
+		listeners : {
+			change : 'onAffectsOtRuleClick'
+		}
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

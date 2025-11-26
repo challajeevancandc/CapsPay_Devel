@@ -16,6 +16,7 @@ AS
             DROP TABLE IF EXISTS #tmp_total_nondisc_gross;
             DROP TABLE IF EXISTS #tmp_final;
             DROP TABLE IF EXISTS #tmp_total_work_hours;
+			DROP TABLE IF EXISTS #tmp_keys_Detail;
 
             IF @P_User_Id IS NULL
                 SET @P_User_Id =
@@ -41,7 +42,7 @@ AS
                     tch.Rate_Units,
                     tcg.Union_Local_Id,
                     tcg.Work_State,
-                    CASE
+                   CASE
                         WHEN
                             (
                                 Eor_Id = 3
@@ -58,7 +59,12 @@ AS
                     END																			AS IsExempt,
 					tcg.G_Calc_Pay_Rate															AS Calc_Pay_Rate,
 					pb.Batch_Type																AS BatchType,
-					tch.Timecard_Type_Id														AS Timecard_TypeId
+					tch.Timecard_Type_Id														AS Timecard_TypeId,
+					CASE WHEN tch.Timecard_Type_Id = 1 
+							  AND (DATEPART(WEEKDAY,tcg.Work_Start_Date) IN (1,7) AND pt.Pay_Type = '15' )
+								THEN 1 
+									ELSE pt.Is_Regular_Pay			
+										END														AS Regular_Pay
             INTO
                     #tmp_keys_Detail
             FROM
@@ -94,7 +100,6 @@ AS
                 JOIN
                     CapsPay.Pr_Pay_Type            pt
                         ON pt.Pay_Type_Id = tcg.Pay_Type_Id
-                           AND pt.Is_Regular_Pay = 1
                 JOIN
                     CapsPay.Hg_Schedule_Occupation sched_occ
                         ON sched_occ.Schedule_Occupation_Id = ISNULL(
@@ -119,7 +124,8 @@ AS
                 IsExempt,
 				Calc_Pay_Rate,
 				BatchType,
-				Timecard_TypeId
+				Timecard_TypeId,
+				Regular_Pay
             INTO
                 #tmp_keys
             FROM
@@ -138,7 +144,8 @@ AS
                 IsExempt,
 				Calc_Pay_Rate,
 				BatchType,
-				Timecard_TypeId;
+				Timecard_TypeId,
+				Regular_Pay;
 
             -- Temp key gross
 
@@ -247,11 +254,11 @@ AS
                 #tmp_total_work_hours
             FROM
                 #tmp_keys
+				WHERE Regular_Pay = 1
             GROUP BY
                 Timecard_Header_Id;
 
             -- non-exempt employee when they are getting paid overtime  
-
             DROP TABLE IF EXISTS #tmp_final;
             SELECT  DISTINCT
                     tmpkey.Timecard_Header_Id,
@@ -270,7 +277,7 @@ AS
                             THEN
                     (tmpkey.Pay_Rate / tmpkey.Guarantee_Hours) + (tcg.nondiscgross / twh.total_work_hours)
                         ELSE
-                            tmpkey.Pay_Rate + (tcg.nondiscgross / twh.total_work_hours)
+                        tmpkey.Pay_Rate + (tcg.nondiscgross / twh.total_work_hours)
                     END                                                                           
 					END																			 AS new_payrate
             INTO
@@ -285,6 +292,7 @@ AS
                     #tmp_keys                 tmpkey
                         ON tmpkey.Timecard_Header_Id = tcg.Timecard_Header_Id
                            AND tmpkey.G_Date = tch.Work_Start_Date
+						   AND tmpkey.Work_State = 'CA'
                 JOIN
                     #tmp_total_work_hours     twh
                         ON twh.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -315,7 +323,6 @@ AS
                            AND st.Is_Deleted = 0
                            AND st.Is_Nondiscretionary = 1
                            AND st.Is_Affects_OT_Rule = 1
-                           AND st.State_Code = 'CA'
                 JOIN
                     CapsPay.Pr_Pay_Type       pt
                         ON pt.Pay_Type_Id = tcg.Pay_Type_Id
@@ -326,7 +333,6 @@ AS
                     AND tcg.Is_Deleted = 0
                     AND ISNULL(tcg.Is_Meal_Penalty, 0) = 0
                     AND tkey.IsExempt = 0;
-
         END TRY
         BEGIN CATCH
             DECLARE @ErrorMessage NVARCHAR(4000);

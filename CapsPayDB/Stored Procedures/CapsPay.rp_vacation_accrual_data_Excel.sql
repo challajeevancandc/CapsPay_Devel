@@ -14,7 +14,7 @@ CREATE PROCEDURE [CapsPay].[rp_vacation_accrual_data_Excel]
     @P_User_Id    INT,          -- USER ID 	
     @P_Eor_Id     SMALLINT      -- peor
 AS
-    BEGIN
+   BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -182,6 +182,7 @@ AS
             id;
 
     END;
+
 
 
 

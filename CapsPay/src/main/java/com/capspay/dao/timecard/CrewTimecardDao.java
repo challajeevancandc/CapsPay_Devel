@@ -7,6 +7,7 @@ import java.util.Map;
 import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.ProcessTimecardDto;
+import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.AutomateIngestionTimecardDto;
@@ -93,7 +94,7 @@ public interface CrewTimecardDao {
 
 	void calculateNonDiscretionaryGrossMP(Long timecardHeaderId,Integer updatedUser);
 
-	BigDecimal get401KAmount (Long timecardHeaderId) throws Exception;
+	List<Map<String, Object>>  get401KDeductionDetails (Long timecardHeaderId) throws Exception;
 
 	int checkTimecardModified(Long timecardHeaderId, String updateDatetime)throws Exception;
 
@@ -102,4 +103,8 @@ public interface CrewTimecardDao {
 	Map<String, Object> getMinCallHours(Integer contractId,Integer unionLocalId,Integer scheduleId,String occCode, String workStartDate) throws Exception;
 
     void calculateNonDiscretionaryGrossOT(Long timecardHeaderId, Integer updatedUser);
+
+	String getPayFrequencyByTimecardHeaderId(Long batchId,Integer eorEmployeeId,Long timecardHeaderId) throws Exception;
+
+	Integer getIsStandardTimeSelection(Integer clientId, Integer projectId, Long batchId, Long timecardHeaderId);
 }

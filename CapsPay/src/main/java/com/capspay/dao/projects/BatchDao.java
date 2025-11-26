@@ -136,4 +136,16 @@ public interface BatchDao {
 	List<BatchDto> getBatchDefaultSetting(Integer projectId) throws Exception;
 
 	List<Map<String, Object>> getOfficeId(Integer clientId, String email) throws Exception;
+
+    List<Long> checkForConsolidatedBatches(Long batchId);
+
+	Integer getMainCoordinatorOfficeId(Integer clientId) throws Exception;
+
+	Long getInvoiceGroupIdByBatchId(Long batchId);
+
+	List<Long> getBatchIdsByInvoice(Long invoiceGroupId, Long invoiceNumber) throws Exception;
+
+    Integer getIsStandardTimeData(Integer projectId);
+
+    Integer getIsStandardTimeDataFromBatch(Long batchId);
 }

@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			reference : 'tbClearBtn'
 		}, {
 			text : 'Save',
-			handler : 'onSaveValidateForm',
+			handler : 'beforeSaveClick',
 			iconCls : 'save-icon',
 			reference : 'tbSaveBtn'
 		}, {
@@ -266,6 +266,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 						if (!cb.getValue()) {
 							cb.setValue(null);
 						}
+					},
+					collapse: function (combo) {
+						combo.getStore().clearFilter();
+					},
+
+					beforequery: function (queryEvent) {
+						var combo = queryEvent.combo;
+						var store = combo.getStore();
+						store.clearFilter(true);
+						store.filterBy(function (record) {
+							return record.get('isActive') === 1;
+						});
 					}
 				}
 			}]
@@ -289,6 +301,39 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				}
 			}, {
 				xtype : 'datefield',
+				fieldLabel : 'Arrival Date',
+				labelWidth : 70,
+				margin : '0 0 0 5',
+				width : '20%',
+				maxWidth : 200,
+				reference : 'txtArrivalDate',
+				format : Helper.getDefaultDateFormat(),
+				name : 'arrivalDate',
+				listeners : {
+					change : 'onArrivalDateChange'
+				}
+			}, {
+				xtype: 'customtextfield',
+				fieldLabel : 'Arrival Time',
+				labelWidth : 70,
+				margin : '0 0 0 5',
+				width : '20%',
+				maxWidth : 120,
+				format : 'H:i',
+				reference : 'txtArrivalTime',
+				name : 'arrivalTime',
+				listeners: {
+					keyup: function(field, e) {
+						var val = field.getValue().replace(/\D/g, ''); // Remove all non-digit characters
+						if (val.length >= 3) {
+							val = val.substring(0, 2) + ':' + val.substring(2, 4);
+						}
+						field.setValue(val);
+					},
+					change: 'onArrivalDateChange'
+				}
+			}, {
+				xtype : 'datefield',
 				fieldLabel : 'Due Date',
 				labelWidth : 70,
 				margin : '0 0 0 10',
@@ -298,14 +343,41 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				reference : 'txtDueDate',
 				name : 'dueDate'
 			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Created',
-				labelWidth : 60,
-				margin : '0 0 0 15',
-				width : '20%',
-				maxWidth : 130,
-				reference : 'payDate',
-				name : 'payDate'
+				xtype : 'datefield',
+				fieldLabel : 'Check Print Date',
+				labelWidth : 90,
+				margin : '0 0 0 30',
+				width : '30%',
+				maxWidth : 200,
+				disabledDays:  [0, 6],
+				format : 'Y-m-d',
+				reference : 'txtcheckPrintDate',
+				name : 'checkPrintDate',
+				listeners: {
+					select : 'onCheckPrintDateUpdated',
+					afterrender:'onCheckPrintDateAfterRender',
+				}
+			}, {
+				xtype : 'datefield',
+				fieldLabel : 'Client Req Deposit Date',
+				labelWidth : 90,
+				margin : '0 0 0 30',
+				width : '30%',
+				maxWidth : 200,
+				format : 'Y-m-d',
+				reference : 'txtClientRequstedCheckDate',
+				name : 'clientReqCheckPrintedDate',
+				listeners: {
+					keyup: function(field, e) {
+						var val = field.getValue().replace(/\D/g, ''); // Remove all non-digit characters
+						if (val.length >= 3) {
+							val = val.substring(0, 2) + ':' + val.substring(2, 4);
+						}
+						field.setValue(val);
+					},
+					afterrender:'onClientReqDateAfterRender',
+					select: 'onClientRequestedDateChange'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -325,41 +397,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				},
 				reference : 'locationCmbExternal',
 				name : 'projectLocationId' // locationId
-			}, {
-				xtype : 'datefield',
-				fieldLabel : 'Submitted Date and Time',
-				labelWidth : 90,
-				margin : '0 0 0 0',
-				width : '30%',
-				maxWidth : 240,
-				format : 'Y-m-d H:i:s',
-				disabled : true,
-				reference : 'txtSubmittedDate',
-				name : 'submittedDate'
-			}, {
-				xtype : 'datefield',
-				fieldLabel : 'Arrival Date',
-				labelWidth : 70,
-				margin : '0 0 0 5',
-				width : '20%',
-				maxWidth : 200,
-				format : 'Y-m-d',
-				reference : 'txtArrivalDate',
-				name : 'arrivalDate',
-				listeners : {
-					change : 'onArrivalDateChange'
-				}
-			},{
-				xtype: 'customtextfield',
-				fieldLabel : 'Arrival Time',
-				labelWidth : 70,
-				margin : '0 0 0 5',
-				width : '20%',
-				maxWidth : 120,
-				format : 'H:i',
-				reference : 'txtArrivalTime',
-				name : 'arrivalTime'
-			}] 
+			}]
 		}, {
 			xtype : 'fieldcontainer',
 			anchor : '100%',
@@ -367,7 +405,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			items : [{
 				xtype : 'checkbox',
 				fieldLabel : 'Do Not Display Check(s)',
-				labelWidth : 130,
+				labelWidth : 90,
+				maxWidth : 145,
 				inputValue : 1,
 				uncheckedValue : 0,
 				reference : 'isDoNotDisplayChecks',
@@ -376,24 +415,95 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					change : 'onDisplaychecks'
 				}
 			}, {
-				xtype : 'datefield',
-				fieldLabel : 'ECAD',
-				labelWidth : 73,
-				margin : '0 0 0 110',
-				width : '30%',
-				maxWidth : 185,
-				format : Helper.getDefaultDateFormat(),
-				reference : 'eCAD',
-				name : 'eCAD'
-			},{
 				xtype : 'checkbox',
-				margin : '0 0 0 15',
+				margin : '0 0 0 30',
 				fieldLabel : 'Live Checks Only',
-				labelWidth : 95,
+				labelWidth : 120,
+				maxWidth : 125,
 				inputValue : 1,
 				uncheckedValue : 0,
 				reference : 'liveChecksOnly',
 				name : 'liveChecksOnly'
+			}, {
+				xtype : 'datefield',
+				fieldLabel : 'Submitted Date and Time',
+				labelWidth : 90,
+				margin : '0 0 0 30',
+				width : '30%',
+				maxWidth : 280,
+				format : 'Y-m-d H:i:s',
+				disabled : true,
+				reference : 'txtSubmittedDate',
+				name : 'submittedDate'
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'Created',
+				labelWidth : 60,
+				margin : '0 0 0 15',
+				width : '20%',
+				maxWidth : 130,
+				reference : 'payDate',
+				name : 'payDate'
+			}, {
+				xtype : 'combo',
+				selectOnFocus : true,
+				labelClsExtra : 'timecardCls',
+				valueField : 'payFrequencyId',
+				displayField : 'payFrequencyValue',
+				labelWidth : 90,
+				width : '30%',
+				maxWidth : 240,
+				margin : '0 0 0 30',
+				queryMode : 'local',
+				fieldLabel : 'Tax Frequency',
+				reference : 'taxFrequencyCombo',
+				listConfig : {
+					minWidth : 210
+				},
+				name : 'taxFrequency',
+				bind : {
+					store : '{taxFrequencyComboList}'
+				},
+				listeners : {
+					select : 'onTaxFrequencysSelect'
+				}
+			},
+			{
+				xtype: 'segmentedbutton',
+				reference: 'batchTimeFormatToggle',
+				name: 'isStandardTime',
+				allowDepress: false,
+				margin : '0 0 0 10',
+				style: 'margin-top:5px;',
+				defaults: {
+					cls: 'seg-btn-toggle seg-btn-inactive'
+				},
+				items: [
+					{
+						text: 'Military Decimals',
+						value: 0,
+						pressed: true,
+						cls: 'seg-btn-toggle seg-btn-active'
+					},
+					{
+						text: 'Military Minutes',
+						value: 1,
+						cls: 'seg-btn-toggle seg-btn-inactive'
+					}
+				],
+				listeners: {
+					toggle: function(segBtn) {
+						segBtn.items.each(function(item) {
+							if (item.pressed) {
+								item.addCls('seg-btn-active');
+								item.removeCls('seg-btn-inactive');
+							} else {
+								item.addCls('seg-btn-inactive');
+								item.removeCls('seg-btn-active');
+							}
+						});
+					}
+				}
 			}]
 		}, {
 			xtype : 'fieldcontainer',
@@ -444,6 +554,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				reference : 'dspNote',
 				labelWidth : 300,
 				margin : '0 0 0 30'
+			}, {
+				xtype : 'datefield',
+				fieldLabel : 'ECAD',
+				labelWidth : 73,
+				margin : '0 0 0 110',
+				width : '30%',
+				maxWidth : 185,
+				format : Helper.getDefaultDateFormat(),
+				reference : 'eCAD',
+				name : 'eCAD'
 			}]
 		}]
 	},

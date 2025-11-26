@@ -87,11 +87,12 @@
 				  AS(
 				SELECT empcl.Client_Id,empcl.Eor_Employee_Id,empcl.Client_Employee_Alternate_Id
 				FROM CapsPay.Eo_Eor_Employee_Client empcl
-				WHERE empcl.Client_Id= #{clientId}
-				  AND Client_Employee_Alternate_Id like #{alternateEmployeeId}
+				WHERE empcl.Client_Id = #{clientId}
+				  AND Client_Employee_Alternate_Id like #{alternateEmployeeId}  AND Is_Deleted = 0
 			)
-
-		 SELECT DISTINCT t1.eor_id AS eorId,
+		 SELECT DISTINCT  *
+		 FROM (
+		 SELECT  t1.eor_id AS eorId,
 						 t1.eor_employee_id AS eorEmployeeId,
 						 emp.last_name AS lastName,
 						 emp.first_name AS firstName,
@@ -161,7 +162,7 @@
 		   AND #{alternateEmployeeId} = '%'
 
 		 UNION ALL
-		SELECT DISTINCT t1.eor_id AS eorId,
+		SELECT  t1.eor_id AS eorId,
 						t1.eor_employee_id AS eorEmployeeId,
 						emp.last_name AS lastName,
 						emp.first_name AS firstName,
@@ -227,13 +228,32 @@
 		  AND emp.ssn LIKE #{ssn}
 		  AND emp.first_name LIKE #{firstName}
 		  AND emp.last_name LIKE #{lastName}
-		  AND t1.status = 'A'
-		ORDER BY emp.ssn;
+		  AND t1.status = 'A') AS a
+		ORDER BY a.ssn;
     </select>
     
     <select id="getEorEmployeeDataDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDataDto">
-    	EXEC capspay.usp_get_eor_employee_details #{eorId}, #{eorEmployeeId} 
+	EXEC capspay.usp_get_eor_employee_details #{eorId}, #{eorEmployeeId}, #{clientId}
     </select>
+
+	<select id="getEorEmployeeW4StateDataDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeW4StateDto">
+	SELECT
+		Eor_Employee_W4_State_Id as eorEmployeeW4StateId,
+		Eor_Employee_Id as eorEmployeeId,
+		State as  state,
+		Effective_Date as effectiveDate,
+		Internal_Param_Name as internalParamName,
+		Value as paramValue,
+		Is_Deleted as deleted,
+		Update_Count as  updateCount,
+		Updated_By as updateUser,
+		Updated_On as updateDatetime,
+		Created_On as createDatetime,
+		Is_Current_State_W4 as isCurrentStateW4,
+		Last_Payroll_Input_Id as lastPayrollInputId
+	from Capspay.Eo_Eor_Employee_W4_State WITH (NOLOCK)
+	WHERE Eor_Employee_Id = #{eorEmployeeId}
+	</select>
     
     <select id="getEorEmployeeClientRehireList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeClientRehireDto">
     	SELECT    DISTINCT
@@ -701,30 +721,44 @@
     </select>
     
     <select id="getEorEmployeeCorporationById" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeCorporationDto">
-    	SELECT    eor_ln_corp.eor_loan_out_corp_id AS eorEmployeeCorporationId,
-		          eor_ln_corp.eor_id AS eorId,
-		          eor_ln_corp.corp_name AS corpName,
-		          eor_ln_corp.fed_id AS fedId,
-		          eor_ln_corp.is_active AS isActive,
-		          eor_ln_corp.addr_line_1 AS address1,
-		          eor_ln_corp.addr_line_2 AS address2,
-		          eor_ln_corp.city AS city,
-		          eor_ln_corp.[state] AS state,
-		          eor_ln_corp.country AS country,
-		          eor_ln_corp.zip AS zip,
-		          eor_ln_corp.is_deleted AS deleted,
-		          eor_ln_corp.update_count AS updateCount,
-		          eor_ln_corp.updated_on AS updateDatetime,
-		          eor_ln_corp.updated_by AS updateUser,
+		SELECT    eor_ln_corp.eor_loan_out_corp_id AS eorEmployeeCorporationId,
+				  eor_ln_corp.eor_id AS eorId,
+				  eor_ln_corp.corp_name AS corpName,
+				  eor_ln_corp.fed_id AS fedId,
+				  eor_ln_corp.is_active AS isActive,
+				  eor_ln_corp.addr_line_1 AS address1,
+				  eor_ln_corp.addr_line_2 AS address2,
+				  eor_ln_corp.city AS city,
+				  eor_ln_corp.[state] AS state,
+				  eor_ln_corp.country AS country,
+				  eor_ln_corp.zip AS zip,
+				  eor_ln_corp.is_deleted AS deleted,
+				  eor_ln_corp.update_count AS updateCount,
+				  eor_ln_corp.updated_on AS updateDatetime,
+				  eor_ln_corp.updated_by AS updateUser,
 				  ISNULL(eor_ln_corp.phone1, '') AS phone1,
 				  ISNULL(eor_ln_corp.phone2, '') AS phone2,
-		          usr.user_id AS userId,
-		          ISNULL(eor_ln_corp.Is_Same_As_Permanent_Address, 0) AS isSameAsPermanentAddress,
-		          ISNULL(eor_ln_corp.Is_Same_As_Mailing_Address, 0) AS isSameAsMailingAddress
+				  usr.user_id AS userId,
+				  ISNULL(eor_ln_corp.Is_Same_As_Permanent_Address, 0) AS isSameAsPermanentAddress,
+				  ISNULL(eor_ln_corp.Is_Same_As_Mailing_Address, 0) AS isSameAsMailingAddress,
+				  ISNULL(eor_ln_corp.Is_W9_Received,emp.Is_W9_Received) AS isW9Received,
+				  ISNULL(eor_ln_corp.Last_W9_Verified_Date,emp.Last_W9_Verified_Date) AS lastW9VerifiedDate,
+				  ISNULL(eor_ln_corp.Corporation_Type_Id,emp.Corporation_Type_Id) AS corpType,
+				  ISNULL(eor_ln_corp.Is_LOI_Received,emp.Is_LOI_Received) AS isLOIReceived,
+				  ISNULL(eor_ln_corp.LOI_Received_Date,emp.LOI_Received_Date) AS isLOIReceivedDate,
+				  ISNULL(eor_ln_corp.LOI_Expiry_Date,emp.LOI_Expiry_Date) AS isLOIExpiryDate,
+				  ISNULL(eor_ln_corp.LOI_Updated_By,emp.LOI_Updated_By) AS loiUpdatedBy,
+				  ISNULL(eor_ln_corp.LOI_Updated_On,emp.LOI_Updated_On) AS loiUpdateDatetime,
+				  secusr.user_id AS loiUserId,
+                  eor_ln_corp.Loan_Out_Submitted_Date AS loanOutSubmittedDate
 		FROM      capspay.eo_eor_loan_out_corp eor_ln_corp WITH (NOLOCK)
-		LEFT JOIN capspay.sys_security_user usr WITH (NOLOCK) ON usr.security_user_id = eor_ln_corp.updated_by
+  			LEFT JOIN capspay.Eo_Eor_Employee AS emp WITH (NOLOCK)
+				ON	emp.Eor_Loan_Out_Corp_Id = eor_ln_corp.Eor_Loan_Out_Corp_Id
+					AND   emp.Is_Deleted = 0
+			LEFT JOIN capspay.sys_security_user usr WITH (NOLOCK) ON usr.security_user_id = eor_ln_corp.updated_by
+			LEFT JOIN capspay.sys_security_user secusr WITH (NOLOCK) ON secusr.security_user_id = emp.LOI_Updated_By
 		WHERE     eor_ln_corp.is_deleted = 0
-		          AND eor_ln_corp.eor_loan_out_corp_id = #{eorEmployeeCorporationId}
+		  	  AND eor_ln_corp.eor_loan_out_corp_id = #{eorEmployeeCorporationId}
     </select>
   	
     <select id="getEorEmployeeCorporationStateListById" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeCorporationStateDto">
@@ -738,7 +772,9 @@
 		          eor_ln_corp_state.updated_on AS updateDatetime,
 		          eor_ln_corp_state.updated_by AS updateUser,
 		          usr.user_id AS userId,
-				  eor_ln_corp_state.EDD_Registration_Number AS eddRegistrationNumber
+				  eor_ln_corp_state.EDD_Registration_Number AS eddRegistrationNumber,
+				  eor_ln_corp_state.Verification_Effective_Date AS verificationEffectiveDate,
+				  eor_ln_corp_state.Verification_Expiry_Date AS verificationExpiryDate
 		FROM      capspay.eo_eor_loan_out_corp_state eor_ln_corp_state WITH (NOLOCK)
 		LEFT JOIN capspay.sys_security_user usr WITH (NOLOCK) ON usr.security_user_id = eor_ln_corp_state.updated_by
 		WHERE     eor_ln_corp_state.is_deleted = 0
@@ -759,28 +795,42 @@
   	</select>
   	
   	<select id="getEorEmployeeCorpByTIN" parameterType="java.lang.String" resultType="com.capspay.dto.eor.EorEmployeeCorporationDto">
-		SELECT    t1.eor_loan_out_corp_id AS eorEmployeeCorporationId,
-		          t1.eor_id AS eorId,
-		          t1.corp_name AS corpName,
-		          t1.fed_id AS fedId,
-		          t1.is_active AS isActive,
-		          t1.addr_line_1 AS address1,
-		          t1.addr_line_2 AS address2,
-		          t1.city AS city,
-		          t1.state AS state,
-		          t1.country AS country,
-		          t1.zip AS zip,
-		          t1.is_deleted AS deleted,
-		          t1.update_count AS updateCount,
-		          t1.updated_on AS updateDatetime,
-		          t1.updated_by AS updateUser,
-		          t3.user_id AS userId,
-		          ISNULL(t1.Is_Same_As_Permanent_Address, 0) AS isSameAsPermanentAddress,
-		          ISNULL(t1.Is_Same_As_Mailing_Address, 0) AS isSameAsMailingAddress
-		FROM      capspay.eo_eor_loan_out_corp t1 WITH (NOLOCK)
-		LEFT JOIN capspay.sys_security_user t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
-		WHERE     t1.is_deleted = 0
-		          AND t1.fed_id = #{fedId};
+		SELECT DISTINCT
+		    	  eor_corp.eor_loan_out_corp_id AS eorEmployeeCorporationId,
+				  eor_corp.eor_id AS eorId,
+				  eor_corp.corp_name AS corpName,
+				  eor_corp.fed_id AS fedId,
+				  eor_corp.is_active AS isActive,
+				  eor_corp.addr_line_1 AS address1,
+				  eor_corp.addr_line_2 AS address2,
+				  eor_corp.city AS city,
+				  eor_corp.state AS state,
+				  eor_corp.country AS country,
+				  eor_corp.zip AS zip,
+				  eor_corp.is_deleted AS deleted,
+				  eor_corp.update_count AS updateCount,
+				  eor_corp.updated_on AS updateDatetime,
+				  eor_corp.updated_by AS updateUser,
+				  usr.user_id AS userId,
+				  ISNULL(eor_corp.Is_Same_As_Permanent_Address, 0) AS isSameAsPermanentAddress,
+				  ISNULL(eor_corp.Is_Same_As_Mailing_Address, 0) AS isSameAsMailingAddress,
+				  ISNULL(eor_corp.Is_W9_Received,emp.Is_W9_Received) AS isW9Received,
+				  ISNULL(eor_corp.Last_W9_Verified_Date,emp.Last_W9_Verified_Date) AS lastW9VerifiedDate,
+				  ISNULL(eor_corp.Corporation_Type_Id,emp.Corporation_Type_Id) AS corpType,
+				  ISNULL(eor_corp.Is_LOI_Received,emp.Is_LOI_Received) AS isLOIReceived,
+				  ISNULL(eor_corp.LOI_Received_Date,emp.LOI_Received_Date) AS isLOIReceivedDate,
+				  ISNULL(eor_corp.LOI_Expiry_Date,emp.LOI_Expiry_Date) AS isLOIExpiryDate,
+				  ISNULL(eor_corp.LOI_Updated_By,emp.LOI_Updated_By) AS loiUpdatedBy,
+				  ISNULL(eor_corp.LOI_Updated_On,emp.LOI_Updated_On) AS loiUpdateDatetime,
+				  secusr.user_id AS loiUserId,
+				  eor_corp.Loan_Out_Submitted_Date AS loanOutSubmittedDate
+		FROM      capspay.eo_eor_loan_out_corp eor_corp WITH (NOLOCK)
+		LEFT JOIN capspay.Eo_Eor_Employee AS emp WITH (NOLOCK)
+		ON	emp.Eor_Loan_Out_Corp_Id = eor_corp.Eor_Loan_Out_Corp_Id AND   emp.Is_Deleted = 0
+			LEFT JOIN capspay.sys_security_user usr WITH (NOLOCK) ON usr.security_user_id = eor_corp.updated_by
+			LEFT JOIN capspay.sys_security_user secusr WITH (NOLOCK) ON secusr.security_user_id = emp.LOI_Updated_By
+		WHERE     eor_corp.is_deleted = 0
+		  AND eor_corp.fed_id = #{fedId};
   	</select>
   	
   	<update id="updateEorEmployeeCorpByPrimaryKey" parameterType="java.util.Map">
@@ -917,6 +967,7 @@
                       cont.update_count AS updateCount,
                       cont.Updated_On AS updateDatetime,
                       cont.Updated_By AS updateUser,
+                      cont.Created_on as createDatetime,
                       sys.User_Id AS userId
 		            FROM     CapsPay.Eo_Eor_Employee_Emergency_Contact cont WITH (NOLOCK)
 		            INNER JOIN CapsPay.Sys_Security_User sys WITH (NOLOCK) ON sys.Security_User_Id = cont.Updated_By
@@ -1291,7 +1342,8 @@
         emergcont.Eor_Employee_Emergency_Contact_Id AS eorEmployeeEmergencyContactId,
 		maddr.Eor_Employee_Address_Id AS mailingEorEmployeeAddressId,
         empm.SSN AS ssn,
-		emp.Source As source
+		emp.Source As source,
+		emp.Status AS employeeStatus
 	FROM
         CapsPay.Eo_Eor_Employee_Master            empm WITH (NOLOCK)
     JOIN
@@ -1563,7 +1615,304 @@
 
 
 	<select id="getEmployeeDetailsByEorEmployeeId" parameterType="java.util.Map" resultType="java.util.Map">
-		EXEC CapsPay.usp_get_employee_details_by_eor_employee_id #{clientId}, #{eorEmployeeId}, #{clientAlternativeId};
+		EXEC CapsPay.usp_get_employee_details_by_eor_employee_id #{clientId}, #{eorEmployeeId}, #{clientAlternativeId}, #{eorId};
 	</select>
+	<select id="getEorEmployeeMatchList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">
+		;WITH clientAlternateEmployeeId
+				  AS(
+				SELECT empcl.Client_Id,empcl.Eor_Employee_Id,empcl.Client_Employee_Alternate_Id
+				FROM CapsPay.Eo_Eor_Employee_Client empcl
+				WHERE  Client_Employee_Alternate_Id = #{alternateEmployeeId}  AND Is_Deleted = 0
+			)
+		 SELECT DISTINCT  *
+		 FROM (
+				  SELECT  t1.eor_id AS eorId,
+						  t1.eor_employee_id AS eorEmployeeId,
+						  emp.last_name AS lastName,
+						  emp.first_name AS firstName,
+						  emp.middle_initial AS middleInitial,
+						  emp.ssn AS ssn,
+						  emp.gender AS gender,
+						  t1.employee_type_id AS employeeTypeId,
+						  t2.employee_type AS employeeType,
+						  t1.eor_loan_out_corp_id AS eorLoanOutCorpId,
+						  FORMAT(t1.eor_hire_date, 'yyyy-MM-dd') AS hireDate,
+						  FORMAT(emp.birth_date, 'yyyy-MM-dd') AS birthDate,
+						  t1.status AS status,
+						  emp.citizen_status AS citizenStatus,
+						  emp.ethnicity AS ethnicity,
+						  t1.pay_frequency AS payFrequency,
+						  emp.email AS email,
+						  emp.phone1 AS phone1,
+						  emp.phone2 AS phone2,
+						  emp.home_venue AS homeVenue,
+						  emp.home_division AS homeDivision,
+						  emp.home_department AS homeDepartment,
+						  COALESCE(t1.is_pay_to_agent, 0) AS isPayToAgent,
+						  COALESCE(t1.is_expense_on_sep_check, 0) AS isExpenseOnSepCheck,
+						  t1.agent_id AS agentId,
+						  t1.term_date AS termDate,
+						  t1.is_deleted AS isDeleted,
+						  IIF(t2.employee_type_id = 2, t5.corp_name, '') AS corporationName,
+						  ( SELECT    addr.state
+							FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
+				  WHERE     addr.eor_employee_id = t1.eor_employee_id
+					AND addr.is_deleted = 0
+					AND addr.addr_type = 'P'
+					AND <![CDATA[addr.effective_date < GETDATE()]]>
+				  ORDER BY  addr.effective_date DESC
+				  OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+			  ) AS state,
+			  ( SELECT    CONCAT(COALESCE(addr.addr_line_1, ''), ' ',
+								 COALESCE(addr.addr_line_2, ''), ' ',
+								 COALESCE(addr.city, ''), ' ',
+								 COALESCE(addr.state, ''), ' ',
+								 COALESCE(addr.zip, ''))
+				FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
+				WHERE     addr.eor_employee_id = t1.eor_employee_id
+				  AND addr.is_deleted = 0
+				  AND addr.addr_type = 'P'
+				  AND <![CDATA[addr.effective_date < GETDATE()]]>
+				ORDER BY  addr.effective_date DESC
+				OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+			  ) AS fullAddress,
+			  t6.Client_Employee_Alternate_Id AS alternateEmployeeId
+			 FROM    capspay.eo_eor_employee_master emp WITH (NOLOCK)
+			 INNER JOIN capspay.eo_eor_employee t1 WITH (NOLOCK) ON t1.eor_employee_master_id = emp.eor_employee_master_id
+			 LEFT JOIN capspay.aa_employee_type t2 WITH (NOLOCK) ON t2.employee_type_id = t1.employee_type_id
+			 LEFT JOIN capspay.sys_security_user t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
+			 LEFT JOIN capspay.ax_agent t4 WITH (NOLOCK) ON t4.agent_id = t1.agent_id
+			 AND t4.is_deleted = 0
+			 LEFT JOIN capspay.eo_eor_loan_out_corp t5 WITH (NOLOCK) ON t5.eor_loan_out_corp_id = t1.eor_loan_out_corp_id
+			 AND t5.is_deleted = 0
+			 AND t5.eor_id = #{eorId}
+			 INNER JOIN clientAlternateEmployeeId t6 WITH (NOLOCK) ON t6.eor_employee_id = t1.eor_employee_id
+		 WHERE   t1.is_deleted = 0
+		   AND t1.eor_id = #{eorId}
+		   AND emp.first_name = #{firstName}
+		   AND emp.last_name = #{lastName}
+		   AND t1.status = 'A'
+		   AND t6.Client_Employee_Alternate_Id = #{alternateEmployeeId}
 
+		 UNION ALL
+		SELECT  t1.eor_id AS eorId,
+				t1.eor_employee_id AS eorEmployeeId,
+				emp.last_name AS lastName,
+				emp.first_name AS firstName,
+				emp.middle_initial AS middleInitial,
+				emp.ssn AS ssn,
+				emp.gender AS gender,
+				t1.employee_type_id AS employeeTypeId,
+				t2.employee_type AS employeeType,
+				t1.eor_loan_out_corp_id AS eorLoanOutCorpId,
+				FORMAT(t1.eor_hire_date, 'yyyy-MM-dd') AS hireDate,
+				FORMAT(emp.birth_date, 'yyyy-MM-dd') AS birthDate,
+				t1.status AS status,
+				emp.citizen_status AS citizenStatus,
+				emp.ethnicity AS ethnicity,
+				t1.pay_frequency AS payFrequency,
+				emp.email AS email,
+				emp.phone1 AS phone1,
+				emp.phone2 AS phone2,
+				emp.home_venue AS homeVenue,
+				emp.home_division AS homeDivision,
+				emp.home_department AS homeDepartment,
+				COALESCE(t1.is_pay_to_agent, 0) AS isPayToAgent,
+				COALESCE(t1.is_expense_on_sep_check, 0) AS isExpenseOnSepCheck,
+				t1.agent_id AS agentId,
+				t1.term_date AS termDate,
+				t1.is_deleted AS isDeleted,
+				IIF(t2.employee_type_id = 2, t5.corp_name, '') AS corporationName,
+				( SELECT    addr.state
+				  FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
+		WHERE     addr.eor_employee_id = t1.eor_employee_id
+		  AND addr.is_deleted = 0
+		  AND addr.addr_type = 'P'
+		  AND <![CDATA[addr.effective_date < GETDATE()]]>
+		ORDER BY  addr.effective_date DESC
+		OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+			) AS state,
+			( SELECT    CONCAT(COALESCE(addr.addr_line_1, ''), ' ',
+			COALESCE(addr.addr_line_2, ''), ' ',
+			COALESCE(addr.city, ''), ' ',
+			COALESCE(addr.state, ''), ' ',
+			COALESCE(addr.zip, ''))
+		FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
+		WHERE     addr.eor_employee_id = t1.eor_employee_id
+		  AND addr.is_deleted = 0
+		  AND addr.addr_type = 'P'
+		  AND <![CDATA[addr.effective_date < GETDATE()]]>
+		ORDER BY  addr.effective_date DESC
+		OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+			) AS fullAddress,
+			t6.Client_Employee_Alternate_Id AS alternateEmployeeId
+		FROM    capspay.eo_eor_employee_master emp WITH (NOLOCK)
+			INNER JOIN capspay.eo_eor_employee t1 WITH (NOLOCK) ON t1.eor_employee_master_id = emp.eor_employee_master_id
+			LEFT JOIN capspay.aa_employee_type t2 WITH (NOLOCK) ON t2.employee_type_id = t1.employee_type_id
+			LEFT JOIN capspay.sys_security_user t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
+			LEFT JOIN capspay.ax_agent t4 WITH (NOLOCK) ON t4.agent_id = t1.agent_id
+			AND t4.is_deleted = 0
+			LEFT JOIN capspay.eo_eor_loan_out_corp t5 WITH (NOLOCK) ON t5.eor_loan_out_corp_id = t1.eor_loan_out_corp_id
+			AND t5.is_deleted = 0
+			AND t5.eor_id =  #{eorId}
+			LEFT JOIN clientAlternateEmployeeId t6 WITH (NOLOCK) ON t6.eor_employee_id = t1.eor_employee_id
+		WHERE   t1.is_deleted = 0
+		  AND t1.eor_id = #{eorId}
+		  AND emp.first_name = #{firstName}
+		  AND emp.last_name = #{lastName}
+		  AND  emp.ssn like #{ssn}
+		  AND t1.Employee_Type_Id like #{employeeTypeId}
+		  AND t1.status = 'A'
+
+		UNION ALL
+		SELECT  t1.eor_id AS eorId,
+				t1.eor_employee_id AS eorEmployeeId,
+				emp.last_name AS lastName,
+				emp.first_name AS firstName,
+				emp.middle_initial AS middleInitial,
+				emp.ssn AS ssn,
+				emp.gender AS gender,
+				t1.employee_type_id AS employeeTypeId,
+				t2.employee_type AS employeeType,
+				t1.eor_loan_out_corp_id AS eorLoanOutCorpId,
+				FORMAT(t1.eor_hire_date, 'yyyy-MM-dd') AS hireDate,
+				FORMAT(emp.birth_date, 'yyyy-MM-dd') AS birthDate,
+				t1.status AS status,
+				emp.citizen_status AS citizenStatus,
+				emp.ethnicity AS ethnicity,
+				t1.pay_frequency AS payFrequency,
+				emp.email AS email,
+				emp.phone1 AS phone1,
+				emp.phone2 AS phone2,
+				emp.home_venue AS homeVenue,
+				emp.home_division AS homeDivision,
+				emp.home_department AS homeDepartment,
+				COALESCE(t1.is_pay_to_agent, 0) AS isPayToAgent,
+				COALESCE(t1.is_expense_on_sep_check, 0) AS isExpenseOnSepCheck,
+				t1.agent_id AS agentId,
+				t1.term_date AS termDate,
+				t1.is_deleted AS isDeleted,
+				IIF(t2.employee_type_id = 2, t5.corp_name, '') AS corporationName,
+				( SELECT    addr.state
+				  FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
+		WHERE     addr.eor_employee_id = t1.eor_employee_id
+		  AND addr.is_deleted = 0
+		  AND addr.addr_type = 'P'
+		  AND <![CDATA[addr.effective_date < GETDATE()]]>
+		ORDER BY  addr.effective_date DESC
+		OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+			) AS state,
+			( SELECT    CONCAT(COALESCE(addr.addr_line_1, ''), ' ',
+			COALESCE(addr.addr_line_2, ''), ' ',
+			COALESCE(addr.city, ''), ' ',
+			COALESCE(addr.state, ''), ' ',
+			COALESCE(addr.zip, ''))
+		FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
+		WHERE     addr.eor_employee_id = t1.eor_employee_id
+		  AND addr.is_deleted = 0
+		  AND addr.addr_type = 'P'
+		  AND <![CDATA[addr.effective_date < GETDATE()]]>
+		ORDER BY  addr.effective_date DESC
+		OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+			) AS fullAddress,
+			t6.Client_Employee_Alternate_Id AS alternateEmployeeId
+		FROM    capspay.eo_eor_employee_master emp WITH (NOLOCK)
+			INNER JOIN capspay.eo_eor_employee t1 WITH (NOLOCK) ON t1.eor_employee_master_id = emp.eor_employee_master_id
+			LEFT JOIN capspay.aa_employee_type t2 WITH (NOLOCK) ON t2.employee_type_id = t1.employee_type_id
+			LEFT JOIN capspay.sys_security_user t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
+			LEFT JOIN capspay.ax_agent t4 WITH (NOLOCK) ON t4.agent_id = t1.agent_id
+			AND t4.is_deleted = 0
+			LEFT JOIN capspay.eo_eor_loan_out_corp t5 WITH (NOLOCK) ON t5.eor_loan_out_corp_id = t1.eor_loan_out_corp_id
+			AND t5.is_deleted = 0
+			AND t5.eor_id =  #{eorId}
+			LEFT JOIN clientAlternateEmployeeId t6 WITH (NOLOCK) ON t6.eor_employee_id = t1.eor_employee_id
+		WHERE t1.is_deleted = 0
+		  AND t1.eor_id = #{eorId}
+		  AND emp.ssn = #{ssn}
+		  AND t1.Employee_Type_Id like #{employeeTypeId}
+		  AND t1.status = 'A'
+
+		UNION ALL
+		SELECT  t1.eor_id AS eorId,
+				t1.eor_employee_id AS eorEmployeeId,
+				emp.last_name AS lastName,
+				emp.first_name AS firstName,
+				emp.middle_initial AS middleInitial,
+				emp.ssn AS ssn,
+				emp.gender AS gender,
+				t1.employee_type_id AS employeeTypeId,
+				t2.employee_type AS employeeType,
+				t1.eor_loan_out_corp_id AS eorLoanOutCorpId,
+				FORMAT(t1.eor_hire_date, 'yyyy-MM-dd') AS hireDate,
+				FORMAT(emp.birth_date, 'yyyy-MM-dd') AS birthDate,
+				t1.status AS status,
+				emp.citizen_status AS citizenStatus,
+				emp.ethnicity AS ethnicity,
+				t1.pay_frequency AS payFrequency,
+				emp.email AS email,
+				emp.phone1 AS phone1,
+				emp.phone2 AS phone2,
+				emp.home_venue AS homeVenue,
+				emp.home_division AS homeDivision,
+				emp.home_department AS homeDepartment,
+				COALESCE(t1.is_pay_to_agent, 0) AS isPayToAgent,
+				COALESCE(t1.is_expense_on_sep_check, 0) AS isExpenseOnSepCheck,
+				t1.agent_id AS agentId,
+				t1.term_date AS termDate,
+				t1.is_deleted AS isDeleted,
+				IIF(t2.employee_type_id = 2, t5.corp_name, '') AS corporationName,
+				( SELECT    addr.state
+				  FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
+		WHERE     addr.eor_employee_id = t1.eor_employee_id
+		  AND addr.is_deleted = 0
+		  AND addr.addr_type = 'P'
+		  AND <![CDATA[addr.effective_date < GETDATE()]]>
+		ORDER BY  addr.effective_date DESC
+		OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+			) AS state,
+			( SELECT    CONCAT(COALESCE(addr.addr_line_1, ''), ' ',
+			COALESCE(addr.addr_line_2, ''), ' ',
+			COALESCE(addr.city, ''), ' ',
+			COALESCE(addr.state, ''), ' ',
+			COALESCE(addr.zip, ''))
+		FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
+		WHERE     addr.eor_employee_id = t1.eor_employee_id
+		  AND addr.is_deleted = 0
+		  AND addr.addr_type = 'P'
+		  AND <![CDATA[addr.effective_date < GETDATE()]]>
+		ORDER BY  addr.effective_date DESC
+		OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+			) AS fullAddress,
+			t6.Client_Employee_Alternate_Id AS alternateEmployeeId
+		FROM    capspay.eo_eor_employee_master emp WITH (NOLOCK)
+			INNER JOIN capspay.eo_eor_employee t1 WITH (NOLOCK) ON t1.eor_employee_master_id = emp.eor_employee_master_id
+			LEFT JOIN capspay.aa_employee_type t2 WITH (NOLOCK) ON t2.employee_type_id = t1.employee_type_id
+			LEFT JOIN capspay.sys_security_user t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
+			LEFT JOIN capspay.ax_agent t4 WITH (NOLOCK) ON t4.agent_id = t1.agent_id
+			AND t4.is_deleted = 0
+			INNER JOIN capspay.eo_eor_loan_out_corp t5 WITH (NOLOCK) ON t5.eor_loan_out_corp_id = t1.eor_loan_out_corp_id
+			AND t5.is_deleted = 0
+			AND t5.eor_id =  #{eorId}
+			LEFT JOIN clientAlternateEmployeeId t6 WITH (NOLOCK) ON t6.eor_employee_id = t1.eor_employee_id
+		WHERE   t1.is_deleted = 0
+		  AND t1.eor_id = #{eorId}
+		  AND emp.first_name = #{firstName}
+		  AND emp.last_name = #{lastName}
+		  AND emp.ssn like #{ssn}
+		  AND t5.fed_id = #{taxId}
+		  AND t1.status = 'A'
+			) AS a
+		ORDER BY a.ssn;
+	</select>
+	<select id="getLatestEorEmployeeIdByPaySheet" parameterType="java.util.Map" resultType="java.lang.Integer">
+	select ps.eor_Employee_id eorEmployeeId
+		from capspay.ps_pay_sheet ps WITH (NOLOCK)
+		JOIN capspay.eo_eor_employee emp WITH (NOLOCK) on emp.eor_Employee_id = ps.eor_Employee_id and emp.is_deleted = 0
+			join capspay.pr_invoice_group ig WITH (NOLOCK) on ig.Invoice_Group_Id = ps.Invoice_Group_Id and ig.Is_Deleted=0
+			and ps.ssn = #{ssn}
+		    and emp.eor_id = #{eorId}
+			and ig.Is_Sent_To_Accounting=1
+		order by ig.created_on desc
+		OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+	</select>
 </mapper>

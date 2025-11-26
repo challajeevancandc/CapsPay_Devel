@@ -12,6 +12,10 @@ import java.util.Map;
 
 public interface EorEmployeeDao {
 
+    EorEmployeeData getEorEmployeeDataById(Integer eorEmployeeId);
+
+    EorEmployeeCorporation getEorEmployeeCorporationEntityById(Integer eorEmployeeCorporationId);
+
 	List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId,
 			String searchType, String ssn, String lastName, Integer employeeId,
 			String phone, String corporation, String corporationFedId,
@@ -24,7 +28,9 @@ public interface EorEmployeeDao {
 	
 	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSCN);
 	
-	List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId);
+	List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId, Integer clientId);
+
+	List<EorEmployeeW4StateDto> getEorEmployeeW4StateDataDetails(Integer eorEmployeeId);
 	
 	List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId);
 	
@@ -226,6 +232,9 @@ public interface EorEmployeeDao {
 
 	List<Map<String, Object>> getEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId);
 
-	List<Map<String, Object>> getEmployeeDetailsByEorEmployeeId(Integer eorEmployeeId, Integer clientId, Integer clientAlternativeId) throws Exception;
+	List<Map<String, Object>> getEmployeeDetailsByEorEmployeeId(Integer eorEmployeeId, Integer clientId, Integer clientAlternativeId, Integer eorId) throws Exception;
 
+	List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String sscn, Integer eorId, Integer alternateClientEmployeeId, String taxId);
+
+	Integer getLatestEorEmployeeIdByPaySheet(Integer eorId, String ssn);
 }

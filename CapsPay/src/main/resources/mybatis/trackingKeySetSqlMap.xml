@@ -92,4 +92,5 @@
 		 WHERE  tracking_key_set_id = #{trackingKeySetId}
 		        AND is_deleted = 0;
     </select>
+
 </mapper>

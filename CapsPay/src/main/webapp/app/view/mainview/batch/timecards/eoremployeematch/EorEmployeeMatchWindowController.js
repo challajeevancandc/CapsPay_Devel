@@ -19,14 +19,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var eorEmployeeSearchStore = controller.getStore('possibleEorEmployeeMatchList');
 		var unmatchedEorEmployeeMatchStore = controller.getStore('unmatchedEorEmployeeMatchList');
-		
+		var isClientUser = Helper.isClientUser() == true ? 1 : 0;
+		if(isClientUser == 1){
+			me.lookupReference('employeeTypeRef').hide();
+		} else {
+			me.lookupReference('employeeTypeRef').show();
+		}
 		var firstNameField = controller.lookupReference('tfFirstName');
 		var lastNameField = controller.lookupReference('tfLastName');
 		var ssnField = controller.lookupReference('tfSsn');
 		var batchIdField = controller.lookupReference('tfBatchId');
+		clientIdField = controller.lookupReference('tfClientId');
 		if (controller.lookupReference('tfAlternateEmployeeId') != undefined && controller.lookupReference('tfAlternateEmployeeId') != 0) {
 			alternateIdField = controller.lookupReference('tfAlternateEmployeeId');
-			clientIdField = controller.lookupReference('tfClientId');
 		}
 		var unmatchedEmployeeList = controller.lookupReference('unmatchedEmployeeList');
 		var possibleEorEmployeeMatchGrid = controller.lookupReference('possibleEorEmployeeMatchGrid');
@@ -41,14 +46,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 				'alternateEmployeeId' : alternateIdField.getValue()
 			});	
 			
-			eorEmployeeSearchStore.load(function(records, operation, success) {
+			/*eorEmployeeSearchStore.load(function(records, operation, success) {
 				if (success) {
 					possibleEorEmployeeMatchGrid.updateLayout();					
 					if (eorEmployeeSearchStore.getCount() == 0) {
 						Helper.showMessage('Error', 'No Employee found for this criteria.', me, Ext.MessageBox.ERROR);
 					}
 				}
-			});
+			});*/
 		}
 			
 		if (unmatchedEorEmployeeMatchStore) {
@@ -123,9 +128,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			isChecked = me.isValidValue('tfAlternateEmployeeId', "Alternate ID", btn);
 			if (isChecked) {
 				alternateId = me.lookupReference('tfAlternateEmployeeId').getValue();
-				clientId = me.lookupReference('tfClientId').getValue();
 			}
 		}
+		clientId = me.lookupReference('tfClientId').getValue();
 		if (!isChecked) {
 			me.lookupReference('refreshBtn').enable();
 			Helper.showMessage("Information", "At least one parameter must be selected and its value cannot be blank.", me, Ext.MessageBox.INFO);
@@ -184,6 +189,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		var projectEmployeeId = me.lookupReference('tfProjectEmployeeId').getValue();
 		var batchId = me.lookupReference('tfBatchId').getValue();
 		var oldEorEmployeeId = me.lookupReference('tfOldEorEmployeeId').getValue();
+		var clientId = me.lookupReference('tfClientId').getValue();
 
 		if (oldEorEmployeeId == undefined || oldEorEmployeeId == 0 || oldEorEmployeeId != eorEmployeeId) {
 			var paramsObject = {
@@ -193,7 +199,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 				clientEmployeeId : clientEmployeeId,
 				newEorEmployeeId : eorEmployeeId,
 				batchId : batchId,
-				updateUser : Helper.getLoginUserId()
+				updateUser : Helper.getLoginUserId(),
+				clientId : clientId
 			};
 			me.sendAjaxRequestForEorEmployeeMatch('timecardController/matchEorEmployee', paramsObject);
 		} else {

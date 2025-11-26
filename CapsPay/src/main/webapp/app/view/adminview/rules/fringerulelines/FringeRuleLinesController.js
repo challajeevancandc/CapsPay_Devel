@@ -219,6 +219,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		fringeRuleLine.roundingCode = fringeRuleLineDetails.roundingCode;
 		fringeRuleLine.minimumUnits = fringeRuleLineDetails.minimumUnits;
 		fringeRuleLine.maximumUnits = fringeRuleLineDetails.maximumUnits;
+		fringeRuleLine.minimumUnitsDaily = fringeRuleLineDetails.minimumUnitsDaily;
 		fringeRuleLine.maximumUnitsDaily = fringeRuleLineDetails.maximumUnitsDaily;
 		fringeRuleLine.capDaily = fringeRuleLineDetails.capDaily;
 		fringeRuleLine.capEpisode = fringeRuleLineDetails.capEpisode;

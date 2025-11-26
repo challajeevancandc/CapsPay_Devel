@@ -466,5 +466,35 @@
 
 	</select>
 
+	<select id="getProjectLocationByParams" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
+		SELECT
+			proj_loc.Project_Location_Id AS projectLocationId,
+			CONCAT(loc.loc_code, ' - ', COALESCE(proj_loc.zip, loc.zip)) AS locationCode,
+			proj_loc.location_id AS locationId ,
+			proj_loc.state AS state ,
+			COALESCE(proj_loc.zip, loc.zip) AS zip ,
+			COALESCE(proj_loc.geocode, loc.geocode) AS geocode,
+			loc.Country AS country
+		FROM   capspay.cl_project_location proj_loc WITH (NOLOCK)
+          INNER JOIN capspay.su_location loc  WITH (NOLOCK) ON proj_loc.location_id = loc.location_id
+		WHERE  proj_loc.is_deleted = 0
+		  AND proj_loc.Project_Id = #{projectId}
+		  AND (#{zipCode} IS NULL or proj_loc.zip = #{zipCode})
+		  AND (#{city} IS NULL or proj_loc.City = #{city})
+		  AND (#{state} IS NULL or proj_loc.State = #{state});
+	</select>
+
+	<select id="getZipAndLocationByCityAndState" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT
+			zc.Zip_Code AS zipCode,
+			zcl.Location_Id AS locationId
+		FROM capspay.Zip_Codes_Location zcl WITH (Nolock)
+		LEFT JOIN capspay.Zip_Codes zc WITH (Nolock) ON zc.Zip_Code_Id = zcl.Zip_Code_Id AND zc.Is_Deleted = 0
+			LEFT JOIN capspay.Su_Location sul WITH (Nolock) ON sul.Location_Id = zcl.Location_Id AND sul.Is_Deleted = 0
+		WHERE (#{city} IS NULL or sul.City = #{city})
+		  AND (#{state} IS NULL or sul.Loc_State = #{state})
+		AND zcl.Is_Deleted = 0;
+	</select>
+
 	
 </mapper>

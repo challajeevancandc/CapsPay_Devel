@@ -192,6 +192,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.adminview.setup.paymenttype.PaymentType',
               'CapsPay.view.adminview.setup.deductiontypes.DeductionType',
               'CapsPay.view.adminview.setup.feetype.FeeType',
+              'CapsPay.view.adminview.setup.feegroup.FeeGroup',
               'CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp',
               'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails',
               'CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenance',
@@ -303,6 +304,15 @@ Ext.define('CapsPay.Application', {
 	},
 	
 	launch: function () {
+		if (window.IS_EXCEL_VIEWER_PAGE) {
+			Ext.create({
+				xtype: 'panel',
+				layout: 'fit',
+				plugins: 'viewport',
+				items: [{ xtype: 'excelviewer', fileUrl: window.EXCEL_FILE_URL }]
+			});
+			return;
+		}
     	//initialize the tooltip
 		var me = this;
     	Ext.tip.QuickTipManager.init();

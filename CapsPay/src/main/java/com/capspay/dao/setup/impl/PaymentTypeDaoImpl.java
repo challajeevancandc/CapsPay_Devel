@@ -7,6 +7,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.utils.IntString;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -85,6 +86,11 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
+	}
+
+	public List<IntString> getDeductionTypeList() {
+		logger.info("PaymentTypeDaoImpl -> getDeductionTypeList ");
+		return sessionTemplate.selectList("paymentTypeSqlMap.getDeductionTypeList");
 	}
 
 }

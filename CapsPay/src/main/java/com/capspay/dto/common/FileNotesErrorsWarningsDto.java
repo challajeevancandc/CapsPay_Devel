@@ -1,6 +1,9 @@
 package com.capspay.dto.common;
 import lombok.Data;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Data
 public class FileNotesErrorsWarningsDto {
     private String fileName;
@@ -12,7 +15,7 @@ public class FileNotesErrorsWarningsDto {
     private String sourceType;
     private Long sourceId;
     private String parentTable;
-    private String notes;
+    private List<String> notes = new ArrayList<>();
     private String errors;
     private String warnings;
     private String workSheetName;

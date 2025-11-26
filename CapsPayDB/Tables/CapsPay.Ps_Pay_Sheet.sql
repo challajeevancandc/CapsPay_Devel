@@ -48,7 +48,10 @@ CREATE TABLE [CapsPay].[Ps_Pay_Sheet]
 [FMS_Upload_Initiated_On]  [datetime] NULL,
 [Report_Id] [int] NULL,
 [Report_Group_Id] [smallint]  NULL,
-[Timecard_Header_Id] [bigint] NULL
+[Timecard_Header_Id] [bigint] NULL,
+[Pay_Period_Start_Date] DATE,
+[Pay_Period_End_Date] DATE
+
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Ps_Pay_Sheet] ADD CONSTRAINT [PK_Ps_Pay_Sheet] PRIMARY KEY CLUSTERED  ([Pay_Sheet_Id]) ON [PRIMARY]
@@ -113,7 +116,9 @@ SET NOCOUNT ON
         FMS_Upload_Initiated_On,
         Report_Id,
         Report_Group_Id,
-        Timecard_Header_Id
+        Timecard_Header_Id,
+        Pay_Period_Start_Date,
+        Pay_Period_End_Date
     )
     SELECT dd.Pay_Sheet_Id,
            dd.Invoice_Group_Id,
@@ -163,7 +168,9 @@ SET NOCOUNT ON
            dd.FMS_Upload_Initiated_On,
            dd.Report_Id,
            dd.Report_Group_Id,
-           dd.Timecard_Header_Id
+           dd.Timecard_Header_Id,
+           dd.Pay_Period_Start_Date,
+           dd.Pay_Period_End_Date
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Pay_Sheet_Id = dd.Pay_Sheet_Id
@@ -216,6 +223,8 @@ SET NOCOUNT ON
               OR ISNULL(id.Report_Id, 0) != ISNULL(dd.Report_Id, 0)
               OR ISNULL(id.Report_Group_Id, 0) != ISNULL(dd.Report_Group_Id, 0)
               OR ISNULL(id.Timecard_Header_Id, 0) != ISNULL(dd.Timecard_Header_Id, 0)
+              OR ISNULL(id.Pay_Period_Start_Date, '') != ISNULL(dd.Pay_Period_Start_Date, '')
+              OR ISNULL(id.Pay_Period_End_Date, '') != ISNULL(dd.Pay_Period_End_Date, '')
           );
 END;
 GO

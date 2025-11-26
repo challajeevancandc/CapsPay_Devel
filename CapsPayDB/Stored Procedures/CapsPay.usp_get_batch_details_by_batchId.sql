@@ -60,7 +60,9 @@ AS
                         END                         AS Batchstatus,
                         pb.Is_Deleted               AS isDeleted,
                         pb.Project_Id               AS projectId,
-                        ISNULL(bt.batchTotal, 0.00) AS batchTotal
+                        ISNULL(bt.batchTotal, 0.00) AS batchTotal,
+						ISNULL(pb.Estimated_Gross, 0) AS estimatedGross,
+						ISNULL(pb.Expected_Timecard_Count, 0) AS expectedTimecardCount
                 FROM
                         CapsPay.Pa_Batch         pb
                     LEFT JOIN

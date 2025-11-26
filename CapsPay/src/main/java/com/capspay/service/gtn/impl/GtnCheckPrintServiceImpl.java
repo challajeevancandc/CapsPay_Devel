@@ -25,6 +25,7 @@ import javax.sql.DataSource;
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.dto.batch.BatchEventDto;
+import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.utils.*;
 import org.apache.commons.collections4.CollectionUtils;
@@ -100,6 +101,9 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 
 	@Autowired
 	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
+
+	@Autowired
+	InvoiceGroupService invoiceGroupService;
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, timeout = 1200)
@@ -378,6 +382,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			checkNumberDto.setLastCheckNumber(job.getLastCheckNumber());
 			checkNumberDto.setChecksCount(job.getCountOfChecks());
 			checkNumberDto.setCheckSortOrder(job.getCheckSortOrder());
+			checkNumberDto.setEorId(job.getEorId());
 			
 			String printerName = job.getPrinter()!=null ? job.getPrinter().getPrinterName() : null;
 			commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"Checks printing for Printer:|"+printerName+ "| and BankId:"+job.getBankId(),String.valueOf(job.getUserId()));
@@ -399,6 +404,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			job.setErrorMessage("Duplicate Check Number assigned for SSN #xxxxx" + paySheetDto.getSsn().substring(5,9)+ " Last Name "+paySheetDto.getLastName()+" First Name "+paySheetDto.getFirstName()+" in Invoice Group Id " + paySheetDto.getInvoiceGroupId()+ ". Please Print Checks again.");
 			gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.PROCESSED);
 			checkPrintDao.revertCheckNumbersAssignment(checkNumberDto.getInvoiceGroupId(), checkNumberDto.getLockUser());
+			invoiceGroupService.sendEventOnInvoiceGroupChange(checkNumberDto.getInvoiceGroupId());
 			throw new Exception(job.getErrorMessage());
 		}
 		if (job.getIsReprintChecks() != 1) {

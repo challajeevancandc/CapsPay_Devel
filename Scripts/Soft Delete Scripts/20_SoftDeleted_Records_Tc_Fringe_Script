@@ -1,0 +1,293 @@
+/*
+1) load required keys into temp table
+2) create index on id column
+3) rename default constraints
+4) rename primary key constaint
+5) rename table
+6) create table with primary key constaint and default constaint(no indexes)
+7) insert data from backup table joined with temp table on id column
+8) verify records count
+9) create remaining indexes on the table
+10) perform smoke testing
+*/
+
+-- 1.) provide a screen shot of below query results before running the script in reespetive instance (Line no 23 to 25)
+-- 2.) Run step 1 to 7 in one go (Line no 31 to 260 )
+-- 3.) if step 2 is sucess , please run 7 and 8 steps (Line no 267 to 293 )
+
+/*
+1.) provide a screen shot of below query results before running the script in reespetive instance.
+*/
+
+SELECT YEAR(Updated_On) AS Created_Year , Is_Deleted , COUNT(*) AS  Record_Counts
+FROM CapsPay.Tc_Fringe WITH(NOLOCK)
+GROUP BY YEAR(Updated_On) , Is_Deleted
+
+/*
+2.) Run step 1 to 7 in one go.
+*/
+
+BEGIN TRY
+    BEGIN TRAN movetablerecords;
+    --3) rename default constraints
+    /*
+    
+    SELECT name, SCHEMA_NAME(schema_id) AS schema_name, type_desc
+    FROM sys.objects
+    WHERE parent_object_id = (OBJECT_ID('capspay.Tc_Fringe'))
+    AND type IN ('D');
+    
+    */
+
+    EXEC sp_rename
+        'CapsPay.DF_Tc_Fringe_Er_Match_Max_Percent',
+        'DF_Tc_Fringe_Bkp_Er_Match_Max_Percent';
+    EXEC sp_rename
+        'CapsPay."[DF_Tc_Fringe_Fringe_Rate]"',
+        '[DF_Tc_Fringe_Bkp_Fringe_Rate]';  
+    EXEC sp_rename
+        'CapsPay."[DF_Tc_Fringe_Payout_Pending]"',
+        '[DF_Tc_Fringe_Bkp_Payout_Pending]';
+    EXEC sp_rename
+        'CapsPay."[DF_Tc_Fringe_Updated_On]"',
+        '[DF_Tc_Fringe_Bkp_Updated_On]';
+
+    EXEC sp_rename
+        'CapsPay.DF_Tc_Fringe_Is_Welfare_Day_Fringe',
+        'DF_Tc_Fringe_Bkp_Is_Welfare_Day_Fringe';
+    EXEC sp_rename
+        'CapsPay.FK_Tc_Fringe_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num',
+        'FK_Tc_Fringe_Bkp_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num';  
+    EXEC sp_rename
+        'CapsPay.FK_Tc_Fringe_Fr_Fringe_Line_Id_Fr_Fringe_Line',
+        'FK_Tc_Fringe_Bkp_Fr_Fringe_Line_Id_Fr_Fringe_Line';
+    EXEC sp_rename
+        'CapsPay.FK_Tc_Fringe_Schedule_Occupation_Id_Hg_Schedule_Occupation',
+        'FK_Tc_Fringe_Bkp_Schedule_Occupation_Id_Hg_Schedule_Occupation';
+    EXEC sp_rename
+        'CapsPay.FK_Tc_Fringe_Timecard_Day_Id_Tc_Timecard_Day',
+        'FK_Tc_Fringe_Bkp_Timecard_Day_Id_Tc_Timecard_Day';
+    EXEC sp_rename
+        'CapsPay.FK_Tc_Fringe_Timecard_Header_Id_Tc_Timecard_Header',
+        'FK_Tc_Fringe_Bkp_Timecard_Header_Id_Tc_Timecard_Header';
+
+
+    --4) rename primary key constaint
+
+    /*
+    
+    SELECT name, SCHEMA_NAME(schema_id) AS schema_name, type_desc,OBJECT_ID
+    FROM sys.objects
+    WHERE parent_object_id = (OBJECT_ID('capspay.Tc_Fringe'))
+    AND type IN ('PK','FK');
+    
+    */
+
+    EXEC sp_rename
+        'CapsPay.PK_Tc_Fringe',
+        'PK_Tc_Fringe_Bkp';
+
+
+    --5) rename table
+
+    EXEC sp_rename
+        'CapsPay.Tc_Fringe',
+        'Tc_Fringe_Bkp';
+
+
+    --6) create table with primary key constaint and default constaint(no indexes)
+    --use schema script from capspay branch( do not create any indexes)
+
+   CREATE TABLE [CapsPay].[Tc_Fringe]
+(
+[Tc_Fringe_Id] [bigint] NOT NULL IDENTITY(38180620, 1) NOT FOR REPLICATION,
+[Fr_Fringe_Line_Id] [int] NULL,
+[Timecard_Header_Id] [bigint] NULL,
+[Timecard_Day_Id] [bigint] NULL,
+[Schedule_Occupation_Id] [int] NULL,
+[Multiplier_Code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Fringe_Rate] [decimal] (16, 6) NULL CONSTRAINT [DF_Tc_Fringe_Fringe_Rate] DEFAULT ((0.000000)),
+[Calc_By] [varchar] (5) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Fringe_Quantity] [decimal] (13, 4) NULL,
+[Fringe_Amount] [decimal] (13, 2) NULL,
+[Client_Prod_Job_Num_Id] [int] NULL,
+[Tk1_Val_Fringe] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk1_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk2_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk3_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk4_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk5_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk6_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk7_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk8_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk9_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk10_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Is_Payout_Pending] [bit] NULL CONSTRAINT [DF_Tc_Fringe_Payout_Pending] DEFAULT ((0)),
+[Fringe_Effective_Date] [date] NULL,
+[Is_Deleted] [smallint] NULL,
+[Update_Count] [int] NULL,
+[Updated_On] [datetime] NOT NULL CONSTRAINT [DF_Tc_Fringe_Updated_On] DEFAULT (((1990)-(1))-(1)),
+[Updated_By] [int] NULL,
+[Temp_Id] [bigint] NULL,
+[Er_Match_Max_Percent] [decimal] (11, 6)  NULL CONSTRAINT [DF_Tc_Fringe_Er_Match_Max_Percent] DEFAULT ((0.0000)),
+[Fr_Fringe_Line_Detail_Id] [int] NULL,
+[Is_Welfare_Day_Fringe] [bit] NULL CONSTRAINT [DF_Tc_Fringe_Is_Welfare_Day_Fringe] DEFAULT ((0)),
+[Pay_Period_Week_Number] [int] NULL
+ CONSTRAINT [PK_Tc_Fringe] PRIMARY KEY NONCLUSTERED
+( [Tc_Fringe_Id] ASC,[Updated_On] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [Partition_By_Year_PS]([Updated_On])
+
+
+    --7) insert data from backup table joined with temp table on id column
+    SET IDENTITY_INSERT CapsPay.Tc_Fringe ON;
+    INSERT INTO CapsPay.Tc_Fringe
+(
+[Tc_Fringe_Id],
+[Fr_Fringe_Line_Id],
+[Timecard_Header_Id],
+[Timecard_Day_Id] ,
+[Schedule_Occupation_Id] ,
+[Multiplier_Code],
+[Fringe_Rate] ,
+[Calc_By],
+[Fringe_Quantity] ,
+[Fringe_Amount],
+[Client_Prod_Job_Num_Id],
+[Tk1_Val_Fringe] ,
+[Tk1_Val],
+[Tk2_Val],
+[Tk3_Val],
+[Tk4_Val],
+[Tk5_Val],
+[Tk6_Val],
+[Tk7_Val],
+[Tk8_Val] ,
+[Tk9_Val],
+[Tk10_Val] ,
+[Is_Payout_Pending],
+[Fringe_Effective_Date] ,
+[Is_Deleted],
+[Update_Count],
+[Updated_On] ,
+[Updated_By],
+[Temp_Id] ,
+[Er_Match_Max_Percent] ,
+[Fr_Fringe_Line_Detail_Id],
+[Is_Welfare_Day_Fringe],
+[Pay_Period_Week_Number]
+        )
+SELECT
+fringe.[Tc_Fringe_Id],
+fringe.[Fr_Fringe_Line_Id],
+fringe.[Timecard_Header_Id],
+fringe.[Timecard_Day_Id] ,
+fringe.[Schedule_Occupation_Id] ,
+fringe.[Multiplier_Code],
+fringe.[Fringe_Rate] ,
+fringe.[Calc_By],
+fringe.[Fringe_Quantity] ,
+fringe.[Fringe_Amount],
+fringe.[Client_Prod_Job_Num_Id],
+fringe.[Tk1_Val_Fringe] ,
+fringe.[Tk1_Val],
+fringe.[Tk2_Val],
+fringe.[Tk3_Val],
+fringe.[Tk4_Val],
+fringe.[Tk5_Val],
+fringe.[Tk6_Val],
+fringe.[Tk7_Val],
+fringe.[Tk8_Val] ,
+fringe.[Tk9_Val],
+fringe.[Tk10_Val] ,
+fringe.[Is_Payout_Pending],
+fringe.[Fringe_Effective_Date] ,
+fringe.[Is_Deleted],
+fringe.[Update_Count],
+fringe.[Updated_On] ,
+fringe.[Updated_By],
+fringe.[Temp_Id] ,
+fringe.[Er_Match_Max_Percent] ,
+fringe.[Fr_Fringe_Line_Detail_Id],
+fringe.[Is_Welfare_Day_Fringe],
+fringe.[Pay_Period_Week_Number]
+                FROM
+                     
+                        CapsPay.Tc_Fringe_Bkp fringe WITH (NOLOCK)
+                          WHERE
+         (
+             ISNULL(Is_Deleted, 0) <> 1
+             OR
+                 (
+                     ISNULL(Is_Deleted, 0) = 1
+                     AND Updated_On >= DATEADD(YEAR, -1, GETDATE())
+                 )
+         );
+
+    SET IDENTITY_INSERT CapsPay.Tc_Fringe OFF;
+
+    COMMIT TRAN movetablerecords;
+END TRY
+BEGIN CATCH
+
+    ROLLBACK TRAN movetablerecords;
+
+    DECLARE @ErrorMessage NVARCHAR(4000);
+    DECLARE @ErrorSeverity INT;
+    DECLARE @ErrorState INT;
+
+    SET @ErrorMessage
+        = CONCAT(
+                    'Error occured in procedure ', ISNULL(ERROR_PROCEDURE(), 'no sproc'), ' at line number ',
+                    ISNULL(ERROR_LINE(), '0'), ' and error message is ', ERROR_MESSAGE()
+                );
+    SET @ErrorSeverity = ERROR_SEVERITY();
+    SET @ErrorState = ERROR_STATE();
+
+    RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
+
+END CATCH;
+
+/*
+3.) if step 2 is sucess , please run 7 and 8 steps.
+*/
+--8) verify records count
+
+SELECT 'query1' AS queryType, CASE WHEN Is_Deleted=1 AND ISNULL(Created_On,Updated_On)<DATEADD(YEAR,-1,GETDATE()) THEN 'No' ELSE 'Yes' END AS Records_Qualified_To_Move, COUNT(*) AS Records_Count
+FROM CapsPay.Tc_Fringe_Bkp WITH (NOLOCK)
+GROUP BY CASE WHEN Is_Deleted=1 AND ISNULL(Created_On,Updated_On)<DATEADD(YEAR,-1,GETDATE()) THEN 'No' ELSE 'Yes' END
+UNION ALL
+SELECT 'query2' AS queryType,'Moved Records', COUNT(*)
+FROM CapsPay.Tc_Fringe WITH (NOLOCK)
+
+---Constraints Creation
+ALTER TABLE [CapsPay].[Tc_Fringe] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Fringe_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num] FOREIGN KEY ([Client_Prod_Job_Num_Id]) REFERENCES [CapsPay].[Cl_Client_Prod_Job_Num] ([Client_Prod_Job_Num_Id])
+
+ALTER TABLE [CapsPay].[Tc_Fringe] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Fringe_Fr_Fringe_Line_Id_Fr_Fringe_Line] FOREIGN KEY ([Fr_Fringe_Line_Id]) REFERENCES [CapsPay].[Fr_Fringe_Line] ([Fr_Fringe_Line_Id])
+
+ALTER TABLE [CapsPay].[Tc_Fringe] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Fringe_Schedule_Occupation_Id_Hg_Schedule_Occupation] FOREIGN KEY ([Schedule_Occupation_Id]) REFERENCES [CapsPay].[Hg_Schedule_Occupation] ([Schedule_Occupation_Id])
+
+ALTER TABLE [CapsPay].[Tc_Fringe] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Fringe_Timecard_Day_Id_Tc_Timecard_Day] FOREIGN KEY ([Timecard_Day_Id]) REFERENCES [CapsPay].[Tc_Timecard_Day] ([Timecard_Day_Id])
+
+ALTER TABLE [CapsPay].[Tc_Fringe] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Fringe_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
+
+
+--9) create remaining indexes on the table
+--make sure enable SORT_IN_TEMPDB = ON and ONLINE = ON
+
+CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Fringe_Updated_On] ON [CapsPay].[Tc_Fringe] ([Updated_On] ASC, [Tc_Fringe_Id] ASC) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = ON, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = ON, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [Partition_By_Year_PS]([Updated_On])
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Timecard_Day_Id_Is_Deleted_Fringe_Amount] ON [CapsPay].[Tc_Fringe] ([Timecard_Day_Id], [Is_Deleted], [Fringe_Amount]) INCLUDE ([Fr_Fringe_Line_Id], [Tc_Fringe_Id]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = ON, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = ON, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Fr_Fringe_Line_Id_Is_Deleted] ON [CapsPay].[Tc_Fringe] ([Fr_Fringe_Line_Id], [Is_Deleted]) INCLUDE ([Timecard_Header_Id], [Timecard_Day_Id], [Schedule_Occupation_Id], [Multiplier_Code], [Fringe_Rate], [Fringe_Quantity], [Fringe_Amount], [Client_Prod_Job_Num_Id], [Tk1_Val_Fringe], [Tk1_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Tk10_Val], [Fringe_Effective_Date]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = ON, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = ON, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Is_Deleted] ON [CapsPay].[Tc_Fringe] ([Is_Deleted]) INCLUDE ([Fr_Fringe_Line_Id], [Timecard_Header_Id], [Timecard_Day_Id], [Schedule_Occupation_Id], [Multiplier_Code], [Fringe_Rate], [Calc_By], [Fringe_Quantity], [Fringe_Amount], [Client_Prod_Job_Num_Id], [Tk1_Val_Fringe], [Tk1_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Tk10_Val], [Is_Payout_Pending], [Fringe_Effective_Date], [Update_Count], [Temp_Id]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = ON, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = ON, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Timecard_Header_Id_Is_Deleted_Fringe_Amount] ON [CapsPay].[Tc_Fringe] ([Timecard_Header_Id], [Is_Deleted], [Fringe_Amount]) INCLUDE ([Multiplier_Code], [Calc_By], [Er_Match_Max_Percent], [Fr_Fringe_Line_Id], [Fringe_Rate], [Fringe_Effective_Date], [Fringe_Quantity], [Tk8_Val], [Tk7_Val], [Tk9_Val], [Update_Count], [Updated_By], [Schedule_Occupation_Id], [Tk6_Val], [Tk5_Val], [Tk4_Val], [Tk3_Val], [Tk2_Val], [Tk10_Val], [Tk1_Val], [Timecard_Day_Id], [Tc_Fringe_Id], [Updated_On]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = ON, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = ON, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Fringe] ([Is_Deleted], [Timecard_Header_Id]) INCLUDE ([Timecard_Day_Id], [Temp_Id], [Tk1_Val], [Tk1_Val_Fringe], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Schedule_Occupation_Id], [Updated_By], [Update_Count], [Tk9_Val], [Tk7_Val], [Tk8_Val], [Fringe_Quantity], [Fringe_Amount], [Fringe_Effective_Date], [Fringe_Rate], [Fr_Fringe_Line_Id], [Er_Match_Max_Percent], [Client_Prod_Job_Num_Id], [Calc_By], [Multiplier_Code], [Is_Payout_Pending]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = ON, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = ON, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Is_Deleted_Fringe_Amount] ON [CapsPay].[Tc_Fringe] ([Is_Deleted], [Fringe_Amount]) INCLUDE ([Fr_Fringe_Line_Id], [Fringe_Quantity], [Timecard_Header_Id], [Timecard_Day_Id], [Tc_Fringe_Id]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = ON, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = ON, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+
+
+

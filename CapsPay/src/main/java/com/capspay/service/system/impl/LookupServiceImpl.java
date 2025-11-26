@@ -153,4 +153,17 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 		lookupComboList = lookupDao.getLookUpTableListForProject(clientId, eorId, contractTypeId);
 		return lookupComboList;
 	}
+
+	@Override
+	public List<LookupComboDto> getProjectSpecialRuleList(Integer clientId,Integer projectId) throws Exception{
+		logger.info("LookupServiceImpl -> getProjectSpecialRuleList");
+		List<LookupComboDto> lookupComboList = new ArrayList<LookupComboDto>();
+		try {
+			lookupComboList = lookupDao.getProjectSpecialRuleList(clientId, projectId);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+		return lookupComboList;
+	}
 }

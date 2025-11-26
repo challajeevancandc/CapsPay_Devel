@@ -388,7 +388,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				items: [{
 					xtype: 'fieldcontainer',
 					layout: 'vbox',
-					width: '70%',
+					width: '100%',
 					items: [{
 						xtype : 'fieldcontainer',
 						layout : 'hbox',
@@ -410,6 +410,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 							decimalPrecision : 4,
 							margin : '0 0 0 10',
 							name : 'maximumUnits'
+						}, {
+							xtype : 'customnumberfield',
+							fieldLabel : 'Min Units per Day',
+							width : '30%',
+							maxWidth : 120,
+							decimalPrecision : 4,
+							margin : '0 0 0 10',
+							name : 'minimumUnitsDaily'
 						}, {
 							xtype : 'customnumberfield',
 							fieldLabel : 'Max Units per Day',

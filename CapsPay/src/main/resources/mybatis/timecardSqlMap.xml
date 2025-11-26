@@ -116,13 +116,27 @@
      </update>
      <update id="submitBatch" parameterType = "java.util.Map">
 
-		UPDATE  CapsPay.pa_batch
-		SET     batch_status = 'Submitted',
-		        is_rxd_from_client = 1,
-		        updated_on = GETDATE(),
-		        updated_by = #{updateUser},
-		        payroll_soruce_id = 1
-		WHERE   batch_id = #{batchId}; 
+		UPDATE pb
+		SET
+			pb.batch_status = 'Submitted',
+			pb.is_rxd_from_client = 1,
+			pb.updated_on = GETDATE(),
+			pb.updated_by =  #{updateUser},
+			pb.payroll_soruce_id = CASE
+									   WHEN ISNULL(pb.Payroll_Soruce_Id, 0) = 0 THEN 1
+									   ELSE pb.payroll_soruce_id
+				END,
+			pb.Arrival_Date_Time = CASE
+									   WHEN ps.Payroll_Source = 'FPS' THEN CAST(GETDATE() AS DATE)
+									   ELSE pb.Arrival_Date_Time
+				END,
+			pb.Arrival_Time = CASE
+								  WHEN ps.Payroll_Source = 'FPS' THEN FORMAT(GETDATE(), 'HH:mm')
+								  ELSE pb.Arrival_Time
+				END
+		FROM CapsPay.pa_batch pb
+		JOIN CapsPay.Payroll_Source ps ON pb.Payroll_Soruce_Id = ps.Payroll_Source_Id
+		WHERE pb.batch_id = #{batchId};
 		     
      </update>
      
@@ -144,7 +158,10 @@
 		        is_rxd_from_client = 0,
 		        updated_on = GETDATE(),
 		        updated_by = #{updateUser},
-				payroll_soruce_id = 1
+				payroll_soruce_id = CASE
+										WHEN ISNULL(Payroll_Soruce_Id, 0) = 0 THEN 1
+										ELSE payroll_soruce_id
+									END
 		WHERE   batch_id = #{batchId}; 
 		     
      </update>
@@ -523,7 +540,8 @@
         SET     Occupation_Id = #{occupationId},
                 Update_Count = Update_Count + 1,
                 Updated_By = #{updateUser},
-                Updated_On = GETDATE()
+                Updated_On = GETDATE(),
+				Is_Calc_Error = #{isCalcError}
         WHERE   Timecard_Header_Id = #{timecardHeaderId}
                 AND Is_Deleted = 0;
      
@@ -632,11 +650,11 @@
 	 	EXEC CapsPay.usp_get_SSN_List_For_Clone_Timecards #{ssn}, #{eorId};
 	 </select>
 	 
-	 <select id="cloneTimecards" parameterType="java.util.Map" resultType = "java.lang.String">
+	 <select id="cloneTimecards" parameterType="java.util.Map" resultType="com.capspay.model.timecard.TimecardHeader">
 	 	EXEC Capspay.usp_clone_timecards #{timecardHeaderId}, #{eorEmployeeIds}, #{updateUser}, #{errorMsg};
 	 </select>
 
-	 <select id="getHomePlanContract" parameterType="java.util.Map" resultType="java.lang.Integer">		       
+    <select id="getHomePlanContract" parameterType="java.util.Map" resultType="java.lang.Integer">
 		EXEC CapsPay.usp_get_home_plan_contract #{eorEmployeeId}, #{unionlocalId}
      </select>
 
@@ -888,4 +906,12 @@
 		WHERE Batch_Id = #{batchId}
 		AND Is_Deleted = 0
 	</select>
+
+	<update id="updateExistingMessagesForTimecard" parameterType="java.lang.Long">
+		update capspay.Tc_Timecard_Msgs
+		set Is_Deleted = 1
+		where Compute_Msg like '%job%title%is%expired%Please%select%another%job%title'
+		  and Timecard_Header_Id = #{timecardHeaderId}
+		  and Is_Deleted = 0;
+	</update>
 </mapper>

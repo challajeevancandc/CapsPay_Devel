@@ -1,7 +1,8 @@
 SET QUOTED_IDENTIFIER ON
-SET ANSI_NULLS ON
 GO
+SET ANSI_NULLS ON
 
+GO
 CREATE PROCEDURE [CapsPay].[rp_stt_cost_code_export_ftv_cpas]   @P_Invoice_Group_Id_From BIGINT,
 																@P_Invoice_Group_Id_To   BIGINT,
 																@P_Invoice_Id_From       BIGINT,
@@ -17,8 +18,10 @@ AS
     SPROC:
 
   BEGIN
-      SET Nocount ON;
+      SET NOCOUNT ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
+
+	  BEGIN TRY
 
 --
 --Test Case
@@ -105,7 +108,7 @@ AS
 
       IF EXISTS(SELECT *
                 FROM   Dbo.Sysobjects
-                WHERE  id = OBJECT_ID(N'#stt_earnings')
+  WHERE  id = OBJECT_ID(N'#stt_earnings')
                        AND objectproperty(id, N'ISUSERTABLE') = 1)
         DROP TABLE #stt_earnings
 
@@ -647,7 +650,7 @@ AS
            tk1_val                   VARCHAR(20),
            tk2_val                   VARCHAR(20),
            tk3_val                   VARCHAR(20),
-           tk4_val                   VARCHAR(20),
+           tk4_val     VARCHAR(20),
            tk5_val                   VARCHAR(20),
            tk6_val                   VARCHAR(20),
            tk7_val                   VARCHAR(20),
@@ -720,7 +723,7 @@ AS
            check_week_ending_date    DATE,
            employee_address1         VARCHAR(50),
            employee_address2         VARCHAR(50),
-           employee_city             VARCHAR(50),
+ employee_city             VARCHAR(50),
            employee_state            VARCHAR(2),
            employee_zip              VARCHAR(10),
            week_ending_date          DATE,
@@ -837,25 +840,10 @@ AS
         NULL
                 
 
-      EXECUTE CapsPay.rp_stt_batch_billings
-        @P_Eor_Id,
-        @P_Invoice_Group_Id_From,
-        @P_Invoice_Group_Id_To,
-        @P_Invoice_Id_From,
-        @P_Invoice_Id_To,
+      EXECUTE CapsPay.rp_stt_batch_billing_v11
+        @P_Eor_Id,       
         @P_Invoice_Number_From,
-        @P_Invoice_Number_To,
-        @P_Batch_Id_From,
-        @P_Batch_Id_To,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL
-        
+        @P_Invoice_Number_To       
 
       INSERT INTO #tmax_ps_payment
                   (idpay_sheet,
@@ -1010,7 +998,7 @@ AS
                    idpay_sheet,
                    idtc_fringe,
                    idinvoice_group,
-                   idbatch,
+              idbatch,
                    idbatch_billing,
                    ideor_employee,
                    invoice_number,
@@ -1126,7 +1114,7 @@ AS
                 e.idpay_sheet AS idpay_sheet,
                 NULL AS idtc_fringe,
                 e.idinvoice_group,
-                e.idbatch,
+             e.idbatch,
                 NULL AS idbatch_billing,
                 e.ideor_employee,
                 e.invoice_num AS invoice_number,
@@ -1193,7 +1181,7 @@ AS
                                                                             END) + (CASE
                                                                                       WHEN isnull((e.tk8_val), '') = '' THEN
                                                                                         ''
-                                                                                      ELSE
+                                                    ELSE
                                                                                         '|' + e.tk8_val
                                                                                     END) + (CASE
                                                                                               WHEN isnull((e.tk9_val), '') = '' THEN
@@ -1249,7 +1237,7 @@ AS
                 e.pay_type_is_regular_pay AS is_regular_pay,
                 e.pay_type_is_overtime_pay AS is_ot_pay,
                 e.calc_rate AS rate,
-                (CASE
+   (CASE
                    WHEN isnull(e.pay_type_is_regular_pay, 0) = 1
                         AND isnull(e.pay_type_is_vacation, 0) <> 1
                         AND isnull(e.pay_type_is_holiday, 0) <> 1 THEN
@@ -1404,7 +1392,7 @@ AS
       LEFT JOIN CapsPay.Su_tracking_key_set ON Su_tracking_key_set.Tracking_Key_Set_Id = COALESCE(Cl_project.Tracking_Key_Set_Id, Cl_client.Tracking_Key_Set_Id)
       LEFT JOIN CapsPay.Cl_client_billing_contact ON Cl_client_billing_contact.Client_Id = e.idclient
                                              AND Cl_client_billing_contact.addr_type = 'P'
-                                             AND Cl_client_billing_contact.Is_Deleted = 0
+              AND Cl_client_billing_contact.Is_Deleted = 0
       WHERE     (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                   OR @P_Eor_Id = e.ideor)
                 AND isnull(e.pay_amount, 0) <> 0 
@@ -1661,7 +1649,7 @@ AS
                    idinvoice_group,
                    idbatch,
                    idbatch_billing,
-                   ideor_employee,
+      ideor_employee,
                    invoice_number,
                    idclient,
                    client_name,
@@ -1841,7 +1829,7 @@ AS
                                                                                 '|' + b.tk7_val
                                                                             END) + (CASE
                                                                                       WHEN isnull((b.tk8_val), '') = '' THEN
-                                                                                        ''
+                                                  ''
                                                                                       ELSE
                                                                                         '|' + b.tk8_val
                                                                                     END) + (CASE
@@ -1893,7 +1881,7 @@ AS
                    ELSE
                      b.eor_employee_ssn
                  END) AS masked_social_security,
-                NULL AS idpay_type,
+NULL AS idpay_type,
                 NULL AS pay_type,
                 NULL AS is_regular_pay,
                 NULL AS is_ot_pay,
@@ -2220,7 +2208,7 @@ AS
                                                                     END) + (CASE
                                                                               WHEN isnull((f.tk7_val), '') = '' THEN
                                                                                 ''
-                                                                              ELSE
+                                                                 ELSE
                                                                                 '|' + f.tk7_val
                                                                             END) + (CASE
                                                                                       WHEN isnull((f.tk8_val), '') = '' THEN
@@ -2271,7 +2259,7 @@ AS
                    ELSE
                      f.eor_employee_ssn
                  END) AS formatted_social_security,
-                (CASE
+    (CASE
                    WHEN LEN(f.eor_employee_ssn) = 9 THEN
                      'xxx-xx-' + RIGHT(f.eor_employee_ssn, 4)
                    ELSE
@@ -2597,7 +2585,7 @@ AS
                                                                    ELSE
                                                                      '|' + b.tk7_val
                                                                  END) + (CASE
-                                                                           WHEN isnull((b.tk8_val), '') = '' THEN
+                                                             WHEN isnull((b.tk8_val), '') = '' THEN
                                                                              ''
                                                                            ELSE
                                                                              '|' + b.tk8_val
@@ -2780,7 +2768,7 @@ AS
       UPDATE #tworking
       SET    work_date = Tc_Timecard_Gross.work_start_date
       FROM   #tworking
-             JOIN CapsPay.tc_timecard_gross ON #tworking.idpay_card_gross_related = Tc_Timecard_Gross.Timecard_Gross_Id
+             JOIN CapsPay.Tc_Timecard_Gross ON #tworking.idpay_card_gross_related = Tc_Timecard_Gross.Timecard_Gross_Id
                                        AND #tworking.work_date IS NULL
                                        AND #tworking.idpay_card_gross_related IS NOT NULL
 
@@ -2788,7 +2776,7 @@ AS
       UPDATE #tworking
       SET    original_work_date = Tc_Timecard_Gross.work_start_date
       FROM   #tworking
-             JOIN CapsPay.tc_timecard_gross ON #tworking.idpay_card_gross_related = Tc_Timecard_Gross.Timecard_Gross_Id
+             JOIN CapsPay.Tc_Timecard_Gross ON #tworking.idpay_card_gross_related = Tc_Timecard_Gross.Timecard_Gross_Id
                                        AND #tworking.original_work_date IS NULL
                                        AND #tworking.idpay_card_gross_related IS NOT NULL
 
@@ -2799,10 +2787,19 @@ AS
              iif(DATEPART(Dw, work_date) = 7, work_date, DATEADD(Dd, 7 - (DATEPART(Dw, work_date)), work_date))
       WHERE  week_ending_date IS NULL
              AND work_date IS NOT NULL
+
+	  END TRY
+
+      BEGIN CATCH
+           SELECT ERROR_NUMBER() AS Errornumber,
+                 ERROR_SEVERITY() AS Errorseverity,
+                 ERROR_STATE() AS Errorstate,
+                 ERROR_PROCEDURE() AS Errorprocedure,
+                 ERROR_LINE() AS Errorline,
+                 ERROR_MESSAGE() AS Errormessage;
+      END CATCH
   END 
 
 
 
 
-
-GO

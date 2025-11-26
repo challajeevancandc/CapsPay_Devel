@@ -635,6 +635,7 @@
 		   		AND proj.Is_Deleted = 0
 			 ))
 		SELECT loc.Loc_Code AS locationCode,
+		       loc.Country AS country,
 			   ISNULL(setup.LocSetup, 0) AS setupExists
 		FROM CapsPay.Su_Location loc WITH (NOLOCK)
     	LEFT JOIN locationSetup setup
@@ -720,66 +721,195 @@
 
 	<select id ="getHourTimecardIssues" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.ImportTimecardMessageDto">
 		<!-- This query retrieves all messages related to a specific timecard header, including import errors and timecard messages -->
-		SELECT message, isResolved, sourceId, importErrorId, severity, isImportError
-		FROM (
-				 SELECT DISTINCT
-					 ie.Msg AS message,
-					 ie.Is_Resolved AS isResolved,
-					 ie.Source_Id AS sourceId,
-					 ie.Import_Error_Id AS importErrorId,
-					 CASE
-						 WHEN ie.Updated_On IS NULL then ie.created_on
-						 WHEN ie.Created_on >= ie.Updated_on THEN ie.Created_on
-						 ELSE ie.Updated_on
-						 END AS latestDate,
-					 ie.Severity AS severity,
-					 1 AS isImportError
-				 FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
-						  LEFT JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
-									ON tch.Timecard_Header_Id = ie.Source_Id
-										AND ie.Source_Type = 'TIMECARD_HEADER'
-										AND ie.Msg IS NOT NULL
-										AND ie.Is_Deleted = 0
-				 WHERE tch.Is_Deleted = 0
-				   AND tch.Timecard_Header_Id = #{timecardHeaderId}
+        SELECT DISTINCT
+            combined.message,
+            combined.isResolved,
+            combined.sourceId,
+            combined.importErrorId,
+            combined.latestDate,
+            combined.severity,
+            combined.isImportError,
+            combined.isCapsValidation
+        FROM (
+        -- ===== HEADER LEVEL IMPORT ERRORS =====
+        SELECT
+            msgDetails.[message],
+            ie.Is_Resolved AS isResolved,
+            ie.Source_Id AS sourceId,
+            ie.Import_Error_Id AS importErrorId,
+            CASE
+            WHEN ie.Updated_On IS NULL THEN ie.Created_On
+            WHEN ie.Created_On >= ie.Updated_On THEN ie.Created_On
+            ELSE ie.Updated_On
+            END AS latestDate,
+            ie.Severity AS severity,
+            CASE
+            WHEN msgDetails.isImportError = 0 THEN 0
+            ELSE 1
+            END AS isImportError,
+            CASE
+            WHEN msgDetails.isCapsValidation = 1 THEN 1
+            ELSE 0
+            END AS isCapsValidation
+        FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+        LEFT JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
+            ON tch.Timecard_Header_Id = ie.Source_Id
+            AND ie.Source_Type = 'TIMECARD_HEADER'
+            AND ie.Msg IS NOT NULL
+            AND ie.Is_Deleted = 0
+        CROSS APPLY OPENJSON(ie.Msg)
+        WITH (
+            [message] NVARCHAR(MAX) '$.message',
+            isImportError INT '$.isImportError',
+            isCapsValidation INT '$.isCapsValidation'
+            ) AS msgDetails
+        WHERE tch.Is_Deleted = 0
+        AND tch.Timecard_Header_Id = #{timecardHeaderId}
 
-				 UNION ALL
+        UNION ALL
 
-				 SELECT DISTINCT
-					 ie.Msg AS message,
-					 ie.Is_Resolved AS isResolved,
-					 ie.Source_Id AS sourceId,
-					 ie.Import_Error_Id AS importErrorId,
-					 CASE
-						WHEN ie.Updated_On IS NULL then ie.created_on
-						WHEN ie.Created_on >= ie.Updated_on THEN ie.Created_on
-						ELSE ie.Updated_on
-						END AS latestDate,
-					 ie.Severity AS severity,
-					 1 AS isImportError
-				 FROM CapsPay.Tc_Timecard_Day tcd WITH (NOLOCK)
-						  LEFT JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
-									ON tcd.Timecard_Day_Id = ie.Source_Id
-										AND ie.Source_Type = 'TIMECARD_DAY'
-										AND ie.Msg IS NOT NULL
-										AND ie.Is_Deleted = 0
-				 WHERE tcd.Is_Deleted = 0
-				   AND tcd.Timecard_Header_Id = #{timecardHeaderId}
+        -- ===== DAY LEVEL IMPORT ERRORS =====
+        SELECT
+            msgDetails.[message],
+            ie.Is_Resolved AS isResolved,
+            ie.Source_Id AS sourceId,
+            ie.Import_Error_Id AS importErrorId,
+            CASE
+            WHEN ie.Updated_On IS NULL THEN ie.Created_On
+            WHEN ie.Created_On >= ie.Updated_On THEN ie.Created_On
+            ELSE ie.Updated_On
+            END AS latestDate,
+            ie.Severity AS severity,
+            CASE
+            WHEN msgDetails.isImportError = 0 THEN 0
+            ELSE 1
+            END AS isImportError,
+            CASE
+            WHEN msgDetails.isCapsValidation = 1 THEN 1
+            ELSE 0
+            END AS isCapsValidation
+        FROM CapsPay.Tc_Timecard_Day tcd WITH (NOLOCK)
+        LEFT JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
+            ON tcd.Timecard_Day_Id = ie.Source_Id
+            AND ie.Source_Type = 'TIMECARD_DAY'
+            AND ie.Msg IS NOT NULL
+            AND ie.Is_Deleted = 0
+        CROSS APPLY OPENJSON(ie.Msg)
+        WITH (
+            [message] NVARCHAR(MAX) '$.message',
+            isImportError INT '$.isImportError',
+            isCapsValidation INT '$.isCapsValidation'
+            ) AS msgDetails
+        WHERE tcd.Is_Deleted = 0
+        AND tcd.Timecard_Header_Id = #{timecardHeaderId}
+        UNION ALL
 
-				 UNION ALL
+        -- ===== GROSS LEVEL IMPORT ERRORS =====
+        SELECT
+            msgDetails.[message],
+            ie.Is_Resolved AS isResolved,
+            ie.Source_Id AS sourceId,
+            ie.Import_Error_Id AS importErrorId,
+            CASE
+            WHEN ie.Updated_On IS NULL THEN ie.Created_On
+            WHEN ie.Created_On >= ie.Updated_On THEN ie.Created_On
+            ELSE ie.Updated_On
+            END AS latestDate,
+            ie.Severity AS severity,
+            CASE
+            WHEN msgDetails.isImportError = 0 THEN 0
+            ELSE 1
+            END AS isImportError,
+            CASE
+            WHEN msgDetails.isCapsValidation = 1 THEN 1
+            ELSE 0
+            END AS isCapsValidation
+        FROM CapsPay.Tc_Timecard_Gross tcg WITH (NOLOCK)
+            LEFT JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
+                ON tcg.Timecard_Gross_Id = ie.Source_Id
+            AND ie.Source_Type = 'TIMECARD_DAY'
+            AND ie.Msg IS NOT NULL
+            AND ie.Is_Deleted = 0
+        CROSS APPLY OPENJSON(ie.Msg)
+        WITH (
+            [message] NVARCHAR(MAX) '$.message',
+            isImportError INT '$.isImportError',
+            isCapsValidation INT '$.isCapsValidation'
+        ) AS msgDetails
+        WHERE tcg.Is_Deleted = 0
+          AND tcg.Timecard_Header_Id = #{timecardHeaderId}
+        UNION ALL
+        -- ===== NORMAL SYSTEM MESSAGES (NO IMPORT JSON) =====
+        SELECT
+            tc_msg.Compute_Msg AS message,
+            ISNULL(tc_msg.Is_Resolved, 0) AS isResolved,
+            tc_msg.Timecard_Header_Id AS sourceId,
+            tc_msg.Message_Id AS importErrorId,
+            tc_msg.Created_On AS latestDate,
+            tc_msg.Severity AS severity,
+            0 AS isImportError,
+            0 AS isCapsValidation
+        FROM CapsPay.Tc_Timecard_Msgs tc_msg WITH (NOLOCK)
+        WHERE tc_msg.Is_Deleted = 0
+            AND tc_msg.Timecard_Header_Id = #{timecardHeaderId}
+        ) AS combined
+        ORDER BY combined.latestDate DESC;
+    </select>
 
-				 SELECT DISTINCT
-					 tc_msg.Compute_Msg AS message,
-					 0 AS isResolved,
-					 tc_msg.Timecard_Header_Id AS sourceId,
-					 tc_msg.Message_Id AS importErrorId,
-					 tc_msg.Created_On AS latestDate,
-					 tc_msg.Severity AS severity,
-					 0 AS isImportError
-				 FROM CapsPay.Tc_Timecard_Msgs tc_msg WITH (NOLOCK)
-				 WHERE tc_msg.Is_Deleted = 0
-				   AND tc_msg.Timecard_Header_Id = #{timecardHeaderId}
-			 ) AS combined
-		ORDER BY latestDate DESC;
+	<select id="getTimecardHeaderIdList" parameterType="java.lang.Long" resultType="java.lang.Long">
+			SELECT
+				tch.Timecard_Header_Id AS timecardHeaderId FROM CapsPay.Tc_Timecard_Header tch with(NOLOCK) where tch.Batch_Id = #{batchId} AND tch.Is_Deleted = 0
 	</select>
+
+	<select id="getContractIdList" parameterType="java.lang.Long" resultType="java.lang.Long">
+		select distinct Contract_Id from Capspay.Tc_Timecard_Header with(NOLOCK) where Timecard_Header_Id=#{timecardHeaderId} and Is_Deleted=0
+	</select>
+
+	<select id="getPayFrequencyByOrder" parameterType="java.util.Map" resultType="java.lang.String">
+		SELECT
+			COALESCE(pb.Tax_Frequency, proj.Pay_Frequency, emp.Pay_Frequency) AS payFrequency
+		FROM
+			[CapsPay].Pa_Batch pb
+			LEFT JOIN [CapsPay].Cl_Project proj ON proj.Project_Id = #{projectId}
+			AND proj.Is_Deleted = 0
+			LEFT JOIN [CapsPay].Eo_Eor_Employee emp ON emp.eor_employee_id = #{eorEmployeeId}
+			AND emp.Is_Deleted = 0
+		WHERE
+			pb.batch_id = #{batchId} AND pb.Is_Deleted = 0
+	</select>
+
+	<select id="getCpjnDetails" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientProdJobNumberDto">
+		SELECT TOP 1
+        client_prod_job_num_id AS clientProductionJobNumberId,
+				Description AS productionJobNumberDescription
+		FROM
+			[CapsPay].cl_client_prod_job_num WITH (NOLOCK)
+		WHERE
+			Client_Id = #{clientId}
+		  AND (Prod_job_Num = #{cpjn} or Description = #{cpjn})
+		  AND is_deleted = 0
+		  AND GETDATE() BETWEEN valid_from AND valid_to
+		ORDER BY
+			Created_on DESC
+	</select>
+
+	<select id="isCountMet" parameterType="java.util.Map" resultType="java.lang.Boolean">
+		SELECT CASE
+				   WHEN COUNT(tch.Timecard_Header_Id) >= pb.Expected_Timecard_Count THEN CAST(1 AS BIT)
+				   ELSE CAST(0 AS BIT)
+				   END AS isCountMet
+		FROM CapsPay.PA_BATCH pb WITH (NOLOCK)
+		JOIN CapsPay.Tc_Timecard_Header  tch
+		WITH (NOLOCK)
+		ON pb.Batch_Id = tch.Batch_Id AND tch.Is_Deleted = 0
+			JOIN CapsPay.Cl_Project proj
+		WITH (NOLOCK)
+		ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted = 0
+		WHERE pb.Batch_Id = #{batchId}
+		  AND proj.Project_Id = #{projectId}
+		  AND pb.Is_Deleted = 0
+		GROUP BY
+			pb.Expected_Timecard_Count;
+	</select>
+
 </mapper>

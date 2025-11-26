@@ -39,11 +39,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		fieldLabel : 'Estimated Wrap Date',
 		hidden : true,
 		name : 'estimatedWrapDate'
-	},{
-		xtype : 'customtextfield',
-		fieldLabel : 'Start Date',
-		hidden : true,
-		name : 'startDate'
 	},
 	/* end */
 	{
@@ -404,6 +399,42 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			reference : 'txtContactEmail',
 			name : 'contactEmail'
 		}, {
+			xtype: 'segmentedbutton',
+			reference: 'projectTimeFormatToggle',
+			name: 'isStandardTime',
+			allowDepress: false,
+			margin : '0 0 0 10',
+			style: 'margin-top:-2px;',
+			defaults: {
+				cls: 'seg-btn-toggle seg-btn-inactive'
+			},
+			items: [
+				{
+					text: 'Military Decimals',
+					value: 0,
+					pressed: true,
+					cls: 'seg-btn-toggle seg-btn-active'
+				},
+				{
+					text: 'Military Minutes',
+					value: 1,
+					cls: 'seg-btn-toggle seg-btn-inactive'
+				}
+			],
+			listeners: {
+				toggle: function(segBtn) {
+					segBtn.items.each(function(item) {
+						if (item.pressed) {
+							item.addCls('seg-btn-active');
+							item.removeCls('seg-btn-inactive');
+						} else {
+							item.addCls('seg-btn-inactive');
+							item.removeCls('seg-btn-active');
+						}
+					});
+				}
+			}
+		},{
 			xtype : 'fieldcontainer',
 			labelWidth : 120,
 			margin : '0 0 0 10',
@@ -468,6 +499,51 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			name : 'garnishmentWorkWeek'
 		}]
 	}, {
+			xtype : 'fieldcontainer',
+			layout : 'hbox',
+			items : [{
+				xtype: 'datefield',
+				fieldLabel: 'Project Start Date',
+				width : '30%',
+				maxWidth : 270,
+				maxLength : 15,
+				format: Helper.getDefaultDateFormat(),
+				formatText: '',
+				reference: 'projectStartDate',
+				name: 'startDate'
+			}, {
+				xtype: 'datefield',
+				fieldLabel: 'Project End Date',
+				labelWidth: 120,
+				width: '20%',
+				maxWidth: 230,
+				margin: '0 0 0 10',
+				format: Helper.getDefaultDateFormat(),
+				formatText: '',
+				reference: 'projectEndDate',
+				name: 'projectEndDate'
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : '111 LINE PRODUCER OT APPROVED',
+				name : 'is111LineProducerOtApproved',
+				reference : 'is111LineProducerOtApproved',
+				labelWidth : 210,
+				width : 250,
+				margin : '0 0 0 15',
+				inputValue : 1,
+				uncheckedValue : 0,
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : '111 MP APPROVED',
+				name : 'is111MpApproved',
+				labelWidth : 110,
+				reference : 'is111MpApproved',
+				inputValue : 1,
+				uncheckedValue : 0,
+				margin : '0 0 0 10'
+			}
+			]
+		}, {
 		xtype : 'fieldcontainer',
 		layout : {
 			type : 'hbox',
@@ -656,6 +732,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				inputValue : 1,
 				uncheckedValue : 0,
 				maxWidth : 120,
+				hidden : true,
 				name : 'isWhiteListedInIPCP',
 				reference : 'isOnboardedToIPCP',
 				listeners : {
@@ -735,6 +812,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				displayField : 'assessmentTypeDesc',
 				queryMode : 'local',
 				forceSelection : true,
+				hidden : true,
 				bind : {
 					store : '{assessmentTypeList}'
 				},
@@ -1219,19 +1297,16 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				displayField : 'payFrequencyValue',
 				queryMode : 'local',
 				allowBlank : true,
+				reference : 'taxFrequencyCombo',
 				bind : {
 					store : '{payFrequencyList}'
 				},
-				name : 'payFrequency'
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'blank',
-				width : '30%',
-				maxWidth : 300,
-				margin : '0 0 0 10',
-				cls : 'displayfieldCls',
-				labelStyle : 'visibility:hidden;'
-			}, {
+				name : 'payFrequency',
+				listeners : {
+					select : 'onTaxFrequencysSelect'
+				}
+			},
+			 {
 				xtype : 'checkbox',
 				fieldLabel : 'Exclude from WComp Validation',
 				labelWidth : 280,

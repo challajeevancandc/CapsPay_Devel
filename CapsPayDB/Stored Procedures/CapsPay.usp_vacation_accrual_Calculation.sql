@@ -8,227 +8,256 @@ CREATE PROCEDURE CapsPay.usp_vacation_accrual_calculation
     @P_Invoice_Group_Id BIGINT, 
     @P_Updated_By       INT
 AS
-    BEGIN
-        SET NOCOUNT ON;
-        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-        DROP TABLE IF EXISTS #tmp;
-        SELECT
-                tch.Timecard_Header_Id,
-                tcg.Pay_Type,
-                IIF(ISNULL(tcg.Exempt_Hours,0.00)=0.00,tcg.G_Hours,tcg.Exempt_Hours) as Units
-      
-        INTO    #tmp
-        FROM
-                CapsPay.Ps_Pay_Sheet                  ps       
-            JOIN
-                CapsPay.Tc_Timecard_Header            tch
-                    ON tch.Pay_Sheet_Id                 = ps.Pay_Sheet_Id
-                       AND  tch.Is_Deleted              = 0
-            INNER JOIN
-                CapsPay.vw_Tc_Timecard_Gross          tcg
-                    ON tcg.Timecard_Header_Id           = tch.Timecard_Header_Id
-                       AND  tcg.Is_Deleted              = 0
-        WHERE
-                ps.Is_Deleted                      = 0
-                AND ps.Invoice_Group_Id                =@P_Invoice_Group_Id
-				AND ISNULL(tcg.is_expense,0)=0
+BEGIN
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+    DROP TABLE IF EXISTS #tmp;
+    SELECT tch.Timecard_Header_Id,
+           tcg.Pay_Type,
+           IIF(ISNULL(tcg.Exempt_Hours, 0.00) = 0.00, tcg.G_Hours, tcg.Exempt_Hours) AS Units
+    INTO #tmp
+    FROM CapsPay.Ps_Pay_Sheet ps
+        JOIN CapsPay.Tc_Timecard_Header tch
+            ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+               AND tch.Is_Deleted = 0
+        INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg
+            ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+               AND tcg.Is_Deleted = 0
+        INNER JOIN CapsPay.Pr_Pay_Type pt
+            ON pt.Pay_Type_Id = tcg.Pay_Type_Id
+               AND pt.Is_Deleted = 0
+    WHERE ps.Is_Deleted = 0
+          AND ps.Invoice_Group_Id = @P_Invoice_Group_Id
+          AND ISNULL(tcg.Is_Expense, 0) = 0
+          AND ISNULL(pt.Is_Exclude_From_Vacation_Accruals, 0) = 0;
 
-        
-        DROP TABLE IF EXISTS #workedHours;
-        SELECT
-                ps.Eor_Employee_Id,
-                ig.Client_Id,
-                ps.Pay_Sheet_Id,
-                SUM(   CASE
-                           WHEN tcg.Pay_Type = '383'
-                               THEN
-                               tcg.Units
-                           ELSE
-                               0
-                       END
-                   )                                              AS vacctaken,
-               sum(tcg.Units)               AS vaccqulifedhoursforaccural,
-                CONVERT(DECIMAL(18, 6), SUM(tcg.Units)) AS workedHours
-        INTO    #workedHours
-        FROM
-                CapsPay.Pr_Invoice_Group   ig
-            JOIN
-                CapsPay.Ps_Pay_Sheet       ps
-                    ON ps.Invoice_Group_Id    = ig.Invoice_Group_Id
-                       AND  ps.Is_Deleted     = 0
-            JOIN
-                CapsPay.Tc_Timecard_Header tch
-                    ON tch.Pay_Sheet_Id       = ps.Pay_Sheet_Id
-                       AND  tch.Is_Deleted    = 0
-            JOIN
-                #tmp                       tcg
-                    ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-        WHERE
-                ig.Invoice_Group_Id = @P_Invoice_Group_Id
-        GROUP BY
-                ps.Eor_Employee_Id,
-                ps.Pay_Sheet_Id,
-                ig.Client_Id;
 
-        DROP TABLE IF EXISTS #band;
-        SELECT
-                vacacc.Client_Id,
-                vacemp.Eor_Employee_Id,
-                CASE
-				     WHEN (vacacc.Band5_Duration = 0
-                         OR( vacacc.Band5_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())))
-                         AND vacacc.Band4_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
-						 and ISNULL(vacacc.Band5_Accrual_Rate,0)>0
-                        THEN
-                        5
-                    WHEN (vacacc.Band4_Duration = 0
-                         OR ( vacacc.Band4_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())))
-                         AND vacacc.Band3_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
-						 and ISNULL(vacacc.Band4_Accrual_Rate,0)>0
-                        THEN
-                        4
-                    WHEN (vacacc.Band3_Duration = 0
-                         OR ( vacacc.Band3_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())))
-                         AND vacacc.Band2_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
-						 and ISNULL(vacacc.Band3_Accrual_Rate,0)>0
-                        THEN
-                        3
-                    WHEN (vacacc.Band2_Duration = 0
-                         OR ( vacacc.Band2_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())))
-                         AND vacacc.Band1_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
-						 and ISNULL(vacacc.Band2_Accrual_Rate,0)>0
-                        THEN
-                        2
-                    WHEN (vacacc.Band1_Duration = 0
-                         OR ( vacacc.Band1_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())))
-						 and ISNULL(vacacc.Band1_Accrual_Rate,0)>0
-                        THEN
-                        1
-                    ELSE
-                        5
-                END   AS band,
-                vacacc.Wait_Period,
-                vacemp.Hire_Date
-        INTO    #band
-        FROM CapsPay.Vacation_Accrual_Employee vacemp
+    DROP TABLE IF EXISTS #workedHours;
+    SELECT ps.Eor_Employee_Id,
+           ig.Client_Id,
+           ps.Pay_Sheet_Id,
+           SUM(   CASE
+                      WHEN tcg.Pay_Type = '383' THEN
+                          tcg.Units
+                      ELSE
+                          0
+                  END
+              ) AS vacctaken,
+           CONVERT(DECIMAL(18, 6), SUM(tcg.Units)) AS workedHours
+    INTO #workedHours
+    FROM CapsPay.Pr_Invoice_Group ig
+        JOIN CapsPay.Ps_Pay_Sheet ps
+            ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
+               AND ps.Is_Deleted = 0
+        JOIN CapsPay.Tc_Timecard_Header tch
+            ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+               AND tch.Is_Deleted = 0
+        JOIN #tmp tcg
+            ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
+    GROUP BY ps.Eor_Employee_Id,
+             ps.Pay_Sheet_Id,
+             ig.Client_Id;
 
-            JOIN
-                CapsPay.Vacation_Accrual          vacacc
-                    ON vacacc.Client_Id       = vacemp.Client_Id
-                       AND  vacacc.Is_Active  = 1
-                       AND  vacacc.Is_Deleted = 0
-					   AND  vacemp.Is_Exclude_From_Calculation=0
-        DROP TABLE IF EXISTS #vaccdetails;
-        SELECT
-                b.Client_Id,
-                b.Eor_Employee_Id,
-                b.band,
-               CONVERT(DECIMAL(18, 6), 
-        ISNULL(CASE 
-        WHEN b.band = 1 AND vaccacc.Is_Override = 0 THEN vaccacc.Band1_Accrual_Rate
-        WHEN b.band = 2 AND vaccacc.Is_Override = 0 THEN vaccacc.Band2_Accrual_Rate
-        WHEN b.band = 3 AND vaccacc.Is_Override = 0 THEN vaccacc.Band3_Accrual_Rate
-        WHEN b.band = 4 AND vaccacc.Is_Override = 0 THEN vaccacc.Band4_Accrual_Rate
-		WHEN b.band = 5 AND vaccacc.Is_Override = 0 THEN vaccacc.Band5_Accrual_Rate
-        WHEN b.band = 1 AND vaccacc.Is_Override = 1 THEN vaccacc.Band1_Override_Accrual_Rate
-        WHEN b.band = 2 AND vaccacc.Is_Override = 1 THEN vaccacc.Band2_Override_Accrual_Rate
-        WHEN b.band = 3 AND vaccacc.Is_Override = 1 THEN vaccacc.Band3_Override_Accrual_Rate
-        WHEN b.band = 4 AND vaccacc.Is_Override = 1 THEN vaccacc.Band4_Override_Accrual_Rate
-		WHEN b.band = 5 AND vaccacc.Is_Override = 1 THEN vaccacc.Band5_Override_Accrual_Rate
-    END,0.0) 
-              )AS AccrualRate,                               
-			  
-                CONVERT(   DECIMAL(18, 6), CASE
-                                               WHEN b.band = 1
-                                                   THEN
-                                                   vaccacc.Band1_Max_Accrual_Hours
-                                               WHEN b.band = 2
-                                                   THEN
-                                                   vaccacc.Band2_Max_Accrual_Hours
-                                               WHEN b.band = 3
-                                                   THEN
-                                                   vaccacc.Band3_Max_Accrual_Hours
-                                               WHEN b.band = 4
-                                                   THEN
-                                                   vaccacc.Band4_Max_Accrual_Hours
-                                              WHEN b.band =5
-                                                   THEN
-                                                   vaccacc.Band5_Max_Accrual_Hours
-                                           END
-                       ) AS MaxAccrualHours,
-                vaccacc.Wait_Period,
-                b.Hire_Date				
-        INTO    #vaccdetails
-        FROM
-                #band                    b
-            JOIN
-                CapsPay.Vacation_Accrual vaccacc
-                    ON vaccacc.Client_Id       = b.Client_Id
-                       AND  vaccacc.Is_Deleted = 0
-                       AND  vaccacc.Is_Active  = 1;
-					   
-        DROP TABLE IF EXISTS #calcnumbers;
-        SELECT
-                wh.Eor_Employee_Id,
-                wh.Client_Id,
-                wh.Pay_Sheet_Id,
-                wh.workedHours,
-                vs.band,
-                vs.AccrualRate,
-                vs.MaxAccrualHours,              
-			    CONVERT(DECIMAL(18, 6), vs.AccrualRate) * CONVERT(DECIMAL(18, 6), wh.vaccqulifedhoursforaccural) AS accruedbalance,
-			
-                CONVERT(DECIMAL(18, 6), wh.vacctaken)                                                            AS vacctaken,
-                CASE
-                    WHEN DATEDIFF(DAY, vs.Hire_Date, GETDATE()) < vs.Wait_Period
-                        THEN
-                        0
-                    ELSE
-                        1
-                END                                                                                              AS Is_Eligible
-        INTO    #calcnumbers
-        FROM
-                #workedHours wh
-            JOIN
-                #vaccdetails vs
-                    ON vs.Client_Id            = wh.Client_Id
-                       AND  vs.Eor_Employee_Id = wh.Eor_Employee_Id;
+    DROP TABLE IF EXISTS #distinctemployees;
 
-        
-		UPDATE
-                vacemp
-        SET
-                vacemp.Last_Paysheet_Id = cal.Pay_Sheet_Id,
-                vacemp.Worked_Hours = vacemp.Worked_Hours + ISNULL(cal.workedHours, 0),
-                vacemp.Vacation_Accrued =  CASE 
-											  WHEN  ISNULL(vacemp.Is_Front_Loaded,1)=1 AND vacemp.Front_Load_Hours>0
-											      THEN vacemp.Front_Load_Hours
-                                              WHEN ((vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0))) > cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
-                                                  THEN
-                                                  cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
-                                              WHEN (ISNULL(cal.accruedbalance, 0)) > cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
-                                                  THEN
-                                                  cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
-                                              WHEN (ISNULL(vacemp.Vacation_Accrued, 0)) > cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
-                                                  THEN
-                                                  cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
-                                              ELSE
-                                                 (vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0))
-                                          END,
-                vacemp.Vacation_Taken = vacemp.Vacation_Taken + cal.vacctaken,
-                vacemp.Paysheet_Hours = cal.workedHours,
-                vacemp.Paysheet_Taken = cal.vacctaken,
-                vacemp.Paysheet_Accrued = ISNULL(cal.accruedbalance, 0),
-                vacemp.Updated_By = @P_Updated_By,
-                vacemp.Updated_On = GETDATE(),
-                vacemp.Is_Eligible = cal.Is_Eligible
-        FROM
-                CapsPay.Vacation_Accrual_Employee vacemp
-            JOIN
-                #calcnumbers                      cal
-                    ON cal.Client_Id            = vacemp.Client_Id
-                       AND  cal.Eor_Employee_Id = vacemp.Eor_Employee_Id
-					   WHERE vacemp.Is_Exclude_From_Calculation=0;
-    END;
-	GO
+    CREATE TABLE #distinctemployees
+    (
+        Eor_Employee_Id INT,
+        Client_Id INT
+    );
+
+    INSERT INTO #distinctemployees
+    (
+        Eor_Employee_Id,
+        Client_Id
+    )
+    SELECT DISTINCT
+           Eor_Employee_Id,
+           Client_Id
+    FROM #workedHours;
+
+    DROP TABLE IF EXISTS #band;
+    SELECT vacacc.Client_Id,
+           vacemp.Eor_Employee_Id,
+           CASE
+               WHEN (
+                        vacacc.Band5_Duration = 0
+                        OR (vacacc.Band5_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE()))
+                    )
+                    AND vacacc.Band4_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+                    AND ISNULL(vacacc.Band5_Accrual_Rate, 0) > 0 THEN
+                   5
+               WHEN (
+                        vacacc.Band4_Duration = 0
+                        OR (vacacc.Band4_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE()))
+                    )
+                    AND vacacc.Band3_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+                    AND ISNULL(vacacc.Band4_Accrual_Rate, 0) > 0 THEN
+                   4
+               WHEN (
+                        vacacc.Band3_Duration = 0
+                        OR (vacacc.Band3_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE()))
+                    )
+                    AND vacacc.Band2_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+                    AND ISNULL(vacacc.Band3_Accrual_Rate, 0) > 0 THEN
+                   3
+               WHEN (
+                        vacacc.Band2_Duration = 0
+                        OR (vacacc.Band2_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE()))
+                    )
+                    AND vacacc.Band1_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
+                    AND ISNULL(vacacc.Band2_Accrual_Rate, 0) > 0 THEN
+                   2
+               WHEN (
+                        vacacc.Band1_Duration = 0
+                        OR (vacacc.Band1_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE()))
+                    )
+                    AND ISNULL(vacacc.Band1_Accrual_Rate, 0) > 0 THEN
+                   1
+               ELSE
+                   5
+           END AS band,
+           vacacc.Wait_Period,
+           vacemp.Hire_Date,
+           vacemp.Worked_Hours,
+           vacemp.Vacation_Accrued,
+           vacemp.Vacation_Taken
+    INTO #band
+    FROM #distinctemployees de
+        JOIN CapsPay.Vacation_Accrual_Employee vacemp
+            ON vacemp.Eor_Employee_Id = de.Eor_Employee_Id
+               AND vacemp.Client_Id = de.Client_Id
+        JOIN CapsPay.Vacation_Accrual vacacc
+            ON vacacc.Client_Id = vacemp.Client_Id
+               AND vacacc.Is_Active = 1
+               AND vacacc.Is_Deleted = 0
+               AND vacemp.Is_Exclude_From_Calculation = 0;
+    DROP TABLE IF EXISTS #vaccdetails;
+    SELECT b.Client_Id,
+           b.Eor_Employee_Id,
+           b.band,
+           CONVERT(DECIMAL(18, 6),
+                   ISNULL(   CASE
+                                 WHEN b.band = 1
+                                      AND vaccacc.Is_Override = 0 THEN
+                                     vaccacc.Band1_Accrual_Rate
+                                 WHEN b.band = 2
+                                      AND vaccacc.Is_Override = 0 THEN
+                                     vaccacc.Band2_Accrual_Rate
+                                 WHEN b.band = 3
+                                      AND vaccacc.Is_Override = 0 THEN
+                                     vaccacc.Band3_Accrual_Rate
+                                 WHEN b.band = 4
+                                      AND vaccacc.Is_Override = 0 THEN
+                                     vaccacc.Band4_Accrual_Rate
+                                 WHEN b.band = 5
+                                      AND vaccacc.Is_Override = 0 THEN
+                                     vaccacc.Band5_Accrual_Rate
+                                 WHEN b.band = 1
+                                      AND vaccacc.Is_Override = 1 THEN
+                                     vaccacc.Band1_Override_Accrual_Rate
+                                 WHEN b.band = 2
+                                      AND vaccacc.Is_Override = 1 THEN
+                                     vaccacc.Band2_Override_Accrual_Rate
+                                 WHEN b.band = 3
+                                      AND vaccacc.Is_Override = 1 THEN
+                                     vaccacc.Band3_Override_Accrual_Rate
+                                 WHEN b.band = 4
+                                      AND vaccacc.Is_Override = 1 THEN
+                                     vaccacc.Band4_Override_Accrual_Rate
+                                 WHEN b.band = 5
+                                      AND vaccacc.Is_Override = 1 THEN
+                                     vaccacc.Band5_Override_Accrual_Rate
+                             END,
+                             0.0
+                         )
+                  ) AS AccrualRate,
+           CONVERT(   DECIMAL(18, 6),
+                      CASE
+                          WHEN b.band = 1 THEN
+                              vaccacc.Band1_Max_Accrual_Hours
+                          WHEN b.band = 2 THEN
+                              vaccacc.Band2_Max_Accrual_Hours
+                          WHEN b.band = 3 THEN
+                              vaccacc.Band3_Max_Accrual_Hours
+                          WHEN b.band = 4 THEN
+                              vaccacc.Band4_Max_Accrual_Hours
+                          WHEN b.band = 5 THEN
+                              vaccacc.Band5_Max_Accrual_Hours
+                      END
+                  ) AS MaxAccrualHours,
+           vaccacc.Wait_Period,
+           b.Hire_Date,
+           b.Worked_Hours AS totalWorkedHours,
+           b.Vacation_Accrued AS totalVacationAccrued,
+           b.Vacation_Taken AS totalVacationTaken
+    INTO #vaccdetails
+    FROM #band b
+        JOIN CapsPay.Vacation_Accrual vaccacc
+            ON vaccacc.Client_Id = b.Client_Id
+               AND vaccacc.Is_Deleted = 0
+               AND vaccacc.Is_Active = 1;
+
+    DROP TABLE IF EXISTS #calcnumbers;
+    SELECT wh.Eor_Employee_Id,
+           wh.Client_Id,
+           wh.Pay_Sheet_Id,
+           wh.workedHours,
+           vs.band,
+           vs.AccrualRate,
+           vs.MaxAccrualHours,
+           --CONVERT(DECIMAL(18, 6), vs.AccrualRate) * CONVERT(DECIMAL(18, 6), wh.vaccqulifedhoursforaccural) AS accruedbalance,
+           CONVERT(DECIMAL(18, 6), wh.vacctaken) AS vacctaken,
+           CASE
+               WHEN DATEDIFF(DAY, vs.Hire_Date, GETDATE()) < vs.Wait_Period THEN
+                   0
+               ELSE
+                   1
+           END AS Is_Eligible,
+           vs.totalWorkedHours + wh.workedHours AS newTotalWorkedHours,
+           vs.totalVacationAccrued + (wh.workedHours * vs.AccrualRate) AS newTotalVacationAccrued,
+           vs.totalVacationTaken + wh.vacctaken AS newTotalVacationTaken,
+           (vs.totalVacationAccrued + (wh.workedHours * vs.AccrualRate) - (vs.totalVacationTaken + wh.vacctaken)) AS newVacationAccrualBalance
+    INTO #calcnumbers
+    FROM #workedHours wh
+        JOIN #vaccdetails vs
+            ON vs.Client_Id = wh.Client_Id
+               AND vs.Eor_Employee_Id = wh.Eor_Employee_Id;
+
+
+    UPDATE vacemp
+    SET vacemp.Last_Paysheet_Id = cal.Pay_Sheet_Id,
+        vacemp.Worked_Hours = vacemp.Worked_Hours + ISNULL(cal.workedHours, 0),
+        vacemp.Vacation_Accrued = CASE
+                                      WHEN ISNULL(vacemp.Is_Front_Loaded, 1) = 1
+                                           AND vacemp.Front_Load_Hours > 0 THEN
+                                          vacemp.Front_Load_Hours
+                                      WHEN cal.newVacationAccrualBalance > cal.MaxAccrualHours THEN
+                                          cal.MaxAccrualHours + cal.newTotalVacationTaken
+                                      WHEN cal.newVacationAccrualBalance = cal.MaxAccrualHours THEN
+                                          cal.newVacationAccrualBalance
+                                      WHEN cal.newTotalVacationAccrued != cal.newTotalWorkedHours * cal.AccrualRate
+                                           AND cal.newTotalWorkedHours * cal.AccrualRate > cal.MaxAccrualHours
+                                           AND cal.MaxAccrualHours < cal.newTotalVacationTaken THEN
+                                          cal.MaxAccrualHours + cal.newTotalVacationTaken
+                                      WHEN cal.newTotalVacationAccrued > cal.MaxAccrualHours THEN
+                                          cal.MaxAccrualHours
+                                      ELSE
+                                          cal.newTotalVacationAccrued
+                                  END,
+        vacemp.Vacation_Taken = cal.newTotalVacationTaken,
+        vacemp.Paysheet_Hours = cal.workedHours,
+        vacemp.Paysheet_Taken = cal.vacctaken,
+        vacemp.Paysheet_Accrued = ISNULL(cal.workedHours * cal.AccrualRate, 0),
+        vacemp.Updated_By = @P_Updated_By,
+        vacemp.Updated_On = GETDATE(),
+        vacemp.Is_Eligible = cal.Is_Eligible
+    FROM CapsPay.Vacation_Accrual_Employee vacemp
+        JOIN #calcnumbers cal
+            ON cal.Client_Id = vacemp.Client_Id
+               AND cal.Eor_Employee_Id = vacemp.Eor_Employee_Id
+    WHERE vacemp.Is_Exclude_From_Calculation = 0;
+END;
+GO
 

@@ -223,8 +223,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					allowBlank : false,
 					reference : 'bankRouteDD',
 					name : 'bankRoute',
-					maskType : 'allowNumeric',
-					maskRe : /[0-9]/
+                    maskRe: /[0-9]/,
+                    stripCharsRe: /[^0-9]/,  // removes ASCII 160 and any non-digit
+                    validator: function(value) {
+                        return /^[0-9]+$/.test(value) ? true : 'Only numeric values are allowed';
+                    }
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'Bank Account',
@@ -233,7 +236,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					allowBlank : false,
 					name : 'bankAccount',
 					reference : 'bankAccountDD',
-					maskRe: /^-?[0-9- ]\d*(\.\d+)?$/
+                    maskRe: /[0-9]/,
+                    stripCharsRe: /[^0-9]/,
+                    validator: function(value) {
+                        return /^[0-9]+$/.test(value) ? true : 'Only numeric values are allowed';
+                    }
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
@@ -241,6 +248,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					valueField : 'accType',
 					displayField : 'accTypeDesc',
 					queryMode : 'local',
+					allowBlank : false,
 					forceSelection : true,
 					reference : 'accType',
 					// anchor : '25%',
@@ -248,6 +256,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					bind : {
 						store : '{accountTypeList}'
 					},
+					value: 'C',
 					name : 'accountType'
 				}]
 			}, {

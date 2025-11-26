@@ -8,6 +8,9 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.eor.EorRecordDto;
+import com.capspay.dto.eor.EorSearchRequestDto;
+import com.capspay.dto.projects.MporOtApprovalStatusDto;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
@@ -58,8 +61,6 @@ public class ProjectDaoImpl implements ProjectDao {
 	@Autowired
 	private SqlSessionTemplate externalRSessionTemplate;
 
-
-	
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId, final Integer isClientUser, final String projectName) {
 		logger.info("ProjectDaoImpl -> getProjectHeaderComboList");
@@ -496,7 +497,7 @@ public class ProjectDaoImpl implements ProjectDao {
 		Map<String,Integer> paramsObject = new HashMap<String,Integer>();
 		paramsObject.put("projectId", projectId);
 		paramsObject.put("projectLocationId", projectLocationId);
-		paramsObject.put("unionLocalId", unionLocalId);		
+		paramsObject.put("unionLocalId", unionLocalId);
 		Map<String,Integer> map = externalRSessionTemplate.selectOne("projectSqlMap.getProjectInput", paramsObject);
 								
 		return map;
@@ -547,7 +548,12 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.selectOne("projectSqlMap.isFPSProject", projectId);
 	}
 
-	public List<Map<String, Object>> getAllProjects(Integer clientId,String prodCo,String prodNumber) throws Exception {
+    @Override
+    public Integer existsFPSProjectsByClientId(Integer clientId) {
+        return sessionTemplate.selectOne("projectSqlMap.existsFPSProjectsByClientId", clientId);
+    }
+
+    public List<Map<String, Object>> getAllProjects(Integer clientId, String prodCo, String prodNumber) throws Exception {
 		logger.info("projectDaoImpl -> getAllProjects clientId : "+clientId+" prodCo : "+prodCo+" prodNumber : "+prodNumber);
 		Map<String, Object> param = new LinkedHashMap<>();
 		param.put("clientId", clientId);
@@ -581,4 +587,53 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.selectList("projectSqlMap.getCostCodeDetails", param);
 	}
 
+	@Override
+	public List<Long> getBatchesByProjectId(Long projectId) {
+		return sessionTemplate.selectList("projectSqlMap.getBatchIdsByProjectId", projectId);
+	}
+
+	@Override
+	public Long getBatchIsFinalized(Long batchId) {
+		return sessionTemplate.selectOne("projectSqlMap.getBatchIsFinalized", batchId);
+	}
+
+	@Override
+	public List<EorRecordDto> getEorRecordList(EorSearchRequestDto eorSearchRequestDto) throws Exception {
+		Map<String, Object> param = new HashMap<>();
+		param.put("clientId", eorSearchRequestDto.getClientId());
+		param.put("search", eorSearchRequestDto.getSearch());
+		param.put("offset", eorSearchRequestDto.getOffset());
+		param.put("rows", eorSearchRequestDto.getRows());
+
+		if (logger.isInfoEnabled()) {
+			logger.info("Executing getEorRecordList query with clientId={}, offset={}, rows={}",
+					eorSearchRequestDto.getClientId(),
+					eorSearchRequestDto.getOffset(),
+					eorSearchRequestDto.getRows());
+		}
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Query parameters: {}", param);
+		}
+
+		List<EorRecordDto> result = externalRSessionTemplate.selectList("projectSqlMap.getEorRecordList", param);
+
+		if (logger.isInfoEnabled()) {
+			logger.info("Retrieved {} EOR records for clientId={}",
+					result != null ? result.size() : 0,
+					eorSearchRequestDto.getClientId());
+		}
+
+		return result;
+	}
+
+	@Override
+	public Integer getIsStandardTimeData(Integer clientId) {
+		return sessionTemplate.selectOne("projectSqlMap.getIsStandardTimeData", clientId);
+	}
+
+	@Override
+	public MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer clientId) {
+		return sessionTemplate.selectOne("projectSqlMap.isLineProducerAndMpApproved", clientId);
+	}
 }

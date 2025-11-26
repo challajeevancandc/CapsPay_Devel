@@ -987,7 +987,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "EmployerContributions.jasper"]]></subreportExpression>
 			</subreport>
 			<staticText>
-				<reportElement uuid="a2e5d57b-7ee0-4de9-b1d3-2bd8b9a32cc4" x="521" y="269" width="47" height="11">
+				<reportElement uuid="a2e5d57b-7ee0-4de9-b1d3-2bd8b9a32cc4" x="523" y="269" width="46" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -996,7 +996,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Gross]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="b462c71f-3557-46f7-9652-d41675b29514" x="344" y="269" width="111" height="11">
+				<reportElement uuid="b462c71f-3557-46f7-9652-d41675b29514" x="341" y="269" width="111" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1005,7 +1005,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Worked Hours/Units]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="415e9bf4-f4e0-4964-94ec-c89259f717e5" x="455" y="269" width="66" height="11">
+				<reportElement uuid="415e9bf4-f4e0-4964-94ec-c89259f717e5" x="452" y="269" width="69" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
