@@ -830,7 +830,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                     tc.isMaskSSN = 0,
                     tc.employeeId = cl_emp.Employee_Id,
                     tc.firstName = ISNULL(tc.firstName, cl_emp.First_Name),
-                    tc.lastName = ISNULL(tc.firstName, cl_emp.Last_Name)
+                    tc.lastName = ISNULL(tc.firstName, cl_emp.Last_Name),
+                    tc.employeeTypeId = emp.Employee_Type_Id
             FROM
                     #timecard_details              tc
                 JOIN
@@ -844,7 +845,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                 LEFT JOIN
                     CapsPay.Em_Employee            cl_emp
                         ON cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
-                           AND empm.Is_Deleted = 0
+                           AND cl_emp.Is_Deleted = 0
                            AND cl_emp.Client_Id = tc.clientId
                            AND
                                (
@@ -4044,9 +4045,15 @@ FROM
                            AND cl_emp.Client_Id = tc.clientId
                            AND cl_emp.Is_Draft = 1
                            AND cl_emp.Is_Deleted = 0
+                JOIN
+                    CapsPay.Eo_Eor_Employee eee
+                        ON eee.Eor_Employee_Id = cl_emp.Eor_Employee_Id
+                        AND eee.Is_Deleted = 0
+                        AND eee.Employee_Type_Id = tc.employeeTypeId
             WHERE
                     ISNULL(tc.ssn, '') = ''
-                    AND tc.employeeId IS NULL;
+                    AND tc.employeeId IS NULL
+                    AND eee.Eor_Employee_Id = tc.eorEmployeeId;
 
             UPDATE
                     proj_emp
