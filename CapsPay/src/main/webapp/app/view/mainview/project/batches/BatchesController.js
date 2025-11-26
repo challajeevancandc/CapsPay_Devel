@@ -417,6 +417,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 		//me.lookupReference('txtDueDate').setDisabled(true);
 		me.lookupReference('txtcheckPrintDate').enable();
+		me.lookupReference('txtClientRequstedCheckDate').enable();
 		if (isClear == true) {
 			me.enableOrDisableButtons(false, true, true, true, true, true, true);
 		}
