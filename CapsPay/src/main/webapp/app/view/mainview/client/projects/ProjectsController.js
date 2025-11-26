@@ -171,6 +171,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			costGroupStore.load();
 		}
 		me.getIsStandardTimeData(clientCmb.getValue());
+		me.isLineProducerAndMpApproved(clientCmb.getValue());
 		me.loadProjectSpecialRule(clientCmb.getValue(), null);
 
 	},
@@ -299,6 +300,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var activeVal = toggle ? toggle.getValue() : null;
 		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
 		formFieldValues.isStandardTime = activeVal;
+		formFieldValues.is111LineProducerOtApproved = me.lookupReference('is111LineProducerOtApproved');
+		formFieldValues.is111MpApproved = me.lookupReference('is111MpApproved');
         if (me.currentForm.isValid() && me.isValidate()) {
             if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
                 formFieldValues.source = me.lookupReference('source').getValue();
@@ -1077,8 +1080,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 
 		me.getIsStandardTimeData(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().id);
-		/*var projectCategoryId= clientDetails.get('projectCategoryId');
-		me.lookupReference('projectCategoryCmb').setValue(projectCategoryId);*/
+		me.isLineProducerAndMpApproved(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().id);
+		me.lookupReference('is111LineProducerOtApproved').show();
+		me.lookupReference('is111MpApproved').show();
 	},
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
@@ -1267,7 +1271,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 					}
 				});
 			}
-
 
 			me.loadProjectSpecialRule(selectedRecord.data.clientId, selectedRecord.data.projectId);
 			// calling this mixin function to enable the toolbar
@@ -1499,6 +1502,32 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 					});
 					me.lookupReference('projectTimeFormatToggle').enable();
 				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+
+	isLineProducerAndMpApproved : function(clientId) {
+		var me = this;
+		var paramsObject = {
+			clientId : clientId
+		};
+
+		Ext.Ajax.request({
+			url : 'projectController/isLineProducerAndMpApproved',
+			timeout : 360000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				var data = Ext.decode(response.responseText);
+				me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
+				me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
 			},
 			failure : function(response) {
 				if (response.responseText) {
