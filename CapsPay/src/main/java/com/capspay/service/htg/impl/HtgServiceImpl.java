@@ -164,7 +164,8 @@ public class HtgServiceImpl implements HtgService
                              && guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
                             guaranteeHours = timecardDay.getMinimumCallHours();
                         } else if (guaranteeHours.compareTo(timecardDay.getWorkHoursMoreThan()) > 0
-                                   && guaranteeHours.compareTo(CommonUtil.nullCheck(timecardDay.getMinCall())) < 0) {
+                                   && (guaranteeHours.compareTo(CommonUtil.nullCheck(timecardDay.getMinCall())) < 0
+                                        || guaranteeHours.compareTo(CommonUtil.nullCheck(timecardDay.getMinCall())) == 0)) {
                             guaranteeHours = timecardDay.getMinCall();
                             minCallHoursPerDay = guaranteeHours;
                         }
@@ -257,7 +258,8 @@ public class HtgServiceImpl implements HtgService
                                 && guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
                             guaranteeHours = timecardDay.getMinimumCallHours();
                         } else if (guaranteeHours.compareTo(timecardDay.getWorkHoursMoreThan()) > 0
-                                   && guaranteeHours.compareTo(CommonUtil.nullCheck(timecardDay.getMinCall())) < 0) {
+                                   && (guaranteeHours.compareTo(CommonUtil.nullCheck(timecardDay.getMinCall())) < 0
+                                        || guaranteeHours.compareTo(CommonUtil.nullCheck(timecardDay.getMinCall())) == 0)) {
                             guaranteeHours = timecardDay.getMinCall();
                             minCallHoursPerDay = guaranteeHours;
                         }
@@ -445,7 +447,8 @@ public class HtgServiceImpl implements HtgService
                         && totalHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
                     totalHours = timecardDay.getMinimumCallHours();
                 } else if (totalHours.compareTo(timecardDay.getWorkHoursMoreThan()) > 0
-                        && totalHours.compareTo(CommonUtil.nullCheck(timecardDay.getMinCall())) < 0) {
+                        && (totalHours.compareTo(CommonUtil.nullCheck(timecardDay.getMinCall())) < 0
+                            || totalHours.compareTo(CommonUtil.nullCheck(timecardDay.getMinCall())) == 0)) {
                     totalHours = timecardDay.getMinCall();
                     minCallHoursPerDay = totalHours;
                 }
