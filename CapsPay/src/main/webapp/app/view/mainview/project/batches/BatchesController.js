@@ -1128,9 +1128,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				}
 			if(selectedRecord.get('batchStatus').toLowerCase().includes('sent to gl') || selectedRecord.get('batchStatus').toLowerCase().includes('invoiced-cp')){
 				me.lookupReference('txtcheckPrintDate').setDisabled(true);
+				me.lookupReference('txtClientRequstedCheckDate').setDisabled(true);
 			}
 			else{
 				me.lookupReference('txtcheckPrintDate').enable();
+				me.lookupReference('txtClientRequstedCheckDate').enable();
 				}
 			});
 
