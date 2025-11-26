@@ -2446,9 +2446,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					if (payTypeRecord[0] != undefined) {
 						me.payTypeInformation = payTypeRecord[0];
 
+						if(payTypeRecord[0].isApplyAutoDeduction == 1){
 						me.lookupReference('isAutoDeductionDefault').show();
 
-						if (payTypeRecord[0].isApplyAutoDeduction == 1) {
+
+						if (payTypeRecord[0].isAutoDeductionDefault == 1) {
 							me.lookupReference('isAutoDeductionDefault').setValue(1);
 						}else {
 							me.lookupReference('isAutoDeductionDefault').setValue(0);
@@ -2461,6 +2463,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							me.lookupReference('deductionType').setValue(payTypeRecord[0].deductionType || 'No default value selected');
 						} else {
 							me.lookupReference('deductionType').hide();
+							me.lookupReference('deductionType').setValue('');
+						}
+						}else {
+							me.lookupReference('isAutoDeductionDefault').hide();
+							me.lookupReference('isAutoDeductionDefault').setValue(0);
 						}
 
 						me.lookupReference('payTypeIdTxtField').setValue(payTypeRecord[0].payTypeId);
