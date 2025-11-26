@@ -778,6 +778,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										inputValue: 1,
 										uncheckedValue: 0,
 										reference: 'isAutoDeductionDefault',
+										hidden : true,
 										listeners: {
 											change: 'onAutoDeductionDefaultChange'
 										}
