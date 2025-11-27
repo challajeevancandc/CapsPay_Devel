@@ -144,6 +144,8 @@ public class HourTimecardGrossDto implements Serializable {
 	private BigDecimal amountBDefault;
 
 	private BigDecimal unitbDefault;
+
+	private Integer isAutoDeductionDefault;
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -1146,6 +1148,12 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setUnitbDefault(BigDecimal unitbDefault) {
 		this.unitbDefault = unitbDefault;
+	}
+	public Integer getIsAutoDeductionDefault() {
+		return isAutoDeductionDefault;
+	}
+	public void setIsAutoDeductionDefault(Integer isAutoDeductionDefault) {
+		this.isAutoDeductionDefault = isAutoDeductionDefault;
 	}
 }
 

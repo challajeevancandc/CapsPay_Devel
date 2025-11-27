@@ -3906,6 +3906,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		hourcardGross.set('isMealCon', selectedRecord.data.isMealCon);
 		hourcardGross.set('mealCon', selectedRecord.data.mealCon);
 		hourcardGross.set('payTypeCodeDescription', selectedRecord.data.payTypeCodeDescription);
+		hourcardGross.set('isAutoDeductionDefault', selectedRecord.data.isAutoDeductionDefault);
         hourcardGross.commit();
 		var hourcardGrossStore =Ext.ComponentQuery.query('#hourcardGrid')[0].getStore();
 		hourcardGrossStore.add(hourcardGross);

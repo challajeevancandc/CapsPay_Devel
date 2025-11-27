@@ -1034,6 +1034,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGrossDto.setIsCfwtExempt(hourTimecardGross.getIsCwftExempt());
 							timecardGrossDto.setMp1Units(hourTimecardGross.getMp1Units());
 							timecardGrossDto.setMp2Units(hourTimecardGross.getMp2Units());
+							timecardGrossDto.setIsAutoDeductionDefault(hourTimecardGross.getIsAutoDeductionDefault());
 							
 							if (hourTimecardGross.getLocationCode() != null && hourTimecardGross.getLocationCode().equals(HOMESTATE) && hourTimecardDto.getHomeStateLocationId() != null) {
 								timecardGrossDto.setLocationId(hourTimecardDto.getHomeStateLocationId());

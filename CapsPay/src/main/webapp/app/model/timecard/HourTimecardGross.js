@@ -291,5 +291,8 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
 	}, {
 		name : 'isMealCon',
 		type : 'string'
+	}, {
+		name:'isAutoDeductionDefault',
+		type:'int'
 	}]
 });

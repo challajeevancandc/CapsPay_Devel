@@ -293,6 +293,9 @@ public class TimecardGross implements Serializable {
 	@Column(name = "Unit_BDefault")
 	private BigDecimal unitbDefault = BigDecimal.ZERO;
 
+	@Column(name = "Is_Auto_Deduction_Default")
+	private Integer isAutoDeductionDefault;
+
 	public Integer getIsCfwtExempt() {
 		return isCfwtExempt;
 	}
@@ -1019,5 +1022,11 @@ public class TimecardGross implements Serializable {
 
 	public void setUnitbDefault(BigDecimal unitbDefault) {
 		this.unitbDefault = unitbDefault;
+	}
+	public Integer getIsAutoDeductionDefault() {
+		return isAutoDeductionDefault;
+	}
+	public void setIsAutoDeductionDefault(Integer isAutoDeductionDefault) {
+		this.isAutoDeductionDefault = isAutoDeductionDefault;
 	}
 }

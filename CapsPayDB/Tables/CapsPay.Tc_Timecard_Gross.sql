@@ -98,6 +98,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Gross]
 [Is_Nondiscretionary] [bit] NULL,
 [Exempt_Hours] [decimal] (9, 2) NULL,
 [Amount_BDefault] [decimal] (20, 6) NULL,
+[Is_Auto_Deduction_Default] [bit] NOT NULL CONSTRAINT [DF_Tc_Timecard_Gross_Is_Auto_Deduction_Default] DEFAULT ((0)),
 [Unit_BDefault] [decimal] (20, 6) NULL
  CONSTRAINT [PK_Tc_Timecard_Gross] PRIMARY KEY NONCLUSTERED 
 ([Timecard_Gross_Id] ASC,[Created_On] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]

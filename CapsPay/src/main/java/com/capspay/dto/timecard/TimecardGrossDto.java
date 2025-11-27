@@ -106,6 +106,8 @@ public class TimecardGrossDto implements Serializable {
 	private Integer isRegularPay;
 
 	private String notes;
+
+	private Integer isAutoDeductionDefault;
 	
 	public Integer getIsCfwtExempt() {
 		return isCfwtExempt;
@@ -834,5 +836,11 @@ public class TimecardGrossDto implements Serializable {
 
 	public void setNotes(String notes) {
 		this.notes = notes;
+	}
+	public Integer getIsAutoDeductionDefault() {
+		return isAutoDeductionDefault;
+	}
+	public void setIsAutoDeductionDefault(Integer isAutoDeductionDefault) {
+		this.isAutoDeductionDefault = isAutoDeductionDefault;
 	}
 }
