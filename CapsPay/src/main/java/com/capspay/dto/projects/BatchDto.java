@@ -129,6 +129,8 @@ public class BatchDto implements Serializable {
 
 	private String clientReqCheckPrintedDate;
 	private Integer isStandardTime;
+    private BigDecimal estimatedGross = BigDecimal.ZERO;
+    private Integer expectedTimecardCount = 0;
 
 	public Long getBatchId() {
 		return batchId;
@@ -982,4 +984,17 @@ public class BatchDto implements Serializable {
 	public void setIsStandardTime(Integer isStandardTime) {
 		this.isStandardTime = isStandardTime;
 	}
+
+    public BigDecimal getEstimatedGross() {
+        return estimatedGross;
+    }
+    public void setEstimatedGross(BigDecimal estimatedGross) {
+        this.estimatedGross = estimatedGross;
+    }
+    public Integer getExpectedTimecardCount() {
+        return expectedTimecardCount;
+    }
+    public void setExpectedTimecardCount(Integer expectedTimecardCount) {
+        this.expectedTimecardCount = expectedTimecardCount;
+    }
 }

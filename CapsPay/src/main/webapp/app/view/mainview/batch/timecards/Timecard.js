@@ -96,7 +96,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 					handler : 'onSearchBtnClick'
 				}]
 			}, {
-				fieldLabel : 'Timecards',
+                fieldLabel : 'Expected TC',
+                reference : 'dspExpectedTimecards'
+            }, {
+				fieldLabel : 'Total TC',
 				reference : 'dspTimecards'
 			}, {
 				fieldLabel : 'Flagged',
@@ -114,6 +117,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				fieldLabel : 'Total Estimated',
 				reference : 'dspTotalEstimated'
 			}, {
+                fieldLabel : 'Expected Gross',
+                reference : 'dspExpectedGross'
+            }, {
 				fieldLabel : 'Due Date',
 				reference : 'dspDueDate'
 			}, {

@@ -76,7 +76,9 @@ AS
                        tch_to.Batch_Id                    AS batchAdjustedTo,
                        ISNULL(ipa.isPensionAdjustment, 0) AS isPensionAdjustment,
                        ps.Payroll_Source                  AS payrollSource,
-                       t1.Invoice_Id
+                       t1.Invoice_Id,
+					   ISNULL(t1.Estimated_Gross, 0)  AS Estimated_Gross,
+					   ISNULL(t1.Expected_Timecard_Count, 0) AS Expected_Timecard_Count
                FROM
                        CapsPay.Pa_Batch           t1 WITH (NOLOCK)
                    LEFT JOIN
@@ -209,7 +211,9 @@ AS
                 tcd.batchTotalEstimatedGross,
                 tcd.batchFlaggedCount,
                 tcd.batchErrorCount,
-                iff.file_reference_id AS importFileReference
+                iff.file_reference_id AS importFileReference,
+				ISNULL(t1.Estimated_Gross, 0) AS expectedTimecardGross,
+				ISNULL(t1.Expected_Timecard_Count, 0) AS expectedTimecardCount
         FROM
                 batchDetails        t1 WITH (NOLOCK)
             LEFT JOIN

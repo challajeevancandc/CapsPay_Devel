@@ -1202,6 +1202,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (formFieldValues.batchId && selectedRecord != null && selectedRecord != undefined) {
 			formFieldValues.isEtcBatch = selectedRecord.getData().isEtcBatch;
 			formFieldValues.source = selectedRecord.getData().source;
+            formFieldValues.estimatedGross = selectedRecord.data.estimatedGross;
+            formFieldValues.expectedTimecardCount = selectedRecord.data.expectedTimecardCount;
 		}
 		if (me.isUpdateCheckPrintDateChanged && formFieldValues.batchId != null && formFieldValues.batchId != '') {
 			var checkPrintDate = me.lookupReference('txtcheckPrintDate').getRawValue();

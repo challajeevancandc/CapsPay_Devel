@@ -122,7 +122,9 @@ CREATE TABLE HIST.Pa_Batch
     [Direct_Deposit_Date] [DATE] NULL,
     [Tax_Frequency] [VARCHAR](200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
     [Client_Requested_CheckPrint_Date] [DATE] NULL,
-    [Is_Standard_Time] [bit] NULL
+    [Is_Standard_Time] [bit] NULL,
+	[Estimated_Gross] [decimal] (20, 2) NULL CONSTRAINT [DF_Pa_Batch_Estimated_Gross] DEFAULT ((0.00)),
+	[Expected_Timecard_Count]INT NULL CONSTRAINT [DF_Pa_Batch_Expected_Timecard_Count] DEFAULT ((0))
 
 ) ON [PRIMARY];
 GO

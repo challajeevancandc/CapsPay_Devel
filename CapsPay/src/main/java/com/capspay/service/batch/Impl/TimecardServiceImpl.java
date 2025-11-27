@@ -296,6 +296,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecardDto.setBatchFlaggedCount(timecardHeaderDetailsDto.getBatchFlaggedCount());
 				timecardDto.setBatchErrorCount(timecardHeaderDetailsDto.getBatchErrorCount());
 				timecardDto.setImportFileReference(timecardHeaderDetailsDto.getImportFileReference());
+                timecardDto.setExpectedTimecardGross(timecardHeaderDetailsDto.getExpectedTimecardGross());
+                timecardDto.setExpectedTimecardCount(timecardHeaderDetailsDto.getExpectedTimecardCount());
 				List<Long> timecardHeaderIds = hourTimecardDao.getTimecardHeaderIdList(batchId);
 				Integer warningMessagesCount = 0;
 				for (Long timecardHeaderId : timecardHeaderIds) {
