@@ -22,6 +22,7 @@ import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.batch.TimecardDto;
+import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.setup.ContractUnionScheduleService;
 import com.capspay.service.timecard.*;
@@ -430,7 +431,422 @@ class TimecardServiceImplTest {
         assertThat(result).isEmpty();
     }
 
+    // Positive test cases for cloneTimecards
+    @Test
+    void cloneTimecards_success() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = "1,2,3";
+        Integer updateUser = 100;
 
+        TimecardHeader clonedTimecard1 = new TimecardHeader();
+        clonedTimecard1.setTimecardHeaderId(12092384L);
+
+        TimecardHeader clonedTimecard2 = new TimecardHeader();
+        clonedTimecard2.setTimecardHeaderId(12092385L);
+
+        List<TimecardHeader> expectedClonedTimecards = new ArrayList<>();
+        expectedClonedTimecards.add(clonedTimecard1);
+        expectedClonedTimecards.add(clonedTimecard2);
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(expectedClonedTimecards);
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).getTimecardHeaderId()).isEqualTo(12092384L);
+        assertThat(result.get(1).getTimecardHeaderId()).isEqualTo(12092385L);
+    }
+
+    @Test
+    void cloneTimecards_emptyList() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = "1,2,3";
+        Integer updateUser = 100;
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(new ArrayList<>());
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void cloneTimecards_exceptionThrown() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = "1,2,3";
+        Integer updateUser = 100;
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser))
+                .thenThrow(new RuntimeException("Error cloning timecards"));
+
+        //WHEN-THEN
+        assertThatThrownBy(() -> timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Error cloning timecards");
+    }
+
+    // Negative test cases for cloneTimecards
+    @Test
+    void cloneTimecards_nullTimecardHeaderId() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = null;
+        String eorEmployeeIds = "1,2,3";
+        Integer updateUser = 100;
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(new ArrayList<>());
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void cloneTimecards_invalidTimecardHeaderId() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = -1L;
+        String eorEmployeeIds = "1,2,3";
+        Integer updateUser = 100;
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(new ArrayList<>());
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void cloneTimecards_zeroTimecardHeaderId() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 0L;
+        String eorEmployeeIds = "1,2,3";
+        Integer updateUser = 100;
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(new ArrayList<>());
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void cloneTimecards_nullEorEmployeeIds() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = null;
+        Integer updateUser = 100;
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(new ArrayList<>());
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void cloneTimecards_emptyEorEmployeeIds() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = "";
+        Integer updateUser = 100;
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(new ArrayList<>());
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void cloneTimecards_nullUpdateUser() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = "1,2,3";
+        Integer updateUser = null;
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(new ArrayList<>());
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void cloneTimecards_databaseError() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = "1,2,3";
+        Integer updateUser = 100;
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser))
+                .thenThrow(new RuntimeException("Database connection failed"));
+
+        //WHEN-THEN
+        assertThatThrownBy(() -> timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Database connection failed");
+    }
+
+    @Test
+    void cloneTimecards_sqlException() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = "1,2,3";
+        Integer updateUser = 100;
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser))
+                .thenThrow(new RuntimeException("SQL syntax error in stored procedure"));
+
+        //WHEN-THEN
+        assertThatThrownBy(() -> timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("SQL syntax error");
+    }
+
+    @Test
+    void cloneTimecards_timecardNotFound() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 99999999L; // Non-existent ID
+        String eorEmployeeIds = "1,2,3";
+        Integer updateUser = 100;
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(new ArrayList<>());
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
+    // Additional test cases
+    @Test
+    void cloneTimecards_multipleTimecards_success() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = "1,2,3,4,5";
+        Integer updateUser = 100;
+
+        TimecardHeader clonedTimecard1 = new TimecardHeader();
+        clonedTimecard1.setTimecardHeaderId(12092384L);
+
+        TimecardHeader clonedTimecard2 = new TimecardHeader();
+        clonedTimecard2.setTimecardHeaderId(12092385L);
+
+        TimecardHeader clonedTimecard3 = new TimecardHeader();
+        clonedTimecard3.setTimecardHeaderId(12092386L);
+
+        TimecardHeader clonedTimecard4 = new TimecardHeader();
+        clonedTimecard4.setTimecardHeaderId(12092387L);
+
+        TimecardHeader clonedTimecard5 = new TimecardHeader();
+        clonedTimecard5.setTimecardHeaderId(12092388L);
+
+        List<TimecardHeader> expectedClonedTimecards = new ArrayList<>();
+        expectedClonedTimecards.add(clonedTimecard1);
+        expectedClonedTimecards.add(clonedTimecard2);
+        expectedClonedTimecards.add(clonedTimecard3);
+        expectedClonedTimecards.add(clonedTimecard4);
+        expectedClonedTimecards.add(clonedTimecard5);
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(expectedClonedTimecards);
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(5);
+        assertThat(result.get(0).getTimecardHeaderId()).isEqualTo(12092384L);
+        assertThat(result.get(4).getTimecardHeaderId()).isEqualTo(12092388L);
+    }
+
+    @Test
+    void cloneTimecards_singleTimecard_success() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = "1";
+        Integer updateUser = 100;
+
+        TimecardHeader clonedTimecard = new TimecardHeader();
+        clonedTimecard.setTimecardHeaderId(12092384L);
+
+        List<TimecardHeader> expectedClonedTimecards = new ArrayList<>();
+        expectedClonedTimecards.add(clonedTimecard);
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(expectedClonedTimecards);
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getTimecardHeaderId()).isEqualTo(12092384L);
+    }
+
+    @Test
+    void cloneTimecards_largeNumberOfEmployees() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20";
+        Integer updateUser = 100;
+
+        List<TimecardHeader> expectedClonedTimecards = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            TimecardHeader tc = new TimecardHeader();
+            tc.setTimecardHeaderId(12092384L + i);
+            expectedClonedTimecards.add(tc);
+        }
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(expectedClonedTimecards);
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(20);
+    }
+
+    @Test
+    void cloneTimecards_specialCharactersInEmployeeIds() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = "1,2,3;4";
+        Integer updateUser = 100;
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(new ArrayList<>());
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void cloneTimecards_duplicateEmployeeIds() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = "1,2,2,3,3,3";
+        Integer updateUser = 100;
+
+        TimecardHeader clonedTimecard1 = new TimecardHeader();
+        clonedTimecard1.setTimecardHeaderId(12092384L);
+
+        TimecardHeader clonedTimecard2 = new TimecardHeader();
+        clonedTimecard2.setTimecardHeaderId(12092385L);
+
+        TimecardHeader clonedTimecard3 = new TimecardHeader();
+        clonedTimecard3.setTimecardHeaderId(12092386L);
+
+        List<TimecardHeader> expectedClonedTimecards = new ArrayList<>();
+        expectedClonedTimecards.add(clonedTimecard1);
+        expectedClonedTimecards.add(clonedTimecard2);
+        expectedClonedTimecards.add(clonedTimecard3);
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(expectedClonedTimecards);
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(3);
+    }
+
+    @Test
+    void cloneTimecards_whitespaceInEmployeeIds() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = " 1 , 2 , 3 ";
+        Integer updateUser = 100;
+
+        TimecardHeader clonedTimecard1 = new TimecardHeader();
+        clonedTimecard1.setTimecardHeaderId(12092384L);
+
+        List<TimecardHeader> expectedClonedTimecards = new ArrayList<>();
+        expectedClonedTimecards.add(clonedTimecard1);
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(expectedClonedTimecards);
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isNotEmpty();
+    }
+
+    @Test
+    void cloneTimecards_singleEmployeeId() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = "12345";
+        Integer updateUser = 100;
+
+        TimecardHeader clonedTimecard = new TimecardHeader();
+        clonedTimecard.setTimecardHeaderId(12092384L);
+
+        List<TimecardHeader> expectedClonedTimecards = new ArrayList<>();
+        expectedClonedTimecards.add(clonedTimecard);
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(expectedClonedTimecards);
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getTimecardHeaderId()).isEqualTo(12092384L);
+    }
+
+    @Test
+    void cloneTimecards_invalidEmployeeIdFormat() throws Exception {
+        //GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = "abc,def,123";
+        Integer updateUser = 100;
+
+        when(timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser)).thenReturn(new ArrayList<>());
+
+        //WHEN
+        List<TimecardHeader> result = timecardServiceImpl.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
 
 
 }

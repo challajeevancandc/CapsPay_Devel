@@ -1170,9 +1170,14 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) throws Exception {
+	public List<TimecardHeader> cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) throws Exception {
 		logger.info("TimecardServiceImpl -> cloneTimecards");
-		return timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+		// Call DAO to clone timecards and get the list of cloned timecards
+		List<TimecardHeader> clonedTimecards = timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+
+		return clonedTimecards;
 	}
 
 	@Override

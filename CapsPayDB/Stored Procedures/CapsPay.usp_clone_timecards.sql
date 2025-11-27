@@ -1798,6 +1798,23 @@ AS
             WHERE
                  tch.Temp_Id = @P_Clone_Timecard_Header_Id
                  AND tch.Is_Deleted = 0;
+
+            -- Create result table for cloned timecard IDs (similar to SSN list pattern)
+            IF OBJECT_ID('tempdb..#tmp_cloned_timecards') IS NOT NULL
+                DROP TABLE #tmp_cloned_timecards;
+
+            CREATE TABLE #tmp_cloned_timecards
+            (
+                Timecard_Header_Id BIGINT
+            );
+
+            -- Insert cloned timecard IDs into result table
+            INSERT INTO #tmp_cloned_timecards (Timecard_Header_Id)
+            SELECT Timecard_Header_Id FROM #timecardids;
+
+            -- Return the cloned timecard IDs (this will be mapped by MyBatis)
+            SELECT Timecard_Header_Id AS timecardHeaderId
+            FROM #tmp_cloned_timecards;
             WITH tempgrossids
             AS (   SELECT  DISTINCT
                            tcg.Timecard_Day_Id

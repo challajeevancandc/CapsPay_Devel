@@ -78,7 +78,7 @@ public interface TimecardDao {
 	
 	List<EorEmployeeCloneSSNListDto> getSSNListForCloneTimecards(String sscn, Integer eorId);
 	
-	String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser);
+	List<TimecardHeader> cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser);
 
 	public Integer getHomePlanContract(Integer unionlocalId, Integer eorEmployeeId);
 
