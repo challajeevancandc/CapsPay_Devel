@@ -87,4 +87,6 @@ public interface ClientDao {
 	List<Map<String, Object>> getParentClients(Integer eorId,String searchString) throws Exception;
 
 	List<ClientTypeDto> getActiveClientTypes();
+
+    ClientDto getClientByClientId(Integer clientId);
 }

@@ -30,6 +30,7 @@ import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.batch.PreInvoiceAuditUploadResponseDto;
 import com.capspay.dto.batch.PreInvoiceAuditUploadRequestDto;
+import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.eor.*;
 import com.capspay.dto.projects.LocationDto;
@@ -3253,6 +3254,125 @@ class ExternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
                 .andExpect(status().isOk());
+    }
+
+    // Tests for getClientByClientId method
+
+    @Test
+    public void testGetClientByClientId_Success_ClientFound() throws Exception {
+        // Arrange
+        Integer clientId = 100;
+        ClientDto clientDto = new ClientDto();
+        clientDto.setClientId(clientId);
+        clientDto.setClientName("Test Client");
+        clientDto.setClientType("Production");
+        clientDto.setIsActive(1);
+        clientDto.setEorId(1);
+
+        when(clientService.getClientByClientId(clientId)).thenReturn(clientDto);
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getClientByClientId")
+                        .param("clientId", clientId.toString())
+                        .header("Accept", "application/json"))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Client details retrieved successfully"))
+                .andExpect(jsonPath("$.data").exists())
+                .andExpect(jsonPath("$.data.clientId").value(clientId))
+                .andExpect(jsonPath("$.data.clientName").value("Test Client"))
+                .andExpect(jsonPath("$.data.clientType").value("Production"));
+
+        verify(clientService, times(1)).getClientByClientId(clientId);
+    }
+
+    @Test
+    public void testGetClientByClientId_Success_ClientNotFound() throws Exception {
+        // Arrange
+        Integer clientId = 999;
+
+        when(clientService.getClientByClientId(clientId)).thenReturn(null);
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getClientByClientId")
+                        .param("clientId", clientId.toString())
+                        .header("Accept", "application/json"))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("No active client found"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(clientService, times(1)).getClientByClientId(clientId);
+    }
+
+    @Test
+    public void testGetClientByClientId_Error_ServiceThrowsException() throws Exception {
+        // Arrange
+        Integer clientId = 100;
+        String errorMessage = "Database connection failed";
+
+        when(clientService.getClientByClientId(clientId))
+                .thenThrow(new RuntimeException(errorMessage));
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getClientByClientId")
+                        .param("clientId", clientId.toString())
+                        .header("Accept", "application/json"))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Unable to retrieve client details : " + errorMessage))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(clientService, times(1)).getClientByClientId(clientId);
+        verify(commonDao, times(1)).saveAPILog(eq("getClientDetailsByClientId"), eq("Exception"), anyString(), isNull());
+    }
+
+    @Test
+    public void testGetClientByClientId_Error_ServiceThrowsExceptionWithExceptionWord() throws Exception {
+        // Arrange
+        Integer clientId = 100;
+        String errorMessage = "NullPointerException occurred";
+
+        when(clientService.getClientByClientId(clientId))
+                .thenThrow(new RuntimeException(errorMessage));
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getClientByClientId")
+                        .param("clientId", clientId.toString())
+                        .header("Accept", "application/json"))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Unable to retrieve client details : Database connection failure"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(clientService, times(1)).getClientByClientId(clientId);
+        verify(commonDao, times(1)).saveAPILog(eq("getClientDetailsByClientId"), eq("Exception"), anyString(), isNull());
+    }
+
+    @Test
+    public void testGetClientByClientId_Error_ServiceThrowsExceptionWithNullMessage() throws Exception {
+        // Arrange
+        Integer clientId = 100;
+
+        when(clientService.getClientByClientId(clientId))
+                .thenThrow(new RuntimeException());
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getClientByClientId")
+                        .param("clientId", clientId.toString())
+                        .header("Accept", "application/json"))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Unable to retrieve client details : Database connection failure"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(clientService, times(1)).getClientByClientId(clientId);
+        verify(commonDao, times(1)).saveAPILog(eq("getClientDetailsByClientId"), eq("Exception"), anyString(), isNull());
     }
 }
 

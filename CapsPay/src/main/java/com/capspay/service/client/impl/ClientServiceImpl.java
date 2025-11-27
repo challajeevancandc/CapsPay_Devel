@@ -691,4 +691,8 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		return clientDao.getActiveClientTypes();
 	}
 
+    @Override
+    public ClientDto getClientByClientId(Integer clientId) throws Exception {
+        return clientDao.getClientByClientId(clientId);
+    }
 }

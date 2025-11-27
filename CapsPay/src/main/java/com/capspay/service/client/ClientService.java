@@ -68,4 +68,6 @@ public interface ClientService {
 	List<Map<String, Object>> getParentClients(Integer eorId,String searchString) throws Exception;
 
 	List<ClientTypeDto> getActiveClientTypes() throws Exception;
+
+    ClientDto getClientByClientId(Integer clientId) throws Exception;
 }

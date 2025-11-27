@@ -22,6 +22,7 @@ import com.capspay.dao.setup.UnionDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.batch.*;
 import com.capspay.dto.client.ClientCoordinatorDto;
+import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.combo.ArrivalMethodDto;
@@ -175,6 +176,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 
 import io.swagger.annotations.ApiParam;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -7311,6 +7313,36 @@ public class ExternalController extends ErrorHandlingController {
             response.setData(Collections.emptyList());
         }
 
+        return response;
+    }
+
+    @RequestMapping(value = "/externalController/getClientByClientId", method = RequestMethod.GET, headers = "Accept=application/json")
+    public @ResponseBody
+    ApiResponse<ClientDto> getClientByClientId(@RequestParam Integer clientId) {
+        logger.info("ClientController -> getClientsLists");
+        ApiResponse<ClientDto> response = new ApiResponse<>();
+        try {
+            ClientDto clientDto = this.clientService.getClientByClientId(clientId);
+
+            if (clientDto != null) {
+                response.setData(clientDto);
+                response.setMessage("Client details retrieved successfully");
+                response.setSuccess(true);
+            } else {
+                response.setData(null);
+                response.setMessage("No active client found");
+                response.setSuccess(true);
+            }
+        } catch (Exception e) {
+            logger.error("ExternalController -> getClientDetailsByClientId - Error: {}", ExceptionUtils.getStackTrace(e));
+            commonDao.saveAPILog("getClientDetailsByClientId", "Exception", ExceptionUtils.getStackTrace(e), null);
+            response.setSuccess(false);
+            response.setMessage("Unable to retrieve client details : " +
+                    (e.getMessage() != null && !e.getMessage().toLowerCase().contains("exception")
+                            ? e.getMessage()
+                            : "Database connection failure"));
+            response.setData(null);
+        }
         return response;
     }
 

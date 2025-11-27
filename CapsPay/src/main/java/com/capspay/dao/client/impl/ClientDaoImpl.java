@@ -352,4 +352,9 @@ public class ClientDaoImpl implements ClientDao {
 		logger.info("ClientDaoImpl -> getActiveClientTypes");
 		return sessionTemplate.selectList("clientSqlMap.getActiveClientTypes");
 	}
+
+    @Override
+    public ClientDto getClientByClientId(Integer clientId){
+        return sessionTemplate.selectOne("clientSqlMap.getClientByClientId", clientId);
+    }
 }
