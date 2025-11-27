@@ -530,8 +530,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				labelWidth : 210,
 				width : 250,
 				margin : '0 0 0 15',
-				inputValue : 1,
-				uncheckedValue : 0,
+                inputValue : 1,
+                uncheckedValue : 0
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : '111 MP APPROVED',
