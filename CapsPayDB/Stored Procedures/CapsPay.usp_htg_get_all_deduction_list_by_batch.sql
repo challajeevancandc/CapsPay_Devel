@@ -586,6 +586,73 @@ AS
 				  t.Employee_Type_Id,
                   ISNULL(emp_ded.Wire_Template_Id,tc_ded.Wire_Template_Id)
 
+                /* ============================
+                   NEW: PAYTYPE DEDUCTION BLOCK
+                   ============================ */
+                IF OBJECT_ID('tempdb..#tmp_final_paytype_deductions') IS NOT NULL
+                  DROP TABLE #tmp_final_paytype_deductions;
+
+                SELECT
+                    'PAYTYPE' AS deductionType,
+                    t.eor_employee_id AS eorEmployeeId,
+                    t.timecard_header_id AS timecardHeaderId,
+                    0 AS contractUnionId,
+                    NULL AS eorEmployeeDeductionId,
+                    NULL AS contractUnionDeductionId,
+                    NULL AS batchDeductionId,
+                    NULL AS timecardDeductionId,
+                    0 AS isOneTimeDeduction,
+                    t.batch_id AS batchId,
+                    t.ssn,
+                    t.pay_frequency AS payFrequency,
+                    t.start_of_week,
+                    t.pay_date,
+                    t.birth_date,
+                    t.employee_type_id,
+                    t.workPeriod,
+                    '' AS unionId,
+                    NULL AS unionLocalId,
+                    SUM(CASE WHEN t.timecard_type_id = 5 AND t.work_start_date != t.work_end_date THEN 1 ELSE 0 END) AS isDateRangeUsed,
+                    NULL AS workStartDate,
+                    NULL AS effectiveDate,
+                    pt.pay_type_id,
+                    pt.deduction_type_id,
+                    ded_type.[description] AS description,
+                    ded_type.deduction_class_id,
+                    ded_class.symmetry_tax_id,
+                    CASE WHEN COALESCE(ded_class.symmetry_tax_id,0) > 0 THEN 1 ELSE 0 END AS isPreTax,
+                    50 AS priority,
+                    NULL AS vendorId,
+                    NULL AS wireTemplateId
+                INTO #tmp_final_paytype_deductions
+                FROM #tmp t
+                INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_gross_id = t.timecard_gross_id
+                                                        AND tcg.is_deleted = 0
+                INNER JOIN Capspay.pr_pay_type pt ON pt.pay_type_id = tcg.pay_type_id
+                                                  AND pt.is_deleted = 0
+                INNER JOIN Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = pt.deduction_type_id
+                                                              AND ded_type.is_deleted = 0
+                INNER JOIN Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
+                                                               AND ded_class.is_deleted = 0
+                GROUP BY
+                    t.eor_employee_id,
+                    t.timecard_header_id,
+                    t.batch_id,
+                    t.ssn,
+                    t.pay_frequency,
+                    t.start_of_week,
+                    t.pay_date,
+                    t.birth_date,
+                    t.employee_type_id,
+                    t.workPeriod,
+                    pt.pay_type_id,
+                    pt.deduction_type_id,
+                    ded_type.[description],
+                    ded_type.deduction_class_id,
+                    ded_class.symmetry_tax_id
+
+                /* end PAYTYPE block */
+
                 SELECT          t1.deductiontype AS deductionType,
                                 t1.eoremployeeid AS eorEmployeeId,
                                 t1.ssn AS ssn,
@@ -1078,14 +1145,103 @@ AS
                                                                         AND ded_limit.is_deleted = 0
                 INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = t1.employee_type_id
                                                                      AND emp_type.is_deleted = 0
+
+                /* ============================
+                   UNION ALL paytype block into final result
+                   ============================ */
+                UNION ALL
+                SELECT
+                    ptd.deductionType,
+                    ptd.eorEmployeeId,
+                    ptd.ssn,
+                    emp_type.employee_type_id AS employeeTypeId,
+                    ptd.timecardHeaderId,
+                    ptd.contractUnionId,
+                    ptd.eorEmployeeDeductionId,
+                    ptd.contractUnionDeductionId,
+                    ptd.batchDeductionId,
+                    ptd.timecardDeductionId,
+                    ptd.isOneTimeDeduction,
+                    CASE WHEN COALESCE(ded_class.symmetry_tax_id,0) > 0 THEN 1 ELSE 0 END AS isPreTax,
+                    COALESCE(ded_class.symmetry_tax_id,0) AS symmetryTaxId,
+                    ptd.priority,
+                    ptd.vendorId,
+                    ptd.payFrequency,
+                    emp_type.employee_type AS employeeType,
+                    emp_type.is_symmetry_nra AS isSymmetryNRA,
+                    ptd.batchId,
+                    ptd.start_of_week AS startOfWeek,
+                    ptd.workPeriod AS workPeriod,
+                    MONTH(ptd.start_of_week) AS workMonth,
+                    DATEPART(QUARTER, ptd.start_of_week) AS workQuarter,
+                    ptd.workPeriod AS payPeriod,
+                    MONTH(ptd.pay_date) AS payMonth,
+                    DATEPART(QUARTER, ptd.pay_date) AS payQuarter,
+                    COALESCE(ded_type.deduction_type_id, -2) AS deductionTypeId,
+                    COALESCE(ptd.description,'') AS description,
+                    COALESCE(ded_type.calc_by,'') AS calculateBy,
+                    COALESCE(ded_type.calc_on,'') AS calcOn,
+                    0.00 AS calculateOn,
+                    COALESCE(ded_type.calc_rate,0) AS calculateRate,
+                    COALESCE(ded_type.cap_lifetime_amt,0) AS capLifetimeAmt,
+                    CASE
+                      WHEN ded_type.cap_ytd_amt IS NOT NULL
+                           AND ded_type.cap_ytd_amt > 0
+                           AND ded_type.cap_ytd_amt <= COALESCE(ded_limit.ytd_limit, 999999) THEN
+                        ded_type.cap_ytd_amt
+                      ELSE
+                        COALESCE(ded_limit.ytd_limit, 0)
+                    END AS capYtdAmt,
+                    COALESCE(ded_type.cap_work_period_amt,0) AS capWorkPeriodAmt,
+                    COALESCE(ded_type.cap_month_amt,0) AS capMonthAmt,
+                    COALESCE(ded_type.cap_check_amt,0) AS capCheckAmt,
+                    0 AS isZeroNet,
+                    0 AS isNotTaken,
+                    0 AS employeeMatchPercent,
+                    0 AS employeeMatchAmount,
+                    1 AS isActive,
+                    '' AS inactiveReason,
+                    0 AS topUpLimit,
+                    0 AS netCheckMin,
+                    ptd.payFrequency AS payCycle,
+                    '' AS unionId,
+                    NULL AS unionLocalId,
+                    NULL AS tk1Value,
+                    NULL AS tk2Value,
+                    NULL AS tk3Value,
+                    NULL AS tk4Value,
+                    NULL AS tk5Value,
+                    NULL AS tk6Value,
+                    NULL AS tk7Value,
+                    NULL AS tk8Value,
+                    NULL AS tk9Value,
+                    NULL AS tk10Value,
+                    0 AS isExcludeVacation,
+                    0 AS isExcludeHoliday,
+                    ptd.isDateRangeUsed,
+                    NULL AS note,
+                    ptd.workStartDate,
+                    ptd.effectiveDate,
+                    ptd.wireTemplateId
+                FROM #tmp_final_paytype_deductions ptd
+                INNER JOIN Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = ptd.deduction_type_id
+                                                              AND ded_type.is_deleted = 0
+                INNER JOIN Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
+                                                                AND ded_class.is_deleted = 0
+                LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
+                                                                    AND ded_limit.[year] = YEAR(@P_Pay_Date)
+                                                                    AND ded_limit.is_deleted = 0
+                INNER JOIN Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = ptd.employee_type_id
+                                                             AND emp_type.is_deleted = 0
+
                 ORDER           BY
                   eoremployeeid,
                   [priority],
                   payFrequency,
                   employee_type,
-                  t1.batchid,
-                  t1.start_of_week,
-                  timecardheaderid
+                  batchId,
+                  startOfWeek,
+                  timecardHeaderId
             END
       END TRY
 
