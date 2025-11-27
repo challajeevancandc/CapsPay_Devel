@@ -69,7 +69,7 @@ FROM
 WHERE
         ps.Is_Deleted = 0
         AND emp.Employee_Type_Id != 2
-        AND YEAR(ps.Pay_Date) = 2024
+        AND YEAR(ps.Pay_Date) = 2025
         AND ps.Check_Number IS NOT NULL
         AND ig.Is_Sent_To_Accounting = 1
         AND
@@ -824,7 +824,7 @@ FROM
 UPDATE
         g
 SET
-        g.gross_wage_percent = ROUND(g.gross / gt.gross, 2)
+        g.gross_wage_percent = ISNULL(ROUND(g.gross / NULLIF(gt.gross, 0), 2), 0)
 FROM
         #gross                        g
     JOIN
@@ -1883,7 +1883,6 @@ FROM
 
 
 
-
 /*
 INSERT INTO CapsPay.Ps_Eor_Tax
     (
@@ -1911,7 +1910,8 @@ INSERT INTO CapsPay.Ps_Eor_Tax
         Timecard_Header_Void_Id,
         Is_Courtesy_Tax,
         Is_Tax_Relief
-    )*/
+    )
+	*/
 SELECT
         MAX(tax.timecard_header_id) AS Timecard_Header_Id,
         tax.tax_type_id,
