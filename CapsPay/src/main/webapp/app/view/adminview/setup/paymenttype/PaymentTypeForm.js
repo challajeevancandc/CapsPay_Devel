@@ -19,6 +19,12 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		labelWidth : 130,
 		labelSeparator : ''
 	},
+	loadRecord: function(record) {
+		this.callParent(arguments);
+
+		// store the original deductionTypeId
+		this.originalDeductionTypeId = record.get('deductionTypeId');
+	},
 	items : [
 	/* hidden field is used to save the form */
 	{
@@ -90,12 +96,31 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			inputValue: 1,
 			uncheckedValue: 0,
 			listeners: {
-				change: function(cb, newValue) {
-					var combo = cb.up('form').down('[name=deductionTypeId]');
+				change: function(cb, newValue, oldValue) {
+					var form = cb.up('form');
+					var isApply = form.down('[name=isApplyAutoDeduction]').getValue();
+					var combo = form.down('[name=deductionTypeId]');
+
+					if (isApply && oldValue === true && newValue === false) {
+
+						Ext.Msg.alert(
+							'Not Allowed',
+							'You cannot uncheck "Auto Deduction Default" while "Apply Auto Deduction" is enabled.'
+						);
+
+						// Revert selection
+						cb.setValue(true);
+
+						return; // stop further UI logic
+					}
 					if (newValue) {
 						combo.show();
 						combo.setDisabled(false);
 						combo.allowBlank = false;   // required when visible
+						// restore the original value when rechecked
+						if (form.originalDeductionTypeId) {
+							combo.setValue(form.originalDeductionTypeId);
+						}
 					} else {
 						combo.hide();
 						combo.setDisabled(true);
@@ -167,7 +192,21 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			maxWidth : 145,
 			name : 'isApplyAutoDeduction',
 			inputValue: 1,
-			uncheckedValue: 0
+			uncheckedValue: 0,
+			listeners: {
+				change: function(cb, newValue) {
+					var form = cb.up('form');
+					var autoDefault = form.down('[name=isAutoDeductionDefault]');
+
+					if (newValue) {
+						autoDefault.setValue(true);      // auto-check it
+						autoDefault.setDisabled(false);  // keep active if needed
+					} else {
+						autoDefault.setDisabled(false);
+						autoDefault.setValue(false);
+					}
+				}
+			}
 		}]
 	}, {
 		xtype : 'container',
