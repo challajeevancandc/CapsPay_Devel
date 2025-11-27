@@ -25,7 +25,7 @@ AS
 						IIF(vacemp.Is_Front_Loaded=1,'Y','N')              AS isFrontLoaded,
 						ISNULL(vacemp.Front_Load_Hours,0)                  AS frontLoadHours,
 						vacemp.Is_Per_Pay_Period                   		   AS isPerPayPeriod,
-						vacemp.Flat_Rate                                   AS flatRate
+						vacemp.Flat_Units                                   AS flatUnits
                 FROM 
                         CapsPay.Vacation_Accrual_Employee vacemp
                    LEFT JOIN

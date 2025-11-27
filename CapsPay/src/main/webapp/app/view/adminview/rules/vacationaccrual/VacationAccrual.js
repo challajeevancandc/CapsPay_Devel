@@ -833,9 +833,9 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         width: 275
                     }, {
                         xtype: 'customnumberfield',
-                        fieldLabel: 'Flat Rate',
-                        reference: 'flatRate',
-                        name: 'flatRate',
+                        fieldLabel: 'Flat Units',
+                        reference: 'flatUnits',
+                        name: 'flatUnits',
                         labelWidth: 55,
                         width: 167,
                         margin: '10 0 0 10',

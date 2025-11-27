@@ -72,6 +72,6 @@ public class VacationAccrualEmployee implements Serializable {
     @Column(name = "Is_Per_Pay_Period")
     private Integer isPerPayPeriod;
 
-    @Column(name = "Flat_Rate")
-    private BigDecimal flatRate;
+    @Column(name = "Flat_Units")
+    private BigDecimal flatUnits;
 }

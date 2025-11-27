@@ -33,5 +33,5 @@ public class VacationAccrualDto {
     private Double band4OverrideAccrualRate;
     private Double band5OverrideAccrualRate;
     private Integer isPerPayPeriod = 0;
-    private BigDecimal flatRate = BigDecimal.ZERO;
+    private BigDecimal flatUnits = BigDecimal.ZERO;
 }
