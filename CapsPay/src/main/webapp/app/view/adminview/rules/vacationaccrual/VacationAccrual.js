@@ -836,7 +836,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         fieldLabel: 'Flat Units',
                         reference: 'flatUnits',
                         name: 'flatUnits',
-                        labelWidth: 55,
+                        labelWidth: 60,
                         width: 167,
                         margin: '10 0 0 10',
                         decimalPrecision: 2,
