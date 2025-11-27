@@ -106,7 +106,9 @@ ECAD DATE NULL,
 [Client_Requested_CheckPrint_Date] [DATE] NULL,
 [Is_Standard_Time] [bit] NULL,
 [Estimated_Gross] [decimal] (20, 2) NULL CONSTRAINT [DF_Pa_Batch_Estimated_Gross] DEFAULT ((0.00)),
-[Expected_Timecard_Count]INT NULL CONSTRAINT [DF_Pa_Batch_Expected_Timecard_Count] DEFAULT ((0))
+[Expected_Timecard_Count]INT NULL CONSTRAINT [DF_Pa_Batch_Expected_Timecard_Count] DEFAULT ((0)),
+[Is_111_Line_Producer_OT_Approved] [bit] NULL,
+[Is_111_MP_Approved] [bit] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
@@ -312,7 +314,9 @@ AS
 		Client_Requested_CheckPrint_Date,
 		Is_Standard_Time,
 		Estimated_Gross,
-		Expected_Timecard_Count
+		Expected_Timecard_Count,
+		Is_111_Line_Producer_OT_Approved,
+		Is_111_MP_Approved
     )
     SELECT dd.Batch_Id,
            dd.Project_Id,
@@ -420,7 +424,9 @@ AS
 		   dd.Client_Requested_CheckPrint_Date,
 		   dd.Is_Standard_Time,
 		   dd.Estimated_Gross,
-		   dd.Expected_Timecard_Count
+		   dd.Expected_Timecard_Count,
+		   dd.Is_111_Line_Producer_OT_Approved,
+		   dd.Is_111_MP_Approved
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Batch_Id = dd.Batch_Id
@@ -539,6 +545,8 @@ AS
 			  OR ISNULL(dd.Is_Standard_Time, '') != ISNULL(id.Is_Standard_Time, '')
 			  OR ISNULL(dd.Estimated_Gross, 0.00) != ISNULL(id.Estimated_Gross, 0.00)
 			  OR ISNULL(dd.Expected_Timecard_Count, 0) != ISNULL(id.Expected_Timecard_Count, 0)
+			  OR ISNULL(dd.Is_111_Line_Producer_OT_Approved, 0) != ISNULL(id.Is_111_Line_Producer_OT_Approved, 0)
+			  OR ISNULL(dd.Is_111_MP_Approved, 0) != ISNULL(id.Is_111_MP_Approved, 0) 
           );
   END 
 

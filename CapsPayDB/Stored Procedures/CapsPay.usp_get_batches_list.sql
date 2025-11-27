@@ -146,7 +146,9 @@ AS
 					  FORMAT(Pb.Client_Requested_CheckPrint_Date, 'yyyy-MM-dd') AS clientReqCheckPrintedDate,
 					  ISNULL(pb.Is_Standard_Time, 0)  AS isStandardTime,
 					  ISNULL(pb.Estimated_Gross, 0) AS estimatedGross,
-					  ISNULL(pb.Expected_Timecard_Count, 0) AS expectedTimecardCount
+					  ISNULL(pb.Expected_Timecard_Count, 0) AS expectedTimecardCount,
+					  ISNULL(pb.Is_111_Line_Producer_OT_Approved, 0) AS is111LineProducerOtApproved,
+					  ISNULL(pb.Is_111_MP_Approved, 0) AS is111MpApproved
 					  INTO #batches
       FROM            Capspay.Pa_Batch pb
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Pb.project_special_rule_id = Psr.project_special_rule_id

@@ -124,6 +124,8 @@ CREATE TABLE HIST.Pa_Batch
     [Client_Requested_CheckPrint_Date] [DATE] NULL,
 	[Is_Standard_Time] [bit] NULL,
 	[Estimated_Gross] [decimal] (20, 2) NULL CONSTRAINT [DF_Pa_Batch_Estimated_Gross] DEFAULT ((0.00)),
-	[Expected_Timecard_Count]INT NULL CONSTRAINT [DF_Pa_Batch_Expected_Timecard_Count] DEFAULT ((0))
+	[Expected_Timecard_Count]INT NULL CONSTRAINT [DF_Pa_Batch_Expected_Timecard_Count] DEFAULT ((0)),
+	[Is_111_Line_Producer_OT_Approved] [bit] NULL,
+[Is_111_MP_Approved] [bit] NULL
 ) ON [PRIMARY];
 GO
