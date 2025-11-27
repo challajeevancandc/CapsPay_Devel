@@ -2839,7 +2839,7 @@ public class ExternalController extends ErrorHandlingController {
             String contractType = inputParams.get("contractType") + "";
             String unionId = inputParams.get("unionId") + "";
             List<TimecardOccupationComboDto> timecardOccupationComboDto = new ArrayList<TimecardOccupationComboDto>();
-            timecardOccupationComboDto = this.contractUnionScheduleOccupationDao.getJobTitlesByParams(clientId, projectId, unionId, locationId, contractType, 0);
+            timecardOccupationComboDto = this.contractUnionScheduleOccupationDao.getJobTitlesByParams(clientId, projectId, unionId, locationId, contractType, 1);
             if (timecardOccupationComboDto != null && timecardOccupationComboDto.size() > 0) {
                 timecardOccupationComboDto.stream().forEach(
                         timecardOccupationComboDto1 -> {
