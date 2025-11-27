@@ -705,4 +705,9 @@ public class BatchDaoImpl implements BatchDao {
 	public Integer getIsStandardTimeDataFromBatch(Long batchId) {
 		return sessionTemplate.selectOne("batchSqlMap.getIsStandardTimeDataFromBatch", batchId);
 	}
+
+	@Override
+	public MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer projectId) {
+		return sessionTemplate.selectOne("batchSqlMap.isLineProducerAndMpApproved", projectId);
+	}
 }

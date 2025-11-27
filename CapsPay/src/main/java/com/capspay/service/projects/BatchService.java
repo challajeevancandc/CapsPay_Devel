@@ -97,4 +97,6 @@ public interface BatchService {
     Integer getIsStandardTimeData(Integer projectId);
 
     Batch getBatchById(Long batchId) throws Exception;
+
+    MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer projectId);
 }
