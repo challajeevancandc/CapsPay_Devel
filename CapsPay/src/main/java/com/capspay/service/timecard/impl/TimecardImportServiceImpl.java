@@ -28,6 +28,7 @@ import com.capspay.service.batch.BatchDeductionService;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
+import com.capspay.service.system.LocationService;
 import com.capspay.service.system.TrackingKeySetService;
 import com.capspay.service.timecard.DeductionService;
 import com.capspay.service.timecard.FringeService;
@@ -87,6 +88,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     private final EorEmployeeService eorEmployeeService;
     private final DeductionService deductionService;
     private final BatchDeductionService batchDeductionService;
+    private final LocationService locationService;
 
     public TimecardImportServiceImpl(
             HourTimecardMapper hourTimecardMapper,
@@ -105,7 +107,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             TimecardService timecardService,
             EorEmployeeService eorEmployeeService,
             DeductionService deductionService,
-            BatchDeductionService batchDeductionService
+            BatchDeductionService batchDeductionService,
+            LocationService locationService
     ) {
         this.hourTimecardMapper = hourTimecardMapper;
         this.hourTimecardService = hourTimecardService;
@@ -124,6 +127,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
         this.eorEmployeeService = eorEmployeeService;
         this.deductionService = deductionService;
         this.batchDeductionService = batchDeductionService;
+        this.locationService = locationService;
     }
 
     @Override
@@ -168,6 +172,13 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     public void setDefaultValues(HourTimecardDto hourTimecardDto) {
         try {
             BigDecimal totalGross = BigDecimal.ZERO;
+            for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
+                if (!hourTimecardGross.isSkipDayTC() && !"".equals(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
+                    if (!"US".equalsIgnoreCase(locationService.getCountryByLocationCode(hourTimecardGross.getLocationCode()))) {
+                        hourTimecardGross.setIsForeignLocation(1);
+                    }
+                }
+            }
 
             // get contract union schedule occupation details
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
