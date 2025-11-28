@@ -15,6 +15,17 @@ BEGIN
     SELECT tch.Timecard_Header_Id,
            tcg.Pay_Type,
            IIF(ISNULL(tcg.Exempt_Hours, 0.00) = 0.00, tcg.G_Hours, tcg.Exempt_Hours) AS Units
+           , COALESCE(tch.Pay_Freq, proj.Pay_Frequency, ee.Pay_Frequency) AS Resolved_Pay_Freq
+           , tch.Work_Period_D
+           , tch.Work_Period_W
+           , tch.Work_Period_Bw
+           , tch.Work_Period_Sm
+           , tch.Work_Period_M
+           , tch.Work_Period_Q
+           , tch.Work_Period_Sa
+           , tch.Work_Period_A
+           , tch.Pay_Sheet_Id
+           , tch.Eor_Employee_Id
     INTO #tmp
     FROM CapsPay.Ps_Pay_Sheet ps
         JOIN CapsPay.Tc_Timecard_Header tch
@@ -26,6 +37,15 @@ BEGIN
         INNER JOIN CapsPay.Pr_Pay_Type pt
             ON pt.Pay_Type_Id = tcg.Pay_Type_Id
                AND pt.Is_Deleted = 0
+        INNER JOIN CapsPay.Pa_Batch pb
+            ON pb.Batch_Id = tch.Batch_Id
+               AND pb.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Project proj
+            ON proj.Project_Id = pb.Project_Id
+               AND proj.Is_Deleted = 0
+        INNER JOIN CapsPay.Eo_Eor_Employee ee
+            ON ee.Eor_Employee_Id = tch.Eor_Employee_Id
+               AND ee.Is_Deleted = 0
     WHERE ps.Is_Deleted = 0
           AND ps.Invoice_Group_Id = @P_Invoice_Group_Id
           AND ISNULL(tcg.Is_Expense, 0) = 0
@@ -44,6 +64,17 @@ BEGIN
                   END
               ) AS vacctaken,
            CONVERT(DECIMAL(18, 6), SUM(tcg.Units)) AS workedHours
+           , COALESCE(t.Resolved_Pay_Freq,'') AS Resolved_Pay_Freq
+           , CASE
+                 WHEN COALESCE(t.Resolved_Pay_Freq,'') = 'W' THEN t.Work_Period_W
+                 WHEN COALESCE(t.Resolved_Pay_Freq,'') = 'BW' THEN t.Work_Period_Bw
+                 WHEN COALESCE(t.Resolved_Pay_Freq,'') = 'SM' THEN t.Work_Period_Sm
+                 WHEN COALESCE(t.Resolved_Pay_Freq,'') = 'M' THEN t.Work_Period_M
+                 WHEN COALESCE(t.Resolved_Pay_Freq,'') = 'Q' THEN t.Work_Period_Q
+                 WHEN COALESCE(t.Resolved_Pay_Freq,'') = 'SA' THEN t.Work_Period_Sa
+                 WHEN COALESCE(t.Resolved_Pay_Freq,'') = 'A' THEN t.Work_Period_A
+                 ELSE t.Work_Period_W
+             END AS Period_Key
     INTO #workedHours
     FROM CapsPay.Pr_Invoice_Group ig
         JOIN CapsPay.Ps_Pay_Sheet ps
@@ -52,12 +83,23 @@ BEGIN
         JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                AND tch.Is_Deleted = 0
-        JOIN #tmp tcg
-            ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+        JOIN #tmp t
+            ON t.Timecard_Header_Id = tch.Timecard_Header_Id
     WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
     GROUP BY ps.Eor_Employee_Id,
              ps.Pay_Sheet_Id,
-             ig.Client_Id;
+             ig.Client_Id,
+             COALESCE(t.Resolved_Pay_Freq,''),
+             CASE
+                 WHEN COALESCE(t.Resolved_Pay_Freq,'') = 'W' THEN t.Work_Period_W
+                 WHEN COALESCE(t.Resolved_Pay_Freq,'') = 'BW' THEN t.Work_Period_Bw
+                 WHEN COALESCE(t.Resolved_Pay_Freq,'') = 'SM' THEN t.Work_Period_Sm
+                 WHEN COALESCE(t.Resolved_Pay_Freq,'') = 'M' THEN t.Work_Period_M
+                 WHEN COALESCE(t.Resolved_Pay_Freq,'') = 'Q' THEN t.Work_Period_Q
+                 WHEN COALESCE(t.Resolved_Pay_Freq,'') = 'SA' THEN t.Work_Period_Sa
+                 WHEN COALESCE(t.Resolved_Pay_Freq,'') = 'A' THEN t.Work_Period_A
+                 ELSE t.Work_Period_W
+             END;
 
     DROP TABLE IF EXISTS #distinctemployees;
 
@@ -123,6 +165,8 @@ BEGIN
            vacemp.Worked_Hours,
            vacemp.Vacation_Accrued,
            vacemp.Vacation_Taken
+           , vacemp.Is_Per_Pay_Period
+           , vacemp.Flat_Units
     INTO #band
     FROM #distinctemployees de
         JOIN CapsPay.Vacation_Accrual_Employee vacemp
@@ -133,6 +177,7 @@ BEGIN
                AND vacacc.Is_Active = 1
                AND vacacc.Is_Deleted = 0
                AND vacemp.Is_Exclude_From_Calculation = 0;
+
     DROP TABLE IF EXISTS #vaccdetails;
     SELECT b.Client_Id,
            b.Eor_Employee_Id,
@@ -192,6 +237,8 @@ BEGIN
            b.Worked_Hours AS totalWorkedHours,
            b.Vacation_Accrued AS totalVacationAccrued,
            b.Vacation_Taken AS totalVacationTaken
+           , b.Is_Per_Pay_Period
+           , b.Flat_Units
     INTO #vaccdetails
     FROM #band b
         JOIN CapsPay.Vacation_Accrual vaccacc
@@ -207,7 +254,6 @@ BEGIN
            vs.band,
            vs.AccrualRate,
            vs.MaxAccrualHours,
-           --CONVERT(DECIMAL(18, 6), vs.AccrualRate) * CONVERT(DECIMAL(18, 6), wh.vaccqulifedhoursforaccural) AS accruedbalance,
            CONVERT(DECIMAL(18, 6), wh.vacctaken) AS vacctaken,
            CASE
                WHEN DATEDIFF(DAY, vs.Hire_Date, GETDATE()) < vs.Wait_Period THEN
@@ -216,9 +262,27 @@ BEGIN
                    1
            END AS Is_Eligible,
            vs.totalWorkedHours + wh.workedHours AS newTotalWorkedHours,
-           vs.totalVacationAccrued + (wh.workedHours * vs.AccrualRate) AS newTotalVacationAccrued,
+           CASE
+               WHEN vs.Is_Per_Pay_Period = 1 THEN
+                   CONVERT(DECIMAL(18,6),ISNULL(vs.Flat_Units,0))
+               ELSE
+                   CONVERT(DECIMAL(18,6),(wh.workedHours * vs.AccrualRate))
+           END AS AccruedThisPeriod,
+           vs.totalVacationAccrued + CASE
+                                         WHEN vs.Is_Per_Pay_Period = 1 THEN
+                                             ISNULL(vs.Flat_Units,0)
+                                         ELSE
+                                             (wh.workedHours * vs.AccrualRate)
+                                     END AS newTotalVacationAccrued,
            vs.totalVacationTaken + wh.vacctaken AS newTotalVacationTaken,
-           (vs.totalVacationAccrued + (wh.workedHours * vs.AccrualRate) - (vs.totalVacationTaken + wh.vacctaken)) AS newVacationAccrualBalance
+           (vs.totalVacationAccrued + CASE
+                                          WHEN vs.Is_Per_Pay_Period = 1 THEN
+                                              ISNULL(vs.Flat_Units,0)
+                                          ELSE
+                                              (wh.workedHours * vs.AccrualRate)
+                                      END - (vs.totalVacationTaken + wh.vacctaken)) AS newVacationAccrualBalance
+           , wh.Period_Key
+           , wh.Resolved_Pay_Freq
     INTO #calcnumbers
     FROM #workedHours wh
         JOIN #vaccdetails vs
@@ -249,7 +313,7 @@ BEGIN
         vacemp.Vacation_Taken = cal.newTotalVacationTaken,
         vacemp.Paysheet_Hours = cal.workedHours,
         vacemp.Paysheet_Taken = cal.vacctaken,
-        vacemp.Paysheet_Accrued = ISNULL(cal.workedHours * cal.AccrualRate, 0),
+        vacemp.Paysheet_Accrued = ISNULL(cal.AccruedThisPeriod, 0),
         vacemp.Updated_By = @P_Updated_By,
         vacemp.Updated_On = GETDATE(),
         vacemp.Is_Eligible = cal.Is_Eligible
@@ -260,4 +324,3 @@ BEGIN
     WHERE vacemp.Is_Exclude_From_Calculation = 0;
 END;
 GO
-
