@@ -354,6 +354,8 @@ GO
                     OR (Proj.project_id IN (SELECT *
                                             FROM   #tmp_project_id)))
 			  )
+              AND (ps.SSN NOT LIKE '8888%' OR ps.SSN NOT LIKE '999%') --CPY-3562 exclude fake ssns
+
 --			  and emp_master.ssn in ('007680473', '499806448', '556450710', '416135856',
 --'605404677',
 --'056605324',
