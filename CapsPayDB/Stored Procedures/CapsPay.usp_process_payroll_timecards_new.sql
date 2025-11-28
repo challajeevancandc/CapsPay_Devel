@@ -830,7 +830,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                     tc.isMaskSSN = 0,
                     tc.employeeId = cl_emp.Employee_Id,
                     tc.firstName = ISNULL(tc.firstName, cl_emp.First_Name),
-                    tc.lastName = ISNULL(tc.firstName, cl_emp.Last_Name)
+                    tc.lastName = ISNULL(tc.firstName, cl_emp.Last_Name),
+                    tc.employeeTypeId = emp.Employee_Type_Id
             FROM
                     #timecard_details              tc
                 JOIN
@@ -844,13 +845,13 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                 LEFT JOIN
                     CapsPay.Em_Employee            cl_emp
                         ON cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
-                           AND empm.Is_Deleted = 0
+                           AND cl_emp.Is_Deleted = 0
                            AND cl_emp.Client_Id = tc.clientId
                            AND
                                (
                                    tc.ssn IS NULL
                                    OR tc.isMaskSSN = 1
-                               );
+                               );                
 
             UPDATE
                     tc
@@ -925,7 +926,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                                                                                                                    '''', ''
                                                                                                                )
                         );
-
+                     
             UPDATE
                     tc
             SET
@@ -1059,7 +1060,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                                                                                                                        ''
                                                                                                                    ), '''',
                                                                                                             ''
-                                                                                                        );
+                                                                                                        );                                                                                      
 
 
             UPDATE
@@ -1133,7 +1134,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                                                                                                                           ),
                                                                                                                    '''', ''
                                                                                                                )
-                        );
+                        );          
 
             UPDATE
                     tc
@@ -1896,7 +1897,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                                                        FROM
                                                            CapsPay.Eo_Eor_Employee emp
                                                        WHERE
-                                                           emp.Employee_Type_Id = 2
+                                                           emp.Employee_Type_Id = tc.employeeTypeId
                                                            AND cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
                                                            AND tc.eorId = emp.Eor_Id
                                                    )
@@ -1941,7 +1942,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                                                        FROM
                                                            CapsPay.Eo_Eor_Employee emp
                                                        WHERE
-                                                           emp.Employee_Type_Id != 2
+                                                           emp.Employee_Type_Id = tc.employeeTypeId
                                                            AND cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
                                                            AND tc.eorId = emp.Eor_Id
                                                    )
@@ -2050,7 +2051,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                                )
                            AND clemp.Eor_Employee_Id = tc.eorEmployeeId
             WHERE
-                    projemp.Is_Deleted = 0;
+                    projemp.Is_Deleted = 0;               
 
             --IF NOT EXISTS(SELECT 1 FROM #defaultUnions)
             --BEGIN
@@ -2175,7 +2176,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                         ON un.Project_Employee_Id = projemp.Project_Employee_Id
 						GROUP BY tc.id,cl_emp.Eor_Employee_Id)
 
-						
+					
             UPDATE
                     tc
             SET
@@ -2184,7 +2185,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
             FROM
                     #timecard_details           tc
                 JOIN
-                    latestProjectEmployee lpe ON lpe.id = tc.id					
+                    latestProjectEmployee lpe ON lpe.id = tc.id	
 
 			;WITH latestProjectEmployee2
 			AS(SELECT tc.id,MAX(projemp.Project_Employee_Id) AS Project_Employee_Id,cl_emp.Eor_Employee_Id
@@ -2230,7 +2231,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                            AND empm.Is_Deleted = 0
                            AND ISNULL(tc.ssn, '') != '';
 
-						   
+						  
 
             UPDATE
                     tc
@@ -2313,7 +2314,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                     (
                         tc.projectEmployeeId IS NULL
                         OR tc.employeeId IS NULL
-                    );
+                    );      
 
             UPDATE
                     tc
@@ -4015,7 +4016,7 @@ FROM
 																   
                         WHERE
                                tc.employeeId IS NULL;
-
+                     
             UPDATE
                     tc
             SET
@@ -4029,7 +4030,13 @@ FROM
                            AND cl_emp.Is_Draft = 1
                            AND cl_emp.Is_Deleted = 0
                            AND ISNULL(tc.ssn, '') != ''
-						   and tc.employeeId is null;						   
+						   and tc.employeeId is null
+                JOIN
+                    CapsPay.Eo_Eor_Employee eee
+                        ON eee.Eor_Employee_Id = cl_emp.Eor_Employee_Id
+                        AND eee.Is_Deleted = 0
+                        AND eee.Employee_Type_Id = tc.employeeTypeId	
+                WHERE eee.Eor_Employee_Id = tc.eorEmployeeId;
 
             UPDATE
                     tc
@@ -4044,9 +4051,15 @@ FROM
                            AND cl_emp.Client_Id = tc.clientId
                            AND cl_emp.Is_Draft = 1
                            AND cl_emp.Is_Deleted = 0
+                JOIN
+                    CapsPay.Eo_Eor_Employee eee
+                        ON eee.Eor_Employee_Id = cl_emp.Eor_Employee_Id
+                        AND eee.Is_Deleted = 0
+                        AND eee.Employee_Type_Id = tc.employeeTypeId
             WHERE
                     ISNULL(tc.ssn, '') = ''
-                    AND tc.employeeId IS NULL;
+                    AND tc.employeeId IS NULL
+                    AND eee.Eor_Employee_Id = tc.eorEmployeeId;
 
             UPDATE
                     proj_emp
