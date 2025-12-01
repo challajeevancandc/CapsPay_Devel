@@ -57,13 +57,13 @@ BEGIN
            ig.Client_Id,
            ps.Pay_Sheet_Id,
            SUM(   CASE
-                      WHEN tcg.Pay_Type = '383' THEN
-                          tcg.Units
+                      WHEN t.Pay_Type = '383' THEN
+                          t.Units
                       ELSE
                           0
                   END
               ) AS vacctaken,
-           CONVERT(DECIMAL(18, 6), SUM(tcg.Units)) AS workedHours
+           CONVERT(DECIMAL(18, 6), SUM(t.Units)) AS workedHours
            , COALESCE(t.Resolved_Pay_Freq,'') AS Resolved_Pay_Freq
            , CASE
                  WHEN COALESCE(t.Resolved_Pay_Freq,'') = 'W' THEN t.Work_Period_W
