@@ -4,10 +4,15 @@ import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.Kafka.service.TimecardEventProducerFPSProxy;
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.batch.BatchEventDto;
+import com.capspay.dto.batch.LookupEmployeeData;
+import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardEventDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -756,6 +761,1195 @@ class TimecardControllerTest {
         // Verify no Kafka events were sent
         verify(timecardEventProducerFPSProxy, never()).sendEvent(any(TimecardEventDto.class), any(ActionType.class));
         verify(batchEventProducerFPSProxy, never()).sendEvent(any(BatchEventDto.class), any(ActionType.class));
+    }
+
+    // ==================== Tests for approveBatch ====================
+
+    @Test
+    void approveBatch_success_returnsErrorList() throws Exception {
+        // GIVEN
+        Long batchId = 1000L;
+        String action = "approve";
+        Integer userId = 100;
+
+        List<ApproveBatchDto> expectedList = new ArrayList<>();
+        ApproveBatchDto dto = new ApproveBatchDto();
+        dto.setError_message("No errors");
+        expectedList.add(dto);
+
+        when(timecardService.approveBatch(batchId, userId)).thenReturn(expectedList);
+
+        // WHEN
+        List<ApproveBatchDto> result = timecardController.approveBatch(batchId, action, userId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getError_message()).isEqualTo("No errors");
+        verify(timecardService, times(1)).approveBatch(batchId, userId);
+    }
+
+    @Test
+    void approveBatch_emptyList_returnsEmptyList() throws Exception {
+        // GIVEN
+        Long batchId = 1000L;
+        String action = "approve";
+        Integer userId = 100;
+
+        when(timecardService.approveBatch(batchId, userId)).thenReturn(new ArrayList<>());
+
+        // WHEN
+        List<ApproveBatchDto> result = timecardController.approveBatch(batchId, action, userId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+        verify(timecardService, times(1)).approveBatch(batchId, userId);
+    }
+
+    @Test
+    void approveBatch_nullBatchId_throwsException() {
+        // GIVEN
+        Long batchId = null;
+        String action = "approve";
+        Integer userId = 100;
+
+        when(timecardService.approveBatch(batchId, userId))
+                .thenThrow(new IllegalArgumentException("Batch ID cannot be null"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.approveBatch(batchId, action, userId))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Batch ID cannot be null");
+    }
+
+    @Test
+    void approveBatch_serviceException_propagatesException() {
+        // GIVEN
+        Long batchId = 1000L;
+        String action = "approve";
+        Integer userId = 100;
+
+        when(timecardService.approveBatch(batchId, userId))
+                .thenThrow(new RuntimeException("Database error"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.approveBatch(batchId, action, userId))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Database error");
+    }
+
+    @Test
+    void approveBatch_multipleErrors_returnsAllErrors() throws Exception {
+        // GIVEN
+        Long batchId = 1000L;
+        String action = "approve";
+        Integer userId = 100;
+
+        List<ApproveBatchDto> expectedList = new ArrayList<>();
+        ApproveBatchDto dto1 = new ApproveBatchDto();
+        dto1.setError_message("Error 1");
+        ApproveBatchDto dto2 = new ApproveBatchDto();
+        dto2.setError_message("Error 2");
+        expectedList.add(dto1);
+        expectedList.add(dto2);
+
+        when(timecardService.approveBatch(batchId, userId)).thenReturn(expectedList);
+
+        // WHEN
+        List<ApproveBatchDto> result = timecardController.approveBatch(batchId, action, userId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).getError_message()).isEqualTo("Error 1");
+        assertThat(result.get(1).getError_message()).isEqualTo("Error 2");
+    }
+
+    // ==================== Tests for checkTimecardsHasNullEmployeeId ====================
+
+    @Test
+    void checkTimecardsHasNullEmployeeId_noNullEmployees_returnsZero() throws Exception {
+        // GIVEN
+        Long batchId = 1000L;
+        when(timecardService.getTimecardsWithNullEorEmployee(batchId)).thenReturn(0);
+
+        // WHEN
+        Integer result = timecardController.checkTimecardsHasNullEmployeeId(batchId);
+
+        // THEN
+        assertThat(result).isEqualTo(0);
+        verify(timecardService, times(1)).getTimecardsWithNullEorEmployee(batchId);
+    }
+
+    @Test
+    void checkTimecardsHasNullEmployeeId_hasNullEmployees_returnsCount() throws Exception {
+        // GIVEN
+        Long batchId = 1000L;
+        when(timecardService.getTimecardsWithNullEorEmployee(batchId)).thenReturn(5);
+
+        // WHEN
+        Integer result = timecardController.checkTimecardsHasNullEmployeeId(batchId);
+
+        // THEN
+        assertThat(result).isEqualTo(5);
+        verify(timecardService, times(1)).getTimecardsWithNullEorEmployee(batchId);
+    }
+
+    @Test
+    void checkTimecardsHasNullEmployeeId_nullBatchId_throwsException() throws Exception {
+        // GIVEN
+        Long batchId = null;
+        when(timecardService.getTimecardsWithNullEorEmployee(batchId))
+                .thenThrow(new IllegalArgumentException("Batch ID is required"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.checkTimecardsHasNullEmployeeId(batchId))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Batch ID is required");
+    }
+
+    @Test
+    void checkTimecardsHasNullEmployeeId_serviceException_propagatesException() throws Exception {
+        // GIVEN
+        Long batchId = 1000L;
+        when(timecardService.getTimecardsWithNullEorEmployee(batchId))
+                .thenThrow(new RuntimeException("Database connection failed"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.checkTimecardsHasNullEmployeeId(batchId))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Database connection failed");
+    }
+
+    // ==================== Tests for getErrorsListForBatch ====================
+
+    @Test
+    void getErrorsListForBatch_success_returnsErrorList() throws Exception {
+        // GIVEN
+        Long batchId = 1000L;
+        List<TimeCardMessageDto> expectedList = new ArrayList<>();
+        TimeCardMessageDto error = new TimeCardMessageDto();
+        error.setBatchId(batchId);
+        error.setSeverity("E");
+        error.setComputeMessage("Test error");
+        expectedList.add(error);
+
+        when(timecardService.getErrorsListForBatch(batchId)).thenReturn(expectedList);
+
+        // WHEN
+        List<TimeCardMessageDto> result = timecardController.getErrorsListForBatch(batchId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getBatchId()).isEqualTo(batchId);
+        assertThat(result.get(0).getSeverity()).isEqualTo("E");
+        verify(timecardService, times(1)).getErrorsListForBatch(batchId);
+    }
+
+    @Test
+    void getErrorsListForBatch_noErrors_returnsEmptyList() throws Exception {
+        // GIVEN
+        Long batchId = 1000L;
+        when(timecardService.getErrorsListForBatch(batchId)).thenReturn(new ArrayList<>());
+
+        // WHEN
+        List<TimeCardMessageDto> result = timecardController.getErrorsListForBatch(batchId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+        verify(timecardService, times(1)).getErrorsListForBatch(batchId);
+    }
+
+    @Test
+    void getErrorsListForBatch_nullBatchId_throwsException() throws Exception {
+        // GIVEN
+        Long batchId = null;
+        when(timecardService.getErrorsListForBatch(batchId))
+                .thenThrow(new IllegalArgumentException("Batch ID is required"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.getErrorsListForBatch(batchId))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void getErrorsListForBatch_multipleErrors_returnsAll() throws Exception {
+        // GIVEN
+        Long batchId = 1000L;
+        List<TimeCardMessageDto> expectedList = new ArrayList<>();
+
+        TimeCardMessageDto error1 = new TimeCardMessageDto();
+        error1.setComputeMessage("Error 1");
+        error1.setSeverity("E");
+
+        TimeCardMessageDto error2 = new TimeCardMessageDto();
+        error2.setComputeMessage("Error 2");
+        error2.setSeverity("W");
+
+        expectedList.add(error1);
+        expectedList.add(error2);
+
+        when(timecardService.getErrorsListForBatch(batchId)).thenReturn(expectedList);
+
+        // WHEN
+        List<TimeCardMessageDto> result = timecardController.getErrorsListForBatch(batchId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).getComputeMessage()).isEqualTo("Error 1");
+        assertThat(result.get(1).getComputeMessage()).isEqualTo("Error 2");
+    }
+
+    // ==================== Tests for getLookupEmployeeSearchList ====================
+
+    @Test
+    void getLookupEmployeeSearchList_success_returnsEmployees() throws Exception {
+        // GIVEN
+        String sscn = "123-45-6789";
+        String lastName = "Doe";
+        String firstName = "John";
+        Integer projectId = 100;
+        int isVenue = 0;
+
+        List<LookupEmployeeData> expectedList = new ArrayList<>();
+        LookupEmployeeData employee = new LookupEmployeeData();
+        employee.setSsn(sscn);
+        employee.setLastName(lastName);
+        employee.setFirstName(firstName);
+        expectedList.add(employee);
+
+        when(timecardService.getLookupEmployeeSearchList(sscn, lastName, firstName, projectId, isVenue))
+                .thenReturn(expectedList);
+
+        // WHEN
+        List<LookupEmployeeData> result = timecardController.getLookupEmployeeSearchList(
+                sscn, lastName, firstName, projectId, isVenue);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getSsn()).isEqualTo(sscn);
+        verify(timecardService, times(1))
+                .getLookupEmployeeSearchList(sscn, lastName, firstName, projectId, isVenue);
+    }
+
+    @Test
+    void getLookupEmployeeSearchList_noResults_returnsEmptyList() throws Exception {
+        // GIVEN
+        String sscn = "999-99-9999";
+        String lastName = "Unknown";
+        String firstName = "Unknown";
+        Integer projectId = 100;
+        int isVenue = 0;
+
+        when(timecardService.getLookupEmployeeSearchList(sscn, lastName, firstName, projectId, isVenue))
+                .thenReturn(new ArrayList<>());
+
+        // WHEN
+        List<LookupEmployeeData> result = timecardController.getLookupEmployeeSearchList(
+                sscn, lastName, firstName, projectId, isVenue);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void getLookupEmployeeSearchList_nullParameters_handlesGracefully() throws Exception {
+        // GIVEN
+        String sscn = null;
+        String lastName = null;
+        String firstName = null;
+        Integer projectId = 100;
+        int isVenue = 0;
+
+        when(timecardService.getLookupEmployeeSearchList(isNull(), isNull(), isNull(), eq(projectId), eq(isVenue)))
+                .thenReturn(new ArrayList<>());
+
+        // WHEN
+        List<LookupEmployeeData> result = timecardController.getLookupEmployeeSearchList(
+                sscn, lastName, firstName, projectId, isVenue);
+
+        // THEN
+        assertThat(result).isNotNull();
+    }
+
+    @Test
+    void getLookupEmployeeSearchList_multipleResults_returnsAll() throws Exception {
+        // GIVEN
+        String sscn = "";
+        String lastName = "Smith";
+        String firstName = "";
+        Integer projectId = 100;
+        int isVenue = 0;
+
+        List<LookupEmployeeData> expectedList = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            LookupEmployeeData employee = new LookupEmployeeData();
+            employee.setLastName("Smith");
+            employee.setFirstName("Person" + i);
+            expectedList.add(employee);
+        }
+
+        when(timecardService.getLookupEmployeeSearchList(anyString(), eq(lastName), anyString(), eq(projectId), eq(isVenue)))
+                .thenReturn(expectedList);
+
+        // WHEN
+        List<LookupEmployeeData> result = timecardController.getLookupEmployeeSearchList(
+                sscn, lastName, firstName, projectId, isVenue);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(3);
+    }
+
+    // ==================== Tests for getMessagesOrWarnings ====================
+
+    @Test
+    void getMessagesOrWarnings_success_returnsMessages() throws Exception {
+        // GIVEN
+        Long invoiceGroupId = 500L;
+        Long batchId = 1000L;
+
+        List<TimeCardMessageDto> expectedList = new ArrayList<>();
+        TimeCardMessageDto message = new TimeCardMessageDto();
+        message.setBatchId(batchId);
+        message.setSeverity("W");
+        message.setComputeMessage("Warning message");
+        expectedList.add(message);
+
+        when(timecardService.getMessagesOrWarnings(invoiceGroupId, batchId)).thenReturn(expectedList);
+
+        // WHEN
+        List<TimeCardMessageDto> result = timecardController.getMessagesOrWarnings(invoiceGroupId, batchId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getSeverity()).isEqualTo("W");
+        verify(timecardService, times(1)).getMessagesOrWarnings(invoiceGroupId, batchId);
+    }
+
+    @Test
+    void getMessagesOrWarnings_noMessages_returnsEmptyList() throws Exception {
+        // GIVEN
+        Long invoiceGroupId = 500L;
+        Long batchId = 1000L;
+
+        when(timecardService.getMessagesOrWarnings(invoiceGroupId, batchId))
+                .thenReturn(new ArrayList<>());
+
+        // WHEN
+        List<TimeCardMessageDto> result = timecardController.getMessagesOrWarnings(invoiceGroupId, batchId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void getMessagesOrWarnings_nullParameters_throwsException() throws Exception {
+        // GIVEN
+        Long invoiceGroupId = null;
+        Long batchId = null;
+
+        when(timecardService.getMessagesOrWarnings(invoiceGroupId, batchId))
+                .thenThrow(new IllegalArgumentException("Parameters cannot be null"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.getMessagesOrWarnings(invoiceGroupId, batchId))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void getMessagesOrWarnings_mixedSeverity_returnsAll() throws Exception {
+        // GIVEN
+        Long invoiceGroupId = 500L;
+        Long batchId = 1000L;
+
+        List<TimeCardMessageDto> expectedList = new ArrayList<>();
+
+        TimeCardMessageDto error = new TimeCardMessageDto();
+        error.setSeverity("E");
+        error.setComputeMessage("Error");
+
+        TimeCardMessageDto warning = new TimeCardMessageDto();
+        warning.setSeverity("W");
+        warning.setComputeMessage("Warning");
+
+        expectedList.add(error);
+        expectedList.add(warning);
+
+        when(timecardService.getMessagesOrWarnings(invoiceGroupId, batchId)).thenReturn(expectedList);
+
+        // WHEN
+        List<TimeCardMessageDto> result = timecardController.getMessagesOrWarnings(invoiceGroupId, batchId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(2);
+    }
+
+    // ==================== Tests for getOccupationCodeList ====================
+
+    @Test
+    void getOccupationCodeList_success_returnsOccupationCodes() throws Exception {
+        // GIVEN
+        Integer projectEmployeeId = 100;
+
+        List<OccupationcodeComboDto> expectedList = new ArrayList<>();
+        OccupationcodeComboDto occupation = new OccupationcodeComboDto();
+        occupation.setOccupationCode("OCC001");
+        occupation.setDescription("Director");
+        expectedList.add(occupation);
+
+        when(timecardService.getOccupationCodeList(projectEmployeeId)).thenReturn(expectedList);
+
+        // WHEN
+        List<OccupationcodeComboDto> result = timecardController.getOccupationCodeList(projectEmployeeId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getOccupationCode()).isEqualTo("OCC001");
+        verify(timecardService, times(1)).getOccupationCodeList(projectEmployeeId);
+    }
+
+    @Test
+    void getOccupationCodeList_noOccupations_returnsEmptyList() throws Exception {
+        // GIVEN
+        Integer projectEmployeeId = 999;
+
+        when(timecardService.getOccupationCodeList(projectEmployeeId))
+                .thenReturn(new ArrayList<>());
+
+        // WHEN
+        List<OccupationcodeComboDto> result = timecardController.getOccupationCodeList(projectEmployeeId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void getOccupationCodeList_nullProjectEmployeeId_throwsException() throws Exception {
+        // GIVEN
+        Integer projectEmployeeId = null;
+
+        when(timecardService.getOccupationCodeList(projectEmployeeId))
+                .thenThrow(new IllegalArgumentException("Project Employee ID is required"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.getOccupationCodeList(projectEmployeeId))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Project Employee ID is required");
+    }
+
+    @Test
+    void getOccupationCodeList_serviceException_propagatesException() throws Exception {
+        // GIVEN
+        Integer projectEmployeeId = 100;
+
+        when(timecardService.getOccupationCodeList(projectEmployeeId))
+                .thenThrow(new RuntimeException("Database error"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.getOccupationCodeList(projectEmployeeId))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Database error");
+    }
+
+    @Test
+    void getOccupationCodeList_multipleOccupations_returnsAll() throws Exception {
+        // GIVEN
+        Integer projectEmployeeId = 100;
+
+        List<OccupationcodeComboDto> expectedList = new ArrayList<>();
+
+        OccupationcodeComboDto occ1 = new OccupationcodeComboDto();
+        occ1.setOccupationCode("OCC001");
+        occ1.setDescription("Director");
+
+        OccupationcodeComboDto occ2 = new OccupationcodeComboDto();
+        occ2.setOccupationCode("OCC002");
+        occ2.setDescription("Producer");
+
+        OccupationcodeComboDto occ3 = new OccupationcodeComboDto();
+        occ3.setOccupationCode("OCC003");
+        occ3.setDescription("Camera Operator");
+
+        expectedList.add(occ1);
+        expectedList.add(occ2);
+        expectedList.add(occ3);
+
+        when(timecardService.getOccupationCodeList(projectEmployeeId)).thenReturn(expectedList);
+
+        // WHEN
+        List<OccupationcodeComboDto> result = timecardController.getOccupationCodeList(projectEmployeeId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(3);
+        assertThat(result.get(0).getDescription()).isEqualTo("Director");
+        assertThat(result.get(1).getDescription()).isEqualTo("Producer");
+        assertThat(result.get(2).getDescription()).isEqualTo("Camera Operator");
+    }
+
+    // ==================== EDGE CASES & BOUNDARY TESTS ====================
+
+    // ==================== Tests for approveBatch - Edge Cases ====================
+
+    @Test
+    void approveBatch_negativeBatchId_throwsException() {
+        // GIVEN
+        Long batchId = -1L;
+        String action = "approve";
+        Integer userId = 100;
+
+        when(timecardService.approveBatch(batchId, userId))
+                .thenThrow(new IllegalArgumentException("Batch ID must be positive"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.approveBatch(batchId, action, userId))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Batch ID must be positive");
+    }
+
+    @Test
+    void approveBatch_zeroBatchId_throwsException() {
+        // GIVEN
+        Long batchId = 0L;
+        String action = "approve";
+        Integer userId = 100;
+
+        when(timecardService.approveBatch(batchId, userId))
+                .thenThrow(new IllegalArgumentException("Batch ID must be greater than zero"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.approveBatch(batchId, action, userId))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void approveBatch_veryLargeBatchId_handlesCorrectly() throws Exception {
+        // GIVEN
+        Long batchId = Long.MAX_VALUE;
+        String action = "approve";
+        Integer userId = 100;
+
+        List<ApproveBatchDto> expectedList = new ArrayList<>();
+        when(timecardService.approveBatch(batchId, userId)).thenReturn(expectedList);
+
+        // WHEN
+        List<ApproveBatchDto> result = timecardController.approveBatch(batchId, action, userId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        verify(timecardService, times(1)).approveBatch(batchId, userId);
+    }
+
+    @Test
+    void approveBatch_negativeUserId_throwsException() {
+        // GIVEN
+        Long batchId = 1000L;
+        String action = "approve";
+        Integer userId = -1;
+
+        when(timecardService.approveBatch(batchId, userId))
+                .thenThrow(new IllegalArgumentException("User ID must be positive"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.approveBatch(batchId, action, userId))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void approveBatch_nullAction_successfullyApproves() throws Exception {
+        // GIVEN
+        Long batchId = 1000L;
+        String action = null;
+        Integer userId = 100;
+
+        List<ApproveBatchDto> expectedList = new ArrayList<>();
+        when(timecardService.approveBatch(batchId, userId)).thenReturn(expectedList);
+
+        // WHEN
+        List<ApproveBatchDto> result = timecardController.approveBatch(batchId, action, userId);
+
+        // THEN
+        assertThat(result).isNotNull();
+    }
+
+    // ==================== Tests for checkTimecardsHasNullEmployeeId - Edge Cases ====================
+
+    @Test
+    void checkTimecardsHasNullEmployeeId_negativeBatchId_throwsException() throws Exception {
+        // GIVEN
+        Long batchId = -1000L;
+
+        when(timecardService.getTimecardsWithNullEorEmployee(batchId))
+                .thenThrow(new IllegalArgumentException("Invalid batch ID"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.checkTimecardsHasNullEmployeeId(batchId))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void checkTimecardsHasNullEmployeeId_veryLargeCount_handlesCorrectly() throws Exception {
+        // GIVEN
+        Long batchId = 1000L;
+        when(timecardService.getTimecardsWithNullEorEmployee(batchId)).thenReturn(Integer.MAX_VALUE);
+
+        // WHEN
+        Integer result = timecardController.checkTimecardsHasNullEmployeeId(batchId);
+
+        // THEN
+        assertThat(result).isEqualTo(Integer.MAX_VALUE);
+    }
+
+    @Test
+    void checkTimecardsHasNullEmployeeId_negativeCount_returnsNegative() throws Exception {
+        // GIVEN - Service returns negative count (unusual but valid return value)
+        Long batchId = 1000L;
+
+        when(timecardService.getTimecardsWithNullEorEmployee(batchId))
+                .thenReturn(-1);
+
+        // WHEN
+        Integer result = timecardController.checkTimecardsHasNullEmployeeId(batchId);
+
+        // THEN
+        assertThat(result).isEqualTo(-1);
+        verify(timecardService, times(1)).getTimecardsWithNullEorEmployee(batchId);
+    }
+
+    // ==================== Tests for getErrorsListForBatch - Edge Cases ====================
+
+    @Test
+    void getErrorsListForBatch_negativeBatchId_throwsException() throws Exception {
+        // GIVEN
+        Long batchId = -1L;
+
+        when(timecardService.getErrorsListForBatch(batchId))
+                .thenThrow(new IllegalArgumentException("Batch ID must be positive"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.getErrorsListForBatch(batchId))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void getErrorsListForBatch_veryLargeList_handlesCorrectly() throws Exception {
+        // GIVEN
+        Long batchId = 1000L;
+        List<TimeCardMessageDto> largeList = new ArrayList<>();
+        for (int i = 0; i < 1000; i++) {
+            TimeCardMessageDto error = new TimeCardMessageDto();
+            error.setBatchId(batchId);
+            error.setSeverity("E");
+            error.setComputeMessage("Error " + i);
+            largeList.add(error);
+        }
+
+        when(timecardService.getErrorsListForBatch(batchId)).thenReturn(largeList);
+
+        // WHEN
+        List<TimeCardMessageDto> result = timecardController.getErrorsListForBatch(batchId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(1000);
+    }
+
+    @Test
+    void getErrorsListForBatch_nullSeverity_handlesCorrectly() throws Exception {
+        // GIVEN
+        Long batchId = 1000L;
+        List<TimeCardMessageDto> expectedList = new ArrayList<>();
+        TimeCardMessageDto error = new TimeCardMessageDto();
+        error.setBatchId(batchId);
+        error.setSeverity(null);
+        error.setComputeMessage("Test error");
+        expectedList.add(error);
+
+        when(timecardService.getErrorsListForBatch(batchId)).thenReturn(expectedList);
+
+        // WHEN
+        List<TimeCardMessageDto> result = timecardController.getErrorsListForBatch(batchId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result.get(0).getSeverity()).isNull();
+    }
+
+    @Test
+    void getErrorsListForBatch_emptyMessage_handlesCorrectly() throws Exception {
+        // GIVEN
+        Long batchId = 1000L;
+        List<TimeCardMessageDto> expectedList = new ArrayList<>();
+        TimeCardMessageDto error = new TimeCardMessageDto();
+        error.setBatchId(batchId);
+        error.setSeverity("E");
+        error.setComputeMessage("");
+        expectedList.add(error);
+
+        when(timecardService.getErrorsListForBatch(batchId)).thenReturn(expectedList);
+
+        // WHEN
+        List<TimeCardMessageDto> result = timecardController.getErrorsListForBatch(batchId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result.get(0).getComputeMessage()).isEmpty();
+    }
+
+    // ==================== Tests for getLookupEmployeeSearchList - Edge Cases ====================
+
+    @Test
+    void getLookupEmployeeSearchList_emptyStrings_returnsResults() throws Exception {
+        // GIVEN
+        String sscn = "";
+        String lastName = "";
+        String firstName = "";
+        Integer projectId = 100;
+        int isVenue = 0;
+
+        List<LookupEmployeeData> expectedList = new ArrayList<>();
+        when(timecardService.getLookupEmployeeSearchList(sscn, lastName, firstName, projectId, isVenue))
+                .thenReturn(expectedList);
+
+        // WHEN
+        List<LookupEmployeeData> result = timecardController.getLookupEmployeeSearchList(
+                sscn, lastName, firstName, projectId, isVenue);
+
+        // THEN
+        assertThat(result).isNotNull();
+        verify(timecardService, times(1))
+                .getLookupEmployeeSearchList(sscn, lastName, firstName, projectId, isVenue);
+    }
+
+    @Test
+    void getLookupEmployeeSearchList_invalidSSN_handlesCorrectly() throws Exception {
+        // GIVEN
+        String sscn = "invalid-ssn-format";
+        String lastName = "Doe";
+        String firstName = "John";
+        Integer projectId = 100;
+        int isVenue = 0;
+
+        when(timecardService.getLookupEmployeeSearchList(sscn, lastName, firstName, projectId, isVenue))
+                .thenReturn(new ArrayList<>());
+
+        // WHEN
+        List<LookupEmployeeData> result = timecardController.getLookupEmployeeSearchList(
+                sscn, lastName, firstName, projectId, isVenue);
+
+        // THEN
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void getLookupEmployeeSearchList_veryLongName_handlesCorrectly() throws Exception {
+        // GIVEN
+        String sscn = "123-45-6789";
+        String lastName = StringUtils.repeat("A", 255); // Very long last name
+        String firstName = StringUtils.repeat("B", 255); // Very long first name
+        Integer projectId = 100;
+        int isVenue = 0;
+
+        when(timecardService.getLookupEmployeeSearchList(sscn, lastName, firstName, projectId, isVenue))
+                .thenReturn(new ArrayList<>());
+
+        // WHEN
+        List<LookupEmployeeData> result = timecardController.getLookupEmployeeSearchList(
+                sscn, lastName, firstName, projectId, isVenue);
+
+        // THEN
+        assertThat(result).isNotNull();
+    }
+
+    @Test
+    void getLookupEmployeeSearchList_specialCharacters_handlesCorrectly() throws Exception {
+        // GIVEN - Special characters that will be escaped by escapeHtml()
+        String sscn = "123-45-6789";
+        String lastName = "O'Brien";
+        String firstName = "José-María";
+        Integer projectId = 100;
+        int isVenue = 0;
+
+        List<LookupEmployeeData> expectedList = new ArrayList<>();
+        LookupEmployeeData employee = new LookupEmployeeData();
+        employee.setSsn(sscn);
+        employee.setLastName(lastName);
+        employee.setFirstName(firstName);
+        expectedList.add(employee);
+
+        // Use anyString() because escapeHtml() transforms the input
+        when(timecardService.getLookupEmployeeSearchList(anyString(), anyString(), anyString(), eq(projectId), eq(isVenue)))
+                .thenReturn(expectedList);
+
+        // WHEN
+        List<LookupEmployeeData> result = timecardController.getLookupEmployeeSearchList(
+                sscn, lastName, firstName, projectId, isVenue);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(1);
+    }
+
+    @Test
+    void getLookupEmployeeSearchList_negativeProjectId_throwsException() throws Exception {
+        // GIVEN
+        String sscn = "123-45-6789";
+        String lastName = "Doe";
+        String firstName = "John";
+        Integer projectId = -1;
+        int isVenue = 0;
+
+        when(timecardService.getLookupEmployeeSearchList(sscn, lastName, firstName, projectId, isVenue))
+                .thenThrow(new IllegalArgumentException("Project ID must be positive"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.getLookupEmployeeSearchList(
+                sscn, lastName, firstName, projectId, isVenue))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void getLookupEmployeeSearchList_isVenueNegative_throwsException() throws Exception {
+        // GIVEN
+        String sscn = "123-45-6789";
+        String lastName = "Doe";
+        String firstName = "John";
+        Integer projectId = 100;
+        int isVenue = -1;
+
+        when(timecardService.getLookupEmployeeSearchList(sscn, lastName, firstName, projectId, isVenue))
+                .thenThrow(new IllegalArgumentException("isVenue must be 0 or 1"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.getLookupEmployeeSearchList(
+                sscn, lastName, firstName, projectId, isVenue))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    // ==================== Tests for getMessagesOrWarnings - Edge Cases ====================
+
+    @Test
+    void getMessagesOrWarnings_negativeInvoiceGroupId_throwsException() throws Exception {
+        // GIVEN
+        Long invoiceGroupId = -1L;
+        Long batchId = 1000L;
+
+        when(timecardService.getMessagesOrWarnings(invoiceGroupId, batchId))
+                .thenThrow(new IllegalArgumentException("Invoice Group ID must be positive"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.getMessagesOrWarnings(invoiceGroupId, batchId))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void getMessagesOrWarnings_negativeBatchId_throwsException() throws Exception {
+        // GIVEN
+        Long invoiceGroupId = 500L;
+        Long batchId = -1L;
+
+        when(timecardService.getMessagesOrWarnings(invoiceGroupId, batchId))
+                .thenThrow(new IllegalArgumentException("Batch ID must be positive"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.getMessagesOrWarnings(invoiceGroupId, batchId))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void getMessagesOrWarnings_veryLargeMessageList_handlesCorrectly() throws Exception {
+        // GIVEN
+        Long invoiceGroupId = 500L;
+        Long batchId = 1000L;
+
+        List<TimeCardMessageDto> largeList = new ArrayList<>();
+        for (int i = 0; i < 500; i++) {
+            TimeCardMessageDto message = new TimeCardMessageDto();
+            message.setBatchId(batchId);
+            message.setSeverity(i % 2 == 0 ? "E" : "W");
+            message.setComputeMessage("Message " + i);
+            largeList.add(message);
+        }
+
+        when(timecardService.getMessagesOrWarnings(invoiceGroupId, batchId)).thenReturn(largeList);
+
+        // WHEN
+        List<TimeCardMessageDto> result = timecardController.getMessagesOrWarnings(invoiceGroupId, batchId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(500);
+    }
+
+    @Test
+    void getMessagesOrWarnings_unknownSeverity_handlesCorrectly() throws Exception {
+        // GIVEN
+        Long invoiceGroupId = 500L;
+        Long batchId = 1000L;
+
+        List<TimeCardMessageDto> expectedList = new ArrayList<>();
+        TimeCardMessageDto message = new TimeCardMessageDto();
+        message.setBatchId(batchId);
+        message.setSeverity("X"); // Unknown severity
+        message.setComputeMessage("Unknown message");
+        expectedList.add(message);
+
+        when(timecardService.getMessagesOrWarnings(invoiceGroupId, batchId)).thenReturn(expectedList);
+
+        // WHEN
+        List<TimeCardMessageDto> result = timecardController.getMessagesOrWarnings(invoiceGroupId, batchId);
+
+        // THEN
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getSeverity()).isEqualTo("X");
+    }
+
+    // ==================== Tests for getOccupationCodeList - Edge Cases ====================
+
+    @Test
+    void getOccupationCodeList_zeroProjectEmployeeId_throwsException() throws Exception {
+        // GIVEN
+        Integer projectEmployeeId = 0;
+
+        when(timecardService.getOccupationCodeList(projectEmployeeId))
+                .thenThrow(new IllegalArgumentException("Project Employee ID must be greater than zero"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.getOccupationCodeList(projectEmployeeId))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void getOccupationCodeList_negativeProjectEmployeeId_throwsException() throws Exception {
+        // GIVEN
+        Integer projectEmployeeId = -100;
+
+        when(timecardService.getOccupationCodeList(projectEmployeeId))
+                .thenThrow(new IllegalArgumentException("Project Employee ID must be positive"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.getOccupationCodeList(projectEmployeeId))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void getOccupationCodeList_veryLargeEmployeeId_handlesCorrectly() throws Exception {
+        // GIVEN
+        Integer projectEmployeeId = Integer.MAX_VALUE;
+
+        when(timecardService.getOccupationCodeList(projectEmployeeId))
+                .thenReturn(new ArrayList<>());
+
+        // WHEN
+        List<OccupationcodeComboDto> result = timecardController.getOccupationCodeList(projectEmployeeId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        verify(timecardService, times(1)).getOccupationCodeList(projectEmployeeId);
+    }
+
+    @Test
+    void getOccupationCodeList_emptyOccupationCode_handlesCorrectly() throws Exception {
+        // GIVEN
+        Integer projectEmployeeId = 100;
+
+        List<OccupationcodeComboDto> expectedList = new ArrayList<>();
+        OccupationcodeComboDto occupation = new OccupationcodeComboDto();
+        occupation.setOccupationCode("");
+        occupation.setDescription("Empty Code");
+        expectedList.add(occupation);
+
+        when(timecardService.getOccupationCodeList(projectEmployeeId)).thenReturn(expectedList);
+
+        // WHEN
+        List<OccupationcodeComboDto> result = timecardController.getOccupationCodeList(projectEmployeeId);
+
+        // THEN
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getOccupationCode()).isEmpty();
+    }
+
+    @Test
+    void getOccupationCodeList_nullDescription_handlesCorrectly() throws Exception {
+        // GIVEN
+        Integer projectEmployeeId = 100;
+
+        List<OccupationcodeComboDto> expectedList = new ArrayList<>();
+        OccupationcodeComboDto occupation = new OccupationcodeComboDto();
+        occupation.setOccupationCode("OCC001");
+        occupation.setDescription(null);
+        expectedList.add(occupation);
+
+        when(timecardService.getOccupationCodeList(projectEmployeeId)).thenReturn(expectedList);
+
+        // WHEN
+        List<OccupationcodeComboDto> result = timecardController.getOccupationCodeList(projectEmployeeId);
+
+        // THEN
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getDescription()).isNull();
+    }
+
+    @Test
+    void getOccupationCodeList_veryLongDescription_handlesCorrectly() throws Exception {
+        // GIVEN
+        Integer projectEmployeeId = 100;
+
+        List<OccupationcodeComboDto> expectedList = new ArrayList<>();
+        OccupationcodeComboDto occupation = new OccupationcodeComboDto();
+        occupation.setOccupationCode("OCC001");
+        occupation.setDescription(StringUtils.repeat("A", 1000)); // Very long description
+        expectedList.add(occupation);
+
+        when(timecardService.getOccupationCodeList(projectEmployeeId)).thenReturn(expectedList);
+
+        // WHEN
+        List<OccupationcodeComboDto> result = timecardController.getOccupationCodeList(projectEmployeeId);
+
+        // THEN
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getDescription()).hasSize(1000);
+    }
+
+    // ==================== ADDITIONAL EXTREME EDGE CASES ====================
+
+    @Test
+    void cloneTimecards_veryLargeTimecardHeaderId_handlesCorrectly() throws Exception {
+        // GIVEN
+        Long timecardHeaderId = Long.MAX_VALUE;
+        String eorEmployeeIds = "1,2,3";
+        Integer updateUser = 100;
+
+        when(timecardService.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser))
+                .thenReturn(new ArrayList<>());
+
+        // WHEN
+        List<TimecardHeader> result = timecardController.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        // THEN
+        assertThat(result).isNotNull();
+        verify(timecardService, times(1)).cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+    }
+
+    @Test
+    void cloneTimecards_veryLongEmployeeIdString_handlesCorrectly() throws Exception {
+        // GIVEN
+        Long timecardHeaderId = 12092383L;
+        StringBuilder longIds = new StringBuilder();
+        for (int i = 1; i <= 100; i++) {
+            if (i > 1) longIds.append(",");
+            longIds.append(i);
+        }
+        String eorEmployeeIds = longIds.toString();
+        Integer updateUser = 100;
+
+        when(timecardService.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser))
+                .thenReturn(new ArrayList<>());
+
+        // WHEN
+        List<TimecardHeader> result = timecardController.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        // THEN
+        assertThat(result).isNotNull();
+    }
+
+    @Test
+    void cloneTimecards_employeeIdsWithSpaces_handlesCorrectly() throws Exception {
+        // GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = " 1 , 2 , 3 "; // With spaces
+        Integer updateUser = 100;
+
+        when(timecardService.cloneTimecards(eq(timecardHeaderId), anyString(), eq(updateUser)))
+                .thenReturn(new ArrayList<>());
+
+        // WHEN
+        List<TimecardHeader> result = timecardController.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        // THEN
+        assertThat(result).isNotNull();
+    }
+
+    @Test
+    void cloneTimecards_duplicateEmployeeIds_handlesCorrectly() throws Exception {
+        // GIVEN
+        Long timecardHeaderId = 12092383L;
+        String eorEmployeeIds = "1,2,2,3,3,3"; // Duplicates
+        Integer updateUser = 100;
+
+        when(timecardService.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser))
+                .thenReturn(new ArrayList<>());
+
+        // WHEN
+        List<TimecardHeader> result = timecardController.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        // THEN
+        assertThat(result).isNotNull();
+    }
+
+    @Test
+    void approveBatch_veryLargeErrorList_handlesCorrectly() throws Exception {
+        // GIVEN
+        Long batchId = 1000L;
+        String action = "approve";
+        Integer userId = 100;
+
+        List<ApproveBatchDto> largeList = new ArrayList<>();
+        for (int i = 0; i < 1000; i++) {
+            ApproveBatchDto dto = new ApproveBatchDto();
+            dto.setError_message("Error " + i);
+            largeList.add(dto);
+        }
+
+        when(timecardService.approveBatch(batchId, userId)).thenReturn(largeList);
+
+        // WHEN
+        List<ApproveBatchDto> result = timecardController.approveBatch(batchId, action, userId);
+
+        // THEN
+        assertThat(result).hasSize(1000);
+    }
+
+    @Test
+    void approveBatch_warningOnlyList_returnsAllWarnings() throws Exception {
+        // GIVEN
+        Long batchId = 1000L;
+        String action = "approve";
+        Integer userId = 100;
+
+        List<ApproveBatchDto> expectedList = new ArrayList<>();
+        ApproveBatchDto dto1 = new ApproveBatchDto();
+        dto1.setError_message("Warning 1");
+        dto1.setIsWarning(1);
+
+        ApproveBatchDto dto2 = new ApproveBatchDto();
+        dto2.setError_message("Warning 2");
+        dto2.setIsWarning(1);
+
+        expectedList.add(dto1);
+        expectedList.add(dto2);
+
+        when(timecardService.approveBatch(batchId, userId)).thenReturn(expectedList);
+
+        // WHEN
+        List<ApproveBatchDto> result = timecardController.approveBatch(batchId, action, userId);
+
+        // THEN
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).getIsWarning()).isEqualTo(1);
+        assertThat(result.get(1).getIsWarning()).isEqualTo(1);
     }
 
 }
