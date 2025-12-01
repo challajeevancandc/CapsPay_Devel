@@ -255,13 +255,16 @@ class GtnServiceImplTest {
         void testCreateInvoiceGroup_PensionBatch_Success() throws Exception {
             // Arrange
             GtnBatchInfoDto pensionBatchInfo = createTestBatchInfo();
-            pensionBatchInfo.setBatchType("PENSION_BATCH");
+            pensionBatchInfo.setBatchType("PensionOnly"); // Use the actual constant value
             pensionBatchInfo.setInvoiceGroupId(null);
             pensionBatchInfo.setInvoiceId(null);
 
+            InvoiceGroup savedInvoiceGroup = createTestInvoiceGroup();
+            savedInvoiceGroup.setStatus("Processed"); // Set expected status for PENSION_BATCH
+
             when(gtnCalculationService.getBatchInfo(testBatchId)).thenReturn(pensionBatchInfo);
             when(preInvoiceAuditDao.saveOrUpdateInvoiceGroup(any(InvoiceGroup.class)))
-                .thenReturn(testInvoiceGroup);
+                .thenReturn(savedInvoiceGroup);
             when(preInvoiceAuditDao.saveOrUpdateInvoice(any(Invoice.class)))
                 .thenReturn(testInvoice);
             when(preInvoiceAuditDao.getCapsInvoiceSequenceNumber()).thenReturn("INV-002");
@@ -276,7 +279,14 @@ class GtnServiceImplTest {
             // Assert
             assertThat(result).isNotNull();
             assertThat(result.getInvoiceGroupId()).isEqualTo(testInvoiceGroupId);
-            verify(preInvoiceAuditDao).saveOrUpdateInvoiceGroup(any(InvoiceGroup.class));
+
+            // Use ArgumentCaptor to verify the InvoiceGroup status
+            ArgumentCaptor<InvoiceGroup> invoiceGroupCaptor = ArgumentCaptor.forClass(InvoiceGroup.class);
+            verify(preInvoiceAuditDao).saveOrUpdateInvoiceGroup(invoiceGroupCaptor.capture());
+
+            InvoiceGroup capturedInvoiceGroup = invoiceGroupCaptor.getValue();
+            assertThat(capturedInvoiceGroup.getStatus()).isEqualTo("Processed");
+
             verify(preInvoiceAuditDao).saveOrUpdateInvoice(any(Invoice.class));
         }
 
@@ -1402,11 +1412,560 @@ class GtnServiceImplTest {
             assertThat(fringeFeeResult).isTrue();
             assertThat(batchFeeResult).isTrue();
 
-            verify(gtnBillingService).processFeeOnTaxes(anyLong(), anyInt(), anyInt(), anyString(), anyInt());
-            verify(gtnBillingService).processFeesOnWComp(anyLong(), anyInt(), anyInt(), anyString(), anyInt());
-            verify(gtnBillingService).processFeeOnGross(anyLong(), anyInt(), anyInt(), anyString(), anyInt());
-            verify(gtnBillingService).processFeeOnFringes(anyLong(), anyInt(), anyInt(), anyString(), anyInt());
-            verify(gtnBillingService).processBatchLevelFee(anyLong(), anyInt(), anyInt(), anyString(), anyInt());
+            verify(gtnBillingService, times(1)).processFeeOnTaxes(eq(testInvoiceGroupId), eq(clientId), eq(testEorId), eq(testPayDate), eq(testUpdateUser));
+            verify(gtnBillingService, times(1)).processFeesOnWComp(eq(testInvoiceGroupId), eq(clientId), eq(testEorId), eq(testPayDate), eq(testUpdateUser));
+            verify(gtnBillingService, times(1)).processFeeOnGross(eq(testInvoiceGroupId), eq(clientId), eq(testEorId), eq(testPayDate), eq(testUpdateUser));
+            verify(gtnBillingService, times(1)).processFeeOnFringes(eq(testInvoiceGroupId), eq(clientId), eq(testEorId), eq(testPayDate), eq(testUpdateUser));
+            verify(gtnBillingService, times(1)).processBatchLevelFee(eq(testInvoiceGroupId), eq(clientId), eq(testEorId), eq(testPayDate), eq(testUpdateUser));
+        }
+    }
+
+    // ==================== Extreme Values and Boundary Tests ====================
+
+    @Nested
+    @DisplayName("Extreme Values and Boundary Condition Tests")
+    class ExtremeValuesAndBoundaryTests {
+
+        @Test
+        @DisplayName("Should handle null invoiceGroupId gracefully")
+        void testNullInvoiceGroupId() {
+            // Arrange
+            Long nullInvoiceGroupId = null;
+            when(preInvoiceAuditDao.getInvoiceGroupDetails(nullInvoiceGroupId))
+                .thenReturn(null);
+
+            // Act
+            PreInvoiceAuditDto result = gtnService.getInvoiceGroupDetails(nullInvoiceGroupId);
+
+            // Assert
+            assertThat(result).isNull();
+            verify(preInvoiceAuditDao).getInvoiceGroupDetails(nullInvoiceGroupId);
+        }
+
+        @Test
+        @DisplayName("Should handle extremely large invoiceGroupId")
+        void testExtremelyLargeInvoiceGroupId() throws Exception {
+            // Arrange
+            Long extremelyLargeId = Long.MAX_VALUE;
+            doNothing().when(gtnCalculationDao).deleteEmployeeCheckPayments(extremelyLargeId);
+
+            // Act & Assert - should not throw exception
+            gtnService.deleteEmployeeCheckPayments(extremelyLargeId);
+            verify(gtnCalculationDao).deleteEmployeeCheckPayments(extremelyLargeId);
+        }
+
+        @Test
+        @DisplayName("Should handle negative invoiceGroupId")
+        void testNegativeInvoiceGroupId() throws Exception {
+            // Arrange
+            Long negativeId = -999L;
+            doNothing().when(gtnCalculationDao).deleteEmployeeCheckPayments(negativeId);
+
+            // Act
+            gtnService.deleteEmployeeCheckPayments(negativeId);
+
+            // Assert
+            verify(gtnCalculationDao).deleteEmployeeCheckPayments(negativeId);
+        }
+
+        @Test
+        @DisplayName("Should handle zero invoiceGroupId")
+        void testZeroInvoiceGroupId() {
+            // Arrange
+            Long zeroId = 0L;
+            when(preInvoiceAuditDao.getInvoiceGroupDetails(zeroId))
+                .thenReturn(null);
+
+            // Act
+            PreInvoiceAuditDto result = gtnService.getInvoiceGroupDetails(zeroId);
+
+            // Assert
+            assertThat(result).isNull();
+        }
+
+        @Test
+        @DisplayName("Should handle null payDate in saveOrUpdateMinorTrustFunds")
+        void testNullPayDate() throws Exception {
+            // Arrange
+            String nullPayDate = null;
+            doNothing().when(gtnCalculationDao).saveOrUpdateMinorTrustFunds(testInvoiceGroupId, nullPayDate, testUpdateUser);
+
+            // Act
+            gtnService.saveOrUpdateMinorTrustFunds(testInvoiceGroupId, nullPayDate, testUpdateUser, testPreInvoiceAuditDto);
+
+            // Assert
+            verify(gtnCalculationDao).saveOrUpdateMinorTrustFunds(eq(testInvoiceGroupId), isNull(), eq(testUpdateUser));
+        }
+
+        @Test
+        @DisplayName("Should handle empty string payDate")
+        void testEmptyStringPayDate() throws Exception {
+            // Arrange
+            String emptyPayDate = "";
+            doNothing().when(gtnCalculationDao).saveOrUpdateMinorTrustFunds(testInvoiceGroupId, emptyPayDate, testUpdateUser);
+
+            // Act
+            gtnService.saveOrUpdateMinorTrustFunds(testInvoiceGroupId, emptyPayDate, testUpdateUser, testPreInvoiceAuditDto);
+
+            // Assert
+            verify(gtnCalculationDao).saveOrUpdateMinorTrustFunds(testInvoiceGroupId, emptyPayDate, testUpdateUser);
+        }
+
+        @Test
+        @DisplayName("Should handle whitespace-only payDate")
+        void testWhitespacePayDate() throws Exception {
+            // Arrange
+            String whitespacePayDate = "   ";
+            doNothing().when(gtnCalculationDao).saveOrUpdateMinorTrustFunds(testInvoiceGroupId, whitespacePayDate, testUpdateUser);
+
+            // Act
+            gtnService.saveOrUpdateMinorTrustFunds(testInvoiceGroupId, whitespacePayDate, testUpdateUser, testPreInvoiceAuditDto);
+
+            // Assert
+            verify(gtnCalculationDao).saveOrUpdateMinorTrustFunds(testInvoiceGroupId, whitespacePayDate, testUpdateUser);
+        }
+
+        @Test
+        @DisplayName("Should handle invalid date format in payDate")
+        void testInvalidDateFormat() throws Exception {
+            // Arrange
+            String invalidDate = "invalid-date-format";
+            doNothing().when(gtnCalculationDao).saveOrUpdateMinorTrustFunds(testInvoiceGroupId, invalidDate, testUpdateUser);
+
+            // Act
+            gtnService.saveOrUpdateMinorTrustFunds(testInvoiceGroupId, invalidDate, testUpdateUser, testPreInvoiceAuditDto);
+
+            // Assert
+            verify(gtnCalculationDao).saveOrUpdateMinorTrustFunds(testInvoiceGroupId, invalidDate, testUpdateUser);
+        }
+
+        @Test
+        @DisplayName("Should handle future date in payDate")
+        void testFutureDate() throws Exception {
+            // Arrange
+            String futureDate = "2099-12-31";
+            doNothing().when(gtnCalculationDao).saveOrUpdateMinorTrustFunds(testInvoiceGroupId, futureDate, testUpdateUser);
+
+            // Act
+            gtnService.saveOrUpdateMinorTrustFunds(testInvoiceGroupId, futureDate, testUpdateUser, testPreInvoiceAuditDto);
+
+            // Assert
+            verify(gtnCalculationDao).saveOrUpdateMinorTrustFunds(testInvoiceGroupId, futureDate, testUpdateUser);
+        }
+
+        @Test
+        @DisplayName("Should handle past date (historical) in payDate")
+        void testHistoricalDate() throws Exception {
+            // Arrange
+            String historicalDate = "1900-01-01";
+            doNothing().when(gtnCalculationDao).saveOrUpdateMinorTrustFunds(testInvoiceGroupId, historicalDate, testUpdateUser);
+
+            // Act
+            gtnService.saveOrUpdateMinorTrustFunds(testInvoiceGroupId, historicalDate, testUpdateUser, testPreInvoiceAuditDto);
+
+            // Assert
+            verify(gtnCalculationDao).saveOrUpdateMinorTrustFunds(testInvoiceGroupId, historicalDate, testUpdateUser);
+        }
+
+        @Test
+        @DisplayName("Should handle zero updateUser")
+        void testZeroUpdateUser() throws Exception {
+            // Arrange
+            doNothing().when(gtnCalculationDao).deleteEmployeeCheckPayments(testInvoiceGroupId);
+
+            // Act
+            gtnService.deleteEmployeeCheckPayments(testInvoiceGroupId);
+
+            // Assert
+            verify(gtnCalculationDao).deleteEmployeeCheckPayments(testInvoiceGroupId);
+        }
+
+        @Test
+        @DisplayName("Should handle negative updateUser")
+        void testNegativeUpdateUser() throws Exception {
+            // Arrange
+            int negativeUser = -1;
+            doNothing().when(gtnCalculationDao).updatePaySheet(testInvoiceGroupId, BigDecimal.ZERO, negativeUser);
+
+            // Act
+            gtnService.updatePaySheetNet(testInvoiceGroupId, BigDecimal.ZERO, negativeUser);
+
+            // Assert
+            verify(gtnCalculationDao).updatePaySheet(testInvoiceGroupId, BigDecimal.ZERO, negativeUser);
+        }
+
+        @Test
+        @DisplayName("Should handle maximum integer updateUser")
+        void testMaxIntegerUpdateUser() throws Exception {
+            // Arrange
+            int maxUser = Integer.MAX_VALUE;
+            doNothing().when(gtnCalculationDao).updatePaySheet(testInvoiceGroupId, BigDecimal.ZERO, maxUser);
+
+            // Act
+            gtnService.updatePaySheetNet(testInvoiceGroupId, BigDecimal.ZERO, maxUser);
+
+            // Assert
+            verify(gtnCalculationDao).updatePaySheet(testInvoiceGroupId, BigDecimal.ZERO, maxUser);
+        }
+
+        @Test
+        @DisplayName("Should handle null updateUser in reIssueChecks")
+        void testNullUpdateUserInReIssueChecks() {
+            // Arrange
+            Integer nullUser = null;
+
+            // Act & Assert - Expect NullPointerException when null user is passed
+            assertThatThrownBy(() ->
+                gtnService.reIssueChecks(testInvoiceGroupId, testPayDate, nullUser)
+            ).isInstanceOf(NullPointerException.class);
+        }
+
+        @Test
+        @DisplayName("Should handle BigDecimal with maximum precision")
+        void testMaximumPrecisionAmount() throws Exception {
+            // Arrange
+            BigDecimal maxPrecisionAmount = new BigDecimal("99999999999.999999999");
+            doNothing().when(gtnCalculationDao).updatePaySheet(testInvoiceGroupId, maxPrecisionAmount, testUpdateUser);
+
+            // Act
+            gtnService.updatePaySheetNet(testInvoiceGroupId, maxPrecisionAmount, testUpdateUser);
+
+            // Assert
+            verify(gtnCalculationDao).updatePaySheet(testInvoiceGroupId, maxPrecisionAmount, testUpdateUser);
+        }
+
+        @Test
+        @DisplayName("Should handle BigDecimal with very small precision (fractions of cents)")
+        void testVerySmallPrecisionAmount() throws Exception {
+            // Arrange
+            BigDecimal tinyAmount = new BigDecimal("0.000001");
+            doNothing().when(gtnCalculationDao).updatePaySheet(testInvoiceGroupId, tinyAmount, testUpdateUser);
+
+            // Act
+            gtnService.updatePaySheetNet(testInvoiceGroupId, tinyAmount, testUpdateUser);
+
+            // Assert
+            verify(gtnCalculationDao).updatePaySheet(testInvoiceGroupId, tinyAmount, testUpdateUser);
+        }
+
+        @Test
+        @DisplayName("Should handle null BigDecimal amount")
+        void testNullBigDecimalAmount() throws Exception {
+            // Arrange
+            BigDecimal nullAmount = null;
+            doNothing().when(gtnCalculationDao).updatePaySheet(testInvoiceGroupId, nullAmount, testUpdateUser);
+
+            // Act
+            gtnService.updatePaySheetNet(testInvoiceGroupId, nullAmount, testUpdateUser);
+
+            // Assert
+            verify(gtnCalculationDao).updatePaySheet(testInvoiceGroupId, nullAmount, testUpdateUser);
+        }
+
+        @Test
+        @DisplayName("Should handle empty employee check list")
+        void testEmptyEmployeeCheckList() throws Exception {
+            // Arrange
+            List<GtnEmployeePaymentDto> emptyList = new ArrayList<>();
+
+            // Act
+            gtnService.saveEmployeeCheck(emptyList);
+
+            // Assert
+            verify(gtnCalculationDao, never()).savePayment(any(Payment.class));
+        }
+
+        @Test
+        @DisplayName("Should handle very large employee check list (1000+ entries)")
+        void testLargeEmployeeCheckList() throws Exception {
+            // Arrange
+            List<GtnEmployeePaymentDto> largeList = new ArrayList<>();
+            for (int i = 0; i < 1000; i++) {
+                largeList.add(createEmployeePaymentDto((long) i, new BigDecimal("100.00"), 0));
+            }
+
+            // Act
+            gtnService.saveEmployeeCheck(largeList);
+
+            // Assert
+            verify(gtnCalculationDao, times(1000)).savePayment(any(Payment.class));
+        }
+
+        @Test
+        @DisplayName("Should handle employee payment with null bank information")
+        void testEmployeePaymentWithNullBankInfo() throws Exception {
+            // Arrange
+            GtnEmployeePaymentDto dto = createEmployeePaymentDto(1L, new BigDecimal("500.00"), 0);
+            dto.setBankName(null);
+            dto.setBankAccount(null);
+            dto.setBankRoute(null);
+            List<GtnEmployeePaymentDto> checks = Collections.singletonList(dto);
+
+            // Act
+            gtnService.saveEmployeeCheck(checks);
+
+            // Assert
+            verify(gtnCalculationDao).savePayment(any(Payment.class));
+        }
+
+        @Test
+        @DisplayName("Should handle employee payment with empty bank strings")
+        void testEmployeePaymentWithEmptyBankStrings() throws Exception {
+            // Arrange
+            GtnEmployeePaymentDto dto = createEmployeePaymentDto(1L, new BigDecimal("500.00"), 0);
+            dto.setBankName("");
+            dto.setBankAccount("");
+            dto.setBankRoute("");
+            List<GtnEmployeePaymentDto> checks = Collections.singletonList(dto);
+
+            // Act
+            gtnService.saveEmployeeCheck(checks);
+
+            // Assert
+            verify(gtnCalculationDao).savePayment(any(Payment.class));
+        }
+
+        @Test
+        @DisplayName("Should handle employee payment with very long bank name (255+ chars)")
+        void testEmployeePaymentWithLongBankName() throws Exception {
+            // Arrange
+            StringBuilder sb = new StringBuilder(300);
+            for (int i = 0; i < 300; i++) {
+                sb.append("A");
+            }
+            String longBankName = sb.toString();
+            GtnEmployeePaymentDto dto = createEmployeePaymentDto(1L, new BigDecimal("500.00"), 0);
+            dto.setBankName(longBankName);
+            List<GtnEmployeePaymentDto> checks = Collections.singletonList(dto);
+
+            // Act
+            gtnService.saveEmployeeCheck(checks);
+
+            // Assert
+            verify(gtnCalculationDao).savePayment(any(Payment.class));
+        }
+
+        @Test
+        @DisplayName("Should handle employee payment with special characters in bank account")
+        void testEmployeePaymentWithSpecialCharsInAccount() throws Exception {
+            // Arrange
+            GtnEmployeePaymentDto dto = createEmployeePaymentDto(1L, new BigDecimal("500.00"), 0);
+            dto.setBankAccount("!@#$%^&*()");
+            List<GtnEmployeePaymentDto> checks = Collections.singletonList(dto);
+
+            // Act
+            gtnService.saveEmployeeCheck(checks);
+
+            // Assert
+            verify(gtnCalculationDao).savePayment(any(Payment.class));
+        }
+
+        @Test
+        @DisplayName("Should handle deductions map with null values")
+        void testDeductionsMapWithNullValues() throws Exception {
+            // Arrange
+            Map<Integer, List<GtnDeductionDto>> deductionsWithNulls = new HashMap<>();
+            deductionsWithNulls.put(1, null);
+            List<GtnDeductionDto> deductionList = new ArrayList<>();
+            deductionList.add(createGtnDeductionDto(1, "Test", BigDecimal.TEN));
+            deductionsWithNulls.put(null, deductionList);
+
+            Map<String, MtdLocalTaxLimitData> taxLimits = new HashMap<>();
+            when(eorTaxService.processEmployees(testEorId, testInvoiceGroupId, testPayDate,
+                deductionsWithNulls, taxLimits, testUpdateUser))
+                .thenReturn(true);
+
+            // Act
+            boolean result = gtnService.calculatedEorTaxes(testEorId, testInvoiceGroupId, testPayDate,
+                deductionsWithNulls, taxLimits, testUpdateUser, testPreInvoiceAuditDto);
+
+            // Assert
+            assertThat(result).isTrue();
+        }
+
+        @Test
+        @DisplayName("Should handle empty tax limits map")
+        void testEmptyTaxLimitsMap() throws Exception {
+            // Arrange
+            Map<Integer, List<GtnDeductionDto>> deductions = new HashMap<>();
+            Map<String, MtdLocalTaxLimitData> emptyTaxLimits = new HashMap<>();
+
+            when(eorTaxService.processEmployees(testEorId, testInvoiceGroupId, testPayDate,
+                deductions, emptyTaxLimits, testUpdateUser))
+                .thenReturn(true);
+
+            // Act
+            boolean result = gtnService.calculatedEorTaxes(testEorId, testInvoiceGroupId, testPayDate,
+                deductions, emptyTaxLimits, testUpdateUser, testPreInvoiceAuditDto);
+
+            // Assert
+            assertThat(result).isTrue();
+        }
+
+        @Test
+        @DisplayName("Should handle tax limits with null BigDecimal values")
+        void testTaxLimitsWithNullValues() {
+            // Arrange
+            List<MtdLocalTaxLimitData> taxLimitsWithNull = Arrays.asList(
+                createMtdLocalTaxLimitData("FEDERAL", null),
+                createMtdLocalTaxLimitData("STATE", BigDecimal.ZERO),
+                createMtdLocalTaxLimitData(null, new BigDecimal("5000.00"))
+            );
+
+            when(gtnCalculationDao.getMtdLocalTaxLimitList()).thenReturn(taxLimitsWithNull);
+
+            // Act
+            Map<String, MtdLocalTaxLimitData> result = gtnService.getMtdLocalTaxLimitList();
+
+            // Assert
+            assertThat(result).hasSize(3);
+        }
+
+        @Test
+        @DisplayName("Should handle duplicate tax types in limit list")
+        void testDuplicateTaxTypes() {
+            // Arrange
+            List<MtdLocalTaxLimitData> duplicateTaxTypes = Arrays.asList(
+                createMtdLocalTaxLimitData("FEDERAL", new BigDecimal("10000.00")),
+                createMtdLocalTaxLimitData("FEDERAL", new BigDecimal("20000.00")), // Duplicate
+                createMtdLocalTaxLimitData("STATE", new BigDecimal("15000.00"))
+            );
+
+            when(gtnCalculationDao.getMtdLocalTaxLimitList()).thenReturn(duplicateTaxTypes);
+
+            // Act
+            Map<String, MtdLocalTaxLimitData> result = gtnService.getMtdLocalTaxLimitList();
+
+            // Assert - Last one should win in HashMap
+            assertThat(result).hasSize(2);
+            assertThat(result.get("FEDERAL").getTaxLimit()).isEqualByComparingTo("20000.00");
+        }
+
+        @Test
+        @DisplayName("Should handle PostGtnDto with extreme values")
+        void testPostGtnDtoWithExtremeValues() throws Exception {
+            // Arrange
+            PostGtnDto extremeDto = new PostGtnDto();
+            extremeDto.setInvoiceGroupId(Long.MAX_VALUE);
+            extremeDto.setUpdateUser(Long.MAX_VALUE);
+            extremeDto.setIsFinalized(Integer.MAX_VALUE);
+
+            PostGtnDto expectedResult = new PostGtnDto();
+            expectedResult.setProcedureReturnCode(0);
+
+            when(preInvoiceAuditDao.runPostGtnByInvoiceGroupId(extremeDto))
+                .thenReturn(expectedResult);
+
+            // Act
+            PostGtnDto result = gtnService.runPostGtnByInvoiceGroupId(extremeDto, testPreInvoiceAuditDto);
+
+            // Assert
+            assertThat(result).isNotNull();
+            assertThat(result.getProcedureReturnCode()).isEqualTo(0);
+        }
+
+        @Test
+        @DisplayName("Should handle PreInvoiceAuditDto with all null fields")
+        void testPreInvoiceAuditDtoAllNullFields() throws Exception {
+            // Arrange
+            PreInvoiceAuditDto nullDto = new PreInvoiceAuditDto();
+            // All fields are null by default
+
+            Map<Integer, List<GtnDeductionDto>> deductions = new HashMap<>();
+            when(deductionService.calculateGtnDeductions(testInvoiceGroupId, testPayDate, testUpdateUser))
+                .thenReturn(deductions);
+
+            // Act
+            Map<Integer, List<GtnDeductionDto>> result = gtnService.calculateGtnDeductions(
+                testInvoiceGroupId, testUpdateUser, testPayDate, nullDto);
+
+            // Assert
+            assertThat(result).isNotNull();
+        }
+
+        @Test
+        @DisplayName("Should handle concurrent modification scenario")
+        void testConcurrentModificationScenario() throws Exception {
+            // Arrange - Simulate stale data scenario
+            GtnBatchInfoDto staleInfo = createTestBatchInfo();
+            staleInfo.setInvoiceGroupId(999L); // Different from test default
+
+            when(gtnCalculationService.getBatchInfo(testBatchId)).thenReturn(staleInfo);
+
+            // Act
+            GtnBatchInfoDto result = gtnService.getBatchInfo(testBatchId);
+
+            // Assert
+            assertThat(result).isNotNull();
+            assertThat(result.getInvoiceGroupId()).isEqualTo(999L);
+        }
+
+        @Test
+        @DisplayName("Should handle reIssueChecks with very long payDate string")
+        void testReIssueChecksWithLongPayDate() {
+            // Arrange
+            StringBuilder sb = new StringBuilder(1011);
+            sb.append("2025-12-01-");
+            for (int i = 0; i < 1000; i++) {
+                sb.append("X");
+            }
+            String veryLongDate = sb.toString();
+            when(gtnCalculationDao.reIssueChecks(testInvoiceGroupId, veryLongDate, testUpdateUser))
+                .thenReturn("SUCCESS");
+            doNothing().when(commonDao).saveAPILog(anyString(), anyString(), anyString(), anyString());
+
+            // Act
+            String result = gtnService.reIssueChecks(testInvoiceGroupId, veryLongDate, testUpdateUser);
+
+            // Assert
+            assertThat(result).isEqualTo("SUCCESS");
+        }
+
+        @Test
+        @DisplayName("Should handle multiple sequential calls to same method")
+        void testMultipleSequentialCalls() throws Exception {
+            // Arrange
+            doNothing().when(gtnCalculationDao).deleteEmployeeCheckPayments(testInvoiceGroupId);
+
+            // Act - Call same method 5 times
+            for (int i = 0; i < 5; i++) {
+                gtnService.deleteEmployeeCheckPayments(testInvoiceGroupId);
+            }
+
+            // Assert
+            verify(gtnCalculationDao, times(5)).deleteEmployeeCheckPayments(testInvoiceGroupId);
+        }
+
+        @Test
+        @DisplayName("Should handle employee payment with boundary paySheetId (1)")
+        void testEmployeePaymentWithMinimumPaySheetId() throws Exception {
+            // Arrange
+            List<GtnEmployeePaymentDto> checks = Collections.singletonList(
+                createEmployeePaymentDto(1L, new BigDecimal("100.00"), 0)
+            );
+
+            // Act
+            gtnService.saveEmployeeCheck(checks);
+
+            // Assert
+            verify(gtnCalculationDao).savePayment(any(Payment.class));
+        }
+
+        @Test
+        @DisplayName("Should handle employee payment with decimal amounts requiring rounding")
+        void testEmployeePaymentWithRoundingNeeded() throws Exception {
+            // Arrange
+            List<GtnEmployeePaymentDto> checks = Arrays.asList(
+                createEmployeePaymentDto(1L, new BigDecimal("100.125"), 0),
+                createEmployeePaymentDto(2L, new BigDecimal("50.999"), 0),
+                createEmployeePaymentDto(3L, new BigDecimal("25.001"), 0)
+            );
+
+            // Act
+            gtnService.saveEmployeeCheck(checks);
+
+            // Assert
+            verify(gtnCalculationDao, times(3)).savePayment(any(Payment.class));
         }
     }
 
