@@ -148,6 +148,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 		collapsible: true,
 		collapsed: false,
 		height: 600,
+        permissionType : 'CfFeeGroup',
 		title: 'Fee Group Details'
 	}]
 });
