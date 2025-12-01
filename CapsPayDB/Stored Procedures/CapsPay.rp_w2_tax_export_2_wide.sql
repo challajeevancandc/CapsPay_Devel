@@ -354,6 +354,8 @@ GO
                     OR (Proj.project_id IN (SELECT *
                                             FROM   #tmp_project_id)))
 			  )
+              AND (ps.SSN NOT LIKE '8888%' OR ps.SSN NOT LIKE '999%') --CPY-3562 exclude fake ssns
+
 --			  and emp_master.ssn in ('007680473', '499806448', '556450710', '416135856',
 --'605404677',
 --'056605324',
@@ -3227,8 +3229,8 @@ join capspay.pr_tax_type tt (NOLOCK)
                    er_office_country,
                    er_office_phone,
                    er_office_fax,
-                   'JACK BAUZON                               ' AS contact_name,
-                   'jack.bauzon@castandcrew.com               ' AS contact_e_mail,
+                   'Bethany Suarez                               ' AS contact_name,
+                   'bethany.suarez@castandcrew.com               ' AS contact_e_mail,
                    box1,
                    box2,
                    box3,
