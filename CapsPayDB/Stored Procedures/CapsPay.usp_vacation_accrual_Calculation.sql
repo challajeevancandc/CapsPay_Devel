@@ -12,7 +12,7 @@ BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     DROP TABLE IF EXISTS #tmp;
-    SELECT tch.Timecard_Header_Id,
+    SELECT DISTINCT tch.Timecard_Header_Id,
            tcg.Pay_Type,
            IIF(ISNULL(tcg.Exempt_Hours, 0.00) = 0.00, tcg.G_Hours, tcg.Exempt_Hours) AS Units
            , COALESCE(tch.Pay_Freq, proj.Pay_Frequency, ee.Pay_Frequency) AS Resolved_Pay_Freq
@@ -305,7 +305,7 @@ BEGIN
                                            AND cal.newTotalWorkedHours * cal.AccrualRate > cal.MaxAccrualHours
                                            AND cal.MaxAccrualHours < cal.newTotalVacationTaken THEN
                                           cal.MaxAccrualHours + cal.newTotalVacationTaken
-                                      WHEN cal.newTotalVacationAccrued > cal.MaxAccrualHours THEN
+                                      WHEN cal.newTotalVacationAccrued > (cal.MaxAccrualHours  + cal.newTotalVacationTaken) THEN
                                           cal.MaxAccrualHours
                                       ELSE
                                           cal.newTotalVacationAccrued
