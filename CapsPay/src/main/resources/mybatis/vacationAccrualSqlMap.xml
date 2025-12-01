@@ -58,7 +58,9 @@
 			   emp.Is_Front_Loaded AS isFrontLoaded,
 			   emp.Front_Load_Hours AS frontLoadHours,
 			   emp.Updated_On AS updateDatetime,
-			   usr.User_Id AS updateUser
+			   usr.User_Id AS updateUser,
+               emp.Is_Per_Pay_Period AS isPerPayPeriod,
+               emp.Flat_Units AS flatUnits
 		from capspay.vacation_accrual_employee emp WITH ( NOLOCK )
 		LEFT JOIN capspay.sys_security_user usr WITH ( NOLOCK ) ON emp.updated_by = usr.security_user_id
 		where emp.Eor_Employee_Id =#{eorEmployeeId}

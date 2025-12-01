@@ -365,9 +365,17 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
             return;
         }
         if(!me.lookupReference('vacationEmpSearchForm').isValid()){
-            Helper.showMessage('Warning', 'Invalid Hire Date. It must be in the format of Y-m-d.', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+            //Helper.showMessage('Warning', 'Invalid Hire Date. It must be in the format of Y-m-d.', Ext.MessageBox.OK, Ext.MessageBox.INFO);
             return;
         }
+        var isPerPayPeriod = me.lookupReference('isPerPayPeriod') ? me.lookupReference('isPerPayPeriod').getValue() : null;
+        var flatUnits = me.lookupReference('flatUnits') ? parseFloat(me.lookupReference('flatUnits').getValue() || 0) : 0;
+        if (isPerPayPeriod != null && isPerPayPeriod && flatUnits <= 0) {
+            Helper.showMessage('Error', 'Flat Units must be greater than 0 when Per Pay Period is checked.', Ext.MessageBox.OK, Ext.MessageBox.ERROR);
+            return;
+        }
+        accrualModel.isPerPayPeriod = isPerPayPeriod ? 1 : 0;
+        accrualModel.flatUnits = flatUnits > 0 ? flatUnits : null;
         accrualModel.isExcludeFromCalculation = me.lookupReference('isExcludeFromCalculation').getValue() ? 1 : 0;
         accrualModel.vacationAccrualEmployeeId = me.lookupReference('vacationAccrualEmployeeId').getValue() != '' ? parseInt(me.lookupReference('vacationAccrualEmployeeId').getValue()) : null;
         accrualModel.isFrontLoaded = me.lookupReference('isFrontLoaded').getValue() ? 1 : 0;
@@ -460,6 +468,8 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
                             record.isFrontLoaded == 1 ? me.lookupReference('frontLoadHours').enable() : me.lookupReference('frontLoadHours').disable();
                             me.lookupReference('employeeUpdateUser').setValue(record.updateUser);
                             me.lookupReference('employeeUpdateDatetime').setValue(Ext.util.Format.date(new Date(record.updateDatetime), Helper.getDefaultDateTimeFormat()));
+                            me.lookupReference('isPerPayPeriod').setValue(record.isPerPayPeriod);
+                            me.lookupReference('flatUnits').setValue(record.flatUnits);
                             Ext.MessageBox.hide();
                         }
                     } else {
@@ -565,6 +575,17 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
             me.lookupReference('Band3Form').items.items[6].setValue(0.00);
             me.lookupReference('Band4Form').items.items[6].setValue(0.00);
             me.lookupReference('Band5Form').items.items[6].setValue(0.00);
+        }
+    },
+    onPerPayPeriodChange: function(checkbox, newValue, oldValue, eOpts) {
+        var me = this;
+        var isPerPayPeriod = me.lookupReference('isPerPayPeriod');
+        var flatUnits = me.lookupReference('flatUnits');
+        if (flatUnits && isPerPayPeriod && isPerPayPeriod.getValue()) {
+            flatUnits.enable();
+        } else if (flatUnits && isPerPayPeriod && !isPerPayPeriod.getValue()) {
+            flatUnits.reset();
+            flatUnits.disable();
         }
     }
 });

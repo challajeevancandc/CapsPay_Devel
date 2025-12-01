@@ -774,33 +774,79 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     maxLength: 45,
                     width: 275
                 }, {
-                    xtype: 'customtextfield',
-                    selectOnFocus: true,
-                    fieldLabel: 'First Name',
-                    labelSeparator: '',
-                    labelWidth: 100,
-                    margin: '0 0 0 69',
-                    flex: 2,
-                    reference: 'txtFirstName',
-                    readOnly: true,
-                    fieldCls: 'displayfield-crew',
-                    style: 'padding-top : 7px;',
-                    maxLength: 45,
-                    width: 275
+                    columnWidth: 0.5,
+                    xtype: 'container',
+                    margin: '0 0 0 0',
+                    layout: {
+                        type: 'hbox',
+                        align: 'stretch'
+                    },
+                    items:[{
+                        xtype: 'customtextfield',
+                        selectOnFocus: true,
+                        fieldLabel: 'First Name',
+                        labelSeparator: '',
+                        labelWidth: 100,
+                        margin: '0 0 0 69',
+                        reference: 'txtFirstName',
+                        readOnly: true,
+                        fieldCls: 'displayfield-crew',
+                        style: 'padding-top : 7px;',
+                        maxLength: 45,
+                        width: 275
+                    }, {
+                        xtype: 'checkbox',
+                        fieldLabel: 'Per Pay Period',
+                        width: 120,
+                        margin: '10 0 0 10',
+                        labelWidth: 90,
+                        inputValue: 1,
+                        uncheckedValue: 0,
+                        name: 'isPerPayPeriod',
+                        reference: 'isPerPayPeriod',
+                        listeners: {
+                            change: 'onPerPayPeriodChange'
+                        },
+                        checked: false
+                    }]
                 }, {
-                    xtype: 'customtextfield',
-                    selectOnFocus: true,
-                    labelSeparator: '',
-                    fieldLabel: 'Employee Type',
-                    readOnly: true,
-                    margin: '0 0 0 68',
-                    labelWidth: 100,
-                    flex: 2,
-                    reference: 'txtEmployeeType',
-                    fieldCls: 'displayfield-crew',
-                    style: 'padding-top : 7px;',
-                    maxLength: 45,
-                    width: 275
+                    columnWidth: 1.76,
+                    xtype: 'container',
+                    margin: '0 0 0 0',
+                    //maxWidth: 550,
+                    layout: {
+                        type: 'hbox',
+                        align: 'stretch'
+                    },
+                    items:[{
+                        xtype: 'customtextfield',
+                        selectOnFocus: true,
+                        labelSeparator: '',
+                        fieldLabel: 'Employee Type',
+                        readOnly: true,
+                        margin: '0 0 0 68',
+                        labelWidth: 100,
+                        reference: 'txtEmployeeType',
+                        fieldCls: 'displayfield-crew',
+                        style: 'padding-top : 7px;',
+                        maxLength: 45,
+                        width: 275
+                    }, {
+                        xtype: 'customnumberfield',
+                        fieldLabel: 'Flat Units',
+                        reference: 'flatUnits',
+                        name: 'flatUnits',
+                        labelWidth: 60,
+                        width: 167,
+                        margin: '10 0 0 10',
+                        decimalPrecision: 2,
+                        minValue: 0,
+                        maxValue: 99,
+                        maxLength: 5,
+                        disabled: true,
+                        allowBlank: false,
+                        value: null
+                    }]
                 },{
                     xtype: 'datefield',
                     maxWidth: 215,
