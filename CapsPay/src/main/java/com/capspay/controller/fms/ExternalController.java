@@ -4971,7 +4971,7 @@ public class ExternalController extends ErrorHandlingController {
             if (!SourceUtil.checkSource(source)) {
                 throw new Exception("Invalid Source");
             }
-            if (userService.isExternalUser(updateUser, null, null) == 0) {
+            if (userService.isExternalUser(updateUser, null, null) == (source.equalsIgnoreCase(SourceUtil.getSourceByValue(13)) ? 1 : 0)) {
                 throw new Exception("Invalid User");
             }
             List<Map<String, Object>> dbResponses = clientDao.getclientDetailsByclientId(clientId);
