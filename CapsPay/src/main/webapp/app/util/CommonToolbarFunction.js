@@ -218,7 +218,9 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	/* common code is used to provide reset functionality in the any form */
 	resetFormFields : function(currentForm) {
 		// reset the form field
+		currentForm.isResetting = true;
 		currentForm.reset();
+		currentForm.isResetting = false;
 		// Disabling the buttons like delete and duplicate when list reload
 		this.disableButtonsOnListReload(currentForm);
 	},

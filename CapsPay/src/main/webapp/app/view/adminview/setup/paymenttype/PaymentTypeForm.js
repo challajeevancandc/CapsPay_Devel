@@ -20,10 +20,11 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		labelSeparator : ''
 	},
 	loadRecord: function(record) {
+		this.isLoadingRecord = true;
 		this.callParent(arguments);
-
 		// store the original deductionTypeId
 		this.originalDeductionTypeId = record.get('deductionTypeId');
+		this.isLoadingRecord = false;
 	},
 	items : [
 	/* hidden field is used to save the form */
@@ -97,7 +98,11 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			uncheckedValue: 0,
 			listeners: {
 				change: function(cb, newValue, oldValue) {
+
 					var form = cb.up('form');
+					if (form.isResetting === true || form.isLoadingRecord === true) {
+						return;
+					}
 					var isApply = form.down('[name=isApplyAutoDeduction]').getValue();
 					var combo = form.down('[name=deductionTypeId]');
 
@@ -146,7 +151,11 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			name : 'deductionTypeId',
 			hidden: true,        // initially hidden
 			disabled: true,      // disabled until checkbox checked
-			allowBlank: true     // allow empty when hidden
+			allowBlank: true,    // allow empty when hidden
+			listConfig: {
+				maxHeight: 250,
+				shadow: true
+			}
 		}
 		]
 	}, {
