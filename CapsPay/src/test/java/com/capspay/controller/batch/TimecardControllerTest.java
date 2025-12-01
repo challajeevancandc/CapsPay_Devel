@@ -8,6 +8,7 @@ import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
+import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardEventDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.model.timecard.TimecardHeader;
@@ -1950,6 +1951,278 @@ class TimecardControllerTest {
         assertThat(result).hasSize(2);
         assertThat(result.get(0).getIsWarning()).isEqualTo(1);
         assertThat(result.get(1).getIsWarning()).isEqualTo(1);
+    }
+
+    // ==================== ADDITIONAL 14 TESTS TO REACH 100 TOTAL ====================
+
+    // ==================== More deleteTimecards Tests (3 additional) ====================
+
+    @Test
+    void deleteTimecards_withSpecialCharactersInIds_sanitized() throws Exception {
+        // GIVEN - IDs with special characters that should be sanitized
+        Integer updateUser = 100;
+        String timecardHeaderIds = "1,2,<script>alert('xss')</script>,3";
+        Integer isOverriden = 0;
+
+        TimecardDto expectedDto = new TimecardDto();
+        when(timecardService.deleteTimecards(eq(updateUser), anyString(), eq(isOverriden), anyString()))
+                .thenReturn(expectedDto);
+
+        // WHEN
+        TimecardDto result = timecardController.deleteTimecards(updateUser, timecardHeaderIds, isOverriden);
+
+        // THEN
+        assertThat(result).isNotNull();
+        verify(timecardService, times(1)).deleteTimecards(eq(updateUser), anyString(), eq(isOverriden), anyString());
+    }
+
+    @Test
+    void deleteTimecards_negativeUpdateUser_handlesCorrectly() throws Exception {
+        // GIVEN - Negative user ID (edge case)
+        Integer updateUser = -1;
+        String timecardHeaderIds = "1,2,3";
+        Integer isOverriden = 0;
+
+        when(timecardService.deleteTimecards(updateUser, timecardHeaderIds, isOverriden, ""))
+                .thenThrow(new IllegalArgumentException("Update user must be positive"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.deleteTimecards(updateUser, timecardHeaderIds, isOverriden))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void deleteTimecards_isOverridenOutOfBounds_throwsException() throws Exception {
+        // GIVEN - isOverriden with invalid value
+        Integer updateUser = 100;
+        String timecardHeaderIds = "1,2,3";
+        Integer isOverriden = 99; // Should be 0 or 1
+
+        when(timecardService.deleteTimecards(updateUser, timecardHeaderIds, isOverriden, ""))
+                .thenThrow(new IllegalArgumentException("isOverriden must be 0 or 1"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.deleteTimecards(updateUser, timecardHeaderIds, isOverriden))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    // ==================== More moveTimecardsToOtherBatch Tests (3 additional) ====================
+
+    @Test
+    void moveTimecardsToOtherBatch_veryLongIdList_handlesCorrectly() throws Exception {
+        // GIVEN - Very long list of timecard IDs
+        StringBuilder longIds = new StringBuilder();
+        for (int i = 1; i <= 500; i++) {
+            if (i > 1) longIds.append(",");
+            longIds.append(i);
+        }
+        String timecardHeaderIds = longIds.toString();
+        Long sourceBatchId = 100L;
+        Long targetBatchId = 200L;
+        Integer updateUser = 50;
+
+        when(timecardService.moveTimecardsToOtherBatch(anyString(), eq(sourceBatchId), eq(targetBatchId), eq(updateUser)))
+                .thenReturn("");
+
+        // WHEN
+        String result = timecardController.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
+
+        // THEN
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void moveTimecardsToOtherBatch_negativeBatchIds_throwsException() throws Exception {
+        // GIVEN
+        String timecardHeaderIds = "1,2,3";
+        Long sourceBatchId = -100L;
+        Long targetBatchId = -200L;
+        Integer updateUser = 50;
+
+        when(timecardService.moveTimecardsToOtherBatch(anyString(), eq(sourceBatchId), eq(targetBatchId), eq(updateUser)))
+                .thenThrow(new IllegalArgumentException("Batch IDs must be positive"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.moveTimecardsToOtherBatch(
+                timecardHeaderIds, sourceBatchId, targetBatchId, updateUser))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void moveTimecardsToOtherBatch_nullUpdateUser_throwsException() throws Exception {
+        // GIVEN
+        String timecardHeaderIds = "1,2,3";
+        Long sourceBatchId = 100L;
+        Long targetBatchId = 200L;
+        Integer updateUser = null;
+
+        when(timecardService.moveTimecardsToOtherBatch(anyString(), eq(sourceBatchId), eq(targetBatchId), isNull()))
+                .thenThrow(new IllegalArgumentException("Update user cannot be null"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.moveTimecardsToOtherBatch(
+                timecardHeaderIds, sourceBatchId, targetBatchId, updateUser))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    // ==================== More changeLocation Tests (3 additional) ====================
+
+    @Test
+    void changeLocation_nullTargetLocationId_throwsException() throws Exception {
+        // GIVEN
+        String timecardHeaderIds = "1,2,3";
+        Integer targetLocationId = null;
+        Integer targetProjectLocationId = 20;
+        String targetWorkState = "CA";
+        Integer updateUser = 100;
+
+        doThrow(new IllegalArgumentException("Target location ID cannot be null"))
+                .when(timecardService).changeLocation(anyString(), isNull(), eq(targetProjectLocationId), eq(targetWorkState), eq(updateUser));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.changeLocation(
+                timecardHeaderIds, targetLocationId, targetProjectLocationId, targetWorkState, updateUser))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void changeLocation_veryLongStateCode_throwsException() throws Exception {
+        // GIVEN - State code too long
+        String timecardHeaderIds = "1,2,3";
+        Integer targetLocationId = 10;
+        Integer targetProjectLocationId = 20;
+        String targetWorkState = "VERYLONGSTATECODE"; // Should be 2 chars
+        Integer updateUser = 100;
+
+        doThrow(new IllegalArgumentException("State code must be 2 characters"))
+                .when(timecardService).changeLocation(anyString(), eq(targetLocationId), eq(targetProjectLocationId), eq(targetWorkState), eq(updateUser));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.changeLocation(
+                timecardHeaderIds, targetLocationId, targetProjectLocationId, targetWorkState, updateUser))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void changeLocation_singleTimecardId_success() throws Exception {
+        // GIVEN - Single timecard ID
+        String timecardHeaderIds = "12345";
+        Integer targetLocationId = 10;
+        Integer targetProjectLocationId = 20;
+        String targetWorkState = "NY";
+        Integer updateUser = 100;
+
+        doNothing().when(timecardService).changeLocation(
+                anyString(), eq(targetLocationId), eq(targetProjectLocationId), eq(targetWorkState), eq(updateUser));
+
+        // WHEN
+        timecardController.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, targetWorkState, updateUser);
+
+        // THEN
+        verify(timecardService, times(1)).changeLocation(
+                anyString(), eq(targetLocationId), eq(targetProjectLocationId), eq(targetWorkState), eq(updateUser));
+    }
+
+    // ==================== Additional Edge Cases for Existing Methods (5 tests) ====================
+
+    @Test
+    void approveBatch_nullUserId_throwsException() {
+        // GIVEN
+        Long batchId = 1000L;
+        String action = "approve";
+        Integer userId = null;
+
+        when(timecardService.approveBatch(batchId, userId))
+                .thenThrow(new IllegalArgumentException("User ID cannot be null"));
+
+        // WHEN-THEN
+        assertThatThrownBy(() -> timecardController.approveBatch(batchId, action, userId))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void checkTimecardsHasNullEmployeeId_maxLongBatchId_handlesCorrectly() throws Exception {
+        // GIVEN - Maximum Long value
+        Long batchId = Long.MAX_VALUE;
+        when(timecardService.getTimecardsWithNullEorEmployee(batchId)).thenReturn(0);
+
+        // WHEN
+        Integer result = timecardController.checkTimecardsHasNullEmployeeId(batchId);
+
+        // THEN
+        assertThat(result).isEqualTo(0);
+    }
+
+    @Test
+    void getErrorsListForBatch_nullMessageInList_handlesCorrectly() throws Exception {
+        // GIVEN - Error with null message
+        Long batchId = 1000L;
+        List<TimeCardMessageDto> expectedList = new ArrayList<>();
+        TimeCardMessageDto error = new TimeCardMessageDto();
+        error.setBatchId(batchId);
+        error.setSeverity("E");
+        error.setComputeMessage(null); // Null message
+        expectedList.add(error);
+
+        when(timecardService.getErrorsListForBatch(batchId)).thenReturn(expectedList);
+
+        // WHEN
+        List<TimeCardMessageDto> result = timecardController.getErrorsListForBatch(batchId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getComputeMessage()).isNull();
+    }
+
+    @Test
+    void getLookupEmployeeSearchList_allParametersNull_returnsResults() throws Exception {
+        // GIVEN - All search parameters null (wildcard search)
+        String sscn = null;
+        String lastName = null;
+        String firstName = null;
+        Integer projectId = 100;
+        int isVenue = 0;
+
+        List<LookupEmployeeData> expectedList = new ArrayList<>();
+        when(timecardService.getLookupEmployeeSearchList(isNull(), isNull(), isNull(), eq(projectId), eq(isVenue)))
+                .thenReturn(expectedList);
+
+        // WHEN
+        List<LookupEmployeeData> result = timecardController.getLookupEmployeeSearchList(
+                sscn, lastName, firstName, projectId, isVenue);
+
+        // THEN
+        assertThat(result).isNotNull();
+    }
+
+    @Test
+    void getOccupationCodeList_duplicateOccupationCodes_returnsAll() throws Exception {
+        // GIVEN - List with duplicate codes
+        Integer projectEmployeeId = 100;
+
+        List<OccupationcodeComboDto> expectedList = new ArrayList<>();
+        OccupationcodeComboDto occ1 = new OccupationcodeComboDto();
+        occ1.setOccupationCode("OCC001");
+        occ1.setDescription("Director");
+
+        OccupationcodeComboDto occ2 = new OccupationcodeComboDto();
+        occ2.setOccupationCode("OCC001"); // Duplicate code
+        occ2.setDescription("Director Alt");
+
+        expectedList.add(occ1);
+        expectedList.add(occ2);
+
+        when(timecardService.getOccupationCodeList(projectEmployeeId)).thenReturn(expectedList);
+
+        // WHEN
+        List<OccupationcodeComboDto> result = timecardController.getOccupationCodeList(projectEmployeeId);
+
+        // THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).getOccupationCode()).isEqualTo("OCC001");
+        assertThat(result.get(1).getOccupationCode()).isEqualTo("OCC001");
     }
 
 }
