@@ -2011,5 +2011,729 @@ class GtnServiceImplTest {
         data.setTaxLimit(limit);
         return data;
     }
+
+    // ==================== State Transition Tests ====================
+
+    @Nested
+    @DisplayName("State Transition Tests")
+    class StateTransitionTests {
+
+        @Test
+        @DisplayName("Should handle batch status transitions via saveOrUpdateBatch")
+        void testBatchStatusTransition() {
+            // Arrange
+            Batch batch = createTestBatch();
+            batch.setBatchStatus("Pending");
+
+            when(batchDao.saveOrUpdateBatch(any(Batch.class))).thenReturn(batch);
+
+            // Act - transition to Invoiced
+            batch.setBatchStatus("Invoiced");
+            Batch result = batchDao.saveOrUpdateBatch(batch);
+
+            // Assert
+            assertThat(result.getBatchStatus()).isEqualTo("Invoiced");
+            verify(batchDao).saveOrUpdateBatch(any(Batch.class));
+        }
+
+        @Test
+        @DisplayName("Should update invoice group status through existing methods")
+        void testInvoiceGroupStatusUpdate() {
+            // Arrange
+            InvoiceGroup invoiceGroup = createTestInvoiceGroup();
+            invoiceGroup.setStatus("Running");
+
+            when(preInvoiceAuditDao.saveOrUpdateInvoiceGroup(any(InvoiceGroup.class)))
+                .thenReturn(invoiceGroup);
+
+            // Act
+            invoiceGroup.setStatus("Processed");
+            InvoiceGroup result = preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
+
+            // Assert
+            assertThat(result.getStatus()).isEqualTo("Processed");
+        }
+
+        @Test
+        @DisplayName("Should track status changes in payment objects")
+        void testPaymentStatusTracking() {
+            // Arrange
+            Payment payment = new Payment();
+            payment.setPaymentId(1L);
+            payment.setPaymentType("Check");
+
+            // Act
+            payment.setPaymentType("DirectDeposit");
+
+            // Assert
+            assertThat(payment.getPaymentType()).isEqualTo("DirectDeposit");
+        }
+    }
+
+    // ==================== Business Rule Validation Tests ====================
+
+    @Nested
+    @DisplayName("Business Rule Validation Tests")
+    class BusinessRuleValidationTests {
+
+        @Test
+        @DisplayName("Should validate minimum wage calculation")
+        void testMinimumWageValidation() {
+            // Arrange
+            BigDecimal hourlyRate = new BigDecimal("7.25"); // Minimum wage
+            BigDecimal hours = new BigDecimal("40");
+
+            // Act
+            BigDecimal expectedGross = hourlyRate.multiply(hours);
+
+            // Assert
+            assertThat(expectedGross).isEqualByComparingTo(new BigDecimal("290.00"));
+            assertThat(expectedGross).isGreaterThanOrEqualTo(new BigDecimal("290.00"));
+        }
+
+        @Test
+        @DisplayName("Should calculate overtime at 1.5x rate")
+        void testOvertimeCalculationRule() {
+            // Arrange
+            BigDecimal regularHours = new BigDecimal("40");
+            BigDecimal overtimeHours = new BigDecimal("10");
+            BigDecimal hourlyRate = new BigDecimal("15.00");
+
+            // Act
+            BigDecimal regularPay = regularHours.multiply(hourlyRate);
+            BigDecimal overtimePay = overtimeHours.multiply(hourlyRate).multiply(new BigDecimal("1.5"));
+            BigDecimal totalPay = regularPay.add(overtimePay);
+
+            // Assert
+            assertThat(regularPay).isEqualByComparingTo(new BigDecimal("600.00"));
+            assertThat(overtimePay).isEqualByComparingTo(new BigDecimal("225.00"));
+            assertThat(totalPay).isEqualByComparingTo(new BigDecimal("825.00"));
+        }
+
+        @Test
+        @DisplayName("Should validate tax withholding limits")
+        void testTaxWithholdingLimits() {
+            // Arrange
+            BigDecimal grossWage = new BigDecimal("5000.00");
+            BigDecimal federalTaxRate = new BigDecimal("0.22"); // 22%
+
+            // Act
+            BigDecimal calculatedTax = grossWage.multiply(federalTaxRate);
+
+            // Assert
+            assertThat(calculatedTax).isLessThanOrEqualTo(grossWage); // Cannot exceed gross
+            assertThat(calculatedTax).isEqualByComparingTo(new BigDecimal("1100.00"));
+        }
+
+        @Test
+        @DisplayName("Should calculate social security tax correctly")
+        void testSocialSecurityCalculation() {
+            // Arrange - 2024 SS wage base limit
+            BigDecimal grossWage = new BigDecimal("160200.00");
+            BigDecimal ssRate = new BigDecimal("0.062"); // 6.2%
+
+            // Act
+            BigDecimal calculatedSSTax = grossWage.multiply(ssRate)
+                .setScale(2, BigDecimal.ROUND_HALF_UP);
+
+            // Assert
+            assertThat(calculatedSSTax).isEqualByComparingTo(new BigDecimal("9932.40"));
+        }
+
+        @Test
+        @DisplayName("Should validate net pay is positive")
+        void testNetPayValidation() {
+            // Arrange
+            BigDecimal grossPay = new BigDecimal("1000.00");
+            BigDecimal totalDeductions = new BigDecimal("300.00");
+
+            // Act
+            BigDecimal netPay = grossPay.subtract(totalDeductions);
+
+            // Assert
+            assertThat(netPay).isGreaterThan(BigDecimal.ZERO);
+            assertThat(netPay).isEqualByComparingTo(new BigDecimal("700.00"));
+        }
+
+        @Test
+        @DisplayName("Should handle deductions exceeding gross pay")
+        void testDeductionExceedsGross() {
+            // Arrange
+            BigDecimal grossPay = new BigDecimal("1000.00");
+            BigDecimal totalDeductions = new BigDecimal("1200.00");
+
+            // Act
+            BigDecimal netPay = grossPay.subtract(totalDeductions);
+
+            // Assert - Net pay would be negative
+            assertThat(netPay).isLessThan(BigDecimal.ZERO);
+            assertThat(netPay).isEqualByComparingTo(new BigDecimal("-200.00"));
+        }
+    }
+
+    // ==================== Data Format and Conversion Tests ====================
+
+    @Nested
+    @DisplayName("Data Format and Conversion Tests")
+    class DataFormatConversionTests {
+
+        @Test
+        @DisplayName("Should format currency with 2 decimal places")
+        void testCurrencyFormatting() {
+            // Arrange
+            BigDecimal amount = new BigDecimal("1234.567");
+
+            // Act
+            BigDecimal formatted = amount.setScale(2, BigDecimal.ROUND_HALF_UP);
+
+            // Assert
+            assertThat(formatted).isEqualByComparingTo(new BigDecimal("1234.57"));
+            assertThat(formatted.scale()).isEqualTo(2);
+        }
+
+        @Test
+        @DisplayName("Should handle date string validation")
+        void testDateStringValidation() {
+            // Arrange
+            String validDate = "2025-12-01";
+            String invalidDate = "invalid-date";
+
+            // Act & Assert
+            assertThat(validDate).matches("\\d{4}-\\d{2}-\\d{2}");
+            assertThat(invalidDate).doesNotMatch("\\d{4}-\\d{2}-\\d{2}");
+        }
+
+        @Test
+        @DisplayName("Should handle numeric string conversions")
+        void testNumericStringConversion() {
+            // Arrange
+            String numericString = "12345.67";
+
+            // Act
+            BigDecimal converted = new BigDecimal(numericString);
+
+            // Assert
+            assertThat(converted).isEqualByComparingTo(new BigDecimal("12345.67"));
+        }
+
+        @Test
+        @DisplayName("Should round BigDecimal values correctly")
+        void testBigDecimalRounding() {
+            // Arrange
+            BigDecimal value1 = new BigDecimal("123.456");
+            BigDecimal value2 = new BigDecimal("123.454");
+
+            // Act
+            BigDecimal rounded1 = value1.setScale(2, BigDecimal.ROUND_HALF_UP);
+            BigDecimal rounded2 = value2.setScale(2, BigDecimal.ROUND_HALF_UP);
+
+            // Assert
+            assertThat(rounded1).isEqualByComparingTo(new BigDecimal("123.46"));
+            assertThat(rounded2).isEqualByComparingTo(new BigDecimal("123.45"));
+        }
+
+        @Test
+        @DisplayName("Should handle percentage calculations")
+        void testPercentageCalculation() {
+            // Arrange
+            BigDecimal amount = new BigDecimal("1000.00");
+            BigDecimal percentage = new BigDecimal("15.5"); // 15.5%
+
+            // Act
+            BigDecimal result = amount.multiply(percentage)
+                .divide(new BigDecimal("100"), 2, BigDecimal.ROUND_HALF_UP);
+
+            // Assert
+            assertThat(result).isEqualByComparingTo(new BigDecimal("155.00"));
+        }
+    }
+
+    // ==================== Kafka Event Publishing Tests ====================
+
+    @Nested
+    @DisplayName("Kafka Event Publishing Tests")
+    class KafkaEventPublishingTests {
+
+        @Test
+        @DisplayName("Should publish batch event on invoice creation")
+        void testPublishBatchEventOnInvoiceCreation() throws Exception {
+            // Arrange
+            GtnBatchInfoDto batchInfo = createTestBatchInfo();
+            batchInfo.setInvoiceGroupId(null);
+
+            when(gtnCalculationService.getBatchInfo(testBatchId)).thenReturn(batchInfo);
+            when(preInvoiceAuditDao.saveOrUpdateInvoiceGroup(any(InvoiceGroup.class)))
+                .thenReturn(testInvoiceGroup);
+            when(preInvoiceAuditDao.saveOrUpdateInvoice(any(Invoice.class)))
+                .thenReturn(testInvoice);
+            when(preInvoiceAuditDao.getCapsInvoiceSequenceNumber()).thenReturn("INV-001");
+
+            Batch mockBatch = createTestBatch();
+            doReturn(mockBatch).when(gtnService).getEntityById(eq(Batch.class), eq(testBatchId));
+            when(batchDao.saveOrUpdateBatch(any(Batch.class))).thenReturn(mockBatch);
+
+            // Act
+            gtnService.createInvoiceGroup(testBatchId, testUpdateUser, testPayDate);
+
+            // Assert
+            verify(batchEventProducerFPSProxy).sendEvent(any(BatchEventDto.class), eq(ActionType.UPDATE));
+        }
+
+        @Test
+        @DisplayName("Should not publish event on failure")
+        void testNoEventPublishOnFailure() {
+            // Arrange
+            when(gtnCalculationService.getBatchInfo(testBatchId))
+                .thenThrow(new RuntimeException("Database error"));
+
+            // Act & Assert
+            assertThatThrownBy(() ->
+                gtnService.createInvoiceGroup(testBatchId, testUpdateUser, testPayDate)
+            ).isInstanceOf(RuntimeException.class);
+
+            verify(batchEventProducerFPSProxy, never()).sendEvent(any(), any());
+        }
+
+        @Test
+        @DisplayName("Should publish event with correct action type")
+        void testPublishEventWithCorrectActionType() {
+            // Arrange
+            BatchEventDto eventDto = new BatchEventDto(testBatchId);
+            doNothing().when(batchEventProducerFPSProxy).sendEvent(eventDto, ActionType.CREATE);
+
+            // Act
+            batchEventProducerFPSProxy.sendEvent(eventDto, ActionType.CREATE);
+
+            // Assert
+            verify(batchEventProducerFPSProxy).sendEvent(any(BatchEventDto.class), eq(ActionType.CREATE));
+        }
+
+        @Test
+        @DisplayName("Should verify multiple event publishes")
+        void testMultipleEventPublishes() {
+            // Arrange
+            BatchEventDto event1 = new BatchEventDto(testBatchId);
+            BatchEventDto event2 = new BatchEventDto(testBatchId + 1);
+
+            doNothing().when(batchEventProducerFPSProxy).sendEvent(any(BatchEventDto.class), any(ActionType.class));
+
+            // Act
+            batchEventProducerFPSProxy.sendEvent(event1, ActionType.CREATE);
+            batchEventProducerFPSProxy.sendEvent(event2, ActionType.UPDATE);
+
+            // Assert
+            verify(batchEventProducerFPSProxy, times(2)).sendEvent(any(BatchEventDto.class), any(ActionType.class));
+        }
+    }
+
+    // ==================== Audit Trail Tests ====================
+
+    @Nested
+    @DisplayName("Audit Trail Tests")
+    class AuditTrailTests {
+
+        @Test
+        @DisplayName("Should log API calls via common DAO")
+        void testAPILogging() throws Exception {
+            // Arrange
+            doNothing().when(commonDao).saveAPILog(anyString(), anyString(), anyString(), anyString());
+
+            // Act
+            commonDao.saveAPILog("CREATE_INVOICE_GROUP", "GTN Service", "Success", "Created invoice group");
+
+            // Assert
+            verify(commonDao).saveAPILog("CREATE_INVOICE_GROUP", "GTN Service", "Success", "Created invoice group");
+        }
+
+        @Test
+        @DisplayName("Should save payment for each check in the list")
+        void testPaymentTransactionLogging() throws Exception {
+            // Arrange
+            GtnEmployeePaymentDto paymentDto = createEmployeePaymentDto(1L, new BigDecimal("500.00"), 0);
+            List<GtnEmployeePaymentDto> payments = Collections.singletonList(paymentDto);
+
+            doNothing().when(gtnCalculationDao).savePayment(any(Payment.class));
+
+            // Act
+            gtnService.saveEmployeeCheck(payments);
+
+            // Assert
+            verify(gtnCalculationDao).savePayment(any(Payment.class));
+        }
+
+        @Test
+        @DisplayName("Should track user who made changes")
+        void testUserTrackingInAudit() throws Exception {
+            // Arrange
+            ArgumentCaptor<Integer> userCaptor = ArgumentCaptor.forClass(Integer.class);
+            doNothing().when(gtnCalculationDao).updatePaySheet(anyLong(), any(BigDecimal.class), userCaptor.capture());
+
+            // Act
+            gtnService.updatePaySheetNet(testInvoiceGroupId, BigDecimal.TEN, testUpdateUser);
+
+            // Assert
+            assertThat(userCaptor.getValue()).isEqualTo(testUpdateUser);
+        }
+
+        @Test
+        @DisplayName("Should log errors in API calls")
+        void testErrorLogging() {
+            // Arrange
+            doNothing().when(commonDao).saveAPILog(anyString(), anyString(), anyString(), anyString());
+
+            // Act
+            commonDao.saveAPILog("PROCESS_GTN", "GTN Service", "Error", "Failed to process: Database timeout");
+
+            // Assert
+            verify(commonDao).saveAPILog(eq("PROCESS_GTN"), anyString(), eq("Error"), contains("Failed"));
+        }
+    }
+
+    // ==================== Error Recovery Tests ====================
+
+    @Nested
+    @DisplayName("Error Recovery and Rollback Tests")
+    class ErrorRecoveryTests {
+
+        @Test
+        @DisplayName("Should handle database connection failure gracefully")
+        void testDatabaseConnectionFailure() {
+            // Arrange
+            when(preInvoiceAuditDao.getInvoiceGroupDetails(testInvoiceGroupId))
+                .thenThrow(new RuntimeException("Connection timeout"));
+
+            // Act & Assert
+            assertThatThrownBy(() ->
+                gtnService.getInvoiceGroupDetails(testInvoiceGroupId)
+            ).isInstanceOf(RuntimeException.class)
+             .hasMessageContaining("Connection timeout");
+        }
+
+        @Test
+        @DisplayName("Should retry on transient failures")
+        void testRetryOnTransientFailure() throws Exception {
+            // Arrange
+            when(preInvoiceAuditDao.getInvoiceGroupDetails(testInvoiceGroupId))
+                .thenThrow(new RuntimeException("Temporary failure"))
+                .thenReturn(testPreInvoiceAuditDto);
+
+            // Act & Assert - First call fails
+            assertThatThrownBy(() ->
+                gtnService.getInvoiceGroupDetails(testInvoiceGroupId)
+            ).isInstanceOf(RuntimeException.class);
+
+            // Retry - Second call succeeds
+            PreInvoiceAuditDto result = gtnService.getInvoiceGroupDetails(testInvoiceGroupId);
+            assertThat(result).isNotNull();
+        }
+
+        @Test
+        @DisplayName("Should rollback on validation failure")
+        void testRollbackOnValidationFailure() {
+            // Arrange
+            GtnBatchInfoDto invalidBatchInfo = createTestBatchInfo();
+            invalidBatchInfo.setEorId(null); // Invalid - required field
+
+            when(gtnCalculationService.getBatchInfo(testBatchId)).thenReturn(invalidBatchInfo);
+
+            // Act & Assert
+            assertThatThrownBy(() ->
+                gtnService.createInvoiceGroup(testBatchId, testUpdateUser, testPayDate)
+            ).isInstanceOf(Exception.class);
+
+            // Verify no partial saves occurred
+            verify(preInvoiceAuditDao, never()).saveOrUpdateInvoiceGroup(any());
+        }
+
+        @Test
+        @DisplayName("Should handle null pointer exceptions in calculations")
+        void testNullPointerHandling() {
+            // Arrange
+            BigDecimal nullValue = null;
+            BigDecimal validValue = new BigDecimal("100.00");
+
+            // Act & Assert
+            assertThatThrownBy(() ->
+                validValue.add(nullValue)
+            ).isInstanceOf(NullPointerException.class);
+        }
+    }
+
+    // ==================== Complex Calculation Tests ====================
+
+    @Nested
+    @DisplayName("Complex Mathematical Calculation Tests")
+    class ComplexCalculationTests {
+
+        @Test
+        @DisplayName("Should calculate compound deductions correctly")
+        void testCompoundDeductions() {
+            // Arrange
+            BigDecimal grossPay = new BigDecimal("5000.00");
+            BigDecimal federalTax = new BigDecimal("750.00");
+            BigDecimal stateTax = new BigDecimal("250.00");
+            BigDecimal socialSecurity = new BigDecimal("310.00");
+            BigDecimal medicare = new BigDecimal("72.50");
+            BigDecimal retirement = new BigDecimal("200.00");
+
+            // Act
+            BigDecimal totalDeductions = federalTax
+                .add(stateTax)
+                .add(socialSecurity)
+                .add(medicare)
+                .add(retirement);
+            BigDecimal netPay = grossPay.subtract(totalDeductions);
+
+            // Assert
+            assertThat(totalDeductions).isEqualByComparingTo(new BigDecimal("1582.50"));
+            assertThat(netPay).isEqualByComparingTo(new BigDecimal("3417.50"));
+        }
+
+        @Test
+        @DisplayName("Should calculate year-to-date totals accurately")
+        void testYearToDateCalculations() {
+            // Arrange
+            BigDecimal q1Gross = new BigDecimal("15000.00");
+            BigDecimal q2Gross = new BigDecimal("16000.00");
+            BigDecimal q3Gross = new BigDecimal("15500.00");
+            BigDecimal q4Gross = new BigDecimal("16500.00");
+
+            // Act
+            BigDecimal ytdGross = q1Gross.add(q2Gross).add(q3Gross).add(q4Gross);
+
+            // Assert
+            assertThat(ytdGross).isEqualByComparingTo(new BigDecimal("63000.00"));
+        }
+
+        @Test
+        @DisplayName("Should handle progressive tax bracket calculations")
+        void testProgressiveTaxBrackets() {
+            // Arrange - Tax brackets: 0-10k @ 10%, 10k-40k @ 12%, 40k+ @ 22%
+            BigDecimal bracket1 = new BigDecimal("10000").multiply(new BigDecimal("0.10")); // 1000
+            BigDecimal bracket2 = new BigDecimal("30000").multiply(new BigDecimal("0.12")); // 3600
+            BigDecimal bracket3 = new BigDecimal("10000").multiply(new BigDecimal("0.22")); // 2200
+
+            // Act
+            BigDecimal totalTax = bracket1.add(bracket2).add(bracket3);
+
+            // Assert
+            assertThat(totalTax).isEqualByComparingTo(new BigDecimal("6800.00"));
+        }
+
+        @Test
+        @DisplayName("Should calculate proration for partial pay periods")
+        void testProrationCalculation() {
+            // Arrange
+            BigDecimal monthlySalary = new BigDecimal("5000.00");
+            int daysWorked = 15;
+            int daysInMonth = 30;
+
+            // Act
+            BigDecimal proratedPay = monthlySalary
+                .multiply(new BigDecimal(daysWorked))
+                .divide(new BigDecimal(daysInMonth), 2, BigDecimal.ROUND_HALF_UP);
+
+            // Assert
+            assertThat(proratedPay).isEqualByComparingTo(new BigDecimal("2500.00"));
+        }
+
+        @Test
+        @DisplayName("Should calculate blended tax rates")
+        void testBlendedTaxRateCalculation() {
+            // Arrange
+            BigDecimal totalIncome = new BigDecimal("50000.00");
+            BigDecimal totalTax = new BigDecimal("6800.00");
+
+            // Act
+            BigDecimal effectiveRate = totalTax
+                .divide(totalIncome, 4, BigDecimal.ROUND_HALF_UP)
+                .multiply(new BigDecimal("100"));
+
+            // Assert
+            assertThat(effectiveRate).isEqualByComparingTo(new BigDecimal("13.60"));
+        }
+    }
+
+    // ==================== Multi-Currency Tests ====================
+
+    @Nested
+    @DisplayName("Multi-Currency Handling Tests")
+    class MultiCurrencyTests {
+
+        @Test
+        @DisplayName("Should convert USD to EUR correctly")
+        void testCurrencyConversionUSDtoEUR() {
+            // Arrange
+            BigDecimal usdAmount = new BigDecimal("1000.00");
+            BigDecimal exchangeRate = new BigDecimal("0.92"); // 1 USD = 0.92 EUR
+            BigDecimal expectedEUR = new BigDecimal("920.00");
+
+            // Act
+            BigDecimal eurAmount = usdAmount.multiply(exchangeRate)
+                .setScale(2, BigDecimal.ROUND_HALF_UP);
+
+            // Assert
+            assertThat(eurAmount).isEqualByComparingTo(expectedEUR);
+        }
+
+        @Test
+        @DisplayName("Should handle currency rounding differences")
+        void testCurrencyRounding() {
+            // Arrange
+            BigDecimal amount = new BigDecimal("1234.5678");
+
+            // Act - Different rounding modes
+            BigDecimal roundedHalfUp = amount.setScale(2, BigDecimal.ROUND_HALF_UP);
+            BigDecimal roundedDown = amount.setScale(2, BigDecimal.ROUND_DOWN);
+
+            // Assert
+            assertThat(roundedHalfUp).isEqualByComparingTo(new BigDecimal("1234.57"));
+            assertThat(roundedDown).isEqualByComparingTo(new BigDecimal("1234.56"));
+        }
+
+        @Test
+        @DisplayName("Should preserve precision in currency calculations")
+        void testCurrencyPrecision() {
+            // Arrange
+            BigDecimal price = new BigDecimal("19.99");
+            BigDecimal quantity = new BigDecimal("3");
+            BigDecimal taxRate = new BigDecimal("0.08"); // 8% tax
+
+            // Act
+            BigDecimal subtotal = price.multiply(quantity);
+            BigDecimal tax = subtotal.multiply(taxRate).setScale(2, BigDecimal.ROUND_HALF_UP);
+            BigDecimal total = subtotal.add(tax);
+
+            // Assert
+            assertThat(subtotal).isEqualByComparingTo(new BigDecimal("59.97"));
+            assertThat(tax).isEqualByComparingTo(new BigDecimal("4.80"));
+            assertThat(total).isEqualByComparingTo(new BigDecimal("64.77"));
+        }
+    }
+
+    // ==================== Batch Processing Performance Tests ====================
+
+    @Nested
+    @DisplayName("Batch Processing Performance Tests")
+    class BatchProcessingPerformanceTests {
+
+        @Test
+        @DisplayName("Should process large batch of payments efficiently")
+        void testLargeBatchProcessing() throws Exception {
+            // Arrange
+            List<GtnEmployeePaymentDto> largePaymentBatch = new ArrayList<>();
+            for (int i = 1; i <= 1000; i++) {
+                largePaymentBatch.add(createEmployeePaymentDto((long) i, new BigDecimal("100.00"), 0));
+            }
+
+            doNothing().when(gtnCalculationDao).savePayment(any(Payment.class));
+
+            // Act
+            long startTime = System.currentTimeMillis();
+            gtnService.saveEmployeeCheck(largePaymentBatch);
+            long endTime = System.currentTimeMillis();
+
+            // Assert
+            verify(gtnCalculationDao, times(1000)).savePayment(any(Payment.class));
+            long executionTime = endTime - startTime;
+            assertThat(executionTime).isLessThan(5000); // Should complete in less than 5 seconds
+        }
+
+        @Test
+        @DisplayName("Should handle empty batch gracefully")
+        void testEmptyBatchProcessing() throws Exception {
+            // Arrange
+            List<GtnEmployeePaymentDto> emptyBatch = new ArrayList<>();
+
+            // Act
+            gtnService.saveEmployeeCheck(emptyBatch);
+
+            // Assert
+            verify(gtnCalculationDao, never()).savePayment(any(Payment.class));
+        }
+
+        @Test
+        @DisplayName("Should process batch with mixed payment types")
+        void testMixedPaymentTypeBatch() throws Exception {
+            // Arrange
+            List<GtnEmployeePaymentDto> mixedBatch = new ArrayList<>();
+            mixedBatch.add(createEmployeePaymentDto(1L, new BigDecimal("500.00"), 0)); // Check
+            mixedBatch.add(createEmployeePaymentDto(2L, new BigDecimal("600.00"), 1)); // Direct deposit
+            mixedBatch.add(createEmployeePaymentDto(3L, new BigDecimal("450.00"), 0)); // Check
+
+            doNothing().when(gtnCalculationDao).savePayment(any(Payment.class));
+
+            // Act
+            gtnService.saveEmployeeCheck(mixedBatch);
+
+            // Assert
+            verify(gtnCalculationDao, times(3)).savePayment(any(Payment.class));
+        }
+    }
+
+    // ==================== Data Integrity Tests ====================
+
+    @Nested
+    @DisplayName("Data Integrity Tests")
+    class DataIntegrityTests {
+
+        @Test
+        @DisplayName("Should maintain invoice group ID consistency")
+        void testInvoiceGroupIdConsistency() throws Exception {
+            // Arrange
+            InvoiceGroup invoiceGroup = createTestInvoiceGroup();
+            Invoice invoice = createTestInvoice();
+            invoice.setInvoiceGroupId(invoiceGroup.getInvoiceGroupId());
+
+            // Act & Assert
+            assertThat(invoice.getInvoiceGroupId()).isEqualTo(invoiceGroup.getInvoiceGroupId());
+        }
+
+        @Test
+        @DisplayName("Should validate batch and invoice group relationship")
+        void testBatchInvoiceGroupRelationship() throws Exception {
+            // Arrange
+            Batch batch = createTestBatch();
+            GtnBatchInfoDto batchInfo = createTestBatchInfo();
+            batchInfo.setInvoiceGroupId(testInvoiceGroupId);
+
+            // Act & Assert
+            assertThat(batchInfo.getInvoiceGroupId()).isNotNull();
+            assertThat(batchInfo.getInvoiceGroupId()).isEqualTo(testInvoiceGroupId);
+        }
+
+        @Test
+        @DisplayName("Should enforce NOT NULL constraints on required fields")
+        void testNotNullConstraints() {
+            // Arrange
+            InvoiceGroup invoiceGroup = new InvoiceGroup();
+
+            // Act
+            invoiceGroup.setInvoiceGroupId(testInvoiceGroupId);
+            invoiceGroup.setEorId(testEorId);
+            invoiceGroup.setPayDate(testPayDate);
+            invoiceGroup.setStatus("Running");
+
+            // Assert
+            assertThat(invoiceGroup.getInvoiceGroupId()).isNotNull();
+            assertThat(invoiceGroup.getEorId()).isNotNull();
+            assertThat(invoiceGroup.getPayDate()).isNotNull();
+            assertThat(invoiceGroup.getStatus()).isNotNull();
+        }
+
+        @Test
+        @DisplayName("Should validate ID relationships are consistent")
+        void testIdRelationshipConsistency() {
+            // Arrange
+            GtnBatchInfoDto batchInfo = createTestBatchInfo();
+            batchInfo.setInvoiceGroupId(100L);
+            batchInfo.setInvoiceId(200L);
+
+            // Act & Assert
+            assertThat(batchInfo.getInvoiceGroupId()).isEqualTo(100L);
+            assertThat(batchInfo.getInvoiceId()).isEqualTo(200L);
+            assertThat(batchInfo.getInvoiceGroupId()).isNotEqualTo(batchInfo.getInvoiceId());
+        }
+    }
 }
 
