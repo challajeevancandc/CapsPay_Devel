@@ -150,6 +150,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 		collapsible: true,
 		collapsed: false,
 		flex: 1,
+        permissionType : 'CfFeeGroup',
 		title: 'Handling Fee Group Limit'
 	}]
 });
