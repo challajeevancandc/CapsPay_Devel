@@ -2023,8 +2023,25 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			success : function(response) {
 				try {
 					var data = Ext.decode(response.responseText);
-					me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
-					me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
+					if (data.oTRuleIs111LineProducerOtApproved == 1) {
+						me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
+					} else {
+						if (data.is111LineProducerOtApproved == 1) {
+							me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
+						} else {
+							me.lookupReference('is111LineProducerOtApproved').hide();
+						}
+					}
+
+					if (data.mPRuleIs111MpApproved == 1) {
+						me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
+					} else {
+						if (data.is111MpApproved == 1) {
+							me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
+						} else {
+							me.lookupReference('is111MpApproved').hide();
+						}
+					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
