@@ -565,11 +565,33 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 				reference : 'btnNotes',
 				iconCls : 'note-icon',
 				handler : 'onNotesBtnClick'
+                }, {
+                    xtype: 'button',
+                    reference: 'savePageViewRef',
+                    text: 'Save Page View',
+                    handler: 'onSavePageViewBtnClick'
+                },
+                {
+                    xtype: 'button',
+                    reference: 'defaultPageViewRef',
+                    text: 'Default Page View',
+                    handler: 'onDefaultPageViewBtnClick'
+                },
+                {
+                    xtype: 'button',
+                    text: 'Refresh',
+                    iconCls: 'refresh-icon',
+                    handler: 'onRefreshBtnClick'
+                }, {
+				xtype : 'hiddenfield',
+				fieldLabel : 'userPreferencePageView Id',
+				reference : 'userPreferencePageViewId',
+				name : 'userPreferencePageViewId'
 			}, {
-				xtype : 'button',
-				text : 'Refresh',
-				iconCls : 'refresh-icon',
-				handler : 'onRefreshBtnClick'
+				xtype : 'hiddenfield',
+				fieldLabel : 'updateCount',
+				reference : 'updateCount',
+				name : 'updateCount'
 			}, {
 				xtype : 'button',
 				text : 'COD',
