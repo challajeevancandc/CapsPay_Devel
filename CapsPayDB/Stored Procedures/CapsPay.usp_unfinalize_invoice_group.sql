@@ -406,8 +406,14 @@ BEGIN
 	
 		UPDATE vac
         SET vac.newTotalWorkedHours = vac.Worked_Hours - vac.Paysheet_Hours,  
-            vac.newTotalVacationAccrued =CASE WHEN vac.Vacation_Accrued > vac.MaxAccrualHours THEN  CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,3,0) AS DECIMAL(18,6))  
-													ELSE 		vac.Vacation_Accrued - CAST(ROUND(vac.Paysheet_Accrued,3,0) AS DECIMAL(18,6)) END,
+            vac.newTotalVacationAccrued =CASE 
+												WHEN CAST(ROUND((CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))  - CAST(ROUND(vac.Paysheet_Accrued,2,1) AS DECIMAL(18,6))),0) AS DECIMAL(18,6))  = vac.MaxAccrualHours AND vac.Vacation_Accrued < (MaxAccrualHours + vac.Paysheet_Taken)
+																	THEN  CAST(ROUND((CAST(ROUND( vac.Vacation_Accrued,0) AS DECIMAL(18,6))  - CAST(ROUND(Paysheet_Accrued,2,1) AS DECIMAL(18,6))),0) AS DECIMAL(18,6))	
+											    WHEN CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))  - vac.Vacation_Taken  = vac.MaxAccrualHours AND vac.Vacation_Taken <> 0.000000 
+																	THEN CAST(ROUND(Vacation_Accrued,0) AS DECIMAL(18,6))  - vac.Paysheet_Taken
+											    WHEN vac.Vacation_Accrued > vac.MaxAccrualHours THEN  CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,2,1) AS DECIMAL(18,6))
+											    WHEN vac.Vacation_Accrued = vac.MaxAccrualHours THEN  CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,2,1) AS DECIMAL(18,6))  
+													ELSE 		vac.Vacation_Accrued - CAST(ROUND(vac.Paysheet_Accrued,2,1) AS DECIMAL(18,6)) END,
             vac.newTotalVacationTaken = vac.Vacation_Taken - vac.Paysheet_Taken,
             vac.newVacationAccrualBalance = CASE WHEN vac.Vacation_Accrued > vac.MaxAccrualHours THEN  CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,3,0) AS DECIMAL(18,6)) 
 												ELSE (vac.Vacation_Accrued - CAST(ROUND(vac.Paysheet_Accrued,3,0) AS DECIMAL(18,6))) - vac.Vacation_Taken
@@ -430,10 +436,14 @@ BEGIN
                                                AND cal.newTotalWorkedHours * cal.AccrualRate < cal.MaxAccrualHours
                                                                                                - cal.newTotalVacationTaken THEN
                                               cal.newTotalWorkedHours * cal.AccrualRate
-                                          WHEN cal.newTotalVacationAccrued > cal.MaxAccrualHours THEN
+                                          WHEN cal.newTotalVacationAccrued > cal.MaxAccrualHours AND cal.newTotalVacationTaken  IS  null THEN
                                               cal.MaxAccrualHours + cal.newTotalVacationTaken
-                                          WHEN cal.newTotalVacationAccrued <  CAST(ROUND(cal.newTotalWorkedHours * cal.AccrualRate,3,0) AS DECIMAL(18,6)) THEN
+                                          WHEN cal.newTotalVacationAccrued <  CAST(ROUND(cal.newTotalWorkedHours * cal.AccrualRate,2,1) AS DECIMAL(18,6)) THEN
                                               cal.MaxAccrualHours + cal.newTotalVacationTaken
+                                          WHEN CAST(ROUND(cal.newTotalVacationAccrued,0) AS DECIMAL(18,6))  =  ( cal.MaxAccrualHours + cal.newTotalVacationTaken)  THEN 
+												cal.newTotalVacationAccrued - cal.Paysheet_Taken
+										  WHEN CAST(ROUND(cal.newTotalVacationAccrued,0) AS DECIMAL(18,6))  > ( cal.MaxAccrualHours + cal.newTotalVacationTaken)  THEN  
+												cal.newTotalVacationAccrued - cal.Paysheet_Accrued
                                           ELSE
                                               cal.newTotalVacationAccrued
                                       END,
