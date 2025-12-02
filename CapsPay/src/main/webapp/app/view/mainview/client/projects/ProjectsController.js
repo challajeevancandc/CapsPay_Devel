@@ -1269,19 +1269,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 					}
 				});
 			}
-			if (selectedRecord.data.is111LineProducerOtApproved == 0) {
-				me.lookupReference('is111LineProducerOtApproved').hide();
-			} else {
-				me.lookupReference('is111LineProducerOtApproved').show();
-			}
-
-			if (selectedRecord.data.is111MpApproved == 0) {
-				me.lookupReference('is111MpApproved').hide();
-			} else {
-				me.lookupReference('is111MpApproved').show();
-			}
-
-
 			me.loadProjectSpecialRule(selectedRecord.data.clientId, selectedRecord.data.projectId);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
