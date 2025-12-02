@@ -39,7 +39,7 @@ CREATE TABLE [CapsPay].[Vacation_Accrual_Employee]
 		Excess_Hours DECIMAL(18, 6),
 		Is_Per_Pay_Period BIT NOT NULL CONSTRAINT DF_Vacation_Accrual_Employee_Is_Per_Pay_Period DEFAULT((0)),
 		Flat_Units DECIMAL(18,6),
-        Work_Period INT NULL 
+        Pay_Period INT NULL 
     );
 ALTER TABLE [CapsPay].[Vacation_Accrual_Employee] ADD CONSTRAINT [PK_Vacation_Accrual_Employee] PRIMARY KEY CLUSTERED  ([Vacation_Accrual_Employee_Id]) ON [PRIMARY]
 GO
@@ -78,7 +78,7 @@ SET NOCOUNT ON
 																		 Excess_Hours,
 																		 Is_Per_Pay_Period,
 																		 Flat_Units,
-                                                                         Work_Period)
+                                                                         Pay_Period)
     SELECT      dd.Vacation_Accrual_Employee_Id,
                 dd.Eor_Employee_Id,
                 dd.Client_Id,
@@ -100,7 +100,7 @@ SET NOCOUNT ON
 				dd.Excess_Hours,
 				dd.Is_Per_Pay_Period,
 				dd.Flat_Units,
-                dd.Work_Period
+                dd.Pay_Period
       FROM      Inserted id
      INNER JOIN Deleted dd
         ON id.Vacation_Accrual_Employee_Id = dd.Vacation_Accrual_Employee_Id
@@ -124,6 +124,6 @@ SET NOCOUNT ON
 			   OR   ISNULL(id.Excess_Hours, 0) != ISNULL(dd.Excess_Hours, 0))
 			   OR   ISNULL(id.Is_Per_Pay_Period, 0) != ISNULL(dd.Is_Per_Pay_Period, 0)
 			   OR   ISNULL(id.Flat_Units, 0) != ISNULL(dd.Flat_Units, 0)
-               OR   ISNULL(id.Work_Period, 0) != ISNULL(dd.Work_Period, 0));
+               OR   ISNULL(id.Pay_Period, 0) != ISNULL(dd.Pay_Period, 0));
 END;
 GO
