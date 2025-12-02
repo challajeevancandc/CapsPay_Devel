@@ -191,7 +191,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 							width: 70,
 							margin: '5 0 5 0',
 							handler: 'onRemoveFeeTypes',
-							tooltip: 'Move selected fee types to available list'
+							tooltip: 'Move selected fee types to Unsubscribed list'
 						}, {
 							xtype: 'button',
 							text: 'Submit',
@@ -199,7 +199,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 							width: 70,
 							margin: '5 0 5 0',
 							handler: 'onSubmitFeeTypes',
-							tooltip: 'Submit fee type associations',
+							tooltip: 'Submit subscribed fee types list',
 							style: {
 								backgroundColor: '#01579B',
 								color: 'white',
