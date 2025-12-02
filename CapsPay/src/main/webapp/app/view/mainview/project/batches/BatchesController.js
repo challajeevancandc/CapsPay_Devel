@@ -2023,7 +2023,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			success : function(response) {
 				try {
 					var data = Ext.decode(response.responseText);
-					if (data.oTRuleIs111LineProducerOtApproved == 1) {
+					if (data.otruleIs111LineProducerOtApproved == 1) {
 						me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
 					} else {
 						if (data.is111LineProducerOtApproved == 1) {
@@ -2033,7 +2033,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 						}
 					}
 
-					if (data.mPRuleIs111MpApproved == 1) {
+					if (data.mpruleIs111MpApproved == 1) {
 						me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
 					} else {
 						if (data.is111MpApproved == 1) {
