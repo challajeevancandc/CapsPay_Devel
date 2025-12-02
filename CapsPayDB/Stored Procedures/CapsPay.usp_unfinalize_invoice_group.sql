@@ -179,7 +179,8 @@ BEGIN
             newTotalWorkedHours DECIMAL(18, 6),
             newTotalVacationAccrued DECIMAL(18, 6),
             newTotalVacationTaken DECIMAL(18, 6),
-            newVacationAccrualBalance DECIMAL(18, 6)
+            newVacationAccrualBalance DECIMAL(18, 6),
+			Work_Period INT 
         );
 
         INSERT INTO #vaccdetails
@@ -199,7 +200,8 @@ BEGIN
             newTotalWorkedHours,
             newTotalVacationAccrued,
             newTotalVacationTaken,
-            newVacationAccrualBalance
+            newVacationAccrualBalance,
+			Work_Period
         )
         SELECT vacacc.Client_Id,
                vacemp.Eor_Employee_Id,
@@ -253,7 +255,8 @@ BEGIN
                CONVERT(DECIMAL(18, 6), NULL) AS newTotalWorkedHours,
                CONVERT(DECIMAL(18, 6), NULL) AS newTotalVacationAccrued,
                CONVERT(DECIMAL(18, 6), NULL) AS newTotalVacationTaken,
-               CONVERT(DECIMAL(18, 6), NULL) AS newVacationAccrualBalance
+               CONVERT(DECIMAL(18, 6), NULL) AS newVacationAccrualBalance,
+			   vacemp.Work_Period
         FROM #tmp_invoice_group_id i
             JOIN CapsPay.Pr_Invoice_Group ig
                 ON ig.Invoice_Group_Id = i.invoice_group_id
@@ -368,7 +371,8 @@ BEGIN
                 Paysheet_Hours,
                 Paysheet_Accrued,
                 Paysheet_Taken,
-                excess_hours
+                excess_hours,
+				Work_Period
             )
             SELECT vacemp.Vacation_Accrual_Employee_Id,
                    vacemp.client_id,
@@ -377,7 +381,8 @@ BEGIN
                    vacemp.Paysheet_Hours,
                    vacemp.Paysheet_Accrued,
                    vacemp.Paysheet_Taken,
-                   vacemp.excess_hours
+                   vacemp.excess_hours,
+				   vacemp.Work_Period
             FROM #maxVacation_Accrual_Employee ps
                 JOIN HIST.Vacation_Accrual_Employee vacemp
                     ON vacemp.Last_Paysheet_Id = ps.Pay_Sheet_Id
@@ -390,7 +395,8 @@ BEGIN
             SET b.Paysheet_Hours = h.Paysheet_Hours,
                 b.Paysheet_Accrued = h.Paysheet_Accrued,
                 b.Paysheet_Taken = h.Paysheet_Taken,
-                b.Last_Paysheet_Id = h.Last_Paysheet_Id
+                b.Last_Paysheet_Id = h.Last_Paysheet_Id,
+				b.Work_Period=h.Work_Period
             FROM #vaccdetails b
                 JOIN #histVacation_Accrual_Employee h
                     ON b.Client_Id = h.client_id
@@ -438,7 +444,8 @@ BEGIN
             vacemp.Last_Paysheet_Id = cal.Last_Paysheet_Id,
             vacemp.Paysheet_Hours = 0,
             vacemp.Paysheet_Accrued = 0,
-            vacemp.Paysheet_Taken = 0
+            vacemp.Paysheet_Taken = 0,
+			vacemp.Work_Period=0
         FROM CapsPay.Vacation_Accrual_Employee vacemp
             JOIN #vaccdetails cal
                 ON cal.Client_Id = vacemp.Client_Id
