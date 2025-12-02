@@ -24,6 +24,7 @@ CREATE TABLE [HIST].[Vacation_Accrual_Employee](
 	Excess_Hours DECIMAL(18, 6) NULL,
 	Is_Per_Pay_Period BIT NULL,
 	Flat_Units DECIMAL(18,6) NULL,
+	Work_Period INT NULL,
 	[Record_Inserted_Date] [datetime] NOT NULL  CONSTRAINT [DF_Vacation_Accrual_Employee_Record_Inserted_Date]  DEFAULT (getdate()),
 ) ON [PRIMARY]
 GO
