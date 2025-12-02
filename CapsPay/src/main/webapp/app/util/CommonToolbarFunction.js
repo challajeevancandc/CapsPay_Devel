@@ -9,6 +9,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		if (refreshBtn != undefined) {
 			refreshBtn.disable();
 		}
+		currentForm.isRefreshing = true;
 		// resetting the form on refresh button click
 		currentForm.reset();
 		// refresh combos in form
@@ -51,6 +52,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 				}
 			});
 		}
+		currentForm.isRefreshing = false;
 	},
 
 	// code to refresh form combos on refresh button click

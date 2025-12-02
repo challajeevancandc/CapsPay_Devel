@@ -114,7 +114,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 						combo.setValue(0);           // save 0 when disabled
 						combo.allowBlank = true;
 					}
-					if (form.isResetting === true || form.isLoadingRecord === true) {
+					if (form.isResetting === true || form.isLoadingRecord === true || form.isRefreshing === true) {
 						return;
 					}
 					var isApply = form.down('[name=isApplyAutoDeduction]').getValue();
