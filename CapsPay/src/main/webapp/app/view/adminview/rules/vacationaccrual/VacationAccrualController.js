@@ -483,6 +483,8 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
                         me.lookupReference('isFrontLoaded').setValue(false);
                         me.lookupReference('frontLoadHours').setRawValue('');
                         me.lookupReference('frontLoadHours').disable();
+                        me.lookupReference('isPerPayPeriod').reset();
+                        me.lookupReference('flatUnits').reset();
                         Ext.MessageBox.hide();
                     }
 
@@ -514,6 +516,8 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         me.lookupReference('isFrontLoaded').setValue(false);
         me.lookupReference('frontLoadHours').setRawValue('');
         me.lookupReference('frontLoadHours').disable();
+        me.lookupReference('isPerPayPeriod').reset();
+        me.lookupReference('flatUnits').reset();
     },
     onExcludeFromCalculation: function (checkbox, newValue, oldValue) {
         var me = this;
