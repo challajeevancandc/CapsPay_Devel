@@ -227,6 +227,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
                     stripCharsRe: /[^0-9]/,  // removes ASCII 160 and any non-digit
                     validator: function(value) {
                         return /^[0-9]+$/.test(value) ? true : 'Only numeric values are allowed';
+                    },
+                    listeners: {
+                        afterrender: function(field) {
+                            // Clean immediately when user types or pastes
+                            field.inputEl.on('input', function () {
+                                var raw  = field.getRawValue(),
+                                cleaned = raw.replace(/[^0-9]/g, '');
+                                if (raw !== cleaned) {
+                                    field.setRawValue(cleaned);
+                                }
+                            });
+                        }
                     }
 				}, {
 					xtype : 'textfield',
@@ -240,6 +252,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
                     stripCharsRe: /[^0-9]/,
                     validator: function(value) {
                         return /^[0-9]+$/.test(value) ? true : 'Only numeric values are allowed';
+                    },
+                    listeners: {
+                        afterrender: function(field) {
+                            // Clean immediately when user types or pastes
+                            field.inputEl.on('input', function () {
+                                var raw  = field.getRawValue(),
+                                cleaned = raw.replace(/[^0-9]/g, '');
+                                if (raw !== cleaned) {
+                                    field.setRawValue(cleaned);
+                                }
+                            });
+                        }
                     }
 				}, {
 					xtype : 'combo',
