@@ -9,6 +9,77 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 			activate: me.onViewActivate,
 			scope: me
 		});
+		me.initViewModel();
+	},
+
+	/**
+	 * Initialize view model with permission-based access control
+	 * Users with CfFeeGroup_RO have read-only access
+	 * Users with CfFeeGroup or admin access have full edit permissions
+	 */
+	initViewModel: function() {
+		var me = this;
+
+		// Check if user has read-only permission (CfFeeGroup_RO) but not edit permission
+		// Admin users and users with CfFeeGroup permission get full access
+		// Pattern follows FeeType implementation
+		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFeeGroup', null) && Permission.isUserAuthorized('CfFeeGroup_RO', null)) {
+			// Set all form fields to read-only
+			me.setFormFieldsReadOnly(true);
+
+			// Disable action buttons
+			me.setActionButtonsDisabled(true);
+		}
+	},
+
+	/**
+	 * Set all form fields to read-only or editable
+	 * @param {Boolean} readOnly - true to set fields as read-only, false to make them editable
+	 */
+	setFormFieldsReadOnly: function(readOnly) {
+		var me = this;
+
+		// Set date fields to read-only
+		var arrivalStartDate = me.lookupReference('arrivalStartDateField');
+		if (arrivalStartDate) {
+			arrivalStartDate.setReadOnly(readOnly);
+		}
+
+		var arrivalEndDate = me.lookupReference('arrivalEndDateField');
+		if (arrivalEndDate) {
+			arrivalEndDate.setReadOnly(readOnly);
+		}
+
+		// Set cap amount field to read-only
+		var capAmount = me.lookupReference('capAmountField');
+		if (capAmount) {
+			capAmount.setReadOnly(readOnly);
+		}
+	},
+
+	/**
+	 * Enable or disable action buttons based on permissions
+	 * @param {Boolean} disabled - true to disable buttons, false to enable them
+	 */
+	setActionButtonsDisabled: function(disabled) {
+		var me = this,
+			form = me.lookupReference('feeGroupForm');
+
+		// Disable fee type association buttons (these have references in FeeGroupForm)
+		var addFeeTypesBtn = me.lookupReference('addFeeTypesBtn');
+		if (addFeeTypesBtn) {
+			addFeeTypesBtn.setDisabled(disabled);
+		}
+
+		var removeFeeTypesBtn = me.lookupReference('removeFeeTypesBtn');
+		if (removeFeeTypesBtn) {
+			removeFeeTypesBtn.setDisabled(disabled);
+		}
+
+		var submitFeeTypesBtn = me.lookupReference('submitFeeTypesBtn');
+		if (submitFeeTypesBtn) {
+			submitFeeTypesBtn.setDisabled(disabled);
+		}
 	},
 
 	onViewActivate: function() {
@@ -372,11 +443,23 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		if (me.currentForm) {
 			me.currentForm.loadRecord(selectedRecord);
 			me.enableButtonsOnRecordSelection(me.currentForm);
+
+			// Apply read-only restrictions if user has only read-only permission
+			if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFeeGroup', null) && Permission.isUserAuthorized('CfFeeGroup_RO', null)) {
+				me.setActionButtonsDisabled(true);
+			}
 		}
 	},
 
 	onAddFeeTypes: function(btn) {
 		var me = this;
+
+		// Check permissions before allowing add
+		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFeeGroup', null)) {
+			Helper.showMessage('Access Denied', 'You do not have permission to modify fee type associations.', null, Ext.MessageBox.WARNING);
+			return;
+		}
+
 		var availableGrid = me.lookupReference('availableFeeTypesGrid');
 		var subscribedGrid = me.lookupReference('subscribedFeeTypesGrid');
 		var selection = availableGrid.getSelection();
@@ -408,6 +491,13 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 
 	onRemoveFeeTypes: function(btn) {
 		var me = this;
+
+		// Check permissions before allowing remove
+		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFeeGroup', null)) {
+			Helper.showMessage('Access Denied', 'You do not have permission to modify fee type associations.', null, Ext.MessageBox.WARNING);
+			return;
+		}
+
 		var availableGrid = me.lookupReference('availableFeeTypesGrid');
 		var subscribedGrid = me.lookupReference('subscribedFeeTypesGrid');
 		var selection = subscribedGrid.getSelection();
@@ -469,9 +559,13 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 
 	markFormDirty: function() {
 		var me = this;
-		var saveBtn = me.lookupReference('saveBtn');
-		if (saveBtn) {
-			saveBtn.setDisabled(false);
+
+		// Only enable save button if user has edit permissions
+		if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CfFeeGroup', null)) {
+			var saveBtn = me.lookupReference('saveBtn');
+			if (saveBtn) {
+				saveBtn.setDisabled(false);
+			}
 		}
 	},
 
@@ -506,6 +600,12 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 
 	onSaveBtnClick: function() {
 		var me = this;
+
+		// Check permissions before allowing save
+		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFeeGroup', null)) {
+			Helper.showMessage('Access Denied', 'You do not have permission to save fee groups.', null, Ext.MessageBox.WARNING);
+			return;
+		}
 
 		if (!me.validateDateRange()) {
 			return;
@@ -628,6 +728,13 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 
 	onDeleteBtnClick: function() {
 		var me = this;
+
+		// Check permissions before allowing delete
+		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFeeGroup', null)) {
+			Helper.showMessage('Access Denied', 'You do not have permission to delete fee groups.', null, Ext.MessageBox.WARNING);
+			return;
+		}
+
 		var form = me.lookupReference('feeGroupForm');
 		var record = form.getRecord();
 
@@ -704,6 +811,13 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 
 	onSubmitFeeTypes: function() {
 		var me = this;
+
+		// Check permissions before allowing submit
+		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFeeGroup', null)) {
+			Helper.showMessage('Access Denied', 'You do not have permission to submit fee type associations.', null, Ext.MessageBox.WARNING);
+			return;
+		}
+
 		var subscribedStore = this.lookupReference('subscribedFeeTypesGrid').getStore();
 		var feeTypeIds = [];
 
