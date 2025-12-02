@@ -1081,8 +1081,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 
 		me.getIsStandardTimeData(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().id);
 		me.isLineProducerAndMpApproved(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().id);
-		me.lookupReference('is111LineProducerOtApproved').show();
-		me.lookupReference('is111MpApproved').show();
 	},
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
@@ -1271,6 +1269,18 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 					}
 				});
 			}
+			if (selectedRecord.data.is111LineProducerOtApproved == 0) {
+				me.lookupReference('is111LineProducerOtApproved').hide();
+			} else {
+				me.lookupReference('is111LineProducerOtApproved').show();
+			}
+
+			if (selectedRecord.data.is111MpApproved == 0) {
+				me.lookupReference('is111MpApproved').hide();
+			} else {
+				me.lookupReference('is111MpApproved').show();
+			}
+
 
 			me.loadProjectSpecialRule(selectedRecord.data.clientId, selectedRecord.data.projectId);
 			// calling this mixin function to enable the toolbar
@@ -1527,8 +1537,25 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			success : function(response) {
                 try {
                     var data = Ext.decode(response.responseText);
-                    me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
-                    me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
+					if (data.oTRuleIs111LineProducerOtApproved == 1) {
+						me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
+					} else {
+						if (data.is111LineProducerOtApproved == 1) {
+							me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
+						} else {
+							me.lookupReference('is111LineProducerOtApproved').hide();
+						}
+					}
+
+					if (data.mPRuleIs111MpApproved == 1) {
+						me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
+					} else {
+						if (data.is111MpApproved == 1) {
+							me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
+						} else {
+							me.lookupReference('is111MpApproved').hide();
+						}
+					}
                 } catch (ex) {
                     // Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
