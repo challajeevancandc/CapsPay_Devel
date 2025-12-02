@@ -188,8 +188,8 @@ AS
 					  proj.estimated_wrap_date AS estimatedWrapDate,
 					  proj.[start_date] AS startDate,
                       ISNULL(proj.Is_Standard_Time, 0)  AS isStandardTime,
-					  ISNULL(t1.Is_111_Line_Producer_OT_Approved, 0) AS is111LineProducerOtApproved,
-					  ISNULL(t1.Is_111_MP_Approved, 0) AS is111MpApproved
+					  ISNULL(proj.Is_111_Line_Producer_OT_Approved, 0) AS is111LineProducerOtApproved,
+					  ISNULL(proj.Is_111_MP_Approved, 0) AS is111MpApproved
       INTO            #project_list
       FROM            Capspay.Cl_Project proj
       INNER JOIN      Capspay.Sys_Security_User proj_usr ON proj_usr.security_user_id = proj.updated_by
