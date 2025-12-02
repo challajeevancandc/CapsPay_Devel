@@ -7,7 +7,7 @@ CREATE PROCEDURE [CapsPay].[usp_mastertax_rts_sui_wages]
 (
 														  @P_Quarter_Start_Date DATETIME,
                                                           @P_Quarter_End_Date   DATETIME,
-                                                          @P_E_Mail_List        VARCHAR(Max),
+                                                          @P_E_Mail_List        VARCHAR(MAX),
                                                           @P_User_Id            BIGINT
 )
 AS
@@ -16,26 +16,16 @@ AS
   exec [CapsPay].[usp_mastertax_rts_sui_wages] '2023-01-01', '2023-03-31 23:59:59', 'dwayne.bilka@castandcrew.com', 707
   exec #usp_mastertax_rts_sui_wages '2023-01-01', '2023-03-31 23:59:59', 'dwayne.bilka@castandcrew.com', 707
   */
-      SET Nocount ON;
+      SET NOCOUNT ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
-      IF OBJECT_ID('tempdb..#tmpig') IS NOT NULL
-        DROP TABLE #tmpig
-
-      IF OBJECT_ID('tempdb..#allemps') IS NOT NULL
-        DROP TABLE #allemps
-
-      IF OBJECT_ID('tempdb..#suta_data') IS NOT NULL
-        DROP TABLE #suta_data
-
-      IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
-        DROP TABLE #tmpkeys
-
-      IF OBJECT_ID('tempdb..#wc_data') IS NOT NULL
-        DROP TABLE #wc_data
-
-      IF OBJECT_ID('tempdb..#sit_data') IS NOT NULL
-        DROP TABLE #sit_data
+        /*
+        
+        EXEC CapsPay.usp_mastertax_rts_sui_wages @P_Quarter_Start_Date = '2025-10-01', -- datetime
+                                         @P_Quarter_End_Date = '2025-10-31',   -- datetime
+                                         @P_E_Mail_List = '',                           -- varchar(max)
+                                         @P_User_Id = 10347                                 -- bigint
+        */
 
       DECLARE
         @Month1_Start DATETIME,
@@ -78,30 +68,36 @@ AS
       SET @Pay_Year = CONVERT(CHAR(4), DATEPART(Year, @Month1_Start));
       SET @Which_Quarter = DATEPART(Quarter, @Month1_Start);
 
-      PRINT concat('110 now  : ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
+      DROP TABLE IF EXISTS #allemps_details;
 
-      PRINT concat('115 month 1 start  : ', format(@Month1_Start, 'yyyy-MM-dd HH:mm:ss'));
+      CREATE TABLE #allemps_details(eor_id TINYINT,
+				 Invoice_Group_Id BIGINT,
+                 mastertax_eor VARCHAR(10),
+                 state VARCHAR(2),
+                 mastertax_code VARCHAR(50),
+                 Eor_Employee_Id INT,
+                 ssn VARCHAR(10),
+                 tax_type_id SMALLINT)
 
-      PRINT concat('120 month 1 end    : ', format(@Month1_End, 'yyyy-MM-dd HH:mm:ss'));
-
-      PRINT concat('125 month 2 start  : ', format(@Month2_Start, 'yyyy-MM-dd HH:mm:ss'));
-
-      PRINT concat('130 month 2 end    : ', format(@Month2_End, 'yyyy-MM-dd HH:mm:ss'));
-
-      PRINT concat('135 month 3 start  : ', format(@Month3_Start, 'yyyy-MM-dd HH:mm:ss'));
-
-      PRINT concat('140 month 3 end    : ', format(@Month3_End, 'yyyy-MM-dd HH:mm:ss'));
-
-	  print concat('part #1 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
+      INSERT INTO #allemps_details
+      (
+          eor_id,
+          Invoice_Group_Id,
+          mastertax_eor,
+          state,
+          mastertax_code,
+          Eor_Employee_Id,
+          ssn,
+          tax_type_id
+      )
       SELECT     inv_grp.eor_id,
 				 inv_grp.Invoice_Group_Id,
                  Aa_Eor.mastertax_code AS mastertax_eor,
                  eor_tax.state AS state,
                  concat(SUBSTRING(taxType.mastertax_code, 1, 2), 'SUTA') AS mastertax_code,
-                 MAX(eor_emp.eor_employee_id) AS Eor_Employee_Id,
+                 eor_emp.eor_employee_id AS Eor_Employee_Id,
                  eemast.ssn,
                  taxType.tax_type_id
-      INTO       #allemps
       FROM       [CapsPay].Pr_Invoice_Group inv_grp (Nolock)
       INNER JOIN [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON sheet.invoice_group_id = inv_grp.invoice_group_id
                                                           AND sheet.is_deleted = 0
@@ -130,45 +126,115 @@ AS
               OR taxType.tax_type = '35-000-0000-WC-000')
         AND sheet.pay_date BETWEEN @Month1_Start AND @Month3_End
         AND emp_type.employee_type != 'CORP'
+
+        DROP TABLE IF EXISTS #allemps;
+      CREATE TABLE #allemps(eor_id TINYINT,
+				 Invoice_Group_Id BIGINT,
+                 mastertax_eor VARCHAR(10),
+                 state VARCHAR(2),
+                 mastertax_code VARCHAR(50),
+                 Eor_Employee_Id INT,
+                 ssn VARCHAR(10),
+                 tax_type_id SMALLINT)
+
+      INSERT INTO #allemps
+      (
+          eor_id,
+          Invoice_Group_Id,
+          mastertax_eor,
+          state,
+          mastertax_code,
+          Eor_Employee_Id,
+          ssn,
+          tax_type_id
+      )
+    SELECT     eor_id,
+				 Invoice_Group_Id,
+                 mastertax_eor,
+                 state,
+                 mastertax_code,
+                 MAX(Eor_Employee_Id) AS Eor_Employee_Id,
+                 ssn,
+                 tax_type_id
+      FROM #allemps_details
       GROUP      BY
-        inv_grp.eor_id,
-		inv_grp.Invoice_Group_Id,
-        Aa_Eor.mastertax_code,
-        eor_tax.state,
-        taxType.mastertax_code,
-        taxType.tax_type_id,
-        COALESCE(taxType.mastertax_code, taxType.tax_type),
-        eemast.ssn;
+        eor_id,
+				 Invoice_Group_Id,
+                 mastertax_eor,
+                 state,
+                 mastertax_code,
+                 ssn,
+                 tax_type_id
 		
 		CREATE INDEX #tmp_allemps ON #allemps (eor_employee_id, tax_type_id);
-		print concat('part #1 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
-		print concat('part #2 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
 
+        DROP TABLE IF EXISTS #tmpkeys;
+        CREATE TABLE #tmpkeys(eor_employee_id INT)
+
+      INSERT INTO #tmpkeys
+      (
+          eor_employee_id
+      )
       SELECT DISTINCT
              eor_employee_id
-      INTO   #tmpkeys
       FROM   #allemps;
 
+      DROP TABLE IF EXISTS #tmpig;
+      CREATE TABLE #tmpig(eor_id TINYINT,invoice_group_id BIGINT)
+
+      INSERT INTO #tmpig
+      (
+          eor_id,
+          invoice_group_id
+      )
       SELECT DISTINCT
 			 eor_id,
              invoice_group_id
-      INTO   #tmpig
       FROM   #allemps;
 
+      DROP TABLE IF EXISTS #suta_data_details;
+      
+      CREATE TABLE #suta_data_details
+      (eor_id TINYINT,
+                 mastertax_eor VARCHAR(10),
+                 tax_type VARCHAR(50),
+                 tax_type_id SMALLINT,
+                 mastertax_code VARCHAR(50),
+                 Eor_Employee_Id INT,
+                 ssn VARCHAR(10),
+                 state VARCHAR(2),
+                 employee_type VARCHAR(5),
+                 suta_taxable_wages DECIMAL(18,6),
+                 suta_Amount_Calculated_On  DECIMAL(18,6),
+                 suta_tax  DECIMAL(18,6))
 
+        INSERT INTO #suta_data_details
+        (
+            eor_id,
+            mastertax_eor,
+            tax_type,
+            tax_type_id,
+            mastertax_code,
+            Eor_Employee_Id,
+            ssn,
+            state,
+            employee_type,
+            suta_taxable_wages,
+            suta_Amount_Calculated_On,
+            suta_tax
+        )
       SELECT     inv_grp.eor_id,
                  Aa_Eor.mastertax_code AS mastertax_eor,
                  taxType.tax_type,
                  taxType.tax_type_id,
-                 COALESCE(taxType.mastertax_code, taxType.tax_type) AS mastertax_code,
-                 MAX(eor_emp.eor_employee_id) AS Eor_Employee_Id,
+                 ISNULL(taxType.mastertax_code, taxType.tax_type) AS mastertax_code,
+                 eor_emp.eor_employee_id AS Eor_Employee_Id,
                  eemast.ssn,
                  eor_tax.state,
-                 MIN(emp_type.employee_type) AS employee_type,
-                 SUM(eor_tax.taxable_amount) AS suta_taxable_wages,
-                 SUM(eor_tax.amount_calculated_on) AS suta_Amount_Calculated_On,
-                 SUM(eor_tax.amount) AS suta_tax
-      INTO       #suta_data
+                 emp_type.employee_type AS employee_type,
+                 eor_tax.taxable_amount AS suta_taxable_wages,
+                 eor_tax.amount_calculated_on AS suta_Amount_Calculated_On,
+                 eor_tax.amount AS suta_tax
       FROM       #tmpig inv_grp (Nolock)
       INNER JOIN [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON inv_grp.invoice_group_id = sheet.invoice_group_id
                                                           AND sheet.is_deleted = 0
@@ -195,31 +261,103 @@ AS
                                               AND (taxtype.tax_type LIKE '%SUTA-0%')
       WHERE      eor_tax.is_deleted = 0
                  AND emp_type.employee_type != 'CORP'
+
+      DROP TABLE IF EXISTS #suta_data;
+      
+      CREATE TABLE #suta_data
+      (eor_id TINYINT,
+                 mastertax_eor VARCHAR(10),
+                 tax_type VARCHAR(50),
+                 tax_type_id SMALLINT,
+                 mastertax_code VARCHAR(50),
+                 Eor_Employee_Id INT,
+                 ssn VARCHAR(10),
+                 state VARCHAR(2),
+                 employee_type VARCHAR(5),
+                 suta_taxable_wages DECIMAL(18,6),
+                 suta_Amount_Calculated_On  DECIMAL(18,6),
+                 suta_tax  DECIMAL(18,6))
+
+        INSERT INTO #suta_data
+        (
+            eor_id,
+            mastertax_eor,
+            tax_type,
+            tax_type_id,
+            mastertax_code,
+            Eor_Employee_Id,
+            ssn,
+            state,
+            employee_type,
+            suta_taxable_wages,
+            suta_Amount_Calculated_On,
+            suta_tax
+        )
+      SELECT     eor_id,
+                 mastertax_eor,
+                 tax_type,
+                 tax_type_id,
+                 mastertax_code,
+                 MAX(Eor_Employee_Id) AS Eor_Employee_Id,
+                 ssn,
+                 state,
+                 MIN(employee_type) AS employee_type,
+                 SUM(suta_taxable_wages) AS suta_taxable_wages,
+                 SUM(suta_Amount_Calculated_On) AS suta_Amount_Calculated_On,
+                 SUM(suta_tax) AS suta_tax
+      FROM       #suta_data_details
       GROUP      BY
-        inv_grp.eor_id,
-        Aa_Eor.mastertax_code,
-        taxType.tax_type,
-        taxType.tax_type_id,
-        eor_tax.state,
-        taxType.mastertax_code,
-        eemast.ssn
+        eor_id,
+        mastertax_eor,
+        tax_type,
+        tax_type_id,
+        state,
+        mastertax_code,
+        ssn
 
 		
 		CREATE INDEX #tmp_sui_data ON #suta_data (eor_employee_id, tax_type_id);
-		print concat('part #2 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
-		print concat('part #3 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
-      SELECT     inv_grp.eor_id,
+
+        DROP TABLE IF EXISTS #sit_data_details;
+
+      CREATE TABLE #sit_data_details
+      (eor_id TINYINT,
+                 mastertax_eor VARCHAR(10),
+                 tax_type VARCHAR(50),
+                 tax_type_id SMALLINT,
+                 mastertax_code VARCHAR(50),
+                 Eor_Employee_Id INT,
+                 ssn VARCHAR(10),
+                 state VARCHAR(2),
+                 SIT_taxable_wages DECIMAL(18,6),
+                 SIT_Amount_Calculated_On  DECIMAL(18,6),
+                 SIT_tax  DECIMAL(18,6))
+
+        INSERT INTO #sit_data_details
+        (
+            eor_id,
+            mastertax_eor,
+            tax_type,
+            tax_type_id,
+            mastertax_code,
+            Eor_Employee_Id,
+            ssn,
+            state,
+            SIT_taxable_wages,
+            SIT_Amount_Calculated_On,
+            SIT_tax
+        )
+        SELECT     inv_grp.eor_id,
                  Aa_Eor.mastertax_code AS mastertax_eor,
                  taxType.tax_type,
                  taxType.tax_type_id,
-                 COALESCE(taxType.mastertax_code, taxType.tax_type) AS mastertax_code,
-                 MAX(eor_emp.eor_employee_id) AS Eor_Employee_Id,
+                 ISNULL(taxType.mastertax_code, taxType.tax_type) AS mastertax_code,
+                 eor_emp.eor_employee_id AS Eor_Employee_Id,
                  eemast.ssn,
                  eor_tax.state,
-                 SUM(eor_tax.taxable_amount) AS SIT_taxable_wages,
-                 SUM(eor_tax.amount_calculated_on) AS SIT_Amount_Calculated_On,
-                 SUM(eor_tax.amount) AS SIT_tax
-      INTO       #sit_data
+                 eor_tax.taxable_amount AS SIT_taxable_wages,
+                 eor_tax.amount_calculated_on AS SIT_Amount_Calculated_On,
+                 eor_tax.amount AS SIT_tax
       FROM       #tmpig inv_grp (Nolock)
       INNER JOIN [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON sheet.invoice_group_id = inv_grp.invoice_group_id
                                                           AND sheet.is_deleted = 0
@@ -244,30 +382,100 @@ AS
                                               AND taxtype.mastertax_code LIKE '%SIT%'
       WHERE      eor_tax.is_deleted = 0
                  AND emp_type.employee_type != 'CORP'
+
+
+        DROP TABLE IF EXISTS #sit_data;
+
+      CREATE TABLE #sit_data
+      (eor_id TINYINT,
+                 mastertax_eor VARCHAR(10),
+                 tax_type VARCHAR(50),
+                 tax_type_id SMALLINT,
+                 mastertax_code VARCHAR(50),
+                 Eor_Employee_Id INT,
+                 ssn VARCHAR(10),
+                 state VARCHAR(2),
+                 SIT_taxable_wages DECIMAL(18,6),
+                 SIT_Amount_Calculated_On  DECIMAL(18,6),
+                 SIT_tax  DECIMAL(18,6))
+
+        INSERT INTO #sit_data
+        (
+            eor_id,
+            mastertax_eor,
+            tax_type,
+            tax_type_id,
+            mastertax_code,
+            Eor_Employee_Id,
+            ssn,
+            state,
+            SIT_taxable_wages,
+            SIT_Amount_Calculated_On,
+            SIT_tax
+        )
+      SELECT     eor_id,
+                 mastertax_eor,
+                 tax_type,
+                 tax_type_id,
+                 mastertax_code,
+                 MAX(Eor_Employee_Id) AS Eor_Employee_Id,
+                 ssn,
+                 state,
+                 SUM(SIT_taxable_wages) AS SIT_taxable_wages,
+                 SUM(SIT_Amount_Calculated_On) AS SIT_Amount_Calculated_On,
+                 SUM(SIT_tax) AS SIT_tax
+      FROM       #sit_data_details
       GROUP      BY
-        inv_grp.eor_id,
-        Aa_Eor.mastertax_code,
-        taxType.tax_type,
-        taxType.tax_type_id,
-        taxType.mastertax_code,
-        eor_tax.state,
-        eemast.ssn
+        eor_id,
+        mastertax_eor,
+        tax_type,
+        tax_type_id,
+        mastertax_code,
+        state,
+        ssn
 		
 		CREATE INDEX #tmp_sit_data ON #sit_data (eor_employee_id, tax_type_id);
-		print concat('part #3 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
-		print concat('part #4 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
+
+        DROP TABLE IF EXISTS #wc_data_details;
+
+      CREATE TABLE #wc_data_details
+      (eor_id TINYINT,
+                 mastertax_eor VARCHAR(10),
+                 tax_type VARCHAR(50),
+                 tax_type_id SMALLINT,
+                 mastertax_code VARCHAR(50),
+                 Eor_Employee_Id INT,
+                 ssn VARCHAR(10),
+                 state VARCHAR(2),
+                 wc_taxable_wages DECIMAL(18,6),
+                 wc_Amount_Calculated_On  DECIMAL(18,6),
+                 wc_tax  DECIMAL(18,6))
+
+        INSERT INTO #wc_data_details
+        (
+            eor_id,
+            mastertax_eor,
+            tax_type,
+            tax_type_id,
+            mastertax_code,
+            Eor_Employee_Id,
+            ssn,
+            state,
+            wc_taxable_wages,
+            wc_Amount_Calculated_On,
+            wc_tax
+        )
       SELECT     inv_grp.eor_id,
                  Aa_Eor.mastertax_code AS mastertax_eor,
                  taxType.tax_type,
                  taxType.tax_type_id,
-                 COALESCE(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
-                 MAX(eor_emp.eor_employee_id) AS Eor_Employee_Id,
+                 ISNULL(taxType.mastertax_code, eor_tax.tax_type) AS mastertax_code,
+                 eor_emp.eor_employee_id AS Eor_Employee_Id,
                  eemast.ssn,
                  eor_tax.state,
-                 SUM(eor_tax.taxable_amount) AS wc_taxable_wages,
-                 SUM(eor_tax.amount_calculated_on) AS wc_Amount_Calculated_On,
-                 SUM(eor_tax.amount) AS wc_tax
-      INTO       #wc_data
+                 eor_tax.taxable_amount AS wc_taxable_wages,
+                 eor_tax.amount_calculated_on AS wc_Amount_Calculated_On,
+                 eor_tax.amount AS wc_tax
       FROM       #tmpig inv_grp (Nolock)
       INNER JOIN [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON sheet.invoice_group_id = inv_grp.invoice_group_id
                                                           AND sheet.is_deleted = 0
@@ -291,27 +499,83 @@ AS
       WHERE      eor_tax.is_deleted = 0
                  AND taxType.tax_type = '35-000-0000-WC-000'
                  AND emp_type.employee_type != 'CORP'
+
+
+        DROP TABLE IF EXISTS #wc_data;
+
+      CREATE TABLE #wc_data
+      (eor_id TINYINT,
+                 mastertax_eor VARCHAR(10),
+                 tax_type VARCHAR(50),
+                 tax_type_id SMALLINT,
+                 mastertax_code VARCHAR(50),
+                 Eor_Employee_Id INT,
+                 ssn VARCHAR(10),
+                 state VARCHAR(2),
+                 wc_taxable_wages DECIMAL(18,6),
+                 wc_Amount_Calculated_On  DECIMAL(18,6),
+                 wc_tax  DECIMAL(18,6))
+
+        INSERT INTO #wc_data
+        (
+            eor_id,
+            mastertax_eor,
+            tax_type,
+            tax_type_id,
+            mastertax_code,
+            Eor_Employee_Id,
+            ssn,
+            state,
+            wc_taxable_wages,
+            wc_Amount_Calculated_On,
+            wc_tax
+        )
+
+      SELECT     eor_id,
+                 mastertax_eor,
+                 tax_type,
+                 tax_type_id,
+                 mastertax_code,
+                 MAX(Eor_Employee_Id) AS Eor_Employee_Id,
+                 ssn,
+                 state,
+                 SUM(wc_taxable_wages) AS wc_taxable_wages,
+                 SUM(wc_Amount_Calculated_On) AS wc_Amount_Calculated_On,
+                 SUM(wc_tax) AS wc_tax
+      FROM       #wc_data_details
       GROUP      BY
-        inv_grp.eor_id,
-        Aa_Eor.mastertax_code,
-        taxType.tax_type,
-        taxType.tax_type_id,
-        COALESCE(taxType.mastertax_code, eor_tax.tax_type),
-        taxType.mastertax_code,
-        eor_tax.state,
-        eemast.ssn
+        eor_id,
+                 mastertax_eor,
+                 tax_type,
+                 tax_type_id,
+                 mastertax_code,
+                 ssn,
+                 state
 
 		CREATE INDEX #tmp_wc_data ON #wc_data (eor_employee_id, tax_type_id);
-		print concat('part #4 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
-		print concat('part #5 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
 
 		DROP TABLE IF EXISTS #tmp
-SELECT DISTINCT eor_id,
+        CREATE TABLE #tmp(
+        eor_id TINYINT,
+                     eor_employee_id INT,
+                     ssn VARCHAR(10),
+                     state VARCHAR(2),
+                     mastertax_eor VARCHAR(50),Tax_Type_Id SMALLINT)
+
+        INSERT INTO #tmp
+        (
+            eor_id,
+            eor_employee_id,
+            ssn,
+            state,
+            mastertax_eor,
+            Tax_Type_Id
+        )
+        SELECT DISTINCT eor_id,
                      eor_employee_id,
                      ssn,
                      state,
                      mastertax_eor,Tax_Type_Id 
-					 INTO #tmp
 					 FROM #allemps
 
       IF @Which_Quarter = 1
@@ -604,24 +868,18 @@ SELECT DISTINCT eor_id,
               state,
               ssn
         END
-		print concat('part #5 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
+        
 
-      IF OBJECT_ID('tempdb..#tmpig') IS NOT NULL
-        DROP TABLE #tmpig
-
-      IF OBJECT_ID('tempdb..#allemps') IS NOT NULL
-        DROP TABLE #allemps
-
-      IF OBJECT_ID('tempdb..#suta_data') IS NOT NULL
-        DROP TABLE #suta_data
-
-      IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
-        DROP TABLE #tmpkeys
-
-      IF OBJECT_ID('tempdb..#wc_data') IS NOT NULL
-        DROP TABLE #wc_data
-
-      IF OBJECT_ID('tempdb..#sit_data') IS NOT NULL
-        DROP TABLE #sit_data
+    DROP TABLE IF EXISTS #allemps_details;
+    DROP TABLE IF EXISTS #allemps;
+    DROP TABLE IF EXISTS #tmpkeys;
+    DROP TABLE IF EXISTS #tmpig;
+    DROP TABLE IF EXISTS #suta_data_details;
+    DROP TABLE IF EXISTS #suta_data;
+    DROP TABLE IF EXISTS #sit_data_details;
+    DROP TABLE IF EXISTS #sit_data;
+    DROP TABLE IF EXISTS #wc_data_details;
+    DROP TABLE IF EXISTS #wc_data;
+    DROP TABLE IF EXISTS #tmp;
   END 
 GO
