@@ -98,26 +98,8 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			uncheckedValue: 0,
 			listeners: {
 				change: function(cb, newValue, oldValue) {
-
 					var form = cb.up('form');
-					if (form.isResetting === true || form.isLoadingRecord === true) {
-						return;
-					}
-					var isApply = form.down('[name=isApplyAutoDeduction]').getValue();
 					var combo = form.down('[name=deductionTypeId]');
-
-					if (isApply && oldValue === true && newValue === false) {
-
-						Ext.Msg.alert(
-							'Not Allowed',
-							'You cannot uncheck "Auto Deduction Default" while "Apply Auto Deduction" is enabled.'
-						);
-
-						// Revert selection
-						cb.setValue(true);
-
-						return; // stop further UI logic
-					}
 					if (newValue) {
 						combo.show();
 						combo.setDisabled(false);
@@ -131,6 +113,19 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 						combo.setDisabled(true);
 						combo.setValue(0);           // save 0 when disabled
 						combo.allowBlank = true;
+					}
+					if (form.isResetting === true || form.isLoadingRecord === true) {
+						return;
+					}
+					var isApply = form.down('[name=isApplyAutoDeduction]').getValue();
+					if (isApply && oldValue === true && newValue === false) {
+						Ext.Msg.alert(
+							'Not Allowed',
+							'You cannot uncheck "Auto Deduction Default" while "Apply Auto Deduction" is enabled.'
+						);
+						// Revert selection
+						cb.setValue(true);
+						return; // stop further UI logic
 					}
 				}
 			}
