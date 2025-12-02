@@ -14,14 +14,14 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 
 	/**
 	 * Initialize view model with permission-based access control
-	 * Users with CfFee_Group_RO have read-only access
-	 * Users with CfFee_Group or admin access have full edit permissions
+	 * Users with CfFeeGroup_RO have read-only access
+	 * Users with CfFeeGroup or admin access have full edit permissions
 	 */
 	initViewModel: function() {
 		var me = this;
 
-		// Check if user has read-only permission (CfFee_Group_RO) but not edit permission
-		// Admin users and users with CfFee_Group permission get full access
+		// Check if user has read-only permission (CfFeeGroup_RO) but not edit permission
+		// Admin users and users with CfFeeGroup permission get full access
 		// Pattern follows FeeType implementation
 		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFeeGroup', null) && Permission.isUserAuthorized('CfFeeGroup_RO', null)) {
 			// Set all form fields to read-only
@@ -445,7 +445,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 			me.enableButtonsOnRecordSelection(me.currentForm);
 
 			// Apply read-only restrictions if user has only read-only permission
-			if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFee_Group', null) && Permission.isUserAuthorized('CfFee_Group_RO', null)) {
+			if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFeeGroup', null) && Permission.isUserAuthorized('CfFeeGroup_RO', null)) {
 				me.setActionButtonsDisabled(true);
 			}
 		}
@@ -455,7 +455,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		var me = this;
 
 		// Check permissions before allowing add
-		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFee_Group', null)) {
+		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFeeGroup', null)) {
 			Helper.showMessage('Access Denied', 'You do not have permission to modify fee type associations.', null, Ext.MessageBox.WARNING);
 			return;
 		}
@@ -493,7 +493,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		var me = this;
 
 		// Check permissions before allowing remove
-		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFee_Group', null)) {
+		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFeeGroup', null)) {
 			Helper.showMessage('Access Denied', 'You do not have permission to modify fee type associations.', null, Ext.MessageBox.WARNING);
 			return;
 		}
@@ -561,7 +561,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		var me = this;
 
 		// Only enable save button if user has edit permissions
-		if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CfFee_Group', null)) {
+		if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CfFeeGroup', null)) {
 			var saveBtn = me.lookupReference('saveBtn');
 			if (saveBtn) {
 				saveBtn.setDisabled(false);
@@ -602,7 +602,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		var me = this;
 
 		// Check permissions before allowing save
-		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFee_Group', null)) {
+		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFeeGroup', null)) {
 			Helper.showMessage('Access Denied', 'You do not have permission to save fee groups.', null, Ext.MessageBox.WARNING);
 			return;
 		}
@@ -730,7 +730,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		var me = this;
 
 		// Check permissions before allowing delete
-		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFee_Group', null)) {
+		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFeeGroup', null)) {
 			Helper.showMessage('Access Denied', 'You do not have permission to delete fee groups.', null, Ext.MessageBox.WARNING);
 			return;
 		}
@@ -813,7 +813,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		var me = this;
 
 		// Check permissions before allowing submit
-		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFee_Group', null)) {
+		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('CfFeeGroup', null)) {
 			Helper.showMessage('Access Denied', 'You do not have permission to submit fee type associations.', null, Ext.MessageBox.WARNING);
 			return;
 		}
