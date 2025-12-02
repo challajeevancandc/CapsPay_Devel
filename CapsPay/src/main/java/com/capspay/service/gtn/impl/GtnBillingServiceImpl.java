@@ -78,7 +78,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	public boolean processFeeOnGross(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
 		logger.info("processFeeOnGross - Started");
 		try {
-			feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>(); 
+			feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>();
+			HashMap<Integer, BigDecimal> feeTypeCapAmounts = new HashMap<Integer, BigDecimal>();
 			Integer clientPayrollWeeks = 0;
 			String previousWorkStartDate = EMPTY_STRING;
 			String previousWorkState   = EMPTY_STRING;
@@ -303,6 +304,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 										gtnTimecardBillingDto.setIsDayChange(true);
 										gtnTimecardBillingDto.setIsBatchFee(false);
 										gtnTimecardBillingDto.setPreviousFeeTypeId(previousFeeTypeId);
+										enrichDtoWithFeePeriodCap(gtnTimecardBillingDto, clientId, feeTypeCapAmounts);
 										adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
 									}
 									
@@ -320,6 +322,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 										gtnTimecardBillingDto.setIsDayChange(true);
 										gtnTimecardBillingDto.setIsBatchFee(false);
 										gtnTimecardBillingDto.setPreviousFeeTypeId(previousFeeTypeId);
+										enrichDtoWithFeePeriodCap(gtnTimecardBillingDto, clientId, feeTypeCapAmounts);
 										adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
 										
 										gtnTimecardBillingDto.setFeeTypePersonFee(BigDecimal.ZERO);
@@ -337,6 +340,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 										gtnTimecardBillingDto.setIsDayChange(true);
 										gtnTimecardBillingDto.setIsBatchFee(false);
 										gtnTimecardBillingDto.setPreviousFeeTypeId(previousFeeTypeId);
+										enrichDtoWithFeePeriodCap(gtnTimecardBillingDto, clientId, feeTypeCapAmounts);
 										adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
 										
 										gtnTimecardBillingDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
@@ -353,6 +357,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 										gtnTimecardBillingDto.setIsDayChange(true);
 										gtnTimecardBillingDto.setIsBatchFee(false);
 										gtnTimecardBillingDto.setPreviousFeeTypeId(previousFeeTypeId);
+										enrichDtoWithFeePeriodCap(gtnTimecardBillingDto, clientId, feeTypeCapAmounts);
 										adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
 										
 										gtnTimecardBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
@@ -365,6 +370,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									gtnTimecardBillingDto.setIsDayChange(false);
 									gtnTimecardBillingDto.setIsBatchFee(false);
 									gtnTimecardBillingDto.setPreviousFeeTypeId(previousFeeTypeId);
+									enrichDtoWithFeePeriodCap(gtnTimecardBillingDto, clientId, feeTypeCapAmounts);
 									adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
 								}
 							}
@@ -378,16 +384,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								gtnTimecardBillingDto.setIsDayChange(true);
 								gtnTimecardBillingDto.setIsBatchFee(false);
 								gtnTimecardBillingDto.setPreviousFeeTypeId(previousFeeTypeId);
+								enrichDtoWithFeePeriodCap(gtnTimecardBillingDto, clientId, feeTypeCapAmounts);
 								adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
 							}
 						}
 
-                        Optional<BigDecimal> capAmountByDateAndFeeGroup = feeCalculationService.getFeePeriodCapAmount(gtnTimecardBillingDto.getBatchId(), clientId, gtnTimecardBillingDto.getFeeTypeId());
-                        if (capAmountByDateAndFeeGroup.isPresent()) {
-                            gtnTimecardBillingDto.setFeesable(capAmountByDateAndFeeGroup.get());
-                        }
-						
-						if (gtnTimecardBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0 || gtnTimecardBillingDto.getCalculatedOn().compareTo(BigDecimal.ZERO) > 0) {
+                        if (gtnTimecardBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0 || gtnTimecardBillingDto.getCalculatedOn().compareTo(BigDecimal.ZERO) > 0) {
 							
 							// Save Info
 							gtnTimecardBillingDto.setBillingFeeId(null);
@@ -1900,6 +1902,78 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		}
 		
 		feeTypeInvoiceFee.put(feeTypeId, fee.add(amount));
+	}
+
+	/**
+	 * Retrieves the fee period cap amount for a given fee type from the FeeCalculationService.
+	 * Results are cached in the provided map to avoid redundant lookups.
+	 *
+	 * @param feeTypeId the fee type ID
+	 * @param batchId the batch ID
+	 * @param clientId the client ID
+	 * @param feeTypeCapAmounts cache map for storing cap amounts
+	 * @return the cap amount if available, or BigDecimal.ZERO if not found
+	 */
+	private BigDecimal getFeePeriodCapAmount(Integer feeTypeId, Long batchId, Integer clientId,
+			HashMap<Integer, BigDecimal> feeTypeCapAmounts) {
+		logger.info("getFeePeriodCapAmount - Started for feeTypeId: " + feeTypeId);
+
+		// Check if already cached
+		if (feeTypeCapAmounts.containsKey(feeTypeId)) {
+			BigDecimal cachedAmount = feeTypeCapAmounts.get(feeTypeId);
+			logger.info("getFeePeriodCapAmount - Returning cached cap amount: " + cachedAmount);
+			return cachedAmount;
+		}
+
+		// Retrieve from FeeCalculationService
+		try {
+			Optional<BigDecimal> capAmountOpt = feeCalculationService.getFeePeriodCapAmount(batchId, clientId, feeTypeId);
+			BigDecimal capAmount = capAmountOpt.orElse(BigDecimal.ZERO);
+
+			// Cache the result (including zero to avoid repeated lookups)
+			feeTypeCapAmounts.put(feeTypeId, capAmount);
+
+			logger.info("getFeePeriodCapAmount - Retrieved and cached cap amount: " + capAmount);
+			return capAmount;
+		} catch (Exception e) {
+			logger.error("getFeePeriodCapAmount - Error retrieving cap amount for feeTypeId " + feeTypeId + ": " + e.getMessage());
+			// Cache zero to avoid repeated failed lookups
+			feeTypeCapAmounts.put(feeTypeId, BigDecimal.ZERO);
+			return BigDecimal.ZERO;
+		}
+	}
+
+	/**
+	 * Enriches the DTO with fee period cap amount from FeeCalculationService.
+	 * This allows the existing adjustPersonTotalsWhenNecessary method to use the fee period cap
+	 * without requiring any modifications to its signature or logic.
+	 *
+	 * SCOPE: Fee period caps are applied at the PERSON level (per employee), not invoice level.
+	 * This means each employee has their own fee period cap limit.
+	 *
+	 * The batchId is extracted from the DTO itself to handle scenarios where an invoice group
+	 * may contain multiple batches.
+	 *
+	 * @param gtnTimecardBillingDto the DTO to enrich
+	 * @param clientId the client ID
+	 * @param feeTypeCapAmounts cache map for storing cap amounts
+	 */
+	private void enrichDtoWithFeePeriodCap(GtnTimecardBillingDto gtnTimecardBillingDto,
+			Integer clientId, HashMap<Integer, BigDecimal> feeTypeCapAmounts) {
+
+		Integer previousFeeTypeId = gtnTimecardBillingDto.getPreviousFeeTypeId();
+		Long batchId = gtnTimecardBillingDto.getBatchId();
+
+		if (previousFeeTypeId != null && previousFeeTypeId != -1 && batchId != null) {
+			BigDecimal feePeriodCap = getFeePeriodCapAmount(previousFeeTypeId, batchId, clientId, feeTypeCapAmounts);
+
+			// Fee period cap OVERRIDES legacy cap when present
+			if (feePeriodCap.compareTo(BigDecimal.ZERO) > 0) {
+				// Apply cap at PERSON level (per employee)
+				gtnTimecardBillingDto.setPreviousCapPersonInvoiceAmount(feePeriodCap);
+			}
+			// If no fee period cap is found (returns zero), keep the legacy cap value unchanged
+		}
 	}
 
 }
