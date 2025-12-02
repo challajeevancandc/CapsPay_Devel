@@ -4710,7 +4710,8 @@ FROM
                         First_Name,
                         Last_Name,
                         Source,
-						Payroll_Source
+						Payroll_Source,
+                        Is_Standard_Time
                     )
                             SELECT
                                     MAX(locationId)                           AS Location_Id,
@@ -4785,7 +4786,8 @@ FROM
                                     tc.firstName                              AS First_Name,
                                     tc.lastName                               AS Last_Name,
                                     LEFT(tc.source, 10),
-									'FPS'
+									'FPS',
+                                    1
                             FROM
                                     #timecard_details     tc
                                 LEFT JOIN

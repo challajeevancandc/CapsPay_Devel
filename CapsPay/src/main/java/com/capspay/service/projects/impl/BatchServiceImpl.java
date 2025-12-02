@@ -743,7 +743,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			batchDto.setIsInternalUse(0);
 			batchDto.setPayrollSource("FPS");
 			batchDto.setArrivalMethod("FPS");
-			batchDto.setIsStandardTime(0);
+			batchDto.setIsStandardTime(1);
 		} else {
 			String currentDate = LocalDate.now().format(dateFormatter);
 			if(EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFirstEarnedDate()))){
@@ -803,6 +803,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 
 		details = detailsList.get(0);
+
+		//batchDto.setIsStandardTime(0);
+
+
 		officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId(), batchDto.getEmail());
 		if (officeList != null && !officeList.isEmpty()) {
 			Integer userId = officeList.get(0).get("userId") != null ? Integer.parseInt(officeList.get(0).get("userId").toString()) : 0;
