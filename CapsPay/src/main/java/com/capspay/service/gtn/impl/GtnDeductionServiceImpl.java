@@ -2,21 +2,13 @@ package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -90,75 +82,6 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 				Integer preTaxSequence = 1;
 				Integer postTaxSequence = 1;
 
-				Map<Integer, List<HtgDeductionDto>> groupedByEorEmployeeId = gtnDeductionList.stream()
-						.filter(dto -> "EOR".equals(dto.getDeductionType()))
-						.collect(Collectors.groupingBy(HtgDeductionDto::getEorEmployeeId));
-
-				gtnDeductionList.removeIf(dto -> "EOR".equals(dto.getDeductionType()));
-
-				groupedByEorEmployeeId.forEach((eorId, deductions) -> {
-					Map<String, Set<Integer>> seenTypeIdsByPeriod = new HashMap<>();
-					List<HtgDeductionDto> filteredList = new ArrayList<>();
-					boolean firstPcFlatFound = false;
-
-					for (HtgDeductionDto dto : deductions) {
-						int typeId = dto.getDeductionTypeId();
-						String startOfWeek = dto.getStartOfWeek();
-
-						// Create a unique key for the work period
-						Map<String, Object> workPeriods = getWorkPeriodKey(startOfWeek, "Work_Period_W");
-						String workPeriodKey = workPeriods.get("workPeriodKey") == null ? "" : workPeriods.get("workPeriodKey").toString();
-						String startDate = workPeriods.get("start") == null ? "" : workPeriods.get("start").toString();
-						String endDate = workPeriods.get("end") == null ? "" : workPeriods.get("end").toString();
-						List<String> dates = workPeriods.get("dates") == null ? new ArrayList<>() : (List<String>) workPeriods.get("dates");
-						dto.setDates(dates);
-						dto.setWorkPeriodKey(workPeriodKey);
-
-						// Initialize set if not already present
-						seenTypeIdsByPeriod.putIfAbsent(workPeriodKey, new HashSet<>());
-
-						Set<Integer> seenTypeIds = seenTypeIdsByPeriod.get(workPeriodKey);
-
-						if ("AP".equals(dto.getPayCycle())) {
-								if (!seenTypeIds.contains(typeId) && "F".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy()))) {
-									if (this.isDateInPreviousDeductions(filteredList, dates, typeId)) {
-										dto.setIsNotTaken(1);
-									} else {
-										dto.setIsNotTaken(0);
-									}
-									// First occurrence in this work period
-									seenTypeIds.add(typeId);
-
-								} else {
-									/*if("P".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy())) && this.isSameWorkDate(filteredList, workPeriodKey)){
-										dto.setIsNotTaken(0);
-									}else{
-										dto.setIsNotTaken(1);
-									}*/
-									if("P".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy()))){
-										dto.setIsNotTaken(0);
-									}else{
-										dto.setIsNotTaken(1);
-									}
-								}
-						}else if("PC".equals(dto.getPayCycle())){
-							if("F".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy()))) {
-								if (!firstPcFlatFound || gtnDeductionDao.isCheckPerTimecard(dto.getBatchId()) == 1) {
-									dto.setIsNotTaken(0);
-									firstPcFlatFound = true;
-								} else {
-									dto.setIsNotTaken(1);
-								}
-							}
-						}
-						filteredList.add(dto);
-						groupedByEorEmployeeId.put(eorId, filteredList);
-					}
-
-				});
-
-				groupedByEorEmployeeId.values().forEach(gtnDeductionList::addAll);
-
 				Iterator<HtgDeductionDto> listIterator = gtnDeductionList.iterator();
 
 				if (listIterator.hasNext()) {
@@ -166,7 +89,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 				} else {
 					gtnDeductionDto = null;
 				}
-				
+
 				while (gtnDeductionDto != null) {
 
 					if (!gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId)) {
@@ -250,41 +173,6 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
 						deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
 						//deductionDto.setCalculatedDeduction(gtnDeductionDto.getCalculateRate());
-						if(CommonUtil.nullCheck(gtnDeductionDto.getIsNotTaken()) == 0 
-								&& "EOR".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getDeductionType())) 
-								&& "F".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getCalculateBy()))
-								&& "AP".equals(gtnDeductionDto.getPayCycle())) {
-							//get pay period and pay period date from the Employess's Deductions client.
-							Map<String, Object> payPeriodMap = gtnDeductionDao.getPayPeriodAndPayPeriodDate(gtnDeductionDto.getEorEmployeeDeductionId(), gtnDeductionDto.getEorEmployeeId());
-							if(!CommonUtil.isNullOrEmpty(payPeriodMap)){
-								Integer clientParentId = null;
-								Integer isRestrictToClientParent = null;
-								if (payPeriodMap.get("isRestrictToClientParent") != null) {
-									Boolean isRestrict = Boolean.parseBoolean(payPeriodMap.get("isRestrictToClientParent").toString());
-									isRestrictToClientParent = isRestrict ? 1 : 0;
-								}
-								Integer clientId = "".equals(CommonUtil.nullCheck(payPeriodMap.get("clientId").toString()))? 0 : Integer.parseInt(payPeriodMap.get("clientId").toString());
-								String payPeriod = "".equals(CommonUtil.nullCheck(payPeriodMap.get("payPeriod").toString())) ? ApplicationConstants.EMPTY_STRING : payPeriodMap.get("payPeriod").toString();
-
-								Map<String,String> dates  = this.calculateStartPayPeriodandEndPayPeriod(payPeriod, payDate);
-								if(!CommonUtil.isNullOrEmpty(dates)){
-									String startPayPeriodDate = dates.get("startPayPeriodDate");
-									String endPayPeriodDate = dates.get("endPayPeriodDate");
-									if (isRestrictToClientParent == 1) {
-										clientParentId = clientId;
-										clientId = 0;
-									}
-									BigDecimal deductedAmount = gtnDeductionDao.getEmployeeFlatDeductedAmount(invoiceGroupId, gtnDeductionDto.getEorEmployeeId(), gtnDeductionDto.getEorEmployeeDeductionId(),
-											startPayPeriodDate, endPayPeriodDate, clientParentId, clientId);
-
-									if(gtnDeductionDto.getCalculateRate().compareTo(CommonUtil.nullCheck(deductedAmount)) <= 0) {
-										gtnDeductionDto.setIsNotTaken(1);
-										deductionDto.setIsNotTaken(1);
-									}
-								}
-							}
-						}
-
 
 						if (gtnDeductionDto.getIsNotTaken() == 0) {
 
@@ -364,6 +252,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						}
 					}
 				}
+
 			}
 		}
 		return employeeDeductions;
@@ -794,124 +683,4 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		}
 		return periodDeduction;
 	}
-
-
-	private Map<String, String> calculateStartPayPeriodandEndPayPeriod(String payPeriod, String payPeriodDate) {
-		DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-		Map<String, String> period = new HashMap<>();
-		if("1900-01-01".equals(CommonUtil.nullCheck(payPeriodDate)) || "".equals(CommonUtil.nullCheck(payPeriodDate))|| "".equals(CommonUtil.nullCheck(payPeriod))) {
-			return null;
-		}
-		LocalDate date = LocalDate.parse(payPeriodDate, FORMATTER);
-		LocalDate startPayPeriodDate;
-		LocalDate endPayPeriodDate;
-
-		switch (payPeriod.toLowerCase()) {
-			case "weekly":
-				LocalDate sundayDateWeekly = date.minusDays(date.getDayOfWeek().getValue() % 7);
-				startPayPeriodDate = sundayDateWeekly;
-				endPayPeriodDate = sundayDateWeekly.plusDays(6);
-				break;
-
-			case "biweekly":
-				LocalDate sundayDateBiweekly = date.minusDays(date.getDayOfWeek().getValue() % 7);
-				startPayPeriodDate = sundayDateBiweekly;
-				endPayPeriodDate = sundayDateBiweekly.plusDays(13);
-				break;
-
-			case "semi-monthly":
-				int day = date.getDayOfMonth();
-				if (day <= 15) {
-					startPayPeriodDate = date.withDayOfMonth(1);
-					endPayPeriodDate = date.withDayOfMonth(15);
-				} else {
-					startPayPeriodDate = date.withDayOfMonth(16);
-					endPayPeriodDate = date.with(TemporalAdjusters.lastDayOfMonth());
-				}
-				break;
-
-			case "monthly":
-				startPayPeriodDate = date.withDayOfMonth(1);
-				endPayPeriodDate = date.with(TemporalAdjusters.lastDayOfMonth());
-				break;
-
-			case "quarterly":
-				int currentMonth = date.getMonthValue();
-				int startMonth = ((currentMonth - 1) / 3) * 3 + 1;
-				startPayPeriodDate = LocalDate.of(date.getYear(), startMonth, 1);
-				endPayPeriodDate = startPayPeriodDate.plusMonths(2).with(TemporalAdjusters.lastDayOfMonth());
-				break;
-
-			case "annually":
-				startPayPeriodDate = LocalDate.of(date.getYear(), 1, 1);
-				endPayPeriodDate = LocalDate.of(date.getYear(), 12, 31);
-				break;
-
-			default:
-				return null;
-		}
-
-		period.put("startPayPeriodDate", startPayPeriodDate.format(FORMATTER));
-		period.put("endPayPeriodDate", endPayPeriodDate.format(FORMATTER));
-		return period;
-	}
-
-	private Map<String , Object> getWorkPeriodKey(String startOfWeek, String workPeriod) {
-		Map<String , Object> workPeriods = new HashMap<>();
-		String workPeriodKey = "";
-		LocalDate start = LocalDate.parse(startOfWeek);
-		LocalDate end;
-
-		switch (workPeriod) {
-			case "Work_Period_D": end = start; break;
-			case "Work_Period_W": end = start.plusDays(6); break;
-			case "Work_Period_Bw": end = start.plusDays(13); break;
-			case "Work_Period_Sm": end = start.plusDays(15); break; // Semi-monthly (approx)
-			case "Work_Period_M": end = start.plusMonths(1).minusDays(1); break;
-			case "Work_Period_Q": end = start.plusMonths(3).minusDays(1); break;
-			case "Work_Period_Sa": end = start.plusMonths(6).minusDays(1); break;
-			case "Work_Period_A": end = start.plusYears(1).minusDays(1); break;
-			default: end = start.plusDays(6); // Default to weekly
-		}
-		workPeriodKey = start.toString() + "_to_" + end.toString();
-
-		// Generate list of dates from start to end
-		List<String> dateRange = new ArrayList<>();
-		LocalDate current = start;
-		while (!current.isAfter(end)) {
-			dateRange.add(current.toString());
-			current = current.plusDays(1);
-		}
-
-		workPeriods.put("start", start.toString());
-		workPeriods.put("end", end.toString());
-		workPeriods.put("workPeriodKey", workPeriodKey);
-		workPeriods.put("dates", dateRange); // List of all dates in the range
-
-		return workPeriods;
-	}
-
-	private boolean isDateInPreviousDeductions(List<HtgDeductionDto> deductionList, List<String> actualDateRange, int deductionTypeId) {
-		for (int j = 0; j < deductionList.size(); j++) {
-			HtgDeductionDto deduction = deductionList.get(j);
-			List<String> dateRange = deduction.getDates(); // Assuming this method exists
-
-			for (String actualDate : actualDateRange) {
-				if (dateRange.contains(actualDate) && deduction.getDeductionTypeId().equals(deductionTypeId)) {
-					return true; // Found a match
-				}
-			}
-		}
-		return false; // No match found
-	}
-
-	private boolean isSameWorkDate(List<HtgDeductionDto> deductionList, String currentWorkPeriodKey) {
-		for (HtgDeductionDto deductionDto : deductionList) {
-			if(CommonUtil.nullCheck(currentWorkPeriodKey).equals(CommonUtil.nullCheck(deductionDto.getWorkPeriodKey()))) {
-				return true; // Found a match
-			}
-		}
-		return false; // No match found
-	}
-
 }
