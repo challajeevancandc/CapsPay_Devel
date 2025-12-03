@@ -408,15 +408,15 @@ BEGIN
         SET vac.newTotalWorkedHours = vac.Worked_Hours - vac.Paysheet_Hours,  
             vac.newTotalVacationAccrued =CASE 
 												WHEN (CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))) - vac.Vacation_Taken  = vac.MaxAccrualHours AND vac.Vacation_Taken <> 0.000000 AND 
-								                        CAST(ROUND((CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6)) + CAST(ROUND(vac.Paysheet_Accrued,2,1) AS DECIMAL(18,6))),0) AS DECIMAL(18,6)) >  vac.MaxAccrualHours 
+								                        ((CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))) - vac.Paysheet_Taken) + CAST(ROUND(vac.Paysheet_Accrued,2,1) AS DECIMAL(18,6)) < (CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))) - vac.Paysheet_Taken
 								                        THEN  (CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))) - vac.Vacation_Taken
 												WHEN CAST(ROUND((CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))  - CAST(ROUND(vac.Paysheet_Accrued,2,1) AS DECIMAL(18,6))),0) AS DECIMAL(18,6))  = vac.MaxAccrualHours AND vac.Vacation_Accrued < (MaxAccrualHours + vac.Paysheet_Taken)
 														THEN  CAST(ROUND((CAST(ROUND( vac.Vacation_Accrued,0) AS DECIMAL(18,6))  - CAST(ROUND(Paysheet_Accrued,2,1) AS DECIMAL(18,6))),0) AS DECIMAL(18,6))													
 											    WHEN CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))  - vac.Vacation_Taken  = vac.MaxAccrualHours AND vac.Vacation_Taken <> 0.000000 
-														THEN CAST(ROUND(Vacation_Accrued,0) AS DECIMAL(18,6))  - vac.Paysheet_Taken
+														THEN CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,2,1) AS DECIMAL(18,6))
 												WHEN vac.Vacation_Accrued > vac.MaxAccrualHours THEN  CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,2,1) AS DECIMAL(18,6))
 												WHEN vac.Vacation_Accrued = vac.MaxAccrualHours THEN  CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,2,1) AS DECIMAL(18,6))
-													    ELSE vac.Vacation_Accrued - CAST(ROUND(vac.Paysheet_Accrued,2,1) AS DECIMAL(18,6)) END,
+													    ELSE CAST(ROUND(vac.Vacation_Accrued - vac.Paysheet_Accrued,2,0) AS DECIMAL(18,6)) END,
             vac.newTotalVacationTaken = vac.Vacation_Taken - vac.Paysheet_Taken,
             vac.newVacationAccrualBalance = CASE WHEN vac.Vacation_Accrued > vac.MaxAccrualHours THEN  CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,2,1) AS DECIMAL(18,6)) 
 												 WHEN vac.Vacation_Accrued = vac.MaxAccrualHours THEN  CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,2,1) AS DECIMAL(18,6)) 
