@@ -79,7 +79,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		logger.info("processFeeOnGross - Started");
 		try {
 			feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>();
-			HashMap<Integer, BigDecimal> feeTypeCapAmounts = new HashMap<Integer, BigDecimal>();
+			HashMap<String, BigDecimal> feeTypeCapAmounts = new HashMap<String, BigDecimal>();
 			Integer clientPayrollWeeks = 0;
 			String previousWorkStartDate = EMPTY_STRING;
 			String previousWorkState   = EMPTY_STRING;
@@ -1908,6 +1908,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	 * Retrieves the fee period cap amount for a given fee type from the FeeCalculationService.
 	 * Results are cached in the provided map to avoid redundant lookups.
 	 *
+	 * IMPORTANT: Cache key is a composite of (feeTypeId + batchId) because different batches
+	 * can have different arrival dates, which map to different fee periods with different cap amounts.
+	 *
 	 * @param feeTypeId the fee type ID
 	 * @param batchId the batch ID
 	 * @param clientId the client ID
@@ -1915,13 +1918,16 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	 * @return the cap amount if available, or BigDecimal.ZERO if not found
 	 */
 	private BigDecimal getFeePeriodCapAmount(Integer feeTypeId, Long batchId, Integer clientId,
-			HashMap<Integer, BigDecimal> feeTypeCapAmounts) {
-		logger.info("getFeePeriodCapAmount - Started for feeTypeId: " + feeTypeId);
+			HashMap<String, BigDecimal> feeTypeCapAmounts) {
+		logger.info("getFeePeriodCapAmount - Started for feeTypeId: " + feeTypeId + ", batchId: " + batchId);
+
+		// Create composite cache key: feeTypeId + batchId
+		String cacheKey = feeTypeId + "_" + batchId;
 
 		// Check if already cached
-		if (feeTypeCapAmounts.containsKey(feeTypeId)) {
-			BigDecimal cachedAmount = feeTypeCapAmounts.get(feeTypeId);
-			logger.info("getFeePeriodCapAmount - Returning cached cap amount: " + cachedAmount);
+		if (feeTypeCapAmounts.containsKey(cacheKey)) {
+			BigDecimal cachedAmount = feeTypeCapAmounts.get(cacheKey);
+			logger.info("getFeePeriodCapAmount - Returning cached cap amount: " + cachedAmount + " for key: " + cacheKey);
 			return cachedAmount;
 		}
 
@@ -1931,14 +1937,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			BigDecimal capAmount = capAmountOpt.orElse(BigDecimal.ZERO);
 
 			// Cache the result (including zero to avoid repeated lookups)
-			feeTypeCapAmounts.put(feeTypeId, capAmount);
+			feeTypeCapAmounts.put(cacheKey, capAmount);
 
-			logger.info("getFeePeriodCapAmount - Retrieved and cached cap amount: " + capAmount);
+			logger.info("getFeePeriodCapAmount - Retrieved and cached cap amount: " + capAmount + " for key: " + cacheKey);
 			return capAmount;
 		} catch (Exception e) {
-			logger.error("getFeePeriodCapAmount - Error retrieving cap amount for feeTypeId " + feeTypeId + ": " + e.getMessage());
+			logger.error("getFeePeriodCapAmount - Error retrieving cap amount for feeTypeId " + feeTypeId + ", batchId: " + batchId + ": " + e.getMessage());
 			// Cache zero to avoid repeated failed lookups
-			feeTypeCapAmounts.put(feeTypeId, BigDecimal.ZERO);
+			feeTypeCapAmounts.put(cacheKey, BigDecimal.ZERO);
 			return BigDecimal.ZERO;
 		}
 	}
@@ -1948,6 +1954,10 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	 * This allows the existing adjustPersonTotalsWhenNecessary method to use the fee period cap
 	 * without requiring any modifications to its signature or logic.
 	 *
+	 * IMPORTANT: Fee period caps OVERRIDE any legacy cap values when present.
+	 * The purpose of fee periods is to provide dynamic cap amounts that supersede
+	 * the originally calculated/configured cap values.
+	 *
 	 * SCOPE: Fee period caps are applied at the PERSON level (per employee), not invoice level.
 	 * This means each employee has their own fee period cap limit.
 	 *
@@ -1956,10 +1966,10 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	 *
 	 * @param gtnTimecardBillingDto the DTO to enrich
 	 * @param clientId the client ID
-	 * @param feeTypeCapAmounts cache map for storing cap amounts
+	 * @param feeTypeCapAmounts cache map for storing cap amounts (key: feeTypeId_batchId)
 	 */
 	private void enrichDtoWithFeePeriodCap(GtnTimecardBillingDto gtnTimecardBillingDto,
-			Integer clientId, HashMap<Integer, BigDecimal> feeTypeCapAmounts) {
+			Integer clientId, HashMap<String, BigDecimal> feeTypeCapAmounts) {
 
 		Integer previousFeeTypeId = gtnTimecardBillingDto.getPreviousFeeTypeId();
 		Long batchId = gtnTimecardBillingDto.getBatchId();
@@ -1969,6 +1979,17 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 
 			// Fee period cap OVERRIDES legacy cap when present
 			if (feePeriodCap.compareTo(BigDecimal.ZERO) > 0) {
+				BigDecimal originalCap = gtnTimecardBillingDto.getPreviousCapPersonInvoiceAmount();
+
+				if (originalCap.compareTo(BigDecimal.ZERO) > 0 && !originalCap.equals(feePeriodCap)) {
+					logger.info("enrichDtoWithFeePeriodCap - OVERRIDING person-level legacy cap: " + originalCap
+						+ " with fee period cap: " + feePeriodCap
+						+ " for feeTypeId: " + previousFeeTypeId + ", batchId: " + batchId);
+				} else {
+					logger.info("enrichDtoWithFeePeriodCap - Setting person-level fee period cap: " + feePeriodCap
+						+ " for feeTypeId: " + previousFeeTypeId + ", batchId: " + batchId);
+				}
+
 				// Apply cap at PERSON level (per employee)
 				gtnTimecardBillingDto.setPreviousCapPersonInvoiceAmount(feePeriodCap);
 			}

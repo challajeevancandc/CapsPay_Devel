@@ -67,7 +67,7 @@ public class GtnBillingServiceImplTest {
      * 1. Fees in fee group get fee period cap applied per person
      * 2. Fees not in fee group preserve their legacy caps
      * 3. Each employee gets independent per-person caps
-     * 4. FeeCalculationService is called correctly and results are cached
+     * 4. FeeCalculationService is called correctly and results are cached with composite key (feeTypeId_batchId)
      */
     @Test
     public void testProcessFeeOnGross_WithFeesInAndNotInFeeGroup() {
@@ -97,11 +97,11 @@ public class GtnBillingServiceImplTest {
         assertThat(result).isTrue();
 
         // Verify FeeCalculationService was called for both fee types
-        // Fee Type 10 should be called once (then cached)
+        // With composite caching (feeTypeId_batchId), service should be called once per unique combination
         verify(feeCalculationService, atLeastOnce())
                 .getFeePeriodCapAmount(anyLong(), eq(clientId), eq(10));
 
-        // Fee Type 15 should be called once (then cached as zero)
+        // Fee Type 15 should be called once (then cached as zero with composite key)
         verify(feeCalculationService, atLeastOnce())
                 .getFeePeriodCapAmount(anyLong(), eq(clientId), eq(15));
 
@@ -222,16 +222,16 @@ public class GtnBillingServiceImplTest {
     }
 
     /**
-     * Test to verify fee period cap caching works correctly.
-     * Multiple lines with same fee type should only call service once.
+     * Test to verify fee period cap caching works correctly with composite key.
+     * Multiple lines with same fee type AND same batch should only call service once.
      */
     @Test
     public void testProcessFeeOnGross_VerifyCaching() {
-        // Given: Multiple lines with same fee type
+        // Given: Multiple lines with same fee type and same batch
         List<GtnTimecardBillingDto> feesableGrossNonFlatList = new ArrayList<>();
         Long batchId = 100L;
 
-        // 5 lines with same fee type and employee
+        // 5 lines with same fee type and employee and SAME batch
         for (int i = 1; i <= 5; i++) {
             feesableGrossNonFlatList.add(createBillingDto(
                     (long) i, 123, 10, new BigDecimal("100.00"),
@@ -255,8 +255,8 @@ public class GtnBillingServiceImplTest {
         // Then: Verify caching worked
         assertThat(result).isTrue();
 
-        // FeeCalculationService should be called exactly ONCE for fee type 10
-        // because the result is cached in feeTypeCapAmounts HashMap
+        // FeeCalculationService should be called exactly ONCE for fee type 10 + batch 100
+        // because the result is cached with composite key "10_100" in feeTypeCapAmounts HashMap
         verify(feeCalculationService, times(1))
                 .getFeePeriodCapAmount(anyLong(), eq(clientId), eq(10));
     }
@@ -351,6 +351,65 @@ public class GtnBillingServiceImplTest {
         // Service called once (cached for second employee)
         verify(feeCalculationService, times(1))
                 .getFeePeriodCapAmount(anyLong(), eq(clientId), eq(10));
+
+        // Processing completed
+        verify(gtnBillingDao).getFeesableGrossNonFlatList(invoiceGroupId);
+    }
+
+    /**
+     * Test to verify composite key caching handles different batches with different fee periods correctly.
+     * Same fee type but different batches should call service multiple times (once per batch).
+     */
+    @Test
+    public void testProcessFeeOnGross_CompositeCacheKeyWithDifferentBatches() {
+        // Given: Two employees with same fee type but DIFFERENT batches (different arrival dates/fee periods)
+        List<GtnTimecardBillingDto> feesableGrossNonFlatList = new ArrayList<>();
+
+        // Employee 123 - Batch 100 (Q1 2025, arrival date Jan 15)
+        for (int i = 1; i <= 3; i++) {
+            feesableGrossNonFlatList.add(createBillingDto(
+                    (long) i, 123, 10, new BigDecimal("200.00"),
+                    new BigDecimal("1000.00"), 100L, "2025-01-01", 1, 1001L));
+        }
+
+        // Employee 456 - Batch 200 (Q2 2025, arrival date Apr 15)
+        for (int i = 4; i <= 6; i++) {
+            feesableGrossNonFlatList.add(createBillingDto(
+                    (long) i, 456, 10, new BigDecimal("200.00"),
+                    new BigDecimal("1000.00"), 200L, "2025-04-01", 2, 1002L));
+        }
+
+        // Mock responses
+        when(gtnBillingDao.getClientPayrollWeeks(clientId)).thenReturn(52);
+        when(gtnBillingDao.getFeesableGrossNonFlatList(invoiceGroupId))
+                .thenReturn(feesableGrossNonFlatList);
+        when(gtnBillingDao.getBillingFeesYTDList(anyInt(), anyLong(), anyInt(), anyString()))
+                .thenReturn(new ArrayList<>());
+
+        // Fee type 10 with Batch 100 (Q1) - $500 cap
+        when(feeCalculationService.getFeePeriodCapAmount(eq(100L), eq(clientId), eq(10)))
+                .thenReturn(Optional.of(new BigDecimal("500.00")));
+
+        // Fee type 10 with Batch 200 (Q2) - $750 cap (DIFFERENT from Batch 100!)
+        when(feeCalculationService.getFeePeriodCapAmount(eq(200L), eq(clientId), eq(10)))
+                .thenReturn(Optional.of(new BigDecimal("750.00")));
+
+        // When: Process fees
+        boolean result = gtnBillingService.processFeeOnGross(
+                invoiceGroupId, clientId, eorId, payDate, updateUser);
+
+        // Then: Verify
+        assertThat(result).isTrue();
+
+        // Service should be called TWICE:
+        // - Once for cache key "10_100" (Batch 100)
+        // - Once for cache key "10_200" (Batch 200)
+        // This proves composite key caching works correctly for different batches
+        verify(feeCalculationService, times(1))
+                .getFeePeriodCapAmount(eq(100L), eq(clientId), eq(10));
+
+        verify(feeCalculationService, times(1))
+                .getFeePeriodCapAmount(eq(200L), eq(clientId), eq(10));
 
         // Processing completed
         verify(gtnBillingDao).getFeesableGrossNonFlatList(invoiceGroupId);
