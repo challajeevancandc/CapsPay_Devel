@@ -121,7 +121,7 @@ SET NOCOUNT ON
 			   OR   ISNULL(id.Is_Exclude_From_Calculation, 0) != ISNULL(dd.Is_Exclude_From_Calculation, 0)
 			   OR   ISNULL(id.Is_Front_Loaded, 0) != ISNULL(dd.Is_Front_Loaded, 0)
 			   OR   ISNULL(id.Front_Load_Hours, 0) != ISNULL(dd.Front_Load_Hours, 0)
-			   OR   ISNULL(id.Excess_Hours, 0) != ISNULL(dd.Excess_Hours, 0))
+			   OR   ISNULL(id.Excess_Hours, 0) != ISNULL(dd.Excess_Hours, 0)
 			   OR   ISNULL(id.Is_Per_Pay_Period, 0) != ISNULL(dd.Is_Per_Pay_Period, 0)
 			   OR   ISNULL(id.Flat_Units, 0) != ISNULL(dd.Flat_Units, 0)
                OR   ISNULL(id.Pay_Period, 0) != ISNULL(dd.Pay_Period, 0));
