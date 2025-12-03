@@ -1852,6 +1852,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if ("CapsPayOne".equalsIgnoreCase(projectDto.getSource()) || "".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser() + ""))) {
 				projectDto.setIsExternalUser(1);
 				projectDto.setIsStandardTime(1);
+				MporOtApprovalStatusDto mporOtApprovalStatusDto = isLineProducerAndMpApproved(projectDto.getClientId());
+				projectDto.setIs111MpApproved(mporOtApprovalStatusDto.getIs111MpApproved());
+				projectDto.setIs111LineProducerOtApproved(mporOtApprovalStatusDto.getIs111LineProducerOtApproved());
 			}
 			clientDetails = clientService.getCurrentClientDetailByClientIdAndISExternalForALL(projectDto.getClientId(), projectDto.getUpdateUser());
 			if (CollectionUtils.isEmpty(clientDetails)) {
