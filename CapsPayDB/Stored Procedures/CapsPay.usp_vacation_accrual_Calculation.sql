@@ -15,7 +15,12 @@ BEGIN
     SELECT  tch.Timecard_Header_Id,
            tcg.Pay_Type,
            IIF(ISNULL(tcg.Exempt_Hours, 0.00) = 0.00, tcg.G_Hours, tcg.Exempt_Hours) AS Units
-           , COALESCE(tch.Pay_Freq, proj.Pay_Frequency, ee.Pay_Frequency) AS Resolved_Pay_Freq          
+           ,  COALESCE(
+                                    IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                                    IIF(tch.Timecard_Type_Id = 5, COALESCE(pb.Tax_Frequency, proj.Pay_Frequency, ee.Pay_Frequency), proj.Pay_Frequency),
+                                    ee.Pay_Frequency
+                                )
+                      AS Resolved_Pay_Freq          
            , tch.Pay_Sheet_Id
            , tch.Eor_Employee_Id
     INTO #tmp
@@ -23,6 +28,9 @@ BEGIN
         JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                AND tch.Is_Deleted = 0
+        JOIN CapsPay.Pa_Batch pb 
+        ON tch.Batch_Id=pb.Batch_Id
+        AND   pb.Is_Deleted = 0    
         INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
