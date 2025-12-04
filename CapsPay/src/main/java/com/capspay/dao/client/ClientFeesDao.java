@@ -9,8 +9,6 @@ public interface ClientFeesDao {
 	
 	List<ClientFeesDto> getClientFeesList(Integer clientId);
 	
-	ClientFees saveOrUpdateClientFees(ClientFees clientFees);
-
-    ClientFeesDto getClientFeeByClientIdAndFeeType(Integer clientId, Integer feeTypeId);
+	ClientFees saveOrUpdateClientFees(ClientFees clientFees); 
 
 }
