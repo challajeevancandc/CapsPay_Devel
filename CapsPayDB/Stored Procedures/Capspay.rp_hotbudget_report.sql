@@ -829,10 +829,50 @@ BEGIN
 	   END
 	   ELSE
 	   BEGIN
-	   SELECT *
-	   FROM #final_result
-       ORDER BY employeeName,aicpCode,numDays
+	       
+SELECT *
+FROM (
+    SELECT 0 AS rn,
+           CAST('AICP Code' AS VARCHAR(50)) AS aicpCode,
+           CAST('Employee Name' AS VARCHAR(100)) AS employeeName,
+           CAST('PO' AS VARCHAR(50)) AS po,
+           CAST('P&W' AS VARCHAR(50)) AS pAndW,
+           CAST('OT Based on Hrs' AS VARCHAR(50)) AS otBasedOnHrs,
+           CAST('Num Days' AS VARCHAR(50)) AS numDays,
+           CAST('Daily Rate' AS VARCHAR(50)) AS dailyRate,
+           CAST('OT 1.5 Hrs' AS VARCHAR(50)) AS ot150Hrs,
+           CAST('OT 2.0 Hrs' AS VARCHAR(50)) AS ot200Hrs,
+           CAST('OT 3.0 Hrs' AS VARCHAR(50)) AS ot300Hrs,
+           CAST('Misc Tax' AS VARCHAR(50)) AS miscTax,
+           CAST('Misc Non-Tax' AS VARCHAR(50)) AS miscNonTax,
+           CAST('Line Code Description' AS VARCHAR(100)) AS lineCodeDescription,
+           CAST('Union PHW' AS VARCHAR(50)) AS fringe1Total,
+           CAST('Employer Fringes' AS VARCHAR(50)) AS fringe2Total,
+           CAST('Union PHW %' AS VARCHAR(50)) AS fringe1Percentage,
+           CAST('Employer Fringes %' AS VARCHAR(50)) AS fringe2Percentage
+    UNION ALL
+    SELECT CAST(ROW_NUMBER() OVER (ORDER BY employeeName, aicpCode, numDays) AS VARCHAR(10)) AS rn,
+           CAST(aicpCode AS VARCHAR(50)),
+           CAST(employeeName AS VARCHAR(100)),
+           CAST(po AS VARCHAR(50)),
+           CAST(pAndW AS VARCHAR(50)),
+           CAST(otBasedOnHrs AS VARCHAR(50)),
+           CAST(numDays AS VARCHAR(50)),
+           CAST(dailyRate AS VARCHAR(50)),
+           CAST(ot150Hrs AS VARCHAR(50)),
+           CAST(ot200Hrs AS VARCHAR(50)),
+           CAST(ot300Hrs AS VARCHAR(50)),
+           CAST(miscTax AS VARCHAR(50)),
+           CAST(miscNonTax AS VARCHAR(50)),
+           CAST(lineCodeDescription AS VARCHAR(100)),
+           CAST(fringe1Total AS VARCHAR(50)),
+           CAST(fringe2Total AS VARCHAR(50)),
+           CAST(fringe1Percentage AS VARCHAR(50)),
+           CAST(fringe2Percentage AS VARCHAR(50))
+    FROM #final_result
+) AS Combined
+ORDER BY rn;
+
 	   END
 
-	
   END 
