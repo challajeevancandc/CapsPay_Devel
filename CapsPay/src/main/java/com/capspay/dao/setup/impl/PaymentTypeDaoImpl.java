@@ -77,7 +77,7 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 		logger.info("PaymentTypeDaoImpl -> getPaymentTypesList searchstring: " + searchstring);
 		Map<String, Object> params = new HashMap<>();
 		params.put("searchstring", searchstring);
-		return sessionTemplate.selectList("paymentTypeSqlMap.getPaymentTypesList", params);
+		return sessionTemplate.selectList("paymentTypeSqlMap.getPaymentTypesListSearch", params);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
