@@ -454,5 +454,18 @@ FROM
             ON cal.Client_Id = vacemp.Client_Id
                AND cal.Eor_Employee_Id = vacemp.Eor_Employee_Id
     WHERE vacemp.Is_Exclude_From_Calculation = 0;
+
+UPDATE
+        ps
+SET
+        ps.Accrued_Hours = cal.newTotalVacationAccrued,
+        ps.Paysheet_Accrued_Hours = ISNULL(cal.AccruedThisPeriod, 0),
+        ps.Paysheet_Accrued_Taken = cal.vacctaken
+FROM
+        CapsPay.Ps_Pay_Sheet ps
+    JOIN
+        #calcnumbers         cal
+            ON cal.Pay_Sheet_Id = ps.Pay_Sheet_Id
+               AND ps.Is_Deleted = 0;
 END;
 GO
