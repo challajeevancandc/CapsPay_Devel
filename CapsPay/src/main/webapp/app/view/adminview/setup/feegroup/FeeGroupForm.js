@@ -179,7 +179,6 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 						items: [{
 							xtype: 'button',
 							text: 'Add >',
-							reference: 'addFeeTypesBtn',
 							width: 70,
 							margin: '5 0 5 0',
 							handler: 'onAddFeeTypes',
@@ -187,7 +186,6 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 						}, {
 							xtype: 'button',
 							text: '< Remove',
-							reference: 'removeFeeTypesBtn',
 							width: 70,
 							margin: '5 0 5 0',
 							handler: 'onRemoveFeeTypes',
@@ -195,7 +193,6 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 						}, {
 							xtype: 'button',
 							text: 'Submit',
-							reference: 'submitFeeTypesBtn',
 							width: 70,
 							margin: '5 0 5 0',
 							handler: 'onSubmitFeeTypes',
