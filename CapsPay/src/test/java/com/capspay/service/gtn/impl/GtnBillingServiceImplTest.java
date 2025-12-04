@@ -200,7 +200,7 @@ public class GtnBillingServiceImplTest {
         dto.setNotBeforeClientTotalGross(BigDecimal.ZERO);
 
         // Required fields to prevent NullPointerException
-        //dto.setIsCheckPerTimecard(0);
+        dto.setIsCheckPerTimecard(0);
         dto.setIsFeeChange(false);
         dto.setIsPersonChange(false);
         dto.setIsPeriodChange(false);
