@@ -491,12 +491,12 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 		}
 
 		if (endDate < startDate) {
-			Helper.showMessage('Error', 'Arrival End Date must be on or after Arrival Start Date.', null, Ext.MessageBox.ERROR);
+			Helper.showMessage('Validation Error', 'Arrival End Date must be on or after Arrival Start Date.', null, Ext.MessageBox.ERROR);
 			return false;
 		}
 
 		if (startDate.getFullYear() !== endDate.getFullYear()) {
-			Helper.showMessage('Error', 'Arrival Start Date and End Date must be in the same calendar year.', null, Ext.MessageBox.ERROR);
+			Helper.showMessage('Validation Error', 'Arrival Start Date and End Date must be in the same calendar year.', null, Ext.MessageBox.ERROR);
 			return false;
 		}
 
@@ -513,7 +513,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 
 		var form = me.lookupReference('feeGroupForm');
 		if (!form.isValid()) {
-			Helper.showMessage('Error', 'Please fill in all required fields correctly.', null, Ext.MessageBox.ERROR);
+			Helper.showMessage('Validation Error', 'Please fill in all required fields correctly.', null, Ext.MessageBox.ERROR);
 			return;
 		}
 
@@ -528,7 +528,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupController', {
 
 		var capAmount = parseFloat(values.capAmount);
 		if (isNaN(capAmount)) {
-			Helper.showMessage('Error', 'Please enter a valid Fee Cap Amount.', null, Ext.MessageBox.ERROR);
+			Helper.showMessage('Validation Error', 'Please enter a valid Fee Cap Amount.', null, Ext.MessageBox.ERROR);
 			return;
 		}
 		capAmount = parseFloat(capAmount.toFixed(2));

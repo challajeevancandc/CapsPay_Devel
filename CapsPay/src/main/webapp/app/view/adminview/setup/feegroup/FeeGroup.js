@@ -36,7 +36,6 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 		region: 'north',
 		xtype: 'toolbar',
 		height: 50,
-        minHeight: 50,
 		items: [{
 			xtype: 'label',
 			text: 'Filter by Year:',
@@ -64,7 +63,6 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 		enableGridRefreshBtn: false,
 		modelName: 'CapsPay.model.setup.FeeGroup',
 		reference: 'feeGroupGrid',
-        flex: 1,
 		bind: {
 			store: '{setupFeeGroupList}'
 		},
@@ -108,7 +106,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 				return value;
 			}
 		}, {
-			text: 'Per Person Invoice Amount Cap',
+			text: 'Per Person Cap Amount',
 			dataIndex: 'capAmount',
 			flex: 1,
 			minWidth: 180,
@@ -149,7 +147,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroup', {
 		split: true,
 		collapsible: true,
 		collapsed: false,
-		flex: 1,
-		title: 'Handling Fee Group Limit'
+		height: 600,
+		title: 'Fee Group Details'
 	}]
 });

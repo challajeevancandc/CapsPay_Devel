@@ -86,7 +86,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 							flex: 1
 						}, {
 							xtype: 'customnumberfield',
-							fieldLabel: 'Per Person Invoice Amount Cap',
+							fieldLabel: 'Fee Cap Amount',
 							reference: 'capAmountField',
 							name: 'capAmount',
 							allowBlank: false,
@@ -124,8 +124,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 					height: 400,
 					items: [{
 						xtype: 'panel',
-						title: 'Unsubscribed Fee Types',
-                        align: 'left',
+						title: 'Available Fee Types',
 						flex: 1,
 						margin: '0 5 0 0',
 						layout: 'fit',
@@ -146,7 +145,6 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 						items: [{
 							xtype: 'grid',
 							reference: 'availableFeeTypesGrid',
-                            columnLines: true,
 							store: {
 								model: 'CapsPay.model.setup.FeeType',
 								data: []
@@ -157,11 +155,15 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 							columns: [{
 								text: 'Fee Type',
 								dataIndex: 'feeType',
-								flex: 1
+								flex: 1,
+								align: 'center',
+								style: 'text-align: center;'
 							}, {
 								text: 'Description',
 								dataIndex: 'description',
-								flex: 2
+								flex: 2,
+								align: 'center',
+								style: 'text-align: center;'
 							}],
 							viewConfig: {
 								emptyText: 'No available fee types',
@@ -189,14 +191,14 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 							width: 70,
 							margin: '5 0 5 0',
 							handler: 'onRemoveFeeTypes',
-							tooltip: 'Move selected fee types to Unsubscribed list'
+							tooltip: 'Move selected fee types to available list'
 						}, {
 							xtype: 'button',
 							text: 'Submit',
 							width: 70,
 							margin: '5 0 5 0',
 							handler: 'onSubmitFeeTypes',
-							tooltip: 'Submit subscribed fee types list',
+							tooltip: 'Submit fee type associations',
 							style: {
 								backgroundColor: '#01579B',
 								color: 'white',
@@ -205,8 +207,7 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 						}]
 					}, {
 						xtype: 'panel',
-						title: 'Subscribed Fee Types',
-                        align: 'left',
+						title: 'Subscribed Fee Types (Active for this Fee Group)',
 						flex: 1,
 						margin: '0 0 0 5',
 						layout: 'fit',
@@ -227,7 +228,6 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 						items: [{
 							xtype: 'grid',
 							reference: 'subscribedFeeTypesGrid',
-                            columnLines: true,
 							store: {
 								model: 'CapsPay.model.setup.FeeTypeGroup',
 								data: []
@@ -238,11 +238,15 @@ Ext.define('CapsPay.view.adminview.setup.feegroup.FeeGroupForm', {
 							columns: [{
 								text: 'Fee Type',
 								dataIndex: 'feeType',
-								flex: 1
+								flex: 1,
+								align: 'center',
+								style: 'text-align: center;'
 							}, {
 								text: 'Description',
 								dataIndex: 'description',
-								flex: 2
+								flex: 2,
+								align: 'center',
+								style: 'text-align: center;'
 							}],
 							viewConfig: {
 								emptyText: 'No fee types subscribed. Select fee types from the left and click "Add >"',
