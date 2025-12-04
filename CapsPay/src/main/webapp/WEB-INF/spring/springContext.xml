@@ -184,16 +184,6 @@
 
 	<bean id="objectMapper" class="com.fasterxml.jackson.databind.ObjectMapper" />
 
-    <bean class="org.springframework.beans.factory.config.MethodInvokingFactoryBean">
-        <property name="targetObject" ref="objectMapper"/>
-        <property name="targetMethod" value="registerModule"/>
-        <property name="arguments">
-            <list>
-                <bean class="com.fasterxml.jackson.datatype.jsr310.JavaTimeModule"/>
-            </list>
-        </property>
-    </bean>
-
 
 	<bean id="jsonRedisTemplate" class="org.springframework.data.redis.core.RedisTemplate"
 		  p:connection-factory-ref="jedisConnectionFactory" p:enable-transaction-support="true">
