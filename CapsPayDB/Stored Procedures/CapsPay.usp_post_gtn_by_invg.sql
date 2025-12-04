@@ -906,7 +906,15 @@ AND ps.Is_Deleted=0 and
             cl.Client_Id        = vacacc.Client_Id
             AND vacacc.Is_Deleted = 0
             AND vacacc.Is_Active  = 1
-    );
+    )
+     AND NOT EXISTS (
+        SELECT 1
+        FROM CapsPay.Pr_Invoice_Messages m
+        WHERE m.Invoice_Group_Id = @P_Invoice_Group_Id
+          AND m.Message_Type = 'GTN'
+          AND m.Is_Deleted = 0
+          AND m.[Message] = CONCAT('xxx-xx-',RIGHT(empm.ssn,4), ' - ', empm.first_name, ' ', empm.last_name, ' Employee not added to vacation accrual policy')
+          )
 
 
 	INSERT INTO CapsPay.Pr_Invoice_Messages
