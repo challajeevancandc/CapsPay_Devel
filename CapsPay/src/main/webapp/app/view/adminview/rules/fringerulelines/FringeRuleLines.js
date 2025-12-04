@@ -151,14 +151,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			// flex : 1,
 			dataIndex : 'maximumUnits'
 		}, {
-			text : 'Min Units Daily',
-			minWidth : 80,
-			width : 90,
-			hidden : true,
-			renderer : Ext.util.Format.numberRenderer('0.0000'),
-			// flex : 1,
-			dataIndex : 'minimumUnitsDaily'
-		}, {
 			text : 'Max Units Daily',
 			minWidth : 80,
 			width : 90,
