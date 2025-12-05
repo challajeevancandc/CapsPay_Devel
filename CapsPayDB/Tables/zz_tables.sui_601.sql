@@ -36,7 +36,7 @@ CREATE TABLE [zz_tables].[sui_601]
 [soc_code] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL CONSTRAINT [DF__sui_601__soc_cod__25158DA8] DEFAULT (''),
 [regular_pay_rate] [decimal] (18, 2) NULL CONSTRAINT [DF__sui_601__regular__2609B1E1] DEFAULT ((0.00)),
 [hourly_pay_rate] [decimal] (18, 2) NULL CONSTRAINT [DF__sui_601__hourly___26FDD61A] DEFAULT ((0.00)),
-[psd_code] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL CONSTRAINT [DF__sui_601__psd_cod__27F1FA53] DEFAULT (''),
+[psd_code] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL CONSTRAINT [DF__sui_601__psd_cod__27F1FA53] DEFAULT (''),
 [qtr_income_tax] [decimal] (18, 2) NULL CONSTRAINT [DF__sui_601__qtr_inc__28E61E8C] DEFAULT ((0.00)),
 [qtr_taxable_wages] [decimal] (18, 2) NULL CONSTRAINT [DF__sui_601__qtr_tax__29DA42C5] DEFAULT ((0.00)),
 [occupation_code] [varchar] (25) COLLATE SQL_Latin1_General_CP1_CI_AS NULL CONSTRAINT [DF__sui_601__occupat__2ACE66FE] DEFAULT (''),
