@@ -186,6 +186,9 @@ public class ProjectDto implements Serializable {
 
 	private Integer isStandardTime;
 
+	private Integer is111LineProducerOtApproved;
+
+	private Integer is111MpApproved;
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -1393,5 +1396,21 @@ public class ProjectDto implements Serializable {
 
 	public void setIsStandardTime(Integer isStandardTime) {
 		this.isStandardTime = isStandardTime;
+	}
+
+	public Integer getIs111LineProducerOtApproved() {
+		return is111LineProducerOtApproved;
+	}
+
+	public void setIs111LineProducerOtApproved(Integer is111LineProducerOtApproved) {
+		this.is111LineProducerOtApproved = is111LineProducerOtApproved;
+	}
+
+	public Integer getIs111MpApproved() {
+		return is111MpApproved;
+	}
+
+	public void setIs111MpApproved(Integer is111MpApproved) {
+		this.is111MpApproved = is111MpApproved;
 	}
 }

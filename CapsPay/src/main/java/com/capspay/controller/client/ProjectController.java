@@ -11,6 +11,7 @@ import com.capspay.Kafka.service.ProjectEventProducerFPSProxy;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import javax.annotation.Nullable;
 
+import com.capspay.dto.projects.MporOtApprovalStatusDto;
 import com.capspay.dto.projects.ProjectEventDto;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import org.slf4j.Logger;
@@ -255,6 +256,17 @@ public class ProjectController extends ErrorHandlingController {
 		logger.info("projectController -> getIsStandardTimeData");
 		try {
 			return projectService.getIsStandardTimeData(clientId);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+
+	@RequestMapping(value = "/projectController/isLineProducerAndMpApproved", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	MporOtApprovalStatusDto isLineProducerAndMpApproved(@RequestParam Integer clientId) throws Exception {
+		logger.info("projectController -> isLineProducerAndMpApproved");
+		try {
+			return projectService.isLineProducerAndMpApproved(clientId);
 		} catch (Exception e) {
 			throw e;
 		}

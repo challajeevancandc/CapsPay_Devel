@@ -1866,6 +1866,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if ("CapsPayOne".equalsIgnoreCase(projectDto.getSource()) || "".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser() + ""))) {
 				projectDto.setIsExternalUser(1);
 				projectDto.setIsStandardTime(1);
+				MporOtApprovalStatusDto mporOtApprovalStatusDto = isLineProducerAndMpApproved(projectDto.getClientId());
+				projectDto.setIs111MpApproved(mporOtApprovalStatusDto.getIs111MpApproved());
+				projectDto.setIs111LineProducerOtApproved(mporOtApprovalStatusDto.getIs111LineProducerOtApproved());
 			}
 			clientDetails = clientService.getCurrentClientDetailByClientIdAndISExternalForALL(projectDto.getClientId(), projectDto.getUpdateUser());
 			if (CollectionUtils.isEmpty(clientDetails)) {
@@ -2085,5 +2088,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	@Override
 	public Integer getIsStandardTimeData(Integer clientId) {
 		return projectDao.getIsStandardTimeData(clientId);
+	}
+
+	@Override
+	public MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer clientId) {
+		MporOtApprovalStatusDto mporOtApprovalStatusDto = projectDao.isLineProducerAndMpApproved(clientId);
+		return mporOtApprovalStatusDto;
 	}
 }
