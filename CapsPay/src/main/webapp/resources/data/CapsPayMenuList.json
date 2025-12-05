@@ -140,6 +140,7 @@
 	{'text':"W/C Group Details",'leaf':true,'iconCls':"table-icon",'xtype':'setup-wcgroupdetails',securableName : "CfWcState", categoryName : 'setup-category', isHelpFile : false},
 	{'text':"W/C Code",'leaf':true,'iconCls':"table-icon",'xtype':'setup-wccode',securableName : "CfWcCode", categoryName : 'setup-category', isHelpFile : false},
 	{'text':"Fee Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-feetype',securableName : "CfFeeType", categoryName : 'setup-category', isHelpFile : false},
+	{'text':"Fee Group",'leaf':true,'iconCls':"table-icon",'xtype':'setup-feegroup',securableName : "CfFeeGroup", categoryName : 'setup-category', isHelpFile : false},
 	{'text':"Deduction Types",'leaf':true,'iconCls':"table-icon",'xtype':'setup-deductiontype',securableName : "PrDeductionType", categoryName : 'setup-category', isHelpFile : false},
 	{'text':"Deduction Limits",'leaf':true,'iconCls':"table-icon",'xtype':'setup-deductionlimit',securableName : "PrDeductionLimit", categoryName : 'setup-category', isHelpFile : false},
 	{'text':"Payment Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-paymenttype',securableName : "PrPayType", categoryName : 'setup-category', isHelpFile : false},

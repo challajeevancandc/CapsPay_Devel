@@ -7,6 +7,7 @@ import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
+import com.capspay.model.projects.Batch;
 import org.json.simple.JSONObject;
 
 import java.util.List;
@@ -92,4 +93,8 @@ public interface BatchService {
 	void updateCheckPrintDate(List<Long> batchId, String checkPrintDate, int fromBatch) throws Exception;
 
     Integer getIsStandardTimeData(Integer projectId);
+
+    Batch getBatchById(Long batchId) throws Exception;
+
+    MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer projectId);
 }
