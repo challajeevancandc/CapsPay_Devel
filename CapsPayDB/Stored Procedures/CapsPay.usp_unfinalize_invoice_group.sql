@@ -403,35 +403,131 @@ BEGIN
                        AND b.Eor_Employee_Id = h.eor_employee_id;
 
         END;
+
+		
+        DROP TABLE IF EXISTS #maxVacation_Accrual_Employee_Ct;
+
+		CREATE TABLE #maxVacation_Accrual_Employee_Ct
+		(
+			Vacation_Accrual_Employee_Id INT,
+			Client_Id INT,
+			Eor_Employee_Id INT,
+			Record_Inserted_Date DATETIME
+		);
+
+		IF (@recordexist = 1)
+		BEGIN
+			INSERT INTO #maxVacation_Accrual_Employee_Ct
+			SELECT  vacemp.Vacation_Accrual_Employee_Id,
+					vacemp.Client_Id,
+					vacemp.Eor_Employee_Id,
+					MAX(vacemp.Record_Inserted_Date) AS Record_Inserted_Date
+			FROM HIST.Vacation_Accrual_Employee vacemp
+			WHERE vacemp.Is_Deleted = 0
+			GROUP BY vacemp.Vacation_Accrual_Employee_Id,
+					 vacemp.Client_Id,
+					 vacemp.Eor_Employee_Id;
+		END;
+
+		IF (@recordexist = 0)
+		BEGIN
+			INSERT INTO #maxVacation_Accrual_Employee_Ct
+			SELECT  vacemp.Vacation_Accrual_Employee_Id,
+					vacemp.Client_Id,
+					vacemp.Eor_Employee_Id,
+					MAX(vacemp.Record_Inserted_Date) AS Record_Inserted_Date
+			FROM HIST.Vacation_Accrual_Employee vacemp
+			WHERE vacemp.Is_Deleted = 0
+			  AND vacemp.Last_Paysheet_Id < (SELECT TOP 1 Last_Paysheet_Id FROM #vaccdetails)
+			GROUP BY vacemp.Vacation_Accrual_Employee_Id,
+					 vacemp.Client_Id,
+					 vacemp.Eor_Employee_Id;
+		END;
+
+        
+		DROP TABLE IF EXISTS #histVacation_Accrual_Employee_Ct; 
+
+            CREATE TABLE #histVacation_Accrual_Employee_Ct
+            (
+                Vacation_Accrual_Employee_Id INT,
+                client_id INT,
+                eor_employee_id INT,
+                Last_Paysheet_Id INT,
+                Paysheet_Hours DECIMAL(18, 6),
+                Paysheet_Accrued DECIMAL(18, 6),
+                Paysheet_Taken DECIMAL(18, 6),
+                excess_hours DECIMAL(18, 6),
+				Vacation_Accrued  DECIMAL(18, 6),
+            );
+
+            INSERT INTO #histVacation_Accrual_Employee_Ct
+            (
+                Vacation_Accrual_Employee_Id,
+                client_id,
+                eor_employee_id,
+                Last_Paysheet_Id,
+                Paysheet_Hours,
+                Paysheet_Accrued,
+                Paysheet_Taken,
+                excess_hours,
+				Vacation_Accrued
+            )
+            SELECT vacemp.Vacation_Accrual_Employee_Id,
+                   vacemp.client_id,
+                   vacemp.eor_employee_id,
+                   vacemp.Last_Paysheet_Id,
+                   vacemp.Paysheet_Hours,
+                   vacemp.Paysheet_Accrued,
+                   vacemp.Paysheet_Taken,
+                   vacemp.excess_hours,
+				   vacemp.Vacation_Accrued
+            FROM #maxVacation_Accrual_Employee_Ct ps
+                JOIN HIST.Vacation_Accrual_Employee vacemp
+                       ON vacemp.Record_Inserted_Date = ps.Record_Inserted_Date
+                       AND vacemp.Vacation_Accrual_Employee_Id = ps.Vacation_Accrual_Employee_Id
+                       AND vacemp.Is_Deleted = 0;
 	
 		UPDATE vac
         SET vac.newTotalWorkedHours = vac.Worked_Hours - vac.Paysheet_Hours,  
-            vac.newTotalVacationAccrued =CASE 
+            vac.newTotalVacationAccrued = CASE
+												WHEN CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6)) > vac.MaxAccrualHours AND
+													  vac.MaxAccrualHours  + vac.Vacation_Taken  > CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))  AND 
+													  vac.Vacation_Taken  <> 0.000000   AND  CAST(ROUND(vac.Paysheet_Accrued,2,1) AS DECIMAL(18,6)) <> 0.000000
+													        THEN vac.Vacation_Accrued - CAST(ROUND(vac.Paysheet_Accrued,2,0) AS DECIMAL(18,6))
+
 												WHEN (CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))) - vac.Vacation_Taken  = vac.MaxAccrualHours AND vac.Vacation_Taken <> 0.000000 AND 
 								                        ((CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))) - vac.Paysheet_Taken) + CAST(ROUND(vac.Paysheet_Accrued,2,1) AS DECIMAL(18,6)) < (CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))) - vac.Paysheet_Taken
 								                        THEN  (CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))) - vac.Vacation_Taken
+
 												WHEN CAST(ROUND((CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))  - CAST(ROUND(vac.Paysheet_Accrued,2,1) AS DECIMAL(18,6))),0) AS DECIMAL(18,6))  = vac.MaxAccrualHours AND vac.Vacation_Accrued < (MaxAccrualHours + vac.Paysheet_Taken)
-														THEN  CAST(ROUND((CAST(ROUND( vac.Vacation_Accrued,0) AS DECIMAL(18,6))  - CAST(ROUND(Paysheet_Accrued,2,1) AS DECIMAL(18,6))),0) AS DECIMAL(18,6))													
+														THEN  CAST(ROUND((CAST(ROUND( vac.Vacation_Accrued,0) AS DECIMAL(18,6))  - CAST(ROUND(vac.Paysheet_Accrued,2,1) AS DECIMAL(18,6))),0) AS DECIMAL(18,6))
+														
 											    WHEN CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))  - vac.Vacation_Taken  = vac.MaxAccrualHours AND vac.Vacation_Taken <> 0.000000 
-														THEN CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,2,1) AS DECIMAL(18,6))
+														THEN Pre.Vacation_Accrued   
+
 												WHEN vac.Vacation_Accrued > vac.MaxAccrualHours THEN  CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,2,1) AS DECIMAL(18,6))
+
 												WHEN vac.Vacation_Accrued = vac.MaxAccrualHours THEN  CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,2,1) AS DECIMAL(18,6))
+
 													    ELSE CAST(ROUND(vac.Vacation_Accrued - vac.Paysheet_Accrued,2,0) AS DECIMAL(18,6)) END,
             vac.newTotalVacationTaken = vac.Vacation_Taken - vac.Paysheet_Taken,
             vac.newVacationAccrualBalance = CASE WHEN vac.Vacation_Accrued > vac.MaxAccrualHours THEN  CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,2,1) AS DECIMAL(18,6)) 
 												 WHEN vac.Vacation_Accrued = vac.MaxAccrualHours THEN  CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,2,1) AS DECIMAL(18,6)) 
 												ELSE (vac.Vacation_Accrued - CAST(ROUND(vac.Paysheet_Accrued,2,1) AS DECIMAL(18,6))) - vac.Vacation_Taken
                                             - vac.Paysheet_Taken  END
-        FROM #vaccdetails vac;
-
+		FROM #vaccdetails vac
+		  LEFT JOIN #histVacation_Accrual_Employee_Ct Pre  
+			ON Pre.client_id = vac.Client_Id
+				AND Pre.eor_employee_id = vac.Eor_Employee_Id
 
         UPDATE vacemp
         SET vacemp.Worked_Hours = vacemp.Worked_Hours - cal.Paysheet_Hours,
-            vacemp.Vacation_Accrued = CASE
+            vacemp.Vacation_Accrued =  CASE
                                           /* 1. Front-loaded override */
                                           WHEN ISNULL(vacemp.Is_Front_Loaded, 0) = 1
                                                AND vacemp.Front_Load_Hours > 0 THEN
                                               vacemp.Front_Load_Hours
+
                                           WHEN cal.newVacationAccrualBalance > cal.MaxAccrualHours
                                                AND cal.newTotalWorkedHours * cal.AccrualRate = cal.MaxAccrualHours
                                                                                                - cal.newTotalVacationTaken THEN
@@ -443,18 +539,15 @@ BEGIN
                                           WHEN cal.newTotalVacationAccrued > cal.MaxAccrualHours 
 										     AND cal.newTotalVacationTaken  IS  null  THEN  
                                               cal.MaxAccrualHours + cal.newTotalVacationTaken
-                                          WHEN cal.newTotalVacationAccrued <  CAST(ROUND(cal.newTotalWorkedHours * cal.AccrualRate,2,1) AS DECIMAL(18,6)) AND cal.newTotalVacationAccrued <> cal.MaxAccrualHours  THEN 
-                                              cal.MaxAccrualHours + cal.newTotalVacationTaken
-										  WHEN CAST(ROUND(cal.newTotalVacationAccrued,0) AS DECIMAL(18,6))  =  ( cal.MaxAccrualHours + cal.newTotalVacationTaken) AND cal.newTotalVacationTaken <> 0.000000 THEN 
-												cal.newTotalVacationAccrued - cal.Paysheet_Taken
+                                          										 
 										  WHEN CAST(ROUND(cal.newTotalVacationAccrued,0) AS DECIMAL(18,6))  > ( cal.MaxAccrualHours + cal.newTotalVacationTaken) AND cal.newTotalVacationTaken <> 0.000000 THEN 
 												CAST(ROUND(cal.newTotalVacationAccrued - cal.Paysheet_Accrued,0) AS DECIMAL(18,6))
+
 										  WHEN  CAST(ROUND(cal.newTotalWorkedHours * cal.AccrualRate,2,1) AS DECIMAL(18,6))  > cal.MaxAccrualHours AND  cal.newTotalVacationTaken =  0.000000  THEN  
                                                  cal.MaxAccrualHours																			
-                                           WHEN cal.newTotalWorkedHours = 0.000000 AND cal.newTotalVacationAccrued > 0.000000000000  THEN 0.000000 
                                           ELSE
                                               cal.newTotalVacationAccrued
-                                      END,
+                                      END ,
             vacemp.Excess_Hours = 0,
             vacemp.Vacation_Taken = vacemp.Vacation_Taken - cal.Paysheet_Taken,
             vacemp.Updated_By = @P_User_Id,
