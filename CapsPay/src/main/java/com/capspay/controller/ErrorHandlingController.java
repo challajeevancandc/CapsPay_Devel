@@ -18,6 +18,7 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.StringUtils;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 public class ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ErrorHandlingController.class);
@@ -40,7 +41,7 @@ public class ErrorHandlingController {
 		}
 		return ex.getLocalizedMessage();
 	}
-	
+
 	public String escapeHtml(String str) {
 		return StringEscapeUtils.escapeHtml4(str);
 	}
@@ -68,7 +69,8 @@ public class ErrorHandlingController {
 	/*******  Below changes for encoding post body in CapsPay 
 	 * @throws Exception *************/
 	public static <T> T encodeClass(Class<T> clazz, T t) throws RuntimeException {
-		ObjectMapper mapper = new  ObjectMapper();
+		ObjectMapper mapper = new ObjectMapper();
+		mapper.registerModule(new JavaTimeModule()); // Support Java 8 date/time types
 		try {
 			String str = mapper.writeValueAsString(t);
 			str = StringUtils.htmlspecialcharsEncode(str);
@@ -80,7 +82,8 @@ public class ErrorHandlingController {
 	}
 	
 	public  <T> T encodeClassList(TypeReference<T> clazz, T t) {
-		ObjectMapper mapper = new  ObjectMapper();
+		ObjectMapper mapper = new ObjectMapper();
+		mapper.registerModule(new JavaTimeModule()); // Support Java 8 date/time types
 		try {
 			String str = mapper.writeValueAsString(t);
 			str = StringUtils.htmlspecialcharsEncode(str);
@@ -93,7 +96,8 @@ public class ErrorHandlingController {
 	}
 	
 	public static <T> T decodeClass(Class<T> clazz, T t) {
-		ObjectMapper mapper = new  ObjectMapper();
+		ObjectMapper mapper = new ObjectMapper();
+		mapper.registerModule(new JavaTimeModule()); // Support Java 8 date/time types
 		try {
 			String str = mapper.writeValueAsString(t);
 			str = StringUtils.htmlspecialcharsEncode(str);

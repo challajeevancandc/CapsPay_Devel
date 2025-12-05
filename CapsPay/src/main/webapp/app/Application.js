@@ -192,6 +192,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.adminview.setup.paymenttype.PaymentType',
               'CapsPay.view.adminview.setup.deductiontypes.DeductionType',
               'CapsPay.view.adminview.setup.feetype.FeeType',
+              'CapsPay.view.adminview.setup.feegroup.FeeGroup',
               'CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp',
               'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails',
               'CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenance',
