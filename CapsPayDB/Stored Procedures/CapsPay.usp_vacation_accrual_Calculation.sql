@@ -36,10 +36,7 @@ BEGIN
                AND tcg.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Pay_Type pt
             ON pt.Pay_Type_Id = tcg.Pay_Type_Id
-               AND pt.Is_Deleted = 0
-        INNER JOIN CapsPay.Pa_Batch pb
-            ON pb.Batch_Id = tch.Batch_Id
-               AND pb.Is_Deleted = 0
+               AND pt.Is_Deleted = 0      
         INNER JOIN CapsPay.Cl_Project proj
             ON proj.Project_Id = pb.Project_Id
                AND proj.Is_Deleted = 0
