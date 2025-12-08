@@ -267,7 +267,6 @@ BEGIN
                 ON vacemp.Eor_Employee_Id = ps.Eor_Employee_Id
                    AND vacemp.Is_Deleted = 0
                    AND vacemp.Client_Id = ig.Client_Id
-				    AND vacemp.Last_Paysheet_Id = ps.Pay_Sheet_Id
             JOIN CapsPay.Vacation_Accrual vacacc
                 ON vacacc.Client_Id = vacemp.Client_Id
                    AND vacacc.Is_Active = 1
@@ -406,8 +405,7 @@ BEGIN
 
         END;
 
-		DROP TABLE IF EXISTS #Pay_sheet
-
+		 DROP TABLE IF EXISTS #Pay_sheet
 		SELECT DISTINCT pps.Pay_Sheet_Id INTO #Pay_sheet
 		FROM CapsPay.Ps_Pay_Sheet AS pps
 		WHERE pps.Invoice_Group_Id   = @P_Invoice_Group_Id
@@ -503,6 +501,11 @@ BEGIN
 		UPDATE vac
         SET vac.newTotalWorkedHours = vac.Worked_Hours - vac.Paysheet_Hours,  
             vac.newTotalVacationAccrued = CASE
+												WHEN vac.Vacation_Accrued > vac.MaxAccrualHours AND
+													  vac.MaxAccrualHours  + vac.Vacation_Taken  > CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))  AND 
+													  vac.Vacation_Taken  <> 0.000000   AND  CAST(ROUND(vac.Paysheet_Accrued,2,1) AS DECIMAL(18,6)) <> 0.000000
+													        THEN vac.MaxAccrualHours
+												
 												WHEN CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6)) > vac.MaxAccrualHours AND
 													  vac.MaxAccrualHours  + vac.Vacation_Taken  > CAST(ROUND(vac.Vacation_Accrued,0) AS DECIMAL(18,6))  AND 
 													  vac.Vacation_Taken  <> 0.000000   AND  CAST(ROUND(vac.Paysheet_Accrued,2,1) AS DECIMAL(18,6)) <> 0.000000

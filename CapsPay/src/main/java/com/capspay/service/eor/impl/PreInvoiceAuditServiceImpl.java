@@ -775,9 +775,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					postGtnDto = gtnService.runProrateBillingProcess(postGtnDto, invGrpDetails);
 
 					 if (postGtnDto.getProcedureReturnCode() < 0 ) {
-						 result.setStatus(ERRORED);				 
-					  
-					  }					
+						 result.setStatus(ERRORED);
+					 }
+
 					 Integer returnValue = 0;
 						returnValue = gtnService.updateInvoiceTotalByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);
 						if(returnValue == 1) {
@@ -785,7 +785,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 						}else {
 							postGtnDto.setErrorMessage("Error while updating invoice total");
 							throw new Exception(postGtnDto.getErrorMessage());	
-						}			
+						}
+
+						// Update Year end date
+						preInvoiceAuditDao.updateYearEndDate(invoiceGroupId);
 				}else {
 					//*********************************GTN RUNS HERE***********************************************
 					result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
