@@ -914,4 +914,34 @@
 		  and Timecard_Header_Id = #{timecardHeaderId}
 		  and Is_Deleted = 0;
 	</update>
+
+	<select id="getInheritMpApprovedStatus" parameterType="java.lang.Integer" resultType="com.capspay.dto.batch.InheritMpApprovedStatusDto">
+		SELECT ISNULL(b.Is_111_MP_Approved, 0)       AS batchIs111MpApproved,
+			   ISNULL(p.Is_111_MP_Approved, 0)       AS projectIs111MpApproved,
+			   ISNULL(c.Is_111_MP_Approved, 0)       AS clientIs111MpApproved,
+			   ISNULL(contractMP.is111MpApproved, 0) AS contractIs111MpApproved
+		FROM CapsPay.Pa_Batch b WITH (NOLOCK)
+			LEFT JOIN CapsPay.Cl_Project p WITH (NOLOCK)
+				ON p.Project_Id = b.Project_Id
+				AND p.Is_Deleted = 0
+			LEFT JOIN CapsPay.Cl_Client c WITH (NOLOCK)
+				ON c.Client_Id = p.Client_Id
+				AND c.Is_Deleted = 0
+			LEFT JOIN (
+				SELECT
+				cc.Client_Id,
+				MAX (CAST (hmp.Is_111_MP_Approved AS INT)) AS is111MpApproved
+				FROM CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
+				JOIN CapsPay.Hg_Meal_Penalty_Assignment hmp WITH (NOLOCK)
+					ON hmp.Contract_Id = cc.Contract_Id
+					AND hmp.Is_Deleted = 0
+				WHERE cc.Is_Deleted = 0
+				GROUP BY cc.Client_Id
+				) contractMP
+				ON contractMP.Client_Id = c.Client_Id
+		WHERE b.Batch_Id = #{batchId}
+		AND b.Is_Deleted = 0;
+	</select>
+
+
 </mapper>

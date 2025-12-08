@@ -432,7 +432,10 @@ public class TimecardDay implements Serializable {
 	
 	@Column(name = "SOH_Rule_Name")
 	private String sohRuleName;
-	
+
+	@Column(name = "Is_111_MP_Approved")
+	private Integer is111MpApproved;
+
 	public Long getTimecardDayId() {
 		return timecardDayId;
 	}
@@ -1537,4 +1540,7 @@ public class TimecardDay implements Serializable {
 		this.sohRuleName = sohRuleName;
 	}
 
+	public Integer getIs111MpApproved() { return is111MpApproved; }
+
+	public void setIs111MpApproved(Integer is111MpApproved) { this.is111MpApproved = is111MpApproved; }
 }
