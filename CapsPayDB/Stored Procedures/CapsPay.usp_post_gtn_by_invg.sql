@@ -1461,12 +1461,26 @@ INSERT INTO Capspay.Pr_Invoice_Messages
                       RETURN;
                   END;
 
+
+				------------------------------------------------------------------------------------
+				-- If any adjustment is 'REISSUE_CHECK_PRIOR', set prior-year/pre-close flags
+				------------------------------------------------------------------------------------
+				UPDATE invg
+				SET    is_prior_year_w2          = 1,
+					   is_adjusted_pre_close_w2  = 1
+				FROM CapsPay.Pr_Invoice_Group AS invg
+				JOIN CapsPay.Ps_Pay_Sheet     AS ps  ON ps.invoice_group_id = invg.invoice_group_id AND ps.is_deleted = 0
+				JOIN CapsPay.Tc_Timecard_Header AS tch ON tch.pay_sheet_id = ps.pay_sheet_id AND tch.is_deleted = 0
+				JOIN CapsPay.Tc_Timecard_Header_Adjustment AS tcha
+					  ON tcha.timecard_header_id = tch.timecard_header_id AND tcha.is_deleted = 0
+				WHERE tcha.adjustment_type = 'REISSUE_CHECK_PRIOR'
+				  AND invg.Invoice_Group_Id = @P_Invoice_Group_Id;
                 --Year End Process for W2 Adjustments
                 -- Check for w2 adjustments
                 -- check for eor taxes 
 
 				-- =================================================================================
-				-- Year End Process for W2 Adjustments — MOVED OUT to separate procedure
+				-- Year End Process for W2 Adjustments â€” MOVED OUT to separate procedure
 				-- =================================================================================
 				DECLARE @rc_apply INT, @msg_apply VARCHAR(255);
 
