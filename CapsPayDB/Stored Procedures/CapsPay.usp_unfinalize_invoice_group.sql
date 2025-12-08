@@ -267,6 +267,7 @@ BEGIN
                 ON vacemp.Eor_Employee_Id = ps.Eor_Employee_Id
                    AND vacemp.Is_Deleted = 0
                    AND vacemp.Client_Id = ig.Client_Id
+				    AND vacemp.Last_Paysheet_Id = ps.Pay_Sheet_Id
             JOIN CapsPay.Vacation_Accrual vacacc
                 ON vacacc.Client_Id = vacemp.Client_Id
                    AND vacacc.Is_Active = 1
@@ -299,7 +300,7 @@ BEGIN
                                                     vaccacc.Band2_Override_Accrual_Rate
                                                 WHEN b.band = 3
                                                      AND vaccacc.Is_Override = 1 THEN
-                                                    vaccacc.Band3_Override_Accrual_Rate
+                                       vaccacc.Band3_Override_Accrual_Rate
                                                 WHEN b.band = 4
                                                      AND vaccacc.Is_Override = 1 THEN
                                                     vaccacc.Band4_Override_Accrual_Rate
@@ -359,7 +360,8 @@ BEGIN
                 Paysheet_Hours DECIMAL(18, 6),
                 Paysheet_Accrued DECIMAL(18, 6),
                 Paysheet_Taken DECIMAL(18, 6),
-                excess_hours DECIMAL(18, 6)
+                excess_hours DECIMAL(18, 6),
+                Pay_Period INT
             );
 
             INSERT INTO #histVacation_Accrual_Employee
@@ -381,7 +383,7 @@ BEGIN
                    vacemp.Paysheet_Hours,
                    vacemp.Paysheet_Accrued,
                    vacemp.Paysheet_Taken,
-                   vacemp.excess_hours,
+          vacemp.excess_hours,
 				   vacemp.Pay_Period
             FROM #maxVacation_Accrual_Employee ps
                 JOIN HIST.Vacation_Accrual_Employee vacemp
@@ -404,6 +406,13 @@ BEGIN
 
         END;
 
+		DROP TABLE IF EXISTS #Pay_sheet
+
+		SELECT DISTINCT pps.Pay_Sheet_Id INTO #Pay_sheet
+		FROM CapsPay.Ps_Pay_Sheet AS pps
+		WHERE pps.Invoice_Group_Id   = @P_Invoice_Group_Id
+		AND pps.Is_Deleted = 0
+
 		
         DROP TABLE IF EXISTS #maxVacation_Accrual_Employee_Ct;
 
@@ -423,6 +432,8 @@ BEGIN
 					vacemp.Eor_Employee_Id,
 					MAX(vacemp.Record_Inserted_Date) AS Record_Inserted_Date
 			FROM HIST.Vacation_Accrual_Employee vacemp
+			INNER JOIN #Pay_sheet ps1
+			ON	ps1.Pay_Sheet_Id = vacemp.Last_Paysheet_Id
 			WHERE vacemp.Is_Deleted = 0
 			GROUP BY vacemp.Vacation_Accrual_Employee_Id,
 					 vacemp.Client_Id,
@@ -437,6 +448,8 @@ BEGIN
 					vacemp.Eor_Employee_Id,
 					MAX(vacemp.Record_Inserted_Date) AS Record_Inserted_Date
 			FROM HIST.Vacation_Accrual_Employee vacemp
+			INNER JOIN #Pay_sheet ps1
+			ON	ps1.Pay_Sheet_Id = vacemp.Last_Paysheet_Id
 			WHERE vacemp.Is_Deleted = 0
 			  AND vacemp.Last_Paysheet_Id < (SELECT TOP 1 Last_Paysheet_Id FROM #vaccdetails)
 			GROUP BY vacemp.Vacation_Accrual_Employee_Id,
@@ -534,7 +547,7 @@ BEGIN
                                               cal.MaxAccrualHours - cal.newTotalVacationTaken
                                           WHEN cal.newVacationAccrualBalance > cal.MaxAccrualHours
                                                AND cal.newTotalWorkedHours * cal.AccrualRate < cal.MaxAccrualHours
-                                                                                               - cal.newTotalVacationTaken THEN
+                                                    - cal.newTotalVacationTaken THEN
                                               cal.newTotalWorkedHours * cal.AccrualRate
                                           WHEN cal.newTotalVacationAccrued > cal.MaxAccrualHours 
 										     AND cal.newTotalVacationTaken  IS  null  THEN  
