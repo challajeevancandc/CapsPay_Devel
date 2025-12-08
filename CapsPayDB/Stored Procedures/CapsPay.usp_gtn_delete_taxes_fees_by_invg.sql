@@ -165,5 +165,13 @@ AS
       WHERE  pd.is_deleted = 0
              AND sheet.is_deleted = 0
              AND sheet.invoice_group_id = @P_Invoice_Group_Id;
+
+	  UPDATE vapd
+      SET    vapd.is_deleted = 1
+      FROM   Capspay.Vacation_Accrual_Process_Data vapd
+             INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = vapd.pay_sheet_id
+      WHERE  pd.is_deleted = 0
+             AND sheet.is_deleted = 0
+             AND sheet.invoice_group_id = @P_Invoice_Group_Id;
   END 
 GO
