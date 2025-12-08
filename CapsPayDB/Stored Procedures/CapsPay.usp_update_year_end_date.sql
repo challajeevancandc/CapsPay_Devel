@@ -104,7 +104,11 @@ BEGIN
             SET    is_prior_year_w2         = 1,
                    is_adjusted_pre_close_w2 = 1,
                    pay_date       = @V_Eor_W2_Last_Work_Date,
-                   finalized_date = @V_Eor_W2_Last_Work_Date
+                   finalized_date = finalized_date = DATEADD(
+                                           DAY,
+                                           DATEDIFF(DAY, CAST(GETDATE() AS DATE), @V_Eor_W2_Last_Work_Date),
+                                           GETDATE()
+                                       )
             WHERE  invoice_group_id         = @P_Invoice_Group_Id;
  
             -- Re-date pay sheet rows to the W2 last work date and prior-year periods
