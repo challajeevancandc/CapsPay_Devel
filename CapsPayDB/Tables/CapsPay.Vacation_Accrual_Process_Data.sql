@@ -1,16 +1,16 @@
 CREATE TABLE [CapsPay].[Vacation_Accrual_Process_Data]
     (
         [Vacation_Accrual_Processed_Data_Id] INT            NOT NULL IDENTITY(1, 1),
-        [Vacation_Accrual_Employee_Id]       INT            NULL,
+        Vacation_Accrual_Employee_Id       INT            NULL,
         [Pay_Sheet_Id]                       BIGINT         NOT NULL,
         [Pay_Sheet_Hours]                    DECIMAL(18, 6) NOT NULL
-            CONSTRAINT [DF_Vacation_Accrual_Employee_Paysheet_Hours]
+            CONSTRAINT [DF_Vacation_Accrual_Process_Data_Paysheet_Hours]
                 DEFAULT (0.00),
         [Pay_Sheet_Accrued]                  DECIMAL(18, 6) NOT NULL
-            CONSTRAINT [DF_Vacation_Accrual_Employee_Paysheet_Accrued]
+            CONSTRAINT [DF_Vacation_Accrual_Process_Data_Paysheet_Accrued]
                 DEFAULT (0.00),
         [Pay_Sheet_Taken]                    DECIMAL(18, 6) NOT NULL
-            CONSTRAINT [DF_Vacation_Accrual_Employee_Paysheet_Taken]
+            CONSTRAINT [DF_Vacation_Accrual_Process_Data_Paysheet_Taken]
                 DEFAULT (0.00),
         [Calc_Rate]                          DECIMAL(18, 6) NULL,
         [Band]                               TINYINT        NULL,
@@ -18,7 +18,7 @@ CREATE TABLE [CapsPay].[Vacation_Accrual_Process_Data]
         [Flat_Units]                         DECIMAL(18, 6) NULL,
         [Pay_Period]                         INT            NULL,
         [Is_Eligible]                        BIT            NOT NULL
-            CONSTRAINT [DF_Vacation_Accrual_Employee_Is_Eligible]
+            CONSTRAINT [DF_Vacation_Accrual_Process_Data_Is_Eligible]
                 DEFAULT (0),
         [Is_Deleted]                         BIT            NOT NULL
             CONSTRAINT [DF_Vacation_Accrual_Process_Data_Is_Deleted]
@@ -39,7 +39,7 @@ GO
 
 ALTER TABLE [CapsPay].[Vacation_Accrual_Process_Data]
 ADD
-    CONSTRAINT [FK_Vacation_Accrual_Process_Data_Vacation_Accrual_Employee_Id_Vacation_Accrual_Employee]
+    CONSTRAINT [FK_Vacation_Accrual_Process_Data_Vacation_Accrual_Employee_Id_Vacation_Accrual_Process_Data]
     FOREIGN KEY ([Vacation_Accrual_Employee_Id])
     REFERENCES [CapsPay].[Vacation_Accrual_Employee] ([Vacation_Accrual_Employee_Id]);
 GO
@@ -99,7 +99,7 @@ AS
                             Inserted id
                         INNER JOIN
                             Deleted  dd
-                                ON id.Vacation_Accrual_Employee_Id = dd.Vacation_Accrual_Employee_Id
+                                ON id.Vacation_Accrual_Processed_Data_Id = dd.Vacation_Accrual_Processed_Data_Id
                     WHERE
                             (
                                 ISNULL(id.Pay_Sheet_Id, 0) != ISNULL(dd.Pay_Sheet_Id, 0)
