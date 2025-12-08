@@ -26,47 +26,7 @@ AS
         EXEC sp_executesql
             @Sql;
 
-		SELECT
-				vae.Eor_Employee_Id,
-				vae.Client_Id,
-				vae.Hire_Date,
-				vapd.Pay_Sheet_Hours,
-				vapd.Pay_Sheet_Accrued,
-				vapd.Pay_Sheet_Taken,
-				vapd.Cap_Hours,
-				vapd.Is_Eligible
-		INTO    #Vacation_Details
-		FROM
-				CapsPay.Vacation_Accrual_Employee     AS vae WITH (NOLOCK)
-			INNER JOIN
-				CapsPay.Vacation_Accrual_Process_Data AS vapd WITH (NOLOCK)
-					ON vapd.Vacation_Accrual_Employee_Id = vae.Vacation_Accrual_Employee_Id
-					   AND vae.Is_Deleted = 0
-					   AND vapd.Is_Deleted = 0
-		WHERE
-				vae.Is_Exclude_From_Calculation = 0
-				AND vae.Is_Active = 1
-				AND vapd.Is_Eligible = 0;
-
-		SELECT
-			 Eor_Employee_Id,
-			 Client_Id,
-			 vd.Hire_Date,
-			 vd.vapd.Cap_Hours,
-			 vd.Is_Eligible
-			 SUM(Pay_Sheet_Hours)   AS Worked_Hours,
-			 SUM(Pay_Sheet_Accrued) AS Vacation_Accrued,
-			 SUM(Pay_Sheet_Taken)   AS Vacation_Taken
-		INTO #Vacation_Summary
-		FROM
-			 #Vacation_Details AS vd
-		GROUP BY
-			 Eor_Employee_Id,
-			 Client_Id,
-			 vd.Hire_Date,
-			 vapd.Cap_Hours,
-			  vd.Is_Eligible;
-
+      
         SELECT
                 ee.Eor_Employee_Id                                         AS eorEmployeeId,
                 cl.Client_Id                                               AS clientId,
@@ -82,37 +42,33 @@ AS
                 em.Last_Name                                               AS lastName,
                 em.First_Name                                              AS firstName,
                 emptype.Employee_Type                                      AS employeeType,
-                vd.Hire_Date											   AS hireDate,
-                CONVERT(DECIMAL(18, 2), vd.Worked_Hours)     AS workedHours,
-                CONVERT(DECIMAL(18, 2),CASE
-										WHEN vd.Vacation_Accrued - vd.Vacation_Taken > vd.vapd.Cap_Hours
-											THEN vd.vapd.Cap_Hours	
-												ELSE vd.Vacation_Accrued
-										END	)							  AS vacationAccrued,
-                CONVERT(DECIMAL(18, 2), vd.Vacation_Taken)   AS vacationTaken,
+                vacemp.Hire_Date                                           AS hireDate,
+                CONVERT(DECIMAL(18, 2), vacemp.Worked_Hours)     AS workedHours,
+                CONVERT(DECIMAL(18, 2), vacemp.Vacation_Accrued) AS vacationAccrued,
+                CONVERT(DECIMAL(18, 2), vacemp.Vacation_Taken)   AS vacationTaken,
                 CONVERT(
                            DECIMAL(18, 2),
-                           ISNULL(vd.Vacation_Accrued, 0.00) - ISNULL(vd.Vacation_Taken, 0.00)
+                           ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00)
                        )                                                   AS TotalVacctionAvailable,
                 CASE
-                    WHEN vd.Is_Eligible=0
+                    WHEN vacemp.Is_Eligible=0
                         THEN
                         'N'
                     ELSE
                         'Y'
                 END                                                        AS isEligible
-         FROM
-                CapsPay.#Vacation_Details vd
+        FROM
+                CapsPay.Vacation_Accrual_Employee vacemp
 			JOIN CapsPay.Vacation_Accrual vac 
-					ON vac.Client_Id = vd.Client_Id
+					ON vac.Client_Id = vacemp.Client_Id
 					    AND vac.Is_Deleted=0 AND vac.Is_Active=1
             JOIN
                 CapsPay.Cl_Client                 cl
-                    ON cl.Client_Id              = vd.Client_Id
+                    ON cl.Client_Id              = vacemp.Client_Id
                        AND  cl.Is_Deleted        = 0
             JOIN
                 CapsPay.Eo_Eor_Employee           ee
-                    ON ee.Eor_Employee_Id        = vd.Eor_Employee_Id
+                    ON ee.Eor_Employee_Id        = vacemp.Eor_Employee_Id
                        AND  ee.Is_Deleted        = 0
             JOIN
                 CapsPay.Aa_Employee_Type          emptype
@@ -123,7 +79,9 @@ AS
                     ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
                        AND  em.Is_Deleted        = 0
         WHERE
-                ee.Eor_Id              = @P_Eor_Id
+                vacemp.Is_Deleted          = 0
+                AND ee.Eor_Id              = @P_Eor_Id
+				AND vacemp.Is_Exclude_From_Calculation=0
                 AND
                     (
                         (
@@ -150,7 +108,9 @@ AS
                     );
 
         DROP TABLE IF EXISTS #tmp_client_id;
-      
+        DROP TABLE IF EXISTS #tmp_client_sick_time_pool_id;
+
+
     END;
 
 
