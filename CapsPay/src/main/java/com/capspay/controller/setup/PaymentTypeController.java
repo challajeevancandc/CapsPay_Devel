@@ -1,7 +1,10 @@
 package com.capspay.controller.setup;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import com.capspay.dto.combo.EmployeeTypeComboDto;
+import com.capspay.utils.IntString;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +49,20 @@ public class PaymentTypeController extends ErrorHandlingController {
 			return response;
 		} catch (Exception e) {
 			return new ResponseList<List<PaymentTypeDto>>(null, 0, false);
+		}
+	}
+
+	@RequestMapping(value = "/paymentTypeController/getDeductionTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<IntString> getDeductionTypeList() throws Exception {
+		logger.info("paymentTypeController -> getDeductionTypeList");
+		List<IntString> deductionTypeList = new ArrayList<IntString>();
+		try {
+			deductionTypeList = this.paymentTypeService.getDeductionTypeList();
+			return deductionTypeList;
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
 		}
 	}
 

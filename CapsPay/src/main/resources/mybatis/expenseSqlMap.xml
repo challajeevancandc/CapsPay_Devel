@@ -35,6 +35,7 @@
 			tcex.Project_Employee_Expense_Id          AS projectEmployeeExpenseId,
 			exde.Is_Active                            AS isActive,
 			usr.user_id								  AS userId,
+			tcex.Document_Id                          AS documentId,
 			tcex.Rental_Days                          AS rentalDays,
 			CASE
 				WHEN tcex.client_prod_job_num_id IS NULL
@@ -97,6 +98,7 @@
 			 tcex.Project_Employee_Expense_Id          AS projectEmployeeExpenseId,
 			 exde.Is_Active                            AS isActive,
 			 usr.user_id 							   AS userId,
+			 tcex.Document_Id                          AS documentId,
 			 tcex.Rental_Days                          AS rentalDays,
 			 CASE
 				 WHEN tcex.client_prod_job_num_id IS NULL
@@ -430,4 +432,103 @@ JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
                 WHERE proj.Project_Id=#{projectId} AND cont.contract_id=#{contractId}
             )
 	</select>
+
+	<select id="getPaidDatesForEmployee" parameterType="java.util.Map" resultType="java.lang.String">
+        ;WITH FilteredHeaders AS (
+            SELECT tch.Timecard_Header_Id
+            FROM CapsPay.Tc_Timecard_Header AS tch
+                     INNER JOIN CapsPay.Pa_Batch AS pb
+                                ON pb.Batch_Id = tch.Batch_Id
+                     INNER JOIN CapsPay.Cl_Project AS clp
+                                ON clp.Project_Id = pb.Project_Id
+                     INNER JOIN CapsPay.Cl_Client AS cl
+                                ON cl.Client_Id = clp.Client_Id
+                     INNER JOIN CapsPay.Eo_Eor_Employee AS eee
+                                ON eee.Eor_Employee_Id = tch.Eor_Employee_Id
+            WHERE tch.Eor_Employee_Id = #{eorEmployeeId}
+              AND cl.Client_Id = #{clientId}
+              AND tch.Timecard_Type_Id = 3
+              AND tch.Is_Deleted = 0
+              AND pb.Is_Deleted = 0
+              AND clp.Is_Deleted = 0
+              AND cl.Is_Deleted = 0
+              AND eee.Is_Deleted = 0
+        )
+         SELECT DISTINCT ttd.G_Date AS paidDates
+         FROM CapsPay.Tc_Timecard_Day AS ttd
+                  INNER JOIN FilteredHeaders fh
+                             ON fh.Timecard_Header_Id = ttd.Timecard_Header_Id
+         WHERE ttd.Is_Deleted = 0;
+	</select>
+
+	<select id="getKitRentalDatesForEmployee" parameterType="java.util.Map" resultType="java.lang.String">
+        ;WITH FilteredExpenses AS (
+            SELECT tce.Rental_Days
+            FROM CapsPay.tc_expense tce
+                    INNER JOIN CapsPay.Tc_Timecard_Header tch
+                                ON tch.Timecard_Header_Id = tce.Timecard_Header_Id
+                    INNER JOIN CapsPay.Pa_Batch pb
+                                ON pb.Batch_Id = tch.Batch_Id
+                    INNER JOIN CapsPay.Cl_Project clp
+                                ON clp.Project_Id = pb.Project_Id
+                    INNER JOIN CapsPay.Cl_Client cl
+                                ON cl.Client_Id = clp.Client_Id
+        WHERE tch.Eor_Employee_Id = #{eorEmployeeId}
+        AND cl.Client_Id = #{clientId}
+        AND tch.Timecard_Type_Id = 3
+        AND tce.Is_Deleted = 0
+        AND pb.Is_Deleted = 0
+        AND clp.Is_Deleted = 0
+        AND cl.Is_Deleted = 0
+        AND tch.Is_Deleted = 0
+        AND tce.Rental_Days IS NOT NULL
+        AND tce.Rental_Days != ''
+        )
+        SELECT DISTINCT rd.[value] AS rentalDates
+        FROM FilteredExpenses
+        CROSS APPLY OPENJSON(FilteredExpenses.Rental_Days) rd;
+	</select>
+    <select id="checkingDeletedDatesForKitRental" parameterType="java.util.Map" resultType="java.lang.Integer">
+        DECLARE
+        @EorEmployeeId INT = #{eorEmployeeId},
+        @ClientId INT = #{clientId},
+        @DeletedDates NVARCHAR(MAX) = #{deletedDates}
+
+        -- Convert deletedDates JSON to table
+        ;WITH DeletedDates AS (
+            SELECT value AS deletedDate
+            FROM OPENJSON(@DeletedDates)
+        ),
+             RentalDays AS (
+                 SELECT
+                     tch.Timecard_Header_Id,
+                     value AS rentalDay
+                 FROM CapsPay.Tc_Expense tce WITH ( NOLOCK )
+                          JOIN CapsPay.Tc_Timecard_Header tch
+                               ON tch.Timecard_Header_Id = tce.Timecard_Header_Id
+                                   AND tch.Is_Deleted = 0
+                          JOIN CapsPay.Pa_Batch pb
+                               ON pb.Batch_Id = tch.Batch_Id
+                                   AND pb.Is_Deleted = 0
+                          JOIN CapsPay.Cl_Project proj
+                               ON proj.Project_Id = pb.Project_Id
+                                   AND proj.Is_Deleted = 0
+                          JOIN CapsPay.Cl_Client cl
+                               ON cl.Client_Id = proj.Client_Id
+                                   AND cl.Is_Deleted = 0
+            CROSS APPLY OPENJSON(tce.Rental_Days)
+        WHERE
+            tch.Eor_Employee_Id = @EorEmployeeId
+          AND tce.Is_Deleted = 0
+          AND pb.Batch_Status = 'Open'
+          AND cl.Client_Id = @ClientId
+            )
+        SELECT
+            CASE WHEN EXISTS (
+                SELECT 1
+                FROM RentalDays r
+                         JOIN DeletedDates d
+                              ON r.rentalDay = d.deletedDate
+            ) THEN 1 ELSE 0 END AS Is_Matching;
+    </select>
 </mapper>

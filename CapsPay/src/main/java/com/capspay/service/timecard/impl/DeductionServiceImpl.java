@@ -168,8 +168,13 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 
 		BeanUtils.copyProperties(timecardDeduction, timecardDeductionDto);
 		// Calculating fringes for 401K deductions
+			//verifyNegativeAdjustment
+		Integer isNegativeAdjustment = deductionDao.verifyNegativeAdjustment(timecardDeductionDto.getTimecardHeaderId());
+		if(CommonUtil.nullCheck(isNegativeAdjustment) == 0)
+		{
 		Integer result = fringeService.calculateTimeCardFringes(timecardDeductionDto.getTimecardHeaderId(), timecardDeductionDto.getUpdateUser(), true, true);
 		if(CommonUtil.nullCheck(result) >= 0) timecardIoService.updatePayCodes(timecardDeductionDto.getTimecardHeaderId(), timecardDeductionDto.getBatchId());
+		}
 		return timecardDeductionDto;
 	}
 	
@@ -211,8 +216,8 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 		}
 	}
 
-	public List<Map<String, Object>> getDeductionsTypes(String deduction) throws Exception{
-		logger.info("DeductionServiceImpl -> getDeductionsTypes deduction : "+deduction);
-		return deductionDao.getDeductionsTypes(deduction);
+	public List<Map<String, Object>> getDeductionsTypes(String deduction,String calcBy) throws Exception{
+		logger.info("DeductionServiceImpl -> getDeductionsTypes deduction : "+deduction + " calcBy : " + calcBy);
+		return deductionDao.getDeductionsTypes(deduction,calcBy);
 	}
 }

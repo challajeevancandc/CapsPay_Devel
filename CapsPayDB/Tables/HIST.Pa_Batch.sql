@@ -110,12 +110,22 @@ CREATE TABLE HIST.Pa_Batch
     [Is_Mail_Checks_Except_For_These_Names] [BIT] NULL,
     [Arrival_Time] [VARCHAR](10) NULL,
     [Audit_Sent_Time] [VARCHAR](10) NULL,
-    [Payroll_Input_Id] BIGINT NULL,	
+    [Payroll_Input_Id] BIGINT NULL,
     [Record_Inserted_Date] [DATETIME] NOT NULL CONSTRAINT [DF_Pa_Batch_Record_Inserted_Date] DEFAULT ((GETDATE())),
     [Report_Group_Id] [smallint] NULL,
     [Work_End_Date] [DATE] NULL,
     [Is_Exclude_Weekends] BIT  NULL CONSTRAINT [DF_Pa_Batch_Is_Exclude _Weekends] DEFAULT ((0)),
     [Is_Combine_To_One_Line]BIT  NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0)),
-	[Is_Pay_Sheet_Per_Timecard] [BIT] NULL
+	[Is_Pay_Sheet_Per_Timecard] [BIT] NULL,
+    [Arrival_Method_Id] [TINYINT] NULL,
+    [Check_Print_Date] [DATE] NULL,
+    [Direct_Deposit_Date] [DATE] NULL,
+    [Tax_Frequency] [VARCHAR](200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+    [Client_Requested_CheckPrint_Date] [DATE] NULL,
+	[Is_Standard_Time] [bit] NULL,
+	[Estimated_Gross] [decimal] (20, 2) NULL CONSTRAINT [DF_Pa_Batch_Estimated_Gross] DEFAULT ((0.00)),
+	[Expected_Timecard_Count]INT NULL CONSTRAINT [DF_Pa_Batch_Expected_Timecard_Count] DEFAULT ((0)),
+	[Is_111_Line_Producer_OT_Approved] [bit] NULL,
+[Is_111_MP_Approved] [bit] NULL
 ) ON [PRIMARY];
 GO

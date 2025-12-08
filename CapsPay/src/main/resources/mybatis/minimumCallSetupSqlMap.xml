@@ -4,118 +4,120 @@
 
 <mapper namespace="minimumCallSetupSqlMap">
     <select id="getMinimumCallSetupList" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.MinimumCallSetupDto">
-    SELECT
-           t1.contract_id AS contractId
-          ,t1.work_zone AS workZone
-          ,t1.is_prod AS prod
-          ,bt.budget_type as budget
-          ,bt.budget_type_id AS budgetTypeId
-          ,pc.project_category_id AS projectCategoryId
-          ,COALESCE(pc.project_category,'') AS projectCategory
-          ,COALESCE(t1.union_contract_id,'') AS contractUnionId
-          ,COALESCE(t5.union_id,'') AS unionId
-          ,COALESCE(t1.schedule_id,'') AS contractUnionScheduleId
-          ,COALESCE(t6.schedule_name,'') AS scheduleCode
-          ,COALESCE(t1.schedule_occupation_id,'') AS contractUnionScheduleOccupationId
-          ,COALESCE(t7.occ_code,'') AS occupationCode
-          ,psr.project_special_rule_id AS projectSpecialRuleId
-          ,COALESCE(psr.project_special_rule,'') AS projectSpecialRule
-          ,COALESCE(t1.number_of_days_worked,'') AS numberOfDaysWorked
-          ,t1.is_deleted AS is_deleted
-          ,t1.update_count AS updateCount
-          ,t1.updated_on AS updateDatetime
-          ,su.security_user_id AS updateUser
-          ,su.user_id AS userId
-          ,t1.hg_min_call_assignment_id AS minimumCallSetupId
-          ,t1.day_type AS dayType
-          ,t1.day_number AS dayNumber
-          ,t1.day_of_week AS dayOfWeek
-          ,t1.min_call_hours AS minimumCallHours
-          ,t1.rpv_min_call_hours AS rpvMinimumCallHours
-          ,t1.rpv_min_call_mult AS rpvMinimumCallMult
-      FROM 
-          capspay.hg_min_call_assignment t1
-          LEFT JOIN capspay.cl_project_special_rule psr ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
-          LEFT JOIN capspay.cl_project_category pc ON t1.project_category_id = pc.project_category_id AND pc.is_deleted = 0
-          LEFT JOIN capspay.cl_budget_type bt ON t1.budget_type_id = bt.budget_type_id AND bt.is_deleted = 0
-          LEFT OUTER JOIN capspay.hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id
-          LEFT OUTER JOIN capspay.ax_union_local t5 ON t4.union_local_id = t5.union_local_id
-          LEFT OUTER JOIN capspay.hg_schedule t6 ON t6.schedule_id = t1.schedule_id
-          LEFT OUTER JOIN capspay.hg_schedule_occupation t7 ON t7.schedule_occupation_id = t1.schedule_occupation_id
-          LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
-      WHERE
-          t1.is_deleted = 0
-          AND t1.contract_id = #{contractId} 
-      ORDER BY
-          COALESCE(t5.union_id,''),
-          COALESCE(t6.schedule_name,''),
-          COALESCE(t7.occ_code,''),
-          bt.budget_type,
-          COALESCE(psr.project_special_rule,''),
-          COALESCE(pc.project_category,''),
-          COALESCE(t1.number_of_days_worked,''),
-          t1.work_zone,
-          t1.is_prod,
-          t1.day_type,
-          t1.day_number,
-          t1.day_of_week;
+        SELECT t1.contract_id                          AS contractId
+             , t1.work_zone                            AS workZone
+             , t1.is_prod                              AS prod
+             , bt.budget_type                          as budget
+             , bt.budget_type_id                       AS budgetTypeId
+             , pc.project_category_id                  AS projectCategoryId
+             , COALESCE(pc.project_category, '')       AS projectCategory
+             , COALESCE(t1.union_contract_id, '')      AS contractUnionId
+             , COALESCE(t5.union_id, '')               AS unionId
+             , COALESCE(t1.schedule_id, '')            AS contractUnionScheduleId
+             , COALESCE(t6.schedule_name, '')          AS scheduleCode
+             , COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId
+             , COALESCE(t7.occ_code, '')               AS occupationCode
+             , psr.project_special_rule_id             AS projectSpecialRuleId
+             , COALESCE(psr.project_special_rule, '')  AS projectSpecialRule
+             , COALESCE(t1.number_of_days_worked, '')  AS numberOfDaysWorked
+             , t1.is_deleted                           AS is_deleted
+             , t1.update_count                         AS updateCount
+             , t1.updated_on                           AS updateDatetime
+             , su.security_user_id                     AS updateUser
+             , su.user_id                              AS userId
+             , t1.hg_min_call_assignment_id            AS minimumCallSetupId
+             , t1.day_type                             AS dayType
+             , t1.day_number                           AS dayNumber
+             , t1.day_of_week                          AS dayOfWeek
+             , t1.min_call_hours                       AS minimumCallHours
+             , t1.rpv_min_call_hours                   AS rpvMinimumCallHours
+             , t1.rpv_min_call_mult                    AS rpvMinimumCallMult
+             , t1.Work_Hours_More_Than                 AS workHoursMoreThan
+             , t1.Min_Call                             AS minCall
+        FROM capspay.hg_min_call_assignment t1
+                 LEFT JOIN capspay.cl_project_special_rule psr
+                           ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
+                 LEFT JOIN capspay.cl_project_category pc
+                           ON t1.project_category_id = pc.project_category_id AND pc.is_deleted = 0
+                 LEFT JOIN capspay.cl_budget_type bt ON t1.budget_type_id = bt.budget_type_id AND bt.is_deleted = 0
+                 LEFT OUTER JOIN capspay.hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id
+                 LEFT OUTER JOIN capspay.ax_union_local t5 ON t4.union_local_id = t5.union_local_id
+                 LEFT OUTER JOIN capspay.hg_schedule t6 ON t6.schedule_id = t1.schedule_id
+                 LEFT OUTER JOIN capspay.hg_schedule_occupation t7
+                                 ON t7.schedule_occupation_id = t1.schedule_occupation_id
+                 LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+        WHERE t1.is_deleted = 0
+          AND t1.contract_id = #{contractId}
+        ORDER BY COALESCE(t5.union_id, ''),
+                 COALESCE(t6.schedule_name, ''),
+                 COALESCE(t7.occ_code, ''),
+                 bt.budget_type,
+                 COALESCE(psr.project_special_rule, ''),
+                 COALESCE(pc.project_category, ''),
+                 COALESCE(t1.number_of_days_worked, ''),
+                 t1.work_zone,
+                 t1.is_prod,
+                 t1.day_type,
+                 t1.day_number,
+                 t1.day_of_week;
     </select>
     <select id="getMinimumCallSetupListById" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.MinimumCallSetupDto">
-    SELECT
-           t1.contract_id AS contractId
-          ,t1.work_zone AS workZone
-          ,t1.is_prod AS prod
-          ,bt.budget_type as budget
-          ,bt.budget_type_id AS budgetTypeId
-          ,pc.project_category_id AS projectCategoryId
-          ,COALESCE(pc.project_category,'') AS projectCategory
-          ,COALESCE(t1.union_contract_id,'') AS contractUnionId
-          ,COALESCE(t5.union_id,'') AS unionId
-          ,COALESCE(t1.schedule_id,'') AS contractUnionScheduleId
-          ,COALESCE(t6.schedule_name,'') AS scheduleCode
-          ,COALESCE(t1.schedule_occupation_id,'') AS contractUnionScheduleOccupationId
-          ,COALESCE(t7.occ_code,'') AS occupationCode
-          ,psr.project_special_rule_id AS projectSpecialRuleId
-          ,COALESCE(psr.project_special_rule,'') AS projectSpecialRule
-          ,COALESCE(t1.number_of_days_worked,'') AS numberOfDaysWorked
-          ,t1.is_deleted AS is_deleted
-          ,t1.update_count AS updateCount
-          ,t1.updated_on AS updateDatetime
-          ,su.security_user_id AS updateUser
-          ,su.user_id AS userId
-          ,t1.hg_min_call_assignment_id AS minimumCallSetupId
-          ,t1.day_type AS dayType
-          ,t1.day_number AS dayNumber
-          ,t1.day_of_week AS dayOfWeek
-          ,t1.min_call_hours AS minimumCallHours
-          ,t1.rpv_min_call_hours AS rpvMinimumCallHours
-          ,t1.rpv_min_call_mult AS rpvMinimumCallMult
-      FROM 
-          capspay.hg_min_call_assignment t1
-          LEFT JOIN capspay.cl_project_special_rule psr ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
-          LEFT JOIN capspay.cl_project_category pc ON t1.project_category_id = pc.project_category_id AND pc.is_deleted = 0
-          LEFT JOIN capspay.cl_budget_type bt ON t1.budget_type_id = bt.budget_type_id AND bt.is_deleted = 0
-          LEFT OUTER JOIN capspay.hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id
-          LEFT OUTER JOIN capspay.ax_union_local t5 ON t4.union_local_id = t5.union_local_id
-          LEFT OUTER JOIN capspay.hg_schedule t6 ON t6.schedule_id = t1.schedule_id
-          LEFT OUTER JOIN capspay.hg_schedule_occupation t7 ON t7.schedule_occupation_id = t1.schedule_occupation_id
-          LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
-      WHERE
-          t1.is_deleted = 0
+        SELECT t1.contract_id                          AS contractId
+             , t1.work_zone                            AS workZone
+             , t1.is_prod                              AS prod
+             , bt.budget_type                          as budget
+             , bt.budget_type_id                       AS budgetTypeId
+             , pc.project_category_id                  AS projectCategoryId
+             , COALESCE(pc.project_category, '')       AS projectCategory
+             , COALESCE(t1.union_contract_id, '')      AS contractUnionId
+             , COALESCE(t5.union_id, '')               AS unionId
+             , COALESCE(t1.schedule_id, '')            AS contractUnionScheduleId
+             , COALESCE(t6.schedule_name, '')          AS scheduleCode
+             , COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId
+             , COALESCE(t7.occ_code, '')               AS occupationCode
+             , psr.project_special_rule_id             AS projectSpecialRuleId
+             , COALESCE(psr.project_special_rule, '')  AS projectSpecialRule
+             , COALESCE(t1.number_of_days_worked, '')  AS numberOfDaysWorked
+             , t1.is_deleted                           AS is_deleted
+             , t1.update_count                         AS updateCount
+             , t1.updated_on                           AS updateDatetime
+             , su.security_user_id                     AS updateUser
+             , su.user_id                              AS userId
+             , t1.hg_min_call_assignment_id            AS minimumCallSetupId
+             , t1.day_type                             AS dayType
+             , t1.day_number                           AS dayNumber
+             , t1.day_of_week                          AS dayOfWeek
+             , t1.min_call_hours                       AS minimumCallHours
+             , t1.rpv_min_call_hours                   AS rpvMinimumCallHours
+             , t1.rpv_min_call_mult                    AS rpvMinimumCallMult
+             , t1.Work_Hours_More_Than                 AS workHoursMoreThan
+             , t1.Min_Call                             AS minCall
+        FROM capspay.hg_min_call_assignment t1
+                 LEFT JOIN capspay.cl_project_special_rule psr
+                           ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
+                 LEFT JOIN capspay.cl_project_category pc
+                           ON t1.project_category_id = pc.project_category_id AND pc.is_deleted = 0
+                 LEFT JOIN capspay.cl_budget_type bt ON t1.budget_type_id = bt.budget_type_id AND bt.is_deleted = 0
+                 LEFT OUTER JOIN capspay.hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id
+                 LEFT OUTER JOIN capspay.ax_union_local t5 ON t4.union_local_id = t5.union_local_id
+                 LEFT OUTER JOIN capspay.hg_schedule t6 ON t6.schedule_id = t1.schedule_id
+                 LEFT OUTER JOIN capspay.hg_schedule_occupation t7
+                                 ON t7.schedule_occupation_id = t1.schedule_occupation_id
+                 LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+        WHERE t1.is_deleted = 0
           AND t1.hg_min_call_assignment_id = #{minimumCallSetupId}
-      ORDER BY
-          COALESCE(t5.union_id,''),
-          COALESCE(t6.schedule_name,''),
-          COALESCE(t7.occ_code,''),
-          bt.budget_type,
-          COALESCE(psr.project_special_rule,''),
-          COALESCE(pc.project_category,''),
-          COALESCE(t1.number_of_days_worked,''),
-          t1.work_zone,
-          t1.is_prod,
-          t1.day_type,
-          t1.day_number,
-          t1.day_of_week;
+        ORDER BY COALESCE(t5.union_id, ''),
+                 COALESCE(t6.schedule_name, ''),
+                 COALESCE(t7.occ_code, ''),
+                 bt.budget_type,
+                 COALESCE(psr.project_special_rule, ''),
+                 COALESCE(pc.project_category, ''),
+                 COALESCE(t1.number_of_days_worked, ''),
+                 t1.work_zone,
+                 t1.is_prod,
+                 t1.day_type,
+                 t1.day_number,
+                 t1.day_of_week;
     </select>
     <update id="deleteMinCallSetup" parameterType="java.util.List">
         <foreach collection="list" item="mcs" separator=";">

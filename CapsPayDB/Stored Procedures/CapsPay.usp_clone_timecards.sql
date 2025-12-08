@@ -296,7 +296,8 @@ AS
                     #tmp_employee_details  empd
                 JOIN
                     #tmp_clone_tc_proj_emp clone_proj_emp
-                        ON empd.Clone_Timecard_Header_Id = clone_proj_emp.Clone_Timecard_Header_Id;
+                        ON empd.Clone_Timecard_Header_Id = clone_proj_emp.Clone_Timecard_Header_Id
+                        AND empd.Clone_Schedule_Occupation_Id = clone_proj_emp.Schedule_Occupation_Id ;
 
             UPDATE
                     empd
@@ -695,7 +696,8 @@ AS
                     Last_Name,
                     Paid_Gross,
                     Source,
-                    Is_Batch_Default
+                    Is_Batch_Default,
+					Is_Standard_Time
                 )
                         SELECT  DISTINCT
                                 Tch.Location_Id,
@@ -771,7 +773,8 @@ AS
                                 Tch.Last_Name,
                                 Tch.Paid_Gross,
                                 'Clone'                           AS Source,
-                                Tch.Is_Batch_Default
+                                Tch.Is_Batch_Default,
+								Tch.Is_Standard_Time
                         FROM
                                 CapsPay.Tc_Timecard_Header Tch
                             INNER JOIN
@@ -1567,7 +1570,7 @@ AS
                                 clone_tce.Schedule_Occupation_Id,
                                 clone_tce.project_employee_expense_id,
                                 clone_tce.Is_Nondiscretionary,
-								clone_tce.Expense_Tracking_Id,
+								null,
 								clone_tce.Rental_Days
                         FROM
                                 CapsPay.Tc_Timecard_Header    tch
@@ -1796,6 +1799,23 @@ AS
             WHERE
                  tch.Temp_Id = @P_Clone_Timecard_Header_Id
                  AND tch.Is_Deleted = 0;
+
+            -- Create result table for cloned timecard IDs (similar to SSN list pattern)
+            IF OBJECT_ID('tempdb..#tmp_cloned_timecards') IS NOT NULL
+                DROP TABLE #tmp_cloned_timecards;
+
+            CREATE TABLE #tmp_cloned_timecards
+            (
+                Timecard_Header_Id BIGINT
+            );
+
+            -- Insert cloned timecard IDs into result table
+            INSERT INTO #tmp_cloned_timecards (Timecard_Header_Id)
+            SELECT Timecard_Header_Id FROM #timecardids;
+
+            -- Return the cloned timecard IDs (this will be mapped by MyBatis)
+            SELECT Timecard_Header_Id AS timecardHeaderId
+            FROM #tmp_cloned_timecards;
             WITH tempgrossids
             AS (   SELECT  DISTINCT
                            tcg.Timecard_Day_Id

@@ -105,4 +105,18 @@ public class VacationAccrual implements Serializable {
 	@Column(name = "Band4_Override_Accrual_Rate")
 	private Double band4OverrideAccrualRate;
 
+	@Column(name = "Band5_Duration")
+	private Integer band5Duration;
+
+	@Column(name = "Band5_Accrual_Hours")
+	private Integer band5AccrualHours;
+
+	@Column(name = "Band5_Max_Accrual_Hours")
+	private Integer band5MaxAccrualHours;
+
+	@Column(name = "Band5_Accrual_Rate")
+	private Double band5AccrualRate;
+
+	@Column(name = "Band5_Override_Accrual_Rate")
+	private Double band5OverrideAccrualRate;
 }

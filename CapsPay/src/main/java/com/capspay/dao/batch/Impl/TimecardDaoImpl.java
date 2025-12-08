@@ -102,9 +102,15 @@ public class TimecardDaoImpl implements TimecardDao {
 		if ("totalgross".equalsIgnoreCase(sortColumn)) {
 			orderCols = "totalgross "+sortOrder+", lastName, firstName, ssn, startOfWeek";
 		}
-		if (sortColumn.equalsIgnoreCase("timecardHeaderId")) {
+		if ("timecardHeaderId".equalsIgnoreCase(sortColumn)) {
 			orderCols = "timecardHeaderId "+ sortOrder +",firstName, lastName, ssn, startOfWeek";
 		}
+        if ("errorsCount".equalsIgnoreCase(sortColumn)) {
+            orderCols = "errorsCount "+sortOrder+", lastName, firstName, ssn, startOfWeek";
+        }
+        if ("warningsCount".equalsIgnoreCase(sortColumn)) {
+            orderCols = "warningsCount "+sortOrder+", lastName, firstName, ssn, startOfWeek";
+        }
 		if (orderCols.isEmpty()) {
 			orderCols = "lastName "+sortOrder+", firstName, ssn, startOfWeek";
 		}
@@ -497,17 +503,18 @@ public class TimecardDaoImpl implements TimecardDao {
 		eorEmployeeCloneSSNList = sessionTemplate.selectList("timecardSqlMap.getSSNListForCloneTimecards", params);
 		return eorEmployeeCloneSSNList;
 	}
-	
+
 	@Override
-	public String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) {
+	public List<TimecardHeader> cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) {
 		logger.info("TimecardDaoImpl -> cloneTimecards");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("eorEmployeeIds", eorEmployeeIds);
 		params.put("updateUser", updateUser);
 		params.put("errorMsg", "");
-		String msg = sessionTemplate.selectOne("timecardSqlMap.cloneTimecards", params);
-		return msg;
+		
+		List<TimecardHeader> clonedTimecards = sessionTemplate.selectList("timecardSqlMap.cloneTimecards", params);
+		return clonedTimecards;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
@@ -706,6 +713,11 @@ public class TimecardDaoImpl implements TimecardDao {
 		param.put("batchId",batchId);
 		return sessionTemplate.selectList("timecardSqlMap.getTimecardHeaderIdByBatchId", param);
 
+	}
+
+	@Override
+	public void updateExistingMessagesForTimecard(Long timecardHeaderId) {
+		sessionTemplate.selectOne("timecardSqlMap.updateExistingMessagesForTimecard", timecardHeaderId);
 	}
 
 }

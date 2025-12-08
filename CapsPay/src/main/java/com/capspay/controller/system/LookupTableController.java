@@ -61,6 +61,19 @@ public class LookupTableController extends ErrorHandlingController {
 		return lookupComboList;
 	}
 
+	@RequestMapping(value = "/lookupController/getProjectSpecialRuleList", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<LookupComboDto> getProjectSpecialRuleList(Integer clientId,Integer projectId) throws Exception {
+		logger.info("LookupTableController -> getProjectSpecialRuleList");
+		List<LookupComboDto> lookupComboList = new ArrayList<LookupComboDto>();
+		try {
+			lookupComboList = this.lookupService.getProjectSpecialRuleList(clientId, projectId);
+		} catch (Exception e) {
+			throw e;
+		}
+		return lookupComboList;
+	}
+
 	public void setLookupService(LookupService lookupService) {
 		this.lookupService = lookupService;
 	}

@@ -49,4 +49,47 @@
 		ORDER BY t1.updated_by DESC;
     </select>
 
+	<select id="getHourcardNoteList" parameterType="java.lang.Integer" resultType="com.capspay.dto.common.NoteDto">
+		SELECT su.Text_Id AS textId,
+			   su.Updated_On AS updateDatetime,
+			   su.Comment AS note,
+			   su.Parent_Table AS parentTable,
+			   su.Parent_Key AS parentKey,
+			   su.Is_Deleted AS deleted,
+			   su.Update_Count AS updateCount,
+			   su.Is_Show_On_Invoice AS isShowOnInvoice,
+			   su.Updated_By AS updateUser,
+			   COALESCE(secu.User_Id, '') AS userId
+		FROM CapsPay.Su_Text su WITH (NOLOCK)
+    	LEFT JOIN CapsPay.Sys_Security_User secu WITH (NOLOCK)
+			ON secu.Security_User_Id = su.Updated_By
+		WHERE su.Is_Deleted = 0
+		  AND su.parent_table = 'TCH'
+		  AND su.Parent_Key = #{parentKey}
+
+		UNION ALL
+
+		SELECT su.Text_Id AS textId,
+			   su.Updated_On AS updateDatetime,
+			   su.Comment AS note,
+			   su.Parent_Table AS parentTable,
+			   su.Parent_Key AS parentKey,
+			   su.Is_Deleted AS deleted,
+			   su.Update_Count AS updateCount,
+			   su.Is_Show_On_Invoice AS isShowOnInvoice,
+			   su.Updated_By AS updateUser,
+			   COALESCE(secu.User_Id, '') AS userId
+		FROM CapsPay.Su_Text su WITH (NOLOCK)
+    	JOIN CapsPay.Tc_Timecard_Day tcd WITH (NOLOCK)
+			ON tcd.Timecard_Day_Id = su.Parent_Key
+			AND tcd.Is_Deleted = 0
+		LEFT JOIN CapsPay.Sys_Security_User secu WITH (NOLOCK)
+			ON secu.Security_User_Id = su.Updated_By
+			AND secu.Is_Deleted = 0
+		WHERE su.Parent_Table = 'TCD'
+		  AND tcd.Timecard_Header_Id = #{parentKey}
+		  AND su.Is_Deleted = 0
+	ORDER BY su.Updated_On DESC;
+	</select>
+
 </mapper>

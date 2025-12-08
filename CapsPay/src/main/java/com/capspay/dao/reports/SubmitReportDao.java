@@ -6,6 +6,7 @@ import java.util.Map;
 
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
+import com.capspay.dto.reports.HotBudgetDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.PointZeroDto;
 import com.capspay.dto.reports.ReportAuditDto;
@@ -77,5 +78,7 @@ public interface SubmitReportDao {
 	List<Map<String, String>> getCheckNumbersBasedOnParams(String sscn, String startDate, String endDate) throws Exception;
 
 	Map<String, Object> isDiskFormatAvailable(final Integer clientId,final Integer projectId) throws Exception;
+
+	List<HotBudgetDto> getHotBudgetData(Long batchId, Long invoiceGroupId);
 
 }

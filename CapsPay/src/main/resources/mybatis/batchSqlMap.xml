@@ -68,7 +68,8 @@
 			   Work_End_Date             AS workEndDate,
 			   Is_Exclude_Weekends       AS isExcludeWeekends,
 			   Is_Combine_To_One_Line    AS isCombineToOneLine,
-			   Is_Pay_Sheet_Per_Timecard AS isPaySheetPerTimecard
+			   Is_Pay_Sheet_Per_Timecard AS isPaySheetPerTimecard,
+			   Is_Standard_Time AS isStandardTime
 		FROM capspay.Pa_Batch WITH (NOLOCK)
 		WHERE Batch_Id = #{id};
 	</select>
@@ -676,9 +677,10 @@
 
 	<select id="getArrivalMethodComboList" resultType="com.capspay.dto.combo.ArrivalMethodDto">
 		SELECT Arrival_Method_Id AS arrivalMethodId,
-			   Arrival_Method AS arrivalMethod
+			   Arrival_Method AS arrivalMethod,
+			   is_active AS isActive
 		FROM   CapsPay.Arrival_Method WITH (NOLOCK)
-		WHERE  Is_Active = 1 AND Is_Deleted = 0;
+		WHERE  Is_Deleted = 0;
 	</select>
 
 	<select id="getBatchDefaultSetting"  parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.BatchDto">
@@ -712,4 +714,89 @@
 			AND Is_Deleted = 0
 	</select>
 
+	<select id="checkForConsolidatedBatches" parameterType="java.lang.Long" resultType="java.lang.Long">
+		SELECT DISTINCT pb.batch_id
+		FROM capspay.pa_batch pb WITH (NOLOCK)
+				 JOIN capspay.pr_invoice inv WITH (NOLOCK)
+					  ON inv.invoice_id = pb.invoice_id
+						  AND inv.is_deleted = 0
+				 JOIN capspay.pa_batch pb1 WITH (NOLOCK)
+					  ON pb.invoice_id = pb1.invoice_id
+						  AND pb1.batch_id = #{batchId}
+						  AND pb1.is_deleted = 0
+		WHERE pb.is_deleted = 0
+	</select>
+
+	<select id="getMainCoordinatorOfficeId"  parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		EXEC CapsPay.usp_get_main_coordinator_office_id #{clientId};
+	</select>
+
+	<select id="getInvoiceGroupIdByBatchId" parameterType="java.lang.Long" resultType="java.lang.Long">
+		select Ig.invoice_group_id from
+			Capspay.Pr_Invoice_Group ig
+				INNER JOIN Capspay.Pr_Invoice inv
+				    ON Inv.invoice_group_id = Ig.invoice_group_id
+					AND Inv.is_deleted = 0
+				INNER JOIN Capspay.Pa_Batch pb
+				    ON Pb.invoice_id = Inv.invoice_id
+					AND Pb.is_deleted = 0
+		where pb.batch_id = #{batchId}
+	</select>
+
+	<select id="getBatchIdsByInvoice" parameterType="java.util.Map" resultType="java.lang.Long">
+		SELECT pb.batch_Id
+		FROM CapsPay.pa_batch pb WITH (NOLOCK)
+				 JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK) ON inv.Invoice_Id = pb.Invoice_Id
+			AND inv.Is_Deleted=0
+				 JOIN CapsPay.Pr_Invoice_Group ing WITH (NOLOCK) ON ing.Invoice_Group_Id = inv.Invoice_Group_Id
+			AND ing.Is_Deleted=0
+		WHERE (inv.Invoice_Group_Id= #{invoiceGroupId} or ISNULL( #{invoiceGroupId},0)=0)
+		  AND (inv.Invoice_Num =  #{invoiceNumber} or ISNULL( #{invoiceNumber},0)=0)
+			AND pb.Is_Deleted = 0;
+	</select>
+
+	<select id="getIsStandardTimeData" parameterType = "java.lang.Integer" resultType = "java.lang.Integer">
+		SELECT ISNULL(Is_Standard_Time, 0) AS isStandardTime
+		FROM CapsPay.Cl_Project WITH (NOLOCK)
+		WHERE Project_Id = #{projectId}
+		  AND Is_Deleted = 0
+	</select>
+	<select id="getIsStandardTimeDataFromBatch" parameterType = "java.lang.Long" resultType = "java.lang.Integer">
+		SELECT ISNULL(Is_Standard_Time, 0) AS isStandardTime
+		FROM CapsPay.Pa_Batch WITH (NOLOCK)
+		WHERE Batch_Id = #{batchId}
+		  AND Is_Deleted = 0
+	</select>
+
+	<select id="isLineProducerAndMpApproved" parameterType = "java.lang.Integer" resultType="com.capspay.dto.projects.MporOtApprovalStatusDto">
+		SELECT ISNULL(cp.Is_111_MP_Approved, 0) AS is111MpApproved, ISNULL(cp.Is_111_Line_Producer_OT_Approved, 0) AS is111LineProducerOtApproved,
+			   ISNULL(horas.is111LineProducerOtApproved, 0) AS oTRuleIs111LineProducerOtApproved,
+			   ISNULL(hmpas.is111MpApproved, 0) AS mPRuleIs111MpApproved
+		FROM CapsPay.Cl_Project cp WITH (NOLOCK)
+		LEFT OUTER JOIN Capspay.Cl_Client t2 WITH ( Nolock ) ON cp.client_id = t2.client_id
+			LEFT JOIN (
+			SELECT
+			cc.Client_Id,
+			MAX(CAST(hg.Is_111_Line_Producer_OT_Approved AS INT)) AS is111LineProducerOtApproved
+			FROM CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
+			JOIN capspay.hg_ot_rule_assignment hg WITH (NOLOCK)
+			ON hg.Contract_Id = cc.Contract_Id
+			WHERE cc.Is_Deleted = 0
+			AND hg.Is_Deleted = 0
+			GROUP BY cc.Client_Id
+			) horas ON horas.Client_Id = t2.Client_Id
+			LEFT JOIN (
+			SELECT
+			cc.Client_Id,
+			MAX(CAST(hmp.Is_111_MP_Approved AS INT)) AS is111MpApproved
+			FROM CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
+			JOIN capspay.hg_meal_penalty_assignment hmp WITH (NOLOCK)
+			ON hmp.Contract_Id = cc.Contract_Id
+			WHERE cc.Is_Deleted = 0
+			AND hmp.Is_Deleted = 0
+			GROUP BY cc.Client_Id
+			) hmpas ON hmpas.Client_Id = t2.Client_Id
+		WHERE cp.Project_Id = #{projectId}
+		  AND cp.Is_Deleted = 0
+	</select>
 </mapper>

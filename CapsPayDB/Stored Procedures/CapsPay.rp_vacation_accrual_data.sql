@@ -10,7 +10,7 @@ CREATE PROCEDURE [CapsPay].[rp_vacation_accrual_data]
     @P_Show_SSN                  BIT,
     @P_Eor_Id                    SMALLINT       -- peor
 AS
-    BEGIN
+   BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -112,6 +112,7 @@ AS
 
 
     END;
+
 
 
 

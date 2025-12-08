@@ -75,9 +75,12 @@ public class DeductionDaoImpl implements DeductionDao {
 		return deductionTypeList;
 	}
 
-	public List<Map<String, Object>> getDeductionsTypes(String deduction) throws Exception {
-		logger.info("DeductionTypeDaoImpl -> getDeductionsTypes deduction : " + deduction);
-		return sessionTemplate.selectList("deductionTypeSqlMap.getAllDeductions", deduction);
+	public List<Map<String, Object>> getDeductionsTypes(String deduction,String calcBy) throws Exception {
+		logger.info("DeductionTypeDaoImpl -> getDeductionsTypes deduction : " + deduction + " calcBy : " + calcBy);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("deduction", deduction);
+		params.put("calcBy", calcBy);
+		return sessionTemplate.selectList("deductionTypeSqlMap.getAllDeductions", params);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
@@ -86,6 +89,14 @@ public class DeductionDaoImpl implements DeductionDao {
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
+	}
+
+	@Override
+	public Integer verifyNegativeAdjustment(Long timecardHeaderId){
+		logger.info("DeductionDaoImpl -> verifyNegativeAdjustment");
+		Integer result = 0;
+		result = sessionTemplate.selectOne("deductionSqlMap.verifyNegativeAdjustment", timecardHeaderId);
+		return result = result != null?result:0;
 	}
 	
 }

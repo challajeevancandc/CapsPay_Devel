@@ -28,6 +28,13 @@ AND Is_Deleted=0
 
 
 UPDATE CapsPay.Pr_Tax_Type
+SET Description = 'Kentucky Service Capacity Upgrade Fund',
+	Updated_By = 10347,
+    Updated_On = GETDATE()
+where Tax_Type='21-000-0000-ER_SUTA_SC-059'
+AND Is_Deleted=0
+
+UPDATE CapsPay.Pr_Tax_Type
 SET Description = 'New Jersey Workforce Development/Supplemental Workforce Funds',
 	Updated_By = 10347,
     Updated_On = GETDATE()

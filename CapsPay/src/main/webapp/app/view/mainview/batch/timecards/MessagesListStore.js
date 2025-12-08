@@ -9,6 +9,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.MessagesListStore', {
         {name : 'sourceId', type : 'int'},
         {name : 'importErrorId', type : 'int'},
         {name : 'isImportError', type : 'int'},
-        {name : 'severity', type : 'string'}
+        {name : 'severity', type : 'string'},
+        {name : 'isCapsValidation', type : 'int'}
     ]
 });

@@ -162,6 +162,16 @@
         </property>
         <property name="durability" value="true" />
     </bean>
+
+    <bean name="monitorMountDrives" class="org.springframework.scheduling.quartz.JobDetailFactoryBean" lazy-init="true">
+        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleMountDrivesMonitor" />
+        <property name="jobDataMap">
+            <map>
+                <entry key="mountDrivesMonitor" value-ref="mountDrivesMonitor" />
+            </map>
+        </property>
+        <property name="durability" value="true" />
+    </bean>
     
      <!-- Run the job every day 10AM -->
     <bean id="cronTrigger10AM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
@@ -276,7 +286,13 @@
     <!-- Run the job every day 06AM -->
     <bean id="cronTriggergenerateExcelImportExceptionRpt" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="generateExcelImportExceptionRpt" />
-        <property name="cronExpression" value="0 0 6 ? * MON-FRI *" />
+        <property name="cronExpression" value="0 0 6 ? * FRI *" />
+    </bean>
+
+    <!-- Run the job every day 5 minutes -->
+    <bean id="cronTriggerMountDrivesMonitor" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="monitorMountDrives" />
+        <property name="cronExpression" value="0 0/5 * 1/1 * ? *" />
     </bean>
 
     <!-- Scheduler factory bean to glue together jobDetails and triggers to Configure Quartz Scheduler -->
@@ -299,7 +315,8 @@
                  <ref bean="printedChecksUploadService"/> 
                 <ref bean="createOrUpdateFMSOrg"/>
                 <ref bean="generateExcelImportExceptionRpt"/>
-                 
+                <ref bean="monitorMountDrives"/>
+
             </list>
         </property>
  
@@ -324,6 +341,7 @@
                 <ref bean="cronTriggerGenerateExperianExportFiles"/>
                 <ref bean="cronTriggercreateOrUpdateFMSOrg"/>
                 <ref bean="cronTriggergenerateExcelImportExceptionRpt"/>
+                <ref bean="cronTriggerMountDrivesMonitor"/>
             </list>
         </property>
         <property name="quartzProperties">

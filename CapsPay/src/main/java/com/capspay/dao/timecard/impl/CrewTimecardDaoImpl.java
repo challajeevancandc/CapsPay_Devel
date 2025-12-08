@@ -10,6 +10,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import com.capspay.dto.common.ClientCOIDetailsDto;
+import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
@@ -362,15 +363,16 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
 	@Override
-	public BigDecimal get401KAmount (Long timecardHeaderId) throws Exception {
-		BigDecimal deductionAmount401K = BigDecimal.ZERO;
+	public List<Map<String, Object>>  get401KDeductionDetails (Long timecardHeaderId) throws Exception {
+		List<Map<String, Object>> ded401KDetails = new ArrayList<>();
 		try {
-			deductionAmount401K = sessionTemplate.selectOne("crewTimecardSqlMap.get401KDeductionAmount", timecardHeaderId);
-			return deductionAmount401K != null ? deductionAmount401K : BigDecimal.ZERO;
+			ded401KDetails = sessionTemplate.selectList("crewTimecardSqlMap.get401KDeductionDetails", timecardHeaderId);
+			return ded401KDetails;
 		} catch (Exception e) {
 			throw e;
 		}
 	}
+
 	@Override
 	public int checkTimecardModified(Long timecardHeaderId, String updateDatetime) {
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -410,5 +412,24 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("updatedUser", updatedUser);
 		sessionTemplate.update("crewTimecardSqlMap.calculateNonDiscretionaryGrossOT", params);
+	}
+	@Override
+	public String getPayFrequencyByTimecardHeaderId(Long batchId,Integer eorEmployeeId,  Long timecardHeaderId) throws Exception {
+		logger.info("CrewTimecardDaoImpl -> getPayFrequencyByBatchId batchId: " + batchId);
+		Map<String, Object> params = new HashMap<>();
+		params.put("batchId", batchId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		return sessionTemplate.selectOne("crewTimecardSqlMap.getPayFrequencyByTimecardHeaderId", params);
+	}
+
+	@Override
+	public Integer getIsStandardTimeSelection(Integer clientId, Integer projectId, Long batchId, Long timecardHeaderId) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("batchId", batchId);
+		params.put("clientId", clientId);
+		params.put("projectId", projectId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		return sessionTemplate.selectOne("crewTimecardSqlMap.getIsStandardTimeSelection", params);
 	}
 }

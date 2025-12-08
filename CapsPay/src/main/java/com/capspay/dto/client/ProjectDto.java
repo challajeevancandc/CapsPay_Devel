@@ -182,6 +182,15 @@ public class ProjectDto implements Serializable {
 
 	private String  startDate;
 
+	private String  projectEndDate;
+
+	private int isUpdateTimecardsTaxFrequency = 0;
+
+	private Integer isStandardTime;
+
+	private Integer is111LineProducerOtApproved;
+
+	private Integer is111MpApproved;
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -1373,5 +1382,45 @@ public class ProjectDto implements Serializable {
 
 	public void setStartDate(String startDate) {
 		this.startDate = startDate;
+	}
+
+	public String getProjectEndDate() {
+		return projectEndDate;
+	}
+
+	public void setProjectEndDate(String projectEndDate) {
+		this.projectEndDate = projectEndDate;
+	}
+
+	public int getIsUpdateTimecardsTaxFrequency() {
+		return isUpdateTimecardsTaxFrequency;
+	}
+
+	public void setIsUpdateTimecardsTaxFrequency(int isUpdateTimecardsTaxFrequency) {
+		this.isUpdateTimecardsTaxFrequency = isUpdateTimecardsTaxFrequency;
+	}
+
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
+	}
+
+	public Integer getIs111LineProducerOtApproved() {
+		return is111LineProducerOtApproved;
+	}
+
+	public void setIs111LineProducerOtApproved(Integer is111LineProducerOtApproved) {
+		this.is111LineProducerOtApproved = is111LineProducerOtApproved;
+	}
+
+	public Integer getIs111MpApproved() {
+		return is111MpApproved;
+	}
+
+	public void setIs111MpApproved(Integer is111MpApproved) {
+		this.is111MpApproved = is111MpApproved;
 	}
 }

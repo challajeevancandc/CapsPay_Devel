@@ -13,6 +13,13 @@ Ext.define('CapsPay.util.grid.InputMask', {
         var cmp = me.getCmp();
         cmp.actualValue = '';
         cmp.inputEl.on('keyup', me.keyup, me);
+        // Add paste event listener
+        cmp.inputEl.on('paste', function(event) {
+            // Defer to allow paste action to complete before masking
+            Ext.defer(function () {
+                me.onInput(false);
+            }, 5);
+        });
     },
     keyup: function (event) {
         var me = this;
@@ -51,8 +58,18 @@ Ext.define('CapsPay.util.grid.InputMask', {
                 cmp.actualValue = '';
             }
         } else {
-            // Otherwise, add the last input character to actualValue
-            cmp.actualValue = cmp.actualValue + cmp.getValue().slice(-1);
+            // Get current raw value without dashes
+            var rawValue = cmp.getValue().replace(/-/g, '');
+
+            // Update actualValue to full raw digits
+            cmp.actualValue = rawValue;
+
+            // If the input is empty, clear actualValue
+            if (rawValue.length === 0) {
+                cmp.actualValue = '';
+                cmp.setValue('');
+                return;
+            }
         }
         // Reset actualValue when row is changed
         if (cmp.getValue().replaceAll('-', '').length < 10) {

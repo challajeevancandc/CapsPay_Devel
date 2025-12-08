@@ -67,14 +67,15 @@ public class AutomateExcelImportExceptions {
             }
 
             //Calling Excel Import Exceptions Report
-            LocalDate toDate = LocalDate.now();
-            LocalDate fromDate = toDate.minusDays(1);
-            if(toDate.getDayOfWeek() == DayOfWeek.MONDAY) {
+            LocalDate toDate = LocalDate.now().minusDays(1);
+            LocalDate fromDate = toDate.minusDays(6);
+            /*if(toDate.getDayOfWeek() == DayOfWeek.MONDAY) {
                 fromDate = toDate.minusDays(3); // If today is Monday, go back to Friday
-            }
+            }*/
 
             ReportParamSubmitReport reportParams = new ReportParamSubmitReport();
-            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            DateTimeFormatter scheduleEmaildateFormatter = DateTimeFormatter.ofPattern("MM-dd-yyyy");
 
             reportParams = prepareExcelExceptionParams(reportParams, fromDate.format(dateFormatter), toDate.format(dateFormatter));
 
@@ -90,8 +91,18 @@ public class AutomateExcelImportExceptions {
                 String fileName =reportDetaisl.get("fileName") + ".xls";
                 commonDao.saveAPILog(methodName, scheduleJob, "Excel Import Exceptions schedule report successfully executed File Name is :  - " + fileName, "");
 
+                // Extract the date part using regex
+                String oldDatePart = fileName.replaceAll(".*?(\\d{4}-\\d{2}-\\d{2}).*", "$1");
+
+                // Parse and format the date
+                LocalDate date = LocalDate.parse(oldDatePart, dateFormatter);
+                String newDatePart = date.format(scheduleEmaildateFormatter);
+
+                // Replace the old date with the new formatted date
+                String scheduleEmailFileName = fileName.replace(oldDatePart, newDatePart);
+
                 FileAttachmentDto fileAttachDto = new FileAttachmentDto();
-                fileAttachDto.setFileName(fileName);
+                fileAttachDto.setFileName("CAPS_"+scheduleEmailFileName);  //CPY-1394: used the new formatted date for the file name to be displayed in the email
                 fileAttachDto.setFile(new File(folderPath+ File.separator +fileName));
                 List<FileAttachmentDto> fileAttachList = new ArrayList<>();
                 fileAttachList.add(fileAttachDto);
@@ -107,17 +118,16 @@ public class AutomateExcelImportExceptions {
                     environmentName = " in " + serverEnvironment;
                 }
                 StringBuilder msg = new StringBuilder();
-                String subject = "Excel Import Exceptions Report - " + environmentName + ", From  " + fromDate + " To " + toDate + "";
-                String body = "Please find the attached report for the import exceptions.";
-                msg.append("Please find the attached report for the Excel Import exceptions in the " + environmentName).append("environment from ").append(fromDate).append(" to ").append(toDate).append(".\n\n");
+                String subject = "CAPS Import Excel Mapping Exception report - " + environmentName + ", From  " + fromDate.format(scheduleEmaildateFormatter) + " To " + toDate.format(scheduleEmaildateFormatter) + "";
+                msg.append("Please find the attached report for the import excel mapping exceptions in the " + environmentName).append("environment from ").append(fromDate.format(scheduleEmaildateFormatter)).append(" to ").append(toDate.format(scheduleEmaildateFormatter)).append(".\n\n");
                 msg.append("\nThanks\nCapsPay Team");
-                emailService.sendEmailWithAttachments(environment.getProperty(ApplicationConstants.IMPORT_EXCEPTION_REPORT_EMAIL),environment.getProperty(ApplicationConstants.IMPORT_EXCEPTION_REPORT_EMAIL), subject, body, fileAttachList);
+                emailService.sendEmailWithAttachments(environment.getProperty(ApplicationConstants.IMPORT_EXCEPTION_REPORT_EMAIL),environment.getProperty(ApplicationConstants.IMPORT_EXCEPTION_REPORT_EMAIL), subject, msg.toString(), fileAttachList);
                 commonDao.saveAPILog(methodName, "Sending Email", "Excel_Import_Exception_Report Job Email sent successfully ", "");
             }
 
         } catch (Exception e) {
             commonDao.saveAPILog(methodName, "Exception", "Exception message : " +e.getStackTrace() , "");
-            sendMail("Excel Import Exceptions Report Job has been failed for below reason :"+ e.getMessage(), "Excel Import Exceptions Report Generation Process Failed");
+            sendMail("Caps Import Excel Mapping Exceptions Report Job has been failed for below reason :"+ e.getMessage(), "CAPS Import Excel Mapping Exception report Generation Process Failed");
             logger.error("Exception in Class : Excel Import Exceptions Report Generation Process Failed");
             throw new Exception("Excel Import Exceptions Report Generation Process Failed");
 
@@ -150,13 +160,15 @@ public class AutomateExcelImportExceptions {
         reportParams.setPBatch_to(null);
         reportParams.setPWorkState_from(null);
         reportParams.setPResState(null);
-        reportParams.setPInvoiceDate_from(fromDate);
-        reportParams.setPInvoiceDate_to(toDate);
+        reportParams.setPInvoiceDate_from(null);
+        reportParams.setPInvoiceDate_to(null);
         reportParams.setPWorkDate_from(null);
         reportParams.setPWorkDate_to(null);
         reportParams.setPAggregateBy(null);
         reportParams.setPPrintParams("true");
         reportParams.setPRptFmt("xlsx");
+        reportParams.setPCreatedDate_from(fromDate);
+        reportParams.setPCreatedDate_to(toDate);
         reportParams.setReportId(reportID);
         reportParams.setIsCrystal(0);
         reportParams.setPdfOnly(0);

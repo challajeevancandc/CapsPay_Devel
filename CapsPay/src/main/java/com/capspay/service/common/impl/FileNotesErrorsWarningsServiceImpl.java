@@ -66,37 +66,56 @@ public class FileNotesErrorsWarningsServiceImpl implements FileNotesErrorsWarnin
                 }
             }
 
+            if(fileNotesErrorsWarningsDto.getNotes() != null && !fileNotesErrorsWarningsDto.getNotes().isEmpty()) {
+                if ("BATCH".equalsIgnoreCase(fileNotesErrorsWarningsDto.getSourceType())) {
+                    String notes = fileNotesErrorsWarningsDto.getNotes().get(0);
+                    List<NoteDto> notesList = noteDao.getNoteList(fileNotesErrorsWarningsDto.getParentTable(), fileNotesErrorsWarningsDto.getSourceId().intValue());
+                    if (notesList != null && !notesList.isEmpty()) {
+                        NoteDto noteDto = notesList.get(0);
+                        Note note = new Note();
+                        BeanUtils.copyProperties(noteDto, note);
 
-            List<NoteDto> notesList =  noteDao.getNoteList(fileNotesErrorsWarningsDto.getParentTable(), fileNotesErrorsWarningsDto.getSourceId().intValue());
-            if (notesList != null && !notesList.isEmpty()) {
-                NoteDto noteDto = notesList.get(0);
-                Note note = new Note();
-                BeanUtils.copyProperties(noteDto, note);
+                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(notes))) {
+                            note.setNote(notes);
+                            note.setUpdateCount(CommonUtil.nullCheck(noteDto.getUpdateCount()) + 1);
+                            note.setUpdateUser(fileNotesErrorsWarningsDto.getUpdateUser());
+                            note.setUpdateDatetime(new Date());
+                        } else {
+                            note.setDeleted(1);
+                            note.setUpdateCount(CommonUtil.nullCheck(noteDto.getUpdateCount()) + 1);
+                            note.setUpdateUser(fileNotesErrorsWarningsDto.getUpdateUser());
+                            note.setUpdateDatetime(new Date());
+                        }
+                        noteDao.saveOrUpdateNote(note);
 
-                if(!EMPTY_STRING.equals(CommonUtil.nullCheck(fileNotesErrorsWarningsDto.getNotes()))){
-                    note.setNote(fileNotesErrorsWarningsDto.getNotes());
-                    note.setUpdateCount(CommonUtil.nullCheck(noteDto.getUpdateCount()) + 1);
-                    note.setUpdateUser(fileNotesErrorsWarningsDto.getUpdateUser());
-                    note.setUpdateDatetime(new Date());
-                }else{
-                    note.setDeleted(1);
-                    note.setUpdateCount(CommonUtil.nullCheck(noteDto.getUpdateCount()) + 1);
-                    note.setUpdateUser(fileNotesErrorsWarningsDto.getUpdateUser());
-                    note.setUpdateDatetime(new Date());
+                    } else if (!EMPTY_STRING.equals(CommonUtil.nullCheck(notes))) {
+                        Note note = new Note();
+                        note.setDeleted(0);
+                        note.setNote(notes);
+                        note.setParentTable(fileNotesErrorsWarningsDto.getParentTable());
+                        note.setUpdateCount(0);
+                        note.setUpdateUser(fileNotesErrorsWarningsDto.getUpdateUser());
+                        note.setUpdateDatetime(new Date());
+                        note.setParentKey(fileNotesErrorsWarningsDto.getSourceId());
+                        note.setIsShowOnInvoice(0);
+                        noteDao.saveOrUpdateNote(note);
+                    }
+                } else {
+                    for (String noteText : fileNotesErrorsWarningsDto.getNotes()) {
+                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(noteText))) {
+                            Note note = new Note();
+                            note.setDeleted(0);
+                            note.setNote(noteText);
+                            note.setParentTable(fileNotesErrorsWarningsDto.getParentTable());
+                            note.setUpdateCount(0);
+                            note.setUpdateUser(fileNotesErrorsWarningsDto.getUpdateUser());
+                            note.setUpdateDatetime(new Date());
+                            note.setParentKey(fileNotesErrorsWarningsDto.getSourceId());
+                            note.setIsShowOnInvoice(0);
+                            noteDao.saveOrUpdateNote(note);
+                        }
+                    }
                 }
-                noteDao.saveOrUpdateNote(note);
-
-            }else if(!EMPTY_STRING.equals(CommonUtil.nullCheck(fileNotesErrorsWarningsDto.getNotes()))){
-                Note note = new Note();
-                note.setDeleted(0);
-                note.setNote(fileNotesErrorsWarningsDto.getNotes());
-                note.setParentTable(fileNotesErrorsWarningsDto.getParentTable());
-                note.setUpdateCount(0);
-                note.setUpdateUser(fileNotesErrorsWarningsDto.getUpdateUser());
-                note.setUpdateDatetime(new Date());
-                note.setParentKey(fileNotesErrorsWarningsDto.getSourceId());
-                note.setIsShowOnInvoice(0);
-                noteDao.saveOrUpdateNote(note);
             }
 
             List<ImportErrorsDto> warnings = commonDao.getImportErrorsList(fileNotesErrorsWarningsDto.getSourceId(), fileNotesErrorsWarningsDto.getSourceType(), "W");

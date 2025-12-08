@@ -35,7 +35,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				if (record.get('isErrored') === 1 && !Helper.isClientUser()) {
 					return 'bw-grid-adjustment-cp';
 				}
-
 				if (record.get('isErrored') === 5 && !Helper.isClientUser()) {
 					return 'bw-grid-cp';
 				}
@@ -48,6 +47,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				} else {
 					if (record.get('isChecksPrinted') === 1) {
 						return 'bw-grid-cp';
+					} else if (!Helper.isClientUser() && (record.get('isChecksPrinted') === null || record.get('isChecksPrinted') === 0) && (record.get('isTimecardWarnings') === 1 || record.get('isFlagged') === 1)) {
+						return 'bw-grid-adjustment-warnings';
 					} else {
 						return 'bw-grid-open';
 					}
@@ -95,7 +96,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 					handler : 'onSearchBtnClick'
 				}]
 			}, {
-				fieldLabel : 'Timecards',
+                fieldLabel : 'Expected TC',
+                reference : 'dspExpectedTimecards'
+            }, {
+				fieldLabel : 'Total TC',
 				reference : 'dspTimecards'
 			}, {
 				fieldLabel : 'Flagged',
@@ -104,12 +108,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				fieldLabel : 'Errors',
 				reference : 'dspErrors'
 			}, {
+				fieldLabel : 'Warnings',
+				reference : 'dspWarnings'
+			}, {
 				fieldLabel : 'Total Gross',
 				reference : 'dspTotalGross'
 			}, {
 				fieldLabel : 'Total Estimated',
 				reference : 'dspTotalEstimated'
 			}, {
+                fieldLabel : 'Expected Gross',
+                reference : 'dspExpectedGross'
+            }, {
 				fieldLabel : 'Due Date',
 				reference : 'dspDueDate'
 			}, {
@@ -360,7 +370,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'clientEmployeeAlternateID',
-			filterField : true
+			reference : 'clientEmpAlternateIDColumn',
+			filterField : true,
+			renderer: function(value) {
+				return (value == 0 || value == null) ? '' : value;
+			}
 		}, {
 			text : 'Pay Freq',
 			minWidth : 100,
@@ -455,6 +469,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			dataIndex : 'timecardType',
 			filterField : true
 		}, {
+            text : 'Errors (E)',
+            minWidth : 100,
+            dataIndex : 'errorsCount',
+            filterField : true
+        }, {
+            text : 'Warnings (W)',
+            minWidth : 100,
+            dataIndex : 'warningsCount',
+            filterField : true
+        }, {
 			text : 'Notes',
 			minWidth : 120,
 			flex : 1,
@@ -582,6 +606,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 200,
 			hidden : true,
 			dataIndex : 'timecardPayrollSource'
+		}, {
+			text : 'Timecard Warnings',
+			minWidth : 200,
+			hidden : true,
+			dataIndex : 'isTimecardWarnings'
 		}],
 		bind : {
 			store : '{timecardList}'
@@ -713,6 +742,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				handler : 'onPointZeroBtnClick',
 				iconCls : 'pt-zero-icon',
 				reference : 'tbPointZeroBtn'
+			},
+			{
+				xtype : 'button',
+				text : 'Hot Budget',
+				reference : 'btnHotBudget',
+				handler : 'onHotBudgettBtnClick'
 			},
 
 			/*

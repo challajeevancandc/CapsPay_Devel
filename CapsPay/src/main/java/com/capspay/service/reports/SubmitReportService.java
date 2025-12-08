@@ -107,4 +107,5 @@ public interface SubmitReportService {
 
 	void buildExportClientDiskReport(Long invoiceGroupId, String clientDiskFromat, Long eorId,String userId) throws Exception;
 
+	File hotBudgetReport(Long batchId, Long invoiceGroupId,Long invoiceNumber, Integer isTcRequest, HttpServletResponse response);
 }

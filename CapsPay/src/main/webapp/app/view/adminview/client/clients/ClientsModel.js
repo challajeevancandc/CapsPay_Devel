@@ -150,13 +150,10 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 		},
 		projectSpecialRuleComboList : {
 			model : 'CapsPay.model.system.LookUpTable',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'lookupController/getContractTypeList',
-				extraParams : {
-					lookupName : 'PROJECT-SPECIAL-RULE'
-				},
+				url : 'lookupController/getProjectSpecialRuleList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

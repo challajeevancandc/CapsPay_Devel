@@ -1,6 +1,7 @@
 package com.capspay.model.projects;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -216,6 +217,33 @@ public class Batch implements Serializable {
 
 	@Column(name = "Arrival_Method_Id")
 	private Integer arrivalMethodId;
+
+	@Column(name = "Check_Print_Date")
+	private String checkPrintDate;
+
+	@Column(name = "Direct_Deposit_Date")
+	private String directDepositDate;
+
+	@Column(name = "Tax_Frequency")
+	private String taxFrequency;
+
+	@Column(name = "Client_Requested_CheckPrint_Date")
+	private String clientReqCheckPrintedDate;
+
+	@Column(name = "Is_Standard_Time")
+	private Integer isStandardTime;
+
+    @Column(name = "Estimated_Gross")
+    private BigDecimal estimatedGross;
+
+    @Column(name = "Expected_Timecard_Count")
+    private Integer expectedTimecardCount;
+
+	@Column(name = "Is_111_Line_Producer_OT_Approved")
+	private Integer is111LineProducerOtApproved;
+
+	@Column(name = "Is_111_MP_Approved")
+	private Integer is111MpApproved;
 
 	public Long getBatchId() {
 		return batchId;
@@ -736,5 +764,74 @@ public class Batch implements Serializable {
 
 	public void setArrivalMethodId(Integer arrivalMethodId) {
 		this.arrivalMethodId = arrivalMethodId;
+	}
+
+	public String getCheckPrintDate() {
+		return checkPrintDate;
+	}
+
+	public void setCheckPrintDate(String checkPrintDate) {
+		this.checkPrintDate = checkPrintDate;
+	}
+
+	public String getDirectDepositDate() {
+		return directDepositDate;
+	}
+
+	public void setDirectDepositDate(String directDepositDate) {
+		this.directDepositDate = directDepositDate;
+	}
+
+	public String getTaxFrequency() {
+		return taxFrequency;
+	}
+
+	public void setTaxFrequency(String taxFrequency) {
+		this.taxFrequency = taxFrequency;
+	}
+
+	public String getClientReqCheckPrintedDate() {
+		return clientReqCheckPrintedDate;
+	}
+
+	public void setClientReqCheckPrintedDate(String clientReqCheckPrintedDate) {
+		this.clientReqCheckPrintedDate = clientReqCheckPrintedDate;
+	}
+
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
+	}
+
+    public BigDecimal getEstimatedGross() {
+        return estimatedGross;
+    }
+    public void setEstimatedGross(BigDecimal estimatedGross) {
+        this.estimatedGross = estimatedGross;
+    }
+    public Integer getExpectedTimecardCount() {
+        return expectedTimecardCount;
+    }
+    public void setExpectedTimecardCount(Integer expectedTimecardCount) {
+        this.expectedTimecardCount = expectedTimecardCount;
+    }
+
+	public Integer getIs111LineProducerOtApproved() {
+		return is111LineProducerOtApproved;
+	}
+
+	public void setIs111LineProducerOtApproved(Integer is111LineProducerOtApproved) {
+		this.is111LineProducerOtApproved = is111LineProducerOtApproved;
+	}
+
+	public Integer getIs111MpApproved() {
+		return is111MpApproved;
+	}
+
+	public void setIs111MpApproved(Integer is111MpApproved) {
+		this.is111MpApproved = is111MpApproved;
 	}
 }

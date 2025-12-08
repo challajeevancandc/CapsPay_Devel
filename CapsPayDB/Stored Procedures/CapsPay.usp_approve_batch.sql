@@ -207,7 +207,12 @@ AS
                              tcg.work_zone,
                              tcg.is_on_prod,
                              tcg.work_day_num,
-							 sched_occ.Schedule_Id
+							 sched_occ.Schedule_Id,
+                             CASE WHEN (tcg.Work_Start_Date IS NULL OR tcg.Work_End_Date IS NULL OR tcd.G_Date IS NULL)
+                             THEN 1 ELSE 0 END AS isEmptyWorkDate,
+                             clemp.First_Name,
+                             clemp.Last_Name,
+                             clemp.Ssn
              FROM            Capspay.Tc_Timecard_Header tch
              INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                             AND tcd.is_deleted = 0
@@ -230,7 +235,8 @@ AS
                                                           AND un.is_deleted = 0
              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                      AND tch_tk.is_deleted = 0
-             WHERE           tch.is_deleted = 0
+             INNER JOIN CapsPay.Em_Project_Employee projemp ON projemp.Project_Employee_Id = tch.Project_Employee_Id AND projemp.Is_Deleted=0
+             INNER JOIN CapsPay.Em_Employee clemp ON clemp.Employee_Id = projemp.Employee_Id AND clemp.Is_Deleted=0
                              AND tch.batch_id = @P_Batch_Id
              UNION ALL
              --Hour card expenses with no timecard day
@@ -259,7 +265,12 @@ AS
                              tcg.work_zone,
                              tcg.is_on_prod,
                              tcg.work_day_num,
-							 sched_occ.Schedule_Id
+							 sched_occ.Schedule_Id,
+                             CASE WHEN (tcg.Work_Start_Date IS NULL OR tcg.Work_End_Date IS NULL )
+                             THEN 1 ELSE 0 END AS isEmptyWorkDate,
+                             clemp.First_Name,
+                             clemp.Last_Name,
+                             clemp.Ssn
              FROM            Capspay.Tc_Timecard_Header tch
              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                               AND tcg.is_deleted = 0
@@ -279,6 +290,8 @@ AS
                                                           AND un.is_deleted = 0
              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                      AND tch_tk.is_deleted = 0
+             INNER JOIN CapsPay.Em_Project_Employee projemp ON projemp.Project_Employee_Id = tch.Project_Employee_Id AND projemp.Is_Deleted=0
+             INNER JOIN CapsPay.Em_Employee clemp ON clemp.Employee_Id = projemp.Employee_Id AND clemp.Is_Deleted=0             
              WHERE           tch.is_deleted = 0
                              AND tcg.timecard_day_id IS NULL
                              AND tch.batch_id = @P_Batch_Id
@@ -309,7 +322,12 @@ AS
                              NULL AS work_zone,
                              NULL AS is_on_prod,
                              NULL AS work_day_num,
-							 sched_occ.Schedule_Id
+							 sched_occ.Schedule_Id,
+                             CASE WHEN tce.Expense_Date IS NULL
+                             THEN 1 ELSE 0 END AS isEmptyWorkDate,
+                             clemp.First_Name,
+                             clemp.Last_Name,
+                             clemp.Ssn
              FROM            Capspay.Tc_Timecard_Header tch
              INNER JOIN      CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                        AND tce.is_deleted = 0
@@ -330,6 +348,8 @@ AS
                                                                       AND exp_def.is_deleted = 0
              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                      AND tch_tk.is_deleted = 0
+             INNER JOIN CapsPay.Em_Project_Employee projemp ON projemp.Project_Employee_Id = tch.Project_Employee_Id AND projemp.Is_Deleted=0
+             INNER JOIN CapsPay.Em_Employee clemp ON clemp.Employee_Id = projemp.Employee_Id AND clemp.Is_Deleted=0 
              WHERE           tch.is_deleted = 0
                              AND ISNULL(tch.timecard_type_id, 0) != 5
                              AND tch.batch_id = @P_Batch_Id
@@ -360,7 +380,12 @@ AS
                               NULL AS work_zone,
                               NULL AS is_on_prod,
                               NULL AS work_day_num,
-							 sched_occ.Schedule_Id
+							 sched_occ.Schedule_Id,
+                             CASE WHEN tco.Other_Pay_Date IS NULL
+                             THEN 1 ELSE 0 END AS isEmptyWorkDate,
+                             clemp.First_Name,
+                             clemp.Last_Name,
+                             clemp.Ssn
               FROM            Capspay.Tc_Timecard_Header tch
               INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                           AND tco.is_deleted = 0
@@ -381,6 +406,8 @@ AS
                                                                                AND other_pay_def.is_deleted = 0
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                       AND tch_tk.is_deleted = 0
+             INNER JOIN CapsPay.Em_Project_Employee projemp ON projemp.Project_Employee_Id = tch.Project_Employee_Id AND projemp.Is_Deleted=0
+             INNER JOIN CapsPay.Em_Employee clemp ON clemp.Employee_Id = projemp.Employee_Id AND clemp.Is_Deleted=0 
               WHERE           tch.is_deleted = 0
                               AND ISNULL(tch.timecard_type_id, 0) != 5
                               AND tch.batch_id = @P_Batch_Id) AS a;
@@ -512,6 +539,24 @@ AND
             RETURN;
         END;
 
+	  INSERT INTO @V_Error_Msg      
+	  SELECT
+        DISTINCT 
+		 concat('xxx-xx-',RIGHT(Ssn,4), ' - ', First_Name, ' ', Last_Name,' Timecard Header Id ',Timecard_Header_Id, ' Empty work dates are not allowed') AS Error_msg,
+		0
+    FROM #tmp_gross_lines
+    WHERE isEmptyWorkDate=1
+
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
+        BEGIN
+            SELECT error_message
+            FROM   @V_Error_Msg;
+
+            RETURN;
+        END;
+
 	  INSERT INTO @V_Error_Msg
       SELECT DISTINCT
              error_msg,
@@ -573,7 +618,8 @@ AND
             FROM   @V_Error_Msg;
 
             RETURN;
-        END;
+        END;	 
+
 
       INSERT INTO @V_Error_Msg
       SELECT DISTINCT
@@ -1390,6 +1436,36 @@ AND
 			  RETURN;
 		  END; 
 
+		  ---- occupation unioun 
+		  INSERT INTO @V_Error_Msg
+            SELECT  DISTINCT
+                    CONCAT('Union/Occupation/PayType are missing for the timecard', '  #', tch.Timecard_Header_Id) AS error_message,
+                    0
+            FROM
+                    CapsPay.Tc_Timecard_Header tch
+                JOIN
+                    CapsPay.Tc_Timecard_Gross  tcg
+                        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                           AND tcg.Is_Deleted = 0
+            WHERE
+                    tch.Is_Deleted = 0
+                    AND tch.Batch_Id = @P_Batch_Id
+                    AND
+                        (
+                            ISNULL(tcg.Schedule_Occupation_Id, 0) = 0
+                            OR ISNULL(tcg.Union_Id, '') = ''
+                            OR ISNULL(tcg.Pay_Type_Code, '') = ''
+                        );
+
+		IF EXISTS (SELECT 1
+				   FROM   @V_Error_Msg
+				   WHERE  iswarning = 0)
+		  BEGIN
+			  SELECT error_message
+			  FROM   @V_Error_Msg;
+
+			  RETURN;
+		  END; 
 	 INSERT INTO #corpEmployees
 	     (
 	         last4SSN,eor_employee_id,eor_loan_out_corp_id,isActiveCorp
@@ -1417,7 +1493,31 @@ AND
 			   0
 		FROM   #corpEmployees corp
 		WHERE  corp.isActiveCorp=0
- 
+
+    
+ INSERT INTO @V_Error_Msg
+      SELECT     DISTINCT
+                 'The selected agent is inactive. Please update the agent information before Processing.',
+                 0
+      FROM       Capspay.Tc_Timecard_Header tch
+      INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
+                                                AND emp.is_deleted = 0
+      INNER JOIN CapsPay.Ax_Agent ax
+	  ON ax.Agent_Id = emp.Agent_Id
+	  AND ax.Is_Deleted=0
+      WHERE      tch.batch_id = @P_Batch_Id
+                 AND tch.is_deleted = 0
+				 AND ISNULL(ax.Is_Active,0)=0
+
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
+        BEGIN
+            SELECT error_message
+            FROM   @V_Error_Msg;
+
+            RETURN;
+        END;
 
 UPDATE tch
 SET tch.Is_Sick_Time_Processed = 1
@@ -1447,5 +1547,3 @@ WHERE pb.Batch_Id = @P_Batch_Id
 END
 
 GO
-
-

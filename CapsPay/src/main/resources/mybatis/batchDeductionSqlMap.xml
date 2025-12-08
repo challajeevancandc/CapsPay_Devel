@@ -12,8 +12,8 @@
 			AND is_deleted = 0
     
     </select>
-    
-    <select id="getDeductionTypeComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.DeductionTypeComboDto">
+
+	<select id="getDeductionTypeComboList" parameterType="java.util.Map" resultType="com.capspay.dto.setup.DeductionTypeDto">
     
 		SELECT  t1.deduction_type_id AS deductionTypeId,
 		        t1.deduction_class_id AS deductionClassId,

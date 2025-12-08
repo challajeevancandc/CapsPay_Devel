@@ -30,6 +30,8 @@ public interface EorEmployeeService {
 	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN) throws Exception;
 	
 	List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId) throws Exception;
+
+    List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId, Integer clientId) throws Exception;
 	
 	List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId) throws Exception;
 	
@@ -73,7 +75,7 @@ public interface EorEmployeeService {
 	
 	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception;
 	
-	EorEmployeeCorporationDto fetchEorEmployeeCorpDataByFEIN(String fein) throws Exception;
+	EorEmployeeCorporationDto fetchEorEmployeeCorpDataByFEIN(String fein, Boolean ajaxRequest) throws Exception;
 	
 	EorEmployeeMappingDataDto getEorEmployeeMappingData(String ssn,Integer eorId,Integer employeeTypeId)throws Exception;
 	
@@ -148,4 +150,12 @@ public interface EorEmployeeService {
 	List<Map<String, Object>> getEmployeeDataByParams(Integer eorId, String ssn, String lastFourSsn, Integer clientId, String lastName, Integer clientAlternateId) throws Exception;
 
 	List<Map<String, Object>> getEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId);
+
+	EorEmployeeCorporationDto verifyAndUpdateCorpStateDetails(EorEmployeeDataDto eorEmployeeDataDto, Integer automationCorpEmp, Boolean ajaxRequest) throws Exception;
+
+	List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String sscn, Integer eorId, Integer alternateEmployeeId, String taxId);
+
+	Integer getLatestEorEmployeeIdByPaySheet(Integer eorId, String sscn);
+
+	PayrollInput saveOrUpdateEorEmployeeDirectDeposit(List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto,String ssn, Integer isDirectDeposite,PayrollInput payrollInput) throws Exception;
 }

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -27,6 +28,9 @@ public class AgentMaintenanceServiceImpl extends ConcurrencyControllServiceUtili
 
 	@Autowired
 	AgentMaintenanceDao agentMaintenanceDao;
+
+	@Autowired
+	com.capspay.dao.common.CommonDao commonDao;
 
 	@Override
 	public List<AgentMaintenanceDto> getAgentMaintenanceList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
@@ -114,6 +118,14 @@ public class AgentMaintenanceServiceImpl extends ConcurrencyControllServiceUtili
 	public void setAgentMaintenanceDao(AgentMaintenanceDao agentMaintenanceDao) {
 		this.agentMaintenanceDao = agentMaintenanceDao;
 	}
-	
 
+	@Override
+	public Integer checkEmployeeByAgentId(Integer agentId) throws Exception {
+		try {
+			return agentMaintenanceDao.checkEmployeeByAgentId(agentId);
+		} catch (Exception e) {
+			commonDao.saveAPILog("checkEmployeeByAgentId", "Check Employee By AgentId","Exception in Class "+ ExceptionUtils.getStackTrace(e), null);
+			throw e;
+		}
+	}
 }

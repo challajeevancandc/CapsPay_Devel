@@ -9,11 +9,13 @@ import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
+import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.batch.BatchEventDto;
+import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
@@ -28,12 +30,15 @@ import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.BatchGrossDefaultsDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
+import com.capspay.dto.projects.MporOtApprovalStatusDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.dto.timecard.TaxFrequencyHeaderRequest;
 import com.capspay.dto.timecard.TimecardDiffTotalDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.common.ImportErrors;
 import com.capspay.model.common.Note;
+import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 import com.capspay.model.projects.BatchGrossDefaults;
@@ -45,6 +50,7 @@ import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.GeneratePreSignedURLResponseVO;
 import com.capspay.quartz.schedule.vo.MetadataResponseVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.CommonService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
@@ -54,6 +60,9 @@ import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.ApplicationConstants;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
+import static com.capspay.utils.LongUtils.isNullOrNegative;
+import static com.capspay.utils.LongUtils.isNullOrNonPositive;
+import static com.capspay.utils.SourceUtil.getSourceByValue;
 
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
@@ -106,6 +115,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class BatchServiceImpl extends ConcurrencyControllServiceUtility implements BatchService {
 
 	private static final Logger logger = LoggerFactory.getLogger(BatchServiceImpl.class);
+
+	private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
 	@Autowired
 	BatchDao batchDao;
@@ -160,7 +171,13 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Autowired
 	NoteDao noteDao;
-	
+
+	@Autowired
+	TimecardService timecardService;
+
+	@Autowired
+	PreInvoiceAuditDao preInvoiceAuditDao;
+
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
 		logger.info("BatchServiceImpl -> getBatchHeaderComboList");
@@ -260,7 +277,23 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 							}
 						}
 					}
-
+					Batch batchToDto = getEntityById(Batch.class, batchDto.getBatchIdTo());
+					List<TimecardDto> timcardList = timecardService.getTimecardsList(batchDto.getBatchIdTo(), null, null, null, null, 0, null, null, 0, 200, "");
+					for (TimecardDto  timecardObj : timcardList) {
+						if (timecardObj.getTimecardHeaderId() != 0) {
+							TaxFrequencyHeaderRequest taxFrequencyHeaderRequest = new TaxFrequencyHeaderRequest();
+							taxFrequencyHeaderRequest.setBatchId(batchDto.getBatchIdTo());
+							taxFrequencyHeaderRequest.setTimecardHeaderId(timecardObj.getTimecardHeaderId());
+							taxFrequencyHeaderRequest.setProjectId(Long.valueOf(batchToDto.getProjectId()));
+							taxFrequencyHeaderRequest.setEorEmployeeId(Long.valueOf(timecardObj.getEorEmployeeId()));
+							String taxFrequency = hourTimecardDao.getTaxFrequency(taxFrequencyHeaderRequest);
+							TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardObj.getTimecardHeaderId());
+							if (timecardHeader.getTimecardTypeId() == 5) {
+								timecardHeader.setPayFrequency(taxFrequency);
+								timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+							}
+						}
+					}
 				} else {
 					batchDto.setUpdateCount(-1);
 					batchDto.setMessage("Error: You cannot copy timecards into a batch that is not Open");
@@ -277,14 +310,30 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batchDto.setMessage("Error: You must select a report group for the batch");
 					return batchDto;
 				}
-				
-				if (batchDto.getOfficeId() == null || batchDto.getOfficeId() < 1) {
-					batchDto.setOfficeId(6);
+
+				if(!"CapsPayOne".equalsIgnoreCase(batchDto.getSource())){
+					if (batchDto.getOfficeId() == null || batchDto.getOfficeId() < 1) {
+						batchDto.setOfficeId(6);
+					}
+
+					// processing office is same as invoice office.
+					if (batchDto.getOfficeInvoiceId() == null || batchDto.getOfficeInvoiceId() == 0) {
+						batchDto.setOfficeInvoiceId(batchDto.getOfficeId());
+					}
 				}
-				
-				// processing office is same as invoice office.
-				if (batchDto.getOfficeInvoiceId() == null || batchDto.getOfficeInvoiceId() == 0) {
-					batchDto.setOfficeInvoiceId(batchDto.getOfficeId());
+
+				if("CapsPayEXT".equalsIgnoreCase(batchDto.getSource()) && CommonUtil.nullCheck(batchDto.getBatchId())==0) {
+					Map<String, String> result = projectDao.getUserIdPrefix(batchDto.getProjectId());
+					batchDto.setClientId(Integer.parseInt(String.valueOf(result.get("clientId"))));
+					Integer officeId = this.getMainCoordinatorOfficeId(batchDto.getClientId());
+					if (CommonUtil.nullCheck(officeId) != 0) {
+						batchDto.setOfficeId(officeId);
+						batchDto.setOfficeInvoiceId(officeId);
+					} else {
+						batchDto.setNotes("No active coordinator found for processing office");
+						batchDto.setOfficeId(null);
+						batchDto.setOfficeInvoiceId(null);
+					}
 				}
 				
 				if (batchDto.getClientProductionJobNumberId() == null || batchDto.getClientProductionJobNumberId() == 0) {
@@ -354,6 +403,24 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (batchDto.getArrivalMethodId() == null || batchDto.getArrivalMethodId() == 0) {
 					batchDto.setArrivalMethodId(null);
 				}
+				if (batchDto.getCheckPrintDate() != null && batchDto.getCheckPrintDate().isEmpty()) {
+					batchDto.setCheckPrintDate(null);
+				}
+				if(batch.getDirectDepositDate() != null && !batch.getDirectDepositDate().isEmpty()) {
+					batchDto.setDirectDepositDate(batch.getDirectDepositDate());
+					//batchDto.setClientReqCheckPrintedDate(batch.getDirectDepositDate());
+				}
+				if(batchDto.getDirectDepositDate() != null && batchDto.getDirectDepositDate().isEmpty()) {
+					batchDto.setDirectDepositDate(null);
+				}
+				if (batchDto.getTaxFrequency() == null || batchDto.getTaxFrequency().isEmpty()) {
+					batchDto.setTaxFrequency(null);
+				}
+
+				if (batchDto.getClientReqCheckPrintedDate() != null && batchDto.getClientReqCheckPrintedDate().isEmpty()) {
+					batchDto.setClientReqCheckPrintedDate(null);
+				}
+
 				Integer isExternalUser = userService.isExternalUser(batchDto.getUpdateUser(),batchDto.getClientId(), batchDto.getProjectId());
 				if (isExternalUser == 1 && !"CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
 					if (batchDto.getPayrollSourceId() == null)	{
@@ -377,7 +444,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				}
 
 				BeanUtils.copyProperties(batchDto, batch);
-				
+
 				if (batch.getBatchId() == null || batch.getBatchId() <= 0) {
 					// create new batch 
 					batch.setBatchId(null);
@@ -460,10 +527,40 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						batch.setUpdateDatetime(new Date());
 						batch = batchDao.saveOrUpdateBatch(batch);
 						batchDao.updateBatchArrivalDate(batchDto.getBatchId(), batchDto.getArrivalDate(), batchDto.getArrivalTime());
+						if (batch.getCheckPrintDate() != null) {
+							List<Long> batchesList = batchDao.checkForConsolidatedBatches(batch.getBatchId());
+							if (batchesList != null && batchesList.size() > 1) {
+								for (Long batchId : batchesList) {
+									if (batchId.longValue() != batch.getBatchId().longValue()) {
+										Batch batch1 = getEntityById(Batch.class, batchId);
+										batch1.setCheckPrintDate(batch.getCheckPrintDate());
+										batchDao.saveOrUpdateBatch(batch1);
+									}
+								}
+							}
+						}
 						BeanUtils.copyProperties(batch, batchDto);
 					}
 				}
-				
+				if (batchDto.getUpdateTaxFrequenciesForTimecards() == 1 && batchDto.getTaxFrequency() == null) {
+					Batch batchToDto = getEntityById(Batch.class, batchDto.getBatchIdTo());
+					List<TimecardDto> timcardList = timecardService.getTimecardsList(batchDto.getBatchIdTo(), null, null, null, null, 0, null, null, 0, 200, "");
+					for (TimecardDto  timecardObj : timcardList) {
+						if (timecardObj.getTimecardHeaderId() != 0) {
+							TaxFrequencyHeaderRequest taxFrequencyHeaderRequest = new TaxFrequencyHeaderRequest();
+							taxFrequencyHeaderRequest.setBatchId(batchDto.getBatchIdTo());
+							taxFrequencyHeaderRequest.setTimecardHeaderId(timecardObj.getTimecardHeaderId());
+							taxFrequencyHeaderRequest.setProjectId(Long.valueOf(batchToDto.getProjectId()));
+							taxFrequencyHeaderRequest.setEorEmployeeId(Long.valueOf(timecardObj.getEorEmployeeId()));
+							String taxFrequency = hourTimecardDao.getTaxFrequency(taxFrequencyHeaderRequest);
+							TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardObj.getTimecardHeaderId());
+							if (timecardHeader.getTimecardTypeId() == 5) {
+								timecardHeader.setPayFrequency(taxFrequency);
+								timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+							}
+						}
+					}
+				}
 				//if batch inserted or updated, insert/update defaults
 				if (batchDto.getBatchDefaultDtoList() != null && !batchDto.getBatchDefaultDtoList().isEmpty()) {
 					for (BatchDefaultDto defaultDto : batchDto.getBatchDefaultDtoList()) {
@@ -642,11 +739,16 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
 		batchDto.setMessage(null);
+
 		if ("CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
 			batchDto.setIsExternalUser(1);
 			batchDto.setIsInternalUse(0);
 			batchDto.setPayrollSource("FPS");
 			batchDto.setArrivalMethod("FPS");
+			batchDto.setIsStandardTime(1);
+			MporOtApprovalStatusDto mporOtApprovalStatusDto = isLineProducerAndMpApproved(batchDto.getProjectId());
+			batchDto.setIs111MpApproved(mporOtApprovalStatusDto.getIs111MpApproved());
+			batchDto.setIs111LineProducerOtApproved(mporOtApprovalStatusDto.getIs111LineProducerOtApproved());
 		} else {
 			String currentDate = LocalDate.now().format(dateFormatter);
 			if(EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFirstEarnedDate()))){
@@ -681,6 +783,12 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 			batchDto.setIsExternalUser(CommonUtil.nullCheck(batchDto.getIsExternalUser()));
 			batchDto.setBatchStatus("Open");
+
+			if(!"".equals(CommonUtil.nullCheck(batchDto.getDirectDepositDate()))){
+				batchDto.setClientReqCheckPrintedDate(batchDto.getDirectDepositDate());
+				//String checkPrintDate = this.calculateCheckPrintDate(batchDto.getDirectDepositDate());
+				batchDto.setCheckPrintDate(batchDto.getCheckPrintDate());
+			}
 		}
 
 		if (batchDto.getIsExternalUser() == 1) {
@@ -701,16 +809,28 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 		details = detailsList.get(0);
 
-		officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId() , batchDto.getEmail());
+		//batchDto.setIsStandardTime(0);
+
+		officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId(), batchDto.getEmail());
 		if (officeList != null && !officeList.isEmpty()) {
-			if(!"CapsPayOne".equalsIgnoreCase(batchDto.getSource())){
-				Integer userId = officeList.get(0).get("userId") != null ? Integer.parseInt(officeList.get(0).get("userId").toString()) : 0;
-				batchDto.setUpdateUser(userId);
-			}
+			Integer userId = officeList.get(0).get("userId") != null ? Integer.parseInt(officeList.get(0).get("userId").toString()) : 0;
+			batchDto.setUpdateUser(userId);
+			batchDto.setCreatedUser(userId);
 		} else {
 			batchDto.setIsErrored(1);
 			batchDto.setErrorMessage("No active coordinator found");
 			return batchDto;
+		}
+
+		if (!getSourceByValue(13).equalsIgnoreCase(batchDto.getSource())) {
+			Integer officeId = this.getMainCoordinatorOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId());
+			if (CommonUtil.nullCheck(officeId) == 0) {
+				batchDto.setNotes("No active coordinator found for processing office");
+			} else {
+				Map<String, Object> officeMap = new HashMap<>();
+				officeMap.put("officeId", officeId);
+				officeList.add(officeMap);
+			}
 		}
 
 		Integer isClientActive = CommonUtil.nullCheck(this.getClientActiveStatus(batchDto.getProjectId(), details.getClientId()));
@@ -822,16 +942,13 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			if (batchDto.getIsInternalUse() == null) {
 				batchDto.setIsInternalUse(CommonUtil.nullCheck(batchDto.getIsInternalUse()));
 			}
+
 			batchDto.setDeleted(CommonUtil.nullCheck(batchDto.getDeleted()));
 
-			if (details.getOfficeId() != null && details.getOfficeId() > 0) {
-				batchDto.setOfficeId(details.getOfficeId());
-				batchDto.setOfficeInvoiceId(details.getOfficeId());
-			} else {
-				if (officeList != null && !officeList.isEmpty()) {
-					batchDto.setOfficeId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
-					batchDto.setOfficeInvoiceId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
-				}
+			if (getSourceByValue(13).equalsIgnoreCase(batchDto.getSource()) &&
+					officeList != null && !officeList.isEmpty()) {
+				batchDto.setOfficeId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
+				batchDto.setOfficeInvoiceId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
 			}
 
 			List<BatchDefaultDto> batchDefaultDtoList = batchDto.getBatchDefaultDtoList();
@@ -902,7 +1019,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 		if (CommonUtil.nullCheck(batchDto.getProjectId()) == 0
 				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))
-				|| (CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0 && !SourceUtil.getSourceByValue(13).equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getSource())))){
+				|| (CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0 && !getSourceByValue(13).equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getSource())))){
 			return CommonUtil.invalidParams.getMessage();
 		}
 
@@ -1034,6 +1151,43 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 			if (arrivalDateTime.after(new Date())) {
 				return "Arrival Date/Time should not be greater than current date/time";
+			}
+		}
+		if(!EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getDirectDepositDate()))){
+			try {
+				formatter.parse(batchDto.getDirectDepositDate());
+			} catch (ParseException e) {
+				return "Invalid Direct Deposit Date";
+			}
+
+			LocalDate today = LocalDate.now();
+			LocalDate clientDate = LocalDate.parse(batchDto.getDirectDepositDate(), FORMATTER);
+
+			LocalDate finalDepositDate;
+			batchDto.setClientReqCheckPrintedDate(batchDto.getDirectDepositDate());
+			if (clientDate.isBefore(today) || clientDate.isEqual(today)) {
+				batchDto.setCheckPrintDate(today.format(FORMATTER));
+				String clietCheckPrintDatemsg =  "The entered Client Requested Deposit Date is in the past. "
+						+ "The system has defaulted the Check Print Date to today. "
+						+ "Please contact the client to confirm the correct deposit date.";
+
+				batchDto.setWarnings(clietCheckPrintDatemsg);
+			} else {
+				switch (clientDate.getDayOfWeek()) {
+					case SATURDAY:
+					case SUNDAY:
+						finalDepositDate = clientDate.with(DayOfWeek.THURSDAY);
+						break;
+					case MONDAY:
+						finalDepositDate = clientDate.minusDays(3); // Friday
+						break;
+					case TUESDAY:
+						finalDepositDate = clientDate.minusDays(1); // Monday
+						break;
+					default:
+						finalDepositDate = clientDate.minusDays(1); // previous day (Wed–Fri case)
+				}
+				batchDto.setCheckPrintDate(finalDepositDate.format(FORMATTER));
 			}
 		}
 
@@ -1465,7 +1619,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		List<Map<String, Object>> filterList = new ArrayList<>();
 		officeIdList = batchDao.getOfficeId(clientId, email);
 		if(officeIdList != null && !officeIdList.isEmpty()) {
-			filterList = officeIdList.stream().filter(map -> map.get("email") != null &&  map.get("email").toString().equalsIgnoreCase(CommonUtil.nullCheck(email))).collect(Collectors.toList());
+			filterList = officeIdList.stream()
+					.filter(map -> map.get("email") != null && CommonUtil.nullCheck(email).equalsIgnoreCase(map.get("email").toString())
+							&&(map.get("clientId") == null ||( map.get("clientId") != null && CommonUtil.nullCheck(Integer.parseInt(map.get("clientId").toString())) == 0))
+							&& (map.get("projectId") == null || (map.get("projectId") != null && CommonUtil.nullCheck(Integer.parseInt(map.get("projectId").toString())) == 0)))
+					.collect(Collectors.toList());
 			if(filterList != null && !filterList.isEmpty()) {
 				return filterList;
 			} else {
@@ -1518,6 +1676,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		return workEndingDate.format(formatter);
 	}
 
+	@Override
 	public String calculateDueDate(String arrivalDate, String arrivalTime) {
 		DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 		DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");
@@ -1561,8 +1720,144 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		return dueDateTime.format(dateFormatter);
 	}
 
+
+	public String calculateCheckPrintDate(String directDepositDateStr) {
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+		LocalDate directDepositDate = LocalDate.parse(directDepositDateStr, formatter);
+		DayOfWeek dayOfWeek = directDepositDate.getDayOfWeek();
+		LocalDate checkPrintingDate;
+
+		switch (dayOfWeek) {
+			case MONDAY:
+				checkPrintingDate = directDepositDate.minusDays(3); // Friday
+				break;
+			case SATURDAY:
+				checkPrintingDate = directDepositDate.minusDays(2); // Thursday
+				break;
+			case SUNDAY:
+				checkPrintingDate = directDepositDate.minusDays(3); // Thursday
+				break;
+			default:
+				checkPrintingDate = directDepositDate.minusDays(1); // One day before
+				break;
+		}
+
+		return checkPrintingDate.format(formatter);
+
+	}
+
 	@Override
 	public List<Long> getBatchIdsByInvoiceGroupId(Long invoiceGroupId) throws Exception {
 		return batchDao.getBatchIdsByInvoiceGroupId(invoiceGroupId);
+	}
+
+	@Override
+	public void updateTaxFrequenciesForTimecards(Long batchId, String taxFrequency) throws Exception {
+		Long isFinalized = projectDao.getBatchIsFinalized(batchId);
+		if (isNullOrNonPositive(isFinalized)) {
+			List<Integer> timecardHeaderIds = timecardService.getTimecardHeaderIdByBatchId(batchId);
+			if (timecardHeaderIds.isEmpty()) {
+				return;
+			}
+			for (Integer timecardHeaderId : timecardHeaderIds) {
+				TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderId.longValue());
+				if (timecardHeader.getTimecardTypeId() == 5) {
+					if (timecardHeader != null) {
+						timecardHeader.setPayFrequency(taxFrequency);
+						timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+					}
+				}
+			}
+		}
+	}
+
+	@Override
+	public Integer getMainCoordinatorOfficeId(Integer clientId) throws Exception{
+		Integer officeId = batchDao.getMainCoordinatorOfficeId(clientId);
+		return officeId;
+	}
+
+	@Override
+	public void updateCheckPrintDate(List<Long> batchIds, String checkPrintDate, int fromBatch) throws Exception {
+		if (fromBatch != 1) {
+			for (Long batchId : batchIds) {
+				Batch batch = getEntityById(Batch.class, batchId);
+				batch.setCheckPrintDate(checkPrintDate);
+				batchDao.saveOrUpdateBatch(batch);
+			}
+		} else {
+			Long invoiceGroupId = batchDao.getInvoiceGroupIdByBatchId(batchIds.get(0));
+			if (invoiceGroupId != null) {
+			InvoiceGroup invoiceGroup = getEntityById(InvoiceGroup.class, invoiceGroupId);
+				try {
+					SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+					Date date = formatter.parse(checkPrintDate);
+					invoiceGroup.setCheckPrintDate(date);
+					preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
+				} catch (ParseException e) {
+					e.printStackTrace();
+				}
+			}
+		}
+	}
+
+	@Override
+	public Integer getIsStandardTimeData(Integer projectId) {
+		return batchDao.getIsStandardTimeData(projectId);
+	}
+
+    @Override
+    public Batch getBatchById(Long batchId) throws Exception {
+        return batchDao.findById(batchId);
+    }
+
+
+	public static void validateClientRequestDate(String clientDateStr) {
+		LocalDate today = LocalDate.now();
+		LocalDate clientDate = LocalDate.parse(clientDateStr, FORMATTER);
+
+		LocalDate finalDepositDate;
+		String warning = null;
+
+		if (clientDate.isBefore(today)) {
+			// Case 1: Past date entered
+			finalDepositDate = today;
+			warning = "The entered Client Requested Deposit Date is in the past. "
+					+ "The system has defaulted the Check Print Date to today. "
+					+ "Please contact the client to confirm the correct deposit date.";
+		} else {
+			// Case 2: Valid or future date
+			finalDepositDate = clientDate;
+
+			// Adjust weekends -> Tuesday
+			if (clientDate.getDayOfWeek() == DayOfWeek.SATURDAY) {
+				finalDepositDate = clientDate.plusDays(3); // move to Tuesday
+			} else if (clientDate.getDayOfWeek() == DayOfWeek.SUNDAY) {
+				finalDepositDate = clientDate.plusDays(2); // move to Tuesday
+			} else if (clientDate.isEqual(today)) {
+				// Not allowed to be today, must be future
+				finalDepositDate = today.plusDays(1);
+
+				// If next day is weekend, push to Tuesday
+				if (finalDepositDate.getDayOfWeek() == DayOfWeek.SATURDAY) {
+					finalDepositDate = finalDepositDate.plusDays(3);
+				} else if (finalDepositDate.getDayOfWeek() == DayOfWeek.SUNDAY) {
+					finalDepositDate = finalDepositDate.plusDays(2);
+				}
+			}
+		}
+
+		System.out.println("Client Provided: " + clientDate);
+		System.out.println("Final Deposit Date: " + finalDepositDate);
+		if (warning != null) {
+			System.out.println("⚠️ Warning: " + warning);
+		}
+		System.out.println("--------------------------------------------------");
+	}
+
+	@Override
+	public MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer projectId) {
+		MporOtApprovalStatusDto mporOtApprovalStatusDto = batchDao.isLineProducerAndMpApproved(projectId);
+		return mporOtApprovalStatusDto;
 	}
 }

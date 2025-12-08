@@ -11,7 +11,10 @@ import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.combo.TkOneSearchDto;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.common.ProjectSettingResponseDto;
+import com.capspay.dto.eor.EorRecordDto;
+import com.capspay.dto.eor.EorSearchRequestDto;
 import com.capspay.dto.eor.SearchProjectEmployeeDto;
+import com.capspay.dto.projects.MporOtApprovalStatusDto;
 import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
@@ -62,7 +65,7 @@ public interface ProjectDao {
 	
 	void updateStudioPlusOrgStatusforProjects(String projectIds, int status);
 	
-	public Integer getUpdateCount (Integer clientId);
+	Integer getUpdateCount (Integer clientId);
 	
 	List<StudioPlusClientCoordinatorDto> getStudioPlusProjectUserPermisionList(Integer clientId, Integer projectId);
 	
@@ -70,7 +73,7 @@ public interface ProjectDao {
 	
 	void saveIpcpOnboardingDetails(IpcpProjectDto projectDto);
 	
-	public Integer getIsOnboardedToStudioPlusByClientId(Integer clientId);
+	Integer getIsOnboardedToStudioPlusByClientId(Integer clientId);
 	
 	List<ProjectsSubDto> projectDtoList(Integer clientId, Integer projectId, Integer isExternalUser);
 	
@@ -110,13 +113,15 @@ public interface ProjectDao {
 
 	Map<String,Object> getProjectDetailsByProjectId(Integer projectId);
 
-	public Integer isAllowProjectCreationOnExtPortal(Integer clientId);
+	Integer isAllowProjectCreationOnExtPortal(Integer clientId);
 
-	public FileDataVO getProjectFMSOrgDetailsByProjectId(Integer projectId);
+	FileDataVO getProjectFMSOrgDetailsByProjectId(Integer projectId);
 
 	List<Map<String,Object>> getProjectDetailsList();
 
 	Integer isFPSProject(Integer projectId);
+
+    Integer existsFPSProjectsByClientId(Integer clientId);
 
 	List<Map<String, Object>> getAllProjects(Integer clientId,String prodCo,String prodNumber) throws Exception;
 
@@ -125,4 +130,14 @@ public interface ProjectDao {
 	List<Map<String, Object>> getCostCodesByEOR(Integer eorId,String costCode,String description) throws Exception;
 
 	List<Map<String, Object>> getCostCodes(Integer projectId,String costCode,String description) throws Exception;
+
+    List<Long> getBatchesByProjectId(Long projectId);
+
+    Long getBatchIsFinalized(Long batchId);
+
+	List<EorRecordDto> getEorRecordList(EorSearchRequestDto eorSearchRequestDto) throws Exception;
+
+	public Integer getIsStandardTimeData(Integer clientId);
+
+	MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer clientId);
 }

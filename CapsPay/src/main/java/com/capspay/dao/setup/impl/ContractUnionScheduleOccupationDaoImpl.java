@@ -181,9 +181,10 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	}
 
 	@Override
-	public List<Map<String,Object>> getOccupationListByClientParentId(Integer clientParentId, Integer clientId, Integer projectId, String searchString) throws Exception{
+	public List<Map<String,Object>> getOccupationListByClientParentId(Integer eorId, Integer clientParentId, Integer clientId, Integer projectId, String searchString) throws Exception{
 		List<Map<String,Object>> occupationList = new ArrayList<Map<String,Object>>();
 		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
 		params.put("clientParentId", clientParentId);
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
@@ -194,10 +195,11 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 
 
 	@Override
-	public List<Map<String,Object>> getContractUnionScheduleOccupationListByPrams(String occCode,Integer projectId,String locationCode,String zipCode,Integer eorEmployeeId) throws Exception{
+	public List<Map<String,Object>> getContractUnionScheduleOccupationListByPrams(String occCode, String occDesc,Integer projectId,String locationCode,String zipCode,Integer eorEmployeeId) throws Exception{
 		List<Map<String,Object>> occupationList = new ArrayList<Map<String,Object>>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("occCode", occCode);
+		params.put("occDesc", occDesc);
 		params.put("projectId", projectId);
 		params.put("locationCode", locationCode);
 		params.put("zipCode", zipCode);
@@ -210,6 +212,16 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	public List<Map<String,Object>> getContractUnionScheduleByScheduleOccupationId(Integer scheduleOccupationId) throws Exception{
 		List<Map<String,Object>> occupationList = new ArrayList<Map<String,Object>>();
 		occupationList = externalRSessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleByScheduleOccupationId", scheduleOccupationId);
+		return occupationList;
+	}
+
+	@Override
+	public List<Map<String,Object>> getContractUnionScheduleByScheduleOccupationCode(Integer scheduleId, String occCode) throws Exception{
+		List<Map<String,Object>> occupationList = new ArrayList<Map<String,Object>>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("scheduleId", scheduleId);
+		params.put("occCode", occCode);
+		occupationList = externalRSessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleByScheduleOccupationCode", params);
 		return occupationList;
 	}
 

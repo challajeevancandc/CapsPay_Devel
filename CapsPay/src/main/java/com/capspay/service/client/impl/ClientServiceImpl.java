@@ -23,6 +23,7 @@ import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ClientProdCoHierarchyDto;
 import com.capspay.dto.combo.ClientTKComboDto;
+import com.capspay.dto.combo.ClientTypeDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientTrainingTrustLimitMet;
 import com.capspay.quartz.schedule.vo.FileDataVO;
@@ -390,6 +391,8 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				client.setAchDebitSpecialRequirements(0);
 			}
 			client.setIsPaySheetPerTimecard((CommonUtil.nullCheck(client.getIsPaySheetPerTimecard())));
+
+			client.setIsStandardTime((CommonUtil.nullCheck(client.getIsStandardTime())));
 			client = this.clientDao.saveOrUpdateClient(client);
 			if (client.getDeleted() == 1) {
 				clientDao.deleteClientUser(client.getClientId(), client.getUpdateUser());
@@ -682,5 +685,10 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		return clientDao.getParentClients(eorId,searchString);
 	}
 
+	@Override
+	public List<ClientTypeDto> getActiveClientTypes() throws Exception {
+		logger.info("ClientServiceImpl -> getActiveClientTypes");
+		return clientDao.getActiveClientTypes();
+	}
 
 }

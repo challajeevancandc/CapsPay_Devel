@@ -28,8 +28,10 @@ Ext.define('CapsPay.view.common.noteschatpanel.NotesChatPanel', {
             flex: 1,
             itemTpl: [
                 '<div style="margin-bottom:10px;">',
-                '<div><b style="color:#007bff;">{userId}</b> <span style="font-size:10px;color:#888;">{updateDatetime}</span></div>',
-                '<div style="background:#e6f0ff;padding:6px 10px;border-radius:8px;max-width:90%;display:inline-block;">{note}</div>',
+                '<div><b style="font-size:12px;color:#007bff;">{userId}</b></div>',
+                '<div style="background:#e6f0ff;padding:6px 10px;border-radius:8px;max-width:90%;display:inline-block;">',
+                '{updateDatetime} - {note}',
+                '</div>',
                 '</div>'
             ],
             scrollable: 'vertical',

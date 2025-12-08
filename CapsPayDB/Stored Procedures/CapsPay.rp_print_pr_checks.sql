@@ -4,7 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_print_pr_checks]  @P_Eor_Id TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_print_pr_checks]  
+	@P_Eor_Id TINYINT,
     @P_User_Id INT,
     @P_Client_Id VARCHAR(MAX),
     @P_Invoice_Group_Id_From BIGINT,
@@ -54,114 +55,83 @@ AS
     --SET @V_Is_Prod = iif(@V_Host_Name = 'Caps_Pay_Payroll_PROD', 1, 0)  
     ----------------------------------------------------------------------------------------------------  
     -- Temp tables  
-    IF OBJECT_ID('tempdb..#tmp_filter_pr_invoice_group') IS NOT NULL
-        DROP TABLE #tmp_filter_pr_invoice_group;
+    DROP TABLE IF EXISTS #tmp_filter_pr_invoice_group;
 
-    IF OBJECT_ID('tempdb..#tmpagecheck1') IS NOT NULL
-        DROP TABLE #tmpagecheck1;
+    DROP TABLE IF EXISTS #tmpagecheck1;
 
-    IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tworking;
+    DROP TABLE IF EXISTS #tworking;
 
-    IF OBJECT_ID('tempdb..#tWorkingClone') IS NOT NULL
-        DROP TABLE #tworkingclone;
+    DROP TABLE IF EXISTS #tworkingclone;
 
-    IF OBJECT_ID('tempdb..#tWorkingClone2') IS NOT NULL
-        DROP TABLE #tworkingclone2;
+    DROP TABLE IF EXISTS #tworkingclone2;
 
-    IF OBJECT_ID('tempdb..#tWorkingClone4') IS NOT NULL
-        DROP TABLE #tworkingclone4;
+    DROP TABLE IF EXISTS #tworkingclone4;
 
-    IF OBJECT_ID('tempdb..#tmp_deduction_working') IS NOT NULL
-        DROP TABLE #tmp_deduction_working;
+    DROP TABLE IF EXISTS #tmp_deduction_working;
 
-    IF OBJECT_ID('tempdb..#tmp_earnings_working') IS NOT NULL
-        DROP TABLE #tmp_earnings_working;
+    DROP TABLE IF EXISTS #tmp_earnings_working;
 
-    IF OBJECT_ID('tempdb..#tmp_fringe_working') IS NOT NULL
-        DROP TABLE #tmp_fringe_working;
+    DROP TABLE IF EXISTS #tmp_fringe_working;
 
-    IF OBJECT_ID('tempdb..#tmp_filter_ps_pay_sheet_master') IS NOT NULL
-        DROP TABLE #tmp_filter_ps_pay_sheet_master;
+    DROP TABLE IF EXISTS #tmp_filter_ps_pay_sheet_master;
 
-    IF OBJECT_ID('tempdb..#temp_filter_eor_employee') IS NOT NULL
-        DROP TABLE #temp_filter_eor_employee;
+    DROP TABLE IF EXISTS #temp_filter_eor_employee;
 
-    IF OBJECT_ID('tempdb..#tmp_separate_exp_chk_flag') IS NOT NULL
-        DROP TABLE #tmp_separate_exp_chk_flag;
+    DROP TABLE IF EXISTS #tmp_separate_exp_chk_flag;
 
-    IF OBJECT_ID('tempdb..#tmp_cur_fed_taxable') IS NOT NULL
-        DROP TABLE #tmp_cur_fed_taxable;
+    DROP TABLE IF EXISTS #tmp_cur_fed_taxable;
 
-    IF OBJECT_ID('tempdb..#min_batch') IS NOT NULL
-        DROP TABLE #min_batch;
+    DROP TABLE IF EXISTS #min_batch;
 
-    IF OBJECT_ID('tempdb..#cur_grs') IS NOT NULL
-        DROP TABLE #cur_grs;
+    DROP TABLE IF EXISTS #cur_grs;
 
-    IF OBJECT_ID('tempdb..#cur_grs_exp_ck') IS NOT NULL
-        DROP TABLE #cur_grs_exp_ck;
+    DROP TABLE IF EXISTS #cur_grs_exp_ck;
 
-    IF OBJECT_ID('tempdb..#cur_grs_not_exp_ck') IS NOT NULL
-        DROP TABLE #cur_grs_not_exp_ck;
+    DROP TABLE IF EXISTS #cur_grs_not_exp_ck;
 
-    IF OBJECT_ID('tempdb..#cur_tax') IS NOT NULL
-        DROP TABLE #cur_tax;
+    DROP TABLE IF EXISTS #cur_tax;
 
-    IF OBJECT_ID('tempdb..#cur_ded') IS NOT NULL
-        DROP TABLE #cur_ded;
+    DROP TABLE IF EXISTS #cur_ded;
 
-    IF OBJECT_ID('tempdb..#cur_garn') IS NOT NULL
-        DROP TABLE #cur_garn;
+    DROP TABLE IF EXISTS #cur_garn;
 
-    IF OBJECT_ID('tempdb..#ytd_grs') IS NOT NULL
-        DROP TABLE #ytd_grs;
+    DROP TABLE IF EXISTS #ytd_grs;
 
-    IF OBJECT_ID('tempdb..#ytd_tax') IS NOT NULL
-        DROP TABLE #ytd_tax;
+    DROP TABLE IF EXISTS #ytd_tax;
 
-    IF OBJECT_ID('tempdb..#ytd_ded') IS NOT NULL
-        DROP TABLE #ytd_ded;
+    DROP TABLE IF EXISTS #ytd_ded;
 
-    IF OBJECT_ID('tempdb..#ytd_garn') IS NOT NULL
-        DROP TABLE #ytd_garn;
+    DROP TABLE IF EXISTS #ytd_garn;
 
-    IF OBJECT_ID('tempdb..#zz_ig_employee_states') IS NOT NULL
-        DROP TABLE #zz_ig_employee_states;
+    DROP TABLE IF EXISTS #zz_ig_employee_states;
 
-    IF OBJECT_ID('tempdb..#zz_ig_employee_state_w4') IS NOT NULL
-        DROP TABLE #zz_ig_employee_state_w4;
+    DROP TABLE IF EXISTS #zz_ig_employee_state_w4;
 
-    IF OBJECT_ID('tempdb..#tmp_working_pay_sheets') IS NOT NULL
-        DROP TABLE #tmp_working_pay_sheets;
+    DROP TABLE IF EXISTS #tmp_working_pay_sheets;
 
-    IF OBJECT_ID('tempdb..#tmp_working_pay_sheets_tc') IS NOT NULL
-        DROP TABLE #tmp_working_pay_sheets_tc;
+    DROP TABLE IF EXISTS #tmp_working_pay_sheets_tc;
 
-    IF OBJECT_ID('tempdb..#ytd2_tax') IS NOT NULL
-        DROP TABLE #ytd2_tax;
+    DROP TABLE IF EXISTS #ytd2_tax;
 
-    IF OBJECT_ID('tempdb..#ytd2_ded') IS NOT NULL
-        DROP TABLE #ytd2_ded;
+    DROP TABLE IF EXISTS #ytd2_ded;
 
-    IF OBJECT_ID('tempdb..#ytd2_garn') IS NOT NULL
-        DROP TABLE #ytd2_garn;
+    DROP TABLE IF EXISTS #ytd2_garn;
 
-    IF OBJECT_ID('tempdb..#ytd2_mtf') IS NOT NULL
-        DROP TABLE #ytd2_mtf;
+    DROP TABLE IF EXISTS #ytd2_mtf;
 
-    IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-        DROP TABLE #tmp_client_id;
+    DROP TABLE IF EXISTS #tmp_client_id;
 
-    IF OBJECT_ID('tempdb..#tmp_gross_ytd_lines_ps') IS NOT NULL
-        DROP TABLE #tmp_gross_ytd_lines_ps;
+    DROP TABLE IF EXISTS #tmp_gross_ytd_lines_ps;
 
-    IF OBJECT_ID('tempdb..#tmpagecheck') IS NOT NULL
-        DROP TABLE #tmpagecheck;
+    DROP TABLE IF EXISTS #tmpagecheck;
 
-		DROP TABLE IF EXISTS #distinctprojbypaysheet
-		DROP TABLE IF EXISTS #tmp_aeg_check_stub;
+	DROP TABLE IF EXISTS #distinctprojbypaysheet;
 
+	DROP TABLE IF EXISTS #tmp_aeg_check_stub;
+
+	 DROP TABLE IF EXISTS #employee_data;
+
+	 DROP TABLE IF EXISTS #ytd_ded_raw;
     ----------------------------------------------------------------------------------------------------  
     CREATE TABLE #tworking
     (
@@ -580,6 +550,26 @@ AS
 
     ELSE
     BEGIN
+		 DROP TABLE IF EXISTS #employee_data;
+
+		 SELECT emp_m.ssn, emp.eor_employee_id
+		 INTO 
+			#employee_data
+		 FROM CapsPay.Eo_Eor_Employee emp  				
+				INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_m  
+					ON emp_m.eor_employee_master_id = emp.eor_employee_master_id  
+					   AND emp_m.is_deleted = 0  
+		WHERE emp.Is_Deleted = 0
+		  AND  
+              (  
+                  ISNULL(@P_Ssn_From, '') = ''  
+                  OR @P_Ssn_From <= emp_m.ssn  
+              )  
+              AND  
+              (  
+                  ISNULL(@P_Ssn_To, '') = ''  
+                  OR @P_Ssn_To >= emp_m.ssn  
+              );
         INSERT INTO #tmp_filter_pr_invoice_group
         (
             invoice_group_id
@@ -599,15 +589,14 @@ AS
             INNER JOIN CapsPay.Ps_Pay_Sheet ps
                 ON inv.invoice_group_id = ps.invoice_group_id
                    AND ps.is_deleted = 0
-            INNER JOIN CapsPay.Eo_Eor_Employee emp
-                ON emp.eor_employee_id = ps.eor_employee_id
-            INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_m
-                ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-                   AND emp_m.is_deleted = 0
+			INNER JOIN #employee_data emp_m
+				ON emp_m.eor_employee_id = ps.eor_employee_id 
             INNER JOIN CapsPay.Ps_Payment pp
                 ON pp.pay_sheet_id = ps.pay_sheet_id
                    AND pp.is_deleted = 0
-        WHERE (
+        WHERE ig.is_deleted = 0
+			  AND
+			  (
                   ISNULL(@P_Eor_Id, '') = ''
                   OR @P_Eor_Id = ig.eor_id
               )
@@ -635,16 +624,6 @@ AS
               (
                   ISNULL(@P_Batch_Id_To, '') = ''
                   OR @P_Batch_Id_To >= pb.batch_id
-              )
-              AND
-              (
-                  ISNULL(@P_Ssn_From, '') = ''
-                  OR @P_Ssn_From <= emp_m.ssn
-              )
-              AND
-              (
-                  ISNULL(@P_Ssn_To, '') = ''
-                  OR @P_Ssn_To >= emp_m.ssn
               )
               AND
               (
@@ -962,8 +941,7 @@ AS
         GROUP BY tch.pay_sheet_id
     ) adj_proj;
 
-    IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
-        DROP TABLE #tmp_gross_lines;
+    DROP TABLE IF EXISTS #tmp_gross_lines;
 
     SELECT gl.*
     INTO #tmp_gross_lines
@@ -1133,8 +1111,7 @@ AS
     CREATE INDEX Ix_#tmp_gross_lines_pay_sheet_id
     ON #tmp_gross_lines (pay_sheet_id);
 
-    IF OBJECT_ID('tempdb..#pay_sheet_work_states') IS NOT NULL
-        DROP TABLE #pay_sheet_work_states;
+    DROP TABLE IF EXISTS #pay_sheet_work_states;
 
     SELECT DISTINCT
            tcg.pay_sheet_id,
@@ -1386,8 +1363,7 @@ AS
     CREATE INDEX Ix_#ytd_garn_pay_sheet_id ON #ytd_garn (pay_sheet_id);
 
     -- gross  
-    IF OBJECT_ID('tempdb..#tmp_emp_paysheet_gross') IS NOT NULL
-        DROP TABLE #tmp_emp_paysheet_gross;
+    DROP TABLE IF EXISTS #tmp_emp_paysheet_gross;
 
     SELECT ps.pay_sheet_id,
            ps.eor_employee_id,
@@ -1596,8 +1572,7 @@ AS
              emp_ps.finalized_date;
 
     -- taxes  
-    IF OBJECT_ID('tempdb..#tmp_emp_paysheet_tax') IS NOT NULL
-        DROP TABLE #tmp_emp_paysheet_tax;
+    DROP TABLE IF EXISTS #tmp_emp_paysheet_tax;
 
     SELECT ps.pay_sheet_id,
            ps.eor_employee_id,
@@ -1662,8 +1637,7 @@ AS
              ps.finalized_date;
 
     -- deductions  
-    IF OBJECT_ID('tempdb..#tmp_emp_paysheet_ded') IS NOT NULL
-        DROP TABLE #tmp_emp_paysheet_ded;
+    DROP TABLE IF EXISTS #tmp_emp_paysheet_ded;
 
     SELECT ps.pay_sheet_id,
            ps.eor_employee_id,
@@ -1683,12 +1657,16 @@ AS
     WHERE ig.is_deleted = 0
           AND ps.is_deleted = 0;
 
-    INSERT #ytd_ded
-    SELECT pay_sheet_id,
-           finalized_date,
-           SUM(deduction_amount) AS deduction_amount
-    FROM
-    (
+	DROP TABLE IF EXISTS #ytd_ded_raw;
+
+    CREATE TABLE #ytd_ded_raw
+    (  
+        pay_sheet_id BIGINT,  
+        finalized_date DATETIME,  
+        deduction_amount DECIMAL(18, 2)  
+    );
+	    
+	    INSERT #ytd_ded_raw
         SELECT ps.pay_sheet_id,
                ps.finalized_date,
                tc_ded.amount AS deduction_amount
@@ -1724,8 +1702,9 @@ AS
                   ps.pay_sheet_id = tc_ded_ps.pay_sheet_id
                   AND ps.Pay_Sheet_Reprint_Id IS NULL
                   AND tcha.is_void_check = 1
-              ) -- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts  
-        UNION ALL
+              ); -- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts  
+        
+		INSERT #ytd_ded_raw
         SELECT DISTINCT
                tchadjusted.pay_sheet_id,
                ig.finalized_date,
@@ -1756,10 +1735,15 @@ AS
                 ON ig.invoice_group_id = psadjusted.invoice_group_id
                    AND ig.is_deleted = 0
         WHERE tc_ded.is_one_time_deduction = 1
-              AND ded_type.deduction_type = 'OSET'
-    ) AS a
-    GROUP BY a.pay_sheet_id,
-             a.finalized_date;
+              AND ded_type.deduction_type = 'OSET';
+
+	INSERT #ytd_ded  
+	SELECT pay_sheet_id,  
+			finalized_date,  
+			SUM(deduction_amount) AS deduction_amount  
+	FROM #ytd_ded_raw
+	GROUP BY pay_sheet_id,  
+            finalized_date; 
 
     -- garn/mtf  
     INSERT #ytd_garn
@@ -2742,7 +2726,7 @@ AS
 
 		  --Job Name to display "MULTIPLE" for AEG Check stub.
 
-				DROP TABLE IF EXISTS #distinctprojbypaysheet;
+		DROP TABLE IF EXISTS #distinctprojbypaysheet;
 		SELECT DISTINCT
 		       o.Pay_Sheet_Id,
 		       proj.Proj_Name
@@ -3705,8 +3689,7 @@ AS
                AND #tworking.ps_payment_id = e.ps_payment_id
                AND #tworking.void_status = e.void_status;
 
-    IF OBJECT_ID('tempdb..#tresultdedrows') IS NOT NULL
-        DROP TABLE #tresultdedrows;
+    DROP TABLE IF EXISTS #tresultdedrows;
 
     CREATE TABLE #tresultdedrows
     (
@@ -3718,8 +3701,7 @@ AS
         is_ytd SMALLINT
     );
 
-    IF OBJECT_ID('tempdb..#paysheetlistforearningrows') IS NOT NULL
-        DROP TABLE #paysheetlistforearningrows;
+    DROP TABLE IF EXISTS #paysheetlistforearningrows;
 
     SELECT DISTINCT
            ROW_NUMBER() OVER (ORDER BY pay_sheet_id,
@@ -3739,11 +3721,9 @@ AS
         FROM #tworking
     ) AS a;
 
-    IF OBJECT_ID('tempdb..#bmpfeaturesearnings') IS NOT NULL
-        DROP TABLE #bmpfeaturesearnings;
+    DROP TABLE IF EXISTS #bmpfeaturesearnings;
 
-    IF OBJECT_ID('tempdb..#nonbmpearnings') IS NOT NULL
-        DROP TABLE #nonbmpearnings;
+    DROP TABLE IF EXISTS #nonbmpearnings;
 
     CREATE TABLE #bmpfeaturesearnings
     (
@@ -4473,7 +4453,7 @@ AS
         ) e
             ON #tworking.pay_sheet_id = e.pay_sheet_id
                AND #tworking.ps_payment_id = e.ps_payment_id;
-			   END 
+			   END; 
 
     IF @P_Show_Dd_Details = 0
         UPDATE #tworking
@@ -4721,8 +4701,7 @@ AS
     INTO #tworkingclone
     FROM #tworking;
 
-    IF OBJECT_ID('tempdb..#empiteration') IS NOT NULL
-        DROP TABLE #empiteration;
+    DROP TABLE IF EXISTS #empiteration;
 
     SELECT *,
            ROW_NUMBER() OVER (ORDER BY eor_employee_id) AS rownum
@@ -5651,8 +5630,7 @@ AS
                               RIGHT(REPLICATE(' ', 15) + LEFT(CONCAT(ISNULL(bank_account, ''), 'C'), 15), 15)
                           );
 
-    IF OBJECT_ID('tempdb..#tworkingorig') IS NOT NULL
-        DROP TABLE #tworkingorig;
+    DROP TABLE IF EXISTS #tworkingorig;
 
     SELECT pay_sheet_id,
            payment_type,
@@ -5691,8 +5669,7 @@ AS
     WHERE ISNULL(@P_Print_Check, 0) = 0
           AND ISNULL(void_watermark_text, '') <> 'VOID';
 
-    IF OBJECT_ID('tempdb..#validatevoidstatus') IS NOT NULL
-        DROP TABLE #validatevoidstatus;
+    DROP TABLE IF EXISTS #validatevoidstatus;
 
     SELECT pay_sheet_id,
            check_page,
@@ -5763,11 +5740,9 @@ AS
               );
 
         /********************************************this code is specific to bmp multiple dd and checks scenario******************************************************************************************/
-        IF OBJECT_ID('tempdb..#tmp_bmp_multi_dd_check_min_paynum') IS NOT NULL
-            DROP TABLE #tmp_bmp_multi_dd_check_min_paynum;
+        DROP TABLE IF EXISTS #tmp_bmp_multi_dd_check_min_paynum;
 
-        IF OBJECT_ID('tempdb..#tmp_bmp_multi_dd') IS NOT NULL
-            DROP TABLE #tmp_bmp_multi_dd;
+        DROP TABLE IF EXISTS #tmp_bmp_multi_dd;
 
         SELECT pay_sheet_id
         INTO #tmp_bmp_multi_dd
@@ -6503,7 +6478,8 @@ AS
                proj_work_site_employer_address,
                proj_productioncompany,
                proj_customer_name,
-               Is_Staffing
+               Is_Staffing,
+               0 as is_pay_period
         FROM #tworking
         WHERE ISNULL(dont_print, 0) = 0
               AND CASE
@@ -6745,112 +6721,82 @@ AS
 	
     ----------------------------------------------------------------------------------------------------  
     -- Temp tables  
-    IF OBJECT_ID('tempdb..#tmp_filter_pr_invoice_group') IS NOT NULL
-        DROP TABLE #tmp_filter_pr_invoice_group;
+    DROP TABLE IF EXISTS #tmp_filter_pr_invoice_group;
 
-    IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tworking;
+    DROP TABLE IF EXISTS #tworking;
 
-    IF OBJECT_ID('tempdb..#tWorkingClone') IS NOT NULL
-        DROP TABLE #tworkingclone;
+    DROP TABLE IF EXISTS #tworkingclone;
 
-    IF OBJECT_ID('tempdb..#tWorkingClone2') IS NOT NULL
-        DROP TABLE #tworkingclone2;
+    DROP TABLE IF EXISTS #tworkingclone2;
 
-    IF OBJECT_ID('tempdb..#tWorkingClone4') IS NOT NULL
-        DROP TABLE #tworkingclone4;
+    DROP TABLE IF EXISTS #tworkingclone4;
 
-    IF OBJECT_ID('tempdb..#tmp_deduction_working') IS NOT NULL
-        DROP TABLE #tmp_deduction_working;
+    DROP TABLE IF EXISTS #tmp_deduction_working;
 
-    IF OBJECT_ID('tempdb..#tmp_earnings_working') IS NOT NULL
-        DROP TABLE #tmp_earnings_working;
+    DROP TABLE IF EXISTS #tmp_earnings_working;
 
-    IF OBJECT_ID('tempdb..#tmp_fringe_working') IS NOT NULL
-        DROP TABLE #tmp_fringe_working;
+    DROP TABLE IF EXISTS #tmp_fringe_working;
 
-    IF OBJECT_ID('tempdb..#tmp_filter_ps_pay_sheet_master') IS NOT NULL
-        DROP TABLE #tmp_filter_ps_pay_sheet_master;
+    DROP TABLE IF EXISTS #tmp_filter_ps_pay_sheet_master;
 
-    IF OBJECT_ID('tempdb..#temp_filter_eor_employee') IS NOT NULL
-        DROP TABLE #temp_filter_eor_employee;
+    DROP TABLE IF EXISTS #temp_filter_eor_employee;
 
-    IF OBJECT_ID('tempdb..#tmp_separate_exp_chk_flag') IS NOT NULL
-        DROP TABLE #tmp_separate_exp_chk_flag;
+    DROP TABLE IF EXISTS #tmp_separate_exp_chk_flag;
 
-    IF OBJECT_ID('tempdb..#tmp_cur_fed_taxable') IS NOT NULL
-        DROP TABLE #tmp_cur_fed_taxable;
+    DROP TABLE IF EXISTS #tmp_cur_fed_taxable;
 
-    IF OBJECT_ID('tempdb..#min_batch') IS NOT NULL
-        DROP TABLE #min_batch;
+    DROP TABLE IF EXISTS #min_batch;
 
-    IF OBJECT_ID('tempdb..#cur_grs') IS NOT NULL
-        DROP TABLE #cur_grs;
+    DROP TABLE IF EXISTS #cur_grs;
 
-    IF OBJECT_ID('tempdb..#cur_grs_exp_ck') IS NOT NULL
-        DROP TABLE #cur_grs_exp_ck;
+    DROP TABLE IF EXISTS #cur_grs_exp_ck;
 
-    IF OBJECT_ID('tempdb..#cur_grs_not_exp_ck') IS NOT NULL
-        DROP TABLE #cur_grs_not_exp_ck;
+    DROP TABLE IF EXISTS #cur_grs_not_exp_ck;
 
-    IF OBJECT_ID('tempdb..#cur_tax') IS NOT NULL
-        DROP TABLE #cur_tax;
+    DROP TABLE IF EXISTS #cur_tax;
 
-    IF OBJECT_ID('tempdb..#cur_ded') IS NOT NULL
-        DROP TABLE #cur_ded;
+    DROP TABLE IF EXISTS #cur_ded;
 
-    IF OBJECT_ID('tempdb..#cur_garn') IS NOT NULL
-        DROP TABLE #cur_garn;
+    DROP TABLE IF EXISTS #cur_garn;
 
-    IF OBJECT_ID('tempdb..#ytd_grs') IS NOT NULL
-        DROP TABLE #ytd_grs;
+    DROP TABLE IF EXISTS #ytd_grs;
 
-    IF OBJECT_ID('tempdb..#ytd_tax') IS NOT NULL
-        DROP TABLE #ytd_tax;
+    DROP TABLE IF EXISTS #ytd_tax;
 
-    IF OBJECT_ID('tempdb..#ytd_ded') IS NOT NULL
-        DROP TABLE #ytd_ded;
+    DROP TABLE IF EXISTS #ytd_ded;
 
-    IF OBJECT_ID('tempdb..#ytd_garn') IS NOT NULL
-        DROP TABLE #ytd_garn;
+    DROP TABLE IF EXISTS #ytd_garn;
 
-    IF OBJECT_ID('tempdb..#zz_ig_employee_states') IS NOT NULL
-        DROP TABLE #zz_ig_employee_states;
+    DROP TABLE IF EXISTS #zz_ig_employee_states;
 
-    IF OBJECT_ID('tempdb..#zz_ig_employee_state_w4') IS NOT NULL
-        DROP TABLE #zz_ig_employee_state_w4;
+    DROP TABLE IF EXISTS #zz_ig_employee_state_w4;
 
-    IF OBJECT_ID('tempdb..#tmp_working_pay_sheets') IS NOT NULL
-        DROP TABLE #tmp_working_pay_sheets;
+    DROP TABLE IF EXISTS #tmp_working_pay_sheets;
 
-    IF OBJECT_ID('tempdb..#tmp_working_pay_sheets_tc') IS NOT NULL
-        DROP TABLE #tmp_working_pay_sheets_tc;
+    DROP TABLE IF EXISTS #tmp_working_pay_sheets_tc;
 
-    IF OBJECT_ID('tempdb..#ytd2_tax') IS NOT NULL
-        DROP TABLE #ytd2_tax;
+    DROP TABLE IF EXISTS #ytd2_tax;
 
-    IF OBJECT_ID('tempdb..#ytd2_ded') IS NOT NULL
-        DROP TABLE #ytd2_ded;
+    DROP TABLE IF EXISTS #ytd2_ded;
 
-    IF OBJECT_ID('tempdb..#ytd2_garn') IS NOT NULL
-        DROP TABLE #ytd2_garn;
+    DROP TABLE IF EXISTS #ytd2_garn;
 
-    IF OBJECT_ID('tempdb..#ytd2_mtf') IS NOT NULL
-        DROP TABLE #ytd2_mtf;
+    DROP TABLE IF EXISTS #ytd2_mtf;
 
-    IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-        DROP TABLE #tmp_client_id;
+    DROP TABLE IF EXISTS #tmp_client_id;
 
-    IF OBJECT_ID('tempdb..#tmp_gross_ytd_lines_ps') IS NOT NULL
-        DROP TABLE #tmp_gross_ytd_lines_ps;
+    DROP TABLE IF EXISTS #tmp_gross_ytd_lines_ps;
 
-    IF OBJECT_ID('tempdb..#results') IS NOT NULL
-        DROP TABLE #results;
+    DROP TABLE IF EXISTS #results;
 
 		
-		DROP TABLE IF EXISTS #distinctprojbypaysheet
-		DROP TABLE IF EXISTS #tmp_aeg_check_stub;
+	DROP TABLE IF EXISTS #distinctprojbypaysheet;
 
+	DROP TABLE IF EXISTS #tmp_aeg_check_stub;
+
+	 DROP TABLE IF EXISTS #employee_data;
+
+	 DROP TABLE IF EXISTS #ytd_ded_raw;
 	
 ----------------------------------------------------------------------------------------------------  
 END;

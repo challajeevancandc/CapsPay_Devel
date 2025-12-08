@@ -42,6 +42,7 @@ public class MPRuleAssignmentDto implements Serializable {
 	private String occupationCode;
 	private String mpName;
 	private String mpRuleDescription;
+    private Integer is111MpApproved = 0;
 
 	public Integer getMealPenaltyAssignmentId() {
 		return mealPenaltyAssignmentId;
@@ -266,5 +267,12 @@ public class MPRuleAssignmentDto implements Serializable {
 	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
 		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
-	
+
+    public Integer getIs111MpApproved() {
+        return is111MpApproved;
+    }
+
+    public void setIs111MpApproved(Integer is111MpApproved) {
+        this.is111MpApproved = is111MpApproved;
+    }
 }

@@ -1,7 +1,9 @@
 package com.capspay.dao.client.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -49,7 +51,16 @@ public class ClientFeesDaoImpl implements ClientFeesDao {
 		return clientFees;
 	}
 
-	public void setEntityManager(EntityManager entityManager) {
+    @Override
+    public ClientFeesDto getClientFeeByClientIdAndFeeType(Integer clientId, Integer feeTypeId) {
+        logger.info("ClientFeesDaoImpl -> getClientFeeByClientIdAndFeeType");
+        Map<String, Object> clientFeesDto = new HashMap<>();
+        clientFeesDto.put("clientId", clientId);
+        clientFeesDto.put("feeTypeId", feeTypeId);
+        return sessionTemplate.selectOne("clientFeeSqlMap.getClientFeeByClientIdAndFeeType", clientFeesDto);
+    }
+
+    public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
 

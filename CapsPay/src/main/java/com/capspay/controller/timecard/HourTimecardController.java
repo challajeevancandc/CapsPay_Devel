@@ -4,6 +4,7 @@ import static com.capspay.utils.HtgConstants.HTG;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +19,7 @@ import com.capspay.utils.ApplicationConstants;
 
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.TimecardHeaderStatusUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
 import org.json.simple.JSONObject;
@@ -132,14 +134,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		Map<String, Object> params = new HashMap<String, Object>();
 		try {
 			hourTimecardDto = encodeClass(HourTimecardDto.class, hourTimecardDto);
-			if (hourTimecardDto.getTimecardHeaderId() != null  && hourTimecardDto.getTimecardHeaderId() != 0) {
-				// Delete all error or warning message
-				params = new HashMap<String, Object>();
-				params.put("timecardHeaderId", hourTimecardDto.getTimecardHeaderId());
-				params.put("updateUser", hourTimecardDto.getUpdateUser());
-				hourTimecardService.deleteTimecardMessages(params);	
-			}
-			
+
 			if (hourTimecardDto.getIsOverride() == 1) {
 				timecardService.deleteTimecards(hourTimecardDto.getUpdateUser(), hourTimecardDto.getTimecardHeaderOverridenFromId().toString(), hourTimecardDto.getIsOverride(), ApplicationConstants.EMPTY_SOURCE);
 			}
@@ -164,11 +159,6 @@ public class HourTimecardController extends ErrorHandlingController {
 					hourTimecardDto.setCalcError(1);
 				}
 			}
-
-			Map<String, Object> paramsObj = new HashMap<String, Object>();
-			paramsObj = new HashMap<String, Object>();
-			paramsObj.put("timecardHeaderId", hourTimecardDto.getTimecardHeaderId());
-			hourTimecardService.deleteTimecardMessages(paramsObj);
 
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			if(hourTimecardDto.getHeaderErrors()!=null && !hourTimecardDto.getHeaderErrors().isEmpty()) {
@@ -199,7 +189,6 @@ public class HourTimecardController extends ErrorHandlingController {
 							hourTimecardDto.getEorEmployeeId());
 					if (isHomePlanPaid !=null && isHomePlanPaid == 1) {
 						timecardIoService.insertTimecardMessage(hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),hourTimecardDto.getTimecardHeaderId(),hourTimecardDto.getUpdateUser());
-						hourTimecardDto.setMessage("(W)Employee was paid under home plan contract before for this union, please verify the contract");
 					}
 				}
 				//Updating the Employee Gross value with Rounded Gross
@@ -257,11 +246,23 @@ public class HourTimecardController extends ErrorHandlingController {
 					hourTimecardDto.setMessage(homeStateDto.getErrorMessage());
 				}
 			}
-			Integer occupationId = timecardService.getGrossOccupationId(hourTimecardDto.getTimecardHeaderId());
+			/*Integer occupationId = timecardService.getGrossOccupationId(hourTimecardDto.getTimecardHeaderId());
 			if (CommonUtil.nullCheck(occupationId) > 0) {
 				hourTimecardDto.setOccupationId(occupationId);
 				timecardService.updateTchOccupationId(hourTimecardDto.getTimecardHeaderId(),occupationId);
+			}*/
+			if(hourTimecardDto.getMessage()!=null && !hourTimecardDto.getMessage().isEmpty()){
+				TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
+				timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+				timecardMessage.setComputeMessage(homeStateDto.getErrorMessage());
+				timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+				timecardMessage.setSeverity("E");
+				timecardMessage.setUpdateUser(homeStateDto.getUpdateUser());
+				timecardMessage.setDeleted(0);
+				timecardMessage.setCreatedOn(DateUtil.getFullDate());
+				timecardService.insertHtgMessages(Arrays.asList(timecardMessage));
 			}
+			resolveCalcError(hourTimecardDto.getTimecardHeaderId());
 			return hourTimecardDto;
 		} catch (Exception e) {
 			TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
@@ -383,13 +384,34 @@ public class HourTimecardController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/hourTimecardController/resolveHourtimecardWarnings", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	void resolveHourtimecardWarnings(@RequestBody List<ImportTimecardMessageDto> warningMessageDto) throws Exception {
+	void resolveHourtimecardErrorsAndWarnings(@RequestBody List<ImportTimecardMessageDto> warningMessageDto) throws Exception {
 		try {
 			if (warningMessageDto != null && !warningMessageDto.isEmpty()) {
-				hourTimecardService.resolveHourtimecardWarnings(warningMessageDto);
+				hourTimecardService.resolveHourtimecardErrorsAndWarnings(warningMessageDto);
 			}
 		} catch (Exception e) {
 			throw e;
 		}
+	}
+
+	private void resolveCalcError(Long timecardHeaderId) {
+		if (timecardHeaderId != null) {
+			TimecardHeader timecardHeader = commonDao.getEntityById(TimecardHeader.class, timecardHeaderId);
+			List<ImportTimecardMessageDto> errorList = hourTimecardService.getHourTimecardIssues(timecardHeader.getTimecardHeaderId());
+			if (errorList != null && !errorList.isEmpty()) {
+				boolean isErrorResolved = errorList.stream().filter(error -> "E".equalsIgnoreCase(error.getSeverity())).allMatch(data -> CommonUtil.nullCheck(data.getIsResolved()).compareTo(1) == 0);
+				if (isErrorResolved) {
+					timecardHeader.setCalcError(0);
+					hourTimecardService.saveOrUpdateTimecardHeader(timecardHeader);
+				}
+			}
+		}
+	}
+
+	@RequestMapping(value = "/hourTimecardController/getTaxFrequency", method = RequestMethod.POST,headers = "Accept=application/json")
+	@ResponseBody
+	public String getTaxFrequency(@RequestBody TaxFrequencyHeaderRequest taxFrequencyHeaderRequest) throws Exception {
+		 String taxFrequency = hourTimecardService.getTaxFrequency(taxFrequencyHeaderRequest);
+		 return StringEscapeUtils.escapeHtml4(taxFrequency);
 	}
 }
