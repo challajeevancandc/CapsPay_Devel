@@ -14,6 +14,7 @@ import java.util.ResourceBundle;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dto.batch.*;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -27,11 +28,6 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.common.CommonDao;
-import com.capspay.dto.batch.ApproveBatchDto;
-import com.capspay.dto.batch.LookupEmployeeData;
-import com.capspay.dto.batch.OccupationcodeComboDto;
-import com.capspay.dto.batch.TimecardDto;
-import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
@@ -720,4 +716,10 @@ public class TimecardDaoImpl implements TimecardDao {
 		sessionTemplate.selectOne("timecardSqlMap.updateExistingMessagesForTimecard", timecardHeaderId);
 	}
 
+	@Override
+	public InheritMpApprovedStatusDto getInheritMpApprovedStatus(Integer batchId) {
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("batchId",batchId);
+		return sessionTemplate.selectOne("timecardSqlMap.getInheritMpApprovedStatus", batchId);
+	}
 }
