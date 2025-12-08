@@ -359,7 +359,8 @@ BEGIN
                 Paysheet_Hours DECIMAL(18, 6),
                 Paysheet_Accrued DECIMAL(18, 6),
                 Paysheet_Taken DECIMAL(18, 6),
-                excess_hours DECIMAL(18, 6)
+                excess_hours DECIMAL(18, 6),
+                Pay_Period INT
             );
 
             INSERT INTO #histVacation_Accrual_Employee

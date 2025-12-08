@@ -200,7 +200,10 @@ BEGIN
                FROM #distinctemployees de
                JOIN hist.Vacation_Accrual_Employee vacemp ON vacemp.Client_Id = de.Client_Id
                AND vacemp.Eor_Employee_Id = de.Eor_Employee_Id
-               WHERE vacemp.Is_Deleted=0 AND vacemp.Pay_Period IS NOT NULL) AS a
+               WHERE vacemp.Is_Deleted=0 AND vacemp.Pay_Period IS NOT NULL
+			   AND NOT EXISTS (SELECT 1 
+			A  FROM #workedHours t 
+			WHERE t.Pay_Sheet_Id=vacemp.Last_Paysheet_Id)) AS a
 
                DROP TABLE IF EXISTS #tmp_emp_pay_period_amount;
                CREATE TABLE #tmp_emp_pay_period_amount
@@ -451,5 +454,6 @@ FROM
             ON cal.Client_Id = vacemp.Client_Id
                AND cal.Eor_Employee_Id = vacemp.Eor_Employee_Id
     WHERE vacemp.Is_Exclude_From_Calculation = 0;
+
 END;
 GO
