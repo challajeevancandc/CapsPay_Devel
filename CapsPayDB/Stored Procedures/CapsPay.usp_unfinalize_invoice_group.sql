@@ -571,7 +571,7 @@ BEGIN
 
         UPDATE vacemp
         SET vacemp.Worked_Hours = vacemp.Worked_Hours - cal.Paysheet_Hours,
-            vacemp.Vacation_Accrued =  CASE
+            vacemp.Vacation_Accrued = ISNULL(CASE
                                           /* 1. Front-loaded override */
                                           WHEN ISNULL(vacemp.Is_Front_Loaded, 0) = 1
                                                AND vacemp.Front_Load_Hours > 0 THEN
@@ -596,16 +596,16 @@ BEGIN
                                                  cal.MaxAccrualHours																			
                                           ELSE
                                               cal.newTotalVacationAccrued
-                                      END ,
+                                      END,0.00) ,
             vacemp.Excess_Hours = 0,
             vacemp.Vacation_Taken = vacemp.Vacation_Taken - cal.Paysheet_Taken,
             vacemp.Updated_By = @P_User_Id,
             vacemp.Updated_On = GETDATE(),
-            vacemp.Last_Paysheet_Id = cal.Last_Paysheet_Id,
-            vacemp.Paysheet_Hours = 0,
-            vacemp.Paysheet_Accrued = 0,
-            vacemp.Paysheet_Taken = 0,
-			vacemp.Pay_Period=0
+            vacemp.Last_Paysheet_Id = -cal.Last_Paysheet_Id,
+            vacemp.Paysheet_Hours = -cal.Paysheet_Hours,
+            vacemp.Paysheet_Accrued = -cal.Paysheet_Accrued,
+            vacemp.Paysheet_Taken = -cal.Paysheet_Taken,
+			vacemp.Pay_Period=cal.Pay_Period
         FROM CapsPay.Vacation_Accrual_Employee vacemp
             JOIN #vaccdetails cal
                 ON cal.Client_Id = vacemp.Client_Id
