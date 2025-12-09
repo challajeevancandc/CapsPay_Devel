@@ -104,7 +104,7 @@ BEGIN
             SET    is_prior_year_w2         = 1,
                    is_adjusted_pre_close_w2 = 1,
                    pay_date       = @V_Eor_W2_Last_Work_Date,
-                   finalized_date = finalized_date = DATEADD(
+                   finalized_date = DATEADD(
                                            DAY,
                                            DATEDIFF(DAY, CAST(GETDATE() AS DATE), @V_Eor_W2_Last_Work_Date),
                                            GETDATE()
