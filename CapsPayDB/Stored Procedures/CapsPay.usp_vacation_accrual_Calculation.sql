@@ -306,6 +306,7 @@ SELECT
         CONVERT(DECIMAL(18, 6), wh.vacctaken) AS vacctaken,
         CASE
             WHEN DATEDIFF(DAY, vs.Hire_Date, GETDATE()) < vs.Wait_Period
+			AND vs.Is_Per_Pay_Period = 0
                 THEN
                 0
             ELSE
@@ -428,15 +429,19 @@ FROM
                                       WHEN ISNULL(vacemp.Is_Front_Loaded, 1) = 1
                                            AND vacemp.Front_Load_Hours > 0 THEN
                                           vacemp.Front_Load_Hours
-                                      WHEN cal.newVacationAccrualBalance > cal.MaxAccrualHours THEN
+                                      WHEN cal.newVacationAccrualBalance > cal.MaxAccrualHours 
+									      AND    cal.MaxAccrualHours>0 THEN
                                           cal.MaxAccrualHours + cal.newTotalVacationTaken
-                                      WHEN cal.newVacationAccrualBalance = cal.MaxAccrualHours THEN
-                                          cal.newVacationAccrualBalance
+                                      WHEN cal.newVacationAccrualBalance = cal.MaxAccrualHours 
+									     AND  cal.MaxAccrualHours>0 THEN
+                                           cal.newVacationAccrualBalance
                                       WHEN cal.newTotalVacationAccrued != cal.newTotalWorkedHours * cal.AccrualRate
                                            AND cal.newTotalWorkedHours * cal.AccrualRate > cal.MaxAccrualHours
-                                           AND cal.MaxAccrualHours < cal.newTotalVacationTaken THEN
+                                           AND cal.MaxAccrualHours < cal.newTotalVacationTaken
+										   AND cal.MaxAccrualHours>0   THEN
                                           cal.MaxAccrualHours + cal.newTotalVacationTaken
-                                      WHEN cal.newTotalVacationAccrued > (cal.MaxAccrualHours  + cal.newTotalVacationTaken) THEN
+                                      WHEN cal.newTotalVacationAccrued > (cal.MaxAccrualHours+ cal.newTotalVacationTaken)
+									       AND cal.MaxAccrualHours>0 THEN
                                           cal.MaxAccrualHours
                                       ELSE
                                           cal.newTotalVacationAccrued

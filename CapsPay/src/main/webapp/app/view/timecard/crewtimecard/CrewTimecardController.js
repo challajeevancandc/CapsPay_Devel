@@ -8566,21 +8566,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					val = '0' + val + ':00';
 				}
 			} else {
-                var num = parseFloat(val);
+				var parts = val.split(':');
+				var h = parts[0];
+				var m = parts[1] || '00';
 
-                if (!isNaN(num)) {
-                    // Always keep 2 decimal places
-                    var fixed = num.toFixed(2);    // "7.5" -> "7.50"
+				if (m.length === 1) {
+					m = (parseInt(m, 10) * 10).toString();
+				}
 
-                    var parts = fixed.split('.');
-                    var h = parts[0];
-                    var m = parts[1];              // already 2 digits
+				h = Ext.String.leftPad(h, 2, '0');
+				m = Ext.String.leftPad(m, 2, '0');
 
-                    // Pad hour if single digit
-                    h = Ext.String.leftPad(h, 2, '0');
-
-                    val = h + '.' + m;
-                }
+				val = h + ':' + m;
 			}
 
 			field.setValue(val);
