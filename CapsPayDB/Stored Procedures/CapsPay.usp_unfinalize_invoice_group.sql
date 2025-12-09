@@ -183,6 +183,39 @@ BEGIN
 			Pay_Period INT 
         );
 
+		DECLARE @recordexist_det TINYINT = 0;
+
+        SELECT @recordexist_det = 1
+        WHERE EXISTS
+        (
+            SELECT 1
+            FROM #tmp_invoice_group_id ig
+                JOIN CapsPay.Ps_Pay_Sheet ps
+                    ON ps.Invoice_Group_Id = ig.invoice_group_id
+                       AND ps.Is_Deleted = 0
+                JOIN CapsPay.Vacation_Accrual_Employee vacemp
+                    ON ps.Pay_Sheet_Id = vacemp.Last_Paysheet_Id
+                       AND vacemp.Is_Deleted = 0
+                       AND vacemp.Is_Exclude_From_Calculation = 0
+        );
+
+		SELECT @recordexist_det = 1
+        WHERE EXISTS
+        (
+            SELECT 1
+            FROM #tmp_invoice_group_id ig
+                JOIN CapsPay.Ps_Pay_Sheet ps
+                    ON ps.Invoice_Group_Id = ig.invoice_group_id
+                       AND ps.Is_Deleted = 0
+                JOIN HIST.Vacation_Accrual_Employee vacemp
+                    ON ps.Pay_Sheet_Id = vacemp.Last_Paysheet_Id
+                       AND vacemp.Is_Deleted = 0
+                       AND vacemp.Is_Exclude_From_Calculation = 0
+        );
+
+		IF ( @recordexist_det = 1 )
+		BEGIN 
+
         INSERT INTO #vaccdetails
         (
             Client_Id,
@@ -272,7 +305,7 @@ BEGIN
                    AND vacacc.Is_Active = 1
                    AND vacacc.Is_Deleted = 0
                    AND vacemp.Is_Exclude_From_Calculation = 0;
-
+        END 
         UPDATE b
         SET AccrualRate = CONVERT(DECIMAL(18, 6),
                                   ISNULL(   CASE
@@ -299,7 +332,7 @@ BEGIN
                                                     vaccacc.Band2_Override_Accrual_Rate
                   WHEN b.band = 3
                                                      AND vaccacc.Is_Override = 1 THEN
-                                       vaccacc.Band3_Override_Accrual_Rate
+                          vaccacc.Band3_Override_Accrual_Rate
                                                 WHEN b.band = 4
                                                      AND vaccacc.Is_Override = 1 THEN
                                                     vaccacc.Band4_Override_Accrual_Rate
@@ -495,7 +528,7 @@ BEGIN
 				   vacemp.Vacation_Accrued
             FROM #maxVacation_Accrual_Employee_Ct ps
                 JOIN HIST.Vacation_Accrual_Employee vacemp
-                       ON vacemp.Record_Inserted_Date = ps.Record_Inserted_Date
+    ON vacemp.Record_Inserted_Date = ps.Record_Inserted_Date
                        AND vacemp.Vacation_Accrual_Employee_Id = ps.Vacation_Accrual_Employee_Id
                        AND vacemp.Is_Deleted = 0;
 	
