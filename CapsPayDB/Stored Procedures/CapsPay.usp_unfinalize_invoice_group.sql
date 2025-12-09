@@ -602,7 +602,7 @@ BEGIN
             vacemp.Vacation_Taken = vacemp.Vacation_Taken - cal.Paysheet_Taken,
             vacemp.Updated_By = @P_User_Id,
             vacemp.Updated_On = GETDATE(),
-            vacemp.Last_Paysheet_Id = -cal.Last_Paysheet_Id,
+            vacemp.Last_Paysheet_Id = cal.Last_Paysheet_Id,
             vacemp.Paysheet_Hours = -cal.Paysheet_Hours,
             vacemp.Paysheet_Accrued = -cal.Paysheet_Accrued,
             vacemp.Paysheet_Taken = -cal.Paysheet_Taken,
