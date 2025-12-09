@@ -14,6 +14,8 @@ public interface EorEmployeeDao {
 
     EorEmployeeData getEorEmployeeDataById(Integer eorEmployeeId);
 
+    Map<Integer, EorEmployeeData> getEorEmployeeDataByIds(List<Integer> eorEmployeeIds);
+
     EorEmployeeCorporation getEorEmployeeCorporationEntityById(Integer eorEmployeeCorporationId);
 
 	List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId,

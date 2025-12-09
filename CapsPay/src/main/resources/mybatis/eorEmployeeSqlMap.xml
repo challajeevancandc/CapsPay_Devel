@@ -16,7 +16,45 @@
        JOIN   CapsPay.Eo_Eor_Employee_Master em WITH (NOLOCK) ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id AND em.Is_Deleted = 0
        WHERE  ee.Eor_Employee_Id = #{eorEmployeeId} AND em.Last_Name = #{lastName} AND ee.Is_Deleted = 0
     </select>
-   	<select id="getEorEmployeeMatchSSN" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">        
+
+    <select id="getEorEmployeeDataByIds" parameterType="java.util.Map" resultType="com.capspay.model.eor.EorEmployeeData">
+        SELECT
+            Eor_Employee_Id AS eorEmployeeId,
+            Eor_Employee_Master_Id AS eorEmployeeMasterId,
+            Eor_Id AS eorId,
+            Status AS employeeStatus,
+            Employee_Type_Id AS employeeTypeId,
+            Nra_Expiry_Date AS nraExpiryDate,
+            Eor_Loan_Out_Corp_Id AS eorEmployeeCorporationId,
+            Pay_Frequency AS payFrequency,
+            Eor_Hire_Date AS eorHireDate,
+            Is_Pay_To_Agent AS isPayToAgent,
+            Is_Direct_Deposit AS isDirectDeposit,
+            Is_Expense_On_Sep_Check AS isExpenseOnSepCheck,
+            Agent_Id AS agentId,
+            Agent_Commission AS agentCommission,
+            Term_Date AS termDate,
+            Warning_Message AS warningMessage,
+            Check_Memo AS checkMemo,
+            Source AS source,
+            Is_Deleted AS deleted,
+            Update_Count AS updateCount,
+            Updated_By AS updateUser,
+            Updated_On AS updateDatetime,
+            Created_On AS createDatetime,
+            Is_Completed_I9_Received AS isCompletedI9Received,
+            Is_W9_Received AS isW9Received,
+            Last_W9_Verified_Date AS lastW9VerifiedDate,
+            Corporation_Type_Id AS corpType
+        FROM CapsPay.Eo_Eor_Employee WITH (NOLOCK)
+        WHERE Eor_Employee_Id IN
+        <foreach collection="eorEmployeeIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND Is_Deleted = 0
+    </select>
+
+   	<select id="getEorEmployeeMatchSSN" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">
         SELECT  t1.eor_id AS eorId,
                 t1.eor_employee_id AS eorEmployeeId,
                 emp.last_name AS lastName,
