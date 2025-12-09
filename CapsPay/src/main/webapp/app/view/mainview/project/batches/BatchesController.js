@@ -1029,6 +1029,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					}
 				});
 			}
+			var is111LineProducerOtApproved = me.lookupReference('is111LineProducerOtApproved');
+			var is111MpApproved = me.lookupReference('is111MpApproved');
+			if (selectedRecord.getData().is111LineProducerOtApproved == 1) {
+				is111LineProducerOtApproved.show();
+				is111LineProducerOtApproved.setValue(selectedRecord.getData().is111LineProducerOtApproved);
+			} else {
+				is111LineProducerOtApproved.hide();
+			}
+			if (selectedRecord.getData().is111MpApproved == 1) {
+				is111MpApproved.show();
+				is111MpApproved.setValue(selectedRecord.getData().is111MpApproved);
+			} else {
+				is111MpApproved.hide();
+			}
 			if (isExternalUser == 0){
 				me.lookupReference('locationCmb').setValue(selectedRecord.getData().projectLocationId);
 			}
