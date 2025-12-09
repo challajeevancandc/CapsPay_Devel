@@ -5237,7 +5237,7 @@ AS
         REPLACE(CapsPay.fn_sanitize_characters(A.suinum), '-', '')                                            AS suinum,
 
         -- Occupation description (sanitize full string)
-        CapsPay.fn_sanitize_characters(B.occ_description)                                                     AS occ_description,
+        CapsPay.fn_sanitize_characters(A.occ_description)                                                     AS occ_description,
         ISNULL(A.work_state, '')                                                                              AS work_state,
         CONVERT(VARCHAR, startdate)                                                                           AS periodstartdate,
         CONVERT(VARCHAR, enddate)                                                                             AS periodenddate,

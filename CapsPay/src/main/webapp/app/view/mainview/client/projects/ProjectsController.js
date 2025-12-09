@@ -1211,6 +1211,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			var clientDetails = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord();
 			var isClientOnboardedToStudioPlus = clientDetails.get('isOnboardedToStudioPlus');
 			var isClientEnabledForAutomation = clientDetails.get('isEnabledForAutomation');
+			var is111LineProducerOtApproved = me.lookupReference('is111LineProducerOtApproved');
+			var is111MpApproved = me.lookupReference('is111MpApproved');
 			if (selectedRecord.data.isOnboardedToStudioPlus == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)) {
 					onBoardToStudioPlus.disable();
 				}else{
@@ -1269,6 +1271,19 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 					}
 				});
 			}
+			if (selectedRecord.data.is111LineProducerOtApproved == 1) {
+				is111LineProducerOtApproved.show();
+				is111LineProducerOtApproved.setValue(selectedRecord.data.is111LineProducerOtApproved);
+			} else {
+				is111LineProducerOtApproved.hide();
+			}
+			if (selectedRecord.data.is111MpApproved == 1) {
+				is111MpApproved.show();
+				is111MpApproved.setValue(selectedRecord.data.is111MpApproved);
+			} else {
+				is111MpApproved.hide();
+			}
+
 			me.loadProjectSpecialRule(selectedRecord.data.clientId, selectedRecord.data.projectId);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
