@@ -2029,7 +2029,7 @@ onSaveAutoClick : function() {
 			var invoiceGroupId = selectedRecord.invoiceGroupId;
 			var invoiceNumber = selectedRecord.invoiceList;
 			var paramsObject = {
-				batchId : batchId == null || batchId == undefined || batchId == '' || batchId.includes(',') ? 0 : batchId,
+				batchId : batchId == null || batchId == undefined || batchId == '' || batchId.includes(',') ? 0 : String(batchId).replace(/\D+/g, ""),
 				invoiceGroupId : invoiceGroupId == null || invoiceGroupId == undefined || invoiceGroupId == ''? 0 : invoiceGroupId,
 				invoiceNumber : invoiceNumber == null || invoiceNumber == undefined || invoiceNumber == '' || invoiceNumber.includes(',')? 0 : invoiceNumber,
 				isTcRequest : 0
