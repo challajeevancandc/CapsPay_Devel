@@ -1013,21 +1013,33 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			// load record in form
 
 			me.currentForm.loadRecord(selectedRecord);
-			Ext.defer(function() {
-				var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=batchTimeFormatToggle]')[0];
-				if (segBtn && segBtn.items && segBtn.items.length > 0) {
-					segBtn.setValue(selectedRecord.getData().isStandardTime);
-					segBtn.items.each(function(item) {
-						if (item.value == selectedRecord.getData().isStandardTime) {
-							item.addCls('seg-btn-active');
-							item.removeCls('seg-btn-inactive');
-						} else {
-							item.addCls('seg-btn-inactive');
-							item.removeCls('seg-btn-active');
-						}
-					});
-				}
-			}, 200);
+			var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=batchTimeFormatToggle]')[0];
+			if (segBtn) {
+				segBtn.setValue(selectedRecord.getData().isStandardTime);
+				segBtn.items.each(function(item) {
+					if (item.value == selectedRecord.getData().isStandardTime) {
+						item.addCls('seg-btn-active');
+						item.removeCls('seg-btn-inactive');
+					} else {
+						item.addCls('seg-btn-inactive');
+						item.removeCls('seg-btn-active');
+					}
+				});
+			}
+			var is111LineProducerOtApproved = me.lookupReference('is111LineProducerOtApproved');
+			var is111MpApproved = me.lookupReference('is111MpApproved');
+			if (selectedRecord.getData().is111LineProducerOtApproved == 1) {
+				is111LineProducerOtApproved.show();
+				is111LineProducerOtApproved.setValue(selectedRecord.getData().is111LineProducerOtApproved);
+			} else {
+				is111LineProducerOtApproved.hide();
+			}
+			if (selectedRecord.getData().is111MpApproved == 1) {
+				is111MpApproved.show();
+				is111MpApproved.setValue(selectedRecord.getData().is111MpApproved);
+			} else {
+				is111MpApproved.hide();
+			}
 			if (isExternalUser == 0){
 				me.lookupReference('locationCmb').setValue(selectedRecord.getData().projectLocationId);
 			}
