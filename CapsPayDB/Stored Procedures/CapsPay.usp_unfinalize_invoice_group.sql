@@ -317,7 +317,7 @@ BEGIN
                                                     vaccacc.Band2_Accrual_Rate
                                                 WHEN b.band = 3
                                                      AND vaccacc.Is_Override = 0 THEN
-                                                    vaccacc.Band3_Accrual_Rate
+                                                   vaccacc.Band3_Accrual_Rate
                                                 WHEN b.band = 4
                                                      AND vaccacc.Is_Override = 0 THEN
                                                     vaccacc.Band4_Accrual_Rate
@@ -464,8 +464,6 @@ BEGIN
 					vacemp.Eor_Employee_Id,
 					MAX(vacemp.Record_Inserted_Date) AS Record_Inserted_Date
 			FROM HIST.Vacation_Accrual_Employee vacemp
-			INNER JOIN #Pay_sheet ps1
-			ON	ps1.Pay_Sheet_Id = vacemp.Last_Paysheet_Id
 			WHERE vacemp.Is_Deleted = 0
 			GROUP BY vacemp.Vacation_Accrual_Employee_Id,
 					 vacemp.Client_Id,
@@ -483,7 +481,7 @@ BEGIN
 			INNER JOIN #Pay_sheet ps1
 			ON	ps1.Pay_Sheet_Id = vacemp.Last_Paysheet_Id
 			WHERE vacemp.Is_Deleted = 0
-			  AND vacemp.Last_Paysheet_Id < (SELECT TOP 1 Last_Paysheet_Id FROM #vaccdetails)
+			  AND vacemp.Last_Paysheet_Id <= (SELECT TOP 1 Last_Paysheet_Id FROM #vaccdetails) 
 			GROUP BY vacemp.Vacation_Accrual_Employee_Id,
 					 vacemp.Client_Id,
 					 vacemp.Eor_Employee_Id;
@@ -498,7 +496,7 @@ BEGIN
                 client_id INT,
                 eor_employee_id INT,
                 Last_Paysheet_Id INT,
-                Paysheet_Hours DECIMAL(18, 6),
+				Paysheet_Hours DECIMAL(18, 6),
                 Paysheet_Accrued DECIMAL(18, 6),
                 Paysheet_Taken DECIMAL(18, 6),
                 excess_hours DECIMAL(18, 6),
@@ -557,7 +555,7 @@ BEGIN
 
 												WHEN vac.Vacation_Accrued > vac.MaxAccrualHours THEN  CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,2,1) AS DECIMAL(18,6))
 
-												WHEN vac.Vacation_Accrued = vac.MaxAccrualHours THEN  CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,2,1) AS DECIMAL(18,6))
+												WHEN vac.Vacation_Accrued = vac.MaxAccrualHours THEN  CAST(ROUND((vac.Worked_Hours - vac.Paysheet_Hours )*vac.AccrualRate,2,0) AS DECIMAL(18,6)) 
 
 													    ELSE CAST(ROUND(vac.Vacation_Accrued - vac.Paysheet_Accrued,2,0) AS DECIMAL(18,6)) END,
             vac.newTotalVacationTaken = vac.Vacation_Taken - vac.Paysheet_Taken,
@@ -587,7 +585,7 @@ BEGIN
                                                     - cal.newTotalVacationTaken THEN
                                               cal.newTotalWorkedHours * cal.AccrualRate
                                           WHEN cal.newTotalVacationAccrued > cal.MaxAccrualHours 
-										     AND cal.newTotalVacationTaken  IS  null  THEN  
+										     AND cal.newTotalVacationTaken  IS  NULL  THEN  
                                               cal.MaxAccrualHours + cal.newTotalVacationTaken
                                           										 
 										  WHEN CAST(ROUND(cal.newTotalVacationAccrued,0) AS DECIMAL(18,6))  > ( cal.MaxAccrualHours + cal.newTotalVacationTaken) AND cal.newTotalVacationTaken <> 0.000000 THEN 
