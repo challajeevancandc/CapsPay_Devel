@@ -488,7 +488,10 @@
 					"$ref": "#/definitions/errorType"
 				},
 				"locations": {
-					"$ref": "#/definitions/locationCodeResponseLocationsType"
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/locationCodeResponseLocationsType"
+					}
 				},
 				"transactionStamp": {
 					"$ref": "#/definitions/transactionStampType"
@@ -497,7 +500,7 @@
 			"additionalProperties": false
 		},							
 		"locationCodeResponseLocationsType": {
-			"type": "array",
+			"type": "object",
 			"properties": {
 				"locationName": {
 					"type": [
@@ -505,10 +508,7 @@
 					]
 				},
 				"locationCodeDetails": {
-					"type": "array",
-					"items": {
-						"$ref": "#/definitions/locationCodeDetailsType"
-					}
+					"$ref": "#/definitions/locationCodeDetailsType"
 				},
 				"messages": {
 					"type": "array",
@@ -562,12 +562,14 @@
 				},
 				"psdCode": {
 					"type": [
+						"string",
 						"number",
 						"null"
 					]
 				},
 				"eitRate": {
 					"type": [
+						"string",
 						"number",
 						"null"
 					]
@@ -906,10 +908,7 @@
 					"type": "number"
 				},
 				"payCalc": {
-					"type": "array",
-					"items": {
-						"$ref": "#/definitions/payCalcResultType"
-					}
+					"$ref": "#/definitions/payCalcResultType"
 				},
 				"transactionStamp": {
 					"$ref": "#/definitions/transactionStampType"
@@ -1962,6 +1961,9 @@
 				},
 				"useWageDefaulting": {
 					"type": "boolean"
+				},
+				"rothifyBenefitCatchup": {
+					"type": "boolean"
 				}
 			},
 			"additionalProperties": false
@@ -2649,7 +2651,7 @@
 				},
 				"max_contribution_period": {
 					"type": [
-						"string",
+						"number",
 						"null"
 					]
 				}
