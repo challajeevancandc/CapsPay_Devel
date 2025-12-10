@@ -417,6 +417,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('eCAD').enable();
 		// me.lookupReference('txtDueDate').setDisabled(true);
 		me.lookupReference('txtcheckPrintDate').enable();
+		me.lookupReference('txtClientRequstedCheckDate').enable();
 		if (isClear == true) {
 			me.enableOrDisableButtons(false, true, true, true, true, true, true);
 		}
@@ -1142,9 +1143,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				}
 			if(selectedRecord.get('batchStatus').toLowerCase().includes('sent to gl') || selectedRecord.get('batchStatus').toLowerCase().includes('invoiced-cp')){
 				me.lookupReference('txtcheckPrintDate').setDisabled(true);
+				me.lookupReference('txtClientRequstedCheckDate').setDisabled(true);
 			}
 			else{
 				me.lookupReference('txtcheckPrintDate').enable();
+				me.lookupReference('txtClientRequstedCheckDate').enable();
 				}
 			});
 
