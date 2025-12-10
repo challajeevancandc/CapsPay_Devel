@@ -135,6 +135,12 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						reference : 'basicWageRateField',
 						width : 150,
 						fieldLabel : 'Basic Wage Rate'
+					}, {
+						xtype : 'displayfield',
+						name : 'createdId',
+						reference : 'createdByField',
+						width : 150,
+						fieldLabel : 'Created By'
 					}]
 				}, {
 					xtype : 'fieldcontainer',
@@ -219,6 +225,12 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						bind : {
 							store : '{taxFrequencyComboList}'
 						}
+					}, {
+						xtype : 'displayfield',
+						name : 'userId',
+						reference : 'updatedByField',
+						width : 150,
+						fieldLabel : 'Updated By'
 					}]
 				}]
 			}]
