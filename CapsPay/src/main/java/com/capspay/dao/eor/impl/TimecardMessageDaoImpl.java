@@ -1,12 +1,16 @@
 package com.capspay.dao.eor.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Date;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.model.timecard.TimecardHeader;
+import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,6 +20,8 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.model.eor.TimecardMessage;
+import org.springframework.transaction.annotation.Transactional;
+import com.capspay.dao.common.CommonDao;
 
 @Repository
 public class TimecardMessageDaoImpl implements TimecardMessageDao {
@@ -27,10 +33,14 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+	@Autowired
+	private CommonDao commonDao;
 	
 	@Override
 	public TimecardMessage insertTimecardMessageData(TimecardMessage timecardMessage) {
 		logger.info("TimecardMessageDaoImpl -> insertTimecardMessageData");
+		timecardMessage.setIsResolved(CommonUtil.nullCheck(timecardMessage.getIsResolved()));
 		timecardMessage = entityManager.merge(timecardMessage);
 		entityManager.flush();
 		return timecardMessage;
@@ -84,8 +94,39 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 	}
 
 	@Override
-	public String getFpsTimecardWarningMessages(Integer timecardHeaderId){
-		return sessionTemplate.selectOne("timecardMessageSqlMap.getFpsTimecardWarningMessages", timecardHeaderId);
+	public List<String> getFpsTimecardWarningMessages(Integer timecardHeaderId){
+		return sessionTemplate.selectList("timecardMessageSqlMap.getFpsTimecardWarningMessages", timecardHeaderId);
 	}
 
+	@Override
+	public List<String> checkUnresolvedMsgExists (Long timecardHeaderId, List<String> computeMessages) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("computeMessages", computeMessages);
+		List<String> existingMessages = sessionTemplate.selectList("timecardMessageSqlMap.checkUnresolvedMsgExists", params);
+		return (existingMessages == null || existingMessages.isEmpty()) ? new ArrayList<>() : existingMessages;
+	}
+
+	@Override
+	@Transactional
+	public void saveTimecardMessage(TimecardMessage timecardMessage) {		
+		logger.info("TimecardMessageDaoImpl -> saveTimecardMessage");
+		timecardMessage.setIsResolved(CommonUtil.nullCheck(timecardMessage.getIsResolved()));
+		timecardMessage = entityManager.merge(timecardMessage);
+		if("E".equalsIgnoreCase(timecardMessage.getSeverity())){
+			TimecardHeader tch = commonDao.getEntityById(TimecardHeader.class ,timecardMessage.getTimecardHeaderId());
+			if(CommonUtil.nullCheck(tch.getCalcError()) == 0){
+				tch.setCalcError(1);
+				tch.setUpdateUser(timecardMessage.getUpdateUser());
+				tch.setUpdateDatetime(new Date());
+				entityManager.merge(tch);
+			}
+		}
+	}
+
+	@Override
+	@Transactional
+    public void removeErrorMessage(Long timecardHeaderId){
+		sessionTemplate.update("timecardMessageSqlMap.removeErrorMessage", timecardHeaderId);
+	}
 }

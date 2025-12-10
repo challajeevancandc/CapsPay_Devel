@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
- 
+
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="projectSqlMap">
@@ -369,12 +369,16 @@
 		Select
 			proj.project_id AS projectId,
 			proj.tracking_key_set_id AS trackingKeySetId,
+			proj.is_sick_time_accrual AS isSickTimeAccrual,
 			cli.Eor_Id AS eorId,
 			cli.client_id AS clientId,
 			ISNULL(ct.Contract_Type, '') AS contractType,
 			pb.Batch_Status AS batchStatus,
 			pb.Work_Start_Date AS workStartDate,
-			pb.Due_Date AS dueDate
+			pb.Due_Date AS dueDate,
+			pb.Created_By AS updateUser,
+			ISNULL(cli.Has_Pay_Period,0) AS hasPayPeriod,
+			ISNULL(cli.Pay_Period_SOW,'') AS payPeriodSOW
 		FROM CapsPay.Pa_Batch pb WITH (NOLOCK)
 				 JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
 					  ON proj.Project_Id = pb.Project_Id
@@ -462,6 +466,16 @@
                      AND proj.Tenant_ID IS NOT NULL
                      AND proj.Is_Deleted = 0)
 	</select>
+
+    <select id="existsFPSProjectsByClientId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+        SELECT 1 AS containsFPSProjects
+            WHERE  EXISTS(SELECT 1
+              FROM   CapsPay.Cl_Project proj WITH (NOLOCK)
+              WHERE  proj.Client_Id = #{clientId}
+            AND proj.source = 'capspayone'
+            AND proj.Tenant_ID IS NOT NULL
+            AND proj.Is_Deleted = 0)
+    </select>
 
 	<select id="getAllProjects" parameterType="java.util.Map" resultType="java.util.Map">
 		select proj.project_id AS projectId,
@@ -564,5 +578,112 @@
 			costCode
 	</select>
 
+	<select id="getBatchIdsByProjectId" parameterType = "java.lang.Long" resultType = "java.lang.Long">
+		SELECT Batch_Id AS batchId
+		FROM CapsPay.Pa_Batch WITH (NOLOCK)
+		WHERE Project_Id = #{projectId}
+		  AND Is_Deleted = 0
+	</select>
+
+	<select id="getBatchIsFinalized" parameterType = "java.lang.Long" resultType = "java.lang.Long">
+		SELECT ISNULL(ing.is_finalized, 0) FROM CapsPay.pa_batch pb
+		    JOIN CapsPay.Pr_Invoice inv
+		        ON inv.Invoice_Id = pb.Invoice_Id AND inv.Is_Deleted=0
+			JOIN CapsPay.Pr_Invoice_Group ing
+			    ON ing.Invoice_Group_Id = inv.Invoice_Group_Id AND ing.Is_Deleted=0
+		WHERE pb.batch_id = #{batchId}
+		  AND pb.Is_Deleted = 0
+	</select>
+	<select id="getEorRecordList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorRecordDto">
+		SELECT base.clientId,
+			   base.firstName,
+			   base.lastName,
+			   base.email,
+			   base.ssn,
+			   base.phone1,
+			   COUNT(*) OVER () AS totalRecords
+		FROM (SELECT DISTINCT cl.Client_Id              AS clientId,
+							  master_emp.First_Name     AS firstName,
+							  master_emp.Last_Name      AS lastName,
+							  master_emp.Email          AS email,
+							  master_emp.SSN            AS ssn,
+							  master_emp.Phone1         AS phone1
+			  FROM CapsPay.Em_Employee clemp WITH (NOLOCK)
+			  JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
+			  ON cl.Client_Id = clemp.Client_Id
+				  AND cl.Is_Deleted = 0
+			  JOIN CapsPay.Eo_Eor_Employee emp WITH (NOLOCK)
+			  ON emp.Eor_Employee_Id = clemp.Eor_Employee_Id
+				  AND emp.Is_Deleted = 0
+			  JOIN CapsPay.Eo_Eor_Employee_Master master_emp WITH (NOLOCK)
+			  ON master_emp.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+				  AND master_emp.Is_Deleted = 0
+			  WHERE cl.Client_Id = #{clientId}
+				AND (
+					#{search} IS NULL
+					OR LTRIM(RTRIM(#{search})) = ''
+					OR NOT EXISTS (
+						SELECT 1
+						FROM STRING_SPLIT(#{search}, ' ') AS tok
+						CROSS APPLY (
+						SELECT REPLACE(REPLACE(REPLACE(LTRIM(RTRIM(tok.value)),'[','[[]'),'%','[%]'),'_','[_]') AS t
+						) AS e
+						WHERE e.t != ''
+						AND NOT (
+							COALESCE(master_emp.First_Name,'') LIKE '%' + e.t + '%'
+							OR COALESCE(master_emp.Last_Name ,'') LIKE '%' + e.t + '%'
+							OR COALESCE(master_emp.Email     ,'') LIKE '%' + e.t + '%'
+							OR COALESCE(master_emp.Phone1    ,'') LIKE '%' + e.t + '%'
+						)
+					)
+				)
+				AND EXISTS (
+				  SELECT 1
+				  FROM CapsPay.Eo_Eor_Employee em WITH (NOLOCK)
+				  WHERE em.Eor_Employee_Id = emp.Eor_Employee_Id
+				AND em.Status IN ('A', 'D', 'P')
+				  )
+		) AS base
+		ORDER BY base.lastName, base.firstName
+		OFFSET #{offset} ROWS FETCH NEXT #{rows} ROWS ONLY;
+	</select>
+
+	<select id="getIsStandardTimeData" parameterType = "java.lang.Integer" resultType = "java.lang.Integer">
+		SELECT ISNULL(Is_Standard_Time, 0) AS isStandardTime
+		FROM CapsPay.Cl_Client WITH (NOLOCK)
+		WHERE Client_Id = #{clientId}
+		  AND Is_Deleted = 0
+	</select>
+
+	<select id="isLineProducerAndMpApproved" parameterType = "java.lang.Integer" resultType="com.capspay.dto.projects.MporOtApprovalStatusDto">
+		SELECT ISNULL(clc.Is_111_MP_Approved, 0) AS is111MpApproved, ISNULL(clc.Is_111_Line_Producer_OT_Approved, 0) AS is111LineProducerOtApproved,
+			   ISNULL(horas.is111LineProducerOtApproved, 0) AS oTRuleIs111LineProducerOtApproved,
+			   ISNULL(hmpas.is111MpApproved, 0) AS mPRuleIs111MpApproved
+		FROM CapsPay.Cl_Client clc WITH (NOLOCK)
+		LEFT JOIN (
+				SELECT
+				cc.Client_Id,
+				MAX(CAST(hg.Is_111_Line_Producer_OT_Approved AS INT)) AS is111LineProducerOtApproved
+				FROM CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
+				JOIN capspay.hg_ot_rule_assignment hg WITH (NOLOCK)
+				ON hg.Contract_Id = cc.Contract_Id
+				WHERE cc.Is_Deleted = 0
+				AND hg.Is_Deleted = 0
+				GROUP BY cc.Client_Id
+				) horas ON horas.Client_Id = clc.Client_Id
+		LEFT JOIN (
+				SELECT
+				cc.Client_Id,
+				MAX(CAST(hmp.Is_111_MP_Approved AS INT)) AS is111MpApproved
+				FROM CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
+				JOIN capspay.hg_meal_penalty_assignment hmp WITH (NOLOCK)
+				ON hmp.Contract_Id = cc.Contract_Id
+				WHERE cc.Is_Deleted = 0
+				AND hmp.Is_Deleted = 0
+				GROUP BY cc.Client_Id
+				) hmpas ON hmpas.Client_Id = clc.Client_Id
+		WHERE clc.Client_Id = #{clientId}
+		  AND clc.Is_Deleted = 0
+	</select>
 </mapper>
 

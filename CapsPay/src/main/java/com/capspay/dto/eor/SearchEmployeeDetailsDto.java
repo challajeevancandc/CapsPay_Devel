@@ -8,7 +8,8 @@ public class SearchEmployeeDetailsDto {
 	private String firstName;
 	private String lastName;
 	private String last4SSN;
-	private String fEIN;	
+	private String fEIN;
+    private Integer clientId;
 	public String getSsn() {
 		return ssn;
 	}
@@ -51,4 +52,12 @@ public class SearchEmployeeDetailsDto {
 	public void setfEIN(String fEIN) {
 		this.fEIN = fEIN;
 	}
+
+    public Integer getClientId() {
+        return clientId;
+    }
+
+    public void setClientId(Integer clientId) {
+        this.clientId = clientId;
+    }
 }

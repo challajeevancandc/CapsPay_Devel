@@ -656,4 +656,58 @@ public class BatchDaoImpl implements BatchDao {
 		officeIdList = sessionTemplate.selectList("batchSqlMap.getOfficeId", params);
 		return officeIdList;
 	}
+
+	@Override
+	public List<Long> checkForConsolidatedBatches(Long batchId) {
+		logger.info("BatchDaoImpl -> checkForConsolidatedBatches");
+		List<Long> batchIds = new ArrayList<>();
+		try {
+			batchIds = sessionTemplate.selectList("batchSqlMap.checkForConsolidatedBatches", batchId);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+		return batchIds;
+	}
+
+	@Override
+	public Integer getMainCoordinatorOfficeId(Integer clientId) throws Exception{
+		Integer officeId = null;
+		try {
+			officeId = sessionTemplate.selectOne("batchSqlMap.getMainCoordinatorOfficeId", clientId);
+		} catch (Exception e) {
+			return null;
+		}
+		return officeId;
+	}
+
+	@Override
+	public Long getInvoiceGroupIdByBatchId(Long batchId) {
+		Long invoiceGroupId = sessionTemplate.selectOne("batchSqlMap.getInvoiceGroupIdByBatchId", batchId);
+		return invoiceGroupId;
+	}
+
+	@Override
+	public List<Long> getBatchIdsByInvoice(Long invoiceGroupId, Long invoiceNumber) throws Exception {
+		List<Map<String, Object>> officeIdList = new ArrayList<Map<String, Object>>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", CommonUtil.nullCheck(invoiceGroupId) == 0 ? null : invoiceGroupId);
+		params.put("invoiceNumber", CommonUtil.nullCheck(invoiceNumber) == 0 ? null : invoiceNumber);
+		return sessionTemplate.selectList("batchSqlMap.getBatchIdsByInvoice", params);
+	}
+
+	@Override
+	public Integer getIsStandardTimeData(Integer projectId) {
+		return sessionTemplate.selectOne("batchSqlMap.getIsStandardTimeData", projectId);
+	}
+
+	@Override
+	public Integer getIsStandardTimeDataFromBatch(Long batchId) {
+		return sessionTemplate.selectOne("batchSqlMap.getIsStandardTimeDataFromBatch", batchId);
+	}
+
+	@Override
+	public MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer projectId) {
+		return sessionTemplate.selectOne("batchSqlMap.isLineProducerAndMpApproved", projectId);
+	}
 }

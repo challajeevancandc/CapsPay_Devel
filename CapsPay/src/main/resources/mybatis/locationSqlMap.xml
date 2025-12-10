@@ -74,5 +74,13 @@
 	<select id="getlocationlistByParams" parameterType="java.util.Map" resultType="java.util.Map">
 		EXEC CapsPay.usp_get_location_list_By_Params #{searchString}, #{eorId}
 	</select>
+
+	<select id="getCountryByLocationCode" parameterType="java.lang.String" resultType="java.lang.String">
+		SELECT
+			ISNULL(Country,'')
+		FROM CapsPay.Su_Location WITH (NOLOCK)
+		WHERE Loc_Code = #{locationCode}
+		  AND Is_Deleted = 0;
+	</select>
     
 </mapper>

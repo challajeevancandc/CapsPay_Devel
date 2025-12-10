@@ -2,6 +2,7 @@ package com.capspay.dao.timecard.impl;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.timecard.HourTimecardDao;
+import com.capspay.dto.client.ClientProdJobNumberDto;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
@@ -141,6 +142,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader) {
 		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardHeader");
 		timecardHeader = entityManager.merge(timecardHeader);
+		entityManager.flush();
 		return timecardHeader;
 	}
 	
@@ -410,4 +412,47 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		List<ImportTimecardMessageDto> issues = this.sessionTemplate.selectList("hourTimecardSqlMap.getHourTimecardIssues", timecardHeaderId);
 		return issues;
 	}
+
+	@Override
+	public List<Long> getTimecardHeaderIdList(Long BatchId) {
+		logger.info("HourTimecardDaoImpl -> getTimecardHeaderIdList");
+		List<Long> timecardHeaderIdList = new ArrayList<Long>();
+		timecardHeaderIdList = sessionTemplate.selectList("hourTimecardSqlMap.getTimecardHeaderIdList", BatchId);
+		return timecardHeaderIdList;
+	}
+
+	@Override
+	public List<Long> getContractIdList(Long timecardHeaderId) {
+		logger.info("HourTimecardDaoImpl -> getContractIdList timecardHeaderId: " + timecardHeaderId);
+		return sessionTemplate.selectList("hourTimecardSqlMap.getContractIdList", timecardHeaderId);
+	}
+
+	@Override
+	public String getTaxFrequency(TaxFrequencyHeaderRequest taxFrequencyHeaderRequest) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("batchId", taxFrequencyHeaderRequest.getBatchId());
+		params.put("eorEmployeeId", taxFrequencyHeaderRequest.getEorEmployeeId());
+		params.put("timecardHeaderId", taxFrequencyHeaderRequest.getTimecardHeaderId());
+		params.put("projectId", taxFrequencyHeaderRequest.getProjectId());
+		return sessionTemplate.selectOne("hourTimecardSqlMap.getPayFrequencyByOrder", params);
+	}
+
+	@Override
+	public ClientProdJobNumberDto getCpjnDetails(Integer clientId, String cpjn) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("clientId", clientId);
+		params.put("cpjn", cpjn);
+		return sessionTemplate.selectOne("hourTimecardSqlMap.getCpjnDetails", params);
+	}
+
+	@Override
+	public Boolean hasCreatedCountMetEstimatedCount(Long batchId, Integer projectId) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("batchId", batchId);
+		params.put("projectId", projectId);
+		return sessionTemplate.selectOne("hourTimecardSqlMap.isCountMet", params);
+	}
+
+
+
 }

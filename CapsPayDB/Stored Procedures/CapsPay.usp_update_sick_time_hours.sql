@@ -21,20 +21,17 @@ AS
                     tcg.G_Hours,
                     tcg.Pay_Type_Id,
                     tcg.Sick_Time_Hours,
-                    CASE
-                        WHEN
-                            (
-                                (
-                                    sched_occ.Description LIKE '%exempt%'
-                                    AND sched_occ.Description NOT LIKE '%non-exempt%'
-                                )
-                                OR cl.Eor_Id = 3
-                            )
-                            THEN
-                            1
-                        ELSE
-                            0
-                    END                          IsExempt,
+                   CASE
+                       WHEN (	
+							  (sched_occ.description LIKE '%exempt%'
+                              AND sched_occ.description NOT LIKE '%non-exempt%' )
+							  OR ISNULL(pt.Is_Daily_Pay,0)=1
+							  )
+							  THEN
+                         1
+                       ELSE
+                         0
+                     END IsExempt,
                     tcg.Work_Start_Date,
                     tcg.Work_End_Date,
                     tch.Eor_Employee_Id,
@@ -53,7 +50,9 @@ AS
                         ELSE
                             0
                     END                          isSickTimeCalc,
-                    tcg.Actual_Work_Hours
+                    tcg.Actual_Work_Hours,
+					hgs.Is_Exempt_Ind,
+					 0                            AS IsExemptHoursCalc
             INTO
                     #tmp
             FROM
@@ -89,15 +88,21 @@ AS
                                                                         tcg.Schedule_Occupation_Id,
                                                                         tcd.Schedule_Occupation_Id
                                                                     )
+               INNER JOIN Capspay.hg_schedule hgs 
+			            ON hgs.Schedule_Id = sched_occ.Schedule_Id 
+			                AND hgs.is_deleted=0
+
                 LEFT JOIN
                     CapsPay.Tc_Timecard_Header_Adjustment tcha
                         ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                            AND tcha.Is_Deleted = 0
             WHERE
-                    ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
-                    AND pb.Is_Deleted = 0
+                    pb.Is_Deleted = 0
                     AND tch.Is_Sick_Time_Processed = 0
                     AND pb.Batch_Id = @P_Batch_Id;
+
+
+
 
             DROP TABLE IF EXISTS #tmp_emp_greater_1_pay;
             SELECT
@@ -107,11 +112,7 @@ AS
                 #tmp_emp_greater_1_pay
             FROM
                 #tmp
-            WHERE
-                (
-                    IsExempt = 1
-                    OR Eor_Id = 3
-                )
+            WHERE IsExempt = 1
             GROUP BY
                 Eor_Employee_Id,
                 Work_Start_Date
@@ -125,8 +126,10 @@ AS
                 IsCalculated = 1
             WHERE
                 IsExempt = 0
-                AND Eor_Id != 3
                 AND isSickTimeCalc = 1;
+
+
+
 
             UPDATE
                     #tmp
@@ -139,41 +142,53 @@ AS
                     #tmp_emp_greater_1_pay
                         ON #tmp_emp_greater_1_pay.Eor_Employee_Id = #tmp.Eor_Employee_Id
                            AND #tmp_emp_greater_1_pay.Work_Start_Date = #tmp.Work_Start_Date
-            WHERE
-                    (
-                        IsExempt = 1
-                        OR Eor_Id = 3
-                    )
+            WHERE    IsExempt = 1
                     AND IsCalculated = 0
                     AND isSickTimeCalc = 1;
+
+
+--calculate actual work hours when zero 
+     UPDATE t
+	 SET t.Actual_Work_Hours=G_Hours
+	 FROM #tmp t
+	 WHERE t.Actual_Work_Hours=0
+	 AND t.Is_Exempt_Ind=1
+
+
 
             UPDATE
                 #tmp
             SET
-                Sick_Time_Hours = CASE
-                                      WHEN isSickTimeCalc = 1
-                                          THEN
-                                          G_Hours * 8
+                Sick_Time_Hours = G_Hours * 8
                                           * IIF(Work_Start_Date != Work_End_Date,
                                                 DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1,
-                                                1)
-                                      ELSE
-                                          Sick_Time_Hours
-                                  END,
+                                                1),                                    
+                IsCalculated = 1
+            FROM
+                #tmp
+            WHERE IsExempt = 1
+                AND IsCalculated = 0
+				AND isSickTimeCalc = 1
+                AND G_Hours <= 1 AND  G_Hours>=-1;
+
+
+				UPDATE
+                #tmp
+            SET
+                
                 ExemptHours = Actual_Work_Hours * 8
                               * IIF(Work_Start_Date != Work_End_Date,
                                     DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1,
                                     1),
-                IsCalculated = 1
+                IsExemptHoursCalc = 1
             FROM
                 #tmp
-            WHERE
-                (
-                    IsExempt = 1
-                    OR Eor_Id = 3
-                )
-                AND IsCalculated = 0
-                AND G_Hours <= 1;
+            WHERE IsExempt = 1
+                AND IsExemptHoursCalc = 0
+                AND G_Hours <= 1 AND  G_Hours>=-1;
+
+
+
 
             UPDATE
                     tcg
@@ -200,10 +215,12 @@ AS
             WHERE
                     ISNULL(tcg.Exempt_Hours, 0.00) != ISNULL(#tmp.ExemptHours, 0.00);
 
+
+
             UPDATE
                     tcg
             SET
-                    tcg.Exempt_Hours = #tmp.ExemptHours
+                    tcg.Exempt_Hours = NULL
             FROM
                     CapsPay.Tc_Timecard_Gross tcg
                 JOIN
@@ -212,6 +229,9 @@ AS
             WHERE
                     ISNULL(tcg.Exempt_Hours, 0.00) = 0.00
                     AND #tmp.ExemptHours IS NULL;
+
+
+
             -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
             DROP TABLE IF EXISTS #tmp_emp_greater_1_pay_range;
             SELECT
@@ -221,10 +241,8 @@ AS
             FROM
                 #tmp t
             WHERE
-                (
                     t.IsExempt = 1
-                    OR t.Eor_Id = 3
-                )
+                  
                 AND t.Work_Start_Date = t.Work_End_Date
                 AND EXISTS
                 (
@@ -260,7 +278,7 @@ AS
                 Eor_Employee_Id,
                 Work_Start_Date
             HAVING
-                SUM(Actual_Work_Hours) > 1;
+                SUM(G_Hours) > 1;
 
 
             UPDATE
@@ -295,6 +313,8 @@ AS
                            AND pmu.Work_Start_Date = i.Work_Start_Date
             WHERE
                     tcg.Exempt_Hours IS NOT NULL;
+
+
         END TRY
         BEGIN CATCH
 

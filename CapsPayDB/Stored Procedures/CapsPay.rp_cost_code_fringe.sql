@@ -1,10 +1,8 @@
-SET ANSI_NULLS ON
-GO
-
 SET QUOTED_IDENTIFIER ON
 GO
+SET ANSI_NULLS ON
 
-
+GO
 CREATE PROCEDURE [CapsPay].[rp_cost_code_fringe] @P_Office_Id             VARCHAR(MAX),
                                                  @P_Client_Id             VARCHAR(MAX),
                                                  @P_Project_Id            VARCHAR(MAX),
@@ -30,6 +28,8 @@ AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+	  BEGIN TRY
 
       DECLARE @Paramstr VARCHAR(500)
       DECLARE @Username VARCHAR(50)
@@ -279,7 +279,7 @@ AS
            tk1_val_fringe            VARCHAR(20),
            idscheduleoccupation      VARCHAR(15),
            occupation                VARCHAR(250),
-           idunionlocal              BIGINT,
+    idunionlocal              BIGINT,
            union_name                VARCHAR(100),
            is_corp                   SMALLINT,
            ideor_employee            BIGINT,
@@ -441,7 +441,7 @@ AS
            idpay_sheet                  BIGINT,
            pay_sheet_pay_date           DATE,
            tk1_val                      VARCHAR(20),
-           tk2_val                      VARCHAR(20),
+          tk2_val                      VARCHAR(20),
            tk3_val                      VARCHAR(20),
            tk4_val                      VARCHAR(20),
            tk5_val                      VARCHAR(20),
@@ -770,41 +770,34 @@ AS
 
       -- CALL rp_stt_earnings(peor, pInvoiceGroup_from, pInvoiceGroup_to, NULL, NULL, pInvoice_from, pInvoice_to, pBatch_from , pBatch_to, NULL, NULL, pOffice, pOffice, NULL, NULL, pClient_from, pClient_to, NULL, NULL, pProject_from, pProject_to, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)
       -- ;
-      EXECUTE Capspay.rp_stt_earnings_v2
-        @P_Eor,
-        @P_Invoice_Group_Id_From,
-        @P_Invoice_Group_Id_To,
-        NULL,--@P_Invoice_Id_From
-        NULL,--@P_Invoice_Id_To
-        @P_Invoice_Id_From,
-        @P_Invoice_Id_To,
-        @P_Batch_Id_From,
-        @P_Batch_Id_To,
-        @P_Office_Id,
-        @P_Office_Id,
-        NULL,--@P_Process_Center_Name_From
-        NULL,--@P_Process_Center_Name_To
-        @P_Client_Id,
-        @P_Project_Id,
-        NULL,--@P_Union_Local_Id_From
-        NULL,--@P_Union_Local_Id_To
-        NULL,--@P_Union_Id_From
-        NULL,--@P_Union_Id_To
-        NULL,--@P_Contract_Id_From
-        NULL,--@P_Contract_Id_To
-        NULL,--@P_Contract_Name_From
-        NULL,--@P_Contract_Name_To
-        @P_Invoice_Date_From,
-        @P_Invoice_Date_To,
-        NULL,--@P_Check_Date_From
-        NULL,--@P_Check_Date_To
-        @P_Work_Start_Date_From,
-        @P_Work_Start_Date_To,
-        @P_Work_State,
-        @P_Res_State,
-		@P_Is_Gtn_Process
+      EXECUTE Capspay.rp_stt_earnings_v2_newv
+		@P_Eor,
+		@P_Invoice_Group_Id_From,
+		@P_Invoice_Group_Id_To,
+		NULL,--@P_Invoice_Id_From
+		NULL,--@P_Invoice_Id_To
+		@P_Invoice_Id_From,
+		@P_Invoice_Id_To,
+		@P_Batch_Id_From,
+		@P_Batch_Id_To,
+		@P_Office_Id,
+		@P_Office_Id,
+		@P_Client_Id,
+		@P_Project_Id,
+		NULL,--@P_Union_Local_Id_From
+		NULL,--@P_Union_Local_Id_To
+		NULL,--@P_Contract_Id_From
+		NULL,--@P_Contract_Id_To
+		@P_Invoice_Date_From,
+		@P_Invoice_Date_To,
+		NULL,--@P_Check_Date_From
+		NULL,--@P_Check_Date_To
+		@P_Work_Start_Date_From,
+		@P_Work_Start_Date_To,
+		@P_Work_State,
+		@P_Res_State
 
-      EXECUTE Capspay.rp_stt_billings_v2
+      EXECUTE Capspay.rp_stt_billings_v2_newv
         @P_Eor,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
@@ -816,23 +809,18 @@ AS
         @P_Batch_Id_To,
         @P_Office_Id,--@P_Office_Id_From
         @P_Office_Id,--@P_Office_Id_To
-        NULL,--@P_Process_Center_Name_From
-        NULL,--@P_Process_Center_Name_To
         @P_Client_Id,
         @P_Project_Id,
         NULL,--@P_Union_Local_Id_From
         NULL,--@P_Union_Local_Id_To
-        NULL,--@P_Union_Id_From
-        NULL,--@P_Union_Id_To
         NULL,--@P_Contract_Id_From
         NULL,--@P_Contract_Id_To
-        NULL,--@P_Contract_Name_From
-        NULL,--@P_Contract_Name_To
         @P_Invoice_Date_From,--@P_Invoice_Date_From
         @P_Invoice_Date_To,--@P_Invoice_Date_To
         NULL,--@P_Check_Date_From
         NULL--@P_Check_Date_To
-      EXECUTE Capspay.rp_stt_fringes_v2
+
+      EXECUTE Capspay.rp_stt_fringes_v2_newv
         @P_Eor,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
@@ -844,23 +832,18 @@ AS
         @P_Batch_Id_To,
         @P_Office_Id,--@P_Office_Id_From
         @P_Office_Id,--@P_Office_Id_To
-        NULL,--@P_Process_Center_Name_From
-        NULL,--@P_Process_Center_Name_To
         @P_Client_Id,
         @P_Project_Id,
         NULL,--@P_Union_Local_From
         NULL,--@P_Union_Local_To
-        NULL,--@P_Union_Id_From
-        NULL,--@P_Union_Id_To
         NULL,--@P_Contract_Id_From
         NULL,--@P_Contract_Id_To
-        NULL,--@P_Contract_Name_From
-        NULL,--@P_Contract_Name_To
         @P_Invoice_Date_From,--@P_Invoice_Date_From
         @P_Invoice_Date_To,--@P_Invoice_Date_To
         NULL,--@P_Check_Date_From
         NULL--@P_Check_Date_To
-      EXECUTE Capspay.rp_stt_batch_billings
+
+      EXECUTE Capspay.rp_stt_batch_billings_v31
         @P_Eor,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
@@ -901,7 +884,7 @@ AS
 
       CREATE TABLE #stt_billings2
         (
-           ideor        BIGINT,
+         ideor        BIGINT,
            idcost_group BIGINT,
            tk1_val      VARCHAR(50)
         )
@@ -1193,7 +1176,7 @@ AS
                                                                              '|' + e.tk8_val
                                                                          END) + (CASE
                                                                                    WHEN COALESCE(e.tk9_val, '') = '' THEN
-                                                                                     ''
+               ''
                                                                                    ELSE
                                                                                      '|' + e.tk9_val
                                                                                  END) + (CASE
@@ -1265,7 +1248,7 @@ AS
                  END) AS other_unit,
                 (CASE
                    WHEN 1 NOT IN(e.pay_type_is_regular_pay, e.pay_type_is_overtime_pay, e.pay_type_is_vacation, e.pay_type_is_holiday, e.pay_type_is_expense) THEN
-                     e.pay_amount
+                    e.pay_amount
                    ELSE
                      0
                  END) AS other_unit,
@@ -1348,7 +1331,7 @@ AS
                            Cc_Cost_Group_Detail.description AS cost_group_detail_description,
                            Cc_Cost_Group.cost_group_id AS idCost_group,
                            Cc_Cost_Group.cost_group,
-                           Cc_Cost_Group.description AS cost_group_description,
+                        Cc_Cost_Group.description AS cost_group_description,
                            Cc_Cat_Type.cat_type_id AS idcat_type,
                            Cc_Cat_Type.cat_type,
                            Cc_Cat_Type.description AS cat_type_description
@@ -1528,7 +1511,7 @@ AS
                      ''
                    ELSE
                      Su_Tracking_Key_Set.tk1_name
-                 END) AS TK1_name,
+           END) AS TK1_name,
                 (CASE
                    WHEN Su_Tracking_Key_Set.tk2_name IS NULL
                          OR Su_Tracking_Key_Set.tk2_name = '' THEN
@@ -1622,7 +1605,7 @@ AS
                                            ELSE
                                              '|' + b.tk4_val
                                          END) + (CASE
-                                                   WHEN COALESCE(b.tk5_val, '') = '' THEN
+                                                WHEN COALESCE(b.tk5_val, '') = '' THEN
                                                      ''
                                                    ELSE
                                                      '|' + b.tk5_val
@@ -2010,7 +1993,7 @@ AS
                              '|' + f.tk2_val
                          END) + (CASE
                                    WHEN COALESCE(f.tk3_val, '') = '' THEN
-                                     ''
+     ''
                                    ELSE
                                      '|' + f.tk3_val
                                  END) + (CASE
@@ -2065,7 +2048,7 @@ AS
                 Hg_Schedule_Occupation.schedule_occupation_id AS idScheduleOccupation,
                 cc.cost_group_detail_description AS occupation,
                 Ax_Union_Local.union_local_id AS idUnionLocal,
-                Ax_Union_Local.description AS union_name,
+             Ax_Union_Local.description AS union_name,
                 f.pay_card_is_corp AS is_corp,
                 f.ideor_employee AS ideor_employee,
                 CONCAT(ISNULL(f.eor_employee_last_name, ''), ', ', ISNULL(f.eor_employee_first_name, ''), ' ', ISNULL(f.eor_employee_middle_initial, '')) AS employee_name,
@@ -2776,7 +2759,7 @@ AS
                        + COALESCE(holiday, 0) + COALESCE(other2, 0)
                        + COALESCE(handling_fee, 0)) AS FringeTotal,
                    SUM(COALESCE(fica, 0) + COALESCE(medicare, 0)
-                       + COALESCE(fui, 0) + COALESCE(sui, 0)
+         + COALESCE(fui, 0) + COALESCE(sui, 0)
                        + COALESCE(wc, 0) + COALESCE(other_tax, 0)
                        + COALESCE(phw, 0) + COALESCE(vacation_paid, 0)
                        + COALESCE(vacation, 0)
@@ -2881,7 +2864,7 @@ AS
                     parameters)
             SELECT aggregateby,
                    CASE
-                     WHEN @P_Aggregate_By = 'Invoice' THEN
+WHEN @P_Aggregate_By = 'Invoice' THEN
                        MAX(idbatch)
                      ELSE
                        ''
@@ -2956,7 +2939,7 @@ AS
                        + COALESCE(wc, 0) + COALESCE(other_tax, 0)
                        + COALESCE(phw, 0) + COALESCE(other2, 0)) AS FringeTotal2,
                    SUM(COALESCE(fica, 0) + COALESCE(medicare, 0)
-                       + COALESCE(fui, 0) + COALESCE(sui, 0)
+                    + COALESCE(fui, 0) + COALESCE(sui, 0)
                        + COALESCE(wc, 0) + COALESCE(other_tax, 0)
                        + COALESCE(phw, 0) + COALESCE(vacation_paid, 0)
                        + COALESCE(vacation, 0)
@@ -3076,7 +3059,7 @@ AS
              tk5_val,
              tk6_val,
              tk7_val,
-             tk8_val,
+  tk8_val,
              tk9_val,
              tk10_val,
              tk1_val_fringe,
@@ -3183,6 +3166,16 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
         DROP TABLE #tmp_client_id
+
+	  END TRY
+
+      BEGIN CATCH
+           SELECT ERROR_NUMBER() AS Errornumber,
+                 ERROR_SEVERITY() AS Errorseverity,
+                 ERROR_STATE() AS Errorstate,
+                 ERROR_PROCEDURE() AS Errorprocedure,
+                 ERROR_LINE() AS Errorline,
+                 ERROR_MESSAGE() AS Errormessage;
+      END CATCH
   END 
 
-GO

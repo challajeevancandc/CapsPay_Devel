@@ -77,7 +77,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						me.lookupReference('oneDaySagVoucherForm').enable();
 						var sagTimecardData = records[0].data;
 						me.sagTimecardData = sagTimecardData;
-						if(sagTimecardData.isGarnishmentExists==1){
+						if(sagTimecardData.isGarnishmentExists == 1) {
 							sagTimecardData.taxFrequency='W';
 						}
 						// load crew timecard
@@ -251,7 +251,49 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				if (Ext.isEmpty(oneDaySagHeaderDto.miles)) {
 					oneDaySagHeaderDto.mileage = '';
 				}
+				var toggle = this.lookupReference('oneDayTimeFormatToggle');
+				var activeVal = toggle ? toggle.getValue() : null;
+				if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+				if (activeVal == 1) {
+					if (oneDaySagHeaderDto.meal1Start != "") {
+						oneDaySagHeaderDto.meal1Start = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.meal1Start);
+					}
+					if (oneDaySagHeaderDto.meal1Finish != "") {
+						oneDaySagHeaderDto.meal1Finish = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.meal1Finish);
+					}
+					if (oneDaySagHeaderDto.meal2Start != "") {
+						oneDaySagHeaderDto.meal2Start = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.meal2Start);
+					}
+					if (oneDaySagHeaderDto.meal2Finish != "") {
+						oneDaySagHeaderDto.meal2Finish = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.meal2Finish);
+					}
+					if (oneDaySagHeaderDto.travelStartBeforeWork != "") {
+						oneDaySagHeaderDto.travelStartBeforeWork = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.travelStartBeforeWork);
+					}
+					if (oneDaySagHeaderDto.travelFinishBeforeWork != "") {
+						oneDaySagHeaderDto.travelFinishBeforeWork = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.travelFinishBeforeWork);
+					}
+					if (oneDaySagHeaderDto.travelStartAfterWork != "") {
+						oneDaySagHeaderDto.travelStartAfterWork = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.travelStartAfterWork);
+					}
+					if (oneDaySagHeaderDto.travelFinishAfterWork != "") {
+						oneDaySagHeaderDto.travelFinishAfterWork = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.travelFinishAfterWork);
+					}
+					if (oneDaySagHeaderDto.ndbStart != "") {
+						oneDaySagHeaderDto.ndbStart = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.ndbStart);
+					}
+					if (oneDaySagHeaderDto.ndbEnd != "") {
+						oneDaySagHeaderDto.ndbEnd = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.ndbEnd);
+					}
+					if (oneDaySagHeaderDto.workStartingTime != "") {
+						oneDaySagHeaderDto.workStartingTime = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.workStartingTime);
+					}
+					if (oneDaySagHeaderDto.workEndTime != "") {
+						oneDaySagHeaderDto.workEndTime = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.workEndTime);
+					}
+				}
 				oneDaySagHeaderDto.isClientUser = Helper.isClientUser() == true ? 1 : 0;
+				oneDaySagHeaderDto.isStandardTime = activeVal;
 				me.saveOneDaySagTimecard(oneDaySagHeaderDto, 'oneDaySagTimecardController/saveOrUpdateOneDaySagTimecard');
 			}
 		} catch (e) {
@@ -438,62 +480,303 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	loadEorEmployeeList : function() {
 		var me = this;
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-		var searchType = "SSN";
+		var employeeSearchCombo = me.lookupReference('empSearchCombo');
+		var searchType = employeeSearchCombo.getValue();
+		var clientId = Helper.getClientId();
 		var params = {
 			'eorId' : eorId,
 			'searchType' : searchType,
-			'searchBy' : ''
+			'searchBy' : '',
+			'clientId' : clientId
 		};
+		if (employeeSearchCombo.getRawValue().trim().length < 0) {
+			Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
+			return false;
+		}
+		if(searchType == 'clientEmployeeAlternateID') {
+			var clientEmployeeAlternateID = me.lookupReference('txtEmployee').getValue();
+			if(clientEmployeeAlternateID == null || clientEmployeeAlternateID.trim() == '') {
+				Helper.showMessage('Info', "A valid Alternate ID is required.", null, Ext.MessageBox.INFO);
+				return false;
+			}
+		}
 		if (searchType == "SSN") {
-			var txtSSN = me.lookupReference('txtSSN');
-			var ssn = txtSSN.getValue();
+			var ssn = me.lookupReference('txtSSN').getValue();
 			ssn = ssn.replace(/-/g, "");
 			var regExp = /^\d{9}$/;
 			if (!regExp.test(ssn)) {
 				Helper.showMessage('Invalid Search', "Search must be a valid SSN with 9 digits.", null, Ext.MessageBox.INFO);
-				txtSSN.focus();
 				return;
 			}
 			params.searchBy = ssn;
-			me.getEorEmployeeList(params, ssn);
+			if (!Helper.isClientUser()) {
+				me.getEorEmployeeList(params);
+			} else {
+				me.getExternalEorEmployee(ssn);
+			}
+
+		} else if (searchType == "ETCEmployeeID") {
+			var alternateEmployeeID = me.lookupReference('txtEmployee').getValue();
+			params.searchBy = alternateEmployeeID;
+			me.getEorEmployeeList(params);
+		} else if (searchType == "clientEmployeeAlternateID") {
+			var clientEmployeeAlternateID = me.lookupReference('txtEmployee').getValue();
+			params.searchBy = clientEmployeeAlternateID;
+			me.getEorEmployeeList(params);
+		} else if (searchType == "SSN4LastName") {
+			var ssn = me.lookupReference('txtEmployee').getValue();
+			var lastName = me.lookupReference('txtEmployee1').getValue();
+			lastName = lastName.replace(/'/g, "''");
+			ssn = ssn.replace(/-/g, "");
+			var regExp = /^\d{4}$/;
+			if (!regExp.test(ssn)) {
+				Helper.showMessage('Invalid Search', "Search must be the last 4 digits of the SSN with or without a partial or whole Last name.", null, Ext.MessageBox.INFO);
+				return;
+			}
+			params.searchBy = ssn + '' + lastName;
+			me.getEorEmployeeList(params);// ssn n lastname
+		} else if (searchType == "Phone") {
+			var phone = me.lookupReference('txtEmployee').getValue();
+			params.searchBy = phone;
+			me.getEorEmployeeList(params);
+		} else if (searchType == "Corp") {
+			var corporation = me.lookupReference('txtEmployee').getValue();
+			params.searchBy = corporation;
+			me.getEorEmployeeList(params);
+		} else if (searchType == "CorpFedId") {
+			var corporationFedId = me.lookupReference('txtEmployee').getValue();
+			params.searchBy = corporationFedId;
+			me.getEorEmployeeList(params);
+		} else {
+			var lastName = me.lookupReference('txtEmployee').getValue();
+			var firstName = me.lookupReference('txtEmployee1').getValue();
+			lastName = lastName.replace(/'/g, "''");
+			firstName = firstName.replace(/'/g, "''");
+			params.searchBy = lastName + '#' + firstName;
+			me.getEorEmployeeList(params);
 		}
 	},
+
+    getExternalEorEmployee : function(params, employeeSearchWindow) {
+        var me = this;
+        var ssn = me.lookupReference('txtSSN').getValue();
+        var eorEmployeeExternalSearchStore = me.getStore('eorEmpolyeeExternalSearchList');
+        eorEmployeeExternalSearchStore.getProxy().setExtraParams({
+            'eorId' : Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue(),
+            'clientId' : Helper.getClientId(),
+            'SSCN' : params
+        });
+        eorEmployeeExternalSearchStore.load(function(records, operation, success) {
+            if (success) {
+                Ext.MessageBox.hide();
+                if (eorEmployeeExternalSearchStore.getCount() == 0) {
+                    me.isExternalUser = 1;
+                    me.lookupReference('ssnField').setValue(ssn);
+                    me.lookupReference('lastNameField').hide();
+                    me.lookupReference('lastNameTextField').show();
+                    me.lookupReference('firstNameField').hide();
+                    me.lookupReference('firstNameTextField').show();
+                    me.getCrewTimecardDefaultsSettingByExternalSsn(params, employeeSearchWindow);
+                } else if (eorEmployeeExternalSearchStore.getCount() == 1) {
+                    var selectedRecord = eorEmployeeExternalSearchStore.getAt(0);
+                    me.isExternalUser = 0;
+                    me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+                    // #1541: External Users cannot enter new employee into 2 different projects
+                    me.lookupReference('ssnField').setValue(params);
+
+                    me.lookupReference('lastNameTextField').hide();
+                    me.lookupReference('lastNameField').show();
+                    me.lookupReference('lastNameField').setValue(selectedRecord.get('lastName'));
+
+                    me.lookupReference('firstNameField').show();
+                    me.lookupReference('firstNameField').setValue(selectedRecord.get('firstName'));
+                    me.lookupReference('firstNameTextField').hide();
+                    // populate the defaults for this employee
+                    me.getCrewTimecardDefaultsSettingBySsn(selectedRecord, employeeSearchWindow);
+                }
+            }
+        });
+    },
+
+    getCrewTimecardDefaultsSettingBySsn : function(selectedRecord, eorEmployeeSearchWindow) {
+        var me = this;
+        var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+
+        var timecardDetailStore = Helper.getStoreObject('timecardController/getTimecardHeaderDetails', 'CapsPay.model.batch.Timecard', {
+            'batchId' : headerBatchId
+        }, false);
+        timecardDetailStore.load(function(records, operation, success) {
+            if (success) {
+                var timecardDetail = Ext.decode(operation._response.responseText);
+                var payrollSource = timecardDetail.payrollSourceId;
+                var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+
+                // Call to get payroll source id
+                if(payrollSource == 10){
+                    me.lookupReference('eorEmployeeIdField').setValue(selectedRecord.get('eorEmployeeId'));
+                    me.lookupReference('ssnField').setValue(selectedRecord.get('ssn'));
+                    me.lookupReference('ssnTextField').setValue(selectedRecord.get('ssn'));
+                    me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+                    me.lookupReference('lastNameField').setValue(selectedRecord.get('lastName'));
+                    me.lookupReference('firstNameField').setValue(selectedRecord.get('firstName'));
+                    me.lookupReference('lastNameTextField').setValue(selectedRecord.get('lastName'));
+                    me.lookupReference('firstNameTextField').setValue(selectedRecord.get('firstName'));
+                    me.lookupReference('employeeTypeField').setValue(selectedRecord.get('employeeType'));
+                    me.lookupReference('addressField').setValue(selectedRecord.get('fullAddress'));
+                    me.lookupReference('corporationNameField').setValue(selectedRecord.get('corporationName'));
+                    if(!Helper.isClientUser()) {
+                        me.lookupReference('timecardPayrollSource').setValue(selectedRecord.get('timecardPayrollSource'));
+                    }
+                    if(me.crewTimecardData == null || me.retainTimesForNextTimecard == 1 || me.inputNextTimecard == 1){
+                        me.retainTimesForNextTimecard = 0;
+                        me.inputNextTimecard = 0;
+                        Helper.showProgressWin('Loading...', 'Please wait...');
+                        var extraParams = {
+                            'eorId' : eorId.getValue(),
+                            'clientId' : Helper.getCurrentClientData().clientId,
+                            'projectId' : Helper.getCurrentProjectData().projectId,
+                            'batchId' : Helper.getBatchId(),
+                            'sscn' : selectedRecord.get('ssn'),
+                            'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
+                            'timecardHeaderId' : null,
+                            'timecardType' : Helper.getTimecardType(),
+                            'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0
+                        };
+                        var storeObject = Helper.getStoreObject("crewTimecardController/getCrewTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
+                        storeObject.load(function(records, operation, success) {
+                            if (success) {
+                                if (operation._response.responseText != "") {
+                                    if (eorEmployeeSearchWindow != null) {
+                                        eorEmployeeSearchWindow.destroy();
+                                    }
+                                    var crewTimecardData = Ext.decode(operation._response.responseText);
+                                    me.sagTimecardData = crewTimecardData;
+                                    // load crew timecard
+                                    me.loadTimecard(crewTimecardData, 'Read');
+                                }
+                            }
+                        });
+
+                    }
+                }
+                else{
+                    try {
+                        Helper.showProgressWin('Loading...', 'Please wait...');
+                        var extraParams = {
+                            'eorId' : eorId.getValue(),
+                            'clientId' : Helper.getCurrentClientData().clientId,
+                            'projectId' : Helper.getCurrentProjectData().projectId,
+                            'batchId' : Helper.getBatchId(),
+                            'sscn' : selectedRecord.get('ssn'),
+                            'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
+                            'timecardHeaderId' : null,
+                            'timecardType' : Helper.getTimecardType(),
+                            'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0,
+                            'agentName': selectedRecord.get('agentName'),
+                            'agentAddress': selectedRecord.get('agentAddress')
+                        };
+                        var storeObject = Helper.getStoreObject("crewTimecardController/getCrewTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
+                        storeObject.load(function(records, operation, success) {
+                            if (success) {
+                                if (operation._response.responseText != "") {
+                                    if (eorEmployeeSearchWindow != null) {
+                                        eorEmployeeSearchWindow.destroy();
+                                    }
+                                    var crewTimecardData = Ext.decode(operation._response.responseText);
+                                    me.sagTimecardData = crewTimecardData;
+                                    // load crew timecard
+                                    me.loadTimecard(crewTimecardData, 'Read');
+                                    me.isClientProdJobNumSetupExists = crewTimecardData.isClientProdJobNumSetupExists;
+                                }
+                            }
+                        });
+                    } catch (e) {
+                        Ext.MessageBox.hide();
+                        Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+                        throw e;
+                    }
+                }
+
+            }
+        });
+    },
 	
 	getEorEmployeeList : function(params) {
 		var me = this;
-		var eorEmployeeSearchWindow = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
-		var eorEmployeeSearchViewController = eorEmployeeSearchWindow.getController();
+		var hourCardEmployeeSearchWindow = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
+		var hourCardEmployeeSearchViewController = hourCardEmployeeSearchWindow.getController();
 		// pass parent controller to pop up window
-		eorEmployeeSearchViewController.parentViewController = me;
+		hourCardEmployeeSearchViewController.parentViewController = me;
 		Helper.showProgressWin('Loading...', 'Please wait...');
-		eorEmployeeSearchViewController.lookupReference('empSearchCombo').setValue(params.searchType);
-		eorEmployeeSearchViewController.lookupReference('empSearchCombo').setReadOnly(true);
+		var employeeSearchCombo = me.lookupReference('empSearchCombo');
+		var searchType = employeeSearchCombo.getValue();
+		hourCardEmployeeSearchViewController.lookupReference('empSearchCombo').setValue(params.searchType);
 		if (params.searchType == "SSN") {
-			eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(params.searchBy);
+			hourCardEmployeeSearchViewController.lookupReference('txtSSN').setValue(params.searchBy);
 		}
-		var eorEmployeeCheckSearchStore = eorEmployeeSearchViewController.getStore('eorEmpolyeeSearchList');
+		var eorEmployeeCheckSearchStore = hourCardEmployeeSearchViewController.getStore('eorEmpolyeeSearchList');
 		eorEmployeeCheckSearchStore.getProxy().setExtraParams(params);
 		eorEmployeeCheckSearchStore.load(function(records, operation, success) {
 			if (success) {
 				Ext.MessageBox.hide();
+				for(var i=0; i<eorEmployeeCheckSearchStore.getCount(); i++) {
+					if(eorEmployeeCheckSearchStore.getAt(i).get('clientEmployeeAlternateID') == null || eorEmployeeCheckSearchStore.getAt(i).get('clientEmployeeAlternateID') == 0) {
+						var index = eorEmployeeCheckSearchStore.findBy(function (record, id) {
+							return record.get('eorEmployeeId') == eorEmployeeCheckSearchStore.getAt(i).get('eorEmployeeId');
+						});
+						if (index >= 0) {
+							eorEmployeeCheckSearchStore.getAt(index).data.clientEmployeeAlternateID = '';
+							eorEmployeeCheckSearchStore.getAt(index).commit();
+						}
+					}
+				}
 				if (eorEmployeeCheckSearchStore.getCount() == 0) {
-					eorEmployeeSearchWindow.destroy();
-					Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
-					me.lookupReference('txtSSN').focus();
+					hourCardEmployeeSearchWindow.destroy();
+					// Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
+					if (searchType == "SSN") {
+						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (searchType == "ETCEmployeeID") {
+						Helper.showMessage('No Employee', 'No Employee with this Alternate Employee ID ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (searchType == "SSN4LastName") {
+						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (searchType == "Names") {
+						Helper.showMessage('No Employee', 'No Employee with this Last Name ' + me.lookupReference('txtEmployee').getValue() + ', First Name with ' + me.lookupReference('txtEmployee1').getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (searchType == "Phone") {
+						Helper.showMessage('No Employee', 'No Employee with phone1 like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (searchType == "Corp") {
+						Helper.showMessage('No Employee', 'No Employee with Corp Name like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (searchType == "CorpFedId") {
+						Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+					}else if (searchType == "clientEmployeeAlternateID") {
+						Helper.showMessage('No Employee', 'No Employee with this Client Employee Alternate ID ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+					}
 				} else if (eorEmployeeCheckSearchStore.getCount() == 1) {
 					var selectedRecord = eorEmployeeCheckSearchStore.getAt(0);
 					var ssn = me.lookupReference('txtSSN').getValue();
 					ssn = ssn.replace(/-/g, "");
-					if (selectedRecord.get('ssn') != ssn) {
-						eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
-						eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
+					if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
+						hourCardEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
+						hourCardEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
 					} else {
+						me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 						// populate the defaults for this employee
-						me.getSagTimecardDefaultsSettingBySsn(selectedRecord, eorEmployeeSearchWindow);
+						me.getCrewTimecardDefaultsSettingBySsn(selectedRecord, hourCardEmployeeSearchWindow);
+						me.lookupReference('oneDaySagVoucherForm').enable();
+					}
+				} else {
+					if (params.searchType == "SSN4LastName") {
+						hourCardEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
+						hourCardEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
+					} else if (params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" ||params.searchType == "ETCEmployeeID" || params.searchType == "clientEmployeeAlternateID") {
+						hourCardEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
+					} else {
+						hourCardEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
+						hourCardEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
 					}
 				}
 			}
 		});
+		me.lookupReference('empSearchCombo').setValue('SSN');
 	},
 
 	loadTimecard : function(sagTimecardData, request) {
@@ -541,10 +824,29 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			me.lookupReference('inputNextTimecardButton').disable();
 			me.lookupReference('retainTimesForNextTimecardButton').disable();
 		}
-		
+		if (sagTimecardData.isStandardTime != null) {
+			var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=oneDayTimeFormatToggle]')[0];
+			if (segBtn) {
+				// set the correct pressed item based on API value
+				segBtn.setValue(sagTimecardData.isStandardTime);
+
+				// also update active/inactive styles
+				segBtn.items.each(function(item) {
+					if (item.value == sagTimecardData.isStandardTime) {
+						item.addCls('seg-btn-active');
+						item.removeCls('seg-btn-inactive');
+					} else {
+						item.addCls('seg-btn-inactive');
+						item.removeCls('seg-btn-active');
+					}
+				});
+			}
+
+		}
 		if (sagTimecardData.timecardHeaderId > 0) {
 			me.lookupReference('reimbersementButton').enable();
-			me.lookupReference('fringesButton').enable();
+			me.lookupReference('fringesButton').enable()
+			me.lookupReference('oneDayTimeFormatToggle').disable();
 		}
 		if (Helper.getCurrentClientData().isForceNoFringeCalc == 1) {
 			me.lookupReference('fringesButton').disable();
@@ -750,6 +1052,48 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				// load work status
 				me.loadWorkStatus(sagTimecardData.unionId);
 				me.loadDetail(sagTimecardData, request);
+			}
+
+			var toggle = this.lookupReference('oneDayTimeFormatToggle');
+			var activeVal = toggle ? toggle.getValue() : null;
+			if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+			if (sagTimecardData.isStandardTime == 1) {
+				if (sagTimecardData.meal1Start != "") {
+					sagTimecardData.meal1Start = me.convertMilitaryToStandard(sagTimecardData.meal1Start);
+				}
+				if (sagTimecardData.meal1Finish != "") {
+					sagTimecardData.meal1Finish = me.convertMilitaryToStandard(sagTimecardData.meal1Finish);
+				}
+				if (sagTimecardData.meal2Start != "") {
+					sagTimecardData.meal2Start = me.convertMilitaryToStandard(sagTimecardData.meal2Start);
+				}
+				if (sagTimecardData.meal2Finish != "") {
+					sagTimecardData.meal2Finish = me.convertMilitaryToStandard(sagTimecardData.meal2Finish);
+				}
+				if (sagTimecardData.travelStartBeforeWork != "") {
+					sagTimecardData.travelStartBeforeWork = me.convertMilitaryToStandard(sagTimecardData.travelStartBeforeWork);
+				}
+				if (sagTimecardData.travelFinishBeforeWork != "") {
+					sagTimecardData.travelFinishBeforeWork = me.convertMilitaryToStandard(sagTimecardData.travelFinishBeforeWork);
+				}
+				if (sagTimecardData.travelStartAfterWork != "") {
+					sagTimecardData.travelStartAfterWork = me.convertMilitaryToStandard(sagTimecardData.travelStartAfterWork);
+				}
+				if (sagTimecardData.travelFinishAfterWork != "") {
+					sagTimecardData.travelFinishAfterWork = me.convertMilitaryToStandard(sagTimecardData.travelFinishAfterWork);
+				}
+				if (sagTimecardData.ndbStart != "") {
+					sagTimecardData.ndbStart = me.convertMilitaryToStandard(sagTimecardData.ndbStart);
+				}
+				if (sagTimecardData.ndbEnd != "") {
+					sagTimecardData.ndbEnd = me.convertMilitaryToStandard(sagTimecardData.ndbEnd);
+				}
+				if (sagTimecardData.workStartingTime != "") {
+					sagTimecardData.workStartingTime = me.convertMilitaryToStandard(sagTimecardData.workStartingTime);
+				}
+				if (sagTimecardData.workEndTime != "") {
+					sagTimecardData.workEndTime = me.convertMilitaryToStandard(sagTimecardData.workEndTime);
+				}
 			}
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
@@ -1439,12 +1783,28 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	},
 
 	getFloatValue : function(value) {
+		var me = this;
+		var toggle = this.lookupReference('oneDayTimeFormatToggle');
+		var activeVal = toggle ? toggle.getValue() : null;
+		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+
 		if (Ext.isEmpty(value)) {
 			return 0;
-		} else {
-			return parseFloat(value);
 		}
-
+		value = String(value).trim();
+		if (activeVal == 0) {
+			if (/^\d+\.\d+$/.test(value)) {
+				return parseFloat(value);
+			}
+		} else {
+			if (/^\d{1,2}:\d{2}$/.test(value)) {
+				var parts = value.split(':');
+				var hours = parseInt(parts[0], 10);
+				var minutes = parseInt(parts[1], 10);
+				return hours + (minutes / 60);
+			}
+		}
+		return parseFloat(value) || 0;
 	},
 	
 	onW4InfoBtnClick :function(btn) {
@@ -1506,6 +1866,552 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		} else {
 			Helper.showMessage('No Employee', 'No EOR Employee found with this SSN ' + me.lookupReference('ssnField').getValue() + '.', null, Ext.MessageBox.ERROR);
 		}
-	}
+	},
 
+	onEmpSearchComboSelect : function(cmb, record, eOpts) {
+		var me = this;
+		var empSearch = cmb.getValue();
+		var txtSSN = me.lookupReference('txtSSN');
+		var txtEmployee = me.lookupReference('txtEmployee');
+		var txtEmployee1 = me.lookupReference('txtEmployee1');
+		if (empSearch == 'SSN') {
+			txtSSN.show();
+			txtEmployee.hide();
+			txtEmployee1.hide();
+			txtSSN.reset();
+			me.onFocusAfterEmpSearch(txtSSN);
+		} else if (empSearch == 'SSN4LastName' || empSearch == 'Names') {
+			txtSSN.hide();
+			txtEmployee.show();
+			txtEmployee1.show();
+			txtEmployee.reset();
+			txtEmployee1.reset();
+			me.onFocusAfterEmpSearch(txtEmployee);
+		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'ETCEmployeeID'||empSearch == 'clientEmployeeAlternateID') {
+			txtSSN.hide();
+			txtEmployee.show();
+			txtEmployee1.hide();
+			txtEmployee.reset();
+			me.onFocusAfterEmpSearch(txtEmployee);
+		}
+	},
+
+	onFocusAfterEmpSearch : function(txtfield) {
+		Ext.Function.defer(function(){
+			txtfield.focus();
+		}, 100);
+	},
+
+	onTimeFormatChanged: function() {
+		var me = this;
+		var meal1StartField = me.lookupReference('meal1StartField').getValue();
+		var mealConvertedValue = me.convertTimeEntry(meal1StartField);
+		if (mealConvertedValue != undefined) {
+			me.lookupReference('meal1StartField').setValue(mealConvertedValue);
+		}
+
+		var meal1FinishField = me.lookupReference('meal1FinishField').getValue();
+		var mealFConvertedValue = me.convertTimeEntry(meal1FinishField);
+		if (mealFConvertedValue != undefined) {
+			me.lookupReference('meal1FinishField').setValue(mealFConvertedValue);
+		}
+
+		var meal2StartField = me.lookupReference('meal2StartField').getValue();
+		var meal2ConValue = me.convertTimeEntry(meal2StartField);
+		if (meal2ConValue != undefined) {
+			me.lookupReference('meal2StartField').setValue(meal2ConValue);
+		}
+
+		var meal2FinishField = me.lookupReference('meal2FinishField').getValue();
+		var meal2FConValue = me.convertTimeEntry(meal2FinishField);
+		if (meal2FConValue != undefined) {
+			me.lookupReference('meal2FinishField').setValue(meal2FConValue);
+		}
+
+		var travelStartBeforeWorkField = me.lookupReference('travelStartBeforeWorkField').getValue();
+		var travelStartConValue = me.convertTimeEntry(travelStartBeforeWorkField);
+		if (travelStartConValue != undefined) {
+			me.lookupReference('travelStartBeforeWorkField').setValue(travelStartConValue);
+		}
+
+		var travelFinishBeforeWorkField = me.lookupReference('travelFinishBeforeWorkField').getValue();
+		var travelFinishConValue = me.convertTimeEntry(travelFinishBeforeWorkField);
+		if (travelFinishConValue != undefined) {
+			me.lookupReference('travelFinishBeforeWorkField').setValue(travelFinishConValue);
+		}
+
+		var travelStartAfterWorkField = me.lookupReference('travelStartAfterWorkField').getValue();
+		var travelStartAfterConValue = me.convertTimeEntry(travelStartAfterWorkField);
+		if (travelStartAfterConValue != undefined) {
+			me.lookupReference('travelStartAfterWorkField').setValue(travelStartAfterConValue);
+		}
+
+		var travelFinishAfterWorkField = me.lookupReference('travelFinishAfterWorkField').getValue();
+		var travelFinishAfterConValue = me.convertTimeEntry(travelFinishAfterWorkField);
+		if (travelFinishAfterConValue != undefined) {
+			me.lookupReference('travelFinishAfterWorkField').setValue(travelFinishAfterConValue);
+		}
+
+		var ndbStartField = me.lookupReference('ndbStartField').getValue();
+		var ndbStartConValue = me.convertTimeEntry(ndbStartField);
+		if (ndbStartConValue != undefined) {
+			me.lookupReference('ndbStartField').setValue(ndbStartConValue);
+		}
+
+		var ndbEndField = me.lookupReference('ndbEndField').getValue();
+		var ndbEndConValue = me.convertTimeEntry(ndbEndField);
+		if (ndbEndConValue != undefined) {
+			me.lookupReference('ndbEndField').setValue(ndbEndConValue);
+		}
+
+		var workStartingTimeField = me.lookupReference('workStartingTimeField').getValue();
+		var workStartingConValue = me.convertTimeEntry(workStartingTimeField);
+		if(workStartingConValue != undefined) {
+			me.lookupReference('workStartingTimeField').setValue(workStartingConValue);
+		}
+
+		var workEndTimeField = me.lookupReference('workEndTimeField').getValue();
+		var workEndConValue = me.convertTimeEntry(workEndTimeField);
+		if (workEndConValue != undefined) {
+			me.lookupReference('workEndTimeField').setValue(workEndConValue);
+		}
+	},
+
+	convertTimeEntry : function(val) {
+		var toggle = this.lookupReference('oneDayTimeFormatToggle');
+		var activeVal = toggle ? toggle.getValue() : null;
+		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+		if (val != '') {
+			if (activeVal == 1) {
+				// Standard (Clock)
+				if (val != 0) {
+					var convertedValue;
+					if (/^\d+(\.\d+)?$/.test(val)) {
+						// If user entered decimal → convert to HH:mm
+						var num = parseFloat(val);
+						var hours = Math.floor(num);
+						var minutes = Math.round((num - hours) * 60);
+						convertedValue =
+							Ext.String.leftPad(hours, 2, '0') + ':' +
+							Ext.String.leftPad(minutes, 2, '0');
+					} else if (val.indexOf(':') === -1 && val.indexOf('.') === -1) {
+						// If user just typed e.g. 730 → convert to 07:30
+						if (/^\d{3,4}$/.test(val)) {
+							var h = val.length === 3 ? val.substr(0, 1) : val.substr(0, 2);
+							var m = val.length === 3 ? val.substr(1, 2) : val.substr(2, 2);
+							convertedValue =
+								Ext.String.leftPad(h, 2, '0') + ':' +
+								Ext.String.leftPad(m, 2, '0');
+						} else {
+							convertedValue = val + ':'; // fallback
+						}
+					}
+					return convertedValue;
+				} else {
+					return 0;
+				}
+				// else already looks like HH:mm → leave it alone
+			} else {
+				// Military (Decimal)
+				var convertedMiltValue;
+				if (val.indexOf(':') !== -1) {
+					// Convert HH:mm to decimal
+					var parts = val.split(':');
+					var h = parseInt(parts[0], 10) || 0;
+					var m = parseInt(parts[1], 10) || 0;
+					var decimal = h + m / 60;
+					convertedMiltValue = decimal.toFixed(2).replace(/\.00$/, ''); // strip .00
+				} else {
+					// Normalize decimals
+					var num = parseFloat(val);
+					if (!isNaN(num)) {
+						convertedMiltValue = num.toFixed(2).replace(/\.00$/, '');
+					}
+				}
+				return convertedMiltValue;
+			}
+		}
+	},
+	
+	validateAndFormatTime: function(value, field, applyFormatting) {
+		var me = this;
+		if (!field || value == null || value === '') {
+			field.clearInvalid();
+			return true;
+		}
+
+		value = String(value).trim();
+
+		var toggle = this.lookupReference('oneDayTimeFormatToggle');
+		var activeVal = toggle ? toggle.getValue() : 0; // 1 = Standard, 0 = Military
+		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+
+		var maxValue = field.maxValue != null ? parseFloat(field.maxValue) : null;
+		var minValue = field.minValue != null ? parseFloat(field.minValue) : null;
+
+		// normalize 4-digit numeric to time
+		if (/^\d{4}$/.test(value)) {
+			var h = value.slice(0, value.length - 2);
+			var m = value.slice(-2);
+			if (activeVal == 1) {
+				value = Ext.String.leftPad(h, 2, '0') + ':' + Ext.String.leftPad(m, 2, '0');
+			} else {
+				value = parseInt(h, 10) + '.' + m;
+			}
+			if (applyFormatting) field.setValue(value);
+		}
+
+		// convert pure digits like "9" or "930"
+		if (/^\d+$/.test(value)) {
+			value = String(parseInt(value, 10));
+			if (activeVal == 1) {
+				if (value.length > 2) value = value.slice(0, -2) + ':' + value.slice(-2);
+				else value = value + ':00';
+			} else {
+				if (value.length > 2) value = value.slice(0, -2) + '.' + value.slice(-2);
+				else value = value + '.00';
+			}
+			if (applyFormatting) field.setValue(value);
+		}
+
+		// ===============================
+		// ===== STANDARD TIME (HH:mm) ===
+		// ===============================
+		if (activeVal == 1) {
+			if (value.indexOf('.') !== -1) {
+				field.markInvalid("Invalid Time Format.");
+				return "Invalid Time Format.";
+			}
+
+			var regex = /^\d{1,2}:\d{2}$/;
+			if (!regex.test(value)) {
+				field.markInvalid("Invalid Time Format.");
+				return "Invalid Time Format.";
+			}
+
+			var parts = value.split(':');
+			var hour = parseInt(parts[0], 10);
+			var minute = parseInt(parts[1], 10);
+
+			if (isNaN(hour) || isNaN(minute) || minute > 59) {
+				field.markInvalid("Invalid Time Format.");
+				return "Invalid Time Format.";
+			}
+
+			// apply max/min validations if defined
+			if (maxValue != null) {
+				if (hour > maxValue || (hour === maxValue && minute > 0)) {
+					field.markInvalid("Invalid Time Format.");
+					return "Invalid Time Format.";
+				}
+			}
+			if (minValue != null) {
+				if (hour < minValue) {
+					field.markInvalid("Invalid Time Format.");
+					return "Invalid Time Format.";
+				}
+			}
+
+			// reformat cleanly
+			if (applyFormatting) {
+				var formatted = Ext.String.leftPad(hour, 2, '0') + ':' + Ext.String.leftPad(minute, 2, '0');
+				field.setValue(formatted);
+			}
+
+			field.clearInvalid();
+			return true;
+		}
+
+			// ===============================
+			// ===== MILITARY DECIMAL ========
+		// ===============================
+		else {
+			if (value.indexOf(':') !== -1) {
+				field.markInvalid("Invalid Time Format.");
+				return "Invalid Time Format.";
+			}
+
+			var decimalRegex = /^\d+(\.\d{0,2})?$/;
+			if (!decimalRegex.test(value)) {
+				field.markInvalid("Invalid Time Format.");
+				return "Invalid Time Format.";
+			}
+
+			if (value.indexOf('.') === -1) {
+				if (value.length === 1) value = value + '.00';
+				else if (value.length === 2) value = parseInt(value, 10) + '.00';
+				else value = parseInt(value, 10) + '.00';
+				if (applyFormatting) field.setValue(value);
+			}
+
+			var parts = value.split('.');
+			var hourPart = parseInt(parts[0], 10);
+			var decimalPart = parts.length > 1 ? parts[1] : "00";
+
+			if (decimalPart.length === 1) decimalPart += '0';
+
+			var allowedMinuteDecimals = [
+				"00", "02", "03", "05", "07", "08", "10", "12", "13", "15", "17", "18", "20", "22", "23",
+				"25", "27", "28", "30", "32", "33", "35", "37", "38", "40", "42", "43", "45", "47", "48",
+				"50", "52", "53", "55", "57", "58", "60", "62", "63", "65", "67", "68", "70", "72", "73",
+				"75", "77", "78", "80", "82", "83", "85", "87", "88", "90", "92", "93", "95", "97", "98"
+			];
+
+			if (allowedMinuteDecimals.indexOf(decimalPart) === -1) {
+				field.markInvalid("Invalid Time Format.");
+				return "Invalid Time Format.";
+			}
+
+			if (maxValue != null) {
+				var numericValue = parseFloat(hourPart + '.' + decimalPart);
+				if (numericValue > maxValue) {
+					field.markInvalid("Invalid Time Format.");
+					return "Invalid Time Format.";
+				}
+			}
+
+			if (minValue != null && hourPart < minValue) {
+				field.markInvalid("Invalid Time Format.");
+				return "Invalid Time Format.";
+			}
+
+			if (applyFormatting) field.setValue(hourPart + '.' + decimalPart);
+			field.clearInvalid();
+			return true;
+		}
+	},
+
+	markInvalid : function(field, message) {
+		if (!field) return;
+
+		if (field.setValue) {
+			field.setValue(''); // clear input
+		}
+		// mark the field visually invalid
+		if (field.markInvalid) {
+			field.markInvalid(message);
+		} else if (field.setActiveError) {
+			field.setActiveError(message);
+		}
+	},
+
+	clearInvalid : function(field) {
+		if (field.clearInvalid) field.clearInvalid();
+		else if (field.unsetActiveError) field.unsetActiveError();
+	},
+
+	convertStandardTimeToMilitery : function(value) {
+		var me = this;
+		if (!value) return '';
+
+		// Expect input like "07:30" or "7:05"
+		var parts = value.split(':');
+		if (parts.length !== 2) {
+			return value; // not a valid clock format, just return it
+		}
+
+		var h = parseInt(parts[0], 10) || 0;
+		var m = parseInt(parts[1], 10) || 0;
+
+		// Decimal hours = hours + minutes/60
+		var decimal = h + (m / 60);
+
+		// Format to 2 decimal places, strip trailing .00
+		return decimal.toFixed(2).replace(/\.00$/, '');
+	},
+
+	convertMilitaryToStandard : function(decimalTime) {
+		if (decimalTime == null || decimalTime === '') return '';
+
+		var num = parseFloat(decimalTime);
+		if (isNaN(num)) return decimalTime;
+
+		var hours = Math.floor(num);
+		var minutes = Math.round((num - hours) * 60);
+
+		return Ext.String.leftPad(hours, 2, '0') + ':' +
+			Ext.String.leftPad(minutes, 2, '0');
+	},
+
+	showTimeConversionPopup: function(message, options) {
+		var me = this;
+		options = options || {};
+		var showChartInitially = !!options.showChartImmediately;
+
+		// Only show warning message when not opened from tooltip
+		if (!showChartInitially) {
+			message = message || 'Invalid time entry, Please refer to the Time conversion chart';
+		} else {
+			message = ''; // no message for tooltip click
+		}
+
+		var win = Ext.getCmp('timeConversionPopup');
+
+		if (!win) {
+			// --- CHART PANEL (scrollable) ---
+			var chartPanel = Ext.create('Ext.panel.Panel', {
+				itemId: 'chartPanel',
+				html: me.buildTimeConversionHtml(),
+				bodyPadding: 10,
+				border: false,
+				autoScroll: true,     // (Ext 4/5)
+				flex: 1,              // IMPORTANT so it grows & scrolls
+				hidden: !showChartInitially
+			});
+
+			// --- MESSAGE PANEL ---
+			var htmlMsg = '';
+			if (message) htmlMsg += Ext.String.htmlEncode(message);
+			if (!showChartInitially) htmlMsg += '<br/><br/><a href="#" class="open-time-chart">Time Conversion Chart</a>';
+
+			var msgPanel = Ext.create('Ext.panel.Panel', {
+				itemId: 'msgPanel',
+				html: htmlMsg,
+				bodyPadding: '6 8 4 8',
+				border: false,
+				height: htmlMsg ? 50 : 0,
+				hidden: !htmlMsg
+			});
+
+			// --- WINDOW ---
+			win = Ext.create('Ext.window.Window', {
+				id: 'timeConversionPopup',
+				title: 'Time Conversion Chart',
+				width: 600,
+				height: 520,             // Fix height for scroll
+				modal: true,
+				resizable: true,
+				layout: 'fit',
+				items: [{
+					xtype: 'container',
+					layout: {type: 'vbox', align: 'stretch'},
+					items: [msgPanel, chartPanel]
+				}],
+				listeners: {
+					afterrender: function (w) {
+						// delegate hyperlink click → reveal chart
+						w.getEl().on('click', function (e, t) {
+							var el = Ext.get(t);
+							if (el.hasCls('open-time-chart') || el.up('.open-time-chart')) {
+								var cp = w.down('#chartPanel');
+								if (cp) {
+									cp.show();
+									w.doLayout();   // ✅ recalc layout so scroll works
+								}
+								e.stopEvent();
+							}
+						}, null, {delegate: 'a.open-time-chart'});
+					}
+				},
+				buttons: [{
+					text: 'Close',
+					handler: function () {
+						win.close();
+					}
+				}]
+			});
+
+		} else {
+			// --- UPDATE EXISTING WINDOW ---
+			var chartPanel = win.down('#chartPanel');
+			var msgPanel = win.down('#msgPanel');
+
+			if (chartPanel) {
+				chartPanel.update(me.buildTimeConversionHtml());
+				chartPanel.setVisible(showChartInitially);
+			}
+			if (msgPanel) {
+				var htmlMsg = '';
+				if (message) htmlMsg += Ext.String.htmlEncode(message);
+				if (!showChartInitially) {
+					htmlMsg += '<br/><br/><a href="#" class="open-time-chart">Time Conversion Chart</a>';
+				}
+				msgPanel.update(htmlMsg);
+				msgPanel.setVisible(!!htmlMsg);
+			}
+			win.doLayout();
+		}
+
+		win.show();
+		win.center();
+	},
+
+
+
+// Helper: build HTML for Time Conversion Chart
+	buildTimeConversionHtml: function() {
+		var allowedMinuteDecimals = [
+			"02","03","05","07","08","10","12","13","15","17","18","20","22","23",
+			"25","27","28","30","32","33","35","37","38","40","42","43","45","47","48",
+			"50","52","53","55","57","58","60","62","63","65","67","68","70","72","73",
+			"75","77","78","80","82","83","85","87","88","90","92","93","95","97","98"
+		];
+
+		var rows = [];
+
+		// Main title
+		rows.push('<div style="padding-bottom:8px; text-align:center; font-weight:bold;font-size:20px;">Time Conversion Chart – Minutes to Decimal Hours</div>');
+		rows.push('<div style="padding-bottom:8px; text-align:center; font-weight:bold;font-size:16px;">How to enter in & out times by the minute in CAPS Pay:</div>');
+		// CSS for sticky headers and styling
+		rows.push(
+			'<style>' +
+			'.time-chart-table { width:100%; border-collapse:collapse; }' +
+			'.time-chart-table thead tr th { position: sticky; top: 0; background: #fff; z-index: 5; }' +
+			'.time-chart-table thead tr.header2 th { top: 28px; background: #fff; z-index: 4; }' +
+
+			// center everything
+			'.time-chart-table th, .time-chart-table td { text-align: center; }' +
+
+			// styling for the red labels row (header1)
+			'.time-chart-table thead tr.header1 th { color: #b30000; font-size:15px; font-weight:700; padding:8px; border-bottom:1px solid #ddd; }' +
+
+			// styling for the column headers (header2)
+			'.time-chart-table thead tr.header2 th { padding:8px; border-bottom:2px solid #ddd; }' +
+
+			// tbody rows
+			'.time-chart-table tbody td { padding:6px; border-bottom:1px solid #f2f2f2; }' +
+			'</style>'
+		);
+
+		// table start
+		rows.push('<table class="time-chart-table">');
+
+		// Thead: header1 has two ths (one per column) so red labels align above each column.
+		rows.push(
+			'<thead>' +
+
+			// Red labels aligned per column
+			'<tr class="header1">' +
+			'<th>Standard Time (Clock)</th>' +
+			'<th>Military Time (Decimal)</th>' +
+			'</tr>' +
+
+			// Column headers (Minutes / Decimal)
+			'<tr class="header2">' +
+			'<th>Minutes</th>' +
+			'<th>Decimal</th>' +
+			'</tr>' +
+
+			'</thead>'
+		);
+
+		rows.push('<tbody>');
+
+		for (var i = 0; i < allowedMinuteDecimals.length; i++) {
+			var dp = parseInt(allowedMinuteDecimals[i], 10);
+			// convert hundredths to minutes roughly (for display)
+			var mins = Math.round((dp / 100) * 60);
+			var mm = Ext.String.leftPad(String(mins), 2, '0');
+
+			rows.push(
+				'<tr>' +
+				'<td>' + mm + ' min</td>' +
+				'<td>.' + Ext.String.leftPad(allowedMinuteDecimals[i], 2, '0') + '</td>' +
+				'</tr>'
+			);
+		}
+
+		rows.push('</tbody></table>');
+		return rows.join('');
+	}
 });

@@ -3,6 +3,7 @@ package com.capspay.dao.timecard;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dto.client.ClientProdJobNumberDto;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
@@ -104,5 +105,15 @@ public interface HourTimecardDao {
 	TimecardHeaderDto getTimecardHeaderData(Long timecardHeaderId);
 
 	List<ImportTimecardMessageDto> getHourTimecardIssues (Long timecardHeaderId);
+
+	List<Long> getTimecardHeaderIdList(Long BatchId) throws Exception;
+
+	List<Long> getContractIdList(Long timecardHeaderId);
+
+	String getTaxFrequency(TaxFrequencyHeaderRequest taxFrequencyHeaderRequest);
+
+	ClientProdJobNumberDto getCpjnDetails(Integer clientId, String cpjn);
+
+	 Boolean hasCreatedCountMetEstimatedCount (Long batchId, Integer projectId);
 }
  

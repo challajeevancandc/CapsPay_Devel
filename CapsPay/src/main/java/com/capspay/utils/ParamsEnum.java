@@ -147,7 +147,7 @@ public enum ParamsEnum {
 	}
 
 	public enum DeductionParams{
-		deduction, userId, source;
+		deduction,calcBy, userId, source;
 	}
 
 	public enum GetProjectDetailsByParams {
@@ -176,7 +176,7 @@ public enum ParamsEnum {
 	}
 
 	public enum GetOccupationListByClientParentId{
-		clientParentId, clientId, projectId, searchString, userId, source;
+		eorId,clientParentId, clientId, projectId, searchString, userId, source;
 	}
 
 	public enum ParentClientParams{
@@ -185,11 +185,11 @@ public enum ParamsEnum {
 
 
 	public enum GetContractUnionScheduleOccupationListByPrams{
-		occupationCode, projectId,locationCode,zipCode,eorEmployeeId, userId, source;
+		occupationCode, occupationDescription, projectId,locationCode,zipCode,eorEmployeeId, userId, source;
 	}
 
 	public enum GetContractWorkLocationListByPrams{
-		clientParentId, clientId, searchString,userId, source;
+		eorId, clientParentId, clientId, searchString,userId, source;
 	}
 
 

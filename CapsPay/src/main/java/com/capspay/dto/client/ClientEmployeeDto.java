@@ -11,7 +11,7 @@ public class ClientEmployeeDto implements Serializable {
 	private Integer clientId;
 	private String lastName;
 	private String firstName;
-	private String ssn;
+	private String sscn;
 	private String workersCompTypeCode;
 	private String amEmployeeNumber;
 	private String email;
@@ -26,6 +26,10 @@ public class ClientEmployeeDto implements Serializable {
 	private int eorId = 0;
 	private Integer projectEmployeeId;
 	private String message;
+
+	private String maskedSsn;
+
+	private String maskedAmEmployeeNumber;
 	
 
 	public Integer getClientEmployeeId() {
@@ -60,12 +64,12 @@ public class ClientEmployeeDto implements Serializable {
 		this.firstName = firstName;
 	}
 
-	public String getSsn() {
-		return ssn;
+	public String getSscn() {
+		return sscn;
 	}
 
-	public void setSsn(String ssn) {
-		this.ssn = ssn;
+	public void setSscn(String ssn) {
+		this.sscn = ssn;
 	}
 
 	public String getWorkersCompTypeCode() {
@@ -180,4 +184,19 @@ public class ClientEmployeeDto implements Serializable {
 		this.message = message;
 	}
 
+	public String getMaskedSsn() {
+		return maskedSsn;
+	}
+
+	public void setMaskedSsn(String maskedSsn) {
+		this.maskedSsn = maskedSsn;
+	}
+
+	public String getMaskedAmEmployeeNumber() {
+		return maskedAmEmployeeNumber;
+	}
+
+	public void setMaskedAmEmployeeNumber(String maskedAmEmployeeNumber) {
+		this.maskedAmEmployeeNumber = maskedAmEmployeeNumber;
+	}
 }

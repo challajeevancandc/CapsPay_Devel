@@ -30,6 +30,8 @@ public class BatchHeaderComboDto implements Serializable {
 	private Integer isPaySheetPerTimecard;
 	private String batchErrors;
 
+	private Integer arrivalMethodId;
+
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -203,5 +205,13 @@ public class BatchHeaderComboDto implements Serializable {
 	}
 	public void setBatchErrors(String batchErrors) {
 		this.batchErrors = batchErrors;
+	}
+
+	public Integer getArrivalMethodId() {
+		return arrivalMethodId;
+	}
+
+	public void setArrivalMethodId(Integer arrivalMethodId) {
+		this.arrivalMethodId = arrivalMethodId;
 	}
 }

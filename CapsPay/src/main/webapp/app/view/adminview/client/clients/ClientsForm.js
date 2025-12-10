@@ -1,6 +1,6 @@
 /**
  * Client - clients form view
- * 
+ *
  * @author kshahu
  */
 
@@ -343,8 +343,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				fieldLabel : 'Volume Based Rebate',
 				inputValue : 1,
 				uncheckedValue : 0,
-				name : 'isVolumeBasedRebate' 
-			}] 
+				name : 'isVolumeBasedRebate'
+			}]
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -485,7 +485,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					click : 'onOnboardedToStudioPlusChecked'
 				}
 			}]
-				
+
 			},{
 
 				xtype : 'container',
@@ -557,6 +557,16 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				listeners: {
 					afterRender: function (field) {
 						field.setValue('Weekly');
+					},
+					change: function (combo, newValue) {
+						var form = combo.up('form');
+						var startDateField = form.down('[reference=payPeriodStartDate]');
+						if (!Ext.isEmpty(newValue) && newValue.toLowerCase() === 'Semi-monthly'.toLowerCase()) {
+							startDateField.setValue('');
+							startDateField.setDisabled(true);
+						} else {
+							startDateField.setDisabled(false);
+						}
 					}
 				}
 			},
@@ -603,7 +613,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					},
 					maxWidth : 250,
 					format : 'm/d/Y'
-				},{
+				}, {
 					xtype: 'displayfield',
 					maxWidth: 30,
 					flex: 1,
@@ -612,12 +622,12 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					style: 'color: blue',
 					reference: 'payPeriodStartDateDay',
 				}]
-		},{
+			},{
 				xtype : 'checkbox',
 				fieldLabel : 'Check per Timecard',
 				inputValue : 1,
 				uncheckedValue : 0,
-				flex : 1,
+				maxWidth : 200,
 				margin : '0 0 0 0',
 				name : 'isPaySheetPerTimecard',
 				reference : 'isPaySheetPerTimecard'
@@ -665,7 +675,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 		}, {
 			columnWidth : .55,
 			xtype : 'container',
-			maxWidth : 750,
+			maxWidth : 850,
 			margin : '0 0 0 10',
 			layout : {
 				type : 'vbox',
@@ -695,8 +705,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				xtype : 'fieldcontainer',
 				layout : {
 					type : 'hbox',
-					align : 'stretch',
-					pack : 'start'
+					align : 'middle'
 				},
 				defaults : {
 					labelWidth : 160,
@@ -704,57 +713,78 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					inputValue : 1,
 					uncheckedValue : 0
 				},
-				items : [{
-					xtype : 'checkbox',
-					fieldLabel : 'Allow External Use',
-					name : 'allowClientUse',
-					reference : 'allowClientUseCheckBox',
-					bind : {
-						disabled : '{!rfActive.checked}'
+				items : [
+					{
+						xtype : 'checkbox',
+						fieldLabel : 'Allow External Use',
+						name : 'allowClientUse',
+						reference : 'allowClientUseCheckBox',
+						bind : {
+							disabled : '{!rfActive.checked}'
+						},
+						listeners : {
+							change : 'onAllowExternalUseChange'
+						},
+						maxWidth : 200
 					},
-					listeners : {
-						change : 'onAllowExternalUseChange'
+					{
+						xtype : 'checkbox',
+						fieldLabel : 'Hide Gross From Project User',
+						labelWidth : 170,
+						width : 200,
+						name : 'hideGrossFromProjectUser',
+						margin : '0 0 0 10'
 					},
-					maxWidth : 200
-				}, {
-					xtype : 'checkbox',
-					fieldLabel : 'Hide Gross From Project User',
-					name : 'hideGrossFromProjectUser',
-					margin : '0 0 0 15',
-					labelWidth : 170,
-					maxWidth : 200
-				}, {
-					xtype : 'checkbox',
-					fieldLabel : 'is Egnyte',
-					name : 'isEgnyte',
-					margin : '0 0 0 10',
-					labelWidth : 55,
-					maxWidth : 80
-				}, {
-					xtype : 'checkbox',
-					fieldLabel : 'has Outstanding Balance',
-					name : 'hasOutstandingBalance',
-					margin : '0 0 0 5',
-					labelWidth : 60,
-					maxWidth : 220,
-					hidden : true
-				}]
+					{
+						xtype : 'checkbox',
+						fieldLabel : 'is Egnyte',
+						labelWidth : 60,
+						width : 85,
+						name : 'isEgnyte',
+						margin : '0 0 0 10'
+					},
+					{
+						xtype : 'checkbox',
+						fieldLabel : '111 MP APPROVED',
+						name : 'is111MpApproved',
+						labelWidth : 110,
+						reference : 'is111MpApproved',
+						inputValue : 1,
+						uncheckedValue : 0,
+						margin : '0 0 0 10'
+					}
+				]
 			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				fieldLabel : 'Default Project Special Rule',
-				name : 'projectSpecialRuleId',
-				valueField : 'lookupId',
-				displayField : 'value',
-				queryMode : 'local',
-				listConfig : {
-					minWidth : 500
+				xtype : 'fieldcontainer',
+				layout : {
+					type : 'hbox',
+					align : 'middle'
 				},
-				bind : {
-					store : '{projectSpecialRuleComboList}'
-				},
-				maxWidth : 500,
-				reference : 'projectSpecialRuleCmb'
+				items : [
+					{
+						xtype : 'combo',
+						fieldLabel : 'Default Project Special Rule',
+						name : 'projectSpecialRuleId',
+						reference : 'projectSpecialRuleCmb',
+						valueField : 'lookupId',
+						displayField : 'value',
+						queryMode : 'local',
+						bind : { store : '{projectSpecialRuleComboList}' },
+						labelWidth : 160,
+						width : 350
+					},
+					{
+						xtype : 'checkbox',
+						fieldLabel : '111 LINE PRODUCER OT APPROVED',
+						name : 'is111LineProducerOtApproved',
+						reference : 'is111LineProducerOtApproved',
+						labelWidth : 210,
+						width : 250,
+						margin : '0 0 0 15',
+						inputValue : 1,
+						uncheckedValue : 0
+					}
+				]
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -1064,7 +1094,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 						minWidth : 100
 					},
 					reference : 'ccProdCoCombo',
-					name : 'ccProdCo'					
+					name : 'ccProdCo'
 				}, {
 					xtype : 'textfield',
 					fieldLabel : "ProdCo Name",
@@ -1232,6 +1262,49 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					flex : 1,
 					labelWidth : 175,
 					readOnly : false
+				}]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start'
+				},
+				items : [{
+					xtype: 'segmentedbutton',
+					reference: 'clientTimeFormatToggle',
+					name: 'isStandardTime',
+					allowDepress: false,
+					style: 'margin-top:5px;',
+					defaults: {
+						cls: 'seg-btn-toggle seg-btn-inactive'
+					},
+					items: [
+						{
+							text: 'Military Decimals',
+							value: 0,
+							pressed: true,
+							cls: 'seg-btn-toggle seg-btn-active'
+						},
+						{
+							text: 'Military Minutes',
+							value: 1,
+							cls: 'seg-btn-toggle seg-btn-inactive'
+						}
+					],
+					listeners: {
+						toggle: function(segBtn) {
+							segBtn.items.each(function(item) {
+								if (item.pressed) {
+									item.addCls('seg-btn-active');
+									item.removeCls('seg-btn-inactive');
+								} else {
+									item.addCls('seg-btn-inactive');
+									item.removeCls('seg-btn-active');
+								}
+							});
+						}
+					}
 				}]
 			}]
 		}]

@@ -543,7 +543,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		logger.info("EorEmployeeController -> fetchEorEmployeeCorpDataByFEIN");
 		try {
 			fein = escapeHtml(fein);
-			EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(fein);
+			EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(fein, true);
 			return corporationDto;
 		} catch (Exception e) {
 			throw e;

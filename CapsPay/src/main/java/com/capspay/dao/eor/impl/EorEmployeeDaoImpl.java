@@ -9,6 +9,7 @@ import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.eor.*;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.*;
+import com.capspay.utils.CommonUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -44,6 +45,16 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 
 	@Autowired
 	CommonDao commonDao;
+
+    @Override
+    public EorEmployeeData getEorEmployeeDataById(Integer eorEmployeeId) {
+        return entityManager.find(EorEmployeeData.class, eorEmployeeId);
+    }
+
+    @Override
+    public EorEmployeeCorporation getEorEmployeeCorporationEntityById(Integer eorEmployeeCorporationId) {
+        return entityManager.find(EorEmployeeCorporation.class, eorEmployeeCorporationId);
+    }
 
     @Override
     public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String sscn, String lastName, Integer employeeId, String phone, String corporation, String corporationFedId, String firstName, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
@@ -91,13 +102,21 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 
     @Override
-    public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId) {
+    public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId, Integer clientId) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeDataDetails");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("clientId", clientId);
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDataDetails", params);
     }
+
+	@Override
+	public List<EorEmployeeW4StateDto> getEorEmployeeW4StateDataDetails(Integer eorEmployeeId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeW4StateDataDetails", params);
+	}
 
     @Override
     public List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId) {
@@ -231,11 +250,16 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     
     @Override
     public void updateEorEmployeeAddress(Integer eorEmployeeId, String addressType) {
-		logger.info("EorEmployeeDaoImpl -> updateEorEmployeePermanentAddress");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("eorEmployeeId", eorEmployeeId);
-		params.put("addressType", addressType);
-		sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeAddress", params);
+		try{
+			logger.info("EorEmployeeDaoImpl -> updateEorEmployeePermanentAddress");
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("eorEmployeeId", eorEmployeeId);
+			params.put("addressType", addressType);
+			sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeAddress", params);
+		}catch(Exception e) {
+			logger.error("Error in updateEorEmployeeAddress: " + e.getMessage(), e);
+		}
+
     }
 
     @Override
@@ -543,12 +567,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 
 	@Override
-	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId, String alternateClientEmployeeId, int clientId) {
+	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId, String alternateClientEmployeeId, int clientId) {
 		logger.info("EorEmployeeDaoImpl -> getPossibleEorEmployeeMatchList");
 
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		params.put("ssn", sscn);
+		params.put("ssn", ssn);
 		params.put("firstName", firstName);
 		params.put("lastName", lastName);
 		params.put("alternateEmployeeId", alternateClientEmployeeId);
@@ -1012,13 +1036,47 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 
 	@Override
-	public List<Map<String, Object>> getEmployeeDetailsByEorEmployeeId(Integer eorEmployeeId, Integer clientId, Integer clientAlternativeId) throws Exception{
+	public List<Map<String, Object>> getEmployeeDetailsByEorEmployeeId(Integer eorEmployeeId, Integer clientId, Integer clientAlternativeId, Integer eorId) throws Exception{
 		logger.info("EorEmployeeDaoImpl -> getEmployeeDetailsByEorEmployeeId");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("clientId", clientId);
 		params.put("clientAlternativeId", clientAlternativeId);
+		params.put("eorId", eorId);
 		List<Map<String, Object>> result = rptSessionTemplate.selectList("eorEmployeeSqlMap.getEmployeeDetailsByEorEmployeeId", params);
 		return result;
 	}
+
+	@Override
+	public List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String ssn, Integer eorId, Integer alternateClientEmployeeId, String taxId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeMatchList");
+
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("ssn", ssn);
+		params.put("firstName", firstName);
+		params.put("lastName", lastName);
+		params.put("alternateEmployeeId", alternateClientEmployeeId);
+		params.put("taxId", taxId);
+		if(CommonUtil.nullCheck(taxId).length()>0){
+			params.put("employeeTypeId", 2);
+		}
+		else{
+			params.put("employeeTypeId", "%");
+		}
+
+		List<EorEmployeeDto> eorEmpMappingList = sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeMatchList", params);
+		return eorEmpMappingList;
+	}
+
+	@Override
+	public Integer getLatestEorEmployeeIdByPaySheet(Integer eorId, String ssn){
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("ssn", ssn);
+
+		Integer eorEmpId = sessionTemplate.selectOne("eorEmployeeSqlMap.getLatestEorEmployeeIdByPaySheet",params);
+		return eorEmpId;
+	}
+
 }

@@ -133,10 +133,15 @@ BEGIN
                    AND usfed.Ps_Eor_Tax_Id = tax.Ps_Eor_Tax_Id
             JOIN #tmpded canfed
                 ON canfed.Tax_Type = '80-000-0000-FIT-000'
-                   AND usfed.Tax_Type = '00-000-0000-FIT-000';
+                   AND usfed.Tax_Type = '00-000-0000-FIT-000'
+				   where tax.Amount!=0
+				   AND NOT EXISTS(SELECT *
+				   FROM CapsPay.Tc_Timecard_Header_Adjustment tcha
+				   WHERE tax.Timecard_Header_Id=tcha.Timecard_Header_Id
+				   AND tcha.Is_Negative_Adjustment=1 AND tcha.Is_Deleted=0)
 
         DROP TABLE IF EXISTS #canadapit;
-        SELECT SUM(Amount) AS canadapitamount
+        SELECT ISNULL(SUM(Amount),0.00) AS canadapitamount
         INTO #canadapit
         FROM #tmpded
         WHERE Country = 'CA'
@@ -188,14 +193,18 @@ BEGIN
             FROM CapsPay.Ps_Eor_Tax Tax
                 JOIN #tmpded ded
                     ON ded.Ps_Eor_Tax_Id = Tax.Ps_Eor_Tax_Id
-            WHERE Tax.Tax_Type LIKE '%-SIT%';
-
+            WHERE Tax.Tax_Type LIKE '%-SIT%'
+			  AND tax.Amount!=0
+				   AND NOT EXISTS(SELECT *
+				   FROM CapsPay.Tc_Timecard_Header_Adjustment tcha
+				   WHERE tax.Timecard_Header_Id=tcha.Timecard_Header_Id
+				   AND tcha.Is_Negative_Adjustment=1 AND tcha.Is_Deleted=0)
         END;
         ELSE IF (@V_Case = 2)
         BEGIN
             SELECT @V_Canada_PIT = canadapitamount
             FROM #canadapit;
-
+            SET @j=1;   --resetting loop per each employee
             WHILE (@j <= @V_US_SIT_Count)
             BEGIN
                 SELECT @V_Reduce_Amount = tax.Amount
@@ -213,7 +222,12 @@ BEGIN
                         ON ded.Ps_Eor_Tax_Id = tax.Ps_Eor_Tax_Id
                     JOIN #ussit sit
                         ON sit.Tax_Type = ded.Tax_Type
-                WHERE sit.rownum = @j;
+                WHERE sit.rownum = @j
+				and tax.Amount!=0
+				   AND NOT EXISTS(SELECT *
+				   FROM CapsPay.Tc_Timecard_Header_Adjustment tcha
+				   WHERE tax.Timecard_Header_Id=tcha.Timecard_Header_Id
+				   AND tcha.Is_Negative_Adjustment=1 AND tcha.Is_Deleted=0)
 
                 SET @V_Canada_PIT = @V_Canada_PIT - @V_Reduce_Amount;
                 SET @V_Reduce_Amount = 0;

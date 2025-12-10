@@ -14,4 +14,6 @@ public interface AgentMaintenanceDao {
 	AgentMaintenance saveOrUpdateAgentMaintenance(AgentMaintenance agentMaintenance);
 
 	String getAgentNumberById(Integer agentId);
+
+	Integer checkEmployeeByAgentId(Integer agentId);
 }

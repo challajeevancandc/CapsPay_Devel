@@ -198,6 +198,12 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 						store : '{batchComboList}'
 					},
 					name : 'batchId'
+				}, {
+					xtype : 'datefield',
+					fieldLabel : 'Check Print Date',
+					format : Helper.getDefaultDateFormat(),
+					name : 'checkPrintDate',
+					reference : 'checkPrintDate'
 				}]
 			}, {
 				columnWidth : .15,
@@ -243,6 +249,15 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 						store : '{coordinatorComboList}'
 					},
 					name : 'securityUserId'
+				},{
+					xtype : 'checkbox',
+					fieldLabel : 'To Include Additional',
+					reference : 'isToIncludeAdditional',
+					name : 'isToIncludeAdditional',
+					inputValue: 1,
+					uncheckedValue: 0,
+					checked : false
+
 				}]
 			}, {
 				columnWidth : .18,
@@ -565,8 +580,8 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				if(record.get('batchStatus') != null && (record.get('batchStatus') == "Submitted" || record.get('batchStatus') == "Submitted/ETC")){
                 	return 'bw-grid-worklist-purple-cp';
                 }
-				if (record.get('dueDate') != null
-						&& record.get('dueDate') < Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat())) {
+				if (record.get('checkPrintDate') != null
+						&& record.get('checkPrintDate') < Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat())) {
 					return 'bw-grid-worklist-cp';
 				}
 			}
@@ -593,20 +608,25 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			hidden : false,
 			dataIndex : 'batchId'
 		}, {
-			text : 'Batch Source',
-			width : 140,
-			hidden : false,
-			dataIndex : 'batchSource'
-		}, {
 			text : 'Batch Description',
 			width : 200,
 			hidden : true,
 			dataIndex : 'batchDescription'
 		}, {
-			text : 'Coordinator',
-			width : 120,
-			reference : 'coordinatorNameColumn',
-			dataIndex : 'coordinatorName'
+			text : 'Batch Source',
+			width : 140,
+			hidden : false,
+			dataIndex : 'batchSource'
+		}, {
+			text: 'Coordinator',
+			width: 120,
+			reference: 'coordinatorNameColumn',
+			dataIndex: 'coordinatorName'
+		},{
+			text : 'Additional Coordinator',
+			width : 100,
+			hidden : false,
+			dataIndex : 'additionalCoordinatorName'
 		},{
 			text : 'Client Number',
 			width : 70,
@@ -623,6 +643,16 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			hidden : false,
 			dataIndex : 'dueDate'
 		}, {
+			text : 'Check Print Date',
+			width : 110,
+			hidden : false,
+			dataIndex : 'checkPrintDate'
+		}, {
+			text : 'Client Req Deposit Date',
+			width : 100,
+			hidden : false,
+			dataIndex : 'clientReqCheckDate'
+		}, {
 			text : 'Work Start Date',
 			width : 100,
 			hidden : false,
@@ -632,7 +662,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			width : 70,
 			hidden : false,
 			dataIndex : 'numberOfTimecards'
-		}, {
+		},{
 			text : 'Notes',
 			width : 175,
 			hidden : false,
@@ -644,11 +674,6 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				height : 20,
 				maxLength : 200
 			}
-		}, {
-			text : 'Check Print Date',
-			width : 110,
-			hidden : false,
-			dataIndex : 'checkPrintDate'
 		}, {
 			text : 'Client',
 			width : 180,

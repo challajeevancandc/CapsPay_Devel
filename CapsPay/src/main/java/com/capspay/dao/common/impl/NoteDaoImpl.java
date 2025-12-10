@@ -59,4 +59,10 @@ public class NoteDaoImpl implements NoteDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
+	@Override
+	public List<NoteDto> getHourcardNoteList (Integer parentKey) {
+		List<NoteDto> noteDto = new ArrayList<NoteDto>();
+		noteDto = sessionTemplate.selectList("noteSqlMap.getHourcardNoteList", parentKey);
+		return noteDto;
+	}
 }

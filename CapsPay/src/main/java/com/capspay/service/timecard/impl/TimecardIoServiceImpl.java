@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import com.capspay.model.projects.Batch;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -244,6 +245,10 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 		timecardHeader.setCalcError(crewTimecardDto.getIsCalcError());
         timecardHeader.setTotalWeeklyMps(crewTimecardDto.getTotalWeeklyMps());
+		Batch batch = getEntityById(Batch.class, timecardHeader.getBatchId());
+		if ("PensionOnly".equalsIgnoreCase(batch.getBatchType())) {
+			timecardHeader.setPayrollSource("Pension only");
+		}
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		
 		if (timecardHeader.getCalcError() == 1 && crewTimecardDto.getIsClientUser() == 1 && crewTimecardDto.getIsMinWageError() == 0) {
@@ -461,6 +466,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					timecardDay.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
 				}
 
+				Integer dtoValue = timecardDayDto.getIs111MpApproved();
+				timecardDay.setIs111MpApproved(dtoValue != null && dtoValue != 0 ? 1 : 0);
 
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 				numberOfTimeCards = numberOfTimeCards + 1;
@@ -956,6 +963,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 		// Insert Or Update ClientEmployee - Assign clientEmployeeId
 		BeanUtils.copyProperties(clientEmployee, crewTimecardDto);
+		clientEmployee.setSscn(crewTimecardDto.getSsn());
 		clientEmployee.setDeleted(0);
 		clientEmployee.setUpdateDatetime(new Date());
 		clientEmployee.setIsCorpInd(0);

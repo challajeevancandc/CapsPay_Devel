@@ -25,6 +25,8 @@ public interface ClientEmployeeDao {
 
 	public ClientEmployeeDto getClientEmployeeByClientIdAndEorEmployeeId(Integer clientId, Integer eorEmployeeId);
 
+    public List<ClientEmployeeDto> getClientEmployeesWithFPSProjectsByEorEmployeeId(Integer eorEmployeeId);
+
 	public boolean checkClientEmployeeInUse(Integer clientEmployeeId);
 
 	public void deleteClientEmployeeById(Integer clientEmployeeId);

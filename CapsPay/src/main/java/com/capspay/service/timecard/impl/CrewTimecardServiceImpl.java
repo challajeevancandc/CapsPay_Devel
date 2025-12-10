@@ -8,16 +8,19 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.setup.ContractHireLocationDao;
 import com.capspay.dao.setup.UnionDao;
+import com.capspay.dao.system.LookupDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.combo.HireLocationComboDto;
+import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.common.ProcessTimecardDto;
 import com.capspay.dto.common.TcPayrollInputDto;
 import com.capspay.dto.common.TimecardCreationDto;
@@ -41,6 +44,7 @@ import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.common.Note;
 import com.capspay.model.setup.Contract;
+import com.capspay.model.timecard.Expense;
 import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
@@ -54,6 +58,7 @@ import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.service.timecard.ExpenseService;
 import com.capspay.utils.ApplicationConstants;
 import static com.capspay.utils.ApplicationConstants.DATE_FORMAT;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
@@ -67,6 +72,8 @@ import com.capspay.utils.EmailService;
 
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 import static com.capspay.utils.HtgConstants.HTG;
+
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -178,6 +185,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	private ProjectDao projectDao;
+
+	@Autowired
+	private LookupDao lookupDao;
+
+    @Autowired
+    ExpenseService expenseService;
 
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -339,7 +352,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				Date newDate2 = new Date(tempDate.getTime() + (24 * 3600000));
 				tempDate = new Date(newDate2.getTime());
 			}
-
+			Integer getIsStandardTimeSelection = crewTimecardDao.getIsStandardTimeSelection(clientId, projectId, batchId, 0L);
+			crewTimecardDto.setIsStandardTime(getIsStandardTimeSelection);
 			//update holiday
 			crewTimecardDto = updateHolidays(crewTimecardDto, false);
 
@@ -380,7 +394,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					crewTimecardDto.setAgentName(crewTimecardHeaderDto.getAgentName());
 					crewTimecardDto.setAgentAddress(crewTimecardHeaderDto.getAgentAddress());
 					crewTimecardDto.setClientEmployeeAlternateId(crewTimecardHeaderDto.getClientEmployeeAlternateId());
-					crewTimecardDto.setImportFileReference(crewTimecardHeaderDto.getImportFileReference());
 					break;
 				}
 			} else {
@@ -564,6 +577,42 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			/*Carried JS Validation - End*/
 
+
+			try {
+				Map<String, Object> clientData = projectDao.getProjectDetailsByBatchId(crewTimecardDto.getBatchId());
+				if (clientData != null) {
+					Integer hasPayPeriod = 0;
+					String payPeriodSOW = "";
+					payPeriodSOW = (String) clientData.get("payPeriodSOW");
+					if (clientData.get("hasPayPeriod") != null) {
+						Boolean PayPeriod = Boolean.parseBoolean(clientData.get("hasPayPeriod").toString());
+						hasPayPeriod = PayPeriod ? 1 : 0;
+					}
+					if (hasPayPeriod == 1 && payPeriodSOW.equalsIgnoreCase("Semi-monthly")) {
+						List<CrewTimecardDayDto> timecardDayList = crewTimecardDto.getTimecardDayList();
+
+						List<String> gridDates = timecardDayList.stream()
+								.filter(p -> CommonUtil.nullCheck(p.getDeleted()) != 1 &&
+										(StringUtils.isNotBlank(p.getWorkStatus()) || CommonUtil.nullCheck(p.getTimeIn()).compareTo(BigDecimal.ZERO.setScale(2)) > 0
+												|| CommonUtil.nullCheck(p.getTimeOut()).compareTo(BigDecimal.ZERO.setScale(2)) > 0))
+								.map(p -> p.getGridDate())
+								.collect(Collectors.toList());
+
+						if (!gridDates.isEmpty() && gridDates.size() > 1) {
+							Map<String, Object> result = validateTimecardDates(gridDates);
+							if (!(boolean) result.get("isValid")) {
+								crewTimecardDto.getMessageList().add(new MessageDto(1, result.get("error").toString()));
+								return crewTimecardDto;
+							}
+						}
+					}
+				}
+			} catch(Exception e) {
+				commonDao.saveAPILog(methodName, "Catch Block", "Exception : "+ExceptionUtils.getStackTrace(e)+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+				throw e;
+			}
+
+
 			if (crewTimecardDto.getIsHomeState() == 1) {
 				HomeStateDto homeState = new HomeStateDto();
 				homeState.setBatchId(crewTimecardDto.getBatchId());
@@ -592,21 +641,19 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			throw e;
 		}
 
-
-
-			CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
-            try{
-				 crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
-			}catch (Exception e) {
-				commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception : " +ExceptionUtils.getStackTrace(e)+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-				throw e;
+		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
+		try{
+			 crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
+		}catch (Exception e) {
+			commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception : " +ExceptionUtils.getStackTrace(e)+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+			throw e;
+		}
+		if(!crewTimecardDto.getMessageList().isEmpty()) {
+			MessageDto MessageList = crewTimecardDto.getMessageList().get(0);
+			if (MessageList != null && ("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES").equalsIgnoreCase(MessageList.getMessage())) {
+				return crewTimecardDto;
 			}
-			if(!crewTimecardDto.getMessageList().isEmpty()) {
-				MessageDto MessageList = crewTimecardDto.getMessageList().get(0);
-				if (MessageList != null && ("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES").equalsIgnoreCase(MessageList.getMessage())) {
-					return crewTimecardDto;
-				}
-			}
+		}
 		String isAdjustmentBatch = timecardDao.checkBatchIsAdjustment(crewTimecardDto.getBatchId()); 
 
 		String inActiveExpenses = null;
@@ -633,7 +680,22 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			crewTimecardDto.setIsCalcError(1);
 			crewTimecardDto.getMessageList().add(new MessageDto(1, "Expenses " + inActiveExpenses + " is inactive."));
 		}
-
+        if (crewTimecardDto.getExpenseList() != null && !crewTimecardDto.getExpenseList().isEmpty() && crewTimecardDto.getDeletedDates() != null && !crewTimecardDto.getDeletedDates().isEmpty()) {
+            this.checkingExpenseToDelete(crewTimecardDto.getExpenseList(), crewTimecardDto.getDeletedDates(), crewTimecardDto.getUpdateUser());
+        } else {
+            List<ExpenseDto> expenseDtoList = new ArrayList<ExpenseDto>();
+            expenseDtoList = expenseService.getTimecardExpenseList(crewTimecardDto.getTimecardHeaderId(), 0);
+            if (expenseDtoList != null && !expenseDtoList.isEmpty() && crewTimecardDto.getDeletedDates() != null && !crewTimecardDto.getDeletedDates().isEmpty()) {
+                this.checkingExpenseToDelete(expenseDtoList, crewTimecardDto.getDeletedDates(), crewTimecardDto.getUpdateUser());
+            }
+        }
+        if (CommonUtil.nullCheck(crewTimecardDto.getEorEmployeeId()) > 0 && crewTimecardDto.getDeletedDates() != null && !crewTimecardDto.getDeletedDates().isEmpty()) {
+            String deletedDatesJson = new ObjectMapper().writeValueAsString(crewTimecardDto.getDeletedDates());
+            Integer isExpenseExist = expenseDao.checkingDeletedDatesForKitRental(crewTimecardDto.getClientId(), crewTimecardDto.getEorEmployeeId(), deletedDatesJson);
+            if (isExpenseExist == 1) {
+                crewTimecardDto.getMessageList().add(new MessageDto(0, "The Selected grossline has expense created in other timecard"));
+            }
+        }
 		// Save time card details if everything okay.
 		if (crewTimecardDto.getIsSucces() == 1) {
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
@@ -3110,6 +3172,38 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			return validationResponses;
 
 		}
+		try {
+			Map<String, Object> clientData = projectDao.getProjectDetailsByBatchId(timecardCreationDto.getBatchId());
+			if (clientData != null) {
+				Integer hasPayPeriod = 0;
+				String payPeriodSOW = "";
+				payPeriodSOW = (String) clientData.get("payPeriodSOW");
+				if (clientData.get("hasPayPeriod") != null) {
+					Boolean PayPeriod = Boolean.parseBoolean(clientData.get("hasPayPeriod").toString());
+					hasPayPeriod = PayPeriod ? 1 : 0;
+				}
+				if (hasPayPeriod == 1 && payPeriodSOW.equalsIgnoreCase("Semi-monthly")) {
+					List<PayrollInputCrewTimecardDto.TimecardDetailsDto> timecardDayList = tcPayrollInput.getTimecards().get(0).getTimecardDetails();
+					if (!timecardDayList.isEmpty() && timecardDayList.size() > 1) {
+						List<String> gridDates = timecardDayList.stream()
+								.map(p -> p.getGridDate())
+								.collect(Collectors.toList());
+
+						Map<String, Object> result = validateTimecardDates(gridDates);
+						if (!(boolean) result.get("isValid")) {
+							response.put("isSuccess", 0);
+							response.put("headerItemId",tcPayrollInput.getTimecards().get(0).getHeaderItemId());
+							response.put("message", result.get("error").toString());
+							validationResponses.add(response);
+							return validationResponses;
+						}
+					}
+				}
+			}
+		} catch(Exception e) {
+			commonDao.saveAPILog("timecardValidations", "Exception", "Exception : "+ExceptionUtils.getStackTrace(e),timecardCreationDto.getUpdateUser()+"");
+			throw e;
+		}
 
 		Long payrollInputId = timecardCreationDto.getPayrollInputId();
 		Long batchId = timecardCreationDto.getBatchId();
@@ -3300,6 +3394,21 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			tch.getMessageList().add(new MessageDto(0, e.getMessage().contains("More than one min call hour setup found.") ? "Error - More than one min call hour setup found." : e.getMessage()));
 			return crewTimeCardHtgDetails;
 		}
+		List<LookupComboDto> lookupComboList = lookupDao.getProjectSpecialRuleList(tch.getClientId(), tch.getProjectId());
+		if (lookupComboList != null && !lookupComboList.isEmpty()) {
+			List<Map<String, Object>> result = lookupComboList.stream()
+					.map(lookup -> {
+						Map<String, Object> map = new HashMap<>();
+						map.put("projectSpecialRuleId", lookup.getLookupId());
+						map.put("projectSpecialRule", lookup.getValue());
+						map.put("projectSpecialRuleDescription", lookup.getDescription());
+						return map;
+					})
+					.collect(Collectors.toList());
+
+			crewTimeCardHtgDetails.setProjectSpecialRuleList(result);
+		}
+
 		return crewTimeCardHtgDetails;
 	}
 
@@ -3313,4 +3422,61 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public void calculateNonDiscretionaryGrossOT(Long timecardHeaderId, Integer updatedUser) {
 		crewTimecardDao.calculateNonDiscretionaryGrossOT(timecardHeaderId,updatedUser);
 	}
+
+	public Map<String, Object> validateTimecardDates(List<String> dates) throws Exception {
+		Map<String, Object> result = new HashMap<>();
+
+		if (dates == null || dates.isEmpty()) {
+			result.put("isValid", true);
+			return result;
+		}
+
+		String payPeriod = getPayPeriod(dates.get(0));
+
+		for (String date : dates) {
+			if (!getPayPeriod(date).equals(payPeriod)) {
+				result.put("isValid", false);
+				result.put("error", "Work date must be within the semi-monthly pay period of either 1-15 or 16-EOM.");
+				return result;
+			}
+		}
+
+		result.put("isValid", true);
+		return result;
+	}
+
+	private String getPayPeriod(String dateStr) throws Exception {
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		Date date = sdf.parse(dateStr);
+		int day = date.getDate();
+		return day <= 15 ? "1-15" : "16-EOM";
+	}
+
+    public void checkingExpenseToDelete (List<ExpenseDto> expenseDtoList, List<String> deletedDates, Integer updateUser) throws Exception {
+        List<Long> expenseIdsToDelete = new ArrayList<>();
+        for (ExpenseDto expense : expenseDtoList) {
+            // Only check KIT RENTAL - NON-TAXABLE (id = 7)
+            if (expense.getExpenseDefinitionId() == 7 && expense.getRentalDays() != null) {
+                ObjectMapper mapper = new ObjectMapper();
+                List<String> rentalDates = mapper.readValue(expense.getRentalDays(), new TypeReference<List<String>>() {});
+                boolean hasMatch = deletedDates.stream().anyMatch(rentalDates::contains);// Check if any deletedDate exists in rentalDates
+                if (hasMatch) {
+                    expenseIdsToDelete.add(expense.getTimecardExpenseId());
+                }
+            }
+        }
+        if (!expenseIdsToDelete.isEmpty()) {
+            for (Long expenseId : expenseIdsToDelete) {
+                Expense expense = new Expense();
+                expense = getEntityById(Expense.class, expenseId);
+                if (expense != null) {
+                    expense.setUpdateUser(updateUser);
+                    expense.setUpdateCount(CommonUtil.nullCheck(expense.getUpdateCount()) + 1);
+                    expense.setUpdateDatetime(new Date());
+                    expense.setDeleted(1);
+                    expenseService.saveOrUpdateExpenseToDao(expense);
+                }
+            }
+        }
+    }
 }

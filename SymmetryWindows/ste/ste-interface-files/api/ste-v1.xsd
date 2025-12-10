@@ -573,6 +573,8 @@
 			<xsd:element name="isRothSimpleIRANonelectiveEmployerContribution" type="xsd:boolean"/>
 			<xsd:element name="isStarter401KEmployerContribution" type="xsd:boolean"/>
 			<xsd:element name="isRothStarter401KEmployerContribution" type="xsd:boolean"/>
+			<xsd:element name="isSimpleIRANonelectivePretax" type="xsd:boolean"/>
+			<xsd:element name="isSimpleIRANonelectiveEmployerContribution" type="xsd:boolean"/>
 		</xsd:all>
 	</xsd:complexType>
 	<xsd:element name="GetSchemaRequest">
@@ -615,6 +617,16 @@
 				<xsd:element name="customerName" type="xsd:string"/>
 				<xsd:element name="expirationDate" type="xsd:date"/>
 				<xsd:element name="steCalculations" type="xsd:long"/>
+				<xsd:element name="transactionStamp" type="ste-xml:transactionStampType"/>
+				<xsd:element name="errorStatus" type="ste-xml:errorType"/>
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+	<xsd:element name="STEVersionsRequest"/>
+	<xsd:element name="STEVersionsResponse">
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element name="versions" type="xsd:string" minOccurs="1" maxOccurs="unbounded"/>
 				<xsd:element name="transactionStamp" type="ste-xml:transactionStampType"/>
 				<xsd:element name="errorStatus" type="ste-xml:errorType"/>
 			</xsd:sequence>
@@ -772,7 +784,8 @@
 			<xsd:element name="reportSubjectWageOnWageBase" type="xsd:boolean" default="true" minOccurs="0"/>
 			<xsd:element name="allowNonElectiveAdditionalContribution" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="useHigherBenefitCatchUpLimit" type="xsd:boolean" default="false" minOccurs="0"/>
-			<xsd:element name="useWageDefaulting" type="xsd:boolean" default="false" minOccurs="0"/>
+			<xsd:element name="useWageDefaulting" type="xsd:boolean" default="true" minOccurs="0"/>
+			<xsd:element name="rothifyBenefitCatchup" type="xsd:boolean" default="false" minOccurs="0"/>
 		</xsd:all>
 	</xsd:complexType>
 	<xsd:simpleType name="uniqueTaxIDType">
@@ -822,6 +835,7 @@
 			<xsd:enumeration value="Overtime"/>
 			<xsd:enumeration value="CanadaQPIP_Bonus"/>
 			<xsd:enumeration value="CanadaQuebecLabourStandards"/>
+			<xsd:enumeration value="MinisterHousingAllowance"/>
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:simpleType name="calcMethodValues">

@@ -17,6 +17,8 @@ public class EorEmployeeCorporationStateDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String eddRegistrationNumber;
+	private String verificationEffectiveDate;
+	private String verificationExpiryDate;
 
 	//add it here
 
@@ -98,5 +100,17 @@ public class EorEmployeeCorporationStateDto implements Serializable {
 
 	public void setEddRegistrationNumber(String eddRegistrationNumber) {
 		this.eddRegistrationNumber = eddRegistrationNumber;
+	}
+	public String getVerificationEffectiveDate() {
+		return verificationEffectiveDate;
+	}
+	public void setVerificationEffectiveDate(String verificationEffectiveDate) {
+		this.verificationEffectiveDate = verificationEffectiveDate;
+	}
+	public String getVerificationExpiryDate() {
+		return verificationExpiryDate;
+	}
+	public void setVerificationExpiryDate(String verificationExpiryDate) {
+		this.verificationExpiryDate = verificationExpiryDate;
 	}
 }

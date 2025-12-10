@@ -603,6 +603,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                     expenseTrackingId        VARCHAR(200)   NULL,
                     eorEmployeeId            INT,
                     expenseQuantity          DECIMAL(13, 4) NULL,
+                    documentId               VARCHAR(200)   NULL,
                     isdeleted                BIT            NULL
                         DEFAULT ((0)),
                     expenseProjectLocationId INT,
@@ -622,6 +623,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                     expenseTrackingId,
                     eorEmployeeId,
                     expenseQuantity,
+                    documentId,
                     isdeleted,
                     expenseProjectLocationId,
                     expenselocationId,
@@ -638,6 +640,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                             expenseTrackingId,
                             eorEmployeeId,
                             expenseQuantity,
+                            documentId,
                             isdeleted,
                             expenseProjectLocationId,
                             NULL AS expenselocationId,
@@ -677,6 +680,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                                         expenseDate DATE '$.expenseDate',
                                         expenseAcct VARCHAR(20) '$.expenseTK1',
                                         expenseQuantity DECIMAL(13, 4) '$.expenseQuantity',
+                                        documentId VARCHAR(200) '$.documentId',
                                         isdeleted VARCHAR(3) '$.isDeleted',
                                         expenseProjectLocationId INT '$.projectLocationId',
                                         rental NVARCHAR(MAX) '$.rentalDays' AS JSON
@@ -826,7 +830,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                     tc.isMaskSSN = 0,
                     tc.employeeId = cl_emp.Employee_Id,
                     tc.firstName = ISNULL(tc.firstName, cl_emp.First_Name),
-                    tc.lastName = ISNULL(tc.firstName, cl_emp.Last_Name)
+                    tc.lastName = ISNULL(tc.firstName, cl_emp.Last_Name),
+                    tc.employeeTypeId = emp.Employee_Type_Id
             FROM
                     #timecard_details              tc
                 JOIN
@@ -840,13 +845,13 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                 LEFT JOIN
                     CapsPay.Em_Employee            cl_emp
                         ON cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
-                           AND empm.Is_Deleted = 0
+                           AND cl_emp.Is_Deleted = 0
                            AND cl_emp.Client_Id = tc.clientId
                            AND
                                (
                                    tc.ssn IS NULL
                                    OR tc.isMaskSSN = 1
-                               );
+                               );                
 
             UPDATE
                     tc
@@ -921,7 +926,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                                                                                                                    '''', ''
                                                                                                                )
                         );
-
+                     
             UPDATE
                     tc
             SET
@@ -1055,7 +1060,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                                                                                                                        ''
                                                                                                                    ), '''',
                                                                                                             ''
-                                                                                                        );
+                                                                                                        );                                                                                      
 
 
             UPDATE
@@ -1129,7 +1134,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                                                                                                                           ),
                                                                                                                    '''', ''
                                                                                                                )
-                        );
+                        );          
 
             UPDATE
                     tc
@@ -1892,7 +1897,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                                                        FROM
                                                            CapsPay.Eo_Eor_Employee emp
                                                        WHERE
-                                                           emp.Employee_Type_Id = 2
+                                                           emp.Employee_Type_Id = tc.employeeTypeId
                                                            AND cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
                                                            AND tc.eorId = emp.Eor_Id
                                                    )
@@ -1937,7 +1942,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                                                        FROM
                                                            CapsPay.Eo_Eor_Employee emp
                                                        WHERE
-                                                           emp.Employee_Type_Id != 2
+                                                           emp.Employee_Type_Id = tc.employeeTypeId
                                                            AND cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
                                                            AND tc.eorId = emp.Eor_Id
                                                    )
@@ -2046,7 +2051,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                                )
                            AND clemp.Eor_Employee_Id = tc.eorEmployeeId
             WHERE
-                    projemp.Is_Deleted = 0;
+                    projemp.Is_Deleted = 0;               
 
             --IF NOT EXISTS(SELECT 1 FROM #defaultUnions)
             --BEGIN
@@ -2171,7 +2176,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                         ON un.Project_Employee_Id = projemp.Project_Employee_Id
 						GROUP BY tc.id,cl_emp.Eor_Employee_Id)
 
-						
+					
             UPDATE
                     tc
             SET
@@ -2180,7 +2185,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
             FROM
                     #timecard_details           tc
                 JOIN
-                    latestProjectEmployee lpe ON lpe.id = tc.id					
+                    latestProjectEmployee lpe ON lpe.id = tc.id	
 
 			;WITH latestProjectEmployee2
 			AS(SELECT tc.id,MAX(projemp.Project_Employee_Id) AS Project_Employee_Id,cl_emp.Eor_Employee_Id
@@ -2226,7 +2231,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                            AND empm.Is_Deleted = 0
                            AND ISNULL(tc.ssn, '') != '';
 
-						   
+						  
 
             UPDATE
                     tc
@@ -2309,7 +2314,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                     (
                         tc.projectEmployeeId IS NULL
                         OR tc.employeeId IS NULL
-                    );
+                    );      
 
             UPDATE
                     tc
@@ -4011,7 +4016,7 @@ FROM
 																   
                         WHERE
                                tc.employeeId IS NULL;
-
+                     
             UPDATE
                     tc
             SET
@@ -4025,7 +4030,13 @@ FROM
                            AND cl_emp.Is_Draft = 1
                            AND cl_emp.Is_Deleted = 0
                            AND ISNULL(tc.ssn, '') != ''
-						   and tc.employeeId is null;						   
+						   and tc.employeeId is null
+                JOIN
+                    CapsPay.Eo_Eor_Employee eee
+                        ON eee.Eor_Employee_Id = cl_emp.Eor_Employee_Id
+                        AND eee.Is_Deleted = 0
+                        AND eee.Employee_Type_Id = tc.employeeTypeId	
+                WHERE eee.Eor_Employee_Id = tc.eorEmployeeId;
 
             UPDATE
                     tc
@@ -4040,9 +4051,15 @@ FROM
                            AND cl_emp.Client_Id = tc.clientId
                            AND cl_emp.Is_Draft = 1
                            AND cl_emp.Is_Deleted = 0
+                JOIN
+                    CapsPay.Eo_Eor_Employee eee
+                        ON eee.Eor_Employee_Id = cl_emp.Eor_Employee_Id
+                        AND eee.Is_Deleted = 0
+                        AND eee.Employee_Type_Id = tc.employeeTypeId
             WHERE
                     ISNULL(tc.ssn, '') = ''
-                    AND tc.employeeId IS NULL;
+                    AND tc.employeeId IS NULL
+                    AND eee.Eor_Employee_Id = tc.eorEmployeeId;
 
             UPDATE
                     proj_emp
@@ -4693,7 +4710,8 @@ FROM
                         First_Name,
                         Last_Name,
                         Source,
-						Payroll_Source
+						Payroll_Source,
+                        Is_Standard_Time
                     )
                             SELECT
                                     MAX(locationId)                           AS Location_Id,
@@ -4768,7 +4786,8 @@ FROM
                                     tc.firstName                              AS First_Name,
                                     tc.lastName                               AS Last_Name,
                                     LEFT(tc.source, 10),
-									'FPS'
+									'FPS',
+                                    1
                             FROM
                                     #timecard_details     tc
                                 LEFT JOIN
@@ -5306,6 +5325,7 @@ FROM
                     timecardHeaderId  BIGINT,
                     expenseTrackingId VARCHAR(200)   NULL,
                     expenseQuantity   DECIMAL(13, 4) NULL,
+                    documentId        VARCHAR(200)   NULL,
                     isdeleted         BIT            NULL
                         DEFAULT ((0)),
                     rentalDays        VARCHAR(MAX)   NULL
@@ -5324,6 +5344,7 @@ FROM
                     timecardHeaderId,
                     expenseTrackingId,
                     expenseQuantity,
+                    documentId,
                     isdeleted,
                     rentalDays
                 )
@@ -5340,6 +5361,7 @@ FROM
                                 mtc.timecardHeaderId,
                                 tce.expenseTrackingId,
                                 tce.expenseQuantity,
+                                tce.documentId,
                                 tce.isdeleted,
                                 tce.rentalDays
                         FROM
@@ -5372,6 +5394,7 @@ FROM
                         Location_Id,
                         Expense_Quantity,
                         Expense_Amount,
+                        Document_Id,
                         Is_Deleted,
                         Update_Count,
                         Updated_On,
@@ -5425,6 +5448,7 @@ FROM
                                 a.locationId                                                              AS Location_Id,
                                 ISNULL(a.expenseQuantity, 1)                                              AS Expense_Quantity,
                                 ROUND((ISNULL(a.expenseRate, 0.00) * ISNULL(a.expenseQuantity, 0.00)), 2) AS Expense_Amount,
+                                a.documentId                                                              AS Document_Id,
                                 ISNULL(a.isdeleted, 0)                                                    AS Is_Deleted,
                                 1                                                                         AS Update_Count,
                                 GETDATE()                                                                 AS Updated_On,
@@ -5469,6 +5493,7 @@ FROM
                                             e.projectLocationID,
                                             e.locationId,
                                             e.expenseQuantity,
+                                            e.documentId,
                                             e.isdeleted,
                                             tc.timecardHeaderId,
                                             tc.contractUnionScheduleOccupationId,
@@ -5498,6 +5523,7 @@ FROM
                         tce.Expense_Rate = a.expenseRate,
                         tce.Location_Id = a.locationId,
                         tce.Expense_Quantity = a.expenseQuantity,
+                        tce.Document_Id = a.documentId,
                         tce.Is_Deleted = ISNULL(a.isdeleted, 0),
                         tce.Update_Count = 1,
                         tce.Updated_On = GETDATE(),
@@ -5780,6 +5806,7 @@ FROM
                     expenseQuantity                   DECIMAL(13, 4) NULL,
                     hireLocationId                    SMALLINT       NULL,
                     expenseProjectLocationId          INT,
+                    documentId                        VARCHAR(200) NULL,
                     rentalDays                        VARCHAR(MAX)   NULL
                 );
 
@@ -5987,6 +6014,7 @@ FROM
                     expenseTrackingId,
                     expenseQuantity,
                     expenseProjectLocationId,
+                    documentId,
                     rentalDays
                 )
                         SELECT  DISTINCT
@@ -6043,6 +6071,7 @@ FROM
                                 tce.expenseTrackingId,
                                 tce.expenseQuantity,
                                 final.expenseProjectLocationId,
+                                tce.documentId,
                                 tce.rentalDays
                         FROM
                                 #earnings         tce
@@ -6134,6 +6163,7 @@ FROM
                    expenseQuantity,
                    hireLocationId,
                    source,
+                   documentId,
                    rentalDays
             FROM
                    #tmp_final_result

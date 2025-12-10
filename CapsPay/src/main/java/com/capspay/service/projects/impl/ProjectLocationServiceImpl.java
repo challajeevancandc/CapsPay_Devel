@@ -32,6 +32,8 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.symmetry.ste.STEException;
 
+import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
+
 @Service(value = "projectLocationService")
 @Transactional
 public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtility implements ProjectLocationService {
@@ -410,8 +412,8 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getCity())) && CommonUtil.nullCheck(projectLocation.getCity()).length() > 20) {
 			message = message + (message.length() > 0 ? " | " : "") + "City can not exceed 20 characters";
 		}
-		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getAddress1())) && CommonUtil.nullCheck(projectLocation.getAddress1()).length() > 40) {
-			message = message + (message.length() > 0 ? " | " : "") + "Address1 cannot exceed 40 characters";
+		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getAddress1())) && CommonUtil.nullCheck(projectLocation.getAddress1()).length() > 50) {
+			message = message + (message.length() > 0 ? " | " : "") + "Address1 cannot exceed 50 characters";
 		}
 		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip())) && CommonUtil.nullCheck(projectLocation.getZip()).length() > 10) {
 			message = message + (message.length() > 0 ? " | " : "") + "Zip cannot exceed 10 characters";
@@ -422,7 +424,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	@Override
 	public List<ProjectLocationResponse> saveOrUpdateProjectLocations(ProjectLocationDataDto projectLocationDtoList) {
 		List<ProjectLocationResponse> responseListVo = new ArrayList<ProjectLocationResponse>();
-		if (projectLocationDtoList != null && projectLocationDtoList.getLocationList().size() > 0 && projectLocationDtoList.getLocationList().size() < 5) {
+		if (projectLocationDtoList != null && projectLocationDtoList.getLocationList().size() > 0 && (projectLocationDtoList.getLocationList().size() < 5 || CapsPayOneSource.equalsIgnoreCase(projectLocationDtoList.getSource()))) {
 			List<LocationDto> locationList = projectLocationDtoList.getLocationList();
 			Map<String, List<LocationDto>> groupedByAttributes = locationList.stream()
 					.collect(Collectors.groupingBy(dto -> dto.getLocationId() + ":" + dto.getZip()));
@@ -548,5 +550,15 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	@Override
 	public ProjectLocationDto getProjectLocationByProjectLocationId(Integer projectLocationId, Integer projectId, String locationCode, String zip) throws Exception{
 		return projectLocationDao.getProjectLocationByProjectLocationId(projectLocationId, projectId, locationCode, zip);
+	}
+
+	@Override
+	public List<ProjectLocationDto> getProjectLocationByParams(Integer projectId, String zipCode, String city, String state) throws Exception {
+		return projectLocationDao.getProjectLocationByParams( projectId, zipCode, city, state);
+	}
+
+	@Override
+	public List<Map<String, Object>> getZipAndLocationByCityAndState(String city, String state) throws Exception {
+		return projectLocationDao.getZipAndLocationByCityAndState(city, state);
 	}
 }

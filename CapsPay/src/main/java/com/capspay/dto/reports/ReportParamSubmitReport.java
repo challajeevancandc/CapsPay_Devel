@@ -99,6 +99,12 @@ public class ReportParamSubmitReport {
     @JsonProperty("pSortBy")
     private String pSortBy;
 
+    @JsonProperty("pCreatedDate_from")
+    private String pCreatedDate_from;
+
+    @JsonProperty("pCreatedDate_to")
+    private String pCreatedDate_to;
+
     private String pShowSSN;
     private String isAutomated;
     private String exportDirectory;

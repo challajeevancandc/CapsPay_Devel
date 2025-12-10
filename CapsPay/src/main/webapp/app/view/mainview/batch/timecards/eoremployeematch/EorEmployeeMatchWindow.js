@@ -131,7 +131,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			}, {
 				xtype : 'checkbox',
 				width : 18,
-				checked : true,
 				name : 'eorEmployeeMatch',
 				reference : 'cbSsn'
 			}, {
@@ -186,6 +185,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			text : 'Middle Initial',
 			dataIndex : 'middleInitial',
 			minWidth : 100
+		}, {
+			text : 'Employee Type',
+			dataIndex : 'employeeType',
+			minWidth : 120,
+			reference : 'employeeTypeRef',
+			hidden : true
 		}, {
 			text : 'SSN',
 			dataIndex : 'ssn',

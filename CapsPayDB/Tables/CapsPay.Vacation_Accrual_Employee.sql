@@ -35,7 +35,11 @@ CREATE TABLE [CapsPay].[Vacation_Accrual_Employee]
                 DEFAULT ((GETDATE())),
 		Is_Exclude_From_Calculation BIT NOT NULL  CONSTRAINT DF_Vacation_Accrual_Employee_Is_Exclude_From_Calculation DEFAULT((0)),
 		Is_Front_Loaded BIT NOT NULL  CONSTRAINT DF_Vacation_Accrual_Employee_Is_Front_Loaded DEFAULT((0)),
-		Front_Load_Hours DECIMAL(9,4) NULL  
+		Front_Load_Hours DECIMAL(9,4) NULL,
+		Excess_Hours DECIMAL(18, 6),
+		Is_Per_Pay_Period BIT NOT NULL CONSTRAINT DF_Vacation_Accrual_Employee_Is_Per_Pay_Period DEFAULT((0)),
+		Flat_Units DECIMAL(18,6),
+        Pay_Period INT NULL 
     );
 ALTER TABLE [CapsPay].[Vacation_Accrual_Employee] ADD CONSTRAINT [PK_Vacation_Accrual_Employee] PRIMARY KEY CLUSTERED  ([Vacation_Accrual_Employee_Id]) ON [PRIMARY]
 GO
@@ -70,7 +74,11 @@ SET NOCOUNT ON
                                                                          Updated_On,
 																		 Is_Exclude_From_Calculation,
 																		 Is_Front_Loaded,
-																		 Front_Load_Hours)
+																		 Front_Load_Hours,
+																		 Excess_Hours,
+																		 Is_Per_Pay_Period,
+																		 Flat_Units,
+                                                                         Pay_Period)
     SELECT      dd.Vacation_Accrual_Employee_Id,
                 dd.Eor_Employee_Id,
                 dd.Client_Id,
@@ -88,7 +96,11 @@ SET NOCOUNT ON
                 dd.Updated_On,
 				dd.Is_Exclude_From_Calculation,
 				dd.Is_Front_Loaded,
-				dd.Front_Load_Hours
+				dd.Front_Load_Hours,
+				dd.Excess_Hours,
+				dd.Is_Per_Pay_Period,
+				dd.Flat_Units,
+                dd.Pay_Period
       FROM      Inserted id
      INNER JOIN Deleted dd
         ON id.Vacation_Accrual_Employee_Id = dd.Vacation_Accrual_Employee_Id
@@ -108,6 +120,10 @@ SET NOCOUNT ON
                OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
 			   OR   ISNULL(id.Is_Exclude_From_Calculation, 0) != ISNULL(dd.Is_Exclude_From_Calculation, 0)
 			   OR   ISNULL(id.Is_Front_Loaded, 0) != ISNULL(dd.Is_Front_Loaded, 0)
-			   OR   ISNULL(id.Front_Load_Hours, 0) != ISNULL(dd.Front_Load_Hours, 0));
+			   OR   ISNULL(id.Front_Load_Hours, 0) != ISNULL(dd.Front_Load_Hours, 0)
+			   OR   ISNULL(id.Excess_Hours, 0) != ISNULL(dd.Excess_Hours, 0)
+			   OR   ISNULL(id.Is_Per_Pay_Period, 0) != ISNULL(dd.Is_Per_Pay_Period, 0)
+			   OR   ISNULL(id.Flat_Units, 0) != ISNULL(dd.Flat_Units, 0)
+               OR   ISNULL(id.Pay_Period, 0) != ISNULL(dd.Pay_Period, 0));
 END;
 GO

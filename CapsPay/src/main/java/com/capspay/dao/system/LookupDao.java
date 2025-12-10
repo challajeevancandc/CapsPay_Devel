@@ -39,4 +39,6 @@ public interface LookupDao {
 	List<LookupComboDto> getLookupComboList(String lookupName);
 	
 	List<LookupComboDto> getLookUpTableListForProject(Integer clientId, Integer eorId, Integer contractTypeId);
+
+	List<LookupComboDto> getProjectSpecialRuleList(Integer clientId,Integer projectId) throws Exception;
 }

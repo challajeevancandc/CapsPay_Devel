@@ -282,5 +282,17 @@ Ext.define('CapsPay.model.client.Clients', {
     },{
 		name : 'isPaySheetPerTimecard',
 		type : 'int'
+	},{
+		name : 'contractCount',
+		type : 'int'
+	},{
+		name : 'isStandardTime',
+		type : 'int'
+	},{
+		name : 'is111LineProducerOtApproved',
+		type : 'int'
+	},{
+		name : 'is111MpApproved',
+		type : 'int'
 	}]
 });

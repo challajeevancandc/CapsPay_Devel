@@ -40,6 +40,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 						} else {
 							return 'bw-grid-adjustment-cp';
 						}
+					} else if (record.get('invoiceGroupStatus') === 'Errored'){
+						return 'bw-grid-open';
 					} else {
 						return 'bw-grid-adjustment';
 					}

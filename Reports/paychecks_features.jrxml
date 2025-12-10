@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="85"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="779"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -1042,7 +1042,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA["*This amount may be superseded by your Controlling Employer’s sick leave policy, pursuant to a CBA or Return to Work Agreement with your union, as applicable."]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="7c101358-eafb-499f-9cba-eefda127c2c1" x="359" y="0" width="100" height="11">
+				<reportElement uuid="7c101358-eafb-499f-9cba-eefda127c2c1" x="352" y="0" width="105" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1051,7 +1051,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Worked Hours/Units]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="37ef52e8-7c8b-42fc-8437-548b7ef992f6" x="459" y="0" width="64" height="11">
+				<reportElement uuid="37ef52e8-7c8b-42fc-8437-548b7ef992f6" x="452" y="0" width="69" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1060,7 +1060,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Hours/Units]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="241bcaa2-44a4-4b7d-b2de-1f56b6c8c710" x="523" y="0" width="47" height="11">
+				<reportElement uuid="241bcaa2-44a4-4b7d-b2de-1f56b6c8c710" x="523" y="0" width="46" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">

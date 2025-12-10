@@ -9,11 +9,13 @@ import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.projects.BatchDao;
+import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
+import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
@@ -21,23 +23,27 @@ import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.BatchGrossDefaultsDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
+import com.capspay.dto.projects.MporOtApprovalStatusDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
+import com.capspay.model.common.Note;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.CommonService;
+import com.capspay.service.common.NoteService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
+import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 import javax.servlet.http.HttpServletResponse;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -100,6 +106,15 @@ public class BatchController extends ErrorHandlingController  {
 
 	@Autowired
 	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
+
+	@Autowired
+	NoteService noteService;
+
+	@Autowired
+	HourTimecardDao hourTimecardDao;
+
+	@Autowired
+	HourTimecardService hourTimecardService;
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -192,6 +207,17 @@ public class BatchController extends ErrorHandlingController  {
 				return batchDto;
 			}
 			batchDto = batchService.saveOrUpdateBatch(batchDto);
+			if (batchDto.getNotes() != null && !batchDto.getNotes().isEmpty() && CommonUtil.nullCheck(batchDto.getBatchId()) != 0 && "Add".equals(action)) {
+				NoteDto note = new NoteDto();
+				note.setDeleted(0);
+				note.setNote(batchDto.getNotes());
+				note.setParentTable("BAT");
+				note.setUpdateCount(0);
+				note.setUpdateUser(batchDto.getUpdateUser());
+				note.setParentKey(batchDto.getBatchId());
+				note.setIsShowOnInvoice(1);
+				noteService.saveOrUpdateNote(note);
+			}
 			if(batchDto.getDeleted()==1){
 				action="Delete";
 			}
@@ -369,6 +395,7 @@ public class BatchController extends ErrorHandlingController  {
 		if(timecardPaidGrossHeaderDtos!=null && !timecardPaidGrossHeaderDtos.isEmpty()) {
 			for (TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto: timecardPaidGrossHeaderDtos) {
 				timecardPaidGrossHeaderDto.setUpdateUser(batchGrossDefaultsDto.get(0).getUpdatedBy());
+				hourTimecardService.deleteExistingGrosses(timecardPaidGrossHeaderDto.getTimecardHeaderId());
 			}
 			batchDefaultsDto.get(0).setTimecardPaidGrossHeaderDtos(timecardPaidGrossHeaderDtos);
 		}
@@ -416,5 +443,45 @@ public class BatchController extends ErrorHandlingController  {
 			throw e;
 		}
 		return arrivalMethodDtoList;
+	}
+
+	@RequestMapping(value = "/batchController/calculateDueDate", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody String calculateDueDate(String arrivalDate, String arrivalTime) throws Exception {
+		String dueDate = this.batchService.calculateDueDate(arrivalDate, arrivalTime);
+		return dueDate;
+	}
+
+	@RequestMapping(value = "/batchController/updateTaxFrequenciesForTimecards", method = RequestMethod.POST,headers = "Accept=application/json")
+	void updateTaxFrequenciesForTimecards(Long batchId, String taxFrequency) throws Exception {
+		batchService.updateTaxFrequenciesForTimecards(batchId, taxFrequency);
+	}
+
+	@RequestMapping(value = "/batchController/updateCheckPrintDateForInvoices", method = RequestMethod.POST,headers = "Accept=application/json")
+	void updateCheckPrintDateForInvoices(Long batchId, String checkPrintDate) throws Exception {
+		List<Long> batchIds = new ArrayList<>();
+		batchIds.add(batchId);
+		batchService.updateCheckPrintDate(batchIds, checkPrintDate, 1);
+	}
+
+	@RequestMapping(value = "/batchController/getIsStandardTimeData", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Integer getIsStandardTimeData(@RequestParam Integer projectId) throws Exception {
+		logger.info("projectController -> getIsStandardTimeData");
+		try {
+			return batchService.getIsStandardTimeData(projectId);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+
+	@RequestMapping(value = "/batchController/isLineProducerAndMpApproved", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	MporOtApprovalStatusDto isLineProducerAndMpApproved(@RequestParam Integer projectId) throws Exception {
+		logger.info("batchService -> isLineProducerAndMpApproved");
+		try {
+			return batchService.isLineProducerAndMpApproved(projectId);
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 }

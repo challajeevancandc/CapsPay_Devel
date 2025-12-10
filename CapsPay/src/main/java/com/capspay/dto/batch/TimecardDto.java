@@ -94,6 +94,13 @@ public class TimecardDto implements Serializable {
 
 	private String  importFileReference;
 
+	private Integer batchWarningCount;
+	private Integer isTimecardWarnings;
+    private BigDecimal expectedTimecardGross = BigDecimal.ZERO;
+    private Integer expectedTimecardCount = 0;
+    private Integer errorsCount;
+    private Integer warningsCount;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -697,4 +704,45 @@ public class TimecardDto implements Serializable {
 	public void setImportFileReference(String importFileReference) {
 		this.importFileReference = importFileReference;
 	}
+
+	public Integer getBatchWarningCount() {
+		return batchWarningCount;
+	}
+
+	public void setBatchWarningCount(Integer batchWarningCount) {
+		this.batchWarningCount = batchWarningCount;
+	}
+
+	public Integer getIsTimecardWarnings() {
+		return isTimecardWarnings;
+	}
+
+	public void setIsTimecardWarnings(Integer isTimecardWarnings) {
+		this.isTimecardWarnings = isTimecardWarnings;
+	}
+
+    public BigDecimal getExpectedTimecardGross() {
+        return expectedTimecardGross;
+    }
+    public void setExpectedTimecardGross(BigDecimal expectedTimecardGross) {
+        this.expectedTimecardGross = expectedTimecardGross;
+    }
+    public Integer getExpectedTimecardCount() {
+        return expectedTimecardCount;
+    }
+    public void setExpectedTimecardCount(Integer expectedTimecardCount) {
+        this.expectedTimecardCount = expectedTimecardCount;
+    }
+    public Integer getErrorsCount() {
+        return errorsCount;
+    }
+    public void setErrorsCount(Integer errorsCount) {
+        this.errorsCount = errorsCount;
+    }
+    public Integer getWarningsCount() {
+        return warningsCount;
+    }
+    public void setWarningsCount(Integer warningsCount) {
+        this.warningsCount = warningsCount;
+    }
 }

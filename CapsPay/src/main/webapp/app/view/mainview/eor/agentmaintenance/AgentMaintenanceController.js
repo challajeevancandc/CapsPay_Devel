@@ -12,7 +12,11 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceControlle
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.main-eor-agentmaintenance-viewctrl',
 	requires : ['CapsPay.view.common.note.NoteWindow'],
+	previousActiveValue : null,
+	isExistingAgent : null,
+	isActiveCheckBoxDisabled : false,
 
+	// on grid record select event
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			var me = this;
@@ -24,6 +28,12 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceControlle
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(me.currentForm);
+			me.previousActiveValue = selectedRecord.get('isActive');
+			var selectedAgent = selectedRecord.get('agentId') != null && selectedRecord.get('agentId') !== '';
+			if (selectedAgent && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('InactivateAgent', null)) {
+				me.lookupReference('isActiveCheckBox').disable();
+				me.isActiveCheckBoxDisabled = true;
+			}
 		}
 	},
 
@@ -70,10 +80,36 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceControlle
 		me.currentGrid = me.lookupReference('agentMaintenanceGrid');
 		var formFieldValues = me.currentForm.getValues();
 		// Mixin - function to save the form
-		if (me.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('countryCombo'), me.lookupReference('stateCombo'), me.lookupReference('txtZip'))) {
-			if (formFieldValues.agentId != null && formFieldValues.agentId != '') { // update the record
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+		if (me.currentForm.isValid() &&
+			Validation.isValidZipCode(
+				me.lookupReference('countryCombo'),
+				me.lookupReference('stateCombo'),
+				me.lookupReference('txtZip')
+			)) {
+			var isExistingAgent = formFieldValues.agentId != null && formFieldValues.agentId !== '';
+			if (isExistingAgent) {
+				if (me.previousActiveValue == 1 && formFieldValues.isActive == 0) {
+					me.checkEmployeeByAgentId(formFieldValues.agentId, function (count) {
+						if (count === null) {
+							return; // server error already handled
+						}
+						if (count > 0) {
+							Helper.showMessage(
+								'Error',
+								'Agent cannot be inactivated because they are currently linked to one or more employees.',
+								null,
+								Ext.MessageBox.ERROR
+							);
+						} else if (count === 0) {
+							me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+						}
+					});
+				} else {
+					formFieldValues.isActive = me.isActiveCheckBoxDisabled ? me.previousActiveValue : formFieldValues.isActive;
+					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+				}
 			} else { // new record saving
+				formFieldValues.isActive = 1;
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
@@ -82,6 +118,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceControlle
 	// Reseting the form
 	onClearBtnClick : function(btn) {
 		var me = this;
+		me.lookupReference('isActiveCheckBox').enable();
 		me.resetFormFields(me.lookupReference('agentMaintenanceForm'));
 		me.getStore('stateComboList').filter('iso', 'US');
 	},
@@ -89,16 +126,42 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceControlle
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
+		me.lookupReference('isActiveCheckBox').enable();
 		me.reloadGrid(me.lookupReference('agentMaintenanceGrid'), me.lookupReference('agentMaintenanceForm'));
 		me.getStore('stateComboList').filter('iso', 'US');
 	},
 
 	onDeleteBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('agentMaintenanceForm');
-		this.currentGrid = this.lookupReference('agentMaintenanceGrid');
-		var selectedRecord = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		var me = this;
+		me.lookupReference('isActiveCheckBox').enable();
+		me.currentForm = me.lookupReference('agentMaintenanceForm');
+		me.currentGrid = me.lookupReference('agentMaintenanceGrid');
+		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
 		selectedRecord.createDatetime = null;
-		this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+	},
+
+	checkEmployeeByAgentId : function(agentId, callback) {
+		Ext.Ajax.request({
+			url : 'agentMaintenanceController/checkEmployeeByAgentId',
+			timeout: 36000,
+			method : 'POST',
+			params : {
+				'agentId' : agentId
+			},
+			success : function(response, opts) {
+				var data = Ext.decode(response.responseText);
+				if (callback) {
+					callback(data);
+				}
+			},
+			failure : function(response, opts) {
+				Ext.Msg.alert('Error', 'Server error occurred. Please contact capspay support.');
+				if (callback) {
+					callback(null);
+				}
+			}
+		});
 	}
 });

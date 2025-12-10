@@ -64,4 +64,6 @@ public interface FringeDao {
 
 	List<Map<String, Object>> getWelfareDaysByTimecard(Integer timecardHeaderId, Integer fringeLineId);
 
+	public void updateFringeScheduleOccupationDetails(long timecardHeaderId, int userId);
+
 }

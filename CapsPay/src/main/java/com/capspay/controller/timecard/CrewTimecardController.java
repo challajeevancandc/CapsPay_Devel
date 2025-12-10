@@ -7,12 +7,14 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.batch.TimecardEventDto;
 import com.capspay.dto.timecard.*;
+import com.capspay.model.eor.TimecardMessage;
 import com.capspay.service.security.UserService;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Date;
 import java.util.concurrent.CompletableFuture;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
@@ -264,6 +266,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			}
 			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
 			crewTimecardHeaderDto.setIsExemptWageError(isExemptWageError);
+			insertFpsMessage(crewTimecardHeaderDto);
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
 			commonDao.saveAPILog(methodName, "saveOrUpdateCrewTimecard - "+crewTimecardHeaderDto.getTimecardHeaderId(), "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e), CommonUtil.nullCheck(crewTimecardHeaderDto.getUpdateUser()).toString());
@@ -444,5 +447,34 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		}
 
 		return jsonVo;
+	}
+
+	private void insertFpsMessage(CrewTimecardHeaderDto crewTimecardHeaderDto) {
+		if (crewTimecardHeaderDto == null || crewTimecardHeaderDto.getMessageList() == null || crewTimecardHeaderDto.getMessageList().isEmpty()) {
+			return;
+		}
+		for (MessageDto fpsMessage : crewTimecardHeaderDto.getMessageList()) {
+			insertFpsMessage(fpsMessage, crewTimecardHeaderDto);
+		}
+	}
+
+	private void insertFpsMessage(MessageDto fpsMessage, CrewTimecardHeaderDto crewTimecardHeaderDto) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			TimecardMessage timecardMessage = new TimecardMessage();
+			timecardMessage.setSeverity("W");
+			timecardMessage.setBatchId(crewTimecardHeaderDto.getBatchId());
+			timecardMessage.setUpdateUser(crewTimecardHeaderDto.getUpdateUser());
+			timecardMessage.setTimecardHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
+			timecardMessage.setSSN(crewTimecardHeaderDto.getSsn());
+			timecardMessage.setComputeMessage(fpsMessage.getMessage());
+			timecardMessage.setProcessType("FPSERRORS");
+			timecardMessage.setIsDeleted(0);
+			timecardMessage.setCreatedOn(new Date());
+			timecardService.insertFpsMessages(timecardMessage);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "insertFpsMessage - "+crewTimecardHeaderDto.getTimecardHeaderId(), "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e), CommonUtil.nullCheck(crewTimecardHeaderDto.getUpdateUser()).toString());
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		}
 	}
 }

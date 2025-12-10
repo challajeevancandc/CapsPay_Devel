@@ -22,6 +22,11 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	workDates:[],
 	saveDateValue:0,
 	negativeQuantityValue:null,
+	paidDates : [],
+	eorEmployeeId : null,
+	isOtherDateUpdate:null,
+	prevOtherDateField:null,
+	kitRentalDates :[],
 	onExpenseViewRender : function() {
 		var me = this;
 		if (!Helper.isInternalUser() || me.isClientProdJobNumSetupExists != 1) {
@@ -45,8 +50,11 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		me.loadExpenseDefinitions();
 		me.lookupReference('deleteButton').disable();
 		me.createDynamicTabIndexes();
+		me.lookupReference('documentIdButton').hide();
 	},
-
+	hasNonSpace: function (s) {
+		return typeof s === 'string' && /\S/.test(s);
+	},
 	onExpenseRecordSelect: function (view, selectedRecord, item, index, event) {
 		var me = this;
 		me.negativeQuantityValue = null;
@@ -72,6 +80,15 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					me.lookupReference('saveCCButton').enable();
 				}
 			}
+
+			var documentIdValue = selectedRecord.getData().documentId;
+
+			if (this.hasNonSpace(documentIdValue)) {
+				me.lookupReference('documentIdButton').show();
+			} else {
+				me.lookupReference('documentIdButton').hide();
+			}
+
 			if (Helper.getEorId() != null && Helper.getEorId() == 1) {
 				me.negativeQuantityValue = selectedRecord.data.expenseQuantity < 0 ? selectedRecord.data.expenseQuantity : null;
 				// Load workDates checkboxes and base UI
@@ -79,6 +96,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				// Restore rentalDays (work dates or other dates)
 				if (selectedRecord.get('rentalDays') && selectedRecord.data.expenseCode== 'KITN'
 					&& Helper.getTimecardType() != null	&& Helper.getTimecardType() == 'CREW') {
+					me.kitRentalDates = selectedRecord.get('rentalDays');
 					var rentalDays = selectedRecord.get('rentalDays');
 					if (rentalDays && typeof rentalDays === 'string') {
 						try {
@@ -146,12 +164,15 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 								}
 
 								if (useDate && otherDateField) {
+									me.isOtherDateUpdate = 1;
+									me.prevOtherDateField = useDate;
 									otherDateField.setValue(useDate);
 									me.onOtherDateFieldChange(otherDateField, useDate);
 
 									// Now select checkboxes that match rentalDates
 									var otherDatesFieldSet = me.lookupReference('otherDatesFieldSet');
 									if (otherDatesFieldSet) {
+										me.paidDatesCheck(otherDatesFieldSet,1);
 										var allCheckBoxes = otherDatesFieldSet.query('checkbox');
 										var selectedCount = 0;
 
@@ -171,6 +192,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 									}
 								}
 							}
+							me.getKitRentalDatesForEmployee();
 						} catch (e) {
 							console.error('Invalid rentalDays:', rentalDays);
 						}
@@ -383,17 +405,71 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
                     formFieldValues.workDates.push(workDateCheckbox.getFieldLabel());
                 }
             }
-            // Collect selected Other Date checkboxes
-            for (var j = 0; j < 7; j++) {
-                var otherDateCheckbox = me.lookupReference('otherDateCheckbox' + j);
-                if (otherDateCheckbox && otherDateCheckbox.getValue()) {
-                    formFieldValues.workDates.push(otherDateCheckbox.getFieldLabel());
-                }
-            }
-			
 			var otherDateRawValue = me.lookupReference('otherDateField').getRawValue();
-			if (otherDateRawValue !== '' && otherDateRawValue !== null) {
-				formFieldValues.expenseDate = otherDateRawValue;
+			if (otherDateRawValue) {
+				// Collect selected Other Date checkboxes
+				for (var j = 0; j < 7; j++) {
+					var otherDateCheckbox = me.lookupReference('otherDateCheckbox' + j);
+					if (otherDateCheckbox && otherDateCheckbox.getValue()) {
+						formFieldValues.workDates.push(otherDateCheckbox.getFieldLabel());
+					}
+				}
+				if (formFieldValues.workDates.length != 0 && me.paidDates != null && me.paidDates.length != 0) {
+					for (var j = 0; j < formFieldValues.workDates.length; j++) {
+						var cbDate = formFieldValues.workDates[j];
+						var isSaveApiDate = Ext.Array.some(me.paidDates, function (apiDate) {
+							var formattedApiDate = Ext.Date.format(new Date(apiDate), 'm/d/y');
+							return formattedApiDate === cbDate;
+						});
+						if (!isSaveApiDate) {
+							Helper.showMessage('Error', "Employee has no wages for the selected dates/week.", null, Ext.MessageBox.ERROR);
+							return;
+						}
+					}
+				} else if (formFieldValues.workDates.length != 0 && me.paidDates != null && me.paidDates.length == 0) {
+					Helper.showMessage('Error', "Employee has no wages for the selected dates/week.", null, Ext.MessageBox.ERROR);
+					return;
+				} else if (formFieldValues.workDates.length === 0 && me.paidDates != null && me.paidDates.length != 0) {
+					Helper.showMessage('Error', "Employee has no wages for the selected dates/week.", null, Ext.MessageBox.ERROR);
+					return;
+				}
+			}
+
+			if (formFieldValues.workDates.length != 0) {
+				var formattedRentalDates = Ext.Array.map(me.existingRentalDates, function (apiDate) {
+					var parsed = Ext.Date.parse(apiDate, "Y-m-d");
+					return Ext.Date.format(parsed, "m/d/y");
+				});
+
+                var kitRentalDates = (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != "") ? me.kitRentalDates : [];
+				if (Ext.isString(kitRentalDates)) {
+					try {
+						kitRentalDates = Ext.decode(kitRentalDates);
+					} catch (e) {
+						kitRentalDates = []; // fallback safe
+					}
+				}
+				var formattedExistingDates = Ext.Array.map(kitRentalDates || [], function (d) {
+					var parsed = Ext.Date.parse(d, "Y-m-d");  // me.kitRentalDates should be "Y-m-d"
+					return Ext.Date.format(parsed, "m/d/y");
+				});
+
+				var effectiveRentalDates = Ext.Array.filter(formattedRentalDates, function (d) {
+					return !Ext.Array.contains(formattedExistingDates, d);
+				});
+
+				var matchedDates = Ext.Array.filter(formFieldValues.workDates, function (workDate) {
+					return Ext.Array.contains(effectiveRentalDates, workDate);
+				});
+
+				if (matchedDates.length > 0) {
+					Helper.showMessage('Error', "The following dates are already used in another Kit Rental expense row: " + matchedDates.join(", "), null, Ext.MessageBox.ERROR);
+					return;
+				}
+				var lastSelectedDate = formFieldValues.workDates[formFieldValues.workDates.length-1];
+				var parsedDate = Ext.Date.parse(lastSelectedDate, "m/d/y");
+				var formattedDate = Ext.Date.format(parsedDate, "Y-m-d");
+				formFieldValues.expenseDate = formattedDate;
 			}
 			// Convert selected dates to comma-separated string
 			var expenseDays = '';
@@ -460,7 +536,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		if (Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == 0 && Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == 0) {
 			regExp1 = /^[a-zA-Z0-9]*$/;
 		} else {
-			regExp1 = /^[a-zA-Z0-9.-]*$/;
+			regExp1 = /^[-a-zA-Z0-9._]*$/;
 		}
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			me.lookupReference('deleteButton').disable();
@@ -518,6 +594,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	
 	saveOrUpdateExpense : function(formFieldValues, currentGrid, currentForm) {
 		var me = this;
+		me.kitRentalDates = [];
 		if (formFieldValues.updateCount == undefined || formFieldValues.updateCount == "") {
 			formFieldValues.updateCount = 0;
 		}
@@ -949,7 +1026,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		if (Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == 0 && Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == 0) {
 			regExp1 = /^[a-zA-Z0-9]*$/;
 		} else {
-			regExp1 = /^[a-zA-Z0-9.-]*$/;
+			regExp1 = /^[-a-zA-Z0-9._]*$/;
 		}
 		
 		if (me.isValidContent()) {
@@ -1031,6 +1108,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 
 		// Only show checkboxes if KITN and workDates exist
 		if (isKITN && timecardType && me.workDates && me.workDates.length > 0) {
+			me.isOtherDateUpdate = 0;
+			me.getKitRentalDatesForEmployee();
 			for (var i = 0; i < 7; i++) {
 				var checkboxRef = me.lookupReference('date' + i + 'Name');
 				if (checkboxRef) {
@@ -1136,7 +1215,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	onDateCheckBoxChange: function (checkbox, newValue) {
 		var me = this;
 		var otherDateField = me.lookupReference('otherDateField');
-
+		me.prevOtherDateField = null;
 		var otherDatesFieldSet = me.lookupReference('otherDatesFieldSet');
 		var quantityField = me.lookupReference('expenseQuantityField');
 		var rateField = me.lookupReference('expenseRateField');
@@ -1208,6 +1287,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 		var expenseCombo = me.lookupReference('expenseCombo');
 		if (newDate == null) {
+			me.prevOtherDateField = null;
 			otherDatesFieldSet.removeAll();
 			me.showOnlyRelevantWorkDateCheckboxes(false);
 			me.lookupReference('expenseQuantityField').setReadOnly(false);
@@ -1364,6 +1444,18 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 
         // Enable work date checkboxes after checkbox creation
         me.setWorkDateCheckboxesDisabled(false);
+		if (me.eorEmployeeId != null) {
+			var otherDateValue = me.lookupReference('otherDateField').getValue();
+			if (me.isOtherDateUpdate === 0) {
+				me.paidDatesCheck(otherDatesFieldSet, 0);
+			} else if (me.isOtherDateUpdate === 1 && me.prevOtherDateField != null && !Ext.Date.isEqual(me.prevOtherDateField, otherDateValue)) {
+				me.paidDatesCheck(otherDatesFieldSet, 0);
+				me.prevOtherDateField = otherDateValue;
+			} else if (me.isOtherDateUpdate === 1 && me.prevOtherDateField == null) {
+				me.paidDatesCheck(otherDatesFieldSet, 0);
+				me.prevOtherDateField = otherDateValue;
+			}
+		}
     },
 
 	setWorkDateCheckboxesDisabled: function(disabled) {
@@ -1452,5 +1544,216 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				}
 			}
 		}
+	},
+	onViewReimbBtnClick: function (btn, documentId, record) {
+		if (!documentId) {
+			Ext.Msg.alert('Missing', 'No documentId on this row.');
+			return;
+		}
+		var paramsObject = {
+			importFileReference : documentId
+		};
+		Ext.Ajax.request({
+			url : "timecardController/getImportFileByBatchId",
+			timeout : 360000,
+			method : 'POST',
+			headers : {
+				"Accept" : "application/json"
+			},
+			jsonData : paramsObject,
+			success : function(response) {
+				try {
+					Ext.create('CapsPay.view.common.PdfViewerWindow', {
+						pdfUrl:  response.responseText,
+						title: 'View Reimbursement Document - ' + (record ? record.get('expenseCode') : ''),
+						allowDownload: false,
+						allowPrint: false
+					}).show();
+				} catch (ex) {
+					if (ex.Message) {
+						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);
+					}
+				}
+			},failure: function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
+	onViewReimbBtnClickHandler: function (btn, passedRec) {
+		var me = this;
+
+		// 1) Find the current record from common contexts
+		var vm   = btn.lookupViewModel && btn.lookupViewModel();
+		var rec  = passedRec
+			|| (btn.getWidgetRecord && btn.getWidgetRecord())
+			|| (vm && vm.get && vm.get('record'))
+			|| (function () { var g = btn.up('grid'); return g && g.getSelection && g.getSelection()[0]; })()
+			|| (function () { var f = btn.up('form'); return f && f.getRecord && f.getRecord(); })();
+
+		// 2) Get the documentId from the record OR a nearby field
+		var documentId = rec && rec.get ? rec.get('documentId') : null;
+
+		// Prefer a field with reference/name "documentId" if present
+		if (!documentId) {
+			var holder = btn.up('[referenceHolder=true]') || btn.up();
+			var refCmp = me.lookupReference && me.lookupReference('documentIdField'); // expect this to be a form field
+			var fld    = (refCmp && refCmp.isFormField) ? refCmp
+				: (holder && holder.down ? holder.down('[name=documentId]') : null);
+			documentId = fld && fld.getValue ? fld.getValue() : documentId;
+		}
+
+		if (!documentId) {
+			Ext.Msg.alert('Missing', 'No document is associated with this item.');
+			return;
+		}
+
+		var expenseCode = rec && rec.get ? (rec.get('expenseCode') || '') : '';
+
+		var paramsObject = {
+			importFileReference : documentId
+		};
+		Ext.Ajax.request({
+			url : "timecardController/getImportFileByBatchId",
+			timeout : 360000,
+			method : 'POST',
+			headers : {
+				"Accept" : "application/json"
+			},
+			jsonData : paramsObject,
+			success : function(response) {
+				try {
+					Ext.create('CapsPay.view.common.PdfViewerWindow', {
+						pdfUrl:  response.responseText,
+						title: 'View Reimbursement Document - ' + (expenseCode ? expenseCode : ''),
+						allowDownload: false,
+						allowPrint: false
+					}).show();
+				} catch (ex) {
+					if (ex.Message) {
+						Ext.Msg.alert('Error', 'Exception: ' + ex.Message);
+					}
+				}
+			},failure: function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
+
+	paidDatesCheck : function(otherDatesFieldSet, isUpdate) {
+		var me = this;
+		me.getPaidDatesForEmployee(me.eorEmployeeId, function (dateList) {
+			if (dateList === null) {
+				return; // server error already handled
+			}
+			var allCheckBoxes = otherDatesFieldSet.query('checkbox');
+			if (dateList.length > 0) {
+				me.paidDates = dateList;
+				var selectedCount = 0;
+
+				for (var j = 0; j < allCheckBoxes.length; j++) {
+					var cb = allCheckBoxes[j];
+					var cbDate = cb.getFieldLabel();
+					var isApiDate = Ext.Array.some(dateList, function(apiDate) {
+						var formattedApiDate = Ext.Date.format(new Date(apiDate), 'm/d/y');
+						return formattedApiDate === cbDate;
+					});
+					if (isUpdate === 0) {
+						if (isApiDate) {
+							cb.setValue(true);
+							cb.setDisabled(false);
+							selectedCount++;
+						} else {
+							cb.setValue(false);
+							cb.setDisabled(true);
+						}
+					}
+                    // else if (isUpdate === 1 && !isApiDate) {
+					// 	cb.setDisabled(true);
+					// }
+				}
+				// if no matches found, disable everything
+				if (selectedCount === 0 && isUpdate === 0) {
+					Ext.Array.each(allCheckBoxes, function(cb) {
+						cb.setValue(false);
+						cb.setDisabled(true);
+					});
+				}
+			} else if (dateList.length === 0) {
+				me.paidDates = [];
+				// disable all checkboxes if no paid dates
+				if (isUpdate === 0) {
+					Ext.Array.each(allCheckBoxes, function(cb) {
+						cb.setValue(false);
+						cb.setDisabled(true);
+					});
+				} else if (isUpdate === 1) {
+					Ext.Array.each(allCheckBoxes, function(cb) {
+						cb.setDisabled(true);
+					});
+				}
+			}
+		});
+	},
+
+	getPaidDatesForEmployee : function(eorEmployeeId, callback) {
+		Ext.Ajax.request({
+			url : 'expenseController/getPaidDatesForEmployee',
+			timeout: 36000,
+			method : 'GET',
+			params : {
+				'clientId' : Helper.getClientId(),
+				'eorEmployeeId' : eorEmployeeId
+			},
+			success : function(response, opts) {
+				var result = response.responseText;
+				if (result == "") {
+					if (callback) {
+						callback([]);
+					}
+					return;
+				} else {
+					// Decode the JSON response
+					var data = Ext.decode(response.responseText);
+					if (callback) {
+						callback(data);
+					}
+				}
+			},
+			failure : function(response, opts) {
+				Ext.Msg.alert('Error', 'Server error occurred. Please contact capspay support.');
+				if (callback) {
+					callback(null);
+				}
+			}
+		});
+	},
+
+	getKitRentalDatesForEmployee:function () {
+		var me = this;
+		Ext.Ajax.request({
+			url : 'expenseController/getKitRentalDatesForEmployee',
+			timeout: 36000,
+			method : 'GET',
+			params : {
+                'clientId' : Helper.getClientId(),
+				'eorEmployeeId' : me.eorEmployeeId
+			},
+			success : function(response, opts) {
+				var result = response.responseText;
+				if (result != "") {
+					var rentalDates = Ext.decode(response.responseText);
+					me.existingRentalDates = rentalDates;
+				} else {
+					me.existingRentalDates = [];
+				}
+			},
+			failure : function(response, opts) {
+				Ext.Msg.alert('Error', 'Server error occurred. Please contact capspay support.');
+			}
+		});
 	}
 });
