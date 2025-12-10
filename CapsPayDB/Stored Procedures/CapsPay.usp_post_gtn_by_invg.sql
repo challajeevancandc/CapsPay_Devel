@@ -426,7 +426,103 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 				FROM #taxoverwithheldlist twhl;
               SELECT  @V_FICA_limit_exceeded = @@ROWCOUNT;
 				   END;
-				
+
+
+					IF NOT EXISTS
+					(
+						SELECT
+								1
+						FROM
+								#tmp_gross_lines           tcg
+							JOIN
+								CapsPay.Tc_Timecard_Header tch
+									ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
+									   AND tch.Is_Deleted = 0
+							JOIN
+								CapsPay.Pa_Batch           pb
+									ON pb.Batch_Id = tch.Batch_Id
+									   AND pb.Is_Deleted = 0
+							JOIN
+								CapsPay.Pr_Invoice         inv
+									ON inv.Invoice_Id = pb.Invoice_Id
+									   AND inv.Is_Deleted = 0
+							JOIN
+								CapsPay.Pr_Invoice_Group   ig
+									ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+									   AND ig.Is_Deleted = 0
+							INNER JOIN
+								CapsPay.Cl_Client          cl
+									ON cl.Client_Id = ig.Client_Id
+									   AND cl.Is_Deleted = 0
+							INNER JOIN
+								CapsPay.Cl_Project         proj
+									ON proj.Project_Id = pb.Project_Id
+									   AND proj.Is_Deleted = 0
+							INNER JOIN
+								CapsPay.Cf_Wc_Group        wcg
+									ON wcg.Wc_Group_Id = ISNULL(proj.Wc_Group_Id, cl.Wc_Group_Id)
+									   AND wcg.Is_Deleted = 0
+							INNER JOIN
+								CapsPay.Cf_Wc_State        wcst
+									ON wcst.Wc_Group_Id = wcg.Wc_Group_Id
+									   AND wcst.Is_Deleted = 0
+							INNER JOIN
+								CapsPay.Cf_Wc_Code         cfc
+									ON cfc.Wc_Code_Id = wcst.Wc_Code_Id
+									   AND cfc.Is_Deleted = 0
+						WHERE
+								tcg.Is_Compable = 1
+					)
+					BEGIN
+						INSERT INTO CapsPay.Pr_Invoice_Messages
+							(
+								Invoice_Id,
+								Invoice_Sheet_Id,
+								Message_Type,
+								[Message],
+								Is_Deleted,
+								Created_On,
+								Created_By,
+								Invoice_Group_Id,
+								Severity
+							)
+									SELECT DISTINCT
+										   NULL               AS Invoice_Id,
+										   NULL               AS Invoice_Sheet_Id,
+										   'GTN'              AS Message_Type,
+										   CONCAT(
+													 'No workers’ compensation Group is available at setup for this Invoice Group ',
+													 @P_Invoice_Group_Id
+												 )            AS [Message],
+										   0                  AS Is_Deleted,
+										   GETDATE(),
+										   @P_User_Id,
+										   @P_Invoice_Group_Id,
+										   'E'                AS Severity
+									FROM
+										   (
+											   SELECT
+												   1 AS X
+										   ) t
+									WHERE
+										   NOT EXISTS
+										(
+											SELECT
+												1
+											FROM
+												CapsPay.Pr_Invoice_Messages pr
+											WHERE
+												pr.Invoice_Group_Id = @P_Invoice_Group_Id
+												AND pr.Message = CONCAT(
+																		   'No workers’ compensation Group is available at setup for this Invoice Group ',
+																		   @P_Invoice_Group_Id
+																	   )
+										);
+
+                SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
+
+					END;
+
 
                 IF OBJECT_ID('tempdb..#tmp_employee_sui_state') IS NOT NULL
                   DROP TABLE #tmp_employee_sui_state;
@@ -494,7 +590,11 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                                                                        AND Emp_addr.is_deleted = 0
                 INNER JOIN Capspay.Cl_Client cl ON Cl.client_id = Ig.client_id
                                                    AND Cl.is_deleted = 0
-                INNER JOIN Capspay.Cf_Wc_Group wcg ON Wcg.wc_group_id = Cl.wc_group_id
+                INNER JOIN CapsPay.Pa_Batch pb 	ON pb.Batch_Id = tch.Batch_Id
+				                                   AND pb.Is_Deleted=0
+				INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
+				                                   AND proj.Is_Deleted=0
+                INNER JOIN Capspay.Cf_Wc_Group wcg ON Wcg.wc_group_id = ISNULL(proj.Wc_Group_Id,Cl.wc_group_id)
                                                       AND Wcg.is_deleted = 0
                 INNER JOIN Capspay.Cf_Wc_State wcst ON Wcst.wc_group_id = Wcg.wc_group_id
                                                        AND Wcst.is_deleted = 0
