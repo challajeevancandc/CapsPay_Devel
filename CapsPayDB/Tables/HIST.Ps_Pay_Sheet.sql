@@ -52,8 +52,8 @@ CREATE TABLE [HIST].[Ps_Pay_Sheet]
 [Timecard_Header_Id] [bit] NULL,
 [Pay_Period_Start_Date] DATE,
 [Pay_Period_End_Date] DATE,
-[Accrued_Hours] DECIMAL(18, 6),
-[Paysheet_Accrued_Hours] DECIMAL(18, 6),
-[Paysheet_Accrued_Taken] DECIMAL(18, 6)
+[Vacation_Qualified_Hours] DECIMAL(18, 6),
+[Vacation_Accrued] DECIMAL(18, 6),
+[Vacation_Taken] DECIMAL(18, 6)
 ) 
 GO	
