@@ -505,7 +505,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					}
 				}
 			}]
-		}, {
+		},
+			/*{
 				xtype : 'fieldcontainer',
 				anchor : '100%',
 				layout : 'hbox',
@@ -532,7 +533,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					labelWidth : 110,
 					reference : 'is111MpApproved',
 				}]
-			}, {
+			}, */
+			{
 			xtype : 'fieldcontainer',
 			anchor : '100%',
 			layout : 'hbox',

@@ -386,7 +386,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 		isExternalUser == 1 ? me.lookupReference('batchesDefaultBtn').hide(): me.lookupReference('batchesDefaultBtn').disable();
 		me.getIsStandardTimeData(projectCmb.getValue());
-		me.isLineProducerAndMpApproved(projectCmb.getValue());
+		// me.isLineProducerAndMpApproved(projectCmb.getValue());
 		me.loadProjectSpecialRule(null, projectCmb.getValue());
 
 	},
@@ -911,7 +911,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}*/
 
 		me.getIsStandardTimeData(Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue());
-		me.isLineProducerAndMpApproved(Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue());
+		// me.isLineProducerAndMpApproved(Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue());
 		me.afterPayrollSourceCmbRender();
 	},
 
@@ -1027,7 +1027,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					}
 				});
 			}
-			var is111LineProducerOtApproved = me.lookupReference('is111LineProducerOtApproved');
+			/*var is111LineProducerOtApproved = me.lookupReference('is111LineProducerOtApproved');
 			var is111MpApproved = me.lookupReference('is111MpApproved');
 			if (selectedRecord.getData().is111LineProducerOtApproved == 1) {
 				is111LineProducerOtApproved.show();
@@ -1040,7 +1040,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				is111MpApproved.setValue(selectedRecord.getData().is111MpApproved);
 			} else {
 				is111MpApproved.hide();
-			}
+			}*/
 			if (isExternalUser == 0){
 				me.lookupReference('locationCmb').setValue(selectedRecord.getData().projectLocationId);
 			}
@@ -1449,8 +1449,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.liveChecksOnly = batchesForm1.liveChecksOnly;
 		formValues.payrollInputId = me.lookupReference('payrollInputId').getValue();
 		formValues.checkPrintDate = me.lookupReference('txtcheckPrintDate').getValue();
-		formValues.is111LineProducerOtApproved = me.lookupReference('is111LineProducerOtApproved').getValue() ? 1 : 0;
-		formValues.is111MpApproved = me.lookupReference('is111MpApproved').getValue() ? 1 : 0;
+		//formValues.is111LineProducerOtApproved = me.lookupReference('is111LineProducerOtApproved').getValue() ? 1 : 0;
+		// formValues.is111MpApproved = me.lookupReference('is111MpApproved').getValue() ? 1 : 0;
 		if (isExternalUser != null && isExternalUser == 1 && (formValues.batchId == null || formValues.batchId == undefined)){
 			formValues.arrivalTime = null;
 		}
