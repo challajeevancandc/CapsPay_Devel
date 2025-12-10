@@ -1686,6 +1686,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      Tce.is_deleted = 0
+					 AND tce.expense_definition_id != 7
                      AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
           INSERT INTO CapsPay.Tc_Other_Pay
@@ -2820,6 +2821,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      Tce.is_deleted = 0
+					 AND tce.expense_definition_id != 7
                      AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
           INSERT INTO CapsPay.Tc_Other_Pay

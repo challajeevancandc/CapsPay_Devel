@@ -1,11 +1,8 @@
 SET QUOTED_IDENTIFIER ON
-
 GO
-
 SET ANSI_NULLS ON
 
 GO
-
 CREATE PROCEDURE [CapsPay].[rp_stt_cost_code_export_cpjn] 
 (
 													 @P_Invoice_Group_Id_From BIGINT,
@@ -24,6 +21,8 @@ AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+	  BEGIN TRY
 
       DECLARE @Rows VARCHAR(8000)
       DECLARE @Msg VARCHAR(8000)
@@ -285,7 +284,7 @@ AS
            idpay_card                  BIGINT,
            idbatch                     BIGINT,
            idinvoice                   BIGINT,
-           invoice_num                 VARCHAR(10),
+           invoice_num            VARCHAR(10),
            invoice_date                DATE,
            tk1_val                     VARCHAR(20),
            tk2_val                     VARCHAR(20),
@@ -619,7 +618,7 @@ AS
      --      other_unit                DECIMAL(18, 2) DEFAULT 0,
      --      other_amount              DECIMAL(18, 2) DEFAULT 0,
      --      reimbursable_unit         DECIMAL(18, 2) DEFAULT 0,
-     --      reimbursable_amount       DECIMAL(18, 2) DEFAULT 0,
+   --      reimbursable_amount       DECIMAL(18, 2) DEFAULT 0,
      --      earnings_units            DECIMAL(18, 2) DEFAULT 0,
      --      earnings_amount           DECIMAL(18, 2) DEFAULT 0,
      --      billing_amount            DECIMAL(18, 2) DEFAULT 0,
@@ -774,7 +773,7 @@ AS
            wc                        DECIMAL(18, 2) DEFAULT 0,
            other_tax                 DECIMAL(18, 2) DEFAULT 0,
            phw                       DECIMAL(18, 2) DEFAULT 0,
-           vacation                  DECIMAL(18, 2) DEFAULT 0,
+           vacation         DECIMAL(18, 2) DEFAULT 0,
            vacation_paid             DECIMAL(18, 2) DEFAULT 0,
            holiday                   DECIMAL(18, 2) DEFAULT 0,
            holiday_paid              DECIMAL(18, 2) DEFAULT 0,
@@ -815,117 +814,28 @@ AS
            PRIMARY KEY (recid)
         )
 
-      EXECUTE [CapsPay].[rp_stt_earnings]
-        @P_Eor_Id,--@P_Eor_Id                   TINYINT,
-        @P_Invoice_Group_Id_From,--@P_Invoice_Group_Id_From    INT,
-        @P_Invoice_Group_Id_To,--@P_Invoice_Group_Id_To      INT,
-        @P_Invoice_Id_From,--@P_Invoice_Id_From          INT,
-        @P_Invoice_Id_To,--@P_Invoice_Id_To            INT,
+      EXECUTE [CapsPay].[rp_stt_earnings_v11]
+        @P_Eor_Id,--@P_Eor_Id                   TINYINT,     
         @P_Invoice_Number_From,--@P_Invoice_Number_From      BIGINT,
-        @P_Invoice_Number_To,--@P_Invoice_Number_To        BIGINT,
-        @P_Batch_Id_From,--@P_Batch_Id_From            INT,
-        @P_Batch_Id_To,--@P_Batch_Id_To              INT,
-        NULL,--@P_Office_Id_From           INT,
-        NULL,--@P_Office_Id_To             INT,
-        NULL,--@P_Process_Center_Name_From VARCHAR(45),
-        NULL,--@P_Process_Center_Name_To   VARCHAR(45),
-        NULL,--@P_Client_Id                VARCHAR(Max),
-        NULL,--@P_Project_Id               VARCHAR(Max),
-        NULL,--@P_Union_Local_Id_From      INT,
-        NULL,--@P_Union_Local_Id_To        INT,
-        NULL,--@P_Union_Id_From            VARCHAR(20),
-        NULL,--@P_Union_Id_To              VARCHAR(20),
-        NULL,--@P_Contract_Id_From         INT,
-        NULL,--@P_Contract_Id_To           INT,
-        NULL,--@P_Contract_Name_From       VARCHAR(128),
-        NULL,--@P_Contract_Name_To         VARCHAR(128),
-        NULL,--@P_Invoice_Date_From        DATE,
-        NULL,--@P_Invoice_Date_To          DATE,
-        NULL,--@P_Check_Date_From          DATE,
-        NULL,--@P_Check_Date_To            DATE,
-        NULL,--@P_Work_Start_Date_From     DATE,
-        NULL,--@P_Work_Start_Date_To       DATE,
-        NULL,--@P_Work_State_From          VARCHAR(20),
-        NULL,--@P_Work_State_To            VARCHAR(20),
-        1--@P_Is_Gtn_Process           BIT
+        @P_Invoice_Number_To--@P_Invoice_Number_To        BIGINT,
+        
 
-      EXECUTE [CapsPay].[rp_stt_billings]
-        @P_Eor_Id,--@P_Eor_Id                   TINYINT,
-        @P_Invoice_Group_Id_From,--@P_Invoice_Group_Id_From    INT,
-        @P_Invoice_Group_Id_To,--@P_Invoice_Group_Id_To      INT,
-        @P_Invoice_Id_From,--@P_Invoice_Id_From          INT,
-        @P_Invoice_Id_To,--@P_Invoice_Id_To            INT,
+      EXECUTE [CapsPay].[rp_stt_billings_v11]
+        @P_Eor_Id,--@P_Eor_Id                   TINYINT,       
         @P_Invoice_Number_From,--@P_Invoice_Number_From      BIGINT,
-        @P_Invoice_Number_To,--@P_Invoice_Number_To        BIGINT,
-        @P_Batch_Id_From,--@P_Batch_Id_From            INT,
-        @P_Batch_Id_To,--@P_Batch_Id_To              INT,
-        NULL,--@P_Office_Id_From           INT,
-        NULL,--@P_Office_Id_To             INT,
-        NULL,--@P_Process_Center_Name_From VARCHAR(45),
-        NULL,--@P_Process_Center_Name_To   VARCHAR(45),
-        NULL,--@P_Client_Id           VARCHAR(max),
-        NULL,--@P_Project_Id          VARCHAR(max),
-        NULL,--@P_Union_Local_Id_From      INT,
-        NULL,--@P_Union_Local_Id_To        INT,
-        NULL,--@P_Union_Id_From            VARCHAR(20),
-        NULL,--@P_Union_Id_To              VARCHAR(20),
-        NULL,--@P_Contract_Id_From         INT,
-        NULL,--@P_Contract_Id_To           INT,
-        NULL,--@P_Contract_Name_From       VARCHAR(128),
-        NULL,--@P_Contract_Name_To         VARCHAR(128),
-        NULL,--@P_Invoice_Date_From        DATE,
-        NULL,--@P_Invoice_Date_To          DATE,
-        NULL,--@P_Check_Date_From          DATE,
-        NULL,--@P_Check_Date_To            DATE
-		1
+        @P_Invoice_Number_To--@P_Invoice_Number_To        BIGINT,
+      
 
-      EXECUTE [CapsPay].[rp_stt_fringes]
+      EXECUTE [CapsPay].[rp_stt_fringes_v11]
         @P_Eor_Id,--@P_Eor_Id                   TINYINT,
-        @P_Invoice_Group_Id_From,--@P_Invoice_Group_Id_From    INT,
-        @P_Invoice_Group_Id_To,--@P_Invoice_Group_Id_To      INT,
-        @P_Invoice_Id_From,--@P_Invoice_Id_From          INT,
-        @P_Invoice_Id_To,--@P_Invoice_Id_To            INT,
         @P_Invoice_Number_From,--@P_Invoice_Number_From      BIGINT,
-        @P_Invoice_Number_To,--@P_Invoice_Number_To        BIGINT,
-        @P_Batch_Id_From,--@P_Batch_Id_From            INT,
-        @P_Batch_Id_To,--@P_Batch_Id_To              INT,
-        NULL,--@P_Office_Id_From           INT,
-        NULL,--@P_Office_Id_To             INT,
-        NULL,--@P_Process_Center_Name_From VARCHAR(45),
-        NULL,--@P_Process_Center_Name_To   VARCHAR(45),
-        NULL,--@P_Client_Id           VARCHAR(MAX),
-        NULL,--@P_Project_Id          VARCHAR(MAX),
-        NULL,--@P_Union_Local_Id_From      INT,
-        NULL,--@P_Union_Local_Id_To        INT,
-        NULL,--@P_Union_Id_From            VARCHAR(20),
-        NULL,--@P_Union_Id_To              VARCHAR(20),
-        NULL,--@P_Contract_Id_From         INT,
-        NULL,--@P_Contract_Id_To           INT,
-        NULL,--@P_Contract_Name_From       VARCHAR(128),
-        NULL,--@P_Contract_Name_To         VARCHAR(128),
-        NULL,--@P_Invoice_Date_From        DATE,
-        NULL,--@P_Invoice_Date_To          DATE,
-        NULL,--@P_Check_Date_From          DATE,
-        NULL--@P_Check_Date_To            DATE
+        @P_Invoice_Number_To--@P_Invoice_Number_To        BIGINT,
 
-      EXECUTE [CapsPay].[rp_stt_batch_billings]
+
+      EXECUTE [CapsPay].[rp_stt_batch_billings_v11]
         @P_Eor_Id,--@P_Eor_Id                   TINYINT,
-        @P_Invoice_Group_Id_From,--@P_Invoice_Group_Id_From    BIGINT,
-        @P_Invoice_Group_Id_To,--@P_Invoice_Group_Id_To      BIGINT,
-        @P_Invoice_Id_From,--@P_Invoice_Id_From          INT,
-        @P_Invoice_Id_To,--@P_Invoice_Id_To            INT,
         @P_Invoice_Number_From,--@P_Invoice_Number_From      BIGINT,
-        @P_Invoice_Number_To,--@P_Invoice_Number_To        BIGINT,
-        @P_Batch_Id_From,--@P_Batch_Id_From            INT,
-        @P_Batch_Id_To,--@P_Batch_Id_To              INT,
-        NULL,--@P_Office_Id_From           INT,
-        NULL,--@P_Office_Id_To             INT,
-        NULL,--@P_Process_Center_Name_From VARCHAR(45),
-        NULL,--@P_Process_Center_Name_To   VARCHAR(45),
-        NULL,--@P_Client_Id           VARCHAR(Max),
-        NULL,--@P_Project_Id          VARCHAR(Max),
-        NULL,--@P_Invoice_Date_From        DATE,
-        NULL--@P_Invoice_Date_To          DATE
+        @P_Invoice_Number_To--@P_Invoice_Number_To        BIGINT,
 
       INSERT INTO #tmax_ps_payment
                   (idpay_sheet,
@@ -1252,7 +1162,7 @@ AS
                                                               ELSE
                                                                 '|' + e.tk5_val
                                                             END) + (CASE
-                                                                      WHEN ISNULL((e.tk6_val), '') = '' THEN
+                               WHEN ISNULL((e.tk6_val), '') = '' THEN
                                                                         ''
                                                                       ELSE
                                                                         '|' + e.tk6_val
@@ -1300,7 +1210,7 @@ AS
                 CONCAT(e.eor_employee_last_name, ', ', e.eor_employee_first_name, (CASE
                                                                                      WHEN ISNULL((e.eor_employee_middle_initial), '') = '' THEN
                                                                                        ''
-                                                                                     ELSE
+                           ELSE
                                                                                        CONCAT(' ', e.eor_employee_middle_initial)
                                                                                    END)) AS employee_name,
                 e.eor_employee_ssn AS social_security,
@@ -1551,7 +1461,7 @@ AS
                    reimbursable_unit,
                    reimbursable_amount,
                    earnings_units,
-                   earnings_amount,
+           earnings_amount,
                    billing_amount,
                    fringe_amount,
                    transaction_amount,
@@ -1811,7 +1721,7 @@ AS
                    prddesc,
                    costdesc,
                    empyco,
-                   fedid,
+fedid,
                    process_center_name,
                    pc_addr_line_1,
                    pc_addr_line_2,
@@ -1898,7 +1808,7 @@ AS
                                             END) + (CASE
                                                       WHEN ISNULL((b.tk4_val), '') = '' THEN
                                                         ''
-                                                      ELSE
+                                ELSE
                                                         '|' + b.tk4_val
                                                     END) + (CASE
                                                               WHEN ISNULL((b.tk5_val), '') = '' THEN
@@ -2163,7 +2073,7 @@ AS
                    idscheduleoccupation,
                    occupation,
                    idunionlocal,
-                   union_name,
+   union_name,
                    is_corp,
                    employee_first_name,
                    employee_last_name,
@@ -2267,7 +2177,7 @@ AS
                      'Acct Code'
                    ELSE
                      Su_Tracking_Key_Set.tk1_name
-                 END) AS client_cost_code_label,
+           END) AS client_cost_code_label,
                 f.proj_name AS project_name,
                 f.idproject,
                 f.invoice_date,
@@ -2324,7 +2234,7 @@ AS
                                                                                               WHEN ISNULL((f.tk9_val), '') = '' THEN
                                                                                                 ''
                                                                                               ELSE
-                                                                                                '|' + f.tk9_val
+                                    '|' + f.tk9_val
                                                                                             END) + (CASE
                                                                                                       WHEN ISNULL((f.tk10_val), '') = '' THEN
                                                                                                         ''
@@ -2513,7 +2423,7 @@ AS
                    idtimecard_day,
                    idpay_sheet,
                    idtc_fringe,
-                   idinvoice_group,
+           idinvoice_group,
                    idbatch,
                    idbatch_billing,
                    ideor_employee,
@@ -2699,7 +2609,7 @@ AS
                                                                              '|' + b.tk8_val
                                                                          END) + (CASE
                                                                                    WHEN ISNULL((b.tk9_val), '') = '' THEN
-                                                                                     ''
+                                                                              ''
                                                                                    ELSE
                                                                                      '|' + b.tk9_val
                                                                                  END) + (CASE
@@ -2780,7 +2690,7 @@ AS
                 NULL AS catdesc,
                 b.job_number AS po_number,
                 ISNULL(CONVERT(VARCHAR, Cl_Client_Prod_Job_Num.prod_job_num), '') AS custprdno,
-                ISNULL(CONVERT(VARCHAR, Cl_Client_Prod_Job_Num.description), '') AS prddesc,
+          ISNULL(CONVERT(VARCHAR, Cl_Client_Prod_Job_Num.description), '') AS prddesc,
                 --	cc.cost_group_detail_description AS costdesc,
                 NULL AS costdesc,
                 NULL AS empyco,
@@ -2892,6 +2802,16 @@ AS
       SET    week_ending_date = IIF(DATEPART(Dw, work_date) = 7, work_date, DATEADD(Dd, 7 - (DATEPART(Dw, work_date)), work_date))
       WHERE  week_ending_date IS NULL
              AND work_date IS NOT NULL
+
+	  END TRY
+
+      BEGIN CATCH
+          SELECT error_number() AS Errornumber,
+                 error_severity() AS Errorseverity,
+                 error_state() AS Errorstate,
+                 error_procedure() AS Errorprocedure,
+                 error_line() AS Errorline,
+                 error_message() AS Errormessage;
+      END CATCH
   END
 
-GO 

@@ -51,7 +51,10 @@ public interface CheckPrintDao {
 	
 	void updatePayDateInPaySheet(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception;
 
-	void updateInvoiceGroupsForCheckAndPayDateInPaysheet(List<GtnCheckPrintingDto> checkPrintingDtos)throws Exception;
+	/*void updateInvoiceGroupsForCheckAndPayDateInPaysheet(List<GtnCheckPrintingDto> checkPrintingDtos)throws Exception;*/
+
+	void updateInvoiceGroupForCheckPrint(GtnCheckPrintingDto dto) throws Exception;
+	void updatePaySheetForCheckPrint(GtnCheckPrintingDto dto) throws Exception;
 
 	List<ReportGroupAutomationDetailDto> getReportGroupDetailsByInvGrp(long invoiceGroupId)throws Exception;
 	
@@ -64,5 +67,9 @@ public interface CheckPrintDao {
 	void updatingReportIdAndReportGroupId(Long invoiceGroupId, Long reportId, Long reportGroupId);
 
 	void vacationAccrualCalculation(Long invoiceGroupId, Integer updateBy);
+
+
+	List<String> gtnCheckNetCalcError(Long invoiceGroupId, Long eorId);
+
 
 }

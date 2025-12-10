@@ -15,6 +15,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	prevLocation3 : null,
 	prevLocation4 : null,
 	prevContractType : null,
+	isUpdateTimecardsTaxFrequency : 0,
 
 	onFindSignatoryBtnClick : function(btn) {
 		// To Open the Signatory search window
@@ -169,7 +170,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			});
 			costGroupStore.load();
 		}
-		
+		me.getIsStandardTimeData(clientCmb.getValue());
+		me.isLineProducerAndMpApproved(clientCmb.getValue());
+		me.loadProjectSpecialRule(clientCmb.getValue(), null);
+
 	},
 
 	onProjectLocation1Select : function(cmb, record, eOpts) {
@@ -291,6 +295,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			Helper.showMessage('Error', 'Please select Extras Project Type', null, Ext.MessageBox.ERROR);
 			return;
 		}
+		formFieldValues.isUpdateTimecardsTaxFrequency = me.isUpdateTimecardsTaxFrequency;
+		var toggle = this.lookupReference('projectTimeFormatToggle');
+		var activeVal = toggle ? toggle.getValue() : null;
+		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+		formFieldValues.isStandardTime = activeVal;
+		formFieldValues.is111LineProducerOtApproved = me.lookupReference('is111LineProducerOtApproved').getValue() ? 1 : 0;
+		formFieldValues.is111MpApproved = me.lookupReference('is111MpApproved').getValue() ? 1 : 0;
         if (me.currentForm.isValid() && me.isValidate()) {
             if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
                 formFieldValues.source = me.lookupReference('source').getValue();
@@ -363,6 +374,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		} else {
 			// Showing the progress bar
 			 me.showProgressWindow('Saving, please wait...', 'Saving...');
+		}
+		if (me.isUpdateTimecardsTaxFrequency == 1) {
+			me.showProgressWindow('Updating Pay Frequency For Un-Invoice Timecards , please wait...', '...');
 		}
 		// code to save record(create/update operation)
 		me.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh, isNew);
@@ -456,6 +470,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.resetFormFields(me.lookupReference('projectsForm'));
+		me.loadProjectSpecialRule(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue(), null);
 		me.clearFields();
 		me.hideTrackingKeys();
 	},
@@ -511,13 +526,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		me.lookupReference('costGroupCmb').getStore().load();
 		me.lookupReference('budgetTypeCmb').getStore().load();
 		me.lookupReference('hireLocationCmb').getStore().load();
-		me.lookupReference('projectSpecialRuleCb').getStore().load();
 		me.lookupReference('reportGroupIdCmb').getStore().load();
 		me.lookupReference('clientBillingContactCmb').getStore().load();
 		me.lookupReference('diskFormatIdCmb').getStore().load();
 		me.lookupReference('txtCreditTerms').getStore().load();
 		me.lookupReference('wcGroupCmb').getStore().load();
 		me.lookupReference('clientProductionJobNumberCmb').getStore().load();
+		me.loadProjectSpecialRule(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue(), null);
 	},
 
 	isValidate : function() {
@@ -630,6 +645,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			if (me.lookupReference('amDepartmentCmb').getRawValue().length < 1) {
 				Helper.showMessage('Error', 'You must select a Department', null, Ext.MessageBox.ERROR);
 				me.lookupReference('amDepartmentCmb').focus();
+				return false;
+			}
+		}
+		if (me.lookupReference('isActiveRef').getValue() == 0) {
+			var endDate = me.lookupReference('projectEndDate').getValue();
+			if (endDate != null && endDate != '' && endDate > new Date()) {
+				Helper.showMessage('Error', 'You cannot inactivate a project before the Project End Date.', null, Ext.MessageBox.ERROR);
 				return false;
 			}
 		}
@@ -1056,8 +1078,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		if(isClientOnboardedToStudioPlus == 1 || isClientEnabledForAutomation == 1){
 			me.lookupReference('isOnboardedToStudioPlus').setValue(1);
 		}
-		/*var projectCategoryId= clientDetails.get('projectCategoryId');
-		me.lookupReference('projectCategoryCmb').setValue(projectCategoryId);*/
+
+		me.getIsStandardTimeData(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().id);
+		me.isLineProducerAndMpApproved(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().id);
 	},
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
@@ -1129,7 +1152,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				if (selectedRecord.get('source') == 'CapsPayOne') {
 					selectedRecord.set('source', 'FPS');
 				} else if (selectedRecord.get('source') == 'CapsPay-Ext'){
-					selectedRecord.set('source', 'EXT');
+					selectedRecord.set('source', 'CAPS External');
 				} else if (selectedRecord.get('source') == 'CapsPay-Int'){
 					selectedRecord.set('source', 'CAPS');
 				} else if (selectedRecord.get('source') == 'ETC'){
@@ -1188,6 +1211,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			var clientDetails = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord();
 			var isClientOnboardedToStudioPlus = clientDetails.get('isOnboardedToStudioPlus');
 			var isClientEnabledForAutomation = clientDetails.get('isEnabledForAutomation');
+			var is111LineProducerOtApproved = me.lookupReference('is111LineProducerOtApproved');
+			var is111MpApproved = me.lookupReference('is111MpApproved');
 			if (selectedRecord.data.isOnboardedToStudioPlus == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)) {
 					onBoardToStudioPlus.disable();
 				}else{
@@ -1230,7 +1255,36 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 					assessmentType.disable();
 				}
 			}
+			var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=projectTimeFormatToggle]')[0];
+			if (segBtn) {
+				// set the correct pressed item based on API value
+				segBtn.setValue(selectedRecord.data.isStandardTime);
 
+				// also update active/inactive styles
+				segBtn.items.each(function(item) {
+					if (item.value == selectedRecord.data.isStandardTime) {
+						item.addCls('seg-btn-active');
+						item.removeCls('seg-btn-inactive');
+					} else {
+						item.addCls('seg-btn-inactive');
+						item.removeCls('seg-btn-active');
+					}
+				});
+			}
+			if (selectedRecord.data.is111LineProducerOtApproved == 1) {
+				is111LineProducerOtApproved.show();
+				is111LineProducerOtApproved.setValue(selectedRecord.data.is111LineProducerOtApproved);
+			} else {
+				is111LineProducerOtApproved.hide();
+			}
+			if (selectedRecord.data.is111MpApproved == 1) {
+				is111MpApproved.show();
+				is111MpApproved.setValue(selectedRecord.data.is111MpApproved);
+			} else {
+				is111MpApproved.hide();
+			}
+
+			me.loadProjectSpecialRule(selectedRecord.data.clientId, selectedRecord.data.projectId);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(this.currentForm);
@@ -1376,6 +1430,148 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			async: true,
 			headers: {
 				"Accept": "application/json"
+			}
+		});
+	},
+
+	loadProjectSpecialRule: function(clientId, projectId) {
+		var me = this;
+		me.lookupReference('projectSpecialRuleCb').getStore().removeAll();
+		if(Ext.isEmpty(clientId) && Ext.isEmpty(projectId)) {
+			return;
+		}
+		var projectSpecialRule = me.getStore('specialRuleList');
+		projectSpecialRule.getProxy().setExtraParams({
+			'clientId' : clientId,
+			'projectId' : projectId
+		});
+		projectSpecialRule.load();
+	},
+
+	onTaxFrequencysSelect : function() {
+		var me = this;
+		var taxFrequency = me.lookupReference('taxFrequencyCombo').getValue();
+		// show the warning
+		Ext.Msg.show({
+			title : 'Info',
+			msg :  'Do you want to update all existing timecards that have not been Invoiced?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn == 'yes') {
+					me.isUpdateTimecardsTaxFrequency = 1;
+				}
+			}
+		});
+	},
+
+	updateTaxFrequenciesForTimecardsAndBatches : function(taxFrequency, projectId) {
+		var me = this;
+		var paramsObject = {
+			projectId: projectId,
+			taxFrequency: taxFrequency
+		}
+		Ext.Ajax.request({
+			url: 'projectController/updateTaxFrequenciesForTimecardsAndBatches',
+			method: 'POST',
+			timeout : 360000,
+			params : paramsObject,
+			success: function (response) {
+				var taxFrequency = response.responseText;
+				me.lookupReference('taxFrequencyCombo').setValue(taxFrequency);
+				Ext.MessageBox.hide();
+			}
+		});
+	},
+
+	getIsStandardTimeData : function(clientId) {
+		var me = this;
+		var paramsObject = {
+			clientId : clientId
+		};
+
+		Ext.Ajax.request({
+			url : 'projectController/getIsStandardTimeData',
+			timeout : 360000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=projectTimeFormatToggle]')[0];
+				var standardFlag = parseInt(response.responseText, 10);
+				if (segBtn) {
+					// set the correct pressed item based on API value
+					segBtn.setValue(standardFlag);
+
+					// also update active/inactive styles
+					segBtn.items.each(function(item) {
+						if (item.value == standardFlag) {
+							item.addCls('seg-btn-active');
+							item.removeCls('seg-btn-inactive');
+						} else {
+							item.addCls('seg-btn-inactive');
+							item.removeCls('seg-btn-active');
+						}
+					});
+					me.lookupReference('projectTimeFormatToggle').enable();
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+
+	isLineProducerAndMpApproved : function(clientId) {
+		var me = this;
+		var paramsObject = {
+			clientId : clientId
+		};
+
+		Ext.Ajax.request({
+			url : 'projectController/isLineProducerAndMpApproved',
+			timeout : 360000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+                try {
+                    var data = Ext.decode(response.responseText);
+					if (data.otruleIs111LineProducerOtApproved == 1) {
+						me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
+					} else {
+						if (data.is111LineProducerOtApproved == 1) {
+							me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
+						} else {
+							me.lookupReference('is111LineProducerOtApproved').hide();
+						}
+					}
+
+					if (data.mpruleIs111MpApproved == 1) {
+						me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
+					} else {
+						if (data.is111MpApproved == 1) {
+							me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
+						} else {
+							me.lookupReference('is111MpApproved').hide();
+						}
+					}
+                } catch (ex) {
+                    // Hide the progress bar upon success of operation
+                    Ext.MessageBox.hide();
+                    if (ex.Message) {
+                        Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+                    }
+                }
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
 			}
 		});
 	}

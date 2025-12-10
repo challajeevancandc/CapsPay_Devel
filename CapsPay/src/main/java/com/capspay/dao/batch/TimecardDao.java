@@ -3,11 +3,7 @@ package com.capspay.dao.batch;
 import java.util.List;
 import java.util.Map;
 
-import com.capspay.dto.batch.ApproveBatchDto;
-import com.capspay.dto.batch.LookupEmployeeData;
-import com.capspay.dto.batch.OccupationcodeComboDto;
-import com.capspay.dto.batch.TimecardDto;
-import com.capspay.dto.batch.TimecardHeaderDetailsDto;
+import com.capspay.dto.batch.*;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
@@ -78,7 +74,7 @@ public interface TimecardDao {
 	
 	List<EorEmployeeCloneSSNListDto> getSSNListForCloneTimecards(String sscn, Integer eorId);
 	
-	String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser);
+	List<TimecardHeader> cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser);
 
 	public Integer getHomePlanContract(Integer unionlocalId, Integer eorEmployeeId);
 
@@ -133,4 +129,7 @@ public interface TimecardDao {
 
 	public List<Integer> getTimecardHeaderIdByBatchId(Long batchId);
 
+    void updateExistingMessagesForTimecard(Long timecardHeaderId);
+
+	InheritMpApprovedStatusDto getInheritMpApprovedStatus(Integer batchId) throws Exception;
 }

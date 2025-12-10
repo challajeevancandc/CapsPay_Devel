@@ -741,7 +741,15 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 	},{
 		name : 'crewCallTime',
 		type : 'float'
-		}],
+	}, {
+		name : 'is111MpApproved',
+		convert : function(value) {
+			return (value == null || value == 0) ? false : true;
+		},
+		type : 'int'
+	},{
+		name : '_mpInitDone',
+		type : 'int'
+	}],
 	convertOnSet: false
-
 });

@@ -167,7 +167,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					commonDao.saveAPILog(methodName, "Computing OneDaySag", "Exception - "+e.getMessage()+" for TCHeaderId - " +oneDaySagHeaderDto.getTimecardHeaderId(),updatedUser);
 				}
 				// Updating Employee Gross Value Rounding Gross
-				if(oneDaySagHeaderDto.getTimecardHeaderId() != null) {
+				if(CommonUtil.nullCheck(oneDaySagHeaderDto.getTimecardHeaderId()) > 0) {
 					crewTimecardDao.updateEmployeeGrossWithRoundingValue(oneDaySagHeaderDto.getTimecardHeaderId());
 				}
 				timecardIoService.updatePayCodes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());

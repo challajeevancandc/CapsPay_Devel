@@ -14,6 +14,7 @@ import java.util.ResourceBundle;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dto.batch.*;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -27,11 +28,6 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.common.CommonDao;
-import com.capspay.dto.batch.ApproveBatchDto;
-import com.capspay.dto.batch.LookupEmployeeData;
-import com.capspay.dto.batch.OccupationcodeComboDto;
-import com.capspay.dto.batch.TimecardDto;
-import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
@@ -102,9 +98,15 @@ public class TimecardDaoImpl implements TimecardDao {
 		if ("totalgross".equalsIgnoreCase(sortColumn)) {
 			orderCols = "totalgross "+sortOrder+", lastName, firstName, ssn, startOfWeek";
 		}
-		if (sortColumn.equalsIgnoreCase("timecardHeaderId")) {
+		if ("timecardHeaderId".equalsIgnoreCase(sortColumn)) {
 			orderCols = "timecardHeaderId "+ sortOrder +",firstName, lastName, ssn, startOfWeek";
 		}
+        if ("errorsCount".equalsIgnoreCase(sortColumn)) {
+            orderCols = "errorsCount "+sortOrder+", lastName, firstName, ssn, startOfWeek";
+        }
+        if ("warningsCount".equalsIgnoreCase(sortColumn)) {
+            orderCols = "warningsCount "+sortOrder+", lastName, firstName, ssn, startOfWeek";
+        }
 		if (orderCols.isEmpty()) {
 			orderCols = "lastName "+sortOrder+", firstName, ssn, startOfWeek";
 		}
@@ -497,17 +499,18 @@ public class TimecardDaoImpl implements TimecardDao {
 		eorEmployeeCloneSSNList = sessionTemplate.selectList("timecardSqlMap.getSSNListForCloneTimecards", params);
 		return eorEmployeeCloneSSNList;
 	}
-	
+
 	@Override
-	public String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) {
+	public List<TimecardHeader> cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) {
 		logger.info("TimecardDaoImpl -> cloneTimecards");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("eorEmployeeIds", eorEmployeeIds);
 		params.put("updateUser", updateUser);
 		params.put("errorMsg", "");
-		String msg = sessionTemplate.selectOne("timecardSqlMap.cloneTimecards", params);
-		return msg;
+		
+		List<TimecardHeader> clonedTimecards = sessionTemplate.selectList("timecardSqlMap.cloneTimecards", params);
+		return clonedTimecards;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
@@ -708,4 +711,15 @@ public class TimecardDaoImpl implements TimecardDao {
 
 	}
 
+	@Override
+	public void updateExistingMessagesForTimecard(Long timecardHeaderId) {
+		sessionTemplate.selectOne("timecardSqlMap.updateExistingMessagesForTimecard", timecardHeaderId);
+	}
+
+	@Override
+	public InheritMpApprovedStatusDto getInheritMpApprovedStatus(Integer batchId) {
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("batchId",batchId);
+		return sessionTemplate.selectOne("timecardSqlMap.getInheritMpApprovedStatus", batchId);
+	}
 }

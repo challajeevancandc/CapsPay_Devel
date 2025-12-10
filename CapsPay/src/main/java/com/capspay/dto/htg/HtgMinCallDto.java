@@ -14,6 +14,10 @@ public class HtgMinCallDto implements Serializable {
 	
 	private BigDecimal rpvMinCallMultiplier = BigDecimal.ZERO;
 
+    private BigDecimal workHoursMoreThan;
+
+    private BigDecimal minCall;
+
 	public BigDecimal getMinimumCallHours() {
 		return minimumCallHours;
 	}
@@ -38,4 +42,19 @@ public class HtgMinCallDto implements Serializable {
 		this.rpvMinCallMultiplier = rpvMinCallMultiplier;
 	}
 
+    public BigDecimal getWorkHoursMoreThan() {
+        return workHoursMoreThan;
+    }
+
+    public void setWorkHoursMoreThan(BigDecimal workHoursMoreThan) {
+        this.workHoursMoreThan = workHoursMoreThan;
+    }
+
+    public BigDecimal getMinCall() {
+        return minCall;
+    }
+
+    public void setMinCall(BigDecimal minCall) {
+        this.minCall = minCall;
+    }
 }

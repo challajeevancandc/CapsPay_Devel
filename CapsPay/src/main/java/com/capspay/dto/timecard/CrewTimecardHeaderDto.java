@@ -510,7 +510,12 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private Integer clientEmployeeAlternateId;
 
-	private String  importFileReference;
+	private String batchPayrollSource;
+	private String projectSource;
+
+	private Integer isStandardTime;
+
+    private List<String> deletedDates = new ArrayList<>();
 
 	public int getIsMinWageError() {
 		return isMinWageError;
@@ -2454,11 +2459,34 @@ public void setStateMinCallHours(BigDecimal stateMinCallHours) {
 		this.clientEmployeeAlternateId = clientEmployeeAlternateId;
 	}
 
-	public String getImportFileReference() {
-		return importFileReference;
+	public String getBatchPayrollSource() {
+		return batchPayrollSource;
 	}
-	
-	public void setImportFileReference(String importFileReference) {
-		this.importFileReference = importFileReference;
+
+	public void setBatchPayrollSource(String batchPayrollSource) {
+		this.batchPayrollSource = batchPayrollSource;
 	}
+
+	public String getProjectSource() {
+		return projectSource;
+	}
+
+	public void setProjectSource(String projectSource) {
+		this.projectSource = projectSource;
+	}
+
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
+	}
+
+    public List<String> getDeletedDates () {
+        return deletedDates;
+    }
+    public void setDeletedDates (List<String> deletedDates) {
+        this.deletedDates = deletedDates;
+    }
 }

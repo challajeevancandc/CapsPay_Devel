@@ -9,6 +9,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		if (refreshBtn != undefined) {
 			refreshBtn.disable();
 		}
+		currentForm.isRefreshing = true;
 		// resetting the form on refresh button click
 		currentForm.reset();
 		// refresh combos in form
@@ -51,6 +52,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 				}
 			});
 		}
+		currentForm.isRefreshing = false;
 	},
 
 	// code to refresh form combos on refresh button click
@@ -218,7 +220,9 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	/* common code is used to provide reset functionality in the any form */
 	resetFormFields : function(currentForm) {
 		// reset the form field
+		currentForm.isResetting = true;
 		currentForm.reset();
+		currentForm.isResetting = false;
 		// Disabling the buttons like delete and duplicate when list reload
 		this.disableButtonsOnListReload(currentForm);
 	},

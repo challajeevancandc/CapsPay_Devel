@@ -68,7 +68,12 @@ public class WorkListDto implements Serializable {
 	private String batchDescription;
 
 	private String clientCoordinatorName;
-	
+
+	private String clientReqCheckDate;
+	private Integer isToIncludeAdditional;
+
+	private String additionalCoordinatorName;
+
 	public Integer getEorId() {
 		return eorId;
 	}
@@ -539,5 +544,28 @@ public class WorkListDto implements Serializable {
 
 	public void setClientCoordinatorName(String clientCoordinatorName) {
 		this.clientCoordinatorName = clientCoordinatorName;
+	}
+
+	public String getClientReqCheckDate() {
+		return clientReqCheckDate;
+	}
+
+	public void setClientReqCheckDate(String clientReqCheckDate) {
+		this.clientReqCheckDate = clientReqCheckDate;
+	}
+
+	public Integer getIsToIncludeAdditional() {
+		return isToIncludeAdditional;
+	}
+
+	public void setIsToIncludeAdditional(Integer isToIncludeAdditional) {
+		this.isToIncludeAdditional = isToIncludeAdditional;
+	}
+	public String getAdditionalCoordinatorName() {
+		return additionalCoordinatorName;
+	}
+
+	public void setAdditionalCoordinatorName(String additionalCoordinatorName) {
+		this.additionalCoordinatorName = additionalCoordinatorName;
 	}
 }

@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="19"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -54,11 +54,11 @@
 		<parameterDescription><![CDATA[Invoice Date Begin]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceDate_to" class="java.util.Date" isForPrompting="false">
+	<parameter name="pInvoiceDate_to" class="java.util.Date">
 		<parameterDescription><![CDATA[Invoice Date Begin]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pDueDate_from" class="java.util.Date" isForPrompting="false">
+	<parameter name="pDueDate_from" class="java.util.Date">
 		<parameterDescription><![CDATA[Due Date]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -602,7 +602,11 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
-					<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($V{chkprnt})+" " + " \"Direct deposit usually posts to the employee's account on the next business day\""]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{chkprnt} == null
+    ? ""
+    : (new SimpleDateFormat("MM/dd/yyyy")).format($V{chkprnt}) +
+      " \"Direct deposit usually posts to the employee's account on the next business day\""
+]]></textFieldExpression>
 				</textField>
 			</band>
 			<band height="14">
@@ -1053,7 +1057,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Pay Type]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="40aca1a6-f3b7-4e7f-bff8-32fa167db5dc" key="staticText-44" stretchType="RelativeToTallestObject" mode="Opaque" x="426" y="0" width="53" height="11" backcolor="#FFFF99"/>
+					<reportElement uuid="40aca1a6-f3b7-4e7f-bff8-32fa167db5dc" key="staticText-44" stretchType="RelativeToTallestObject" mode="Opaque" x="425" y="0" width="54" height="11" backcolor="#FFFF99"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -1123,20 +1127,21 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</textElement>
 					<text><![CDATA[Location]]></text>
 				</staticText>
-				<staticText>
-					<reportElement uuid="324d2ea2-6759-4658-9de4-c82ee2b60b3f" key="staticText-42" stretchType="RelativeToTallestObject" mode="Opaque" x="259" y="0" width="167" height="11" backcolor="#FFFF99"/>
-					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-						<pen lineWidth="0.25" lineColor="#999900"/>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement uuid="6837b0ed-856a-43ae-b712-16c05ba7c480" key="staticText-39" stretchType="RelativeToTallestObject" mode="Opaque" x="259" y="0" width="166" height="11" backcolor="#FFFF99"/>
+					<box>
+						<pen lineWidth="0.25"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
 						<leftPen lineWidth="0.25" lineColor="#999900"/>
 						<bottomPen lineWidth="0.25" lineColor="#999900"/>
 						<rightPen lineWidth="0.25" lineColor="#999900"/>
 					</box>
-					<textElement verticalAlignment="Middle">
+					<textElement verticalAlignment="Middle" markup="none">
 						<font fontName="Arial" size="6"/>
 					</textElement>
-					<text><![CDATA[CPJN]]></text>
-				</staticText>
+					<textFieldExpression><![CDATA[$F{prod_job_num} != null && !$F{prod_job_num}.isEmpty() &&
+$F{prod_job_desc} != null && !$F{prod_job_desc}.isEmpty() ? "CPJN" : ""]]></textFieldExpression>
+				</textField>
 			</band>
 			<band height="12">
 				<printWhenExpression><![CDATA[$F{other_stateTaxFiling} == null || $F{other_stateTaxFiling}.equals("") ? new Boolean(false) : new Boolean(false)]]></printWhenExpression>
@@ -1531,8 +1536,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{calc_rate}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="7a6ec493-7222-467a-b4df-debf7d6f8f0c" key="textField" x="259" y="0" width="167" height="10">
-					<printWhenExpression><![CDATA[new Boolean($F{occ_description} != null)]]></printWhenExpression>
+				<reportElement uuid="7a6ec493-7222-467a-b4df-debf7d6f8f0c" key="textField" positionType="Float" x="259" y="0" width="167" height="10" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[!($F{prod_job_num} == null || $F{prod_job_num}.trim().isEmpty() ||
+  $F{prod_job_desc} == null ||$F{prod_job_desc}.trim().isEmpty())]]></printWhenExpression>
 				</reportElement>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>

@@ -58,6 +58,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						me.lookupReference('ddEffectiveDate').setValue(selectedRecord.data.ddEffectiveDate);
 					}
 				}
+				me.lookupReference('checkPrintDate').setValue(selectedRecord.data.checkPrintDate);
 				if (invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp') {
 					me.lookupReference('holdFromGLBtn').enable();
 				} else {
@@ -1457,6 +1458,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						} catch (ex) {
 							// Hide the progress bar upon success of operation
 							Ext.MessageBox.hide();
+							me.onRefreshBtnClick();
 							if (ex.Message) {
 								Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 							}

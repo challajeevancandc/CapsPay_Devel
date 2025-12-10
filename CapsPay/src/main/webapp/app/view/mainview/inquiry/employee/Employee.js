@@ -437,6 +437,41 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					reference : 'checkDateTo',
 					name : 'checkDateTo'
 				}]
+			}, {
+				xtype : 'fieldcontainer',
+				fieldLabel : 'Taxable',
+				labelWidth : 120,
+				cls : 'fieldContainerCls',
+				layout : 'hbox',
+				labelSeparator : '',
+				items : [{
+					xtype : 'checkbox',
+					width : 20,
+					inputValue : 1,
+					uncheckedValue : 0,
+					checked : false,
+					name : 'isTaxable',
+					labelAlign : 'top',
+					reference : 'isTaxable'
+
+				}, {
+					xtype : 'fieldcontainer',
+					fieldLabel : 'Worked Hours',
+					labelWidth : 120,
+					cls : 'fieldContainerCls',
+					layout : 'hbox',
+					labelSeparator : '',
+					items : [{
+						xtype: 'checkbox',
+						width: 20,
+						inputValue: 1,
+						uncheckedValue: 0,
+						checked: false,
+						name: 'isWorkedHours',
+						labelAlign: 'top',
+						reference: 'isWorkedHours'
+					}]
+				}]
 			}]
 		}]
 	}, {
@@ -559,9 +594,37 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 			dataIndex : 'occupationCode',
 			minWidth : 100
 		}, {
+			text : 'Taxable',
+			dataIndex : 'isTaxable',
+			minWidth : 100,
+			renderer : function(value) {
+				if (value == 1) {
+					value = 'Y';
+				}else{
+					value = 'N';
+				}
+				return value;
+			}
+		}, {
+			text : 'Worked Hours',
+			dataIndex : 'isWorkedHours',
+			minWidth : 100,
+			renderer : function(value) {
+				if (value == 1) {
+					value = 'Y';
+				}else{
+					value = 'N';
+				}
+				return value;
+			}
+		}, {
 			text : 'Pay Code',
 			dataIndex : 'payCode',
 			minWidth : 80
+		}, {
+			text : 'Pay Code Description',
+			dataIndex : 'payTypeDescription',
+			minWidth : 100
 		}, {
 			text : 'Pay Units',
 			dataIndex : 'payUnits',

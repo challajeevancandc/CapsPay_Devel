@@ -6,7 +6,8 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_get_eor_employee_details]
 (
     @P_Eor_Id TINYINT,
-    @P_Eor_Employee_Id INT
+    @P_Eor_Employee_Id INT,
+	@client_Id INT
 )
 AS
 SET NOCOUNT ON;
@@ -80,6 +81,7 @@ BEGIN
            Emp_perm_addr.Update_Count AS pUpdateCount,
            Perm_addr_usr.[User_Id] AS pUserId,
            Emp_perm_addr.Updated_On AS pUpdateDatetime,
+           Emp_perm_addr.is_latest AS permanentAddressIsLatest,
            --Mailing Fields
            Emp_mailing_addr.Eor_Employee_Address_Id AS mailingEorEmployeeAddressId,
            Emp_mailing_addr.Addr_Type AS mailingAddressType,
@@ -99,6 +101,7 @@ BEGIN
            Emp_mailing_addr.Update_Count AS mailingUpdateCount,
            Mailing_addr_usr.[User_Id] AS mailingUserId,
            Emp_mailing_addr.Updated_On AS mailingUpdateDatetime,
+           Emp_mailing_addr.is_latest AS mailingAddressIsLatest,
            --W4 Fed Fields
            Emp_w4_fed.Eor_Employee_W4_Fed_Id AS eorEmployeeW4FederalId,
            Emp_w4_fed.Filing_Status AS w4FederalFilingStatus,
@@ -138,20 +141,19 @@ BEGIN
            COALESCE(Emp.Is_Direct_Deposit, 0) AS isDirectDeposit,
            IIF(ps.Pay_Sheet_Id IS NOT NULL, 1, 0) AS isEmployeePaid,
            COALESCE(Emp.Is_Completed_I9_Received, 0) AS isCompletedI9Received,
-           ISNULL(Emp.Is_W9_Received, 0) AS isW9Received,
-           Emp.Last_W9_Verified_Date AS lastW9VerifiedDate,
+           ISNULL(corp.Is_W9_Received,Emp.Is_W9_Received) AS isW9Received,
+           ISNULL(corp.Last_W9_Verified_Date,Emp.Last_W9_Verified_Date) AS lastW9VerifiedDate,
            Emp_m.Paystub_Notification_Opt_In AS paystubNotificationOptIn,
-           Emp.Corporation_Type_Id AS corpType,
-           Emp.LOI_Received_Date AS isLOIReceivedDate,
-           Emp.LOI_Expiry_Date AS isLOIExpiryDate,
+           ISNULL(corp.Corporation_Type_Id,Emp.Corporation_Type_Id) AS corpType,
+		   ISNULL(corp.Is_LOI_Received,Emp.Is_LOI_Received) AS isLOIReceived,
+		   ISNULL(corp.LOI_Received_Date,Emp.LOI_Received_Date) AS isLOIReceivedDate,
+		   ISNULL(corp.LOI_Expiry_Date,Emp.LOI_Expiry_Date) AS isLOIExpiryDate,
            SecUsr.user_id AS loiUserId,
-		   SecUsr.Security_User_Id AS loiUpdatedBy,
-           Emp.LOI_Updated_On AS loiUpdateDatetime,
-           ISNULL(Emp.Is_LOI_Received, 0) AS isLOIReceived,
+		   ISNULL(corp.LOI_Updated_By,Emp.LOI_Updated_By) AS loiUpdatedBy,
+		   ISNULL(corp.LOI_Updated_On,Emp.LOI_Updated_On) AS loiUpdateDatetime,
 		   ISNULL(emp_m.Is_Paperless_W2_Opt_In,0) AS isPaperlessW2OptIn,
 		   Emp.Source AS source,
 		   corp.Fed_Id AS fedIdNumber,
-		   emp.Corporation_Type_Id AS corporationType,
 		   corp.Is_Active AS corporationStatus,
 		   corp.Corp_Name AS corporationName,
 		   corp.Addr_Line_1 AS corpAddress1,
@@ -160,6 +162,8 @@ BEGIN
 		   corp.State AS corpState,
 		   corp.Country AS corpCountry,
 		   corp.Zip AS corpZip,
+		   corp.Phone1 AS corpPhone1,
+           corp.Phone2 AS corpPhone2,
 		   ISNULL(Emp_m.Is_Non_Binary,0) AS isNonBinary,
 		   eo_emp_cl.Client_Employee_Alternate_Id AS clientEmployeeAlternateID
     FROM CapsPay.Eo_Eor_Employee_Master Emp_m
@@ -224,7 +228,7 @@ BEGIN
 		ON corp.Eor_Loan_Out_Corp_Id = Emp.Eor_Loan_Out_Corp_Id
 		 AND corp.Is_Deleted=0 
 		 LEFT JOIN CapsPay.Eo_Eor_Employee_Client eo_emp_cl WITH (NOLOCK) ON eo_emp_cl.eor_employee_id = emp.eor_employee_id
-												 AND eo_emp_cl.is_deleted = 0 
+												 AND eo_emp_cl.is_deleted = 0 AND (@client_Id IS NULL OR eo_emp_cl.client_id = @client_Id)
     WHERE Emp.Eor_Id = @P_Eor_Id
           AND Emp.Eor_Employee_Id = @P_Eor_Employee_Id
           AND Emp_m.Is_Deleted = 0;

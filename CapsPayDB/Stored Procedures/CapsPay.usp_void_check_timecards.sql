@@ -157,7 +157,9 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                    timecard_type_id,
                    prev_timecard_type_id,
                    is_calc_error,
-				   Rounded_Gross)
+				   Rounded_Gross,
+				   Payroll_Source,
+				   t1.is_standard_time)
       SELECT     DISTINCT
                  location_id,
                  project_location_id,
@@ -223,7 +225,9 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                  timecard_type_id,
                  prev_timecard_type_id,
                  is_calc_error,
-				 tch.Rounded_Gross
+				 tch.Rounded_Gross,
+				 'Adjustment',
+				 tch.is_standard_time
       FROM       Capspay.Tc_Timecard_Header tch
       INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
@@ -1007,6 +1011,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       WHERE      tce.is_deleted = 0
+				 AND tce.expense_definition_id != 7
                  AND ISNULL(tcha.is_negative_adjustment, 0) = 0
 
       INSERT INTO CapsPay.Tc_Other_Pay

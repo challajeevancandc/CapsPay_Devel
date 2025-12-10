@@ -25,6 +25,7 @@ AS
       DECLARE @V_Is_Allow_Employee_Punches BIT;
       DECLARE @V_Is_Extras_Batch BIT;
 	  DECLARE @V_Old_Batch_Source VARCHAR(20);
+	  DECLARE @V_New_Batch_Type VARCHAR(50);
 
       BEGIN TRY
           IF @P_New_Batch_Id IS NULL
@@ -51,7 +52,8 @@ AS
           @V_Copy_To_Diff_Project = IIF(Pb_old.project_id != Pb_new.project_id, 1, 0),
           @V_Copy_To_Diff_Client = IIF(Proj.client_id != Proj_new.client_id, 1, 0),
           @V_Batch_Status = Pb_new.batch_status,
-		  @V_Old_Batch_Source  = pb_old.source
+		  @V_Old_Batch_Source  = pb_old.source,
+		  @V_New_Batch_Type = pb_new.batch_type
           FROM       Capspay.Pa_Batch pb_old
           INNER JOIN Capspay.Pa_Batch pb_new ON Pb_old.batch_id = @P_Old_Batch_Id
                                                 AND Pb_new.batch_id = @P_New_Batch_Id
@@ -683,7 +685,9 @@ From batchdefaults
 					   Is_Auto,
 					   Rounded_Gross,
 					   Source,
-					   Is_Batch_Default)
+					   Is_Batch_Default,
+					   Payroll_Source,
+					   Is_Standard_Time)
           SELECT          DISTINCT
                           Tch.location_id,
                           Proj_loc_new.project_location_id,
@@ -803,9 +807,17 @@ From batchdefaults
                               Tch.Is_Batch_Default
                             ELSE
                               0
-                          END AS Is_Batch_Default
+                          END AS Is_Batch_Default,
+						   CASE WHEN ISNULL(@V_New_Batch_Type, '') = 'PensionOnly'
+							THEN 'Pension only'
+						   WHEN usr.client_id IS NULL
+                           THEN 'CAPS' 
+                           ELSE 'CAPS External'
+                           END AS payroll_source,
+						   tch.Is_Standard_Time
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id
+		      INNER JOIN       CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.is_deleted=0	    
           INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
           INNER JOIN      Capspay.Em_Occupation occ_new ON Occ_new.project_employee_id = Zz.project_employee_id_new
                                                            AND Occ_new.is_deleted = 0
@@ -826,6 +838,7 @@ From batchdefaults
                                                                       AND Proj_loc.zip = Proj_loc_new.zip
                                                                       AND Proj_loc_new.is_deleted = 0
           LEFT OUTER JOIN Capspay.Em_Employee cl_emp ON Cl_emp.employee_id = Zz.employee_id_new
+          LEFT JOIN       CapsPay.Sys_Security_User usr ON usr.Security_User_Id=@P_User_Id AND usr.Is_Deleted=0
           WHERE           Tch.is_deleted = 0
                           AND @V_Is_Allow_Employee_Punches = 0
                           AND Tch_new.timecard_header_id IS NULL;
@@ -1542,7 +1555,9 @@ From batchdefaults
 					   is_cfwt_exempt,
 					   Created_On,
 					   Is_Sick_Pay,
-					   Is_Meal_Penalty)
+					   Is_Meal_Penalty,
+					   Amount_BDefault,
+					   Unit_BDefault)
           SELECT          Zz.timecard_header_id_new AS Idtimecard_header,
                           Tcdnew.timecard_day_id AS Idtimecard_day,
                           Tcg.tk1_val,
@@ -1645,7 +1660,9 @@ From batchdefaults
 						  tcg.is_cfwt_exempt AS is_cfwt_exempt,
 						  Tcg.Created_On,
 						  Tcg.Is_Sick_Pay,
-						  Tcg.Is_Meal_Penalty
+						  Tcg.Is_Meal_Penalty,
+						  Tcg.Amount_BDefault,
+						  Tcg.Unit_BDefault 
           FROM            Capspay.Tc_Timecard_Header Tchnew
           INNER JOIN      #tmp_copy_batch Zz ON Tchnew.timecard_header_id = Zz.timecard_header_id_new
                                                 AND ISNULL(Tchnew.timecard_type_id, 0) = 5
@@ -1694,6 +1711,7 @@ From batchdefaults
           FROM   Capspay.Tc_Timecard_Day tch
                  INNER JOIN #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id_new
           WHERE  @V_Is_Allow_Employee_Punches = 0;
+
 
           IF OBJECT_ID('tempdb..#tmp_copy_batch') IS NOT NULL
             DROP TABLE #tmp_copy_batch;

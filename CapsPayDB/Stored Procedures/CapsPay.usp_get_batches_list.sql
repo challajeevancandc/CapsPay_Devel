@@ -140,7 +140,15 @@ AS
                       pb.Report_Group_Id AS reportGroupId,
 					  isnull(Pb.Is_Pay_Sheet_Per_Timecard, '0') AS isPaySheetPerTimecard,
 					  inv.Invoice_Num as invoiceNum,
-					  pb.Arrival_Method_Id as arrivalMethodId
+					  pb.Arrival_Method_Id as arrivalMethodId,
+					  format(Pb.Check_Print_Date, 'yyyy-MM-dd') AS checkPrintDate,
+					  isnull(Pb.Tax_Frequency, '') AS taxFrequency,
+					  FORMAT(Pb.Client_Requested_CheckPrint_Date, 'yyyy-MM-dd') AS clientReqCheckPrintedDate,
+					  ISNULL(pb.Is_Standard_Time, 0)  AS isStandardTime,
+					  ISNULL(pb.Estimated_Gross, 0) AS estimatedGross,
+					  ISNULL(pb.Expected_Timecard_Count, 0) AS expectedTimecardCount,
+					  ISNULL(pb.Is_111_Line_Producer_OT_Approved, 0) AS is111LineProducerOtApproved,
+					  ISNULL(pb.Is_111_MP_Approved, 0) AS is111MpApproved
 					  INTO #batches
       FROM            Capspay.Pa_Batch pb
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Pb.project_special_rule_id = Psr.project_special_rule_id
@@ -158,6 +166,7 @@ AS
       LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Inv.invoice_group_id AND ig.Is_Deleted = 0
       LEFT OUTER JOIN Capspay.Ax_Office ofc ON Ofc.office_id = Pb.office_id AND ofc.Is_Deleted = 0
 	  LEFT OUTER JOIN CapsPay.Payroll_Source ps ON ps.Payroll_Source_Id = pb.Payroll_Soruce_Id AND ps.Is_Deleted = 0
+	  LEFT OUTER JOIN Capspay.Cl_Client clc WITH ( Nolock ) ON proj.client_id = clc.client_id AND (@P_Client_Id IS NULL OR clc.Client_Id=@P_Client_Id)
       WHERE           Pb.is_deleted = 0
                       AND Proj.client_id = @P_Client_Id
                       AND (@P_Proj_Id IS NULL

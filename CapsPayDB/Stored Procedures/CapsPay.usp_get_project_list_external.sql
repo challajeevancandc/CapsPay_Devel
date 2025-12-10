@@ -186,7 +186,10 @@ AS
 					  proj.Tenant_Id AS tenantId,
 					  proj.source AS source,
 					  proj.estimated_wrap_date AS estimatedWrapDate,
-					  proj.[start_date] AS startDate
+					  proj.[start_date] AS startDate,
+                      ISNULL(proj.Is_Standard_Time, 0)  AS isStandardTime,
+					  ISNULL(proj.Is_111_Line_Producer_OT_Approved, 0) AS is111LineProducerOtApproved,
+					  ISNULL(proj.Is_111_MP_Approved, 0) AS is111MpApproved
       INTO            #project_list
       FROM            Capspay.Cl_Project proj
       INNER JOIN      Capspay.Sys_Security_User proj_usr ON proj_usr.security_user_id = proj.updated_by
@@ -574,7 +577,10 @@ SELECT DISTINCT projectLocationId1
 		      tenantId,
 		      source,
 		      estimatedWrapDate,
-		      startDate) 
+		      startDate,
+              isStandardTime,
+			  is111LineProducerOtApproved,
+	          is111MpApproved) 
       SELECT 0 AS Projectlocationid1,
              0 AS Projectlocationid2,
              0 AS Projectlocationid3,
@@ -710,7 +716,10 @@ SELECT DISTINCT projectLocationId1
 		     0 AS tenantId,
 		     '' AS source,
 		     null AS estimatedWrapDate,
-		     null AS startDate
+		     null AS startDate,
+             '' AS isStandardTime,
+			 '' AS is111LineProducerOtApproved,
+			 '' AS is111MpApproved
       FROM   #tmp_pre_results;
 
       SELECT *

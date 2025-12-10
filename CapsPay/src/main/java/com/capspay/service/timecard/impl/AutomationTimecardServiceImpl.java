@@ -457,6 +457,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		for(String fileName : filesToUpload){
 			//update file name
 			fileDetailsVo.setFileName(fileName);
+			commonDao.saveAPILog(methodName, "BatchRF","File name to be uploaded in BatchRF:  " +CommonUtil.nullCheck(fileDetailsVo.getFileName()), null);
 			try {
 				if(batchFileUploadDto.getIsEnabledForAutomation() != null && batchFileUploadDto.getIsEnabledForAutomation() > 0) {
 					if(batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == null || batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == 0) {
@@ -467,6 +468,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 					
 					fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); 
 					File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
+					commonDao.saveAPILog(methodName, "BatchRF","File Initiated with the result file name in BatchRF:  " +resultFile, null);
 					if (resultFile.exists()) {
 						fileDetailsVo = prepareUploadMetaData(fileDetailsVo, batchFileUploadDto);
 						fileDetailsVo.setBatchId(batchFileUploadDto.getBatchId().intValue());

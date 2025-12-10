@@ -37,7 +37,7 @@ INSERT INTO [CapsPay].[Rp_Report]
            ,GETDATE()
            ,10347
            ,0
-           ,'Payee _wages_breakdown.jasper'
+           ,'Payee_wages_breakdown.jasper'
            ,0
            ,0
            ,'XLSX'

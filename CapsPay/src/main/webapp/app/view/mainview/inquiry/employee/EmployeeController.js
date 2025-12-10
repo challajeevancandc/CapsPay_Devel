@@ -199,6 +199,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 					sortColumn : 'checkDate',
 					sortOrder : 'ASC', 
 					batchType : currentForm.batchType,
+				    isTaxable : currentForm.isTaxable == undefined ? '' : currentForm.isTaxable, // change
+				    isWorkedHours : currentForm.isWorkedHours == undefined ? '' : currentForm.isWorkedHours, // change
 					pageSize : 10000 // change
 					 
 			};
@@ -214,7 +216,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 				+ paramsObject.voucherNumber + "&checkNumber=" + paramsObject.checkNumber + "&isAllWorkDates=" + paramsObject.isAllWorkDates + "&workStartDateFrom=" + paramsObject.workStartDateFrom + "&workStartDateTo=" 
 				+ paramsObject.workStartDateTo + "&isAllCheckDates=" + paramsObject.isAllCheckDates + "&checkDateFrom=" + paramsObject.checkDateFrom + "&checkDateTo=" + paramsObject.checkDateTo + "&consolidatedBy=" 
 				+ paramsObject.consolidatedBy + "&paymentStatus=" + paramsObject.paymentStatus + "&startIndex=" + 0 +
-				"&sortColumn=" + paramsObject.sortColumn + "&sortOrder=" + paramsObject.sortOrder + "&pageSize=" + 10000 + "&batchType=" + paramsObject.batchType, "_blank"); // change hardcoded values
+				"&sortColumn=" + paramsObject.sortColumn + "&sortOrder=" + paramsObject.sortOrder + "&pageSize=" + 10000 + "&batchType=" + paramsObject.batchType + "&isTaxable=" + paramsObject.isTaxable + "&isWorkedHours=" + paramsObject.isWorkedHours, "_blank"); // change hardcoded values
 		return;		
 	},
 
@@ -344,7 +346,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 				'checkDateTo' : currentForm.checkDateTo,
 				'consolidatedBy' : consolidatedBy,
 				'paymentStatus' : paymentStatus,
-				'batchType' : batchType	
+				'batchType' : batchType,
+				'isTaxable' : currentForm.isTaxable,
+				'isWorkedHours' : currentForm.isWorkedHours
 		//		'batchType' : currentForm.batchType
 			});
 			employeeInquiryListStore.load(function(records, operation, success) {
@@ -545,6 +549,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		if (employeeSearchCombo.getRawValue().trim().length < 0) {
 			Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
 			return false;
+		}
+		if(searchType == 'clientEmployeeAlternateID') {
+			var clientEmployeeAlternateID = me.lookupReference('txtEmployee').getValue();
+			if(clientEmployeeAlternateID == null || clientEmployeeAlternateID.trim() == '') {
+				Helper.showMessage('Info', "A valid Alternate ID is required.", null, Ext.MessageBox.INFO);
+				return false;
+			}
 		}
 		if(searchType == 'clientEmployeeAlternateID' && (Helper.getClientId() == null || Helper.getClientId() == '' || Helper.getClientId() == undefined || Helper.getClientId() == 0)) {
 			Helper.showMessage('Info', "Please select a client on the header to search by Alternate ID.", null, Ext.MessageBox.INFO);

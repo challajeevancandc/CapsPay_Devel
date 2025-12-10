@@ -59,7 +59,6 @@ INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = pr_ig.Invoice_Group_
 INNER JOIN
 	CapsPay.Ps_Pay_Sheet ps_ps ON pr_ig.Invoice_Group_Id = ps_ps.Invoice_Group_Id
 		AND ps_ps.Is_Deleted = 0
-		AND pr_ig.Is_Deleted = 0
 		AND pr_ig.is_error = 0
 		AND pr_ig.is_sent_to_accounting = 1
 INNER JOIN
@@ -72,10 +71,10 @@ INNER JOIN
 	CapsPay.Cl_Client cl_c ON pr_ig.Client_Id = cl_c.Client_Id
 		AND cl_c.Is_Deleted = 0
 INNER JOIN
-	CapsPay.eo_eor_employee eo_emp ON ps_ps.Eor_Employee_Id = eo_emp.Eor_Employee_Id
+	CapsPay.eo_eor_employee eo_emp ON ps_ps.Eor_Employee_Id = eo_emp.Eor_Employee_Id AND eo_emp.Is_Deleted =0
 INNER JOIN
-	CapsPay.Eo_Eor_employee_master mast	ON eo_emp.eor_employee_master_id = mast.eor_employee_master_id
-WHERE
+	CapsPay.Eo_Eor_employee_master mast	ON eo_emp.eor_employee_master_id = mast.eor_employee_master_id AND mast.Is_Deleted =0
+WHERE  pr_ig.Is_Deleted = 0 AND
 	(cl_c.Client_Parent_Id = 17203 or cl_c.am_customer_num = 'TTC513')
 	--AND tcgross.work_start_date BETWEEN dateadd(d,-60,cast(getdate()as date)) and cast(getdate() as date)
 	--AND tcgross.work_end_date BETWEEN dateadd(d,-60,cast(getdate()as date)) and cast(getdate() as date)
@@ -123,7 +122,6 @@ FROM
 INNER JOIN
 	CapsPay.Ps_Pay_Sheet ps_ps ON pr_ig.Invoice_Group_Id = ps_ps.Invoice_Group_Id
 		AND ps_ps.Is_Deleted = 0
-		AND pr_ig.Is_Deleted = 0
 		AND pr_ig.is_error = 0
 		AND pr_ig.is_sent_to_accounting = 1
 INNER JOIN
@@ -133,10 +131,10 @@ INNER JOIN
 	CapsPay.vw_tc_timecard_gross tcgross ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
 										and tcgross.is_deleted = 0
 INNER JOIN
-	CapsPay.Pr_Pay_Type pr_pt ON tcgross.Pay_Type_id = pr_pt.Pay_Type_Id
+	CapsPay.Pr_Pay_Type pr_pt ON tcgross.Pay_Type_id = pr_pt.Pay_Type_Id AND pr_pt.Is_Deleted = 0
 INNER JOIN
-	CapsPay.cl_client cl_c ON pr_ig.Client_id = cl_c.Client_id
-WHERE
+	CapsPay.cl_client cl_c ON pr_ig.Client_id = cl_c.Client_id AND cl_c.Is_Deleted = 0
+WHERE pr_ig.Is_Deleted = 0 AND
 	(cl_c.Client_Parent_Id = 17203 or cl_c.am_customer_num = 'TTC513')
 	--AND tcgross.work_start_date BETWEEN dateadd(d,-60,cast(getdate()as date)) and cast(getdate() as date)
 	--AND tcgross.work_end_date BETWEEN dateadd(d,-60,cast(getdate()as date)) and cast(getdate() as date)
@@ -172,7 +170,6 @@ FROM
 INNER JOIN
 	CapsPay.Ps_Pay_Sheet ps_ps ON pr_ig.Invoice_Group_Id = ps_ps.Invoice_Group_Id
 		AND ps_ps.Is_Deleted = 0
-		AND pr_ig.Is_Deleted = 0
 		AND pr_ig.is_error = 0
 		AND pr_ig.is_sent_to_accounting = 1
 INNER JOIN
@@ -182,10 +179,10 @@ INNER JOIN
 	CapsPay.vw_tc_timecard_gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
 										and tcgross.is_deleted = 0
 INNER JOIN
-	CapsPay.Pr_Pay_Type pr_pt ON tcgross.Pay_Type_id = pr_pt.Pay_Type_Id
+	CapsPay.Pr_Pay_Type pr_pt ON tcgross.Pay_Type_id = pr_pt.Pay_Type_Id AND pr_pt.Is_Deleted = 0
 INNER JOIN
-	CapsPay.cl_client cl_c ON pr_ig.Client_id = cl_c.Client_id
-WHERE
+	CapsPay.cl_client cl_c ON pr_ig.Client_id = cl_c.Client_id AND cl_c.Is_Deleted = 0
+WHERE pr_ig.Is_Deleted = 0 AND
 	(cl_c.Client_Parent_Id = 17203 or cl_c.am_customer_num = 'TTC513')
 	--AND tcgross.work_start_date BETWEEN dateadd(d,-60,cast(getdate()as date)) and cast(getdate() as date)
 	--AND tcgross.work_end_date BETWEEN dateadd(d,-60,cast(getdate()as date)) and cast(getdate() as date)
@@ -224,7 +221,6 @@ FROM
 INNER JOIN
 	CapsPay.Ps_Pay_Sheet ps_ps ON pr_ig.Invoice_Group_Id = ps_ps.Invoice_Group_Id
 		AND ps_ps.Is_Deleted = 0
-		AND pr_ig.Is_Deleted = 0
 		AND pr_ig.is_error = 0
 		AND pr_ig.is_sent_to_accounting = 1
 INNER JOIN
@@ -237,8 +233,8 @@ INNER JOIN
 	CapsPay.Ps_Payment ps_pay			ON ps_ps.Pay_Sheet_Id = ps_pay.Pay_Sheet_Id
 										AND ps_pay.Is_Deleted = 0
 INNER JOIN
-	CapsPay.Cl_Client cl_c		ON pr_ig.Client_Id = cl_c.Client_Id
-WHERE
+	CapsPay.Cl_Client cl_c		ON pr_ig.Client_Id = cl_c.Client_Id AND cl_c.Is_Deleted = 0
+WHERE pr_ig.Is_Deleted = 0 AND
 	(cl_c.Client_Parent_Id = 17203 OR cl_c.am_customer_num = 'TTC513')
 	--AND tcgross.work_start_date BETWEEN DATEADD(d,-60,CAST(GETDATE()AS DATE)) AND CAST(GETDATE() AS DATE)
 	--AND tcgross.work_end_date BETWEEN DATEADD(d,-60,CAST(GETDATE()AS DATE)) AND CAST(GETDATE() AS DATE)
@@ -267,7 +263,6 @@ FROM
 INNER JOIN
 	CapsPay.Ps_Pay_Sheet ps_ps ON pr_ig.Invoice_Group_Id = ps_ps.Invoice_Group_Id
 		AND ps_ps.Is_Deleted = 0
-		AND pr_ig.Is_Deleted = 0
 		AND pr_ig.is_error = 0
 		AND pr_ig.is_sent_to_accounting = 1
 INNER JOIN
@@ -277,10 +272,10 @@ INNER JOIN
 	CapsPay.vw_tc_timecard_gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
 										and tcgross.is_deleted = 0
 INNER JOIN
-	CapsPay.Pr_Pay_Type pr_pt ON tcgross.Pay_Type_id = pr_pt.Pay_Type_Id
+	CapsPay.Pr_Pay_Type pr_pt ON tcgross.Pay_Type_id = pr_pt.Pay_Type_Id AND pr_pt.Is_Deleted = 0
 INNER JOIN
-	CapsPay.cl_client cl_c ON pr_ig.Client_id = cl_c.Client_id
-WHERE
+	CapsPay.cl_client cl_c ON pr_ig.Client_id = cl_c.Client_id AND cl_c.Is_Deleted = 0
+WHERE pr_ig.Is_Deleted = 0 AND
 	(cl_c.Client_Parent_Id = 17203 or cl_c.am_customer_num = 'TTC513')
 	--AND tcgross.work_start_date BETWEEN dateadd(d,-60,cast(getdate()as date)) and cast(getdate() as date)
 	--AND tcgross.work_end_date BETWEEN dateadd(d,-60,cast(getdate()as date)) and cast(getdate() as date)
@@ -295,7 +290,6 @@ FROM
 INNER JOIN
 	CapsPay.Ps_Pay_Sheet ps_ps ON pr_ig.Invoice_Group_Id = ps_ps.Invoice_Group_Id
 		AND ps_ps.Is_Deleted = 0
-		AND pr_ig.Is_Deleted = 0
 		AND pr_ig.is_error = 0
 		AND pr_ig.is_sent_to_accounting = 1
 INNER JOIN
@@ -305,10 +299,10 @@ INNER JOIN
 	CapsPay.vw_tc_expense tcgross		ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
 										and tcgross.is_deleted = 0
 INNER JOIN
-	CapsPay.Pr_Pay_Type pr_pt ON tcgross.Pay_Type_id = pr_pt.Pay_Type_Id
+	CapsPay.Pr_Pay_Type pr_pt ON tcgross.Pay_Type_id = pr_pt.Pay_Type_Id AND pr_pt.Is_Deleted = 0
 INNER JOIN
-	CapsPay.cl_client cl_c ON pr_ig.Client_id = cl_c.Client_id
-WHERE
+	CapsPay.cl_client cl_c ON pr_ig.Client_id = cl_c.Client_id AND cl_c.Is_Deleted = 0
+WHERE pr_ig.Is_Deleted = 0 AND
 	(cl_c.Client_Parent_Id = 17203 or cl_c.am_customer_num = 'TTC513')
 	--AND tcgross.Expense_Date BETWEEN dateadd(d,-60,cast(getdate()as date)) and cast(getdate() as date)
 	--AND tcgross.Expense_Date BETWEEN dateadd(d,-60,cast(getdate()as date)) and cast(getdate() as date)
@@ -336,7 +330,6 @@ FROM
 INNER JOIN
 	CapsPay.Ps_Pay_Sheet ps_ps ON pr_ig.Invoice_Group_Id = ps_ps.Invoice_Group_Id
 		AND ps_ps.Is_Deleted = 0
-		AND pr_ig.Is_Deleted = 0
 		AND pr_ig.is_error = 0
 		AND pr_ig.is_sent_to_accounting = 1
 INNER JOIN
@@ -346,12 +339,12 @@ INNER JOIN
 	CapsPay.vw_tc_timecard_gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
 										and tcgross.is_deleted = 0
 INNER JOIN
-	CapsPay.Pr_Pay_Type pr_pt ON tcgross.Pay_Type_id = pr_pt.Pay_Type_Id
+	CapsPay.Pr_Pay_Type pr_pt ON tcgross.Pay_Type_id = pr_pt.Pay_Type_Id AND pr_pt.Is_Deleted = 0
 INNER JOIN
-	CapsPay.cl_client cl_c ON pr_ig.Client_id = cl_c.Client_id
+	CapsPay.cl_client cl_c ON pr_ig.Client_id = cl_c.Client_id AND cl_c.Is_Deleted = 0
 INNER JOIN
 	CapsPay.Hg_Schedule_Occupation hg	on tcgross.Schedule_Occupation_Id = hg.Schedule_Occupation_Id
-WHERE
+WHERE pr_ig.Is_Deleted = 0 AND
 	(cl_c.Client_Parent_Id = 17203 or cl_c.am_customer_num = 'TTC513')
 	--AND tcgross.work_start_date BETWEEN dateadd(d,-60,cast(getdate()as date)) and cast(getdate() as date)
 	--AND tcgross.work_end_date BETWEEN dateadd(d,-60,cast(getdate()as date)) and cast(getdate() as date)
@@ -411,7 +404,7 @@ LEFT JOIN
 	;
 	
 
-set nocount on
+
 
 -- CSV FORMATTING
 SELECT

@@ -104,7 +104,7 @@ public class Expense implements Serializable {
 	@Column(name = "Project_Employee_Expense_Id")
 	private Integer projectEmployeeExpenseId;
 
-	@Column(name = "Rental_Days",columnDefinition = "TEXT")
+	@Column(name = "Rental_Days")
 	private String rentalDays;
 
 	public Long getTimecardExpenseId() {

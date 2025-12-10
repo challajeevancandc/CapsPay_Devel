@@ -19,6 +19,13 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		labelWidth : 130,
 		labelSeparator : ''
 	},
+	loadRecord: function(record) {
+		this.isLoadingRecord = true;
+		this.callParent(arguments);
+		// store the original deductionTypeId
+		this.originalDeductionTypeId = record.get('deductionTypeId');
+		this.isLoadingRecord = false;
+	},
 	items : [
 	/* hidden field is used to save the form */
 	{
@@ -79,7 +86,73 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			width : '50%',
 			maxWidth : 300,
 			name : 'status'
-		}]
+		},{
+			xtype : 'checkbox',
+			fieldLabel : 'Auto Deduction Default',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 145,
+			name : 'isAutoDeductionDefault',
+			inputValue: 1,
+			uncheckedValue: 0,
+			listeners: {
+				change: function(cb, newValue, oldValue) {
+					var form = cb.up('form');
+					var combo = form.down('[name=deductionTypeId]');
+					if (newValue) {
+						combo.show();
+						combo.setDisabled(false);
+						combo.allowBlank = false;   // required when visible
+						// restore the original value when rechecked
+						if (form.originalDeductionTypeId) {
+							combo.setValue(form.originalDeductionTypeId);
+						}
+					} else {
+						combo.hide();
+						combo.setDisabled(true);
+						combo.setValue(0);           // save 0 when disabled
+						combo.allowBlank = true;
+					}
+					if (form.isResetting === true || form.isLoadingRecord === true || form.isRefreshing === true) {
+						return;
+					}
+					var isApply = form.down('[name=isApplyAutoDeduction]').getValue();
+					if (isApply && oldValue === true && newValue === false) {
+						Ext.Msg.alert(
+							'Not Allowed',
+							'You cannot uncheck "Auto Deduction Default" while "Apply Auto Deduction" is enabled.'
+						);
+						// Revert selection
+						cb.setValue(true);
+						return; // stop further UI logic
+					}
+				}
+			}
+		}, {
+			xtype : 'combo',
+			selectOnFocus : true,
+			fieldLabel : 'Deduction Type',
+			bind : {
+				store : '{deductionTypeList}'
+			},
+			valueField : 'id',
+			displayField : 'value',
+			queryMode : 'local',
+			forceSelection : true,
+			labelWidth : 160,
+			width : '50%',
+			maxWidth : 300,
+			name : 'deductionTypeId',
+			hidden: true,        // initially hidden
+			disabled: true,      // disabled until checkbox checked
+			allowBlank: true,    // allow empty when hidden
+			listConfig: {
+				maxHeight: 250,
+				shadow: true
+			}
+		}
+		]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
@@ -114,6 +187,30 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			labelWidth : 160,
 			maxWidth : 300,
 			name : 'sortOrder'
+		},{
+			xtype : 'checkbox',
+			fieldLabel : 'Apply Auto Deduction',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 145,
+			name : 'isApplyAutoDeduction',
+			inputValue: 1,
+			uncheckedValue: 0,
+			listeners: {
+				change: function(cb, newValue) {
+					var form = cb.up('form');
+					var autoDefault = form.down('[name=isAutoDeductionDefault]');
+
+					if (newValue) {
+						autoDefault.setValue(true);      // auto-check it
+						autoDefault.setDisabled(false);  // keep active if needed
+					} else {
+						autoDefault.setDisabled(false);
+						autoDefault.setValue(false);
+					}
+				}
+			}
 		}]
 	}, {
 		xtype : 'container',
@@ -235,7 +332,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Meal Penalty',
-			labelWidth : 120,
+			labelWidth : 175,
 			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
@@ -305,7 +402,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		},{
 			xtype : 'checkbox',
 			fieldLabel : 'Nondiscretionary',
-			labelWidth : 120,
+			labelWidth : 175,
 			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
@@ -366,6 +463,14 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			width : '25%',
 			maxWidth : 150,
 			name : 'isFicaAndMedExempt'
+		},{
+			xtype : 'checkbox',
+			fieldLabel : 'Exclude from Vacation Accruals',
+			labelWidth : 175,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 150,
+			name : 'isExcludeFromVacationAccruals'
 		}]
 	}, {
 		xtype : 'container',
@@ -425,13 +530,32 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Sick Pay',
-			labelWidth : 120,
+			labelWidth : 175,
 			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
 			name : 'isSickPay'
 		}]
 	},{
+			xtype : 'container',
+			margin : '0 0 5 0',
+			layout : 'hbox',
+			anchor : '100%',
+			defaults : {
+				inputValue : 1,
+				uncheckedValue : 0
+			},
+			items : [{
+				xtype : 'checkbox',
+				fieldLabel : 'Daily Pay',
+				labelWidth : 130,
+				margin : '0 0 0 10',
+				width : '25%',
+				maxWidth : 150,
+				name : 'isDailyPay',
+				reference :'isDailyPay'
+			}]
+		}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 10',

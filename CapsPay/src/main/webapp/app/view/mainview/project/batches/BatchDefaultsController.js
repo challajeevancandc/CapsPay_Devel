@@ -157,6 +157,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].set('workEndDate', Ext.Date.format(new Date(me.lookupReference('endDate').getValue()), 'Y-m-d'));
             var batchWorkStartDate = Ext.Date.format(new Date(me.lookupReference('startDate').getValue()), 'Y-m-d');
             var batchWorkEndDate = Ext.Date.format(new Date(me.lookupReference('endDate').getValue()), 'Y-m-d');
+            var dateList = [];
+            for(var i = 0; i < modifiedRecords.length; i++) {
+                dateList.push(modifiedRecords[i].data);
+            }
+            if(!Ext.isEmpty(dateList)) {
+                var result = me.validateDates(dateList);
+                if (!Ext.isEmpty(result) && !result.isValid) {
+                    Helper.showMessage('Error', result.message, null, Ext.MessageBox.ERROR);
+                    return;
+                }
+            }
+
             for(var i=1;i<11;i++){
                 if(me.lookupReference('payTypeTxtField'.concat(i)).getValue() != ""){
                     count++;
@@ -734,6 +746,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         var me = this;
         var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
         if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && me.lookupReference('startDate').getValue() != "" && me.lookupReference('endDate').getValue() != ""){
+            if (!Ext.isEmpty(me.lookupReference('endDate').getValue()) && !Ext.isEmpty(me.lookupReference('startDate').getValue())) {
+                var dateList = [{
+                    workStartDate: me.lookupReference('startDate').getValue(),
+                    workEndDate: me.lookupReference('endDate').getValue(),
+                }];
+
+                var result = me.validateDates(dateList);
+                if (!Ext.isEmpty(result) && !result.isValid) {
+                    Helper.showMessage('Error', result.message, null, Ext.MessageBox.ERROR);
+                    return;
+                }
+            }
             var startDate = me.lookupReference('startDate');
             var maxDate = new Date();
             var minDate = new Date();
@@ -1488,5 +1512,48 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 }
             }
         });
+    },
+
+    validateDates : function (dateList) {
+        var me = this;
+        if (!Ext.isEmpty(Helper.getCurrentClientData().hasPayPeriod) && Helper.getCurrentClientData().hasPayPeriod === 1
+            && !Ext.isEmpty(Helper.getCurrentClientData().payPeriodSOW) && Helper.getCurrentClientData().payPeriodSOW.toLowerCase() === 'Semi-monthly'.toLowerCase()) {
+            if (dateList.length > 0) {
+                var firstPeriod = me.getPayPeriod(dateList[0].workStartDate);
+                var firstMonth = new Date(dateList[0].workStartDate).getMonth();
+                var firstYear = new Date(dateList[0].workStartDate).getFullYear();
+
+                for (var i = 0; i < dateList.length; i++) {
+                    var dto = dateList[i];
+                    var startDate = new Date(dto.workStartDate);
+                    var endDate = new Date(dto.workEndDate);
+
+                    var startPeriod = me.getPayPeriod(startDate);
+                    var endPeriod = me.getPayPeriod(endDate);
+
+                    if (
+                        startDate.getMonth() !== endDate.getMonth() ||
+                        startDate.getFullYear() !== endDate.getFullYear() ||
+                        startPeriod !== firstPeriod ||
+                        endPeriod !== firstPeriod ||
+                        startDate.getMonth() !== firstMonth ||
+                        startDate.getFullYear() !== firstYear
+                    ) {
+                        return {
+                            isValid: false,
+                            message: "Work dates must be within the same semi-monthly pay period (1–15 or 16–EOM)."
+                        };
+                    }
+                }
+            }
+        }
+        return { isValid: true };
+    },
+
+    getPayPeriod : function(date) {
+        var date = new Date(date);
+        var day = date.getDate();
+        return day <= 15 ? '1-15' : '16-EOM';
     }
+
 });

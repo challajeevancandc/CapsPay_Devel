@@ -37,14 +37,34 @@
     </select>
 
 	<select id="getFpsTimecardWarningMessages" parameterType="java.lang.Integer" resultType="java.lang.String">
-		SELECT DISTINCT
+		SELECT
 			tc_msgs.compute_msg AS computeMessage
 		FROM    Capspay.Tc_Timecard_Msgs tc_msgs WITH (NOLOCK)
 		WHERE   tc_msgs.Timecard_Header_Id = #{timecardHeaderId}
 		  AND tc_msgs.is_deleted = 0
-		  AND tc_msgs.Severity='V'
+		  AND tc_msgs.Severity='W'
 		  AND tc_msgs.Process_Type='FPSERRORS'
 		ORDER BY computeMessage;
 	</select>
-
+	<select id = "checkUnresolvedMsgExists" parameterType="java.util.Map" resultType="java.lang.String">
+		SELECT Compute_Msg
+		FROM CapsPay.Tc_Timecard_Msgs WITH (NOLOCK)
+		WHERE Timecard_Header_Id = #{timecardHeaderId}
+			AND Compute_Msg IN
+			<foreach item="msg" collection="computeMessages" open="(" separator="," close=")">
+				#{msg}
+			</foreach>
+			AND Is_Resolved = 0
+			AND Is_Deleted = 0
+	</select>
+	<update id="removeErrorMessage">
+        UPDATE CapsPay.Tc_Timecard_Msgs
+        SET is_deleted = 1
+        WHERE Timecard_Header_Id = #{timecardHeaderId}
+          AND Compute_Msg in(
+                 'SSN cannot be blank',
+                 'Neither EOR Employee ID nor Client Alternate ID is provided'
+            )
+          AND Is_Deleted = 0
+	</update>
 </mapper>

@@ -275,15 +275,6 @@ public class TimecardGross implements Serializable {
 	@Column(name = "Location_Id")
 	private Integer locationId;
 
-	@Column(name = "Is_Split")
-	private Integer isSplit = 0;
-
-	@Column(name = "Is_Pay_Type_Sick_Time_Accrual")
-	private Integer isPayTypeSickTimeAccrual = 0;
-
-	@Column(name = "is_worked_hours")
-	private Integer isWorkedHours = 0;
-	
 	@Column(name = "G_Pension_Gross")
 	private BigDecimal pensionGross;
 	
@@ -296,14 +287,11 @@ public class TimecardGross implements Serializable {
 	@Column(name = "Created_On")
 	private Date createdOn;
 
-	@Column(name = "Is_Sick_Pay")
-	private Integer isSickPay = 0;
+	@Column(name = "Amount_BDefault")
+	private BigDecimal amountBDefault = BigDecimal.ZERO;
 
-	@Column(name = "Is_Meal_Penalty")
-	private Integer isMealPenalty = 0;
-
-	@Column(name = "Is_Nondiscretionary")
-	private Integer isNondiscretionary = 0;
+	@Column(name = "Unit_BDefault")
+	private BigDecimal unitbDefault = BigDecimal.ZERO;
 
 	public Integer getIsCfwtExempt() {
 		return isCfwtExempt;
@@ -1009,30 +997,6 @@ public class TimecardGross implements Serializable {
 		this.pensionUnits = pensionUnits;
 	}
 
-	public Integer getIsSplit() {
-		return isSplit;
-	}
-
-	public void setIsSplit(Integer isSplit) {
-		this.isSplit = isSplit;
-	}
-
-	public Integer getIsPayTypeSickTimeAccrual() {
-		return isPayTypeSickTimeAccrual;
-	}
-
-	public void setIsPayTypeSickTimeAccrual(Integer isPayTypeSickTimeAccrual) {
-		this.isPayTypeSickTimeAccrual = isPayTypeSickTimeAccrual;
-	}
-
-	public Integer getIsWorkedHours() {
-		return isWorkedHours;
-	}
-
-	public void setIsWorkedHours(Integer isWorkedHours) {
-		this.isWorkedHours = isWorkedHours;
-	}
-
 	public Date getCreatedOn() {
 		return createdOn;
 	}
@@ -1041,27 +1005,19 @@ public class TimecardGross implements Serializable {
 		this.createdOn = createdOn;
 	}
 
-	public Integer getIsSickPay() {
-		return isSickPay;
+	public BigDecimal getAmountBDefault() {
+		return amountBDefault;
 	}
 
-	public void setIsSickPay(Integer isSickPay) {
-		this.isSickPay = isSickPay;
+	public void setAmountBDefault(BigDecimal amountBDefault) {
+		this.amountBDefault = amountBDefault;
 	}
 
-	public Integer getIsMealPenalty() {
-		return isMealPenalty;
+	public BigDecimal getUnitbDefault() {
+		return unitbDefault;
 	}
 
-	public void setIsMealPenalty(Integer isMealPenalty) {
-		this.isMealPenalty = isMealPenalty;
-	}
-
-	public Integer getIsNondiscretionary() {
-		return isNondiscretionary;
-	}
-
-	public void setIsNondiscretionary(Integer isNondiscretionary) {
-		this.isNondiscretionary = isNondiscretionary;
+	public void setUnitbDefault(BigDecimal unitbDefault) {
+		this.unitbDefault = unitbDefault;
 	}
 }

@@ -91,6 +91,8 @@ public class OtRuleAssignment implements Serializable {
 	@Column(name = "Hourly_Pay_Rate")
 	private String hourlyPayRate;
 
+    @Column(name = "Is_111_Line_Producer_OT_Approved")
+    private Integer is111LineProducerOtApproved;
 
 	public Integer getOtRuleAssignmentId() {
 		return otRuleAssignmentId;
@@ -291,4 +293,12 @@ public class OtRuleAssignment implements Serializable {
 	public void setHourlyPayRate(String hourlyPayRate) {
 		this.hourlyPayRate = hourlyPayRate;
 	}
+
+    public Integer getIs111LineProducerOtApproved() {
+        return is111LineProducerOtApproved;
+    }
+
+    public void setIs111LineProducerOtApproved(Integer is111LineProducerOtApproved) {
+        this.is111LineProducerOtApproved = is111LineProducerOtApproved;
+    }
 }

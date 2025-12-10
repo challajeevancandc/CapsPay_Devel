@@ -3,6 +3,8 @@ package com.capspay.service.setup;
 import java.util.List;
 
 import com.capspay.dto.setup.PaymentTypeDto;
+import com.capspay.utils.IntString;
+
 import java.util.Map;
 
 public interface PaymentTypeService {
@@ -18,4 +20,5 @@ public interface PaymentTypeService {
 
 	List<Map<String, Object>> getPaymentTypesList(String searchstring) throws Exception;
 
+	List<IntString> getDeductionTypeList() throws Exception;
 }

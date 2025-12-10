@@ -96,6 +96,35 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardModel', {
 				'type' : 'M',
 				'value' : 'Monthly'
 			}]
+		},
+
+		eorEmployeeSearchComboList : {
+			fields : ['searchType', 'searchBy'],
+			data : [{
+				"searchType" : "SSN",
+				"searchBy" : "SSN#"
+			}, {
+				"searchType" : "ETCEmployeeID",
+				"searchBy" : "ETC Employee ID"
+			},{
+				"searchType": "clientEmployeeAlternateID",
+				"searchBy": "Alternate ID"
+			}, {
+				"searchType" : "SSN4LastName",
+				"searchBy" : "Last 4 of SSN# + Last Name"
+			}, {
+				"searchType" : "Names",
+				"searchBy" : "Last Name, First Name"
+			}, {
+				"searchType" : "Phone",
+				"searchBy" : "Phone"
+			}, {
+				"searchType" : "Corp",
+				"searchBy" : "Corporation name"
+			}, {
+				"searchType" : "CorpFedId",
+				"searchBy" : "Corporation Federal ID"
+			}]
 		}
 	}
 });

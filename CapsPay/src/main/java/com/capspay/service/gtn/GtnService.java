@@ -18,6 +18,7 @@ import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.model.gtn.InvoiceGroupTotals;
+import com.capspay.model.gtn.InvoiceMessage;
 
 public interface GtnService {
 
@@ -137,4 +138,9 @@ public interface GtnService {
 	
 	void calculateHandlingFeeByTimecard(Long invoiceGroupId) throws Exception;
 
+	List<String> gtnCheckNetCalcError(Long invoiceGroupId, Long eorId);
+
+	void saveInvoiceMessage(InvoiceMessage invoiceMessage);
+
+    boolean checkForNetCalError(Long invoiceGroupId, Long eorId, Integer userId) throws Exception;
 }

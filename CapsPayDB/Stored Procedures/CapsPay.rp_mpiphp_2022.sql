@@ -268,7 +268,7 @@ GO
 
       CREATE TABLE #tmp_job_id
         (
-           job_id INT
+           job_id varchar(50)
         );
 
       SET @Sql = 'INSERT INTO #tmp_job_id Select '
@@ -367,6 +367,47 @@ GO
 
       CREATE INDEX Swi_qual_period
         ON #qual_period(table_id);
+
+        DROP TABLE IF EXISTS #fringe_data;
+CREATE TABLE #fringe_data
+    (
+        [Qual_period]            INT,
+        [Invoice_num]            BIGINT,
+        [Pay_Sheet_Id]           BIGINT,
+        [Pay_card_id]            BIGINT,
+        [Is_negative_adjustment] INT,
+        [Timecard_Header_Id]     BIGINT,
+        [Proj_Name]              VARCHAR(45),
+        [Union_local_id]         NUMERIC,
+        [Contract_id]            INT,
+        [Schedule_occupation_id] INT,
+        [Union_code]             VARCHAR(100),
+        [Contract_type]          VARCHAR(100),
+        [Contract_name]          VARCHAR(500),
+        [Rate_group]             VARCHAR(100),
+        [Production_Code]        VARCHAR(20),
+        [Occ_code]               VARCHAR(100),
+        [Fringe_Rate]            DECIMAL(20, 6),
+        [Calc_by]                VARCHAR(20),
+        [Multiplier_code]        VARCHAR(50),
+        [Pay_rate]               DECIMAL(20, 6),
+        [Iap_hours]              DECIMAL(20, 6),
+        [Fringe_amount]          DECIMAL(20, 6),
+        [Fr_Fringe_Line_Id]      INT,
+        [Fr_Fringe_Rule_Id]      INT,
+        [Fringe_Effective_Date]  DATE,
+        [Fringe_rate_group]      VARCHAR(50),
+        [Pay_Type_Code]          VARCHAR(50),
+        [Fr_Fringe_Type_Id]      SMALLINT      NOT NULL,
+        [Effective_scale_rate]   DECIMAL(20, 6),
+        [Timecard_Day_Id]        BIGINT,
+        [Group_effective_date]   DATE,
+        [Union_id]               VARCHAR(20),
+        [Is_dga_vacation]        INT,
+        [Occ_description]        VARCHAR(500),
+        [Fringe_description]     VARCHAR(500),
+        [Bg_effective_date]      DATE
+    );
 
       -- 	set qualifying periods (published on MPI website)
       INSERT #qual_period
@@ -661,6 +702,47 @@ GO
              '2022-12-24 23:59:59.000'
 
 	  IF @Assert = 1 PRINT CONCAT('Step #B : ', FORMAT(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
+
+    
+	 INSERT INTO #fringe_data
+    (
+        Qual_period,
+        Invoice_num,
+        Pay_Sheet_Id,
+        Pay_card_id,
+        Is_negative_adjustment,
+        Timecard_Header_Id,
+        Proj_Name,
+        Union_local_id,
+        Contract_id,
+        Schedule_occupation_id,
+        Union_code,
+        Contract_type,
+        Contract_name,
+        Rate_group,
+        Production_Code,
+        Occ_code,
+        Fringe_Rate,
+        Calc_by,
+        Multiplier_code,
+        Pay_rate,
+        Iap_hours,
+        Fringe_amount,
+        Fr_Fringe_Line_Id,
+        Fr_Fringe_Rule_Id,
+        Fringe_Effective_Date,
+        Fringe_rate_group,
+        Pay_Type_Code,
+        Fr_Fringe_Type_Id,
+        Effective_scale_rate,
+        Timecard_Day_Id,
+        Group_effective_date,
+        Union_id,
+        Is_dga_vacation,
+        Occ_description,
+        Fringe_description,
+        Bg_effective_date
+    )
       SELECT     isnull(#qual_Period.table_id, 0) AS Qual_period,
                  MAX(inv.invoice_num) AS Invoice_num,
                  tcHeader.pay_sheet_id,
@@ -708,7 +790,7 @@ GO
                  MAX(COALESCE(hgScheduleOcc.description, '')) AS Occ_description,
                  MAX(frType.description) AS Fringe_description,
                  MAX(unContBenefit.effective_date) Bg_effective_date
-      INTO       #fringe_data
+     -- INTO       #fringe_data
       FROM       [CapsPay].Pr_Invoice_Group inv_grp
       INNER JOIN [CapsPay].Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                              AND inv.is_deleted = 0

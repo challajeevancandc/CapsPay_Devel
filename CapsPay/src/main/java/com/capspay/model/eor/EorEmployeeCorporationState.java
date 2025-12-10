@@ -52,6 +52,12 @@ public class EorEmployeeCorporationState implements Serializable {
 	@Column(name = "EDD_Registration_Number")
 	private String eddRegistrationNumber;
 
+	@Column(name = "Verification_Effective_Date")
+	private String verificationEffectiveDate;
+
+	@Column(name = "Verification_Expiry_Date")
+	private String verificationExpiryDate;
+
 	public Integer getEorEmployeeCorporationStateId() {
 		return eorEmployeeCorporationStateId;
 	}
@@ -139,5 +145,21 @@ public class EorEmployeeCorporationState implements Serializable {
 
 	public void setEddRegistrationNumber(String eddRegistrationNumber) {
 		this.eddRegistrationNumber = eddRegistrationNumber;
+	}
+
+	public String getVerificationEffectiveDate() {
+		return verificationEffectiveDate;
+	}
+
+	public void setVerificationEffectiveDate(String verificationEffectiveDate) {
+		this.verificationEffectiveDate = verificationEffectiveDate;
+	}
+
+	public String getVerificationExpiryDate() {
+		return verificationExpiryDate;
+	}
+
+	public void setVerificationExpiryDate(String verificationExpiryDate) {
+		this.verificationExpiryDate = verificationExpiryDate;
 	}
 }

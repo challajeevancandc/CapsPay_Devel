@@ -1,5 +1,6 @@
 package com.capspay.controller.batch;
 
+import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 
 import java.io.*;
@@ -7,18 +8,12 @@ import java.math.BigDecimal;
 import java.net.URL;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.zip.ZipOutputStream;
-import java.util.Arrays;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -32,13 +27,18 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.batch.*;
 import com.capspay.dto.client.ClientCoordinatorDto;
+import com.capspay.dto.common.ApiResponse;
+import com.capspay.dto.eor.EorEmployeeDetailedDataDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.batch.FileInput;
+import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.utils.*;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -54,12 +54,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.FileSystemResource;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.capspay.controller.ErrorHandlingController;
@@ -352,16 +347,48 @@ public class TimecardController extends ErrorHandlingController {
 		return hasNullEmployeeId;
 	}
 
-	@RequestMapping(value = "/timecardController/cloneTimecards", method = RequestMethod.POST,headers = "Accept=application/json")
-	@ResponseBody
-	public String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) throws Exception {
-		logger.info("TimecardController -> cloneSSNTimecard");
-		eorEmployeeIds = escapeHtml(eorEmployeeIds);
-		final String msg = timecardService.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
-		return msg;
-	}
+    @RequestMapping(value = "/timecardController/cloneTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+    @ResponseBody
+    public List<TimecardHeader> cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) throws Exception {
+        logger.info("TimecardController -> cloneTimecards");
+        eorEmployeeIds = escapeHtml(eorEmployeeIds);
 
-	@RequestMapping(value = "/timecardController/computeBatch", method = RequestMethod.POST, headers = "Accept=application/json")
+        // Get the list of cloned timecards from the service
+        List<TimecardHeader> clonedTimecards = timecardService.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+
+        // Send Kafka CREATE events for each cloned timecard and UPDATE event for batch
+        if (clonedTimecards != null && !clonedTimecards.isEmpty()) {
+            // Get the original timecard to obtain the batch ID
+            TimecardHeader originalTimecard = timecardDao.getTimecardHeaderById(timecardHeaderId);
+
+            // Send CREATE event for each cloned timecard
+            for (TimecardHeader clonedTimecard : clonedTimecards) {
+                try {
+                    TimecardEventDto timecardEventDto = new TimecardEventDto(clonedTimecard.getTimecardHeaderId());
+                    timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.CREATE);
+                    logger.info("Sent CREATE Kafka event for cloned timecard: " + clonedTimecard.getTimecardHeaderId());
+                } catch (Exception e) {
+                    logger.error("Error sending CREATE event for timecard: " + clonedTimecard.getTimecardHeaderId(), e);
+                }
+            }
+
+            // Send UPDATE event for the batch
+            if (originalTimecard != null && originalTimecard.getBatchId() != null) {
+                try {
+                    BatchEventDto batchEventDto = new BatchEventDto(originalTimecard.getBatchId());
+                    batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
+                    logger.info("Sent UPDATE Kafka event for batch: " + originalTimecard.getBatchId());
+                } catch (Exception e) {
+                    logger.error("Error sending batch UPDATE event", e);
+                }
+            }
+        }
+
+        return clonedTimecards;
+    }
+
+
+    @RequestMapping(value = "/timecardController/computeBatch", method = RequestMethod.POST, headers = "Accept=application/json")
 	public ComputeBatchDto computeBatch(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored,
 			Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser,
 			Integer pageSize, Integer userId, Boolean onlyFlaggedTc) throws Exception {
@@ -962,12 +989,14 @@ public class TimecardController extends ErrorHandlingController {
 			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored,
 					isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filter);
 			timecardDto = timecardsList.get(timecardsList.size() - 1);
-			for (final TimecardDto timecard : timecardsList) {
+			Iterator<TimecardDto> iterator = timecardsList.iterator();
+			while (iterator.hasNext()) {
+				TimecardDto timecard = iterator.next();
 				if (timecard.getEorEmployeeId() == 0
-						|| eorEmployeeId != null && eorEmployeeId.equals(timecard.getEorEmployeeId())) {
+						|| (eorEmployeeId != null && eorEmployeeId.equals(timecard.getEorEmployeeId()))) {
 					continue;
 				}
-				timecardsList.remove(timecard);
+				iterator.remove(); // ✅ Safe removal during iteration
 			}
 			timecardsList.remove(timecardsList.size() - 1);
 			totalRecords = timecardDto.getOffsetRecordCount();
@@ -982,10 +1011,10 @@ public class TimecardController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/timecardController/matchEorEmployee", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	String matchEorEmployee(int eorId, Long batchId, Long timecardHeaderId, Integer projectEmployeeId, Integer clientEmployeeId, Integer newEorEmployeeId, Integer updateUser) throws Exception {
+	String matchEorEmployee(int eorId, Long batchId, Long timecardHeaderId, Integer projectEmployeeId, Integer clientEmployeeId, Integer newEorEmployeeId, Integer updateUser, Integer clientId) throws Exception {
 		logger.info("TimecardController -> matchEorEmployee");
 		try {
-			String response = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projectEmployeeId, clientEmployeeId, newEorEmployeeId, updateUser);
+			String response = timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projectEmployeeId, clientEmployeeId, newEorEmployeeId, updateUser, clientId);
 			if (response.equals("Success")) {
 				TimecardEventDto timecardEventDto = new TimecardEventDto(timecardHeaderId);
 				timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
@@ -1018,11 +1047,11 @@ public class TimecardController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/timecardController/saveOrUpdateProjectEmployeeDetails", method = RequestMethod.POST, headers = "Accept=application/json")
 	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId,
-			Long timecardHeaderId, String checkMemo, Integer updateUser) throws Exception {
+			Long timecardHeaderId, String checkMemo, Integer updateUser,Integer contractUnionScheduleOccupationId, String employeeName, String ssnn) throws Exception {
 		logger.info("TimecardController -> saveOrUpdateProjectEmployeeDetails");
 		try {
 			timecardService.saveOrUpdateProjectEmployeeDetails(batchId, projectEmployeeId, occupationId,
-					timecardHeaderId, checkMemo, updateUser);
+					timecardHeaderId, checkMemo, updateUser, contractUnionScheduleOccupationId, employeeName, ssnn);
 		} catch (final Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -1097,6 +1126,7 @@ public class TimecardController extends ErrorHandlingController {
 			commonDao.saveFileInputData(fileInput); // Saving into File_Input table
 			batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.FileUploadInitiated.getStatus(), batchId.toString(), FileStatusEnum.Batch.getStatus(), createdBy);
 			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(newFileName) + escapeHtml(".pdf"));
+			commonDao.saveAPILog(methodName, "URTF","File Initiated with the result file name :  " +resultFile, CommonUtil.nullCheck(createdBy).toString());
 			// Ensure the file is created
 			if (!resultFile.createNewFile()) {
 				throw new IOException("Failed to create new file: " + resultFile.getAbsolutePath());
@@ -1278,5 +1308,60 @@ public class TimecardController extends ErrorHandlingController {
                 throw new Exception("Unable to import file from Studio+.");
       			  			}
 			return presignedUrl;
-	}	
+	}
+
+	@GetMapping(value = "/timecardController/getInheritMpApprovedStatus", produces = "application/json")
+	@ApiOperation(
+			value = "Get the Inherit MP Approved Status",
+			notes = "Retrieves the inherited MP approved status for the specified batch ID."
+	)
+	public ApiResponse<InheritMpApprovedStatusDto> getInheritMpApprovedStatus(
+			@ApiParam(value = "Batch ID (Required)", required = true)
+			@RequestParam(name = "batchId") Integer batchId
+	) throws Exception {
+		ApiResponse<InheritMpApprovedStatusDto> response = new ApiResponse<>();
+
+		// Validate batchId
+		if (batchId == null || batchId <= 0) {
+			throw CommonUtil.invalidParams;
+		}
+
+		try {
+			InheritMpApprovedStatusDto result = timecardService.getInheritMpApprovedStatus(batchId);
+
+			if (result == null) {
+				response.setSuccess(false);
+				response.setMessage(String.format("No MP inheritance data found for batchId %d.", batchId));
+				return response;
+			}
+
+			response.setSuccess(true);
+			response.setMessage(String.format("MP inheritance data found for batchId %d.", batchId));
+			response.setData(result);
+			return response;
+
+		} catch (Exception e) {
+			// Log the full stack trace
+			commonDao.saveAPILog(
+					"getInheritMpApprovedStatus",
+					"Exception",
+					ExceptionUtils.getStackTrace(e),
+					batchId.toString()
+			);
+
+			response.setSuccess(false);
+
+			// Clean and user-friendly error message
+			String msg = e.getMessage();
+			if (msg == null) {
+				response.setMessage("Inherit MP Approved Status data not found.");
+			} else if (msg.toLowerCase().contains("exception")) {
+				response.setMessage("Internal Server Error");
+			} else {
+				response.setMessage(msg);
+			}
+
+			return response;
+		}
+	}
 }

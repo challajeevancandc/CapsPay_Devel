@@ -120,7 +120,10 @@ AS
 					   CASE
                         WHEN (ISNULL(tcg.G_Mp1units,0)!=0  or ISNULL(tcg.G_Mp2units,0)!=0)  THEN CONCAT(tcg.G_Mp1units,' / ',tcg.G_Mp2units) 
 						ELSE ' '
-						END AS isMealCon
+						END AS isMealCon,
+						pt.is_expense as isExpense,
+						ISNULL(tcg.Amount_BDefault, 0.00) As amountBDefault,
+						ISNULL(tcg.Unit_BDefault, 0.00) As unitbDefault
       FROM            Capspay.Tc_Timecard_Header tch
       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0

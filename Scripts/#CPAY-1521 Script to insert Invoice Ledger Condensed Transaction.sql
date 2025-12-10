@@ -21,8 +21,8 @@ INSERT INTO [CapsPay].[Rp_Report]
            ,[Report_Formats]
            ,[Sproc])
      VALUES
-           ('TJ_INVOICE LEDGER CONDENSED'
-           ,'INVOICE LEDGER CONDENSED Report'
+           ('TJ_Invoice Ledger Condensed'
+           ,'Invoice Ledger Condensed Report'
            ,0
            ,0
            ,NULL
@@ -58,7 +58,7 @@ INSERT INTO [CapsPay].[Rp_Report_Param]
              [update_count],
              [Updated_On],
              [Updated_By])
-SELECT       (SELECT Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_INVOICE LEDGER CONDENSED'),
+SELECT       (SELECT Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_Invoice Ledger Condensed'),
              [Param_Id],
              1,
               rrp.Param_Prompt AS [param_code],
@@ -76,7 +76,7 @@ WHERE Param_Id =92
 
 UNION ALL
 
-SELECT       (SELECT Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_INVOICE LEDGER CONDENSED'),
+SELECT       (SELECT Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_Invoice Ledger Condensed'),
              [Param_Id],
              2,
               rrp.Param_Prompt AS [param_code],
