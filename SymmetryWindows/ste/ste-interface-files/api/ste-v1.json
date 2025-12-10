@@ -1672,6 +1672,9 @@
 				},
 				"useWageDefaulting": {
 					"type": "boolean"
+				},
+				"rothifyBenefitCatchup": {
+					"type": "boolean"
 				}
 			},
 			"additionalProperties": false
