@@ -45,7 +45,6 @@ public class FringeRuleLineDto implements Serializable {
 	private String roundingCode;
 	private BigDecimal minimumUnits;
 	private BigDecimal maximumUnits;
-	private BigDecimal minimumUnitsDaily;
 	private BigDecimal maximumUnitsDaily;
 	private BigDecimal capDaily;
 	private BigDecimal capEpisode;
@@ -317,14 +316,6 @@ public class FringeRuleLineDto implements Serializable {
 
 	public void setMaximumUnits(BigDecimal maximumUnits) {
 		this.maximumUnits = maximumUnits;
-	}
-
-	public BigDecimal getMinimumUnitsDaily() {
-		return minimumUnitsDaily;
-	}
-
-	public void setMinimumUnitsDaily(BigDecimal minimumUnitsDaily) {
-		this.minimumUnitsDaily = minimumUnitsDaily;
 	}
 
 	public BigDecimal getMaximumUnitsDaily() {

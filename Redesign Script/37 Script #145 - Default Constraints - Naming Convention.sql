@@ -240,7 +240,6 @@ Alter table CapsPay.Fr_Fringe_Line WITH NOCHECK Add Constraint DF_Fr_Fringe_Line
 Alter table CapsPay.Fr_Fringe_Line WITH NOCHECK Add Constraint DF_Fr_Fringe_Line_Is_Include_Rv DEFAULT(((0))) FOR Is_Include_Rv
 Alter table CapsPay.Fr_Fringe_Line WITH NOCHECK Add Constraint DF_Fr_Fringe_Line_Is_Pay_To_Employee DEFAULT(((0))) FOR Is_Pay_To_Employee
 Alter table CapsPay.Fr_Fringe_Line WITH NOCHECK Add Constraint DF_Fr_Fringe_Line_Is_Send_To_Am DEFAULT(((0))) FOR Is_Send_To_Am
-Alter table CapsPay.Fr_Fringe_Line_Detail WITH NOCHECK Add Constraint DF_Fr_Fringe_Line_Detail_Min_Units_Daily DEFAULT(((0.0000))) FOR Min_Units_Daily
 Alter table CapsPay.Fr_Fringe_Line_Detail WITH NOCHECK Add Constraint DF_Fr_Fringe_Line_Detail_Max_Units_Daily DEFAULT(((0.0000))) FOR Max_Units_Daily
 Alter table CapsPay.Fr_Fringe_Type WITH NOCHECK Add Constraint DF_Fr_Fringe_Type_Calc_Order DEFAULT(((0))) FOR Calc_Order
 Alter table CapsPay.Fr_Fringe_Type WITH NOCHECK Add Constraint DF_Fr_Fringe_Type_Is_401K DEFAULT(((0))) FOR Is_401K

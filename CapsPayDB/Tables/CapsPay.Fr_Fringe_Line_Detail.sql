@@ -10,7 +10,6 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Line_Detail]
 [Rounding_Code] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Min_Units] [decimal] (9, 4) NULL,
 [Max_Units] [decimal] (9, 4) NULL,
-[Min_Units_Daily] [decimal] (9, 4) NULL CONSTRAINT [DF_Fr_Fringe_Line_Detail_Min_Units_Daily] DEFAULT ((0.0000)),
 [Max_Units_Daily] [decimal] (9, 4) NULL CONSTRAINT [DF_Fr_Fringe_Line_Detail_Max_Units_Daily] DEFAULT ((0.0000)),
 [Cap_Daily] [decimal] (9, 2) NULL,
 [Cap_Episode] [decimal] (9, 2) NULL,
