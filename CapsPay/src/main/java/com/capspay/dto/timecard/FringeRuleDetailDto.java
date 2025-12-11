@@ -78,6 +78,7 @@ public class FringeRuleDetailDto implements Serializable {
 	private String roundingCode;
 	private BigDecimal minimumUnits = BigDecimal.ZERO;
 	private BigDecimal maximumUnits = BigDecimal.ZERO;
+	private BigDecimal minimumUnitsDaily = BigDecimal.ZERO;
 	private BigDecimal maximumUnitsDaily = BigDecimal.ZERO;
 	private BigDecimal capDaily = BigDecimal.ZERO;
 	private BigDecimal capEpisode = BigDecimal.ZERO;
@@ -693,6 +694,14 @@ public class FringeRuleDetailDto implements Serializable {
 
 	public void setMaximumUnits(BigDecimal maximumUnits) {
 		this.maximumUnits = maximumUnits;
+	}
+
+	public BigDecimal getMinimumUnitsDaily() {
+		return minimumUnitsDaily;
+	}
+
+	public void setMinimumUnitsDaily(BigDecimal minimumUnitsDaily) {
+		this.minimumUnitsDaily = minimumUnitsDaily;
 	}
 
 	public BigDecimal getMaximumUnitsDaily() {
