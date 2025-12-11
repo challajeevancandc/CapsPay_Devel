@@ -1577,6 +1577,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			// CHECK IF MINIMUM UNITS DAILY APPLY
 			BigDecimal minimumUnitsDaily = fringeDetails.getMinimumUnitsDaily();
+			BigDecimal adjustmentTotalFringeableGross = BigDecimal.ZERO;
 			if (minimumUnitsDaily != null && minimumUnitsDaily.compareTo(BigDecimal.ZERO) > 0) {
 
 				BigDecimal originalHours = fringeDetails.getPensionHours();
@@ -1587,11 +1588,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					BigDecimal adjustment = evaluatedHours.subtract(originalHours);
 					timecardTotalFringeHours = timecardTotalFringeHours.add(adjustment);
 					fringeDetails.setPensionHours(originalHours.add(adjustment));
-					maxHours = fringeDetails.getPensionHours();
+					adjustmentTotalFringeableGross = adjustmentTotalFringeableGross.add(fringeDetails.getPensionHours().multiply(fringeDetails.getScaleMultiplier()).multiply(fringeDetails.getHourlyPayRate()));
 				}
 			}
 
-			fringeDetails.setFringeQuantity(roundTime(maxHours, fringeDetails.getRoundingCode(), fringeDetails.getMultiplierCode()));
+			fringeDetails.setFringeQuantity(roundTime(maxHours, fringeDetails.getRoundingCode(), fringeDetails.getMultiplierCode()).max(adjustmentTotalFringeableGross));
 			fringeDetails.setFringeAmount(fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
 			fringeDetails.setCalculatedBy("FLATH");
@@ -1654,6 +1655,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			// CHECK IF MINIMUM UNITS DAILY APPLY
 			BigDecimal minimumUnitsDaily = fringeDetails.getMinimumUnitsDaily();
+			BigDecimal adjustmentTotalFringeableGross = BigDecimal.ZERO;
 			if (minimumUnitsDaily != null && minimumUnitsDaily.compareTo(BigDecimal.ZERO) > 0) {
 
 				BigDecimal originalHours = fringeDetails.getPensionHours();
@@ -1664,7 +1666,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					BigDecimal adjustment = evaluatedHours.subtract(originalHours);
 					timecardTotalFringeHours = timecardTotalFringeHours.add(adjustment);
 					fringeDetails.setPensionHours(originalHours.add(adjustment));
-					maxHours = fringeDetails.getPensionHours();
+					adjustmentTotalFringeableGross = adjustmentTotalFringeableGross.add(fringeDetails.getPensionHours().multiply(fringeDetails.getScaleMultiplier()).multiply(fringeDetails.getHourlyPayRate()));
 				}
 			}
 
@@ -1680,7 +1682,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if ((hourlyRate.compareTo(BigDecimal.ZERO) > 0) 
 			  && (maxHours.compareTo(BigDecimal.ZERO) > 0)) {
 				
-				quantity = roundTime(maxHours, fringeDetails.getRoundingCode(), fringeDetails.getMultiplierCode()).multiply(hourlyRate);
+				quantity = roundTime(maxHours, fringeDetails.getRoundingCode(), fringeDetails.getMultiplierCode()).multiply(hourlyRate).max(adjustmentTotalFringeableGross);
 			}
 			else {
 				
