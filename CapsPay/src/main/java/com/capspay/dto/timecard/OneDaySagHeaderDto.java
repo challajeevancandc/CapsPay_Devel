@@ -232,9 +232,15 @@ public class OneDaySagHeaderDto implements Serializable {
     private int textUpdateCount;
     
     private String userId;
-    
+
     private Date updateDatetime;
-    
+
+    private Integer createdBy;
+
+    private Date createDatetime;
+
+    private String createdId;
+
     private String workState;
     
     private String workCountry;
@@ -1097,6 +1103,30 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
+	}
+
+	public Integer getCreatedBy() {
+		return createdBy;
+	}
+
+	public void setCreatedBy(Integer createdBy) {
+		this.createdBy = createdBy;
+	}
+
+	public Date getCreateDatetime() {
+		return createDatetime;
+	}
+
+	public void setCreateDatetime(Date createDatetime) {
+		this.createDatetime = createDatetime;
+	}
+
+	public String getCreatedId() {
+		return createdId;
+	}
+
+	public void setCreatedId(String createdId) {
+		this.createdId = createdId;
 	}
 
 	public String getWorkState() {
