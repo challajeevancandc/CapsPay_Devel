@@ -101,12 +101,8 @@
 				    t1.Is_Use_Nondiscretionary_Paycodes as isUseNondiscretionaryPaycodes,
 				    ISNULL(t1.Is_Pay_Sheet_Per_Timecard, 0) as isPaySheetPerTimecard,
 				  	ISNULL((ccc.contCount), 0) AS contractCount,
-				    ISNULL(t1.Is_Standard_Time, 0) as isStandardTime,
-				    ISNULL(horas.is111LineProducerOtApproved, 0) AS oTRuleIs111LineProducerOtApproved ,
-				    ISNULL(hmpas.is111MpApproved, 0) AS mPRuleIs111MpApproved ,
-				    ISNULL(t1.Is_111_Line_Producer_OT_Approved, 0) as is111LineProducerOtApproved,
-				    ISNULL(t1.Is_111_MP_Approved, 0) as is111MpApproved
-		FROM      capspay.cl_client t1 WITH ( NOLOCK )
+				  ISNULL(t1.Is_Standard_Time, 0) as isStandardTime
+          FROM      capspay.cl_client t1 WITH ( NOLOCK )
           			LEFT JOIN capspay.cl_project_special_rule psr WITH ( NOLOCK ) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
           			LEFT JOIN capspay.cl_client_type clt WITH ( NOLOCK ) ON t1.client_type_id = clt.client_type_id AND clt.is_deleted = 0
                     LEFT JOIN capspay.sys_security_user t2 WITH ( NOLOCK ) ON t1.updated_by = t2.security_user_id
@@ -144,29 +140,7 @@
 								AND cl.eor_id = #{eorId}
 								GROUP BY cc.Client_Id
 							) ccc ON ccc.Client_Id = t1.Client_Id
-					LEFT JOIN (
-							SELECT
-							cc.Client_Id,
-							MAX(CAST(hg.Is_111_Line_Producer_OT_Approved AS INT)) AS is111LineProducerOtApproved
-							FROM CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
-							JOIN capspay.hg_ot_rule_assignment hg WITH (NOLOCK)
-							ON hg.Contract_Id = cc.Contract_Id
-							WHERE cc.Is_Deleted = 0
-							AND hg.Is_Deleted = 0
-							GROUP BY cc.Client_Id
-							) horas ON horas.Client_Id = t1.Client_Id
-					LEFT JOIN (
-							SELECT
-							cc.Client_Id,
-							MAX(CAST(hmp.Is_111_MP_Approved AS INT)) AS is111MpApproved
-							FROM CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
-							JOIN capspay.hg_meal_penalty_assignment hmp WITH (NOLOCK)
-							ON hmp.Contract_Id = cc.Contract_Id
-							WHERE cc.Is_Deleted = 0
-							AND hmp.Is_Deleted = 0
-							GROUP BY cc.Client_Id
-							) hmpas ON hmpas.Client_Id = t1.Client_Id
-		WHERE     t1.is_deleted = 0
+          WHERE     t1.is_deleted = 0
                     AND t1.eor_id = #{eorId}
                     AND (#{clientId} IS NULL OR t1.Client_Id = #{clientId})
 			        ${filterParams}

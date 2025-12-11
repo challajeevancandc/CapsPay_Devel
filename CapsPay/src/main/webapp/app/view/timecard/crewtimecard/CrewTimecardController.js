@@ -8397,7 +8397,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 
 		if (activeVal == 1) { // Standard Time (Clock)
-
 			var standardRegex =  /^$|^\d+(?:\:\d{0,2})?$/;
 			if (!standardRegex.test(value)) {
 				return "Invalid Time Format.";
@@ -8426,6 +8425,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			return true;
 		} else { // Military Time (Decimal)
 			// ✅ allow any HOURS, only check format of decimal part if present
+
 			var decimalRegex = /^$|^\d+(?:\.\d{0,2})?$/;   // allow digits or digits.oneOrTwoDigit
 			if (value == "") {
 				return "Enter decimal hours (e.g. 7.50)";
@@ -8468,6 +8468,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	formatTimeEntry: function(field) {
 		var val = field.getValue();
+
 		if (val === null || val === undefined || val === '0.00' || val === '0:00'|| val === '0.0'
 			|| val === '0:0' || val === '00' || val === '00.00' || val === '00:00') {
 			field.setValue('');
@@ -8516,10 +8517,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var h = parts[0];
 				var m = parts[1] || '00';
 
-				// Pad hour if single digit
-				h = Ext.String.leftPad(h, 2, '0');
+				if (m.length === 1) {
+					m = (parseInt(m, 10) * 10).toString();
+				}
 
-				// Pad minute to 2 digits as well
+				h = Ext.String.leftPad(h, 2, '0');
 				m = Ext.String.leftPad(m, 2, '0');
 
 				val = h + ':' + m;
@@ -8574,17 +8576,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					val = '0' + val + '.00';
 				}
 			} else {
-				var parts = val.split('.');
-				var h = parts[0];
-				var m = parts[1] || '00';
+                var num = parseFloat(val);
 
-				// Pad hour if single digit
-				h = Ext.String.leftPad(h, 2, '0');
+                if (!isNaN(num)) {
+                    // Always keep 2 decimal places
+                    var fixed = num.toFixed(2);    // "7.5" -> "7.50"
 
-				// Pad minute to 2 digits as well
-				m = Ext.String.leftPad(m, 2, '0');
+                    var parts = fixed.split('.');
+                    var h = parts[0];
+                    var m = parts[1];              // already 2 digits
 
-				val = h + '.' + m;
+                    // Pad hour if single digit
+                    h = Ext.String.leftPad(h, 2, '0');
+
+                    val = h + '.' + m;
+                }
 			}
 
 			field.setValue(val);
@@ -8958,8 +8964,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			} else if (val.indexOf(':') === -1 && val.indexOf('.') === -1) {
 				// If user just typed e.g. 730 → convert to 07:30
 				if (/^\d{3,4}$/.test(val)) {
-					var h = val.length === 3 ? val.substr(0,1) : val.substr(0,2);
-					var m = val.length === 3 ? val.substr(1,2) : val.substr(2,2);
+					var h = val.length === 3 ? val.substr(0, 1) : val.substr(0, 2);
+					var m = val.length === 3 ? val.substr(1, 2) : val.substr(2, 2);
 					convertedValue =
 						Ext.String.leftPad(h, 2, '0') + ':' +
 						Ext.String.leftPad(m, 2, '0');
@@ -8989,5 +8995,4 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			return convertedMiltValue;
 		}
 	}
-
 });	

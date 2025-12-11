@@ -506,33 +506,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				}
 			}]
 		}, {
-				xtype : 'fieldcontainer',
-				anchor : '100%',
-				layout : 'hbox',
-				items : [{
-					xtype : 'checkbox',
-					labelWidth : 120,
-					maxWidth : 145,
-					inputValue : 1,
-					uncheckedValue : 0,
-					fieldLabel : '111 LINE PRODUCER OT APPROVED',
-					name : 'is111LineProducerOtApproved',
-					reference : 'is111LineProducerOtApproved',
-					listeners : {
-						change : 'onDisplaychecks'
-					}
-				}, {
-					xtype : 'checkbox',
-					margin : '0 0 0 30',
-					maxWidth : 125,
-					inputValue : 1,
-					uncheckedValue : 0,
-					fieldLabel : '111 MP APPROVED',
-					name : 'is111MpApproved',
-					labelWidth : 110,
-					reference : 'is111MpApproved',
-				}]
-			}, {
 			xtype : 'fieldcontainer',
 			anchor : '100%',
 			layout : 'hbox',
