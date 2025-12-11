@@ -386,7 +386,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 		isExternalUser == 1 ? me.lookupReference('batchesDefaultBtn').hide(): me.lookupReference('batchesDefaultBtn').disable();
 		me.getIsStandardTimeData(projectCmb.getValue());
-		// me.isLineProducerAndMpApproved(projectCmb.getValue());
 		me.loadProjectSpecialRule(null, projectCmb.getValue());
 
 	},
@@ -911,7 +910,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}*/
 
 		me.getIsStandardTimeData(Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue());
-		// me.isLineProducerAndMpApproved(Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue());
 		me.afterPayrollSourceCmbRender();
 	},
 
@@ -1449,8 +1447,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.liveChecksOnly = batchesForm1.liveChecksOnly;
 		formValues.payrollInputId = me.lookupReference('payrollInputId').getValue();
 		formValues.checkPrintDate = me.lookupReference('txtcheckPrintDate').getValue();
-		//formValues.is111LineProducerOtApproved = me.lookupReference('is111LineProducerOtApproved').getValue() ? 1 : 0;
-		// formValues.is111MpApproved = me.lookupReference('is111MpApproved').getValue() ? 1 : 0;
 		if (isExternalUser != null && isExternalUser == 1 && (formValues.batchId == null || formValues.batchId == undefined)){
 			formValues.arrivalTime = null;
 		}
@@ -1994,57 +1990,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					me.lookupReference('batchTimeFormatToggle').enable();
 				}
 				}catch(e){}
-			},
-			failure : function(response) {
-				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
-				} else {
-					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
-				}
-			}
-		});
-	},
-
-	isLineProducerAndMpApproved : function(projectId) {
-		var me = this;
-		var paramsObject = {
-			projectId : projectId
-		};
-
-		Ext.Ajax.request({
-			url : 'batchController/isLineProducerAndMpApproved',
-			timeout : 360000,
-			method : 'POST',
-			params : paramsObject,
-			success : function(response) {
-				try {
-					var data = Ext.decode(response.responseText);
-					if (data.otruleIs111LineProducerOtApproved == 1) {
-						me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
-					} else {
-						if (data.is111LineProducerOtApproved == 1) {
-							me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
-						} else {
-							me.lookupReference('is111LineProducerOtApproved').hide();
-						}
-					}
-
-					if (data.mpruleIs111MpApproved == 1) {
-						me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
-					} else {
-						if (data.is111MpApproved == 1) {
-							me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
-						} else {
-							me.lookupReference('is111MpApproved').hide();
-						}
-					}
-				} catch (ex) {
-					// Hide the progress bar upon success of operation
-					Ext.MessageBox.hide();
-					if (ex.Message) {
-						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-					}
-				}
 			},
 			failure : function(response) {
 				if (response.responseText) {

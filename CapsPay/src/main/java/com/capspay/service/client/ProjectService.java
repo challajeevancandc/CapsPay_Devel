@@ -11,7 +11,6 @@ import com.capspay.dto.common.ProjectSettingResponseDto;
 import com.capspay.dto.eor.EorRecordDto;
 import com.capspay.dto.eor.EorSearchRequestDto;
 import com.capspay.dto.projects.LocationDto;
-import com.capspay.dto.projects.MporOtApprovalStatusDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
@@ -68,6 +67,4 @@ public interface ProjectService {
 
 	List<EorRecordDto> getEorRecordList(EorSearchRequestDto eorSearchRequestDto) throws Exception;
 	public Integer getIsStandardTimeData(Integer clientId);
-
-	MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer clientId);
 }

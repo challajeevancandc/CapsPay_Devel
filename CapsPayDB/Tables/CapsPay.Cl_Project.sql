@@ -93,9 +93,7 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [Is_Pay_Sheet_Per_Timecard] [bit] NULL,
 [Start_Date] [DATE] NULL,
 [Project_End_Date] [DATE] NULL,
-[Is_Standard_Time] [bit] NULL,
-[Is_111_Line_Producer_OT_Approved] [bit] NULL,
-[Is_111_MP_Approved] [bit] NULL
+[Is_Standard_Time] [bit] NULL
  CONSTRAINT PK_Cl_Project PRIMARY KEY CLUSTERED 
 (
 	[Project_Id] ASC
@@ -288,9 +286,7 @@ Tenant_Id,
 Is_Pay_Sheet_Per_Timecard,
 Start_Date,
 Project_End_Date,
-Is_Standard_Time,
-Is_111_Line_Producer_OT_Approved,
-Is_111_MP_Approved
+Is_Standard_Time
 )
 
 SELECT      
@@ -385,9 +381,7 @@ dd.Tenant_Id,
 dd.Is_Pay_Sheet_Per_Timecard,
 dd.Start_Date,
 dd.Project_End_Date,
-dd.Is_Standard_Time,
-dd.Is_111_Line_Producer_OT_Approved,
-dd.Is_111_MP_Approved
+dd.Is_Standard_Time
       FROM      Inserted id
      INNER JOIN Deleted dd
         ON id.Project_Id = dd.Project_Id
@@ -482,8 +476,5 @@ dd.Is_111_MP_Approved
                OR   ISNULL(id.Start_Date, '') != ISNULL(dd.Start_Date, '')
                OR   ISNULL(id.Project_End_Date, '') != ISNULL(dd.Project_End_Date, ''))	   
 			   OR   ISNULL(id.Is_Standard_Time, 0) != ISNULL(dd.Is_Standard_Time, 0)
-			   OR   ISNULL(id.Is_111_Line_Producer_OT_Approved, 0) != ISNULL(dd.Is_111_Line_Producer_OT_Approved, 0)
-			   OR   ISNULL(id.Is_111_MP_Approved, 0) != ISNULL(dd.Is_111_MP_Approved, 0)
-			   
   END;
   GO
