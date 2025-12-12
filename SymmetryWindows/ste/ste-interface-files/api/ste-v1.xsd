@@ -785,6 +785,7 @@
 			<xsd:element name="allowNonElectiveAdditionalContribution" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="useHigherBenefitCatchUpLimit" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="useWageDefaulting" type="xsd:boolean" default="true" minOccurs="0"/>
+			<xsd:element name="rothifyBenefitCatchup" type="xsd:boolean" default="false" minOccurs="0"/>
 		</xsd:all>
 	</xsd:complexType>
 	<xsd:simpleType name="uniqueTaxIDType">
