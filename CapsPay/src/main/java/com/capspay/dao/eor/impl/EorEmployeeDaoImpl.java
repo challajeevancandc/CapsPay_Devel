@@ -22,9 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import java.util.*;
-import java.util.function.Function;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 /**
  * 
@@ -51,31 +49,6 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     @Override
     public EorEmployeeData getEorEmployeeDataById(Integer eorEmployeeId) {
         return entityManager.find(EorEmployeeData.class, eorEmployeeId);
-    }
-
-    @Override
-    public Map<Integer, EorEmployeeData> getEorEmployeeDataByIds(List<Integer> eorEmployeeIds) {
-        logger.info("EorEmployeeDaoImpl -> getEorEmployeeDataByIds");
-
-        if (eorEmployeeIds == null || eorEmployeeIds.isEmpty()) {
-            return Collections.emptyMap();
-        }
-
-        Map<String, Object> params = new HashMap<>();
-        params.put("eorEmployeeIds", eorEmployeeIds);
-
-        List<EorEmployeeData> employees = sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDataByIds", params);
-
-        if (employees == null) {
-            return Collections.emptyMap();
-        }
-
-        return employees.stream()
-                .filter(Objects::nonNull)
-                .collect(Collectors.toMap(
-                        EorEmployeeData::getEorEmployeeId,
-                        Function.identity()
-                ));
     }
 
     @Override

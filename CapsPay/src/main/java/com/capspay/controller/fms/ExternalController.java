@@ -3000,7 +3000,6 @@ public class ExternalController extends ErrorHandlingController {
     @ResponseBody
     public List<Map<String, Object>> saveTimecard(@RequestBody TimecardCreationDto timecardCreationDto) throws Exception {
         timecardCreationDto = encodeClass(TimecardCreationDto.class, timecardCreationDto);
-        timecardCreationDto = crewTimecardService.enrichTimecardCreationDto(timecardCreationDto);
         String source = CommonUtil.nullCheck(timecardCreationDto.getSource()).isEmpty() ? ApplicationConstants.EMPTY_STRING : timecardCreationDto.getSource();
         PayrollInput payrollInput = new PayrollInput();
         List<Map<String, Object>> responses = new ArrayList<Map<String, Object>>();
@@ -3062,7 +3061,6 @@ public class ExternalController extends ErrorHandlingController {
     public List<Map<String, Object>> updateTimecard(@RequestBody TimecardCreationDto timecardCreationDto)
             throws Exception {
         timecardCreationDto = encodeClass(TimecardCreationDto.class, timecardCreationDto);
-        timecardCreationDto = crewTimecardService.enrichTimecardCreationDto(timecardCreationDto);
         String source = CommonUtil.nullCheck(timecardCreationDto.getSource()).isEmpty() ? ApplicationConstants.EMPTY_STRING : timecardCreationDto.getSource();
         PayrollInput payrollInput = new PayrollInput();
         List<Map<String, Object>> responses = new ArrayList<Map<String, Object>>();

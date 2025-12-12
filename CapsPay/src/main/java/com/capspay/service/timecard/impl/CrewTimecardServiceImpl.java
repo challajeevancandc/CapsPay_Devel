@@ -5,7 +5,6 @@ import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
-import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.setup.ContractHireLocationDao;
 import com.capspay.dao.setup.UnionDao;
@@ -44,7 +43,6 @@ import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.common.Note;
-import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.setup.Contract;
 import com.capspay.model.timecard.Expense;
 import com.capspay.model.timecard.TimecardDay;
@@ -95,7 +93,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -194,9 +191,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
     @Autowired
     ExpenseService expenseService;
-
-    @Autowired
-    EorEmployeeDao eorEmployeeDao;
 
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -3483,66 +3477,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
                     expenseService.saveOrUpdateExpenseToDao(expense);
                 }
             }
-        }
-    }
-
-    @Override
-    public TimecardCreationDto enrichTimecardCreationDto(TimecardCreationDto timecardCreationDto) throws Exception {
-        if (timecardCreationDto == null || timecardCreationDto.getTcPayrollInput() == null) {
-            return timecardCreationDto;
-        }
-
-        List<PayrollInputCrewTimecardDto> timecards = Optional.ofNullable(timecardCreationDto.getTcPayrollInput().getTimecards())
-                .orElseGet(Collections::emptyList);
-
-        // Collect EOR employee IDs that need enrichment
-        List<Integer> eorEmployeeIdsToEnrich = timecards.stream()
-                .map(PayrollInputCrewTimecardDto::getEmployee)
-                .filter(this::needsEmployeeTypeEnrichment)
-                .map(PayrollInputCrewTimecardDto.EmployeeDto::getEorEmployeeId)
-                .distinct()
-                .collect(Collectors.toList());
-
-        if (eorEmployeeIdsToEnrich.isEmpty()) {
-            return timecardCreationDto;
-        }
-
-        // Batch fetch EOR employee data to avoid N+1 problem
-        Map<Integer, EorEmployeeData> eorEmployeeDataMap = eorEmployeeDao.getEorEmployeeDataByIds(eorEmployeeIdsToEnrich);
-
-        // Enrich employee data using fetched data
-        timecards.stream()
-                .map(PayrollInputCrewTimecardDto::getEmployee)
-                .filter(this::needsEmployeeTypeEnrichment)
-                .forEach(employee -> enrichEmployeeWithTypeId(employee, eorEmployeeDataMap));
-
-        return timecardCreationDto;
-    }
-
-    /**
-     * Check if employee needs employee type enrichment
-     *
-     * @param employee the employee DTO to check
-     * @return true if employee needs enrichment, false otherwise
-     */
-    private boolean needsEmployeeTypeEnrichment(PayrollInputCrewTimecardDto.EmployeeDto employee) {
-        return employee != null
-                && employee.getEmployeeTypeId() == null
-                && employee.getEorEmployeeId() != null;
-    }
-
-    /**
-     * Enrich employee with employee type ID from the provided data map
-     *
-     * @param employee the employee to enrich
-     * @param eorEmployeeDataMap map containing employee data indexed by employee ID
-     */
-    private void enrichEmployeeWithTypeId(PayrollInputCrewTimecardDto.EmployeeDto employee,
-                                          Map<Integer, EorEmployeeData> eorEmployeeDataMap) {
-        EorEmployeeData eorEmployeeData = eorEmployeeDataMap.get(employee.getEorEmployeeId());
-
-        if (eorEmployeeData != null && eorEmployeeData.getEmployeeTypeId() != null) {
-            employee.setEmployeeTypeId(eorEmployeeData.getEmployeeTypeId());
         }
     }
 }

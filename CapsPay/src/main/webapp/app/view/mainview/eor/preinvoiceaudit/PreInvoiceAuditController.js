@@ -2049,6 +2049,13 @@ onSaveAutoClick : function() {
         var parentColumns = [];
 
         for (var i = 0; i < gridCol.length; i++) {
+            // Skip checkbox/selection columns (they don't have a dataIndex)
+            if (!gridCol[i].dataIndex || gridCol[i].dataIndex === '' ||
+                gridCol[i].isCheckerHd || gridCol[i].xtype === 'checkcolumn' ||
+                gridCol[i].xtype === 'rownumberer') {
+                continue;
+            }
+
             var colConfig = {
                 dataIndex : gridCol[i].dataIndex,
                 width : gridCol[i].width ? gridCol[i].width : undefined,
