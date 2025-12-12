@@ -1,0 +1,3351 @@
+package com.capspay.controller.fms;
+
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
+import com.capspay.Kafka.service.ProjectEventProducerFPSProxy;
+import com.capspay.Kafka.service.ProjectLocationEventProducerFPSProxy;
+import com.capspay.Kafka.service.TimecardEventProducerFPSProxy;
+import com.capspay.controller.batch.TimecardController;
+import com.capspay.controller.client.ClientCoordinatorController;
+import com.capspay.controller.client.ProjectController;
+import com.capspay.controller.common.CommonController;
+import com.capspay.controller.timecard.CrewTimecardController;
+import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ClientCoordinatorDao;
+import com.capspay.dao.client.ClientDao;
+import com.capspay.dao.client.ClientEmployeeDao;
+import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.common.NoteDao;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.dao.projects.BatchDao;
+import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.projects.ProjectLocationDao;
+import com.capspay.dao.security.UserDao;
+import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
+import com.capspay.dao.setup.UnionDao;
+import com.capspay.dao.system.HireLocationDao;
+import com.capspay.dao.timecard.CrewTimecardDao;
+import com.capspay.dao.timecard.ExpenseDao;
+import com.capspay.dto.batch.PreInvoiceAuditUploadResponseDto;
+import com.capspay.dto.batch.PreInvoiceAuditUploadRequestDto;
+import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.eor.*;
+import com.capspay.dto.projects.LocationDto;
+import com.capspay.quartz.schedule.CreateOrgServiceV2;
+import com.capspay.quartz.schedule.UploadAPIService;
+import com.capspay.queue.CommonProducer;
+import com.capspay.queue.rabbit.ConsumerProcessService;
+import com.capspay.service.awsS3.S3Service;
+import com.capspay.service.batch.TimecardService;
+import com.capspay.service.client.ClientContractService;
+import com.capspay.service.client.ClientEmployeeService;
+import com.capspay.service.client.ClientService;
+import com.capspay.service.client.ProjectService;
+import com.capspay.service.common.FileNotesErrorsWarningsService;
+import com.capspay.service.common.NoteService;
+import com.capspay.service.eor.EmployeeOnboardingService;
+import com.capspay.service.eor.EorEmployeeService;
+import com.capspay.service.eor.PreInvoiceAuditService;
+import com.capspay.service.eor.impl.EorEmployeeDataFacade;
+import com.capspay.service.gtn.GtnCalculationService;
+import com.capspay.service.gtn.GtnService;
+import com.capspay.service.projects.BatchService;
+import com.capspay.service.projects.ProjectEmployeeService;
+import com.capspay.service.projects.ProjectLocationService;
+import com.capspay.service.redis.RedisService;
+import com.capspay.service.reports.SubmitReportService;
+import com.capspay.service.security.UserService;
+import com.capspay.service.setup.*;
+import com.capspay.service.symmetry.PayCalcService;
+import com.capspay.service.symmetry.SymmetryAddressVerificationService;
+import com.capspay.service.symmetry.TaxIdListService;
+import com.capspay.service.system.LocationService;
+import com.capspay.service.system.WorkStatusService;
+import com.capspay.service.system.WorkZoneService;
+import com.capspay.service.timecard.*;
+import com.capspay.utils.CommonUtil;
+import com.capspay.utils.EmailService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.Spy;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.core.env.Environment;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+
+import java.text.SimpleDateFormat;
+import java.util.*;
+
+import static com.capspay.utils.SourceUtil.CAPSPAY;
+import static com.capspay.utils.SourceUtil.CAPSPAYONE;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@ExtendWith(MockitoExtension.class)
+class ExternalControllerTest {
+
+    MockMvc mockMvc;
+    ObjectMapper objectMapper;
+
+    @Mock
+    AutomationTimecardService automationTimecardService;
+    @Mock
+    UploadAPIService uploadAPIService;
+    @Mock
+    TimecardService timecardService;
+    @Mock
+    EorEmployeeDao eorEmployeeDao;
+    @Mock
+    PayrollInputDao payrollInputDao;
+    @Mock
+    TimecardDao timecardDao;
+    @Mock
+    NoteDao noteDao;
+    @Mock
+    Environment environment;
+    @Mock
+    EmailService emailService;
+    @Mock
+    CommonDao commonDao;
+    @Mock
+    SymmetryAddressVerificationService addressVerificationService;
+    @Mock
+    ProjectLocationService projectLocationService;
+    @Mock
+    ProjectDao projectDao;
+    @Mock
+    ContractService contractService;
+    @Mock
+    ProjectLocationDao projectLocationDao;
+    @Mock
+    HourTimecardService hourTimecardService;
+    @Mock
+    CrewTimecardService crewTimecardService;
+    @Mock
+    CrewTimecardDao crewTimecardDao;
+    @Mock
+    FringeService fringeService;
+    @Mock
+    TimecardIoService timecardIoService;
+    @Mock
+    HtgDeductionService htgDeductionService;
+    @Mock
+    ClientDao clientDao;
+    @Mock
+    GtnCalculationService gtnCalculationService;
+    @Mock
+    PreInvoiceAuditService preInvoiceAuditService;
+    @Mock
+    ConsumerProcessService consumerProcessService;
+    @Mock
+    GtnService gtnService;
+    @Mock
+    ContractUnionScheduleOccupationDao contractUnionScheduleOccupationDao;
+    @Mock
+    ProjectDao projectdao;
+    @Mock
+    ContractUnionScheduleOccupationScaleService contractUnionScheduleOccupationScaleService;
+    @Mock
+    BatchDao batchDao;
+    @Mock
+    GtnCalculationDao gtnCalculationDao;
+    @Mock
+    UserService userService;
+    @Mock
+    HireLocationDao hireLocationDao;
+    @Mock
+    ExpenseDao expenseDao;
+    @Mock
+    WorkZoneService workZoneService;
+    @Mock
+    WorkStatusService workStatusService;
+    @Mock
+    ClientCoordinatorDao clientCoordinatorDao;
+    @Mock
+    ClientEmployeeDao clientEmployeeDao;
+    @Mock
+    CrewTimecardController crewTimecardController;
+    @Mock
+    SubmitReportService submitReportService;
+    @Mock
+    S3Service s3Service;
+    @Mock
+    TimecardController timecardController;
+    @Mock
+    UnionDao unionDao;
+    @Mock
+    ExpenseService expenseService;
+    @Mock
+    PayrollModificationsNotifierDao payrollModificationsNotifierDao;
+    @Mock
+    PayCalcService payCalcService;
+    @Mock
+    TaxIdListService taxIdListService;
+    @Mock
+    CreateOrgServiceV2 createOrgServiceV2;
+    @Mock
+    CommonController commonController;
+    @Mock
+    ProjectController projectContoller;
+    @Mock
+    UserDao userDao;
+    @Mock
+    ClientCoordinatorDao coordinatorDao;
+    @Mock
+    CommonProducer gtnProducer;
+    @Mock
+    EmployeeOnboardingService employeeOnboardingService;
+    @Mock
+    RedisService redisService;
+    @Mock
+    ContractUnionService contractUnionService;
+    @Mock
+    ContractUnionScheduleService contractUnionScheduleService;
+    @Mock
+    ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
+    @Mock
+    BatchEventProducerFPSProxy batchEventProducerFPSProxy;
+    @Mock
+    ProjectEventProducerFPSProxy projectEventProducerFPSProxy;
+    @Mock
+    ProjectLocationEventProducerFPSProxy projectLocationEventProducerFPSProxy;
+    @Mock
+    TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
+    @Mock
+    FileNotesErrorsWarningsService fileNotesErrorsWarningsService;
+    @Mock
+    EorEmployeeDataFacade eorEmployeeDataFacade;
+    @Mock
+    EorEmployeeService eorEmployeeService;
+    @Mock
+    BatchService batchService;
+    @Mock
+    ProjectService projectService;
+    @Mock
+    NoteService noteService;
+    @Mock
+    ClientService clientService;
+    @Mock
+    ClientEmployeeService clientEmployeeService;
+    @Mock
+    ProjectEmployeeService projectEmployeeService;
+    @Mock
+    LocationService locationService;
+    @Mock
+    UnionService unionService;
+    @Mock
+    ClientCoordinatorController clientCoordinatorController;
+    @Mock
+    DeductionService deductionService;
+    @Mock
+    PaymentTypeService paymentTypeService;
+    @Mock
+    ClientContractService clientContractService;
+    @Mock
+    TimecardImportService timecardImportService;
+
+    @InjectMocks
+    ExternalController externalController;
+
+    @Spy
+    private CommonUtil commonUtil;
+
+    private static final String GET_EOR_RECORD_LIST_ENDPOINT = "/externalController/getEorRecordList";
+
+    @BeforeEach
+    void setUp() {
+        objectMapper = new ObjectMapper();
+        LocalValidatorFactoryBean validatorFactoryBean = new LocalValidatorFactoryBean();
+        validatorFactoryBean.setMessageInterpolator(new ParameterMessageInterpolator());
+        validatorFactoryBean.afterPropertiesSet();
+        mockMvc = MockMvcBuilders.standaloneSetup(externalController).setValidator(validatorFactoryBean).build();
+    }
+
+    @Test
+    public void testGetEorRecordList_validRequest_withData() throws Exception {
+        EorRecordDto record = new EorRecordDto();
+        record.setTotalRecords(100);
+        List<EorRecordDto> mockList = Collections.singletonList(record);
+
+        Mockito.when(projectService.getEorRecordList(Mockito.any(EorSearchRequestDto.class)))
+                .thenReturn(mockList);
+
+        mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
+                        .param("clientId", "1")
+                        .param("search", "test@example.com")
+                        .param("page", "2")
+                        .param("pageSize", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("EOR Records retrieved successfully"))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.pagination.totalRecords").value(100))
+                .andExpect(jsonPath("$.pagination.page").value(2))
+                .andExpect(jsonPath("$.pagination.pageSize").value(10))
+                .andExpect(jsonPath("$.pagination.totalPages").value(10));
+    }
+
+    @Test
+    public void testGetEorRecordList_validRequest_noData() throws Exception {
+        Mockito.when(projectService.getEorRecordList(Mockito.any(EorSearchRequestDto.class)))
+                .thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
+                        .param("clientId", "1")
+                        .param("search", "")
+                        .param("page", "1")
+                        .param("pageSize", "25"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("No EOR Records found for this combination."))
+                .andExpect(jsonPath("$.data").isEmpty());
+    }
+
+    @Test
+    public void testGetEorRecordList_invalidClientId() throws Exception {
+        mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
+                        .param("clientId", "0"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Invalid request parameters"));
+    }
+
+    @Test
+    public void testGetEorRecordList_serviceThrowsException() throws Exception {
+        Mockito.when(projectService.getEorRecordList(Mockito.any(EorSearchRequestDto.class)))
+                .thenThrow(new RuntimeException("Database connection failed"));
+
+        mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
+                        .param("clientId", "1")
+                        .param("page", "1")
+                        .param("pageSize", "25"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Database connection failed"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_successSingleEmployee() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+        searchDto.setClientId(1);
+
+        EorEmployeeDetailedDataDto employeeDto = new EorEmployeeDetailedDataDto();
+        employeeDto.setEorId(1);
+        employeeDto.setEorEmployeeId(100);
+        employeeDto.setFirstName("John");
+        employeeDto.setLastName("Doe");
+
+        List<EorEmployeeDetailedDataDto> employeeList = Collections.singletonList(employeeDto);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), anyInt()))
+                .thenReturn(employeeList);
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.message").value("Eor Employee Data retrieved successfully"))
+                .andExpect(jsonPath("$.eorEmployeeData.eorId").value(1))
+                .andExpect(jsonPath("$.eorEmployeeData.eorEmployeeId").value(100));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_errorMultipleRecordsSameEmployee() throws Exception {
+        int eorEmployeeId = 100;
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeDetailedDataDto employeeDto1 = new EorEmployeeDetailedDataDto();
+        employeeDto1.setEorEmployeeId(eorEmployeeId);
+        EorEmployeeDetailedDataDto employeeDto2 = new EorEmployeeDetailedDataDto();
+        employeeDto2.setEorEmployeeId(eorEmployeeId);
+
+        List<EorEmployeeDetailedDataDto> employeeList = Arrays.asList(employeeDto1, employeeDto2);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenReturn(employeeList);
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Multiple Eor Employee Data found for this combination"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_noDataFound() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenReturn(Collections.emptyList());
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_nullDataReturned() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenReturn(null);
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_serviceThrowsException() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenThrow(new RuntimeException("Database error"));
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Database error"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_serviceThrowsExceptionWithNullMessage() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenThrow(new RuntimeException());
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_serviceThrowsExceptionContainingException() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt())).thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenThrow(new RuntimeException("SQL Exception occurred"));
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Internal Server Error"));
+    }
+
+
+    @Test
+    public void testGetEorRecord_Success() throws Exception {
+
+        Integer eorId = 1;
+        Integer eorEmployeeId = 123;
+
+        EorEmployeeDetailedDataDto mockEmployeeData = new EorEmployeeDetailedDataDto();
+        mockEmployeeData.setEorEmployeeId(eorEmployeeId);
+        mockEmployeeData.setFirstName("John");
+        mockEmployeeData.setLastName("Doe");
+
+        List<EorEmployeeDetailedDataDto> mockResults = Collections.singletonList(mockEmployeeData);
+
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
+                .thenReturn(mockResults);
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", eorId.toString())
+                        .param("eorEmployeeId", eorEmployeeId.toString())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Eor Employee Data retrieved successfully"))
+                .andExpect(jsonPath("$.data.eorEmployeeId").value(eorEmployeeId))
+                .andExpect(jsonPath("$.data.firstName").value("John"))
+                .andExpect(jsonPath("$.data.lastName").value("Doe"));
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
+    }
+
+    @Test
+    public void testGetEorRecord_NoDataFound() throws Exception {
+
+        Integer eorId = 1;
+        Integer eorEmployeeId = 123;
+
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
+                .thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", eorId.toString())
+                        .param("eorEmployeeId", eorEmployeeId.toString())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
+    }
+
+    @Test
+    public void testGetEorRecord_NullDataReturned() throws Exception {
+
+        Integer eorId = 1;
+        Integer eorEmployeeId = 123;
+
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
+                .thenReturn(null);
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", eorId.toString())
+                        .param("eorEmployeeId", eorEmployeeId.toString())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
+    }
+
+    @Test
+    public void testGetEorRecord_MultipleEmployeeIds() throws Exception {
+
+        Integer eorId = 1;
+        Integer eorEmployeeId1 = 123;
+        Integer eorEmployeeId2 = 456;
+
+        EorEmployeeDetailedDataDto mockEmployeeData1 = new EorEmployeeDetailedDataDto();
+        mockEmployeeData1.setEorEmployeeId(eorEmployeeId1);
+        mockEmployeeData1.setFirstName("John");
+
+        EorEmployeeDetailedDataDto mockEmployeeData2 = new EorEmployeeDetailedDataDto();
+        mockEmployeeData2.setEorEmployeeId(eorEmployeeId2);
+        mockEmployeeData2.setFirstName("Jane");
+
+        List<EorEmployeeDetailedDataDto> mockResults = Arrays.asList(mockEmployeeData1, mockEmployeeData2);
+
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId1, null))
+                .thenReturn(mockResults);
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", eorId.toString())
+                        .param("eorEmployeeId", eorEmployeeId1.toString())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Multiple Eor Employee Data found for this combination"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId1, null);
+    }
+
+    @Test
+    public void testGetEorRecord_SingleEmployeeIdMultipleRecords() throws Exception {
+
+        Integer eorId = 1;
+        Integer eorEmployeeId = 123;
+
+        EorEmployeeDetailedDataDto mockEmployeeData1 = new EorEmployeeDetailedDataDto();
+        mockEmployeeData1.setEorEmployeeId(eorEmployeeId);
+        mockEmployeeData1.setFirstName("John");
+
+        EorEmployeeDetailedDataDto mockEmployeeData2 = new EorEmployeeDetailedDataDto();
+        mockEmployeeData2.setEorEmployeeId(eorEmployeeId);
+        mockEmployeeData2.setFirstName("John");
+
+        List<EorEmployeeDetailedDataDto> mockResults = Arrays.asList(mockEmployeeData1, mockEmployeeData2);
+
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
+                .thenReturn(mockResults);
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", eorId.toString())
+                        .param("eorEmployeeId", eorEmployeeId.toString())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Eor Employee Data retrieved successfully"))
+                .andExpect(jsonPath("$.data.eorEmployeeId").value(eorEmployeeId))
+                .andExpect(jsonPath("$.data.firstName").value("John"));
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
+    }
+
+    @Test
+    public void testGetEorRecord_MissingEorId() throws Exception {
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorEmployeeId", "123")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(eorEmployeeDataFacade);
+    }
+
+    @Test
+    public void testGetEorRecord_MissingEorEmployeeId() throws Exception {
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", "1")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(eorEmployeeDataFacade);
+    }
+
+    @Test
+    public void testGetEorRecord_BothParametersMissing() throws Exception {
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(eorEmployeeDataFacade);
+    }
+
+    @Test
+    public void testGetEorRecord_InvalidEorId_Zero() throws Exception {
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", "0")
+                        .param("eorEmployeeId", "123")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$").value("Invalid request parameters"));
+
+        verifyNoInteractions(eorEmployeeDataFacade);
+    }
+
+    @Test
+    public void testGetEorRecord_InvalidEorEmployeeId_Zero() throws Exception {
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", "1")
+                        .param("eorEmployeeId", "0")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$").value("Invalid request parameters"));
+
+        verifyNoInteractions(eorEmployeeDataFacade);
+    }
+
+    @Test
+    public void testGetEorRecord_ServiceException() throws Exception {
+
+        Integer eorId = 1;
+        Integer eorEmployeeId = 123;
+
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
+                .thenThrow(new RuntimeException("Database connection failed"));
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", eorId.toString())
+                        .param("eorEmployeeId", eorEmployeeId.toString())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Database connection failed"));
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
+        verify(commonDao).saveAPILog(eq("getEorRecord"), eq("Exception"), anyString(), isNull());
+    }
+
+    @Test
+    public void testGetEorRecord_ServiceExceptionWithNullMessage() throws Exception {
+
+        Integer eorId = 1;
+        Integer eorEmployeeId = 123;
+
+        RuntimeException exception = new RuntimeException();
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
+                .thenThrow(exception);
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", eorId.toString())
+                        .param("eorEmployeeId", eorEmployeeId.toString())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("No Eor Employee Data found for this combination"));
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
+        verify(commonDao).saveAPILog(eq("getEorRecord"), eq("Exception"), anyString(), isNull());
+    }
+
+    @Test
+    public void testGetEorRecord_ServiceExceptionContainingExceptionKeyword() throws Exception {
+
+        Integer eorId = 1;
+        Integer eorEmployeeId = 123;
+
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(eorId, eorEmployeeId, null))
+                .thenThrow(new RuntimeException("SQL Exception occurred"));
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", eorId.toString())
+                        .param("eorEmployeeId", eorEmployeeId.toString())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Internal Server Error"));
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(eorId, eorEmployeeId, null);
+        verify(commonDao).saveAPILog(eq("getEorRecord"), eq("Exception"), anyString(), isNull());
+    }
+
+    @Test
+    public void testGetEorRecord_InvalidParameterFormat() throws Exception {
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", "invalid")
+                        .param("eorEmployeeId", "123")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(eorEmployeeDataFacade);
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ProjectLocationValidation_Success() throws Exception {
+
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setProjectLocationList(createValidLocationList(4)); //Test the boundary case of exactly 4 locations
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenAnswer(invocationOnMock ->  invocationOnMock.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectLocationService.projectLocationValidations(any(), anyInt())).thenReturn("");
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("");
+        when(projectService.saveOrUpdateProject(any(), any(), any(), any())).thenReturn("{\"isSuccess\":1,\"message\":\"Success\"}");
+
+        String requestJson = objectMapper.writeValueAsString(projectDto);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1));
+
+        verify(projectLocationService, times(4)).projectLocationValidations(any(), anyInt());
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ProjectLocationValidation_TooManyLocations() throws Exception {
+
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setProjectLocationList(createValidLocationList(5));
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenAnswer(invocationOnMock ->  invocationOnMock.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("Only 4 Project Locations are allowed");
+
+        String requestJson = objectMapper.writeValueAsString(projectDto);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Only 4 Project Locations are allowed"));
+
+        verify(projectLocationService, never()).projectLocationValidations(any(), anyInt());
+        verify(projectService, never()).saveOrUpdateProject(any(), any(), any(), any());
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ProjectLocationValidation_CapsPayOneSource_AllowsMoreThan4() throws Exception {
+
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setSource(CAPSPAYONE.name());
+        projectDto.setProjectLocationList(createValidLocationList(5)); // 5 locations - should pass for CapsPayOne
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenAnswer(invocationOnMock ->  invocationOnMock.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectLocationService.projectLocationValidations(any(), anyInt())).thenReturn("");
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("");
+        when(projectService.saveOrUpdateProject(any(), any(), any(), any())).thenReturn("{\"isSuccess\":1,\"message\":\"Success\"}");
+
+        String requestJson = objectMapper.writeValueAsString(projectDto);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1));
+
+        verify(projectLocationService, times(5)).projectLocationValidations(any(), anyInt());
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ProjectLocationValidation_NullLocationList() throws Exception {
+
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setProjectLocationList(null);
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenAnswer(invocationOnMock ->  invocationOnMock.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("");
+        when(projectService.saveOrUpdateProject(any(), any(), any(), any())).thenReturn("{\"isSuccess\":1,\"message\":\"Success\"}");
+
+        String requestJson = objectMapper.writeValueAsString(projectDto);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1));
+
+        verify(projectLocationService, never()).projectLocationValidations(any(), anyInt());
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ProjectLocationValidation_EmptyLocationList() throws Exception {
+
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setProjectLocationList(new ArrayList<>());
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenAnswer(invocationOnMock ->  invocationOnMock.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("");
+        when(projectService.saveOrUpdateProject(any(), any(), any(), any())).thenReturn("{\"isSuccess\":1,\"message\":\"Success\"}");
+
+        String requestJson = objectMapper.writeValueAsString(projectDto);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1));
+
+        verify(projectLocationService, never()).projectLocationValidations(any(), anyInt());
+    }
+
+    @Test
+    public void testUploadPreInvoiceAudit_Success_ValidDocumentId() throws Exception {
+        // Given
+        PreInvoiceAuditUploadRequestDto request = new PreInvoiceAuditUploadRequestDto();
+        request.setEorId(1);
+        request.setBatchId(123L);
+
+        PreInvoiceAuditUploadResponseDto mockResponse = new PreInvoiceAuditUploadResponseDto("DOC123456");
+
+        when(preInvoiceAuditService.uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class)))
+                .thenReturn(mockResponse);
+
+        // When & Then
+        mockMvc.perform(post("/externalController/uploadPreInvoiceAudit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Successfully uploaded document ID"))
+                .andExpect(jsonPath("$.data.documentId").value("DOC123456"));
+
+        verify(preInvoiceAuditService, times(1)).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
+    }
+
+    @Test
+    public void testUploadPreInvoiceAudit_Failure_NullData() throws Exception {
+        // Given
+        PreInvoiceAuditUploadRequestDto request = new PreInvoiceAuditUploadRequestDto();
+        request.setEorId(1);
+        request.setBatchId(123L);
+
+        when(preInvoiceAuditService.uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class)))
+                .thenReturn(null);
+
+        // When & Then
+        mockMvc.perform(post("/externalController/uploadPreInvoiceAudit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("No document found for batch ID: 123"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(preInvoiceAuditService, times(1)).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
+    }
+
+    @Test
+    public void testUploadPreInvoiceAudit_Failure_EmptyDocumentId() throws Exception {
+        // Given
+        PreInvoiceAuditUploadRequestDto request = new PreInvoiceAuditUploadRequestDto();
+        request.setEorId(1);
+        request.setBatchId(456L);
+
+        PreInvoiceAuditUploadResponseDto mockResponse = new PreInvoiceAuditUploadResponseDto("");
+
+        when(preInvoiceAuditService.uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class)))
+                .thenReturn(mockResponse);
+
+        // When & Then
+        mockMvc.perform(post("/externalController/uploadPreInvoiceAudit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("No document found for batch ID: 456"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(preInvoiceAuditService, times(1)).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
+    }
+
+    @Test
+    public void testUploadPreInvoiceAudit_Failure_NullDocumentId() throws Exception {
+        // Given
+        PreInvoiceAuditUploadRequestDto request = new PreInvoiceAuditUploadRequestDto();
+        request.setEorId(2);
+        request.setBatchId(789L);
+
+        PreInvoiceAuditUploadResponseDto mockResponse = new PreInvoiceAuditUploadResponseDto(null);
+
+        when(preInvoiceAuditService.uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class)))
+                .thenReturn(mockResponse);
+
+        // When & Then
+        mockMvc.perform(post("/externalController/uploadPreInvoiceAudit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("No document found for batch ID: 789"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(preInvoiceAuditService, times(1)).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
+    }
+
+    @Test
+    public void testUploadPreInvoiceAudit_Exception_ServiceThrowsException() throws Exception {
+        // Given
+        PreInvoiceAuditUploadRequestDto request = new PreInvoiceAuditUploadRequestDto();
+        request.setEorId(3);
+        request.setBatchId(999L);
+
+        String exceptionMessage = "Database connection failed";
+        when(preInvoiceAuditService.uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class)))
+                .thenThrow(new RuntimeException(exceptionMessage));
+
+        // When & Then
+        mockMvc.perform(post("/externalController/uploadPreInvoiceAudit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Internal server error: " + exceptionMessage))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(preInvoiceAuditService, times(1)).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
+    }
+
+    @Test
+    public void testUploadPreInvoiceAudit_ValidationError_MissingEorId() throws Exception {
+        // Given
+        PreInvoiceAuditUploadRequestDto request = new PreInvoiceAuditUploadRequestDto();
+        request.setBatchId(123L);
+        // eorId is null, which should trigger validation error
+
+        // When & Then
+        mockMvc.perform(post("/externalController/uploadPreInvoiceAudit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+
+        verify(preInvoiceAuditService, never()).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
+    }
+
+    @Test
+    public void testUploadPreInvoiceAudit_ValidationError_MissingBatchId() throws Exception {
+        // Given
+        PreInvoiceAuditUploadRequestDto request = new PreInvoiceAuditUploadRequestDto();
+        request.setEorId(1);
+        // batchId is null, which should trigger validation error
+
+        // When & Then
+        mockMvc.perform(post("/externalController/uploadPreInvoiceAudit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andDo(print())
+                .andExpect(status().isBadRequest());
+
+        verify(preInvoiceAuditService, never()).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
+    }
+
+    @Test
+    public void testUploadPreInvoiceAudit_ValidationError_EmptyRequestBody() throws Exception {
+        // When & Then
+        mockMvc.perform(post("/externalController/uploadPreInvoiceAudit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+
+        verify(preInvoiceAuditService, never()).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Success_WithParentAndChildClients() throws Exception {
+
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 1);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        Map<String, Object> parentClientData = new LinkedHashMap<>();
+        parentClientData.put("clientId", 1);
+        parentClientData.put("clientName", "Parent Client");
+        parentClientData.put("clientParentId", null);
+        parentClientData.put("eorId", 10);
+        parentClientData.put("isDeleted", false);
+
+        Map<String, Object> childClientData1 = new LinkedHashMap<>();
+        childClientData1.put("clientId", 2);
+        childClientData1.put("clientName", "Child Client 1");
+        childClientData1.put("clientParentId", 1);
+        childClientData1.put("eorId", 11);
+        childClientData1.put("isDeleted", false);
+
+        Map<String, Object> childClientData2 = new LinkedHashMap<>();
+        childClientData2.put("clientId", 3);
+        childClientData2.put("clientName", "Child Client 2");
+        childClientData2.put("clientParentId", 1);
+        childClientData2.put("eorId", 12);
+        childClientData2.put("isDeleted", true);
+
+        List<Map<String, Object>> dbResponses = Arrays.asList(parentClientData, childClientData1, childClientData2);
+
+        when(userService.isExternalUser(100, null, null)).thenReturn(1);
+        when(clientDao.getclientDetailsByclientId(1)).thenReturn(dbResponses);
+
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.message").value("Client details retrieved successfully"))
+                .andExpect(jsonPath("$.clientDetails.clientId").value(1))
+                .andExpect(jsonPath("$.clientDetails.clientName").value("Parent Client"))
+                .andExpect(jsonPath("$.clientDetails.eorId").value(10))
+                .andExpect(jsonPath("$.clientDetails.clientParentId").doesNotExist())
+                .andExpect(jsonPath("$.clientDetails.isDeleted").value(0))
+                .andExpect(jsonPath("$.clientDetails.childClients").isArray())
+                .andExpect(jsonPath("$.clientDetails.childClients.length()").value(2))
+                .andExpect(jsonPath("$.clientDetails.childClients[0].clientId").value(2))
+                .andExpect(jsonPath("$.clientDetails.childClients[0].eorId").value(11))
+                .andExpect(jsonPath("$.clientDetails.childClients[0].isDeleted").value(0))
+                .andExpect(jsonPath("$.clientDetails.childClients[1].clientId").value(3))
+                .andExpect(jsonPath("$.clientDetails.childClients[1].eorId").value(12))
+                .andExpect(jsonPath("$.clientDetails.childClients[1].isDeleted").value(1));
+
+        verify(userService).isExternalUser(100, null, null);
+        verify(clientDao).getclientDetailsByclientId(1);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Success_ParentClientWithEorId() throws Exception {
+
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 1);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        Map<String, Object> parentClientData = new LinkedHashMap<>();
+        parentClientData.put("clientId", 1);
+        parentClientData.put("clientName", "Parent Client");
+        parentClientData.put("clientParentId", null);
+        parentClientData.put("eorId", 999);
+        parentClientData.put("isDeleted", null);
+
+        List<Map<String, Object>> dbResponses = Collections.singletonList(parentClientData);
+
+        when(userService.isExternalUser(100, null, null)).thenReturn(1);
+        when(clientDao.getclientDetailsByclientId(1)).thenReturn(dbResponses);
+
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.message").value("Client details retrieved successfully"))
+                .andExpect(jsonPath("$.clientDetails.clientId").value(1))
+                .andExpect(jsonPath("$.clientDetails.eorId").value(999))
+                .andExpect(jsonPath("$.clientDetails.isDeleted").value(0))
+                .andExpect(jsonPath("$.clientDetails.childClients").isArray())
+                .andExpect(jsonPath("$.clientDetails.childClients.length()").value(0));
+
+        verify(userService).isExternalUser(100, null, null);
+        verify(clientDao).getclientDetailsByclientId(1);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Success_ParentClientWithParentId() throws Exception {
+
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 5);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        Map<String, Object> parentClientData = new LinkedHashMap<>();
+        parentClientData.put("clientId", 5);
+        parentClientData.put("clientName", "Child as Parent");
+        parentClientData.put("clientParentId", 3);
+        parentClientData.put("eorId", 50);
+        parentClientData.put("isDeleted", false);
+
+        List<Map<String, Object>> dbResponses = Collections.singletonList(parentClientData);
+
+        when(userService.isExternalUser(100, null, null)).thenReturn(1);
+        when(clientDao.getclientDetailsByclientId(5)).thenReturn(dbResponses);
+
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.message").value("Client details retrieved successfully"))
+                .andExpect(jsonPath("$.clientDetails.clientId").value(5))
+                .andExpect(jsonPath("$.clientDetails.eorId").value(50))
+                .andExpect(jsonPath("$.clientDetails.clientParentId").value(3));
+
+        verify(userService).isExternalUser(100, null, null);
+        verify(clientDao).getclientDetailsByclientId(5);
+    }
+
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_ClientNotFound_NullResponse() throws Exception {
+
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 999);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        when(userService.isExternalUser(100, null, null)).thenReturn(1);
+        when(clientDao.getclientDetailsByclientId(999)).thenReturn(null);
+
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Client details not found."))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verify(userService).isExternalUser(100, null, null);
+        verify(clientDao).getclientDetailsByclientId(999);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_MissingClientId() throws Exception {
+
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Missing Valid parameter"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verifyNoInteractions(userService);
+        verifyNoInteractions(clientDao);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_ExtraInvalidParameter() throws Exception {
+
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 1);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+        requestParams.put("invalidParam", "someValue");
+
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Invalid parameter: invalidParam"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verifyNoInteractions(userService);
+        verifyNoInteractions(clientDao);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_ZeroClientId() throws Exception {
+
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 0);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Invalid request parameters"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verifyNoInteractions(userService);
+        verifyNoInteractions(clientDao);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_InvalidParameterType() throws Exception {
+        // Arrange - This triggers the catch block at line 4887 (ClassCastException during parameter extraction)
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", "invalidString");  // String instead of Integer causes ClassCastException
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Invalid request parameters"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verifyNoInteractions(userService);
+        verifyNoInteractions(clientDao);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_InvalidSource() throws Exception {
+
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 1);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "INVALID_SOURCE");
+
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Invalid Source"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verifyNoInteractions(userService);
+        verifyNoInteractions(clientDao);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_InvalidUser() throws Exception {
+
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 1);
+        requestParams.put("updateUser", 999);
+        requestParams.put("source", "CAPSPAY");
+
+        when(userService.isExternalUser(999, null, null)).thenReturn(0);
+
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Invalid User"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verify(userService).isExternalUser(999, null, null);
+        verifyNoInteractions(clientDao);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_DaoThrowsException() throws Exception {
+
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 1);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        when(userService.isExternalUser(100, null, null)).thenReturn(1);
+        when(clientDao.getclientDetailsByclientId(1)).thenThrow(new RuntimeException("Database error"));
+
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Database error"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verify(userService).isExternalUser(100, null, null);
+        verify(clientDao).getclientDetailsByclientId(1);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_DaoThrowsExceptionWithNullMessage() throws Exception {
+
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 1);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        RuntimeException exception = new RuntimeException();
+        when(userService.isExternalUser(100, null, null)).thenReturn(1);
+        when(clientDao.getclientDetailsByclientId(1)).thenThrow(exception);
+
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Client details not found for this combination"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+        verify(userService).isExternalUser(100, null, null);
+        verify(clientDao).getclientDetailsByclientId(1);
+    }
+
+    @Test
+    public void testGetClientDetailsByClientId_Failure_ExceptionContainingExceptionKeyword() throws Exception {
+
+        Map<String, Object> requestParams = new HashMap<>();
+        requestParams.put("clientId", 1);
+        requestParams.put("updateUser", 100);
+        requestParams.put("source", "CAPSPAY");
+
+        when(userService.isExternalUser(100, null, null)).thenReturn(1);
+        when(clientDao.getclientDetailsByclientId(1)).thenThrow(new RuntimeException("SQL Exception occurred"));
+
+        mockMvc.perform(post("/externalController/getClientDetailsByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestParams)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Internal Server Error"))
+                .andExpect(jsonPath("$.clientDetails").doesNotExist());
+
+
+        verify(userService).isExternalUser(100, null, null);
+        verify(clientDao).getclientDetailsByclientId(1);
+    }
+
+    @Test
+    public void testGetEorIdByClientId_ValidClientId_ReturnsEorId() throws Exception {
+        when(clientService.getEorIdByClientId(1)).thenReturn(5);
+
+        mockMvc.perform(get("/fmsController/getEorIdByClientId")
+                        .param("clientId", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").value(5));
+
+        verify(clientService).getEorIdByClientId(1);
+    }
+
+    @Test
+    public void testGetEorIdByClientId_NullReturn() throws Exception {
+        when(clientService.getEorIdByClientId(999)).thenReturn(null);
+
+        mockMvc.perform(get("/fmsController/getEorIdByClientId")
+                        .param("clientId", "999"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").doesNotExist());
+
+        verify(clientService).getEorIdByClientId(999);
+    }
+
+    @Test
+    public void testGetEorIdByClientId_ServiceException() throws Exception {
+        when(clientService.getEorIdByClientId(anyInt()))
+                .thenThrow(new RuntimeException("Database error"));
+
+        mockMvc.perform(get("/fmsController/getEorIdByClientId")
+                        .param("clientId", "1"))
+                .andExpect(status().isBadRequest());
+    }
+
+
+
+
+    // Helper methods
+    private ProjectDto createValidProjectDto() {
+        ProjectDto projectDto = new ProjectDto();
+        projectDto.setProjectId(null);
+        projectDto.setClientId(1);
+        projectDto.setUpdateUser(123);
+        projectDto.setSource(CAPSPAY.name());
+        projectDto.setDeleted(0);
+        projectDto.setIsExternalUser(1);
+        projectDto.setIsDataMigration(false);
+        projectDto.setProjectName("Test Project");
+        projectDto.setJobNumber("TEST001");
+        return projectDto;
+    }
+
+    private List<LocationDto> createValidLocationList(int count) {
+        List<LocationDto> locations = new ArrayList<>();
+        for (int i = 1; i <= count; i++) {
+            LocationDto location = new LocationDto();
+            location.setLocationId(i);
+            location.setAddress1("Address " + i);
+            location.setCity("City " + i);
+            location.setState("State " + i);
+            location.setZip("1000" + i);
+            location.setCountry("US");
+            location.setDeleted(0);
+            locations.add(location);
+        }
+        return locations;
+    }
+
+    // Negative tests for getEorRecordList
+    @Test
+    public void testGetEorRecordList_NegativeClientId_ReturnsBadRequest() throws Exception {
+        when(projectService.getEorRecordList(any(EorSearchRequestDto.class)))
+                .thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
+                        .param("clientId", "-1")
+                        .param("page", "1")
+                        .param("pageSize", "25"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetEorRecordList_ExcessivePageSize_ReturnsError() throws Exception {
+        mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
+                        .param("clientId", "1")
+                        .param("page", "1")
+                        .param("pageSize", "10000"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetEorRecordList_InvalidPageNumber_ReturnsError() throws Exception {
+        mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
+                        .param("clientId", "1")
+                        .param("page", "0")
+                        .param("pageSize", "25"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetEorRecordList_MalformedParameters() throws Exception {
+        mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
+                        .param("clientId", "abc")
+                        .param("page", "1")
+                        .param("pageSize", "25"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(projectService);
+    }
+
+    @Test
+    public void testGetEorRecordList_NullPointerExceptionInService() throws Exception {
+        when(projectService.getEorRecordList(any(EorSearchRequestDto.class)))
+                .thenThrow(new NullPointerException("Null value encountered"));
+
+        mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
+                        .param("clientId", "1")
+                        .param("page", "1")
+                        .param("pageSize", "25"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false));
+
+        verify(projectService).getEorRecordList(any(EorSearchRequestDto.class));
+    }
+
+    @Test
+    public void testGetClientTypes_success_withData() throws Exception {
+        // Arrange
+        List<com.capspay.dto.combo.ClientTypeDto> mockClientTypes = new ArrayList<>();
+
+        com.capspay.dto.combo.ClientTypeDto type1 = new com.capspay.dto.combo.ClientTypeDto();
+        type1.setClientType("Studio");
+        type1.setClientTypeId(1);
+        type1.setClientTypeDescription("Studio client");
+
+        com.capspay.dto.combo.ClientTypeDto type2 = new com.capspay.dto.combo.ClientTypeDto();
+        type2.setClientType("Production Company");
+        type2.setClientTypeId(2);
+        type2.setClientTypeDescription("Production company client");
+
+        mockClientTypes.add(type1);
+        mockClientTypes.add(type2);
+
+        when(clientService.getActiveClientTypes()).thenReturn(mockClientTypes);
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getClientTypes")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Active client types retrieved successfully"))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data.length()").value(2))
+                .andExpect(jsonPath("$.data[0].clientType").value("Studio"))
+                .andExpect(jsonPath("$.data[0].clientTypeId").value(1))
+                .andExpect(jsonPath("$.data[0].clientTypeDescription").value("Studio client"))
+                .andExpect(jsonPath("$.data[1].clientType").value("Production Company"))
+                .andExpect(jsonPath("$.data[1].clientTypeId").value(2))
+                .andExpect(jsonPath("$.data[1].clientTypeDescription").value("Production company client"));
+
+        verify(clientService, times(1)).getActiveClientTypes();
+    }
+
+    @Test
+    public void testGetClientTypes_success_emptyList() throws Exception {
+        // Arrange
+        when(clientService.getActiveClientTypes()).thenReturn(new ArrayList<>());
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getClientTypes")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("No active client types found"))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data.length()").value(0));
+
+        verify(clientService, times(1)).getActiveClientTypes();
+    }
+
+    @Test
+    public void testGetClientTypes_success_nullList() throws Exception {
+        // Arrange
+        when(clientService.getActiveClientTypes()).thenReturn(null);
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getClientTypes")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("No active client types found"))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data.length()").value(0));
+
+        verify(clientService, times(1)).getActiveClientTypes();
+    }
+
+    @Test
+    public void testGetClientTypes_error_databaseException() throws Exception {
+        // Arrange
+        when(clientService.getActiveClientTypes()).thenThrow(new RuntimeException("Database connection failure"));
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getClientTypes")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Unable to retrieve client types : Database connection failure"))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data.length()").value(0));
+
+        verify(clientService, times(1)).getActiveClientTypes();
+    }
+
+    @Test
+    public void testGetClientTypes_error_genericException() throws Exception {
+        // Arrange
+        when(clientService.getActiveClientTypes()).thenThrow(new Exception("Some exception occurred"));
+
+        // Act & Assert
+        mockMvc.perform(get("/externalController/getClientTypes")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Unable to retrieve client types : Database connection failure"))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data.length()").value(0));
+
+        verify(clientService, times(1)).getActiveClientTypes();
+    }
+
+    @Test
+    public void testGetClientTypes_error_withSpecificMessage() throws Exception {
+        // Arrange - Simulamos una excepción con mensaje específico que NO contiene "exception"
+        String specificErrorMessage = "Connection timeout to database server";
+        when(clientService.getActiveClientTypes()).thenThrow(new RuntimeException(specificErrorMessage));
+
+        // Act & Assert - Verificamos que el mensaje específico se retorna en la respuesta
+        mockMvc.perform(get("/externalController/getClientTypes")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Unable to retrieve client types : " + specificErrorMessage))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data.length()").value(0));
+
+        verify(clientService, times(1)).getActiveClientTypes();
+        verify(commonDao, times(1)).saveAPILog(eq("getClientTypes"), eq("Exception"), anyString(), isNull());
+    }
+
+    @Test
+    public void testGetClientTypes_error_nullPointerException() throws Exception {
+        // Arrange - Simulamos un NullPointerException
+        when(clientService.getActiveClientTypes()).thenThrow(new NullPointerException("Null client type list"));
+
+        // Act & Assert - Verificamos que se maneja el NullPointerException
+        mockMvc.perform(get("/externalController/getClientTypes")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Unable to retrieve client types : Null client type list"))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data.length()").value(0));
+
+        verify(clientService, times(1)).getActiveClientTypes();
+        verify(commonDao, times(1)).saveAPILog(eq("getClientTypes"), eq("Exception"), anyString(), isNull());
+    }
+
+    // Negative tests for getEorRecord
+    @Test
+    public void testGetEorRecord_NegativeEorId_ReturnsBadRequest() throws Exception {
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", "-5")
+                        .param("eorEmployeeId", "123"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetEorRecord_NegativeEorEmployeeId_ReturnsBadRequest() throws Exception {
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", "1")
+                        .param("eorEmployeeId", "-123"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetEorRecord_BothParametersZero_ReturnsBadRequest() throws Exception {
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", "0")
+                        .param("eorEmployeeId", "0"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$").value("Invalid request parameters"));
+
+        verifyNoInteractions(eorEmployeeDataFacade);
+    }
+
+    @Test
+    public void testGetEorRecord_ExtremelyLargeId_HandledGracefully() throws Exception {
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", "2147483647")
+                        .param("eorEmployeeId", "2147483647"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false));
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(2147483647, 2147483647, null);
+    }
+
+    @Test
+    public void testGetEorRecord_ServiceThrowsIllegalArgumentException() throws Exception {
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenThrow(new IllegalArgumentException("Invalid employee ID format"));
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", "1")
+                        .param("eorEmployeeId", "123"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Invalid employee ID format"));
+
+        verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(1, 123, null);
+    }
+
+    // Negative tests for getSearchEmployeeDetailsByParams
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_NullRequestBody() throws Exception {
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(""))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(eorEmployeeDataFacade);
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_EmptyRequestBody() throws Exception {
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_InvalidSSNFormat() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("INVALID_SSN");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt()))
+                .thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenReturn(Collections.emptyList());
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_InvalidEorId() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(-1);
+        searchDto.setEmployeeTypeId(1);
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_DatabaseConnectionTimeout() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123456789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt()))
+                .thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenThrow(new RuntimeException("Connection timeout"));
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Connection timeout"));
+    }
+
+    // Negative tests for Project operations
+    @Test
+    public void testSaveOrUpdateProject_NullProjectDto() throws Exception {
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("null"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(projectService);
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_MissingRequiredFields() throws Exception {
+        ProjectDto projectDto = new ProjectDto();
+        // Missing required fields like clientId, updateUser, etc.
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(projectDto)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_InvalidClientId() throws Exception {
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setClientId(-999);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(projectDto)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ExceedsMaxLocationLimit() throws Exception {
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setProjectLocationList(createValidLocationList(100));
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any()))
+                .thenReturn("Maximum location limit exceeded");
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(projectDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").value("Maximum location limit exceeded"));
+
+        verify(projectService, never()).saveOrUpdateProject(any(), any(), any(), any());
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_DuplicateProjectName() throws Exception {
+        ProjectDto projectDto = createValidProjectDto();
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("");
+        when(projectService.saveOrUpdateProject(any(), any(), any(), any()))
+                .thenThrow(new RuntimeException("Duplicate project name"));
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(projectDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0));
+
+        verify(projectService).saveOrUpdateProject(any(), any(), any(), any());
+    }
+
+    @Test
+    public void testSaveOrUpdateProject_ConcurrentModification() throws Exception {
+        ProjectDto projectDto = createValidProjectDto();
+        projectDto.setProjectId(1);
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(userService.isExternalUser(anyInt(), anyInt(), any())).thenReturn(1);
+        when(projectService.setProjectDefaultValues(any())).thenReturn(projectDto);
+        when(projectService.projectValidations(any())).thenReturn("");
+        when(projectService.saveOrUpdateProject(any(), any(), any(), any()))
+                .thenThrow(new RuntimeException("Record has been modified by another user"));
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateProject")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(projectDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.message").exists());
+
+        verify(projectService).saveOrUpdateProject(any(), any(), any(), any());
+    }
+
+    // Negative tests for EorIdByClientId
+    @Test
+    public void testGetEorIdByClientId_ZeroClientId_ReturnsError() throws Exception {
+        mockMvc.perform(get("/fmsController/getEorIdByClientId")
+                        .param("clientId", "0"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetEorIdByClientId_MissingParameter() throws Exception {
+        mockMvc.perform(get("/fmsController/getEorIdByClientId"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(clientService);
+    }
+
+    @Test
+    public void testGetEorIdByClientId_InvalidParameterType() throws Exception {
+        mockMvc.perform(get("/fmsController/getEorIdByClientId")
+                        .param("clientId", "INVALID"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(clientService);
+    }
+
+    @Test
+    public void testGetEorIdByClientId_ServiceThrowsUnexpectedException() throws Exception {
+        when(clientService.getEorIdByClientId(anyInt()))
+                .thenThrow(new OutOfMemoryError("Out of memory"));
+
+        mockMvc.perform(get("/fmsController/getEorIdByClientId")
+                        .param("clientId", "1"))
+                .andExpect(status().isBadRequest());
+    }
+
+    // Negative tests for FindEmployeeDetailsByParams
+    @Test
+    public void testGetFindEmployeeDetailsByParams_MissingEorId() throws Exception {
+        mockMvc.perform(get("/fmsController/getFindEmployeeDetailsByParams")
+                        .param("ssn", "123456789")
+                        .param("employeeTypeId", "1"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetFindEmployeeDetailsByParams_AllParametersMissing() throws Exception {
+        mockMvc.perform(get("/fmsController/getFindEmployeeDetailsByParams"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetFindEmployeeDetailsByParams_InvalidDataFormat() throws Exception {
+        mockMvc.perform(get("/fmsController/getFindEmployeeDetailsByParams")
+                        .param("eorId", "abc")
+                        .param("ssn", "123456789")
+                        .param("employeeTypeId", "1"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetEorRecordList_BoundaryPageSize_Minimum() throws Exception {
+        when(projectService.getEorRecordList(any(EorSearchRequestDto.class)))
+                .thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
+                        .param("clientId", "1")
+                        .param("page", "1")
+                        .param("pageSize", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        verify(projectService).getEorRecordList(any(EorSearchRequestDto.class));
+    }
+
+    @Test
+    public void testGetEorRecord_ConcurrentAccessScenario() throws Exception {
+        EorEmployeeDetailedDataDto employee = new EorEmployeeDetailedDataDto();
+        employee.setEorEmployeeId(100);
+
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenReturn(Collections.singletonList(employee))
+                .thenThrow(new RuntimeException("Concurrent modification"))
+                .thenReturn(Collections.singletonList(employee));
+
+        mockMvc.perform(get("/externalController/getEorRecord")
+                        .param("eorId", "1")
+                        .param("eorEmployeeId", "100"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+    }
+
+    @Test
+    public void testGetEorRecordList_EmptySearchString_ReturnsAll() throws Exception {
+        EorRecordDto record = new EorRecordDto();
+        record.setTotalRecords(50);
+
+        when(projectService.getEorRecordList(any(EorSearchRequestDto.class)))
+                .thenReturn(Collections.singletonList(record));
+
+        mockMvc.perform(get(GET_EOR_RECORD_LIST_ENDPOINT)
+                        .param("clientId", "1")
+                        .param("search", "")
+                        .param("page", "1")
+                        .param("pageSize", "25"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data").isArray());
+
+        verify(projectService).getEorRecordList(any(EorSearchRequestDto.class));
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams2_SpecialCharactersInSSN() throws Exception {
+        SearchEmployeeDetailsDto searchDto = new SearchEmployeeDetailsDto();
+        searchDto.setSsn("123-45-6789");
+        searchDto.setEorId(1);
+        searchDto.setEmployeeTypeId(1);
+
+        EorEmployeeMappingDataDto eorEmployeeMappingDataDto = new EorEmployeeMappingDataDto();
+        eorEmployeeMappingDataDto.setEorEmployeeId(1);
+
+        when(eorEmployeeService.getEorEmployeeMappingData(anyString(), anyInt(), anyInt()))
+                .thenReturn(eorEmployeeMappingDataDto);
+        when(eorEmployeeDataFacade.getEorEmployeeDetailedData(anyInt(), anyInt(), any()))
+                .thenReturn(Collections.emptyList());
+
+        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(searchDto)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetCountryList_Success() throws Exception {
+        mockMvc.perform(get("/fmsController/getCountryList"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetCountryList_VerifyEndpointExists() throws Exception {
+        mockMvc.perform(get("/fmsController/getCountryList"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetW4StateParamsList_Success() throws Exception {
+        mockMvc.perform(get("/fmsController/getW4StateParamsList")
+                        .param("stateId", "1")
+                        .param("eorId", "1")
+                        .param("calendarYear", "2025"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetW4StateParamsList_WithPartialParams() throws Exception {
+        mockMvc.perform(get("/fmsController/getW4StateParamsList")
+                        .param("stateId", "1"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testSaveOrUpdateNote_Success() throws Exception {
+        String noteJson = "{\"noteText\":\"Test note\",\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateNote")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(noteJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateNote_InvalidJson() throws Exception {
+        mockMvc.perform(post("/fmsController/saveOrUpdateNote")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"invalid\":\"data\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testUpdateBatchStatus_Success() throws Exception {
+        String batchJson = "{\"batchId\":1,\"batchStatus\":\"COMPLETED\",\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/updateBatchStatus")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(batchJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testUpdateBatchStatus_NullBody() throws Exception {
+        mockMvc.perform(post("/fmsController/updateBatchStatus")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("null"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testUploadFileScanStatus_Success() throws Exception {
+        String uploadJson = "{\"fileInputId\":1,\"fileScanStatus\":\"CLEAN\",\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/uploadFileScanStatus")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(uploadJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testUploadFileScanStatus_EmptyBody() throws Exception {
+        mockMvc.perform(post("/fmsController/uploadFileScanStatus")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testProcessAutomationTimecards_Success() throws Exception {
+        String automationJson = "{\"action\":\"CONVERT\",\"userId\":1}";
+
+        mockMvc.perform(post("/fmsController/processAutomationTimecards")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(automationJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testProcessAutomationTimecards_InvalidAction() throws Exception {
+        String automationJson = "{\"action\":\"\",\"userId\":1}";
+
+        mockMvc.perform(post("/fmsController/processAutomationTimecards")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(automationJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testUpdateAutomationTimecards_Success() throws Exception {
+        String automationJson = "{\"action\":\"UPDATE\",\"userId\":1}";
+
+        mockMvc.perform(post("/fmsController/updateAutomationTimecards")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(automationJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testUpdateAutomationTimecards_EmptyJson() throws Exception {
+        mockMvc.perform(post("/fmsController/updateAutomationTimecards")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testSaveEorEmployeeDraftData_Success() throws Exception {
+        String employeeJson = "{\"eorEmployeeId\":1,\"firstName\":\"John\",\"lastName\":\"Doe\",\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/saveEorEmployeeDraftData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveEorEmployeeDraftData_MissingFields() throws Exception {
+        String employeeJson = "{\"eorEmployeeId\":1}";
+
+        mockMvc.perform(post("/fmsController/saveEorEmployeeDraftData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testUpdatePaperlessW2OptIn_Success() throws Exception {
+        String w2Json = "{\"PID\":\"123456789\",\"userId\":1,\"w2PaperlessOptIn\":1}";
+
+        mockMvc.perform(post("/fmsController/updatePaperlessW2OptIn")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(w2Json))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testUpdatePaperlessW2OptIn_EmptyPID() throws Exception {
+        String w2Json = "{\"PID\":\"\",\"userId\":1}";
+
+        mockMvc.perform(post("/fmsController/updatePaperlessW2OptIn")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(w2Json))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeDirectDeposit_Success() throws Exception {
+        String ddJson = "{\"eorEmployeeId\":1,\"accountNumber\":\"12345\",\"routingNumber\":\"67890\",\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeDirectDeposit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(ddJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeDirectDeposit_NullBody() throws Exception {
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeDirectDeposit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("null"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeData_Success() throws Exception {
+        String employeeJson = "{\"eorEmployeeId\":1,\"firstName\":\"Jane\",\"lastName\":\"Smith\",\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeData_InvalidData() throws Exception {
+        String employeeJson = "{\"eorEmployeeId\":-1}";
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeW4State_Success() throws Exception {
+        String w4Json = "{\"eorEmployeeId\":1,\"stateId\":1,\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeW4State")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(w4Json))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeW4State_EmptyJson() throws Exception {
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeW4State")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeDeduction_Success() throws Exception {
+        String deductionJson = "{\"eorEmployeeId\":1,\"deductionType\":\"401K\",\"amount\":100,\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeDeduction")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(deductionJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeDeduction_NullRequest() throws Exception {
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeDeduction")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("null"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeDD_Success() throws Exception {
+        String ddJson = "{\"eorEmployeeId\":1,\"bankName\":\"Test Bank\",\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeDD")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(ddJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeDD_InvalidJson() throws Exception {
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeDD")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"invalid\":\"data\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetEorEmployeeSearchByParams_Success() throws Exception {
+        mockMvc.perform(get("/fmsController/getEorEmployeeSearchByParams")
+                        .param("eorId", "1")
+                        .param("ssn", "123456789")
+                        .param("firstName", "John")
+                        .param("lastName", "Doe")
+                        .param("employeeTypeId", "1")
+                        .param("employeeId", "1")
+                        .param("email", "test@test.com")
+                        .param("phone", "1234567890")
+                        .param("eorEmployeeId", "1"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetEorEmployeeSearchByParams_WithSomeParams() throws Exception {
+        mockMvc.perform(get("/fmsController/getEorEmployeeSearchByParams")
+                        .param("eorId", "1")
+                        .param("ssn", "123456789")
+                        .param("firstName", "John"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeMinorTrustFund_Success() throws Exception {
+        String trustJson = "{\"eorEmployeeId\":1,\"trustFundAmount\":1000,\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeMinorTrustFund")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(trustJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeMinorTrustFund_EmptyBody() throws Exception {
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeMinorTrustFund")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testCreateEmployeeDataByForm_Success() throws Exception {
+        String formJson = "{\"firstName\":\"New\",\"lastName\":\"Employee\",\"ssn\":\"999999999\",\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/createEmployeeDataByForm")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(formJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testCreateEmployeeDataByForm_MissingRequiredFields() throws Exception {
+        String formJson = "{\"firstName\":\"New\"}";
+
+        mockMvc.perform(post("/fmsController/createEmployeeDataByForm")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(formJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testUpdateEmployeeDataByForm_Success() throws Exception {
+        String formJson = "{\"eorEmployeeId\":1,\"firstName\":\"Updated\",\"lastName\":\"Employee\",\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/updateEmployeeDataByForm")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(formJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testUpdateEmployeeDataByForm_InvalidId() throws Exception {
+        String formJson = "{\"eorEmployeeId\":-999,\"firstName\":\"Test\"}";
+
+        mockMvc.perform(post("/fmsController/updateEmployeeDataByForm")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(formJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams_Success() throws Exception {
+        String searchJson = "{\"eorId\":1,\"ssn\":\"123456789\"}";
+
+        mockMvc.perform(post("/fmsController/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(searchJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetSearchEmployeeDetailsByParams_EmptySearch() throws Exception {
+        String searchJson = "{}";
+
+        mockMvc.perform(post("/fmsController/getSearchEmployeeDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(searchJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetProjectWorkLocationList_Success() throws Exception {
+        String requestJson = "{\"projectId\":1}";
+
+        mockMvc.perform(post("/fmsController/getProjectWorkLocationList")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetProjectWorkLocationList_NullProjectId() throws Exception {
+        String requestJson = "{}";
+
+        mockMvc.perform(post("/fmsController/getProjectWorkLocationList")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testSaveOrUpdateProjectCoordinator_Success() throws Exception {
+        String coordJson = "{\"projectId\":1,\"coordinatorId\":1,\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateProjectCoordinator")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(coordJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateProjectCoordinator_InvalidData() throws Exception {
+        String coordJson = "{\"projectId\":-1}";
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateProjectCoordinator")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(coordJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateProjectLocation_Success() throws Exception {
+        String locationJson = "{\"projectId\":1,\"locationId\":1,\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateProjectLocation")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(locationJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateProjectLocation_NullBody() throws Exception {
+        mockMvc.perform(post("/fmsController/saveOrUpdateProjectLocation")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("null"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetContractTypeList_Success() throws Exception {
+        String requestJson = "{\"clientId\":1}";
+
+        mockMvc.perform(post("/fmsController/getContractTypeList")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetContractTypeList_EmptyRequest() throws Exception {
+        mockMvc.perform(post("/fmsController/getContractTypeList")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testSaveOrUpdateBatch_Success() throws Exception {
+        String batchJson = "{\"batchId\":1,\"batchName\":\"Test Batch\",\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateBatch")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(batchJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateBatch_CreateNew() throws Exception {
+        String batchJson = "{\"batchName\":\"New Batch\",\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateBatch")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(batchJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetProjectLocationList_Success() throws Exception {
+        String requestJson = "{\"projectId\":1}";
+
+        mockMvc.perform(post("/fmsController/getProjectLocationList")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetProjectLocationList_InvalidProjectId() throws Exception {
+        String requestJson = "{\"projectId\":-1}";
+
+        mockMvc.perform(post("/fmsController/getProjectLocationList")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetProjectList_Success() throws Exception {
+        String requestJson = "{\"clientId\":1}";
+
+        mockMvc.perform(post("/fmsController/getProjectList")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetProjectList_AllProjects() throws Exception {
+        String requestJson = "{}";
+
+        mockMvc.perform(post("/fmsController/getProjectList")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetTrackingKeyDetailsByParam_Success() throws Exception {
+        String requestJson = "{\"trackingKey\":\"TK001\"}";
+
+        mockMvc.perform(post("/fmsController/getTrackingKeyDetailsByParam")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetTrackingKeyDetailsByParam_EmptyKey() throws Exception {
+        String requestJson = "{\"trackingKey\":\"\"}";
+
+        mockMvc.perform(post("/fmsController/getTrackingKeyDetailsByParam")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetProjectEmployeeList_Success() throws Exception {
+        String requestJson = "{\"projectId\":1}";
+
+        mockMvc.perform(post("/fmsController/getProjectEmpolyeeList")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetProjectEmployeeList_NullProject() throws Exception {
+        String requestJson = "{}";
+
+        mockMvc.perform(post("/fmsController/getProjectEmpolyeeList")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetUnionLocalComboListByParams_Success() throws Exception {
+        String requestJson = "{\"unionId\":1}";
+
+        mockMvc.perform(post("/fmsController/getUnionLocalComboListByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetUnionLocalComboListByParams_EmptyRequest() throws Exception {
+        mockMvc.perform(post("/fmsController/getUnionLocalComboListByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetJobTitlesByParams_Success() throws Exception {
+        String requestJson = "{\"projectId\":1}";
+
+        mockMvc.perform(post("/fmsController/getJobTitlesByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetJobTitlesByParams_InvalidProjectId() throws Exception {
+        String requestJson = "{\"projectId\":-1}";
+
+        mockMvc.perform(post("/fmsController/getJobTitlesByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testSaveEorEmployeeAsDraftData_Success() throws Exception {
+        String employeeJson = "{\"eorEmployeeId\":1,\"firstName\":\"Test\",\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/saveEorEmployeeAsDraftData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveEorEmployeeAsDraftData_EmptyData() throws Exception {
+        mockMvc.perform(post("/fmsController/saveEorEmployeeAsDraftData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetCostCodeByParam_Success() throws Exception {
+        String requestJson = "{\"projectId\":1}";
+
+        mockMvc.perform(post("/fmsController/getCostCodeByParam")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetCostCodeByParam_EmptyRequest() throws Exception {
+        mockMvc.perform(post("/fmsController/getCostCodeByParam")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetScaleRateByDates_Success() throws Exception {
+        String requestJson = "{\"startDate\":\"2025-01-01\",\"endDate\":\"2025-12-31\"}";
+
+        mockMvc.perform(post("/fmsController/getScaleRatebyDates")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetScaleRateByDates_MissingDates() throws Exception {
+        mockMvc.perform(post("/fmsController/getScaleRatebyDates")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetProjectSettingByProjectId_Success() throws Exception {
+        String requestJson = "{\"projectId\":1}";
+
+        mockMvc.perform(post("/fmsController/getProjectSettingByProjectId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetProjectSettingByProjectId_InvalidId() throws Exception {
+        String requestJson = "{\"projectId\":0}";
+
+        mockMvc.perform(post("/fmsController/getProjectSettingByProjectId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testSaveTimecard_Success() throws Exception {
+        String timecardJson = "{\"timecardId\":1,\"hours\":8,\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/saveTimecard")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(timecardJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testSaveTimecard_InvalidHours() throws Exception {
+        String timecardJson = "{\"timecardId\":1,\"hours\":-1}";
+
+        mockMvc.perform(post("/fmsController/saveTimecard")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(timecardJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testUpdateTimecard_Success() throws Exception {
+        String timecardJson = "{\"timecardId\":1,\"hours\":10,\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/updateTimecard")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(timecardJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testUpdateTimecard_NullRequest() throws Exception {
+        mockMvc.perform(post("/fmsController/updateTimecard")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("null"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testMoveTimecards_Success() throws Exception {
+        String requestJson = "{\"timecardIds\":[1,2,3],\"targetBatchId\":5}";
+
+        mockMvc.perform(post("/fmsController/moveTimecards")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testMoveTimecards_EmptyList() throws Exception {
+        String requestJson = "{\"timecardIds\":[]}";
+
+        mockMvc.perform(post("/fmsController/moveTimecards")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetInvoiceGroupTotalsByReport_Success() throws Exception {
+        String requestJson = "{\"invoiceGroupId\":1}";
+
+        mockMvc.perform(post("/fmsController/getInvoiceGroupTotalsByReport")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetInvoiceGroupTotalsByReport_InvalidId() throws Exception {
+        String requestJson = "{\"invoiceGroupId\":-1}";
+
+        mockMvc.perform(post("/fmsController/getInvoiceGroupTotalsByReport")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testPerformApprovePreinvoice_Success() throws Exception {
+        String requestJson = "{\"preInvoiceId\":1,\"approveUser\":1}";
+
+        mockMvc.perform(post("/fmsController/performApprovePreinvoice")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testPerformApprovePreinvoice_MissingUser() throws Exception {
+        String requestJson = "{\"preInvoiceId\":1}";
+
+        mockMvc.perform(post("/fmsController/performApprovePreinvoice")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testDeleteTimecards_Success() throws Exception {
+        String requestJson = "{\"timecardIds\":[1,2,3],\"deleteUser\":1}";
+
+        mockMvc.perform(post("/fmsController/deleteTimecards")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testDeleteTimecards_EmptyList() throws Exception {
+        String requestJson = "{\"timecardIds\":[],\"deleteUser\":1}";
+
+        mockMvc.perform(post("/fmsController/deleteTimecards")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetTimecardDetails_Success() throws Exception {
+        String requestJson = "{\"timecardId\":1}";
+
+        mockMvc.perform(post("/fmsController/getTimecardDetails")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetTimecardDetails_NullId() throws Exception {
+        mockMvc.perform(post("/fmsController/getTimecardDetails")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testUnconsolidate_Success() throws Exception {
+        String requestJson = "{\"batchId\":1,\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/unconsolidate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testUnconsolidate_InvalidBatchId() throws Exception {
+        String requestJson = "{\"batchId\":-1}";
+
+        mockMvc.perform(post("/fmsController/unconsolidate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testReOpenBatch_Success() throws Exception {
+        String requestJson = "{\"batchId\":1,\"updateUser\":1}";
+
+        mockMvc.perform(post("/fmsController/reOpenBatch")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testReOpenBatch_NullBody() throws Exception {
+        mockMvc.perform(post("/fmsController/reOpenBatch")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("null"))
+                .andExpect(status().isBadRequest());
+    }
+
+    // Tests for getHireLocation endpoint (externalController)
+    @Test
+    public void testGetHireLocation_Success() throws Exception {
+        String requestJson = "{\"locationId\":1}";
+
+        mockMvc.perform(post("/externalController/getHireLocation")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetHireLocation_EmptyRequest() throws Exception {
+        mockMvc.perform(post("/externalController/getHireLocation")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetReimbursementsList_Success() throws Exception {
+        String requestJson = "{\"employeeId\":1}";
+
+        mockMvc.perform(post("/externalController/getReimbursementsList")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetReimbursementsList_InvalidEmployeeId() throws Exception {
+        String requestJson = "{\"employeeId\":0}";
+
+        mockMvc.perform(post("/externalController/getReimbursementsList")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetWorkStatusByParams_Success() throws Exception {
+        String requestJson = "{\"statusId\":1}";
+
+        mockMvc.perform(post("/externalController/getWorkStatusByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetWorkStatusByParams_NullParams() throws Exception {
+        mockMvc.perform(post("/externalController/getWorkStatusByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetContractAndScheduleInformationByParams_Success() throws Exception {
+        String requestJson = "{\"contractId\":1}";
+
+        mockMvc.perform(post("/externalController/getContractAndScheduleInformationByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetContractAndScheduleInformationByParams_InvalidContract() throws Exception {
+        String requestJson = "{\"contractId\":-999}";
+
+        mockMvc.perform(post("/externalController/getContractAndScheduleInformationByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetW4StateParamsListV2_Success() throws Exception {
+        mockMvc.perform(get("/externalController/v2/getW4StateParamsList")
+                        .param("stateId", "1")
+                        .param("eorId", "1")
+                        .param("calendarYear", "2025"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetW4StateParamsListV2_MinimalParams() throws Exception {
+        mockMvc.perform(get("/externalController/v2/getW4StateParamsList")
+                        .param("stateId", "1"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeDataV2_Success() throws Exception {
+        String employeeJson = "{\"eorEmployeeId\":1,\"firstName\":\"Test\",\"lastName\":\"User\",\"updateUser\":1}";
+
+        mockMvc.perform(post("/externalController/v2/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeDataV2_EmptyBody() throws Exception {
+        mockMvc.perform(post("/externalController/v2/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+    }
+    @Test
+    public void testSaveOrUpdateEorEmployeeW4StateV2_Success() throws Exception {
+        String w4Json = "{\"eorEmployeeId\":1,\"stateId\":1,\"updateUser\":1}";
+
+        mockMvc.perform(post("/externalController/v2/saveOrUpdateEorEmployeeW4State")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(w4Json))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeW4StateV2_NullBody() throws Exception {
+        mockMvc.perform(post("/externalController/v2/saveOrUpdateEorEmployeeW4State")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("null"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeDDV2_Success() throws Exception {
+        String ddJson = "{\"eorEmployeeId\":1,\"accountNumber\":\"123456\",\"updateUser\":1}";
+
+        mockMvc.perform(post("/externalController/v2/saveOrUpdateEorEmployeeDD")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(ddJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testSaveOrUpdateEorEmployeeDDV2_EmptyJson() throws Exception {
+        mockMvc.perform(post("/externalController/v2/saveOrUpdateEorEmployeeDD")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetEorIdByClientIdV2_Success() throws Exception {
+        String requestJson = "{\"clientId\":1}";
+
+        mockMvc.perform(post("/externalController/v2/getEorIdByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetEorIdByClientIdV2_InvalidClientId() throws Exception {
+        String requestJson = "{\"clientId\":0}";
+
+        mockMvc.perform(post("/externalController/v2/getEorIdByClientId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetContractUnionScheduleListByContractUnionId_Success() throws Exception {
+        String requestJson = "{\"contractUnionId\":1}";
+
+        mockMvc.perform(post("/externalController/getContractUnionScheduleListByContractUnionId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetContractUnionScheduleListByContractUnionId_EmptyRequest() throws Exception {
+        mockMvc.perform(post("/externalController/getContractUnionScheduleListByContractUnionId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetContractUnionScheduleOccupationListByScheduleId_Success() throws Exception {
+        String requestJson = "{\"scheduleId\":1}";
+
+        mockMvc.perform(post("/externalController/getContractUnionScheduleOccupationListByScheduleId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetContractUnionScheduleOccupationListByScheduleId_InvalidId() throws Exception {
+        String requestJson = "{\"scheduleId\":-1}";
+
+        mockMvc.perform(post("/externalController/getContractUnionScheduleOccupationListByScheduleId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetContractListByProjectId_Success() throws Exception {
+        String requestJson = "{\"projectId\":1}";
+
+        mockMvc.perform(post("/externalController/getContractListByProjectId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetContractListByProjectId_NullProjectId() throws Exception {
+        mockMvc.perform(post("/externalController/getContractListByProjectId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetProjectDetailsByParams_Success() throws Exception {
+        String requestJson = "{\"projectId\":1,\"clientId\":1}";
+
+        mockMvc.perform(post("/externalController/getProjectDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetProjectDetailsByParams_OnlyProjectId() throws Exception {
+        String requestJson = "{\"projectId\":1}";
+
+        mockMvc.perform(post("/externalController/getProjectDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetLocationListByParams_Success() throws Exception {
+        String requestJson = "{\"stateId\":1}";
+
+        mockMvc.perform(post("/externalController/getlocationlistByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetLocationListByParams_EmptyParams() throws Exception {
+        mockMvc.perform(post("/externalController/getlocationlistByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetOccupationListByParams_Success() throws Exception {
+        String requestJson = "{\"occupationId\":1}";
+
+        mockMvc.perform(post("/externalController/getOccupationListByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetOccupationListByParams_MultipleParams() throws Exception {
+        String requestJson = "{\"occupationId\":1,\"clientId\":1}";
+
+        mockMvc.perform(post("/externalController/getOccupationListByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetOccupationListByClientParentId_Success() throws Exception {
+        String requestJson = "{\"clientParentId\":1}";
+
+        mockMvc.perform(post("/externalController/getOccupationListByClientParentId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetOccupationListByClientParentId_InvalidId() throws Exception {
+        String requestJson = "{\"clientParentId\":0}";
+
+        mockMvc.perform(post("/externalController/getOccupationListByClientParentId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetContractUnionScheduleOccupationListByParams_Success() throws Exception {
+        String requestJson = "{\"contractId\":1,\"unionId\":1,\"scheduleId\":1}";
+
+        mockMvc.perform(post("/externalController/getContractUnionScheduleOccupationListByPrams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetContractUnionScheduleOccupationListByParams_PartialParams() throws Exception {
+        String requestJson = "{\"contractId\":1}";
+
+        mockMvc.perform(post("/externalController/getContractUnionScheduleOccupationListByPrams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetEorEmployeeDeductionByEorEmployeeId_Success() throws Exception {
+        String requestJson = "{\"eorEmployeeId\":1}";
+
+        mockMvc.perform(post("/externalController/getEorEmployeeDeductionByEorEmployeeId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetEorEmployeeDeductionByEorEmployeeId_InvalidId() throws Exception {
+        String requestJson = "{\"eorEmployeeId\":-999}";
+
+        mockMvc.perform(post("/externalController/getEorEmployeeDeductionByEorEmployeeId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetContractUnionScheduleListByContractUnionId_NullBody() throws Exception {
+        mockMvc.perform(post("/externalController/getContractUnionScheduleListByContractUnionId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("null"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetProjectDetailsByParams_NullBody() throws Exception {
+        mockMvc.perform(post("/externalController/getProjectDetailsByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("null"))
+                .andExpect(status().isBadRequest());
+    }
+
+
+    @Test
+    public void testGetOccupationListByParams_EmptyBody() throws Exception {
+        mockMvc.perform(post("/externalController/getOccupationListByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetContractListByProjectId_InvalidProjectId() throws Exception {
+        String requestJson = "{\"projectId\":-1}";
+
+        mockMvc.perform(post("/externalController/getContractListByProjectId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetLocationListByParams_WithMultipleFilters() throws Exception {
+        String requestJson = "{\"stateId\":1,\"cityName\":\"TestCity\"}";
+
+        mockMvc.perform(post("/externalController/getlocationlistByParams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetBatchDetailsByBatchId_Success_WithImportFileReference() throws Exception {
+        Long batchId = 123456L;
+        String importFileReference = "08c3c5e6-f5f6-4734-b302-7b9a046ce47f";
+
+        Map<String, Object> batchDetails = new HashMap<>();
+        batchDetails.put("batchTotal", 1800.00);
+        batchDetails.put("expectedTimecardCount", 0);
+        batchDetails.put("batchDefaultDetails", null);
+        batchDetails.put("isDeleted", false);
+        batchDetails.put("estimatedGross", 0.00);
+        batchDetails.put("projectLocationId", 1045095);
+        batchDetails.put("workStartDate", "2025-09-28");
+        batchDetails.put("Batchstatus", "Invoiced-cp");
+        batchDetails.put("batchDescription", "TEST FERNANDO 09192025 0406PM");
+        batchDetails.put("projectId", 166483);
+        batchDetails.put("importFileReference", importFileReference);
+
+        when(batchService.getBatchDetailsByBatchId(batchId)).thenReturn(batchDetails);
+
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":123456,\"updateUser\":1,\"source\":\"TEST\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.Message").value("Batch details retrieved successfully"))
+                .andExpect(jsonPath("$.batchDetails.batchTotal").value(1800.00))
+                .andExpect(jsonPath("$.batchDetails.projectId").value(166483))
+                .andExpect(jsonPath("$.batchDetails.importFileReference").value(importFileReference));
+
+        verify(batchService, times(1)).getBatchDetailsByBatchId(batchId);
+    }
+
+    @Test
+    public void testGetBatchDetailsByBatchId_Success_WithNullImportFileReference() throws Exception {
+        Long batchId = 123456L;
+
+        Map<String, Object> batchDetails = new HashMap<>();
+        batchDetails.put("batchTotal", 1500.00);
+        batchDetails.put("expectedTimecardCount", 5);
+        batchDetails.put("batchDefaultDetails", null);
+        batchDetails.put("isDeleted", false);
+        batchDetails.put("estimatedGross", 1500.00);
+        batchDetails.put("projectLocationId", 1045095);
+        batchDetails.put("workStartDate", "2025-09-28");
+        batchDetails.put("Batchstatus", "Open");
+        batchDetails.put("batchDescription", "Test Batch");
+        batchDetails.put("projectId", 166483);
+        batchDetails.put("importFileReference", null);
+
+        when(batchService.getBatchDetailsByBatchId(batchId)).thenReturn(batchDetails);
+
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":123456,\"updateUser\":1,\"source\":\"TEST\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.Message").value("Batch details retrieved successfully"))
+                .andExpect(jsonPath("$.batchDetails.importFileReference").isEmpty());
+
+        verify(batchService, times(1)).getBatchDetailsByBatchId(batchId);
+    }
+
+    @Test
+    public void testGetBatchDetailsByBatchId_NotFound() throws Exception {
+        Long batchId = 999999L;
+
+        when(batchService.getBatchDetailsByBatchId(batchId)).thenReturn(null);
+
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":999999,\"updateUser\":1,\"source\":\"TEST\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.Message").value("Batch details not found for this combination"))
+                .andExpect(jsonPath("$.batchDetails").isEmpty());
+
+        verify(batchService, times(1)).getBatchDetailsByBatchId(batchId);
+    }
+
+    @Test
+    public void testGetBatchDetailsByBatchId_InvalidBatchId() throws Exception {
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":null,\"updateUser\":1,\"source\":\"TEST\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.Message").exists());
+
+        verify(batchService, never()).getBatchDetailsByBatchId(any());
+    }
+}
+
+

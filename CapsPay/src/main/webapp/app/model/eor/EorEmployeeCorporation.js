@@ -70,5 +70,35 @@ Ext.define('CapsPay.model.eor.EorEmployeeCorporation', {
 	}, {
 		name : 'isSameAsMailingAddress',
 		type : 'int'
+	}, {
+		name : 'isW9Received',
+		type : 'int'
+	}, {
+		name : 'lastW9VerifiedDate',
+		type : 'string'
+	}, {
+		name : 'corpType',
+		type : 'string'
+	}, {
+		name : 'isLOIReceived',
+		type : 'int'
+	}, {
+		name : 'isLOIReceivedDate',
+		type : 'string'
+	}, {
+		name : 'isLOIExpiryDate',
+		type : 'string'
+	}, {
+		name : 'loiUserId',
+		type : 'string'
+	}, {
+		name : 'loiUpdateDatetime',
+		type : 'string'
+	}, {
+		name : 'loiUpdatedBy',
+		type : 'int'
+	}, {
+		name : 'loanOutSubmittedDate',
+		type : 'string'
 	}]
 });

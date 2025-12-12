@@ -79,6 +79,33 @@ public class EorEmployeeCorporation implements Serializable {
 	@Column(name = "Phone2")
 	private String phone2;
 
+	@Column(name = "Is_W9_Received")
+	private Integer isW9Received;
+
+	@Column(name = "Last_W9_Verified_Date")
+	private String lastW9VerifiedDate;
+
+	@Column(name = "Corporation_Type_Id")
+	private String corpType;
+
+	@Column(name = "Is_LOI_Received")
+	private Integer isLOIReceived;
+
+	@Column(name = "LOI_Received_Date")
+	private String isLOIReceivedDate;
+
+	@Column(name = "LOI_Expiry_Date")
+	private String isLOIExpiryDate;
+
+	@Column(name = "LOI_Updated_By")
+	private Integer loiUpdatedBy;
+
+	@Column(name = "LOI_Updated_On")
+	private Date loiUpdateDatetime;
+
+	@Column(name = "Loan_Out_Submitted_Date")
+	private String loanOutSubmittedDate;
+
 	public Integer getEorEmployeeCorporationId() {
 		return eorEmployeeCorporationId;
 	}
@@ -237,5 +264,77 @@ public class EorEmployeeCorporation implements Serializable {
 
 	public void setPhone2(String phone2) {
 		this.phone2 = phone2;
+	}
+
+	public Integer getIsW9Received() {
+		return isW9Received;
+	}
+
+	public void setIsW9Received(Integer isW9Received) {
+		this.isW9Received = isW9Received;
+	}
+
+	public String getLastW9VerifiedDate() {
+		return lastW9VerifiedDate;
+	}
+
+	public void setLastW9VerifiedDate(String lastW9VerifiedDate) {
+		this.lastW9VerifiedDate = lastW9VerifiedDate;
+	}
+
+	public String getCorpType() {
+		return corpType;
+	}
+
+	public void setCorpType(String corpType) {
+		this.corpType = corpType;
+	}
+
+	public Integer getIsLOIReceived() {
+		return isLOIReceived;
+	}
+
+	public void setIsLOIReceived(Integer isLOIReceived) {
+		this.isLOIReceived = isLOIReceived;
+	}
+
+	public String getIsLOIReceivedDate() {
+		return isLOIReceivedDate;
+	}
+
+	public void setIsLOIReceivedDate(String isLOIReceivedDate) {
+		this.isLOIReceivedDate = isLOIReceivedDate;
+	}
+
+	public String getIsLOIExpiryDate() {
+		return isLOIExpiryDate;
+	}
+
+	public void setIsLOIExpiryDate(String isLOIExpiryDate) {
+		this.isLOIExpiryDate = isLOIExpiryDate;
+	}
+
+	public Integer getLoiUpdatedBy() {
+		return loiUpdatedBy;
+	}
+
+	public void setLoiUpdatedBy(Integer loiUpdatedBy) {
+		this.loiUpdatedBy = loiUpdatedBy;
+	}
+
+	public Date getLoiUpdateDatetime() {
+		return loiUpdateDatetime;
+	}
+
+	public void setLoiUpdateDatetime(Date loiUpdateDatetime) {
+		this.loiUpdateDatetime = loiUpdateDatetime;
+	}
+
+	public String getLoanOutSubmittedDate() {
+		return loanOutSubmittedDate;
+	}
+
+	public void setLoanOutSubmittedDate(String loanOutSubmittedDate) {
+		this.loanOutSubmittedDate = loanOutSubmittedDate;
 	}
 }

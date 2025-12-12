@@ -336,7 +336,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				'fromDueDate' : currentForm.fromDueDate,
 				'toDueDate' : currentForm.toDueDate,
 				'updatedBy' : currentForm.updateUser,
-				'clientParentId' : currentForm.clientParentId
+				'clientParentId' : currentForm.clientParentId,
+				'checkPrintDate' : currentForm.checkPrintDate,
+				'isToIncludeAdditional' : currentForm.isToIncludeAdditional
 			});
 			workListStore.load(function(records, operation, success) {
 				if (success) {
@@ -553,7 +555,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 						'fromDueDate' : currentForm.fromDueDate,
 						'toDueDate' : currentForm.toDueDate,
 						'updatedBy' : currentForm.updateUser,
-						'clientParentId' : currentForm.clientParentId
+						'clientParentId' : currentForm.clientParentId,
+						'checkPrintDate' : currentForm.checkPrintDate,
+						'isToIncludeAdditional' : currentForm.isToIncludeAdditional
 				};
 				me.sendAjaxRequestforWorkListExport('workListController/getWorkListExportExcel', paramsObject);
 			} else {
@@ -568,7 +572,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		window.open(serviceUrl + "?eorId=" + paramsObject.eorId
 				+ "&clientId=" + paramsObject.clientId + "&projectId=" + paramsObject.projectId + "&batchId=" + paramsObject.batchId + "&clientTypeId=" + paramsObject.clientTypeId + "&projectTypeId=" + paramsObject.projectTypeId
 				+ "&officeId=" + paramsObject.officeId + "&coordinatorUserId=" + paramsObject.coordinatorUserId + "&batchStatus=" + paramsObject.batchStatus + "&fromDueDate=" + paramsObject.fromDueDate
-				+ "&toDueDate=" + paramsObject.toDueDate + "&updatedBy=" + paramsObject.updatedBy + "&clientParentId=" + paramsObject.clientParentId, "_blank");
+				+ "&toDueDate=" + paramsObject.toDueDate + "&updatedBy=" + paramsObject.updatedBy + "&clientParentId=" + paramsObject.clientParentId  + "&checkPrintDate=" + paramsObject.checkPrintDate + "&isToIncludeAdditional=" + paramsObject.isToIncludeAdditional, "_blank");
 		return;
 	},
 	

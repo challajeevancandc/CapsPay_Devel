@@ -242,4 +242,5 @@ public class ApplicationConstants {
 	public static final String IMPORT_EXCEPTION_REPORT_EMAIL = "IMPORT_EXCEPTION_REPORT_EMAIL";
 
 	public static final String FILE_TYPE_EXCEL_IMPORTS= "EXCEL_IMPORTS";
+	public static final String EMPLOYEE_STATUS_CHECK = "Employee with 'Active' status cannot be updated with 'Draft' or 'Pending'";
 }

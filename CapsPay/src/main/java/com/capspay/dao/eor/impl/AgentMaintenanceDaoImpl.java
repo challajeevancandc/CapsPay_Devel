@@ -7,6 +7,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -88,4 +89,9 @@ public class AgentMaintenanceDaoImpl implements AgentMaintenanceDao {
 		return agentNum;
 	}
 
+	@Override
+	public Integer checkEmployeeByAgentId(Integer agentId) {
+		Integer count = sessionTemplate.selectOne("agentMaintenanceSqlMap.checkEmployeeByAgentId", agentId);
+		return CommonUtil.nullCheck(count);
+	}
 }

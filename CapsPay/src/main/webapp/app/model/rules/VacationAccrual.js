@@ -96,6 +96,21 @@ Ext.define('CapsPay.model.rules.VacationAccrual', {
     },{
         name :'isOverride',
         type : 'int'
+    },{
+        name: 'band5Duration',
+        type: 'int'
+    },{
+        name: 'band5AccrualHours',
+        type: 'int'
+    },{
+        name: 'band5MaxAccrualHours',
+        type: 'int'
+    },{
+        name: 'band5AccrualRate',
+        type: 'float'
+    },{
+        name :'band5OverrideAccrualRate',
+        type : 'float'
     }
     ]
 });

@@ -9,7 +9,6 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_header_details]
     @P_Client_Id INT,
     @P_Project_Id INT,
-    @P_Batch_Id INT,
     @P_Eor_Id TINYINT,
     @P_Eor_Employee_Id INT,
     @P_Tch_Id BIGINT,
@@ -19,28 +18,19 @@ AS
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
     BEGIN
-		DECLARE @importFileReference VARCHAR(200);
         DECLARE @temp INT = 0;
-        DECLARE @isGarnishmentExists BIT=0;
-
-		SET @importFileReference = ( SELECT  fip.file_reference_id
-                        from Capspay.file_input fip 
-						where fip.batch_id = @P_Batch_Id
-                        AND fip.file_type='EXCEL_IMPORTS'
-                        AND fip.file_reference_id IS NOT NULL
-						AND fip.is_deleted=0
-						ORDER BY fip.created_on DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY );
+        DECLARE @isGarnishmentExists BIT;
 
         IF OBJECT_ID('tempdb..#tmp_emp_details') IS NOT NULL
             DROP TABLE #tmp_emp_details;
 			
-      /*  SELECT @isGarnishmentExists = 1
+        SELECT @isGarnishmentExists = 1
               WHERE  EXISTS(SELECT  1
               FROM   capspay.Eo_Eor_Employee_Garnishment empgarn 
               WHERE  empgarn.Eor_Employee_Id = @P_Eor_Employee_Id
                      AND empgarn.Is_Active = 1
                      AND empgarn.Effective_Date <= GETDATE()
-                     AND empgarn.Is_Deleted = 0) */
+                     AND empgarn.Is_Deleted = 0)
         IF @P_Eor_Employee_Id > 1
             AND ISNULL(@P_Eor_Employee_Id, 0) != 0
         /*Below query is when eor employee exists*/
@@ -105,8 +95,7 @@ AS
 								COALESCE(empag.Zip, '')
 							)) AS agentAddress,
 							 ISNULL(@isGarnishmentExists, 0)  AS isGarnishmentExists,
-							COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID,
-                            @importFileReference AS importFileReference
+							COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
             FROM    Capspay.Eo_Eor_Employee eo
                     INNER JOIN Capspay.Eo_Eor_Employee_Master eomaster ON eomaster.eor_employee_master_id = eo.eor_employee_master_id
                                                               AND eomaster.is_deleted = 0
@@ -234,8 +223,7 @@ AS
 								' ',
 								COALESCE(empag.Zip, '')
 							)) AS agentAddress,
-							 COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID,
-                             @importFileReference AS importFileReference
+							 COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
                 INTO    #tmp_emp_details
                 FROM    Capspay.Em_Employee em
                         INNER JOIN Capspay.Em_Project_Employee epe ON epe.employee_id = em.employee_id
@@ -344,8 +332,7 @@ AS
 								' ',
 								COALESCE(ag.Zip, '')
 							) AS agentAddress,
-					COALESCE(eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID,
-                    @importFileReference AS importFileReference
+					COALESCE(eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
                 FROM    Capspay.Eo_Eor_Employee_Master Eomaster
                         INNER JOIN Capspay.Eo_Eor_Employee Eo ON Eo.eor_employee_master_id = Eomaster.eor_employee_master_id
                                                               AND Eo.is_deleted = 0
@@ -443,8 +430,7 @@ AS
 								' ',
 								COALESCE(empag.Zip, '')
 							)) AS agentAddress,
-					 COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID,
-                      @importFileReference AS importFileReference
+					 COALESCE(em.Client_Employee_Alternate_Id,eo_emp_cl.Client_Employee_Alternate_Id,'')  AS   clientEmployeeAlternateID
             FROM    Capspay.Em_Employee em
                     LEFT JOIN Capspay.Em_Project_Employee epe ON epe.employee_id = em.employee_id
                     INNER JOIN Capspay.Cl_Client cl ON cl.client_id = em.client_id

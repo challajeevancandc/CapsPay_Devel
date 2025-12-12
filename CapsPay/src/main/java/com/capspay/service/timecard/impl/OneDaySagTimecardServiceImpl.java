@@ -37,7 +37,6 @@ import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
-import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.htg.HtgDayPunchData;
 import com.capspay.dto.htg.HtgNpRuleDetail;
 import com.capspay.dto.htg.HtgOtRule;
@@ -144,7 +143,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		}
 		//update holiday
 		oneDaySagHeaderDto = updateHolidays(oneDaySagHeaderDto);
-		
+
+		Integer getIsStandardTimeSelection = crewTimecardDao.getIsStandardTimeSelection(clientId, projectId, batchId, 0L);
+		oneDaySagHeaderDto.setIsStandardTime(getIsStandardTimeSelection);
 		// Reading Employee timecard details that match with SSN
 		timecardList = this.oneDaySagTimecardDao.getTimecardDefaultsSettingBySsn(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId);
 		
@@ -311,18 +312,20 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			crewTimecardDto.setIsCalcError(1);
 			crewTimecardDto.getMessageList().add(new MessageDto(1, "Expenses " + inActiveExpenses + " is inactive."));
 		}
-		
+		List<MessageDto> errMsg = new ArrayList<>(),warnMsg=new ArrayList<>();
 		htgResultDetails = crewTimecardService.computeTimecard(crewTimecardDto);
 		if (htgResultDetails != null) {
 			
 			messageList = crewTimecardDto.getMessageList();
-			
-			if (messageList != null && !messageList.isEmpty()) {
-				oneDaySagHeaderDto.setMessageList(messageList);
+	
+			messageList.forEach(a->{if(CommonUtil.nullCheck(a.getIsError())==1){errMsg.add(a);} else if(CommonUtil.nullCheck(a.getIsError())==0) {warnMsg.add(a);}});
+			if (errMsg != null && !errMsg.isEmpty()) {
+				oneDaySagHeaderDto.setMessageList(errMsg);
 				oneDaySagHeaderDto.setIsCalcError(1);
 				oneDaySagHeaderDto.setIsMinWageError(crewTimecardDto.getIsMinWageError());
 				oneDaySagHeaderDto.setIsExemptWageError(crewTimecardDto.getIsExemptWageError());
 			}
+			
 			oneDaySagHeaderDto.setUpdateDatetime(new Date());
 			oneDaySagHeaderDto.setContractId(crewTimecardDto.getContractId());
 			oneDaySagHeaderDto.setContractUnionId(crewTimecardDto.getContractUnionId());
@@ -338,7 +341,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			if (oneDaySagHeaderDto.getEmployeeId() == null || oneDaySagHeaderDto.getEmployeeId() < 1) {
 				// create new Client Employee 
 				BeanUtils.copyProperties(oneDaySagHeaderDto, clientEmployee);
-				clientEmployee.setSsn(oneDaySagHeaderDto.getSsn());
+				clientEmployee.setSscn(oneDaySagHeaderDto.getSsn());
 				clientEmployee.setClientEmployeeId(null);
 				clientEmployee.setDeleted(0);
 				clientEmployee.setUpdateCount(0);
@@ -554,10 +557,10 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 						}
 						
 						//if this otherpay affects the OT rate, add it to totalBumps
-						if (otherPayScaleRateData.getIsAffectsOtRate() == 1) {
+						if (totalOtBump.compareTo(BigDecimal.ZERO) <= 0  && otherPayScaleRateData.getIsAffectsOtRate() == 1) {
 							totalOtBump = totalOtBump.add(timecardDayDto.getBump().add(otherPayScaleRateData.getContractScaleRate())); 
 						}
-						if (otherPayScaleRateData.getIsAffectsNightPremiumForContract() == 1 || otherPayScaleRateData.getIsAffectsNightPremium() == 1) {
+						if (otherPayNp.compareTo(BigDecimal.ZERO)  <= 0 && otherPayScaleRateData.getIsAffectsNightPremiumForContract() == 1 || otherPayScaleRateData.getIsAffectsNightPremium() == 1) {
 							otherPayNp = otherPayNp.add(timecardDayDto.getBump().add(otherPayScaleRateData.getContractScaleRate()));
 						}
 						timecardOtherPayDto.setOtherPayRate(otherPayScaleRateData.getContractScaleRate());
@@ -804,13 +807,14 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				timecardHeader.setTimecardHeaderId(null);
 				timecardHeader.setUpdateCount(0);
 				timecardHeader.setCreatedBy(timecardHeaderDto.getUpdateUser());
+				timecardHeader.setCreateDatetime(new Date());
 			} else {
 				timecardHeader.setUpdateCount(timecardHeaderDto.getUpdateCount() + 1);
 			}
 			timecardHeader.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
 			timecardHeader.setGuaranteeDays(0);
 			timecardHeader.setUpdateDatetime(new Date());
-			
+
 			if (timecardHeader.getTimecardHeaderId() == null || timecardHeader.getTimecardHeaderId() == 0) {
 				timecardHeader.setTimecardHeaderId(null);
 			}
@@ -854,7 +858,6 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				timecardHeader.setPayFrequency(oneDaySagHeaderDto.getTaxFrequency());
 			}
 			timecardHeader.setIsAuto(oneDaySagHeaderDto.getIsAuto());
-			timecardHeader.setCreateDatetime(new Date());
 			timecardHeader.setHourlyPayRate(timecardHeader.getPayRate().divide(tcd.getGuaranteeHours(), 6, RoundingMode.HALF_UP));
 			timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 			oneDaySagHeaderDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
@@ -1247,6 +1250,23 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		}
 		timecardsDao.updateIsCalcError(oneDaySagHeaderDto.getTimecardHeaderId());
 		}
+		//insert warnings
+		if (warnMsg != null && !warnMsg.isEmpty()){
+				warnMsg.forEach(msg-> {
+							TimecardMessage timecardMessage = new TimecardMessage();
+							timecardMessage.setBatchId(oneDaySagHeaderDto.getBatchId());
+							timecardMessage.setComputeMessage(msg.getMessage());
+							timecardMessage.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
+							timecardMessage.setSSN(oneDaySagHeaderDto.getSsn());
+							timecardMessage.setSeverity("W");
+							timecardMessage.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
+							timecardMessage.setIsDeleted(0);
+							timecardMessage.setCreatedOn(DateUtil.getFullDate());
+							timecardMessage.setProcessType("HTG");
+							timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+						}
+				);
+			}
 		return oneDaySagHeaderDto;
 	}
 

@@ -162,6 +162,7 @@
 
     <script type="text/javascript" src="jquery-3.6.3.min.js"></script>
 	<script type="text/javascript" src="jquery.mask.min.js"></script>
+	<script type="text/javascript" src="xlsx.full.min.js"></script>
 </head>
 
 <body style="background-color:rgb(173, 212, 243)">

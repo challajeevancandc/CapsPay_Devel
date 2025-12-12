@@ -232,9 +232,15 @@ public class OneDaySagHeaderDto implements Serializable {
     private int textUpdateCount;
     
     private String userId;
-    
+
     private Date updateDatetime;
-    
+
+    private Integer createdBy;
+
+    private Date createDatetime;
+
+    private String createdId;
+
     private String workState;
     
     private String workCountry;
@@ -399,6 +405,8 @@ public class OneDaySagHeaderDto implements Serializable {
 	private Integer isHtgCaluculate;
 
 	private Integer isGarnishmentExists;
+
+	private Integer isStandardTime;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1097,6 +1105,30 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
+	public Integer getCreatedBy() {
+		return createdBy;
+	}
+
+	public void setCreatedBy(Integer createdBy) {
+		this.createdBy = createdBy;
+	}
+
+	public Date getCreateDatetime() {
+		return createDatetime;
+	}
+
+	public void setCreateDatetime(Date createDatetime) {
+		this.createDatetime = createDatetime;
+	}
+
+	public String getCreatedId() {
+		return createdId;
+	}
+
+	public void setCreatedId(String createdId) {
+		this.createdId = createdId;
+	}
+
 	public String getWorkState() {
 		return workState;
 	}
@@ -1743,5 +1775,13 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setIsGarnishmentExists(Integer isGarnishmentExists) {
 		this.isGarnishmentExists = isGarnishmentExists;
+	}
+
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
 	}
 }

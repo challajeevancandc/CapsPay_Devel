@@ -49,6 +49,11 @@ CREATE TABLE [HIST].[Ps_Pay_Sheet]
 [Report_Id] [int] NULL,
 [Report_Group_Id] [smallint]  NULL,
 [Record_Inserted_Date] [DATETIME] NOT NULL CONSTRAINT [DF_Ps_Pay_Sheet_Record_Inserted_Date] DEFAULT ((GETDATE())),
-[Timecard_Header_Id] [bit] NULL
+[Timecard_Header_Id] [bit] NULL,
+[Pay_Period_Start_Date] DATE,
+[Pay_Period_End_Date] DATE,
+[Accrued_Hours] DECIMAL(18, 6),
+[Paysheet_Accrued_Hours] DECIMAL(18, 6),
+[Paysheet_Accrued_Taken] DECIMAL(18, 6)
 ) 
 GO	

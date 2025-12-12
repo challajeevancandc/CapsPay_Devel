@@ -1,5 +1,6 @@
 package com.capspay.dao.gtn.impl;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -152,6 +153,45 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	@Override
 	public VacationHolidayGross getVacationHolidayGross(Long timecardHeaderId) {
 		return sessionTemplate.selectOne("gtnDeductionSqlMap.getVacationHolidayGross", timecardHeaderId);
+	}
+
+	@Override
+	public Map<String, Object> getPayPeriodAndPayPeriodDate(Integer eorEmployeeDeductionId, Integer eorEmployeeId)
+	{
+		try{
+			Map<String, Object> params = new HashMap<>();
+			params.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
+			params.put("eorEmployeeId", eorEmployeeId);
+			return sessionTemplate.selectOne("gtnDeductionSqlMap.getPayPeriodAndPayPeriodDate", params);
+		}catch (Exception e) {
+			logger.error("Error in getPayPeriodAndPayPeriodDate: ", e);
+			return null;
+		}
+
+	}
+
+	@Override
+	public BigDecimal getEmployeeFlatDeductedAmount(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String startPayPeriodDate, String endPayPeriodDate, Integer clientParentId, Integer clientId){
+		try{
+			Map<String, Object> params  = new HashMap<String, Object>();
+			params.put("invoiceGroupId", invoiceGroupId);
+			params.put("eorEmployeeId", eorEmployeeId);
+			params.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
+			params.put("startPayPeriodDate", startPayPeriodDate);
+			params.put("endPayPeriodDate", endPayPeriodDate);
+			params.put("clientParentId", clientParentId);
+			params.put("clientId", clientId);
+
+			return sessionTemplate.selectOne("gtnDeductionSqlMap.getEmployeeFlatDeductedAmount", params);
+		}catch (Exception e) {
+			logger.error("Error in getPayPeriodAndPayPeriodDate: ", e);
+			return null;
+		}
+	}
+
+	@Override
+	public Integer isCheckPerTimecard(Long batheId) {
+		return sessionTemplate.selectOne("gtnDeductionSqlMap.isCheckPerTimecard", batheId);
 	}
 	
 }

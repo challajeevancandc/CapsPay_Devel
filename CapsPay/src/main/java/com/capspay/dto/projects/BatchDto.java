@@ -123,6 +123,18 @@ public class BatchDto implements Serializable {
 	private String email;
 	private String fileReferenceId;
 	private String arrivalMethod;
+	private String directDepositDate;
+	private String taxFrequency;
+	private String clientReqCheckPrintedDate;
+	private int updateTaxFrequenciesForTimecards;
+
+	private Integer isStandardTime;
+    private BigDecimal estimatedGross = BigDecimal.ZERO;
+    private Integer expectedTimecardCount = 0;
+
+	private Integer is111LineProducerOtApproved;
+
+	private Integer is111MpApproved;
 
 	public Long getBatchId() {
 		return batchId;
@@ -938,5 +950,74 @@ public class BatchDto implements Serializable {
 
 	public void setArrivalMethod(String arrivalMethod) {
 		this.arrivalMethod = arrivalMethod;
+	}
+
+	public String getDirectDepositDate() {
+		return directDepositDate;
+	}
+
+	public void setDirectDepositDate(String directDepositDate) {
+		this.directDepositDate = directDepositDate;
+	}
+
+	public String getTaxFrequency() {
+		return taxFrequency;
+	}
+
+	public void setTaxFrequency(String taxFrequency) {
+		this.taxFrequency = taxFrequency;
+	}
+
+	public String getClientReqCheckPrintedDate() {
+		return clientReqCheckPrintedDate;
+	}
+
+	public void setClientReqCheckPrintedDate(String clientReqCheckPrintedDate) {
+		this.clientReqCheckPrintedDate = clientReqCheckPrintedDate;
+	}
+
+	public int getUpdateTaxFrequenciesForTimecards() {
+		return updateTaxFrequenciesForTimecards;
+	}
+
+	public void setUpdateTaxFrequenciesForTimecards(int updateTaxFrequenciesForTimecards) {
+		this.updateTaxFrequenciesForTimecards = updateTaxFrequenciesForTimecards;
+	}
+
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
+	}
+
+    public BigDecimal getEstimatedGross() {
+        return estimatedGross;
+    }
+    public void setEstimatedGross(BigDecimal estimatedGross) {
+        this.estimatedGross = estimatedGross;
+    }
+    public Integer getExpectedTimecardCount() {
+        return expectedTimecardCount;
+    }
+    public void setExpectedTimecardCount(Integer expectedTimecardCount) {
+        this.expectedTimecardCount = expectedTimecardCount;
+    }
+
+	public Integer getIs111LineProducerOtApproved() {
+		return is111LineProducerOtApproved;
+	}
+
+	public void setIs111LineProducerOtApproved(Integer is111LineProducerOtApproved) {
+		this.is111LineProducerOtApproved = is111LineProducerOtApproved;
+	}
+
+	public Integer getIs111MpApproved() {
+		return is111MpApproved;
+	}
+
+	public void setIs111MpApproved(Integer is111MpApproved) {
+		this.is111MpApproved = is111MpApproved;
 	}
 }

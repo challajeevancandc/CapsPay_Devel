@@ -1,5 +1,6 @@
 package com.capspay.service.gtn.impl;
 
+import static com.capspay.utils.ApplicationConstants.ERROR;
 import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 
 import java.math.BigDecimal;
@@ -9,9 +10,12 @@ import java.util.stream.Collectors;
 
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
+import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.batch.BatchEventDto;
+import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.utils.CommonUtil;
+import com.capspay.utils.GtnConstants;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -112,7 +116,10 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 
 	@Autowired
 	InvoiceGroupService invoiceGroupService;
-	
+
+	@Autowired
+	InvoiceMessageDao invoiceMessageDao;
+
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public GtnBatchInfoDto createInvoiceGroup(Long batchId, Integer updateUser, String payDate) throws Exception {
@@ -125,7 +132,11 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		if (StringUtils.isBlank(payDate)) {
 			payDate = DateUtil.getCurrentDate();
 		}
-		
+		String checkPrintDate = null;
+		Batch batchObj = getEntityById(Batch.class, batchId);
+		if (batchObj.getCheckPrintDate() != null) {
+			checkPrintDate = batchObj.getCheckPrintDate();
+		}
 		if (batchInfo.getInvoiceGroupId() != null && batchInfo.getInvoiceGroupId() > 0) {
 			// Old batch has already invoice Id and invoice group associated.
 			// Reuse them
@@ -169,7 +180,11 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			if (invoiceGroup.getWcGroupId() == null || invoiceGroup.getWcGroupId() == 0) {
 				invoiceGroup.setWcGroupId(null);
 			}
-			
+			if (checkPrintDate != null) {
+				SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+				Date checkPDate = dateFormat.parse(checkPrintDate);
+				invoiceGroup.setCheckPrintDate(checkPDate);
+			}
 			preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
 			
 			Invoice inv = getEntityById(Invoice.class, batchInfo.getInvoiceId());
@@ -204,6 +219,11 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			invoiceGroup.setCreatedOn(DateUtil.getFullDate());
 			invoiceGroup.setUpdatedOn(DateUtil.getFullDate());
 			invoiceGroup.setUpdatedBy(updateUser);
+			if (checkPrintDate != null) {
+				SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+				Date checkPDate = dateFormat.parse(checkPrintDate);
+				invoiceGroup.setCheckPrintDate(checkPDate);
+			}
 			invoiceGroup = preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
 			
 			invoiceGroupId = invoiceGroup.getInvoiceGroupId();
@@ -214,7 +234,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			batchInfo.setInvoiceId(inv.getInvoiceId());
 			
 		}
-		
+
 		// Reload batch and update batch information
 		Batch pb = getEntityById(Batch.class, batchId);
 		
@@ -1112,6 +1132,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				checkNumberDto.setErrorMessage(message);
 				return checkNumberDto;
 			}
+
 			
 			// update check numbers to PS_PAYMENT
 			updated = checkPrintDao.applyCheckNumbersToPayments(checkNumberDto);
@@ -1237,5 +1258,52 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			commonDao.saveAPILog(methodName, "GTN", "Exception Message"+e.getStackTrace(),  null);
 			throw e;
 		}
+	}
+
+    @Override
+    public boolean checkForNetCalError(Long invoiceGroupId, Long eorId, Integer userId) throws Exception {
+        List<String> messagesList = this.gtnCheckNetCalcError(invoiceGroupId, eorId);
+        boolean checkNetCalc = false;
+        if (!messagesList.isEmpty() && messagesList.size() > 1) {
+            for (String messages :messagesList) {
+                InvoiceMessage invoiceMessage = new InvoiceMessage();
+                invoiceMessage.setInvoiceGroupId(invoiceGroupId);
+                invoiceMessage.setSeverity(ERROR);
+                invoiceMessage.setMessage(messages);
+                invoiceMessage.setMessageType("CheckPrint-NetCalc");
+                invoiceMessage.setDeleted(0);
+                invoiceMessage.setCreatedUser(userId);
+                invoiceMessage.setCreatedDatetime(new Date());
+                if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
+                    invoiceMessage.setInvoiceGroupId(null);
+                }
+                if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
+                    invoiceMessage.setInvoiceSheetId(null);
+                }
+                checkNetCalc = true;
+                //prntJbdto.setErrorMessage(messages);
+                this.saveInvoiceMessage(invoiceMessage);
+                gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
+            }
+        }
+        return checkNetCalc;
+    }
+
+	@Override
+	public List<String> gtnCheckNetCalcError(Long invoiceGroupId, Long eorId) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "gtnCheckNetCalcError",  null);
+		try {
+			List<String> messagesList = checkPrintDao.gtnCheckNetCalcError(invoiceGroupId, Long.valueOf(eorId));
+			return messagesList;
+		} catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message"+e.getStackTrace(),  null);
+			throw e;
+		}
+	}
+
+	@Override
+	public void saveInvoiceMessage(InvoiceMessage invoiceMessage) {
+		invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 	}
 }

@@ -122,6 +122,9 @@ public class TimecardHeaderDto implements Serializable {
 	private String timeCardTrackingId;
 	private List<ImportTimecardMessageDto> importTimecardMessageList;
 	private List<NoteDto> notesData;
+	private String externalReferenceId;
+	private String payrollSource;
+	private Integer isStandardTime;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -920,5 +923,29 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setNotesData(List<NoteDto> notesData) {
 		this.notesData = notesData;
+	}
+
+	public String getExternalReferenceId() {
+		return externalReferenceId;
+	}
+
+	public void setExternalReferenceId(String externalReferenceId) {
+		this.externalReferenceId = externalReferenceId;
+	}
+
+	public String getPayrollSource() {
+		return payrollSource;
+	}
+
+	public void setPayrollSource(String payrollSource) {
+		this.payrollSource = payrollSource;
+	}
+
+	public Integer getIsStandardTime() {
+		return isStandardTime;
+	}
+
+	public void setIsStandardTime(Integer isStandardTime) {
+		this.isStandardTime = isStandardTime;
 	}
 }

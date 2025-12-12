@@ -17,6 +17,8 @@ CREATE TABLE [HIST].[Eo_Eor_Loan_Out_Corp_State]
         [Valid_From]                 [DATETIME2](7) NULL, 
         [Valid_To]                   [DATETIME2](7) NULL, 
         [EDD_Registration_Number]    [VARCHAR](10)  NULL,
+		[Verification_Effective_Date] [DATE] NULL,
+		[Verification_Expiry_Date] [DATE] NULL,
         [Record_Inserted_Date]       [DATETIME]     NOT NULL
             CONSTRAINT [DF_Eo_Eor_Loan_Out_Corp_State_Record_Inserted_Date]
                 DEFAULT (GETDATE())

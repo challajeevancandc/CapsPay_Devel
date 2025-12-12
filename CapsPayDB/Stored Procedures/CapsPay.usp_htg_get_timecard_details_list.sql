@@ -24,15 +24,6 @@ AS
                     RETURN;
                 END;
 
-				IF ISNULL(@P_Tch_Id, 0) != 0
-				BEGIN
-				SET @P_Batch_Id =
-				   (SELECT batch_id 
-					FROM CapsPay.Tc_Timecard_Header 
-					WHERE Timecard_Header_Id = @P_Tch_Id and is_deleted=0);
-                END;
-
-
             DROP TABLE IF EXISTS #timecards;
             CREATE TABLE #timecards
                 (
@@ -201,7 +192,10 @@ AS
                     isNdbAllowed                 BIT,
                     isHalfDayAllowed             BIT,
                     isHideUnpaidTravel           BIT,
-					timecardPayrollSource 		 VARCHAR(150)
+					timecardPayrollSource 		 VARCHAR(150),
+                    projectSource 		         VARCHAR(150),
+                    batchPayrollSource 		     VARCHAR(150),
+					isStandardTime 				 BIT
                 );
 
             INSERT INTO #timecard_details
@@ -298,7 +292,10 @@ AS
                     ignore_premium_ot,
                     client_type_id,
                     isPayPremiumOt,
-					timecardPayrollSource
+					timecardPayrollSource,
+                    projectSource,
+                    batchPayrollSource,
+					isStandardTime
                 )
                         SELECT  DISTINCT
                                 ISNULL(tch.Timecard_Header_Id, -1)                                            AS timecardHeaderId,
@@ -408,7 +405,15 @@ AS
                                     ELSE
                                         0
                                 END                                                                           AS isPayPremiumOt,
-								tch.Payroll_Source as timecardPayrollSource
+								tch.Payroll_Source as timecardPayrollSource,
+                                CASE 
+									WHEN proj.Source = 'CapsPayOne' THEN 'FPS'
+									WHEN proj.Source = 'CapsPay-Ext' THEN 'CAPS External'
+									WHEN proj.Source = 'CapsPay-Int' THEN 'CAPS'
+									ELSE ISNULL(proj.Source, '')
+								END AS projectSource,
+                                ISNULL(ps.Payroll_Source,pb.Source) as batchPayrollSource,
+								ISNULL(tch.Is_Standard_Time, 0)  AS isStandardTime
                         FROM
                                 #timecards                 t
                             JOIN
@@ -432,7 +437,9 @@ AS
                             JOIN
                                 CapsPay.Hg_Contract_Type   conttype
                                     ON conttype.Contract_Type_Id = proj.Contract_Type_Id
-                                       AND conttype.Is_Deleted = 0;
+                                       AND conttype.Is_Deleted = 0
+                            LEFT Join CapsPay.Payroll_Source ps on pb.Payroll_Soruce_Id = ps.Payroll_Source_Id
+                            AND ps.Is_Deleted=0
 
             UPDATE
                     t
@@ -904,16 +911,7 @@ AS
                 JOIN
                     #occupation_details occ
                         ON occ.timecardHeaderId = t.timecardHeaderId;
-			;with importFileReference
-                    AS(
-                        SELECT  fip.file_reference_id ,fip.batch_id
-                        from Capspay.file_input fip 
-						where fip.batch_id = @P_Batch_Id
-                        AND fip.file_type='EXCEL_IMPORTS'
-                        AND fip.file_reference_id IS NOT NULL
-						AND fip.is_deleted=0
-						ORDER BY fip.created_on DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY 
-                    ) 
+			
             -----Results
             SELECT  DISTINCT
                     t.timecardHeaderId,
@@ -1155,7 +1153,9 @@ AS
 					t.tenantId                                                                     AS tenantId,
 					@isCPJNAvailable AS isClientProdJobNumSetupExists,
                     t.timecardPayrollSource AS timecardPayrollSource,
-                    imprtFle.File_Reference_Id as importFileReference
+                    t.batchPayrollSource AS batchPayrollSource,
+                    t.projectSource AS projectSource,
+					t.isStandardTime AS isStandardTime
             FROM
                     #timecard_details               t
                 INNER JOIN
@@ -1230,8 +1230,7 @@ AS
                         ON cUsr.timecardHeaderId = t.timecardHeaderId
                 LEFT JOIN
                     #agent_details                  ag
-                        ON ag.timecardHeaderId = t.timecardHeaderId
-                LEFT JOIN importFileReference imprtFle ON imprtFle.Batch_Id = @P_Batch_Id 				   
+                        ON ag.timecardHeaderId = t.timecardHeaderId		   
         END TRY
         BEGIN CATCH
             THROW;

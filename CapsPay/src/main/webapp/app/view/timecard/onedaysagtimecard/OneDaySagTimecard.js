@@ -22,23 +22,63 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 			pack : 'start'
 		},
 		items : [{
+			columnWidth : .40,
+			xtype : 'combo',
+			selectOnFocus : true,
+			valueField : 'searchType',
+			displayField : 'searchBy',
+			reference : 'empSearchCombo',
+			value : 'SSN',
+			queryMode : 'local',
+			forceSelection : true,
+			bind : {
+				store : '{eorEmployeeSearchComboList}'
+			},
+			listConfig : {
+				minWidth : 300
+			},
+			name : '',
+			listeners : {
+				change : 'onEmpSearchComboSelect'
+			}
+		}, {
+			columnWidth : .25,
+			// width : 100,
 			xtype : 'textfield',
-			fieldLabel : 'Enter SSN',
 			margin : '0 0 0 10',
 			reference : 'txtSSN',
-			width : 180,
-			labelWidth : 70,
+			width : '100%',
+			maxWidth : 100,
+			// name : 'ssn',
 			maskType : 'ssn',
 			maskRe : /[+0-9]/,
+			hasFocus : true,
 			listeners : {
 				specialkey : 'onEnterKeyPressed'
 			}
 		}, {
-			xtype : 'button',
-			text : 'lookup',
+			columnWidth : .25,
+			xtype : 'customtextfield',
 			margin : '0 0 0 10',
+			reference : 'txtEmployee',
+			hidden : true,
+			width : '100%',
+			maxWidth : 100,
+			name : '',
 			listeners : {
-				click : 'onLookUpBtnClick'
+				specialkey : 'onEnterKeyPressed'
+			}
+		}, {
+			columnWidth : .25,
+			xtype : 'customtextfield',
+			margin : '0 0 0 10',
+			reference : 'txtEmployee1',
+			hidden : true,
+			width : '100%',
+			maxWidth : 100,
+			name : '',
+			listeners : {
+				specialkey : 'onEnterKeyPressed'
 			}
 		}]
 	}],
@@ -46,7 +86,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 		xtype : 'form',
 		reference : 'oneDaySagVoucherForm',
 		// frame : true,
-		width : 892,
+		width : 920,
 		layout : {
 			type : 'vbox'
 		},
@@ -135,6 +175,12 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						reference : 'basicWageRateField',
 						width : 150,
 						fieldLabel : 'Basic Wage Rate'
+					}, {
+						xtype : 'displayfield',
+						name : 'createdId',
+						reference : 'createdByField',
+						width : 150,
+						fieldLabel : 'Created By'
 					}]
 				}, {
 					xtype : 'fieldcontainer',
@@ -219,6 +265,12 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						bind : {
 							store : '{taxFrequencyComboList}'
 						}
+					}, {
+						xtype : 'displayfield',
+						name : 'userId',
+						reference : 'updatedByField',
+						width : 150,
+						fieldLabel : 'Updated By'
 					}]
 				}]
 			}]
@@ -248,7 +300,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						title : 'Meal 1',
 						layout : 'hbox',
 						items : [{
-							xtype : 'numberfield',
+							xtype : 'textfield',
 							name : 'meal1Start',
 							reference : 'meal1StartField',
 							width : 50,
@@ -257,11 +309,42 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							allowDecimals : true,
-							decimalSeparator : '.',
-							decimalPrecision : 2
+							msgTarget: 'qtip',
+							validateOnBlur: true,
+							validateOnChange: true,
+
+							// Dynamically check which mode we're in
+							validator: function(value) {
+								var ctrl = this.lookupController();
+								return ctrl.validateAndFormatTime(value, this);
+							},
+							listeners: {
+								blur: function (field) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
+								},
+								specialkey: function (field, e) {
+									// Check for Enter key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+										ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+										// Optionally, move focus to next field after pressing Enter
+										var form = field.up('form');
+										if (form) {
+											form.getForm().getFields().each(function (f, idx) {
+												if (f === field) {
+													var next = form.getForm().getFields().getAt(idx + 1);
+													if (next) next.focus();
+													return false; // break loop
+												}
+											});
+										}
+									}
+								}
+							}
 						}, {
-							xtype : 'numberfield',
+							xtype : 'textfield',
 							name : 'meal1Finish',
 							reference : 'meal1FinishField',
 							width : 50,
@@ -270,9 +353,40 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							allowDecimals : true,
-							decimalSeparator : '.',
-							decimalPrecision : 2
+							msgTarget: 'qtip',
+							validateOnBlur: true,
+							validateOnChange: true,
+
+							// Dynamically check which mode we're in
+							validator: function(value) {
+								var ctrl = this.lookupController();
+								return ctrl.validateAndFormatTime(value, this);
+							},
+							listeners: {
+								blur: function (field) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
+								},
+								specialkey: function (field, e) {
+									// Check for Enter key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+										ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+										// Optionally, move focus to next field after pressing Enter
+										var form = field.up('form');
+										if (form) {
+											form.getForm().getFields().each(function (f, idx) {
+												if (f === field) {
+													var next = form.getForm().getFields().getAt(idx + 1);
+													if (next) next.focus();
+													return false; // break loop
+												}
+											});
+										}
+									}
+								}
+							}
 						}, {
 							xtype : 'checkbox',
 							name : 'meal1Grace',
@@ -291,7 +405,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							margin : '0 0 0 5'
 						},
 						items : [{
-							xtype : 'numberfield',
+							xtype : 'textfield',
 							name : 'meal2Start',
 							reference : 'meal2StartField',
 							width : 50,
@@ -300,11 +414,42 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							allowDecimals : true,
-							decimalSeparator : '.',
-							decimalPrecision : 2
+							msgTarget: 'qtip',
+							validateOnBlur: true,
+							validateOnChange: true,
+
+							// Dynamically check which mode we're in
+							validator: function(value) {
+								var ctrl = this.lookupController();
+								return ctrl.validateAndFormatTime(value, this);
+							},
+							listeners: {
+								blur: function (field) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
+								},
+								specialkey: function (field, e) {
+									// Check for Enter key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+										ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+										// Optionally, move focus to next field after pressing Enter
+										var form = field.up('form');
+										if (form) {
+											form.getForm().getFields().each(function (f, idx) {
+												if (f === field) {
+													var next = form.getForm().getFields().getAt(idx + 1);
+													if (next) next.focus();
+													return false; // break loop
+												}
+											});
+										}
+									}
+								}
+							}
 						}, {
-							xtype : 'numberfield',
+							xtype : 'textfield',
 							name : 'meal2Finish',
 							reference : 'meal2FinishField',
 							width : 50,
@@ -313,9 +458,40 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							allowDecimals : true,
-							decimalSeparator : '.',
-							decimalPrecision : 2
+							msgTarget: 'qtip',
+							validateOnBlur: true,
+							validateOnChange: true,
+
+							// Dynamically check which mode we're in
+							validator: function(value) {
+								var ctrl = this.lookupController();
+								return ctrl.validateAndFormatTime(value, this);
+							},
+							listeners: {
+								blur: function (field) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
+								},
+								specialkey: function (field, e) {
+									// Check for Enter key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+										ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+										// Optionally, move focus to next field after pressing Enter
+										var form = field.up('form');
+										if (form) {
+											form.getForm().getFields().each(function (f, idx) {
+												if (f === field) {
+													var next = form.getForm().getFields().getAt(idx + 1);
+													if (next) next.focus();
+													return false; // break loop
+												}
+											});
+										}
+									}
+								}
+							}
 						}, {
 							xtype : 'checkbox',
 							name : 'meal2Wrap',
@@ -333,7 +509,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							labelAlign : 'top'
 						},
 						items : [{
-							xtype : 'numberfield',
+							xtype : 'textfield',
 							name : 'travelStartBeforeWork',
 							reference : 'travelStartBeforeWorkField',
 							width : 50,
@@ -342,11 +518,42 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							allowDecimals : true,
-							decimalSeparator : '.',
-							decimalPrecision : 2
+							msgTarget: 'qtip',
+							validateOnBlur: true,
+							validateOnChange: true,
+
+							// Dynamically check which mode we're in
+							validator: function(value) {
+								var ctrl = this.lookupController();
+								return ctrl.validateAndFormatTime(value, this);
+							},
+							listeners: {
+								blur: function (field) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
+								},
+								specialkey: function (field, e) {
+									// Check for Enter key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+										ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+										// Optionally, move focus to next field after pressing Enter
+										var form = field.up('form');
+										if (form) {
+											form.getForm().getFields().each(function (f, idx) {
+												if (f === field) {
+													var next = form.getForm().getFields().getAt(idx + 1);
+													if (next) next.focus();
+													return false; // break loop
+												}
+											});
+										}
+									}
+								}
+							}
 						}, {
-							xtype : 'numberfield',
+							xtype : 'textfield',
 							name : 'travelFinishBeforeWork',
 							reference : 'travelFinishBeforeWorkField',
 							width : 50,
@@ -356,9 +563,40 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							allowDecimals : true,
-							decimalSeparator : '.',
-							decimalPrecision : 2
+							msgTarget: 'qtip',
+							validateOnBlur: true,
+							validateOnChange: true,
+
+							// Dynamically check which mode we're in
+							validator: function(value) {
+								var ctrl = this.lookupController();
+								return ctrl.validateAndFormatTime(value, this);
+							},
+							listeners: {
+								blur: function (field) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
+								},
+								specialkey: function (field, e) {
+									// Check for Enter key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+										ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+										// Optionally, move focus to next field after pressing Enter
+										var form = field.up('form');
+										if (form) {
+											form.getForm().getFields().each(function (f, idx) {
+												if (f === field) {
+													var next = form.getForm().getFields().getAt(idx + 1);
+													if (next) next.focus();
+													return false; // break loop
+												}
+											});
+										}
+									}
+								}
+							}
 						}]
 					}, {
 						xtype : 'fieldset',
@@ -371,7 +609,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						// margin : '0 0 0 5'
 						},
 						items : [{
-							xtype : 'numberfield',
+							xtype : 'textfield',
 							name : 'travelStartAfterWork',
 							reference : 'travelStartAfterWorkField',
 							width : 50,
@@ -380,11 +618,42 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							allowDecimals : true,
-							decimalSeparator : '.',
-							decimalPrecision : 2
+							msgTarget: 'qtip',
+							validateOnBlur: true,
+							validateOnChange: true,
+
+							// Dynamically check which mode we're in
+							validator: function(value) {
+								var ctrl = this.lookupController();
+								return ctrl.validateAndFormatTime(value, this);
+							},
+							listeners: {
+								blur: function (field) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
+								},
+								specialkey: function (field, e) {
+									// Check for Enter key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+										ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+										// Optionally, move focus to next field after pressing Enter
+										var form = field.up('form');
+										if (form) {
+											form.getForm().getFields().each(function (f, idx) {
+												if (f === field) {
+													var next = form.getForm().getFields().getAt(idx + 1);
+													if (next) next.focus();
+													return false; // break loop
+												}
+											});
+										}
+									}
+								}
+							}
 						}, {
-							xtype : 'numberfield',
+							xtype : 'textfield',
 							name : 'travelFinishAfterWork',
 							width : 50,
 							reference : 'travelFinishAfterWorkField',
@@ -394,14 +663,46 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
 							allowNegative : false,
-							allowDecimals : true,
-							decimalSeparator : '.',
-							decimalPrecision : 2
+							msgTarget: 'qtip',
+							validateOnBlur: true,
+							validateOnChange: true,
+
+							// Dynamically check which mode we're in
+							validator: function(value) {
+								var ctrl = this.lookupController();
+								return ctrl.validateAndFormatTime(value, this);
+							},
+							listeners: {
+								blur: function (field) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
+								},
+								specialkey: function (field, e) {
+									// Check for Enter key
+									if (e.getKey() === Ext.EventObject.ENTER) {
+										var ctrl = field.lookupController();
+										ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+										// Optionally, move focus to next field after pressing Enter
+										var form = field.up('form');
+										if (form) {
+											form.getForm().getFields().each(function (f, idx) {
+												if (f === field) {
+													var next = form.getForm().getFields().getAt(idx + 1);
+													if (next) next.focus();
+													return false; // break loop
+												}
+											});
+										}
+									}
+								}
+							}
 						}]
 					}]
 				}, {
 					xtype : 'fieldcontainer',
 					layout : 'hbox',
+					align: 'middle',
 					defaults : {
 						labelSeparator : '',
 						labelAlign : 'top'
@@ -437,7 +738,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						uncheckedValue : 0,
 						fieldLabel : 'NDB'
 					}, {
-						xtype : 'numberfield',
+						xtype : 'textfield',
 						name : 'ndbStart',
 						reference : 'ndbStartField',
 						width : 50,
@@ -447,11 +748,42 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						allowNegative : false,
-						allowDecimals : true,
-						decimalSeparator : '.',
-						decimalPrecision : 2
+						msgTarget: 'qtip',
+						validateOnBlur: true,
+						validateOnChange: true,
+
+						// Dynamically check which mode we're in
+						validator: function(value) {
+							var ctrl = this.lookupController();
+							return ctrl.validateAndFormatTime(value, this);
+						},
+						listeners: {
+							blur: function (field) {
+								var ctrl = field.lookupController();
+								ctrl.validateAndFormatTime(field.getValue(), field, true);
+							},
+							specialkey: function (field, e) {
+								// Check for Enter key
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+									// Optionally, move focus to next field after pressing Enter
+									var form = field.up('form');
+									if (form) {
+										form.getForm().getFields().each(function (f, idx) {
+											if (f === field) {
+												var next = form.getForm().getFields().getAt(idx + 1);
+												if (next) next.focus();
+												return false; // break loop
+											}
+										});
+									}
+								}
+							}
+						}
 					}, {
-						xtype : 'numberfield',
+						xtype : 'textfield',
 						name : 'ndbEnd',
 						reference : 'ndbEndField',
 						width : 50,
@@ -461,27 +793,165 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						keyNavEnabled : false,
 						mouseWheelEnabled : false,
 						allowNegative : false,
-						allowDecimals : true,
-						decimalSeparator : '.',
-						decimalPrecision : 2
-					}, {
-						xtype : 'customnumberfield',
+						msgTarget: 'qtip',
+						validateOnBlur: true,
+						validateOnChange: true,
+
+						// Dynamically check which mode we're in
+						validator: function(value) {
+							var ctrl = this.lookupController();
+							return ctrl.validateAndFormatTime(value, this);
+						},
+						listeners: {
+							blur: function(field) {
+								var ctrl = field.lookupController();
+								ctrl.validateAndFormatTime(field.getValue(), field, true);
+							}
+						}
+					},{
+						xtype : 'textfield',
 						name : 'workStartingTime',
 						width : 80,
+						height: 26, // fixes height, prevents layout resize
+						style: 'margin-top: 0px;',
 						margin : '0 0 0 5',
 						maxValue : 24,
 						minValue : 0,
 						reference : 'workStartingTimeField',
-						fieldLabel : 'Starting Time'
+						fieldLabel : 'Starting Time',
+						msgTarget: 'qtip',
+						validateOnBlur: true,
+						validateOnChange: true,
+
+						// Dynamically check which mode we're in
+						validator: function(value) {
+							var ctrl = this.lookupController();
+							return ctrl.validateAndFormatTime(value, this);
+						},
+						listeners: {
+							blur: function (field) {
+								var ctrl = field.lookupController();
+								ctrl.validateAndFormatTime(field.getValue(), field, true);
+							},
+							specialkey: function (field, e) {
+								// Check for Enter key
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+									// Optionally, move focus to next field after pressing Enter
+									var form = field.up('form');
+									if (form) {
+										form.getForm().getFields().each(function (f, idx) {
+											if (f === field) {
+												var next = form.getForm().getFields().getAt(idx + 1);
+												if (next) next.focus();
+												return false; // break loop
+											}
+										});
+									}
+								}
+							}
+						}
 					}, {
-						xtype : 'customnumberfield',
-						name : 'workEndTime',
-						width : 100,
-						margin : '0 0 0 5',
-						maxValue : 48,
-						minValue : 0,
-						reference : 'workEndTimeField',
-						fieldLabel : 'Dismissal Time'
+						xtype: 'textfield',
+						name: 'workEndTime',
+						width: 100,
+						margin: '0 0 0 5',
+						maxValue: 48,
+						minValue: 0,
+						reference: 'workEndTimeField',
+						fieldLabel: 'Dismissal Time',
+						msgTarget: 'qtip',
+						validateOnBlur: true,
+						validateOnChange: true,
+
+						// Dynamically check which mode we're in
+						validator: function(value) {
+							var ctrl = this.lookupController();
+							return ctrl.validateAndFormatTime(value, this);
+						},
+						listeners: {
+							blur: function (field) {
+								var ctrl = field.lookupController();
+								ctrl.validateAndFormatTime(field.getValue(), field, true);
+							},
+							specialkey: function (field, e) {
+								// Check for Enter key
+								if (e.getKey() === Ext.EventObject.ENTER) {
+									var ctrl = field.lookupController();
+									ctrl.validateAndFormatTime(field.getValue(), field, true);
+
+									// Optionally, move focus to next field after pressing Enter
+									var form = field.up('form');
+									if (form) {
+										form.getForm().getFields().each(function (f, idx) {
+											if (f === field) {
+												var next = form.getForm().getFields().getAt(idx + 1);
+												if (next) next.focus();
+												return false; // break loop
+											}
+										});
+									}
+								}
+							}
+						}
+					}, {
+						xtype: 'segmentedbutton',
+						reference: 'oneDayTimeFormatToggle',
+						name: 'isStandardTime',
+						allowDepress: false,
+						margin : '18 0 15 0',
+						style: 'margin-top:5px;',
+						defaults: {
+							cls: 'seg-btn-toggle seg-btn-inactive'
+						},
+						items: [
+							{
+								text: 'Military Decimals',
+								value: 0,
+								pressed: true,
+								cls: 'seg-btn-toggle seg-btn-active'
+							},
+							{
+								text: 'Military Minutes',
+								value: 1,
+								cls: 'seg-btn-toggle seg-btn-inactive'
+							}
+						],
+						listeners: {
+							toggle: function(segBtn) {
+								segBtn.items.each(function(item) {
+									if (item.pressed) {
+										item.addCls('seg-btn-active');
+										item.removeCls('seg-btn-inactive');
+										var ctrl = segBtn.lookupController();
+										ctrl.onTimeFormatChanged();
+									} else {
+										item.addCls('seg-btn-inactive');
+										item.removeCls('seg-btn-active');
+									}
+								});
+							}
+						}
+					}, {
+						xtype: 'button',
+						ui: 'plain',
+						cls: 'time-chart-info-btn',
+						width: 18,
+						height: 18,
+						margin : '23 0 15 0',
+						// tooltip shows on hover
+						tooltip: 'Time Conversion Chart',
+						// small 'i' glyph; replace with iconCls if you have an icon font
+						html: '<span class="time-chart-info-i">i</span>',
+						handler: function(btn) {
+							// prefer lookupController if available
+							var ctrl = btn.lookupController ? btn.lookupController() : (Ext.ComponentQuery.query('#Timecard')[0] && Ext.ComponentQuery.query('#Timecard')[0].getController && Ext.ComponentQuery.query('#Timecard')[0].getController());
+							if (ctrl && ctrl.showTimeConversionPopup) {
+								ctrl.showTimeConversionPopup(null, { showChartImmediately: true });
+							}
+						}
 					}]
 				}, {
 					xtype : 'fieldcontainer',

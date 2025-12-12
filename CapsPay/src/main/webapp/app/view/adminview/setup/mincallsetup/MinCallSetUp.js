@@ -210,7 +210,21 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			minWidth : 150,
 			hidden : true,
 			flex : 1
-		}],
+		}, {
+            text : '# Work Hours more than',
+            minWidth : 170,
+            flex : 1,
+            align : 'center',
+            hidden : true,
+            dataIndex : 'workHoursMoreThan'
+        },{
+            text : 'Min Call',
+            minWidth : 80,
+            flex : 1,
+            align : 'center',
+            hidden : true,
+            dataIndex : 'minCall'
+        }],
 		region : 'center',
 		bind : {
 			store : '{minCallSetUpList}'

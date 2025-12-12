@@ -8,6 +8,8 @@ import static com.capspay.utils.GtnConstants.RUNNING;
 import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 
 import java.util.concurrent.CompletableFuture;
@@ -25,6 +27,7 @@ import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.common.ExternalRequestDto;
@@ -38,6 +41,7 @@ import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 import com.capspay.model.gtn.InvoiceGroup;
+import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.service.eor.EmployeeOnboardingService;
 import com.capspay.service.eor.EorEmployeeService;
@@ -226,6 +230,9 @@ public class ConsumerProcessService {
 	@Autowired
 	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 
+	@Autowired
+	CheckPrintDao checkPrintDao;
+
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		ObjectMapper mapper = new ObjectMapper();
@@ -402,7 +409,9 @@ public class ConsumerProcessService {
 				commonDao.saveAPILog(methodName, "GTN", "Invoice group with pension adjustment flag"+isPensionAdjustment , preInvoiceBatchDataVO.getUpdatedUser().toString());
 				preInvoiceAuditService.runAfterGtnProcessFromConsumer(preInvoiceBatchDataVO.getBatchInfo(), preInvoiceBatchDataVO.getResult(), preInvoiceBatchDataVO.getUpdatedUser());
 				this.runInvoice(preInvoiceBatchDataVO.getBatchInfo().getBatchId(), preInvoiceBatchDataVO.getResult(), isPensionAdjustment);
-				preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, preInvoiceBatchDataVO.getResult().getUpdateUser());	
+
+				/*
+				preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, preInvoiceBatchDataVO.getResult().getUpdateUser());
 				List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
 				List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();		 
 				invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(preInvoiceBatchDataVO.getResult().getInvoiceGroupId(),preInvoiceBatchDataVO.getResult().getUpdateUser());					
@@ -415,6 +424,7 @@ public class ConsumerProcessService {
 					 commonDao.saveAPILog(methodName, "GTN", "Invoice Total results are empty "+invoiceGroupId , preInvoiceBatchDataVO.getUpdatedUser().toString());
 				 }			
 				gtnCalculationDao.getInvoiceTotalCompare(preInvoiceBatchDataVO.getResult().getInvoiceGroupId(),preInvoiceBatchDataVO.getResult().getUpdateUser());
+				 */
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE)) {
 				PreInvoiceAuditDto preInvoiceAuditDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
 				invoiceGroupId = preInvoiceAuditDto.getInvoiceGroupId();
@@ -436,10 +446,12 @@ public class ConsumerProcessService {
 				}
 				submitReportService.updateBatchInvoiceOffice(preInvoice.getInvoiceGroupId());
 				submitReportService.generateReports(preInvoice, preInvoice.isAutomated());
-				if(CommonUtil.nullCheck(isfinalized)==0) {
+
+
+				/*if(CommonUtil.nullCheck(isfinalized)==0) {
 				preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, Integer.parseInt(preInvoice.getUserId()));
 				List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
-				List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();		 
+				List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();
 				invoiceGroupTotals = gtnService.getInvoiceGroupTotalsByReport(preInvoice.getInvoiceGroupId(),Integer.parseInt(preInvoice.getUserId()));
 				if(invoiceGroupTotals!=null && !invoiceGroupTotals.isEmpty()) {
 					results = gtnService.saveInvoiceGroupTotalsService(invoiceGroupTotals);
@@ -450,7 +462,7 @@ public class ConsumerProcessService {
 					 commonDao.saveAPILog(methodName, "RPT", "Invoice Total results are empty "+preInvoice.getInvoiceGroupId() , preInvoice.getUserId());
 				 }
 				gtnCalculationDao.getInvoiceTotalCompare(preInvoice.getInvoiceGroupId(),Integer.parseInt(preInvoice.getUserId()));
-				}
+					}*/
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
 				commonDao.saveAPILog(methodName, "CHKPRINT Block", "messageData :  " + messageData,  null);
 				List<PrintJobDto> printJobs = mapper.readValue(messageData, new TypeReference<List<PrintJobDto>>() {}) ;
@@ -459,7 +471,17 @@ public class ConsumerProcessService {
 				//logger.debug("Invoice Group Id in the Checkprint Process " + invoiceGroupId);
 				commonDao.saveAPILog(methodName, "CHKPRINT", "Invoice Group Id in the Checkprint Process " + invoiceGroupId,  null);
 				this.printChecks(printJobs);
-
+				//get depenedent invoices which are stuck with YTD error and push them into processAutoCheckPrint
+				for(PrintJobDto printJobDto : printJobs) {
+					try {
+						Long invoiceGroupIds = preInvoiceAuditDao.checkForErroredInvoiceGroup(printJobDto.getInvoiceGroupId());
+						if(invoiceGroupIds != null){
+							automateChecksPrintService.processAutoChecksPrint(invoiceGroupIds);
+						}
+					} catch (Exception e) {
+						commonDao.saveAPILog(methodName, "checkForErroredInvoiceGroup", "Error in checkForErroredInvoiceGroup :  " + ExceptionUtils.getStackTrace(e),  null);
+					}
+				}
 				Map<String, Object> input = new HashMap<String, Object>();
 				input.put("invoiceGroupId", invoiceGroupId);
 				input.put("action", "Update");
@@ -477,6 +499,7 @@ public class ConsumerProcessService {
 				commonDao.saveAPILog(methodName, "RERUNGTN", "Invoice Group Id in the Rerun Process " + invoiceGroupId,  invoiceGroupDto.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
 			//	gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_RERUNGTN));
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
+				/*
 				preInvoiceAuditDao.netCalcErrorValidation(invoiceGroupId, invoiceGroupDto.getUpdateUser());
 				List<GtnInvoiceGroupTotalsDto> invoiceGroupTotals = new ArrayList<GtnInvoiceGroupTotalsDto>();
 				List<InvoiceGroupTotals> results = new ArrayList<InvoiceGroupTotals>();		 
@@ -490,6 +513,7 @@ public class ConsumerProcessService {
 					 commonDao.saveAPILog(methodName, "RERUN", "Invoice Total results are empty "+invoiceGroupDto.getInvoiceGroupId(),invoiceGroupDto.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
 				 }
 				gtnCalculationDao.getInvoiceTotalCompare(invoiceGroupDto.getInvoiceGroupId(),invoiceGroupDto.getUpdateUser());
+				*/
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
 				if(StringUtils.isNotEmpty(messageData)) {
 					/*
@@ -887,7 +911,12 @@ public class ConsumerProcessService {
 					invoiceGroupData.setPayDate(DateUtil.getCurrentDate());
 					invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
 					invoiceGroupData.setUpdatedOn(new Date());
+					LocalDate localDate = LocalDate.now();
+					Date currentDate = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+					invoiceGroupData.setCheckPrintDate(currentDate);
 					preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
+					List<Long> batchIds = batchService.getBatchIdsByInvoiceGroupId(printJobs.get(0).getInvoiceGroupId());
+					batchService.updateCheckPrintDate(batchIds, DateUtil.getCurrentDate(), 0);
 					commonDao.saveAPILog(methodName, "Save Paydate", "PayDate updated Completed",null);
 				}
 			}
@@ -906,9 +935,12 @@ public class ConsumerProcessService {
 			commonDao.saveAPILog(methodName, "QueueCheck", "Updated Running Status for "+printJobDto.getInvoiceGroupId(),null);
 			printJobDto.setPrintType(PrintType.CHECK);
 			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
+			List<Long> batchIds = batchService.getBatchIdsByInvoiceGroupId(printJobDto.getInvoiceGroupId());
+			batchService.updateCheckPrintDate(batchIds, DateUtil.getCurrentDate(), 0);
 		}
 		commonDao.saveAPILog(methodName, "QueueCheck", "Updateing check print date for invoice groups "+StringUtils.join(invoiceGroupIds, ','),null);
 		checkPrintService.updateChecksPrintedDate(invoiceGroupIds);
+
 		printJobs = checkPrintService.printChecks(printJobs);
 		//logger.debug("Re-generating Reports after checks printed");
 		commonDao.saveAPILog(methodName, "QueueCheck", "Re-generating Reports after checks printed ",null);
@@ -961,8 +993,8 @@ public class ConsumerProcessService {
 						}
 					}
 				}
-				commonDao.saveAPILog(methodName, "QueueCheck", "Entering Into ptintAutochecks for invoice group "+job.getInvoiceGroupId(),job.getUserId()+"");
-				automateChecksPrintService.processAutoChecksPrint(job.getInvoiceGroupId());
+				//commonDao.saveAPILog(methodName, "QueueCheck", "Entering Into ptintAutochecks for invoice group "+job.getInvoiceGroupId(),job.getUserId()+"");
+				//automateChecksPrintService.processAutoChecksPrint(job.getInvoiceGroupId());
 			} catch (Exception e) {
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 				commonDao.saveAPILog(methodName, "Errored", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);

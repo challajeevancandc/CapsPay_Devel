@@ -769,6 +769,37 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										name : 'expenseLocation'
 									}]
 								}, {
+									xtype : 'fieldcontainer',
+									layout : 'hbox',
+									defaults : {
+										labelSeparator : ''
+									},
+									items : [{
+										xtype : 'checkbox',
+										fieldLabel : 'Auto Deduction Default',
+										labelWidth : 100,
+										margin : '0 0 0 5',
+										width : '25%',
+										maxWidth : 145,
+										name : 'isAutoDeductionDefault',
+										inputValue: 1,
+										uncheckedValue: 0,
+										reference: 'isAutoDeductionDefault',
+										hidden : true,
+										listeners: {
+											change: 'onAutoDeductionDefaultChange'
+										}
+									}, {
+										xtype : 'displayfield',
+										margin : '5 0 0 10',
+										width : 150,
+										submitValue : false,
+										fieldCls : 'displayfield-hourcard',
+										reference : 'deductionType',
+										name : 'deductionType',
+										hidden : true
+									}]
+								}, {
 									xtype : 'form',
 									layout : 'vbox',
 									items : [{
@@ -1032,6 +1063,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											xtype: 'checkcolumn',
 											dataIndex: 'selected',
 											width: 30,
+											hideable: false,
 											stopSelection: false, // Optional: allow row selection even if checkbox is disabled
 											processEvent: function(type, view, cell, recordIndex, cellIndex, e, record, row) {
 												if (record.get('disabled')) {
@@ -1052,16 +1084,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											flex: 1,
 											tdCls: 'wrap-text',
 											renderer: 'renderMessageColumn'
-										},{
-											dataIndex: 'sourceId',
-											text: 'Source Id',
-											hidden: true,
-											width: 50
-										}, {
-											dataIndex: 'importErrorId',
-											text: 'Import Error Id',
-											hidden: true,
-											width: 50
 										}
 									],
 									tbar: [{

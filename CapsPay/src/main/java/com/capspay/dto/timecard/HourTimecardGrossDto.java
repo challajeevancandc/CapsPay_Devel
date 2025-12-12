@@ -74,6 +74,8 @@ public class HourTimecardGrossDto implements Serializable {
 	private BigDecimal scale;
 	private BigDecimal payAmount;
 	private Integer clientProductionJobNumberId;
+
+	private String cpjn;
 	private String productionJobNumberDescription;
 	private Integer isProduction=0; // isOnProd
 	private String voucherNumber;
@@ -131,7 +133,17 @@ public class HourTimecardGrossDto implements Serializable {
 	private List<ImportTimecardMessageDto> grossWarnings = new ArrayList<>();
 	private String locationZipCode;
 	private String notes;
+	private boolean isSkipDayTC = false;
 
+	private Integer clientEmployeeId;
+	private String city;
+	private Integer isForeignLocation;
+
+	private String zipCode;
+
+	private BigDecimal amountBDefault;
+
+	private BigDecimal unitbDefault;
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -660,6 +672,13 @@ public class HourTimecardGrossDto implements Serializable {
 		this.productionJobNumberDescription = productionJobNumberDescription;
 	}
 
+	public String getCpjn() {
+		return cpjn;
+	}
+	public void setCpjn(String cpjn) {
+		this.cpjn = cpjn;
+	}
+
 	public Integer getIsProduction() {
 		return isProduction;
 	}
@@ -1072,6 +1091,61 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setNotes(String notes) {
 		this.notes = notes;
+	}
+
+	public boolean isSkipDayTC() {
+		return isSkipDayTC;
+	}
+
+	public void setSkipDayTC(boolean skipDayTC) {
+		isSkipDayTC = skipDayTC;
+	}
+	public Integer getClientEmployeeId() {
+		return clientEmployeeId;
+	}
+
+	public void setClientEmployeeId(Integer clientEmployeeId) {
+		this.clientEmployeeId = clientEmployeeId;
+	}
+
+	public String getCity() {
+		return city;
+	}
+
+	public void setCity(String city) {
+		this.city = city;
+	}
+
+	public Integer getIsForeignLocation() {
+		return isForeignLocation;
+	}
+
+	public void setIsForeignLocation(Integer isForeignLocation) {
+		this.isForeignLocation = isForeignLocation;
+	}
+
+	public String getZipCode() {
+		return zipCode;
+	}
+
+	public void setZipCode(String zipCode) {
+		this.zipCode = zipCode;
+	}
+
+	public BigDecimal getAmountBDefault() {
+		return amountBDefault;
+	}
+
+	public void setAmountBDefault(BigDecimal amountBDefault) {
+		this.amountBDefault = amountBDefault;
+	}
+
+	public BigDecimal getUnitbDefault() {
+		return unitbDefault;
+	}
+
+	public void setUnitbDefault(BigDecimal unitbDefault) {
+		this.unitbDefault = unitbDefault;
 	}
 }
 

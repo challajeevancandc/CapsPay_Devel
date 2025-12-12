@@ -270,6 +270,11 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 		return result;
 	}
 
+	@Override
+	public String getCountryByLocationCode(String locationCode) throws Exception {
+		return locationDao.getCountryByLocationCode(locationCode);
+	}
+
 	public void setLocationDao(LocationDao locationDao) {
 		this.locationDao = locationDao;
 	}

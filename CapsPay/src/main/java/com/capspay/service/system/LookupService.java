@@ -14,4 +14,6 @@ public interface LookupService {
 	List<LookupComboDto> getLookupComboList(String lookupName) throws Exception;
 	
 	List<LookupComboDto> getLookUpTableForProject(Integer clientId, Integer eorId, Integer contractTypeId);
+
+	List<LookupComboDto> getProjectSpecialRuleList(Integer clientId,Integer projectId) throws Exception;
 }

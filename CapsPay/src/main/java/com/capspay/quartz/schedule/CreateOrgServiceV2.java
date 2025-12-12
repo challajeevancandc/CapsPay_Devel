@@ -91,6 +91,15 @@ public class CreateOrgServiceV2 {
 		Integer userId =authResponse.getUserId();
 		String token = authResponse.getAccessToken();
 		fileDataVO.setToken(token);
+
+		//avoid recursive parent
+		if (fileDataVO.getClientId() != null
+				&& fileDataVO.getClientParentId() != null
+				&& fileDataVO.getClientId().equals(fileDataVO.getClientParentId())) {
+			fileDataVO.setClientParentId(null);
+			fileDataVO.setClientParentName("");
+		}
+		
 		if(fileDataVO.getIsClientRequest()) {
 			commonDao.saveAPILog(jobType,paramId, "create or update Org for client parent started for request " + fileDataVO.getClientParentId(),updatedBy);
 				if (CommonUtil.nullCheck(fileDataVO.getClientParentId()) != 0) {

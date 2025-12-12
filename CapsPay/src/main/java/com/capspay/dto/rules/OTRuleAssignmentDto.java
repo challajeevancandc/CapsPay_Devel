@@ -48,6 +48,7 @@ public class OTRuleAssignmentDto implements Serializable {
 	private String otRuleName;
 
 	private String hourlyPayRate;
+    private Integer is111LineProducerOtApproved = 0;
 
 	public Integer getOtRuleAssignmentId() {
 		return otRuleAssignmentId;
@@ -328,4 +329,12 @@ public class OTRuleAssignmentDto implements Serializable {
 	public void setHourlyPayRate(String hourlyPayRate) {
 		this.hourlyPayRate = hourlyPayRate;
 	}
+
+    public Integer getIs111LineProducerOtApproved() {
+        return is111LineProducerOtApproved;
+    }
+
+    public void setIs111LineProducerOtApproved(Integer is111LineProducerOtApproved) {
+        this.is111LineProducerOtApproved = is111LineProducerOtApproved;
+    }
 }

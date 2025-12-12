@@ -173,6 +173,36 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 			hidden : true,
 			minWidth : 100,
 			dataIndex : 'isActive'
+		},{
+			text      : 'DocumentId',
+			dataIndex : 'documentId',
+			hidden    : true,
+			minWidth  : 200
+		}, {
+			xtype : 'widgetcolumn',
+			text  : 'Reimbursement Documents',
+			width : 200,
+			onWidgetAttach : function (col, widget, rec) {
+				var docId  = rec.get('documentId');
+				// hide if null/undefined/empty-string (treat "0" or 0 as valid)
+				var hasDoc = docId !== null && docId !== undefined &&
+					!(Ext.isString(docId) && Ext.String.trim(docId) === '');
+				widget.setHidden(!hasDoc);
+				widget.setDisabled(!hasDoc);
+			},
+			widget: {
+				xtype   : 'button',
+				text    : 'View',
+				hidden  : false,
+				disabled : false,
+				iconCls : 'x-fa fa-file-pdf-o',
+				tooltip: 'View PDF',
+				handler : function (btn) {
+					const rec   = btn.getWidgetRecord();
+					const docId = rec.get('documentId');
+					btn.lookupController().onViewReimbBtnClick(btn, docId, rec);
+				}
+			}
 		}],
 		bind : {
 			store : '{timecardExpenseList}'
@@ -251,6 +281,9 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 			}, {
 				xtype : 'hiddenfield',
 				name : 'projectEmployeeExpenseId'
+			}, {
+				xtype : 'hiddenfield',
+				name : 'documentId'
 			},
 			// end
 			{
@@ -325,6 +358,13 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				reference : 'expenseTaxableField',
 				readOnly : true,
 				name : 'expenseTaxable'
+			},{
+				xtype: 'button',
+				margin : '0 0 0 10',
+				text: 'View',
+				tooltip: 'View PDF',
+				reference: 'documentIdButton',
+				handler: 'onViewReimbBtnClickHandler'
 			}]
 		}, {
 			xtype: 'container',

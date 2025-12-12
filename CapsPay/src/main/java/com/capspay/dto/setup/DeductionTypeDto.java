@@ -45,6 +45,7 @@ public class DeductionTypeDto implements Serializable {
 	private Integer is401kDeduction;
 	private String w2Code;
 	private Integer isAicp401k;
+	private String deductionTypeDescription;
 
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
@@ -333,5 +334,12 @@ public class DeductionTypeDto implements Serializable {
 	public void setIsAicp401k(Integer isAicp401k) {
 		this.isAicp401k = isAicp401k;
 	}
-	
+
+	public String getDeductionTypeDescription() {
+		return deductionTypeDescription;
+	}
+
+	public void setDeductionTypeDescription(String deductionTypeDescription) {
+		this.deductionTypeDescription = deductionTypeDescription;
+	}
 }

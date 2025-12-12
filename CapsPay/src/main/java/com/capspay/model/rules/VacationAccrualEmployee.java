@@ -68,4 +68,10 @@ public class VacationAccrualEmployee implements Serializable {
 
 	@Transient
 	private String updateUser;
+
+    @Column(name = "Is_Per_Pay_Period")
+    private Integer isPerPayPeriod;
+
+    @Column(name = "Flat_Units")
+    private BigDecimal flatUnits;
 }

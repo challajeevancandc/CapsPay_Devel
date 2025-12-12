@@ -151,6 +151,21 @@ public class PaymentType implements Serializable {
 	@Column(name = "Is_Meal_Penalty")
 	private Integer isMealPenalty;
 
+	@Column(name = "Is_Daily_Pay")
+	private Integer isDailyPay;
+
+	@Column(name = "Is_Exclude_From_Vacation_Accruals")
+	private Integer isExcludeFromVacationAccruals;
+
+	@Column(name = "Is_Auto_Deduction_Default")
+	private Integer isAutoDeductionDefault;
+
+	@Column(name = "Is_Apply_Auto_Deduction")
+	private Integer isApplyAutoDeduction;
+
+	@Column(name = "Deduction_Type_Id")
+	private Integer deductionTypeId;
+
 	public Integer getPaymentTypeId() {
 		return paymentTypeId;
 	}
@@ -488,4 +503,37 @@ public class PaymentType implements Serializable {
 		this.isMealPenalty = isMealPenalty;
 	}
 
+	public Integer getIsDailyPay() {
+		return isDailyPay;
+	}
+
+	public void setIsDailyPay(Integer isDailyPay) {
+		this.isDailyPay = isDailyPay;
+    }
+
+	public Integer getIsExcludeFromVacationAccruals() {
+		return isExcludeFromVacationAccruals;
+	}
+
+	public void setIsExcludeFromVacationAccruals(Integer isExcludeFromVacationAccruals) {
+		this.isExcludeFromVacationAccruals = isExcludeFromVacationAccruals;
+	}
+	public Integer getIsAutoDeductionDefault() {
+		return isAutoDeductionDefault;
+	}
+	public void setIsAutoDeductionDefault(Integer isAutoDeductionDefault) {
+		this.isAutoDeductionDefault = isAutoDeductionDefault;
+	}
+	public Integer getIsApplyAutoDeduction() {
+		return isApplyAutoDeduction;
+	}
+	public void setIsApplyAutoDeduction(Integer isApplyAutoDeduction) {
+		this.isApplyAutoDeduction = isApplyAutoDeduction;
+	}
+	public Integer getDeductionTypeId() {
+		return deductionTypeId;
+	}
+	public void setDeductionTypeId(Integer deductionTypeId) {
+		this.deductionTypeId = deductionTypeId;
+	}
 }

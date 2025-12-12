@@ -49,6 +49,8 @@ BEGIN
                tch.Start_Of_Week AS startOfWeek,
                tch.Eor_Employee_Id AS eorEmployeeId,
                emp_type.Employee_Type_Id AS employeeTypeId,
+               emp_type.Employee_Type AS employeeType,
+               emp.Eor_Id AS eorId,
                sched_occ_header.Description AS occDesc,
                sched_occ_header.Occ_Code AS occCode,
                sched_occ.Description AS dayOccDesc,
@@ -106,7 +108,8 @@ BEGIN
                                       IIF(ISNULL(usr.First_Name, '') = '', usr.Last_Name, CONCAT(usr.Last_Name, ' , '))),
                                   ISNULL(usr.First_Name, '')
                      ) AS updatedBy,
-			  tch.Updated_On AS updatedOn
+			  tch.Updated_On AS updatedOn,
+               ttt.Timecard_Type as timecardType
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.Pa_Batch pb
                 ON pb.Batch_Id = tch.Batch_Id
@@ -160,6 +163,8 @@ BEGIN
                    AND stxt.Is_Deleted = 0
 			LEFT OUTER JOIN Capspay.Sys_Security_User usr
 				ON tch.Updated_By = usr.security_user_id
+            LEFT OUTER JOIN Capspay.Tc_Timecard_Type ttt
+                    on ttt.Timecard_Type_Id = tch.Timecard_Type_Id
         WHERE tch.Is_Deleted = 0
               AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
     END;

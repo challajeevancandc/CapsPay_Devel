@@ -12,9 +12,15 @@ import java.util.concurrent.Executor;
 @Configuration
 public class AsyncConfig implements AsyncConfigurer {
 
+    private final AsyncUncaughtExceptionHandler customAsyncUncaughtExceptionHandler;
+
+    public AsyncConfig(AsyncUncaughtExceptionHandler customAsyncUncaughtExceptionHandler) {
+        this.customAsyncUncaughtExceptionHandler = customAsyncUncaughtExceptionHandler;
+    }
+
     @Override
     public AsyncUncaughtExceptionHandler getAsyncUncaughtExceptionHandler() {
-        return new CustomAsyncUncaughtExceptionHandler();
+        return customAsyncUncaughtExceptionHandler;
     }
 
     @Override

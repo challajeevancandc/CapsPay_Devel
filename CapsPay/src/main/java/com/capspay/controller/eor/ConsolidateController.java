@@ -2,9 +2,11 @@ package com.capspay.controller.eor;
 
 import java.util.List;
 
+import com.capspay.dto.eor.BatchUpdateRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -39,5 +41,14 @@ public class ConsolidateController extends ErrorHandlingController {
 		ResponseList<List<ConsolidateDto>> responseList = new ResponseList<List<ConsolidateDto>>(consolidateDtoList, totalRecords, true);
 		return responseList;
 	}
-	
+
+	@RequestMapping(value = "/consolidateController/updateCheckPrintDates", method = RequestMethod.POST,headers = "Accept=application/json")
+	@ResponseBody
+	public void updateCheckPrintDates(@RequestBody BatchUpdateRequest batchUpdateRequest) throws Exception {
+		logger.info("ConsolidateController -> updateCheckPrintDates");
+		//batchId = escapeHtml(batchId);
+		String checkPrintDate = batchUpdateRequest.checkPrintDate;
+		List<String> batchIds = batchUpdateRequest.batchIds;
+		consolidateService.updateCheckPrintDates(batchIds, checkPrintDate);
+	}
 }

@@ -17,13 +17,18 @@ CREATE PROCEDURE [CapsPay].[usp_get_work_list]
         @P_From_Due_Date DATE,
         @P_To_Due_Date DATE,
 		@P_Updated_By INT,
-		@P_Client_Parent_Id INT
+		@P_Client_Parent_Id INT,
+		@P_Check_Print_Date DATE,
+		@P_Is_To_Include_Additional INT
     )
 WITH RECOMPILE
 AS
     BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+		BEGIN TRY
+
         DECLARE @office VARCHAR(30);
 		DECLARE @clientIds VARCHAR(500);
 		
@@ -35,7 +40,9 @@ AS
 												  AND ofc.Is_Deleted = 0
 			 WHERE  ccl.Coordinator_User_Id = @P_Coordinator_User_Id
 					AND ccl.Is_Deleted = 0
-					AND ccl.Coordinator_Type = 'M' )
+					AND ( @P_Is_To_Include_Additional = 1 or ccl.Coordinator_Type = 'M' )
+					)
+
 		SELECT @office = STUFF((SELECT   DISTINCT CONCAT(',', a.office)
 								FROM     offices a
 								ORDER BY CONCAT(',', a.office)
@@ -75,7 +82,12 @@ AS
         AS (SELECT pb.Batch_Id AS batchId,
                    pb.Office_Id AS officeId,
                    ofc.Office_Abrev AS officeName,
-                   coor.Coordinator_User_Id AS coordinatorUserId,
+				   coor.Coordinator_User_Id AS CoordinatorUserId,
+				   addcoor.Coordinator_User_Id AS AdditionalCoordinatorUserId, 
+                   coor.Coordinator_Type AS CoordinatorType, 
+				   addcoor.Coordinator_Type AS AdditionalCoordinatorType, 
+				   --coor.Coordinator_User_Id AS coordinatorUserId,
+				   --coor.Coordinator_Type AS CoordinatorType,
                    cl.Client_Id AS clientId,
                    cl.Client_Name AS clientName,
                    proj.Project_Id AS projectId,
@@ -137,11 +149,12 @@ AS
                         THEN 'Invoice Only'
                         ELSE '' 
 						END AS approvalStatus,
-						ISNULL(FORMAT(ig.Check_Print_Date, 'yyyy-MM-dd'),FORMAT(ig.Checks_Printed_On, 'yyyy-MM-dd')) AS checkPrintDate,
+						FORMAT(pb.Check_Print_Date, 'yyyy-MM-dd') AS checkPrintDate,
 	   				    ISNULL(pb.Audit_Sent_Time,'') AS auditSentTime,
 				   cl.Am_Customer_Num AS amCustomerNum,
 				   ISNULL(ps.Payroll_Source,'') AS  batchSource,
-				   pb.Batch_Description AS batchDescription
+				   pb.Batch_Description AS batchDescription,
+				   FORMAT(pb.Client_Requested_CheckPrint_Date, 'yyyy-MM-dd') AS clientReqCheckDate
             FROM   CapsPay.Pa_Batch pb
 
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
@@ -150,6 +163,11 @@ AS
                                                       AND cl.Is_Deleted = 0
                    INNER JOIN CapsPay.Cl_Client_Coordinators coor ON coor.Client_Id = cl.Client_Id
                                                                      AND coor.Is_Deleted = 0
+																	 AND coor.Coordinator_Type = 'M'
+				   LEFT JOIN CapsPay.Cl_Client_Coordinators addcoor ON addcoor.Client_Id = cl.Client_Id
+                                                                     AND addcoor.Is_Deleted = 0
+																	 AND addcoor.Coordinator_Type = 'A'
+																	 AND @P_Is_To_Include_Additional = 1
                    INNER JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = pb.Office_Id
                                                        AND ofc.Is_Deleted = 0
                    LEFT JOIN CapsPay.Payroll_Source ps ON ps.Payroll_Source_Id=pb.Payroll_Soruce_Id
@@ -166,6 +184,7 @@ AS
      --LEFT JOIN CapsPay.Vi_Interface_Batch vb ON vb.Batch_Id = pb.Batch_Id AND vb.Is_Deleted=0  
             WHERE  pb.Is_Deleted = 0
 			AND cl.Client_Name NOT LIKE 'TEST%'
+				   AND cl.Am_Customer_Num != 'TEST02'
                    AND cl.Eor_Id = @P_Eor_Id
 				   AND (@P_Updated_By IS NULL
                         OR pb.Updated_By = @P_Updated_By )
@@ -191,7 +210,9 @@ AS
                         OR pb.Office_Id IN (SELECT * FROM officeIds) )
                    AND (@P_Coordinator_User_Id IS NULL
                         OR coor.Coordinator_User_Id = @P_Coordinator_User_Id )
-                   AND coor.Coordinator_Type = 'M'
+				   AND (@P_Check_Print_Date IS NULL
+                        OR pb.Check_Print_Date = @P_Check_Print_Date)
+                   AND ( @P_Is_To_Include_Additional = 1  OR  coor.Coordinator_Type = 'M' )
                    AND (@P_From_Due_Date IS NULL
 						OR (pb.Is_Internal_Use = 0 
 							AND pb.Due_Date IS NULL 
@@ -241,7 +262,12 @@ AS
 	SELECT pb.Batch_Id AS batchId,
                    pb.Office_Id AS officeId,
                    ofc.Office_Abrev AS officeName,
-                   coor.Coordinator_User_Id AS coordinatorUserId,
+				   coor.Coordinator_User_Id AS CoordinatorUserId,
+				   addcoor.Coordinator_User_Id AS AdditionalCoordinatorUserId,
+                   coor.Coordinator_Type AS CoordinatorType,
+				   addcoor.Coordinator_Type AS AdditionalCoordinatorType,
+                   --coor.Coordinator_User_Id AS coordinatorUserId,
+				   --coor.Coordinator_Type AS CoordinatorType,
                    cl.Client_Id AS clientId,
                    cl.Client_Name AS clientName,
                    proj.Project_Id AS projectId,
@@ -303,12 +329,13 @@ AS
                         THEN 'Invoice Only'
                         ELSE '' 
 						END AS approvalStatus,
-						FORMAT(ig.Check_Print_Date, 'yyyy-MM-dd') AS checkPrintDate,
+						FORMAT(pb.Check_Print_Date, 'yyyy-MM-dd') AS checkPrintDate,
 					
 				   ISNULL(pb.Audit_Sent_Time,'') AS auditSentTime,
 				   cl.Am_Customer_Num AS amCustomerNum,
 				   ISNULL(ps.payroll_source,'') AS batchSource,
-				   pb.Batch_Description AS batchDescription
+				   pb.Batch_Description AS batchDescription,
+				   FORMAT(pb.Client_Requested_CheckPrint_Date, 'yyyy-MM-dd') AS clientReqCheckDate
             FROM   CapsPay.Pa_Batch pb
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
                                                          AND proj.Is_Deleted = 0
@@ -316,6 +343,11 @@ AS
                                                       AND cl.Is_Deleted = 0
                    INNER JOIN CapsPay.Cl_Client_Coordinators coor ON coor.Client_Id = cl.Client_Id
                                                                      AND coor.Is_Deleted = 0
+																	 AND coor.Coordinator_Type = 'M'
+					LEFT JOIN CapsPay.Cl_Client_Coordinators addcoor ON addcoor.Client_Id = cl.Client_Id
+                                                                     AND addcoor.Is_Deleted = 0 
+																	 AND addcoor.Coordinator_Type = 'A' 
+																	 AND @P_Is_To_Include_Additional = 1 
                    INNER JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = pb.Office_Id
                                                        AND ofc.Is_Deleted = 0
                    LEFT JOIN CapsPay.Payroll_Source ps  ON ps.Payroll_Source_Id = pb.Payroll_Soruce_Id
@@ -353,7 +385,9 @@ AS
                         OR pb.Office_Id IN (SELECT * FROM officeIds) )
                    AND (@P_Coordinator_User_Id IS NULL
                         OR coor.Coordinator_User_Id = @P_Coordinator_User_Id )
-                   AND coor.Coordinator_Type = 'M'
+				   AND (@P_Check_Print_Date IS NULL
+                        OR pb.Check_Print_Date = @P_Check_Print_Date)
+                   AND ( @P_Is_To_Include_Additional = 1 OR coor.Coordinator_Type = 'M' )
                    AND (@P_From_Due_Date IS NULL
 						OR (pb.Is_Internal_Use = 0 
 							AND pb.Due_Date IS NULL 
@@ -404,17 +438,19 @@ AS
                               WHERE    tch.Is_Deleted = 0
                               GROUP BY tch.Batch_Id ) tc ON tc.Batch_Id = wls.batchId ),
              worklistresults
-        AS (SELECT wls.*,
+        AS (SELECT DISTINCT wls.*,
                     ISNULL(sys_mt.User_Id, '') AS masterfiledUpdatedUser,
                     ISNULL(sys_ky.User_Id, '') AS keyedUpdatedUser,
-                    CONCAT(sysusr.Last_Name, ' ', sysusr.First_Name) AS coordinatorName,
+                    CONCAT(msysusr.Last_Name, ' ', msysusr.First_Name) AS coordinatorName, 
+					CONCAT(asysusr.Last_Name, ' ', asysusr.First_Name) AS additionalCoordinatorName,
 					ISNULL(sys_qc.User_Id, '') AS qcqaUpdatedUser,
 					ISNULL(sys_user.User_Id, '') AS userId,
 					0 AS totalBatches,
 					0 AS workListHistoryId,
 					'01-details' AS detailType
              FROM   worklisttimecards wls
-                    INNER JOIN CapsPay.Sys_Security_User sysusr ON sysusr.Security_User_Id = wls.coordinatorUserId
+                    INNER JOIN CapsPay.Sys_Security_User msysusr ON msysusr.Security_User_Id = wls.coordinatorUserId 
+					LEFT JOIN CapsPay.Sys_Security_User asysusr ON asysusr.Security_User_Id = wls.AdditionalCoordinatorUserId 
                     LEFT JOIN CapsPay.Sys_Security_User sys_mt ON sys_mt.Security_User_Id = wls.masterfiledUpdatedBy
                     LEFT JOIN CapsPay.Sys_Security_User sys_ky ON sys_ky.Security_User_Id = wls.keyedUpdatedBy
 					LEFT JOIN CapsPay.Sys_Security_User sys_qc ON sys_qc.Security_User_Id = wls.qcqaUpdatedBy
@@ -461,6 +497,7 @@ AS
                ISNULL(sys_mt.User_Id, '') AS masterfiledUpdatedUser,
                ISNULL(sys_ky.User_Id, '') AS keyedUpdatedUser,
                '' AS coordinatorName,
+			   '' AS additionalCoordinatorName,
 			   ISNULL(sys_qc.User_Id, '') AS qcqaUpdatedUser,
 			   '' AS userId,
 			   0 AS totalBatches,
@@ -471,7 +508,8 @@ AS
 			   wlh.Audit_Sent_Time as auditSentTime,
 			   '' AS amCustomerNum,
 			   ISNULL(wls.BatchSource,'') AS batchSource ,
-			   ISNULL(wls.BatchDescription,'') AS batchDescription
+			   ISNULL(wls.BatchDescription,'') AS batchDescription,
+			   wls.clientReqCheckDate AS clientReqCheckDate
 			   FROM CapsPay.Work_List_History wlh
 				JOIN worklist wls ON wlh.Batch_Id=wls.batchId
 				LEFT JOIN CapsPay.Sys_Security_User sys_mt ON sys_mt.Security_User_Id = wlh.Master_Filed_Updated_By
@@ -520,6 +558,7 @@ FROM (
 			   masterfiledUpdatedUser,
 			   keyedUpdatedUser,
 			   coordinatorName,
+			   additionalCoordinatorName,
 			   qcqaUpdatedUser,
 			   userId,
 			   totalBatches,
@@ -530,7 +569,8 @@ FROM (
 			   auditSentTime,
 			   amCustomerNum,
 			   batchSource,
-			   batchDescription
+			   batchDescription,
+			   clientReqCheckDate
 
 		FROM   worklistresults
 		UNION ALL
@@ -575,6 +615,7 @@ FROM (
 			   masterfiledUpdatedUser,
 			   keyedUpdatedUser,
 			   coordinatorName,
+			   additionalCoordinatorName,
 			   qcqaUpdatedUser,
 			   userId,
 			   totalBatches,
@@ -585,7 +626,8 @@ FROM (
 			   auditSentTime,
 			   amCustomerNum,
 			   batchSource,
-			   batchDescription
+			   batchDescription,
+			   clientReqCheckDate
 		FROM   worklisthistory
 		UNION ALL
 		SELECT 0 AS batchId,
@@ -629,6 +671,7 @@ FROM (
 			   '' AS masterfiledUpdatedUser,
 			   '' AS keyedUpdatedUser,
 			   '' AS coordinatorName,
+			   '' AS additionalCoordinatorName,
 			   '' AS qcqaUpdatedUser,
 			   '' AS userId,
 			   COUNT(DISTINCT worklistresults.batchId) AS totalBatches,
@@ -639,14 +682,28 @@ FROM (
 			   '' As auditSentTime,
 			   '' AS amCustomerNum,
 			   '' AS batchSource,
-			   '' AS batchDescription
+			   '' AS batchDescription,
+			   '' AS clientReqCheckDate
 
 		FROM   worklistresults
 )
 AS finalresults
-ORDER BY 
+ORDER BY
+CASE WHEN detailType='03-Totals' THEN 99
+	 WHEN detailType='02-History' THEN 98 ELSE 0 END,
 dueDate asc,	
 batchArrivalDate ASC,
 CASE WHEN batchStatus='Open' THEN 1 ELSE 99 END,
 batchStatus asc
+
+ END TRY
+        BEGIN CATCH
+            SELECT
+                ERROR_NUMBER()    AS Errornumber,
+                ERROR_SEVERITY()  AS Errorseverity,
+                ERROR_STATE()     AS Errorstate,
+                ERROR_PROCEDURE() AS Errorprocedure,
+                ERROR_LINE()      AS Errorline,
+                ERROR_MESSAGE()   AS Errormessage;
+        END CATCH;
 END;

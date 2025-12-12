@@ -20,7 +20,8 @@ CREATE TABLE [CapsPay].[Hg_Meal_Penalty_Assignment]
 [Budget_Type_Id] [tinyint] NULL,
 [Project_Category_Id] [tinyint] NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Is_111_MP_Approved] [bit] NULL
  CONSTRAINT [PK_Hg_Meal_Penalty_Assignment] PRIMARY KEY CLUSTERED 
 (
 	[Meal_Penalty_Assignment_Id] ASC

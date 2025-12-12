@@ -71,6 +71,12 @@
 		},
 		"SetTaxListResponse": {
 			"$ref": "#/definitions/.SetTaxListResponse"
+		},
+		"STEVersionsRequest": {
+			"$ref": "#/definitions/.STEVersionsRequest"
+		},
+		"STEVersionsResponse": {
+			"$ref": "#/definitions/.STEVersionsResponse"
 		}
 	},
 	"additionalProperties": false,
@@ -482,7 +488,10 @@
 					"$ref": "#/definitions/errorType"
 				},
 				"locations": {
-					"$ref": "#/definitions/locationCodeResponseLocationsType"
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/locationCodeResponseLocationsType"
+					}
 				},
 				"transactionStamp": {
 					"$ref": "#/definitions/transactionStampType"
@@ -491,7 +500,7 @@
 			"additionalProperties": false
 		},							
 		"locationCodeResponseLocationsType": {
-			"type": "array",
+			"type": "object",
 			"properties": {
 				"locationName": {
 					"type": [
@@ -499,10 +508,7 @@
 					]
 				},
 				"locationCodeDetails": {
-					"type": "array",
-					"items": {
-						"$ref": "#/definitions/locationCodeDetailsType"
-					}
+					"$ref": "#/definitions/locationCodeDetailsType"
 				},
 				"messages": {
 					"type": "array",
@@ -556,12 +562,14 @@
 				},
 				"psdCode": {
 					"type": [
+						"string",
 						"number",
 						"null"
 					]
 				},
 				"eitRate": {
 					"type": [
+						"string",
 						"number",
 						"null"
 					]
@@ -900,10 +908,7 @@
 					"type": "number"
 				},
 				"payCalc": {
-					"type": "array",
-					"items": {
-						"$ref": "#/definitions/payCalcResultType"
-					}
+					"$ref": "#/definitions/payCalcResultType"
 				},
 				"transactionStamp": {
 					"$ref": "#/definitions/transactionStampType"
@@ -952,6 +957,33 @@
 			"required": [
 				"errorStatus",
 				"transactionStamp"
+			],
+			"additionalProperties": false
+		},
+		".STEVersionsRequest": {
+			"additionalProperties": false,
+			"type": "object"
+		},
+		".STEVersionsResponse": {
+			"type": "object",
+			"properties": {
+				"versions": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				},
+				"transactionStamp": {
+					"$ref": "#/definitions/transactionStampType"
+				}
+			},
+			"required": [
+				"errorStatus",
+				"transactionStamp",
+				"versions"
 			],
 			"additionalProperties": false
 		},
@@ -1170,6 +1202,12 @@
 				"isRothStarter401KEmployerContribution": {
 					"type": "boolean"
 				},
+				"isSimpleIRANonelectivePretax": {
+					"type": "boolean"
+				},
+				"isSimpleIRANonelectiveEmployerContribution": {
+					"type": "boolean"
+				},
 				"uniqueTaxID": {
 					"$ref": "#/definitions/uniqueTaxIDType"
 				}
@@ -1205,6 +1243,8 @@
 				"isStarter401KEmployerContribution",
 				"isRothStarter401KPretax",
 				"isRothStarter401KEmployerContribution",
+				"isSimpleIRANonelectivePretax",
+				"isSimpleIRANonelectiveEmployerContribution",
 				"uniqueTaxID"
 			],
 			"additionalProperties": false
@@ -1287,8 +1327,9 @@
 						"TaxIDList",
 						"GrossUp",
 						"GetSchema",
+						"RelocationGrossUp",
 						"AccountInfo",
-						"RelocationGrossUp"
+						"STEVersions"
 					]
 				}
 			},
@@ -1919,6 +1960,9 @@
 					"type": "boolean"
 				},
 				"useWageDefaulting": {
+					"type": "boolean"
+				},
+				"rothifyBenefitCatchup": {
 					"type": "boolean"
 				}
 			},
@@ -2607,7 +2651,7 @@
 				},
 				"max_contribution_period": {
 					"type": [
-						"string",
+						"number",
 						"null"
 					]
 				}
@@ -2748,7 +2792,8 @@
 				"CanadaHealthServiceFund",
 				"Overtime",
 				"CanadaQPIP_Bonus",
-				"CanadaQuebecLabourStandards"
+				"CanadaQuebecLabourStandards",
+				"MinisterHousingAllowance"
 			]
 		}
 	}

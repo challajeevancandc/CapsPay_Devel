@@ -16,12 +16,15 @@ AS
                 SELECT
                     urs.Office_Id AS officeId,
 					urs.Security_User_Id AS userId,
-                    urs.Email
+                    urs.Email AS email,
+					urs.Client_Id AS clientId,
+					urs.Project_Id AS projectId
                 FROM
                     CapsPay.Sys_Security_User urs
                 WHERE
                     urs.Is_Deleted = 0
                     AND urs.Is_Active = 1
+                    AND ISNULL(urs.Client_Id,0) = 0
                     AND
                         (
                             urs.Email = @P_Email
@@ -43,7 +46,7 @@ AS
                                 AND coord.Coordinator_User_Id = urs.Security_User_Id
                     )
                         )
-					ORDER BY userId;
+					ORDER BY userId DESC;
             END;
         END TRY
         BEGIN CATCH

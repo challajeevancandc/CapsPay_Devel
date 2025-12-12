@@ -236,7 +236,12 @@ public class CrewTimecardDayDto implements Serializable {
 	private int isRateLessThanExemptWage;
 
 	private BigDecimal crewCallTime;
-	
+
+    private BigDecimal workHoursMoreThan;
+    private BigDecimal minCall;
+
+	private Integer is111MpApproved;
+
 	public Long getTimecardDayId() {
 		return timecardDayId;
 	}
@@ -1747,4 +1752,24 @@ public class CrewTimecardDayDto implements Serializable {
 	public void setCrewCallTime(BigDecimal crewCallTime) {
 		this.crewCallTime = crewCallTime;
 	}
+
+    public  BigDecimal getWorkHoursMoreThan() {
+        return workHoursMoreThan;
+    }
+
+    public void setWorkHoursMoreThan(BigDecimal workHoursMoreThan) {
+        this.workHoursMoreThan = workHoursMoreThan;
+    }
+
+    public BigDecimal getMinCall() {
+        return minCall;
+    }
+
+    public void setMinCall(BigDecimal minCall) {
+        this.minCall = minCall;
+    }
+
+	public Integer getIs111MpApproved() { return is111MpApproved; }
+
+	public void setIs111MpApproved(Integer is111MpApproved) { this.is111MpApproved = is111MpApproved; }
 }

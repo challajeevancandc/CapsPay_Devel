@@ -40,6 +40,7 @@ AS
                           t3.rounding_code AS roundingCode,
                           t3.min_units AS minimumUnits,
                           t3.max_units AS maximumUnits,
+                          t3.min_units_daily AS minimumUnitsDaily,
                           t3.max_units_daily AS maximumUnitsDaily,
                           t3.cap_daily AS capDaily,
                           t3.cap_episode AS capEpisode,
