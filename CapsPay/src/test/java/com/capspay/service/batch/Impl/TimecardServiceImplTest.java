@@ -135,6 +135,65 @@ class TimecardServiceImplTest {
     }
 
     @Test
+    void getFpsTimecardWarningMessages_returnsWarningMessages() {
+        //GIVEN - Messages with severity 'W' and process type 'FPSERRORS'
+        List<String> expectedMessages = new ArrayList<>();
+        expectedMessages.add("FPS Warning Message 1");
+        expectedMessages.add("FPS Warning Message 2");
+        expectedMessages.add("FPS Warning Message 3");
+
+        when(timecardMsgeDao.getFpsTimecardWarningMessages(anyInt())).thenReturn(expectedMessages);
+
+        //WHEN
+        List<String> actualMessages = timecardServiceImpl.getFpsTimecardWarningMessages(123);
+
+        //THEN
+        assertThat(actualMessages).isNotEmpty();
+        assertThat(actualMessages).hasSize(3);
+        assertThat(actualMessages).containsExactly("FPS Warning Message 1", "FPS Warning Message 2", "FPS Warning Message 3");
+    }
+
+    @Test
+    void getFpsTimecardWarningMessages_returnsEmptyListWhenNoMessages() {
+        //GIVEN - No FPS warning messages for the timecard
+        when(timecardMsgeDao.getFpsTimecardWarningMessages(anyInt())).thenReturn(new ArrayList<>());
+
+        //WHEN
+        List<String> actualMessages = timecardServiceImpl.getFpsTimecardWarningMessages(456);
+
+        //THEN
+        assertThat(actualMessages).isEmpty();
+    }
+
+    @Test
+    void getFpsTimecardWarningMessages_returnsSingleMessage() {
+        //GIVEN - Single FPS warning message
+        List<String> expectedMessages = new ArrayList<>();
+        expectedMessages.add("Single FPS Warning");
+
+        when(timecardMsgeDao.getFpsTimecardWarningMessages(anyInt())).thenReturn(expectedMessages);
+
+        //WHEN
+        List<String> actualMessages = timecardServiceImpl.getFpsTimecardWarningMessages(789);
+
+        //THEN
+        assertThat(actualMessages).isNotEmpty();
+        assertThat(actualMessages).hasSize(1);
+        assertThat(actualMessages.get(0)).isEqualTo("Single FPS Warning");
+    }
+
+    @Test
+    void getFpsTimecardWarningMessages_exceptionThrown() {
+        //GIVEN - DAO throws exception
+        when(timecardMsgeDao.getFpsTimecardWarningMessages(anyInt())).thenThrow(new RuntimeException("Database connection error"));
+
+        //WHEN-THEN
+        assertThatThrownBy(() -> timecardServiceImpl.getFpsTimecardWarningMessages(999))
+            .isInstanceOf(RuntimeException.class)
+            .hasMessage("Database connection error");
+    }
+
+    @Test
     void getTimecardDetailsByBatchId_returnsTimecardDetailsWithEmployeeFields() throws Exception {
         //GIVEN
         Long timecardHeaderId = 12345L;

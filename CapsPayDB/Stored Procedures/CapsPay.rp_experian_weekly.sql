@@ -5211,91 +5211,126 @@ AS
 	--select '#final_agg', * from #final_agg where employee_Id = 1278507 --1662563 --1456177 --and paydate = '20240508'
 
 	--gather report data
-	SELECT DISTINCT
-			CONVERT(VARCHAR, A.ssn) as ssn, 
-			CONVERT(VARCHAR, A.Eor_Employee_Id) as employee_id, 
-			CONVERT(VARCHAR, ISNULL(B.Birth_Date, ''), 112) as birth_date,
-			REPLACE(REPLACE(REPLACE(ISNULL(B.First_Name, ''),'&',''),'''',''),'|','') as first_name,
-			REPLACE(REPLACE(REPLACE(ISNULL(B.middle_initial, ''),'&',''),'''',''),'|','') as middle_initial,
-			REPLACE(REPLACE(REPLACE(ISNULL(B.Last_Name, ''),'&',''),'''',''),'|','') as last_name,
-			LEFT(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(B.Addr_Line_1,'') + ' ' + ISNULL(B.Addr_Line_2, ''),'&',''),'''',''),'|',''),CHAR(13),''),CHAR(10),''), 30) as street,  --#19066: remove CRLF
-			REPLACE(REPLACE(REPLACE(ISNULL(B.City, ''),'&',''),'''',''),'|','') as city,
-			REPLACE(REPLACE(REPLACE(ISNULL(B.[State], ''),'&',''),'''',''),'|','') as [state],
-			REPLACE(REPLACE(REPLACE(LEFT(ISNULL(B.Zip, ''), 5),'&',''),'''',''),'|','') as zip,
-			REPLACE(REPLACE(REPLACE(LEFT(ISNULL(B.Country, ''), 2),'&',''),'''',''),'|','') as country,
-			CONVERT(VARCHAR, ISNULL(B.hire_date, ISNULL(H.althiredate,'')), 112) as hire_date,
-			CONVERT(VARCHAR, ISNULL(B.hire_date, ISNULL(H.althiredate,'')), 112) as rehire_date,		--use the orig hire date as the rehire date  --CONVERT(VARCHAR, ISNULL(ISNULL(H.althiredate, B.hire_date), ''), 112) 
-			CONVERT(VARCHAR, ISNULL(W.work_end_date, ''), 112) as lastworkdate,
-			REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(A.suinum, ''),'&',''),'''',''),'|',''),'-','') as suinum,
-			REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(A.occ_description, ''),'&',''),'''',''),'|',''),'"',''),CHAR(13),''),CHAR(10),'') as occ_description,  --#19066: remove CRLF
-			ISNULL(A.work_state, '') as work_state,
-			--populate these with the min start date and max end date in case of multiple start/end dates
-			/*
-			CONVERT(VARCHAR, (CASE 
-				 WHEN isnull(B.payfreq, '') = '08' THEN DATEADD(dd, -1, A.enddate)		-- 'Daily'
-				 WHEN isnull(B.payfreq, '') = '06' THEN DATEADD(dd, -13, A.enddate)		-- 'Bi-weekly'
-				 WHEN isnull(B.payfreq, '') = '05' THEN CASE WHEN DATEPART(dd, A.enddate) = 15 THEN DATEADD(DAY, 1, EOMONTH(A.enddate, -1)) WHEN A.enddate = EOMONTH(A.enddate) THEN DATEADD(DAY, 16, EOMONTH(A.enddate, -1)) END  -- 'Semi-monthly'
-				 WHEN isnull(B.payfreq, '') = '04' THEN CASE WHEN EOMONTH(A.enddate) = A.enddate THEN DATEADD(DAY, 1, EOMONTH(A.enddate, -1)) ELSE DATEADD(dd, 1, DATEADD(mm, -1, A.enddate)) END  -- 'Monthly'
-				 WHEN isnull(B.payfreq, '') = '09' THEN DATEADD(dd, -119, A.enddate)	-- 'Quarterly'
-				 WHEN isnull(B.payfreq, '') = '02' THEN DATEADD(dd, -182, A.enddate)	-- 'Semi-annually'
-				 WHEN isnull(B.payfreq, '') = '01' THEN DATEADD(dd, -365, A.enddate)	-- 'Annual'
-				 --WHEN isnull(B.payfreq, '') = '07' THEN DATEADD(dd, -6, A.enddate)	-- 'Weekly'
-				 ELSE DATEADD(dd, -6, A.enddate)      -- default to weekly
-		       END), 112) as periodstartdate,
-			ISNULL(A.enddate, '') as periodenddate,
-			*/
-			CONVERT(VARCHAR, startdate) as periodstartdate,
-			CONVERT(VARCHAR, enddate) as periodenddate,
-			CONVERT(VARCHAR, ISNULL(A.paydate, ''), 112) as paydate,
-			CASE 
-                 WHEN isnull(B.payfreq, '') = '01' THEN
-                   'Annual'
-                 WHEN isnull(B.payfreq, '') = '06' THEN
-                   'Bi-weekly'
-                 WHEN isnull(B.payfreq, '') = '08' THEN
-                   'Daily'
-                 WHEN isnull(B.payfreq, '') = '04' THEN
-                   'Monthly'
-                 WHEN isnull(B.payfreq, '') = '09' THEN
-                   'Quarterly'
-                 --WHEN isnull(B.payfreq, '') = '02' THEN	--no Semi-annual option in Experian
-                 --  'Semi-annual'
-                 WHEN isnull(B.payfreq, '') = '05' THEN
-                   'Semi-monthly'
-                 WHEN isnull(B.payfreq, '') = '07' THEN
-                   'Weekly'
-                 ELSE
-                   'Other' 
-			END as payfrequency,
-			CONVERT(VARCHAR, ISNULL(A.hours_A, 0)) as hours,
-			CONVERT(VARCHAR, ISNULL(O.ytdhoursworked, 0)) as ytdhours,
-			CONVERT(VARCHAR, ISNULL(A.gross_A, 0)) as gross,
-			CONVERT(VARCHAR, ISNULL(C.ytdgross, 0)) as ytdgross,
-			CONVERT(VARCHAR, F.rate) as rate,
-			CONVERT(VARCHAR, CASE WHEN F.rate_units = 'H' THEN 'Hourly'
-								  WHEN F.rate_units = 'D' THEN 'Daily'
-								  WHEN F.rate_units = 'W' THEN 'Weekly'
-								  WHEN F.rate_units = 'BW' THEN 'Bi-weekly'
-								  WHEN F.rate_units = 'SM' THEN 'Semi-monthly'
-								  WHEN F.rate_units = 'M' THEN 'Monthly'
-								  WHEN F.rate_units = 'Q' THEN 'Quarterly'
-								  WHEN F.rate_units = 'A' THEN 'Annual'
-								  ELSE 'Lump-sum'
-			END) as ratetype,
-			ISNULL(A.pay_type, '') as pay_type,
-			ISNULL(B.empstatus, '') as empstatus,
-			REPLACE(REPLACE(REPLACE(ISNULL(B.Email, ''),'&',''),'''',''),'|','') as email
-	INTO   #final_agg
-	FROM   #final_breakout A
-	JOIN #final_empinfo B on B.Eor_Employee_Id = A.Eor_Employee_Id --and B.Pay_Date = A.paydate
-	JOIN #pe_pay_rate F on F.Eor_Employee_Id = A.Eor_Employee_Id --and F.pasofdate = A.paydate and F.occ_description = A.occ_description
-	LEFT JOIN @backup_hiredate H on H.Eor_Employee_Id = A.Eor_Employee_Id		--  use the original hire date
-	LEFT JOIN #lastworkdate W on W.Eor_Employee_Id = A.Eor_Employee_Id
-	--JOIN #gross G on G.Eor_Employee_Id = A.Eor_Employee_Id and G.pay_type = A.pay_type and G.Pay_Date = A.paydate --and G.work_state = A.work_state
-	LEFT JOIN #ytdgross C on C.Eor_Employee_Id = A.Eor_Employee_Id and C.pay_type = A.pay_type and C.work_state = A.work_state and C.occ_description = A.occ_description
-	--JOIN #hours E on E.Eor_Employee_Id = A.Eor_Employee_Id and E.pay_type = G.pay_type --and E.Pay_Date = A.paydate and E.work_state = A.work_state
-	LEFT JOIN #ytdhours O on O.Eor_Employee_Id = A.Eor_Employee_Id and O.pay_type = A.pay_type and O.work_state = A.work_state and O.occ_description = A.occ_description
-	--WHERE A.Eor_Employee_Id = 567542
+	SELECT  DISTINCT
+        CONVERT(VARCHAR, A.ssn)                                                                               AS ssn,
+        CONVERT(VARCHAR, A.Eor_Employee_Id)                                                                   AS employee_id,
+        CONVERT(VARCHAR, ISNULL(B.Birth_Date, ''), 112)                                                       AS birth_date,
+        CapsPay.fn_sanitize_characters(B.First_Name)                                                          AS first_name,
+        CapsPay.fn_sanitize_characters(B.middle_initial)                                                      AS middle_initial,
+        CapsPay.fn_sanitize_characters(B.Last_Name)                                                           AS last_name,
+
+        -- Street (combine, sanitize, then trim to 30)
+        CapsPay.fn_sanitize_characters(LEFT(ISNULL(B.Addr_Line_1, '') + ' ' + ISNULL(B.Addr_Line_2, ''), 30)) AS street,
+        CapsPay.fn_sanitize_characters(B.City)                                                                AS city,
+        CapsPay.fn_sanitize_characters(B.[State])                                                             AS [state],
+
+        -- Zip (first 5 digits only)
+        CapsPay.fn_sanitize_characters(LEFT(ISNULL(B.Zip, ''), 5))                                            AS zip,
+
+        -- Country (2 chars)
+        CapsPay.fn_sanitize_characters(LEFT(ISNULL(B.Country, ''), 2))                                        AS country,
+        CONVERT(VARCHAR, ISNULL(B.hire_date, ISNULL(H.althiredate, '')), 112)                                 AS hire_date,
+        CONVERT(VARCHAR, ISNULL(B.hire_date, ISNULL(H.althiredate, '')), 112)                                 AS rehire_date,
+        CONVERT(VARCHAR, ISNULL(W.work_end_date, ''), 112)                                                    AS lastworkdate,
+
+        -- Clean SUINUM, then remove hyphens separately
+        REPLACE(CapsPay.fn_sanitize_characters(A.suinum), '-', '')                                            AS suinum,
+
+        -- Occupation description (sanitize full string)
+        CapsPay.fn_sanitize_characters(A.occ_description)                                                     AS occ_description,
+        ISNULL(A.work_state, '')                                                                              AS work_state,
+        CONVERT(VARCHAR, startdate)                                                                           AS periodstartdate,
+        CONVERT(VARCHAR, enddate)                                                                             AS periodenddate,
+        CONVERT(VARCHAR, ISNULL(A.paydate, ''), 112)                                                          AS paydate,
+        CASE
+            WHEN ISNULL(B.payfreq, '') = '01'
+                THEN
+                'Annual'
+            WHEN ISNULL(B.payfreq, '') = '06'
+                THEN
+                'Bi-weekly'
+            WHEN ISNULL(B.payfreq, '') = '08'
+                THEN
+                'Daily'
+            WHEN ISNULL(B.payfreq, '') = '04'
+                THEN
+                'Monthly'
+            WHEN ISNULL(B.payfreq, '') = '09'
+                THEN
+                'Quarterly'
+            WHEN ISNULL(B.payfreq, '') = '05'
+                THEN
+                'Semi-monthly'
+            WHEN ISNULL(B.payfreq, '') = '07'
+                THEN
+                'Weekly'
+            ELSE
+                'Other'
+        END                                                                                                   AS payfrequency,
+        CONVERT(VARCHAR, ISNULL(A.hours_A, 0))                                                                AS HOURS,
+        CONVERT(VARCHAR, ISNULL(O.ytdhoursworked, 0))                                                         AS ytdhours,
+        CONVERT(VARCHAR, ISNULL(A.gross_A, 0))                                                                AS gross,
+        CONVERT(VARCHAR, ISNULL(C.ytdgross, 0))                                                               AS ytdgross,
+        CONVERT(VARCHAR, F.rate)                                                                              AS rate,
+        CONVERT(   VARCHAR, CASE
+                                WHEN F.rate_units = 'H'
+                                    THEN
+                                    'Hourly'
+                                WHEN F.rate_units = 'D'
+                                    THEN
+                                    'Daily'
+                                WHEN F.rate_units = 'W'
+                                    THEN
+                                    'Weekly'
+                                WHEN F.rate_units = 'BW'
+                                    THEN
+                                    'Bi-weekly'
+                                WHEN F.rate_units = 'SM'
+                                    THEN
+                                    'Semi-monthly'
+                                WHEN F.rate_units = 'M'
+                                    THEN
+                                    'Monthly'
+                                WHEN F.rate_units = 'Q'
+                                    THEN
+                                    'Quarterly'
+                                WHEN F.rate_units = 'A'
+                                    THEN
+                                    'Annual'
+                                ELSE
+                                    'Lump-sum'
+                            END
+               )                                                                                              AS ratetype,
+        ISNULL(A.pay_type, '')                                                                                AS pay_type,
+        ISNULL(B.empstatus, '')                                                                               AS empstatus,
+        CapsPay.fn_sanitize_characters(B.Email)                                                               AS email
+INTO    #final_agg
+FROM
+        #final_breakout  A
+    JOIN
+        #final_empinfo   B
+            ON B.Eor_Employee_Id = A.Eor_Employee_Id
+    JOIN
+        #pe_pay_rate     F
+            ON F.Eor_Employee_Id = A.Eor_Employee_Id
+    LEFT JOIN
+        @backup_hiredate H
+            ON H.Eor_Employee_Id = A.Eor_Employee_Id
+    LEFT JOIN
+        #lastworkdate    W
+            ON W.Eor_Employee_Id = A.Eor_Employee_Id
+    LEFT JOIN
+        #ytdgross        C
+            ON C.Eor_Employee_Id = A.Eor_Employee_Id
+               AND C.pay_type = A.pay_type
+               AND C.work_state = A.work_state
+               AND C.occ_description = A.occ_description
+    LEFT JOIN
+        #ytdhours        O
+            ON O.Eor_Employee_Id = A.Eor_Employee_Id
+               AND O.pay_type = A.pay_type
+               AND O.work_state = A.work_state
+               AND O.occ_description = A.occ_description
 
 	--testing
 	--select '#final_empinfo', * from #final_empinfo WHERE Eor_Employee_Id = 1457201
