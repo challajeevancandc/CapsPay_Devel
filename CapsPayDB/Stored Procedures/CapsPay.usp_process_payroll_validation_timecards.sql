@@ -577,6 +577,22 @@ AS
             FROM
                 #timecard_details tc;
 
+            -- Populate employeeTypeId and eorId from Eo_Eor_Employee table when NULL in JSON
+            UPDATE
+                    tc
+            SET
+                    tc.employeeTypeId = ISNULL(tc.employeeTypeId, eor.Employee_Type_Id),
+                    tc.eorId = ISNULL(tc.eorId, eor.Eor_Id)
+            FROM
+                    #timecard_details       tc
+                JOIN
+                    CapsPay.Eo_Eor_Employee eor WITH (NOLOCK)
+                        ON tc.eorEmployeeId = eor.Eor_Employee_Id
+                           AND eor.Is_Deleted = 0
+            WHERE
+                    tc.employeeTypeId IS NULL
+                    OR tc.eorId IS NULL;
+
             UPDATE
                     tc
             SET
@@ -1049,7 +1065,9 @@ AS
                    CONVERT(BIT, 0)                 AS isErrored,
                    CONVERT(VARCHAR(200), NULL)     AS defaultMsgs,
                    dayScheduleOccupationId,
-                   isHoliday
+                   isHoliday,
+                   employeeTypeId,
+                   eorId
             INTO
                    #timecardday
             FROM
@@ -1160,9 +1178,6 @@ AS
                                             WHEN su.Is_Hide_On_External = 1
                                                 THEN
                                                 'project Location Hided on external portal'
-                                            WHEN val.Country != 'US'
-                                                THEN
-                                                'NRA Employees with Foreign Location is not allowed'
                                         END AS msg
                                 FROM
                                         #projectLocationvalidation  cl
@@ -1179,6 +1194,28 @@ AS
                     WHERE
                             isValidationFailed != 1
                             AND messages.msg IS NOT NULL;
+
+                    -- NRA Employees (employeeTypeId NOT IN (1,2) or NULL) with eorId = 1 and Foreign Location (Country != 'US') is not allowed
+                    UPDATE
+                            tc
+                    SET
+                            isValidationFailed = 1,
+                            tc.headersourceTable = 'Timecard Header',
+                            timecardMsgs = CONCAT(timecardMsgs, ' | ', 'NRA Employees with Foreign Location is not allowed')
+                    FROM
+                            #timecardheader tc
+                        JOIN
+                            CapsPay.Cl_Project_Location val WITH (NOLOCK)
+                                ON val.Project_Location_Id = tc.projectLocationID
+                        JOIN
+                            CapsPay.Su_Location su WITH (NOLOCK)
+                                ON su.Location_Id = val.Location_Id
+                    WHERE
+                            isValidationFailed != 1
+                            AND tc.employeeTypeId NOT IN (1, 2)
+                            AND tc.eorId = 1
+                            AND val.Country != 'US'
+                            AND val.Is_Deleted = 0;
                     UPDATE
                         tc
                     SET
@@ -1881,6 +1918,28 @@ AS
                 #timecardday tc
             WHERE
                 ISNULL(tc.timecardDetailsGridDate, '') = '';
+
+            -- Day-level project location validation for NRA Employees with Foreign Location
+            UPDATE
+                    tc
+            SET
+                    isValidationFailed = 1,
+                    tc.daysourceTable = 'Timecard Day',
+                    timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'NRA Employees with Foreign Location is not allowed')
+            FROM
+                    #timecardday tc
+                JOIN
+                    CapsPay.Cl_Project_Location pl WITH (NOLOCK)
+                        ON pl.Project_Location_Id = tc.timecardDetailsprojectLocationId
+                JOIN
+                    CapsPay.Su_Location su WITH (NOLOCK)
+                        ON su.Location_Id = pl.Location_Id
+            WHERE
+                    isValidationFailed != 1
+                    AND tc.employeeTypeId NOT IN (1, 2)
+                    AND tc.eorId = 1
+                    AND pl.Country != 'US'
+                    AND pl.Is_Deleted = 0;
 
             UPDATE
                 tc
