@@ -577,21 +577,18 @@ AS
             FROM
                 #timecard_details tc;
 
-            -- Populate employeeTypeId and eorId from Eo_Eor_Employee table when NULL in JSON
+            -- Populate employeeTypeId and eorId from Eo_Eor_Employee table
             UPDATE
                     tc
             SET
-                    tc.employeeTypeId = ISNULL(tc.employeeTypeId, eor.Employee_Type_Id),
-                    tc.eorId = ISNULL(tc.eorId, eor.Eor_Id)
+                    tc.employeeTypeId = eor.Employee_Type_Id,
+                    tc.eorId = eor.Eor_Id
             FROM
                     #timecard_details       tc
                 JOIN
                     CapsPay.Eo_Eor_Employee eor WITH (NOLOCK)
                         ON tc.eorEmployeeId = eor.Eor_Employee_Id
-                           AND eor.Is_Deleted = 0
-            WHERE
-                    tc.employeeTypeId IS NULL
-                    OR tc.eorId IS NULL;
+                           AND eor.Is_Deleted = 0;
 
             UPDATE
                     tc
