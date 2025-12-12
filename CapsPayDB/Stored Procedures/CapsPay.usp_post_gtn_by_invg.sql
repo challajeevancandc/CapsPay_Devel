@@ -542,6 +542,41 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                   INCLUDE(Sui_state);
 
 				
+				DROP TABLE IF EXISTS #tmp_Wc_sui_state
+
+                CREATE TABLE #tmp_Wc_sui_state
+                  (
+                     eor_employee_id INT,
+                     sui_state       VARCHAR(10)
+                  );
+
+                --For PAI, non US employees Sui State for workers comp validation below.
+                INSERT INTO #tmp_Wc_sui_state
+                SELECT     DISTINCT
+                           w4fed.eor_employee_id,
+                           w4fed.sui_state
+
+                FROM       Capspay.Eo_Eor_Employee_W4_Fed w4fed
+                INNER JOIN (SELECT     w4fed.eor_employee_id,
+                                       MAX(w4fed.effective_date) AS w4fed_effective_date
+                            FROM       #tmp_gross_lines tcg
+                            INNER JOIN Capspay.Tc_Timecard_Header tch ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                         AND tch.is_deleted = 0
+                            INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                                  AND ps.is_deleted = 0
+                            INNER JOIN Capspay.Eo_Eor_Employee emp ON Emp.eor_employee_id = Ps.eor_employee_id
+                                                                      AND Emp.is_deleted = 0
+                            INNER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON Emp.eor_employee_id = Emp_addr.eor_employee_id
+                                                                                   AND Emp_addr.eor_employee_address_id = Ps.eor_employee_address_res_id
+                                                                                   AND Emp_addr.is_deleted = 0
+                            INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4fed ON w4fed.eor_employee_w4_fed_id = ps.eor_employee_w4_fed_id
+                                                                               AND w4fed.is_deleted = 0
+                            WHERE      isnull(emp_addr.country, '') != 'USA'
+                                       AND isnull(emp_addr.state, '') = ''
+                            GROUP      BY
+                             w4fed.eor_employee_id) AS max_w4fed ON max_w4fed.eor_employee_id = w4fed.eor_employee_id
+                                                                    AND w4fed.is_deleted = 0
+                                                                    AND max_w4fed.w4fed_effective_date = w4fed.effective_date;
         
 											UPDATE tcg
 							SET tcg.Is_Wc_Setup_Misssing = 0
@@ -557,7 +592,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 									   AND wcg.Is_Deleted = 0
 								INNER JOIN CapsPay.Cf_Wc_State wcstate
 									ON wcg.Wc_Group_Id = wcstate.Wc_Group_Id
-									   AND tcg.Work_State = wcstate.State
+									   --AND tcg.Work_State = wcstate.State
 									   AND wcstate.Is_Deleted = 0
 									   AND COALESCE(wcstate.Is_Employee_Workers_Comp, 0) = 0
 								INNER JOIN CapsPay.Cf_Wc_Code wccode
@@ -570,9 +605,9 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 								INNER JOIN CapsPay.Ax_Work_Comp_Mapping wcmap
 									ON wcmap.Am_Wcomp_Code = CONCAT(wccode.Wc_Code, ISNULL(wcstate.sub_wc_code, ''))
 									   AND wcdef.Ax_Work_Comp_Def_Id = wcmap.Ax_Work_Comp_Def_Id
-									   AND tcg.Work_State = wcmap.State
+									   --AND tcg.Work_State = wcmap.State
 									   AND wcmap.Is_Deleted = 0
-								LEFT JOIN #tmp_employee_sui_state sui_state
+								LEFT JOIN #tmp_Wc_sui_state sui_state
 									ON sui_state.eor_employee_id = tcg.Eor_Employee_Id
 							WHERE tcg.Is_Compable = 1
 								  AND tcg.Employee_Type_Id != 2
