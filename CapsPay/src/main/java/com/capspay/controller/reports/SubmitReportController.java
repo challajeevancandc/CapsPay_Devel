@@ -659,9 +659,25 @@ public class SubmitReportController extends ErrorHandlingController {
 			columnHeader.setHeaderName("Occ Code");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
+
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Taxable");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Worked Hours");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+
 			
 			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Pay Code");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Pay Code Description");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
 			
@@ -816,11 +832,29 @@ public class SubmitReportController extends ErrorHandlingController {
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(employeeInquiry.getOccupationCode());
 				columnDataList.add(columnData);
-				
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(employeeInquiry.getIsTaxable() != null && employeeInquiry.getIsTaxable() == 1 ? "Y" : "N");
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(employeeInquiry.getIsTaxable() != null && employeeInquiry.getIsWorkedHours() == 1 ? "Y" : "N");
+				columnDataList.add(columnData);
+
 				columnData = new ExcelColumnData();
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(employeeInquiry.getPayCode());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(employeeInquiry.getPayTypeDescription());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
