@@ -11,15 +11,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-	
-    UPDATE vacc_pross
-      SET    vacc_pross.is_deleted = 1,
-			 vacc_pross.updated_by = @P_Updated_By,
-			 vacc_pross.updated_On = GETDATE()
-      FROM   Capspay.Vacation_Accrual_Process_Data vacc_pross
-             INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = vacc_pross.pay_sheet_id
-      WHERE  vacc_pross.is_deleted = 0
-             AND sheet.invoice_group_id = @P_Invoice_Group_Id;
 			 
 	DROP TABLE IF EXISTS #tmp;
     SELECT  tch.Timecard_Header_Id,
@@ -420,7 +411,7 @@ FROM
 	SET
 			ps.Vacation_Qualified_Hours = cal.Pay_Sheet_Hours,
 			ps.Vacation_Accrued			= ISNULL(cal.Pay_Sheet_Accrued, 0),
-			ps.Vacation_Taken			= cal.Pay_Sheet_Take
+			ps.Vacation_Taken			= cal.Pay_Sheet_Taken
 	FROM
 			CapsPay.Ps_Pay_Sheet ps
 		JOIN
