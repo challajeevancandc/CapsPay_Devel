@@ -129,7 +129,15 @@ AS
 				CONVERT(DECIMAL(18, 2), Worked_Hours)															AS workedHours,
 				CONVERT(DECIMAL(18, 2), Pay_Sheet_Accrued)														AS vacationAccrued,
 				CONVERT(DECIMAL(18, 2), Vaction_Taken)															AS vacationTaken,
-				CONVERT(DECIMAL(18, 2), ISNULL(Vaction_accrued, 0.00) - ISNULL(Vaction_Taken, 0.00))			AS totalVacationAvailable
+				CONVERT(DECIMAL(18, 2), CONVERT(   DECIMAL(18, 2), 
+				                           CASE
+											   WHEN Vaction_accrued - Vaction_Taken > Cap_Hours
+												   THEN
+												   Cap_Hours
+											   ELSE
+												   Vaction_accrued
+										   END
+					   )  - ISNULL(Vaction_Taken, 0.00))														AS totalVacationAvailable
 		FROM
 				#Vacation_Detail                  
 
