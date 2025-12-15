@@ -26,6 +26,8 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.OverlapingDaysDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
+import com.capspay.model.projects.Batch;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.utils.ApplicationConstants;
@@ -64,7 +66,7 @@ import org.springframework.transaction.annotation.Transactional;
 import static com.capspay.utils.HtgConstants.*;
 @Transactional(readOnly = true)
 @Service
-public class TimecardComputeServiceImpl implements TimecardComputeService {
+public class TimecardComputeServiceImpl extends ConcurrencyControllServiceUtility implements TimecardComputeService {
 
 	private static final Logger logger = LoggerFactory.getLogger(TimecardComputeServiceImpl.class);
 	private BigDecimal multiplier = BigDecimal.ZERO;
@@ -352,7 +354,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	}
 
 	@Override
-	public void processNonExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails) throws ParseException, IllegalAccessException, InvocationTargetException {
+	public void processNonExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails) throws Exception {
 
 //		int firstDayOfTimecard = 1;
 		int dayNumber = 1;
@@ -677,7 +679,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 
 				// Load OT Rule
-				HtgOtRule otRule = loadOtRule(tch, htgDetails, tcd);
+				Batch batch = getEntityById(Batch.class, tch.getBatchId());
+
+				HtgOtRule otRule = null;
+				if (batch.getIs111LineProducerOtApproved() == 1) {
+					otRule = loadOtRule(tch, htgDetails, tcd);
+				}
 
 				if (tch.getIsSucces() == 0) {
 					return;
@@ -2261,6 +2268,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 
 		params.put("effectiveDate", tcd.getGridDate());
+		params.put("is111MpApproved", tcd.getIs111MpApproved());
 		mpRule = htgCalculationDao.getMpRule(params);
 
 		if (mpRule != null) {
