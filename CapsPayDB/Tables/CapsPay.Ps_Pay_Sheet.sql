@@ -1,7 +1,5 @@
 CREATE TABLE [CapsPay].[Ps_Pay_Sheet]
 (
-CREATE TABLE [CapsPay].[Ps_Pay_Sheet]
-(
 [Pay_Sheet_Id] [bigint] NOT NULL IDENTITY(1929624, 1) NOT FOR REPLICATION,
 [Invoice_Group_Id] [bigint] NULL,
 [Eor_Employee_Id] [int] NULL,
