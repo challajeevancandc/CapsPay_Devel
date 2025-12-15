@@ -161,7 +161,14 @@ AS
 										   END
 					   )                                                                                     AS vacationAccrued,
 				CONVERT(DECIMAL(18, 2), Vacation_Taken)                                                   AS vacationTaken,
-				CONVERT(DECIMAL(18, 2), ISNULL(Vacation_Accrued, 0.00) - ISNULL(Vacation_Taken, 0.00)) AS TotalVacctionAvailable,
+				CONVERT(DECIMAL(18, 2), CONVERT(   DECIMAL(18, 2), 
+				                            CASE
+											   WHEN Vacation_Accrued - Vacation_Taken > Cap_Hours
+												   THEN
+												   Cap_Hours
+											   ELSE
+												   Vacation_Accrued
+										   END - ISNULL(Vacation_Taken, 0.00))) 							AS TotalVacctionAvailable,
 				CASE
 					WHEN Is_Eligible = 0
 						THEN
