@@ -9092,16 +9092,24 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var contractInherited = rec.get('contractIs111MpApproved');
 		var batchInherited    = rec.get('batchIs111MpApproved');
 
+		// ---- LOOKUP COMPONENTS SAFELY ----
+		var col   = me.lookupReference('MPApprovedColumn');
+		var btn   = me.lookupReference('MPApprovedButton');
+
 		// hide UI if contract inheritance disabled
 		if (!contractInherited || contractInherited < 1) {
-			me.lookupReference('MPApprovedColumn').setHidden(true);
-			me.lookupReference('MPApprovedButton').setHidden(true);
+			if (col && btn) {
+				col.setHidden(true);
+				btn.setHidden(true);
+			}
 			return;
 		}
 
 		// show UI when inheritance is active
-		me.lookupReference('MPApprovedColumn').setHidden(false);
-		me.lookupReference('MPApprovedButton').setHidden(false);
+		if (col && btn) {
+			col.setHidden(false);
+			btn.setHidden(false);
+		}
 
 		// apply defaults when batch-level inheritance is enabled
 		if (batchInherited > 0) {

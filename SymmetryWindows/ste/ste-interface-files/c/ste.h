@@ -242,7 +242,8 @@ enum ste_option {
 	ste_OPTION_Report_Subject_Wage_On_Wage_Base = 46,	/**< Enables multiple enhancements to how subject wages are reported relative to the wage base for a given tax */
 	ste_OPTION_Allow_Non_Elective_Additional_Contribution = 47,	/**< Allows proper benefit calculations for optional, addition contributions made to simple Ira Non Elective benefits */
 	ste_OPTION_Use_Higher_Benefit_Catch_Up_Limit = 48,	/**< Uses the higher catch up limit amounts for benefits */
-	ste_OPTION_Use_Wage_Defaulting = 49	/**< Defaults wages for Federal, FUTA Gross, and SUTA Gross if not already set up */
+	ste_OPTION_Use_Wage_Defaulting = 49,	/**< Defaults wages for Federal, FUTA Gross, and SUTA Gross if not already set up */
+	ste_OPTION_Rothify_Benefit_Catchup = 50	/**< Rothifies benefit catchup amounts */
 	
 };
 
@@ -546,7 +547,8 @@ enum JEDD {
 	ste_JEDD_Aurora_Bainbridge_Township = 160,
 	ste_JEDD_Granville_Township = 161,
 	ste_JEDD_Milford_VIII_JEDD = 162,
-	ste_JEDD_Union_Twp_Village_of_Batavia_JEDD_9_Tax = 163
+	ste_JEDD_Union_Twp_Village_of_Batavia_JEDD_9_Tax = 163,
+	ste_JEDD_Coopers_Hawk_JEDD_Tax = 165
 };
 
 enum DAF {
@@ -633,6 +635,7 @@ STE_API(uint16_t) STE_STDCALL ste_get_benefits_full(const ste_handle *ste, const
 STE_API(uint16_t) STE_STDCALL ste_get_benefit_info(const ste_handle *ste, const uint16_t benefitType, double *limitAmt, double *combinedLimit, double *catchUpAmt, double *annualWageLimit);
 STE_API(uint16_t) STE_STDCALL ste_get_benefit_info_extended(const ste_handle *ste, const uint16_t benefitType, char *benefitInfoJsonString);
 DEPRECATED STE_API(uint16_t) STE_STDCALL ste_get_v2_benefits_list(const ste_handle *ste, uint16_t *benefitType, char *benefitReferenceCode, bool *allowSupplementalElection, bool *prorateUsingStateWages, double *ctd, double *ytd, double *limit, double *percent, bool *catchUp, double *calculatedAmt, double *employerCalculatedAmt, double *employerContribution, double *employerContributionYTD, double *employerContributionPercent, double *catchUpOverride );
+STE_API(uint16_t) STE_STDCALL ste_get_v1_benefits_list(const ste_handle *ste, uint16_t *benefitType, char *benefitReferenceCode, char *locationCode, uint16_t *wageType, double *ctd, double *ytd, double *limit, double *percent, bool *catchUp, double *calculatedAmt, double *employerCalculatedAmt, double *employerContribution, double *employerContributionYTD );
 STE_API(uint16_t) STE_STDCALL ste_get_benefits_list_full(const ste_handle *ste, uint16_t *benefitType, char *benefitReferenceCode, bool *allowSupplementalElection, bool *prorateUsingStateWages, double *ctd, double *qtd, double *ytd, double *limit, double *percent, bool *catchUp, double *calculatedAmt, double *employerCalculatedAmt, double *employerContribution, double *employerContributionQTD, double *employerContributionYTD, double *employerContributionPercent, double *catchUpOverride );
 STE_API(uint16_t) STE_STDCALL ste_get_state_rounding_info(const ste_handle *ste, const char *locationCode, bool *mandatoryRounding, bool *suggestedRounding);
 DEPRECATED STE_API(uint16_t) STE_STDCALL ste_set_custom_benefit(const ste_handle *ste, const char *locationCode, const char *benefitReferenceCode, const uint16_t benefitType, bool pretaxFICA, bool pretaxMedicare, bool pretaxFederal, bool pretaxState, bool pretaxLocal, bool pretaxSDI, bool pretaxSUI);
