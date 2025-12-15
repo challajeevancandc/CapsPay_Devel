@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : ['CapsPay.model.timecard.TimecardDay', 'CapsPay.model.system.Location', 'CapsPay.model.setup.Union', 'CapsPay.model.system.WorkZone', 'CapsPay.model.system.WorkStatus', 'CapsPay.model.client.ClientProdJobNumber', 'CapsPay.model.system.HireLocation',
-			'CapsPay.model.timecard.TimecardOccupation', 'CapsPay.model.eor.EorEmployeeExternal','CapsPay.model.eor.Agent','CapsPay.model.project.ProjectLocationCombo'],
+			'CapsPay.model.timecard.TimecardOccupation', 'CapsPay.model.eor.EorEmployeeExternal','CapsPay.model.eor.Agent','CapsPay.model.project.ProjectLocationCombo', 'CapsPay.model.timecard.InheritMpApprovedStatus'],
             //'CapsPay.model.setup.Contracts', 
             //'CapsPay.model.setup.ContractUnionScheduleOccupation',
             //'CapsPay.model.setup.ContractUnionSchedule',
@@ -221,6 +221,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 			proxy : {
 				type : 'ajax',
 				url : 'workStatusController/getWorkStatusComboListByUnionId',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		inheritMpApprovedStatus : {
+			model : 'CapsPay.model.timecard.InheritMpApprovedStatus',
+			autoLoad : false,
+			proxy : {
+				type : 'memory',
 				reader : {
 					type : 'json',
 					rootProperty : ''

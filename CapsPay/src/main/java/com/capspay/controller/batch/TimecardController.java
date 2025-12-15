@@ -8,19 +8,12 @@ import java.math.BigDecimal;
 import java.net.URL;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.zip.ZipOutputStream;
-import java.util.Arrays;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -34,6 +27,8 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.batch.*;
 import com.capspay.dto.client.ClientCoordinatorDto;
+import com.capspay.dto.common.ApiResponse;
+import com.capspay.dto.eor.EorEmployeeDetailedDataDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.security.ClientUserEmailDto;
@@ -42,6 +37,8 @@ import com.capspay.model.batch.FileInput;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.utils.*;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -57,12 +54,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.FileSystemResource;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.capspay.controller.ErrorHandlingController;
@@ -1316,5 +1308,60 @@ public class TimecardController extends ErrorHandlingController {
                 throw new Exception("Unable to import file from Studio+.");
       			  			}
 			return presignedUrl;
-	}	
+	}
+
+	@GetMapping(value = "/timecardController/getInheritMpApprovedStatus", produces = "application/json")
+	@ApiOperation(
+			value = "Get the Inherit MP Approved Status",
+			notes = "Retrieves the inherited MP approved status for the specified batch ID."
+	)
+	public ApiResponse<InheritMpApprovedStatusDto> getInheritMpApprovedStatus(
+			@ApiParam(value = "Batch ID (Required)", required = true)
+			@RequestParam(name = "batchId") Integer batchId
+	) throws Exception {
+		ApiResponse<InheritMpApprovedStatusDto> response = new ApiResponse<>();
+
+		// Validate batchId
+		if (batchId == null || batchId <= 0) {
+			throw CommonUtil.invalidParams;
+		}
+
+		try {
+			InheritMpApprovedStatusDto result = timecardService.getInheritMpApprovedStatus(batchId);
+
+			if (result == null) {
+				response.setSuccess(false);
+				response.setMessage(String.format("No MP inheritance data found for batchId %d.", batchId));
+				return response;
+			}
+
+			response.setSuccess(true);
+			response.setMessage(String.format("MP inheritance data found for batchId %d.", batchId));
+			response.setData(result);
+			return response;
+
+		} catch (Exception e) {
+			// Log the full stack trace
+			commonDao.saveAPILog(
+					"getInheritMpApprovedStatus",
+					"Exception",
+					ExceptionUtils.getStackTrace(e),
+					batchId.toString()
+			);
+
+			response.setSuccess(false);
+
+			// Clean and user-friendly error message
+			String msg = e.getMessage();
+			if (msg == null) {
+				response.setMessage("Inherit MP Approved Status data not found.");
+			} else if (msg.toLowerCase().contains("exception")) {
+				response.setMessage("Internal Server Error");
+			} else {
+				response.setMessage(msg);
+			}
+
+			return response;
+		}
+	}
 }
