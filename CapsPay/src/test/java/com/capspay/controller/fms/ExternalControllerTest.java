@@ -1322,7 +1322,7 @@ class ExternalControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("Internal server error: " + exceptionMessage))
+                .andExpect(jsonPath("$.message").value(exceptionMessage))
                 .andExpect(jsonPath("$.data").doesNotExist());
 
         verify(preInvoiceAuditService, times(1)).uploadPreInvoiceAuditDocument(any(PreInvoiceAuditUploadRequestDto.class));
