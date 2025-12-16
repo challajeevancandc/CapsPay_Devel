@@ -645,20 +645,44 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 								   NULL AS Invoice_Id,
 								   NULL AS Invoice_Sheet_Id,
 								   'GTN' AS Message_Type,
-								   CONCAT('xxx-xx-',RIGHT(tcg.ssn,4), ' - ', tcg.first_name, ' ', tcg.last_name,' Workers compensation setup is missing for this state ', tcg.Work_State) AS [Message],
+								   CONCAT('xxx-xx-',RIGHT(tcg.ssn,4), ' - ', tcg.first_name, ' ', tcg.last_name,' Workers compensation setup is missing for this state ', CASE
+														  WHEN tcg.Country = 'US'
+															   AND ISNULL(tcg.isForceWCOnRes, 0) = 1 THEN
+															  emp_addr.State
+														  WHEN tcg.Country = 'US'
+															   AND ISNULL(tcg.isForceWCOnRes, 0) = 0 THEN
+															  tcg.Work_State
+														  ELSE
+															  COALESCE(emp_addr.State, sui_state.sui_state, tcg.Work_State)
+													  END) AS [Message],
 								   0 AS Is_Deleted,
 								   GETDATE(),
 								   @P_User_Id,
 								   @P_Invoice_Group_Id,
 								   'E' AS Severity
 							FROM #tmp_gross_lines tcg
+              		INNER JOIN CapsPay.Eo_Eor_Employee_Address emp_addr
+									ON tcg.Eor_Employee_Id = emp_addr.Eor_Employee_Id
+									   AND emp_addr.Eor_Employee_Address_Id = tcg.Eor_Employee_Address_Res_Id
+									   AND emp_addr.Is_Deleted = 0
+                                  	LEFT JOIN #tmp_Wc_sui_state sui_state
+									ON sui_state.eor_employee_id = tcg.Eor_Employee_Id
 							WHERE tcg.Is_Wc_Setup_Misssing = 1
 								  AND NOT EXISTS
 							(
 								SELECT 1
 								FROM CapsPay.Pr_Invoice_Messages pr
 								WHERE pr.Invoice_Group_Id = @P_Invoice_Group_Id
-									  AND pr.Message = CONCAT('xxx-xx-',RIGHT(tcg.ssn,4), ' - ', tcg.first_name, ' ', tcg.last_name,' Workers compensation setup is missing for this state ', tcg.Work_State)
+									  AND pr.Message = CONCAT('xxx-xx-',RIGHT(tcg.ssn,4), ' - ', tcg.first_name, ' ', tcg.last_name,' Workers compensation setup is missing for this state ', CASE
+														  WHEN tcg.Country = 'US'
+															   AND ISNULL(tcg.isForceWCOnRes, 0) = 1 THEN
+															  emp_addr.State
+														  WHEN tcg.Country = 'US'
+															   AND ISNULL(tcg.isForceWCOnRes, 0) = 0 THEN
+															  tcg.Work_State
+														  ELSE
+															  COALESCE(emp_addr.State, sui_state.sui_state, tcg.Work_State)
+													  END)
 									  AND pr.Is_Deleted = 0
 							);
 
