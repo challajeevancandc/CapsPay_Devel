@@ -135,6 +135,9 @@ AS
 			Is_Eligible
 
 		-- Step 3: Final selection and formatting of vacation details
+		IF EXISTS (SELECT '1' FROM #Vacation_Summary WITH (NOLOCK) )
+		BEGIN
+
 		SELECT
 				Eor_Employee_Id                                                                           AS eorEmployeeId,
 				Client_Id                                                                                 AS clientId,
@@ -161,8 +164,8 @@ AS
 										   END
 					   )                                                                                     AS vacationAccrued,
 				CONVERT(DECIMAL(18, 2), Vacation_Taken)                                                   AS vacationTaken,
-				CONVERT(DECIMAL(18, 2), CONVERT(   DECIMAL(18, 2), 
-				                            CASE
+				CONVERT(DECIMAL(18, 2), CONVERT(   DECIMAL(18, 2),
+											CASE
 											   WHEN Vacation_Accrued - Vacation_Taken > Cap_Hours
 												   THEN
 												   Cap_Hours
@@ -178,6 +181,75 @@ AS
 				END                                                                                          AS isEligible
 		FROM
 				#Vacation_Summary
+		END
+		ELSE
+        BEGIN 
+
+		SELECT
+				emp.Eor_Employee_Id																			AS eorEmployeeId,
+				vaccemp.Client_Id																			AS clientId,
+				''																							AS clientName,
+				''																							AS customerNumber,
+				CASE
+					WHEN ISNULL(@P_Show_SSN, 0) = 0
+						THEN
+						'xxx-xx-' + CONVERT(VARCHAR(4), RIGHT(SSN, 4))
+					ELSE
+						SSN
+				END																							AS ssn,
+				empmst.Last_Name																			AS lastName,
+				empmst.First_Name																			AS firstName,
+				emptype.Employee_Type																		AS employeeType,
+				vaccemp.Hire_Date																			AS hireDate,
+				0.00																						AS workedHours,
+				0.00																						AS vacationAccrued,
+				0.00																						AS vacationTaken,
+				0.00																						AS TotalVacctionAvailable,
+				CASE
+					WHEN Is_Eligible = 0
+						THEN
+						'N'
+					ELSE
+						'Y'
+				END																							AS isEligible
+		FROM
+				CapsPay.Vacation_Accrual_Employee AS vaccemp
+			INNER JOIN
+				CapsPay.Eo_Eor_Employee           AS emp
+					ON emp.Eor_Employee_Id = vaccemp.Eor_Employee_Id
+					   AND vaccemp.Is_Deleted = 0
+					   AND emp.Is_Deleted = 0
+			INNER JOIN
+				CapsPay.Aa_Employee_Type          AS emptype
+					ON emptype.Employee_Type_Id = emp.Employee_Type_Id
+					   AND emptype.Is_Deleted = 0
+			INNER JOIN
+				CapsPay.Eo_Eor_Employee_Master    AS empmst
+					ON empmst.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+					   AND empmst.Is_Deleted = 0
+		WHERE
+				emp.Eor_Id = @P_Eor_Id
+				AND
+					(
+						@P_Client_Ids IS NULL
+						OR vaccemp.Client_Id IN
+							   (
+								   SELECT
+									   client_id
+								   FROM
+									   #tmp_client_id
+							   )
+					)
+				AND
+					(
+						@P_Ssn_From IS NULL
+						OR
+							(
+								empmst.SSN >= @P_Ssn_From
+								AND empmst.SSN <= @P_Ssn_To
+							)
+					);
+				END; 
 			
         DROP TABLE IF EXISTS #tmp_client_id;
       

@@ -64,7 +64,6 @@ AS
 			CapsPay.Pr_Invoice_Group AS ig
 				ON	ig.Invoice_Group_Id = ps.Invoice_Group_Id
 					AND ig.Client_Id = vacdet.Client_Id
-					AND ig.Is_Finalized	=	1
 					AND ig.Is_Deleted	=	0
 
 		--03 Summarize the paysheet vaction data
