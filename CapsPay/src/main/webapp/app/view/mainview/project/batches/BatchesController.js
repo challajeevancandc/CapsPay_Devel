@@ -386,7 +386,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 		isExternalUser == 1 ? me.lookupReference('batchesDefaultBtn').hide(): me.lookupReference('batchesDefaultBtn').disable();
 		me.getIsStandardTimeData(projectCmb.getValue());
-		me.isLineProducerAndMpApproved(projectCmb.getValue());
+		me.isLineProducerAndMpApproved(projectCmb.getValue(), 0, 0, false);
 		me.loadProjectSpecialRule(null, projectCmb.getValue());
 
 	},
@@ -911,7 +911,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}*/
 
 		me.getIsStandardTimeData(Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue());
-		me.isLineProducerAndMpApproved(Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue());
+		me.isLineProducerAndMpApproved(Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue(), 0, 0, false);
 		me.afterPayrollSourceCmbRender();
 	},
 
@@ -1028,7 +1028,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				});
 			}
 
-			var is111LineProducerOtApproved = me.lookupReference('is111LineProducerOtApproved');
+			me.isLineProducerAndMpApproved(selectedRecord.getData().projectId, selectedRecord.getData().is111LineProducerOtApproved, selectedRecord.getData().is111MpApproved, true);
+
+			/*var is111LineProducerOtApproved = me.lookupReference('is111LineProducerOtApproved');
 			var is111MpApproved = me.lookupReference('is111MpApproved');
 			if (selectedRecord.getData().is111LineProducerOtApproved == 1) {
 				is111LineProducerOtApproved.show();
@@ -1041,7 +1043,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				is111MpApproved.setValue(selectedRecord.getData().is111MpApproved);
 			} else {
 				is111MpApproved.hide();
-			}
+			}*/
 			if (isExternalUser == 0){
 				me.lookupReference('locationCmb').setValue(selectedRecord.getData().projectLocationId);
 			}
@@ -2006,7 +2008,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		});
 	},
 
-	isLineProducerAndMpApproved : function(projectId) {
+	isLineProducerAndMpApproved : function(projectId, is111LineProducerOtApproved, is111MpApproved, fromOnGridSelected) {
 		var me = this;
 		var paramsObject = {
 			projectId : projectId
@@ -2020,23 +2022,45 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			success : function(response) {
 				try {
 					var data = Ext.decode(response.responseText);
-					if (data.otruleIs111LineProducerOtApproved == 1) {
-						me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
+					if(fromOnGridSelected) {
+						if (data.otruleIs111LineProducerOtApproved == 1) {
+							me.lookupReference('is111LineProducerOtApproved').setValue(is111LineProducerOtApproved);
+						} else {
+							if (is111LineProducerOtApproved == 1) {
+								me.lookupReference('is111LineProducerOtApproved').setValue(is111LineProducerOtApproved);
+							} else {
+								me.lookupReference('is111LineProducerOtApproved').hide();
+							}
+						}
+
+						if (data.mpruleIs111MpApproved == 1) {
+							me.lookupReference('is111MpApproved').setValue(is111MpApproved);
+						} else {
+							if (is111MpApproved == 1) {
+								me.lookupReference('is111MpApproved').setValue(is111MpApproved);
+							} else {
+								me.lookupReference('is111MpApproved').hide();
+							}
+						}
 					} else {
-						if (data.is111LineProducerOtApproved == 1) {
+						if (data.otruleIs111LineProducerOtApproved == 1) {
 							me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
 						} else {
-							me.lookupReference('is111LineProducerOtApproved').hide();
+							if (data.is111LineProducerOtApproved == 1) {
+								me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
+							} else {
+								me.lookupReference('is111LineProducerOtApproved').hide();
+							}
 						}
-					}
 
-					if (data.mpruleIs111MpApproved == 1) {
-						me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
-					} else {
-						if (data.is111MpApproved == 1) {
+						if (data.mpruleIs111MpApproved == 1) {
 							me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
 						} else {
-							me.lookupReference('is111MpApproved').hide();
+							if (data.is111MpApproved == 1) {
+								me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
+							} else {
+								me.lookupReference('is111MpApproved').hide();
+							}
 						}
 					}
 				} catch (ex) {
