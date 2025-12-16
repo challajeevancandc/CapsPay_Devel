@@ -102,7 +102,7 @@ public class HtgConstants {
 	public static String HOMESTATE = "HS - HS";
 	public static String HTG = "HTG";
 	public static final String PAY_TYPE_SOH_CODE = "SOH";
-	
-	
+
+	public static String WORK_STATUS_SHOOT = "SHOOT";
 }
 
