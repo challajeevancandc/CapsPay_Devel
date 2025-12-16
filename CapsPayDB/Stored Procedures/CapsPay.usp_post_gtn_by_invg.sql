@@ -576,8 +576,13 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                             GROUP      BY
                              w4fed.eor_employee_id) AS max_w4fed ON max_w4fed.eor_employee_id = w4fed.eor_employee_id
                                                                     AND w4fed.is_deleted = 0
-                                                                    AND max_w4fed.w4fed_effective_date = w4fed.effective_date;
-        
+                                                                    AND max_w4fed.w4fed_effective_date = w4fed.effective_date;       
+
+		        UPDATE tcg
+							SET tcg.Is_Wc_Setup_Misssing = 0
+							FROM #tmp_gross_lines tcg
+							WHERE ISNULL(tcg.wcGroupId,0)=0
+
 											UPDATE tcg
 							SET tcg.Is_Wc_Setup_Misssing = 0
 							FROM #tmp_gross_lines tcg
@@ -611,6 +616,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 									ON sui_state.eor_employee_id = tcg.Eor_Employee_Id
 							WHERE tcg.Is_Compable = 1
 								  AND tcg.Employee_Type_Id != 2
+                  AND tcg.Is_Wc_Setup_Misssing = 1
 								  AND wcstate.State = CASE
 														  WHEN tcg.Country = 'US'
 															   AND ISNULL(tcg.isForceWCOnRes, 0) = 1 THEN
