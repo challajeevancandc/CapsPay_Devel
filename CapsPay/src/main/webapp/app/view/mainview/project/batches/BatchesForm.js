@@ -517,10 +517,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					uncheckedValue : 0,
 					fieldLabel : '111 LINE PRODUCER OT APPROVED',
 					name : 'is111LineProducerOtApproved',
-					reference : 'is111LineProducerOtApproved',
-					listeners : {
-						change : 'onDisplaychecks'
-					}
+					reference : 'is111LineProducerOtApproved'
 				}, {
 					xtype : 'checkbox',
 					margin : '0 0 0 30',
