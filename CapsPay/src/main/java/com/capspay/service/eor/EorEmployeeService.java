@@ -156,4 +156,6 @@ public interface EorEmployeeService {
 	List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String sscn, Integer eorId, Integer alternateEmployeeId, String taxId);
 
 	Integer getLatestEorEmployeeIdByPaySheet(Integer eorId, String sscn);
+
+	PayrollInput saveOrUpdateEorEmployeeDirectDeposit(List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto,String ssn, Integer isDirectDeposite,PayrollInput payrollInput) throws Exception;
 }
