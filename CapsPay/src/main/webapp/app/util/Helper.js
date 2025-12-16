@@ -1220,7 +1220,6 @@ checkTimeBefore5pm : function(dt) {
 		});
 		return batchStatus;
 	},
-
 	 saveAPILog:function(methodName, step, msg, createdBy) {
 		 const paramsObject = {
 			 methodName: methodName,
@@ -1241,7 +1240,6 @@ checkTimeBefore5pm : function(dt) {
 			}
 		});
 	},
-
 	getTimeCardHeaderStatus : function(timecardHeaderIds) {
 		var status = {};
 		var paramsObject = {
@@ -1272,5 +1270,39 @@ checkTimeBefore5pm : function(dt) {
 			}
 		});
 		return status;
+	},
+	getInheritMpApprovedStatus : function(batchId){
+		var record = "";
+		var paramsObject = {
+			batchId : batchId
+		};
+		Ext.Ajax.request({
+			url: 'timecardController/getInheritMpApprovedStatus',
+			timeout : 6000000, // 120 seconds
+			method : 'GET',
+			async : false,
+			params : paramsObject,
+			success : function(response) {
+				try {
+					console.log('Full_response:', response);
+					record = Ext.util.JSON.decode(response.responseText);
+					console.log('Full_record:', record);
+					return record;
+				} catch(ex) {
+					//("Error in helper : " + ex.Message);
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.message) {
+					Ext.Msg.alert('Error', response.message);
+				}
+			}
+		});
+		return record;
 	}
 });
