@@ -555,7 +555,7 @@
 			AND mpa.work_zone IN (#{workZone}, '')
 			AND mpa.is_prod IN (#{prod}, '')
 			AND (mpa.work_state = #{workState} OR mpa.work_state = '')
-			AND (#{is111MpApproved} = 1)
+			AND (#{is111MpApproved} = mpa.Is_111_MP_Approved)
 			<![CDATA[
 			AND Mpd.Effective_date = (
 			   SELECT Max(Hmpd2.Effective_date)
@@ -572,7 +572,8 @@
 			  mpa.work_state DESC,
 			  COALESCE(cpc.project_category, '') DESC,
 			  mpa.work_zone DESC,
-			  mpa.is_prod DESC
+			  mpa.is_prod DESC,
+			  mpa.Is_111_MP_Approved DESC
 		
 	</select>
 	
@@ -821,8 +822,7 @@
 		    AND ota.is_prod IN (#{prod}, '') 
 		    AND (ota.day_type = #{dayType} OR COALESCE(ota.day_type, '')  = '')		
 		    AND (ota.day_of_week = #{dayOfWeek} OR COALESCE(ota.day_of_week, '')  = '')		   
-		    AND COALESCE(ota.work_status_desc, '') IN (#{workStatusDesc}, '')		  
-		      
+		    AND COALESCE(ota.work_status_desc, '') IN (#{workStatusDesc}, '')
 		    AND (ota.holiday_code = #{holidayName} OR (COALESCE(ota.holiday_code, '') = 'ANY' AND #{holidayName} > '') OR COALESCE(ota.holiday_code, '') = '')
 		    <![CDATA[
 	          	AND (ota.number_of_days_worked <= #{numberOfDaysWorked} OR ota.number_of_days_worked IS NULL)
@@ -840,6 +840,7 @@
 			
 			AND otd.day_code = #{detailDayType}
 			AND (ota.Work_State = #{workState} OR COALESCE(ota.Work_State, '') = '')
+		  	AND (#{is111LineProducerOtApproved} = ota.Is_111_Line_Producer_OT_Approved)
 		ORDER BY 
 			COALESCE(ota.schedule_occupation_id, -1) DESC,
 			COALESCE(ota.schedule_id, -1) DESC,
@@ -855,7 +856,8 @@
 			COALESCE(ota.day_type, '') DESC,
 			COALESCE(ota.work_status_desc, '0') DESC,
 			COALESCE(ota.day_number, '0') DESC,
-			COALESCE(ota.day_of_week, '0') DESC
+			COALESCE(ota.day_of_week, '0') DESC,
+			ota.Is_111_Line_Producer_OT_Approved DESC
 			
 	</select>
 	
