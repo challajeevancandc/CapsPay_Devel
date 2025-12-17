@@ -1775,7 +1775,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if (crewTimeCardHtgDetails.getIsForcePremOtBasedOn10() == 1) {
 			tch.setIsPayPremiumOt(1);
 		}
-
+		tch.setIs111LineProducerOtApproved(crewTimecardDto.getIs111LineProducerOtApproved());
 		if (tch.getIsPayPremiumOt() == 1 && tch.getGuaranteeHours().compareTo(new BigDecimal("12")) <= 0 && !tch.getRateUnit().equals("W")) {
 			// Load premium OT multipliers
 

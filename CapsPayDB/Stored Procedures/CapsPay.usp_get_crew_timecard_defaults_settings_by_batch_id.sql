@@ -104,7 +104,8 @@ AS
 					WHEN proj.Source = 'CapsPay-Int' THEN 'CAPS'
 					ELSE ISNULL(proj.Source, '')
 				END AS projectSource,
-                ISNULL(ps.Payroll_Source,pb.Source) as batchPayrollSource
+                ISNULL(ps.Payroll_Source,pb.Source) as batchPayrollSource,
+				ISNULL(pb.Is_111_Line_Producer_OT_Approved, 0) AS is111LineProducerOtApproved
         FROM
                 CapsPay.Pa_Batch                pb WITH (NOLOCK)
             INNER JOIN

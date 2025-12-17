@@ -679,12 +679,7 @@ public class TimecardComputeServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 
 				// Load OT Rule
-				Batch batch = getEntityById(Batch.class, tch.getBatchId());
-
-				HtgOtRule otRule = null;
-				if (batch.getIs111LineProducerOtApproved() == 1) {
-					otRule = loadOtRule(tch, htgDetails, tcd);
-				}
+				HtgOtRule otRule = loadOtRule(tch, htgDetails, tcd);
 
 				if (tch.getIsSucces() == 0) {
 					return;
@@ -1836,7 +1831,7 @@ public class TimecardComputeServiceImpl extends ConcurrencyControllServiceUtilit
 		} else {
 			params.put("workState", tch.getWorkState());
 		}
-
+		params.put("is111LineProducerOtApproved", tch.getIs111LineProducerOtApproved());
 		boolean flag=false;
 		try{
 			//min wage
