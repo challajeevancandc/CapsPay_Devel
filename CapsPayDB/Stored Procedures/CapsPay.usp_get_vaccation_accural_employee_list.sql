@@ -39,6 +39,7 @@ AS
                    LEFT JOIN
                         CapsPay.Ps_Pay_Sheet              ps
                             ON ps.Pay_Sheet_Id             = vacdata.Pay_Sheet_Id
+							AND ps.Is_Deleted			   = 0
                    LEFT JOIN
                         CapsPay.Vacation_Accrual          vac
                             ON vac.Client_Id               = vacemp.Client_Id
