@@ -2113,7 +2113,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
 											'GTN',
 											'E',
 											CONCAT(
-													  'Workers compensation rate setup is missing for this state ',
+													  ' Workers compensation rate setup is missing for this state ',
 													  CASE
 														  WHEN tcg.Country = 'US'
 															   AND ISNULL(tcg.is_force_wc_on_res, 0) = 1
