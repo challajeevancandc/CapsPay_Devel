@@ -2165,23 +2165,23 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                  AND COALESCE(defst.state_code, '') < ' ' THEN
                               ' specify SUI State is not set up'
                             WHEN wcmap.state IS NULL THEN
-                              CONCAT(' - WC Group ', COALESCE(wcg.wc_group, 'null'), ' does not have a valid WC Mapping for ', COALESCE(occ.wcomp_type_code, 'null'),
+                              CONCAT( ' does not have a valid WC Mapping for ', COALESCE(occ.wcomp_type_code, 'null'),
                               ' (' + COALESCE(wccode.wc_code, 'null')
                               + ') in State ',
                               COALESCE(st.state_code, 'null'), ' on ',
                                                               COALESCE(tcg.work_start_date, pb.work_start_date, 'null'))
                             WHEN wcg.wc_group_id IS NOT NULL
                                  AND wcg.is_active = 0 THEN
-                              CONCAT(' - WC Group ', wcg.wc_group, ' is not Active for ', COALESCE(occ.wcomp_type_code, 'null'), ' (', COALESCE(wccode.wc_code, 'null'), ') in State ',
+                              CONCAT(' is not Active for ', COALESCE(occ.wcomp_type_code, 'null'), ' (', COALESCE(wccode.wc_code, 'null'), ') in State ',
                               COALESCE(st.state_code, 'null'), ' on ',
                                                                 COALESCE(tcg.work_start_date, pb.work_start_date, 'null'))
                             WHEN wcg.wc_group_id IS NULL THEN
-                              CONCAT(' - WC Group ', COALESCE(wcg.wc_group, 'null'), ' does not have a valid/active WC Group for ', COALESCE(occ.wcomp_type_code, 'null'), ' (',
+                              CONCAT(' does not have a valid/active WC Group for ', COALESCE(occ.wcomp_type_code, 'null'), ' (',
                               COALESCE(wccode.wc_code, 'null'),
                               ') in State ',
                                                                   COALESCE(st.state_code, 'null'), ' on ', COALESCE(tcg.work_start_date, pb.work_start_date, 'null'))
                             ELSE
-                              CONCAT(' - WC Group ', COALESCE(wcg.wc_group, 'null'), ' does not have a valid/effective WC Rate on ', COALESCE(tcg.work_start_date, pb.work_start_date, 'null'), ' for ',
+                              CONCAT(' does not have a valid/effective WC Rate on ', COALESCE(tcg.work_start_date, pb.work_start_date, 'null'), ' for ',
                                      COALESCE(occ.wcomp_type_code, 'null'), ' (' + COALESCE(wccode.wc_code, 'null'), ') in State ', COALESCE(st.state_code, 'null'))
                           END
           FROM            Capspay.Pr_Invoice_Group ig
