@@ -2035,7 +2035,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
 						FROM
 							#tmp_gross_lines tcg
 						WHERE
-							(ISNULL(tcg.wc_group_id, 0) = 0 OR ISNULL(is_compable,0)=0)
+							(ISNULL(tcg.wc_group_id, 0) = 0 OR ISNULL(is_compable,0)=0 OR tcg.Employee_Type_Id != 2)
 
 						UPDATE
 								tcg
