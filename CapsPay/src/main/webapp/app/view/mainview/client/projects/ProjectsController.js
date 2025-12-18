@@ -1211,8 +1211,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			var clientDetails = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord();
 			var isClientOnboardedToStudioPlus = clientDetails.get('isOnboardedToStudioPlus');
 			var isClientEnabledForAutomation = clientDetails.get('isEnabledForAutomation');
-			var is111LineProducerOtApproved = me.lookupReference('is111LineProducerOtApproved');
-			var is111MpApproved = me.lookupReference('is111MpApproved');
 			if (selectedRecord.data.isOnboardedToStudioPlus == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)) {
 					onBoardToStudioPlus.disable();
 				}else{
@@ -1255,14 +1253,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 					assessmentType.disable();
 				}
 			}
-			var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=projectTimeFormatToggle]')[0];
+			/*var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=projectTimeFormatToggle]')[0];
 			if (segBtn) {
 				// set the correct pressed item based on API value
-				segBtn.setValue(selectedRecord.data.isStandardTime);
+				//segBtn.setValue(selectedRecord.data.isStandardTime);
 
 				// also update active/inactive styles
 				segBtn.items.each(function(item) {
-					if (item.value == selectedRecord.data.isStandardTime) {
+					if (1 == selectedRecord.data.isStandardTime) {
 						item.addCls('seg-btn-active');
 						item.removeCls('seg-btn-inactive');
 					} else {
@@ -1270,20 +1268,24 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 						item.removeCls('seg-btn-active');
 					}
 				});
-			}
-			if (selectedRecord.data.is111LineProducerOtApproved == 1) {
-				is111LineProducerOtApproved.show();
-				is111LineProducerOtApproved.setValue(selectedRecord.data.is111LineProducerOtApproved);
-			} else {
-				is111LineProducerOtApproved.hide();
-			}
-			if (selectedRecord.data.is111MpApproved == 1) {
-				is111MpApproved.show();
-				is111MpApproved.setValue(selectedRecord.data.is111MpApproved);
-			} else {
-				is111MpApproved.hide();
-			}
 
+			}*/
+			Ext.defer(function() {
+				var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=projectTimeFormatToggle]')[0];
+				if (segBtn && segBtn.items && segBtn.items.length > 0) {
+					segBtn.setValue(selectedRecord.data.isStandardTime);
+					segBtn.items.each(function(item) {
+						if (item.value == selectedRecord.data.isStandardTime) {
+							item.addCls('seg-btn-active');
+							item.removeCls('seg-btn-inactive');
+						} else {
+							item.addCls('seg-btn-inactive');
+							item.removeCls('seg-btn-active');
+						}
+					});
+					me.lookupReference('projectTimeFormatToggle').enable();
+				}
+			}, 200);
 			me.loadProjectSpecialRule(selectedRecord.data.clientId, selectedRecord.data.projectId);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
