@@ -1,5 +1,6 @@
 package com.capspay.service.timecard.impl;
 
+import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorEmployeeDao;
@@ -24,6 +25,7 @@ import com.capspay.dto.timecard.ImportTimecardMessageDto;
 import com.capspay.dto.timecard.PayTypeDto;
 import com.capspay.mapper.HourTimecardMapper;
 import com.capspay.model.setup.DeductionType;
+import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.BatchDeductionService;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.EorEmployeeService;
@@ -91,6 +93,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
     @Autowired
     StudioPlusOrganizationService studioPlusOrganizationService;
+
+    @Autowired
+    TimecardDao timecardDao;
 
     public TimecardImportServiceImpl(
             HourTimecardMapper hourTimecardMapper,
@@ -175,7 +180,24 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             if(!isSkip){
                 this.calculateFringesAndDeductions(hourTimecardDto);
             }
-            
+
+            Integer messagesCount = 0;
+            List<ImportTimecardMessageDto> importTimecardMessageDataList = hourTimecardDao.getHourTimecardIssues(hourTimecardDto.getTimecardHeaderId());
+            if (importTimecardMessageDataList != null && !importTimecardMessageDataList.isEmpty()) {
+                for (ImportTimecardMessageDto importTimecardMessageDto : importTimecardMessageDataList) {
+                    if (importTimecardMessageDto.getSeverity() != null && importTimecardMessageDto.getSeverity().equalsIgnoreCase("E") && importTimecardMessageDto.getIsResolved() == 0) {
+                        if (messagesCount < 1)
+                            messagesCount++;
+                    }
+                }
+            }
+            if (messagesCount == 0) {
+                TimecardHeader timecardHeader = commonDao.getEntityById(TimecardHeader.class, hourTimecardDto.getTimecardHeaderId());
+                if (timecardHeader != null && CommonUtil.nullCheck(timecardHeader.getCalcError()) != 0) {
+                    timecardHeader.setCalcError(0);
+                    hourTimecardService.saveOrUpdateTimecardHeader(timecardHeader);
+                }
+            }
             return hourTimecardDto;
         } catch (Exception ex) {
             throw new Exception("Error saving hour timecard: " + ex.getMessage(), ex);

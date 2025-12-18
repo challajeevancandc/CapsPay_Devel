@@ -5220,15 +5220,15 @@ AS
         CapsPay.fn_sanitize_characters(B.Last_Name)                                                           AS last_name,
 
         -- Street (combine, sanitize, then trim to 30)
-        CapsPay.fn_sanitize_characters(LEFT(ISNULL(B.Addr_Line_1, '') + ' ' + ISNULL(B.Addr_Line_2, ''), 30)) AS street,
+        LEFT(CapsPay.fn_sanitize_characters(ISNULL(B.Addr_Line_1, '') + ' ' + ISNULL(B.Addr_Line_2, '')),30) AS street,
         CapsPay.fn_sanitize_characters(B.City)                                                                AS city,
         CapsPay.fn_sanitize_characters(B.[State])                                                             AS [state],
 
         -- Zip (first 5 digits only)
-        CapsPay.fn_sanitize_characters(LEFT(ISNULL(B.Zip, ''), 5))                                            AS zip,
+        LEFT(CapsPay.fn_sanitize_characters(ISNULL(B.Zip, '')),5)                                            AS zip,
 
         -- Country (2 chars)
-        CapsPay.fn_sanitize_characters(LEFT(ISNULL(B.Country, ''), 2))                                        AS country,
+        LEFT(CapsPay.fn_sanitize_characters(ISNULL(B.Country, '')), 2)                                        AS country,
         CONVERT(VARCHAR, ISNULL(B.hire_date, ISNULL(H.althiredate, '')), 112)                                 AS hire_date,
         CONVERT(VARCHAR, ISNULL(B.hire_date, ISNULL(H.althiredate, '')), 112)                                 AS rehire_date,
         CONVERT(VARCHAR, ISNULL(W.work_end_date, ''), 112)                                                    AS lastworkdate,
