@@ -203,6 +203,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                     comment                              VARCHAR(MAX),
                     timecardDetailsLocationId            INT,
                     isHoliday                            BIT            NOT NULL
+                        DEFAULT ((0)),
+                    onProd                           BIT            NOT NULL
                         DEFAULT ((0))
                 );
 
@@ -306,7 +308,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                     source,
                     timecardDetailsprojectLocationId,
                     comment,
-                    isHoliday
+                    isHoliday,
+                    onProd
                 )
                         SELECT DISTINCT
                                eorId,
@@ -457,7 +460,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                                @source                                                                                    AS source,
                                timecardDetailsprojectLocationId,
                                comment,
-                               ISNULL(timecardDetailsIsHoliday, 0)                                                        AS isHoliday
+                               ISNULL(timecardDetailsIsHoliday, 0)                                                       AS isHoliday,
+                               ISNULL(timecardDetailsOnProd, 0)                                                          AS onProd
                         FROM
                                OPENJSON(@json, '$.tcPayrollInput')
                                    WITH
@@ -566,7 +570,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                                            timecardDetailsIsApplyGracePeriod2 VARCHAR(3) '$.isApplyGracePeriod2',
                                            timecardDetailsIsApplyWrapPeriod VARCHAR(3) '$.isApplyWrapPeriod',
                                            timecardDetailsIsWalkingMeal1 VARCHAR(3) '$.isWalkingMeal1',
-                                           timecardDetailsIsHoliday BIT '$.isHoliday'
+                                           timecardDetailsIsHoliday BIT '$.isHoliday',
+                                           timecardDetailsOnProd BIT '$.onProd'
                                        )
                             CROSS APPLY
                                OPENJSON(timecardDetailsOccupation)
@@ -4934,9 +4939,9 @@ FROM
                         G_Is_Apply_Grace_Period_2,
                         G_Is_Apply_Wrap_Period,
                         G_Is_Work,
-                        G_Is_On_Prod,
                         G_Is_Idle,
                         G_Is_Holiday,
+                        G_Is_On_Prod,
                         G_Is_Travel,
                         G_Work_Zone,
                         Travel_To_Leave,
@@ -5073,9 +5078,9 @@ FROM
                                     ISNULL(tc.isApplyGracePeriod2, 0)                                                     AS G_Is_Apply_Grace_Period_2,
                                     ISNULL(tc.isApplyWrapPeriod, 0)                                                       AS G_Is_Apply_Wrap_Period,
                                     1                                                                                     AS G_Is_Work,
-                                    0                                                                                     AS G_Is_On_Prod,
                                     0                                                                                     AS G_Is_Idle,
                                     ISNULL(tc.isHoliday, 0)                                                               AS G_Is_Holiday,
+                                    ISNULL(tc.onProd, 0)                                                                  AS G_Is_On_Prod,
                                     0                                                                                     AS G_Is_Travel,
                                     tc.workZone                                                                           AS G_Work_Zone,
                                     NULL                                                                                  AS Travel_To_Leave,
