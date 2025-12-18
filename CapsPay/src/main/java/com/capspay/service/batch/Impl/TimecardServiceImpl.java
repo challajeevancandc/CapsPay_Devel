@@ -1923,8 +1923,4 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		return timecardMsgeDao.getFpsTimecardWarningMessages(timecardHeaderId);
 	}
 
-	@Override
-	public InheritMpApprovedStatusDto getInheritMpApprovedStatus(Integer batchId) throws Exception {
-		return timecardDao.getInheritMpApprovedStatus(batchId);
-	}
 }

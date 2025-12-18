@@ -466,8 +466,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					timecardDay.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
 				}
 
-				Integer dtoValue = timecardDayDto.getIs111MpApproved();
-				timecardDay.setIs111MpApproved(dtoValue != null && dtoValue != 0 ? 1 : 0);
 
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 				numberOfTimeCards = numberOfTimeCards + 1;
