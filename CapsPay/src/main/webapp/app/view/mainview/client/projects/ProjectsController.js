@@ -171,7 +171,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			costGroupStore.load();
 		}
 		me.getIsStandardTimeData(clientCmb.getValue());
-		me.isLineProducerAndMpApproved(clientCmb.getValue(), 0, 0, false);
+		me.isLineProducerAndMpApproved(clientCmb.getValue(), projectCmb.getValue(), 0, 0, false);
 		me.loadProjectSpecialRule(clientCmb.getValue(), null);
 
 	},
@@ -1080,7 +1080,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 
 		me.getIsStandardTimeData(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().id);
-		me.isLineProducerAndMpApproved(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().id, 0, 0, false);
+		me.isLineProducerAndMpApproved(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().id, Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue(),0, 0, false);
 	},
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
@@ -1272,7 +1272,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				});
 			}
 
-			me.isLineProducerAndMpApproved(selectedRecord.data.clientId, selectedRecord.data.is111LineProducerOtApproved, selectedRecord.data.is111MpApproved, true);
+			me.isLineProducerAndMpApproved(selectedRecord.data.clientId, selectedRecord.data.projectId, selectedRecord.data.is111LineProducerOtApproved, selectedRecord.data.is111MpApproved, true);
 			me.loadProjectSpecialRule(selectedRecord.data.clientId, selectedRecord.data.projectId);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
@@ -1514,10 +1514,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		});
 	},
 
-	isLineProducerAndMpApproved : function(clientId, is111LineProducerOtApproved, is111MpApproved, fromOnGridSelected) {
+	isLineProducerAndMpApproved : function(clientId, projectId, is111LineProducerOtApproved, is111MpApproved, fromOnGridSelected) {
 		var me = this;
+		if (projectId == null) {
+			projectId = 0;
+		}
 		var paramsObject = {
-			clientId : clientId
+			clientId : clientId,
+			projectId : projectId
 		};
 
 		Ext.Ajax.request({
@@ -1530,9 +1534,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
                     var data = Ext.decode(response.responseText);
 					if (fromOnGridSelected) {
 						if (data.otruleIs111LineProducerOtApproved == 1) {
+							me.lookupReference('is111LineProducerOtApproved').show();
 							me.lookupReference('is111LineProducerOtApproved').setValue(is111LineProducerOtApproved);
 						} else {
 							if (is111LineProducerOtApproved == 1) {
+								me.lookupReference('is111LineProducerOtApproved').show();
 								me.lookupReference('is111LineProducerOtApproved').setValue(is111LineProducerOtApproved);
 							} else {
 								me.lookupReference('is111LineProducerOtApproved').hide();
@@ -1540,9 +1546,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 						}
 
 						if (data.mpruleIs111MpApproved == 1) {
+							me.lookupReference('is111MpApproved').show();
 							me.lookupReference('is111MpApproved').setValue(is111MpApproved);
 						} else {
 							if (is111MpApproved == 1) {
+								me.lookupReference('is111MpApproved').show();
 								me.lookupReference('is111MpApproved').setValue(is111MpApproved);
 							} else {
 								me.lookupReference('is111MpApproved').hide();
@@ -1550,20 +1558,24 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 						}
 					} else {
 						if (data.otruleIs111LineProducerOtApproved == 1) {
-							me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
+							me.lookupReference('is111LineProducerOtApproved').show();
+							me.lookupReference('is111LineProducerOtApproved').setValue(data.clIs111LineProducerOtApproved);
 						} else {
-							if (data.is111LineProducerOtApproved == 1) {
-								me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
+							if (data.clIs111LineProducerOtApproved == 1) {
+								me.lookupReference('is111LineProducerOtApproved').show();
+								me.lookupReference('is111LineProducerOtApproved').setValue(data.clIs111LineProducerOtApproved);
 							} else {
 								me.lookupReference('is111LineProducerOtApproved').hide();
 							}
 						}
 
 						if (data.mpruleIs111MpApproved == 1) {
-							me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
+							me.lookupReference('is111MpApproved').show();
+							me.lookupReference('is111MpApproved').setValue(data.clIs111MpApproved);
 						} else {
-							if (data.is111MpApproved == 1) {
-								me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
+							if (data.clIs111MpApproved == 1) {
+								me.lookupReference('is111MpApproved').show();
+								me.lookupReference('is111MpApproved').setValue(data.clIs111MpApproved);
 							} else {
 								me.lookupReference('is111MpApproved').hide();
 							}

@@ -655,35 +655,8 @@
 		  AND Is_Deleted = 0
 	</select>
 
-	<select id="isLineProducerAndMpApproved" parameterType = "java.lang.Integer" resultType="com.capspay.dto.projects.MporOtApprovalStatusDto">
-		SELECT ISNULL(clc.Is_111_MP_Approved, 0) AS is111MpApproved, ISNULL(clc.Is_111_Line_Producer_OT_Approved, 0) AS is111LineProducerOtApproved,
-			   ISNULL(horas.is111LineProducerOtApproved, 0) AS oTRuleIs111LineProducerOtApproved,
-			   ISNULL(hmpas.is111MpApproved, 0) AS mPRuleIs111MpApproved
-		FROM CapsPay.Cl_Client clc WITH (NOLOCK)
-		LEFT JOIN (
-				SELECT
-				cc.Client_Id,
-				MAX(CAST(hg.Is_111_Line_Producer_OT_Approved AS INT)) AS is111LineProducerOtApproved
-				FROM CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
-				JOIN capspay.hg_ot_rule_assignment hg WITH (NOLOCK)
-				ON hg.Contract_Id = cc.Contract_Id
-				WHERE cc.Is_Deleted = 0
-				AND hg.Is_Deleted = 0
-				GROUP BY cc.Client_Id
-				) horas ON horas.Client_Id = clc.Client_Id
-		LEFT JOIN (
-				SELECT
-				cc.Client_Id,
-				MAX(CAST(hmp.Is_111_MP_Approved AS INT)) AS is111MpApproved
-				FROM CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
-				JOIN capspay.hg_meal_penalty_assignment hmp WITH (NOLOCK)
-				ON hmp.Contract_Id = cc.Contract_Id
-				WHERE cc.Is_Deleted = 0
-				AND hmp.Is_Deleted = 0
-				GROUP BY cc.Client_Id
-				) hmpas ON hmpas.Client_Id = clc.Client_Id
-		WHERE clc.Client_Id = #{clientId}
-		  AND clc.Is_Deleted = 0
+	<select id="isLineProducerAndMpApproved" parameterType="java.util.Map"  resultType="com.capspay.dto.projects.MporOtApprovalStatusDto">
+		EXEC CapsPay.usp_get_111_project_client_rules #{clientId}, #{projectId};
 	</select>
 </mapper>
 
