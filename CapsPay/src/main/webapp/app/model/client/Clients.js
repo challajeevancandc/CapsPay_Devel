@@ -288,11 +288,5 @@ Ext.define('CapsPay.model.client.Clients', {
 	},{
 		name : 'isStandardTime',
 		type : 'int'
-	},{
-		name : 'is111LineProducerOtApproved',
-		type : 'int'
-	},{
-		name : 'is111MpApproved',
-		type : 'int'
 	}]
 });

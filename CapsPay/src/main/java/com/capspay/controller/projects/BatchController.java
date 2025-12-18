@@ -23,7 +23,6 @@ import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.BatchGrossDefaultsDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
-import com.capspay.dto.projects.MporOtApprovalStatusDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.common.Note;
@@ -468,17 +467,6 @@ public class BatchController extends ErrorHandlingController  {
 		logger.info("projectController -> getIsStandardTimeData");
 		try {
 			return batchService.getIsStandardTimeData(projectId);
-		} catch (Exception e) {
-			throw e;
-		}
-	}
-
-	@RequestMapping(value = "/batchController/isLineProducerAndMpApproved", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	MporOtApprovalStatusDto isLineProducerAndMpApproved(@RequestParam Integer projectId) throws Exception {
-		logger.info("batchService -> isLineProducerAndMpApproved");
-		try {
-			return batchService.isLineProducerAndMpApproved(projectId);
 		} catch (Exception e) {
 			throw e;
 		}

@@ -195,9 +195,7 @@ AS
 					  t1.Estimated_Wrap_Date AS estimatedWrapDate,
 					  t1.[start_date] AS startDate,
                       t1.Project_End_Date AS projectEndDate,
-					  ISNULL(t1.Is_Standard_Time, 0)  AS isStandardTime,
-					  ISNULL(t1.Is_111_Line_Producer_OT_Approved, 0) AS is111LineProducerOtApproved,
-					  ISNULL(t1.Is_111_MP_Approved, 0) AS is111MpApproved
+					  ISNULL(t1.Is_Standard_Time, 0)  AS isStandardTime
       INTO            #project_list
       FROM            Capspay.Cl_Project t1 WITH ( Nolock )
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr WITH ( Nolock ) ON t1.project_special_rule_id = psr.project_special_rule_id
@@ -586,9 +584,7 @@ AS
 	  estimatedWrapDate,
 	  startDate,
       projectEndDate,
-	  isStandardTime,
-	  is111LineProducerOtApproved,
-	  is111MpApproved
+	  isStandardTime
 	  )
       SELECT 0 AS projectLocationId1,
              0 AS projectLocationId2,
@@ -734,9 +730,7 @@ AS
 			 '' AS estimatedWrapDate,
 			 '' AS startDate,
             '' AS projectEndDate,
-			'' AS isStandardTime,
-			'' AS is111LineProducerOtApproved,
-			'' AS is111MpApproved
+			'' AS isStandardTime
       FROM   #tmp_pre_results;
 
       SELECT *

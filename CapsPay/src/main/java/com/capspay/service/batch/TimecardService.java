@@ -5,7 +5,10 @@ import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
 
-import com.capspay.dto.batch.*;
+import com.capspay.dto.batch.ApproveBatchDto;
+import com.capspay.dto.batch.LookupEmployeeData;
+import com.capspay.dto.batch.OccupationcodeComboDto;
+import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
@@ -127,6 +130,4 @@ public interface TimecardService {
 	void insertFpsMessages(TimecardMessage timecardMessage) throws Exception;
 
 	List<String> getFpsTimecardWarningMessages(Integer timecardHeaderId);
-
-	InheritMpApprovedStatusDto getInheritMpApprovedStatus(Integer batchId) throws Exception;
 }

@@ -239,9 +239,7 @@ public class CrewTimecardDayDto implements Serializable {
 
     private BigDecimal workHoursMoreThan;
     private BigDecimal minCall;
-
-	private Integer is111MpApproved;
-
+	
 	public Long getTimecardDayId() {
 		return timecardDayId;
 	}
@@ -1768,8 +1766,4 @@ public class CrewTimecardDayDto implements Serializable {
     public void setMinCall(BigDecimal minCall) {
         this.minCall = minCall;
     }
-
-	public Integer getIs111MpApproved() { return is111MpApproved; }
-
-	public void setIs111MpApproved(Integer is111MpApproved) { this.is111MpApproved = is111MpApproved; }
 }

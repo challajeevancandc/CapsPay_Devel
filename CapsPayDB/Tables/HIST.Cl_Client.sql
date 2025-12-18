@@ -87,8 +87,6 @@ CREATE TABLE [HIST].[Cl_Client]
 	[Is_Sage_Export] BIT  NULL,
 	[Is_Pay_Sheet_Per_Timecard] [bit] NULL ,
     [Record_Inserted_Date] [datetime] NOT NULL  CONSTRAINT [DF_Cl_Client_Record_Inserted_Date]  DEFAULT (getdate()),
-	[Is_Standard_Time] [bit] NULL,
-	[Is_111_Line_Producer_OT_Approved] [bit] NULL,
-	[Is_111_MP_Approved] [bit] NULL
+	[Is_Standard_Time] [bit] NULL
 ) ON [PRIMARY]
 GO
