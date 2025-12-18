@@ -38,6 +38,7 @@ AS
 
         DECLARE @Sql NVARCHAR(4000);
         DECLARE @V_Pay_Period_Q INT;
+
 		CREATE TABLE #tmp_pre_result
 		(
 		checkNumber        INT,
@@ -77,6 +78,7 @@ AS
 			   
 		CREATE TABLE #tmp_results
 		(
+		id				   INT IDENTITY,
 		checkNumber        INT,
 		bankNumber         VARCHAR(50),
 		checkDate          DATE,
@@ -280,49 +282,163 @@ AS
 		CREATE INDEX Ix_#temp_ps_payment
         ON #temp_ps_payment (pay_sheet_id);
 
-	    DROP TABLE IF EXISTS #AggTimecards;
-        CREATE TABLE #AggTimecards (
-            pay_sheet_id BIGINT,
-            check_number INT,
-            taxamount DECIMAL(38,6),
-            nontaxamount DECIMAL(38,6),
-            expense_taxamount DECIMAL(38,4),
-            expense_nontaxamount DECIMAL(38,4),
-            other_pay_taxable_amount DECIMAL(38,2),
-            startdate DATE,
-            enddate DATE,
-            PRIMARY KEY (pay_sheet_id, check_number)
-        );
+		DROP TABLE IF EXISTS #Pay_sheet_gross_tax_non_tax
+        CREATE TABLE #Pay_sheet_gross_tax_non_tax 
+		(
+		 pay_sheet_id BIGINT, 
+		 check_number INT, 
+		 taxamount DECIMAL(38,6), 
+		 nontaxamount DECIMAL(38,6), 
+		 startdate DATE, 
+		 enddate DATE
+		)
+              
+		INSERT INTO #Pay_sheet_gross_tax_non_tax
+		(
+		    pay_sheet_id,
+		    check_number,
+		    taxamount,
+		    nontaxamount,
+		    startdate,
+		    enddate
+		)
+		SELECT          ps.pay_sheet_id,
+									ps.check_number,
+									SUM(iif(tcg.is_taxable = 1, isnull(tcg.g_gross, 0), 0)) AS taxAmount,
+									SUM(iif(tcg.is_taxable = 0, isnull(tcg.g_gross, 0), 0)) AS nontaxAmount,
+									MIN(tcg.work_start_date) AS startDate,
+									MAX(tcg.work_end_date) AS endDate
+		FROM #temp_ps_payment pp
+		JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = pp.pay_sheet_id
+									 AND ps.Is_Deleted = 0
+		JOIN CapsPay.Tc_Timecard_Header tch	ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+											AND tch.Is_Deleted = 0
+											AND
+											(
+												@P_Check_Num IS NULL
+												OR ps.Check_Number = @P_Check_Num
+											)
+		INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+					--AND tcg.timecard_day_id = tcd.timecard_day_id
+													AND tcg.Is_Deleted = 0
+		INNER JOIN CapsPay.Pr_Invoice_Group ig  ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+													AND ig.Is_Deleted = 0
+													AND ig.Is_Checks_Printed = 1
+		WHERE tch.Is_Deleted = 0
+				AND
+				(
+					@P_Eor_Employee_Id IS NULL
+					OR ps.Eor_Employee_Id = @P_Eor_Employee_Id
+				)
+				AND
+				(
+					@P_Check_Num IS NULL
+					OR pp.pay_sheet_id IS NOT NULL
+				)
+		GROUP BY ps.Pay_Sheet_Id,
+					ps.Check_Number;
 
-        INSERT INTO #AggTimecards (pay_sheet_id, check_number, taxamount, nontaxamount, expense_taxamount, expense_nontaxamount, other_pay_taxable_amount, startdate, enddate)
-        SELECT
-            ps.pay_sheet_id,
-            ps.check_number,
-            SUM(IIF(tcg.is_taxable = 1, ISNULL(tcg.g_gross,0),0)) AS taxamount,
-            SUM(IIF(tcg.is_taxable = 0, ISNULL(tcg.g_gross,0),0)) AS nontaxamount,
-            SUM(IIF(Exp_def.is_taxable = 1, ISNULL(Tce.expense_amount,0),0)) AS expense_taxamount,
-            SUM(IIF(Exp_def.is_taxable = 0, ISNULL(Tce.expense_amount,0),0)) AS expense_nontaxamount,
-            SUM(ISNULL(Tco.other_pay_total_gross,0)) AS other_pay_taxable_amount,
-            MIN(tcg.work_start_date) AS startdate,
-            MAX(tcg.work_end_date) AS enddate
-        FROM #FilteredPaySheets f
-        INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = f.pay_sheet_id AND ps.is_deleted = 0
-        INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted = 0
-        LEFT JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id AND tcd.is_deleted = 0
-        LEFT JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id AND tcg.timecard_day_id = tcd.timecard_day_id AND tcg.is_deleted = 0
-        LEFT JOIN CapsPay.vw_tc_expense Tce ON Tce.timecard_header_id = Tch.timecard_header_id AND Tce.is_deleted = 0
-        LEFT JOIN CapsPay.As_Expense_Definition Exp_def ON Exp_def.expense_definition_id = Tce.expense_definition_id AND Exp_def.is_deleted = 0
-        LEFT JOIN CapsPay.vw_Tc_Other_Pay Tco ON Tco.timecard_header_id = Tch.timecard_header_id AND Tco.is_deleted = 0
-        INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id AND ig.is_deleted = 0 AND ig.is_checks_printed = 1
-        LEFT OUTER JOIN #temp_ps_payment pp ON pp.pay_sheet_id = Ps.pay_sheet_id 
-		 WHERE   tch.is_deleted = 0 
-		 AND (@P_Eor_Employee_Id IS NULL OR Ps.eor_employee_id = @P_Eor_Employee_Id)
-          AND (@P_Check_Num IS NULL OR pp.pay_sheet_id IS NOT NULL)
-		GROUP BY ps.pay_sheet_id, ps.check_number;
+		CREATE INDEX Ix_#Pay_sheet_gross_tax_non_tax
+        ON #Pay_sheet_gross_tax_non_tax (pay_sheet_id,check_number)
 
-        CREATE INDEX IX_AggTimecards_pay_sheet_id ON #AggTimecards(pay_sheet_id);
+		DROP TABLE IF EXISTS #Pay_sheet_expense_tax_non_tax
+        CREATE TABLE #Pay_sheet_expense_tax_non_tax 
+		( 
+	     pay_sheet_id BIGINT, 
+		 check_number INT, 
+		 expense_taxamount DECIMAL(38,4), 
+		 expense_nontaxamount DECIMAL(38,4) 
+		)
 
-		DROP TABLE IF EXISTS #Pay_sheet_deductions
+		INSERT INTO #Pay_sheet_expense_tax_non_tax
+		(
+		    pay_sheet_id,
+		    check_number,
+		    expense_taxamount,
+		    expense_nontaxamount
+		)
+		SELECT          Ps.pay_sheet_id,
+                                   Ps.check_number,
+                                   SUM(iif(Exp_def.is_taxable = 1, isnull(Tce.expense_amount, 0), 0)) AS Expense_taxamount,
+                                   SUM(iif(Exp_def.is_taxable = 0, isnull(Tce.expense_amount, 0), 0)) AS Expense_nontaxamount
+        FROM #temp_ps_payment pp
+		JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = pp.pay_sheet_id
+									 AND ps.Is_Deleted = 0
+		JOIN CapsPay.Tc_Timecard_Header tch	ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+											AND tch.Is_Deleted = 0
+											AND
+											(
+												@P_Check_Num IS NULL
+												OR ps.Check_Number = @P_Check_Num
+											)   
+		INNER JOIN      CapsPay.vw_tc_expense Tce ON Tce.timecard_header_id = Tch.timecard_header_id
+                                                  AND Tce.is_deleted = 0
+        INNER JOIN      CapsPay.As_Expense_Definition Exp_def ON Exp_def.expense_definition_id = Tce.expense_definition_id
+                                                              AND Exp_def.is_deleted = 0	
+		INNER JOIN      CapsPay.Pr_Invoice_Group Ig ON Ig.invoice_group_id = Ps.invoice_group_id
+                                                    AND Ig.is_deleted = 0
+                                                    AND Ig.is_checks_printed = 1  
+        WHERE           tch.is_deleted = 0 
+				        AND 
+						(@P_Eor_Employee_Id IS NULL
+                            OR Ps.eor_employee_id = @P_Eor_Employee_Id)
+                        AND (@P_Check_Num IS NULL
+                                OR pp.pay_sheet_id IS NOT NULL)
+        GROUP           BY
+        Ps.pay_sheet_id,
+        Ps.check_number
+
+
+		CREATE INDEX Ix_#Pay_sheet_expense_tax_non_tax
+        ON #Pay_sheet_expense_tax_non_tax (pay_sheet_id,check_number)
+
+		DROP TABLE IF EXISTS #Pay_sheet_other_pay_tax_non_tax
+        CREATE TABLE #Pay_sheet_other_pay_tax_non_tax 
+		( 
+		 pay_sheet_id BIGINT, 
+		 check_number INT, 
+		 other_pay_taxable_amount DECIMAL(38,2) 
+		)
+          
+		INSERT INTO #Pay_sheet_other_pay_tax_non_tax
+		(
+		    pay_sheet_id,
+		    check_number,
+		    other_pay_taxable_amount
+		)
+		SELECT          Ps.pay_sheet_id,
+                                   Ps.check_number,
+                                   SUM(isnull(Tco.other_pay_total_gross, 0)) AS Other_pay_taxable_amount
+        FROM #temp_ps_payment pp
+		JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = pp.pay_sheet_id
+									 AND ps.Is_Deleted = 0
+		JOIN CapsPay.Tc_Timecard_Header tch	ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+											AND tch.Is_Deleted = 0
+											AND
+											(
+												@P_Check_Num IS NULL
+												OR ps.Check_Number = @P_Check_Num
+											)           
+		INNER JOIN      CapsPay.vw_Tc_Other_Pay Tco ON Tco.timecard_header_id = Tch.timecard_header_id
+                                                     AND Tco.is_deleted = 0
+        INNER JOIN      CapsPay.Pr_Invoice_Group Ig ON Ig.invoice_group_id = Ps.invoice_group_id
+                                                      AND Ig.is_deleted = 0
+                                                      AND Ig.is_checks_printed = 1
+        WHERE        tch.is_deleted = 0 
+				        AND
+				        (@P_Eor_Employee_Id IS NULL
+                            OR Ps.eor_employee_id = @P_Eor_Employee_Id)
+                        AND (@P_Check_Num IS NULL
+                                OR pp.pay_sheet_id IS NOT NULL)
+        GROUP           BY
+        Ps.pay_sheet_id,
+        Ps.check_number
+
+
+		CREATE INDEX Ix_#Pay_sheet_other_pay_tax_non_tax
+        ON #Pay_sheet_other_pay_tax_non_tax (pay_sheet_id,check_number)
+
+	   	DROP TABLE IF EXISTS #Pay_sheet_deductions
         CREATE TABLE #Pay_sheet_deductions 
 		(
 		 pay_sheet_id BIGINT, 
@@ -511,7 +627,8 @@ AS
 
 		CREATE INDEX Ix_#Stop_Payment
         ON #Stop_Payment (check_number)
-		  INSERT INTO #tmp_pre_result 
+		
+		INSERT INTO #tmp_pre_result 
 			(
 			checkNumber, bankNumber, checkDate, startdate, enddate,
 			checkAmount, eftAmount, paid, paidDate, voided,
@@ -526,8 +643,8 @@ AS
                           pp.check_number AS checkNumber,
                           bank.bank_no AS bankNumber,
                           ps.pay_date AS checkDate,
-                          atc.startdate,
-                          atc.enddate,
+                          pcx.startdate,
+                          pcx.enddate,
                           ps_ca_efa.checkamount,
                           ps_ca_efa.eftamount,
                           iif(ig.is_checks_printed = 1, isnull(ps_ca_efa.ps_amount, 0)
@@ -537,11 +654,11 @@ AS
                           ps_void.voiddate AS voidDate,
                           sp.stop_date AS stopDate,
                           '' AS taxState,
-                          iif(zz.batch_type != 'Reissue-Checks', isnull(atc.taxamount, 0)
-                                                                 + isnull(atc.expense_taxamount, 0)
-                                                                 + isnull(atc.other_pay_taxable_amount, 0), 0) AS taxAmount,
-                          iif(zz.batch_type != 'Reissue-Checks', isnull(atc.nontaxamount, 0)
-                                                                 + isnull(atc.expense_nontaxamount, 0), 0) AS nontaxAmount,
+                          iif(zz.batch_type != 'Reissue-Checks', isnull(pcx.taxamount, 0)
+                                                                 + isnull(pc_expense.expense_taxamount, 0)
+                                                                 + isnull(pc_other_pay.other_pay_taxable_amount, 0), 0) AS taxAmount,
+                          iif(zz.batch_type != 'Reissue-Checks', isnull(pcx.nontaxamount, 0)
+                                                                 + isnull(pc_expense.expense_nontaxamount, 0), 0) AS nontaxAmount,
                           iif(pp.payment_type = 'C'
                               AND zz.batch_type = 'Reissue-Checks', 'Reissue', iif(ps_mpt.max_payment_type != ps_mpt.min_payment_type, 'Check/DD', iif(pp.payment_type = 'D', 'Deposit', iif(
                                                                                                                                                    pp.payment_type != 'D', 'Check', ''))
@@ -563,8 +680,8 @@ AS
                           '01-details' AS detail_type,
 						  psps.Short_Description AS stopPaymentStatus,
 						  pps.Short_Description AS checkStatus,
-						  ps.File_Reference_Id AS fileRefId         
-          FROM           #tmp_pay_sheets2 zz 
+						  ps.File_Reference_Id AS fileRefId
+		  FROM            #tmp_pay_sheets2 zz 
           INNER JOIN      CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = zz.pay_sheet_id
           INNER JOIN      CapsPay.Ps_Payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
                                                    AND pp.is_deleted = 0
@@ -577,7 +694,12 @@ AS
           INNER JOIN      #Pay_sheet_min_max_payment_type ps_mpt ON ps_mpt.pay_sheet_id = pp.pay_sheet_id
           LEFT OUTER JOIN CapsPay.Ps_Payment ppr ON pp.ps_payment_reissue_from_id = ppr.ps_payment_id
                                                     AND ppr.is_deleted = 0
-          LEFT JOIN #AggTimecards atc ON atc.pay_sheet_id = ps.pay_sheet_id AND atc.check_number = pp.check_number
+          LEFT OUTER JOIN #Pay_sheet_gross_tax_non_tax pcx ON pcx.pay_sheet_id = COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id)
+                                                             AND pcx.check_number = pp.check_number
+          LEFT OUTER JOIN #Pay_sheet_expense_tax_non_tax pc_expense ON pc_expense.pay_sheet_id = COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id)
+                                                                      AND pc_expense.check_number = pp.check_number
+          LEFT OUTER JOIN #Pay_sheet_other_pay_tax_non_tax pc_other_pay ON pc_other_pay.pay_sheet_id = COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id)
+                                                                          AND pc_other_pay.check_number = pp.check_number
           LEFT OUTER JOIN #Pay_sheet_pay_status ppv ON ppv.pay_sheet_id = ps.pay_sheet_id
                                                       AND ppv.check_number = pp.check_number
           LEFT OUTER JOIN #Pay_sheet_deductions pd ON pd.pay_sheet_id = ps.pay_sheet_id
@@ -585,7 +707,7 @@ AS
           LEFT OUTER JOIN CapsPay.Cl_Client cl ON cl.client_id = ig.client_id AND cl.is_deleted=0
           LEFT OUTER JOIN #Pay_sheet_check_amount_eft_amount ps_ca_efa ON ps_ca_efa.pay_sheet_id = ps.pay_sheet_id
                                                                          AND ps_ca_efa.checknumber = zz.check_number
-                                                                         AND isnull(ps_ca_efa.payment_type, '') = isnull(pp.payment_type, '')
+                                                                         AND ISNULL(ps_ca_efa.payment_type, '') = ISNULL(pp.payment_type, '')
           LEFT OUTER JOIN #Pay_sheet_void_check_amount ps_void ON ps_void.pay_sheet_id = ps.pay_sheet_id
                                                                  AND ps_void.checknumber = zz.check_number
           LEFT OUTER JOIN #Stop_Payment sp ON sp.Check_Number = pp.Check_Number 
@@ -598,8 +720,6 @@ AS
             pp.check_number,
             ps.pay_date;
 
-          ALTER TABLE #tmp_results
-            ADD id INT IDENTITY;
 
           SET @P_Order_By = isnull(@P_Order_By, 'checkDate');
           SET @Sql = 'Insert Into #tmp_results Select * From #tmp_pre_result ORDER BY '
@@ -665,5 +785,4 @@ AS
 	DROP TABLE IF EXISTS  #tmp_pay_sheets
 
   END;
-
 GO 
