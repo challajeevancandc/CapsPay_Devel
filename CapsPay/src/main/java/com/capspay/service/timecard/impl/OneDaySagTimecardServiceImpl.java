@@ -558,10 +558,10 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 						}
 						
 						//if this otherpay affects the OT rate, add it to totalBumps
-						if (otherPayScaleRateData.getIsAffectsOtRate() == 1) {
+						if (totalOtBump.compareTo(BigDecimal.ZERO) <= 0  && otherPayScaleRateData.getIsAffectsOtRate() == 1) {
 							totalOtBump = totalOtBump.add(timecardDayDto.getBump().add(otherPayScaleRateData.getContractScaleRate())); 
 						}
-						if (otherPayScaleRateData.getIsAffectsNightPremiumForContract() == 1 || otherPayScaleRateData.getIsAffectsNightPremium() == 1) {
+						if (otherPayNp.compareTo(BigDecimal.ZERO)  <= 0 && otherPayScaleRateData.getIsAffectsNightPremiumForContract() == 1 || otherPayScaleRateData.getIsAffectsNightPremium() == 1) {
 							otherPayNp = otherPayNp.add(timecardDayDto.getBump().add(otherPayScaleRateData.getContractScaleRate()));
 						}
 						timecardOtherPayDto.setOtherPayRate(otherPayScaleRateData.getContractScaleRate());
