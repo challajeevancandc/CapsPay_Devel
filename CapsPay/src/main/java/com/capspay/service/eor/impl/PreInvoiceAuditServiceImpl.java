@@ -22,11 +22,13 @@ import java.util.stream.Collectors;
 
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
+import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.batch.PreInvoiceAuditUploadRequestDto;
 import com.capspay.dto.batch.PreInvoiceAuditUploadResponseDto;
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
+import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.StudioPlusFileUploadVO;
@@ -162,6 +164,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 
     @Autowired
     PreInvoicePacketService preInvoicePacketService;
+
+	@Autowired
+	CheckPrintDao checkPrintDao;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -1041,7 +1046,21 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			if (!garnishmentService.processEmployeeGarnishments(invoiceGroupId, payDate, updateUser)) {
 				return ERRORED;
 			}
-
+			List<ReportGroupAutomationDetailDto> checkReports = new ArrayList<ReportGroupAutomationDetailDto>();
+			List<ReportGroupAutomationDetailDto> automatedReports = gtnCalculationService.getReportGroupDetailsByInvGrp(invoiceGroupId);
+			checkReports = new ArrayList<ReportGroupAutomationDetailDto>();
+			for (ReportGroupAutomationDetailDto report : automatedReports) {
+				if (report.getIsCheck() == 1) {
+					checkReports.add(report);
+				}
+			}
+			if (!checkReports.isEmpty()) {
+				Long reportId = checkReports.get(0).getReportId();
+				//commonDao.saveAPILog("runGtn()","runGtn", "Report Id is null updatingReportIdAndReportGroupId : "+ reportId,null);
+				if (reportId != null) {
+					checkPrintDao.updatingReportIdAndReportGroupId(invoiceGroupId, checkReports.get(0).getReportId(), null);
+				}
+			}
 			// Vacation Accrual Calculation
 			gtnService.vacationAccrualCalculation(postGtnDto, invGrpDetails);
 
