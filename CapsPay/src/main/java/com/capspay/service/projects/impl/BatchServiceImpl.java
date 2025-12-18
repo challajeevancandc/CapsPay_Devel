@@ -747,8 +747,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			batchDto.setArrivalMethod("FPS");
 			batchDto.setIsStandardTime(1);
 			MporOtApprovalStatusDto mporOtApprovalStatusDto = isLineProducerAndMpApproved(batchDto.getProjectId());
-			batchDto.setIs111MpApproved(mporOtApprovalStatusDto.getIs111MpApproved());
-			batchDto.setIs111LineProducerOtApproved(mporOtApprovalStatusDto.getIs111LineProducerOtApproved());
+			batchDto.setIs111MpApproved(mporOtApprovalStatusDto.getClIs111MpApproved());
+			batchDto.setIs111LineProducerOtApproved(mporOtApprovalStatusDto.getClIs111LineProducerOtApproved());
 		} else {
 			String currentDate = LocalDate.now().format(dateFormatter);
 			if(EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFirstEarnedDate()))){
