@@ -30,6 +30,7 @@ import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.BatchGrossDefaultsDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
+import com.capspay.dto.projects.MporOtApprovalStatusDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.TaxFrequencyHeaderRequest;
 import com.capspay.dto.timecard.TimecardDiffTotalDto;
@@ -744,6 +745,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			batchDto.setPayrollSource("FPS");
 			batchDto.setArrivalMethod("FPS");
 			batchDto.setIsStandardTime(1);
+			MporOtApprovalStatusDto mporOtApprovalStatusDto = isLineProducerAndMpApproved(batchDto.getProjectId());
+			batchDto.setIs111MpApproved(mporOtApprovalStatusDto.getIs111MpApproved());
+			batchDto.setIs111LineProducerOtApproved(mporOtApprovalStatusDto.getIs111LineProducerOtApproved());
 		} else {
 			String currentDate = LocalDate.now().format(dateFormatter);
 			if(EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFirstEarnedDate()))){
@@ -1802,7 +1806,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
         return batchDao.findById(batchId);
     }
 
-    public static void validateClientRequestDate(String clientDateStr) {
+	public static void validateClientRequestDate(String clientDateStr) {
 		LocalDate today = LocalDate.now();
 		LocalDate clientDate = LocalDate.parse(clientDateStr, FORMATTER);
 
@@ -1843,5 +1847,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			System.out.println("⚠️ Warning: " + warning);
 		}
 		System.out.println("--------------------------------------------------");
+	}
+
+	@Override
+	public MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer projectId) {
+		MporOtApprovalStatusDto mporOtApprovalStatusDto = batchDao.isLineProducerAndMpApproved(projectId);
+		return mporOtApprovalStatusDto;
 	}
 }
