@@ -5043,7 +5043,8 @@ FROM
                         G_Pension_Units,
                         Is_Disallow_InOut_Times,
                         Spread_Of_Hours_Rule_Id,
-                        SOH_Rule_Name
+                        SOH_Rule_Name,
+                        Is_111_MP_Approved
                     )
                             SELECT  DISTINCT
                                     tch.Timecard_Header_Id                                                                AS Timecard_Header_Id,
@@ -5182,7 +5183,8 @@ FROM
                                     0                                                                                     AS G_Pension_Units,
                                     0                                                                                     AS Is_Disallow_InOut_Times,
                                     NULL                                                                                  AS Spread_Of_Hours_Rule_Id,
-                                    NULL                                                                                  AS SOH_Rule_Name
+                                    NULL                                                                                  AS SOH_Rule_Name,
+                                    0                                                                                     AS Is_111_MP_Approved
                             FROM
                                     #timecard_details          tc
                                 JOIN

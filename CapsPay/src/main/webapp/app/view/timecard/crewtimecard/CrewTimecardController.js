@@ -963,7 +963,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							me.showHideNDBColumns(false, skipRetainCheck);
 						}
 					}
-				}, graceButton, walkingButton]);
+				}, graceButton, walkingButton, mpApprovedButton]);
 	
 			}
 	
@@ -979,7 +979,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							me.showHideNDBColumns(false, skipRetainCheck);
 						}
 					 }
-					}
+					},
+					mpApprovedButton
 				]);
 			}
 	
@@ -1012,7 +1013,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					});
 				}
 	
-				gridTopButtonBar.add([trackingKeysButton, consecutiveDaysButton, mpApprovedButton]);
+				gridTopButtonBar.add([trackingKeysButton, consecutiveDaysButton]);
 
 				if (isInternalUser) {
 					gridTopButtonBar.add({
