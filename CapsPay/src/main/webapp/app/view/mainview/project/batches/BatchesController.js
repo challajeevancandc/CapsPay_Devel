@@ -2060,20 +2060,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 						}
 					} else {
 						if (data.otruleIs111LineProducerOtApproved == 1) {
-							me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
+							me.lookupReference('is111LineProducerOtApproved').setValue(data.clIs111LineProducerOtApproved);
 						} else {
-							if (data.is111LineProducerOtApproved == 1) {
-								me.lookupReference('is111LineProducerOtApproved').setValue(data.is111LineProducerOtApproved);
+							if (data.clIs111LineProducerOtApproved == 1) {
+								me.lookupReference('is111LineProducerOtApproved').setValue(data.clIs111LineProducerOtApproved);
 							} else {
 								me.lookupReference('is111LineProducerOtApproved').hide();
 							}
 						}
 
 						if (data.mpruleIs111MpApproved == 1) {
-							me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
+							me.lookupReference('is111MpApproved').setValue(data.clIs111MpApproved);
 						} else {
-							if (data.is111MpApproved == 1) {
-								me.lookupReference('is111MpApproved').setValue(data.is111MpApproved);
+							if (data.clIs111MpApproved == 1) {
+								me.lookupReference('is111MpApproved').setValue(data.clIs111MpApproved);
 							} else {
 								me.lookupReference('is111MpApproved').hide();
 							}

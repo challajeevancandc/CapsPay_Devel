@@ -218,9 +218,9 @@ AS
 				Hire_Date                                                                                 AS hireDate,
 				CONVERT(DECIMAL(18, 2), Worked_Hours)                                                     AS workedHours,
 				CONVERT(   DECIMAL(18, 2), CASE
-											   WHEN Vacation_Accrued - Vacation_Taken > Cap_Hours
+											   WHEN Vacation_Accrued - Vacation_Taken > Cap_Hours AND Cap_Hours>0
 												   THEN
-												   Cap_Hours
+												   Cap_Hours 
 											   ELSE
 												   Vacation_Accrued
 										   END
@@ -228,7 +228,7 @@ AS
 				CONVERT(DECIMAL(18, 2), Vacation_Taken)                                                   AS vacationTaken,
 				CONVERT(DECIMAL(18, 2), CONVERT(   DECIMAL(18, 2),
 											CASE
-											   WHEN Vacation_Accrued - Vacation_Taken > Cap_Hours
+											   WHEN Vacation_Accrued - Vacation_Taken > Cap_Hours AND Cap_Hours>0
 												   THEN
 												   Cap_Hours
 											   ELSE
