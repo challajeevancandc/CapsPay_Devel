@@ -263,10 +263,10 @@ public class ProjectController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/projectController/isLineProducerAndMpApproved", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	MporOtApprovalStatusDto isLineProducerAndMpApproved(@RequestParam Integer clientId) throws Exception {
+	MporOtApprovalStatusDto isLineProducerAndMpApproved(@RequestParam Integer clientId, @RequestParam Integer projectId) throws Exception {
 		logger.info("projectController -> isLineProducerAndMpApproved");
 		try {
-			return projectService.isLineProducerAndMpApproved(clientId);
+			return projectService.isLineProducerAndMpApproved(clientId, projectId);
 		} catch (Exception e) {
 			throw e;
 		}

@@ -1829,7 +1829,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		} else {
 			params.put("workState", tch.getWorkState());
 		}
-
+		params.put("is111LineProducerOtApproved", tch.getIs111LineProducerOtApproved());
 		boolean flag=false;
 		try{
 			//min wage
