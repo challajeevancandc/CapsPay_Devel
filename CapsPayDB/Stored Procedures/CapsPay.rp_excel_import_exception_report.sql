@@ -286,7 +286,7 @@ WHERE
 
 
 							UNION ALL
-                            
+                         /* Soft deletd batches related to excel import  */
 							SELECT  
                             eor.Corp_Name,
                             ISNULL(pcl.Am_Customer_Num, ''),
@@ -336,7 +336,70 @@ WHERE
                                    AND usr.Is_Deleted = 0
                     WHERE
                             pb.Batch_Description  LIKE '%Excel Import%'
+							AND pb.Updated_On
+									BETWEEN @P_Created_Date_From AND @P_Created_Date_To
+							UNION ALL
+                         /* Time card msgs generted by System  */
 
+					SELECT DISTINCT
+                            eor.Corp_Name,
+                            ISNULL(pcl.Am_Customer_Num, ''),
+                            ISNULL(pcl.Client_Name, ''),
+                            cl.Am_Customer_Num,
+                            cl.Client_Name,
+                            proj.Proj_Name,
+                            pb.Batch_Id,
+                            tch.Timecard_Header_Id,
+                            CONCAT(tch.Last_Name, '-', tch.First_Name),
+                           -- tk.Msg,
+						   tc_msg.Severity,
+                           tc_msg.Compute_Msg,
+                            '',
+                            '',
+                            CONCAT(usr.Last_Name, '-', usr.First_Name),
+                            pb.Created_On,
+                            ISNULL(fip.Upload_File_Name,'') AS excel_file_name,
+                            ISNULL(fip.Work_Sheet_Name,'') AS worksheet_name,
+                            ISNULL(fip.Package_Tracking_Id ,'')                 AS packageid,
+                            ISNULL(tch.Tc_Automation_Tracking_Id, '') AS external_referenceid
+                    FROM
+                            CapsPay.Tc_Timecard_Header tch
+                        JOIN
+                            CapsPay.Pa_Batch           pb
+                                ON pb.Batch_Id = tch.Batch_Id
+                                   AND pb.Is_Deleted = 0
+								   AND tch.Is_Deleted = 0
+						JOIN CapsPay.Tc_Timecard_Msgs tc_msg
+								ON	tc_msg.Timecard_Header_Id	= tch.Timecard_Header_Id
+									AND tc_msg.Is_Deleted = 0
+									AND tch.Is_Deleted = 0
+                        JOIN
+                            CapsPay.Cl_Project         proj
+                                ON proj.Project_Id = pb.Project_Id
+                                   AND proj.Is_Deleted = 0
+                        JOIN
+                            CapsPay.Cl_Client          cl
+                                ON cl.Client_Id = proj.Client_Id
+                                   AND cl.Is_Deleted = 0
+                        LEFT JOIN
+                            CapsPay.Cl_Client          pcl
+                                ON pcl.Client_Id = cl.Client_Parent_Id
+                                   AND pcl.Is_Deleted = 0
+                        JOIN
+                            CapsPay.Aa_Eor             eor
+                                ON eor.Eor_Id = cl.Eor_Id
+                                   AND eor.Is_Deleted = 0
+                        LEFT JOIN
+                            CapsPay.File_Input         fip
+                                ON fip.Batch_Id = pb.Batch_Id
+                                   AND fip.Is_Deleted = 0
+                        LEFT JOIN
+                            CapsPay.Sys_Security_User  usr
+                                ON usr.Security_User_Id = pb.Created_By
+                                   AND usr.Is_Deleted = 0
+                    WHERE
+                            tc_msg.Created_On
+									BETWEEN @P_Created_Date_From AND @P_Created_Date_To
 
                   
         SELECT
