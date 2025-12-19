@@ -130,7 +130,7 @@ AS
 				CONVERT(DECIMAL(18, 2), Vaction_Taken)															AS vacationTaken,
 				CONVERT(DECIMAL(18, 2), CONVERT(   DECIMAL(18, 2), 
 				                           CASE
-											   WHEN Vaction_accrued - Vaction_Taken > Cap_Hours
+											   WHEN Vaction_accrued - Vaction_Taken > Cap_Hours AND Cap_Hours>0
 												   THEN
 												   Cap_Hours
 											   ELSE
