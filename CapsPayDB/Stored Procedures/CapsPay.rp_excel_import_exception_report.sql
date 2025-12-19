@@ -7,11 +7,11 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
-	SET @P_Created_Date_To=DATEADD(d,1,ISNULL(@P_Created_Date_To,@P_Created_Date_From))
-
+ 
+    SET @P_Created_Date_To=DATEADD(d,1,ISNULL(@P_Created_Date_To,@P_Created_Date_From))
+ 
     BEGIN TRY
-
+ 
         DROP TABLE IF EXISTS #tmpresults;
         CREATE TABLE #tmpresults
             (
@@ -24,6 +24,7 @@ BEGIN
                 batch_number         BIGINT,
                 timecardid           BIGINT,
                 employee_name        VARCHAR(250),
+				Severity             VARCHAR(5),
                 err_message          VARCHAR(MAX),
                 work_start_date      DATE,
                 work_end_date        DATE,
@@ -33,16 +34,17 @@ BEGIN
                 worksheet_name       VARCHAR(50),
                 packageid            VARCHAR(200),
                 external_referenceid VARCHAR(100)
-            );
-
+            ); 
+ 
         DROP TABLE IF EXISTS #tmpkeys;
-		DROP TABLE IF EXISTS #tmpkeys1;
-
+        DROP TABLE IF EXISTS #tmpkeys1;
+ 
         SELECT
             ie.Source_Id,
             ie.Source_Type,
             ie.Msg,
-            ie.File_Input_Id
+            ie.File_Input_Id,
+			ie.Severity
         INTO
             #tmpkeys
         FROM
@@ -51,9 +53,10 @@ BEGIN
             ie.Created_On
             BETWEEN @P_Created_Date_From AND @P_Created_Date_To
             AND ie.Is_Deleted = 0
-            AND ie.Severity = 'E';
+            AND ie.Severity IN ( 'E' ,'W'); 
 
-
+			
+DROP TABLE IF EXISTS #tmpkeys1
 SELECT 
     pin.Source_Id,
     pin.Source_Type,
@@ -61,21 +64,23 @@ SELECT
     pin.File_Input_Id,
     jsn.message,
     jsn.fieldname,
-    jsn.isMappingError
-	INTO #tmpkeys1
+    jsn.isMappingError,
+	pin.Severity
+    INTO #tmpkeys1
 FROM CapsPay.Import_Errors pin
 CROSS APPLY OPENJSON(pin.msg)
 WITH (
     message NVARCHAR(MAX) '$.message',
     fieldname   NVARCHAR(100) '$.fieldName',
-    isMappingError INT '$.isMappingError'
+    isMappingError INT '$.isMappingError',
+	Severity INT '$.Severity'
 ) jsn
 WHERE 
     pin.Created_On BETWEEN @P_Created_Date_From  AND @P_Created_Date_To
     AND pin.Is_Deleted = 0
-    AND pin.Severity = 'E'
+    AND  pin.Severity IN ( 'E','W' ) 
     AND LEFT(LTRIM(pin.msg), 1) = '['  ;
-
+    
         INSERT INTO #tmpresults
             (
                 eor,
@@ -87,6 +92,7 @@ WHERE
                 batch_number,
                 timecardid,
                 employee_name,
+				Severity,
                 err_message,
                 work_start_date,
                 work_end_date,
@@ -107,6 +113,7 @@ WHERE
                             pb.Batch_Id,
                             '',
                             '',
+							tk.Severity,
                             tk.Msg,
                             '',
                             '',
@@ -138,7 +145,7 @@ WHERE
                             CapsPay.Aa_Eor            eor
                                 ON eor.Eor_Id = cl.Eor_Id
                                    AND eor.Is_Deleted = 0
-                         JOIN
+                        LEFT JOIN
                             CapsPay.File_Input        fip
                                 ON fip.Batch_Id = pb.Batch_Id
                                    AND fip.Is_Deleted = 0
@@ -148,7 +155,7 @@ WHERE
                                    AND usr.Is_Deleted = 0
                     WHERE
                             tk.Source_Type = 'BATCH'
-
+ 
                     UNION ALL
                     SELECT DISTINCT
                             eor.Corp_Name,
@@ -161,7 +168,8 @@ WHERE
                             tch.Timecard_Header_Id,
                             CONCAT(tch.Last_Name, '-', tch.First_Name),
                            -- tk.Msg,
-						   CONCAT('Field Name is :',tk.fieldname,', error message is :',tk.message),
+						   tk.Severity,
+                           CONCAT('Field Name is :',tk.fieldname,', error message is :',tk.message),
                             '',
                             '',
                             CONCAT(usr.Last_Name, '-', usr.First_Name),
@@ -196,7 +204,7 @@ WHERE
                             CapsPay.Aa_Eor             eor
                                 ON eor.Eor_Id = cl.Eor_Id
                                    AND eor.Is_Deleted = 0
-                         JOIN
+                        LEFT JOIN
                             CapsPay.File_Input         fip
                                 ON fip.Batch_Id = pb.Batch_Id
                                    AND fip.Is_Deleted = 0
@@ -206,9 +214,9 @@ WHERE
                                    AND usr.Is_Deleted = 0
                     WHERE
                             tk.Source_Type = 'TIMECARD_HEADER'
+ 
 
-							AND tk.isMappingError=1
-
+ 
                     UNION ALL
                     SELECT DISTINCT
                             eor.Corp_Name,
@@ -221,7 +229,8 @@ WHERE
                             tch.Timecard_Header_Id,
                             CONCAT(tch.Last_Name, '-', tch.First_Name),
                            -- tk.Msg,
-						    CONCAT('Field Name is :',tk.fieldname,', error message is :',tk.message),
+						   tk.Severity,
+                            CONCAT('Field Name is :',tk.fieldname,', error message is :',tk.message),
                             tcg.Work_Start_Date,
                             tcg.Work_End_Date,
                             CONCAT(usr.Last_Name, '-', usr.First_Name),
@@ -264,7 +273,7 @@ WHERE
                             CapsPay.Aa_Eor             eor
                                 ON eor.Eor_Id = cl.Eor_Id
                                    AND eor.Is_Deleted = 0
-                        JOIN
+                        LEFT JOIN
                             CapsPay.File_Input         fip
                                 ON fip.Batch_Id = pb.Batch_Id
                                    AND fip.Is_Deleted = 0
@@ -274,7 +283,124 @@ WHERE
                                    AND usr.Is_Deleted = 0
                     WHERE
                             tk.Source_Type = 'TIMECARD_DAY'
-							AND tk.isMappingError=1;
+
+
+							UNION ALL
+                         /* Soft deletd batches related to excel import  */
+							SELECT  
+                            eor.Corp_Name,
+                            ISNULL(pcl.Am_Customer_Num, ''),
+                            ISNULL(pcl.Client_Name, ''),
+                            cl.Am_Customer_Num,
+                            cl.Client_Name,
+                            proj.Proj_Name,
+                            pb.Batch_Id,
+                            '',
+                            '',
+							'',
+                            'Batch was soft deleted.',
+                            '',
+                            '',
+                            CONCAT(usr.Last_Name, '-', usr.First_Name) AS batch_created_by,
+                            pb.Created_On,
+                            ISNULL(fip.Upload_File_Name,'') AS excel_file_name,
+                            ISNULL(fip.Work_Sheet_Name,'') AS worksheet_name,
+                            ISNULL(fip.Package_Tracking_Id,'') AS packageid,
+                            ''
+                    FROM
+                            CapsPay.Pa_Batch          pb
+                        JOIN
+                            CapsPay.Cl_Project        proj
+                                ON proj.Project_Id = pb.Project_Id
+                                   AND proj.Is_Deleted = 0
+								   and pb.Is_Deleted   = 1
+                        JOIN
+                            CapsPay.Cl_Client         cl
+                                ON cl.Client_Id = proj.Client_Id
+                                   AND cl.Is_Deleted = 0
+                        LEFT JOIN
+                            CapsPay.Cl_Client         pcl
+                                ON pcl.Client_Id = cl.Client_Parent_Id
+                                   AND pcl.Is_Deleted = 0
+                        JOIN
+                            CapsPay.Aa_Eor            eor
+                                ON eor.Eor_Id = cl.Eor_Id
+                                   AND eor.Is_Deleted = 0
+						LEFT JOIN
+                            CapsPay.File_Input         fip
+                                ON fip.Batch_Id = pb.Batch_Id
+                                   AND fip.Is_Deleted = 0
+                        INNER  JOIN
+                            CapsPay.Sys_Security_User usr
+                                ON  usr.Security_User_Id = pb.Updated_By 
+                                   AND usr.Is_Deleted = 0
+                    WHERE
+                            pb.Batch_Description  LIKE '%Excel Import%'
+							AND pb.Updated_On
+									BETWEEN @P_Created_Date_From AND @P_Created_Date_To
+							UNION ALL
+                         /* Time card msgs generted by System  */ 
+
+					SELECT DISTINCT
+                            eor.Corp_Name,
+                            ISNULL(pcl.Am_Customer_Num, ''),
+                            ISNULL(pcl.Client_Name, ''),
+                            cl.Am_Customer_Num,
+                            cl.Client_Name,
+                            proj.Proj_Name,
+                            pb.Batch_Id,
+                            tch.Timecard_Header_Id,
+                            CONCAT(tch.Last_Name, '-', tch.First_Name),
+                           -- tk.Msg,
+						   tc_msg.Severity,
+                           tc_msg.Compute_Msg,
+                            '',
+                            '',
+                            CONCAT(usr.Last_Name, '-', usr.First_Name),
+                            pb.Created_On,
+                            ISNULL(fip.Upload_File_Name,'') AS excel_file_name,
+                            ISNULL(fip.Work_Sheet_Name,'') AS worksheet_name,
+                            ISNULL(fip.Package_Tracking_Id ,'')                 AS packageid,
+                            ISNULL(tch.Tc_Automation_Tracking_Id, '') AS external_referenceid
+                    FROM
+                            CapsPay.Tc_Timecard_Header tch
+                        JOIN
+                            CapsPay.Pa_Batch           pb
+                                ON pb.Batch_Id = tch.Batch_Id
+                                   AND pb.Is_Deleted = 0
+								   AND tch.Is_Deleted = 0
+						JOIN CapsPay.Tc_Timecard_Msgs tc_msg
+								ON	tc_msg.Timecard_Header_Id	= tch.Timecard_Header_Id
+									AND tc_msg.Is_Deleted = 0
+									AND tch.Is_Deleted = 0
+                        JOIN
+                            CapsPay.Cl_Project         proj
+                                ON proj.Project_Id = pb.Project_Id
+                                   AND proj.Is_Deleted = 0
+                        JOIN
+                            CapsPay.Cl_Client          cl
+                                ON cl.Client_Id = proj.Client_Id
+                                   AND cl.Is_Deleted = 0
+                        LEFT JOIN
+                            CapsPay.Cl_Client          pcl
+                                ON pcl.Client_Id = cl.Client_Parent_Id
+                                   AND pcl.Is_Deleted = 0
+                        JOIN
+                            CapsPay.Aa_Eor             eor
+                                ON eor.Eor_Id = cl.Eor_Id
+                                   AND eor.Is_Deleted = 0
+                        LEFT JOIN
+                            CapsPay.File_Input         fip
+                                ON fip.Batch_Id = pb.Batch_Id
+                                   AND fip.Is_Deleted = 0
+                        LEFT JOIN
+                            CapsPay.Sys_Security_User  usr
+                                ON usr.Security_User_Id = pb.Created_By
+                                   AND usr.Is_Deleted = 0
+                    WHERE
+                            tc_msg.Created_On
+									BETWEEN @P_Created_Date_From AND @P_Created_Date_To
+
                   
         SELECT
             *
@@ -286,14 +412,14 @@ WHERE
             project_name,
             batch_number,
             employee_name;
-
-
+ 
+ 
 END TRY
     BEGIN CATCH
         DECLARE @ErrorMessage NVARCHAR(4000);
         DECLARE @ErrorSeverity INT;
         DECLARE @ErrorState INT;
-
+ 
         SET @ErrorMessage
             = CONCAT(
                         'Error occured in procedure ', ISNULL(ERROR_PROCEDURE(), 'no sproc'), ' at line number ',
@@ -301,10 +427,10 @@ END TRY
                     );
         SET @ErrorSeverity = ERROR_SEVERITY();
         SET @ErrorState = ERROR_STATE();
-
+ 
         RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
     END CATCH;
-
+ 
 END;
 GO
 
