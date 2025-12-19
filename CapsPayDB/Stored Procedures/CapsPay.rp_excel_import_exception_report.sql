@@ -215,7 +215,7 @@ WHERE
                     WHERE
                             tk.Source_Type = 'TIMECARD_HEADER'
  
-                            AND tk.isMappingError=1
+
  
                     UNION ALL
                     SELECT DISTINCT
@@ -283,7 +283,7 @@ WHERE
                                    AND usr.Is_Deleted = 0
                     WHERE
                             tk.Source_Type = 'TIMECARD_DAY'
-                            AND tk.isMappingError=1
+
 
 							UNION ALL
                             
