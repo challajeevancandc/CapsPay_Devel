@@ -7,6 +7,8 @@ AS
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
+
+		DROP TABLE IF EXISTS #Vacation_Detail
 		--01 Retrieve the curreny paysheet details 
 				SELECT
 				vacemp.Eor_Employee_Id,
@@ -14,9 +16,9 @@ AS
 				ps.Pay_Sheet_Id,
 				ps.Vacation_Accrued AS Pay_Sheet_Accrued,
 				vacdata.Cap_Hours,
-				cast (0.00 AS decimal(18,6)) AS Worked_Hours,
-				cast (0.00 AS decimal(18,6)) AS Vaction_accrued,
-				cast (0.00 AS decimal(18,6)) AS Vaction_Taken
+				CAST (0.00 AS DECIMAL(18,6)) AS Worked_Hours,
+				CAST (0.00 AS DECIMAL(18,6)) AS Vaction_accrued,
+				CAST (0.00 AS DECIMAL(18,6)) AS Vaction_Taken
 		INTO    #Vacation_Detail
 		FROM
 				CapsPay.Vacation_Accrual_Employee     AS vacemp WITH (NOLOCK)
@@ -38,6 +40,9 @@ AS
 				AND ps.Pay_Sheet_Id = @P_Pay_Sheet_Id
 				AND ps.Is_Deleted = 0;
 	   
+
+
+	   DROP TABLE IF EXISTS #Pay_Sheet_Detail
 	   --02 Retrieve the all paysheet details for client an employee and only for finalized batches
        SELECT 
 				vacdet.Eor_Employee_Id,
@@ -65,6 +70,8 @@ AS
 				ON	ig.Invoice_Group_Id = ps.Invoice_Group_Id
 					AND ig.Client_Id = vacdet.Client_Id
 					AND ig.Is_Deleted	=	0
+					AND ps.Pay_Sheet_Id<=vacdet.Pay_Sheet_Id
+	   DROP TABLE IF EXISTS #Pay_Sheet_Summary
 
 		--03 Summarize the paysheet vaction data
 		SELECT psdet.Eor_Employee_Id,
