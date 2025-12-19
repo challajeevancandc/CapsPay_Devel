@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="528"/>
+	<property name="ireport.y" value="384"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -238,7 +238,7 @@ $P{pIsGTN},391
 	<field name="isinfoonly" class="java.lang.Integer"/>
 	<field name="paytypecode" class="java.lang.String"/>
 	<field name="Pay_Sheet_Id" class="java.lang.Long"/>
-	<field name="dup_tc" class="java.lang.String"/>
+	<field name="rec_tc" class="java.lang.Integer"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA["<b>" + $F{Client_Name} + "</br>" +
 "</b>"]]></variableExpression>
@@ -1730,7 +1730,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
     "No"]]></textFieldExpression>
 				</textField>
 				<subreport>
-					<reportElement uuid="f22669df-a481-404a-a36f-7e73437fc8c4" x="2" y="1" width="202" height="13"/>
+					<reportElement uuid="f22669df-a481-404a-a36f-7e73437fc8c4" x="2" y="1" width="202" height="13">
+						<printWhenExpression><![CDATA[$F{rec_tc}.intValue() == 1]]></printWhenExpression>
+					</reportElement>
 					<subreportParameter name="idpay_sheet">
 						<subreportParameterExpression><![CDATA[$F{Pay_Sheet_Id}]]></subreportParameterExpression>
 					</subreportParameter>

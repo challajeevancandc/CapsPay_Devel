@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="355"/>
+	<property name="ireport.y" value="291"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -213,7 +213,7 @@ $P{pIsGTN}
 	<field name="Check_Print_Date" class="java.util.Date"/>
 	<field name="isConsolidatedInvoice" class="java.lang.Integer"/>
 	<field name="Pay_Sheet_Id" class="java.lang.Long"/>
-	<field name="dup_tc" class="java.lang.Integer"/>
+	<field name="rec_tc" class="java.lang.Integer"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA["<b>" + $F{Client_Name} + "</br>" +
 "</b>"]]></variableExpression>
@@ -1209,7 +1209,7 @@ $F{prod_job_desc} != null && !$F{prod_job_desc}.isEmpty() ? "CPJN" : ""]]></text
 					<textFieldExpression><![CDATA[$F{vac_hol_paid}.compareTo(new BigDecimal(0)) == 0? "None":"Paid"]]></textFieldExpression>
 				</textField>
 			</band>
-			<band height="15">
+			<band height="14">
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 					<reportElement uuid="12c4138f-dfb5-49b5-920f-230283a4dc9d" key="textField" mode="Opaque" x="596" y="1" width="28" height="11" forecolor="#FFFFFF" backcolor="#000000"/>
 					<box rightPadding="2"/>
@@ -1260,7 +1260,7 @@ $F{prod_job_desc} != null && !$F{prod_job_desc}.isEmpty() ? "CPJN" : ""]]></text
 				</staticText>
 				<subreport>
 					<reportElement uuid="e76efeb9-5b97-48c4-aa4d-486f3ba7a0c9" x="1" y="1" width="200" height="13">
-						<printWhenExpression><![CDATA[((Integer)$F{dup_tc}) == 1 ]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$F{rec_tc}.intValue() == 1]]></printWhenExpression>
 					</reportElement>
 					<subreportParameter name="idpay_sheet">
 						<subreportParameterExpression><![CDATA[$F{Pay_Sheet_Id}]]></subreportParameterExpression>
