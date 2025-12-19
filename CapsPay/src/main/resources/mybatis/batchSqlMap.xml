@@ -769,7 +769,7 @@
 	</select>
 
 	<select id="isLineProducerAndMpApproved" parameterType = "java.lang.Integer" resultType="com.capspay.dto.projects.MporOtApprovalStatusDto">
-		SELECT ISNULL(cp.Is_111_MP_Approved, 0) AS is111MpApproved, ISNULL(cp.Is_111_Line_Producer_OT_Approved, 0) AS is111LineProducerOtApproved,
+		SELECT ISNULL(cp.Is_111_MP_Approved, 0) AS clIs111MpApproved, ISNULL(cp.Is_111_Line_Producer_OT_Approved, 0) AS clIs111LineProducerOtApproved,
 			   ISNULL(horas.is111LineProducerOtApproved, 0) AS oTRuleIs111LineProducerOtApproved,
 			   ISNULL(hmpas.is111MpApproved, 0) AS mPRuleIs111MpApproved
 		FROM CapsPay.Cl_Project cp WITH (NOLOCK)
