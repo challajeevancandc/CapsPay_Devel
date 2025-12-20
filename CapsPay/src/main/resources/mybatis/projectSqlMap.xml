@@ -654,5 +654,9 @@
 		WHERE Client_Id = #{clientId}
 		  AND Is_Deleted = 0
 	</select>
+
+	<select id="isLineProducerAndMpApproved" parameterType="java.util.Map"  resultType="com.capspay.dto.projects.MporOtApprovalStatusDto">
+		EXEC CapsPay.usp_get_111_project_client_rules #{clientId}, #{projectId};
+	</select>
 </mapper>
 

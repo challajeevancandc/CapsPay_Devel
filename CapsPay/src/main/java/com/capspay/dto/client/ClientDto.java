@@ -117,6 +117,14 @@ public class ClientDto implements Serializable {
 
 	private Integer isStandardTime;
 
+	private Integer is111LineProducerOtApproved;
+
+	private Integer is111MpApproved;
+
+	private Integer oTRuleIs111LineProducerOtApproved;
+
+	private Integer mPRuleIs111MpApproved;
+
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -941,5 +949,37 @@ public class ClientDto implements Serializable {
 
 	public void setIsStandardTime(Integer isStandardTime) {
 		this.isStandardTime = isStandardTime;
+	}
+
+	public Integer getIs111LineProducerOtApproved() {
+		return is111LineProducerOtApproved;
+	}
+
+	public void setIs111LineProducerOtApproved(Integer is111LineProducerOtApproved) {
+		this.is111LineProducerOtApproved = is111LineProducerOtApproved;
+	}
+
+	public Integer getIs111MpApproved() {
+		return is111MpApproved;
+	}
+
+	public void setIs111MpApproved(Integer is111MpApproved) {
+		this.is111MpApproved = is111MpApproved;
+	}
+
+	public Integer getoTRuleIs111LineProducerOtApproved() {
+		return oTRuleIs111LineProducerOtApproved;
+	}
+
+	public void setoTRuleIs111LineProducerOtApproved(Integer oTRuleIs111LineProducerOtApproved) {
+		this.oTRuleIs111LineProducerOtApproved = oTRuleIs111LineProducerOtApproved;
+	}
+
+	public Integer getmPRuleIs111MpApproved() {
+		return mPRuleIs111MpApproved;
+	}
+
+	public void setmPRuleIs111MpApproved(Integer mPRuleIs111MpApproved) {
+		this.mPRuleIs111MpApproved = mPRuleIs111MpApproved;
 	}
 }

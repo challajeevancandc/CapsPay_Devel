@@ -522,7 +522,27 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				formatText: '',
 				reference: 'projectEndDate',
 				name: 'projectEndDate'
-			}]
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : '111 LINE PRODUCER OT APPROVED',
+				name : 'is111LineProducerOtApproved',
+				reference : 'is111LineProducerOtApproved',
+				labelWidth : 210,
+				width : 250,
+				margin : '0 0 0 15',
+                inputValue : 1,
+                uncheckedValue : 0
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : '111 MP APPROVED',
+				name : 'is111MpApproved',
+				labelWidth : 110,
+				reference : 'is111MpApproved',
+				inputValue : 1,
+				uncheckedValue : 0,
+				margin : '0 0 0 10'
+			}
+			]
 		}, {
 		xtype : 'fieldcontainer',
 		layout : {

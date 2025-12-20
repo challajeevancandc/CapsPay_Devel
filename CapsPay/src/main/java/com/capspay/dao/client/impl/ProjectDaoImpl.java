@@ -10,6 +10,7 @@ import javax.persistence.PersistenceContext;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.eor.EorRecordDto;
 import com.capspay.dto.eor.EorSearchRequestDto;
+import com.capspay.dto.projects.MporOtApprovalStatusDto;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
@@ -629,5 +630,13 @@ public class ProjectDaoImpl implements ProjectDao {
 	@Override
 	public Integer getIsStandardTimeData(Integer clientId) {
 		return sessionTemplate.selectOne("projectSqlMap.getIsStandardTimeData", clientId);
+	}
+
+	@Override
+	public MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer clientId, Integer projectId) {
+		Map<String, Object> param = new HashMap<>();
+		param.put("clientId", clientId);
+		param.put("projectId", projectId);
+		return sessionTemplate.selectOne("projectSqlMap.isLineProducerAndMpApproved", param);
 	}
 }

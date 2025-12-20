@@ -1558,7 +1558,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						taxCalculation.setTaxAmt(money);
 					}
 				}
-
+				// Handling SUTA taxes when Resident is CA 
+				if (gtnData.getResStateCode() != null && "06".equalsIgnoreCase(gtnData.getResStateCode())) {
+                    if (!gtnData.getResStateCode().equals(taxId.substring(0, 2)) && taxId.endsWith("-000-0000-ER_SUTA-000")) {
+                        continue;
+                    }
+                }
 
 				taxData.setTaxId(taxId);
 				taxData.setTaxGeoCode(taxCalculation.getLocationCode());
