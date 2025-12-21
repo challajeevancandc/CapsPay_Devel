@@ -1,6 +1,3 @@
-
-
-
 --CREATE OR ALTER PROCEDURE CapsPay.usp_fix_state_taxable_w2_mismatch
 DECLARE @PayYear INT = 2025;
 DECLARE @Pchecknumber INT = NULL;
@@ -12,7 +9,6 @@ BEGIN
 
     ----------------------------------------------------------------
     -- 1) Build base temp table #tmp (timecard-level gross from 3 sources)
-    --    Normalize Work_State to UPPER(TRIM(...)) to avoid join mismatches
     ----------------------------------------------------------------
     DROP TABLE IF EXISTS #tmp;
 
@@ -78,9 +74,9 @@ BEGIN
                              @Pchecknumber IS NULL
                              OR ps.Check_Number = @Pchecknumber
                          )
-                     AND empadd.State <> 'PA' -- only non-PA residents
+                     AND empadd.State <> 'PA'
+					 AND tcg.Work_State<> 'PA'
                      AND empadd.Country = 'US'
-                     --AND tcg.Is_Taxable IN (0,1)      -- include both flags; SIT is authoritative
                      AND ps.Employee_Type_Id <> 2
                      AND ISNULL(pb.Batch_Type, '') = 'CREW'
              UNION ALL
@@ -131,8 +127,8 @@ BEGIN
                              OR ps2.Check_Number = @Pchecknumber
                          )
                      AND empadd2.State <> 'PA'
+					 AND tcg2.Work_State<> 'PA'
                      AND empadd2.Country = 'US'
-                     --AND tcg2.Is_Taxable IN (0,1)
                      AND ps2.Employee_Type_Id <> 2
                      AND ISNULL(pb2.Batch_Type, '') = 'CREW'
              UNION ALL
@@ -183,17 +179,14 @@ BEGIN
                              OR ps3.Check_Number = @Pchecknumber
                          )
                      AND empadd3.State <> 'PA'
+					 AND tcg3.Work_State<> 'PA'
                      AND empadd3.Country = 'US'
-                     --AND tcg3.Is_Taxable IN (0,1)
                      AND ps3.Employee_Type_Id <> 2
                      AND ISNULL(pb3.Batch_Type, '') = 'CREW'
          ) a;
 
-    --WHERE a.Check_Number=608382404
-
-
     ----------------------------------------------------------------
-    -- 2) mark single vs multi-state pay sheets
+    -- 2) mark single vs multi-state
     ----------------------------------------------------------------
     UPDATE
         t
@@ -238,7 +231,7 @@ BEGIN
         );
 
     ----------------------------------------------------------------
-    -- 3) distinct timecard headers participating (#tch)
+    -- 3) distinct timecard headers (#tch)
     ----------------------------------------------------------------
     DROP TABLE IF EXISTS #tch;
     SELECT DISTINCT
@@ -249,8 +242,7 @@ BEGIN
            #tmp;
 
     ----------------------------------------------------------------
-    -- 4) SIT rows aggregated per timecard header (#sit)
-    --    Use SIT (Ps_Eor_Tax.Amount_Calculated_On) as source of truth for "state taxable"
+    -- 4) SIT rows (#sit)
     ----------------------------------------------------------------
     DROP TABLE IF EXISTS #sit;
     SELECT
@@ -275,12 +267,8 @@ BEGIN
             t.Pay_Sheet_Id,
             UPPER(LTRIM(RTRIM(pt.State)));
 
-
-
-
-
     ----------------------------------------------------------------
-    -- 5) 401k + S125 deductions per timecard header (#401ks125)
+    -- 5) 401k + S125 deductions (exclude ROTH)
     ----------------------------------------------------------------
     DROP TABLE IF EXISTS #401ks125;
     CREATE TABLE #401ks125
@@ -294,13 +282,6 @@ BEGIN
 
     -- 401k
     INSERT INTO #401ks125
-        (
-            timecard_header_id,
-            pay_sheet_id,
-            amount,
-            is_401k,
-            is_s125
-        )
                 SELECT
                         t.Timecard_Header_Id,
                         t.Pay_Sheet_Id,
@@ -317,28 +298,22 @@ BEGIN
                         CapsPay.Pr_Deduction_Type     dt
                             ON dt.Deduction_Type_Id = ded.Deduction_Type_Id
                                AND dt.Is_Deleted = 0
-                    INNER JOIN
+                    JOIN
                         CapsPay.Pr_Deduction_Class    dcla
                             ON dt.Deduction_Class_Id = dcla.Deduction_Class_Id
                                AND dcla.Is_Deleted = 0
                 WHERE
                         dt.Description LIKE '%401%'
                         AND dt.Description NOT LIKE '%LOAN%'
+                        AND dt.Description NOT LIKE '%ROTH%'
                         AND ISNULL(ded.Is_Not_Taken, 0) = 0
                         AND ISNULL(dcla.Symmetry_Tax_Id, 0) > 0
                 GROUP BY
                         t.Timecard_Header_Id,
                         t.Pay_Sheet_Id;
 
-    -- S125 (other pretax)
+    -- S125
     INSERT INTO #401ks125
-        (
-            timecard_header_id,
-            pay_sheet_id,
-            amount,
-            is_401k,
-            is_s125
-        )
                 SELECT
                         t.Timecard_Header_Id,
                         t.Pay_Sheet_Id,
@@ -355,13 +330,14 @@ BEGIN
                         CapsPay.Pr_Deduction_Type     dt
                             ON dt.Deduction_Type_Id = ded.Deduction_Type_Id
                                AND dt.Is_Deleted = 0
-                    INNER JOIN
+                    JOIN
                         CapsPay.Pr_Deduction_Class    dcla
                             ON dt.Deduction_Class_Id = dcla.Deduction_Class_Id
                                AND dcla.Is_Deleted = 0
                 WHERE
                         dt.Description NOT LIKE '%401%'
                         AND dt.Description NOT LIKE '%LOAN%'
+                        AND dt.Description NOT LIKE '%ROTH%'
                         AND ISNULL(ded.Is_Not_Taken, 0) = 0
                         AND ISNULL(dcla.Symmetry_Tax_Id, 0) > 0
                 GROUP BY
@@ -369,7 +345,7 @@ BEGIN
                         t.Pay_Sheet_Id;
 
     ----------------------------------------------------------------
-    -- 6) Build state wages and proration percentages
+    -- 6–8) state wages, proration, deductions (unchanged)
     ----------------------------------------------------------------
     DROP TABLE IF EXISTS #stateWages;
     SELECT
@@ -413,9 +389,6 @@ BEGIN
             #totalWages t
                 ON t.Pay_Sheet_Id = s.Pay_Sheet_Id;
 
-    ----------------------------------------------------------------
-    -- 7) Total deductions per pay_sheet (to prorate)
-    ----------------------------------------------------------------
     DROP TABLE IF EXISTS #deductions_by_ps;
     SELECT
          pay_sheet_id,
@@ -441,9 +414,6 @@ BEGIN
     GROUP BY
          pay_sheet_id;
 
-    ----------------------------------------------------------------
-    -- 8) prorate deductions to state level
-    ----------------------------------------------------------------
     DROP TABLE IF EXISTS #proratedDeductions;
     SELECT
             p.Pay_Sheet_Id,
@@ -457,11 +427,9 @@ BEGIN
             #deductions_by_ps d
                 ON d.pay_sheet_id = p.Pay_Sheet_Id;
 
-
-
-
-
-
+    ----------------------------------------------------------------
+    -- FINAL RESULT (includes TOTAL column)
+    ----------------------------------------------------------------
     DROP TABLE IF EXISTS #result;
     SELECT  DISTINCT
             CASE
@@ -470,22 +438,49 @@ BEGIN
                     'CAPS'
                 ELSE
                     'PAI'
-            END                                                                          AS eor,
+            END                                             AS eor,
             t.Check_Number,
             t.Last_Name,
             t.First_Name,
-            RIGHT(t.Ssn, 4)                                                              AS SSN_LAST4,
+            RIGHT(t.Ssn, 4)                                 AS SSN_LAST4,
             t.Ssn,
             t.Pay_Sheet_Id,
             t.Work_State,
             t.Pay_Date,
-            --(t.gross) AS gross,
-            CONVERT(DECIMAL(18, 2), st.stateGross)                                       AS stategrossswages,
-            --CONVERT(DECIMAL(18,2),ft.Amount_Calculated_On) AS fedtaxswages,		 
-            CONVERT(DECIMAL(18, 2), (s.Amount_Calculated_On))                            AS currentstatetaxable,
-            CONVERT(DECIMAL(18, 2), F.prorated401k)                                      AS total401k,
-            CONVERT(DECIMAL(18, 2), F.proratedS125)                                      AS totalS125,
-            CONVERT(DECIMAL(18, 2), (st.stateGross) - (F.prorated401k + F.proratedS125)) AS correctedstatetaxable,
+            CONVERT(DECIMAL(18, 2), st.stateGross)          AS stategrossswages,
+            CONVERT(DECIMAL(18, 2), s.Amount_Calculated_On) AS currentstatetaxable,
+            CONVERT(   DECIMAL(18, 2), CASE
+                                           WHEN s.Amount_Calculated_On = 0
+                                               THEN
+                                               0
+                                           ELSE
+                                               F.prorated401k
+                                       END
+                   )                                        AS total401k,
+            CONVERT(   DECIMAL(18, 2), CASE
+                                           WHEN s.Amount_Calculated_On = 0
+                                               THEN
+                                               0
+                                           ELSE
+                                               F.proratedS125
+                                       END
+                   )                                        AS totalS125,
+            CONVERT(   DECIMAL(18, 2), CASE
+                                           WHEN s.Amount_Calculated_On = 0
+                                               THEN
+                                               0
+                                           ELSE
+                       (F.prorated401k + F.proratedS125)
+                                       END
+                   )                                        AS total_deductions, -- *** NEW TOTAL COLUMN ***
+            CONVERT(   DECIMAL(18, 2), CASE
+                                           WHEN s.Amount_Calculated_On = 0
+                                               THEN
+                                               0
+                                           ELSE
+                                               st.stateGross - (F.prorated401k + F.proratedS125)
+                                       END
+                   )                                        AS correctedstatetaxable,
             CASE
                 WHEN t.workStateCategory = 1
                     THEN
@@ -493,7 +488,7 @@ BEGIN
                 WHEN t.workStateCategory = 2
                     THEN
                     'multiple'
-            END                                                                          AS Category
+            END                                             AS Category
     INTO    #result
     FROM
             #tmp                t
@@ -510,26 +505,8 @@ BEGIN
                 ON F.Pay_Sheet_Id = t.Pay_Sheet_Id
                    AND F.Work_State = t.Work_State
     WHERE
-        ----t.workStateCategory = 2
-        ----AND
-        --UPPER(LTRIM(RTRIM(t.Work_State))) NOT IN ('AK', 'FL', 'NV', 'NH', 'SD', 'TN', 'TX', 'WA', 'WY')
-        --AND 
-            CONVERT(DECIMAL(18, 2), (s.Amount_Calculated_On)) != (st.stateGross) - (F.prorated401k + F.proratedS125)
-    ORDER BY
-            CASE
-                WHEN t.Eor_Id = 1
-                    THEN
-                    'CAPS'
-                ELSE
-                    'PAI'
-            END,
-            t.Check_Number,
-            t.Last_Name,
-            t.First_Name DESC;
-
-
-    --SELECT * FROM #result WHERE 
-
+            s.Amount_Calculated_On > 0
+            AND CONVERT(DECIMAL(18, 2), s.Amount_Calculated_On) != (st.stateGross - (F.prorated401k + F.proratedS125));
 
     SELECT
         eor,
@@ -545,6 +522,7 @@ BEGIN
         currentstatetaxable,
         total401k,
         totalS125,
+        total_deductions,
         correctedstatetaxable,
         Category
     FROM
@@ -552,6 +530,4 @@ BEGIN
     WHERE
         correctedstatetaxable > 0;
 
-
 END;
-
