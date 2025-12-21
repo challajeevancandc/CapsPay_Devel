@@ -240,7 +240,7 @@ public class CrewTimecardDayDto implements Serializable {
     private BigDecimal workHoursMoreThan;
     private BigDecimal minCall;
 
-	private Integer is111MpApproved;
+	private Integer is111MpApproved = 0;
 
 	public Long getTimecardDayId() {
 		return timecardDayId;

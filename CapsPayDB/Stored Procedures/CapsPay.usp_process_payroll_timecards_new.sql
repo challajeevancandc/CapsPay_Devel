@@ -4939,9 +4939,9 @@ FROM
                         G_Is_Apply_Grace_Period_2,
                         G_Is_Apply_Wrap_Period,
                         G_Is_Work,
+                        G_Is_On_Prod,
                         G_Is_Idle,
                         G_Is_Holiday,
-                        G_Is_On_Prod,
                         G_Is_Travel,
                         G_Work_Zone,
                         Travel_To_Leave,
@@ -5043,7 +5043,8 @@ FROM
                         G_Pension_Units,
                         Is_Disallow_InOut_Times,
                         Spread_Of_Hours_Rule_Id,
-                        SOH_Rule_Name
+                        SOH_Rule_Name,
+                        Is_111_MP_Approved
                     )
                             SELECT  DISTINCT
                                     tch.Timecard_Header_Id                                                                AS Timecard_Header_Id,
@@ -5078,9 +5079,9 @@ FROM
                                     ISNULL(tc.isApplyGracePeriod2, 0)                                                     AS G_Is_Apply_Grace_Period_2,
                                     ISNULL(tc.isApplyWrapPeriod, 0)                                                       AS G_Is_Apply_Wrap_Period,
                                     1                                                                                     AS G_Is_Work,
+                                    ISNULL(tc.onProd, 0)                                                                  AS G_Is_On_Prod,
                                     0                                                                                     AS G_Is_Idle,
                                     ISNULL(tc.isHoliday, 0)                                                               AS G_Is_Holiday,
-                                    ISNULL(tc.onProd, 0)                                                                  AS G_Is_On_Prod,
                                     0                                                                                     AS G_Is_Travel,
                                     tc.workZone                                                                           AS G_Work_Zone,
                                     NULL                                                                                  AS Travel_To_Leave,
@@ -5182,7 +5183,8 @@ FROM
                                     0                                                                                     AS G_Pension_Units,
                                     0                                                                                     AS Is_Disallow_InOut_Times,
                                     NULL                                                                                  AS Spread_Of_Hours_Rule_Id,
-                                    NULL                                                                                  AS SOH_Rule_Name
+                                    NULL                                                                                  AS SOH_Rule_Name,
+                                    0                                                                                     AS Is_111_MP_Approved
                             FROM
                                     #timecard_details          tc
                                 JOIN
@@ -5246,8 +5248,10 @@ FROM
                         tcd.G_Is_Half_Day = tk.isHalfDay,
                         tcd.G_Unpaid_Travel_Hours_To = tk.unPaidTravelHoursTo,
                         tcd.G_Unpaid_Travel_Hours_From = tk.unPaidTravelHoursFrom,
-                        tcd.G_Travel_Hours = tk.travelHours
-                FROM
+                        tcd.G_Travel_Hours = tk.travelHours,
+                        tcd.G_Is_Holiday = tk.isHoliday,
+                        tcd.G_Is_On_Prod = tk.onProd
+                    FROM
                         #timecard_details       tk
                     JOIN
                         CapsPay.Tc_Timecard_Day tcd

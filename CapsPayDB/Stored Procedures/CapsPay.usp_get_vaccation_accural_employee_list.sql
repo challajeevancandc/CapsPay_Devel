@@ -106,7 +106,7 @@ AS
                         convert(decimal(18,2),workedHours)										AS workedHours,
                         CONVERT(DECIMAL(18, 2), CONVERT(   DECIMAL(18, 2),
 											CASE
-											   WHEN vacationAccrued - vacationTaken > Cap_Hours
+											   WHEN vacationAccrued - vacationTaken > Cap_Hours AND Cap_Hours>0
 												   THEN
 												   Cap_Hours
 											   ELSE
@@ -115,7 +115,7 @@ AS
                         convert(decimal(18,2),vacationTaken)									AS vacationTaken,
                         CONVERT(DECIMAL(18, 2), CONVERT(   DECIMAL(18, 2),
 											CASE
-											   WHEN vacationAccrued - vacationTaken > Cap_Hours
+											   WHEN vacationAccrued - vacationTaken > Cap_Hours AND Cap_Hours>0
 												   THEN
 												   Cap_Hours
 											   ELSE

@@ -2761,12 +2761,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                     if (!Helper.isClientUser() && me.lookupReference('dspExpectedTimecards') != undefined) {
                         me.lookupReference('dspExpectedTimecards').setValue(timecardDetail.expectedTimecardCount);
                     } else {
-                        me.lookupReference('dspExpectedTimecards').hide();
+						var expectedCmp = me.lookupReference('dspExpectedTimecards');
+						if (expectedCmp) {
+							expectedCmp.hide();
+						}
                     }
                     if (!Helper.isClientUser() && me.lookupReference('dspExpectedGross') != undefined) {
                         me.lookupReference('dspExpectedGross').setValue(Ext.util.Format.number((timecardDetail.expectedTimecardGross == null ? 0 : timecardDetail.expectedTimecardGross), '0,000.00'));
                     } else {
-                        me.lookupReference('dspExpectedGross').hide();
+						var expectedGrossCmp = me.lookupReference('dspExpectedGross');
+						if (expectedGrossCmp) {
+							expectedGrossCmp.hide();
+						}
                     }
 					var totalGross = "";
 					me.isPensionAdjustment = timecardDetail.isPensionAdjustment;
