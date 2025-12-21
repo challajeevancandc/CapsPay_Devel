@@ -111,8 +111,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		} else {
 			me.enableDisablebuttons(null);
 		}
-		
-		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData();
+
+		var selection = me.lookupReference('preInvoiceAuditListGrid').getSelection();
+		if (!selection || selection.length === 0) {
+			return;
+		}
+		var selectedRecord = selection[0].getData();
 		var achDebitBtn = me.lookupReference('achDebitBtn');
 		var achDebitBtnUnclick = me.lookupReference('achDebitBtnUnclick');
 		var achDebitApprovedBtn = me.lookupReference('achDebitApprovedBtn');

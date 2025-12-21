@@ -1284,9 +1284,7 @@ checkTimeBefore5pm : function(dt) {
 			params : paramsObject,
 			success : function(response) {
 				try {
-					console.log('Full_response:', response);
 					record = Ext.util.JSON.decode(response.responseText);
-					console.log('Full_record:', record);
 					return record;
 				} catch(ex) {
 					//("Error in helper : " + ex.Message);
