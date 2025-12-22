@@ -17,7 +17,7 @@ AS
                         empm.Last_Name															AS lastName,
                         emptype.Employee_Type													AS employeeType,
                         vacemp.Hire_Date														AS hireDate,
-                        IIF(vacemp.Is_Eligible = 1, 'Y', 'N')									AS Eligible,
+                        IIF(ISNULL(vacdata.Is_Eligible,vacemp.Is_Eligible) = 1, 'Y', 'N')		AS Eligible,
 						IIF(vacemp.Is_Exclude_From_Calculation=1,'Y', 'N')						AS isExcludeFromCalculation,
 						IIF(vacemp.Is_Front_Loaded=1,'Y','N')									AS isFrontLoaded,
 						ISNULL(vacemp.Front_Load_Hours,0)										AS frontLoadHours,
