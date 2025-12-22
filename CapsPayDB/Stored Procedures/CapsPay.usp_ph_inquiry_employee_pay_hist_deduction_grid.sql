@@ -236,6 +236,7 @@ AS
                                           OR ps.pay_period_q = @V_Pay_Period_Q)))
                           AND (@P_Chk_Num IS NULL
                                 OR ps.check_number = @P_Chk_Num)
+                          AND ISNULL(Is_Not_Taken,0)=0      
           GROUP           BY
             ded_type.deduction_type,
             ded_type.short_description,

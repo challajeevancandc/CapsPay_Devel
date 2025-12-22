@@ -8,7 +8,9 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.utils.CommonUtil;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +45,9 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+    @Autowired
+    private CommonDao commonDao;
 	
 	@PersistenceContext
     private EntityManager entityManager;
@@ -74,6 +79,9 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	
 	@Override
 	public HtgMpRule getMpRule(Map<String, Object> params) {
+        ObjectMapper mapper = new ObjectMapper();
+        String payload = mapper.convertValue(params, String.class);
+        commonDao.saveAPILog("getMpRule", "getMpRule", "payload- " + payload,"");
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getMpRule", params);
 	}
 	
@@ -104,6 +112,9 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 
 	@Override
 	public HtgOtRule getOtRule(Map<String, Object> params) {
+        ObjectMapper mapper = new ObjectMapper();
+        String payload = mapper.convertValue(params, String.class);
+        commonDao.saveAPILog("getOtRule", "getOtRule", "payload- " + payload,"");
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getOtRule", params);
 	}
 	

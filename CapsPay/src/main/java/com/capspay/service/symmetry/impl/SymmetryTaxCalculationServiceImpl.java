@@ -1069,13 +1069,16 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						if (GtnServiceHelper.stateHasSwt(stateGrossDetail.getStateCode())) {
 
 							// Don't add 401K deductions for PA & NJ and Dont add S125 deductions for NJ
-							if (("34".equals(stateGrossDetail.getStateCode()) &&
+							if (/*
+									("34".equals(stateGrossDetail.getStateCode()) &&
 									(deductionType.equals(com.symmetry.ste.BenefitType._125) || deductionType.equals(com.symmetry.ste.BenefitType._Custom)))
-									|| ((deductionType.equals(com.symmetry.ste.BenefitType._401K)
+									||*/
+									((deductionType.equals(com.symmetry.ste.BenefitType._401K)
 									|| deductionType.equals(com.symmetry.ste.BenefitType._403B)
 									|| deductionType.equals(com.symmetry.ste.BenefitType._SimpleIRA)
 									|| "NQDC".equalsIgnoreCase(deductionType.toString()))
-									&& ("42".equals(stateGrossDetail.getStateCode()) || "34".equals(stateGrossDetail.getStateCode())))) {
+									&& ("42".equals(stateGrossDetail.getStateCode()) //|| "34".equals(stateGrossDetail.getStateCode())
+							))) {
 								continue;
 							}
 
@@ -1092,17 +1095,19 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								taxableWagesForDeduction = taxableWagesForDeduction.subtract(gtnData.getTotalNonTaxableStateWages());
 							}
 
-							if (deductionType.equals(com.symmetry.ste.BenefitType._401K) || "NQDC".equalsIgnoreCase(deductionType.toString())) {
+							/*if (deductionType.equals(com.symmetry.ste.BenefitType._401K) || "NQDC".equalsIgnoreCase(deductionType.toString())) {
 								// Exclude PA wages & NJ wages
 								if (taxableWagesForDeduction.subtract(gtnData.getTotalPaWages()).subtract(gtnData.getTotalNjWages()).compareTo(BigDecimal.ZERO) != 0) {
 									taxableWagesForDeduction = taxableWagesForDeduction.subtract(gtnData.getTotalPaWages()).subtract(gtnData.getTotalNjWages());
 								}
-							} else if (deductionType.equals(com.symmetry.ste.BenefitType._125)) {
+							} else
+							if (deductionType.equals(com.symmetry.ste.BenefitType._125)) {
 								// Exclude NJ wages
 								if (taxableWagesForDeduction.subtract(gtnData.getTotalNjWages()).compareTo(BigDecimal.ZERO) != 0) {
 									taxableWagesForDeduction = taxableWagesForDeduction.subtract(gtnData.getTotalNjWages());
 								}
 							}
+							*/
 
 							BigDecimal partialDeductionAmount =  stateWages.multiply(preTaxDeductions.get(deductionType))
 									.divide(taxableWagesForDeduction, 2, RoundingMode.HALF_UP).setScale(2, RoundingMode.HALF_UP);
@@ -1558,7 +1563,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						taxCalculation.setTaxAmt(money);
 					}
 				}
-
+				// Handling SUTA taxes when Resident is CA 
+				if (gtnData.getResStateCode() != null && "06".equalsIgnoreCase(gtnData.getResStateCode())) {
+                    if (!gtnData.getResStateCode().equals(taxId.substring(0, 2)) && taxId.endsWith("-000-0000-ER_SUTA-000")) {
+                        continue;
+                    }
+                }
 
 				taxData.setTaxId(taxId);
 				taxData.setTaxGeoCode(taxCalculation.getLocationCode());
@@ -1590,6 +1600,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				GtnCalculatedTaxData residentStateTax = calculatedTaxes.get(resStateTaxPos);
 				residentStateTax.setTaxGrossSubjectWages(correctTaxable);
 				residentStateTax.setTaxSubjectWages(correctTaxable);
+				/*
 				if (gtnData.getIsPreTaxDeductionApplied() == 1) {
 					BigDecimal deductionGross = calculateDeductionResGross(residentStateTax, gtnData);
 					residentStateTax.setTaxGrossWages(deductionGross);
@@ -1598,7 +1609,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						residentStateTax.setTaxSubjectWages(deductionGross);
 					}
 				}
-
+				*/
 				// As per #7826 changes are adding
 				if (ORstateW4Status) {
 					String stateNum = residentStateTax.getTaxId().substring(0, 1);

@@ -633,7 +633,10 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 
 	@Override
-	public MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer clientId) {
-		return sessionTemplate.selectOne("projectSqlMap.isLineProducerAndMpApproved", clientId);
+	public MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer clientId, Integer projectId) {
+		Map<String, Object> param = new HashMap<>();
+		param.put("clientId", clientId);
+		param.put("projectId", projectId);
+		return sessionTemplate.selectOne("projectSqlMap.isLineProducerAndMpApproved", param);
 	}
 }

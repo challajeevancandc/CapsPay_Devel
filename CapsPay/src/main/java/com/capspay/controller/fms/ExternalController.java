@@ -198,6 +198,9 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.util.HtmlUtils;
 import static com.capspay.utils.ApplicationConstants.*;
+import static com.capspay.utils.HtgConstants.CLIENT_TYPE_COMMERCIAL;
+import static com.capspay.utils.HtgConstants.WORK_STATUS_SHOOT;
+
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 
@@ -3005,6 +3008,7 @@ public class ExternalController extends ErrorHandlingController {
         List<Map<String, Object>> responses = new ArrayList<Map<String, Object>>();
         ObjectMapper mapper = new ObjectMapper();
         try {
+            timecardCreationDto = setOnProd(timecardCreationDto);
             payrollInput.setPayrollInput(mapper.writeValueAsString(timecardCreationDto));
             payrollInput.setPayrollInputSource(timecardCreationDto.getSource());
             payrollInput.setPackageTrackingId(timecardCreationDto.getPackageTrackingId());
@@ -3066,6 +3070,7 @@ public class ExternalController extends ErrorHandlingController {
         List<Map<String, Object>> responses = new ArrayList<Map<String, Object>>();
         ObjectMapper mapper = new ObjectMapper();
         try {
+            timecardCreationDto = setOnProd(timecardCreationDto);
             payrollInput.setPayrollInput(mapper.writeValueAsString(timecardCreationDto));
             payrollInput.setPayrollInputSource(timecardCreationDto.getSource());
             payrollInput.setPackageTrackingId(timecardCreationDto.getPackageTrackingId());
@@ -7272,7 +7277,7 @@ public class ExternalController extends ErrorHandlingController {
             }
         } catch (Exception e) {
             response.setSuccess(false);
-            response.setMessage("Internal server error: " + e.getMessage());
+            response.setMessage(e.getMessage());
         }
 
         return response;
@@ -7314,4 +7319,52 @@ public class ExternalController extends ErrorHandlingController {
         return response;
     }
 
+    private TimecardCreationDto setOnProd(TimecardCreationDto dto) {
+
+        if (dto == null ||
+                dto.getTcPayrollInput() == null ||
+                dto.getTcPayrollInput().getTimecards() == null ||
+                dto.getTcPayrollInput().getTimecards().isEmpty()) {
+            return dto;
+        }
+
+        Map<Integer, String> projectClientTypeCache = new HashMap<>();
+
+        dto.getTcPayrollInput().getTimecards().forEach(timecard -> {
+
+            Integer projectId = timecard.getProjectId();
+            if (projectId == null) {
+                return;
+            }
+
+            String clientType = projectClientTypeCache.computeIfAbsent(
+                    projectId,
+                    id -> {
+                        Map<String, Object> clientResults =
+                                projectDao.getClientDetailsByProjectId(id);
+                        return clientResults != null
+                                ? String.valueOf(clientResults.get("clientType"))
+                                : null;
+                    }
+            );
+
+            if (!CLIENT_TYPE_COMMERCIAL.equalsIgnoreCase(clientType)) {
+                return;
+            }
+
+            List<PayrollInputCrewTimecardDto.TimecardDetailsDto> details =
+                    timecard.getTimecardDetails();
+
+            if (details == null || details.isEmpty()) {
+                return;
+            }
+
+            details.stream()
+                    .filter(day ->
+                            WORK_STATUS_SHOOT.equalsIgnoreCase(day.getWorkStatus()))
+                    .forEach(day -> day.setOnProd(1));
+        });
+
+        return dto;
+    }
 }

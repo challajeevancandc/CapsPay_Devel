@@ -2021,9 +2021,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
                     }
                 }
             } else {
-                Map<Integer, List<HourTimecardGrossDto>> hourTimecardGrossMap = hourTimecardDto.getHourTimecardGrossList().stream()
-                        .collect(Collectors.groupingBy(HourTimecardGrossDto::getLocationId));
-                for (Map.Entry<Integer, List<HourTimecardGrossDto>> entry : hourTimecardGrossMap.entrySet()) {
+                Map<String, List<HourTimecardGrossDto>> groupedByLocOcc = hourTimecardDto.getHourTimecardGrossList().stream()
+                        .collect(Collectors.groupingBy(dto -> dto.getLocationId() + "|" + dto.getOccupationCode()));
+                for (Map.Entry<String, List<HourTimecardGrossDto>> entry : groupedByLocOcc.entrySet()) {
                     List<Date> dateList = new ArrayList<>();
                     SimpleDateFormat formatter;
                     if (hourTimecardDto.getIsPaidGrossFlow() == 1) {
