@@ -2483,6 +2483,28 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					},
 					width : 110
 				}, {
+					xtype: 'checkcolumn',
+					reference: 'MPApprovedColumn',
+					text: '111 MP Approved',
+					dataIndex: 'is111MpApproved',
+					align: 'center',
+					hideable: false,
+					width: 120,
+					listeners: {
+						checkchange: function (column, rowIndex, checked) {
+							var view = column.getView();
+							var store = view.getStore();
+							var record = store.getAt(rowIndex);
+							if (!record) {
+								return;
+							}
+							// Apply the change
+							record.set('is111MpApproved', checked);
+							record.dirty = true;
+							record.commit(); // optional
+						}
+					}
+				}, {
 					text : "High Hours",
 					dataIndex : 'venueHighHours',
 					reference : 'venueHighHoursColumn',
