@@ -2035,7 +2035,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
 						FROM
 							#tmp_gross_lines tcg
 						WHERE
-							(ISNULL(tcg.wc_group_id, 0) = 0 OR ISNULL(is_compable,0)=0 OR tcg.Employee_Type_Id = 2)
+							(ISNULL(tcg.wc_group_id, 0) = 0 OR ISNULL(is_compable,0)=0 )
 
 						UPDATE
 								tcg
@@ -2080,7 +2080,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
 									ON sui_state.eor_employee_id = tcg.eor_employee_id
 						WHERE
 								tcg.is_compable = 1
-								AND tcg.Employee_Type_Id != 2
+								--AND tcg.Employee_Type_Id != 2
 								AND tcg.Is_Wc_Setup_Misssing = 1
 								AND wcstate.State = CASE
 														WHEN tcg.Country = 'US'
