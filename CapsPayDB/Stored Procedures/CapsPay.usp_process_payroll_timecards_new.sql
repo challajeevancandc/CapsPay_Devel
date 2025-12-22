@@ -5246,8 +5246,10 @@ FROM
                         tcd.G_Is_Half_Day = tk.isHalfDay,
                         tcd.G_Unpaid_Travel_Hours_To = tk.unPaidTravelHoursTo,
                         tcd.G_Unpaid_Travel_Hours_From = tk.unPaidTravelHoursFrom,
-                        tcd.G_Travel_Hours = tk.travelHours
-                FROM
+                        tcd.G_Travel_Hours = tk.travelHours,
+                        tcd.G_Is_Holiday = tk.isHoliday,
+                        tcd.G_Is_On_Prod = tk.onProd
+                    FROM
                         #timecard_details       tk
                     JOIN
                         CapsPay.Tc_Timecard_Day tcd
