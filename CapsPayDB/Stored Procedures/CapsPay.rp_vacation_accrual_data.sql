@@ -43,7 +43,8 @@ AS
 				vacdata.Is_Eligible,
 				ps.Vacation_Qualified_Hours AS Pay_Sheet_Hours,
 				ps.Vacation_Accrued AS Pay_Sheet_Accrued,
-				ps.Vacation_Taken AS Pay_Sheet_Taken
+				ps.Vacation_Taken AS Pay_Sheet_Taken,
+				vacemp.Is_Per_Pay_Period
 		INTO    #Vacation_Detail
 		FROM
 				CapsPay.Vacation_Accrual_Employee     AS vacemp WITH (NOLOCK)
@@ -106,15 +107,6 @@ AS
 		SELECT
 			 Eor_Employee_Id,
 			 Client_Id,
-			 Client_Name ,
-			 Am_Customer_Num ,
-			 SSN,
-			 Last_Name ,        
-			 First_Name ,       
-			 Employee_Type,
-			 Hire_Date,
-			 Cap_Hours,
-			 Is_Eligible,
 			 SUM(Pay_Sheet_Hours)   AS Worked_Hours,
 			 SUM(Pay_Sheet_Accrued) AS Vacation_Accrued,
 			 SUM(Pay_Sheet_Taken)   AS Vacation_Taken
@@ -123,64 +115,59 @@ AS
 			 #Vacation_Detail
 		GROUP BY
 			Eor_Employee_Id,
-			Client_Id,
-			Client_Name ,
-			Am_Customer_Num ,
-			SSN,
-			Last_Name ,        
-			First_Name ,       
-			Employee_Type,
-			Hire_Date,
-			Cap_Hours,
-			Is_Eligible
-
+			Client_Id
 		-- Step 3: Final selection and formatting of vacation details
 		IF EXISTS (SELECT '1' FROM #Vacation_Summary WITH (NOLOCK) )
 		BEGIN
 
-		SELECT
-				Eor_Employee_Id                                                                           AS eorEmployeeId,
-				Client_Id                                                                                 AS clientId,
-				Client_Name                                                                               AS clientName,
-				Am_Customer_Num                                                                           AS customerNumber,
+		SELECT DISTINCT
+				t.Eor_Employee_Id                                                                           AS eorEmployeeId,
+				t.Client_Id                                                                                 AS clientId,
+				vac.Client_Name                                                                               AS clientName,
+				vac.Am_Customer_Num                                                                           AS customerNumber,
 				CASE
 					WHEN ISNULL(@P_Show_SSN, 0) = 0
 						THEN
-						'xxx-xx-' + CONVERT(VARCHAR(4), RIGHT(SSN, 4))
+						'xxx-xx-' + CONVERT(VARCHAR(4), RIGHT(vac.SSN, 4))
 					ELSE
-						SSN
+						vac.SSN
 				END                                                                                          AS ssn,
-				Last_Name                                                                                 AS lastName,
-				First_Name                                                                                AS firstName,
-				Employee_Type                                                                        AS employeeType,
-				Hire_Date                                                                                 AS hireDate,
-				CONVERT(DECIMAL(18, 2), Worked_Hours)                                                     AS workedHours,
+				vac.Last_Name                                                                                 AS lastName,
+				vac.First_Name                                                                                AS firstName,
+				vac.Employee_Type                                                                        AS employeeType,
+				vac.Hire_Date                                                                                 AS hireDate,
+				CONVERT(DECIMAL(18, 2), t.Worked_Hours)                                                     AS workedHours,
 				CONVERT(   DECIMAL(18, 2), CASE
-											   WHEN Vacation_Accrued - Vacation_Taken > Cap_Hours AND Cap_Hours>0
+											   WHEN t.Vacation_Accrued - t.Vacation_Taken > vac.Cap_Hours AND vac.Cap_Hours>0
+											                      AND vac.Is_Per_Pay_Period=0										               
 												   THEN
-												   Cap_Hours
+												   vac.Cap_Hours
 											   ELSE
-												   Vacation_Accrued
+												   t.Vacation_Accrued
 										   END
 					   )                                                                                     AS vacationAccrued,
-				CONVERT(DECIMAL(18, 2), Vacation_Taken)                                                   AS vacationTaken,
+				CONVERT(DECIMAL(18, 2),t. Vacation_Taken)                                                   AS vacationTaken,
 				CONVERT(DECIMAL(18, 2), CONVERT(   DECIMAL(18, 2),
 											CASE
-											   WHEN Vacation_Accrued - Vacation_Taken > Cap_Hours AND Cap_Hours>0
+											   WHEN t.Vacation_Accrued - t.Vacation_Taken > vac.Cap_Hours AND Cap_Hours>0 
+											                         AND vac.Is_Per_Pay_Period=0
 												   THEN
-												   Cap_Hours
+												   vac.Cap_Hours
 											   ELSE
-												   Vacation_Accrued
-										   END - ISNULL(Vacation_Taken, 0.00))) 							AS TotalVacctionAvailable,
+												   t.Vacation_Accrued
+										   END - ISNULL(t.Vacation_Taken, 0.00))) 							AS TotalVacctionAvailable,
 				CASE
-					WHEN Is_Eligible = 0
+					WHEN vac.Is_Eligible = 0
 						THEN
 						'N'
 					ELSE
 						'Y'
 				END                                                                                          AS isEligible
 		FROM
-				#Vacation_Summary
+				#Vacation_Summary t 
+				JOIN #Vacation_Detail vac
+				ON vac.Client_Id = t.Client_Id
+				AND vac.Eor_Employee_Id = t.Eor_Employee_Id
 		END
 		ELSE
         BEGIN 
