@@ -205,6 +205,31 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					width : 280,
 					reference : 'deductionDescriptionDsp',
 					name : 'description'
+				}, {
+					xtype : 'checkbox',
+					fieldLabel : 'Allow 401k Catch-up',
+					inputValue : 1,
+					uncheckedValue : 0,
+					labelWidth : 140,
+					margin : '5 0 0 20',
+					width : 200,
+					reference : 'rfAllow401KCatchUp',
+					name : 'isAllow401KCatchUp',
+					hidden : true,
+					listeners : {
+						change : 'onAllow401KCatchUpChange'
+					}
+				}, {
+					xtype : 'checkbox',
+					fieldLabel : 'Highly Compensated',
+					inputValue : 1,
+					uncheckedValue : 0,
+					labelWidth : 140,
+					margin : '5 0 0 10',
+					width : 200,
+					reference : 'rfHighlyCompensated',
+					name : 'isHighlyCompensated',
+					hidden : true
 				}]
 			}, {
 				xtype : 'fieldcontainer',
@@ -244,9 +269,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					reference : 'lblBillableDeduction',
 					margin : '3 0 0 10',
 					hidden : true
-				}, {
-					xtype : 'tbspacer',
-					width : 100
 				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'Restrict to Client',

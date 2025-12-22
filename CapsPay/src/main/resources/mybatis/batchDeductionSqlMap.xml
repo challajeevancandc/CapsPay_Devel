@@ -42,7 +42,11 @@
 		        END AS is401K,
 		        CASE WHEN sul.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP' THEN 1
 		             ELSE 0
-		        END AS isRecoup
+		        END AS isRecoup,
+		        CASE WHEN t1.description LIKE '%401%' AND t1.description NOT LIKE '%LOAN%'
+                     THEN 1
+                     ELSE 0
+                END AS is401CatchUpEligible
 		FROM    capspay.pr_deduction_type t1
 		        LEFT JOIN capspay.pr_deduction_class t2 ON t2.deduction_class_id = t1.deduction_class_id
 		                                           AND t2.is_deleted = 0
