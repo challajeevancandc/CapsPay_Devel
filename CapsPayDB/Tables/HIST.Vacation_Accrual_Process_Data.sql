@@ -7,7 +7,6 @@ CREATE TABLE [HIST].[Vacation_Accrual_Process_Data]
         [Band]                               TINYINT        NULL,
         [Cap_Hours]                          SMALLINT       NULL,
         [Flat_Units]                         DECIMAL(18, 6) NULL,
-        [Pay_Period]                         INT            NULL,
         [Is_Eligible]                        BIT            NULL,
         [Is_Deleted]                         BIT            NULL,
         [Created_By]                         INT            NULL,
