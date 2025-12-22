@@ -3,7 +3,6 @@ DECLARE @PayYear INT = 2025;
 DECLARE @Pchecknumber INT = NULL;
 --AS
 
-
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -61,9 +60,7 @@ BEGIN
         JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
-        LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
-            ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcha.Is_Deleted = 0
+
         JOIN CapsPay.Tc_Timecard_Gross tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
@@ -79,8 +76,7 @@ BEGIN
             AND tcg.Work_State <> 'PA'
             AND empadd.Country = 'US'
             AND ps.Employee_Type_Id <> 2
-            AND ISNULL(pb.Batch_Type,'') = 'CREW'
-            AND tcha.Timecard_Header_Id IS NULL
+            AND ISNULL(pb.Batch_Type,'') IN('Adjustment', 'CREW')
 
         UNION ALL
         /* EXPENSE */
@@ -107,9 +103,6 @@ BEGIN
         JOIN CapsPay.Tc_Timecard_Header tch2
             ON tch2.Pay_Sheet_Id = ps2.Pay_Sheet_Id
            AND tch2.Is_Deleted = 0
-        LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha2
-            ON tcha2.Timecard_Header_Id = tch2.Timecard_Header_Id
-           AND tcha2.Is_Deleted = 0
         JOIN CapsPay.Tc_Expense tcg2
             ON tcg2.Timecard_Header_Id = tch2.Timecard_Header_Id
            AND tcg2.Is_Deleted = 0
@@ -125,8 +118,7 @@ BEGIN
             AND tcg2.Work_State <> 'PA'
             AND empadd2.Country = 'US'
             AND ps2.Employee_Type_Id <> 2
-            AND ISNULL(pb2.Batch_Type,'') = 'CREW'
-            AND tcha2.Timecard_Header_Id IS NULL
+            AND ISNULL(pb.Batch_Type,'') IN('Adjustment', 'CREW')
 
         UNION ALL
         /* OTHER PAY */
@@ -153,9 +145,6 @@ BEGIN
         JOIN CapsPay.Tc_Timecard_Header tch3
             ON tch3.Pay_Sheet_Id = ps3.Pay_Sheet_Id
            AND tch3.Is_Deleted = 0
-        LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha3
-            ON tcha3.Timecard_Header_Id = tch3.Timecard_Header_Id
-           AND tcha3.Is_Deleted = 0
         JOIN CapsPay.Tc_Other_Pay tcg3
             ON tcg3.Timecard_Header_Id = tch3.Timecard_Header_Id
            AND tcg3.Is_Deleted = 0
@@ -171,8 +160,7 @@ BEGIN
             AND tcg3.Work_State <> 'PA'
             AND empadd3.Country = 'US'
             AND ps3.Employee_Type_Id <> 2
-            AND ISNULL(pb3.Batch_Type,'') = 'CREW'
-            AND tcha3.Timecard_Header_Id IS NULL
+            AND ISNULL(pb.Batch_Type,'') IN('Adjustment', 'CREW')
     ) a;
 
     ------------------------------------------------------------
