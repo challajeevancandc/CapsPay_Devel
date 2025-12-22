@@ -33,11 +33,9 @@ AS
 
   BEGIN
       -- Temp tables
-      IF OBJECT_ID('tempdb..#tmp_keys') IS NOT NULL
-        DROP TABLE #tmp_keys
+        DROP TABLE IF EXISTS #tmp_keys
 
-      IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
-        DROP TABLE #tmp_gross_lines
+        DROP TABLE IF EXISTS #tmp_gross_lines
 
       CREATE TABLE #tmp_keys
         (
@@ -391,6 +389,7 @@ AS
       INNER JOIN      Capspay.Ax_Office ofc ON pb.office_id = ofc.office_id
                                                AND ofc.is_deleted = 0
       INNER JOIN      #tmp_gross_lines tcg ON ps.pay_sheet_id = tcg.pay_sheet_id
+      LEFT JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Project_Employee_Id = ps.Project_Employee_Id AND proj_emp.Is_Deleted=0
       INNER JOIN      Capspay.Tc_Timecard_Header tch ON tcg.timecard_header_id = tch.timecard_header_id
       INNER JOIN      Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
                                                      AND emp.is_deleted = 0
@@ -419,11 +418,9 @@ AS
 
 
       -- Drop Temp tables
-      IF OBJECT_ID('tempdb..#tmp_keys') IS NOT NULL
-        DROP TABLE #tmp_keys
+        DROP TABLE IF EXISTS #tmp_keys
 
-      IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
-        DROP TABLE #tmp_gross_lines
+        DROP TABLE IF EXISTS #tmp_gross_lines
   END
 
 GO
