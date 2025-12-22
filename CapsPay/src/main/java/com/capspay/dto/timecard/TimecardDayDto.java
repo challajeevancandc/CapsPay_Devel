@@ -180,6 +180,8 @@ public class TimecardDayDto implements Serializable {
 	private Integer projectEmployeeId;
 	
 	private BigDecimal minimumCallHours;
+	private Integer is111MpApproved;
+
 
 	public Long getTimecardDayId() {
 		return timecardDayId;
@@ -1525,4 +1527,7 @@ public class TimecardDayDto implements Serializable {
 		this.minimumCallHours = minimumCallHours;
 	}
 
+	public Integer getIs111MpApproved() { return is111MpApproved; }
+
+	public void setIs111MpApproved(Integer is111MpApproved) { this.is111MpApproved = is111MpApproved; }
 }
