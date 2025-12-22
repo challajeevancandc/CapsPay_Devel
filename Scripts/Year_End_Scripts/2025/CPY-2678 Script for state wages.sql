@@ -25,7 +25,7 @@ BEGIN
         a.Pay_Sheet_Id,
         a.Eor_Employee_Id,
         a.Timecard_Header_Id,
-        UPPER(LTRIM(RTRIM(a.Work_State))) AS Work_State,
+        a.Work_State AS Work_State,
         a.gross,
         a.Ssn,
         a.Last_Name,
@@ -190,7 +190,7 @@ BEGIN
     DROP TABLE IF EXISTS #sit;
     SELECT
         t.Pay_Sheet_Id,
-        UPPER(pt.State) AS State,
+        pt.State AS State,
         SUM(tax.Amount_Calculated_On) AS StateTaxable
     INTO #sit
     FROM #tch t
