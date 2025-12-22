@@ -2331,7 +2331,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}
 		}
-		me.setMpAllowedDefault();
 	},
 	
 	toggleActionButtons: function(timecardHeaderRecord) {
@@ -2415,6 +2414,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if(Helper.isInternalUser()){
 			me.lookupReference('eorEmpButton').show();
 		}
+		me.setMpAllowedDefault();
 	},
 	
 	populateHeaderDetails: function(crewTimecardData, timecardHeaderRecord) {
@@ -9073,15 +9073,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this;
 
 		var inheritStore = me.getStore('inheritMpApprovedStatus');
-		var rec = inheritStore.first();
-		if (!rec) return;
+		var rec = inheritStore && inheritStore.first();
+		if (!rec) {
+			return;
+		}
 
 		var contractInherited = rec.get('contractIs111MpApproved');
 		var batchInherited    = rec.get('batchIs111MpApproved');
 
-		// ---- LOOKUP COMPONENTS SAFELY ----
-		var col   = me.lookupReference('MPApprovedColumn');
-		var btn   = me.lookupReference('MPApprovedButton');
+		var col = me.lookupReference('MPApprovedColumn');
+		var btn = me.lookupReference('MPApprovedButton');
 
 		if(contractInherited === 0) {
 			if (col && btn) {
@@ -9107,37 +9108,42 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.applyMpCheckboxState(false);
 		}
 	},
-
 // ---------------------------------------------------------------------
 // Ensures store is fully loaded before applying default MP values
 // ---------------------------------------------------------------------
 	applyMpDefaults: function () {
-
 		var me = this;
-		var grid  = me.lookupReference('crewTimecardGrid');
-		var store = grid.getStore();     // Correct live store
-		var view  = grid.getView();
+		var grid = me.lookupReference('crewTimecardGrid');
+		if (!grid) {
+			return;
+		}
 
-		if (store.getCount() > 0) {
-			store.each(function (rec, idx) {
-				var timecardHeaderId = rec.get('timecardHeaderId');
-				var timecardDayId = rec.get('timecardDayId');
-				var mpInitDone = rec.get('_mpInitDone');
+		var store = grid.getStore();
+		if (!store) {
+			return;
+		}
 
-				// NEW TIMECARD = timecardHeaderId is null, undefined, or 0
-				var isNewTimecard = (timecardHeaderId == null || timecardHeaderId === 0);
+		store.each(function (rec) {
+			var isNewTimecard = !rec.get('timecardHeaderId');
+			var isNewRow      = !rec.get('timecardDayId');
+			var needsInit     = !rec.get('_mpInitDone');
 
-				// NEW ROW = timecardDayId is null, undefined, or 0
-				var isNewRow = (timecardDayId == null || timecardDayId === 0);
-
-				// FIRST-TIME initialization only
-				var needsInit = (mpInitDone == null || mpInitDone === 0);
-
-				if (isNewTimecard && isNewRow && needsInit) {
-					rec.set('is111MpApproved', 1);
-					rec.set('_mpInitDone', 1);
-				}
-			});
+			if (isNewTimecard && isNewRow && needsInit) {
+				rec.set({
+					is111MpApproved: 1,
+					_mpInitDone: 1
+				});
+			}
+		});
+	},
+// ---------------------------------------------------------------------
+// Ensures store is fully loaded before applying default MP values
+// ---------------------------------------------------------------------
+	applyMpValues: function (val) {
+		var me = this;
+		var grid = me.lookupReference('crewTimecardGrid');
+		if (!grid) {
+			return;
 		}
 
 		var store = grid.getStore();
@@ -9148,32 +9154,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		store.each(function (rec) {
 			if (rec.get('is111MpApproved') !== val) {
 				rec.set('is111MpApproved', val);
-			}
-		});
-	},
-// --------------------------------------------------------------------
-// Enable or disable MP-related checkboxes based on a flag
-// ---------------------------------------------------------------------
-	applyMpCheckboxState: function (enabledFlag) {
-		var me = this;
-		var grid = me.lookupReference('crewTimecardGrid');
-
-		if (!grid) {
-			return;
-		}
-
-		// Normalize flag to boolean
-		var enable = (enabledFlag === true || enabledFlag === 1);
-
-		// List of checkbox column references to control
-		var checkboxRefs = [
-			'MPApprovedColumn'
-		];
-
-		Ext.Array.each(checkboxRefs, function (ref) {
-			var column = me.lookupReference(ref);
-			if (column) {
-				column.setDisabled(!enable);
 			}
 		});
 	}
