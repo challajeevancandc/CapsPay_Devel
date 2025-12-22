@@ -118,7 +118,7 @@ BEGIN
             AND tcg2.Work_State <> 'PA'
             AND empadd2.Country = 'US'
             AND ps2.Employee_Type_Id <> 2
-            AND ISNULL(pb.Batch_Type,'') IN('Adjustment', 'CREW')
+            AND ISNULL(pb2.Batch_Type,'') IN('Adjustment', 'CREW')
 
         UNION ALL
         /* OTHER PAY */
@@ -160,7 +160,7 @@ BEGIN
             AND tcg3.Work_State <> 'PA'
             AND empadd3.Country = 'US'
             AND ps3.Employee_Type_Id <> 2
-            AND ISNULL(pb.Batch_Type,'') IN('Adjustment', 'CREW')
+            AND ISNULL(pb3.Batch_Type,'') IN('Adjustment', 'CREW')
     ) a;
 
     ------------------------------------------------------------
