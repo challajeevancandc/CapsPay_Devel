@@ -77,6 +77,7 @@ BEGIN
             AND empadd.Country = 'US'
             AND ps.Employee_Type_Id <> 2
             AND ISNULL(pb.Batch_Type,'') IN('Adjustment', 'CREW')
+			AND ps.Check_Number IS NOT NULL
 
         UNION ALL
         /* EXPENSE */
@@ -119,6 +120,7 @@ BEGIN
             AND empadd2.Country = 'US'
             AND ps2.Employee_Type_Id <> 2
             AND ISNULL(pb2.Batch_Type,'') IN('Adjustment', 'CREW')
+			AND ps2.Check_Number IS NOT NULL
 
         UNION ALL
         /* OTHER PAY */
@@ -161,7 +163,10 @@ BEGIN
             AND empadd3.Country = 'US'
             AND ps3.Employee_Type_Id <> 2
             AND ISNULL(pb3.Batch_Type,'') IN('Adjustment', 'CREW')
+			AND ps3.Check_Number IS NOT NULL
+
     ) a;
+
 
     ------------------------------------------------------------
     -- 2) SINGLE VS MULTI STATE
