@@ -1542,12 +1542,16 @@ AS
 
           DECLARE @yeprocess BIT = 0;
 
+		 
+		 -- disabled on 22-12-2025 : Do not calculate year-end process anymore.
+			/*
           SET @yeprocess=CASE
                            WHEN YEAR(@P_Last_Run_Date) + 1 = YEAR(GETDATE()) THEN
                              1
                            ELSE
                              0
                          END
+			*/
 
           /*enable above condition for the variable @yeprocess for automated runs in production. And remove default value of the varialble*/
           IF @yeprocess = 1
