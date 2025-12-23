@@ -310,7 +310,7 @@ FROM
 					   cal.Pay_Sheet_Id,
 			           cal.Is_Eligible,
 			           0,
-			           vacemp.Pay_Period AS  Flat_Units,
+			           vacemp.Flat_Units AS  Flat_Units,
 			           cal.Calc_Rate,
 			           cal.Band,
 			           cal.Cap_Hours,
