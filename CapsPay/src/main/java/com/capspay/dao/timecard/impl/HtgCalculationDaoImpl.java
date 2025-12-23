@@ -74,6 +74,14 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	
 	@Override
 	public HtgMpRule getMpRule(Map<String, Object> params) {
+		ObjectMapper mapper = new ObjectMapper();
+        String payload = "";
+        try {
+            payload = mapper.writeValueAsString(params);
+			commonDao.saveAPILog("getMpRule", "getMpRule", "payload- " + payload,"");
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getMpRule", params);
 	}
 	
