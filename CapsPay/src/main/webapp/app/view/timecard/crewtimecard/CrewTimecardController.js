@@ -9207,5 +9207,31 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		});
 
 		return isChecked;
+	},
+// --------------------------------------------------------------------
+// Enable or disable MP-related checkboxes based on a flag
+// ---------------------------------------------------------------------
+	applyMpCheckboxState: function (enabledFlag) {
+		var me = this;
+		var grid = me.lookupReference('crewTimecardGrid');
+
+		if (!grid) {
+			return;
+		}
+
+		// Normalize flag to boolean
+		var enable = (enabledFlag === true || enabledFlag === 1);
+
+		// List of checkbox column references to control
+		var checkboxRefs = [
+			'MPApprovedColumn'
+		];
+
+		Ext.Array.each(checkboxRefs, function (ref) {
+			var column = me.lookupReference(ref);
+			if (column) {
+				column.setDisabled(!enable);
+			}
+		});
 	}
 });	
