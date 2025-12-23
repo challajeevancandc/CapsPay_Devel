@@ -38,6 +38,7 @@ import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.OverlapingDaysDto;
+import com.capspay.dao.common.CommonDao;
 
 @Repository
 public class HtgCalculationDaoImpl implements HtgCalculationDao {
@@ -46,6 +47,9 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+	@Autowired
+    private CommonDao commonDao;
 	
 	@PersistenceContext
     private EntityManager entityManager;
