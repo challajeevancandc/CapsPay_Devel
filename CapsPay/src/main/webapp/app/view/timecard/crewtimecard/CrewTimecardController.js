@@ -9052,7 +9052,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 	},
 // ---------------------------------------------------------------------
-// Retreive the inheritance rules for MP Approved status
+// Retrieve the inheritance rules for MP Approved status
 // ---------------------------------------------------------------------
 	setMpApprovedState: function () {
 		var batchId = Helper.getBatchId();
@@ -9097,47 +9097,49 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var contractInherited = rec.get('contractIs111MpApproved');
 		var batchInherited    = rec.get('batchIs111MpApproved');
 
-		var col = me.lookupReference('MPApprovedColumn');
-		var btn = me.lookupReference('MPApprovedButton');
+		var MPApprovedColumn = me.lookupReference('MPApprovedColumn');
+		var MPApprovedButton = me.lookupReference('MPApprovedButton');
 
-		if(contractInherited === 0) {
-			if (col && btn) {
-				col.setHidden(true);
-				btn.setHidden(true);
-			}
-			if (me.isOpen()) {
-				me.applyMpValues(0);
-			}
+		var defaultsApplied = me.applyMpDefaults(contractInherited, batchInherited, MPApprovedColumn, MPApprovedButton);
+
+		if (defaultsApplied){
 			return;
 		}
 
-		if (col && btn) {
-			col.setHidden(false);
-			btn.setHidden(false);
-		}
-
-		if (me.isOpen()) {
-			if (batchInherited === 1) {
-				me.applyMpDefaults();
+		var hasCheckBoxes = me.hasAnyMpCheckboxChecked();
+		if (hasCheckBoxes) {
+			if (MPApprovedColumn && MPApprovedButton) {
+				MPApprovedColumn.setHidden(false);
+				MPApprovedButton.setHidden(false);
 			}
+			// if (!me.isOpen()) {
+			// 	me.applyMpCheckboxState(false);
+			// }
 		} else {
-			me.applyMpCheckboxState(false);
+			if (MPApprovedColumn && MPApprovedButton) {
+				MPApprovedColumn.setHidden(true);
+				MPApprovedButton.setHidden(true);
+			}
 		}
 	},
 // ---------------------------------------------------------------------
 // Ensures store is fully loaded before applying default MP values
 // ---------------------------------------------------------------------
-	applyMpDefaults: function () {
+	applyMpDefaults: function (contractInherited, batchInherited, MPApprovedColumn, MPApprovedButton) {
 		var me = this;
 		var grid = me.lookupReference('crewTimecardGrid');
+
+		var defaultValueSet = false;
 		if (!grid) {
-			return;
+			return defaultValueSet;
 		}
 
 		var store = grid.getStore();
 		if (!store) {
-			return;
+			return defaultValueSet;
 		}
+
+		var hideMPApprovedColumnButton = false;
 
 		store.each(function (rec) {
 			var isNewTimecard = !rec.get('timecardHeaderId');
@@ -9145,33 +9147,36 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var needsInit     = !rec.get('_mpInitDone');
 
 			if (isNewTimecard && isNewRow && needsInit) {
-				rec.set({
-					is111MpApproved: 1,
-					_mpInitDone: 1
-				});
+				defaultValueSet = true;
+				if (contractInherited === 0) {
+					hideMPApprovedColumnButton = true
+					rec.set({
+						is111MpApproved: 0,
+						_mpInitDone: 1
+					});
+				} else {
+					if(batchInherited === 1) {
+						rec.set({
+							is111MpApproved: 1,
+							_mpInitDone: 1
+						});
+					} else {
+						rec.set({
+							is111MpApproved: 0,
+							_mpInitDone: 1
+						});
+					}
+				}
 			}
 		});
-	},
-// ---------------------------------------------------------------------
-// Ensures store is fully loaded before applying default MP values
-// ---------------------------------------------------------------------
-	applyMpValues: function (val) {
-		var me = this;
-		var grid = me.lookupReference('crewTimecardGrid');
-		if (!grid) {
-			return;
-		}
 
-		var store = grid.getStore();
-		if (!store) {
-			return;
-		}
-
-		store.each(function (rec) {
-			if (rec.get('is111MpApproved') !== val) {
-				rec.set('is111MpApproved', val);
+		if (hideMPApprovedColumnButton) {
+			if (MPApprovedColumn && MPApprovedButton) {
+				MPApprovedColumn.setHidden(true);
+				MPApprovedButton.setHidden(true);
 			}
-		});
+		}
+		return defaultValueSet;
 	},
 // --------------------------------------------------------------------
 // Enable or disable MP-related checkboxes based on a flag
@@ -9198,5 +9203,34 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				column.setDisabled(!enable);
 			}
 		});
+	},
+	// --------------------------------------------------------------------
+	// Returns true if any MP-related checkbox is checked in the grid
+	// --------------------------------------------------------------------
+	hasAnyMpCheckboxChecked: function () {
+		var me = this;
+		var grid = me.lookupReference('crewTimecardGrid');
+
+		if (!grid) {
+			return false;
+		}
+
+		var store = grid.getStore();
+		if (!store) {
+			return false;
+		}
+
+		var isChecked = false;
+
+		store.each(function (record) {
+			// is111MpApproved is the dataIndex of MPApprovedColumn
+			if (record.get('is111MpApproved') === true ||
+				record.get('is111MpApproved') === 1) {
+				isChecked = true;
+				return false; // stop iteration early
+			}
+		});
+
+		return isChecked;
 	}
 });	
