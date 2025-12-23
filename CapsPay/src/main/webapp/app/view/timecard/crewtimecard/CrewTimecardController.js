@@ -2134,7 +2134,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	loadTimecardDayData: function(crewTimecardData, request) {
 		var me = this;
-		var crewTimecardGridStore = me.getView().getViewModel().getStore('timecardDayList');
+		var crewTimecardGridStore = me.lookupReference('crewTimecardGrid').getStore();
 		if (request != 'Refresh') {
 			if (me.requestType == 'CopyTimesNewEmployee') {
 				var noOfDaysForCopyTimes = Ext.create('Ext.data.Store');
@@ -2254,8 +2254,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 				}
 				noOfDaysForCopyTimes = null;
-				crewTimecardGridStore.removeAll();                         // always clear first
-				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList, false);
+				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);
 				me.checkBatchDefaultsForRetainTC();
 			} else {
 				if (Ext.isArray(crewTimecardData.timecardDayList) && crewTimecardData.timecardDayList.length > 0) {
@@ -2267,8 +2266,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						}
 					}
 				}
-				crewTimecardGridStore.removeAll();                         // always clear first
-				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList, false);
+				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);
 			}
 		
 		} else {
@@ -2277,9 +2275,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			 * When the user clicks on duplicate timecard buttons & then hits refresh there is a possibility that timecardDayList will be null.
 			 * Ideally refresh button should be enabled to handle this.. need to check with team on the same.
 			 */
-			crewTimecardGridStore.removeAll();                         // always clear first
-			crewTimecardGridStore.loadData(crewTimecardData.timecardDayList, false);
-
+			crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);
 			//me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
 			for (var i = 0; i < crewTimecardGridStore.getCount(); i++ ) {
 				var record = me.getStore('timecardDayList').getAt(i);
@@ -2862,12 +2858,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			// to clear deduction list
 			me.tempDeductionList = [];
 			me.isStartOfWeekChanged = 0;
-
-			// FIX: Always load the ViewModel store, not the grid store
-			var vmStore = me.getView().getViewModel().getStore('timecardDayList');
-			vmStore.removeAll();
-			vmStore.loadData(crewTimecardData.timecardDayList || []);
-
+			var crewTimecardGridStore = me.lookupReference('crewTimecardGrid').getStore();
 			// setting totals
 			if (me.showTotalFlag == 1) {
 				me.showTotalFlag = 0;
