@@ -159,6 +159,13 @@ public class EorEmployeeDeduction implements Serializable {
 
 	@Column(name = "Wire_Template_Id")
     private String wireTemplateId;
+
+	@Column(name = "Is_Allow_401K_CatchUp")
+	private Integer isAllow401KCatchUp;
+
+	@Column(name = "Is_Highly_Compensated")
+	private Integer isHighlyCompensated;
+
 	public Integer getEorEmployeeDeductionId() {
 		return eorEmployeeDeductionId;
 	}
@@ -530,5 +537,21 @@ public class EorEmployeeDeduction implements Serializable {
 	public String getWireTemplateId() {return wireTemplateId;}
 
 	public void setWireTemplateId(String wireTemplateId) {this.wireTemplateId = wireTemplateId;}
+
+	public Integer getIsAllow401KCatchUp() {
+		return isAllow401KCatchUp;
+	}
+
+	public void setIsAllow401KCatchUp(Integer isAllow401KCatchUp) {
+		this.isAllow401KCatchUp = isAllow401KCatchUp;
+	}
+
+	public Integer getIsHighlyCompensated() {
+		return isHighlyCompensated;
+	}
+
+	public void setIsHighlyCompensated(Integer isHighlyCompensated) {
+		this.isHighlyCompensated = isHighlyCompensated;
+	}
 
 }
