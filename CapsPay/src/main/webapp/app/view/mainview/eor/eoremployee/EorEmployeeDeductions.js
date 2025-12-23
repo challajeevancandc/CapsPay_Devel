@@ -270,6 +270,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					margin : '3 0 0 10',
 					hidden : true
 				}, {
+					xtype : 'tbspacer',
+					width : 100
+				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'Restrict to Client',
 					inputValue : 1,
