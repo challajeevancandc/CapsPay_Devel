@@ -3,21 +3,13 @@
 DECLARE @PayYear INT = 2025;
 DECLARE @Pchecknumber INT = 607752501;
 --AS
-
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
     /*************************************************************
-      CONSTANTS
-    *************************************************************/
-    DECLARE @NoIncomeStates TABLE (State CHAR(2));
-    INSERT INTO @NoIncomeStates (State)
-    VALUES ('AK'),('FL'),('NV'),('NH'),('SD'),('TN'),('TX'),('WA'),('WY');
-
-    /*************************************************************
       1) BASE DATA – NON-PA RESIDENTS
-         (CREW + Adjustment included per business decision)
+         (No reallocation, no state overrides)
     *************************************************************/
     DROP TABLE IF EXISTS #tmp;
 
@@ -64,7 +56,7 @@ BEGIN
         AND ps.Check_Number IS NOT NULL;
 
     /*************************************************************
-      2) SINGLE VS MULTI-STATE
+      2) SINGLE VS MULTI-STATE (DERIVED ONLY)
     *************************************************************/
     UPDATE t
     SET workStateCategory = CASE WHEN x.cnt > 1 THEN 2 ELSE 1 END
@@ -84,7 +76,7 @@ BEGIN
     FROM #tmp;
 
     /*************************************************************
-      4) STATE TAXABLE (SIT)
+      4) STATE TAXABLE (SIT – SOURCE OF TRUTH)
     *************************************************************/
     DROP TABLE IF EXISTS #sit;
     SELECT
@@ -120,8 +112,7 @@ BEGIN
     GROUP BY t.Pay_Sheet_Id;
 
     /*************************************************************
-      6) PRE-TAX DEDUCTIONS (401K + 125)
-         Guards preserved
+      6) PRE-TAX DEDUCTIONS (GUARDS PRESERVED)
     *************************************************************/
     DROP TABLE IF EXISTS #pretax;
     SELECT
@@ -149,7 +140,7 @@ BEGIN
         t.Pay_Sheet_Id;
 
     /*************************************************************
-      7) STATE GROSS + PRORATION
+      7) STATE GROSS (REFERENCE ONLY)
     *************************************************************/
     DROP TABLE IF EXISTS #stateWages;
     SELECT Pay_Sheet_Id, Work_State, SUM(gross) AS stateGross
@@ -157,52 +148,17 @@ BEGIN
     FROM #tmp
     GROUP BY Pay_Sheet_Id, Work_State;
 
-    DROP TABLE IF EXISTS #totalWages;
-    SELECT Pay_Sheet_Id, SUM(stateGross) AS totalGross
-    INTO #totalWages
-    FROM #stateWages
-    GROUP BY Pay_Sheet_Id;
-
-    DROP TABLE IF EXISTS #proration;
-    SELECT
-        s.Pay_Sheet_Id,
-        s.Work_State,
-        s.stateGross,
-        CAST(s.stateGross AS DECIMAL(18,8))
-        / NULLIF(CAST(t.totalGross AS DECIMAL(18,8)),0) AS pct
-    INTO #proration
-    FROM #stateWages s
-    JOIN #totalWages t
-        ON t.Pay_Sheet_Id = s.Pay_Sheet_Id;
-
     /*************************************************************
-      8) PRORATED PRE-TAX (MULTI-STATE SAFE)
-    *************************************************************/
-    DROP TABLE IF EXISTS #alloc;
-    SELECT
-        p.Pay_Sheet_Id,
-        p.Work_State,
-        pr.amt401k * p.pct AS alloc401k,
-        pr.amt125  * p.pct AS alloc125
-    INTO #alloc
-    FROM #proration p
-    JOIN (
-        SELECT Pay_Sheet_Id, SUM(amt401k) amt401k, SUM(amt125) amt125
-        FROM #pretax
-        GROUP BY Pay_Sheet_Id
-    ) pr ON pr.Pay_Sheet_Id = p.Pay_Sheet_Id;
-
-    /*************************************************************
-      9) FINAL OUTPUT
-         – Double-deduction guard
-         – Federal zero-net logic
+      8) FINAL DETECTION OUTPUT
+         – No reallocation
+         – No double deduction
+         – Zero-net federal handled
     *************************************************************/
     SELECT DISTINCT
         CASE WHEN t.Eor_Id = 1 THEN 'CAPS' ELSE 'PAI' END AS eor,
         t.Check_Number,
         t.Pay_Sheet_Id,
         RIGHT(t.Ssn,4) AS SSN_LAST4,
-		t.Ssn,
         t.Last_Name,
         t.First_Name,
         t.Work_State,
@@ -210,29 +166,32 @@ BEGIN
         sw.stateGross,
         s.StateTaxable AS current_state_taxable,
         f.FederalTaxable AS current_federal_taxable,
-		(a.alloc401k + a.alloc125),
-		s.StateTaxable,
-        a.alloc401k AS allocated_401k,
-        a.alloc125  AS allocated_125,
-        (a.alloc401k + a.alloc125) AS total_pretax,
 
-        /* STATE – do NOT double deduct */
+        p.amt401k AS total_401k,
+        p.amt125  AS total_125,
+        (p.amt401k + p.amt125) AS total_pretax,
+
+        /* Expected state taxable (reference only) */
+        (sw.stateGross - (p.amt401k + p.amt125)) AS expected_state_taxable,
+
+        /* Corrected STATE – detection only */
         CASE
-            WHEN s.StateTaxable = sw.stateGross - (a.alloc401k + a.alloc125)
+            WHEN s.StateTaxable = sw.stateGross - (p.amt401k + p.amt125)
                 THEN s.StateTaxable
             WHEN f.FederalTaxable = 0
-             AND (a.alloc401k + a.alloc125) > sw.stateGross
+             AND (p.amt401k + p.amt125) > s.StateTaxable
                 THEN 0
-            ELSE s.StateTaxable - (a.alloc401k + a.alloc125)
+            ELSE s.StateTaxable - (p.amt401k + p.amt125)
         END AS corrected_state_taxable,
 
-        /* FEDERAL – zero net only */
+        /* Corrected FEDERAL – zero-net only */
         CASE
             WHEN t.workStateCategory = 1 AND p.ZeroNet = 1
-                THEN IIF( f.FederalTaxable - (a.alloc401k + a.alloc125)<=0,0.00,f.FederalTaxable - (a.alloc401k + a.alloc125))
-
+                THEN IIF(f.FederalTaxable - (p.amt401k + p.amt125) <= 0, 0,
+                         f.FederalTaxable - (p.amt401k + p.amt125))
             ELSE f.FederalTaxable
         END AS corrected_federal_taxable,
+
         CASE
             WHEN t.workStateCategory = 1 THEN 'Single'
             WHEN t.workStateCategory = 2 THEN 'Multiple'
@@ -250,13 +209,10 @@ BEGIN
     JOIN #pretax p
         ON p.Pay_Sheet_Id = t.Pay_Sheet_Id
        AND p.Timecard_Header_Id = t.Timecard_Header_Id
-    JOIN #alloc a
-        ON a.Pay_Sheet_Id = t.Pay_Sheet_Id
-       AND a.Work_State = t.Work_State
 
     /* TRUE MISMATCHES ONLY */
     WHERE s.StateTaxable <>
-          (sw.stateGross - (a.alloc401k + a.alloc125));
+          (sw.stateGross - (p.amt401k + p.amt125));
 
 END;
 GO
