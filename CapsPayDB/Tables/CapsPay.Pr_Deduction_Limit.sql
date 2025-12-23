@@ -6,6 +6,7 @@ CREATE TABLE [CapsPay].[Pr_Deduction_Limit]
 [Ytd_Limit] [decimal] (16, 2) NULL,
 [Min_Age_For_Top_Up] [int] NULL,
 [Top_Up_Limit] [decimal] (16, 2) NULL,
+[Super_Catch_Up_Limit] [decimal] (16, 2) NULL,
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Pr_Deduction_Limit_Is_Deleted] DEFAULT ((0)),
 [Update_Count] [int] NULL CONSTRAINT [DF_Pr_Deduction_Limit_Update_Count] DEFAULT ((0)),
 [Created_On] [datetime] NULL,
