@@ -82,7 +82,10 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 	},{
 		name : 'is401kDeduction',
 		type : 'int'
-	},{
+    }, {
+        name: 'is401CatchUpEligible',
+        type: 'int'
+    },{
 		name : 'deleted',
 		type : 'int'
 	}, {
