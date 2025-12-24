@@ -555,7 +555,7 @@
 			AND mpa.work_zone IN (#{workZone}, '')
 			AND mpa.is_prod IN (#{prod}, '')
 			AND (mpa.work_state = #{workState} OR mpa.work_state = '')
-			AND (#{is111MpApproved} = mpa.Is_111_MP_Approved)
+			AND (ISNULL(#{is111MpApproved}, 0) = mpa.Is_111_MP_Approved)
 			<![CDATA[
 			AND Mpd.Effective_date = (
 			   SELECT Max(Hmpd2.Effective_date)
