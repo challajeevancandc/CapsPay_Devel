@@ -514,7 +514,9 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private String projectSource;
 
 	private Integer isStandardTime;
+
 	private Integer is111LineProducerOtApproved;
+
 	public int getIsMinWageError() {
 		return isMinWageError;
 	}
