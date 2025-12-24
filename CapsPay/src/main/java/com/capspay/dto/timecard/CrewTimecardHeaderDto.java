@@ -515,6 +515,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private Integer isStandardTime;
 	private Integer is111LineProducerOtApproved;
+
+	private Integer isMpColumnShown;
 	public int getIsMinWageError() {
 		return isMinWageError;
 	}
@@ -2487,5 +2489,13 @@ public void setStateMinCallHours(BigDecimal stateMinCallHours) {
 
 	public void setIs111LineProducerOtApproved(Integer is111LineProducerOtApproved) {
 		this.is111LineProducerOtApproved = is111LineProducerOtApproved;
+	}
+
+	public Integer getIsMpColumnShown() {
+		return isMpColumnShown;
+	}
+
+	public void setIsMpColumnShown(Integer isMpColumnShown) {
+		this.isMpColumnShown = isMpColumnShown;
 	}
 }

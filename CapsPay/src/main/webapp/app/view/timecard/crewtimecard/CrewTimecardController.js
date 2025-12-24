@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	retainTimesForNextTimecard : 0,
 	inputNextTimecard : 0,
 	isClientProdJobNumSetupExists : 0,
+	is111MpColumnShown : 0,
 
 	onCrewTimeCardRender : function(field) {
 		var me = this;
@@ -2891,6 +2892,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}
 
+			if (crewTimecardData.isMpColumnShown != null) {
+				is111MpColumnShown = crewTimecardData.isMpColumnShown;
+			}
+
 			if (crewTimecardData.timecardHeaderId > 0) {
 				var timecardList = crewTimecardData.timecardDayList;
 				var hasTimecardDayId = timecardList.some(function(item) {
@@ -5576,7 +5581,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			crewTimecardData.startOfWeek = Ext.Date.format(new Date(crewTimecardData.startOfWeek), 'Y-m-d');
 			crewTimecardData.notes = me.lookupReference('notesField').getValue();
 			crewTimecardData.estimatedGross = me.lookupReference('estimatedGrossField').getValue();
-
 			// send Expense list if TC computing first time
 			if (me.expenseList.length > 0) {
 				for (var i = 0; i < me.expenseList.length; i++ ) {
@@ -5603,7 +5607,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			// if Start of week is changed set as 1
 			crewTimecardData.isStartOfWeekChanged = me.isStartOfWeekChanged;
 			crewTimecardData.timecardHeaderAdjustedFromId = me.crewTimecardData.timecardHeaderAdjustedFromId;
-			
+			if (me.lookupReference('MPApprovedColumn')) {
+				crewTimecardData.isMpColumnShown = 1;
+			} else {
+				crewTimecardData.isMpColumnShown = 0;
+			}
 			if (me.validateFields(timecardDayList) && me.checkNoOfDay(crewTimecardData)) {
 				var timecardDayList = [];
 				// Check for manual delete
@@ -9078,6 +9086,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var defaultsApplied = me.applyMpDefaults(contractInherited, batchInherited, MPApprovedColumn, MPApprovedButton);
 
 		if (defaultsApplied){
+
 			return;
 		}
 
@@ -9140,6 +9149,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							is111MpApproved: 0,
 							_mpInitDone: 1
 						});
+					}
+				}
+			} else if (!isNewTimecard) {
+	            if (isNewRow) {
+					if (is111MpColumnShown === 1) {
+						defaultValueSet = true;
 					}
 				}
 			}

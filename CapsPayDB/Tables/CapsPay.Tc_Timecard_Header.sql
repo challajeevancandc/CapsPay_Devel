@@ -83,7 +83,8 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Header]
 [Is_Batch_Default] BIT NULL,
 [Payroll_Source] Varchar(50) NULL,
 [External_Reference_Id] Varchar(500) NULL,
-[Is_Standard_Time] [bit] NULL
+[Is_Standard_Time] [bit] NULL,
+[is_MpColumn_shown] [bit] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header] ADD CONSTRAINT [PK_Tc_Timecard_Header] PRIMARY KEY CLUSTERED  ([Timecard_Header_Id]) ON [PRIMARY]
