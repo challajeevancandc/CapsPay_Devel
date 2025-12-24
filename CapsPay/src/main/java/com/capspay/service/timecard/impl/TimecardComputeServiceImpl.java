@@ -2261,6 +2261,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 
 		params.put("effectiveDate", tcd.getGridDate());
+		params.put("is111MpApproved", tcd.getIs111MpApproved());
 		mpRule = htgCalculationDao.getMpRule(params);
 
 		if (mpRule != null) {
