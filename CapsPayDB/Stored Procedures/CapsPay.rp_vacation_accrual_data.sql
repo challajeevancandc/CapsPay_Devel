@@ -53,6 +53,13 @@ AS
 					ON vacdata.Vacation_Accrual_Employee_Id = vacemp.Vacation_Accrual_Employee_Id
 					   AND vacemp.Is_Deleted = 0
 					   AND vacdata.Is_Deleted = 0
+					      AND vacdata.Vacation_Accrual_Processed_Data_Id =
+       (
+           SELECT MAX(p2.Vacation_Accrual_Processed_Data_Id)
+           FROM CapsPay.Vacation_Accrual_Process_Data p2
+           WHERE p2.Vacation_Accrual_Employee_Id = vacemp.Vacation_Accrual_Employee_Id
+             AND p2.Is_Deleted = 0
+       )
 			INNER JOIN
 				CapsPay.Vacation_Accrual              AS vac
 					ON vac.Client_Id = vacemp.Client_Id
@@ -60,7 +67,7 @@ AS
 					   AND vac.Is_Active = 1
 			INNER JOIN 
 				CapsPay.Ps_Pay_Sheet AS ps
-					ON	ps.Pay_Sheet_Id	=	vacdata.Pay_Sheet_Id
+					ON	ps.Eor_Employee_Id = vacemp.Eor_Employee_Id
 						AND ps.Is_Deleted	= 0
 			INNER JOIN
 				CapsPay.Cl_Client                     AS cl
