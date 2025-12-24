@@ -15,6 +15,7 @@ public class DeductionLimitDto implements Serializable {
 	private BigDecimal ytdLimit;
 	private Integer minimumAgeForCatchUp;
 	private BigDecimal catchUpLimit;
+	private BigDecimal superCatchUpLimit;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date createDatetime;
@@ -76,6 +77,14 @@ public class DeductionLimitDto implements Serializable {
 
 	public void setCatchUpLimit(BigDecimal catchUpLimit) {
 		this.catchUpLimit = catchUpLimit;
+	}
+
+	public BigDecimal getSuperCatchUpLimit() {
+		return superCatchUpLimit;
+	}
+
+	public void setSuperCatchUpLimit(BigDecimal superCatchUpLimit) {
+		this.superCatchUpLimit = superCatchUpLimit;
 	}
 
 	public Integer getDeleted() {

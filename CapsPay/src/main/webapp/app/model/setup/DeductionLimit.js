@@ -29,6 +29,9 @@ Ext.define('CapsPay.model.setup.DeductionLimit', {
 		name : 'catchUpLimit',
 		type : 'float'
 	}, {
+		name : 'superCatchUpLimit',
+		type : 'float'
+	}, {
 		name : 'deleted',
 		type : 'int'
 	}, {

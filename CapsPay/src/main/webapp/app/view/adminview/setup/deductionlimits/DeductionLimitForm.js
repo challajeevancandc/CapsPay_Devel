@@ -97,6 +97,15 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 		reference : 'nfCatchUpLimit',
 		name : 'catchUpLimit'
 	}, {
+		xtype : 'customnumberfield',
+		fieldLabel : 'Super Catch Up Limit',
+		decimalPrecision : 2,
+		anchor : '70%',
+		maxWidth : 250,
+		maxLength : 16,
+		reference : 'nfSuperCatchUpLimit',
+		name : 'superCatchUpLimit'
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
