@@ -57,7 +57,7 @@ AS
        (
            SELECT MAX(p2.Vacation_Accrual_Processed_Data_Id)
            FROM CapsPay.Vacation_Accrual_Process_Data p2
-           WHERE p2.Vacation_Accrual_Employee_Id = vacemp.Vacation_Accrual_Employee_Id
+           WHERE p2.Vacation_Accrual_Processed_Data_Id = vacdata.Vacation_Accrual_Processed_Data_Id
              AND p2.Is_Deleted = 0
        )
 			INNER JOIN
