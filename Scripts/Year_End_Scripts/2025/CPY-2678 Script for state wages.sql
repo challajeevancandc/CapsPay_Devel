@@ -1,6 +1,6 @@
 DECLARE @PayYear INT = 2025;
 DECLARE @Pchecknumber INT; --= 607674628;
-DECLARE @pssn VARCHAR(10); --= '414696402';
+DECLARE @pssn VARCHAR(10); --= '369113320';
                            --AS
 
 BEGIN
@@ -76,7 +76,7 @@ BEGIN
           AND empadd.Country = 'US'
           AND ps.Employee_Type_Id <> 2
           AND ISNULL(pb.Batch_Type, '') IN ( 'Adjustment', 'CREW' )
-          AND ps.Check_Number IS NOT NULL;
+         -- AND ps.Check_Number IS NOT NULL;
 
     DROP TABLE IF EXISTS #gross;
 
@@ -102,7 +102,7 @@ BEGIN
                tch.Pay_Sheet_Id,
                tch.Eor_Employee_Id,
                tch.Timecard_Header_Id,
-               tcg.Work_State,
+               IIF(ISNULL(tcg.Work_State,'')='',tch.State,tcg.Work_State) AS Work_State,
                tcg.G_Gross AS gross,
                tch.Ssn,
                tch.Last_Name,
@@ -123,7 +123,7 @@ BEGIN
                tch.Pay_Sheet_Id,
                tch.Eor_Employee_Id,
                tch.Timecard_Header_Id,
-               tcg.Work_State,
+               IIF(ISNULL(tcg.Work_State,'')='',tch.State,tcg.Work_State) AS Work_State,
                tcg.Expense_Amount AS gross,
                tch.Ssn,
                tch.Last_Name,
@@ -143,7 +143,7 @@ BEGIN
                tch.Pay_Sheet_Id,
                tch.Eor_Employee_Id,
                tch.Timecard_Header_Id,
-               tcg.Work_State,
+               IIF(ISNULL(tcg.Work_State,'')='',tch.State,tcg.Work_State) AS Work_State,
                tcg.Other_Pay_Total_Gross AS gross,
                tch.Ssn,
                tch.Last_Name,
