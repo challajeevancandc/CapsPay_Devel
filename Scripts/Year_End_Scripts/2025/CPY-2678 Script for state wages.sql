@@ -1,6 +1,6 @@
 DECLARE @PayYear INT = 2025;
 DECLARE @Pchecknumber INT; --= 607674628;
-DECLARE @pssn VARCHAR(10); --= '369113320';
+DECLARE @pssn VARCHAR(10)= '297904063';
                            --AS
 
 BEGIN
@@ -44,7 +44,7 @@ BEGIN
            ps.First_Name,
            ps.Pay_Date,
            ig.Eor_Id,
-           empadd.state
+		   empadd.State
     INTO #tch
     FROM CapsPay.Pr_Invoice_Group ig
         JOIN CapsPay.Ps_Pay_Sheet ps
@@ -561,8 +561,8 @@ BEGIN
            t.Last_Name,
            t.First_Name,
            t.Work_State,
-           t.fedwages AS "Taxable Wages",
-           f.FederalTaxable AS "Fed Taxable",
+           ISNULL(t.fedwages,0.00) AS "Taxable Wages",
+           ISNULL(f.FederalTaxable,0.00) AS "Fed Taxable",
            CASE
                WHEN (ISNULL(fa.final401k, 0.00) + ISNULL(fa.final125, 0.00)) > t.fedwages THEN
                    0
@@ -624,22 +624,22 @@ BEGIN
             ON f.Pay_Sheet_Id = t.Pay_Sheet_Id
     WHERE (
               CASE
-                  WHEN f.FederalTaxable = CASE
+                  WHEN ISNULL(f.FederalTaxable,0.00) = CASE
                                               WHEN (ISNULL(fa.final401k, 0.00) + ISNULL(fa.final125, 0.00)) > t.fedwages THEN
                                                   0
                                               ELSE
-                                                  t.fedwages - (ISNULL(fa.final401k, 0.00) + ISNULL(fa.final125, 0.00))
+                                                  ISNULL(t.fedwages,0.00) - (ISNULL(fa.final401k, 0.00) + ISNULL(fa.final125, 0.00))
                                           END THEN
                       'match'
                   ELSE
                       'no match'
               END = 'no match'
               OR CASE
-                     WHEN s.StateTaxable = CASE
+                     WHEN ISNULL(s.StateTaxable,0.00) = CASE
                                                WHEN (ISNULL(fa.final401k, 0.00) + ISNULL(fa.final125, 0.00)) > sw.stateGross THEN
                                                    0
                                                ELSE
-                                                   sw.stateGross
+                                                   ISNULL(sw.stateGross,0.00)
                                                    - (ISNULL(fa.final401k, 0.00) + ISNULL(fa.final125, 0.00))
                                            END THEN
                          'match'
