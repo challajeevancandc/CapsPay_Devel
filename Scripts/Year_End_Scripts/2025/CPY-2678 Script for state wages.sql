@@ -43,7 +43,8 @@ BEGIN
            ps.Last_Name,
            ps.First_Name,
            ps.Pay_Date,
-           ig.Eor_Id
+           ig.Eor_Id,
+           empadd.state
     INTO #tch
     FROM CapsPay.Pr_Invoice_Group ig
         JOIN CapsPay.Ps_Pay_Sheet ps
