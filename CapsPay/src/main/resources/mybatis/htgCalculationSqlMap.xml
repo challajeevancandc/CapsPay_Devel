@@ -695,7 +695,7 @@
 	</select>
 	
 	<select id="getOtRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgOtRule">
-		EXEC CapsPay.usp_get_ot_rule #{contractId}, #{hourlyPayRateFlag}, #{unionContractId}, #{scheduleId}, #{scheduleOccupationId}, #{projectCategoryId}, #{projectSpecialRuleId}, #{budgetId}
+		EXEC CapsPay.usp_get_ot_rule #{contractId}, #{hourlyPayRateFlag}, #{unionContractId}, #{scheduleId}, #{scheduleOccupationId}, #{projectCategoryId}, #{projectSpecialRuleId}, #{budgetId},
 									 #{workZone}, #{prod}, #{dayType}, #{dayOfWeek}, #{workStatusDesc}, #{holidayName}, #{numberOfDaysWorked}, #{dayNumber}, #{effectiveDate}, #{detailDayType}, #{workState}, #{is111LineProducerOtApproved}
 			
 	</select>
