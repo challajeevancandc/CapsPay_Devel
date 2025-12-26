@@ -841,7 +841,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			enableToggle : true,
 			listeners : {
 				toggle : function() {
-					me.showHideMPApprovedColumns(false, skipRetainCheck);
+					//me.showHideMPApprovedColumns(false, skipRetainCheck);
 				}
 			}
 		};
