@@ -145,7 +145,7 @@ BEGIN
           AND ((mpa.work_zone              = @P_Work_Zone)              OR mpa.work_zone = '' OR mpa.work_zone IS NULL)
           AND ((mpa.is_prod                = @P_Prod)                   OR mpa.is_prod = '' OR mpa.is_prod IS NULL)
           AND ((mpa.work_state             = @P_Work_State)             OR mpa.work_state = '' OR mpa.work_state IS NULL)
-          AND (mpa.Is_111_MP_Approved      = @P_Is_111_MP_Approved)
+          AND (ISNULL(mpa.Is_111_MP_Approved,0)      = @P_Is_111_MP_Approved)
           AND mpd.effective_date = (
                 SELECT MAX(hmpd2.effective_date)
                 FROM Capspay.Hg_Meal_Penalty_Detail AS hmpd2
