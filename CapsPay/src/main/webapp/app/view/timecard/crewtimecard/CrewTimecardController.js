@@ -9220,7 +9220,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				return false; // stop iteration early
 			}
 		});
-
+		isChecked = false;
 		return isChecked;
 	},
 // --------------------------------------------------------------------
