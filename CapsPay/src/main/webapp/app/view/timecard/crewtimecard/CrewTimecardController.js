@@ -839,7 +839,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			text : '111 MP APPROVED',
 			reference : 'MPApprovedButton',
 			enableToggle : true,
-			hideable: true,
 			listeners : {
 				toggle : function() {
 					me.showHideMPApprovedColumns(false, skipRetainCheck);
@@ -5170,11 +5169,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			return;
 		}
 		var mpApprovedColumn=me.lookupReference('MPApprovedColumn');
-		showMPApproved=false;
 		if (showMPApproved) {
 			mpApprovedColumn.setHidden(false);
 		} else {
-			if (false) {
+			if (mpApprovedColumn.isHidden()) {
 				mpApprovedColumn.setHidden(false);
 			} else {
 				mpApprovedColumn.setHidden(true);
@@ -9093,7 +9091,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 
 		var hasCheckBoxes = me.hasAnyMpCheckboxChecked();
-		hasCheckBoxes=false;
 		if (hasCheckBoxes) {
 			if (MPApprovedColumn && MPApprovedButton) {
 				MPApprovedColumn.setHidden(false);
