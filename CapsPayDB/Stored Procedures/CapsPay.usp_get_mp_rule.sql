@@ -19,6 +19,7 @@ CREATE PROCEDURE Capspay.usp_get_mp_rule
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     -- Optional best practice if you later add transactions: ensures statement aborts on error
     -- SET XACT_ABORT ON;
 
