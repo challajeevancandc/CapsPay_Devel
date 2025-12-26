@@ -27,8 +27,12 @@ CREATE PROCEDURE CapsPay.usp_get_ot_rule
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+    
+    DECLARE @ProcName SYSNAME = N'Capspay.usp_get_ot_rule';
 
     BEGIN TRY
+     /*
         /* ------------------------------------------------------------------
            Log INPUT parameters as JSON
            ------------------------------------------------------------------ */
@@ -60,7 +64,7 @@ BEGIN
         
         INSERT INTO CapsPay.API_Log (Method_Name, Step, Msg, Created_On, Created_By)
         VALUES (N'CapsPay.usp_get_ot_rule', N'INPUT', @ParamMsg, GETDATE(), NULL);
-        
+        */
         /* ------------------------------------------------------------------
            Parameter validation (fail fast)
            ------------------------------------------------------------------ */
@@ -216,7 +220,7 @@ BEGIN
             );
 
         INSERT INTO CapsPay.API_Log (Method_Name, Step, Msg, Created_On, Created_By)
-        VALUES (N'CapsPay.usp_get_ot_rule', N'ERROR', @ErrMsg, GETDATE(), NULL);
+        VALUES (@ProcName, N'ERROR', @ErrMsg, GETDATE(), NULL);
 
         THROW;  -- preserve original error context
     END CATCH
