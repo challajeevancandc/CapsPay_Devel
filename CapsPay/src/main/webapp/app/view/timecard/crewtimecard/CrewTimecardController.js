@@ -2411,7 +2411,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if(Helper.isInternalUser()){
 			me.lookupReference('eorEmpButton').show();
 		}
-		me.setMpAllowedDefault();
+		//me.setMpAllowedDefault();
 	},
 	
 	populateHeaderDetails: function(crewTimecardData, timecardHeaderRecord) {
@@ -9083,12 +9083,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var MPApprovedColumn = me.lookupReference('MPApprovedColumn');
 		var MPApprovedButton = me.lookupReference('MPApprovedButton');
 
-		var defaultsApplied = me.applyMpDefaults(contractInherited, batchInherited, MPApprovedColumn, MPApprovedButton);
+		/*var defaultsApplied = me.applyMpDefaults(contractInherited, batchInherited, MPApprovedColumn, MPApprovedButton);
 
 		if (defaultsApplied){
 
 			return;
-		}
+		}*/
 
 		var hasCheckBoxes = me.hasAnyMpCheckboxChecked();
 		if (hasCheckBoxes) {
