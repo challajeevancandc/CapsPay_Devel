@@ -838,13 +838,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			xtype : 'button',
 			text : '111 MP APPROVED',
 			reference : 'MPApprovedButton',
-			enableToggle : true,
-			hideable: true,
-			listeners : {
+			enableToggle : false,
+			hideable: true
+			/*listeners : {
 				toggle : function() {
 					me.showHideMPApprovedColumns(false, skipRetainCheck);
 				}
-			}
+			}*/
 		};
 		
 		var jobTitleButton = {
@@ -2412,7 +2412,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if(Helper.isInternalUser()){
 			me.lookupReference('eorEmpButton').show();
 		}
-		me.setMpAllowedDefault();
+		/*me.setMpAllowedDefault();*/
 	},
 	
 	populateHeaderDetails: function(crewTimecardData, timecardHeaderRecord) {
@@ -5180,6 +5180,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				mpApprovedColumn.setHidden(true);
 			}
 		}
+		mpApprovedColumn.setHidden(true);
 	},
 
 	isChanged : function() {
