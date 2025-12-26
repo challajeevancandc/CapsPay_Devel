@@ -23,7 +23,7 @@ BEGIN
     -- SET XACT_ABORT ON;
 
     DECLARE @ProcName SYSNAME = N'Capspay.usp_get_mp_rule';
-
+/*
     -- 2) Load parameters into table variable for JSON PATH, WITHOUT_ARRAY_WRAPPER
     DECLARE @ParamMsg TABLE
     (
@@ -78,7 +78,7 @@ BEGIN
     -- 3) Insert parameter JSON into API log
     INSERT INTO CapsPay.API_Log (Method_Name, Step, Msg, Created_On, Created_By)
     VALUES (@ProcName, 'InputParameters', @ParamJson, GETDATE(), NULL);
-
+*/
     BEGIN TRY
 
         SELECT TOP (1)
