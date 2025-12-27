@@ -2489,8 +2489,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					dataIndex: 'is111MpApproved',
 					align: 'center',
 					hideable: false,
+					hidden : true,
 					width: 120,
-					listeners: {
+					/*listeners: {
 						checkchange: function (column, rowIndex, checked) {
 							var view = column.getView();
 							var store = view.getStore();
@@ -2503,7 +2504,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							record.dirty = true;
 							record.commit(); // optional
 						}
-					}
+					}*/
 				}, {
 					text : "High Hours",
 					dataIndex : 'venueHighHours',
