@@ -838,7 +838,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			xtype : 'button',
 			text : '111 MP APPROVED',
 			reference : 'MPApprovedButton',
-			enableToggle : true,
+			enableToggle : false,
+			hidden : true,
 			listeners : {
 				toggle : function() {
 					//me.showHideMPApprovedColumns(false, skipRetainCheck);
