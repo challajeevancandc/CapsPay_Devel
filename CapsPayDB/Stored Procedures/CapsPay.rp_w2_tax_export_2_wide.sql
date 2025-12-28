@@ -100,34 +100,44 @@ GO
       DECLARE @Sql NVARCHAR(MAX)
 
 
-
-      IF OBJECT_ID('tempdb..#tmp_la_sit') IS NOT NULL
-        DROP TABLE #tmp_ee_taxes;
-
-      IF OBJECT_ID('tempdb..#tmp_la_sit_exclude') IS NOT NULL
-        DROP TABLE #tmp_ee_taxes;
-
-		IF OBJECT_ID('tempdb..#tmp_canadian_deductions') IS NOT NULL
-        DROP TABLE #tmp_canadian_deductions;
-
-
-      IF OBJECT_ID('tempdb..#tmp_ee_taxes') IS NOT NULL
-        DROP TABLE #tmp_ee_taxes;
-
-      IF OBJECT_ID('tempdb..#tmp_deductions') IS NOT NULL
-        DROP TABLE #tmp_deductions;
-
-      IF OBJECT_ID('tempdb..#tmp_garnishments') IS NOT NULL
-        DROP TABLE #tmp_garnishments;
-
-      IF OBJECT_ID('tempdb..#tmp_mtf') IS NOT NULL
-        DROP TABLE #tmp_mtf;
-
-      IF OBJECT_ID('tempdb..#tmp_all_keys') IS NOT NULL
-        DROP TABLE #tmp_all_keys;
-
-      IF OBJECT_ID('tempdb..#union_employee_list') IS NOT NULL
-        DROP TABLE #union_employee_list;
+        DROP TABLE IF EXISTS #tmp_ee_taxes;
+        DROP TABLE IF EXISTS #tmp_canadian_deductions;
+        DROP TABLE IF EXISTS #tmp_deductions;
+        DROP TABLE IF EXISTS #tmp_garnishments;
+        DROP TABLE IF EXISTS #tmp_mtf;
+        DROP TABLE IF EXISTS #tmp_all_keys;
+        DROP TABLE IF EXISTS #union_employee_list;
+        DROP TABLE IF EXISTS #tmp_gross_wages;
+        DROP TABLE IF EXISTS #tmp_w2_raw;
+        DROP TABLE IF EXISTS #tmp_w2_federal;
+        DROP TABLE IF EXISTS #tmp_w2_state;
+        DROP TABLE IF EXISTS #tmp_w2_sdi;
+        DROP TABLE IF EXISTS #tmp_w2_local;
+        DROP TABLE IF EXISTS #tmp_w2_final;
+        DROP TABLE IF EXISTS #tmppayrollcompanyinfo;
+        DROP TABLE IF EXISTS #tmppayrollofficeinfo;
+        DROP TABLE IF EXISTS #tmp_ee_resident_address;
+        DROP TABLE IF EXISTS #tmp_ee_address;
+        DROP TABLE IF EXISTS #tmpkeys;
+        DROP TABLE IF EXISTS #tmpkeys2;
+        DROP TABLE IF EXISTS #tmpkeys3;
+        DROP TABLE IF EXISTS #tmp_box14_items;
+        DROP TABLE IF EXISTS #tmp_box12_items;
+        DROP TABLE IF EXISTS #tmp_box10_items;
+        DROP TABLE IF EXISTS #tmp_ee_mail_address;
+        DROP TABLE IF EXISTS #tmp_nqdc_wages;
+        DROP TABLE IF EXISTS #tmpkeysssn;
+        DROP TABLE IF EXISTS #tmp_client_project_list;
+        DROP TABLE IF EXISTS #w2_export_static;
+        DROP TABLE IF EXISTS #w2_export_static_final;
+        DROP TABLE IF EXISTS #sick_pay_adjustments;
+        DROP TABLE IF EXISTS #california_work_dates;
+        DROP TABLE IF EXISTS #any_work_dates;
+        DROP TABLE IF EXISTS #tmp_w2_final;
+        DROP TABLE IF EXISTS #tmp_client_id;
+        DROP TABLE IF EXISTS #tmp_project_id;
+        DROP TABLE IF EXISTS #tmp_eor_employee_id;
+        DROP TABLE IF EXISTS #tmp_pay_sheet_id
 
       CREATE TABLE #tmp_all_keys
         (
@@ -140,9 +150,6 @@ GO
            tax_year       INT
         );
 
-      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-        DROP TABLE #tmp_client_id;
-
       CREATE TABLE #tmp_client_id
         (
            client_id INT
@@ -153,9 +160,6 @@ GO
 
       EXEC sp_executesql
         @Sql
-
-      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
-        DROP TABLE #tmp_project_id;
 
       CREATE TABLE #tmp_project_id
         (
@@ -168,105 +172,15 @@ GO
       EXEC sp_executesql
         @Sql
 
-      IF OBJECT_ID('tempdb..#tmp_eor_employee_id') IS NOT NULL
-        DROP TABLE #tmp_eor_employee_id;
-
       CREATE TABLE #tmp_eor_employee_id
         (
            ideor_employee INT
         );
 
-      IF OBJECT_ID('tempdb..#tmp_pay_sheet_id') IS NOT NULL
-        DROP TABLE #tmp_pay_sheet_id;
-
       CREATE TABLE #tmp_pay_sheet_id
         (
            idpay_sheet INT
         );
-
-      IF OBJECT_ID('tempdb..#tmp_gross_wages') IS NOT NULL
-        DROP TABLE #tmp_gross_wages;
-
-      IF OBJECT_ID('tempdb..#tmp_w2_raw') IS NOT NULL
-        DROP TABLE #tmp_w2_raw;
-
-      IF OBJECT_ID('tempdb..#tmp_ee_taxes') IS NOT NULL
-        DROP TABLE #tmp_ee_taxes;
-
-      IF OBJECT_ID('tempdb..#tmp_w2_federal') IS NOT NULL
-        DROP TABLE #tmp_w2_federal;
-
-      IF OBJECT_ID('tempdb..#tmp_w2_state') IS NOT NULL
-        DROP TABLE #tmp_w2_state;
-
-      IF OBJECT_ID('tempdb..#tmp_w2_sdi') IS NOT NULL
-        DROP TABLE #tmp_w2_sdi;
-
-      IF OBJECT_ID('tempdb..#tmp_w2_local') IS NOT NULL
-        DROP TABLE #tmp_w2_local;
-
-      IF OBJECT_ID('tempdb..#tmp_w2_final') IS NOT NULL
-        DROP TABLE #tmp_w2_final;
-
-      IF OBJECT_ID('tempdb..#tmpPayrollCompanyInfo') IS NOT NULL
-        DROP TABLE #tmppayrollcompanyinfo;
-
-      IF OBJECT_ID('tempdb..#tmpPayrollOfficeInfo') IS NOT NULL
-        DROP TABLE #tmppayrollofficeinfo;
-
-      IF OBJECT_ID('tempdb..#tmp_ee_resident_address') IS NOT NULL
-        DROP TABLE #tmp_ee_resident_address;
-
-      IF OBJECT_ID('tempdb..#tmp_ee_address') IS NOT NULL
-        DROP TABLE #tmp_ee_address;
-
-      IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
-        DROP TABLE #tmpkeys;
-
-      IF OBJECT_ID('tempdb..#tmpKeys2') IS NOT NULL
-        DROP TABLE #tmpkeys2;
-
-      IF OBJECT_ID('tempdb..#tmpKeys3') IS NOT NULL
-        DROP TABLE #tmpkeys3;
-
-      IF OBJECT_ID('tempdb..#tmp_box14_items') IS NOT NULL
-        DROP TABLE #tmp_box14_items;
-
-      IF OBJECT_ID('tempdb..#tmp_box12_items') IS NOT NULL
-        DROP TABLE #tmp_box12_items;
-
-      IF OBJECT_ID('tempdb..#tmp_box10_items') IS NOT NULL
-        DROP TABLE #tmp_box10_items;
-
-      IF OBJECT_ID('tempdb..#tmp_ee_mail_address') IS NOT NULL
-        DROP TABLE #tmp_ee_mail_address;
-
-      IF OBJECT_ID('tempdb..#tmp_nqdc_wages') IS NOT NULL
-        DROP TABLE #tmp_nqdc_wages;
-
-      IF OBJECT_ID('tempdb..#tmpKeysSSN') IS NOT NULL
-        DROP TABLE #tmpkeysssn;
-
-      IF OBJECT_ID('tempdb..#tmp_client_project_list') IS NOT NULL
-        DROP TABLE #tmp_client_project_list;
-
-      IF OBJECT_ID('tempdb..#w2_export_static') IS NOT NULL
-        DROP TABLE #w2_export_static;
-
-      IF OBJECT_ID('tempdb..#w2_export_static_final') IS NOT NULL
-        DROP TABLE #w2_export_static_final;
-
-      IF OBJECT_ID('tempdb..#sick_pay_adjustments') IS NOT NULL
-        DROP TABLE #sick_pay_adjustments;
-
-      IF OBJECT_ID('tempdb..#california_work_dates') IS NOT NULL
-        DROP TABLE #california_work_dates;
-
-      IF OBJECT_ID('tempdb..#any_work_dates') IS NOT NULL
-        DROP TABLE #any_work_dates;
-
-      IF OBJECT_ID('tempdb..#tmp_w2_final') IS NOT NULL
-        DROP TABLE #tmp_w2_final;
 
       CREATE TABLE #tmp_client_project_list
         (
@@ -355,25 +269,6 @@ GO
                                             FROM   #tmp_project_id)))
 			  )
               AND (ps.SSN NOT LIKE '8888%' OR ps.SSN NOT LIKE '999%') --CPY-3562 exclude fake ssns
-
---			  and emp_master.ssn in ('007680473', '499806448', '556450710', '416135856',
---'605404677',
---'056605324',
---'057618662',
---'595423193',
---'291445708',
---'364622069',
---'239089522',
---'541061378',
---'594625012',
---'412451394',
---'564510697',
---'823600892',
---'002727555',
---'091680643',
---'123769779',
---'002683713',
---'119903613')
 
 				 GROUP      BY
         ig.eor_id,
@@ -2132,7 +2027,8 @@ join capspay.pr_tax_type tt (NOLOCK)
                    addr_zip AS er_office_zip,
                    addr_country AS er_office_country,
                    office_abrev AS er_office_id,
-                   phone AS er_office_phone,
+                   --phone AS er_office_phone,
+                   '818-848-6022' AS er_office_phone,
                    fax AS er_office_fax
             INTO   #tmppayrollofficeinfo
             FROM   CapsPay.Ax_Office
@@ -2513,7 +2409,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                    JOIN #box13_checked ON #tmp_W2_Final.ideor_employee = #box13_checked.eor_employee_id
                                             AND YEAR(#box13_checked.pay_date) = YEAR(@P_YEAR)
 
-			SELECT tch.Eor_Employee_Id
+			SELECT DISTINCT tch.Eor_Employee_Id
 			INTO #union_employee_list
 			FROM #tmp_all_keys ps
 			JOIN capspay.Tc_Timecard_Header tch (NOLOCK)
@@ -2535,7 +2431,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 			on ucon.Union_Local_Id  = uloc.Union_Local_Id
 			AND uloc.is_deleted = 0
 			and (uloc.Is_Non_Union = 0 AND uloc.Union_Id NOT IN ('NON', 'NON-OTHER', 'NONE'))
-			GROUP BY tch.Eor_Employee_Id;
+			--GROUP BY tch.Eor_Employee_Id;
 			-- select * from capspay.Ax_Union_Local where is_deleted = 0 and Is_Non_Union = 0 order by union_id
 			-- select * from capspay.Ax_Union_Local where is_deleted = 0 and (Union_Id NOT IN ('NON', 'NON-OTHER', 'NONE') AND Is_Non_Union = 0) order by union_id
 			-- select * from capspay.Ax_Union_Local where is_deleted = 0 and (Union_Id IN ('NON', 'NON-OTHER', 'NONE') OR Is_Non_Union = 1) order by union_id
@@ -3361,43 +3257,44 @@ join capspay.pr_tax_type tt (NOLOCK)
 
         END
 
-
-								  
-
- 
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'la_sit' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_federal_static
-
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'la_sit_exclude' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_federal_static
-		
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_federal_static' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_federal_static
-		
-
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_state_static' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_state_static
-
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_local_static' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_local_static
-
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box10_static' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_box10_static
-		
-
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box12_static' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_box12_static
-		
-
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box14_static' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_box14_static
-		
-
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box11_static' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_box11_static
-
-		IF OBJECT_ID('tempdb..#union_employee_list') IS NOT NULL
-			DROP TABLE #union_employee_list;
+        DROP TABLE IF EXISTS #tmp_ee_taxes;
+        DROP TABLE IF EXISTS #tmp_canadian_deductions;
+        DROP TABLE IF EXISTS #tmp_deductions;
+        DROP TABLE IF EXISTS #tmp_garnishments;
+        DROP TABLE IF EXISTS #tmp_mtf;
+        DROP TABLE IF EXISTS #tmp_all_keys;
+        DROP TABLE IF EXISTS #union_employee_list;
+        DROP TABLE IF EXISTS #tmp_gross_wages;
+        DROP TABLE IF EXISTS #tmp_w2_raw;
+        DROP TABLE IF EXISTS #tmp_w2_federal;
+        DROP TABLE IF EXISTS #tmp_w2_state;
+        DROP TABLE IF EXISTS #tmp_w2_sdi;
+        DROP TABLE IF EXISTS #tmp_w2_local;
+        DROP TABLE IF EXISTS #tmp_w2_final;
+        DROP TABLE IF EXISTS #tmppayrollcompanyinfo;
+        DROP TABLE IF EXISTS #tmppayrollofficeinfo;
+        DROP TABLE IF EXISTS #tmp_ee_resident_address;
+        DROP TABLE IF EXISTS #tmp_ee_address;
+        DROP TABLE IF EXISTS #tmpkeys;
+        DROP TABLE IF EXISTS #tmpkeys2;
+        DROP TABLE IF EXISTS #tmpkeys3;
+        DROP TABLE IF EXISTS #tmp_box14_items;
+        DROP TABLE IF EXISTS #tmp_box12_items;
+        DROP TABLE IF EXISTS #tmp_box10_items;
+        DROP TABLE IF EXISTS #tmp_ee_mail_address;
+        DROP TABLE IF EXISTS #tmp_nqdc_wages;
+        DROP TABLE IF EXISTS #tmpkeysssn;
+        DROP TABLE IF EXISTS #tmp_client_project_list;
+        DROP TABLE IF EXISTS #w2_export_static;
+        DROP TABLE IF EXISTS #w2_export_static_final;
+        DROP TABLE IF EXISTS #sick_pay_adjustments;
+        DROP TABLE IF EXISTS #california_work_dates;
+        DROP TABLE IF EXISTS #any_work_dates;
+        DROP TABLE IF EXISTS #tmp_w2_final;
+        DROP TABLE IF EXISTS #tmp_client_id;
+        DROP TABLE IF EXISTS #tmp_project_id;
+        DROP TABLE IF EXISTS #tmp_eor_employee_id;
+        DROP TABLE IF EXISTS #tmp_pay_sheet_id
 	
   END 
 
