@@ -38,7 +38,10 @@ public class DeductionLimit implements Serializable {
 	
 	@Column(name = "Top_Up_Limit", precision = 16, scale = 2)
 	private BigDecimal catchUpLimit;
-	
+
+	@Column(name = "Super_Catch_Up_Limit", precision = 16, scale = 2)
+	private BigDecimal superCatchUpLimit;
+
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
@@ -101,6 +104,14 @@ public class DeductionLimit implements Serializable {
 
 	public void setCatchUpLimit(BigDecimal catchUpLimit) {
 		this.catchUpLimit = catchUpLimit;
+	}
+
+	public BigDecimal getSuperCatchUpLimit() {
+		return superCatchUpLimit;
+	}
+
+	public void setSuperCatchUpLimit(BigDecimal superCatchUpLimit) {
+		this.superCatchUpLimit = superCatchUpLimit;
 	}
 
 	public Integer getDeleted() {

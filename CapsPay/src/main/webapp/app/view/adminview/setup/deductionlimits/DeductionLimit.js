@@ -74,6 +74,12 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimit', {
 			dataIndex : 'catchUpLimit',
 			filterField : true
 		}, {
+			text : 'Super Catch Up Limit',
+			minWidth : 200,
+			renderer : Ext.util.Format.numberRenderer('0.00'),
+			dataIndex : 'superCatchUpLimit',
+			filterField : true
+		}, {
 			text : 'Update User',
 			minWidth : 130,
 			hidden : true,
