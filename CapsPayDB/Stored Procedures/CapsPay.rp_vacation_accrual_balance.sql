@@ -18,7 +18,8 @@ AS
 				vacdata.Cap_Hours,
 				CAST (0.00 AS DECIMAL(18,6)) AS Worked_Hours,
 				CAST (0.00 AS DECIMAL(18,6)) AS Vaction_accrued,
-				CAST (0.00 AS DECIMAL(18,6)) AS Vaction_Taken
+				CAST (0.00 AS DECIMAL(18,6)) AS Vaction_Taken,
+				vacemp.Is_Per_Pay_Period
 		INTO    #Vacation_Detail
 		FROM
 				CapsPay.Vacation_Accrual_Employee     AS vacemp WITH (NOLOCK)
@@ -137,7 +138,7 @@ AS
 				CONVERT(DECIMAL(18, 2), Vaction_Taken)															AS vacationTaken,
 				CONVERT(DECIMAL(18, 2), CONVERT(   DECIMAL(18, 2), 
 				                           CASE
-											   WHEN Vaction_accrued - Vaction_Taken > Cap_Hours AND Cap_Hours>0
+											   WHEN Vaction_accrued - Vaction_Taken > Cap_Hours AND ISNULL(Cap_Hours,0)>0 AND ISNULL(Is_Per_Pay_Period,0)=0
 												   THEN
 												   Cap_Hours
 											   ELSE
