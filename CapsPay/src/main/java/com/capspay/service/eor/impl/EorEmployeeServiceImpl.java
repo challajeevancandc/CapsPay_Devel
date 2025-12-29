@@ -1330,6 +1330,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (eorEmployeeDeduction.getIsRestrictToClientParent() == null || eorEmployeeDeduction.getIsRestrictToClientParent() == 0) {
 				eorEmployeeDeduction.setIsRestrictToClientParent(0);
 			}
+			if (eorEmployeeDeduction.getIsAllow401KCatchUp() == null) {
+				eorEmployeeDeduction.setIsAllow401KCatchUp(0);
+			}
+			if (eorEmployeeDeduction.getIsHighlyCompensated() == null) {
+				eorEmployeeDeduction.setIsHighlyCompensated(0);
+			}
 			if(eorEmployeeDeduction.getWireTemplateId() == null || "".equals(eorEmployeeDeduction.getWireTemplateId())){
 				eorEmployeeDeduction.setWireTemplateId(null);
 			}

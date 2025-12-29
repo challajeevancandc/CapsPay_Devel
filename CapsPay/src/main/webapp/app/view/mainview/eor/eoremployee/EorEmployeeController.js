@@ -3853,8 +3853,24 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.isBillableDeduction = deductionType.get('isBillableDeduction') ? true : false;
 			var isRestrictToClient = deductionType.get('isRestrictToClient');
 			(deductionType.get('description').startsWith('WIRE') && deductionType.get('description') != 'WIRE FEE') ? me.lookupReference('wireTemplateId').show() : me.lookupReference('wireTemplateId').hide();
-		}else{
+
+            var is401CatchUpEligible = deductionType.get('is401CatchUpEligible');
+
+			if (is401CatchUpEligible === 1) {
+				me.lookupReference('rfAllow401KCatchUp').show();
+				if (me.lookupReference('rfAllow401KCatchUp').getValue()) {
+					me.lookupReference('rfHighlyCompensated').show();
+				}
+			} else {
+				me.lookupReference('rfAllow401KCatchUp').hide();
+				me.lookupReference('rfAllow401KCatchUp').setValue(0);
+				me.lookupReference('rfHighlyCompensated').hide();
+				me.lookupReference('rfHighlyCompensated').setValue(0);
+			}
+		} else {
 			me.lookupReference('wireTemplateId').hide();
+			me.lookupReference('rfAllow401KCatchUp').hide();
+			me.lookupReference('rfHighlyCompensated').hide();
 		}
 
 		if (me.isBillableDeduction) {
@@ -3870,6 +3886,33 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (isRestrictToClient == '1') {
 			clientCombo.show();
 			me.displayRestrictToClient(true, isRestrictToClient);
+		}
+	},
+
+	onAllow401KCatchUpChange : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
+
+		if (newValue === true || newValue === 1) {
+			var birthDate = me.lookupReference('dtEmployeeBirthDate').getValue();
+
+			if (!birthDate) {
+				Helper.showMessage('Error', 'Employee birth date is required to enable 401(k) catch-up contribution', null, Ext.MessageBox.ERROR);
+				checkbox.setValue(0);
+				return false;
+			}
+			var currentYear = new Date().getFullYear();
+			var birthYear = new Date(birthDate).getFullYear();
+			var ageAtEndOfYear = currentYear - birthYear;
+
+			if (ageAtEndOfYear < 50) {
+				Helper.showMessage('Error', 'The employee is not eligible for a 401(k) catch-up contribution since they must be age 50 by the end of the current calendar year', null, Ext.MessageBox.ERROR);
+				checkbox.setValue(0);
+				return false;
+			}
+			me.lookupReference('rfHighlyCompensated').show();
+		} else {
+			me.lookupReference('rfHighlyCompensated').hide();
+			me.lookupReference('rfHighlyCompensated').setValue(0);
 		}
 	},
 
