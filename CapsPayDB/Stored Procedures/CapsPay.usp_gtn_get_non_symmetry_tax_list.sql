@@ -127,8 +127,8 @@ AS
                                                                             AND non_sym_cl.Client_Id = ig.Client_Id AND non_sym_cl.is_deleted = 0
           LEFT OUTER JOIN Capspay.Cl_Client cl ON cl.client_id = non_sym_cl.client_id
                                                   AND cl.is_deleted = 0
-          WHERE           tax.is_eor_tax = 1
-						  AND tax_type.tax_type NOT IN ('36-000-0000-FLI-000', '53-000-0000-ER_FLI-000', '53-000-0000-FLI-000')  
+          WHERE           --tax.is_eor_tax = 1 AND
+						  tax_type.tax_type NOT IN ('36-000-0000-FLI-000', '53-000-0000-ER_FLI-000', '53-000-0000-FLI-000')  
                           AND (tax.eor_id IS NULL
                                 OR tax.eor_id = ig.eor_id)
                           AND (non_sym_cl.client_id IS NULL
