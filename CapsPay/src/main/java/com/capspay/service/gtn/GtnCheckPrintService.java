@@ -21,4 +21,6 @@ public interface GtnCheckPrintService {
 	
 	Boolean isBankMappingValid(Long invoiceGroupId);
 
+	void updatePaySheetPayPeriodsAndReportIds(Long invoiceGroupId, Long reportId, Long reportGroupId);
+
 }

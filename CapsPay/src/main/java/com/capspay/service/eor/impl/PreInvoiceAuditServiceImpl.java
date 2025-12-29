@@ -33,6 +33,7 @@ import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.StudioPlusFileUploadVO;
 import com.capspay.service.eor.PreInvoicePacketService;
+import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.model.gtn.InvoiceGroup;
@@ -166,7 +167,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
     PreInvoicePacketService preInvoicePacketService;
 
 	@Autowired
-	CheckPrintDao checkPrintDao;
+	GtnCheckPrintService gtnCheckPrintService;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -1058,7 +1059,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				Long reportId = checkReports.get(0).getReportId();
 				//commonDao.saveAPILog("runGtn()","runGtn", "Report Id is null updatingReportIdAndReportGroupId : "+ reportId,null);
 				if (reportId != null) {
-					checkPrintDao.updatingReportIdAndReportGroupId(invoiceGroupId, checkReports.get(0).getReportId(), null);
+					gtnCheckPrintService.updatePaySheetPayPeriodsAndReportIds(invoiceGroupId, checkReports.get(0).getReportId(), null);
 				}
 			}
 			// Vacation Accrual Calculation
