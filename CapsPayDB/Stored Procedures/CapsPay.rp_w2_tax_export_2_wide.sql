@@ -138,6 +138,19 @@ GO
         DROP TABLE IF EXISTS #tmp_project_id;
         DROP TABLE IF EXISTS #tmp_eor_employee_id;
         DROP TABLE IF EXISTS #tmp_pay_sheet_id
+DROP TABLE IF EXISTS #federal_tax
+DROP TABLE IF EXISTS #state_tax
+DROP TABLE IF EXISTS #tmp_fed_tax_list
+DROP TABLE IF EXISTS #tmp_foreign_gross_wages
+DROP TABLE IF EXISTS #tmp_foreign_taxable_wages
+DROP TABLE IF EXISTS #tmp_la_sit
+DROP TABLE IF EXISTS #tmp_la_sit_exclude
+DROP TABLE IF EXISTS #l6_wages
+DROP TABLE IF EXISTS #la_sit_tax_id
+DROP TABLE IF EXISTS #tmp_la_sit_projects
+DROP TABLE IF EXISTS #tmp_ee_taxes_raw
+DROP TABLE IF EXISTS #tmp_resident_state
+DROP TABLE IF EXISTS #tmp_res_state_adjustment
 
       CREATE TABLE #tmp_all_keys
         (
@@ -661,10 +674,67 @@ GO
               YEAR(ps.pay_date),
 			  ISNULL(loc.country, 'US') 
 
+
+              DROP TABLE IF EXISTS #tips_details
+CREATE TABLE #tips_details
+(Eor_Employee_Id INT, tips_amount DECIMAL(18,6))
+
+INSERT INTO #tips_details
+(
+    Eor_Employee_Id,
+    tips_amount
+)
+SELECT ps.Eor_Employee_Id,tcg.G_Gross AS tips_amount
+FROM #tmp_all_keys tmp
+JOIN CapsPay.Ps_Pay_Sheet ps ON tmp.idpay_sheet=ps.Pay_Sheet_Id AND ps.Is_Deleted=0
+JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+JOIN CapsPay.Tc_Timecard_Gross tcg ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tcg.Is_Deleted=0
+JOIN CapsPay.Pr_Pay_Type pt ON tcg.Pay_Type_Id = pt.Pay_Type_Id AND pt.Is_Deleted=0
+WHERE pt.Pay_Type IN ('825','237','255')
+
+INSERT INTO #tips_details
+(
+    Eor_Employee_Id,
+    tips_amount
+)
+SELECT ps.Eor_Employee_Id,tcg.Expense_Amount
+FROM #tmp_all_keys tmp
+JOIN CapsPay.Ps_Pay_Sheet ps ON tmp.idpay_sheet=ps.Pay_Sheet_Id AND ps.Is_Deleted=0
+JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+JOIN CapsPay.Tc_Expense tcg ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tcg.Is_Deleted=0
+JOIN CapsPay.Pr_Pay_Type pt ON tcg.Pay_Type_Id = pt.Pay_Type_Id AND pt.Is_Deleted=0
+WHERE pt.Pay_Type IN ('825','237','255')
+
+
+INSERT INTO #tips_details
+(
+    Eor_Employee_Id,
+    tips_amount
+)
+SELECT ps.Eor_Employee_Id,tcg.Other_Pay_Total_Gross
+FROM #tmp_all_keys tmp
+JOIN CapsPay.Ps_Pay_Sheet ps ON tmp.idpay_sheet=ps.Pay_Sheet_Id AND ps.Is_Deleted=0
+JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+JOIN CapsPay.Tc_Other_Pay tcg ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tcg.Is_Deleted=0
+JOIN CapsPay.Pr_Pay_Type pt ON tcg.Pay_Type_Id = pt.Pay_Type_Id AND pt.Is_Deleted=0
+WHERE pt.Pay_Type IN ('825','237','255')
+
 			  
+              DROP TABLE IF EXISTS #tips
+CREATE TABLE #tips
+(Eor_Employee_Id INT, tips_amount DECIMAL(18,6))
+
+INSERT INTO #tips
+(
+    Eor_Employee_Id,
+    tips_amount
+)
+SELECT Eor_Employee_Id,SUM(tips_amount) AS tips_amount
+FROM #tips_details
+GROUP BY Eor_Employee_Id
 
 
-
+              DROP TABLE IF EXISTS #federal_tax
  				select ps.pay_sheet_id, sum(tax.amount_calculated_on) federal_calculated_on
 				into #federal_tax
 			    FROM #tmp_all_keys k
@@ -688,7 +758,7 @@ GO
 					and et.employee_type != 'CORP'
 				group by ps.pay_sheet_id
 			
-
+            DROP TABLE IF EXISTS #state_tax
 				select ps.pay_sheet_id, sum(tax.amount_calculated_on) state_calculated_on
 				into #state_tax
 			    FROM #tmp_all_keys k
@@ -713,7 +783,7 @@ GO
 					and et.employee_type != 'CORP'
 				group by ps.pay_sheet_id
 
-
+                DROP TABLE IF EXISTS #tmp_fed_tax_list
 				select f.pay_sheet_id 
 				into #tmp_fed_tax_list
 				from #federal_tax f 
@@ -721,7 +791,7 @@ GO
 				where ISNULL(f.federal_calculated_on, 0) > ISNULL(s.state_calculated_on, 0)
 
 				-- select * from #tmp_fed_tax_list
-
+                DROP TABLE IF EXISTS #tmp_foreign_gross_wages
 		  SELECT     k.Pay_Sheet_Id,
 						ee.eor_employee_id AS ideor_employee,
                        emp_master.ssn,
@@ -757,7 +827,7 @@ GO
               emp_master.ssn,
               YEAR(ps.pay_date),
 			  ISNULL(loc.country, 'US') 
-
+              DROP TABLE IF EXISTS #tmp_foreign_taxable_wages
 			  SELECT ideor_employee, 
 				SUM(taxable_gross_wages) foreign_gross_wages
 			  INTO #tmp_foreign_taxable_wages
@@ -792,7 +862,7 @@ GO
 
 
 /* louisiana sit tax fit */
-
+DROP TABLE IF EXISTS #tmp_la_sit
 			SELECT tax_type_id, tax_type
 			INTO #tmp_la_sit
 			FROM capspay.pr_tax_type 
@@ -801,7 +871,7 @@ GO
 				AND Mastertax_Code = 'LASIT'
 				AND is_employer = 0;
 
-
+                DROP TABLE IF EXISTS #tmp_la_sit_exclude
             SELECT DISTINCT tax.ps_eor_tax_id
 			INTO #tmp_la_sit_exclude
             FROM       #tmp_all_keys k
@@ -823,7 +893,7 @@ GO
 				JOIN #tmp_la_sit ON #tmp_la_sit.tax_type_id = tax.tax_type_id
 					AND tax.amount = 0
 					AND ps.pay_date BETWEEN @pPayDate_From AND @pPayDate_TO;
-
+DROP TABLE IF EXISTS #l6_wages
 select 
 coalesce(ded.deduction_ssn, ssn) as deduction_ssn, 
 coalesce(ded.deduction_payee, payee) as deduction_payee, 
@@ -893,7 +963,7 @@ group by ps.ssn, ps.payee, tch.timecard_header_id, tt.description, tt.tax_type
 ) tax
 on ded.deduction_Timecard_Header_Id = tax.Timecard_Header_Id
 
-		
+DROP TABLE IF EXISTS #la_sit_tax_id		
 select distinct tax.Ps_Eor_Tax_Id
 into #la_sit_tax_id
 from capspay.pr_invoice_group ig  (NOLOCK)
@@ -919,7 +989,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 		and tt.state='LA'
 		AND tt.Is_Employer = 0
 		and tt.tax_type like '%SIT%'
-
+        DROP TABLE IF EXISTS #tmp_la_sit_projects
             SELECT DISTINCT k.ideor_employee, tch.timecard_header_id
 			INTO #tmp_la_sit_projects
             FROM       #tmp_all_keys k
@@ -942,7 +1012,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 					AND ps.pay_date BETWEEN @pPayDate_From AND @pPayDate_To;
 
 
-
+                    DROP TABLE IF EXISTS #tmp_ee_taxes_raw
             SELECT     ee.eor_employee_id,
                        emp_master.ssn,
                        ps.pay_date,
@@ -1359,7 +1429,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                        tax_amount
                    END AS box19,
                    CASE
-                     WHEN tax_class LIKE '%LOCAL%' AND tax_type NOT LIKE '%TRANS%'THEN
+                     WHEN tax_class LIKE '%LOCAL%' AND tax_type NOT LIKE '%TRANS%'  THEN
                        tax_state
                    END AS box20,
                    CASE
@@ -1438,7 +1508,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 
 			  -- DELETE FROM #tmp_w2_state WHERE box15 !='PR'
 			  -- DELETE FROM #tmp_w2_state WHERE box15 !='L6'
-
+              DROP TABLE IF EXISTS #tmp_resident_state
 			  SELECT keys.ideor_employee, a.state
 			  INTO #tmp_resident_state
 			  FROM 
@@ -1454,7 +1524,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 			  JOIN capspay.eo_eor_employee_address a
 				on a.eor_employee_address_id = ps.eor_employee_address_res_id
 			  
-
+              DROP TABLE IF EXISTS #tmp_res_state_adjustment
 			  -- SELECT SSN FROM capspay.Ps_Pay_Sheet where pay_sheet_id = 2581824;
 				  SELECT #fed.ideor_employee, #fed.box1, #state.box16, (ISNULL(#fed.box1, 0) - ISNULL(#state.box16, 0)) as maximum_adjustment
 				  INTO #tmp_res_state_adjustment
@@ -2144,7 +2214,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                       ISNULL(f.box4, 0) AS box4,
                       ISNULL(f.box5, 0) AS box5,
                       ISNULL(f.box6, 0) AS box6,
-                      CONVERT(DECIMAL(16, 2), 0.00) AS box7,
+                      CONVERT(DECIMAL(16, 2), t.tips_amount) AS box7,
                       CONVERT(DECIMAL(16, 2), 0.00) AS box8,
                       CONVERT(DECIMAL(16, 2), 0.00) AS box9,
                       CONVERT(DECIMAL(16, 2), 0.00) AS box10,
@@ -2255,6 +2325,7 @@ join capspay.pr_tax_type tt (NOLOCK)
             JOIN      CapsPay.Eo_Eor_Employee ee ON f.ideor_employee = ee.eor_employee_id
             JOIN      #tmp_ee_mail_address ma ON f.ideor_employee = ma.ideor_employee
             JOIN      #tmp_ee_resident_address pa ON f.ideor_employee = pa.ideor_employee
+            LEFT JOIN #tips t ON t.Eor_Employee_Id = ee.Eor_Employee_Id
             ORDER     BY
               f.ssn,
               s.state_record_number,
@@ -3295,6 +3366,19 @@ join capspay.pr_tax_type tt (NOLOCK)
         DROP TABLE IF EXISTS #tmp_project_id;
         DROP TABLE IF EXISTS #tmp_eor_employee_id;
         DROP TABLE IF EXISTS #tmp_pay_sheet_id
+DROP TABLE IF EXISTS #federal_tax
+DROP TABLE IF EXISTS #state_tax
+DROP TABLE IF EXISTS #tmp_fed_tax_list
+DROP TABLE IF EXISTS #tmp_foreign_gross_wages
+DROP TABLE IF EXISTS #tmp_foreign_taxable_wages
+DROP TABLE IF EXISTS #tmp_la_sit
+DROP TABLE IF EXISTS #tmp_la_sit_exclude
+DROP TABLE IF EXISTS #l6_wages
+DROP TABLE IF EXISTS #la_sit_tax_id
+DROP TABLE IF EXISTS #tmp_la_sit_projects
+DROP TABLE IF EXISTS #tmp_ee_taxes_raw
+DROP TABLE IF EXISTS #tmp_resident_state
+DROP TABLE IF EXISTS #tmp_res_state_adjustment
 	
   END 
 
