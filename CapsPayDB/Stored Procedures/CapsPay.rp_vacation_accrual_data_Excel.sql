@@ -97,7 +97,7 @@ AS
                        AND vac.Is_Active = 1
             INNER JOIN
                 CapsPay.Ps_Pay_Sheet                  AS ps
-                    ON ps.Eor_Employee_Id = vacdata.Eor_Employee_Id
+                    ON ps.Eor_Employee_Id = vacemp.Eor_Employee_Id
                        AND ps.Is_Deleted = 0
             INNER JOIN
                 CapsPay.Cl_Client                     AS cl
