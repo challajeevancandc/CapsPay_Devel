@@ -2096,7 +2096,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                                                AND sui_state.sui_state != 'WA' THEN
                                                                             sui_state.sui_state
                                                                           WHEN tcg.is_force_wc_on_res = 1
-                                                                               AND tcg.country = 'US'
+                                                                               AND emp_addr.country = 'US'
                                                                                AND emp_addr.State != 'WA' THEN
                                                                             emp_addr.State
                                                                           WHEN COALESCE(tcg.geocode, '') <= ' '
@@ -2104,11 +2104,11 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                                                AND sui_state.sui_state!= 'WA' THEN
                                                                             sui_state.sui_state
                                                                           WHEN COALESCE(tcg.geocode, '') <= ' '
-                                                                               AND tcg.country = 'US'
+                                                                               AND emp_addr.country = 'US'
                                                                                AND emp_addr.State != 'WA' THEN
                                                                            emp_addr.State
                                                                           WHEN COALESCE(tcg.geocode, '') <= ' '
-                                                                               AND tcg.country != 'US' THEN
+                                                                               AND emp_addr.country != 'US' THEN
                                                                             'XX'
                                                                           /*if work state doesn't exist in tax states, check with resident state*/
                                                                           WHEN not exists(Select 1 From CapsPay.Pr_Tax_States
@@ -2116,7 +2116,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                                             emp_addr.State
                                                                           ELSE
                                                                             tcg.work_state
-                                                                        END									
+                                                                        END							
 
 						INSERT INTO @tmp_invalid_timecards
 							(
@@ -2138,7 +2138,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
 											CONCAT(
 													  ' Workers compensation rate setup is missing for this state ',												
 
-													  CASE
+									CASE
                                                                           WHEN tcg.work_state = 'WA' THEN
                                                                             'WA' -- Can't opt out or in of WA
                                                                           WHEN tcg.is_force_wc_on_res = 1
@@ -2146,7 +2146,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                                                AND sui_state.sui_state != 'WA' THEN
                                                                             sui_state.sui_state
                                                                           WHEN tcg.is_force_wc_on_res = 1
-                                                                               AND tcg.country = 'US'
+                                                                               AND emp_addr.country = 'US'
                                                                                AND emp_addr.State != 'WA' THEN
                                                                             emp_addr.State
                                                                           WHEN COALESCE(tcg.geocode, '') <= ' '
@@ -2154,11 +2154,11 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                                                AND sui_state.sui_state!= 'WA' THEN
                                                                             sui_state.sui_state
                                                                           WHEN COALESCE(tcg.geocode, '') <= ' '
-                                                                               AND tcg.country = 'US'
+                                                                               AND emp_addr.country = 'US'
                                                                                AND emp_addr.State != 'WA' THEN
                                                                            emp_addr.State
                                                                           WHEN COALESCE(tcg.geocode, '') <= ' '
-                                                                               AND tcg.country != 'US' THEN
+                                                                               AND emp_addr.country != 'US' THEN
                                                                             'XX'
                                                                           /*if work state doesn't exist in tax states, check with resident state*/
                                                                           WHEN not exists(Select 1 From CapsPay.Pr_Tax_States
