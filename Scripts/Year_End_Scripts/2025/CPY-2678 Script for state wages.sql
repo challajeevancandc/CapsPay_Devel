@@ -1,6 +1,6 @@
 DECLARE @PayYear INT = 2025;
 DECLARE @Pchecknumber INT; --= 607674628;
-DECLARE @pssn VARCHAR(10)= '297904063';
+DECLARE @pssn VARCHAR(10)--= '600922766';
                            --AS
 
 BEGIN
@@ -39,12 +39,13 @@ BEGIN
            ps.Pay_Sheet_Id,
            empadd.Eor_Employee_Id,
            tch.Timecard_Header_Id,
-           ps.Ssn,
+           RIGHT(ps.Ssn,4) AS Ssn,
            ps.Last_Name,
            ps.First_Name,
            ps.Pay_Date,
            ig.Eor_Id,
-		   empadd.State
+		   empadd.State,
+           tch.Project_Location_Id
     INTO #tch
     FROM CapsPay.Pr_Invoice_Group ig
         JOIN CapsPay.Ps_Pay_Sheet ps
@@ -93,7 +94,8 @@ BEGIN
            a.First_Name,
            a.Pay_Date,
            0 AS workStateCategory,
-           a.Eor_Id
+           a.Eor_Id,
+           a.work_country
     INTO #gross
     FROM
     (
@@ -109,12 +111,14 @@ BEGIN
                tch.Last_Name,
                tch.First_Name,
                tch.Pay_Date,
-               tch.Eor_Id
+               tch.Eor_Id,
+               projloc.Country AS work_country
         FROM #tch tch
             JOIN CapsPay.Tc_Timecard_Gross tcg
                 ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcg.Is_Deleted = 0
                    AND tcg.Is_Taxable = 1
+            JOIN CapsPay.Cl_Project_Location projloc ON projloc.Project_Location_Id = tcg.Project_Location_Id AND projloc.Is_Deleted=0
         --ORDER BY tch.Timecard_Header_Id
         --AND tcg.Work_State <> 'PA'
         UNION ALL
@@ -130,12 +134,14 @@ BEGIN
                tch.Last_Name,
                tch.First_Name,
                tch.Pay_Date,
-               tch.Eor_Id
+               tch.Eor_Id,
+               projloc.Country AS work_country
         FROM #tch tch
             JOIN CapsPay.Tc_Expense tcg
                 ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcg.Is_Deleted = 0
                    AND tcg.Is_Taxable = 1
+            JOIN CapsPay.Cl_Project_Location projloc ON projloc.Project_Location_Id = tcg.Project_Location_Id AND projloc.Is_Deleted=0
         --AND tcg.Work_State <> 'PA'
         UNION ALL
         /* OTHER PAY */
@@ -150,12 +156,14 @@ BEGIN
                tch.Last_Name,
                tch.First_Name,
                tch.Pay_Date,
-               tch.Eor_Id
+               tch.Eor_Id,
+               projloc.Country AS work_country
         FROM #tch tch
             JOIN CapsPay.Tc_Other_Pay tcg
                 ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcg.Is_Deleted = 0
                    AND tcg.Is_Taxable = 1
+            JOIN CapsPay.Cl_Project_Location projloc ON projloc.Project_Location_Id = tch.Project_Location_Id AND projloc.Is_Deleted=0
     --AND tcg.Work_State <> 'PA'
     ) a;
 
@@ -275,12 +283,12 @@ BEGIN
     ------------------------------------------------------------
     DROP TABLE IF EXISTS #stateWages;
     SELECT Pay_Sheet_Id,
-           Work_State,
+           Work_State,work_country,
            SUM(gross) AS stateGross
     INTO #stateWages
     FROM #gross
     GROUP BY Pay_Sheet_Id,
-             Work_State;
+             Work_State,work_country;
 
 
 
@@ -431,7 +439,8 @@ BEGIN
            'no match' AS "State Taxable Match?",
            SUM(ISNULL(fa.final401k, 0.00)) AS "401k",
            SUM(ISNULL(fa.final125, 0.00)) AS "s125",
-           1 AS workStateCategory
+           1 AS workStateCategory,
+           0 isWorkedInCanada
     INTO #ytd_by_emp_state
     FROM #attributes t
         JOIN #stateWages sw
@@ -450,8 +459,11 @@ BEGIN
              t.Last_Name,
              t.First_Name,
              t.Eor_Employee_Id,
-             t.Work_State;
+             t.Work_State
 
+             UPDATE ytd SET isWorkedInCanada=CASE WHEN EXISTS(SELECT 1 FROM #stateWages isw WHERE isw.Pay_Sheet_Id=sw.Pay_Sheet_Id AND isw.work_country='CA') THEN 1 ELSE 0 END
+             FROM #ytd_by_emp_state ytd
+             JOIN #stateWages sw ON sw.Work_State = ytd.Work_State
 
 
     DROP TABLE IF EXISTS #ytd_emp_taxable;
@@ -528,7 +540,8 @@ BEGIN
                    'Single'
                WHEN workStateCategory = 2 THEN
                    'Multiple'
-           END AS Category
+           END AS Category,
+           ytd.isWorkedInCanada
     INTO #ytd_by_emp_state_excl_pa
     FROM #ytd_by_emp_state ytd
     WHERE (
@@ -541,12 +554,10 @@ BEGIN
         FROM #gross g
         WHERE g.Work_State = 'PA'
               AND ytd.Eor_Employee_Id = g.Eor_Employee_Id
-    );
+    ) AND ytd.isWorkedInCanada=0
 
     SELECT *
     FROM #ytd_by_emp_state_excl_pa;
-
-
 
 
     ------------------------------------------------------------
@@ -646,7 +657,7 @@ BEGIN
                      ELSE
                          'no match'
                  END = 'no match'
-          );
+          );        
 END;
 GO
 
