@@ -43,7 +43,7 @@
 		        CASE WHEN sul.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP' THEN 1
 		             ELSE 0
 		        END AS isRecoup,
-		        CASE WHEN t1.description LIKE '%401k%' AND t1.description NOT LIKE '%LOAN%'
+		        CASE WHEN t1.description LIKE '%401k%' AND t1.description NOT LIKE '%LOAN%' AND t1.description NOT LIKE '%REFUND%'
                      THEN 1
                      ELSE 0
                 END AS is401CatchUpEligible
