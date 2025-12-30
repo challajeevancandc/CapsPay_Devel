@@ -3,10 +3,13 @@ CREATE TABLE [HIST].[Vacation_Accrual_Process_Data]
         [Vacation_Accrual_Processed_Data_Id] INT            NULL,
         [Vacation_Accrual_Employee_Id]       INT            NULL,
         [Pay_Sheet_Id]                       BIGINT         NULL,
+		[Vacation_Accrual_Processed_Data_Void_From_Id]			 
+											 INT         NULL,
         [Calc_Rate]                          DECIMAL(18, 6) NULL,
         [Band]                               TINYINT        NULL,
         [Cap_Hours]                          SMALLINT       NULL,
         [Flat_Units]                         DECIMAL(18, 6) NULL,
+		[Vacation_Balance]					 DECIMAL(18,6)  NULL, 
         [Is_Eligible]                        BIT            NULL,
         [Is_Deleted]                         BIT            NULL,
         [Created_By]                         INT            NULL,
@@ -16,3 +19,5 @@ CREATE TABLE [HIST].[Vacation_Accrual_Process_Data]
         [Record_Inserted_Date]               DATETIME       NOT NULL CONSTRAINT [DF_Hist_Vacation_Accrual_Employee_Record_Inserted_Date] DEFAULT (GETDATE()),
     ) ON [PRIMARY];
 GO
+
+
