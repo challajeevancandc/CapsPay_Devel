@@ -1371,110 +1371,41 @@ INSERT INTO Capspay.Pr_Invoice_Messages
                       RETURN;
                   END;
 
+
+				------------------------------------------------------------------------------------
+				-- If any adjustment is 'REISSUE_CHECK_PRIOR', set prior-year/pre-close flags
+				------------------------------------------------------------------------------------
+				UPDATE invg
+				SET    is_prior_year_w2          = 1,
+					   is_adjusted_pre_close_w2  = 1
+				FROM CapsPay.Pr_Invoice_Group AS invg
+				JOIN CapsPay.Ps_Pay_Sheet     AS ps  ON ps.invoice_group_id = invg.invoice_group_id AND ps.is_deleted = 0
+				JOIN CapsPay.Tc_Timecard_Header AS tch ON tch.pay_sheet_id = ps.pay_sheet_id AND tch.is_deleted = 0
+				JOIN CapsPay.Tc_Timecard_Header_Adjustment AS tcha
+					  ON tcha.timecard_header_id = tch.timecard_header_id AND tcha.is_deleted = 0
+				WHERE tcha.adjustment_type = 'REISSUE_CHECK_PRIOR'
+				  AND invg.Invoice_Group_Id = @P_Invoice_Group_Id;
                 --Year End Process for W2 Adjustments
                 -- Check for w2 adjustments
                 -- check for eor taxes 
-                 SET @V_Previous_Year = 0;
 
-                SELECT     @V_Previous_Year = MIN(CONVERT(INT, (LEFT(CONVERT(CHAR, Pt.orig_pay_year_month), 4))))
-                FROM       Capspay.Ps_Eor_Tax pt
-                INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Pt.timecard_header_id
-                INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
-                WHERE      Ps.invoice_group_id = @P_Invoice_Group_Id
-                           AND Pt.is_deleted = 0
-                           AND Ps.is_deleted = 0
-                           AND Pt.orig_pay_year_month IS NOT NULL
-                           AND Pt.is_employee_tax = 1;
+				-- =================================================================================
+				-- Year End Process for W2 Adjustments — MOVED OUT to separate procedure
+				-- =================================================================================
+				DECLARE @rc_apply INT, @msg_apply VARCHAR(255);
 
-                -- For CORP employyes who does not have employee taxes and doing adjustment.
-                -- Will remove below if block after Jan 31.
-                IF @V_Previous_Year IS NULL
-                  BEGIN
-                      SELECT     @V_Previous_Year = YEAR(ps1.pay_date)
-                      FROM       Capspay.Ps_Pay_Sheet ps1
-                      INNER JOIN Capspay.Tc_Timecard_Header tch1 ON Tch1.pay_sheet_id = ps1.pay_sheet_id
-                      INNER JOIN (SELECT     MAX(Tch.timecard_header_adjusted_from_id) AS timecard_header_adjusted_from_id
-                                  FROM       Capspay.Tc_Timecard_Header tch
-                                  INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = Tch.pay_sheet_id
-                                                                        AND ps.is_deleted = 0
-                                  WHERE      Tch.is_deleted = 0
-                                             AND ps.invoice_group_id = @P_Invoice_Group_Id) cur ON Cur.timecard_header_adjusted_from_id = tch1.timecard_header_id
-                      WHERE      Tch1.is_deleted = 0
-                                 AND ps1.is_deleted = 0;
-                  END;
+				EXEC CapsPay.usp_update_year_end_date
+						@P_Invoice_Group_Id = @P_Invoice_Group_Id,
+						@P_Return_Code      = @rc_apply OUTPUT,
+						@P_Error_Message    = @msg_apply OUTPUT;
 
-				IF EXISTS (   SELECT 1
-							  FROM   CapsPay.Aa_Eor_Status
-							  WHERE  eor_status IN ( 'Pre-Close', 'PreClose' )
-									 AND Eor_Year = @V_Previous_Year
-									 AND W2_Period_Last_Work_Date IS NULL )
+				IF @rc_apply = -1
 				BEGIN
-					SET @P_Return_Code = -1;
-					SET @P_Error_Message = 'Post GTN Validation Error: W2 Last Work Date is not setup for '
-										   + CONVERT(VARCHAR(10), @V_Previous_Year);
+					SET @P_Return_Code   = -1;
+					SET @P_Error_Message = @msg_apply;
 					RETURN;
 				END
-                SELECT     @V_Eor_Status = CONVERT(VARCHAR, eor_status),
-						   @V_Eor_W2_Last_Work_Date = st.W2_Period_Last_Work_Date
-                FROM       Capspay.Aa_Eor_Status st
-                INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.eor_id = St.eor_id
-                WHERE      Ig.invoice_group_id = @P_Invoice_Group_Id
-                           AND St.eor_year = @V_Previous_Year;
 
-				UPDATE CapsPay.Pr_Invoice_Group
-				SET    is_prior_year_w2 = 1,
-					   is_adjusted_pre_close_w2 = 1
-				FROM   CapsPay.Pr_Invoice_Group invg
-					   JOIN CapsPay.Ps_Pay_Sheet ps ON ps.invoice_group_id = invg.invoice_group_id
-													   AND ps.is_deleted = 0
-					   JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
-															  AND tch.is_deleted = 0
-					   JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-																		  AND tcha.is_deleted = 0
-				WHERE  tcha.adjustment_type = 'REISSUE_CHECK_PRIOR' AND invg.Invoice_Group_Id = @P_Invoice_Group_Id
-
-                IF  (@V_Eor_Status = 'Pre-Close'
-                         OR @V_Eor_Status = 'PreClose')
-                  BEGIN
-                      UPDATE Capspay.Pr_Invoice_Group
-                      SET    is_prior_year_w2 = 1,
-                             is_adjusted_pre_close_w2 = 1
-                      WHERE  invoice_group_id = @P_Invoice_Group_Id;
-
-                      SET @V_Total_Net_Amount = 0;
-
-                      SELECT @V_Total_Net_Amount = SUM(net_amount)
-                      FROM   Capspay.Ps_Pay_Sheet
-                      WHERE  invoice_group_id = @P_Invoice_Group_Id;
-
-                      UPDATE Capspay.Ps_Pay_Sheet
-                      SET    pay_date = @V_Eor_W2_Last_Work_Date,
-                             pay_year_month = concat(@V_Previous_Year, MONTH(@V_Eor_W2_Last_Work_Date)),
-                             pay_year = @V_Previous_Year,
-                             pay_period_d = concat(@V_Previous_Year, '365'),
-                             pay_period_w = concat(@V_Previous_Year, '52'),
-                             pay_period_bw = concat(@V_Previous_Year, '26'),
-                             pay_period_sm = concat(@V_Previous_Year, '24'),
-                             pay_period_m = concat(@V_Previous_Year, MONTH(@V_Eor_W2_Last_Work_Date)),
-                             pay_period_q = concat(@V_Previous_Year, '04'),
-                             pay_period_sa = concat(@V_Previous_Year, '02')
-                      WHERE  invoice_group_id = @P_Invoice_Group_Id;
-
-                      UPDATE Capspay.Pr_Invoice_Group
-                      SET    pay_date = @V_Eor_W2_Last_Work_Date,
-                             finalized_date = @V_Eor_W2_Last_Work_Date
-                      WHERE  invoice_group_id = @P_Invoice_Group_Id;
-
-                      UPDATE Capspay.Ps_Eor_Tax
-                      SET    pay_year_month = concat(@V_Previous_Year, MONTH(@V_Eor_W2_Last_Work_Date)) --Every year for W2 adjustment this has to be updated.
-                      FROM   Capspay.Ps_Eor_Tax tax
-                             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
-                                                                          AND tch.is_deleted = 0
-                             INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                      WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
-                             AND ps.is_deleted = 0
-                             AND Tax.is_deleted = 0;
-                  END;
 
                 IF @P_Is_Finalize IS NOT NULL
                    AND @P_Is_Finalize = 1
@@ -1484,7 +1415,7 @@ INSERT INTO Capspay.Pr_Invoice_Messages
 
                       SELECT     DISTINCT
                                  eor_ded.eor_employee_id,
-                                 MIN(eor_ded.eor_employee_deduction_id) AS Eor_Employee_Deduction_Id
+                                 MIN(eor_ded.e	or_employee_deduction_id) AS Eor_Employee_Deduction_Id
                       INTO       #zz_eor_employee_deduction
                       FROM       Capspay.Pr_Invoice_Group ig
                       INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.invoice_group_id = ig.invoice_group_id
