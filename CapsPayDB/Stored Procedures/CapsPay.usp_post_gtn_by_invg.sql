@@ -1415,7 +1415,7 @@ INSERT INTO Capspay.Pr_Invoice_Messages
 
                       SELECT     DISTINCT
                                  eor_ded.eor_employee_id,
-                                 MIN(eor_ded.e	or_employee_deduction_id) AS Eor_Employee_Deduction_Id
+                                 MIN(eor_ded.eor_employee_deduction_id) AS Eor_Employee_Deduction_Id
                       INTO       #zz_eor_employee_deduction
                       FROM       Capspay.Pr_Invoice_Group ig
                       INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.invoice_group_id = ig.invoice_group_id
