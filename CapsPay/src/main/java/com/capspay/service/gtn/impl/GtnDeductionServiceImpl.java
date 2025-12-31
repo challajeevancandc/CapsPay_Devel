@@ -750,13 +750,12 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 				}
 			} else if (deductionDto.getCalculateBy().equalsIgnoreCase("P")) {
 				// Percent
-				BigDecimal calculatedAmount = CommonUtil.nullCheck(deductionDto.getAmountCalculatedOn()).multiply(deductionDto.getCalculateRate().divide(new BigDecimal(100), 6, RoundingMode.HALF_UP));
-				if (calculatedAmount.compareTo(deductionDto.getCapYtdAmount()) >= 0 && deductionDto.getCapYtdAmount().compareTo(BigDecimal.ZERO) > 0) {
-					deductionDto.setCalculatedDeduction(deductionDto.getCapYtdAmount());
-				} else {
-					deductionDto.setCalculatedDeduction(calculatedAmount);
-				}
-				}
+				deductionDto.setCalculatedDeduction(CommonUtil.nullCheck(deductionDto.getAmountCalculatedOn()).multiply(deductionDto.getCalculateRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
+			}
+			//apply limit
+			if(deductionDto.getCapYtdAmount().compareTo(BigDecimal.ZERO) > 0 && deductionDto.getCalculatedDeduction().compareTo(deductionDto.getCapYtdAmount()) >= 0) {
+				deductionDto.setCalculatedDeduction(deductionDto.getCapYtdAmount());
+			}
 		}
 	}
 
