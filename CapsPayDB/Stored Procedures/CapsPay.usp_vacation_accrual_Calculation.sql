@@ -304,7 +304,7 @@ AS (   SELECT
                                   Pay_Period_Start_Date,
                                   Pay_Period_End_Date
                               ORDER BY
-                                  Pay_Sheet_Id DESC
+                                  Pay_Sheet_Id ASC  
                              ) AS rn
        FROM
            #calcnumbers)
