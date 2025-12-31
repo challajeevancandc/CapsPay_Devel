@@ -29,7 +29,8 @@ CREATE TABLE [CapsPay].[Pr_Tax_Type]
 [Updated_By] [int] NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
-[Country] [varchar] (2)
+[Country] [varchar] (2),
+[W2_Local] [varchar] (30)
 CONSTRAINT [PK_Pr_Tax_Type] PRIMARY KEY CLUSTERED
 (
 	[Tax_Type_Id] ASC
