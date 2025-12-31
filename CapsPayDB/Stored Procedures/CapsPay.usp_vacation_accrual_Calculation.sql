@@ -244,6 +244,9 @@ BEGIN
         wh.Eor_Employee_Id,
         wh.Client_Id,
         wh.Pay_Sheet_Id,
+	    wh.Pay_Period_Start_Date,
+		wh.Pay_Period_End_Date,
+		vs.Is_Per_Pay_Period,
         wh.workedHours,
         vs.band,
         vs.AccrualRate AS Calc_Rate ,
@@ -290,6 +293,39 @@ FROM
 						ON vs.Client_Id = vacemp.Client_Id
 						 AND vs.Eor_Employee_Id = vacemp.Eor_Employee_Id
 	WHERE vacemp.Is_Exclude_From_Calculation = 0;
+
+
+	;WITH cte
+AS (   SELECT
+           Pay_Sheet_Id,
+           ROW_NUMBER() OVER (PARTITION BY
+                                  Client_Id,
+                                  Eor_Employee_Id,
+                                  Pay_Period_Start_Date,
+                                  Pay_Period_End_Date
+                              ORDER BY
+                                  Pay_Sheet_Id DESC
+                             ) AS rn
+       FROM
+           #calcnumbers)
+UPDATE
+        c
+SET
+        c.Pay_Sheet_Accrued = CASE
+                                  WHEN cte.rn = 1
+                                      THEN
+                                      c.Pay_Sheet_Accrued
+                                  ELSE
+                                      0.00
+                              END
+FROM
+        #calcnumbers c
+    JOIN
+        cte
+            ON cte.Pay_Sheet_Id = c.Pay_Sheet_Id
+WHERE
+        Is_Per_Pay_Period = 1
+        AND Pay_Sheet_Accrued > 0;
 
 	INSERT INTO CapsPay.Vacation_Accrual_Process_Data
 			       (
