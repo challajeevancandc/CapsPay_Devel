@@ -932,43 +932,4 @@
 			tch.Timecard_Header_Id = #{timecardHeaderId}
 		  AND g.payAmount != tch.Total_Gross;
 	</select>
-    <select id="getNonSymmetryRemainingWageDetails" parameterType="java.lang.Integer" resultType="com.capspay.dto.gtn.GtnNonSymmetryTaxWageDetailsDto">
-        SET NOCOUNT ON;
-        SET TRAN ISOLATION LEVEL READ UNCOMMITTED;
-
-        SELECT  DISTINCT
-            taxType.Tax_Type_Id AS taxTypeId,
-            taxType.Tax_Type AS taxId,
-            Wage_Base_A                                       AS wageBaseAnnual,
-            (Wage_Base_A - SUM(emp_tax.Amount_Calculated_On)) AS remainingWageBase
-        FROM
-            CapsPay.Ps_Pay_Sheet        AS pps
-                INNER JOIN
-            CapsPay.Tc_Timecard_Header  tched
-            ON pps.Pay_Sheet_Id = tched.Pay_Sheet_Id
-                AND tched.Is_Deleted = 0
-                AND pps.Is_Deleted = 0
-                AND pps.Eor_Employee_Id = #{eorEmployeeId}
-                INNER JOIN
-            CapsPay.Ps_Eor_Tax          emp_tax
-            ON tched.Timecard_Header_Id = emp_tax.Timecard_Header_Id
-                AND emp_tax.Is_Deleted = 0
-                INNER JOIN
-            CapsPay.Pr_Tax_Type         taxType
-            ON emp_tax.Tax_Type_Id = taxType.Tax_Type_Id
-                AND taxType.Is_Deleted = 0
-                INNER JOIN
-            CapsPay.Pr_Tax_Non_Symmetry nonsym
-            ON taxType.Tax_Type_Id = nonsym.Tax_Type_Id
-                AND taxType.Is_Deleted = 0
-        WHERE
-            nonsym.Is_Deleted = 0
-          AND taxType.Is_Employer = 1
-          AND nonsym.Is_Active = 1
-          AND nonsym.Wage_Base_A > 0.00
-        GROUP BY
-            taxType.Tax_Type_Id,
-            taxType.Tax_Type,
-            Wage_Base_A;
-    </select>
 </mapper>

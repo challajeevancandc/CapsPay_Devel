@@ -998,10 +998,4 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	public void saveTimeCardGross(TimecardHeader tch){
 		entityManager.merge(tch);
 	}
-
-    @Override
-    public List<GtnNonSymmetryTaxWageDetailsDto> getNonSymmetryRemainingWageDetails (Integer eorEmployeeId) {
-        List<GtnNonSymmetryTaxWageDetailsDto> getRemainingWageDetails = sessionTemplate.selectList("gtnCalculationSqlMap.getNonSymmetryRemainingWageDetails", eorEmployeeId);
-        return getRemainingWageDetails;
-    }
 }

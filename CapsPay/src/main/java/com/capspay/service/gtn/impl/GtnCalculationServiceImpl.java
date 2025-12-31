@@ -15,8 +15,6 @@ import static com.capspay.utils.GtnConstants.PERCENTAGE_CALCULATION;
 
 import java.math.BigDecimal;
 import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
@@ -834,14 +832,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	public void saveEorTax(GtnGrossData gtnData) {
 		logger.info("saveEorTax - Started");
 		List<GtnCalculatedTaxData> eorTaxList = gtnData.getCalculatedTaxList();
-        List<GtnNonSymmetryTaxWageDetailsDto> getRemainingWageDetails = gtnCalculationDao.getNonSymmetryRemainingWageDetails(gtnData.getEorEmployeeId());
-        Map<String, GtnNonSymmetryTaxWageDetailsDto> remainingWageMap =
-                (getRemainingWageDetails == null) ? Collections.emptyMap()
-                        : getRemainingWageDetails.stream()
-                        .collect(Collectors.toMap(
-                                GtnNonSymmetryTaxWageDetailsDto::getTaxId,
-                                Function.identity()
-                        ));
+
 		if (eorTaxList != null && !eorTaxList.isEmpty() && gtnData.getNumberOfNonWhStates() > 0) {
 			for (GtnGrossDataDetail	locationGrossDetail : gtnData.getLocationGrossDetails()) {
 				if (!GtnServiceHelper.stateHasSwt(locationGrossDetail.getLocationCode().substring(0, 2))) {
@@ -922,19 +913,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 					if (tax.getTimecardHeaderVoidId() == null || tax.getTimecardHeaderVoidId() == 0) {
 						tax.setTimecardHeaderVoidId(null);
 					}
-                    // Check the remaining wage cap for non symmetry taxes
-                    GtnNonSymmetryTaxWageDetailsDto remainingWage = remainingWageMap.get(eorTax.getTaxId());
-                    if (remainingWage != null) {
-                        BigDecimal remainingWageBase = remainingWage.getRemainingWageBase();
-                        BigDecimal currentCalculatedWage = eorTax.getTaxSubjectWages();
-
-                        // Wage base exhausted or exceeded
-                        if (remainingWageBase.compareTo(BigDecimal.ZERO) <= 0 ||
-                                currentCalculatedWage.compareTo(remainingWageBase) > 0) {
-                            eorTax.setTaxAmount(BigDecimal.ZERO);
-                        }
-                    }
-
+					
 					tax.setTimecardHeaderId(eorTax.getTimecardHeaderId());
 					tax.setAmount(eorTax.getTaxAmount());
 					tax.setTaxableAmount(eorTax.getTaxGrossSubjectWages());
