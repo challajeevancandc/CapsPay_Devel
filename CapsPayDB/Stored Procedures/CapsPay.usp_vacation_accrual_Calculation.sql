@@ -164,6 +164,9 @@ BEGIN
         JOIN CapsPay.Ps_Pay_Sheet ps
             ON ps.Eor_Employee_Id = t.Eor_Employee_Id
                AND ps.Is_Deleted = 0
+        JOIN CapsPay.Vacation_Accrual_Process_Data vac
+		   ON vac.Pay_Sheet_Id = ps.Pay_Sheet_Id
+	       	   AND vac.Is_Deleted=0
         JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Client_Id = t.Client_Id
                AND ig.Is_Deleted = 0
