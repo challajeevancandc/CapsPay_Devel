@@ -1,6 +1,9 @@
 DECLARE @PayYear INT = 2025;
 DECLARE @Pchecknumber INT; --= 607674628;
-DECLARE @pssn VARCHAR(10)--= '600922766';
+DECLARE @pssn VARCHAR(10)= (SELECT TOP 1 empm.SSN
+                           FROM CapsPay.Eo_Eor_Employee_Master empm
+                           JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id AND emp.Is_Deleted=0
+                           WHERE empm.Is_Deleted=0 AND emp.Eor_Employee_Id=1915859)
                            --AS
 
 BEGIN
@@ -39,12 +42,13 @@ BEGIN
            ps.Pay_Sheet_Id,
            empadd.Eor_Employee_Id,
            tch.Timecard_Header_Id,
-           RIGHT(ps.Ssn,4) AS Ssn,
-           ps.Last_Name,
-           ps.First_Name,
+           --RIGHT(ps.Ssn,4) AS Ssn,
+           empm.SSN,
+           empm.Last_Name,
+           empm.First_Name,
            ps.Pay_Date,
            ig.Eor_Id,
-		   empadd.State,
+		   empadd.State AS residentState,
            tch.Project_Location_Id
     INTO #tch
     FROM CapsPay.Pr_Invoice_Group ig
@@ -61,6 +65,8 @@ BEGIN
         JOIN CapsPay.Pa_Batch pb
             ON pb.Batch_Id = tch.Batch_Id
                AND pb.Is_Deleted = 0
+        JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted=0
+        JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0
     WHERE YEAR(ig.Pay_Date) = @PayYear
           --AND ps.Eor_Employee_Id=1978916
           AND
@@ -95,7 +101,8 @@ BEGIN
            a.Pay_Date,
            0 AS workStateCategory,
            a.Eor_Id,
-           a.work_country
+           a.work_country,
+               a.residentState
     INTO #gross
     FROM
     (
@@ -105,14 +112,15 @@ BEGIN
                tch.Pay_Sheet_Id,
                tch.Eor_Employee_Id,
                tch.Timecard_Header_Id,
-               IIF(ISNULL(tcg.Work_State,'')='',tch.State,tcg.Work_State) AS Work_State,
+               IIF(ISNULL(tcg.Work_State,'')='',tch.residentState,tcg.Work_State) AS Work_State,
                tcg.G_Gross AS gross,
                tch.Ssn,
                tch.Last_Name,
                tch.First_Name,
                tch.Pay_Date,
                tch.Eor_Id,
-               projloc.Country AS work_country
+               projloc.Country AS work_country,
+               tch.residentState
         FROM #tch tch
             JOIN CapsPay.Tc_Timecard_Gross tcg
                 ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -128,14 +136,15 @@ BEGIN
                tch.Pay_Sheet_Id,
                tch.Eor_Employee_Id,
                tch.Timecard_Header_Id,
-               IIF(ISNULL(tcg.Work_State,'')='',tch.State,tcg.Work_State) AS Work_State,
+               IIF(ISNULL(tcg.Work_State,'')='',tch.residentState,tcg.Work_State) AS Work_State,
                tcg.Expense_Amount AS gross,
                tch.Ssn,
                tch.Last_Name,
                tch.First_Name,
                tch.Pay_Date,
                tch.Eor_Id,
-               projloc.Country AS work_country
+               projloc.Country AS work_country,
+               tch.residentState
         FROM #tch tch
             JOIN CapsPay.Tc_Expense tcg
                 ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -150,14 +159,15 @@ BEGIN
                tch.Pay_Sheet_Id,
                tch.Eor_Employee_Id,
                tch.Timecard_Header_Id,
-               IIF(ISNULL(tcg.Work_State,'')='',tch.State,tcg.Work_State) AS Work_State,
+               IIF(ISNULL(tcg.Work_State,'')='',tch.residentState,tcg.Work_State) AS Work_State,
                tcg.Other_Pay_Total_Gross AS gross,
                tch.Ssn,
                tch.Last_Name,
                tch.First_Name,
                tch.Pay_Date,
                tch.Eor_Id,
-               projloc.Country AS work_country
+               projloc.Country AS work_country,
+               tch.residentState
         FROM #tch tch
             JOIN CapsPay.Tc_Other_Pay tcg
                 ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -166,7 +176,6 @@ BEGIN
             JOIN CapsPay.Cl_Project_Location projloc ON projloc.Project_Location_Id = tch.Project_Location_Id AND projloc.Is_Deleted=0
     --AND tcg.Work_State <> 'PA'
     ) a;
-
 
     ------------------------------------------------------------
     -- 2) SINGLE VS MULTI STATE
@@ -207,7 +216,6 @@ BEGIN
           AND pt.Tax_Type NOT LIKE '%-SIT-CORP%'
     GROUP BY t.Pay_Sheet_Id,
              pt.State;
-
 
     ------------------------------------------------------------
     -- 5) FEDERAL TAXABLE (FIT)
@@ -283,14 +291,12 @@ BEGIN
     ------------------------------------------------------------
     DROP TABLE IF EXISTS #stateWages;
     SELECT Pay_Sheet_Id,
-           Work_State,work_country,
+           Work_State,
            SUM(gross) AS stateGross
     INTO #stateWages
     FROM #gross
     GROUP BY Pay_Sheet_Id,
-             Work_State,work_country;
-
-
+             Work_State             
 
     DROP TABLE IF EXISTS #totalWages;
     SELECT Pay_Sheet_Id,
@@ -298,8 +304,6 @@ BEGIN
     INTO #totalWages
     FROM #stateWages
     GROUP BY Pay_Sheet_Id;
-
-
 
     DROP TABLE IF EXISTS #proration;
     SELECT s.Pay_Sheet_Id,
@@ -335,9 +339,6 @@ BEGIN
                      Eor_Employee_Id
         ) pr
             ON pr.Pay_Sheet_Id = p.Pay_Sheet_Id;
-
-
-
     ------------------------------------------------------------
     -- 9) APPLY STATE RULES
     ------------------------------------------------------------
@@ -402,6 +403,7 @@ BEGIN
            t.Work_State,
            t.workStateCategory,
            t.Eor_Employee_Id,
+           t.residentState,
            SUM(t.gross) AS fedwages
     INTO #attributes
     FROM #gross t
@@ -418,10 +420,9 @@ BEGIN
              t.First_Name,
              t.Work_State,
              t.workStateCategory,
-             t.Eor_Employee_Id;
-
-
-
+             t.Eor_Employee_Id,
+             t.residentState
+                            
     DROP TABLE IF EXISTS #ytd_by_emp_state;
     SELECT t.eor eor,
            t.last4SSN,
@@ -429,6 +430,7 @@ BEGIN
            t.First_Name,
            t.Eor_Employee_Id,
            t.Work_State,
+           t.residentState,
            SUM(t.fedwages) AS "Taxable Wages",
            CONVERT(DECIMAL(18, 6), 0.00) AS "Fed Taxable",
            CONVERT(DECIMAL(18, 6), 0.00) AS "Corrected Fed Taxable",
@@ -443,7 +445,9 @@ BEGIN
            0 isWorkedInCanada
     INTO #ytd_by_emp_state
     FROM #attributes t
-        JOIN #stateWages sw
+        JOIN (SELECT Pay_Sheet_Id,Work_State,SUM(stateGross) AS stateGross
+        FROM #stateWages
+        GROUP BY Pay_Sheet_Id,Work_State) sw
             ON sw.Pay_Sheet_Id = t.Pay_Sheet_Id
                AND sw.Work_State = t.Work_State
         LEFT JOIN #sit s
@@ -452,18 +456,17 @@ BEGIN
         LEFT JOIN #pretax fa
             ON fa.Pay_Sheet_Id = t.Pay_Sheet_Id
                AND fa.Work_State = t.Work_State
-    --LEFT JOIN #fit f
-    --    ON f.Pay_Sheet_Id = t.Pay_Sheet_Id
     GROUP BY t.eor,
              t.last4SSN,
              t.Last_Name,
              t.First_Name,
              t.Eor_Employee_Id,
-             t.Work_State
+             t.Work_State,
+             t.residentState
 
-             UPDATE ytd SET isWorkedInCanada=CASE WHEN EXISTS(SELECT 1 FROM #stateWages isw WHERE isw.Pay_Sheet_Id=sw.Pay_Sheet_Id AND isw.work_country='CA') THEN 1 ELSE 0 END
+             UPDATE ytd SET isWorkedInCanada=CASE WHEN EXISTS(SELECT 1 FROM #gross isw WHERE isw.Pay_Sheet_Id=sw.Pay_Sheet_Id AND isw.work_country='CA') THEN 1 ELSE 0 END
              FROM #ytd_by_emp_state ytd
-             JOIN #stateWages sw ON sw.Work_State = ytd.Work_State
+             JOIN #gross sw ON sw.Work_State = ytd.Work_State
 
 
     DROP TABLE IF EXISTS #ytd_emp_taxable;
@@ -503,6 +506,23 @@ BEGIN
                                      END
     FROM #ytd_by_emp_state ytd;
 
+    
+        UPDATE t
+    SET workStateCategory = CASE
+                                WHEN c.cnt > 1 THEN
+                                    2
+                                ELSE
+                                    1
+                            END
+    FROM #ytd_by_emp_state t
+        JOIN
+        (
+            SELECT Eor_Employee_Id,
+                   COUNT(DISTINCT Work_State) cnt
+            FROM #gross
+            GROUP BY Eor_Employee_Id
+        ) c
+            ON c.Eor_Employee_Id = t.Eor_Employee_Id;
 
     UPDATE ytd
     SET ytd.workStateCategory = 2
@@ -524,11 +544,12 @@ BEGIN
            Last_Name,
            First_Name,
            Eor_Employee_Id,
-           Work_State,
            [Taxable Wages],
            [Fed Taxable],
            [Corrected Fed Taxable],
            [Fed Taxable Match?],
+           Work_State,
+           ytd.residentState,
            [State Wages],
            [State Taxable],
            [Corrected State Taxable],
@@ -556,7 +577,25 @@ BEGIN
               AND ytd.Eor_Employee_Id = g.Eor_Employee_Id
     ) AND ytd.isWorkedInCanada=0
 
-    SELECT *
+    SELECT eor,
+           last4SSN,
+           Last_Name,
+           First_Name,
+           Eor_Employee_Id,
+           [Taxable Wages],
+           [Fed Taxable],
+           [Corrected Fed Taxable],
+           [Fed Taxable Match?],
+           Work_State,
+           residentState,
+           [State Wages],
+           [State Taxable],
+           [Corrected State Taxable],
+           [State Taxable Match?],
+           [401k],
+           s125,
+           Category,
+           isWorkedInCanada
     FROM #ytd_by_emp_state_excl_pa;
 
 
@@ -657,7 +696,7 @@ BEGIN
                      ELSE
                          'no match'
                  END = 'no match'
-          );        
+          );    
 END;
 GO
 
