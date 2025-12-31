@@ -511,19 +511,4 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		Long invoiceGroupIds = sessionTemplate.selectOne("preInvoiceAuditSqlMap.checkForErroredInvoiceGroup", invoiceGroupId);
 		return invoiceGroupIds;
 	}
-
-	@Override
-	public void updateYearEndDate(Long invoiceGrpId) throws Exception {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupId", invoiceGrpId);
-		params.put("returnCode", null);
-		params.put("errorMessage", EMPTY_STRING);
-
-		sessionTemplate.selectOne("preInvoiceAuditSqlMap.updateYearEndDate", params);
-
-		Integer returnCode =Integer.parseInt(params.get("returnCode").toString());
-		if(returnCode < 0) {
-			throw new Exception("Error occurred while updating Year End Date :"+params.get("errorMessage").toString());
-		}
-	}
 }
