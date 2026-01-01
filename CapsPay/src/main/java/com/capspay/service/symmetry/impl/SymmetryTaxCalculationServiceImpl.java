@@ -2025,6 +2025,43 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								Money.zero());
 					}
 				}
+
+				//Wyoming CSD (3122) Tax & City taxes
+				if(stateGrossDto.getStateCode().equals("39")){
+					ste.setJurisdictionData("39-000-0000-SCHL-3122",
+						stateGrossDto.getStateGeoCode(),
+						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+						stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+						Money.zero(),
+						Money.zero(),
+						Money.zero(),
+						Money.zero(),
+						getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+						JurisdictionRounding.DEFAULT,
+						false,
+						nonResCertificate,
+						new Rate(0),
+						Money.zero(),
+						new Rate(0),
+						Money.zero());
+				ste.setJurisdictionData("39-000-1049349-CITY-000",
+						stateGrossDto.getStateGeoCode(),
+						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+						stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+						Money.zero(),
+						Money.zero(),
+						Money.zero(),
+						Money.zero(),
+						getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+						JurisdictionRounding.DEFAULT,
+						false,
+						nonResCertificate,
+						new Rate(0),
+						Money.zero(),
+						new Rate(0),
+						Money.zero());
+				}
+
 				/*if (stateGrossDto.getStateCode().equals("39")) {
 					//To calculate Norton Barberton JEDZ Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-132",
