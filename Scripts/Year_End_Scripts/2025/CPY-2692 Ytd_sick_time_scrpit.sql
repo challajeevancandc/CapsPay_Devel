@@ -44,7 +44,7 @@ WHERE
                 OR sp.Total_Sick_Time_Taken != 0.00
             );
 
-SELECT  DISTINCT
+			/*SELECT  DISTINCT
         CASE
             WHEN cl.Eor_Id = 1
                 THEN
@@ -145,6 +145,7 @@ FROM
             ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
                AND empm.Is_Deleted = 0;
 
+			   */
 
 UPDATE
         sp
@@ -565,7 +566,7 @@ FROM
                AND pr.Is_Deleted = 0;
 
 
-
+			   /*
 
 
 
@@ -671,3 +672,116 @@ FROM
         CapsPay.Eo_Eor_Employee_Master                empm
             ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
                AND empm.Is_Deleted = 0;
+			   */
+
+
+
+INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
+    (
+        Client_Id,
+        Eor_Employee_Id,
+        Work_State,
+        City,
+        Total_Worked_Hours,
+        Total_Sick_Time_Availble,
+        Total_Sick_Time_Taken,
+        Last_Worked_Date,
+        Last_Paid_Date,
+        Rehire_Date,
+        Last_Run_Date,
+        Num_Worked_Days,
+        Is_Eligible,
+        prev_year_sick_time_available,
+        partial_hours,
+        rule_id,
+        is_deleted,
+        processed_week_number,
+        All_Years_Worked_Hours,
+        First_Worked_Date,
+        Am_Customer_Num,
+        Is_Covid_Sick_Time,
+        Pay_Type_Id,
+        Employee_Work_Type,
+        Verbiage
+    )
+            SELECT
+                Client_Id,
+                Eor_Employee_Id,
+                Work_State,
+                City,
+                Total_Worked_Hours,
+                Total_Sick_Time_Availble,
+                Total_Sick_Time_Taken,
+                Last_Worked_Date,
+                Last_Paid_Date,
+                Rehire_Date,
+                Last_Run_Date,
+                Num_Worked_Days,
+                Is_Eligible,
+                prev_year_sick_time_available,
+                partial_hours,
+                rule_id,
+                is_deleted,
+                processed_week_number,
+                All_Years_Worked_Hours,
+                First_Worked_Date,
+                Am_Customer_Num,
+                Is_Covid_Sick_Time,
+                Pay_Type_Id,
+                Employee_Work_Type,
+                Verbiage
+            FROM
+                CapsPay.Sick_Time_Accrual_Processed_Data
+            WHERE
+                Last_Run_Date = CONVERT(DATE, GETDATE());
+
+INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_Data
+    (
+        Client_Sick_Time_Pool_Id,
+        Eor_Employee_Id,
+        Work_State,
+        City,
+        Total_Worked_Hours,
+        Total_Sick_Time_Availble,
+        Total_Sick_Time_Taken,
+        Last_Worked_Date,
+        Last_Paid_Date,
+        Rehire_Date,
+        Last_Run_Date,
+        Num_Worked_Days,
+        Is_Eligible,
+        prev_year_sick_time_available,
+        partial_hours,
+        rule_id,
+        is_deleted,
+        processed_week_number,
+        tmp_id,
+        All_Years_Worked_Hours,
+        First_Worked_Date
+    )
+            SELECT
+                Client_Sick_Time_Pool_Id,
+                Eor_Employee_Id,
+                Work_State,
+                City,
+                Total_Worked_Hours,
+                Total_Sick_Time_Availble,
+                Total_Sick_Time_Taken,
+                Last_Worked_Date,
+                Last_Paid_Date,
+                Rehire_Date,
+                Last_Run_Date,
+                Num_Worked_Days,
+                Is_Eligible,
+                prev_year_sick_time_available,
+                partial_hours,
+                rule_id,
+                is_deleted,
+                processed_week_number,
+                tmp_id,
+                All_Years_Worked_Hours,
+                First_Worked_Date
+            FROM
+                CapsPay.Pool_Sick_Time_Accrual_Processed_Data
+            WHERE
+                Last_Run_Date = CONVERT(DATE, GETDATE());
