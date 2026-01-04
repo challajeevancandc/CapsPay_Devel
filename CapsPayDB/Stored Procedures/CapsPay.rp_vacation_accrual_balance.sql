@@ -6,7 +6,7 @@ AS
    BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
+        
 
 		DROP TABLE IF EXISTS #Vacation_Detail
 		--01 Retrieve the curreny paysheet details 
@@ -19,7 +19,8 @@ AS
 				CAST (0.00 AS DECIMAL(18,6)) AS Worked_Hours,
 				CAST (0.00 AS DECIMAL(18,6)) AS Vaction_accrued,
 				CAST (0.00 AS DECIMAL(18,6)) AS Vaction_Taken,
-				vacemp.Is_Per_Pay_Period
+				vacemp.Is_Per_Pay_Period,
+				CAST(0.00 AS decimal(18,2)) AS Vacation_Balance
 		INTO    #Vacation_Detail
 		FROM
 				CapsPay.Vacation_Accrual_Employee     AS vacemp WITH (NOLOCK)
@@ -58,7 +59,8 @@ AS
 				ps.Pay_Sheet_Id,
 				ps.Vacation_Qualified_Hours AS Worked_Hours,
 				ps.Vacation_Accrued AS Vaction_accrued,
-				ps.Vacation_Taken AS Vaction_Taken
+				ps.Vacation_Taken AS Vaction_Taken,
+				CAST(0.00 AS decimal(18,2)) AS Vacation_Balance
 			INTO  #Pay_Sheet_Detail
        FROM 
 			#Vacation_Detail vacdet
@@ -89,6 +91,16 @@ AS
 				psdet.Client_Id,
 				psdet.Pay_Sheet_Accrued,
 				psdet.Cap_Hours
+
+	    UPDATE vacd1
+		SET vacd1.Vacation_Balance = CAST(pps.vacation_Balance AS DECIMAL(5,2))
+		FROM CapsPay.Ps_Pay_Sheet AS pps
+		INNER JOIN ( SELECT Eor_Employee_Id,Client_Id,MAX(Pay_Sheet_Id)  AS 'Pay_Sheet_Id'
+					 FROM #Vacation_Detail GROUP BY Eor_Employee_Id,Client_Id) vacd
+		ON pps.Pay_Sheet_Id =vacd.Pay_Sheet_Id
+		INNER JOIN #Vacation_Detail vacd1
+		ON vacd1.Eor_Employee_Id = vacd.Eor_Employee_Id
+		AND vacd1.Client_Id = vacd.Client_Id
 
 
 		-- 04 update
@@ -136,15 +148,7 @@ AS
 				CONVERT(DECIMAL(18, 2), Worked_Hours)															AS workedHours,
 				CONVERT(DECIMAL(18, 2), Pay_Sheet_Accrued)														AS vacationAccrued,
 				CONVERT(DECIMAL(18, 2), Vaction_Taken)															AS vacationTaken,
-				CONVERT(DECIMAL(18, 2), CONVERT(   DECIMAL(18, 2), 
-				                           CASE
-											   WHEN Vaction_accrued - Vaction_Taken > Cap_Hours AND ISNULL(Cap_Hours,0)>0 AND ISNULL(Is_Per_Pay_Period,0)=0
-												   THEN
-												   Cap_Hours
-											   ELSE
-												   Vaction_accrued
-										   END
-					   )  - ISNULL(Vaction_Taken, 0.00))														AS totalVacationAvailable
+				Vacation_Balance																			    AS totalVacationAvailable
 		FROM
 				#Vacation_Detail                  
 
