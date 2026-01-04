@@ -100,34 +100,57 @@ GO
       DECLARE @Sql NVARCHAR(MAX)
 
 
-
-      IF OBJECT_ID('tempdb..#tmp_la_sit') IS NOT NULL
-        DROP TABLE #tmp_ee_taxes;
-
-      IF OBJECT_ID('tempdb..#tmp_la_sit_exclude') IS NOT NULL
-        DROP TABLE #tmp_ee_taxes;
-
-		IF OBJECT_ID('tempdb..#tmp_canadian_deductions') IS NOT NULL
-        DROP TABLE #tmp_canadian_deductions;
-
-
-      IF OBJECT_ID('tempdb..#tmp_ee_taxes') IS NOT NULL
-        DROP TABLE #tmp_ee_taxes;
-
-      IF OBJECT_ID('tempdb..#tmp_deductions') IS NOT NULL
-        DROP TABLE #tmp_deductions;
-
-      IF OBJECT_ID('tempdb..#tmp_garnishments') IS NOT NULL
-        DROP TABLE #tmp_garnishments;
-
-      IF OBJECT_ID('tempdb..#tmp_mtf') IS NOT NULL
-        DROP TABLE #tmp_mtf;
-
-      IF OBJECT_ID('tempdb..#tmp_all_keys') IS NOT NULL
-        DROP TABLE #tmp_all_keys;
-
-      IF OBJECT_ID('tempdb..#union_employee_list') IS NOT NULL
-        DROP TABLE #union_employee_list;
+        DROP TABLE IF EXISTS #tmp_ee_taxes;
+        DROP TABLE IF EXISTS #tmp_canadian_deductions;
+        DROP TABLE IF EXISTS #tmp_deductions;
+        DROP TABLE IF EXISTS #tmp_garnishments;
+        DROP TABLE IF EXISTS #tmp_mtf;
+        DROP TABLE IF EXISTS #tmp_all_keys;
+        DROP TABLE IF EXISTS #union_employee_list;
+        DROP TABLE IF EXISTS #tmp_gross_wages;
+        DROP TABLE IF EXISTS #tmp_w2_raw;
+        DROP TABLE IF EXISTS #tmp_w2_federal;
+        DROP TABLE IF EXISTS #tmp_w2_state;
+        DROP TABLE IF EXISTS #tmp_w2_sdi;
+        DROP TABLE IF EXISTS #tmp_w2_local;
+        DROP TABLE IF EXISTS #tmp_w2_final;
+        DROP TABLE IF EXISTS #tmppayrollcompanyinfo;
+        DROP TABLE IF EXISTS #tmppayrollofficeinfo;
+        DROP TABLE IF EXISTS #tmp_ee_resident_address;
+        DROP TABLE IF EXISTS #tmp_ee_address;
+        DROP TABLE IF EXISTS #tmpkeys;
+        DROP TABLE IF EXISTS #tmpkeys2;
+        DROP TABLE IF EXISTS #tmpkeys3;
+        DROP TABLE IF EXISTS #tmp_box14_items;
+        DROP TABLE IF EXISTS #tmp_box12_items;
+        DROP TABLE IF EXISTS #tmp_box10_items;
+        DROP TABLE IF EXISTS #tmp_ee_mail_address;
+        DROP TABLE IF EXISTS #tmp_nqdc_wages;
+        DROP TABLE IF EXISTS #tmpkeysssn;
+        DROP TABLE IF EXISTS #tmp_client_project_list;
+        DROP TABLE IF EXISTS #w2_export_static;
+        DROP TABLE IF EXISTS #w2_export_static_final;
+        DROP TABLE IF EXISTS #sick_pay_adjustments;
+        DROP TABLE IF EXISTS #california_work_dates;
+        DROP TABLE IF EXISTS #any_work_dates;
+        DROP TABLE IF EXISTS #tmp_w2_final;
+        DROP TABLE IF EXISTS #tmp_client_id;
+        DROP TABLE IF EXISTS #tmp_project_id;
+        DROP TABLE IF EXISTS #tmp_eor_employee_id;
+        DROP TABLE IF EXISTS #tmp_pay_sheet_id
+DROP TABLE IF EXISTS #federal_tax
+DROP TABLE IF EXISTS #state_tax
+DROP TABLE IF EXISTS #tmp_fed_tax_list
+DROP TABLE IF EXISTS #tmp_foreign_gross_wages
+DROP TABLE IF EXISTS #tmp_foreign_taxable_wages
+DROP TABLE IF EXISTS #tmp_la_sit
+DROP TABLE IF EXISTS #tmp_la_sit_exclude
+DROP TABLE IF EXISTS #l6_wages
+DROP TABLE IF EXISTS #la_sit_tax_id
+DROP TABLE IF EXISTS #tmp_la_sit_projects
+DROP TABLE IF EXISTS #tmp_ee_taxes_raw
+DROP TABLE IF EXISTS #tmp_resident_state
+DROP TABLE IF EXISTS #tmp_res_state_adjustment
 
       CREATE TABLE #tmp_all_keys
         (
@@ -140,9 +163,6 @@ GO
            tax_year       INT
         );
 
-      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-        DROP TABLE #tmp_client_id;
-
       CREATE TABLE #tmp_client_id
         (
            client_id INT
@@ -153,9 +173,6 @@ GO
 
       EXEC sp_executesql
         @Sql
-
-      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
-        DROP TABLE #tmp_project_id;
 
       CREATE TABLE #tmp_project_id
         (
@@ -168,105 +185,15 @@ GO
       EXEC sp_executesql
         @Sql
 
-      IF OBJECT_ID('tempdb..#tmp_eor_employee_id') IS NOT NULL
-        DROP TABLE #tmp_eor_employee_id;
-
       CREATE TABLE #tmp_eor_employee_id
         (
            ideor_employee INT
         );
 
-      IF OBJECT_ID('tempdb..#tmp_pay_sheet_id') IS NOT NULL
-        DROP TABLE #tmp_pay_sheet_id;
-
       CREATE TABLE #tmp_pay_sheet_id
         (
            idpay_sheet INT
         );
-
-      IF OBJECT_ID('tempdb..#tmp_gross_wages') IS NOT NULL
-        DROP TABLE #tmp_gross_wages;
-
-      IF OBJECT_ID('tempdb..#tmp_w2_raw') IS NOT NULL
-        DROP TABLE #tmp_w2_raw;
-
-      IF OBJECT_ID('tempdb..#tmp_ee_taxes') IS NOT NULL
-        DROP TABLE #tmp_ee_taxes;
-
-      IF OBJECT_ID('tempdb..#tmp_w2_federal') IS NOT NULL
-        DROP TABLE #tmp_w2_federal;
-
-      IF OBJECT_ID('tempdb..#tmp_w2_state') IS NOT NULL
-        DROP TABLE #tmp_w2_state;
-
-      IF OBJECT_ID('tempdb..#tmp_w2_sdi') IS NOT NULL
-        DROP TABLE #tmp_w2_sdi;
-
-      IF OBJECT_ID('tempdb..#tmp_w2_local') IS NOT NULL
-        DROP TABLE #tmp_w2_local;
-
-      IF OBJECT_ID('tempdb..#tmp_w2_final') IS NOT NULL
-        DROP TABLE #tmp_w2_final;
-
-      IF OBJECT_ID('tempdb..#tmpPayrollCompanyInfo') IS NOT NULL
-        DROP TABLE #tmppayrollcompanyinfo;
-
-      IF OBJECT_ID('tempdb..#tmpPayrollOfficeInfo') IS NOT NULL
-        DROP TABLE #tmppayrollofficeinfo;
-
-      IF OBJECT_ID('tempdb..#tmp_ee_resident_address') IS NOT NULL
-        DROP TABLE #tmp_ee_resident_address;
-
-      IF OBJECT_ID('tempdb..#tmp_ee_address') IS NOT NULL
-        DROP TABLE #tmp_ee_address;
-
-      IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
-        DROP TABLE #tmpkeys;
-
-      IF OBJECT_ID('tempdb..#tmpKeys2') IS NOT NULL
-        DROP TABLE #tmpkeys2;
-
-      IF OBJECT_ID('tempdb..#tmpKeys3') IS NOT NULL
-        DROP TABLE #tmpkeys3;
-
-      IF OBJECT_ID('tempdb..#tmp_box14_items') IS NOT NULL
-        DROP TABLE #tmp_box14_items;
-
-      IF OBJECT_ID('tempdb..#tmp_box12_items') IS NOT NULL
-        DROP TABLE #tmp_box12_items;
-
-      IF OBJECT_ID('tempdb..#tmp_box10_items') IS NOT NULL
-        DROP TABLE #tmp_box10_items;
-
-      IF OBJECT_ID('tempdb..#tmp_ee_mail_address') IS NOT NULL
-        DROP TABLE #tmp_ee_mail_address;
-
-      IF OBJECT_ID('tempdb..#tmp_nqdc_wages') IS NOT NULL
-        DROP TABLE #tmp_nqdc_wages;
-
-      IF OBJECT_ID('tempdb..#tmpKeysSSN') IS NOT NULL
-        DROP TABLE #tmpkeysssn;
-
-      IF OBJECT_ID('tempdb..#tmp_client_project_list') IS NOT NULL
-        DROP TABLE #tmp_client_project_list;
-
-      IF OBJECT_ID('tempdb..#w2_export_static') IS NOT NULL
-        DROP TABLE #w2_export_static;
-
-      IF OBJECT_ID('tempdb..#w2_export_static_final') IS NOT NULL
-        DROP TABLE #w2_export_static_final;
-
-      IF OBJECT_ID('tempdb..#sick_pay_adjustments') IS NOT NULL
-        DROP TABLE #sick_pay_adjustments;
-
-      IF OBJECT_ID('tempdb..#california_work_dates') IS NOT NULL
-        DROP TABLE #california_work_dates;
-
-      IF OBJECT_ID('tempdb..#any_work_dates') IS NOT NULL
-        DROP TABLE #any_work_dates;
-
-      IF OBJECT_ID('tempdb..#tmp_w2_final') IS NOT NULL
-        DROP TABLE #tmp_w2_final;
 
       CREATE TABLE #tmp_client_project_list
         (
@@ -354,24 +281,7 @@ GO
                     OR (Proj.project_id IN (SELECT *
                                             FROM   #tmp_project_id)))
 			  )
---			  and emp_master.ssn in ('007680473', '499806448', '556450710', '416135856',
---'605404677',
---'056605324',
---'057618662',
---'595423193',
---'291445708',
---'364622069',
---'239089522',
---'541061378',
---'594625012',
---'412451394',
---'564510697',
---'823600892',
---'002727555',
---'091680643',
---'123769779',
---'002683713',
---'119903613')
+              AND (ps.SSN NOT LIKE '8888%' OR ps.SSN NOT LIKE '999%') --CPY-3562 exclude fake ssns
 
 				 GROUP      BY
         ig.eor_id,
@@ -764,10 +674,67 @@ GO
               YEAR(ps.pay_date),
 			  ISNULL(loc.country, 'US') 
 
+
+              DROP TABLE IF EXISTS #tips_details
+CREATE TABLE #tips_details
+(Eor_Employee_Id INT, tips_amount DECIMAL(18,6))
+
+INSERT INTO #tips_details
+(
+    Eor_Employee_Id,
+    tips_amount
+)
+SELECT ps.Eor_Employee_Id,tcg.G_Gross AS tips_amount
+FROM #tmp_all_keys tmp
+JOIN CapsPay.Ps_Pay_Sheet ps ON tmp.idpay_sheet=ps.Pay_Sheet_Id AND ps.Is_Deleted=0
+JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+JOIN CapsPay.Tc_Timecard_Gross tcg ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tcg.Is_Deleted=0
+JOIN CapsPay.Pr_Pay_Type pt ON tcg.Pay_Type_Id = pt.Pay_Type_Id AND pt.Is_Deleted=0
+WHERE pt.Pay_Type IN ('825','237','255')
+
+INSERT INTO #tips_details
+(
+    Eor_Employee_Id,
+    tips_amount
+)
+SELECT ps.Eor_Employee_Id,tcg.Expense_Amount
+FROM #tmp_all_keys tmp
+JOIN CapsPay.Ps_Pay_Sheet ps ON tmp.idpay_sheet=ps.Pay_Sheet_Id AND ps.Is_Deleted=0
+JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+JOIN CapsPay.Tc_Expense tcg ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tcg.Is_Deleted=0
+JOIN CapsPay.Pr_Pay_Type pt ON tcg.Pay_Type_Id = pt.Pay_Type_Id AND pt.Is_Deleted=0
+WHERE pt.Pay_Type IN ('825','237','255')
+
+
+INSERT INTO #tips_details
+(
+    Eor_Employee_Id,
+    tips_amount
+)
+SELECT ps.Eor_Employee_Id,tcg.Other_Pay_Total_Gross
+FROM #tmp_all_keys tmp
+JOIN CapsPay.Ps_Pay_Sheet ps ON tmp.idpay_sheet=ps.Pay_Sheet_Id AND ps.Is_Deleted=0
+JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+JOIN CapsPay.Tc_Other_Pay tcg ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tcg.Is_Deleted=0
+JOIN CapsPay.Pr_Pay_Type pt ON tcg.Pay_Type_Id = pt.Pay_Type_Id AND pt.Is_Deleted=0
+WHERE pt.Pay_Type IN ('825','237','255')
+
 			  
+              DROP TABLE IF EXISTS #tips
+CREATE TABLE #tips
+(Eor_Employee_Id INT, tips_amount DECIMAL(18,6))
+
+INSERT INTO #tips
+(
+    Eor_Employee_Id,
+    tips_amount
+)
+SELECT Eor_Employee_Id,SUM(tips_amount) AS tips_amount
+FROM #tips_details
+GROUP BY Eor_Employee_Id
 
 
-
+              DROP TABLE IF EXISTS #federal_tax
  				select ps.pay_sheet_id, sum(tax.amount_calculated_on) federal_calculated_on
 				into #federal_tax
 			    FROM #tmp_all_keys k
@@ -791,7 +758,7 @@ GO
 					and et.employee_type != 'CORP'
 				group by ps.pay_sheet_id
 			
-
+            DROP TABLE IF EXISTS #state_tax
 				select ps.pay_sheet_id, sum(tax.amount_calculated_on) state_calculated_on
 				into #state_tax
 			    FROM #tmp_all_keys k
@@ -816,7 +783,7 @@ GO
 					and et.employee_type != 'CORP'
 				group by ps.pay_sheet_id
 
-
+                DROP TABLE IF EXISTS #tmp_fed_tax_list
 				select f.pay_sheet_id 
 				into #tmp_fed_tax_list
 				from #federal_tax f 
@@ -824,7 +791,7 @@ GO
 				where ISNULL(f.federal_calculated_on, 0) > ISNULL(s.state_calculated_on, 0)
 
 				-- select * from #tmp_fed_tax_list
-
+                DROP TABLE IF EXISTS #tmp_foreign_gross_wages
 		  SELECT     k.Pay_Sheet_Id,
 						ee.eor_employee_id AS ideor_employee,
                        emp_master.ssn,
@@ -860,7 +827,7 @@ GO
               emp_master.ssn,
               YEAR(ps.pay_date),
 			  ISNULL(loc.country, 'US') 
-
+              DROP TABLE IF EXISTS #tmp_foreign_taxable_wages
 			  SELECT ideor_employee, 
 				SUM(taxable_gross_wages) foreign_gross_wages
 			  INTO #tmp_foreign_taxable_wages
@@ -895,7 +862,7 @@ GO
 
 
 /* louisiana sit tax fit */
-
+DROP TABLE IF EXISTS #tmp_la_sit
 			SELECT tax_type_id, tax_type
 			INTO #tmp_la_sit
 			FROM capspay.pr_tax_type 
@@ -904,7 +871,7 @@ GO
 				AND Mastertax_Code = 'LASIT'
 				AND is_employer = 0;
 
-
+                DROP TABLE IF EXISTS #tmp_la_sit_exclude
             SELECT DISTINCT tax.ps_eor_tax_id
 			INTO #tmp_la_sit_exclude
             FROM       #tmp_all_keys k
@@ -926,7 +893,7 @@ GO
 				JOIN #tmp_la_sit ON #tmp_la_sit.tax_type_id = tax.tax_type_id
 					AND tax.amount = 0
 					AND ps.pay_date BETWEEN @pPayDate_From AND @pPayDate_TO;
-
+DROP TABLE IF EXISTS #l6_wages
 select 
 coalesce(ded.deduction_ssn, ssn) as deduction_ssn, 
 coalesce(ded.deduction_payee, payee) as deduction_payee, 
@@ -996,7 +963,7 @@ group by ps.ssn, ps.payee, tch.timecard_header_id, tt.description, tt.tax_type
 ) tax
 on ded.deduction_Timecard_Header_Id = tax.Timecard_Header_Id
 
-		
+DROP TABLE IF EXISTS #la_sit_tax_id		
 select distinct tax.Ps_Eor_Tax_Id
 into #la_sit_tax_id
 from capspay.pr_invoice_group ig  (NOLOCK)
@@ -1022,7 +989,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 		and tt.state='LA'
 		AND tt.Is_Employer = 0
 		and tt.tax_type like '%SIT%'
-
+        DROP TABLE IF EXISTS #tmp_la_sit_projects
             SELECT DISTINCT k.ideor_employee, tch.timecard_header_id
 			INTO #tmp_la_sit_projects
             FROM       #tmp_all_keys k
@@ -1045,7 +1012,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 					AND ps.pay_date BETWEEN @pPayDate_From AND @pPayDate_To;
 
 
-
+                    DROP TABLE IF EXISTS #tmp_ee_taxes_raw
             SELECT     ee.eor_employee_id,
                        emp_master.ssn,
                        ps.pay_date,
@@ -1462,7 +1429,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                        tax_amount
                    END AS box19,
                    CASE
-                     WHEN tax_class LIKE '%LOCAL%' AND tax_type NOT LIKE '%TRANS%'THEN
+                     WHEN tax_class LIKE '%LOCAL%' AND tax_type NOT LIKE '%TRANS%'  THEN
                        tax_state
                    END AS box20,
                    CASE
@@ -1541,7 +1508,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 
 			  -- DELETE FROM #tmp_w2_state WHERE box15 !='PR'
 			  -- DELETE FROM #tmp_w2_state WHERE box15 !='L6'
-
+              DROP TABLE IF EXISTS #tmp_resident_state
 			  SELECT keys.ideor_employee, a.state
 			  INTO #tmp_resident_state
 			  FROM 
@@ -1557,7 +1524,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 			  JOIN capspay.eo_eor_employee_address a
 				on a.eor_employee_address_id = ps.eor_employee_address_res_id
 			  
-
+              DROP TABLE IF EXISTS #tmp_res_state_adjustment
 			  -- SELECT SSN FROM capspay.Ps_Pay_Sheet where pay_sheet_id = 2581824;
 				  SELECT #fed.ideor_employee, #fed.box1, #state.box16, (ISNULL(#fed.box1, 0) - ISNULL(#state.box16, 0)) as maximum_adjustment
 				  INTO #tmp_res_state_adjustment
@@ -2130,7 +2097,8 @@ join capspay.pr_tax_type tt (NOLOCK)
                    addr_zip AS er_office_zip,
                    addr_country AS er_office_country,
                    office_abrev AS er_office_id,
-                   phone AS er_office_phone,
+                   --phone AS er_office_phone,
+                   '818-848-6022' AS er_office_phone,
                    fax AS er_office_fax
             INTO   #tmppayrollofficeinfo
             FROM   CapsPay.Ax_Office
@@ -2246,7 +2214,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                       ISNULL(f.box4, 0) AS box4,
                       ISNULL(f.box5, 0) AS box5,
                       ISNULL(f.box6, 0) AS box6,
-                      CONVERT(DECIMAL(16, 2), 0.00) AS box7,
+                      CONVERT(DECIMAL(16, 2), t.tips_amount) AS box7,
                       CONVERT(DECIMAL(16, 2), 0.00) AS box8,
                       CONVERT(DECIMAL(16, 2), 0.00) AS box9,
                       CONVERT(DECIMAL(16, 2), 0.00) AS box10,
@@ -2357,6 +2325,7 @@ join capspay.pr_tax_type tt (NOLOCK)
             JOIN      CapsPay.Eo_Eor_Employee ee ON f.ideor_employee = ee.eor_employee_id
             JOIN      #tmp_ee_mail_address ma ON f.ideor_employee = ma.ideor_employee
             JOIN      #tmp_ee_resident_address pa ON f.ideor_employee = pa.ideor_employee
+            LEFT JOIN #tips t ON t.Eor_Employee_Id = ee.Eor_Employee_Id
             ORDER     BY
               f.ssn,
               s.state_record_number,
@@ -2511,7 +2480,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                    JOIN #box13_checked ON #tmp_W2_Final.ideor_employee = #box13_checked.eor_employee_id
                                             AND YEAR(#box13_checked.pay_date) = YEAR(@P_YEAR)
 
-			SELECT tch.Eor_Employee_Id
+			SELECT DISTINCT tch.Eor_Employee_Id
 			INTO #union_employee_list
 			FROM #tmp_all_keys ps
 			JOIN capspay.Tc_Timecard_Header tch (NOLOCK)
@@ -2533,7 +2502,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 			on ucon.Union_Local_Id  = uloc.Union_Local_Id
 			AND uloc.is_deleted = 0
 			and (uloc.Is_Non_Union = 0 AND uloc.Union_Id NOT IN ('NON', 'NON-OTHER', 'NONE'))
-			GROUP BY tch.Eor_Employee_Id;
+			--GROUP BY tch.Eor_Employee_Id;
 			-- select * from capspay.Ax_Union_Local where is_deleted = 0 and Is_Non_Union = 0 order by union_id
 			-- select * from capspay.Ax_Union_Local where is_deleted = 0 and (Union_Id NOT IN ('NON', 'NON-OTHER', 'NONE') AND Is_Non_Union = 0) order by union_id
 			-- select * from capspay.Ax_Union_Local where is_deleted = 0 and (Union_Id IN ('NON', 'NON-OTHER', 'NONE') OR Is_Non_Union = 1) order by union_id
@@ -3191,44 +3160,44 @@ join capspay.pr_tax_type tt (NOLOCK)
            SELECT ideor,
                    ideor_employee,
                    ssn,
-                   first_name,
-                   last_name,
-                   cinitial,
-                   ee_address_1,
-                   ee_address_2,
-                   ee_city,
-                   ee_state,
-                   ee_zip,
-                   ee_country,
+                   UPPER(first_name) AS first_name,
+                   UPPER(last_name) AS last_name,
+                   UPPER(cinitial) AS cinitial,
+                   UPPER(ee_address_1) AS ee_address_1,
+                   UPPER(ee_address_2) AS ee_address_2,
+                   UPPER(ee_city) AS ee_city,
+                   UPPER(ee_state) AS ee_state,
+                   UPPER(ee_zip) AS ee_zip,
+                   UPPER(ee_country) AS ee_country,
                    ee_phone,
-                   mail_address_1,
-                   mail_address_2,
-                   mail_city,
-                   mail_state,
-                   mail_zip,
-                   mail_country,
+                   UPPER(mail_address_1) AS mail_address_1,
+                   UPPER(mail_address_2) AS mail_address_2,
+                   UPPER(mail_city) AS mail_city,
+                   UPPER(mail_state) AS mail_state,
+                   UPPER(mail_zip) AS mail_zip,
+                   UPPER(mail_country) AS mail_country,
                    mail_phone,
                    fed_id,
-                   er_corp_name,
-                   er_legal_name,
-                   er_dba_name,
-                   er_address_1,
-                   er_address_2,
-                   er_city,
-                   er_state,
-                   er_zip,
-                   er_country,
+                   UPPER(er_corp_name) AS er_corp_name,
+                   UPPER(er_legal_name) AS er_legal_name,
+                   UPPER(er_dba_name) AS er_dba_name,
+                   UPPER(er_address_1) AS er_address_1,
+                   UPPER(er_address_2) AS er_address_2,
+                   UPPER(er_city) AS er_city,
+                   UPPER(er_state) AS er_state,
+                   UPPER(er_zip) AS er_zip,
+                   UPPER(er_country) AS er_country,
                    er_office_id,
-                   er_office_address_1,
-                   er_office_address_2,
-                   er_office_city,
-                   er_office_state,
-                   er_office_zip,
-                   er_office_country,
+                   UPPER(er_office_address_1) AS er_office_address_1,
+                   UPPER(er_office_address_2) AS er_office_address_2,
+                   UPPER(er_office_city) AS er_office_city,
+                   UPPER(er_office_state) AS er_office_state,
+                   UPPER(er_office_zip) AS er_office_zip,
+                   UPPER(er_office_country) AS er_office_country,
                    er_office_phone,
                    er_office_fax,
-                   'JACK BAUZON                               ' AS contact_name,
-                   'jack.bauzon@castandcrew.com               ' AS contact_e_mail,
+                   UPPER('Bethany Suarez                               ') AS contact_name,
+                   UPPER('bethany.suarez@castandcrew.com               ') AS contact_e_mail,
                    box1,
                    box2,
                    box3,
@@ -3359,43 +3328,57 @@ join capspay.pr_tax_type tt (NOLOCK)
 
         END
 
-
-								  
-
- 
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'la_sit' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_federal_static
-
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'la_sit_exclude' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_federal_static
-		
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_federal_static' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_federal_static
-		
-
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_state_static' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_state_static
-
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_local_static' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_local_static
-
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box10_static' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_box10_static
-		
-
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box12_static' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_box12_static
-		
-
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box14_static' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_box14_static
-		
-
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box11_static' and TABLE_SCHEMA = 'zz_tables')
-			DROP TABLE zz_tables.w2_box11_static
-
-		IF OBJECT_ID('tempdb..#union_employee_list') IS NOT NULL
-			DROP TABLE #union_employee_list;
+        DROP TABLE IF EXISTS #tmp_ee_taxes;
+        DROP TABLE IF EXISTS #tmp_canadian_deductions;
+        DROP TABLE IF EXISTS #tmp_deductions;
+        DROP TABLE IF EXISTS #tmp_garnishments;
+        DROP TABLE IF EXISTS #tmp_mtf;
+        DROP TABLE IF EXISTS #tmp_all_keys;
+        DROP TABLE IF EXISTS #union_employee_list;
+        DROP TABLE IF EXISTS #tmp_gross_wages;
+        DROP TABLE IF EXISTS #tmp_w2_raw;
+        DROP TABLE IF EXISTS #tmp_w2_federal;
+        DROP TABLE IF EXISTS #tmp_w2_state;
+        DROP TABLE IF EXISTS #tmp_w2_sdi;
+        DROP TABLE IF EXISTS #tmp_w2_local;
+        DROP TABLE IF EXISTS #tmp_w2_final;
+        DROP TABLE IF EXISTS #tmppayrollcompanyinfo;
+        DROP TABLE IF EXISTS #tmppayrollofficeinfo;
+        DROP TABLE IF EXISTS #tmp_ee_resident_address;
+        DROP TABLE IF EXISTS #tmp_ee_address;
+        DROP TABLE IF EXISTS #tmpkeys;
+        DROP TABLE IF EXISTS #tmpkeys2;
+        DROP TABLE IF EXISTS #tmpkeys3;
+        DROP TABLE IF EXISTS #tmp_box14_items;
+        DROP TABLE IF EXISTS #tmp_box12_items;
+        DROP TABLE IF EXISTS #tmp_box10_items;
+        DROP TABLE IF EXISTS #tmp_ee_mail_address;
+        DROP TABLE IF EXISTS #tmp_nqdc_wages;
+        DROP TABLE IF EXISTS #tmpkeysssn;
+        DROP TABLE IF EXISTS #tmp_client_project_list;
+        DROP TABLE IF EXISTS #w2_export_static;
+        DROP TABLE IF EXISTS #w2_export_static_final;
+        DROP TABLE IF EXISTS #sick_pay_adjustments;
+        DROP TABLE IF EXISTS #california_work_dates;
+        DROP TABLE IF EXISTS #any_work_dates;
+        DROP TABLE IF EXISTS #tmp_w2_final;
+        DROP TABLE IF EXISTS #tmp_client_id;
+        DROP TABLE IF EXISTS #tmp_project_id;
+        DROP TABLE IF EXISTS #tmp_eor_employee_id;
+        DROP TABLE IF EXISTS #tmp_pay_sheet_id
+DROP TABLE IF EXISTS #federal_tax
+DROP TABLE IF EXISTS #state_tax
+DROP TABLE IF EXISTS #tmp_fed_tax_list
+DROP TABLE IF EXISTS #tmp_foreign_gross_wages
+DROP TABLE IF EXISTS #tmp_foreign_taxable_wages
+DROP TABLE IF EXISTS #tmp_la_sit
+DROP TABLE IF EXISTS #tmp_la_sit_exclude
+DROP TABLE IF EXISTS #l6_wages
+DROP TABLE IF EXISTS #la_sit_tax_id
+DROP TABLE IF EXISTS #tmp_la_sit_projects
+DROP TABLE IF EXISTS #tmp_ee_taxes_raw
+DROP TABLE IF EXISTS #tmp_resident_state
+DROP TABLE IF EXISTS #tmp_res_state_adjustment
 	
   END 
 
