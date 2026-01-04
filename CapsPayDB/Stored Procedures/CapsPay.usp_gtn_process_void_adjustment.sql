@@ -31,7 +31,10 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                 tcha.Is_Force_Mtf_Refund,
                 tcha.Is_Force_Garnishments_Refund,
 				tcha.Adjustment_Type,
-				tcha.Is_Void_Check
+				tcha.Is_Void_Check,
+				origSheet.Vacation_Qualified_Hours,
+				origSheet.Vacation_Accrued,
+				origSheet.Vacation_Taken
         INTO    #zz_pay_sheets
         FROM    Capspay.Ps_Pay_Sheet sheet
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = sheet.pay_sheet_id
@@ -52,6 +55,44 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                 INNER JOIN #zz_pay_sheets t1 ON t1.Pay_Sheet_Id = sheet.Pay_Sheet_Id
         WHERE   sheet.Is_Deleted = 0
                 AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id;
+
+
+		INSERT INTO CapsPay.Vacation_Accrual_Process_Data
+			       (
+			           Pay_Sheet_Id,
+			           Is_Eligible,
+			           Is_Deleted,			      
+			           Flat_Units,
+			           Calc_Rate,
+			           Band,
+			           Cap_Hours,
+			           Created_By,
+			           Created_On,
+				   Updated_on,
+				   Updated_By,
+			           Vacation_Accrual_Employee_Id,
+				   Vacation_Accrual_Processed_Data_Void_From_Id
+			       ) 
+
+				   SELECT 
+				   t1.Pay_Sheet_Id,
+			           vacpd.Is_Eligible,
+			           0,
+			           0,
+			           vacpd.Calc_Rate,
+			           vacpd.Band,
+			           vacpd.Cap_Hours,
+			           @P_User_Id,
+			           GETDATE(),
+				   NULL,
+				   NULL,
+			           vacpd.Vacation_Accrual_Employee_Id,
+			           vacpd.Vacation_Accrual_Processed_Data_Id
+				   FROM    CapsPay.Ps_Pay_Sheet sheet
+				   INNER JOIN #zz_pay_sheets t1 ON t1.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+				   INNER JOIN CapsPay.Vacation_Accrual_Process_Data vacpd ON t1.orig_pay_sheet_id = vacpd.Pay_Sheet_Id AND vacpd.Is_Deleted = 0 
+				   WHERE   sheet.Is_Deleted = 0
+                                   AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id;
 
 	 -- Update netgetive amount
         INSERT  INTO Capspay.Ps_Payment

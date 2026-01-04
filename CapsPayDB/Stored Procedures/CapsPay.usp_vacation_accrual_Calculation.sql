@@ -46,7 +46,8 @@ BEGIN
     WHERE ps.Is_Deleted = 0
           AND ps.Invoice_Group_Id = @P_Invoice_Group_Id
           AND ISNULL(tcg.Is_Expense, 0) = 0
-          AND ISNULL(pt.Is_Exclude_From_Vacation_Accruals, 0) = 0;
+          AND ISNULL(pt.Is_Exclude_From_Vacation_Accruals, 0) = 0
+		  AND IIF(ISNULL(tcg.Exempt_Hours, 0.00) = 0.00, tcg.G_Hours, tcg.Exempt_Hours)  > 0.00;
 
     DROP TABLE IF EXISTS #workedHours;
     SELECT t.Client_Id,
@@ -114,7 +115,7 @@ BEGIN
                     AND ISNULL(vacacc.Band3_Accrual_Rate, 0) > 0 THEN
                    3
                WHEN (
-                        vacacc.Band2_Duration = 0
+        vacacc.Band2_Duration = 0
                         OR (vacacc.Band2_Duration >= DATEDIFF(DAY, vacemp.Hire_Date, GETDATE()))
                     )
                     AND vacacc.Band1_Duration < DATEDIFF(DAY, vacemp.Hire_Date, GETDATE())
@@ -167,7 +168,7 @@ BEGIN
         JOIN CapsPay.Vacation_Accrual_Process_Data vac
 		   ON vac.Pay_Sheet_Id = ps.Pay_Sheet_Id
 	       	   AND vac.Is_Deleted=0
-        JOIN CapsPay.Pr_Invoice_Group ig
+                       JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Client_Id = t.Client_Id
                AND ig.Is_Deleted = 0
                AND ig.Is_Finalized = 1
@@ -207,7 +208,7 @@ BEGIN
                                       AND vaccacc.Is_Override = 1 THEN
                                      vaccacc.Band3_Override_Accrual_Rate
                                  WHEN b.band = 4
-                                      AND vaccacc.Is_Override = 1 THEN
+                           AND vaccacc.Is_Override = 1 THEN
                                      vaccacc.Band4_Override_Accrual_Rate
                                  WHEN b.band = 5
                                       AND vaccacc.Is_Override = 1 THEN
@@ -247,7 +248,7 @@ BEGIN
         wh.Eor_Employee_Id,
         wh.Client_Id,
         wh.Pay_Sheet_Id,
-	    wh.Pay_Period_Start_Date,
+        wh.Pay_Period_Start_Date,
 		wh.Pay_Period_End_Date,
 		vs.Is_Per_Pay_Period,
         wh.workedHours,
@@ -284,7 +285,8 @@ BEGIN
                 CONVERT(DECIMAL(18, 6), ISNULL(vs.Flat_Units, 0.00))
             ELSE
                 0.00 END
-				ELSE CONVERT(DECIMAL(18,6),wh.workedHours * vs.AccrualRate)  END AS Pay_Sheet_Accrued
+				ELSE CONVERT(DECIMAL(18,6),wh.workedHours * vs.AccrualRate)  END AS Pay_Sheet_Accrued,
+		vs.Is_Per_Pay_Period
 INTO    #calcnumbers
 FROM
         #workedHours wh
@@ -298,7 +300,7 @@ FROM
 	WHERE vacemp.Is_Exclude_From_Calculation = 0;
 
 
-	;WITH cte
+    ;WITH cte
 AS (   SELECT
            Pay_Sheet_Id,
            ROW_NUMBER() OVER (PARTITION BY
@@ -329,6 +331,52 @@ FROM
 WHERE
         Is_Per_Pay_Period = 1
         AND Pay_Sheet_Accrued > 0;
+
+	DROP TABLE IF EXISTS #maxVacation_Accrual_Employee;
+	SELECT
+			vacdata.Vacation_Accrual_Employee_Id,
+			MAX(vacdata.Created_On) AS Record_Inserted_Date
+	INTO    #maxVacation_Accrual_Employee
+	FROM
+		   #tmp  t
+		INNER JOIN 
+			CapsPay.Pr_Invoice_Group AS ig 
+				ON ig.Client_Id = t.Client_Id	
+					AND ig.Is_Deleted = 0
+		JOIN
+			CapsPay.Ps_Pay_Sheet                  ps
+				ON ps.Eor_Employee_Id = t.Eor_Employee_Id
+				   AND ps.Is_Deleted = 0
+		INNER JOIN CapsPay.Vacation_Accrual_Employee AS vacemp
+				ON vacemp.Client_Id = ig.Client_Id
+					AND	vacemp.Eor_Employee_Id = ps.Eor_Employee_Id
+		JOIN
+			CapsPay.Vacation_Accrual_Process_Data AS vacdata
+				ON vacdata.Vacation_Accrual_Employee_Id = vacdata.Vacation_Accrual_Employee_Id
+				   AND vacdata.Pay_Sheet_Id = ps.Pay_Sheet_Id
+				   AND vacdata.Is_Deleted = 0
+				   AND ps.Is_Deleted = 0
+	GROUP BY
+			 vacdata.Vacation_Accrual_Employee_Id;
+
+
+	DROP TABLE IF EXISTS #histVacation_Accrual_Employee;
+	SELECT
+			vapd.Vacation_Accrual_Employee_Id,
+			vapd.Pay_sheet_Id,
+			pps.Vacation_Balance
+	INTO    #histVacation_Accrual_Employee
+	FROM
+			#maxVacation_Accrual_Employee  ps
+		JOIN
+		   CapsPay.Vacation_Accrual_Process_Data AS vapd
+				   ON  vapd.Created_On = ps.Record_Inserted_Date
+				   AND vapd.Vacation_Accrual_Employee_Id = ps.Vacation_Accrual_Employee_Id
+				   AND vapd.Is_Deleted = 0
+		JOIN
+			CapsPay.Ps_Pay_Sheet                  pps
+				ON pps.Pay_Sheet_Id = vapd.Pay_Sheet_Id
+				   AND pps.Is_Deleted = 0
 
 	INSERT INTO CapsPay.Vacation_Accrual_Process_Data
 			       (
@@ -376,5 +424,68 @@ WHERE
 			#calcnumbers         cal
 				ON cal.Pay_Sheet_Id = ps.Pay_Sheet_Id
 					   AND ps.Is_Deleted = 0;
+
+	IF EXISTS ( SELECT  '1'  FROM #histVacation_Accrual_Employee )
+	BEGIN 
+	UPDATE
+			ps
+	SET
+			ps.Vacation_Balance = CONVERT(
+											   DECIMAL(18, 2),
+											   CASE
+												   WHEN (histemp.Vacation_Balance + ps.Vacation_Accrued) - ps.Vacation_taken > vapd.Cap_Hours
+														AND vapd.Cap_Hours > 0
+													   THEN
+													   vapd.Cap_Hours
+												   ELSE
+											   (histemp.Vacation_Balance + ps.Vacation_Accrued) - ps.Vacation_taken
+											   END
+										   )
+	FROM
+			CapsPay.Vacation_Accrual_Process_Data AS vapd
+		
+		JOIN
+			#calcnumbers cal
+					ON cal.Pay_Sheet_Id = vapd.Pay_Sheet_Id
+		JOIN 
+			CapsPay.Ps_Pay_Sheet AS ps
+				ON ps.Pay_Sheet_Id = vapd.Pay_Sheet_Id
+					AND ps.Is_Deleted = 0
+		INNER  JOIN
+			#histVacation_Accrual_Employee         histemp
+				ON histemp.Vacation_Accrual_Employee_Id = vapd.Vacation_Accrual_Employee_Id
+				   AND vapd.Is_Deleted =0
+    END 
+
+	ELSE 
+	  BEGIN
+      
+	       UPDATE
+			ps
+	SET
+			ps.Vacation_Balance = CONVERT(
+											   DECIMAL(18, 2),
+											   CASE
+												   WHEN ( ps.Vacation_Accrued) - ps.Vacation_taken > vapd.Cap_Hours
+														AND vapd.Cap_Hours > 0
+													   THEN
+													   vapd.Cap_Hours
+												   ELSE
+											  ( ps.Vacation_Accrued) - ps.Vacation_taken
+											   END
+										   )
+	FROM
+			CapsPay.Vacation_Accrual_Process_Data AS vapd
+		
+		JOIN
+			#calcnumbers cal
+					ON cal.Pay_Sheet_Id = vapd.Pay_Sheet_Id
+		JOIN 
+			CapsPay.Ps_Pay_Sheet AS ps
+				ON ps.Pay_Sheet_Id = vapd.Pay_Sheet_Id
+					AND ps.Is_Deleted = 0
+		
+	  END 
+    
 END;
 GO

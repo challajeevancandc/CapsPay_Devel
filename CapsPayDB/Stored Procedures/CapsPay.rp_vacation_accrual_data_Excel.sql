@@ -3,7 +3,7 @@ GO
 
 SET QUOTED_IDENTIFIER ON;
 
-GO
+GO  
 
 CREATE PROCEDURE [CapsPay].[rp_vacation_accrual_data_Excel]
     @P_Client_Ids VARCHAR(MAX), -- Customer or Client Number     
@@ -71,7 +71,9 @@ AS
                 vacemp.Is_Per_Pay_Period,
                 ps.Vacation_Qualified_Hours AS Pay_Sheet_Hours,
                 ps.Vacation_Accrued         AS Pay_Sheet_Accrued,
-                ps.Vacation_Taken           AS Pay_Sheet_Taken
+                ps.Vacation_Taken           AS Pay_Sheet_Taken,
+				ps.Pay_Sheet_Id,
+				CAST(0.00 AS decimal(18,2)) AS Vacation_Balance
         INTO    #Vacation_Detail
         FROM
                 CapsPay.Vacation_Accrual_Employee     AS vacemp WITH (NOLOCK)
@@ -90,6 +92,13 @@ AS
                                    p2.Vacation_Accrual_Processed_Data_Id = vacdata.Vacation_Accrual_Processed_Data_Id
                                    AND p2.Is_Deleted = 0
                            )
+			AND NOT EXISTS (
+							SELECT 1
+							FROM CapsPay.Vacation_Accrual_Process_Data v
+							WHERE v.Vacation_Accrual_Processed_Data_Void_From_Id
+								  = vacdata.Vacation_Accrual_Processed_Data_Id
+						  )
+				AND vacdata.Vacation_Accrual_Processed_Data_Void_From_Id IS null
             INNER JOIN
                 CapsPay.Vacation_Accrual              AS vac
                     ON vac.Client_Id = vacemp.Client_Id
@@ -153,6 +162,16 @@ AS
              Eor_Employee_Id,
              Client_Id;
 
+		UPDATE vacd1
+		SET vacd1.Vacation_Balance = CAST(pps.vacation_Balance AS DECIMAL(5,2))
+		FROM CapsPay.Ps_Pay_Sheet AS pps
+		INNER JOIN ( SELECT Eor_Employee_Id,Client_Id,MAX(Pay_Sheet_Id)  AS 'Pay_Sheet_Id'
+					 FROM #Vacation_Detail GROUP BY Eor_Employee_Id,Client_Id) vacd
+		ON pps.Pay_Sheet_Id =vacd.Pay_Sheet_Id
+		INNER JOIN #Vacation_Detail vacd1
+		ON vacd1.Eor_Employee_Id = vacd.Eor_Employee_Id
+		AND vacd1.Client_Id = vacd.Client_Id
+
         INSERT INTO #tresult
                     SELECT
                         'eorEmployeeId',
@@ -212,31 +231,9 @@ AS
                                     vac.Employee_Type,
                                     vac.Hire_Date,
                                     CONVERT(DECIMAL(18, 2), t.Worked_Hours),
-                                    CONVERT(
-                                               DECIMAL(18, 2),
-                                               CASE
-                                                   WHEN t.Vacation_Accrued - t.Vacation_Taken > vac.Cap_Hours
-                                                        AND vac.Cap_Hours > 0
-                                                        AND vac.Is_Per_Pay_Period = 0
-                                                       THEN
-                                                       vac.Cap_Hours
-                                                   ELSE
-                                                       t.Vacation_Accrued
-                                               END
-                                           ),
-                                    CONVERT(DECIMAL(18, 2), t.Vacation_Taken),
-                                    CONVERT(
-                                               DECIMAL(18, 2),
-                                               CASE
-                                                   WHEN t.Vacation_Accrued - t.Vacation_Taken > vac.Cap_Hours
-                                                        AND vac.Cap_Hours > 0
-                                                        AND vac.Is_Per_Pay_Period = 0
-                                                       THEN
-                                                       vac.Cap_Hours
-                                                   ELSE
-                                                       t.Vacation_Accrued
-                                               END - ISNULL(t.Vacation_Taken, 0.00)
-                                           ),
+									vac.Vacation_Balance + t.Vacation_Taken,
+                                    CONVERT(DECIMAL(18, 2), t.Vacation_Taken),                      
+									vac.Vacation_Balance,
                                     CASE
                                         WHEN vac.Is_Eligible = 0
                                             THEN
