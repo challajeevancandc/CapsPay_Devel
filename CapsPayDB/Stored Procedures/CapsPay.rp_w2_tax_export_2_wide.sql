@@ -16,7 +16,7 @@ CREATE PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide]
 													  -- ,@P_W2_Type  VARCHAR(10) = '1'
 													)
 AS
-  BEGIN
+BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	  DECLARE @P_W2_Type  VARCHAR(10) = '0' --  SET TO '1' for federal only wages
@@ -734,6 +734,36 @@ FROM #tips_details
 GROUP BY Eor_Employee_Id
 
 
+
+DROP TABLE IF EXISTS #CAPaysheets;
+SELECT DISTINCT ps.Eor_Employee_Id,ps.Pay_Sheet_Id
+INTO #CAPaysheets
+FROM #tmp_all_keys ig
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = ig.idpay_sheet AND ps.Is_Deleted=0
+AND EXISTS(SELECT 1
+FROM CapsPay.Eo_Eor_Employee_Address addr
+WHERE addr.Eor_Employee_Address_Id=ps.Eor_Employee_Address_Res_Id AND addr.Is_Deleted=0
+AND addr.State='CA' AND addr.Country='US')
+
+
+
+DROP TABLE IF EXISTS #iscapartialresident
+SELECT DISTINCT ca.Eor_Employee_Id,
+       resaddr.State,
+       0 AS isCAPartialResident
+       INTO #iscapartialresident
+FROM #CAPaysheets ca
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Eor_Employee_Id = ca.Eor_Employee_Id AND ps.Is_Deleted=0
+JOIN CapsPay.Eo_Eor_Employee_Address resaddr ON resaddr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND resaddr.Is_Deleted=0
+
+UPDATE f SET f.isCAPartialResident=1
+FROM #iscapartialresident f
+WHERE EXISTS(SELECT 1
+FROM #CAPaysheets ica
+WHERE ica.Eor_Employee_Id=f.Eor_Employee_Id
+AND f.State!='CA')
+
+
               DROP TABLE IF EXISTS #federal_tax
  				select ps.pay_sheet_id, sum(tax.amount_calculated_on) federal_calculated_on
 				into #federal_tax
@@ -759,7 +789,9 @@ GROUP BY Eor_Employee_Id
 				group by ps.pay_sheet_id
 			
             DROP TABLE IF EXISTS #state_tax
-				select ps.pay_sheet_id, sum(tax.amount_calculated_on) state_calculated_on
+				select ps.pay_sheet_id, sum(tax.amount_calculated_on) state_calculated_on,
+                CONVERT(INT,0) AS isCAResident,
+                ps.Eor_Employee_Id
 				into #state_tax
 			    FROM #tmp_all_keys k
 				JOIN capspay.ps_pay_sheet ps
@@ -781,7 +813,17 @@ GROUP BY Eor_Employee_Id
 				JOIN capspay.aa_employee_type et on ps.employee_type_id = et.employee_type_id
 					and et.is_deleted = 0
 					and et.employee_type != 'CORP'
-				group by ps.pay_sheet_id
+				group by ps.pay_sheet_id,ps.Eor_Employee_Id
+
+                UPDATE s SET isCAResident=1
+                FROM #state_tax s
+                JOIN #CAPaysheets ca ON ca.Pay_Sheet_Id = s.Pay_Sheet_Id
+
+                DROP TABLE IF EXISTS #cawages
+                SELECT s.Eor_Employee_Id,SUM(s.state_calculated_on) AS state_calculated_on
+                into #cawages
+                FROM #state_tax s
+                GROUP BY s.Eor_Employee_Id
 
                 DROP TABLE IF EXISTS #tmp_fed_tax_list
 				select f.pay_sheet_id 
@@ -1118,7 +1160,7 @@ join capspay.pr_tax_type tt (NOLOCK)
               is_fed,
               is_state,
               is_local
-
+          
 			  -- 2020-01-02
 			  -- SELECT * FROM #tmp_ee_taxes;
 
@@ -1445,8 +1487,27 @@ join capspay.pr_tax_type tt (NOLOCK)
                        tax_state
                    END AS transit_state
             INTO   #tmp_w2_raw
-            FROM   #tmp_ee_taxes;
+            FROM   #tmp_ee_taxes
 
+            UPDATE te SET te.box16=b1.box1
+            FROM #tmp_w2_raw te
+            JOIN #tmp_w2_raw b1 ON te.ideor_employee=b1.ideor_employee AND b1.Mastertax_Code='FIT'
+            AND te.box15='CA'
+            WHERE NOT EXISTS(SELECT 1
+            FROM #iscapartialresident ca
+            WHERE te.ideor_employee=ca.Eor_Employee_Id AND ca.isCAPartialResident=1)
+            SELECT * FROM #tmp_w2_raw
+            
+            
+            UPDATE te SET te.box16=s.state_calculated_on
+            FROM #tmp_w2_raw te
+            JOIN #tmp_w2_raw b1 ON te.ideor_employee=b1.ideor_employee AND b1.Mastertax_Code='FIT'
+            AND te.box15='CA'
+            JOIN #cawages AS s ON te.ideor_employee=s.Eor_Employee_Id
+            WHERE EXISTS(SELECT 1
+            FROM #iscapartialresident ca
+            WHERE te.ideor_employee=ca.Eor_Employee_Id AND ca.isCAPartialResident=1)
+            SELECT * FROM #tmp_w2_raw
 			-- 2020-01-02
 			-- select * from #tmp_w2_raw;
 
