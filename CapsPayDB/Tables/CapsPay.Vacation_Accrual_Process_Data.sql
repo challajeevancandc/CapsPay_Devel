@@ -4,12 +4,11 @@ CREATE TABLE [CapsPay].[Vacation_Accrual_Process_Data]
 [Vacation_Accrual_Employee_Id]       INT            NULL,
 [Pay_Sheet_Id]                       BIGINT         NOT NULL,
 [Vacation_Accrual_Processed_Data_Void_From_Id]		
-									 INT         NULL,
+									 INT            NULL,
 [Calc_Rate]                          DECIMAL(18, 6) NULL,
 [Band]                               TINYINT        NULL,
 [Cap_Hours]                          SMALLINT       NULL,
 [Flat_Units]                         DECIMAL(18, 6) NULL,
-[Vacation_Balance]					 DECIMAL(18,6)  NOT NULL CONSTRAINT [DF_Vacation_Accrual_Process_Data_Vacation_Balance]	DEFAULT (0.00),
 [Is_Eligible]                        BIT            NOT NULL CONSTRAINT [DF_Vacation_Accrual_Process_Data_Is_Eligible]	DEFAULT (0),
 [Is_Deleted]                         BIT            NOT NULL CONSTRAINT [DF_Vacation_Accrual_Process_Data_Is_Deleted] DEFAULT (0),
 [Created_By]                         INT            NULL,
@@ -47,7 +46,6 @@ AS
             Band,
             Cap_Hours,
             Flat_Units,
-			Vacation_Balance,
             Is_Eligible,
             Is_Deleted,
             Created_By,
@@ -64,7 +62,6 @@ AS
             dd.Band,
             dd.Cap_Hours,
             dd.Flat_Units,
-			dd.Vacation_Balance,
             dd.Is_Eligible,
             dd.Is_Deleted,
             dd.Created_By,
@@ -84,7 +81,6 @@ AS
                     OR ISNULL(id.Band, 0) != ISNULL(dd.Band, 0)
                     OR ISNULL(id.Cap_Hours, 0) != ISNULL(dd.Cap_Hours, 0)
                     OR ISNULL(id.Flat_Units, 0) != ISNULL(dd.Flat_Units, 0)
-					OR ISNULL(id.Vacation_Balance, 0) != ISNULL(dd.Vacation_Balance, 0)
                     OR ISNULL(id.Is_Eligible, 0) != ISNULL(dd.Is_Eligible, 0)
                     OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
                     OR ISNULL(id.Created_By, 0) != ISNULL(dd.Created_By, 0)
