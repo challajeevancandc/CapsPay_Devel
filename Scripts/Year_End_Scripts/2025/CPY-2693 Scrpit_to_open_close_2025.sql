@@ -13,7 +13,7 @@ INSERT INTO CapsPay.Aa_Eor_Status
         W2_Period_Last_Work_Date
     )
 SELECT Eor_Id,
-        2025 Eor_Year,
+        2026 Eor_Year,
         'Open' AS Eor_Status,
         0 AS Update_Count,
         GETDATE() AS Updated_On,
