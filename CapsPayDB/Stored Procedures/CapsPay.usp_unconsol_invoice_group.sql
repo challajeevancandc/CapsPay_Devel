@@ -75,7 +75,7 @@ AS
              timecard_header_id BIGINT NULL,
              batch_type VARCHAR(15) NULL,
              is_negative_adjustment BIT,
-			 Client_Id INT NULL 
+	      Client_Id INT NULL 
 			 )
 
 		  INSERT INTO #tmp_unconsol_rows
@@ -88,7 +88,7 @@ AS
 		          timecard_header_id,
 		          batch_type,
 		          is_negative_adjustment,
-				  Client_Id
+			   Client_Id
 		      )
           SELECT          ps.invoice_group_id,
                           bat.invoice_id,
@@ -98,7 +98,7 @@ AS
                           tch.timecard_header_id,
                           bat.batch_type,
                           ISNULL(tcha.is_negative_adjustment,0) AS is_negative_adjustment,
-						 NULL
+			     NULL
 
           FROM            CapsPay.Ps_Pay_Sheet ps 
 		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -120,7 +120,7 @@ AS
 		        timecard_header_id,
 		        batch_type,
 		        is_negative_adjustment,
-				Client_Id
+			 Client_Id
 		    )
 
 		          SELECT          ig.invoice_group_id,
@@ -131,7 +131,7 @@ AS
                           tch.Timecard_Header_Id AS timecard_header_id,
                           pb.Batch_Type AS batch_type,
                           0 AS is_negative_adjustment,
-						  ig.Client_Id
+			     ig.Client_Id
           FROM            CapsPay.Pr_Invoice_Group ig
 		  JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0
 		  JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
@@ -228,7 +228,7 @@ AS
           FROM   Capspay.Ps_Deduction ps_ded
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.pay_sheet_id = ps_ded.pay_sheet_id
                                                       AND ps_ded.is_deleted = 0
-		  
+
 		  UPDATE uncon
 		  SET uncon.client_id  = pig.Client_Id
 		  FROM  CapsPay.Pr_Invoice_Group AS pig 
@@ -236,7 +236,7 @@ AS
 		  ON pig.Invoice_Group_Id = uncon.Invoice_Group_Id
 		  AND pig.Is_Deleted  = 0
 		  WHERE ISNULL( uncon.client_id , '') = ''
-	
+
 		-- Drop temp tables if they exist
 		DROP TABLE IF EXISTS #maxVacation_Accrual_Employee;
 		DROP TABLE IF EXISTS #unConsol_Accrual;
@@ -283,7 +283,7 @@ AS
 		-- Update Vacation_Balance for max records minus unconsolidated accrual
 
 		UPDATE ps
-		SET ps.Vacation_Balance = vacpd.Vacation_Balance - uncon.Vacation_Accrued
+		SET ps.Vacation_Balance = ps.Vacation_Balance - uncon.Vacation_Accrued
 		FROM #maxVacation_Accrual_Employee AS maxemp
 		INNER JOIN CapsPay.Ps_Pay_Sheet AS ps
 			ON ps.Pay_Sheet_Id = maxemp.Pay_Sheet_Id_Max
