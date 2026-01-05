@@ -1675,11 +1675,18 @@
 				},
 				"rothifyBenefitCatchup": {
 					"type": "boolean"
+				},
+				"rothifyBenefitCatchupMethod": {
+					"type": "string",
+					"enum": [
+						"proactive",
+						"corrective"
+					]
 				}
-			},
-			"additionalProperties": false
 		},
-		"payCalcResultType": {
+		"additionalProperties": false
+	},
+	"payCalcResultType": {
 			"type": "object",
 			"properties": {
 				"employeeID": {

@@ -227,6 +227,7 @@ const
 	ste_OPTION_Use_Higher_Benefit_Catch_Up_Limit = 48;
 	ste_OPTION_Use_Wage_Defaulting = 49;
 	ste_OPTION_Rothify_Benefit_Catchup = 50;
+	ste_OPTION_Rothify_Benefit_Catchup_Method = 51;
 
 	ste_CUSTOM_Regular_Wage 			= 1;
 	ste_CUSTOM_Supplemental_Wage 		= 2;
