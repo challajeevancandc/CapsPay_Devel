@@ -16,7 +16,7 @@ CREATE PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide]
 													  -- ,@P_W2_Type  VARCHAR(10) = '1'
 													)
 AS
-  BEGIN
+BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	  DECLARE @P_W2_Type  VARCHAR(10) = '0' --  SET TO '1' for federal only wages
@@ -734,6 +734,101 @@ FROM #tips_details
 GROUP BY Eor_Employee_Id
 
 
+
+
+SELECT ps.Eor_Employee_Id,
+       ps.Pay_Sheet_Id,
+       tcg.G_Hours,
+       tcg.G_Mult,
+       pt.Scale,
+       addr.State AS residentState,
+       CASE
+           WHEN addr.State = 'AL' THEN
+               1
+           ELSE
+               0
+       END AS isAlabamaResident,
+       ps.Ssn,
+       CASE
+           WHEN tch.Timecard_Type_Id IN ( 1, 5 ) THEN
+               DATEADD(DAY, 7 - DATEPART(WEEKDAY, tcg.Work_Start_Date), tcg.Work_Start_Date)
+           ELSE
+               DATEADD(DAY, 6, tch.Start_Of_Week)
+       END AS Week_Ending_Date,
+       CASE
+           WHEN addr.State != 'AL'
+                AND tcg.Work_State = 'AL' THEN
+               tcg.G_Hours
+           WHEN addr.State = 'AL'
+                AND tcg.Work_State IN ( 'AL', 'AK', 'FL', 'NV', 'SD', 'TN', 'TX', 'WA', 'WY', 'NH', 'DC' ) THEN
+               tcg.G_Hours
+           ELSE
+               0
+       END AS relevantHours,
+       CASE
+           WHEN addr.State != 'AL'
+                AND tcg.Work_State = 'AL' THEN
+               tcg.G_Gross
+           WHEN addr.State = 'AL'
+                AND tcg.Work_State IN ( 'AL', 'AK', 'FL', 'NV', 'SD', 'TN', 'TX', 'WA', 'WY', 'NH', 'DC' ) THEN
+               tcg.G_Gross
+           ELSE
+               0
+       END AS relevantGross
+INTO #alOTHoursData
+FROM #tmp_all_keys t
+    JOIN CapsPay.Ps_Pay_Sheet ps
+        ON ps.Pay_Sheet_Id=t.idpay_sheet
+           AND ps.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Header tch
+        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+           AND tch.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Eo_Eor_Employee_Address addr
+        ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id
+           AND addr.Is_Deleted = 0
+    JOIN CapsPay.Pr_Pay_Type pt
+        ON pt.Pay_Type_Id = tcg.Pay_Type_Id
+           AND pt.Is_Deleted = 0
+WHERE ps.Pay_Date <= '06/30/2025'
+      AND pt.is_worked_hours = 1
+      AND
+      (
+          addr.State = 'AL'
+          OR EXISTS
+(
+    SELECT 1 WHERE tcg.Work_State = 'AL'
+)
+      );
+
+
+DROP TABLE IF EXISTS #qualifiedalotwages;
+SELECT aloh.Eor_Employee_Id,
+       aloh.Ssn,
+       aloh.Pay_Sheet_Id,
+       aloh.Week_Ending_Date,
+       SUM(aloh.relevantGross) otWages
+INTO #qualifiedalotwages
+FROM #alOTHoursData aloh
+GROUP BY aloh.Eor_Employee_Id,
+         aloh.Ssn,
+         aloh.Pay_Sheet_Id,
+         aloh.Week_Ending_Date
+HAVING SUM(aloh.relevantHours) > 40;
+DROP TABLE IF EXISTS #finalalotwages
+SELECT q.Eor_Employee_Id,
+       q.Ssn,
+       'ALDOR' AS description,
+       'ALDOR' AS mastertax_code,
+       SUM(q.otWages) AS otWages
+       INTO #finalalotwages
+FROM #qualifiedalotwages q
+GROUP BY q.Eor_Employee_Id,
+         q.Ssn;
+
+
               DROP TABLE IF EXISTS #federal_tax
  				select ps.pay_sheet_id, sum(tax.amount_calculated_on) federal_calculated_on
 				into #federal_tax
@@ -1118,7 +1213,7 @@ join capspay.pr_tax_type tt (NOLOCK)
               is_fed,
               is_state,
               is_local
-
+          
 			  -- 2020-01-02
 			  -- SELECT * FROM #tmp_ee_taxes;
 
@@ -1811,6 +1906,9 @@ join capspay.pr_tax_type tt (NOLOCK)
 								ps.ssn, 
 								pt.description,
 								YEAR(ps.pay_date)
+                        UNION ALL
+                        SELECT Eor_Employee_Id,Ssn,description,mastertax_code,otWages AS amount,otWages AS wages
+                        FROM #finalalotwages
 					 ) t_box14_items
 								
             ORDER  BY
