@@ -1905,7 +1905,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 								pt.description,
 								YEAR(ps.pay_date)
                         UNION ALL
-                        SELECT Eor_Employee_Id,ps.Ssn,'OT Wages' AS description,'OT Wages' as mastertax_code,
+                        SELECT Eor_Employee_Id,Ssn,'OT Wages' AS description,'OT Wages' as mastertax_code,
                         ot.otPrem AS amount,
                         0 AS wages
                         FROM #otprem ot
