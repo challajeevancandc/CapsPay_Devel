@@ -735,98 +735,33 @@ GROUP BY Eor_Employee_Id
 
 
 
-
-SELECT ps.Eor_Employee_Id,
-       ps.Pay_Sheet_Id,
-       tcg.G_Hours,
-       tcg.G_Mult,
-       pt.Scale,
-       addr.State AS residentState,
-       CASE
-           WHEN addr.State = 'AL' THEN
-               1
-           ELSE
-               0
-       END AS isAlabamaResident,
-       ps.Ssn,
-       CASE
-           WHEN tch.Timecard_Type_Id IN ( 1, 5 ) THEN
-               DATEADD(DAY, 7 - DATEPART(WEEKDAY, tcg.Work_Start_Date), tcg.Work_Start_Date)
-           ELSE
-               DATEADD(DAY, 6, tch.Start_Of_Week)
-       END AS Week_Ending_Date,
-       CASE
-           WHEN addr.State != 'AL'
-                AND tcg.Work_State = 'AL' THEN
-               tcg.G_Hours
-           WHEN addr.State = 'AL'
-                AND tcg.Work_State IN ( 'AL', 'AK', 'FL', 'NV', 'SD', 'TN', 'TX', 'WA', 'WY', 'NH', 'DC' ) THEN
-               tcg.G_Hours
-           ELSE
-               0
-       END AS relevantHours,
-       CASE
-           WHEN addr.State != 'AL'
-                AND tcg.Work_State = 'AL' THEN
-               tcg.G_Gross
-           WHEN addr.State = 'AL'
-                AND tcg.Work_State IN ( 'AL', 'AK', 'FL', 'NV', 'SD', 'TN', 'TX', 'WA', 'WY', 'NH', 'DC' ) THEN
-               tcg.G_Gross
-           ELSE
-               0
-       END AS relevantGross
-INTO #alOTHoursData
-FROM #tmp_all_keys t
-    JOIN CapsPay.Ps_Pay_Sheet ps
-        ON ps.Pay_Sheet_Id=t.idpay_sheet
-           AND ps.Is_Deleted = 0
-    JOIN CapsPay.Tc_Timecard_Header tch
-        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-           AND tch.Is_Deleted = 0
-    JOIN CapsPay.Tc_Timecard_Gross tcg
-        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0
-    JOIN CapsPay.Eo_Eor_Employee_Address addr
-        ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id
-           AND addr.Is_Deleted = 0
-    JOIN CapsPay.Pr_Pay_Type pt
-        ON pt.Pay_Type_Id = tcg.Pay_Type_Id
-           AND pt.Is_Deleted = 0
-WHERE ps.Pay_Date <= '06/30/2025'
-      AND pt.is_worked_hours = 1
-      AND
-      (
-          addr.State = 'AL'
-          OR EXISTS
-(
-    SELECT 1 WHERE tcg.Work_State = 'AL'
-)
-      );
+DROP TABLE IF EXISTS #CAPaysheets;
+SELECT DISTINCT ps.Eor_Employee_Id,ps.Pay_Sheet_Id
+INTO #CAPaysheets
+FROM #tmp_all_keys ig
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = ig.idpay_sheet AND ps.Is_Deleted=0
+AND EXISTS(SELECT 1
+FROM CapsPay.Eo_Eor_Employee_Address addr
+WHERE addr.Eor_Employee_Address_Id=ps.Eor_Employee_Address_Res_Id AND addr.Is_Deleted=0
+AND addr.State='CA' AND addr.Country='US')
 
 
-DROP TABLE IF EXISTS #qualifiedalotwages;
-SELECT aloh.Eor_Employee_Id,
-       aloh.Ssn,
-       aloh.Pay_Sheet_Id,
-       aloh.Week_Ending_Date,
-       SUM(aloh.relevantGross) otWages
-INTO #qualifiedalotwages
-FROM #alOTHoursData aloh
-GROUP BY aloh.Eor_Employee_Id,
-         aloh.Ssn,
-         aloh.Pay_Sheet_Id,
-         aloh.Week_Ending_Date
-HAVING SUM(aloh.relevantHours) > 40;
-DROP TABLE IF EXISTS #finalalotwages
-SELECT q.Eor_Employee_Id,
-       q.Ssn,
-       'ALDOR' AS description,
-       'ALDOR' AS mastertax_code,
-       SUM(q.otWages) AS otWages
-       INTO #finalalotwages
-FROM #qualifiedalotwages q
-GROUP BY q.Eor_Employee_Id,
-         q.Ssn;
+
+DROP TABLE IF EXISTS #iscapartialresident
+SELECT DISTINCT ca.Eor_Employee_Id,
+       resaddr.State,
+       0 AS isCAPartialResident
+       INTO #iscapartialresident
+FROM #CAPaysheets ca
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Eor_Employee_Id = ca.Eor_Employee_Id AND ps.Is_Deleted=0
+JOIN CapsPay.Eo_Eor_Employee_Address resaddr ON resaddr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND resaddr.Is_Deleted=0
+
+UPDATE f SET f.isCAPartialResident=1
+FROM #iscapartialresident f
+WHERE EXISTS(SELECT 1
+FROM #CAPaysheets ica
+WHERE ica.Eor_Employee_Id=f.Eor_Employee_Id
+AND f.State!='CA')
 
 
               DROP TABLE IF EXISTS #federal_tax
@@ -854,7 +789,9 @@ GROUP BY q.Eor_Employee_Id,
 				group by ps.pay_sheet_id
 			
             DROP TABLE IF EXISTS #state_tax
-				select ps.pay_sheet_id, sum(tax.amount_calculated_on) state_calculated_on
+				select ps.pay_sheet_id, sum(tax.amount_calculated_on) state_calculated_on,
+                CONVERT(INT,0) AS isCAResident,
+                ps.Eor_Employee_Id
 				into #state_tax
 			    FROM #tmp_all_keys k
 				JOIN capspay.ps_pay_sheet ps
@@ -876,7 +813,17 @@ GROUP BY q.Eor_Employee_Id,
 				JOIN capspay.aa_employee_type et on ps.employee_type_id = et.employee_type_id
 					and et.is_deleted = 0
 					and et.employee_type != 'CORP'
-				group by ps.pay_sheet_id
+				group by ps.pay_sheet_id,ps.Eor_Employee_Id
+
+                UPDATE s SET isCAResident=1
+                FROM #state_tax s
+                JOIN #CAPaysheets ca ON ca.Pay_Sheet_Id = s.Pay_Sheet_Id
+
+                DROP TABLE IF EXISTS #cawages
+                SELECT s.Eor_Employee_Id,SUM(s.state_calculated_on) AS state_calculated_on
+                into #cawages
+                FROM #state_tax s
+                GROUP BY s.Eor_Employee_Id
 
                 DROP TABLE IF EXISTS #tmp_fed_tax_list
 				select f.pay_sheet_id 
@@ -1540,8 +1487,25 @@ join capspay.pr_tax_type tt (NOLOCK)
                        tax_state
                    END AS transit_state
             INTO   #tmp_w2_raw
-            FROM   #tmp_ee_taxes;
+            FROM   #tmp_ee_taxes
 
+            UPDATE te SET te.box16=b1.box1
+            FROM #tmp_w2_raw te
+            JOIN #tmp_w2_raw b1 ON te.ideor_employee=b1.ideor_employee AND b1.Mastertax_Code='FIT'
+            AND te.box15='CA'
+            WHERE NOT EXISTS(SELECT 1
+            FROM #iscapartialresident ca
+            WHERE te.ideor_employee=ca.Eor_Employee_Id AND ca.isCAPartialResident=1)
+            
+            
+            UPDATE te SET te.box16=s.state_calculated_on
+            FROM #tmp_w2_raw te
+            JOIN #tmp_w2_raw b1 ON te.ideor_employee=b1.ideor_employee AND b1.Mastertax_Code='FIT'
+            AND te.box15='CA'
+            JOIN #cawages AS s ON te.ideor_employee=s.Eor_Employee_Id
+            WHERE EXISTS(SELECT 1
+            FROM #iscapartialresident ca
+            WHERE te.ideor_employee=ca.Eor_Employee_Id AND ca.isCAPartialResident=1)
 			-- 2020-01-02
 			-- select * from #tmp_w2_raw;
 
@@ -1906,9 +1870,6 @@ join capspay.pr_tax_type tt (NOLOCK)
 								ps.ssn, 
 								pt.description,
 								YEAR(ps.pay_date)
-                        UNION ALL
-                        SELECT Eor_Employee_Id,Ssn,description,mastertax_code,otWages AS amount,otWages AS wages
-                        FROM #finalalotwages
 					 ) t_box14_items
 								
             ORDER  BY
