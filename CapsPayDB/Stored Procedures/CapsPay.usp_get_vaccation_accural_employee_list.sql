@@ -23,7 +23,8 @@ AS
 						ISNULL(vacemp.Front_Load_Hours,0)										AS frontLoadHours,
 						vacemp.Is_Per_Pay_Period                   								AS isPerPayPeriod,
 						ISNULL(vacemp.Flat_Units,0.00)											AS flatUnits,
-						vacdata.Cap_Hours														AS Cap_Hours,
+						CASE WHEN vacdata.Cap_Hours > 0 AND vacemp.Is_Per_Pay_Period = 1 
+								THEN 0 ELSE vacdata.Cap_Hours END								AS Cap_Hours,
 						convert(decimal(18,2),ISNULL(ps.Vacation_Qualified_Hours,0.00)  )		AS workedHours,
                         convert(decimal(18,2),ISNULL(ps.Vacation_Accrued,0.00) )				AS vacationAccrued,
                         convert(decimal(18,2),ISNULL(ps.Vacation_Taken,0.00) )					AS vacationTaken,
@@ -34,7 +35,7 @@ AS
 						INTO #Vacation_Accrual_Detail
                 FROM 
                         CapsPay.Vacation_Accrual_Employee vacemp
-				   INNER JOIN
+				   LEFT JOIN
 						CapsPay.Vacation_Accrual_Process_Data AS vacdata WITH (NOLOCK)
 							ON vacdata.Vacation_Accrual_Employee_Id = vacemp.Vacation_Accrual_Employee_Id
 								AND vacemp.Is_Deleted = 0
@@ -45,11 +46,11 @@ AS
 										WHERE v.Vacation_Accrual_Processed_Data_Void_From_Id = vacdata.Vacation_Accrual_Processed_Data_Id
 						  						)
 				   				AND vacdata.Vacation_Accrual_Processed_Data_Void_From_Id IS null
-                   INNER JOIN
+                   LEFT JOIN
                         CapsPay.Ps_Pay_Sheet              ps
                             ON ps.Pay_Sheet_Id             = vacdata.Pay_Sheet_Id
 							AND ps.Is_Deleted			   = 0
-                   INNER JOIN
+                   LEFT JOIN
                         CapsPay.Vacation_Accrual          vac
                             ON vac.Client_Id               = vacemp.Client_Id
                                AND  vac.Is_Deleted         = 0
