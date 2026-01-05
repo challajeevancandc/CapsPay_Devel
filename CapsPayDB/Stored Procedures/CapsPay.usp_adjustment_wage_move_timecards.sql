@@ -114,15 +114,28 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
           WHERE  cl_emp.eor_employee_id = @V_Eor_Employee_Id_From
                  AND cl_emp.is_deleted = 0
 
-			 UPDATE  vacemp
-			              SET vacemp.eor_employee_id=@P_Eor_Employee_Id_To
+          DECLARE @V_hir_date  date
+          SELECT @V_hir_date = vacemp.Hire_Date
+           FROM CapsPay.Vacation_Accrual_Employee vacemp
+		   WHERE vacemp.eor_employee_id=@P_Eor_Employee_Id_To
+		          AND vacemp.Is_Deleted=0
 
+
+           UPDATE  vacemp
+	    SET vacemp.Is_Deleted=1
+           FROM CapsPay.Vacation_Accrual_Employee vacemp
+		   WHERE vacemp.eor_employee_id=@P_Eor_Employee_Id_To
+		          AND vacemp.Is_Deleted=0
+
+	    UPDATE  vacemp
+	    SET vacemp.eor_employee_id=@P_Eor_Employee_Id_To,
+		 vacemp.Hire_Date = @V_hir_date
            FROM CapsPay.Vacation_Accrual_Employee vacemp
 		   where vacemp.eor_employee_id=@V_Eor_Employee_Id_From
 		          AND vacemp.Is_Deleted=0
 
-
-
+			
+                     
           UPDATE tch
           SET    tch.Eor_employee_id = @P_Eor_Employee_Id_To,
                  tch.Update_count = Tch.update_count + 1,
