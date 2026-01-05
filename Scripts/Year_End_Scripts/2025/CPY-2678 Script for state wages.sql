@@ -1,9 +1,9 @@
 DECLARE @PayYear INT = 2025;
 DECLARE @Pchecknumber INT --= 501100631;
-DECLARE @pssn VARCHAR(10) /*= (SELECT TOP 1 empm.SSN
+DECLARE @pssn VARCHAR(10) = (SELECT TOP 1 empm.SSN
                            FROM CapsPay.Eo_Eor_Employee_Master empm
                            JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id AND emp.Is_Deleted=0
-                           WHERE empm.Is_Deleted=0 AND emp.Eor_Employee_Id=2021544)*/
+                           WHERE empm.Is_Deleted=0 AND emp.Eor_Employee_Id=1875418)
                            --AS
 
 BEGIN
@@ -876,7 +876,9 @@ INSERT INTO #bycheck
                 and isZeroNetCheck=0
                 AND NOT (residentState='PA' OR Work_State='PA')
                 AND Work_State!=''
-            Order by eor,last4SSN,Last_Name,First_Name,Check_Number  
+            Order by eor,last4SSN,Last_Name,First_Name,Check_Number
+
+
 END
 GO
 
@@ -896,7 +898,7 @@ GO
             JOIN CapsPay.Ps_Eor_Tax tax ON tax.Timecard_Header_Id = tch.Timecard_Header_Id AND tax.Is_Deleted=0
             AND tax.Tax_Type_Id=4529
             GROUP BY fed.Pay_Sheet_Id)
-            INSERT INTO CapsPay.Ps_Eor_Tax
+
             (
                 Timecard_Header_Id,
                 Tax_Type_Id,
@@ -924,21 +926,21 @@ GO
                 Is_Tax_Relief
             )
             SELECT DISTINCT t.Timecard_Header_Id AS Timecard_Header_Id,
-                tax.Tax_Type_Id AS Tax_Type_Id,
+                ISNULL(tax.Tax_Type_Id,4529) AS Tax_Type_Id,
                 tax.State_W4_Effective_Date AS State_W4_Effective_Date,
-                tax.Is_Employee_Tax AS Is_Employee_Tax,
-                tax.Is_Supplemental_Pay AS Is_Supplemental_Pay,
+                ISNULL(tax.Is_Employee_Tax,1) AS Is_Employee_Tax,
+                ISNULL(tax.Is_Supplemental_Pay,0) AS Is_Supplemental_Pay,
                 0 AS Is_Pending,
                 tax.Country Country,
-                tax.State AS State,
+                null AS State,
                 0 AS Amount,
                 bc.[Corrected Fed Taxable]-bc.[Fed Taxable] AS Amount_Calculated_On,
-                tax.Taxable_Amount AS Taxable_Amount,
+                bc.[Taxable Wages] AS Taxable_Amount,
                 tax.Tax_Rate AS Tax_Rate,
                 tax.Geocode AS Geocode,
                 tax.Pay_Year_Month AS Pay_Year_Month,
                 tax.Orig_Pay_Year_Month AS Orig_Pay_Year_Month,
-                tax.Tax_Type AS Tax_Type,
+                ISNULL(tax.Tax_Type,'00-000-0000-FIT-000') AS Tax_Type,
                 0 AS Is_Deleted,
                 0 AS Update_Count,
                 GETDATE() AS Created_On,
@@ -950,8 +952,8 @@ GO
                 t.Pay_Sheet_Id
             FROM #bycheck bc
             JOIN fedwagefix t ON t.Pay_Sheet_Id = bc.Pay_Sheet_Id
-            JOIN taxrecord taxrec ON taxrec.Pay_Sheet_Id = bc.Pay_Sheet_Id
-            JOIN CapsPay.Ps_Eor_Tax tax ON tax.Ps_Eor_Tax_Id = taxrec.Ps_Eor_Tax_Id AND tax.Is_Deleted=0
+            LEFT JOIN taxrecord taxrec ON taxrec.Pay_Sheet_Id = bc.Pay_Sheet_Id
+            LEFT JOIN CapsPay.Ps_Eor_Tax tax ON tax.Ps_Eor_Tax_Id = taxrec.Ps_Eor_Tax_Id AND tax.Is_Deleted=0
             AND tax.Tax_Type_Id=4529 
             WHERE bc.[Fed Taxable Match?]='no match'
 
