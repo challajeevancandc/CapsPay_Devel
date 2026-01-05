@@ -1,10 +1,11 @@
 DECLARE @PayYear INT = 2025;
 DECLARE @Pchecknumber INT --= 501100631;
-DECLARE @pssn VARCHAR(10) /*= (SELECT TOP 1 empm.SSN
+DECLARE @pssn VARCHAR(10) /*
+= (SELECT TOP 1 empm.SSN
                            FROM CapsPay.Eo_Eor_Employee_Master empm
                            JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id AND emp.Is_Deleted=0
-                           WHERE empm.Is_Deleted=0 AND emp.Eor_Employee_Id=2028748)*/
-                           --AS
+                           WHERE empm.Is_Deleted=0 AND emp.Eor_Employee_Id=1999384)
+                           --AS*/
 
 BEGIN
     SET NOCOUNT ON;
@@ -885,7 +886,8 @@ INSERT INTO #bycheck
                    s125,
                    Category,
                    isPaidInSuppPayType,
-                   Batch_Type
+                   Batch_Type,
+				   isWorkedInCanada
             FROM #bycheck
             WHERE ([Fed Taxable Match?]='no match' OR [State Taxable Match?]='no match')
                 and check_number IS NOT NULL
@@ -898,7 +900,7 @@ INSERT INTO #bycheck
 END
 GO
 
-/*
+--/*
 
             --insert scripts for fed differences
            ;WITH fedwagefix
@@ -906,9 +908,10 @@ GO
             SELECT bc.Pay_Sheet_Id,MAX(t.Timecard_Header_Id) AS Timecard_Header_Id, 4529 AS tax_type_id
                         FROM #bycheck bc
             JOIN #tch t ON t.Pay_Sheet_Id = bc.Pay_Sheet_Id
-            WHERE bc.[Fed Taxable Match?]='no match'
+            WHERE bc.[Fed Taxable Match?]='no match' and isWorkedInCanada=0
             GROUP BY bc.Pay_Sheet_Id)
-            /*INSERT INTO CapsPay.Ps_Eor_Tax
+            /*
+			INSERT INTO CapsPay.Ps_Eor_Tax
             (
                 Timecard_Header_Id,
                 Tax_Type_Id,
@@ -934,7 +937,8 @@ GO
                 Timecard_Header_Void_Id,
                 Is_Courtesy_Tax,
                 Is_Tax_Relief
-            )*/
+            )
+			*/
             SELECT DISTINCT t.Timecard_Header_Id AS Timecard_Header_Id,
                 t.tax_type_id AS Tax_Type_Id,
                 null AS State_W4_Effective_Date,
@@ -963,7 +967,7 @@ GO
             JOIN fedwagefix t ON t.Pay_Sheet_Id = bc.Pay_Sheet_Id
             JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id=t.Pay_Sheet_Id AND ps.Is_Deleted=0
             JOIN CapsPay.Pr_Tax_Type pt ON pt.Tax_Type_Id = t.tax_type_id
-            WHERE bc.[Fed Taxable Match?]='no match'
+            WHERE bc.[Fed Taxable Match?]='no match' 
 
            ;WITH statewagefix
             AS(
@@ -977,7 +981,8 @@ GO
             GROUP BY bc.Pay_Sheet_Id,pt.State,pt.Tax_Type_Id,pt.Tax_Type)
             
             --insert scripts for state differences
-            /*INSERT INTO CapsPay.Ps_Eor_Tax
+            /*
+			INSERT INTO CapsPay.Ps_Eor_Tax
             (
                 Timecard_Header_Id,
                 Tax_Type_Id,
@@ -1003,7 +1008,8 @@ GO
                 Timecard_Header_Void_Id,
                 Is_Courtesy_Tax,
                 Is_Tax_Relief
-            )*/
+            )
+			*/
 
             SELECT DISTINCT st.Timecard_Header_Id AS Timecard_Header_Id,
                 st.Tax_Type_Id AS Tax_Type_Id,
@@ -1037,7 +1043,7 @@ GO
             JOIN CapsPay.Ps_Pay_Sheet ps ON bc.Pay_Sheet_Id=ps.Pay_Sheet_Id
             WHERE bc.[State Taxable Match?]='no match'
 
-*/
+--*/
 
 
 /*
