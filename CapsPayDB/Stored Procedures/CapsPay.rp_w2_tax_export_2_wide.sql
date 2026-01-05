@@ -1496,7 +1496,6 @@ join capspay.pr_tax_type tt (NOLOCK)
             WHERE NOT EXISTS(SELECT 1
             FROM #iscapartialresident ca
             WHERE te.ideor_employee=ca.Eor_Employee_Id AND ca.isCAPartialResident=1)
-            SELECT * FROM #tmp_w2_raw
             
             
             UPDATE te SET te.box16=s.state_calculated_on
@@ -1507,7 +1506,6 @@ join capspay.pr_tax_type tt (NOLOCK)
             WHERE EXISTS(SELECT 1
             FROM #iscapartialresident ca
             WHERE te.ideor_employee=ca.Eor_Employee_Id AND ca.isCAPartialResident=1)
-            SELECT * FROM #tmp_w2_raw
 			-- 2020-01-02
 			-- select * from #tmp_w2_raw;
 
