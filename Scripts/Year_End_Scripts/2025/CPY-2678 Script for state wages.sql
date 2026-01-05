@@ -1,35 +1,14 @@
 DECLARE @PayYear INT = 2025;
-DECLARE @Pchecknumber INT --= 607779293;
+DECLARE @Pchecknumber INT --= 501271844;
 DECLARE @pssn VARCHAR(10) /*= (SELECT TOP 1 empm.SSN
                            FROM CapsPay.Eo_Eor_Employee_Master empm
                            JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id AND emp.Is_Deleted=0
-                           WHERE empm.Is_Deleted=0 AND emp.Eor_Employee_Id=663163)*/
+                           WHERE empm.Is_Deleted=0 AND emp.Eor_Employee_Id=2050511)*/
                            --AS
 
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-    ------------------------------------------------------------
-    -- CONSTANTS
-    ------------------------------------------------------------
-    DECLARE @NoIncomeStates TABLE
-    (
-        State CHAR(2)
-    );
-    --INSERT INTO @NoIncomeStates
-    --(
-    --    State
-    --)
-    --VALUES
-    --('AK'),
-    --('FL'),
-    --('NV'),
-    --('NH'),
-    --('SD'),
-    --('TN'),
-    --('TX'),
-    --('WA'),
-    --('WY');
 
     ------------------------------------------------------------
     -- 1) BASE DATA (NON-PA RESIDENTS, NON-ADJUSTMENTS)
@@ -108,7 +87,8 @@ BEGIN
                a.residentState,
                a.isPaidInSuppPayType,
                a.isWorkedInPA,
-               a.Batch_Type
+               a.Batch_Type,
+               a.isNegativeAdjustment
     INTO #gross
     FROM
     (
@@ -129,15 +109,18 @@ BEGIN
                tch.residentState,
                CASE WHEN pt.Is_Supplemental_Pay=1 THEN 1 ELSE 0 END AS isPaidInSuppPayType,
                CASE WHEN ISNULL(tcg.Work_State,'')='PA' THEN 1 ELSE 0 END AS isWorkedInPA,
-               tch.Batch_Type
+               tch.Batch_Type,
+               ISNULL(tcha.Is_Negative_Adjustment,0) AS isNegativeAdjustment
         FROM #tch tch
         JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id AND tcd.Is_Deleted=0
             JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+            AND tcg.Timecard_Header_Id=tcd.Timecard_Header_Id
                 --ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcg.Is_Deleted = 0
                    AND tcg.Is_Taxable = 1
             JOIN CapsPay.Cl_Project_Location projloc ON projloc.Project_Location_Id = tcg.Project_Location_Id AND projloc.Is_Deleted=0
             JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
+            LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
         --ORDER BY tch.Timecard_Header_Id
         --AND tcg.Work_State <> 'PA'
         UNION ALL
@@ -158,7 +141,8 @@ BEGIN
                tch.residentState,
                CASE WHEN pt.Is_Supplemental_Pay=1 THEN 1 ELSE 0 END AS isPaidInSuppPayType,
                CASE WHEN ISNULL(tcg.Work_State,'')='PA' THEN 1 ELSE 0 END AS isWorkedInPA,
-               tch.Batch_Type
+               tch.Batch_Type,
+               ISNULL(tcha.Is_Negative_Adjustment,0) AS isNegativeAdjustment
         FROM #tch tch
             JOIN CapsPay.Tc_Expense tcg
                 ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -166,6 +150,7 @@ BEGIN
                    AND tcg.Is_Taxable = 1
             JOIN CapsPay.Cl_Project_Location projloc ON projloc.Project_Location_Id = tcg.Project_Location_Id AND projloc.Is_Deleted=0
             JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
+            LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
         --AND tcg.Work_State <> 'PA'
         UNION ALL
         /* OTHER PAY */
@@ -185,7 +170,8 @@ BEGIN
                tch.residentState,
                CASE WHEN pt.Is_Supplemental_Pay=1 THEN 1 ELSE 0 END AS isPaidInSuppPayType,
                CASE WHEN ISNULL(tcg.Work_State,'')='PA' THEN 1 ELSE 0 END AS isWorkedInPA,
-               tch.Batch_Type
+               tch.Batch_Type,
+               ISNULL(tcha.Is_Negative_Adjustment,0) AS isNegativeAdjustment
         FROM #tch tch
             JOIN CapsPay.Tc_Other_Pay tcg
                 ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -193,6 +179,7 @@ BEGIN
                    AND tcg.Is_Taxable = 1
             JOIN CapsPay.Cl_Project_Location projloc ON projloc.Project_Location_Id = tch.Project_Location_Id AND projloc.Is_Deleted=0
             JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
+            LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
     --AND tcg.Work_State <> 'PA'
     ) a;
 
@@ -221,7 +208,7 @@ BEGIN
     ------------------------------------------------------------
     DROP TABLE IF EXISTS #sit;
     SELECT t.Pay_Sheet_Id,
-           pt.State AS State,
+           pt.State AS State,ISNULL(tcha.Is_Negative_Adjustment,0) AS isNegativeAdjustment,
            SUM(tax.Amount_Calculated_On) AS StateTaxable
     INTO #sit
     FROM #tch t
@@ -231,16 +218,18 @@ BEGIN
         JOIN CapsPay.Pr_Tax_Type pt
             ON pt.Tax_Type_Id = tax.Tax_Type_Id
                AND pt.Is_Deleted = 0
+        LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = t.Timecard_Header_Id AND tcha.Is_Deleted=0
     WHERE pt.Tax_Type LIKE '%-SIT-%'
           AND pt.Tax_Type NOT LIKE '%-SIT-CORP%'
     GROUP BY t.Pay_Sheet_Id,
-             pt.State;
+             pt.State,
+             ISNULL(tcha.Is_Negative_Adjustment,0)
 
     ------------------------------------------------------------
     -- 5) FEDERAL TAXABLE (FIT)
     ------------------------------------------------------------
     DROP TABLE IF EXISTS #fit;
-    SELECT t.Pay_Sheet_Id,
+    SELECT t.Pay_Sheet_Id,ISNULL(tcha.Is_Negative_Adjustment,0) AS isNegativeAdjustment,
            t.Eor_Employee_Id,
            SUM(tax.Amount_Calculated_On) AS FederalTaxable
     INTO #fit
@@ -250,9 +239,11 @@ BEGIN
                AND tax.Is_Deleted = 0
         JOIN CapsPay.Pr_Tax_Type pt
             ON pt.Tax_Type_Id = tax.Tax_Type_Id
+        LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = t.Timecard_Header_Id AND tcha.Is_Deleted=0
     WHERE pt.Tax_Type LIKE '%-FIT-%'
     GROUP BY t.Pay_Sheet_Id,
-             t.Eor_Employee_Id;
+             t.Eor_Employee_Id,
+             ISNULL(tcha.Is_Negative_Adjustment,0) 
 
     DROP TABLE IF EXISTS #fit_by_employee;
     SELECT Eor_Employee_Id,
@@ -284,7 +275,8 @@ BEGIN
                       ELSE
                           0
                   END
-              ) AS amt125
+              ) AS amt125,
+              ISNULL(tcha.Is_Negative_Adjustment,0) AS isNegativeAdjustment
     INTO #pretaxdetails
     FROM #tch t
         JOIN CapsPay.Tc_Timecard_Deduction ded
@@ -297,110 +289,94 @@ BEGIN
         JOIN CapsPay.Pr_Deduction_Class dcla
             ON dt.Deduction_Class_Id = dcla.Deduction_Class_Id
                AND dcla.Is_Deleted = 0
+        LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = t.Timecard_Header_Id AND tcha.Is_Deleted=0
     WHERE ISNULL(ded.Is_Not_Taken, 0) = 0
           AND ISNULL(dcla.Symmetry_Tax_Id, 0) > 0
     GROUP BY t.Timecard_Header_Id,
              t.Pay_Sheet_Id,
-             t.Eor_Employee_Id;
-
-
+             t.Eor_Employee_Id,
+             ISNULL(tcha.Is_Negative_Adjustment,0)
 
     ------------------------------------------------------------
     -- 7) STATE WAGES + PRORATION
     ------------------------------------------------------------
     DROP TABLE IF EXISTS #stateWages;
-    SELECT Pay_Sheet_Id,
+    SELECT Pay_Sheet_Id,isNegativeAdjustment,
            Work_State,residentState,
            SUM(gross) AS stateGross
     INTO #stateWages
     FROM #gross
-    GROUP BY Pay_Sheet_Id,
+    GROUP BY Pay_Sheet_Id,isNegativeAdjustment,
              Work_State,
              residentState
 
     DROP TABLE IF EXISTS #totalWages;
-    SELECT Pay_Sheet_Id,
+    SELECT Pay_Sheet_Id,isNegativeAdjustment,
            SUM(stateGross) AS totalGross
     INTO #totalWages
     FROM #stateWages
-    GROUP BY Pay_Sheet_Id;
+    GROUP BY Pay_Sheet_Id,isNegativeAdjustment
 
     DROP TABLE IF EXISTS #proration;
-    SELECT s.Pay_Sheet_Id,
+    SELECT s.Pay_Sheet_Id,s.isNegativeAdjustment,
            s.Work_State,s.residentState,
-           ISNULL(CAST(s.stateGross AS DECIMAL(18, 8)) / NULLIF(CAST(t.totalGross AS DECIMAL(18, 8)), 0), 1) AS pct
+           ISNULL(CAST(s.stateGross AS DECIMAL(20, 2)) / NULLIF(CAST(t.totalGross AS DECIMAL(20, 2)), 0), 1) AS pct,
+           CONVERT(DECIMAL(20,2),0) AS amt401k,
+           CONVERT(DECIMAL(20,2),0) AS amt125,
+           CONVERT(DECIMAL(20,2),0) AS alloc401k,
+           CONVERT(DECIMAL(20,2),0) AS alloc125
     INTO #proration
     FROM #stateWages s
         JOIN #totalWages t
-            ON t.Pay_Sheet_Id = s.Pay_Sheet_Id;
-                         
+            ON t.Pay_Sheet_Id = s.Pay_Sheet_Id
+            AND t.isNegativeAdjustment = s.isNegativeAdjustment
+
     ------------------------------------------------------------
     -- 8) PRORATED PRE-TAX
     ------------------------------------------------------------
+    DROP TABLE IF EXISTS #presummary
+     SELECT Pay_Sheet_Id,isNegativeAdjustment,
+                   SUM(amt401k) amt401k,
+                   SUM(amt125) amt125
+                   INTO #presummary
+            FROM #pretaxdetails
+            GROUP BY Pay_Sheet_Id,
+                     Eor_Employee_Id,isNegativeAdjustment
+
+                     UPDATE p SET p.amt401k=ps.amt401k,p.amt125=ps.amt125
+                     FROM #proration p
+                     JOIN #presummary ps ON ps.Pay_Sheet_Id = p.Pay_Sheet_Id
+                     AND ps.isNegativeAdjustment = p.isNegativeAdjustment
+                     
+                     
     DROP TABLE IF EXISTS #alloc;
-    SELECT p.Pay_Sheet_Id,
-           pr.Eor_Employee_Id,
+    SELECT p.Pay_Sheet_Id,p.isNegativeAdjustment,
            p.Work_State,p.residentState,
            p.pct,
-           pr.amt401k,
-           pr.amt125,
-           CONVERT(DECIMAL(20,6),0) AS alloc401k,
-           CONVERT(DECIMAL(20,6),0) AS alloc125
+           p.amt401k,
+           p.amt125,
+           CONVERT(DECIMAL(20,2),0) AS alloc401k,
+           CONVERT(DECIMAL(20,2),0) AS alloc125
     INTO #alloc
     FROM #proration p
-        JOIN
-        (
-            SELECT Pay_Sheet_Id,
-                   Eor_Employee_Id,
-                   SUM(amt401k) amt401k,
-                   SUM(amt125) amt125
-            FROM #pretaxdetails
-            GROUP BY Pay_Sheet_Id,
-                     Eor_Employee_Id
-        ) pr
-            ON pr.Pay_Sheet_Id = p.Pay_Sheet_Id
 
-    UPDATE a SET a.alloc401k=pr.amt401k*a.pct
+    UPDATE a SET a.alloc401k=a.amt401k*a.pct
     FROM #alloc a
-        JOIN
-        (
-            SELECT Pay_Sheet_Id,
-                   Eor_Employee_Id,
-                   SUM(amt401k) amt401k,
-                   SUM(amt125) amt125
-            FROM #pretaxdetails
-            GROUP BY Pay_Sheet_Id,
-                     Eor_Employee_Id
-        ) pr
-            ON pr.Pay_Sheet_Id = a.Pay_Sheet_Id
             WHERE NOT(a.Work_State='PA' OR a.residentState='PA')
 
-    UPDATE a SET a.alloc125=pr.amt125 * a.pct
+    UPDATE a SET a.alloc125=a.amt125 * a.pct
     FROM #alloc a
-        JOIN
-        (
-            SELECT Pay_Sheet_Id,
-                   Eor_Employee_Id,
-                   SUM(amt401k) amt401k,
-                   SUM(amt125) amt125
-            FROM #pretaxdetails
-            GROUP BY Pay_Sheet_Id,
-                     Eor_Employee_Id
-        ) pr
-            ON pr.Pay_Sheet_Id = a.Pay_Sheet_Id
+
     ------------------------------------------------------------
     -- 9) APPLY STATE RULES
     ------------------------------------------------------------
     DROP TABLE IF EXISTS #pretax;
-    SELECT a.Pay_Sheet_Id,
-           a.Eor_Employee_Id,
+    SELECT a.Pay_Sheet_Id,a.isNegativeAdjustment,
            a.Work_State,
            a.alloc401k AS final401k,
            a.alloc125 AS final125
     INTO #pretax
     FROM #alloc a;
-
-
 
     UPDATE #pretax
     SET final401k = ISNULL(final401k, 0)
@@ -410,12 +386,13 @@ BEGIN
     WHERE final125 IS NULL;
 
     DROP TABLE IF EXISTS #pretaxfit;
-    SELECT Eor_Employee_Id,
+    SELECT ps.Eor_Employee_Id,
            SUM(final401k) AS final401k,
            SUM(final125) AS final125
     INTO #pretaxfit
-    FROM #pretax
-    GROUP BY Eor_Employee_Id;
+    FROM #pretax p
+    JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = p.Pay_Sheet_Id
+    GROUP BY ps.Eor_Employee_Id;
 
     DROP TABLE IF EXISTS #attributes;
     SELECT CASE
@@ -434,6 +411,7 @@ BEGIN
            t.Eor_Employee_Id,
            t.residentState,
            t.Batch_Type,
+           t.isNegativeAdjustment,
            SUM(t.gross) AS fedwages
     INTO #attributes
     FROM #gross t
@@ -452,7 +430,8 @@ BEGIN
              t.workStateCategory,
              t.Eor_Employee_Id,
              t.residentState,
-             t.Batch_Type
+             t.Batch_Type,
+             t.isNegativeAdjustment
           
     DROP TABLE IF EXISTS #ytd_by_emp_state;
     SELECT t.eor eor,
@@ -463,8 +442,8 @@ BEGIN
            t.Work_State,
            t.residentState,
            SUM(t.fedwages) AS "Taxable Wages",
-           CONVERT(DECIMAL(18, 6), 0.00) AS "Fed Taxable",
-           CONVERT(DECIMAL(18, 6), 0.00) AS "Corrected Fed Taxable",
+           CONVERT(DECIMAL(20,2), 0.00) AS "Fed Taxable",
+           CONVERT(DECIMAL(20,2), 0.00) AS "Corrected Fed Taxable",
            'no match' AS "Fed Taxable Match?",
            SUM(sw.stateGross) AS "State Wages",
            SUM(ISNULL(s.StateTaxable, 0.00)) AS "State Taxable",
@@ -481,17 +460,20 @@ BEGIN
            0 isWorkedInCanada
     INTO #ytd_by_emp_state
     FROM #attributes t
-        JOIN (SELECT Pay_Sheet_Id,Work_State,SUM(stateGross) AS stateGross
+        JOIN (SELECT Pay_Sheet_Id,Work_State,isNegativeAdjustment,SUM(stateGross) AS stateGross
         FROM #stateWages
-        GROUP BY Pay_Sheet_Id,Work_State) sw
+        GROUP BY Pay_Sheet_Id,Work_State,isNegativeAdjustment) sw
             ON sw.Pay_Sheet_Id = t.Pay_Sheet_Id
                AND sw.Work_State = t.Work_State
+               AND sw.isNegativeAdjustment = t.isNegativeAdjustment
         LEFT JOIN #sit s
             ON s.Pay_Sheet_Id = t.Pay_Sheet_Id
                AND s.State = t.Work_State
+               AND s.isNegativeAdjustment = t.isNegativeAdjustment
         LEFT JOIN #pretax fa
             ON fa.Pay_Sheet_Id = t.Pay_Sheet_Id
                AND fa.Work_State = t.Work_State
+               AND fa.isNegativeAdjustment = t.isNegativeAdjustment
     GROUP BY t.eor,
              t.last4SSN,
              t.Last_Name,
@@ -499,6 +481,7 @@ BEGIN
              t.Eor_Employee_Id,
              t.Work_State,
              t.residentState
+             
              
              UPDATE ytd SET isWorkedInCanada=CASE WHEN EXISTS(SELECT 1 FROM #gross isw WHERE isw.Pay_Sheet_Id=sw.Pay_Sheet_Id AND isw.work_country='CA') THEN 1 ELSE 0 END
              FROM #ytd_by_emp_state ytd
@@ -518,10 +501,11 @@ BEGIN
     FROM #ytd_by_emp_state ytd
         JOIN #fit_by_employee f
             ON ytd.Eor_Employee_Id = f.Eor_Employee_Id;
-
+           
     UPDATE ytd
     SET ytd.[Taxable Wages] = ytdemp.[Taxable Wages],
-        ytd.[Corrected Fed Taxable] = ytdemp.[Taxable Wages] - (ISNULL(fa.final401k, 0.00) + ISNULL(fa.final125, 0.00))
+        ytd.[Corrected Fed Taxable] = CASE WHEN (ISNULL(fa.final401k, 0) + ISNULL(fa.final125, 0))>ytdemp.[Taxable Wages]
+        THEN 0 ELSE FLOOR(ytdemp.[Taxable Wages] - (ISNULL(fa.final401k, 0) + ISNULL(fa.final125, 0))) END
     FROM #ytd_by_emp_state ytd
         JOIN #ytd_emp_taxable ytdemp
             ON ytdemp.Eor_Employee_Id = ytd.Eor_Employee_Id
@@ -582,10 +566,12 @@ BEGIN
         WHERE ytd.Eor_Employee_Id = g.Eor_Employee_Id
               AND g.workStateCategory = 2
     );
-    END
+
     ------------------------------------------------------------
     -- 10) FINAL OUTPUT by employee and state
     ------------------------------------------------------------    
+
+  
     SELECT eor,
            last4SSN,
            Last_Name,
@@ -621,7 +607,7 @@ BEGIN
 
     
     /*
-        SELECT eor,
+ SELECT eor,
            last4SSN,
            Last_Name,
            First_Name,
@@ -638,11 +624,19 @@ BEGIN
            [State Taxable Match?],
            [401k],
            s125,
-           Category,
-           isWorkedInCanada,
-           isPaidInSuppPayType
-    FROM #ytd_by_emp_state
-    WHERE [Fed Taxable Match?]='no match'
+           CASE
+               WHEN workStateCategory = 1 THEN
+                   'Single'
+               WHEN workStateCategory = 2 THEN
+                   'Multiple'
+           END AS Category,
+           CASE WHEN EXISTS (SELECT 1 FROM #gross g WHERE g.Eor_Employee_Id=ytd.Eor_Employee_Id AND g.isPaidInSuppPayType=1) THEN 1 ELSE 0 END AS isPaidInSuppPayType,
+           CASE WHEN EXISTS (SELECT 1 FROM #gross g WHERE g.Eor_Employee_Id=ytd.Eor_Employee_Id AND g.isWorkedInPA=1) THEN 1 ELSE 0 END AS isWorkedInPA
+    FROM #ytd_by_emp_state ytd
+    WHERE (
+              [Fed Taxable Match?] = 'no match'
+              OR [State Taxable Match?] = 'no match'
+          )
     AND (residentState='PA' OR CASE WHEN EXISTS (SELECT 1 FROM #gross g WHERE g.Eor_Employee_Id=ytd.Eor_Employee_Id AND g.isWorkedInPA=1) THEN 1 ELSE 0 END=1)
     ORDER BY eor,last4SSN,First_Name,Last_Name
     
@@ -651,6 +645,52 @@ BEGIN
     ------------------------------------------------------------
     -- 10) FINAL OUTPUT by check
     ------------------------------------------------------------
+    DROP TABLE IF EXISTS #bycheckagg
+    SELECT 
+
+           t.Pay_Sheet_Id,
+
+           SUM(ISNULL(t.fedwages,0.00)) AS "Taxable Wages",
+           SUM(ISNULL(f.FederalTaxable,0.00)) AS "Fed Taxable",
+
+           t.Work_State,
+           t.residentState,
+           SUM(ISNULL(sw.stateGross,0.00)) AS "State Wages",
+
+           SUM(ISNULL(s.StateTaxable, 0.00)) AS "State Taxable",
+
+
+           SUM(ISNULL(fa.final401k, 0.00)) AS "401k",
+           SUM(ISNULL(fa.final125, 0.00)) AS "s125"
+           INTO #bycheckagg
+
+    FROM
+    (SELECT DISTINCT Eor_Employee_Id FROM #ytd_by_emp_state WHERE (
+              [Fed Taxable Match?] = 'no match'
+              OR [State Taxable Match?] = 'no match'
+          )) y
+        JOIN #attributes t
+            ON t.Eor_Employee_Id = y.Eor_Employee_Id
+        JOIN #stateWages sw
+            ON sw.Pay_Sheet_Id = t.Pay_Sheet_Id
+               AND sw.Work_State = t.Work_State
+               AND sw.isNegativeAdjustment = t.isNegativeAdjustment
+        LEFT JOIN #sit s
+            ON s.Pay_Sheet_Id = t.Pay_Sheet_Id
+               AND s.State = t.Work_State
+               and s.isNegativeAdjustment=t.isNegativeAdjustment
+        LEFT JOIN #pretax fa
+            ON fa.Pay_Sheet_Id = t.Pay_Sheet_Id
+               AND fa.Work_State = t.Work_State
+               AND fa.isNegativeAdjustment = t.isNegativeAdjustment
+        LEFT JOIN #fit f
+            ON f.Pay_Sheet_Id = t.Pay_Sheet_Id
+            AND f.isNegativeAdjustment = t.isNegativeAdjustment
+            GROUP BY t.Pay_Sheet_Id,
+            t.Work_State,t.residentState
+
+
+
     DROP TABLE IF EXISTS #bycheck
     CREATE TABLE [#bycheck]
 (
@@ -661,18 +701,18 @@ BEGIN
 [Eor_Employee_Id] INT,
 [Last_Name] VARCHAR(100),
 [First_Name] VARCHAR(100),
-[Taxable Wages] DECIMAL(20,6),
-[Fed Taxable] DECIMAL(20,6),
-[Corrected Fed Taxable] DECIMAL(20,6),
+[Taxable Wages] DECIMAL(20,2),
+[Fed Taxable] DECIMAL(20,2),
+[Corrected Fed Taxable] DECIMAL(20,2),
 [Fed Taxable Match?] VARCHAR(20),
 [Work_State] VARCHAR(20),
 [residentState] VARCHAR(20),
-[State Wages] DECIMAL(20,6),
-[State Taxable] DECIMAL(20,6),
-[Corrected State Taxable] DECIMAL(20,6),
+[State Wages] DECIMAL(20,2),
+[State Taxable] DECIMAL(20,2),
+[Corrected State Taxable] DECIMAL(20,2),
 [State Taxable Match?] VARCHAR(20),
-[401k] DECIMAL(20,6),
-[s125] DECIMAL(20,6),
+[401k] DECIMAL(20,2),
+[s125] DECIMAL(20,2),
 [Category] VARCHAR(20),
 [isWorkedInCanada] INT,
 [isPaidInSuppPayType] INT,
@@ -717,20 +757,20 @@ INSERT INTO #bycheck
            t.Eor_Employee_Id,
            t.Last_Name,
            t.First_Name,
-           ISNULL(t.fedwages,0.00) AS "Taxable Wages",
-           ISNULL(f.FederalTaxable,0.00) AS "Fed Taxable",
+           b.[Taxable Wages] AS "Taxable Wages",
+           b.[Fed Taxable] AS "Fed Taxable",
            CASE
-               WHEN (ISNULL(fa.final401k, 0.00) + ISNULL(fa.final125, 0.00)) > t.fedwages THEN
+               WHEN (b.[401k] + b.s125) > b.[Taxable Wages] THEN
                    0
                ELSE
-                   t.fedwages - (ISNULL(fa.final401k, 0.00) + ISNULL(fa.final125, 0.00))
+                   b.[Taxable Wages] - (b.[401k] + b.s125)
            END AS "Corrected Fed Taxable",
            CASE
-               WHEN f.FederalTaxable = CASE
-                                           WHEN (ISNULL(fa.final401k, 0.00) + ISNULL(fa.final125, 0.00)) > t.fedwages THEN
+               WHEN b.[Fed Taxable] = CASE
+                                           WHEN (b.[401k] + b.s125) > b.[Fed Taxable] THEN
                                                0
                                            ELSE
-                                               t.fedwages - (ISNULL(fa.final401k, 0.00) + ISNULL(fa.final125, 0.00))
+                                               b.[Fed Taxable] - (b.[401k] + b.s125)
                                        END THEN
                    'match'
                ELSE
@@ -738,28 +778,28 @@ INSERT INTO #bycheck
            END AS "Fed Taxable Match?",
            t.Work_State,
            t.residentState,
-           ISNULL(sw.stateGross,0.00) AS "State Wages",
+           b.[State Wages] AS "State Wages",
 
-           ISNULL(s.StateTaxable, 0.00) AS "State Taxable",
+           b.[State Taxable] AS "State Taxable",
            CASE
-               WHEN (ISNULL(fa.final401k, 0.00) + ISNULL(fa.final125, 0.00)) > sw.stateGross THEN
+               WHEN (b.[401k] + b.s125) > b.[State Wages] THEN
                    0
                ELSE
-                   ISNULL(sw.stateGross,0.00) - (ISNULL(fa.final401k, 0.00) + ISNULL(fa.final125, 0.00))
+                   b.[State Wages] - (b.[401k] + b.s125)
            END AS "Corrected State Taxable",
            CASE
-               WHEN s.StateTaxable = CASE
-                                         WHEN (ISNULL(fa.final401k, 0.00) + ISNULL(fa.final125, 0.00)) > ISNULL(sw.stateGross,0.00) THEN
+               WHEN b.[State Taxable] = CASE
+                                         WHEN (b.[401k] + b.s125) > b.[State Wages] THEN
                                              0
                                          ELSE
-                                             ISNULL(sw.stateGross,0.00) - (ISNULL(fa.final401k, 0.00) + ISNULL(fa.final125, 0.00))
+                                             b.[State Wages] - (b.[401k] + b.s125)
                                      END THEN
                    'match'
                ELSE
                    'no match'
            END AS "State Taxable Match?",
-           ISNULL(fa.final401k, 0.00) AS "401k",
-           ISNULL(fa.final125, 0.00) AS "s125",
+          b.[401k] AS "401k",
+           b.s125 AS "s125",
            CASE
                WHEN t.workStateCategory = 1 THEN
                    'Single'
@@ -772,25 +812,16 @@ INSERT INTO #bycheck
            CASE WHEN EXISTS(SELECT 1 FROM #gross pasw WHERE pasw.Pay_Sheet_Id=t.Pay_Sheet_Id AND pasw.isWorkedInPA=1) THEN 1 ELSE 0 END AS isWorkedInPA,
            t.Batch_Type
            --INTO #bycheck
-    FROM
-    (SELECT DISTINCT Eor_Employee_Id FROM #ytd_by_emp_state WHERE (
-              [Fed Taxable Match?] = 'no match'
-              OR [State Taxable Match?] = 'no match'
-          )) y
-        JOIN #attributes t
-            ON t.Eor_Employee_Id = y.Eor_Employee_Id
-        JOIN #stateWages sw
-            ON sw.Pay_Sheet_Id = t.Pay_Sheet_Id
-               AND sw.Work_State = t.Work_State
-        LEFT JOIN #sit s
-            ON s.Pay_Sheet_Id = t.Pay_Sheet_Id
-               AND s.State = t.Work_State
-        LEFT JOIN #pretax fa
-            ON fa.Pay_Sheet_Id = t.Pay_Sheet_Id
-               AND fa.Work_State = t.Work_State
-        LEFT JOIN #fit f
-            ON f.Pay_Sheet_Id = t.Pay_Sheet_Id
 
+    FROM
+     #attributes t
+     JOIN #bycheckagg b ON b.Pay_Sheet_Id = t.Pay_Sheet_Id
+     AND b.residentState = t.residentState
+     AND b.Work_State = t.Work_State
+
+       
+          
+            /*
             INSERT #bycheck
             (
                 eor,
@@ -898,6 +929,7 @@ INSERT INTO #bycheck
                AND fa.Work_State = t.Work_State
         LEFT JOIN #fit f
             ON f.Pay_Sheet_Id = t.Pay_Sheet_Id
+            */
 
             UPDATE chk SET chk.[Taxable Wages]=tw.[Taxable Wages], 
             
@@ -941,7 +973,7 @@ INSERT INTO #bycheck
                 AND NOT (residentState='PA' OR Work_State='PA')
                 AND Work_State!=''
             Order by eor,last4SSN,Last_Name,First_Name,Check_Number            
-END;
+END
 GO
 
 /*
@@ -1102,7 +1134,6 @@ SELECT yp.eor,
        yp.[State Taxable Match?],
        yp.[401k],
        yp.s125,
-       yp.Category,
        yp.isWorkedInCanada,a.fedwages
 FROM #ytd_by_emp_state yp
 JOIN (SELECT Eor_Employee_Id,SUM(fedwages) AS fedwages
@@ -1129,7 +1160,6 @@ SELECT yp.eor,
        yp.[State Taxable Match?],
        yp.[401k],
        yp.s125,
-       yp.Category,
        yp.isWorkedInCanada,a.stateGross
 FROM #ytd_by_emp_state yp
 JOIN (SELECT t.Eor_Employee_Id,sw.Work_State,SUM(sw.stateGross) AS stateGross
@@ -1158,9 +1188,7 @@ SELECT yp.eor,
        yp.[State Taxable Match?],
        yp.[401k],
        yp.s125,
-       yp.Category,
-       yp.isWorkedInCanada,
-       yp.isPaidInSuppPayType,fit.FederalTaxable
+       yp.isWorkedInCanada,fit.FederalTaxable
 FROM #ytd_by_emp_state yp
 JOIN (SELECT Eor_Employee_Id,SUM(FederalTaxable) AS FederalTaxable FROM #fit
 GROUP BY Eor_Employee_Id) AS fit ON fit.Eor_Employee_Id = yp.Eor_Employee_Id
@@ -1184,9 +1212,7 @@ SELECT yp.eor,
        yp.[State Taxable Match?],
        yp.[401k],
        yp.s125,
-       yp.Category,
-       yp.isWorkedInCanada,
-       yp.isPaidInSuppPayType,fit.StateTaxable
+       yp.isWorkedInCanada,fit.StateTaxable
 FROM #ytd_by_emp_state yp
 JOIN (SELECT Eor_Employee_Id,s.State, SUM(s.StateTaxable) AS StateTaxable FROM #sit s
 JOIN (SELECT DISTINCT Eor_Employee_Id,Pay_Sheet_Id FROM #tch) t ON t.Pay_Sheet_Id = s.Pay_Sheet_Id
@@ -1309,10 +1335,3 @@ GROUP BY s.Pay_Sheet_Id,s.State) AS fit ON fit.Pay_Sheet_Id = yp.Pay_Sheet_Id
 AND fit.State=yp.Work_State
 WHERE yp.[State Taxable]!=fit.StateTaxable
 */
-
-
-SELECT * FROM #bycheck
-
-SELECT * FROM #gross
-SELECT * FROM #ytd_by_emp_state
-SELECT * FROM #sit
