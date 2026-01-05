@@ -1248,7 +1248,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                        ISNULL(tax.state, SPACE(2)) AS state,
                        ISNULL(tax.country, SPACE(10)) AS country,
                        tt.tax_type,
-                       tt.mastertax_code,
+                       ISNULL(tt.W2_Local,tt.mastertax_code) AS mastertax_code,
                        CONCAT(CASE
                                 WHEN tt.is_employer = 1 THEN
                                   'ER-'
