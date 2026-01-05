@@ -505,7 +505,7 @@ BEGIN
     UPDATE ytd
     SET ytd.[Taxable Wages] = ytdemp.[Taxable Wages],
         ytd.[Corrected Fed Taxable] = CASE WHEN (ISNULL(fa.final401k, 0) + ISNULL(fa.final125, 0))>ytdemp.[Taxable Wages]
-        THEN 0 ELSE FLOOR(ytdemp.[Taxable Wages] - (ISNULL(fa.final401k, 0) + ISNULL(fa.final125, 0))) END
+        THEN 0 ELSE (ytdemp.[Taxable Wages] - (ISNULL(fa.final401k, 0) + ISNULL(fa.final125, 0))) END
     FROM #ytd_by_emp_state ytd
         JOIN #ytd_emp_taxable ytdemp
             ON ytdemp.Eor_Employee_Id = ytd.Eor_Employee_Id
