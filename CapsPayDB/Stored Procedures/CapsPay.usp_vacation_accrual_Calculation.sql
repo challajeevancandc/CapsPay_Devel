@@ -285,8 +285,7 @@ BEGIN
                 CONVERT(DECIMAL(18, 6), ISNULL(vs.Flat_Units, 0.00))
             ELSE
                 0.00 END
-				ELSE CONVERT(DECIMAL(18,6),wh.workedHours * vs.AccrualRate)  END AS Pay_Sheet_Accrued,
-		vs.Is_Per_Pay_Period
+				ELSE CONVERT(DECIMAL(18,6),wh.workedHours * vs.AccrualRate)  END AS Pay_Sheet_Accrued
 INTO    #calcnumbers
 FROM
         #workedHours wh

@@ -27,7 +27,7 @@ AS
 						convert(decimal(18,2),ISNULL(ps.Vacation_Qualified_Hours,0.00)  )		AS workedHours,
                         convert(decimal(18,2),ISNULL(ps.Vacation_Accrued,0.00) )				AS vacationAccrued,
                         convert(decimal(18,2),ISNULL(ps.Vacation_Taken,0.00) )					AS vacationTaken,
-                        convert(decimal(18,2),(0.00))											AS vacationAvailable
+                        convert(decimal(18,2),(0.00))											AS vacationAvailable,
 						ps.Pay_Sheet_Id															AS Pay_Sheet_Id,
 						vac.Client_Id															AS Client_Id,
 						CONVERT(DECIMAL(18,2),(0.00))											AS Vacation_Balance
