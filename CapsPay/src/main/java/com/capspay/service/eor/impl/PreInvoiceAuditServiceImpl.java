@@ -33,6 +33,7 @@ import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.StudioPlusFileUploadVO;
 import com.capspay.service.eor.PreInvoicePacketService;
+import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.model.gtn.InvoiceGroup;
@@ -166,7 +167,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
     PreInvoicePacketService preInvoicePacketService;
 
 	@Autowired
-	CheckPrintDao checkPrintDao;
+	GtnCheckPrintService gtnCheckPrintService;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -958,14 +959,15 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				Set<Long> fringe401KSet = deductionList.values().stream().flatMap(e->e.stream()).filter(e->e.getDeductionClass().contains("401K")).map(e->e.getTimecardHeaderId()).collect(Collectors.toSet());
 				for ( Long timecardHeaderId : fringe401KSet) {
 					Integer fringeResult = fringeService.calculateFringes(timecardHeaderId, updateUser, true, true);
-					BigDecimal totalGross = gtnCalculationDao.getTotalGross(timecardHeaderId);
+					preInvoiceAuditDao.updateTimecardHeaderTotals(timecardHeaderId);
+					/*BigDecimal totalGross = gtnCalculationDao.getTotalGross(timecardHeaderId);
 					if(CommonUtil.nullCheck(totalGross).compareTo(BigDecimal.ZERO)>0) {
 						TimecardHeader tch = commonDao.getEntityById(TimecardHeader.class, timecardHeaderId);
 						tch.setTotalGross(totalGross);
 						tch.setUpdateUser(updateUser);
 						tch.setUpdateDatetime(new Date());
 						gtnCalculationDao.saveTimeCardGross(tch);
-					}
+					}*/
 				}
 			}
 			
@@ -1058,7 +1060,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				Long reportId = checkReports.get(0).getReportId();
 				//commonDao.saveAPILog("runGtn()","runGtn", "Report Id is null updatingReportIdAndReportGroupId : "+ reportId,null);
 				if (reportId != null) {
-					checkPrintDao.updatingReportIdAndReportGroupId(invoiceGroupId, checkReports.get(0).getReportId(), null);
+					gtnCheckPrintService.updatePaySheetPayPeriodsAndReportIds(invoiceGroupId, checkReports.get(0).getReportId(), null);
 				}
 			}
 			// Vacation Accrual Calculation

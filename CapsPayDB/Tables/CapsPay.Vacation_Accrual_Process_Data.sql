@@ -3,6 +3,8 @@ CREATE TABLE [CapsPay].[Vacation_Accrual_Process_Data]
 [Vacation_Accrual_Processed_Data_Id] INT            NOT NULL IDENTITY(1, 1),
 [Vacation_Accrual_Employee_Id]       INT            NULL,
 [Pay_Sheet_Id]                       BIGINT         NOT NULL,
+[Vacation_Accrual_Processed_Data_Void_From_Id]		
+									 INT            NULL,
 [Calc_Rate]                          DECIMAL(18, 6) NULL,
 [Band]                               TINYINT        NULL,
 [Cap_Hours]                          SMALLINT       NULL,
@@ -39,6 +41,7 @@ AS
             Vacation_Accrual_Processed_Data_Id,
             Vacation_Accrual_Employee_Id,
             Pay_Sheet_Id,
+			Vacation_Accrual_Processed_Data_Void_From_Id,
             Calc_Rate,
             Band,
             Cap_Hours,
@@ -54,6 +57,7 @@ AS
             dd.Vacation_Accrual_Processed_Data_Id,
             dd.Vacation_Accrual_Employee_Id,
             dd.Pay_Sheet_Id,
+			dd.Vacation_Accrual_Processed_Data_Void_From_Id,
             dd.Calc_Rate,
             dd.Band,
             dd.Cap_Hours,
@@ -72,6 +76,7 @@ AS
         WHERE
                 (
                     ISNULL(id.Pay_Sheet_Id, 0) != ISNULL(dd.Pay_Sheet_Id, 0)
+					OR ISNULL(id.Vacation_Accrual_Processed_Data_Void_From_Id, 0) != ISNULL(dd.Vacation_Accrual_Processed_Data_Void_From_Id, 0)
                     OR ISNULL(id.Calc_Rate, 0) != ISNULL(dd.Calc_Rate, 0)
                     OR ISNULL(id.Band, 0) != ISNULL(dd.Band, 0)
                     OR ISNULL(id.Cap_Hours, 0) != ISNULL(dd.Cap_Hours, 0)

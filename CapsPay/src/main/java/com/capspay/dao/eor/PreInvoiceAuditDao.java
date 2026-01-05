@@ -96,4 +96,6 @@ public interface PreInvoiceAuditDao {
 	Long checkForErroredInvoiceGroup(Long invoiceGroupId) throws Exception;
 
 	void updateYearEndDate(Long invoiceGrpId) throws Exception;
+	
+	void updateTimecardHeaderTotals(Long timecardHeaderId);
 }

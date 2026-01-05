@@ -276,14 +276,16 @@ Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
 		}
 	}, {
 		name : 'workStartingTime',
-		type : 'float'/*
-						 * , convert : function(value) { return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00"); }
-						 */
+		type : 'float',
+			convert : function(value) {
+				return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+			}
 	}, {
 		name : 'workEndTime',
-		type : 'float'/*
-						 * , convert : function(value) { return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00"); }
-						 */
+		type : 'float',
+			convert : function(value) {
+				return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+			}
 	}, {
 		name : 'wardrobe',
 		type : 'float',
