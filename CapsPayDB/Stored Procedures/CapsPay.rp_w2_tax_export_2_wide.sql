@@ -16,7 +16,7 @@ CREATE PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide]
 													  -- ,@P_W2_Type  VARCHAR(10) = '1'
 													)
 AS
-  BEGIN
+BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	  DECLARE @P_W2_Type  VARCHAR(10) = '0' --  SET TO '1' for federal only wages
@@ -734,6 +734,99 @@ FROM #tips_details
 GROUP BY Eor_Employee_Id
 
 
+
+DROP TABLE IF EXISTS #otwages;
+
+SELECT ps.Pay_Sheet_Id,
+       ps.Eor_Employee_Id,
+       ps.Ssn,
+       tcg.G_Hours,
+       pt.Scale,
+       tcg.Hourly_Pay_Rate,
+       pt.Is_Overtime_Pay,
+       CASE
+           WHEN tch.Timecard_Type_Id IN ( 1, 5 ) THEN
+               DATEADD(DAY, 7 - DATEPART(WEEKDAY, tcg.Work_Start_Date), tcg.Work_Start_Date)
+           ELSE
+               DATEADD(DAY, 6, tch.Start_Of_Week)
+       END AS Week_Ending_Date,
+       0 AS isQualifiedOTPrem
+INTO #otwages
+FROM #tmp_all_keys t
+    JOIN CapsPay.Ps_Pay_Sheet ps
+        ON ps.Pay_Sheet_Id=t.idpay_sheet
+           AND ps.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Header tch
+        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+           AND tch.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Day tcd
+        ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcd.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Pr_Pay_Type pt
+        ON pt.Pay_Type_Id = tcg.Pay_Type_Id
+           AND pt.Is_Deleted = 0
+WHERE pt.is_worked_hours = 1
+
+
+DELETE ot
+FROM #otwages ot
+WHERE NOT EXISTS
+(
+    SELECT 1
+    FROM #otwages iot
+    WHERE ot.Pay_Sheet_Id = iot.Pay_Sheet_Id
+          AND iot.Is_Overtime_Pay = 1
+);
+
+DROP TABLE IF EXISTS #qualifiedpaysheets;
+SELECT Pay_Sheet_Id,
+       Eor_Employee_Id,
+       Week_Ending_Date,
+       SUM(G_Hours) AS totalHours
+INTO #qualifiedpaysheets
+FROM #otwages
+WHERE Is_Overtime_Pay = 1
+GROUP BY Eor_Employee_Id,
+         Week_Ending_Date,
+         Pay_Sheet_Id
+HAVING SUM(G_Hours) > 40;
+
+/*
+DROP TABLE IF EXISTS #uniquepayrate
+SELECT ot.Pay_Sheet_Id,ot.Eor_Employee_Id,ot.Week_Ending_Date
+INTO #uniquepayrate
+FROM #qualifiedpaysheets q
+JOIN #otwages ot ON ot.Pay_Sheet_Id = q.Pay_Sheet_Id
+AND ot.Eor_Employee_Id = q.Eor_Employee_Id
+AND ot.Week_Ending_Date = q.Week_Ending_Date
+GROUP BY ot.Pay_Sheet_Id,ot.Eor_Employee_Id,ot.Week_Ending_Date
+HAVING COUNT(DISTINCT ot.Hourly_Pay_Rate)=1
+
+*/
+
+UPDATE ot
+SET ot.isQualifiedOTPrem = 1
+FROM #otwages ot
+    JOIN #qualifiedpaysheets q
+        ON q.Pay_Sheet_Id = ot.Pay_Sheet_Id
+           AND q.Eor_Employee_Id = ot.Eor_Employee_Id
+           AND q.Week_Ending_Date = ot.Week_Ending_Date
+           AND ot.Is_Overtime_Pay = 1;
+
+DROP TABLE IF EXISTS #otprem;
+SELECT Eor_Employee_Id,
+       Ssn,
+       SUM(G_Hours * Hourly_Pay_Rate * Scale) otWages,
+       SUM(G_Hours * Hourly_Pay_Rate * Scale) * 0.5 AS otPrem
+       INTO #otprem
+FROM #otwages
+WHERE isQualifiedOTPrem = 1
+GROUP BY Eor_Employee_Id,
+         ssn;
+
               DROP TABLE IF EXISTS #federal_tax
  				select ps.pay_sheet_id, sum(tax.amount_calculated_on) federal_calculated_on
 				into #federal_tax
@@ -1118,7 +1211,7 @@ join capspay.pr_tax_type tt (NOLOCK)
               is_fed,
               is_state,
               is_local
-
+          
 			  -- 2020-01-02
 			  -- SELECT * FROM #tmp_ee_taxes;
 
@@ -1811,6 +1904,11 @@ join capspay.pr_tax_type tt (NOLOCK)
 								ps.ssn, 
 								pt.description,
 								YEAR(ps.pay_date)
+                        UNION ALL
+                        SELECT Eor_Employee_Id,ps.Ssn,'OT Wages' AS description,'OT Wages' as mastertax_code,
+                        ot.otPrem AS amount,
+                        0 AS wages
+                        FROM #otprem ot
 					 ) t_box14_items
 								
             ORDER  BY
