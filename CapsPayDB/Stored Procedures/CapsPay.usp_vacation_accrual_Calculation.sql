@@ -439,12 +439,12 @@ WHERE
 			ps.Vacation_Balance = CONVERT(
 											   DECIMAL(18, 2),
 											   CASE
-												   WHEN (histemp.Vacation_Balance + ps.Vacation_Accrued) - ps.Vacation_taken > vapd.Cap_Hours
+												   WHEN (ISNULL(histemp.Vacation_Balance,0.00) + ps.Vacation_Accrued) - ps.Vacation_taken > vapd.Cap_Hours
 														AND vapd.Cap_Hours > 0
 													   THEN
 													   vapd.Cap_Hours
 												   ELSE
-											   (histemp.Vacation_Balance + ps.Vacation_Accrued) - ps.Vacation_taken
+											   (ISNULL(histemp.Vacation_Balance,0.00) + ps.Vacation_Accrued) - ps.Vacation_taken
 											   END
 										   )
 	FROM
