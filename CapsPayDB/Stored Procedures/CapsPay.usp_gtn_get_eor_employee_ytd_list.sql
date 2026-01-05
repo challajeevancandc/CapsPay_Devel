@@ -85,7 +85,7 @@ AS
 		  and ps.Eor_Employee_Id=emplist.Eor_Employee_Id
                                                      --AND ps.eor_employee_id = @P_Eor_Employee_Id
                                                      AND ps.pay_year = YEAR(@P_Pay_Date)
-                                                     AND ps.pay_date <= @P_Pay_Date
+                                                     AND CAST(ig.Finalized_Date AS DATE) <= @P_Pay_Date
                                                      AND ps.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                          AND ig.eor_id = @P_Eor_Id
@@ -152,7 +152,7 @@ AS
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
 													 and ps.Eor_Employee_Id=emplist.Eor_Employee_Id
                                                      AND ps.pay_year = YEAR(@P_Pay_Date)
-                                                     AND ps.pay_date <= @P_Pay_Date
+                                                     AND CAST(ig.Finalized_Date AS DATE) <= @P_Pay_Date
                                                      AND ps.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                          AND ig.eor_id = @P_Eor_Id
@@ -237,7 +237,7 @@ AS
                                                      --AND ps.eor_employee_id = @P_Eor_Employee_Id
 													 and ps.Eor_Employee_Id=emplist.Eor_Employee_Id
                                                      AND ps.pay_year = YEAR(@P_Pay_Date)
-                                                     AND ps.pay_date <= @P_Pay_Date
+                                                     AND CAST(ig.Finalized_Date AS DATE) <= @P_Pay_Date
                                                      AND ps.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                          AND ig.eor_id = @P_Eor_Id
@@ -325,7 +325,7 @@ AS
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
 													 and ps.Eor_Employee_Id=emplist.Eor_Employee_Id
                                                      AND SUBSTRING(CAST(ps.pay_year_month AS VARCHAR), 1, 4) = YEAR(@P_Pay_Date)
-                                                     AND ps.pay_date <= @P_Pay_Date
+                                                     AND CAST(ig.Finalized_Date AS DATE) <= @P_Pay_Date
                                                      AND ps.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                          AND ig.eor_id = @P_Eor_Id
