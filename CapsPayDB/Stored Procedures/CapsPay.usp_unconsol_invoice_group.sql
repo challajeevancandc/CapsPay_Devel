@@ -74,7 +74,9 @@ AS
              eor_employee_id INT NULL,
              timecard_header_id BIGINT NULL,
              batch_type VARCHAR(15) NULL,
-             is_negative_adjustment BIT)
+             is_negative_adjustment BIT,
+	      Client_Id INT NULL 
+			 )
 
 		  INSERT INTO #tmp_unconsol_rows
 		      (
@@ -85,7 +87,8 @@ AS
 		          eor_employee_id,
 		          timecard_header_id,
 		          batch_type,
-		          is_negative_adjustment
+		          is_negative_adjustment,
+			   Client_Id
 		      )
           SELECT          ps.invoice_group_id,
                           bat.invoice_id,
@@ -94,7 +97,8 @@ AS
                           ps.eor_employee_id,
                           tch.timecard_header_id,
                           bat.batch_type,
-                          ISNULL(tcha.is_negative_adjustment,0) AS is_negative_adjustment
+                          ISNULL(tcha.is_negative_adjustment,0) AS is_negative_adjustment,
+			     NULL
 
           FROM            CapsPay.Ps_Pay_Sheet ps 
 		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -115,7 +119,8 @@ AS
 		        eor_employee_id,
 		        timecard_header_id,
 		        batch_type,
-		        is_negative_adjustment
+		        is_negative_adjustment,
+			 Client_Id
 		    )
 
 		          SELECT          ig.invoice_group_id,
@@ -125,7 +130,8 @@ AS
                           tch.Eor_Employee_Id AS eor_employee_id,
                           tch.Timecard_Header_Id AS timecard_header_id,
                           pb.Batch_Type AS batch_type,
-                          0 AS is_negative_adjustment
+                          0 AS is_negative_adjustment,
+			     ig.Client_Id
           FROM            CapsPay.Pr_Invoice_Group ig
 		  JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0
 		  JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
@@ -222,6 +228,75 @@ AS
           FROM   Capspay.Ps_Deduction ps_ded
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.pay_sheet_id = ps_ded.pay_sheet_id
                                                       AND ps_ded.is_deleted = 0
+
+		  UPDATE uncon
+		  SET uncon.client_id  = pig.Client_Id
+		  FROM  CapsPay.Pr_Invoice_Group AS pig 
+		  INNER JOIN #tmp_unconsol_rows uncon
+		  ON pig.Invoice_Group_Id = uncon.Invoice_Group_Id
+		  AND pig.Is_Deleted  = 0
+		  WHERE ISNULL( uncon.client_id , '') = ''
+
+		-- Drop temp tables if they exist
+		DROP TABLE IF EXISTS #maxVacation_Accrual_Employee;
+		DROP TABLE IF EXISTS #unConsol_Accrual;
+
+		-- Get max Pay_Sheet_Id per employee and client
+		SELECT
+			ucr.Client_Id,
+			ucr.Eor_Employee_Id,
+			vapd.Vacation_Accrual_Employee_Id,
+			MAX(ps.Pay_Sheet_Id) AS Pay_Sheet_Id_Max
+		INTO #maxVacation_Accrual_Employee
+		FROM CapsPay.Vacation_Accrual_Process_Data AS vapd
+		INNER JOIN CapsPay.Ps_Pay_Sheet ps
+			ON ps.Pay_Sheet_Id = vapd.Pay_Sheet_Id
+		   AND vapd.Is_Deleted = 0
+		   AND ps.Is_Deleted = 0
+		INNER JOIN #tmp_unconsol_rows ucr
+			ON ucr.Eor_Employee_Id = ps.Eor_Employee_Id
+		INNER JOIN CapsPay.Pr_Invoice_Group pig
+			ON pig.Client_Id = ucr.Client_Id
+		   AND pig.Is_Deleted = 0
+		GROUP BY
+			ucr.Client_Id,
+			ucr.Eor_Employee_Id,
+			vapd.Vacation_Accrual_Employee_Id;
+
+		-- Get unconsolidated paysheet vaction accruals
+		SELECT
+			ucr.Client_Id,
+			ucr.Eor_Employee_Id,
+			vapd.Vacation_Accrual_Employee_Id,
+			vapd.Pay_Sheet_Id,
+			vapd.Created_On,
+			ps.Vacation_Accrued
+		INTO #unConsol_Accrual
+		FROM CapsPay.Vacation_Accrual_Process_Data AS vapd
+		INNER JOIN CapsPay.Ps_Pay_Sheet ps
+			ON ps.Pay_Sheet_Id = vapd.Pay_Sheet_Id
+		   AND ps.Is_Deleted = 0
+		   AND vapd.Is_Deleted = 0
+		INNER JOIN #tmp_unconsol_rows ucr
+			ON ucr.Pay_Sheet_Id = ps.Pay_Sheet_Id;
+
+		-- Update Vacation_Balance for max records minus unconsolidated accrual
+
+		UPDATE ps
+		SET ps.Vacation_Balance = ps.Vacation_Balance - uncon.Vacation_Accrued
+		FROM #maxVacation_Accrual_Employee AS maxemp
+		INNER JOIN CapsPay.Ps_Pay_Sheet AS ps
+			ON ps.Pay_Sheet_Id = maxemp.Pay_Sheet_Id_Max
+		INNER JOIN CapsPay.Vacation_Accrual_Process_Data AS vacpd
+			ON vacpd.Pay_Sheet_Id = ps.Pay_Sheet_Id
+		   AND vacpd.Is_Deleted = 0
+		INNER JOIN #unConsol_Accrual AS uncon
+			ON uncon.Client_Id = maxemp.Client_Id
+		   AND uncon.Eor_Employee_Id = maxemp.Eor_Employee_Id
+		   AND uncon.Vacation_Accrual_Employee_Id = maxemp.Vacation_Accrual_Employee_Id
+		   AND uncon.Pay_Sheet_Id <> maxemp.Pay_Sheet_Id_Max;  -- only unconsolidated not the max
+		-- vacation balance END
+
 
           UPDATE ps_gtn_msg
           SET    is_deleted = 1

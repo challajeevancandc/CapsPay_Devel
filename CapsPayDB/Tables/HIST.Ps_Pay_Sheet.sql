@@ -51,6 +51,10 @@ CREATE TABLE [HIST].[Ps_Pay_Sheet]
 [Record_Inserted_Date] [DATETIME] NOT NULL CONSTRAINT [DF_Ps_Pay_Sheet_Record_Inserted_Date] DEFAULT ((GETDATE())),
 [Timecard_Header_Id] [bit] NULL,
 [Pay_Period_Start_Date] DATE,
-[Pay_Period_End_Date] DATE
+[Pay_Period_End_Date] DATE,
+[Vacation_Qualified_Hours] DECIMAL(18, 6),
+[Vacation_Accrued] DECIMAL(18, 6),
+[Vacation_Taken] DECIMAL(18, 6),
+[Vacation_Balance] DECIMAL(18, 6)
 ) 
 GO	

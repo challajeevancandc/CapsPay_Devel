@@ -508,13 +508,13 @@ AS
           INNER JOIN #tmp_adjust_billing_neg_timecards sel ON sel.timecard_header_id_old = tcb.timecard_header_id
           WHERE      tcb.is_deleted = 0
 
-		  ;with selPaySheets
+		 ;with selPaySheets
 		  AS
 		  (SELECT     DISTINCT
                                 tch.pay_sheet_id,
                                 tch_old.pay_sheet_id AS pay_sheet_id_old,
                                 MAX(tch.timecard_header_id) AS Timecard_Header_Id,
-                                MAX(tch_old.timecard_header_id) AS Timecard_Header_Id_old
+                                MAX(tch_old.timecard_header_id) AS Timecard_Header_Id_old 
                      FROM       #tmp_neg_timecards zz
                      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = zz.timecard_header_id
                                                                   AND tch.is_deleted = 0
@@ -531,6 +531,46 @@ AS
                      GROUP      BY
                       tch.pay_sheet_id,
                       tch_old.pay_sheet_id)
+                      
+			INSERT INTO CapsPay.Vacation_Accrual_Process_Data
+			       (
+			           Pay_Sheet_Id,
+			           Is_Eligible,
+			           Is_Deleted,			      
+			           Flat_Units,
+			           Calc_Rate,
+			           Band,
+			           Cap_Hours,
+			           Created_By,
+			           Created_On,
+					       Updated_on,
+					       Updated_By,
+			           Vacation_Accrual_Employee_Id,
+					       Vacation_Accrual_Processed_Data_Void_From_Id
+			       ) 
+
+				   SELECT DISTINCT 
+					      ps.Pay_Sheet_Id,
+			           vacpd.Is_Eligible,
+			           0,
+			           0,
+			           vacpd.Calc_Rate,
+			           vacpd.Band,
+			           vacpd.Cap_Hours,
+			           @P_User_Id,
+			           GETDATE(),
+					       NULL,
+					       NULL,
+			           vacpd.Vacation_Accrual_Employee_Id,
+					       vacpd.Vacation_Accrual_Processed_Data_Id
+				FROM  Capspay.Ps_Pay_Sheet ps 
+				INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
+															                 AND ig.is_deleted = 0
+				INNER JOIN #selPaySheets sel ON sel.pay_sheet_id_old = ps.pay_sheet_id
+				INNER JOIN CapsPay.Vacation_Accrual_Process_Data vacpd ON sel.pay_sheet_id_old = vacpd.Pay_Sheet_Id AND vacpd.Is_Deleted = 0 
+				WHERE   vacpd.Vacation_Accrual_Employee_Id IS NOT NULL
+				  AND   ps.is_deleted = 0
+
           -- ps_payment for void check
           INSERT INTO Capspay.Ps_Payment
                       (pay_sheet_id,
@@ -774,7 +814,7 @@ AS
             timecard_header_id,
             eor_employee_garnishment_id
 
-          INSERT INTO Capspay.Tc_Timecard_Deduction
+         INSERT INTO Capspay.Tc_Timecard_Deduction
                       (timecard_header_id,
                        eor_employee_garnishment_id,
                        deduction_type_id,

@@ -108,7 +108,11 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                        updated_on,
                        updated_by,
                        is_paper_less,
-					   Check_Memo)
+					             Check_Memo,
+					             Vacation_Qualified_Hours,
+					             Vacation_Accrued,
+					             Vacation_Taken,
+					             Vacation_Balance)
           SELECT    DISTINCT
                     @P_Invoice_Group_Id,
                     ps.eor_employee_id,
@@ -158,7 +162,11 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                     GETDATE() AS updated_on,
                     @P_User_Id AS updated_by,
                     ps.is_paper_less AS is_paper_less,
-					ps.Check_Memo
+					          ps.Check_Memo,
+					          ps.Vacation_Qualified_Hours,
+					          ps.Vacation_Accrued,
+					          ps.Vacation_Taken,
+					          ps.Vacation_Balance
           FROM      Capspay.Ps_Pay_Sheet ps
           JOIN      #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = ps.pay_sheet_id
 		INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted=0
@@ -174,6 +182,80 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 																	AND mail_address.is_mailing_active = 1
           LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loc_corp ON loc_corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id AND loc_corp.Is_Deleted=0
 		WHERE     ps.is_deleted = 0
+
+		INSERT INTO CapsPay.Vacation_Accrual_Process_Data
+			       (
+			           Pay_Sheet_Id,
+			           Is_Eligible,
+			           Is_Deleted,			      
+			           Flat_Units,
+			           Calc_Rate,
+			           Band,
+			           Cap_Hours,
+			           Created_By,
+			           Created_On,
+					       Updated_on,
+					       Updated_By,
+			           Vacation_Accrual_Employee_Id,
+					       Vacation_Accrual_Processed_Data_Void_From_Id
+			       ) 
+
+				   SELECT DISTINCT 
+					       ps.Pay_Sheet_Id,
+			           vacpd.Is_Eligible,
+			           0,
+			           0,
+			           vacpd.Calc_Rate,
+			           vacpd.Band,
+			           vacpd.Cap_Hours,
+			          @P_User_Id,
+			           GETDATE(),
+					       NULL,
+					       NULL,
+			           vacpd.Vacation_Accrual_Employee_Id,
+					       vacpd.Vacation_Accrual_Processed_Data_Id
+				  FROM      Capspay.Ps_Pay_Sheet ps
+				  JOIN      #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = ps.Pay_Sheet_Id
+					INNER JOIN CapsPay.Vacation_Accrual_Process_Data vacpd ON #tmp_keys.orig_pay_sheet_id = vacpd.Pay_Sheet_Id AND vacpd.Is_Deleted = 0 
+					WHERE     ps.is_deleted = 0
+					AND vacpd.Vacation_Accrual_Employee_Id IS NOT NULL
+
+		  INSERT INTO CapsPay.Vacation_Accrual_Process_Data
+			       (
+			           Pay_Sheet_Id,
+			           Is_Eligible,
+			           Is_Deleted,			      
+			           Flat_Units,
+			           Calc_Rate,
+			           Band,
+			           Cap_Hours,
+			           Created_By,
+			           Created_On,
+					   Updated_on,
+					   Updated_By,
+			           Vacation_Accrual_Employee_Id,
+					   Vacation_Accrual_Processed_Data_Void_From_Id
+			       ) 
+                   
+				   SELECT DISTINCT 
+					       ps.Pay_Sheet_Id,
+			           vacpd.Is_Eligible,
+			           0,
+			           0,
+			           vacpd.Calc_Rate,
+			           vacpd.Band,
+			           vacpd.Cap_Hours,
+			           @P_User_Id,
+			           GETDATE(),
+					       NULL,
+					       NULL,
+			           vacpd.Vacation_Accrual_Employee_Id,
+					       NULL
+				  FROM      Capspay.Ps_Pay_Sheet ps
+				  JOIN      #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = ps.Pay_Sheet_Reprint_Id
+					INNER JOIN CapsPay.Vacation_Accrual_Process_Data vacpd ON #tmp_keys.orig_pay_sheet_id = vacpd.Pay_Sheet_Id AND vacpd.Is_Deleted = 0 
+					WHERE     ps.is_deleted = 0
+					AND vacpd.Vacation_Accrual_Employee_Id IS NOT NULL
 
           --Updating temp table with reissued pay_sheet_id
           UPDATE #tmp_keys
@@ -351,7 +433,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                        orig_pay_year_month,
                        tax_type,
                        is_deleted,
-                       update_count,
+              update_count,
                        created_on,
                        updated_on,
                        updated_by,
