@@ -56,7 +56,7 @@ AS
             );
 
         DROP TABLE IF EXISTS #Vacation_Detail;
-        SELECT
+        SELECT  DISTINCT 
                 ee.Eor_Employee_Id,
                 cl.Client_Id,
                 cl.Client_Name,
