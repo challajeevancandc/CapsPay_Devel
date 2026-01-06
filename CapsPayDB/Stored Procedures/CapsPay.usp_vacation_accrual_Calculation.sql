@@ -431,8 +431,6 @@ WHERE
 				ON cal.Pay_Sheet_Id = ps.Pay_Sheet_Id
 					   AND ps.Is_Deleted = 0;
 
-	IF EXISTS ( SELECT  '1'  FROM #histVacation_Accrual_Employee )
-	BEGIN 
 	UPDATE
 			ps
 	SET
@@ -457,41 +455,11 @@ WHERE
 			CapsPay.Ps_Pay_Sheet AS ps
 				ON ps.Pay_Sheet_Id = vapd.Pay_Sheet_Id
 					AND ps.Is_Deleted = 0
-		INNER  JOIN
+		LEFT  JOIN
 			#histVacation_Accrual_Employee         histemp
 				ON histemp.Vacation_Accrual_Employee_Id = vapd.Vacation_Accrual_Employee_Id
 				   AND vapd.Is_Deleted =0
-    END 
 
-	ELSE 
-	  BEGIN
-      
-	       UPDATE
-			ps
-	SET
-			ps.Vacation_Balance = CONVERT(
-											   DECIMAL(18, 2),
-											   CASE
-												   WHEN ( ps.Vacation_Accrued) - ps.Vacation_taken > vapd.Cap_Hours
-														AND vapd.Cap_Hours > 0
-													   THEN
-													   vapd.Cap_Hours
-												   ELSE
-											  ( ps.Vacation_Accrued) - ps.Vacation_taken
-											   END
-										   )
-	FROM
-			CapsPay.Vacation_Accrual_Process_Data AS vapd
-		
-		JOIN
-			#calcnumbers cal
-					ON cal.Pay_Sheet_Id = vapd.Pay_Sheet_Id
-		JOIN 
-			CapsPay.Ps_Pay_Sheet AS ps
-				ON ps.Pay_Sheet_Id = vapd.Pay_Sheet_Id
-					AND ps.Is_Deleted = 0
-		
-	  END 
     
 END;
 GO
