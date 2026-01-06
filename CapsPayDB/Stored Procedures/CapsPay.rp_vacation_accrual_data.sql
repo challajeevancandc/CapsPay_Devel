@@ -30,7 +30,7 @@ AS
 		-- Step 1: Retrieve and store vacation details in a temporary table
 
 		DROP TABLE IF EXISTS #Vacation_Detail
-		SELECT
+		SELECT  DISTINCT 
 				ee.Eor_Employee_Id,
 				cl.Client_Id,
 				cl.Client_Name ,
