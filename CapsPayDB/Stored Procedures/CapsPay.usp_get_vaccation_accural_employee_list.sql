@@ -10,7 +10,7 @@ AS
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     BEGIN
 				DROP TABLE IF EXISTS #Vacation_Accrual_Detail
-				SELECT  
+				SELECT  DISTINCT
                         vacemp.Eor_Employee_Id													AS eorEmployeeId,
                         CONCAT('XXX-XX-', RIGHT(empm.SSN, 4))									AS last4ssn,
                         empm.First_Name															AS firstName,
