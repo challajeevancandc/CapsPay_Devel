@@ -56,6 +56,12 @@ public class DeductionLimit implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+
+    @Column(name = "Minimum_Age_For_Super_Catch_Up")
+    private Integer minimumAgeForSuperCatchUp;
+
+    @Column(name = "Maximum_Age_For_Super_Catch_Up")
+    private Integer maximumAgeForSuperCatchUp;
 	
 	
 	public Integer getDeductionLimitId() {
@@ -154,4 +160,19 @@ public class DeductionLimit implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+    public Integer getMinimumAgeForSuperCatchUp() {
+        return minimumAgeForSuperCatchUp;
+    }
+
+    public void setMinimumAgeForSuperCatchUp(Integer minimumAgeForSuperCatchUp) {
+        this.minimumAgeForSuperCatchUp = minimumAgeForSuperCatchUp;
+    }
+
+    public Integer getMaximumAgeForSuperCatchUp() {
+        return maximumAgeForSuperCatchUp;
+    }
+
+    public void setMaximumAgeForSuperCatchUp(Integer maximumAgeForSuperCatchUp) {
+        this.maximumAgeForSuperCatchUp = maximumAgeForSuperCatchUp;
+    }
 }

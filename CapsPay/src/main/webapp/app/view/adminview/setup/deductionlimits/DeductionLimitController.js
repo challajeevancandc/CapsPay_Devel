@@ -19,7 +19,18 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitControlle
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.description = this.lookupReference('cmbDeductionClass').getRawValue();
 		if (this.currentForm.isValid() && this.isDeductionLimitValid(this.lookupReference('cmbDeductionClass'), this.lookupReference('nfMinAgeForCatchUp'), this.lookupReference('nfCatchUpLimit'))) {
-			// update the record
+            // Custom validation for Super Catch Up Ages
+            var minAgeField = this.lookupReference('nfMinAgeForSuperCatchUp');
+            var maxAgeField = this.lookupReference('nfMaxAgeForSuperCatchUp');
+            if (minAgeField.getValue() === 0 && maxAgeField.getValue() > 0) {
+                Helper.showMessage('Age Catch Up Error', 'Min Age For Super Catch Up must be entered when Max Age For Super Catch Up is provided', null, Ext.MessageBox.ERROR);
+                return;
+            }
+            if (maxAgeField.getValue() > 0 && (minAgeField.getValue() > maxAgeField.getValue())) {
+                Helper.showMessage('Age Catch Up Error', 'Min Age For Super Catch Up must be less than or equal to Max Age For Super Catch Up', null, Ext.MessageBox.ERROR);
+                return;
+            }
+            // update the record
 			if (formFieldValues.deductionLimitId != null && formFieldValues.deductionLimitId != '') {
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 			} else { // new record saving
