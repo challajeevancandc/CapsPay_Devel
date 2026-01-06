@@ -98,7 +98,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 					
 	 -- Get client , employee, vacation accrued from voided paysheet
 
-        SELECT   ig.Client_Id, sheet.Eor_Employee_Id, sheet.Vacation_Accrued
+        SELECT   ig.Client_Id, sheet.Eor_Employee_Id, sheet.Pay_Sheet_Id,sheet.Vacation_Accrued,sheet.Vacation_Taken
         INTO    #vacc_client_emp 
         FROM    CapsPay.Ps_Pay_Sheet sheet
                                 INNER JOIN #zz_pay_sheets t1 ON t1.Pay_Sheet_Id = sheet.Pay_Sheet_Id
@@ -120,22 +120,17 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                                                                 AND p2.Is_Deleted = 0
                                                 )
 
-                AND NOT EXISTS (
-                                                SELECT 1
-                                                FROM CapsPay.Vacation_Accrual_Process_Data v
-                                                WHERE v.Vacation_Accrual_Processed_Data_Void_From_Id
-                                                                = vacdata.Vacation_Accrual_Processed_Data_Id
-                                                )
-                        AND vacdata.Vacation_Accrual_Processed_Data_Void_From_Id IS NULL
+                
                 INNER JOIN  CapsPay.Ps_Pay_Sheet AS ps ON	ps.Eor_Employee_Id	= vacemp.Eor_Employee_Id AND ps.Pay_Sheet_Id = vacdata.Pay_Sheet_Id AND ps.Is_Deleted	= 0
                 GROUP BY #vacc_client_emp.Client_Id, #vacc_client_emp.Eor_Employee_Id
 
 	UPDATE  sheet
-        SET     sheet.vacation_balance = sheet.vacation_balance - vce.Vacation_Accrued
+        SET     sheet.vacation_balance =  (sheet.vacation_balance - vce.Vacation_Accrued)  + sheet.Vacation_Taken
         FROM    #Vacc_Pay_Sheet vaccpay
 		INNER JOIN CapsPay.Ps_Pay_Sheet sheet  ON sheet.Eor_Employee_Id = vaccpay.Eor_Employee_Id AND sheet.Pay_Sheet_Id = vaccpay.Pay_Sheet_Id
 		INNER JOIN #vacc_client_emp AS vce ON vce.Eor_Employee_Id = sheet.Eor_Employee_Id AND vce.Eor_Employee_Id = vaccpay.Eor_Employee_Id
         WHERE   sheet.Is_Deleted = 0
+		AND 	vaccpay.Pay_Sheet_Id <> vce.Pay_Sheet_Id
 
 	 -- Update netgetive amount
         INSERT  INTO Capspay.Ps_Payment
