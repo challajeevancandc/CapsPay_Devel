@@ -489,7 +489,7 @@ WHERE
 			#histVacation_Accrual_Employee         histemp
 				ON histemp.Vacation_Accrual_Employee_Id = vapd.Vacation_Accrual_Employee_Id
 				   AND vapd.Is_Deleted =0
-
+        WHERE ps.Vacation_Balance  = 0.00
     
 END;
 GO
