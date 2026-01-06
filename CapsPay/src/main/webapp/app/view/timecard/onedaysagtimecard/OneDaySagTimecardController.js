@@ -116,6 +116,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.lookupReference('txtEstimatedGross').setValue(0);
 		me.requestType = "CopyTimesNewEmployee";
 		me.lookupReference('txtSSN').focus();
+
 	},
 	
 	onDuplicateEmployeeToFollowingdayBtnClick : function(btn) {
@@ -136,6 +137,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.lookupReference('totalsGrid').getStore().removeAll();
 		startOfWeekField.setValue(startDate);
 		workLocationField.setValue(workLocation);
+		me.lookupReference('oneDayTimeFormatToggle').enable();
+
 	},
 	
 	onDuplicateEmployeeAndTimesToFollowingdayBtnClick : function(btn) {
@@ -155,6 +158,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		startOfWeekField.setValue(startDate);
 		me.lookupReference('txtNotes').setValue('');
 		me.lookupReference('txtEstimatedGross').setValue(0);
+		me.lookupReference('oneDayTimeFormatToggle').enable();
+
 	},
 	
 	onSaveOnlyBtnClick : function() {
