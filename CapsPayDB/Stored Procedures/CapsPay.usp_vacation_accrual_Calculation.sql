@@ -285,7 +285,9 @@ BEGIN
                 CONVERT(DECIMAL(18, 6), ISNULL(vs.Flat_Units, 0.00))
             ELSE
                 0.00 END
-				ELSE CONVERT(DECIMAL(18,6),wh.workedHours * vs.AccrualRate)  END AS Pay_Sheet_Accrued
+				ELSE CONVERT(DECIMAL(18,6),wh.workedHours * vs.AccrualRate)  END AS Pay_Sheet_Accrued,
+				CONVERT(DECIMAL(18, 6), 0.00) AS Running_Balance               
+
 INTO    #calcnumbers
 FROM
         #workedHours wh
@@ -431,18 +433,46 @@ WHERE
 				ON cal.Pay_Sheet_Id = ps.Pay_Sheet_Id
 					   AND ps.Is_Deleted = 0;
 
+					   
+				DROP TABLE IF EXISTS #runningBalance;
+
+			SELECT
+				 c.Eor_Employee_Id,
+				 c.Client_Id,
+				 c.Pay_Sheet_Id,
+				 SUM(c.Pay_Sheet_Accrued) OVER (PARTITION BY
+																		c.Client_Id,
+																		c.Eor_Employee_Id
+																	ORDER BY
+																		c.Pay_Sheet_Id
+																   ) AS Running_Balance
+			INTO #runningBalance
+			FROM
+				 #calcnumbers c;
+
+						UPDATE
+					t
+			SET
+					t.Running_Balance = CONVERT(DECIMAL(18, 2), rb.Running_Balance)
+			FROM
+					#calcnumbers    t
+				JOIN
+					#runningBalance rb
+						ON rb.Pay_Sheet_Id = t.Pay_Sheet_Id;
+
+
 	UPDATE
 			ps
 	SET
 			ps.Vacation_Balance = CONVERT(
 											   DECIMAL(18, 2),
 											   CASE
-												   WHEN (ISNULL(histemp.Vacation_Balance,0.00) + ps.Vacation_Accrued) - ps.Vacation_taken > vapd.Cap_Hours
+												   WHEN (ISNULL(histemp.Vacation_Balance,0.00) + cal.Running_Balance) - ps.Vacation_taken > vapd.Cap_Hours
 														AND vapd.Cap_Hours > 0
 													   THEN
 													   vapd.Cap_Hours
 												   ELSE
-											   (ISNULL(histemp.Vacation_Balance,0.00) + ps.Vacation_Accrued) - ps.Vacation_taken
+											   (ISNULL(histemp.Vacation_Balance,0.00) + cal.Running_Balance) - ps.Vacation_taken
 											   END
 										   )
 	FROM
