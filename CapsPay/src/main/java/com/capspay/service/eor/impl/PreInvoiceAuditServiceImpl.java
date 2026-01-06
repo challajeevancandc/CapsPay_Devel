@@ -25,7 +25,9 @@ import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
+import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.model.timecard.TimecardHeader;
+import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.invoicegroup.InvoiceGroupService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.model.gtn.InvoiceGroup;
@@ -153,6 +155,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Autowired
 	InvoiceGroupService invoiceGroupService;
+
+	@Autowired
+	GtnCheckPrintService gtnCheckPrintService;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -1030,6 +1035,21 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			// Process Garnishment
 			if (!garnishmentService.processEmployeeGarnishments(invoiceGroupId, payDate, updateUser)) {
 				return ERRORED;
+			}
+
+			List<ReportGroupAutomationDetailDto> checkReports = new ArrayList<ReportGroupAutomationDetailDto>();
+			List<ReportGroupAutomationDetailDto> automatedReports = gtnCalculationService.getReportGroupDetailsByInvGrp(invoiceGroupId);
+			checkReports = new ArrayList<ReportGroupAutomationDetailDto>();
+			for (ReportGroupAutomationDetailDto report : automatedReports) {
+				if (report.getIsCheck() == 1) {
+					checkReports.add(report);
+				}
+			}
+			if (!checkReports.isEmpty()) {
+				Long reportId = checkReports.get(0).getReportId();
+				if (reportId != null) {
+					gtnCheckPrintService.updatePaySheetPayPeriodsAndReportIds(invoiceGroupId, checkReports.get(0).getReportId(), null);
+				}
 			}
 
 			// Vacation Accrual Calculation

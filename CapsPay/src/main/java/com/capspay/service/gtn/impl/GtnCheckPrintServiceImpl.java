@@ -939,4 +939,17 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		return checkPrintDao.isBankMappingValid(invoiceGroupId)==0 ? true:false;
 	}
 
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW, timeout = 1200)
+	public void updatePaySheetPayPeriodsAndReportIds(Long invoiceGroupId, Long reportId, Long reportGroupId) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			checkPrintDao.updatingReportIdAndReportGroupId(invoiceGroupId, reportId, null);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN",
+					"Exception Message : " + ExceptionUtils.getStackTrace(e),
+					null);
+			throw e;
+		}
+	}
 }
