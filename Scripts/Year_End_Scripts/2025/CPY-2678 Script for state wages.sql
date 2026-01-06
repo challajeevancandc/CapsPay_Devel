@@ -1,11 +1,11 @@
 DECLARE @PayYear INT = 2025;
 DECLARE @Pchecknumber INT --= 501100631;
-DECLARE @pssn VARCHAR(10) /*
+DECLARE @pssn VARCHAR(10) 
 = (SELECT TOP 1 empm.SSN
                            FROM CapsPay.Eo_Eor_Employee_Master empm
                            JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id AND emp.Is_Deleted=0
-                           WHERE empm.Is_Deleted=0 AND emp.Eor_Employee_Id=1999384)
-                           --AS*/
+                           WHERE empm.Is_Deleted=0 AND emp.Eor_Employee_Id=1489337)*/
+                           --AS
 
 BEGIN
     SET NOCOUNT ON;
@@ -606,44 +606,9 @@ BEGIN
           )
     AND NOT(residentState='PA' OR CASE WHEN EXISTS (SELECT 1 FROM #gross g WHERE g.Eor_Employee_Id=ytd.Eor_Employee_Id AND g.isWorkedInPA=1) THEN 1 ELSE 0 END=1)
     ORDER BY eor,last4SSN,First_Name,Last_Name
-
+    
     SELECT * FROM #ytd_final
     
-    /*
- SELECT eor,
-           last4SSN,
-           Last_Name,
-           First_Name,
-           Eor_Employee_Id,
-           [Taxable Wages],
-           [Fed Taxable],
-           [Corrected Fed Taxable],
-           [Fed Taxable Match?],
-           Work_State,
-           residentState,
-           [State Wages],
-           [State Taxable],
-           [Corrected State Taxable],
-           [State Taxable Match?],
-           [401k],
-           s125,
-           CASE
-               WHEN workStateCategory = 1 THEN
-                   'Single'
-               WHEN workStateCategory = 2 THEN
-                   'Multiple'
-           END AS Category,
-           CASE WHEN EXISTS (SELECT 1 FROM #gross g WHERE g.Eor_Employee_Id=ytd.Eor_Employee_Id AND g.isPaidInSuppPayType=1) THEN 1 ELSE 0 END AS isPaidInSuppPayType,
-           CASE WHEN EXISTS (SELECT 1 FROM #gross g WHERE g.Eor_Employee_Id=ytd.Eor_Employee_Id AND g.isWorkedInPA=1) THEN 1 ELSE 0 END AS isWorkedInPA
-    FROM #ytd_by_emp_state ytd
-    WHERE (
-              [Fed Taxable Match?] = 'no match'
-              OR [State Taxable Match?] = 'no match'
-          )
-    AND (residentState='PA' OR CASE WHEN EXISTS (SELECT 1 FROM #gross g WHERE g.Eor_Employee_Id=ytd.Eor_Employee_Id AND g.isWorkedInPA=1) THEN 1 ELSE 0 END=1)
-    ORDER BY eor,last4SSN,First_Name,Last_Name
-    
-    */
 
 
     ------------------------------------------------------------
@@ -799,14 +764,14 @@ INSERT INTO #bycheck
            g.[Taxable Wages] AS "Taxable Wages",
            fed.[Fed Taxable] AS "Fed Taxable",
            CASE
-               WHEN (bf.[401k] + bf.s125) > g.[Taxable Wages] THEN
+               WHEN t.Batch_Type!='Adjustment' AND (bf.[401k] + bf.s125)!=0 and (bf.[401k] + bf.s125) > g.[Taxable Wages] THEN
                    0
                ELSE
                    g.[Taxable Wages] - (bf.[401k] + bf.s125)
            END AS "Corrected Fed Taxable",
            CASE
                WHEN fed.[Fed Taxable] = CASE
-                                           WHEN (bf.[401k] + bf.s125) > fed.[Fed Taxable] THEN
+                                           WHEN t.Batch_Type!='Adjustment' AND (bf.[401k] + bf.s125)!=0 and (bf.[401k] + bf.s125) > fed.[Fed Taxable] THEN
                                                0
                                            ELSE
                                                fed.[Fed Taxable] - (bf.[401k] + bf.s125)
@@ -821,14 +786,14 @@ INSERT INTO #bycheck
 
            b.[State Taxable] AS "State Taxable",
            CASE
-               WHEN (b.[401k] + b.s125) > b.[State Wages] THEN
+               WHEN t.Batch_Type!='Adjustment' AND (b.[401k] + b.s125)!=0 and (b.[401k] + b.s125) > b.[State Wages] THEN
                    0
                ELSE
                    b.[State Wages] - (b.[401k] + b.s125)
            END AS "Corrected State Taxable",
            CASE
                WHEN b.[State Taxable] = CASE
-                                         WHEN (b.[401k] + b.s125) > b.[State Wages] THEN
+                                         WHEN t.Batch_Type!='Adjustment' AND (b.[401k] + b.s125)!=0 and (b.[401k] + b.s125) > b.[State Wages] THEN
                                              0
                                          ELSE
                                              b.[State Wages] - (b.[401k] + b.s125)
@@ -863,8 +828,9 @@ INSERT INTO #bycheck
 
             UPDATE chk SET chk.[Fed Taxable Match?]=CASE WHEN [Fed Taxable] = [Corrected Fed Taxable] THEN 'match' ELSE 'no match' END
             FROM #bycheck chk
+
             
-            
+            DROP TABLE IF EXISTS #final_by_check
             SELECT eor,
                    Check_Number,
                    Pay_Sheet_Id,
@@ -888,27 +854,28 @@ INSERT INTO #bycheck
                    isPaidInSuppPayType,
                    Batch_Type,
 				   isWorkedInCanada
+                   INTO #final_by_check
             FROM #bycheck
             WHERE ([Fed Taxable Match?]='no match' OR [State Taxable Match?]='no match')
                 and check_number IS NOT NULL
                 and isZeroNetCheck=0
                 AND NOT (residentState='PA' OR Work_State='PA')
                 AND Work_State!=''
+                AND isWorkedInCanada=0
             Order by eor,last4SSN,Last_Name,First_Name,Check_Number
 
-
+            SELECT * FROM #final_by_check 
 END
 GO
 
---/*
+
 
             --insert scripts for fed differences
            ;WITH fedwagefix
             AS(
             SELECT bc.Pay_Sheet_Id,MAX(t.Timecard_Header_Id) AS Timecard_Header_Id, 4529 AS tax_type_id
-                        FROM #bycheck bc
+                        FROM #final_by_check bc
             JOIN #tch t ON t.Pay_Sheet_Id = bc.Pay_Sheet_Id
-            WHERE bc.[Fed Taxable Match?]='no match' and isWorkedInCanada=0
             GROUP BY bc.Pay_Sheet_Id)
             /*
 			INSERT INTO CapsPay.Ps_Eor_Tax
@@ -962,27 +929,27 @@ GO
                 10347 AS Updated_By,
                 NULL AS Timecard_Header_Void_Id,
                 0 AS Is_Courtesy_Tax,
-                0 AS Is_Tax_Relief
-            FROM #bycheck bc
+                0 AS Is_Tax_Relief,
+                ps.Pay_Sheet_Id,ps.Eor_Employee_Id
+            FROM #final_by_check bc
             JOIN fedwagefix t ON t.Pay_Sheet_Id = bc.Pay_Sheet_Id
             JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id=t.Pay_Sheet_Id AND ps.Is_Deleted=0
             JOIN CapsPay.Pr_Tax_Type pt ON pt.Tax_Type_Id = t.tax_type_id
-            WHERE bc.[Fed Taxable Match?]='no match' 
+            WHERE bc.[Corrected Fed Taxable]-bc.[Fed Taxable]!=-0.01
 
            ;WITH statewagefix
             AS(
             SELECT bc.Pay_Sheet_Id,pt.State,pt.Tax_Type_Id,MAX(t.Timecard_Header_Id) AS Timecard_Header_Id
-                        FROM #bycheck bc
+                        FROM #final_by_check bc
             JOIN #tch t ON t.Pay_Sheet_Id = bc.Pay_Sheet_Id
             LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = t.Timecard_Header_Id AND tcha.Is_Deleted=0
             JOIN CapsPay.Pr_Tax_Type pt ON bc.Work_State=pt.State AND pt.Is_Deleted=0 AND pt.Tax_Type LIKE '%-sit-%'
             AND pt.Tax_Type NOT LIKE '%-SIT-CORP%' and ISNULL(tcha.Is_Negative_Adjustment,0)=0
-            WHERE bc.[State Taxable Match?]='no match'
             GROUP BY bc.Pay_Sheet_Id,pt.State,pt.Tax_Type_Id,pt.Tax_Type)
             
             --insert scripts for state differences
-            /*
-			INSERT INTO CapsPay.Ps_Eor_Tax
+            
+			/*INSERT INTO CapsPay.Ps_Eor_Tax
             (
                 Timecard_Header_Id,
                 Tax_Type_Id,
@@ -1008,8 +975,8 @@ GO
                 Timecard_Header_Void_Id,
                 Is_Courtesy_Tax,
                 Is_Tax_Relief
-            )
-			*/
+            )*/
+			
 
             SELECT DISTINCT st.Timecard_Header_Id AS Timecard_Header_Id,
                 st.Tax_Type_Id AS Tax_Type_Id,
@@ -1035,15 +1002,17 @@ GO
                 NULL AS Timecard_Header_Void_Id,
                 0 AS Is_Courtesy_Tax,
                 0 AS Is_Tax_Relief
-            FROM #bycheck bc
+            FROM #final_by_check bc
             JOIN statewagefix st ON st.Pay_Sheet_Id = bc.Pay_Sheet_Id
 
       AND bc.Work_State=st.State
             JOIN CapsPay.Pr_Tax_Type pt ON pt.Tax_Type_Id = st.Tax_Type_Id
             JOIN CapsPay.Ps_Pay_Sheet ps ON bc.Pay_Sheet_Id=ps.Pay_Sheet_Id
             WHERE bc.[State Taxable Match?]='no match'
+            AND bc.[Corrected State Taxable]-bc.[State Taxable]!=-0.01
+            AND ps.Eor_Employee_Id IN (1462885,1497904)
 
---*/
+*/
 
 
 /*
