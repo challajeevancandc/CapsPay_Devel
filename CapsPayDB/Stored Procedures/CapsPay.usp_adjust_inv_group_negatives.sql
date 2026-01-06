@@ -554,7 +554,7 @@ AS
 			       ) 
 
 				   SELECT DISTINCT 
-					      ps.Pay_Sheet_Id,
+					      sel.Pay_Sheet_Id,
 			           vacpd.Is_Eligible,
 			           0,
 			           0,
