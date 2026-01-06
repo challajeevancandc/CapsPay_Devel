@@ -56,7 +56,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
         WHERE   sheet.Is_Deleted = 0
                 AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id;
 
-
+          
 		INSERT INTO CapsPay.Vacation_Accrual_Process_Data
 			       (
 			           Pay_Sheet_Id,
@@ -80,20 +80,21 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 			           0,
 			           0,
 			           vacpd.Calc_Rate,
-			           vacpd.Band,
+			          vacpd.Band,
 			           vacpd.Cap_Hours,
 			           @P_User_Id,
 			           GETDATE(),
 				   NULL,
 				   NULL,
-			           vacpd.Vacation_Accrual_Employee_Id,
+			          vacpd.Vacation_Accrual_Employee_Id,
 			           vacpd.Vacation_Accrual_Processed_Data_Id
 				   FROM    CapsPay.Ps_Pay_Sheet sheet
 				   INNER JOIN #zz_pay_sheets t1 ON t1.Pay_Sheet_Id = sheet.Pay_Sheet_Id
 				   INNER JOIN CapsPay.Vacation_Accrual_Process_Data vacpd ON t1.orig_pay_sheet_id = vacpd.Pay_Sheet_Id AND vacpd.Is_Deleted = 0 
 				   WHERE   sheet.Is_Deleted = 0
-                                   AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id;
-
+                                   AND  sheet.Invoice_Group_Id = @P_Invoice_Group_Id			  
+				   AND 	ISNULL(t1.Adjustment_Type, '') != 'CUSTOMER_VOID' AND ISNULL(t1.Is_Void_Check, 0) != 1;		   
+		
 					
 	 -- Get client , employee, vacation accrued from voided paysheet
 
