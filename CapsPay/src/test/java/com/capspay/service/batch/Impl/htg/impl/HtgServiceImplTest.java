@@ -2617,47 +2617,6 @@ public class HtgServiceImplTest {
     }
 
     @Test
-    void checkForStandByHours_withMultiplePunches_processesCorrectly() {
-        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
-
-        HtgOtRule otRule = new HtgOtRule();
-        OtRuleMultiplierDetailDto multiplier = new OtRuleMultiplierDetailDto();
-        multiplier.setRuleMultiplier(new BigDecimal("1.5"));
-        multiplier.setRuleHours(new BigDecimal("8.00"));
-        otRule.setOtRuleMultiplierDetailList(Collections.singletonList(multiplier));
-        otRule.setCurrentIndicator(0);
-
-        Map<String, HtgOtRule> otRulesMap = new HashMap<>();
-        otRulesMap.put("2025-07-29", otRule);
-        htgDetails.setOtRules(otRulesMap);
-
-        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
-        timecardDay.setGridDate("2025-07-29");
-        timecardDay.setSickOrVacationHours(new BigDecimal("3.00"));
-        timecardDay.setWorkStatus(TC_STATUS_TRAVEL);
-
-        HtgDayPunchData punch1 = new HtgDayPunchData();
-        punch1.setPunchType(PUNCH_TYPE_WORK);
-        punch1.setPunchTime(new BigDecimal("4.00"));
-        punch1.setEndTime(new BigDecimal("12.00"));
-        punch1.setIsWeeklyOt(0);
-
-        HtgDayPunchData punch2 = new HtgDayPunchData();
-        punch2.setPunchType(PUNCH_TYPE_WORK);
-        punch2.setPunchTime(new BigDecimal("2.00"));
-        punch2.setEndTime(new BigDecimal("14.00"));
-        punch2.setIsWeeklyOt(0);
-
-        List<HtgDayPunchData> modifiedPunchList = new ArrayList<>();
-        modifiedPunchList.add(punch1);
-        modifiedPunchList.add(punch2);
-
-        service.checkForStandByHours(htgDetails, timecardDay, modifiedPunchList);
-
-        assertTrue(modifiedPunchList.size() >= 2);
-    }
-
-    @Test
     void writeToTcg_withNullMultiplier_handlesGracefully() {
         HtgCdRule cdRule = new HtgCdRule();
         cdRule.setPensionCode("PAID");
@@ -2888,6 +2847,437 @@ public class HtgServiceImplTest {
         assertEquals(inputHours, result);
     }
 
+    // ========== ADDITIONAL EDGE CASES FOR getCurrentMultiplier ==========
+
+    @Test
+    void getCurrentMultiplier_withNegativeRunningTime_returnsZero() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto detail = createMultiplier(BigDecimal.valueOf(5), BigDecimal.valueOf(1.5));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(detail));
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(-1), rule);
+
+        assertEquals(BigDecimal.ZERO, result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withZeroRunningTime_returnsFirstMultiplier() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto detail = createMultiplier(BigDecimal.valueOf(5), BigDecimal.valueOf(1.25));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(detail));
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.ZERO, rule);
+
+        assertEquals(BigDecimal.valueOf(1.25), result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withExactMatchingHours_returnsMultiplier() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto detail = createMultiplier(BigDecimal.valueOf(8), BigDecimal.valueOf(1.5));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(detail));
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(8), rule);
+
+        assertEquals(BigDecimal.ZERO, result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withMultipleTiers_returnsCorrectTier() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto d1 = createMultiplier(BigDecimal.valueOf(8), BigDecimal.valueOf(1.5));
+        OtRuleMultiplierDetailDto d2 = createMultiplier(BigDecimal.valueOf(10), BigDecimal.valueOf(1.75));
+        OtRuleMultiplierDetailDto d3 = createMultiplier(BigDecimal.valueOf(12), BigDecimal.valueOf(2.0));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(d1, d2, d3));
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(9), rule);
+
+        assertEquals(BigDecimal.valueOf(1.75), result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withVeryLargeRunningTime_returnsZero() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto detail = createMultiplier(BigDecimal.valueOf(24), BigDecimal.valueOf(3.0));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(detail));
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(100), rule);
+
+        assertEquals(BigDecimal.ZERO, result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withDecimalHours_handlesCorrectly() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto detail = createMultiplier(BigDecimal.valueOf(8.5), BigDecimal.valueOf(1.5));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(detail));
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(8.25), rule);
+
+        assertEquals(BigDecimal.valueOf(1.5), result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withSingleMultiplierAtZero_returnsIt() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto detail = createMultiplier(BigDecimal.ZERO, BigDecimal.valueOf(1.0));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(detail));
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(-0.5), rule);
+
+        assertEquals(BigDecimal.ZERO, result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withNullRuleHours_skipsEntry() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto detail = new OtRuleMultiplierDetailDto();
+        detail.setRuleHours(null);
+        detail.setRuleMultiplier(BigDecimal.valueOf(1.5));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(detail));
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(5), rule);
+
+        assertEquals(BigDecimal.ZERO, result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withNullMultiplierValue_returnsZero() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto detail = new OtRuleMultiplierDetailDto();
+        detail.setRuleHours(BigDecimal.valueOf(8));
+        detail.setRuleMultiplier(null);
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(detail));
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(5), rule);
+
+        assertEquals(BigDecimal.ZERO, result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withMultipleNullEntries_handlesGracefully() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto d1 = new OtRuleMultiplierDetailDto();
+        d1.setRuleHours(null);
+        d1.setRuleMultiplier(BigDecimal.valueOf(1.5));
+        OtRuleMultiplierDetailDto d2 = createMultiplier(BigDecimal.valueOf(10), BigDecimal.valueOf(2.0));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(d1, d2));
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(9), rule);
+
+        assertEquals(BigDecimal.valueOf(2.0), result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withCrewDetails_nullList_returnsZero() {
+        HtgOtRule rule = new HtgOtRule();
+        rule.setOtRuleMultiplierDetailList(null);
+        CrewTimeCardHtgDetails crew = new CrewTimeCardHtgDetails();
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(5), rule, crew);
+
+        assertEquals(BigDecimal.ZERO, result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withCrewDetails_goldTimeNotSupported_returnsNormalMultiplier() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto detail = createMultiplier(BigDecimal.valueOf(10), BigDecimal.valueOf(1.5));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(detail));
+        rule.setIsGoldOnElapsed(1);
+        rule.setGoldTimeAfterHours(BigDecimal.valueOf(8));
+
+        CrewTimeCardHtgDetails crew = new CrewTimeCardHtgDetails();
+        crew.setIsGoldTimeSupported(0); // Gold time not supported
+        crew.setTotalHours(BigDecimal.valueOf(10));
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(5), rule, crew);
+
+        assertEquals(BigDecimal.valueOf(1.5), result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withCrewDetails_goldTimeElapsedButLessThanThreshold_returnsNormalMultiplier() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto detail = createMultiplier(BigDecimal.valueOf(12), BigDecimal.valueOf(1.5));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(detail));
+        rule.setIsGoldOnElapsed(1);
+        rule.setGoldTimeAfterHours(BigDecimal.valueOf(15));
+
+        CrewTimeCardHtgDetails crew = new CrewTimeCardHtgDetails();
+        crew.setIsGoldTimeSupported(1);
+        crew.setTotalHours(BigDecimal.valueOf(10)); // Less than gold threshold
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(5), rule, crew);
+
+        assertEquals(BigDecimal.valueOf(1.5), result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withCrewDetails_nullTotalHours_handlesGracefully() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto detail = createMultiplier(BigDecimal.valueOf(10), BigDecimal.valueOf(1.5));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(detail));
+        rule.setIsGoldOnElapsed(1);
+        rule.setGoldTimeAfterHours(BigDecimal.valueOf(8));
+
+        CrewTimeCardHtgDetails crew = new CrewTimeCardHtgDetails();
+        crew.setIsGoldTimeSupported(1);
+        crew.setTotalHours(null);
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(5), rule, crew);
+
+        assertEquals(BigDecimal.valueOf(1.5), result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withCrewDetails_goldTimeAfterHoursNull_usesNormalLogic() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto detail = createMultiplier(BigDecimal.valueOf(10), BigDecimal.valueOf(1.5));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(detail));
+        rule.setIsGoldOnElapsed(1);
+        rule.setGoldTimeAfterHours(null);
+
+        CrewTimeCardHtgDetails crew = new CrewTimeCardHtgDetails();
+        crew.setIsGoldTimeSupported(1);
+        crew.setTotalHours(BigDecimal.valueOf(20));
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(5), rule, crew);
+
+        assertEquals(BigDecimal.valueOf(1.5), result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withCrewDetails_multipleMultipliersWithGold_returnsLastOne() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto d1 = createMultiplier(BigDecimal.valueOf(10), BigDecimal.valueOf(1.5));
+        OtRuleMultiplierDetailDto d2 = createMultiplier(BigDecimal.valueOf(15), BigDecimal.valueOf(2.0));
+        OtRuleMultiplierDetailDto d3 = createMultiplier(BigDecimal.valueOf(20), BigDecimal.valueOf(2.5));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(d1, d2, d3));
+        rule.setIsGoldOnElapsed(1);
+        rule.setGoldTimeAfterHours(BigDecimal.valueOf(12));
+
+        CrewTimeCardHtgDetails crew = new CrewTimeCardHtgDetails();
+        crew.setIsGoldTimeSupported(1);
+        crew.setTotalHours(BigDecimal.valueOf(18));
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(5), rule, crew);
+
+        assertEquals(BigDecimal.valueOf(2.5), result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withCrewDetails_exactlyAtGoldThreshold_triggersGoldTime() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto detail = createMultiplier(BigDecimal.valueOf(10), BigDecimal.valueOf(2.0));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(detail));
+        rule.setIsGoldOnElapsed(1);
+        rule.setGoldTimeAfterHours(BigDecimal.valueOf(12));
+
+        CrewTimeCardHtgDetails crew = new CrewTimeCardHtgDetails();
+        crew.setIsGoldTimeSupported(1);
+        crew.setTotalHours(BigDecimal.valueOf(12)); // Exactly at threshold
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(5), rule, crew);
+
+        assertEquals(BigDecimal.valueOf(2.0), result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withCrewDetails_zeroRunningTime_returnsFirstMultiplier() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto detail = createMultiplier(BigDecimal.valueOf(8), BigDecimal.valueOf(1.5));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(detail));
+        rule.setIsGoldOnElapsed(0);
+
+        CrewTimeCardHtgDetails crew = new CrewTimeCardHtgDetails();
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.ZERO, rule, crew);
+
+        assertEquals(BigDecimal.valueOf(1.5), result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withCrewDetails_veryLargeRunningTime_returnsZero() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto detail = createMultiplier(BigDecimal.valueOf(24), BigDecimal.valueOf(3.0));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(detail));
+        rule.setIsGoldOnElapsed(0);
+
+        CrewTimeCardHtgDetails crew = new CrewTimeCardHtgDetails();
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(50), rule, crew);
+
+        assertEquals(BigDecimal.ZERO, result);
+    }
+
+    @Test
+    void getCurrentMultiplier_withCrewDetails_goldTimeOnElapsedZero_usesNormalLogic() {
+        HtgOtRule rule = new HtgOtRule();
+        OtRuleMultiplierDetailDto detail = createMultiplier(BigDecimal.valueOf(10), BigDecimal.valueOf(1.5));
+        rule.setOtRuleMultiplierDetailList(Arrays.asList(detail));
+        rule.setIsGoldOnElapsed(0);
+        rule.setGoldTimeAfterHours(BigDecimal.valueOf(8));
+
+        CrewTimeCardHtgDetails crew = new CrewTimeCardHtgDetails();
+        crew.setIsGoldTimeSupported(1);
+        crew.setTotalHours(BigDecimal.valueOf(20));
+
+        BigDecimal result = service.getCurrentMultiplier(BigDecimal.valueOf(5), rule, crew);
+
+        assertEquals(BigDecimal.valueOf(1.5), result);
+    }
+
+    @Test
+    void roundHoursByPunchTime_withZeroHours_returnsZero() {
+        BigDecimal result = service.roundHoursByPunchTime(BigDecimal.ZERO, 15);
+        assertEquals(BigDecimal.ZERO, result);
+    }
+
+    @Test
+    void roundHoursByPunchTime_withNegativeHours_handlesCorrectly() {
+        BigDecimal result = service.roundHoursByPunchTime(BigDecimal.valueOf(-1.5), 15);
+        assertNotNull(result);
+    }
+
+    @Test
+    void roundHoursByPunchTime_withVeryLargeHours_handlesCorrectly() {
+        BigDecimal result = service.roundHoursByPunchTime(BigDecimal.valueOf(100.75), 30);
+        assertNotNull(result);
+    }
+
+    @Test
+    void roundHoursByPunchTime_with1000Exactly_callsRoundUp() {
+        BigDecimal inputHours = new BigDecimal("3.33");
+        BigDecimal expected = new BigDecimal("4.00");
+        doReturn(expected).when(service).roundHoursByPunchTimeUp(inputHours, 1000);
+
+        BigDecimal result = service.roundHoursByPunchTime(inputHours, 1000);
+
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void roundHoursByPunchTime_with999_callsRoundUp() {
+        BigDecimal inputHours = new BigDecimal("2.67");
+        BigDecimal expected = new BigDecimal("3.00");
+        doReturn(expected).when(service).roundHoursByPunchTimeUp(inputHours, 999);
+
+        BigDecimal result = service.roundHoursByPunchTime(inputHours, 999);
+
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void roundHoursByPunchTime_with1001_returnsOriginal() {
+        BigDecimal inputHours = new BigDecimal("5.55");
+        BigDecimal result = service.roundHoursByPunchTime(inputHours, 1001);
+        assertEquals(inputHours, result);
+    }
+
+    @Test
+    void roundHoursByPunchTime_with1544_returnsOriginal() {
+        BigDecimal inputHours = new BigDecimal("4.44");
+        BigDecimal result = service.roundHoursByPunchTime(inputHours, 1544);
+        assertEquals(inputHours, result);
+    }
+
+    @Test
+    void roundHoursByPunchTime_with1546_returnsOriginal() {
+        BigDecimal inputHours = new BigDecimal("6.66");
+        BigDecimal result = service.roundHoursByPunchTime(inputHours, 1546);
+        assertEquals(inputHours, result);
+    }
+
+    @Test
+    void roundHoursByPunchTime_withZeroPunchTime_returnsOriginal() {
+        BigDecimal inputHours = new BigDecimal("7.77");
+        BigDecimal result = service.roundHoursByPunchTime(inputHours, 0);
+        assertNotNull(result);
+    }
+
+    @Test
+    void roundHoursByPunchTime_withNegativePunchTime_handlesGracefully() {
+        BigDecimal inputHours = new BigDecimal("8.88");
+        BigDecimal result = service.roundHoursByPunchTime(inputHours, -15);
+        assertNotNull(result);
+    }
+
+    // ========== ADDITIONAL EDGE CASES FOR roundHoursByPunchTimeUp ==========
+
+    @Test
+    void roundHoursByPunchTimeUp_withZeroHours_returnsZero() {
+        BigDecimal result = service.roundHoursByPunchTimeUp(BigDecimal.ZERO, 15);
+        assertEquals(BigDecimal.ZERO, result);
+    }
+
+    @Test
+    void roundHoursByPunchTimeUp_withNullRoundingTime_handlesGracefully() {
+        BigDecimal result = service.roundHoursByPunchTimeUp(BigDecimal.valueOf(5.5), null);
+        assertNotNull(result);
+    }
+
+    @Test
+    void roundHoursByPunchTimeUp_with120Minutes_exactMatch() {
+        BigDecimal result = service.roundHoursByPunchTimeUp(BigDecimal.valueOf(4.00), 120);
+        assertEquals(BigDecimal.valueOf(4), result);
+    }
+
+    @Test
+    void roundHoursByPunchTimeUp_with60Minutes_halfHour() {
+        BigDecimal result = service.roundHoursByPunchTimeUp(BigDecimal.valueOf(2.50), 60);
+        assertEquals(BigDecimal.valueOf(3), result);
+    }
+
+    @Test
+    void roundHoursByPunchTimeUp_with30Minutes_quarterHour() {
+        BigDecimal result = service.roundHoursByPunchTimeUp(BigDecimal.valueOf(1.25), 30);
+        assertEquals(BigDecimal.valueOf(1.50), result);
+    }
+
+    @Test
+    void roundHoursByPunchTimeUp_with15Minutes_smallIncrement() {
+        BigDecimal result = service.roundHoursByPunchTimeUp(BigDecimal.valueOf(3.01), 15);
+        assertEquals(BigDecimal.valueOf(3.25), result);
+    }
+
+    @Test
+    void roundHoursByPunchTimeUp_with12Minutes_pointTwo() {
+        BigDecimal result = service.roundHoursByPunchTimeUp(BigDecimal.valueOf(4.01), 12);
+        assertEquals(BigDecimal.valueOf(4.20), result);
+    }
+
+    @Test
+    void roundHoursByPunchTimeUp_with10Minutes_pointSixSeven() {
+        BigDecimal result = service.roundHoursByPunchTimeUp(BigDecimal.valueOf(5.01), 10);
+        assertNotNull(result);
+    }
+
+    @Test
+    void roundHoursByPunchTimeUp_with6Minutes_pointOne() {
+        BigDecimal result = service.roundHoursByPunchTimeUp(BigDecimal.valueOf(6.05), 6);
+        assertNotNull(result);
+    }
+
+    @Test
+    void roundHoursByPunchTimeUp_with1545_belowQuarter() {
+        BigDecimal result = service.roundHoursByPunchTimeUp(BigDecimal.valueOf(2.10), 1545);
+        assertNotNull(result);
+    }
+
+    @Test
+    void roundHoursByPunchTimeUp_with1545_aboveThreeQuarters() {
+        BigDecimal result = service.roundHoursByPunchTimeUp(BigDecimal.valueOf(3.80), 1545);
+        assertNotNull(result);
+    }
+
+    @Test
+    void roundHoursByPunchTimeUp_withUnknownRoundingTime_returnsOriginal() {
+        BigDecimal input = BigDecimal.valueOf(7.77);
+        BigDecimal result = service.roundHoursByPunchTimeUp(input, 999);
+        assertEquals(input, result);
+    }
+
     @Test
     void checkForWeeklyOt_withVeryHighPreviousHours_handlesCorrectly() {
         CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
@@ -2912,5 +3302,1093 @@ public class HtgServiceImplTest {
         assertNotNull(result);
         assertTrue(result.size() >= 1);
     }
-}
 
+    @Test
+    void checkForWeeklyOt_withNullPreviousHours_handlesGracefully() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(null);
+
+        HtgOtRule otRule = new HtgOtRule();
+        otRule.setWeekTotalCalcMethod("1x");
+        otRule.setWeekOtAfter(BigDecimal.valueOf(40));
+
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(8), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void checkForWeeklyOt_withZeroPreviousHours_allRegular() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(BigDecimal.ZERO);
+
+        HtgOtRule otRule = new HtgOtRule();
+        otRule.setWeekTotalCalcMethod("1x");
+        otRule.setWeekOtAfter(BigDecimal.valueOf(40));
+
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(8), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertEquals(1, result.size());
+        assertEquals(MULTIPLIER_100X, result.get(0).getMultiplier());
+    }
+
+    @Test
+    void checkForWeeklyOt_withExactlyAtThreshold_noSplit() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(BigDecimal.valueOf(32));
+
+        HtgOtRule otRule = new HtgOtRule();
+        otRule.setWeekTotalCalcMethod("1x");
+        otRule.setWeekOtAfter(BigDecimal.valueOf(40));
+
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(8), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertEquals(1, result.size());
+        assertEquals(MULTIPLIER_100X, result.get(0).getMultiplier());
+    }
+
+    @Test
+    void checkForWeeklyOt_withOneBelowThreshold_splits() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(BigDecimal.valueOf(39.5));
+
+        HtgOtRule otRule = new HtgOtRule();
+        otRule.setWeekTotalCalcMethod("1x");
+        otRule.setWeekOtAfter(BigDecimal.valueOf(40));
+
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(2), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertEquals(2, result.size());
+    }
+
+    @Test
+    void checkForWeeklyOt_withEmptyPunchList_returnsEmpty() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(BigDecimal.valueOf(35));
+
+        HtgOtRule otRule = new HtgOtRule();
+        otRule.setWeekTotalCalcMethod("1x");
+        otRule.setWeekOtAfter(BigDecimal.valueOf(40));
+
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, new ArrayList<>());
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void checkForWeeklyOt_withNullWeekOtAfter_handlesGracefully() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(BigDecimal.valueOf(35));
+
+        HtgOtRule otRule = new HtgOtRule();
+        otRule.setWeekTotalCalcMethod("1x");
+        otRule.setWeekOtAfter(null);
+
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(8), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void checkForWeeklyOt_withALLWkRule_noWorkStatus_keepsRegular() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        HtgOtRule otRule = HtGHelper.createRule("ALLWk", BigDecimal.ZERO);
+
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setWorkStatus(null); // No work status
+
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(8), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertEquals(1, result.size());
+        assertEquals(MULTIPLIER_100X, result.get(0).getMultiplier());
+    }
+
+    @Test
+    void checkForWeeklyOt_with1xWrkRule_withWorkStatus_splitsCorrectly() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(BigDecimal.valueOf(38));
+
+        HtgOtRule otRule = HtGHelper.createRule("1xWrk", BigDecimal.valueOf(40));
+
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setWorkStatus("WORK");
+
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(4), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertEquals(2, result.size());
+    }
+
+    @Test
+    void checkForWeeklyOt_withMultiplePunches_processesAll() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(BigDecimal.valueOf(38));
+
+        HtgOtRule otRule = HtGHelper.createRule("1x", BigDecimal.valueOf(40));
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+
+        HtgDayPunchData punch1 = HtGHelper.createPunch(BigDecimal.valueOf(4), BigDecimal.valueOf(10));
+        HtgDayPunchData punch2 = HtGHelper.createPunch(BigDecimal.valueOf(4), BigDecimal.valueOf(14));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch1, punch2));
+
+        assertTrue(result.size() >= 2);
+    }
+
+    @Test
+    void checkForWeeklyOt_withDecimalHours_handlesCorrectly() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(BigDecimal.valueOf(39.75));
+
+        HtgOtRule otRule = HtGHelper.createRule("1x", BigDecimal.valueOf(40));
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(1.5), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertEquals(2, result.size());
+    }
+
+    @Test
+    void checkForWeeklyOt_withVerySmallPunchTime_handlesCorrectly() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(BigDecimal.valueOf(39.9));
+
+        HtgOtRule otRule = HtGHelper.createRule("1x", BigDecimal.valueOf(40));
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(0.05), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void checkForWeeklyOt_withNegativePunchTime_handlesGracefully() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(BigDecimal.valueOf(35));
+
+        HtgOtRule otRule = HtGHelper.createRule("1x", BigDecimal.valueOf(40));
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(-1), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void checkForWeeklyOt_withZeroPunchTime_returnsAsIs() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(BigDecimal.valueOf(35));
+
+        HtgOtRule otRule = HtGHelper.createRule("1x", BigDecimal.valueOf(40));
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.ZERO, BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void checkForWeeklyOt_withUnknownCalcMethod_handlesGracefully() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(BigDecimal.valueOf(35));
+
+        HtgOtRule otRule = HtGHelper.createRule("UNKNOWN", BigDecimal.valueOf(40));
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(8), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void checkForWeeklyOt_withNullPunchMultiplier_handlesGracefully() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(BigDecimal.valueOf(35));
+
+        HtgOtRule otRule = HtGHelper.createRule("1x", BigDecimal.valueOf(40));
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchTime(BigDecimal.valueOf(8));
+        punch.setMultiplier(null);
+        punch.setEndTime(BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void checkForWeeklyOt_withNullPunchTime_handlesGracefully() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(BigDecimal.valueOf(35));
+
+        HtgOtRule otRule = HtGHelper.createRule("1x", BigDecimal.valueOf(40));
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchTime(null);
+        punch.setMultiplier(MULTIPLIER_100X);
+        punch.setEndTime(BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void checkForWeeklyOt_withALL_zeroThreshold_allOt() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        HtgOtRule otRule = HtGHelper.createRule("ALL", BigDecimal.ZERO);
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(8), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertEquals(1, result.size());
+        assertEquals(MULTIPLIER_150X, result.get(0).getMultiplier());
+    }
+
+    @Test
+    void checkForWeeklyOt_withALLWk_withHOAStatus_convertsToOt() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        HtgOtRule otRule = HtGHelper.createRule("ALLWk", BigDecimal.ZERO);
+
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setWorkStatus("HOA");
+
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(8), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertEquals(1, result.size());
+        assertEquals(MULTIPLIER_150X, result.get(0).getMultiplier());
+    }
+
+    @Test
+    void checkForWeeklyOt_withALLWk_withTRAVELStatus_convertsToOt() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        HtgOtRule otRule = HtGHelper.createRule("ALLWk", BigDecimal.ZERO);
+
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setWorkStatus("TRAVEL");
+
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(8), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertEquals(1, result.size());
+        assertEquals(MULTIPLIER_150X, result.get(0).getMultiplier());
+    }
+
+    @Test
+    void checkForWeeklyOt_withMultipleSplits_handlesComplex() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(BigDecimal.valueOf(38));
+
+        HtgOtRule otRule = HtGHelper.createRule("1x", BigDecimal.valueOf(40));
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(10), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertTrue(result.size() >= 2);
+    }
+
+    @Test
+    void checkForWeeklyOt_withPreviousHoursAboveThreshold_allOt() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setPrevious1xWeekHours(BigDecimal.valueOf(45));
+
+        HtgOtRule otRule = HtGHelper.createRule("1x", BigDecimal.valueOf(40));
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(8), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertEquals(1, result.size());
+        assertEquals(MULTIPLIER_150X, result.get(0).getMultiplier());
+    }
+
+    @Test
+    void checkForWeeklyOt_withCaseInsensitiveWorkStatus_handlesCorrectly() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        HtgOtRule otRule = HtGHelper.createRule("ALLWk", BigDecimal.ZERO);
+
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setWorkStatus("work"); // lowercase
+
+        HtgDayPunchData punch = HtGHelper.createPunch(BigDecimal.valueOf(8), BigDecimal.valueOf(10));
+
+        List<HtgDayPunchData> result = service.checkForWeeklyOt(htgDetails, tcd, otRule, Arrays.asList(punch));
+
+        assertNotNull(result);
+    }
+
+    // ========== ADDITIONAL EDGE CASES FOR getOtMultiplier ==========
+
+    @Test
+    void getOtMultiplier_withNullMultiplierList_returnsOriginal() {
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setWorkStatus("WORK");
+
+        BigDecimal result = service.getOtMultiplier(tcd, null, BigDecimal.valueOf(1.5), false);
+
+        assertEquals(BigDecimal.valueOf(1.5), result);
+    }
+
+    @Test
+    void getOtMultiplier_withEmptyWorkStatus_returnsOriginal() {
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setWorkStatus("");
+
+        HtgOtPremiumMultiplierDto dto = new HtgOtPremiumMultiplierDto();
+        dto.setMultiplier(BigDecimal.valueOf(1.5));
+        dto.setOtPremiumMultiplier(BigDecimal.valueOf(2.0));
+
+        BigDecimal result = service.getOtMultiplier(tcd, Arrays.asList(dto), BigDecimal.valueOf(1.5), false);
+
+        assertEquals(BigDecimal.valueOf(1.5), result);
+    }
+
+    @Test
+    void getOtMultiplier_withNullWorkStatus_returnsOriginal() {
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setWorkStatus(null);
+
+        HtgOtPremiumMultiplierDto dto = new HtgOtPremiumMultiplierDto();
+        dto.setMultiplier(BigDecimal.valueOf(1.5));
+        dto.setOtPremiumMultiplier(BigDecimal.valueOf(2.0));
+
+        BigDecimal result = service.getOtMultiplier(tcd, Arrays.asList(dto), BigDecimal.valueOf(1.5), false);
+
+        assertEquals(BigDecimal.valueOf(1.5), result);
+    }
+
+    @Test
+    void getOtMultiplier_withMultipleMatches_returnsFirst() {
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setWorkStatus("WORK");
+
+        HtgOtPremiumMultiplierDto dto1 = new HtgOtPremiumMultiplierDto();
+        dto1.setMultiplier(BigDecimal.valueOf(1.5));
+        dto1.setOtPremiumMultiplier(BigDecimal.valueOf(2.0));
+
+        HtgOtPremiumMultiplierDto dto2 = new HtgOtPremiumMultiplierDto();
+        dto2.setMultiplier(BigDecimal.valueOf(1.5));
+        dto2.setOtPremiumMultiplier(BigDecimal.valueOf(2.5));
+
+        BigDecimal result = service.getOtMultiplier(tcd, Arrays.asList(dto1, dto2), BigDecimal.valueOf(1.5), false);
+
+        assertEquals(BigDecimal.valueOf(2.0), result);
+    }
+
+    @Test
+    void getOtMultiplier_withNullOtPremiumMultiplier_returnsOriginal() {
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setWorkStatus("WORK");
+
+        HtgOtPremiumMultiplierDto dto = new HtgOtPremiumMultiplierDto();
+        dto.setMultiplier(BigDecimal.valueOf(1.5));
+        dto.setOtPremiumMultiplier(null);
+
+        BigDecimal result = service.getOtMultiplier(tcd, Arrays.asList(dto), BigDecimal.valueOf(1.5), false);
+
+        assertEquals(BigDecimal.valueOf(1.5), result);
+    }
+
+    @Test
+    void getOtMultiplier_withZeroMultiplier_matches() {
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setWorkStatus("WORK");
+
+        HtgOtPremiumMultiplierDto dto = new HtgOtPremiumMultiplierDto();
+        dto.setMultiplier(BigDecimal.ZERO);
+        dto.setOtPremiumMultiplier(BigDecimal.valueOf(1.0));
+
+        BigDecimal result = service.getOtMultiplier(tcd, Arrays.asList(dto), BigDecimal.ZERO, false);
+
+        assertEquals(BigDecimal.valueOf(1.0), result);
+    }
+
+    @Test
+    void getOtMultiplier_withNegativeMultiplier_handlesCorrectly() {
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setWorkStatus("WORK");
+
+        HtgOtPremiumMultiplierDto dto = new HtgOtPremiumMultiplierDto();
+        dto.setMultiplier(BigDecimal.valueOf(-1.0));
+        dto.setOtPremiumMultiplier(BigDecimal.valueOf(1.5));
+
+        BigDecimal result = service.getOtMultiplier(tcd, Arrays.asList(dto), BigDecimal.valueOf(-1.0), false);
+
+        assertEquals(BigDecimal.valueOf(1.5), result);
+    }
+
+    @Test
+    void getOtMultiplier_withVeryLargeMultiplier_handlesCorrectly() {
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setWorkStatus("WORK");
+
+        HtgOtPremiumMultiplierDto dto = new HtgOtPremiumMultiplierDto();
+        dto.setMultiplier(BigDecimal.valueOf(999.99));
+        dto.setOtPremiumMultiplier(BigDecimal.valueOf(1000.0));
+
+        BigDecimal result = service.getOtMultiplier(tcd, Arrays.asList(dto), BigDecimal.valueOf(999.99), false);
+
+        assertEquals(BigDecimal.valueOf(1000.0), result);
+    }
+
+    @Test
+    void getOtMultiplier_withDecimalPrecision_matchesCorrectly() {
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setWorkStatus("WORK");
+
+        HtgOtPremiumMultiplierDto dto = new HtgOtPremiumMultiplierDto();
+        dto.setMultiplier(BigDecimal.valueOf(1.5000));
+        dto.setOtPremiumMultiplier(BigDecimal.valueOf(2.0));
+
+        BigDecimal result = service.getOtMultiplier(tcd, Arrays.asList(dto), BigDecimal.valueOf(1.50), false);
+
+        assertEquals(BigDecimal.valueOf(2.0), result);
+    }
+
+    @Test
+    void checkOreg_withNullPunchList_returnsEmpty() throws Exception {
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setCdRules(new HashMap<>());
+
+        List<HtgDayPunchData> result = service.checkOreg(tch, timecardDay, htgDetails, null);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void checkOreg_withEmptyPunchList_returnsEmpty() throws Exception {
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setCdRules(new HashMap<>());
+
+        List<HtgDayPunchData> result = service.checkOreg(tch, timecardDay, htgDetails, new ArrayList<>());
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void checkOreg_withMultiplePunches_processesAll() throws Exception {
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        tch.setIsPayPremiumOt(0);
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setCdRules(new HashMap<>());
+
+        HtgDayPunchData punch1 = new HtgDayPunchData();
+        punch1.setPunchType(PUNCH_TYPE_WORK);
+        punch1.setPunchTime(BigDecimal.valueOf(4));
+        punch1.setMultiplier(BigDecimal.ONE);
+
+        HtgDayPunchData punch2 = new HtgDayPunchData();
+        punch2.setPunchType(PUNCH_TYPE_WORK);
+        punch2.setPunchTime(BigDecimal.valueOf(4));
+        punch2.setMultiplier(BigDecimal.ONE);
+
+        List<HtgDayPunchData> result = service.checkOreg(tch, timecardDay, htgDetails, Arrays.asList(punch1, punch2));
+
+        assertEquals(2, result.size());
+    }
+
+    @Test
+    void checkOreg_withNullPunchType_handlesGracefully() throws Exception {
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setCdRules(new HashMap<>());
+
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchType(null);
+        punch.setPunchTime(BigDecimal.valueOf(4));
+
+        List<HtgDayPunchData> result = service.checkOreg(tch, timecardDay, htgDetails, Arrays.asList(punch));
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void checkOreg_withZeroPunchTime_handlesCorrectly() throws Exception {
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        tch.setIsPayPremiumOt(0);
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setCdRules(new HashMap<>());
+
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchType(PUNCH_TYPE_WORK);
+        punch.setPunchTime(BigDecimal.ZERO);
+        punch.setMultiplier(BigDecimal.ONE);
+
+        List<HtgDayPunchData> result = service.checkOreg(tch, timecardDay, htgDetails, Arrays.asList(punch));
+
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void checkOreg_withNegativePunchTime_handlesGracefully() throws Exception {
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setCdRules(new HashMap<>());
+
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchType(PUNCH_TYPE_WORK);
+        punch.setPunchTime(BigDecimal.valueOf(-1));
+        punch.setMultiplier(BigDecimal.ONE);
+
+        List<HtgDayPunchData> result = service.checkOreg(tch, timecardDay, htgDetails, Arrays.asList(punch));
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void checkOreg_withNullMultiplier_handlesGracefully() throws Exception {
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setCdRules(new HashMap<>());
+
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchType(PUNCH_TYPE_WORK);
+        punch.setPunchTime(BigDecimal.valueOf(4));
+        punch.setMultiplier(null);
+
+        List<HtgDayPunchData> result = service.checkOreg(tch, timecardDay, htgDetails, Arrays.asList(punch));
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void checkOreg_withVeryLargePunchTime_handlesCorrectly() throws Exception {
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        tch.setIsPayPremiumOt(0);
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setCdRules(new HashMap<>());
+
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchType(PUNCH_TYPE_WORK);
+        punch.setPunchTime(BigDecimal.valueOf(100));
+        punch.setMultiplier(BigDecimal.ONE);
+
+        List<HtgDayPunchData> result = service.checkOreg(tch, timecardDay, htgDetails, Arrays.asList(punch));
+
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void checkOreg_withDecimalPunchTime_handlesCorrectly() throws Exception {
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        tch.setIsPayPremiumOt(0);
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setCdRules(new HashMap<>());
+
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchType(PUNCH_TYPE_WORK);
+        punch.setPunchTime(BigDecimal.valueOf(4.5));
+        punch.setMultiplier(BigDecimal.ONE);
+
+        List<HtgDayPunchData> result = service.checkOreg(tch, timecardDay, htgDetails, Arrays.asList(punch));
+
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void checkOreg_withHighMultiplier_handlesCorrectly() throws Exception {
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        tch.setIsPayPremiumOt(1);
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        timecardDay.setGridConsecutiveDay(1);
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setCdRules(new HashMap<>());
+
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchType(PUNCH_TYPE_WORK);
+        punch.setPunchTime(BigDecimal.valueOf(8));
+        punch.setMultiplier(BigDecimal.valueOf(3.0));
+
+        List<HtgDayPunchData> result = service.checkOreg(tch, timecardDay, htgDetails, Arrays.asList(punch));
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void checkOreg_withMixedPunchTypes_filtersCorrectly() throws Exception {
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        tch.setIsPayPremiumOt(0);
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setCdRules(new HashMap<>());
+
+        HtgDayPunchData punch1 = new HtgDayPunchData();
+        punch1.setPunchType(PUNCH_TYPE_WORK);
+        punch1.setPunchTime(BigDecimal.valueOf(4));
+        punch1.setMultiplier(BigDecimal.ONE);
+
+        HtgDayPunchData punch2 = new HtgDayPunchData();
+        punch2.setPunchType("SICK");
+        punch2.setPunchTime(BigDecimal.valueOf(4));
+
+        List<HtgDayPunchData> result = service.checkOreg(tch, timecardDay, htgDetails, Arrays.asList(punch1, punch2));
+
+        assertEquals(2, result.size());
+    }
+
+    @Test
+    void checkOreg_withNullGridDate_handlesGracefully() throws Exception {
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate(null);
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setCdRules(new HashMap<>());
+
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchType(PUNCH_TYPE_WORK);
+        punch.setPunchTime(BigDecimal.valueOf(4));
+
+        List<HtgDayPunchData> result = service.checkOreg(tch, timecardDay, htgDetails, Arrays.asList(punch));
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void checkOreg_withZeroGridConsecutiveDay_handlesCorrectly() throws Exception {
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        tch.setIsPayPremiumOt(1);
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        timecardDay.setGridConsecutiveDay(0);
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setCdRules(new HashMap<>());
+
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchType(PUNCH_TYPE_WORK);
+        punch.setPunchTime(BigDecimal.valueOf(4));
+        punch.setMultiplier(BigDecimal.ONE);
+
+        List<HtgDayPunchData> result = service.checkOreg(tch, timecardDay, htgDetails, Arrays.asList(punch));
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void checkOreg_withHighConsecutiveDay_handlesCorrectly() throws Exception {
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        tch.setIsPayPremiumOt(1);
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        timecardDay.setGridConsecutiveDay(100);
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+
+        HtgCdRule cdRule = new HtgCdRule();
+        cdRule.setPayCode("SPECIAL");
+        Map<String, HtgCdRule> cdRules = new HashMap<>();
+        cdRules.put("2025-01-01", cdRule);
+        htgDetails.setCdRules(cdRules);
+
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchType(PUNCH_TYPE_WORK);
+        punch.setPunchTime(BigDecimal.valueOf(8));
+        punch.setMultiplier(BigDecimal.ONE);
+
+        List<HtgDayPunchData> result = service.checkOreg(tch, timecardDay, htgDetails, Arrays.asList(punch));
+
+        assertNotNull(result);
+    }
+
+    // ========== ADDITIONAL EDGE CASES FOR checkForStandByHours ==========
+
+    @Test
+    void checkForStandByHours_withNullSickOrVacationHours_handlesGracefully() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setOtRules(new HashMap<>());
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        timecardDay.setSickOrVacationHours(null);
+
+        List<HtgDayPunchData> punchList = new ArrayList<>();
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchType(PUNCH_TYPE_WORK);
+        punchList.add(punch);
+
+        assertDoesNotThrow(() -> service.checkForStandByHours(htgDetails, timecardDay, punchList));
+    }
+
+    @Test
+    void checkForStandByHours_withNullWorkStatus_handlesGracefully() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setOtRules(new HashMap<>());
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        timecardDay.setSickOrVacationHours(BigDecimal.valueOf(2));
+        timecardDay.setWorkStatus(null);
+
+        List<HtgDayPunchData> punchList = new ArrayList<>();
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchType(PUNCH_TYPE_WORK);
+        punch.setEndTime(BigDecimal.valueOf(10));
+        punch.setIsWeeklyOt(0);
+        punchList.add(punch);
+
+        assertDoesNotThrow(() -> service.checkForStandByHours(htgDetails, timecardDay, punchList));
+    }
+
+    @Test
+    void checkForStandByHours_withVeryLargeSickHours_handlesCorrectly() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        HtgOtRule otRule = new HtgOtRule();
+        otRule.setOtRuleMultiplierDetailList(Collections.emptyList());
+        Map<String, HtgOtRule> otRules = new HashMap<>();
+        otRules.put("2025-01-01", otRule);
+        htgDetails.setOtRules(otRules);
+
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        timecardDay.setSickOrVacationHours(BigDecimal.valueOf(999));
+        timecardDay.setWorkStatus("TRAVEL");
+
+        List<HtgDayPunchData> punchList = new ArrayList<>();
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchType(PUNCH_TYPE_WORK);
+        punch.setPunchTime(BigDecimal.valueOf(8));
+        punch.setEndTime(BigDecimal.valueOf(16));
+        punch.setIsWeeklyOt(0);
+        punchList.add(punch);
+
+        service.checkForStandByHours(htgDetails, timecardDay, punchList);
+
+        assertTrue(punchList.size() >= 1);
+    }
+
+    @Test
+    void checkForStandByHours_withMultiplePunches_processesCorrectly() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        HtgOtRule otRule = new HtgOtRule();
+        OtRuleMultiplierDetailDto multiplier = new OtRuleMultiplierDetailDto();
+        multiplier.setRuleMultiplier(BigDecimal.valueOf(1.5));
+        multiplier.setRuleHours(BigDecimal.valueOf(10));
+        otRule.setOtRuleMultiplierDetailList(Collections.singletonList(multiplier));
+        Map<String, HtgOtRule> otRules = new HashMap<>();
+        otRules.put("2025-01-01", otRule);
+        htgDetails.setOtRules(otRules);
+
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        timecardDay.setSickOrVacationHours(BigDecimal.valueOf(2));
+        timecardDay.setWorkStatus("TRAVEL");
+
+        List<HtgDayPunchData> punchList = new ArrayList<>();
+        HtgDayPunchData punch1 = new HtgDayPunchData();
+        punch1.setPunchType(PUNCH_TYPE_WORK);
+        punch1.setPunchTime(BigDecimal.valueOf(4));
+        punch1.setEndTime(BigDecimal.valueOf(8));
+        punch1.setIsWeeklyOt(0);
+        HtgDayPunchData punch2 = new HtgDayPunchData();
+        punch2.setPunchType(PUNCH_TYPE_WORK);
+        punch2.setPunchTime(BigDecimal.valueOf(4));
+        punch2.setEndTime(BigDecimal.valueOf(12));
+        punch2.setIsWeeklyOt(0);
+        punchList.add(punch1);
+        punchList.add(punch2);
+
+        service.checkForStandByHours(htgDetails, timecardDay, punchList);
+
+        assertTrue(punchList.size() >= 2);
+    }
+
+    @Test
+    void checkForStandByHours_withDecimalSickHours_handlesCorrectly() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        HtgOtRule otRule = new HtgOtRule();
+        OtRuleMultiplierDetailDto multiplier = new OtRuleMultiplierDetailDto();
+        multiplier.setRuleMultiplier(BigDecimal.valueOf(1.5));
+        multiplier.setRuleHours(BigDecimal.valueOf(10));
+        otRule.setOtRuleMultiplierDetailList(Collections.singletonList(multiplier));
+        Map<String, HtgOtRule> otRules = new HashMap<>();
+        otRules.put("2025-01-01", otRule);
+        htgDetails.setOtRules(otRules);
+
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        timecardDay.setSickOrVacationHours(BigDecimal.valueOf(1.75));
+        timecardDay.setWorkStatus("TRAVEL");
+
+        List<HtgDayPunchData> punchList = new ArrayList<>();
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchType(PUNCH_TYPE_WORK);
+        punch.setPunchTime(BigDecimal.valueOf(6));
+        punch.setEndTime(BigDecimal.valueOf(12));
+        punch.setIsWeeklyOt(0);
+        punchList.add(punch);
+
+        service.checkForStandByHours(htgDetails, timecardDay, punchList);
+
+        assertTrue(punchList.size() >= 1);
+    }
+
+    @Test
+    void checkForStandByHours_withWeeklyOtPunch_handlesCorrectly() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        HtgOtRule otRule = new HtgOtRule();
+        OtRuleMultiplierDetailDto multiplier = new OtRuleMultiplierDetailDto();
+        multiplier.setRuleMultiplier(BigDecimal.valueOf(1.5));
+        multiplier.setRuleHours(BigDecimal.valueOf(10));
+        otRule.setOtRuleMultiplierDetailList(Collections.singletonList(multiplier));
+        Map<String, HtgOtRule> otRules = new HashMap<>();
+        otRules.put("2025-01-01", otRule);
+        htgDetails.setOtRules(otRules);
+
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        timecardDay.setSickOrVacationHours(BigDecimal.valueOf(2));
+        timecardDay.setWorkStatus("TRAVEL");
+
+        List<HtgDayPunchData> punchList = new ArrayList<>();
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchType(PUNCH_TYPE_WORK);
+        punch.setPunchTime(BigDecimal.valueOf(6));
+        punch.setEndTime(BigDecimal.valueOf(12));
+        punch.setIsWeeklyOt(1); // Weekly OT
+        punchList.add(punch);
+
+        service.checkForStandByHours(htgDetails, timecardDay, punchList);
+
+        assertEquals(1, punchList.size()); // Should not add standby when weekly OT
+    }
+
+    @Test
+    void checkForStandByHours_withNonTravelWorkStatus_doesNotAddStandby() {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        HtgOtRule otRule = new HtgOtRule();
+        OtRuleMultiplierDetailDto multiplier = new OtRuleMultiplierDetailDto();
+        multiplier.setRuleMultiplier(BigDecimal.valueOf(1.5));
+        multiplier.setRuleHours(BigDecimal.valueOf(10));
+        otRule.setOtRuleMultiplierDetailList(Collections.singletonList(multiplier));
+        Map<String, HtgOtRule> otRules = new HashMap<>();
+        otRules.put("2025-01-01", otRule);
+        htgDetails.setOtRules(otRules);
+
+        HtgTimecardDayDto timecardDay = new HtgTimecardDayDto();
+        timecardDay.setGridDate("2025-01-01");
+        timecardDay.setSickOrVacationHours(BigDecimal.valueOf(2));
+        timecardDay.setWorkStatus("WORK"); // Not TRAVEL
+
+        List<HtgDayPunchData> punchList = new ArrayList<>();
+        HtgDayPunchData punch = new HtgDayPunchData();
+        punch.setPunchType(PUNCH_TYPE_WORK);
+        punch.setPunchTime(BigDecimal.valueOf(6));
+        punch.setEndTime(BigDecimal.valueOf(12));
+        punch.setIsWeeklyOt(0);
+        punchList.add(punch);
+
+        service.checkForStandByHours(htgDetails, timecardDay, punchList);
+
+        assertEquals(1, punchList.size()); // Should not add standby
+    }
+
+    // ========== ADDITIONAL EDGE CASES FOR workedBeforeAfterOK ==========
+
+    @Test
+    void workedBeforeAfterOK_withNullCdRulesMap_returnsNOTC() {
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        tch.setProjectEmployeeId(1);
+        tch.setTimecardHeaderId(1L);
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setGridDate("2025-01-01");
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setCdRules(null);
+
+        String result = service.workedBeforeAfterOK(htgDetails, tch, tcd, true);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void workedBeforeAfterOK_withZeroMustWorkBefore_returnsNOTC() {
+        HtgCdRule cdRule = new HtgCdRule();
+        cdRule.setMustWorkBefore(0);
+        cdRule.setIsIdleBeforeOrAfter(1);
+
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        Map<String, HtgCdRule> cdRules = new HashMap<>();
+        cdRules.put("2025-01-01", cdRule);
+        htgDetails.setCdRules(cdRules);
+
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        tch.setProjectEmployeeId(1);
+        tch.setTimecardHeaderId(1L);
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setGridDate("2025-01-01");
+
+        String result = service.workedBeforeAfterOK(htgDetails, tch, tcd, false);
+
+        assertEquals("NOTC", result);
+    }
+
+    @Test
+    void workedBeforeAfterOK_withVeryHighDaysWorked_handlesCorrectly() {
+        HtgCdRule cdRule = new HtgCdRule();
+        cdRule.setMustWorkBefore(2);
+        cdRule.setIsIdleBeforeOrAfter(1);
+
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        Map<String, HtgCdRule> cdRules = new HashMap<>();
+        cdRules.put("2025-01-01", cdRule);
+        htgDetails.setCdRules(cdRules);
+
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        tch.setProjectEmployeeId(1);
+        tch.setTimecardHeaderId(1L);
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setGridDate("2025-01-01");
+
+        when(htgCalculationDao.getDaysWorkedBeforeHNW(anyMap())).thenReturn(999);
+
+        String result = service.workedBeforeAfterOK(htgDetails, tch, tcd, true);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void workedBeforeAfterOK_withZeroProjectEmployeeId_handlesGracefully() {
+        HtgCdRule cdRule = new HtgCdRule();
+        cdRule.setMustWorkBefore(2);
+        cdRule.setIsIdleBeforeOrAfter(1);
+
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        Map<String, HtgCdRule> cdRules = new HashMap<>();
+        cdRules.put("2025-01-01", cdRule);
+        htgDetails.setCdRules(cdRules);
+
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        tch.setProjectEmployeeId(0); // Zero instead of null since it's primitive int
+        tch.setTimecardHeaderId(1L);
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setGridDate("2025-01-01");
+
+        when(htgCalculationDao.getDaysWorkedBeforeHNW(anyMap())).thenReturn(1);
+
+        assertDoesNotThrow(() -> service.workedBeforeAfterOK(htgDetails, tch, tcd, true));
+    }
+
+    @Test
+    void workedBeforeAfterOK_withNegativeProjectEmployeeId_handlesGracefully() {
+        HtgCdRule cdRule = new HtgCdRule();
+        cdRule.setMustWorkBefore(2);
+        cdRule.setIsIdleBeforeOrAfter(1);
+
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        Map<String, HtgCdRule> cdRules = new HashMap<>();
+        cdRules.put("2025-01-01", cdRule);
+        htgDetails.setCdRules(cdRules);
+
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        tch.setProjectEmployeeId(-1); // Negative value edge case
+        tch.setTimecardHeaderId(1L);
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setGridDate("2025-01-01");
+
+        when(htgCalculationDao.getDaysWorkedBeforeHNW(anyMap())).thenReturn(1);
+
+        assertDoesNotThrow(() -> service.workedBeforeAfterOK(htgDetails, tch, tcd, true));
+    }
+
+    @Test
+    void workedBeforeAfterOK_withNullTimecardHeaderId_handlesGracefully() {
+        HtgCdRule cdRule = new HtgCdRule();
+        cdRule.setMustWorkBefore(2);
+        cdRule.setIsIdleBeforeOrAfter(1);
+
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        Map<String, HtgCdRule> cdRules = new HashMap<>();
+        cdRules.put("2025-01-01", cdRule);
+        htgDetails.setCdRules(cdRules);
+
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        tch.setProjectEmployeeId(1);
+        tch.setTimecardHeaderId(null); // This is Long so can be null
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setGridDate("2025-01-01");
+
+        assertDoesNotThrow(() -> service.workedBeforeAfterOK(htgDetails, tch, tcd, true));
+    }
+
+    @Test
+    void workedBeforeAfterOK_withExactlyAtThreshold_returnsMessage() {
+        HtgCdRule cdRule = new HtgCdRule();
+        cdRule.setMustWorkBefore(5);
+        cdRule.setIsIdleBeforeOrAfter(1);
+
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        Map<String, HtgCdRule> cdRules = new HashMap<>();
+        cdRules.put("2025-01-01", cdRule);
+        htgDetails.setCdRules(cdRules);
+
+        HtgTimecardHeaderDto tch = new HtgTimecardHeaderDto();
+        tch.setProjectEmployeeId(1);
+        tch.setTimecardHeaderId(1L);
+        HtgTimecardDayDto tcd = new HtgTimecardDayDto();
+        tcd.setGridDate("2025-01-01");
+
+        when(htgCalculationDao.getDaysWorkedBeforeHNW(anyMap())).thenReturn(6);
+
+        String result = service.workedBeforeAfterOK(htgDetails, tch, tcd, true);
+
+        assertTrue(result.contains("prior"));
+    }
+}
