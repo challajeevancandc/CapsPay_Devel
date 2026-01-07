@@ -71,8 +71,7 @@ AS
                           SUM(COALESCE(tax.taxable_amount, tax.amount_billed_on)) AS taxable
           FROM            empList
 		  INNER JOIN CapsPay.Ps_Pay_Sheet ps on empList.Eor_Employee_Id=ps.Eor_Employee_Id and ps.is_deleted=0
-                                                     AND ps.pay_year = YEAR(@V_Pay_DATE)
-                                                     AND ps.pay_date <= @V_Pay_DATE
+                                                     AND ps.pay_year = YEAR(@V_Pay_DATE)                                                     
                                                      AND ps.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                             AND tch.is_deleted = 0
@@ -80,6 +79,7 @@ AS
                                                                         AND tcha.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Billing_Tax tax on tax.timecard_header_id = tch.timecard_header_id and tax.Is_Deleted=0                                                     
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
+                                                         AND CAST(ig.Finalized_Date AS DATE) <= @V_Pay_DATE
                                                          AND ig.eor_id = @P_Eor_Id
                                                          AND (ig.is_finalized = 1
                                                                OR (ig.invoice_group_id = @P_Invoice_Group_Id

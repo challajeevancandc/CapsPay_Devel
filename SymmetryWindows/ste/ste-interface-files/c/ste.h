@@ -243,7 +243,8 @@ enum ste_option {
 	ste_OPTION_Allow_Non_Elective_Additional_Contribution = 47,	/**< Allows proper benefit calculations for optional, addition contributions made to simple Ira Non Elective benefits */
 	ste_OPTION_Use_Higher_Benefit_Catch_Up_Limit = 48,	/**< Uses the higher catch up limit amounts for benefits */
 	ste_OPTION_Use_Wage_Defaulting = 49,	/**< Defaults wages for Federal, FUTA Gross, and SUTA Gross if not already set up */
-	ste_OPTION_Rothify_Benefit_Catchup = 50	/**< Rothifies benefit catchup amounts */
+	ste_OPTION_Rothify_Benefit_Catchup = 50,	/**< Rothifies benefit catchup amounts */
+	ste_OPTION_Rothify_Benefit_Catchup_Method = 51	/**< Method for rothifying benefit catchup amounts (proactive or corrective) */
 	
 };
 
@@ -548,6 +549,7 @@ enum JEDD {
 	ste_JEDD_Granville_Township = 161,
 	ste_JEDD_Milford_VIII_JEDD = 162,
 	ste_JEDD_Union_Twp_Village_of_Batavia_JEDD_9_Tax = 163,
+	ste_JEDD_Sycamore_Township_City_of_Montgomery_JEDD_Tax = 164,
 	ste_JEDD_Coopers_Hawk_JEDD_Tax = 165
 };
 

@@ -534,6 +534,47 @@ AS
                       tch.pay_sheet_id,
                       tch_old.pay_sheet_id
                       --)
+
+
+			INSERT INTO CapsPay.Vacation_Accrual_Process_Data
+			       (
+			           Pay_Sheet_Id,
+			           Is_Eligible,
+			           Is_Deleted,			      
+			           Flat_Units,
+			           Calc_Rate,
+			           Band,
+			           Cap_Hours,
+			           Created_By,
+			           Created_On,
+					       Updated_on,
+					       Updated_By,
+			           Vacation_Accrual_Employee_Id,
+					       Vacation_Accrual_Processed_Data_Void_From_Id
+			       ) 
+
+				   SELECT DISTINCT 
+					      sel.Pay_Sheet_Id,
+			           vacpd.Is_Eligible,
+			           0,
+			           0,
+			           vacpd.Calc_Rate,
+			           vacpd.Band,
+			           vacpd.Cap_Hours,
+			           @P_User_Id,
+			           GETDATE(),
+					       NULL,
+					       NULL,
+			           vacpd.Vacation_Accrual_Employee_Id,
+					       vacpd.Vacation_Accrual_Processed_Data_Id
+				FROM  Capspay.Ps_Pay_Sheet ps 
+				INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
+															                 AND ig.is_deleted = 0
+				INNER JOIN #selPaySheets sel ON sel.pay_sheet_id_old = ps.pay_sheet_id
+				INNER JOIN CapsPay.Vacation_Accrual_Process_Data vacpd ON sel.pay_sheet_id_old = vacpd.Pay_Sheet_Id AND vacpd.Is_Deleted = 0 
+				WHERE   vacpd.Vacation_Accrual_Employee_Id IS NOT NULL
+				  AND   ps.is_deleted = 0
+
           -- ps_payment for void check
           INSERT INTO Capspay.Ps_Payment
                       (pay_sheet_id,

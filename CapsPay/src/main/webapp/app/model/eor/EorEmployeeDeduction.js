@@ -190,5 +190,11 @@ Ext.define('CapsPay.model.eor.EorEmployeeDeduction', {
 	},{
 		name: 'wireTemplateId',
 		type : 'string'
+	},{
+		name: 'isAllow401KCatchUp',
+		type : 'int'
+	},{
+		name: 'isHighlyCompensated',
+		type : 'int'
 	}]
 });

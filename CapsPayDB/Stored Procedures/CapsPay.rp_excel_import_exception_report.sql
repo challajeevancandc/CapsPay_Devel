@@ -397,11 +397,11 @@ WHERE
                                 ON  usr.Security_User_Id = pb.Updated_By 
                                    AND usr.Is_Deleted = 0
                     WHERE
-                            pb.Payroll_Soruce_Id	=	8
+                            pb.Payroll_Soruce_Id	=	13
 							AND pb.Updated_On
 									BETWEEN @P_Created_Date_From AND @P_Created_Date_To
 							UNION ALL
-                         /* Time card msgs generted by System  */ 
+                         /* Time card msgs generted by System along with related deleted bacthes & timecards */ 
 
 					SELECT DISTINCT
                             eor.Corp_Name,
@@ -429,13 +429,9 @@ WHERE
                          JOIN    
 							CapsPay.Tc_Timecard_Header tch
 								ON	tc_msg.Timecard_Header_Id	= tch.Timecard_Header_Id
-									AND tc_msg.Is_Deleted = 0
-									AND tch.Is_Deleted = 0
                         JOIN
                             CapsPay.Pa_Batch           pb
                                 ON pb.Batch_Id = tch.Batch_Id
-                                   AND pb.Is_Deleted = 0
-								   AND tch.Is_Deleted = 0
                         JOIN
                             CapsPay.Cl_Project         proj
                                 ON proj.Project_Id = pb.Project_Id
@@ -469,7 +465,7 @@ WHERE
             *
         FROM
             #tmpresults
-
+		WHERE ISNULL(err_message,'') <> ''
         ORDER BY
             err_message,
             client_number,

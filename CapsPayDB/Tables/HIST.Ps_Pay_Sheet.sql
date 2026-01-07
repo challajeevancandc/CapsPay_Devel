@@ -54,6 +54,7 @@ CREATE TABLE [HIST].[Ps_Pay_Sheet]
 [Pay_Period_End_Date] DATE,
 [Vacation_Qualified_Hours] DECIMAL(18, 6),
 [Vacation_Accrued] DECIMAL(18, 6),
-[Vacation_Taken] DECIMAL(18, 6)
+[Vacation_Taken] DECIMAL(18, 6),
+[Vacation_Balance] DECIMAL(18, 6)
 ) 
 GO	

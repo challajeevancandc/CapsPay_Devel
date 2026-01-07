@@ -38,7 +38,10 @@ public class DeductionLimit implements Serializable {
 	
 	@Column(name = "Top_Up_Limit", precision = 16, scale = 2)
 	private BigDecimal catchUpLimit;
-	
+
+	@Column(name = "Super_Catch_Up_Limit", precision = 16, scale = 2)
+	private BigDecimal superCatchUpLimit;
+
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
@@ -53,6 +56,12 @@ public class DeductionLimit implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+
+    @Column(name = "Minimum_Age_For_Super_Catch_Up")
+    private Integer minimumAgeForSuperCatchUp;
+
+    @Column(name = "Maximum_Age_For_Super_Catch_Up")
+    private Integer maximumAgeForSuperCatchUp;
 	
 	
 	public Integer getDeductionLimitId() {
@@ -103,6 +112,14 @@ public class DeductionLimit implements Serializable {
 		this.catchUpLimit = catchUpLimit;
 	}
 
+	public BigDecimal getSuperCatchUpLimit() {
+		return superCatchUpLimit;
+	}
+
+	public void setSuperCatchUpLimit(BigDecimal superCatchUpLimit) {
+		this.superCatchUpLimit = superCatchUpLimit;
+	}
+
 	public Integer getDeleted() {
 		return deleted;
 	}
@@ -143,4 +160,19 @@ public class DeductionLimit implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+    public Integer getMinimumAgeForSuperCatchUp() {
+        return minimumAgeForSuperCatchUp;
+    }
+
+    public void setMinimumAgeForSuperCatchUp(Integer minimumAgeForSuperCatchUp) {
+        this.minimumAgeForSuperCatchUp = minimumAgeForSuperCatchUp;
+    }
+
+    public Integer getMaximumAgeForSuperCatchUp() {
+        return maximumAgeForSuperCatchUp;
+    }
+
+    public void setMaximumAgeForSuperCatchUp(Integer maximumAgeForSuperCatchUp) {
+        this.maximumAgeForSuperCatchUp = maximumAgeForSuperCatchUp;
+    }
 }

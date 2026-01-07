@@ -356,6 +356,12 @@ AS
                WHEN union_id = 'DGA'
                     AND daily_rate > 0
                     AND tch_daily_rate > 0 THEN Round(ot_based_on_hrs * daily_rate / tch_daily_rate, 0)
+               WHEN is_pay_premium_ot = 1 AND guarantee_hours > 0 THEN
+                   guarantee_hours * CASE
+                                         WHEN min_mult_on_day < 150 THEN 1.0    -- 1x day (straight time)
+                                         WHEN min_mult_on_day < 200 THEN 1.5    -- 1.5x day (6th day)
+                                         ELSE 2.0                               -- 2x day (7th day)
+                       END
                ELSE Round(ot_based_on_hrs, 2)
              END AS otBasedOnHrs,
              Sum(CASE
@@ -509,7 +515,10 @@ AS
                            WHEN tcg.is_taxable = 0 THEN tcg.pay_amount
                            ELSE 0.00
                          END) AS Misc_non_tax,
-                     unionLocal.union_id union_id
+                     unionLocal.union_id union_id,
+                     min_mult_on_day,
+                     tch.guarantee_hours,
+                     tch.is_pay_premium_ot
               FROM   Capspay.Tc_Timecard_Header tch
                      INNER JOIN Capspay.Ax_Union_Local unionLocal ON unionLocal.union_local_id = tch.union_local_id
                                                                      AND unionLocal.is_deleted = 0
@@ -567,12 +576,12 @@ AS
                 start_of_week,
                 timecard_header_id,
                 aicp_code,
-                CASE
-                  WHEN union_id = 'DGA'
-                       AND daily_rate > 0
-                       AND tch_daily_rate > 0 THEN Round(ot_based_on_hrs * daily_rate / tch_daily_rate, 0)
-                  ELSE Round(ot_based_on_hrs, 2)
-                END,-- otBasedOnHrs,
+                guarantee_hours,
+                tch_daily_rate,
+                is_pay_premium_ot,
+                min_mult_on_day,
+                union_id,
+                ot_based_on_hrs,
                 daily_rate
       HAVING
       -- (numDays + dailyRate + ot150Hrs + ot200Hrs + ot300Hrs + miscTax + miscNonTax) > 0

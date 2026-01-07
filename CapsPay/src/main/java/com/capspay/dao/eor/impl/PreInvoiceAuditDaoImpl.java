@@ -526,4 +526,10 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			throw new Exception("Error occurred while updating Year End Date :"+params.get("errorMessage").toString());
 		}
 	}
+	
+		@Override
+	public void updateTimecardHeaderTotals(Long timecardHeaderId) {
+		//Get Latest Total
+		sessionTemplate.update("timecardSqlMap.updateTimecardHeaderTotals", timecardHeaderId);
+	}
 }

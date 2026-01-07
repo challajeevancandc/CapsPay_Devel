@@ -116,6 +116,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.lookupReference('txtEstimatedGross').setValue(0);
 		me.requestType = "CopyTimesNewEmployee";
 		me.lookupReference('txtSSN').focus();
+
 	},
 	
 	onDuplicateEmployeeToFollowingdayBtnClick : function(btn) {
@@ -136,6 +137,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.lookupReference('totalsGrid').getStore().removeAll();
 		startOfWeekField.setValue(startDate);
 		workLocationField.setValue(workLocation);
+		me.lookupReference('oneDayTimeFormatToggle').enable();
+
 	},
 	
 	onDuplicateEmployeeAndTimesToFollowingdayBtnClick : function(btn) {
@@ -155,6 +158,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		startOfWeekField.setValue(startDate);
 		me.lookupReference('txtNotes').setValue('');
 		me.lookupReference('txtEstimatedGross').setValue(0);
+		me.lookupReference('oneDayTimeFormatToggle').enable();
+
 	},
 	
 	onSaveOnlyBtnClick : function() {
@@ -2020,7 +2025,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 					var h = parseInt(parts[0], 10) || 0;
 					var m = parseInt(parts[1], 10) || 0;
 					var decimal = h + m / 60;
-					convertedMiltValue = decimal.toFixed(2).replace(/\.00$/, ''); // strip .00
+					convertedMiltValue = decimal.toFixed(2); // strip .00
 				} else {
 					// Normalize decimals
 					var num = parseFloat(val);
