@@ -3263,6 +3263,7 @@ class ExternalControllerTest {
         Map<String, Object> batchDetails = new HashMap<>();
         batchDetails.put("batchTotal", 1800.00);
         batchDetails.put("expectedTimecardCount", 0);
+        batchDetails.put("ingestedTimecardCount", 0);
         batchDetails.put("batchDefaultDetails", null);
         batchDetails.put("isDeleted", false);
         batchDetails.put("estimatedGross", 0.00);
@@ -3282,6 +3283,8 @@ class ExternalControllerTest {
                 .andExpect(jsonPath("$.isSuccess").value(1))
                 .andExpect(jsonPath("$.Message").value("Batch details retrieved successfully"))
                 .andExpect(jsonPath("$.batchDetails.batchTotal").value(1800.00))
+                .andExpect(jsonPath("$.batchDetails.expectedTimecardCount").value(0))
+                .andExpect(jsonPath("$.batchDetails.ingestedTimecardCount").value(0))
                 .andExpect(jsonPath("$.batchDetails.projectId").value(166483))
                 .andExpect(jsonPath("$.batchDetails.importFileReference").value(importFileReference));
 
@@ -3295,6 +3298,7 @@ class ExternalControllerTest {
         Map<String, Object> batchDetails = new HashMap<>();
         batchDetails.put("batchTotal", 1500.00);
         batchDetails.put("expectedTimecardCount", 5);
+        batchDetails.put("ingestedTimecardCount", 5);
         batchDetails.put("batchDefaultDetails", null);
         batchDetails.put("isDeleted", false);
         batchDetails.put("estimatedGross", 1500.00);
@@ -3313,6 +3317,8 @@ class ExternalControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.isSuccess").value(1))
                 .andExpect(jsonPath("$.Message").value("Batch details retrieved successfully"))
+                .andExpect(jsonPath("$.batchDetails.expectedTimecardCount").value(5))
+                .andExpect(jsonPath("$.batchDetails.ingestedTimecardCount").value(5))
                 .andExpect(jsonPath("$.batchDetails.importFileReference").isEmpty());
 
         verify(batchService, times(1)).getBatchDetailsByBatchId(batchId);

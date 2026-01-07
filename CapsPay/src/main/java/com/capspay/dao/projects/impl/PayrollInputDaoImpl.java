@@ -142,4 +142,11 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 		params.put("updateUser", updateUser);
 		return sessionTemplate.update("batchSqlMap.updateStatusForFile", params);
 	}
+
+	@Override
+	public Integer getIngestedTimecardCountByBatchId(Long batchId) {
+		logger.info("PayrollInputDaoImpl -> getIngestedTimecardCountByBatchId: " + batchId);
+		Integer count = sessionTemplate.selectOne("batchSqlMap.getIngestedTimecardCountByBatchId", batchId);
+		return count != null ? count : 0;
+	}
 }

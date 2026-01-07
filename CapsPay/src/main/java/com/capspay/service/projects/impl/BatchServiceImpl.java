@@ -178,6 +178,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Autowired
 	PreInvoiceAuditDao preInvoiceAuditDao;
 
+	@Autowired
+	com.capspay.dao.projects.PayrollInputDao payrollInputDao;
+
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
 		logger.info("BatchServiceImpl -> getBatchHeaderComboList");
@@ -1576,6 +1579,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 		Map<String,Object> batchDetailsMap = batchDetailsList.get(0);
 		batchDetailsMap.put("batchDefaultDetails", (batchDefaultDetailsList.isEmpty() || batchDefaultDetailsList == null) ? null : batchDefaultDetailsList);
+
+		// Add ingested timecard count from Payroll_Input table
+		Integer ingestedTimecardCount = payrollInputDao.getIngestedTimecardCountByBatchId(batchId);
+		batchDetailsMap.put("ingestedTimecardCount", ingestedTimecardCount);
 
 		return batchDetailsMap;
 	}
