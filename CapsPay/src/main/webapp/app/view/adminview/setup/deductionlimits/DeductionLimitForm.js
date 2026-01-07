@@ -73,18 +73,49 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 		maxLength : 16,
 		name : 'ytdLimit'
 	}, {
-		xtype : 'customnumberfield',
-		fieldLabel : 'Min Age For Catch Up',
-		decimalPrecision : 0,
-		/*
-		 * allowDecimals : false, hideTrigger : true, keyNavEnabled : false, mouseWheelEnabled : false, hideTriggers : true,
-		 */
-		anchor : '70%',
-		maxWidth : 250,
-		maxLength : 4,
-		reference : 'nfMinAgeForCatchUp',
-		name : 'minimumAgeForCatchUp'
-	}, {
+            xtype : 'container',
+            layout : 'hbox',
+            items : [
+                {
+                    xtype : 'customnumberfield',
+                    fieldLabel : 'Min Age For Catch Up',
+                    decimalPrecision : 0,
+                    margin : '0 0 5 0',
+                    /*
+                     * allowDecimals : false, hideTrigger : true, keyNavEnabled : false, mouseWheelEnabled : false, hideTriggers : true,
+                     */
+                    anchor : '70%',
+                    maxWidth : 250,
+                    maxLength : 4,
+                    reference : 'nfMinAgeForCatchUp',
+                    name : 'minimumAgeForCatchUp'
+                }, {
+                    xtype : 'customnumberfield',
+                    fieldLabel : 'Min Age For Super Catch Up',
+                    decimalPrecision : 0,
+                    margin : '0 0 0 15',
+                    anchor : '70%',
+                    maxWidth : 250,
+                    labelWidth: 155,
+                    minValue: 0,
+                    maxLength : 3,
+                    reference : 'nfMinAgeForSuperCatchUp',
+                    name : 'minimumAgeForSuperCatchUp'
+                }, {
+                    xtype : 'customnumberfield',
+                    fieldLabel : 'Max Age For Super Catch Up',
+                    decimalPrecision : 0,
+                    margin : '0 0 0 15',
+                    maxWidth : 250,
+                    labelWidth: 160,
+                    maxLength: 3,
+                    minValue: 0,
+                    maxValue: 100,
+                    reference : 'nfMaxAgeForSuperCatchUp',
+                    name : 'maximumAgeForSuperCatchUp'
+                }
+            ]
+    }, {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Catch Up Limit',
 		decimalPrecision : 2,
