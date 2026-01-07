@@ -35,7 +35,7 @@
 	WHERE
 			vac.Is_Deleted = 0
 			AND ps.Is_Deleted = 0
-			AND pig.Client_Id IN ( 11712 ,16133 ) ;
+			AND pig.Client_Id IN ( 11712 ,16133, 8648 ) ;
 
 
 -- 2. Insert 
@@ -84,7 +84,7 @@
 				WHERE
 						vac.Is_Deleted = 0
 						AND ps.Is_Deleted = 0
-						AND pig.Client_Id IN ( 11712 ,16133 ) 
+						AND pig.Client_Id IN ( 11712 ,16133,8648 ) 
 						AND NOT EXISTS
 					(
 						SELECT
