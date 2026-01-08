@@ -15,7 +15,7 @@ AS
                               1
                             ELSE
                               0
-                          END AS preTax,
+                          END AS isPreTax,
                           CASE
                             WHEN tc_ded.is_one_time_deduction = 1 THEN
                               'ONE TIME'
@@ -110,7 +110,7 @@ AS
           WHERE           tc_ded.timecard_header_id = @P_Timecard_Header_Id
                           AND tc_ded.is_deleted = 0
           ORDER           BY
-            pretax DESC,
+            isPreTax DESC,
             priority,
             ded_class.description
       END Try

@@ -179,7 +179,7 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
 					text : 'Pre Tax',
 					hidden : true,
 					minWidth : 40,
-					dataIndex : 'preTax'
+					dataIndex : 'isPreTax'
 				}, {
 					text : 'Priority',
 					minWidth : 100,
