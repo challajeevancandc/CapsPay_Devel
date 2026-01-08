@@ -104,6 +104,7 @@ public class AutomateCreateOrUpdateFMSOrg {
                             commonDao.saveAPILog(methodName, scheduleJob, "Exception in deleteClientFMSOrg : " + e.getMessage(), fileDataVO.getCreatedBy()+"");
                         }
                    }
+                }
             } catch (Exception e) {
                 logger.error("Exception in createOrUpdateClientAndProjectFMSOrg : " + e.getMessage());
                 commonDao.saveAPILog(methodName, scheduleJob, "Exception in createOrUpdateClientAndProjectFMSOrg : " + e.getMessage(), "");
