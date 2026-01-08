@@ -630,7 +630,7 @@ AS
 				SELECT *
 				INTO #tmp_emp_greater_1_pay_range
 				FROM #tmp t
-				WHERE (t.IsExempt=1 OR t.Eor_Id=3)
+        WHERE t.IsExempt=1
 				AND t.Work_Start_Date=t.Work_End_Date
 				AND EXISTS(SELECT 1
 				FROM #tmp i
