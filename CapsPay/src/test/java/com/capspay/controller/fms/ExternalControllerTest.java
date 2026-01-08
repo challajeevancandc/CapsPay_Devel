@@ -68,6 +68,7 @@ import com.capspay.service.timecard.*;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.hamcrest.Matchers;
 import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -93,8 +94,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @ExtendWith(MockitoExtension.class)
 class ExternalControllerTest {
@@ -3345,6 +3345,81 @@ class ExternalControllerTest {
                 .andExpect(jsonPath("$.Message").exists());
 
         verify(batchService, never()).getBatchDetailsByBatchId(any());
+    }
+
+    @Test
+    public void testGetBatchDetailsByBatchId_should_return_persisted_batch_source_not_request_source() throws Exception {
+
+        String requestJson =
+                "{"
+                        + "\"batchId\":1868375,"
+                        + "\"updateUser\":45852,"
+                        + "\"source\":\"CapsPayOne\""
+                        + "}";
+
+        Map<String, Object> batchDetails = new HashMap<>();
+        batchDetails.put("batchTotal", 76001.37);
+        batchDetails.put("expectedTimecardCount", 86);
+        batchDetails.put("source", "EXCELIMPORTS"); // persisted/origin value
+        batchDetails.put("isDeleted", false);
+
+        when(batchService.getBatchDetailsByBatchId(eq(1868375L)))
+                .thenReturn(batchDetails);
+
+        mockMvc.perform(
+                        post("/externalController/getBatchDetailsByBatchId")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .accept(MediaType.APPLICATION_JSON)
+                                .content(requestJson)
+                )
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.Message")
+                        .value("Batch details retrieved successfully"))
+                // NEW FIELD ASSERTION
+                .andExpect(jsonPath("$.batchDetails.source")
+                        .value("EXCELIMPORTS"))
+                // Ensure request source does NOT override persisted source
+                .andExpect(jsonPath("$.batchDetails.source")
+                        .value(Matchers.not("CapsPayOne")));
+
+        verify(batchService).getBatchDetailsByBatchId(1868375L);
+    }
+
+    @Test
+    public void testGetBatchDetailsByBatchId_should_handle_legacy_batches_with_null_source() throws Exception {
+
+        String requestJson =
+                "{"
+                        + "\"batchId\":1868375,"
+                        + "\"updateUser\":45852,"
+                        + "\"source\":\"CapsPayOne\""
+                        + "}";
+
+        Map<String, Object> legacyBatchDetails = new HashMap<>();
+        legacyBatchDetails.put("batchTotal", 76001.37);
+        legacyBatchDetails.put("expectedTimecardCount", 86);
+        legacyBatchDetails.put("source", null); // legacy batch
+        legacyBatchDetails.put("isDeleted", false);
+
+        when(batchService.getBatchDetailsByBatchId(eq(1868375L)))
+                .thenReturn(legacyBatchDetails);
+
+        mockMvc.perform(
+                        post("/externalController/getBatchDetailsByBatchId")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .accept(MediaType.APPLICATION_JSON)
+                                .content(requestJson)
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.batchDetails").isMap())
+                // Null-safe handling
+                .andExpect(jsonPath("$.batchDetails.source")
+                        .value(Matchers.nullValue()));
+
+        verify(batchService).getBatchDetailsByBatchId(1868375L);
     }
 }
 
