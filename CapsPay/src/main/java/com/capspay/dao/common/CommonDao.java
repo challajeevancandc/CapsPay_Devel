@@ -60,7 +60,7 @@ public interface CommonDao {
 
 	List<InvoiceNumberSageExportDto> getInvoiceNumbersForSageExport();
 
-	List<FileDataVO> getDeleteProjectFMSOrgDetails();
+	List<FileDataVO> getDeleteFMSOrgDetails(Boolean isClient);
 
 	List<ImportErrorsDto> getImportErrorsList(Long sourceId, String sourceType, String severity);
 
