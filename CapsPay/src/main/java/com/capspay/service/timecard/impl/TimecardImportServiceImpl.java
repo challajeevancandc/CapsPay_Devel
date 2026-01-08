@@ -11,6 +11,7 @@ import com.capspay.dto.client.ClientProdJobNumberDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
+import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.setup.DeductionTypeDto;
@@ -343,6 +344,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                 } else {
                     hourTimecardDto.getMessageList().add(new MessageDto(1, "Project & Client details not found for batch ID: " + hourTimecardDto.getBatchId()));
                 }
+            }
+
+            if (CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) == 0) {
+                this.checkForEorEmployeeId(hourTimecardDto);
             }
 
             // get employee details
@@ -1456,4 +1461,12 @@ public class TimecardImportServiceImpl implements TimecardImportService {
         }
     }
 
+    public void checkForEorEmployeeId(HourTimecardDto hourTimecardDto) {
+        String firstName = CommonUtil.nullCheck(hourTimecardDto.getFirstName()), lastName = CommonUtil.nullCheck(hourTimecardDto.getLastName()), sscn = CommonUtil.nullCheck(hourTimecardDto.getSsn()), taxId=hourTimecardDto.getTaxId();
+        Integer alternateEmployeeId = hourTimecardDto.getClientEmployeeAlternateID(), eorId = hourTimecardDto.getEorId();
+        List<EorEmployeeDto> eorMappingEmpList = this.eorEmployeeService.getEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateEmployeeId,taxId);
+        if (eorMappingEmpList.size() == 1) {
+            hourTimecardDto.setEorEmployeeId(eorMappingEmpList.get(0).getEorEmployeeId());
+        }
+    }
 }
