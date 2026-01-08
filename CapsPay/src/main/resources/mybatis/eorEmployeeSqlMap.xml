@@ -1904,6 +1904,7 @@
 		  AND t5.fed_id = #{taxId}
 		  AND t1.status = 'A'
 			) AS a
+		WHERE ISNULL(a.ssn, '') != ''
 		ORDER BY a.ssn;
 	</select>
 	<select id="getLatestEorEmployeeIdByPaySheet" parameterType="java.util.Map" resultType="java.lang.Integer">
