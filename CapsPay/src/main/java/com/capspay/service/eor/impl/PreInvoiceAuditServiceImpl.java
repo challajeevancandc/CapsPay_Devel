@@ -959,7 +959,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				Set<Long> fringe401KSet = deductionList.values().stream().flatMap(e->e.stream()).filter(e->e.getDeductionClass().contains("401K")).map(e->e.getTimecardHeaderId()).collect(Collectors.toSet());
 				for ( Long timecardHeaderId : fringe401KSet) {
 					Integer fringeResult = fringeService.calculateFringes(timecardHeaderId, updateUser, true, true);
-					//preInvoiceAuditDao.updateTimecardHeaderTotals(timecardHeaderId);
+					gtnService.updateTimecardHeaderTotals(timecardHeaderId);
 					/*BigDecimal totalGross = gtnCalculationDao.getTotalGross(timecardHeaderId);
 					if(CommonUtil.nullCheck(totalGross).compareTo(BigDecimal.ZERO)>0) {
 						TimecardHeader tch = commonDao.getEntityById(TimecardHeader.class, timecardHeaderId);
