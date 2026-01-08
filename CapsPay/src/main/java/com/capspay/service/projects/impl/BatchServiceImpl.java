@@ -11,6 +11,7 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.projects.BatchDao;
+import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
@@ -179,7 +180,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	PreInvoiceAuditDao preInvoiceAuditDao;
 
 	@Autowired
-	com.capspay.dao.projects.PayrollInputDao payrollInputDao;
+    PayrollInputDao payrollInputDao;
 
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
