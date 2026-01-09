@@ -56,7 +56,7 @@ VALUES
 	'4270-00-00',		
 	'5710-00-00',
 	'2490-OH-00',
-	NULL, -- Mastertax_Code - varchar(30)
+	'HANOHCWT', -- Mastertax_Code - varchar(30)
 	NULL, -- Wage_Base_Type - varchar(2)
 	0, -- Is_Deleted - bit
 	0, -- Update_Count - int
@@ -102,7 +102,7 @@ VALUES
 (
 	'26-000-621144-CITY-000',
 	'Benton Harbor City Tax',
-	@max_symmetry_id+1,
+	@max_symmetry_id+2,
 	NULL, -- Overhead_Type - varchar(10)
 	NULL, -- Overhead_Type_Cc - varchar(10)
 	NULL, -- Overhead_Type_Uf - varchar(10)
@@ -135,8 +135,29 @@ begin
 select 'Already exist'
 end
  
---UPDATE QUERY--
+-------------------UPDATE QUERY---------------------------
 
+--Updating Iowa(IA) State W4 params for FILING STATUS
+
+UPDATE capspay.symmetry_taxes_state_parms 
+SET regex = '^(O|H|M|QS)$', 
+	regexdescription = 'O-other, H-head of household, M-married filing jointly, or QS-qualifying surviving spouse',
+	listvalues = 'O=Other, H=Head Of Household, M=Married Filing Jointly, QS=Qualifying Surviving Spouse',
+	helptext = 'O-other, H-head of household, M-married filing jointly, or QS-qualifying surviving spouse'
+where id = 30 
+AND stateabbrev = 'IA' 
+AND internalparmname = 'FILINGSTATUS' 
+AND Is_Deleted = 0
+
+
+-- Updating Description
+UPDATE CapsPay.Pr_Tax_Type
+SET   Description = 'Rhode Island TDI/TCI',
+	  Updated_By=10347,
+	  Updated_On=GETDATE()
+WHERE Tax_Type = '44-000-0000-SDI-000'
+
+-- Enabling Taxes
 UPDATE CapsPay.Pr_Tax_Type
 SET   Is_Exclude_Billing = 0,
       Is_Exclude_Eor = 0,
@@ -153,3 +174,47 @@ WHERE Tax_Type In (
 					'39-000-0000-SCHL-0505',
 					'39-000-0000-SCHL-2514'
 				  )
+				  
+-- Updating MasterTax_Code
+
+UPDATE CapsPay.Pr_Tax_Type 
+SET   Mastertax_Code = 'BOWLGRSD',
+	  Updated_By=10347,
+	  Updated_On=GETDATE()
+WHERE Tax_Type ='39-000-0000-SCHL-8701'
+
+UPDATE CapsPay.Pr_Tax_Type 
+SET   Mastertax_Code = 'CLMASLSD',
+	  Updated_By=10347,
+	  Updated_On=GETDATE()
+WHERE Tax_Type ='39-000-0000-SCHL-1402'
+
+UPDATE CapsPay.Pr_Tax_Type 
+SET   Mastertax_Code = 'COLDEVSD',
+	  Updated_By=10347,
+	  Updated_On=GETDATE()
+WHERE Tax_Type ='39-000-0000-SCHL-5402'
+
+UPDATE CapsPay.Pr_Tax_Type 
+SET   Mastertax_Code = 'FINDLCSD',
+	  Updated_By=10347,
+	  Updated_On=GETDATE()
+WHERE Tax_Type ='39-000-0000-SCHL-3204'
+
+UPDATE CapsPay.Pr_Tax_Type 
+SET   Mastertax_Code = 'MIUNEVSD',
+	  Updated_By=10347,
+	  Updated_On=GETDATE()
+WHERE Tax_Type ='39-000-0000-SCHL-5505'
+
+UPDATE CapsPay.Pr_Tax_Type 
+SET   Mastertax_Code = 'TRIMBLSD',
+	  Updated_By=10347,
+	  Updated_On=GETDATE()
+WHERE Tax_Type ='39-000-0000-SCHL-0505'
+
+UPDATE CapsPay.Pr_Tax_Type 
+SET   Mastertax_Code = 'WESTECSD',
+	  Updated_By=10347,
+	  Updated_On=GETDATE()
+WHERE Tax_Type ='39-000-0000-SCHL-2514'
