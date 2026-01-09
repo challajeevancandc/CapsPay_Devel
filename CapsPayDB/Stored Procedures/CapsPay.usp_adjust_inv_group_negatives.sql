@@ -649,7 +649,8 @@ AS
                      (SELECT     TOP(1) deduction_type_id
                       FROM       Capspay.Pr_Deduction_Type pr
                       INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
-                                                         AND pr.is_deleted = 0
+                                                         AND pr.Is_Active = 1
+														 AND pr.is_deleted = 0
                                                          AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_OFFSET'
                                                          AND su.value = 'OSETGARN2'
                                                          AND su.is_deleted = 0) AS deduction_type_id,
@@ -783,7 +784,8 @@ AS
                      (SELECT     TOP(1) deduction_type_id
                       FROM       Capspay.Pr_Deduction_Type pr
                       INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
-                                                         AND pr.is_deleted = 0
+                                                         AND pr.Is_Active = 1
+														 AND pr.is_deleted = 0
                                                          AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_OFFSET'
                                                          AND su.value = 'OSETGARN2'
                                                          AND su.is_deleted = 0) AS deduction_type_id,
@@ -912,7 +914,8 @@ AS
                      (SELECT     TOP(1) pr.deduction_type_id
                       FROM       Capspay.Pr_Deduction_Type pr
                       INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
-                                                         AND pr.is_deleted = 0
+                                                         AND pr.Is_Active = 1
+														 AND pr.is_deleted = 0
                                                          AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_OFFSET'
                                                          AND su.value = 'OSETMTF2'
                                                          AND su.is_deleted = 0) AS idDeduction_type,

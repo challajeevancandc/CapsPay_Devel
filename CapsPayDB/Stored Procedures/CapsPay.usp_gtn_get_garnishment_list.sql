@@ -749,7 +749,8 @@ DROP TABLE IF EXISTS #temp_garn
                             ON sheet.pay_sheet_id = tch.pay_sheet_id
                         INNER JOIN Capspay.Pr_Deduction_Type pd
                             ON pd.deduction_type_id = tcd.deduction_type_id
-                               AND pd.is_deleted = 0
+                               AND pd.Is_Active = 1
+							   AND pd.is_deleted = 0
                     WHERE tcd.is_deleted = 0
                           AND tch.is_deleted = 0
                           AND ISNULL(tcha.is_negative_adjustment, 0) = 0

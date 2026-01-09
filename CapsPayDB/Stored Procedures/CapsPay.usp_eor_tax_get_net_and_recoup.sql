@@ -66,7 +66,8 @@ AS
                                                               AND ISNULL(ed.is_active, 0) = 0
                                                               AND ed.invoice_group_id = ps.invoice_group_id
                                             INNER JOIN Capspay.Pr_Deduction_Type dte ON ed.deduction_type_id = dte.deduction_type_id
-                                                              AND dte.is_deleted = 0
+                                                              AND dte.Is_Active = 1
+															  AND dte.is_deleted = 0
                                                               AND dte.deduction_type IN (
                                                               'REC' )
                                             INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
@@ -77,7 +78,8 @@ AS
                                                               AND td.amount = ed.cap_lifetime_amt
                                                               * -1
                                             INNER JOIN Capspay.Pr_Deduction_Type dt ON td.deduction_type_id = dt.deduction_type_id
-                                                              AND dt.is_deleted = 0
+                                                              AND dt.Is_Active = 1
+															  AND dt.is_deleted = 0
                                                               AND dt.deduction_type IN (
                                                               'OSET' )
                                   WHERE     ps.invoice_group_id = @P_Invoice_Group_Id

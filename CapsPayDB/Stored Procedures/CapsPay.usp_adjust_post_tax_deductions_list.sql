@@ -69,7 +69,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                  LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp eor_loc_corp ON eor_loc_corp.Eor_Loan_Out_Corp_Id = ps.Eor_Loan_Out_Corp_Id
                                                                         AND eor_loc_corp.Is_Deleted = 0
                  INNER JOIN CapsPay.Pr_Deduction_Type ded_type ON ded_type.Deduction_Type_Id = tc_ded.Deduction_Type_Id
-                                                                 AND ded_type.Is_Deleted = 0
+                                                                 AND ded_type.Is_Active = 1
+																 AND ded_type.Is_Deleted = 0
                  INNER JOIN CapsPay.Pr_Deduction_Class ded_class ON ded_class.Deduction_Class_Id = ded_type.Deduction_Class_Id
         WHERE    tc_ded.Is_Deleted = 0
                  AND ps.Is_Deleted = 0

@@ -388,7 +388,8 @@ BEGIN
                            ded_type.Deduction_Type != 'RECB'
                            OR COALESCE(ig.Is_Finalized, 0) = 1
                        )
-                       AND ded_type.Is_Deleted = 0
+                       AND ded_type.Is_Active = 1
+					   AND ded_type.Is_Deleted = 0
                 INNER JOIN CapsPay.Hg_Union_Contract un_cont
                     ON ISNULL(tcg.Contract_Id, tch.Contract_Id) = un_cont.Contract_Id
                        AND ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id) = un_cont.Union_Local_Id
@@ -511,7 +512,8 @@ BEGIN
                            ded_type.Deduction_Type != 'RECB'
                            OR COALESCE(ig.Is_Finalized, 0) = 1
                        )
-                       AND ded_type.Is_Deleted = 0
+                       AND ded_type.Is_Active = 1
+					   AND ded_type.Is_Deleted = 0
                 INNER JOIN CapsPay.Hg_Union_Contract un_cont
                     ON ISNULL(tcg.Contract_Id, tch.Contract_Id) = un_cont.Contract_Id
                        AND ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id) = un_cont.Union_Local_Id
@@ -876,7 +878,8 @@ BEGIN
                                ded_type.Deduction_Type != 'RECB'
                                OR COALESCE(ig.Is_Sent_To_Accounting, 0) = 1
                            )
-                           AND ded_type.Is_Deleted = 0
+                           AND ded_type.Is_Active = 1
+						   AND ded_type.Is_Deleted = 0
                            AND
                            (
                                ISNULL(ded_type.Is_AICP_401K, 0) = 0
@@ -1160,7 +1163,8 @@ BEGIN
                            AND unionLoc.Is_Deleted = 0
                     INNER JOIN CapsPay.Pr_Deduction_Type ded_type
                         ON un_ded.Deduction_Type_Id = ded_type.Deduction_Type_Id
-                           AND ded_type.Is_Deleted = 0
+                           AND ded_type.Is_Active = 1
+						   AND ded_type.Is_Deleted = 0
                     INNER JOIN CapsPay.Pr_Deduction_Class ded_class
                         ON ded_type.Deduction_Class_Id = ded_class.Deduction_Class_Id
                            AND ded_class.Is_Deleted = 0
@@ -1345,7 +1349,8 @@ BEGIN
                            AND pb_ded.Is_Deleted = 0
                     INNER JOIN CapsPay.Pr_Deduction_Type ded_type
                         ON pb_ded.Deduction_Type_Id = ded_type.Deduction_Type_Id
-                           AND ded_type.Is_Deleted = 0
+                           AND ded_type.Is_Active = 1
+						   AND ded_type.Is_Deleted = 0
                     INNER JOIN CapsPay.Pr_Deduction_Class ded_class
                         ON ded_type.Deduction_Class_Id = ded_class.Deduction_Class_Id
                            AND ded_class.Is_Deleted = 0
@@ -1794,7 +1799,8 @@ BEGIN
                            AND one_Ded.Is_Deleted = 0
                     INNER JOIN CapsPay.Pr_Deduction_Type ded_type
                         ON one_Ded.Deduction_Type_Id = ded_type.Deduction_Type_Id
-                           AND ded_type.Is_Deleted = 0
+                           AND ded_type.Is_Active = 1
+						   AND ded_type.Is_Deleted = 0
                     INNER JOIN CapsPay.Pr_Deduction_Class ded_class
                         ON ded_type.Deduction_Class_Id = ded_class.Deduction_Class_Id
                            AND ded_class.Is_Deleted = 0

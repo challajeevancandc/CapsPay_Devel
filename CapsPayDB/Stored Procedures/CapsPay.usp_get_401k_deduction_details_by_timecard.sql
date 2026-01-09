@@ -28,7 +28,8 @@ AS
             JOIN
                 CapsPay.Pr_Deduction_Type     dedtype
                     ON dedtype.Deduction_Type_Id = tc_ded.Deduction_Type_Id
-                       AND dedtype.Is_Deleted = 0
+                       AND dedtype.Is_Active = 1
+					   AND dedtype.Is_Deleted = 0
             JOIN
                 CapsPay.Pr_Deduction_Class    dedclass
                     ON dedclass.Deduction_Class_Id = dedtype.Deduction_Class_Id
