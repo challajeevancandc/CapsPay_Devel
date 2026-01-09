@@ -1694,7 +1694,7 @@
 		   AND t1.eor_id = #{eorId}
 		   AND emp.first_name = #{firstName}
 		   AND emp.last_name = #{lastName}
-		   AND t1.status = 'A'
+		   AND t1.status in ('A','M')
 		   AND t6.Client_Employee_Alternate_Id = #{alternateEmployeeId}
 
 		 UNION ALL
@@ -1765,7 +1765,7 @@
 		  AND emp.last_name = #{lastName}
 		  AND  emp.ssn like #{ssn}
 		  AND t1.Employee_Type_Id like #{employeeTypeId}
-		  AND t1.status = 'A'
+		  AND t1.status in ('A','M')
 
 		UNION ALL
 		SELECT  t1.eor_id AS eorId,
@@ -1833,7 +1833,7 @@
 		  AND t1.eor_id = #{eorId}
 		  AND emp.ssn = #{ssn}
 		  AND t1.Employee_Type_Id like #{employeeTypeId}
-		  AND t1.status = 'A'
+		  AND t1.status in ('A','M')
 
 		UNION ALL
 		SELECT  t1.eor_id AS eorId,
@@ -1903,7 +1903,7 @@
 		  AND emp.last_name = #{lastName}
 		  AND emp.ssn like #{ssn}
 		  AND t5.fed_id = #{taxId}
-		  AND t1.status = 'A'
+		  AND t1.status in ('A','M')
 			) AS a
 		WHERE ISNULL(a.ssn, '') != ''
 		ORDER BY a.ssn;
