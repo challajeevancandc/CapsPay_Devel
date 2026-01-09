@@ -235,6 +235,16 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
                     fieldLabel : 'Agent Fee',
                     labelWidth : 60,
                     name : 'isAgentFee'
+                }, {
+                    xtype: 'checkbox',
+                    fieldLabel: 'Active',
+                    checked: true,
+                    width: 100,
+                    labelWidth: 40,
+                    margin: '0 0 0 30',
+                    uncheckedValue: 0,
+                    name: 'isActive',
+                    reference: 'isActive'
                 }]
 			}, {
 				xtype : 'container',

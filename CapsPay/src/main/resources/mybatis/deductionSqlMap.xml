@@ -33,7 +33,8 @@
 				LEFT JOIN Capspay.Pr_Deduction_Class ded_class ON ded_class.deduction_class_id = ded_type.deduction_class_id AND ded_class.is_deleted = 0
 		        LEFT JOIN CapsPay.sys_security_user t3 ON t3.security_user_id = ded_type.updated_by
 		WHERE   ded_type.is_deleted = 0
-		        AND ded_type.is_allow_for_tc = 1
+		  AND ded_type.Is_Active = 1
+		  AND ded_type.is_allow_for_tc = 1
 		ORDER BY ded_type.deduction_type ASC; 
     	
     </select>

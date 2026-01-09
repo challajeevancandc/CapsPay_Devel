@@ -152,7 +152,8 @@ BEGIN
         FROM CapsPay.Eo_Eor_Employee_Deduction empded
             JOIN CapsPay.Pr_Deduction_Type dedtype
                 ON dedtype.Deduction_Type_Id = empded.Deduction_Type_Id
-                   AND dedtype.Is_Deleted = 0
+                   AND dedtype.Is_Active = 1
+				   AND dedtype.Is_Deleted = 0
         WHERE empded.Is_Deleted = 0
               AND empded.Eor_Employee_Id = @P_Eor_Employee_Id
               AND dedtype.Deduction_Class_Id IN (2, 5) AND empded.Calc_Rate>0

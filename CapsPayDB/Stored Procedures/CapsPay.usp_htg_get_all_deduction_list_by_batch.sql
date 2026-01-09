@@ -208,6 +208,7 @@ AS
                 INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON emp_ded.deduction_type_id = ded_type.deduction_type_id
                                                                       AND (ded_type.deduction_type != 'RECB'
                                                                             OR t.is_finalized = 1)
+																	  AND ded_type.Is_Active = 1
                                                                       AND ded_type.is_deleted = 0
 																	  	 AND (ISNULL(ded_type.Is_AICP_401K,0)=0 OR ( ISNULL(ded_type.Is_AICP_401K,0)=1 
 																			 AND t.Is_AICP_401K=1))
@@ -338,7 +339,8 @@ AS
                 INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON emp_ded.deduction_type_id = ded_type.deduction_type_id
                                                                       AND (ded_type.deduction_type != 'RECB'
                                                                             OR COALESCE(t.is_finalized, 0) = 1)
-                                                                      AND ded_type.is_deleted = 0
+                                                                      AND ded_type.Is_Active = 1
+																	  AND ded_type.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                         AND ded_class.is_deleted = 0
                 LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
@@ -419,7 +421,8 @@ AS
                 INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_ded.union_contract_id = un_cont.union_contract_id
                                                                      AND un_cont.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON un_ded.deduction_type_id = ded_type.deduction_type_id
-                                                                      AND ded_type.is_deleted = 0
+                                                                      AND ded_type.Is_Active = 1
+																	  AND ded_type.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                         AND ded_class.is_deleted = 0
                 LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
@@ -483,7 +486,8 @@ AS
                 INNER JOIN      Capspay.Pa_Batch_Deduction pb_ded ON pb_ded.batch_id = t.batch_id
                                                                      AND pb_ded.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON pb_ded.deduction_type_id = ded_type.deduction_type_id
-                                                                      AND ded_type.is_deleted = 0
+                                                                      AND ded_type.Is_Active = 1
+																	  AND ded_type.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                         AND ded_class.is_deleted = 0
                 LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
@@ -543,7 +547,8 @@ AS
                 INNER JOIN      Capspay.Tc_Timecard_Deduction tc_ded ON t.timecard_header_id = tc_ded.timecard_header_id
                                                                         AND tc_ded.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON tc_ded.deduction_type_id = ded_type.deduction_type_id
-                                                                      AND ded_type.is_deleted = 0
+                                                                      AND ded_type.Is_Active = 1
+																	  AND ded_type.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                         AND ded_class.is_deleted = 0
                 LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
@@ -730,6 +735,7 @@ AS
                 INNER JOIN      Capspay.Eo_Eor_Employee_Deduction emp_ded ON emp_ded.eor_employee_deduction_id = t1.eoremployeedeductionid
                                                                              AND emp_ded.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON emp_ded.deduction_type_id = ded_type.deduction_type_id
+																	  AND ded_type.Is_Active = 1
                                                                       AND ded_type.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                         AND ded_class.is_deleted = 0
@@ -882,7 +888,8 @@ AS
                 INNER JOIN      Capspay.Hg_Union_Contract_Deduction emp_ded ON emp_ded.union_contract_deduction_id = t1.contractuniondeductionid
                                                                                AND emp_ded.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON emp_ded.deduction_type_id = ded_type.deduction_type_id
-                                                                      AND ded_type.is_deleted = 0
+                                                                      AND ded_type.Is_Active = 1
+																	  AND ded_type.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                         AND ded_class.is_deleted = 0
                 LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
@@ -977,7 +984,8 @@ AS
                 INNER JOIN      Capspay.Pa_Batch_Deduction emp_ded ON emp_ded.batch_deduction_id = t1.batchdeductionid
                                                                       AND emp_ded.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON emp_ded.deduction_type_id = ded_type.deduction_type_id
-                                                                      AND ded_type.is_deleted = 0
+                                                                      AND ded_type.Is_Active = 1
+																	  AND ded_type.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                         AND ded_class.is_deleted = 0
                 LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
@@ -1070,7 +1078,8 @@ AS
                 INNER JOIN      Capspay.Tc_Timecard_Deduction emp_ded ON emp_ded.timecard_deduction_id = t1.timecarddeductionid
                                                                          AND emp_ded.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON emp_ded.deduction_type_id = ded_type.deduction_type_id
-                                                                      AND ded_type.is_deleted = 0
+                                                                      AND ded_type.Is_Active = 1
+																	  AND ded_type.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                         AND ded_class.is_deleted = 0
                 LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id

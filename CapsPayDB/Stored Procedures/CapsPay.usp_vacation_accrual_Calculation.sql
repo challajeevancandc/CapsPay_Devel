@@ -173,8 +173,10 @@ BEGIN
                AND ig.Is_Deleted = 0
                AND ig.Is_Finalized = 1
     WHERE t.Pay_Sheet_Id != ps.Pay_Sheet_Id
-          AND t.Pay_Period_Start_Date = ps.Pay_Period_Start_Date
+          AND ((t.Pay_Period_Start_Date = ps.Pay_Period_Start_Date
           AND t.Pay_Period_End_Date = ps.Pay_Period_End_Date
+		  ) OR (t.Pay_Period_Start_Date BETWEEN ps.Pay_Period_Start_Date AND ps.Pay_Period_End_Date
+		  AND t.Pay_Period_End_Date BETWEEN ps.Pay_Period_Start_Date AND ps.Pay_Period_End_Date))
           AND ps.Vacation_Accrued > 0;
            
     DROP TABLE IF EXISTS #vaccdetails;

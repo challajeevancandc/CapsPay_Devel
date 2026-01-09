@@ -1,0 +1,28 @@
+UPDATE
+        dedtype
+SET
+        dedtype.Cap_Lifetime_Amt = 0.00,
+        dedtype.Cap_Ytd_Amt = 0.00,
+        dedtype.Cap_Work_Period_Amt = 0.00,
+        dedtype.Cap_Month_Amt = 0.00,
+        dedtype.Cap_Check_Amt = 0.00,
+        dedtype.Updated_On = GETDATE(),
+        dedtype.Updated_By = 53042
+FROM
+        CapsPay.Pr_Deduction_Type  dedtype
+    JOIN
+        CapsPay.Pr_Deduction_Class dedclass
+            ON dedclass.Deduction_Class_Id = dedtype.Deduction_Class_Id
+               AND dedclass.Is_Deleted = 0
+WHERE /*dedclass.Symmetry_Tax_Id>0 AND*/
+        dedtype.Is_Deleted = 0
+        AND
+            (
+                dedtype.Deduction_Type LIKE '%401%'
+                OR dedtype.Description LIKE '%401%'
+                OR dedtype.Short_Description LIKE '%401%'
+            )
+        AND dedtype.Short_Description NOT LIKE '%REFUND%'
+        AND   dedtype.Description NOT LIKE '%REFUND%'        
+        AND dedtype.Short_Description NOT LIKE '%LOAN%'
+        AND dedtype.Description NOT LIKE '%LOAN%'   

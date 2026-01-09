@@ -388,7 +388,8 @@ BEGIN
                            ded_type.Deduction_Type != 'RECB'
                            OR COALESCE(ig.Is_Finalized, 0) = 1
                        )
-                       AND ded_type.Is_Deleted = 0
+                       AND ded_type.Is_Active = 1
+					   AND ded_type.Is_Deleted = 0
                 INNER JOIN CapsPay.Hg_Union_Contract un_cont
                     ON ISNULL(tcg.Contract_Id, tch.Contract_Id) = un_cont.Contract_Id
                        AND ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id) = un_cont.Union_Local_Id
@@ -511,7 +512,8 @@ BEGIN
                            ded_type.Deduction_Type != 'RECB'
                            OR COALESCE(ig.Is_Finalized, 0) = 1
                        )
-                       AND ded_type.Is_Deleted = 0
+                       AND ded_type.Is_Active = 1
+					   AND ded_type.Is_Deleted = 0
                 INNER JOIN CapsPay.Hg_Union_Contract un_cont
                     ON ISNULL(tcg.Contract_Id, tch.Contract_Id) = un_cont.Contract_Id
                        AND ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id) = un_cont.Union_Local_Id
@@ -876,7 +878,8 @@ BEGIN
                                ded_type.Deduction_Type != 'RECB'
                                OR COALESCE(ig.Is_Sent_To_Accounting, 0) = 1
                            )
-                           AND ded_type.Is_Deleted = 0
+                           AND ded_type.Is_Active = 1
+						   AND ded_type.Is_Deleted = 0
                            AND
                            (
                                ISNULL(ded_type.Is_AICP_401K, 0) = 0
@@ -1160,7 +1163,8 @@ BEGIN
                            AND unionLoc.Is_Deleted = 0
                     INNER JOIN CapsPay.Pr_Deduction_Type ded_type
                         ON un_ded.Deduction_Type_Id = ded_type.Deduction_Type_Id
-                           AND ded_type.Is_Deleted = 0
+                           AND ded_type.Is_Active = 1
+						   AND ded_type.Is_Deleted = 0
                     INNER JOIN CapsPay.Pr_Deduction_Class ded_class
                         ON ded_type.Deduction_Class_Id = ded_class.Deduction_Class_Id
                            AND ded_class.Is_Deleted = 0
@@ -1345,7 +1349,8 @@ BEGIN
                            AND pb_ded.Is_Deleted = 0
                     INNER JOIN CapsPay.Pr_Deduction_Type ded_type
                         ON pb_ded.Deduction_Type_Id = ded_type.Deduction_Type_Id
-                           AND ded_type.Is_Deleted = 0
+                           AND ded_type.Is_Active = 1
+						   AND ded_type.Is_Deleted = 0
                     INNER JOIN CapsPay.Pr_Deduction_Class ded_class
                         ON ded_type.Deduction_Class_Id = ded_class.Deduction_Class_Id
                            AND ded_class.Is_Deleted = 0
@@ -1461,7 +1466,19 @@ BEGIN
                                ded_type.Calc_On
                        END AS calcOn,
                        COALESCE(one_Ded.Amount_Calculated_On, 0) AS calculateOn,
-                       COALESCE(one_Ded.Calc_Rate, 0) AS calculateRate,
+                       CASE
+                       WHEN eor_ded.Is_Highly_Compensated = 1
+                            AND eor_ded.Is_Allow_401K_CatchUp = 1
+                            AND COALESCE(ded_class.Symmetry_Tax_Id, 0) > 0
+                            AND one_Ded.Amount_Calculated_On >
+                                CASE
+                                    WHEN YEAR(@P_Pay_Date) - YEAR(emp_m.Birth_Date) BETWEEN COALESCE(ded_Limit.Minimum_Age_For_Super_Catch_Up,60) AND COALESCE(ded_Limit.Maximum_Age_For_Super_Catch_Up,63)
+                                        THEN COALESCE(ded_Limit.Super_Catch_Up_Limit, ded_Limit.Top_Up_Limit)
+                                    ELSE COALESCE(ded_Limit.Top_Up_Limit, 0)
+                                END
+                       THEN 0
+                       ELSE one_Ded.Calc_Rate
+                   END AS calculateRate,
                        CASE
                            WHEN eor_ded.Eor_Employee_Deduction_Id IS NOT NULL THEN
                                CASE
@@ -1683,8 +1700,9 @@ BEGIN
                                                                                                                           999
                                                                                                                       ) THEN
                                        COALESCE(ded_Limit.Top_Up_Limit, 0)
-                                   ELSE
-                                       0
+                                WHEN YEAR(@P_Pay_Date) - YEAR(emp_m.Birth_Date) BETWEEN COALESCE(ded_Limit.Minimum_Age_For_Super_Catch_Up,60) AND COALESCE(ded_Limit.Maximum_Age_For_Super_Catch_Up,63)
+                                THEN COALESCE(ded_Limit.Super_Catch_Up_Limit, ded_Limit.Top_Up_Limit)
+                                ELSE COALESCE(ded_Limit.Top_Up_Limit, 0)
                                END
                            WHEN un_ded.Union_Contract_Deduction_Id IS NOT NULL THEN
                                CASE
@@ -1781,7 +1799,8 @@ BEGIN
                            AND one_Ded.Is_Deleted = 0
                     INNER JOIN CapsPay.Pr_Deduction_Type ded_type
                         ON one_Ded.Deduction_Type_Id = ded_type.Deduction_Type_Id
-                           AND ded_type.Is_Deleted = 0
+                           AND ded_type.Is_Active = 1
+						   AND ded_type.Is_Deleted = 0
                     INNER JOIN CapsPay.Pr_Deduction_Class ded_class
                         ON ded_type.Deduction_Class_Id = ded_class.Deduction_Class_Id
                            AND ded_class.Is_Deleted = 0
@@ -1833,6 +1852,30 @@ BEGIN
                           )
                       )
             ) AS a;
+
+             /* ============================================================
+           WARNING MESSAGE � HCE PRE-TAX CATCH-UP BLOCKED
+        ============================================================ */
+        INSERT INTO CapsPay.Pr_Invoice_Messages
+        (
+            Invoice_Id, Message_Type, Message, Created_On, Invoice_Group_Id, Severity
+        )
+        SELECT DISTINCT
+               NULL,
+               'GTN',
+               CONCAT(
+                   'For Highly Compensated employees ',
+                   emp_m.First_Name, ' ', emp_m.Last_Name,
+                   ', catch-up and super catch-up contributions must be Roth.'
+               ),
+               GETDATE(),
+               @P_Invoice_Group_Id,
+               'W'
+        FROM #tmp_results r
+        JOIN CapsPay.Eo_Eor_Employee_Master emp_m
+             ON r.eorEmployeeId = emp_m.Eor_Employee_Master_Id
+        WHERE r.calculateRate = 0
+          AND r.isPreTax = 1;
 
 
             /*BELOW QUERY IS TO IDENTIFY LAST CANADA DEDUCTION TO SET TAXES*/

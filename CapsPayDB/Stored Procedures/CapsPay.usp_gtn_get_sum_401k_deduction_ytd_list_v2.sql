@@ -32,7 +32,8 @@ AS
                                                              AND tc_ded.is_deleted = 0
                                                              AND tc_ded.is_not_taken = 0
           INNER JOIN Capspay.Pr_Deduction_Type ded_type ON tc_ded.deduction_type_id = ded_type.deduction_type_id
-                                                           AND ded_type.is_deleted = 0
+                                                           AND ded_type.Is_Active = 1
+														   AND ded_type.is_deleted = 0
           INNER JOIN Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                              AND ded_class.is_deleted = 0
                                                              AND (ded_class.symmetry_tax_id = @P_Pretax
