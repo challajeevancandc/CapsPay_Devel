@@ -27,5 +27,7 @@ public interface PayrollInputDao {
 	
 	Integer updateStatusForFile(Integer fileInputId, Integer updateUser);
 
+	Integer getIngestedTimecardCountByBatchId(Long batchId);
+
 }
 
