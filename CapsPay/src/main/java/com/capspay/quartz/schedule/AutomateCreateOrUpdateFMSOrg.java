@@ -89,7 +89,7 @@ public class AutomateCreateOrUpdateFMSOrg {
                     }
 
                     List<FileDataVO> clientFileDataVOS2 = commonDao.getDeleteFMSOrgDetails(true);
-                    commonDao.saveAPILog(methodName, scheduleJob, "deleteClienttFMSOrg Size : "+ clientFileDataVOS2.size()+" at interval :"+interval, "");
+                    commonDao.saveAPILog(methodName, scheduleJob, "deleteClientFMSOrg Size : "+ clientFileDataVOS2.size()+" at interval :"+interval, "");
                     for (FileDataVO fileDataVO : clientFileDataVOS2) {
                         try {
                             Integer clientId=fileDataVO.getClientId();
