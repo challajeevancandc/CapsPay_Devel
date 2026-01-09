@@ -386,7 +386,7 @@ public class CreateOrgServiceV2 {
 						externalId
 				);
 
-			HttpUriRequest request = RequestBuilder.delete()
+			HttpUriRequest request = RequestBuilder.post()
 					.setUri(uri)
 					.setHeader(HttpHeaders.CONTENT_TYPE, "application/json")
 					.setHeader(HttpHeaders.AUTHORIZATION, "Bearer " + token)
