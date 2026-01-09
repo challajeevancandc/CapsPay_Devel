@@ -3427,6 +3427,144 @@ class ExternalControllerTest {
 
         verify(batchService).getBatchDetailsByBatchId(1868375L);
     }
+
+    /**
+     * CPY-4028: Test that ingestedTimecardCount is present and correct when partial ingestion occurs
+     */
+    @Test
+    public void testGetBatchDetailsByBatchId_CPY4028_PartialIngestion() throws Exception {
+        Long batchId = 1482313L;
+
+        Map<String, Object> batchDetails = new HashMap<>();
+        batchDetails.put("batchTotal", 5000.00);
+        batchDetails.put("expectedTimecardCount", 100);
+        batchDetails.put("ingestedTimecardCount", 50); // Partial ingestion
+        batchDetails.put("batchDefaultDetails", null);
+        batchDetails.put("isDeleted", false);
+        batchDetails.put("estimatedGross", 3000.00);
+        batchDetails.put("projectLocationId", 448);
+        batchDetails.put("workStartDate", "2025-06-29");
+        batchDetails.put("Batchstatus", "Open");
+        batchDetails.put("batchDescription", "Partial Ingestion Test");
+        batchDetails.put("projectId", 348);
+        batchDetails.put("importFileReference", "test-uuid");
+
+        when(batchService.getBatchDetailsByBatchId(batchId)).thenReturn(batchDetails);
+
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":1482313,\"updateUser\":45852,\"source\":\"TEST\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.batchDetails.expectedTimecardCount").value(100))
+                .andExpect(jsonPath("$.batchDetails.ingestedTimecardCount").value(50))
+                .andExpect(jsonPath("$.batchDetails.Batchstatus").value("Open"));
+
+        verify(batchService, times(1)).getBatchDetailsByBatchId(batchId);
+    }
+
+    /**
+     * CPY-4028: Test that ingestedTimecardCount is zero when no timecards have been ingested
+     */
+    @Test
+    public void testGetBatchDetailsByBatchId_CPY4028_ZeroIngestion() throws Exception {
+        Long batchId = 1111111L;
+
+        Map<String, Object> batchDetails = new HashMap<>();
+        batchDetails.put("batchTotal", 0.00);
+        batchDetails.put("expectedTimecardCount", 20);
+        batchDetails.put("ingestedTimecardCount", 0); // No ingestion yet
+        batchDetails.put("batchDefaultDetails", null);
+        batchDetails.put("isDeleted", false);
+        batchDetails.put("estimatedGross", 0.00);
+        batchDetails.put("projectLocationId", 448);
+        batchDetails.put("workStartDate", "2025-06-29");
+        batchDetails.put("Batchstatus", "Open");
+        batchDetails.put("batchDescription", "Zero Ingestion Test");
+        batchDetails.put("projectId", 348);
+        batchDetails.put("importFileReference", "test-uuid-zero");
+
+        when(batchService.getBatchDetailsByBatchId(batchId)).thenReturn(batchDetails);
+
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":1111111,\"updateUser\":45852,\"source\":\"TEST\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.batchDetails.expectedTimecardCount").value(20))
+                .andExpect(jsonPath("$.batchDetails.ingestedTimecardCount").value(0));
+
+        verify(batchService, times(1)).getBatchDetailsByBatchId(batchId);
+    }
+
+    /**
+     * CPY-4028: Test that ingestedTimecardCount matches expectedTimecardCount for complete ingestion
+     */
+    @Test
+    public void testGetBatchDetailsByBatchId_CPY4028_CompleteIngestion() throws Exception {
+        Long batchId = 1868375L;
+
+        Map<String, Object> batchDetails = new HashMap<>();
+        batchDetails.put("batchTotal", 76001.37);
+        batchDetails.put("expectedTimecardCount", 86);
+        batchDetails.put("ingestedTimecardCount", 86); // Complete ingestion
+        batchDetails.put("batchDefaultDetails", null);
+        batchDetails.put("isDeleted", false);
+        batchDetails.put("estimatedGross", 39521.19);
+        batchDetails.put("projectLocationId", 448);
+        batchDetails.put("workStartDate", "2025-06-29");
+        batchDetails.put("Batchstatus", "Open");
+        batchDetails.put("batchDescription", "Complete Ingestion Test");
+        batchDetails.put("projectId", 348);
+        batchDetails.put("importFileReference", "dd9674e1-450b-4b3e-9bfb-a4a3120094aa");
+
+        when(batchService.getBatchDetailsByBatchId(batchId)).thenReturn(batchDetails);
+
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":1868375,\"updateUser\":45852,\"source\":\"CapsPayOne\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.batchDetails.expectedTimecardCount").value(86))
+                .andExpect(jsonPath("$.batchDetails.ingestedTimecardCount").value(86))
+                .andExpect(jsonPath("$.batchDetails.importFileReference").value("dd9674e1-450b-4b3e-9bfb-a4a3120094aa"));
+
+        verify(batchService, times(1)).getBatchDetailsByBatchId(batchId);
+    }
+
+    /**
+     * CPY-4028: Test large batch with high ingested timecard count
+     */
+    @Test
+    public void testGetBatchDetailsByBatchId_CPY4028_LargeBatch() throws Exception {
+        Long batchId = 9999999L;
+
+        Map<String, Object> batchDetails = new HashMap<>();
+        batchDetails.put("batchTotal", 250000.00);
+        batchDetails.put("expectedTimecardCount", 500);
+        batchDetails.put("ingestedTimecardCount", 500); // Large batch
+        batchDetails.put("batchDefaultDetails", null);
+        batchDetails.put("isDeleted", false);
+        batchDetails.put("estimatedGross", 200000.00);
+        batchDetails.put("projectLocationId", 448);
+        batchDetails.put("workStartDate", "2025-06-29");
+        batchDetails.put("Batchstatus", "Open");
+        batchDetails.put("batchDescription", "Large Batch Test");
+        batchDetails.put("projectId", 348);
+        batchDetails.put("importFileReference", "large-batch-uuid");
+
+        when(batchService.getBatchDetailsByBatchId(batchId)).thenReturn(batchDetails);
+
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":9999999,\"updateUser\":45852,\"source\":\"TEST\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.batchDetails.expectedTimecardCount").value(500))
+                .andExpect(jsonPath("$.batchDetails.ingestedTimecardCount").value(500));
+
+        verify(batchService, times(1)).getBatchDetailsByBatchId(batchId);
+    }
 }
 
 
