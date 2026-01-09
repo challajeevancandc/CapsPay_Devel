@@ -119,7 +119,7 @@ WHERE vacemp.Is_Deleted = 0;
 DELETE FROM #cur
 WHERE Last_Paysheet_Id = 0;
 
-  /*
+   /*
 
 SELECT c.Eor_Employee_Id,
        c.Client_Id,
@@ -128,20 +128,35 @@ SELECT c.Eor_Employee_Id,
        c.Vacation_Accrued,
        c.Vacation_Taken,
        c.vac_balance,
-       ps.Vacation_Qualified_Hours,
-       ps.Vacation_Accrued,
-       ps.Vacation_Taken,
-       ps.Vacation_Balance,
+       ps.Vacation_Qualified_Hours AS 'Vacation_Qualified_Hours_1',
+       ps.Vacation_Accrued  AS 'Vacation_Accrued_1',
+       ps.Vacation_Taken  AS 'Vacation_Taken_1',
+       ps.Vacation_Balance  AS 'Vacation_Balance_1',
+	   CASE WHEN c.Worked_Hours		=  ps.Vacation_Qualified_Hours  THEN 'Y' ELSE 'N'  END AS 'Vacation_Qualified_Hours_Y_N',
+	   CASE WHEN c.Vacation_Accrued =  ps.Vacation_Accrued THEN 'Y' ELSE 'N'  END AS 'Vacation_Accrued_Y_N',
+	   CASE WHEN c.Vacation_Taken	=  ps.Vacation_Taken THEN 'Y' ELSE 'N'  END AS 'Vacation_Taken_Y_N',
+	   CASE WHEN c.vac_balance		=  ps.Vacation_Balance THEN 'Y' ELSE 'N'  END AS 'Vacation_Balance_Y_N'
+	   INTO #Result
 FROM #cur c
 JOIN CapsPay.Ps_Pay_Sheet ps ON c.Last_Paysheet_Id=ps.Pay_Sheet_Id
 WHERE c.Client_Id=16133 AND c.Eor_Employee_Id=1959527 
 ORDER BY c.Eor_Employee_Id ASC,ps.Pay_Date DESC
 
+
+SELECT * FROM #Result
+WHERE ( Vacation_Qualified_Hours_Y_N = 'N' OR Vacation_Accrued_Y_N  = 'N'  OR Vacation_Taken_Y_N = 'N'  OR Vacation_Balance_Y_N  = 'N' )
+
+
 select * from CapsPay.Vacation_Accrual_Employee AS vae  WHERE vae.Last_Paysheet_Id = 14418655 AND vae.Is_Deleted = 0
 
 select * from hist.Vacation_Accrual_Employee AS vae  WHERE vae.Last_Paysheet_Id = 14418655 AND vae.Is_Deleted = 0
 
-select * from CapsPay.ps_pay_sheet AS vae  WHERE vae.Pay_Sheet_Id = 14418655  AND vae.Is_Deleted = 0
+select * from CapsPay.ps_pay_sheet AS vae  WHERE vae.Pay_Sheet_Id IN 
+(
+14418655,
+14679103
+)
+AND vae.Is_Deleted = 0
 
  */
 
