@@ -22,5 +22,7 @@ WHERE /*dedclass.Symmetry_Tax_Id>0 AND*/
                 OR dedtype.Description LIKE '%401%'
                 OR dedtype.Short_Description LIKE '%401%'
             )
-        AND dedtype.Short_Description NOT LIKE '%REFUND 401K%'
-        AND dedtype.Short_Description NOT LIKE '%401K LOAN%';
+        AND dedtype.Short_Description NOT LIKE '%REFUND%'
+        AND   dedtype.Description NOT LIKE '%REFUND%'        
+        AND dedtype.Short_Description NOT LIKE '%LOAN%'
+        AND dedtype.Description NOT LIKE '%LOAN%'   
