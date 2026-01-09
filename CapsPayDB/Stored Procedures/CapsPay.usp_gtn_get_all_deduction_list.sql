@@ -1461,7 +1461,19 @@ BEGIN
                                ded_type.Calc_On
                        END AS calcOn,
                        COALESCE(one_Ded.Amount_Calculated_On, 0) AS calculateOn,
-                       COALESCE(one_Ded.Calc_Rate, 0) AS calculateRate,
+                       CASE
+                       WHEN eor_ded.Is_Highly_Compensated = 1
+                            AND eor_ded.Is_Allow_401K_CatchUp = 1
+                            AND COALESCE(ded_class.Symmetry_Tax_Id, 0) > 0
+                            AND one_Ded.Amount_Calculated_On >
+                                CASE
+                                    WHEN YEAR(@P_Pay_Date) - YEAR(emp_m.Birth_Date) BETWEEN COALESCE(ded_Limit.Minimum_Age_For_Super_Catch_Up,60) AND COALESCE(ded_Limit.Maximum_Age_For_Super_Catch_Up,63)
+                                        THEN COALESCE(ded_Limit.Super_Catch_Up_Limit, ded_Limit.Top_Up_Limit)
+                                    ELSE COALESCE(ded_Limit.Top_Up_Limit, 0)
+                                END
+                       THEN 0
+                       ELSE one_Ded.Calc_Rate
+                   END AS calculateRate,
                        CASE
                            WHEN eor_ded.Eor_Employee_Deduction_Id IS NOT NULL THEN
                                CASE
@@ -1683,8 +1695,9 @@ BEGIN
                                                                                                                           999
                                                                                                                       ) THEN
                                        COALESCE(ded_Limit.Top_Up_Limit, 0)
-                                   ELSE
-                                       0
+                                WHEN YEAR(@P_Pay_Date) - YEAR(emp_m.Birth_Date) BETWEEN COALESCE(ded_Limit.Minimum_Age_For_Super_Catch_Up,60) AND COALESCE(ded_Limit.Maximum_Age_For_Super_Catch_Up,63)
+                                THEN COALESCE(ded_Limit.Super_Catch_Up_Limit, ded_Limit.Top_Up_Limit)
+                                ELSE COALESCE(ded_Limit.Top_Up_Limit, 0)
                                END
                            WHEN un_ded.Union_Contract_Deduction_Id IS NOT NULL THEN
                                CASE
@@ -1833,6 +1846,30 @@ BEGIN
                           )
                       )
             ) AS a;
+
+             /* ============================================================
+           WARNING MESSAGE � HCE PRE-TAX CATCH-UP BLOCKED
+        ============================================================ */
+        INSERT INTO CapsPay.Pr_Invoice_Messages
+        (
+            Invoice_Id, Message_Type, Message, Created_On, Invoice_Group_Id, Severity
+        )
+        SELECT DISTINCT
+               NULL,
+               'GTN',
+               CONCAT(
+                   'For Highly Compensated employees ',
+                   emp_m.First_Name, ' ', emp_m.Last_Name,
+                   ', catch-up and super catch-up contributions must be Roth.'
+               ),
+               GETDATE(),
+               @P_Invoice_Group_Id,
+               'W'
+        FROM #tmp_results r
+        JOIN CapsPay.Eo_Eor_Employee_Master emp_m
+             ON r.eorEmployeeId = emp_m.Eor_Employee_Master_Id
+        WHERE r.calculateRate = 0
+          AND r.isPreTax = 1;
 
 
             /*BELOW QUERY IS TO IDENTIFY LAST CANADA DEDUCTION TO SET TAXES*/
