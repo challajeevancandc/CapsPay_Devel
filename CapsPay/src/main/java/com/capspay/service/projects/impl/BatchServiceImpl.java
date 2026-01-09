@@ -11,6 +11,7 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.projects.BatchDao;
+import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
@@ -176,6 +177,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Autowired
 	PreInvoiceAuditDao preInvoiceAuditDao;
+
+	@Autowired
+    PayrollInputDao payrollInputDao;
 
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
@@ -1558,12 +1562,12 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public Map<String,Object> getBatchDetailsByBatchId(Long batchId)throws Exception{
 
 		List<Map<String, Object>> batchDetailsList = batchDao.getBatchDetailsByBatchId(batchId, 1);
-		if(batchDetailsList.isEmpty() || batchDetailsList == null)
+		if(batchDetailsList == null || batchDetailsList.isEmpty())
 			return null;
 
 		List<Map<String, Object>> batchDefaultDetailsList = batchDao.getBatchDetailsByBatchId(batchId, 2);
 
-		if(!batchDefaultDetailsList.isEmpty() && batchDefaultDetailsList != null){
+		if(batchDefaultDetailsList != null && !batchDefaultDetailsList.isEmpty()){
 			batchDefaultDetailsList.forEach(map -> {
 				map.computeIfPresent("isNdbFlag", (k, v) -> (boolean) v ? 1 : 0);
 				map.computeIfPresent("isWalkingMeal", (k, v) -> (boolean) v ? 1 : 0);
@@ -1574,7 +1578,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 
 		Map<String,Object> batchDetailsMap = batchDetailsList.get(0);
-		batchDetailsMap.put("batchDefaultDetails", (batchDefaultDetailsList.isEmpty() || batchDefaultDetailsList == null) ? null : batchDefaultDetailsList);
+		batchDetailsMap.put("batchDefaultDetails", (batchDefaultDetailsList == null || batchDefaultDetailsList.isEmpty()) ? null : batchDefaultDetailsList);
+
+		// Add ingested timecard count from Payroll_Input table
+		Integer ingestedTimecardCount = payrollInputDao.getIngestedTimecardCountByBatchId(batchId);
+		batchDetailsMap.put("ingestedTimecardCount", ingestedTimecardCount);
 
 		return batchDetailsMap;
 	}
