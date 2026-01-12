@@ -642,7 +642,19 @@ AS
                                     COALESCE(ded_type.cap_lifetime_amt, 0)
                                 END AS capLifetimeAmount,
                                 CASE
-								WHEN ded_type.cap_ytd_amt IS NOT NULL
+								            -- 401K special handling
+                             WHEN
+                            (
+                                ded_class.Description = '401K'
+                                AND COALESCE(ded_limit.Ytd_Limit, 0) > 0
+                            )
+                        AND COALESCE(ded_limit.Ytd_Limit, 0) <= COALESCE(ded_limit.Ytd_Limit, 999999)
+                        THEN
+                        ded_limit.Ytd_Limit
+
+                        WHEN
+                        ded_class.Description <> '401K'
+                        AND ded_type.cap_ytd_amt IS NOT NULL
                                        AND ded_type.cap_ytd_amt > 0
                                        AND ded_type.cap_ytd_amt <= COALESCE(ded_limit.ytd_limit, 999999) THEN
                                     ded_type.cap_ytd_amt
@@ -796,7 +808,19 @@ AS
                                     COALESCE(ded_type.cap_lifetime_amt, 0)
                                 END AS capLifetimeAmt,
                                 CASE
-								 WHEN ded_type.cap_ytd_amt IS NOT NULL
+								 -- 401K special handling
+                             WHEN
+                            (
+                                ded_class.Description = '401K'
+                                AND COALESCE(ded_limit.Ytd_Limit, 0) > 0
+                            )
+                        AND COALESCE(ded_limit.Ytd_Limit, 0) <= COALESCE(ded_limit.Ytd_Limit, 999999)
+                        THEN
+                        ded_limit.Ytd_Limit
+
+                        WHEN
+                        ded_class.Description <> '401K'
+                        AND ded_type.cap_ytd_amt IS NOT NULL
                                        AND ded_type.cap_ytd_amt > 0
                                        AND ded_type.cap_ytd_amt <= COALESCE(ded_limit.ytd_limit, 999999) THEN
                                     ded_type.cap_ytd_amt
@@ -937,7 +961,19 @@ AS
                                 COALESCE(emp_ded.calc_rate, 0) AS calcRate,
                                 COALESCE(ded_type.cap_lifetime_amt, 0) AS capLifetimeAmt,
                                 CASE
-                                  WHEN ded_type.cap_ytd_amt IS NOT NULL
+                                  -- 401K special handling
+                             WHEN
+                            (
+                                ded_class.Description = '401K'
+                                AND COALESCE(ded_limit.Ytd_Limit, 0) > 0
+                            )
+                        AND COALESCE(ded_limit.Ytd_Limit, 0) <= COALESCE(ded_limit.Ytd_Limit, 999999)
+                        THEN
+                        ded_limit.Ytd_Limit
+
+                        WHEN
+                        ded_class.Description <> '401K'
+                        AND ded_type.cap_ytd_amt IS NOT NULL
                                        AND ded_type.cap_ytd_amt > 0
                                        AND ded_type.cap_ytd_amt <= COALESCE(ded_limit.ytd_limit, 999999) THEN
                                     ded_type.cap_ytd_amt

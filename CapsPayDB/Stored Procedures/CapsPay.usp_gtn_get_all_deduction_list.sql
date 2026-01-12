@@ -697,7 +697,19 @@ BEGIN
                                COALESCE(ded_type.Cap_Lifetime_Amt, 0)
                        END AS capLifetimeAmount,
                        CASE
-                           WHEN ded_type.Cap_Ytd_Amt IS NOT NULL
+                       -- 401K special handling
+                             WHEN
+                            (
+                                ded_class.Description = '401K'
+                                AND COALESCE(ded_limit.Ytd_Limit, 0) > 0
+                            )
+                        AND COALESCE(ded_limit.Ytd_Limit, 0) <= COALESCE(ded_limit.Ytd_Limit, 999999)
+                        THEN
+                        ded_limit.Ytd_Limit
+
+                        WHEN
+                        ded_class.Description <> '401K'
+                        AND ded_type.Cap_Ytd_Amt IS NOT NULL
                                 AND ded_type.Cap_Ytd_Amt > 0
                                 AND ded_type.Cap_Ytd_Amt <= COALESCE(ded_limit.Ytd_Limit, 999999) THEN
                                ded_type.Cap_Ytd_Amt
@@ -1019,7 +1031,19 @@ BEGIN
                                     OR COALESCE(ded_limit.Ytd_Limit, 999999) = 0
                                 ) THEN
                                un_ded.Cap_Ytd_Amt
-                           WHEN ded_type.Cap_Ytd_Amt IS NOT NULL
+                           -- 401K special handling
+                             WHEN
+                            (
+                                ded_class.Description = '401K'
+                                AND COALESCE(ded_limit.Ytd_Limit, 0) > 0
+                            )
+                        AND COALESCE(ded_limit.Ytd_Limit, 0) <= COALESCE(ded_limit.Ytd_Limit, 999999)
+                        THEN
+                        ded_limit.Ytd_Limit
+
+                        WHEN
+                        ded_class.Description <> '401K'
+                        AND ded_type.Cap_Ytd_Amt IS NOT NULL
                                 AND ded_type.Cap_Ytd_Amt > 0
                                 AND ded_type.Cap_Ytd_Amt <= COALESCE(ded_limit.Ytd_Limit, 999999) THEN
                                ded_type.Cap_Ytd_Amt
@@ -1266,7 +1290,19 @@ BEGIN
                        COALESCE(pb_ded.Calc_Rate, 0) AS calculateRate,
                        COALESCE(ded_type.Cap_Lifetime_Amt, 0) AS capLifetimeAmount,
                        CASE
-                           WHEN ded_type.Cap_Ytd_Amt IS NOT NULL
+                           -- 401K special handling
+                             WHEN
+                            (
+                                ded_class.Description = '401K'
+                                AND COALESCE(ded_limit.Ytd_Limit, 0) > 0
+                            )
+                        AND COALESCE(ded_limit.Ytd_Limit, 0) <= COALESCE(ded_limit.Ytd_Limit, 999999)
+                        THEN
+                        ded_limit.Ytd_Limit
+
+                        WHEN
+                        ded_class.Description <> '401K'
+                        AND ded_type.Cap_Ytd_Amt IS NOT NULL
                                 AND ded_type.Cap_Ytd_Amt > 0
                                 AND ded_type.Cap_Ytd_Amt <= COALESCE(ded_limit.Ytd_Limit, 999999) THEN
                                ded_type.Cap_Ytd_Amt
@@ -1469,7 +1505,7 @@ BEGIN
                        CASE
                        WHEN eor_ded.Is_Highly_Compensated = 1
                             AND eor_ded.Is_Allow_401K_CatchUp = 1
-                            AND COALESCE(ded_class.Symmetry_Tax_Id, 0) > 0
+                            AND ded_class.Description IN ('401K', '403B', 'Roth 401K', 'Roth 403B')
                             AND one_Ded.Amount_Calculated_On >
                                 CASE
                                     WHEN YEAR(@P_Pay_Date) - YEAR(emp_m.Birth_Date) BETWEEN COALESCE(ded_Limit.Minimum_Age_For_Super_Catch_Up,60) AND COALESCE(ded_Limit.Maximum_Age_For_Super_Catch_Up,63)
@@ -1514,7 +1550,19 @@ BEGIN
                        CASE
                            WHEN eor_ded.Eor_Employee_Deduction_Id IS NOT NULL THEN
                                CASE
-                                   WHEN ded_type.Cap_Ytd_Amt IS NOT NULL
+                                   -- 401K special handling
+                             WHEN
+                            (
+                                ded_class.Description = '401K'
+                                AND COALESCE(ded_limit.Ytd_Limit, 0) > 0
+                            )
+                        AND COALESCE(ded_limit.Ytd_Limit, 0) <= COALESCE(ded_limit.Ytd_Limit, 999999)
+                        THEN
+                        ded_limit.Ytd_Limit
+
+                        WHEN
+                        ded_class.Description <> '401K'
+                        AND ded_type.Cap_Ytd_Amt IS NOT NULL
                                         AND ded_type.Cap_Ytd_Amt > 0
                                         AND ded_type.Cap_Ytd_Amt <= COALESCE(ded_Limit.Ytd_Limit, 999999) THEN
                                        ded_type.Cap_Ytd_Amt
@@ -1543,7 +1591,19 @@ BEGIN
                                                                   END
                                         AND un_ded.Cap_Ytd_Amt <= COALESCE(ded_Limit.Ytd_Limit, 999999) THEN
                                        un_ded.Cap_Ytd_Amt
-                                   WHEN ded_type.Cap_Ytd_Amt IS NOT NULL
+                                   -- 401K special handling
+                             WHEN
+                            (
+                                ded_class.Description = '401K'
+                                AND COALESCE(ded_limit.Ytd_Limit, 0) > 0
+                            )
+                        AND COALESCE(ded_limit.Ytd_Limit, 0) <= COALESCE(ded_limit.Ytd_Limit, 999999)
+                        THEN
+                        ded_limit.Ytd_Limit
+
+                        WHEN
+                        ded_class.Description <> '401K'
+                        AND ded_type.Cap_Ytd_Amt IS NOT NULL
                                         AND ded_type.Cap_Ytd_Amt > 0
                                         AND ded_type.Cap_Ytd_Amt <= COALESCE(ded_Limit.Ytd_Limit, 999999) THEN
                                        ded_type.Cap_Ytd_Amt
@@ -1552,7 +1612,19 @@ BEGIN
                                END
                            ELSE
                                CASE
-                                   WHEN ded_type.Cap_Ytd_Amt IS NOT NULL
+                                   -- 401K special handling
+                             WHEN
+                            (
+                                ded_class.Description = '401K'
+                                AND COALESCE(ded_limit.Ytd_Limit, 0) > 0
+                            )
+                        AND COALESCE(ded_limit.Ytd_Limit, 0) <= COALESCE(ded_limit.Ytd_Limit, 999999)
+                        THEN
+                        ded_limit.Ytd_Limit
+
+                        WHEN
+                        ded_class.Description <> '401K'
+                        AND ded_type.Cap_Ytd_Amt IS NOT NULL
                                         AND ded_type.Cap_Ytd_Amt > 0
                                         AND ded_type.Cap_Ytd_Amt <= COALESCE(ded_Limit.Ytd_Limit, 999999) THEN
                                        ded_type.Cap_Ytd_Amt
@@ -1875,7 +1947,7 @@ BEGIN
         JOIN CapsPay.Eo_Eor_Employee_Master emp_m
              ON r.eorEmployeeId = emp_m.Eor_Employee_Master_Id
         WHERE r.calculateRate = 0
-          AND r.isPreTax = 1;
+         AND r.deductionClass IN ('401K','403B','Roth 401K','Roth 403B');
 
 
             /*BELOW QUERY IS TO IDENTIFY LAST CANADA DEDUCTION TO SET TAXES*/

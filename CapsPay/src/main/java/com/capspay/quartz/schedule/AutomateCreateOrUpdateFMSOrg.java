@@ -94,9 +94,8 @@ public class AutomateCreateOrUpdateFMSOrg {
                         try {
                             Integer clientId=fileDataVO.getClientId();
                             fileDataVO.setIsClientRequest(true);
-                            fileDataVO.setJobType("scheduleDeleteClient");
-                            commonDao.saveAPILog(methodName, scheduleJob, "deleteClientFMSOrg clientId: "+clientId , "");
-                            if(CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId()) > 0) {
+                            fileDataVO.setJobType("scheduleDeleteClient");commonDao.saveAPILog("deleteClient", "deleteClient", "deleteClientFMSOrg clientId: "+clientId +" and clientOrgId "+fileDataVO.getClientOrganizationId(), "");
+                            if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId()) > 0) {
                                 createOrgServiceV2.deleteOrganizationsByNameOrgId(fileDataVO.getClientName(),fileDataVO.getClientOrganizationId(),ar.getAccessToken(),clientId+"",fileDataVO.getJobType(),"");
                             }
                         }catch (Exception e) {

@@ -1666,6 +1666,15 @@
 				  ORDER BY  addr.effective_date DESC
 				  OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
 			  ) AS state,
+                ( SELECT    addr.country
+                FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
+                WHERE     addr.eor_employee_id = t1.eor_employee_id
+                AND addr.is_deleted = 0
+                AND addr.addr_type = 'P'
+                AND <![CDATA[addr.effective_date < GETDATE()]]>
+                ORDER BY  addr.effective_date DESC
+                OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+                ) AS country,
 			  ( SELECT    CONCAT(COALESCE(addr.addr_line_1, ''), ' ',
 								 COALESCE(addr.addr_line_2, ''), ' ',
 								 COALESCE(addr.city, ''), ' ',
@@ -1735,6 +1744,15 @@
 		ORDER BY  addr.effective_date DESC
 		OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
 			) AS state,
+            ( SELECT    addr.country
+                FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
+                WHERE     addr.eor_employee_id = t1.eor_employee_id
+                  AND addr.is_deleted = 0
+                  AND addr.addr_type = 'P'
+                  AND <![CDATA[addr.effective_date < GETDATE()]]>
+                ORDER BY  addr.effective_date DESC
+                OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+            ) AS country,
 			( SELECT    CONCAT(COALESCE(addr.addr_line_1, ''), ' ',
 			COALESCE(addr.addr_line_2, ''), ' ',
 			COALESCE(addr.city, ''), ' ',
@@ -1805,6 +1823,15 @@
 		ORDER BY  addr.effective_date DESC
 		OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
 			) AS state,
+            ( SELECT    addr.country
+                FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
+                WHERE     addr.eor_employee_id = t1.eor_employee_id
+                  AND addr.is_deleted = 0
+                  AND addr.addr_type = 'P'
+                  AND <![CDATA[addr.effective_date < GETDATE()]]>
+                ORDER BY  addr.effective_date DESC
+                OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+            ) AS country,
 			( SELECT    CONCAT(COALESCE(addr.addr_line_1, ''), ' ',
 			COALESCE(addr.addr_line_2, ''), ' ',
 			COALESCE(addr.city, ''), ' ',
@@ -1873,6 +1900,15 @@
 		ORDER BY  addr.effective_date DESC
 		OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
 			) AS state,
+            ( SELECT    addr.country
+                FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
+                WHERE     addr.eor_employee_id = t1.eor_employee_id
+                  AND addr.is_deleted = 0
+                  AND addr.addr_type = 'P'
+                  AND <![CDATA[addr.effective_date < GETDATE()]]>
+                ORDER BY  addr.effective_date DESC
+                OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+            ) AS country,
 			( SELECT    CONCAT(COALESCE(addr.addr_line_1, ''), ' ',
 			COALESCE(addr.addr_line_2, ''), ' ',
 			COALESCE(addr.city, ''), ' ',
