@@ -24,7 +24,8 @@ BEGIN
                 ssn VARCHAR(10),
                 lastName VARCHAR(50),
                 firstName VARCHAR(50),
-				clientEmployeeAlternateId INT
+				clientEmployeeAlternateId INT,
+				country VARCHAR(10)
             );
             IF (ISNULL(@P_Eor_Employee_Id, 0) != 0)
             BEGIN
@@ -34,8 +35,8 @@ BEGIN
 					employeeTypeId,
                     ssn,
                     lastName,
-                    firstName
-
+                    firstName,
+					country
                 )
                 SELECT DISTINCT
                        emp.Eor_Employee_Id AS eorEmployeeId,
@@ -47,6 +48,11 @@ BEGIN
                     INNER JOIN CapsPay.Eo_Eor_Employee emp
                         ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
                            AND emp.Is_Deleted = 0
+					LEFT JOIN CapsPay.Eo_Eor_Employee_Address emp_add
+						ON emp_add.Eor_Employee_Id = emp.Eor_Employee_Id
+						   AND emp_add.Is_Latest = 1
+						   AND emp_add.addr_type = 'P'
+						   AND emp_add.Is_Deleted = 0
                 WHERE emp_m.Is_Deleted = 0
 					  AND emp.Eor_Id = @P_Eor_Id
                       AND emp.Eor_Employee_Id = @P_Eor_Employee_Id;
@@ -72,7 +78,8 @@ BEGIN
 						ssn,
 						lastName,
 						firstName,
-						clientEmployeeAlternateId
+						clientEmployeeAlternateId,
+						country
 					)
                     SELECT DISTINCT
                            emp.Eor_Employee_Id AS eorEmployeeId,
@@ -88,6 +95,11 @@ BEGIN
                         JOIN CapsPay.Eo_Eor_Employee_Master emp_m
                             ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
                                AND emp_m.Is_Deleted = 0
+						LEFT JOIN CapsPay.Eo_Eor_Employee_Address emp_add
+							ON emp_add.Eor_Employee_Id = emp.Eor_Employee_Id
+							   AND emp_add.Is_Latest = 1
+							   AND emp_add.addr_type = 'P'
+							   AND emp_add.Is_Deleted = 0
                     WHERE emp_cl.Is_Deleted = 0
 						  AND emp.Eor_Id = @P_Eor_Id
                           AND emp_cl.Client_Employee_Alternate_Id = @P_Client_Employee_Alternate_Id
