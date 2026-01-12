@@ -43,7 +43,8 @@ BEGIN
 					   emp.Employee_Type_Id AS employeeTypeId,
                        emp_m.SSN AS ssn,
                        emp_m.Last_Name AS lastName,
-                       emp_m.First_Name AS firstName
+                       emp_m.First_Name AS firstName,
+					   emp_add.Country AS country
                 FROM CapsPay.Eo_Eor_Employee_Master emp_m
                     INNER JOIN CapsPay.Eo_Eor_Employee emp
                         ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -87,7 +88,8 @@ BEGIN
                            emp_m.SSN AS ssn,
                            emp_m.Last_Name AS lastName,
                            emp_m.First_Name AS firstName,
-						   emp_cl.Client_Employee_Alternate_Id
+						   emp_cl.Client_Employee_Alternate_Id,
+						   emp_add.Country AS country
                     FROM CapsPay.Eo_Eor_Employee_Client emp_cl
                         INNER JOIN CapsPay.Eo_Eor_Employee emp
                             ON emp.Eor_Employee_Id = emp_cl.Eor_Employee_Id
