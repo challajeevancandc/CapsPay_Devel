@@ -1400,7 +1400,9 @@ AS
                                                           AND un_cont.is_deleted = 0
           INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded ON cont_ded.union_contract_id = un_cont.union_contract_id
                                                                      AND cont_ded.is_deleted = 0
-          INNER JOIN CapsPay.Pr_Deduction_Type dedtype ON dedtype.Deduction_Type_Id = cont_ded.Deduction_Type_Id AND dedtype.Is_Deleted=0
+          INNER JOIN CapsPay.Pr_Deduction_Type dedtype ON dedtype.Deduction_Type_Id = cont_ded.Deduction_Type_Id 
+														  AND dedtype.Is_Active = 1
+														  AND dedtype.Is_Deleted=0
 		  WHERE      tch.batch_id = @P_Batch_Id
                      AND tch.timecard_header_id = @P_Timecard_Header_Id
                      AND tch.is_deleted = 0

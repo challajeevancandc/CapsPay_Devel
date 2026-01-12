@@ -374,7 +374,7 @@ AS
                    INNER JOIN CapsPay.Tc_Timecard_Deduction tc_ded ON tch.timecard_header_id = tc_ded.timecard_header_id
                                                                       AND tc_ded.is_deleted = 0
                    INNER JOIN CapsPay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
-                                                                    AND ded_type.is_deleted = 0
+																	AND ded_type.is_deleted = 0
                                                                     AND ded_type.deduction_type = 'OSET'
                    GROUP      BY
                     tch.pay_sheet_id,
