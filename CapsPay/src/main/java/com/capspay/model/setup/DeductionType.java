@@ -112,6 +112,9 @@ public class DeductionType implements Serializable {
 	@Column(name = "Is_AICP_401K")
 	private Integer isAicp401k;
 
+    @Column(name = "Is_Active")
+    private Integer isActive;
+
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
 	}
@@ -360,4 +363,11 @@ public class DeductionType implements Serializable {
 		this.isAicp401k = isAicp401k;
 	}
 
+    public Integer getIsActive() {
+        return isActive;
+    }
+
+    public void setIsActive(Integer isActive) {
+        this.isActive = isActive;
+    }
 }

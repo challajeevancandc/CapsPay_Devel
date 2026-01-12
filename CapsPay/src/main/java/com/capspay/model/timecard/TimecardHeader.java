@@ -246,6 +246,9 @@ public class TimecardHeader implements Serializable {
 	@Column(name = "Is_Standard_Time")
 	private Integer isStandardTime;
 
+	@Column(name = "is_MpColumn_shown")
+	private Integer isMpColumnShown;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -850,5 +853,13 @@ public class TimecardHeader implements Serializable {
 
 	public void setIsStandardTime(Integer isStandardTime) {
 		this.isStandardTime = isStandardTime;
+	}
+
+	public Integer getIsMpColumnShown() {
+		return isMpColumnShown;
+	}
+
+	public void setIsMpColumnShown(Integer isMpColumnShown) {
+		this.isMpColumnShown = isMpColumnShown;
 	}
 }

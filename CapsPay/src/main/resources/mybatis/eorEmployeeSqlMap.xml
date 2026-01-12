@@ -485,11 +485,13 @@
 		          t5.contract_id AS contractId,
 		          t1.Is_Restrict_To_Client_Parent isRestrictToClientParent,
 				  t1.Invoice_Group_Id AS invoiceGroupId,
-				  t1.Wire_Template_Id AS wireTemplateId
+				  t1.Wire_Template_Id AS wireTemplateId,
+				  t1.Is_Allow_401K_CatchUp AS isAllow401KCatchUp,
+				  t1.Is_Highly_Compensated AS isHighlyCompensated
 		FROM      Capspay.Eo_Eor_Employee_Deduction t1 WITH (NOLOCK)
 		LEFT JOIN Capspay.Pr_Vendor t2 WITH (NOLOCK) ON t2.pr_vendor_id = t1.pr_vendor_id
 		LEFT JOIN Capspay.Sys_Security_User t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
-		LEFT JOIN Capspay.Pr_Deduction_Type t4 WITH (NOLOCK) ON t4.deduction_type_id = t1.deduction_type_id
+		LEFT JOIN Capspay.Pr_Deduction_Type t4 WITH (NOLOCK) ON t4.deduction_type_id = t1.deduction_type_id AND t4.Is_Deleted = 0
 		LEFT JOIN Capspay.Hg_Union_Contract t5 WITH (NOLOCK) ON t5.union_contract_id = t1.union_contract_id
 		LEFT JOIN Capspay.Cl_Client cl WITH (NOLOCK) ON cl.client_id = t1.client_id
 		LEFT JOIN CapsPay.Ax_Union_Local ul WITH (NOLOCK) ON ul.union_local_id = t1.union_local_id
@@ -1606,7 +1608,8 @@
 			emp_ded.Calc_Rate AS amountPercentage
 		FROM CapsPay.Eo_Eor_Employee_Deduction emp_ded
 				 JOIN CapsPay.Pr_Deduction_Type ded_type
-					  ON ded_type.Deduction_Type_Id = emp_ded.Deduction_Type_Id AND ded_type.Is_Deleted=0
+					  ON ded_type.Deduction_Type_Id = emp_ded.Deduction_Type_Id
+                          AND ded_type.Is_Deleted=0
 		WHERE
 			emp_ded.Eor_Employee_Id = #{eorEmployeeId}
 		  AND emp_ded.Is_Active = 1

@@ -407,7 +407,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			invoiceGroupService.sendEventOnInvoiceGroupChange(checkNumberDto.getInvoiceGroupId());
 			throw new Exception(job.getErrorMessage());
 		}
-		if (job.getIsReprintChecks() != 1) {
+		/*if (job.getIsReprintChecks() != 1) {
 			try {
 				logger.info("VacationAccrualCalculation started");
 				checkPrintDao.vacationAccrualCalculation(job.getInvoiceGroupId(), job.getUserId());
@@ -416,7 +416,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				commonDao.saveAPILog(methodName, "printCheckJob", "In VacationAccrualCalculation" + e.getMessage(), String.valueOf(job.getUserId()));
 			}
 			logger.info("VacationAccrualCalculation completed");
-		}
+		}*/
 		//if not auto check print.
 		printCheckReport(job, checkPrintParams, checkNumberDto);
 //		logger.info("printCheckJob - Completed"+"-"+job.getInvoiceGroupId());
@@ -939,4 +939,17 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		return checkPrintDao.isBankMappingValid(invoiceGroupId)==0 ? true:false;
 	}
 
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW, timeout = 1200)
+	public void updatePaySheetPayPeriodsAndReportIds(Long invoiceGroupId, Long reportId, Long reportGroupId) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			checkPrintDao.updatingReportIdAndReportGroupId(invoiceGroupId, reportId, null);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "GTN",
+					"Exception Message : " + ExceptionUtils.getStackTrace(e),
+					null);
+			throw e;
+		}
+	}
 }

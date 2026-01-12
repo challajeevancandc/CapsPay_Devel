@@ -46,6 +46,8 @@ public class DeductionTypeDto implements Serializable {
 	private String w2Code;
 	private Integer isAicp401k;
 	private String deductionTypeDescription;
+    private Integer is401CatchUpEligible;
+    private Integer isActive = 1;
 
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
@@ -342,4 +344,20 @@ public class DeductionTypeDto implements Serializable {
 	public void setDeductionTypeDescription(String deductionTypeDescription) {
 		this.deductionTypeDescription = deductionTypeDescription;
 	}
+
+    public Integer getIs401CatchUpEligible() {
+        return is401CatchUpEligible;
+    }
+
+    public void setIs401CatchUpEligible(Integer is401CatchUpEligible) {
+        this.is401CatchUpEligible = is401CatchUpEligible;
+    }
+
+    public Integer getIsActive() {
+        return isActive;
+    }
+
+    public void setIsActive(Integer isActive) {
+        this.isActive = isActive;
+    }
 }

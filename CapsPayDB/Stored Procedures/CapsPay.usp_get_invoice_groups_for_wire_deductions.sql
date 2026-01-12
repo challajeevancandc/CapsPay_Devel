@@ -36,7 +36,8 @@ BEGIN
                AND ded.Is_Deleted = 0
         JOIN CapsPay.Pr_Deduction_Type ded_type
             ON ded_type.Deduction_Type_Id = ded.Deduction_Type_Id
-               AND ded_type.Is_Deleted = 0
+               AND ded_type.Is_Active = 1
+			   AND ded_type.Is_Deleted = 0
         JOIN CapsPay.Pr_Invoice pri
             ON pri.Invoice_Group_Id = tempInv.invoice_group_id
                AND pri.Is_Deleted = 0

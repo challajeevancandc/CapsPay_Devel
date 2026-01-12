@@ -339,7 +339,8 @@ public class HtgServiceImpl implements HtgService
 							mealCancelled = true;
 							
 							htgDetails.setWorkedHours(htgDetails.getWorkedHours().add(extraMealHours));
-							htgDetails.setTotalHours(htgDetails.getTotalHours().add(extraMealHours));
+							// CPY-1912 Fix OT calculation when meal time extends beyond allowed meal time
+							// htgDetails.setTotalHours(htgDetails.getTotalHours().add(extraMealHours));
 							htgDetails.setTotalMealHours(htgDetails.getTotalMealHours().subtract(extraMealHours));
 							
 							runningTime = runningTime.add(longMeal.getPunchTime());

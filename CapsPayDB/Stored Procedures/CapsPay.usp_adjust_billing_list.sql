@@ -95,6 +95,7 @@ AS
                 LEFT JOIN Capspay.Cf_Wc_Code wc ON wc.wc_code_id = tcb.wc_code_id
                                                    AND wc.is_deleted = 0
                 LEFT JOIN Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tcb.deduction_type_id
+															  AND ded_type.Is_Active = 1
                                                               AND ded_type.is_deleted = 0
         WHERE   tcb.is_deleted = 0
                 AND ps.invoice_group_id = @P_Invoice_Group_Id

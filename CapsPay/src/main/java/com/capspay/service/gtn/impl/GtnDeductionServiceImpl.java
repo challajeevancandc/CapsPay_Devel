@@ -641,6 +641,10 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 				// Percent
 				deductionDto.setCalculatedDeduction(CommonUtil.nullCheck(deductionDto.getAmountCalculatedOn()).multiply(deductionDto.getCalculateRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
 			}
+			//apply limit
+			if(deductionDto.getCapYtdAmount().compareTo(BigDecimal.ZERO) > 0 && deductionDto.getCalculatedDeduction().compareTo(deductionDto.getCapYtdAmount()) >= 0) {
+				deductionDto.setCalculatedDeduction(deductionDto.getCapYtdAmount());
+			}
 		}
 	}
 
