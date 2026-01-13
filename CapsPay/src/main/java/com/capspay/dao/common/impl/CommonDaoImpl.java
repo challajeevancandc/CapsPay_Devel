@@ -290,11 +290,15 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		return invoiceNumberSageExportDtos;
 	}
 
-	public List<FileDataVO> getDeleteProjectFMSOrgDetails(){
+	public List<FileDataVO> getDeleteFMSOrgDetails(Boolean isClient){
 		List<FileDataVO> fileVO=new ArrayList<>();
-		fileVO=sessionTemplate.selectList("projectSqlMap.getDeleteProjectFMSOrgDetails");
+		if(isClient) {
+			fileVO=sessionTemplate.selectList("clientSqlMap.getDeleteClientFMSOrgDetails");		
+			}
+		else {
+			fileVO=sessionTemplate.selectList("projectSqlMap.getDeleteProjectFMSOrgDetails");
+			}
 		return fileVO;
-
 	}
 
 	@Override

@@ -19,6 +19,7 @@ import org.apache.http.auth.AuthenticationException;
 import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.methods.HttpUriRequest;
 import org.apache.http.client.methods.RequestBuilder;
+import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
@@ -368,37 +369,49 @@ public class CreateOrgServiceV2 {
 		return getOrganizationsVOs;
 	}
 
-	public void deleteOrganizationsByOrgId(Integer organizationId, String token, String paramId, String jobType, String updatedBy){
+	public void deleteOrganizationsByNameOrgId(String displayName,Integer organizationUnitId, String token, String externalId, String jobType, String updatedBy){
 		ResponseVO responseVO = null;
-		jobType="delete-projectOrg-"+paramId;
+		jobType="delete-Org-"+externalId;
 		String methodName = methodName= new Throwable().getStackTrace()[0].getMethodName();
 
-		commonDao.saveAPILog(methodName,jobType, "Delete OrganizationsByOrgId FMS starts for project-"+paramId+"  at :"+new Timestamp(new Date().getTime())+"",updatedBy);
-		try (CloseableHttpClient httpclient = HttpClients.createDefault()) {
-			HttpUriRequest request = RequestBuilder.delete()
-					.setUri(environment.getProperty("FMS_BASE_URL") + URLConstants.DELETE_ORGANIZATION_BY_ORG_ID+ "?id="+organizationId+"&externalId="+paramId)
+		commonDao.saveAPILog(methodName,jobType, "Delete OrganizationsByOrgId FMS starts for client/project-"+externalId+"  at :"+new Timestamp(new Date().getTime())+"",updatedBy);
+			try (CloseableHttpClient httpclient = HttpClients.createDefault()) {
+			String uri = environment.getProperty("FMS_BASE_URL")
+					+ URLConstants.DELETE_ORGANIZATION_BY_NAME_ORG_ID;
+
+				String jsonBody = String.format(
+						"{\"organizationUnitId\":\"%s\",\"displayName\":\"%s\",\"externalId\":\"%s\"}",
+						organizationUnitId,
+						displayName,
+						externalId
+				);
+
+			HttpUriRequest request = RequestBuilder.post()
+					.setUri(uri)
 					.setHeader(HttpHeaders.CONTENT_TYPE, "application/json")
-					.setHeader("Authorization", "Bearer " + URLEncoder.encode(token))
+					.setHeader(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+					.setEntity(new StringEntity(jsonBody, ContentType.APPLICATION_JSON))
 					.build();
+
 			HttpResponse httpResponse = httpclient.execute(request);
 			HttpEntity responseEntity  = httpResponse.getEntity();
 			ObjectMapper objectMapper = new ObjectMapper();
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			if (httpResponse.getStatusLine().getStatusCode() == 200) {
-				commonDao.saveAPILog(methodName,jobType, "Organization has been deleted for project-"+paramId+" ",updatedBy);
+				commonDao.saveAPILog(methodName,jobType, "Organization has been deleted for "+jobType+" - " + externalId+" ",updatedBy);
 			} else {
 				String reasonPhrase=httpResponse.getStatusLine().getReasonPhrase();
 				commonController.expireUnauthorziedToken(reasonPhrase,ApplicationConstants.FMS_EXTERNAL_APP_PROPERTY_ID);
 				if(responseVO !=null && responseVO.getError()!=null){
-					commonDao.saveAPILog(methodName,jobType, "failed to delete Organization for project-"+paramId+" and reason :"+responseVO.getError().getMessage(),updatedBy);
+					commonDao.saveAPILog(methodName,jobType, "failed to delete Organization for  "+jobType+" -  " +externalId+" and reason :"+responseVO.getError().getMessage(),updatedBy);
 				}
 				else{
-					commonDao.saveAPILog(methodName,jobType, "failed to delete Organization for project-"+paramId+" and reason :"+reasonPhrase,updatedBy);
+					commonDao.saveAPILog(methodName,jobType, "failed to delete Organization for  "+jobType+" -  " +externalId+" and reason :"+reasonPhrase,updatedBy);
 				}
 			}
 		}catch(Exception e){
-			commonDao.saveAPILog(methodName,jobType, "Exception in deleting Organizationfor project-"+paramId+"  and Exception  :"+ ExceptionUtils.getStackTrace(e),updatedBy);
+			commonDao.saveAPILog(methodName,jobType, "Exception in deleting Organizationfor "+jobType+" -  " +externalId+"  and Exception  :"+ ExceptionUtils.getStackTrace(e),updatedBy);
 		}
 	}
 

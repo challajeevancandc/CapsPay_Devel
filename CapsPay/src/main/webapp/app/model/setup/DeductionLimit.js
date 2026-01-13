@@ -52,6 +52,11 @@ Ext.define('CapsPay.model.setup.DeductionLimit', {
 		convert : function(v, record) {
 			return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 		}
-	}]
-
+	}, {
+        name : 'minimumAgeForSuperCatchUp',
+        type : 'int'
+    }, {
+        name : 'maximumAgeForSuperCatchUp',
+        type : 'int'
+    }]
 });

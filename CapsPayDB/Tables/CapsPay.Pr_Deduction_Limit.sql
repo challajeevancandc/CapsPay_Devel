@@ -12,6 +12,8 @@ CREATE TABLE [CapsPay].[Pr_Deduction_Limit]
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
+[Minimum_Age_For_Super_Catch_Up] [int] NULL CONSTRAINT [DF_Pr_Deduction_Limit_Minimum_Age_For_Super_Catch_Up] DEFAULT ((0)),
+[Maximum_Age_For_Super_Catch_Up] [int] NULL CONSTRAINT [DF_Pr_Deduction_Limit_Maximum_Age_For_Super_Catch_Up] DEFAULT ((0)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Pr_Deduction_Limit] PRIMARY KEY CLUSTERED
