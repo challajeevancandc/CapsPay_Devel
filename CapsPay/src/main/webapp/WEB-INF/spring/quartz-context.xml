@@ -280,7 +280,7 @@
     <!-- Run the job every 1hr -->
     <bean id="cronTriggercreateOrUpdateFMSOrg"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="createOrUpdateFMSOrg" />
-        <property name="cronExpression" value="0 0/5 * * * ? *"  />
+        <property name="cronExpression" value="0 0 0/1 1/1 * ? *"  />
     </bean>
 
     <!-- Run the job every day 06AM -->
