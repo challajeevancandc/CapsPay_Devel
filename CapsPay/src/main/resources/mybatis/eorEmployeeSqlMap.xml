@@ -1621,7 +1621,7 @@
 		EXEC CapsPay.usp_get_employee_details_by_eor_employee_id #{clientId}, #{eorEmployeeId}, #{clientAlternativeId}, #{eorId};
 	</select>
 	<select id="getEorEmployeeMatchList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">
-		;WITH clientAlternateEmployeeId
+			;WITH clientAlternateEmployeeId
 				  AS(
 				SELECT empcl.Client_Id,empcl.Eor_Employee_Id,empcl.Client_Employee_Alternate_Id
 				FROM CapsPay.Eo_Eor_Employee_Client empcl
@@ -1666,6 +1666,15 @@
 				  ORDER BY  addr.effective_date DESC
 				  OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
 			  ) AS state,
+                ( SELECT    addr.country
+                FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
+                WHERE     addr.eor_employee_id = t1.eor_employee_id
+                AND addr.is_deleted = 0
+                AND addr.addr_type = 'P'
+                AND <![CDATA[addr.effective_date < GETDATE()]]>
+                ORDER BY  addr.effective_date DESC
+                OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+                ) AS country,
 			  ( SELECT    CONCAT(COALESCE(addr.addr_line_1, ''), ' ',
 								 COALESCE(addr.addr_line_2, ''), ' ',
 								 COALESCE(addr.city, ''), ' ',
@@ -1694,7 +1703,7 @@
 		   AND t1.eor_id = #{eorId}
 		   AND emp.first_name = #{firstName}
 		   AND emp.last_name = #{lastName}
-		   AND t1.status = 'A'
+		   AND t1.status in ('A','M')
 		   AND t6.Client_Employee_Alternate_Id = #{alternateEmployeeId}
 
 		 UNION ALL
@@ -1735,6 +1744,15 @@
 		ORDER BY  addr.effective_date DESC
 		OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
 			) AS state,
+            ( SELECT    addr.country
+                FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
+                WHERE     addr.eor_employee_id = t1.eor_employee_id
+                  AND addr.is_deleted = 0
+                  AND addr.addr_type = 'P'
+                  AND <![CDATA[addr.effective_date < GETDATE()]]>
+                ORDER BY  addr.effective_date DESC
+                OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+            ) AS country,
 			( SELECT    CONCAT(COALESCE(addr.addr_line_1, ''), ' ',
 			COALESCE(addr.addr_line_2, ''), ' ',
 			COALESCE(addr.city, ''), ' ',
@@ -1765,7 +1783,7 @@
 		  AND emp.last_name = #{lastName}
 		  AND  emp.ssn like #{ssn}
 		  AND t1.Employee_Type_Id like #{employeeTypeId}
-		  AND t1.status = 'A'
+		  AND t1.status in ('A','M')
 
 		UNION ALL
 		SELECT  t1.eor_id AS eorId,
@@ -1805,6 +1823,15 @@
 		ORDER BY  addr.effective_date DESC
 		OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
 			) AS state,
+            ( SELECT    addr.country
+                FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
+                WHERE     addr.eor_employee_id = t1.eor_employee_id
+                  AND addr.is_deleted = 0
+                  AND addr.addr_type = 'P'
+                  AND <![CDATA[addr.effective_date < GETDATE()]]>
+                ORDER BY  addr.effective_date DESC
+                OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+            ) AS country,
 			( SELECT    CONCAT(COALESCE(addr.addr_line_1, ''), ' ',
 			COALESCE(addr.addr_line_2, ''), ' ',
 			COALESCE(addr.city, ''), ' ',
@@ -1833,7 +1860,7 @@
 		  AND t1.eor_id = #{eorId}
 		  AND emp.ssn = #{ssn}
 		  AND t1.Employee_Type_Id like #{employeeTypeId}
-		  AND t1.status = 'A'
+		  AND t1.status in ('A','M')
 
 		UNION ALL
 		SELECT  t1.eor_id AS eorId,
@@ -1873,6 +1900,15 @@
 		ORDER BY  addr.effective_date DESC
 		OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
 			) AS state,
+            ( SELECT    addr.country
+                FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
+                WHERE     addr.eor_employee_id = t1.eor_employee_id
+                  AND addr.is_deleted = 0
+                  AND addr.addr_type = 'P'
+                  AND <![CDATA[addr.effective_date < GETDATE()]]>
+                ORDER BY  addr.effective_date DESC
+                OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+            ) AS country,
 			( SELECT    CONCAT(COALESCE(addr.addr_line_1, ''), ' ',
 			COALESCE(addr.addr_line_2, ''), ' ',
 			COALESCE(addr.city, ''), ' ',
@@ -1903,8 +1939,9 @@
 		  AND emp.last_name = #{lastName}
 		  AND emp.ssn like #{ssn}
 		  AND t5.fed_id = #{taxId}
-		  AND t1.status = 'A'
+		  AND t1.status in ('A','M')
 			) AS a
+		WHERE ISNULL(a.ssn, '') != ''
 		ORDER BY a.ssn;
 	</select>
 	<select id="getLatestEorEmployeeIdByPaySheet" parameterType="java.util.Map" resultType="java.lang.Integer">

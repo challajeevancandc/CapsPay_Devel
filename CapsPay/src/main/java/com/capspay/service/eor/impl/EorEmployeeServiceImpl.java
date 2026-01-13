@@ -4134,7 +4134,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(CommonUtil.nullCheck(sscn).length() <= 4){
 				sscn = "%" + sscn;
 			}
-			else if(alternateEmployeeId != null){
+			else if(CommonUtil.nullCheck(alternateEmployeeId) > 0){
 				sscn="";
 			}
 			eorEmployeeDtoList = eorEmployeeDao.getEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateEmployeeId, taxId);
