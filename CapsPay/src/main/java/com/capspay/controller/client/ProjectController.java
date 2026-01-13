@@ -230,7 +230,7 @@ public class ProjectController extends ErrorHandlingController {
 		fileDataVO.setJobType(jobType);
 		Integer projectOrgId=fileDataVO.getProjectOrganizationId();
 		if(fileDataVO.getIsDeleted()==1 && CommonUtil.nullCheck(projectOrgId)>0){
-			createOrgServiceV2.deleteOrganizationsByOrgId(projectOrgId,authResp.getAccessToken(),paramId,jobType, String.valueOf(String.valueOf(fileDataVO.getCreatedBy())));
+			createOrgServiceV2.deleteOrganizationsByNameOrgId(fileDataVO.getProjectName(),projectOrgId,authResp.getAccessToken(),paramId,jobType, String.valueOf(String.valueOf(fileDataVO.getCreatedBy())));
 			return;
 		}
 		if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId())>0) {

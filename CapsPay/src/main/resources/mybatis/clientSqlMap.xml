@@ -581,4 +581,14 @@
 		WHERE is_deleted = 0
 		ORDER BY client_type_id
 	</select>
+
+	<select id="getDeleteClientFMSOrgDetails" parameterType="java.lang.Integer" resultType="com.capspay.quartz.schedule.vo.FileDataVO">
+		SELECT cl.client_Id clientId,
+			   cl.client_name +' - '+cl.am_customer_num clientName,
+			   cl.Client_Org_Id clientOrganizationId,
+			   cl.is_deleted isDeleted
+		FROM CapsPay.Cl_client cl WITH (NOLOCK)
+		WHERE  cl.Is_Deleted = 1
+		  AND cl.updated_on >=  DATEADD(hour, -2, GETDATE())
+	</select>
 </mapper>
