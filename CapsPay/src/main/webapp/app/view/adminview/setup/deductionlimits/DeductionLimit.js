@@ -68,6 +68,16 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimit', {
 			dataIndex : 'minimumAgeForCatchUp',
 			filterField : true
 		}, {
+            text : 'Min Age For Super Catch Up',
+            minWidth : 180,
+            dataIndex : 'minimumAgeForSuperCatchUp',
+            filterField : true
+        }, {
+            text : 'Max Age For Super Catch Up',
+            minWidth : 180,
+            dataIndex : 'maximumAgeForSuperCatchUp',
+            filterField : true
+        }, {
 			text : 'Catch Up Limit',
 			minWidth : 200,
 			renderer : Ext.util.Format.numberRenderer('0.00'),

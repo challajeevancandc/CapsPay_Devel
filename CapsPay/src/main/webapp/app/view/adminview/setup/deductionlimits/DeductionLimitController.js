@@ -18,8 +18,11 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitControlle
 		this.currentGrid = this.lookupReference('deductionLimitGrid');
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.description = this.lookupReference('cmbDeductionClass').getRawValue();
-		if (this.currentForm.isValid() && this.isDeductionLimitValid(this.lookupReference('cmbDeductionClass'), this.lookupReference('nfMinAgeForCatchUp'), this.lookupReference('nfCatchUpLimit'))) {
-			// update the record
+		if (this.currentForm.isValid()
+            && this.isDeductionLimitValid(this.lookupReference('cmbDeductionClass'),
+                this.lookupReference('nfMinAgeForCatchUp'), this.lookupReference('nfCatchUpLimit'),
+                this.lookupReference('nfMinAgeForSuperCatchUp'), this.lookupReference('nfMaxAgeForSuperCatchUp'))) {
+            // update the record
 			if (formFieldValues.deductionLimitId != null && formFieldValues.deductionLimitId != '') {
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 			} else { // new record saving
@@ -28,20 +31,49 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitControlle
 		}
 	},
 
-	isDeductionLimitValid : function(cmbDeductionClass, nfMinAgeForCatchUp, nfCatchUpLimit) {
-		if (cmbDeductionClass.getRawValue() === '401K') {
-			if (nfMinAgeForCatchUp.getValue() == null || nfMinAgeForCatchUp.getValue() == 0) {
-				Helper.showMessage('Error', 'You must enter a non-zero Min Age For Catch Up before saving a 401K deduction class', null, Ext.MessageBox.ERROR);
-				nfMinAgeForCatchUp.focus();
-				return false;
-			}
-			/*we won't be using Catch Up Limit field for 401k deduction class starting 1/1/24
-			if (nfCatchUpLimit.getValue() == null || nfCatchUpLimit.getValue() == 0) {
-				Helper.showMessage('Error', 'You must enter a non-zero Catch Up Limit before saving a 401K deduction class', null, Ext.MessageBox.ERROR);
-				nfCatchUpLimit.focus();
-				return false;
-			}*/
-		}
-		return true;
+	isDeductionLimitValid : function(cmbDeductionClass, nfMinAgeForCatchUp, nfCatchUpLimit, nfMinAgeForSuperCatchUp, nfMaxAgeForSuperCatchUp) {
+        var deductionClass = cmbDeductionClass.getRawValue(),
+            minCatchUp = Number(nfMinAgeForCatchUp.getValue() || 0),
+            minSuperCatchUp = Number(nfMinAgeForSuperCatchUp.getValue() || 0),
+            maxSuperCatchUp = Number(nfMaxAgeForSuperCatchUp.getValue() || 0),
+            is401K = (deductionClass === '401K');
+
+        if (!is401K) {
+            return true; // allow all zeros
+        }
+
+        if (minCatchUp < 50) { //Min Catch-Up ≥ 50
+            Helper.showMessage(
+                'Error',
+                'Minimum Age For Catch-Up must be at least 50 for 401K deductions.',
+                null,
+                Ext.MessageBox.ERROR
+            );
+            nfMinAgeForCatchUp.focus();
+            return false;
+        }
+
+        if (minSuperCatchUp < minCatchUp) { //Min Super ≥ Min Catch-Up
+            Helper.showMessage(
+                'Error',
+                'Minimum Age For Super Catch-Up must be greater than or equal to Minimum Age For Catch-Up.',
+                null,
+                Ext.MessageBox.ERROR
+            );
+            nfMinAgeForSuperCatchUp.focus();
+            return false;
+        }
+
+        if (minSuperCatchUp > maxSuperCatchUp) { //Min Super ≤ Max Super
+            Helper.showMessage(
+                'Error',
+                'Minimum Age For Super Catch-Up cannot exceed Maximum Age.',
+                null,
+                Ext.MessageBox.ERROR
+            );
+            nfMaxAgeForSuperCatchUp.focus();
+            return false;
+        }
+        return true;
 	}
 });
