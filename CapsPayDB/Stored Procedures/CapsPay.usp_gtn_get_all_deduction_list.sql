@@ -1756,55 +1756,74 @@ BEGIN
                            ELSE
                                ''
                        END AS inActiveReason,
-                       CASE
-                           WHEN eor_ded.Eor_Employee_Deduction_Id IS NOT NULL THEN
-                               CASE
-                                   WHEN DATEDIFF(YEAR, COALESCE(emp_m.Birth_Date, GETDATE()), @P_Pay_Date) >= COALESCE(
-                                                                                                                          ded_Limit.Min_Age_For_Top_Up,
-                                                                                                                          999
-                                                                                                                      )
-                                        AND eor_ded.Cap_Ytd_Catchup_Amt IS NOT NULL
-                                        AND eor_ded.Cap_Ytd_Catchup_Amt > 0
-                                        AND eor_ded.Cap_Ytd_Catchup_Amt <= COALESCE(ded_Limit.Top_Up_Limit, 999999) THEN
-                                       eor_ded.Cap_Ytd_Catchup_Amt
-                                   WHEN DATEDIFF(YEAR, COALESCE(emp_m.Birth_Date, GETDATE()), @P_Pay_Date) >= COALESCE(
-                                                                                                                          ded_Limit.Min_Age_For_Top_Up,
-                                                                                                                          999
-                                                                                                                      ) THEN
-                                       COALESCE(ded_Limit.Top_Up_Limit, 0)
-                                WHEN YEAR(@P_Pay_Date) - YEAR(emp_m.Birth_Date) BETWEEN COALESCE(ded_Limit.Minimum_Age_For_Super_Catch_Up,60) AND COALESCE(ded_Limit.Maximum_Age_For_Super_Catch_Up,63)
-                                THEN COALESCE(ded_Limit.Super_Catch_Up_Limit, ded_Limit.Top_Up_Limit)
-                                ELSE COALESCE(ded_Limit.Top_Up_Limit, 0)
-                               END
-                           WHEN un_ded.Union_Contract_Deduction_Id IS NOT NULL THEN
-                               CASE
-                                   WHEN DATEDIFF(YEAR, COALESCE(emp_m.Birth_Date, GETDATE()), @P_Pay_Date) >= COALESCE(
-                                                                                                                          ded_Limit.Min_Age_For_Top_Up,
-                                                                                                                          999
-                                                                                                                      )
-                                        AND un_ded.Cap_Ytd_Catchup_Amt IS NOT NULL
-                                        AND un_ded.Cap_Ytd_Catchup_Amt > 0
-                                        AND un_ded.Cap_Ytd_Catchup_Amt <= COALESCE(ded_Limit.Top_Up_Limit, 999999) THEN
-                                       un_ded.Cap_Ytd_Catchup_Amt
-                                   WHEN DATEDIFF(YEAR, COALESCE(emp_m.Birth_Date, GETDATE()), @P_Pay_Date) >= COALESCE(
-                                                                                                                          ded_Limit.Min_Age_For_Top_Up,
-                                                                                                                          999
-                                                                                                                      ) THEN
-                                       COALESCE(ded_Limit.Top_Up_Limit, 0)
-                                   ELSE
-                                       0
-                               END
-                           ELSE
-                               CASE
-                                   WHEN DATEDIFF(YEAR, COALESCE(emp_m.Birth_Date, GETDATE()), @P_Pay_Date) >= COALESCE(
-                                                                                                                          ded_Limit.Min_Age_For_Top_Up,
-                                                                                                                          999
-                                                                                                                      ) THEN
-                                       COALESCE(ded_Limit.Top_Up_Limit, 0)
-                                   ELSE
-                                       0
-                               END
-                       END AS topUpLimit,
+                        CASE
+    /* =========================================================
+       EMPLOYEE DEDUCTION (EOR)
+    ========================================================= */
+    WHEN eor_ded.Eor_Employee_Deduction_Id IS NOT NULL THEN
+        CASE
+            /* SUPER CATCH-UP (Age 60–63) */
+            WHEN YEAR(@P_Pay_Date) - YEAR(emp_m.Birth_Date)
+                 BETWEEN COALESCE(ded_Limit.Minimum_Age_For_Super_Catch_Up, 60)
+                     AND COALESCE(ded_Limit.Maximum_Age_For_Super_Catch_Up, 63)
+            THEN
+                COALESCE(ded_Limit.Super_Catch_Up_Limit,
+                         ded_Limit.Top_Up_Limit,
+                         0)
+
+            /* STANDARD CATCH-UP */
+            WHEN DATEDIFF(YEAR, emp_m.Birth_Date, @P_Pay_Date)
+                 >= COALESCE(ded_Limit.Min_Age_For_Top_Up, 999)
+            THEN
+                COALESCE(ded_Limit.Top_Up_Limit, 0)
+
+            ELSE 0
+        END
+
+    /* =========================================================
+       UNION DEDUCTION
+    ========================================================= */
+    WHEN un_ded.Union_Contract_Deduction_Id IS NOT NULL THEN
+        CASE
+            /* SUPER CATCH-UP */
+            WHEN YEAR(@P_Pay_Date) - YEAR(emp_m.Birth_Date)
+                 BETWEEN COALESCE(ded_Limit.Minimum_Age_For_Super_Catch_Up, 60)
+                     AND COALESCE(ded_Limit.Maximum_Age_For_Super_Catch_Up, 63)
+            THEN
+                COALESCE(ded_Limit.Super_Catch_Up_Limit,
+                         ded_Limit.Top_Up_Limit,
+                         0)
+
+            /* STANDARD CATCH-UP */
+            WHEN DATEDIFF(YEAR, emp_m.Birth_Date, @P_Pay_Date)
+                 >= COALESCE(ded_Limit.Min_Age_For_Top_Up, 999)
+            THEN
+                COALESCE(ded_Limit.Top_Up_Limit, 0)
+
+            ELSE 0
+        END
+
+    /* =========================================================
+       FALLBACK (NO DEDUCTION RECORD)
+    ========================================================= */
+    ELSE
+        CASE
+            WHEN YEAR(@P_Pay_Date) - YEAR(emp_m.Birth_Date)
+                 BETWEEN COALESCE(ded_Limit.Minimum_Age_For_Super_Catch_Up, 60)
+                     AND COALESCE(ded_Limit.Maximum_Age_For_Super_Catch_Up, 63)
+            THEN
+                COALESCE(ded_Limit.Super_Catch_Up_Limit,
+                         ded_Limit.Top_Up_Limit,
+                         0)
+
+            WHEN DATEDIFF(YEAR, emp_m.Birth_Date, @P_Pay_Date)
+                 >= COALESCE(ded_Limit.Min_Age_For_Top_Up, 999)
+            THEN
+                COALESCE(ded_Limit.Top_Up_Limit, 0)
+
+            ELSE 0
+        END
+END AS topUpLimit,
                        CASE
                            WHEN eor_ded.Eor_Employee_Deduction_Id IS NOT NULL THEN
                                eor_ded.Net_Check_Min
