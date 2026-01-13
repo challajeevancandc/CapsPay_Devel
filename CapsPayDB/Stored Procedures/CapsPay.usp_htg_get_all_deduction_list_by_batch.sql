@@ -343,9 +343,27 @@ AS
 																	  AND ded_type.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                         AND ded_class.is_deleted = 0
-                LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
-                                                                        AND ded_limit.[year] = YEAR(@P_Pay_Date)
-                                                                        AND ded_limit.is_deleted = 0
+                    LEFT JOIN (
+                            SELECT
+                            dl.Symmetry_Tax_Id,
+                            dl.[Year],
+                            dl.Ytd_Limit,
+                            dl.Top_Up_Limit,
+                            dl.Super_Catch_Up_Limit,
+                            dl.Min_Age_For_Top_Up,
+                            dl.Minimum_Age_For_Super_Catch_Up,
+                            dl.Maximum_Age_For_Super_Catch_Up,
+                            dl.Updated_On,
+                            ROW_NUMBER() OVER (
+                            PARTITION BY dl.Symmetry_Tax_Id, dl.[Year]
+                            ORDER BY dl.Updated_On DESC
+                            ) AS rn
+                        FROM CapsPay.Pr_Deduction_Limit dl
+                        WHERE dl.Is_Deleted = 0
+                                AND dl.[Year] = YEAR(@P_Pay_Date)
+                        ) ded_limit
+                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        AND ded_limit.rn = 1
                 LEFT OUTER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON emp_ded.eor_employee_deduction_id = tc_ded.eor_employee_deduction_id
                                                                         AND t.timecard_header_id = tc_ded.timecard_header_id
                                                                         AND tc_ded.update_count != 0
@@ -425,9 +443,27 @@ AS
 																	  AND ded_type.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                         AND ded_class.is_deleted = 0
-                LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
-                                                                        AND ded_limit.[year] = YEAR(@P_Pay_Date)
-                                                                        AND ded_limit.is_deleted = 0
+                                                        LEFT JOIN (
+                            SELECT
+                            dl.Symmetry_Tax_Id,
+                            dl.[Year],
+                            dl.Ytd_Limit,
+                            dl.Top_Up_Limit,
+                            dl.Super_Catch_Up_Limit,
+                            dl.Min_Age_For_Top_Up,
+                            dl.Minimum_Age_For_Super_Catch_Up,
+                            dl.Maximum_Age_For_Super_Catch_Up,
+                            dl.Updated_On,
+                            ROW_NUMBER() OVER (
+                            PARTITION BY dl.Symmetry_Tax_Id, dl.[Year]
+                            ORDER BY dl.Updated_On DESC
+                            ) AS rn
+                        FROM CapsPay.Pr_Deduction_Limit dl
+                        WHERE dl.Is_Deleted = 0
+                                AND dl.[Year] = YEAR(@P_Pay_Date)
+                        ) ded_limit
+                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        AND ded_limit.rn = 1
                 LEFT OUTER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON un_ded.union_contract_deduction_id = tc_ded.union_contract_deduction_id
                                                                         AND t.timecard_header_id = tc_ded.timecard_header_id
                                                                         AND tc_ded.update_count != 0
@@ -490,9 +526,27 @@ AS
 																	  AND ded_type.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                         AND ded_class.is_deleted = 0
-                LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
-                                                                        AND ded_limit.[year] = YEAR(@P_Pay_Date)
-                                                                        AND ded_limit.is_deleted = 0
+                                                       LEFT JOIN (
+                            SELECT
+                            dl.Symmetry_Tax_Id,
+                            dl.[Year],
+                            dl.Ytd_Limit,
+                            dl.Top_Up_Limit,
+                            dl.Super_Catch_Up_Limit,
+                            dl.Min_Age_For_Top_Up,
+                            dl.Minimum_Age_For_Super_Catch_Up,
+                            dl.Maximum_Age_For_Super_Catch_Up,
+                            dl.Updated_On,
+                            ROW_NUMBER() OVER (
+                            PARTITION BY dl.Symmetry_Tax_Id, dl.[Year]
+                            ORDER BY dl.Updated_On DESC
+                            ) AS rn
+                        FROM CapsPay.Pr_Deduction_Limit dl
+                        WHERE dl.Is_Deleted = 0
+                                AND dl.[Year] = YEAR(@P_Pay_Date)
+                        ) ded_limit
+                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        AND ded_limit.rn = 1
                 LEFT OUTER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON pb_ded.batch_deduction_id = tc_ded.batch_deduction_id
                                                                         AND t.timecard_header_id = tc_ded.timecard_header_id
                                                                         AND tc_ded.update_count != 0
@@ -551,9 +605,27 @@ AS
 																	  AND ded_type.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                         AND ded_class.is_deleted = 0
-                LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
-                                                                        AND ded_limit.[year] = YEAR(@P_Pay_Date)
-                                                                        AND ded_limit.is_deleted = 0
+                    LEFT JOIN (
+                            SELECT
+                            dl.Symmetry_Tax_Id,
+                            dl.[Year],
+                            dl.Ytd_Limit,
+                            dl.Top_Up_Limit,
+                            dl.Super_Catch_Up_Limit,
+                            dl.Min_Age_For_Top_Up,
+                            dl.Minimum_Age_For_Super_Catch_Up,
+                            dl.Maximum_Age_For_Super_Catch_Up,
+                            dl.Updated_On,
+                            ROW_NUMBER() OVER (
+                            PARTITION BY dl.Symmetry_Tax_Id, dl.[Year]
+                            ORDER BY dl.Updated_On DESC
+                            ) AS rn
+                        FROM CapsPay.Pr_Deduction_Limit dl
+                        WHERE dl.Is_Deleted = 0
+                                AND dl.[Year] = YEAR(@P_Pay_Date)
+                        ) ded_limit
+                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        AND ded_limit.rn = 1
                 LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Deduction emp_ded ON tc_ded.eor_employee_deduction_id = emp_ded.eor_employee_deduction_id
                                                                              AND emp_ded.is_deleted = 0
                 LEFT OUTER JOIN Capspay.Hg_Union_Contract_Deduction un_ded ON tc_ded.union_contract_deduction_id = un_ded.union_contract_deduction_id
@@ -645,15 +717,14 @@ AS
 								            -- 401K special handling
                              WHEN
                             (
-                                ded_class.Description = '401K'
+                                ded_class.Description  IN ('401K', '403B', 'Roth 401K', 'Roth 403B')
                                 AND COALESCE(ded_limit.Ytd_Limit, 0) > 0
                             )
-                        AND COALESCE(ded_limit.Ytd_Limit, 0) <= COALESCE(ded_limit.Ytd_Limit, 999999)
                         THEN
                         ded_limit.Ytd_Limit
 
                         WHEN
-                        ded_class.Description <> '401K'
+                        ded_class.Description NOT IN ('401K', '403B', 'Roth 401K', 'Roth 403B')
                         AND ded_type.cap_ytd_amt IS NOT NULL
                                        AND ded_type.cap_ytd_amt > 0
                                        AND ded_type.cap_ytd_amt <= COALESCE(ded_limit.ytd_limit, 999999) THEN
@@ -710,17 +781,36 @@ AS
                                 COALESCE(emp_ded.emp_match_amt, 0) AS employeeMatchAmount,
                                 emp_ded.is_active AS isActive,
                                 COALESCE(emp_ded.inactive_reason, '') AS inActiveReason,
-                                CASE
-                                  WHEN DATEDIFF(DAY, @P_Pay_Date, CONVERT(DATE, COALESCE(t1.birth_date, GETDATE()))) >= COALESCE(ded_limit.min_age_for_top_up, 999)
-                                       AND emp_ded.cap_ytd_catchup_amt IS NOT NULL
-                                       AND emp_ded.cap_ytd_catchup_amt > 0
-                                       AND emp_ded.cap_ytd_catchup_amt <= COALESCE(ded_limit.top_up_limit, 999999) THEN
-                                    emp_ded.cap_ytd_catchup_amt
-                                  WHEN DATEDIFF(DAY, @P_Pay_Date, CONVERT(DATE, COALESCE(t1.birth_date, GETDATE()))) >= COALESCE(ded_limit.min_age_for_top_up, 999) THEN
-                                    COALESCE(ded_limit.top_up_limit, 0)
-                                  ELSE
-                                    0
-                                END AS topUpLimit,
+                               CASE
+    -- SUPER CATCH-UP (Age between 60 - 63) 
+    WHEN YEAR(@P_Pay_Date) - YEAR(COALESCE(t1.birth_date, GETDATE()))
+         BETWEEN COALESCE(ded_limit.Minimum_Age_For_Super_Catch_Up, 0)
+             AND COALESCE(ded_limit.Maximum_Age_For_Super_Catch_Up, 0)
+    THEN
+        COALESCE(
+            ded_limit.Super_Catch_Up_Limit,
+            ded_limit.Top_Up_Limit,
+            0
+        )
+
+    -- STANDARD CATCH-UP with employee override 
+    WHEN DATEDIFF(DAY, @P_Pay_Date, CONVERT(DATE, COALESCE(t1.birth_date, GETDATE())))
+         >= COALESCE(ded_limit.Min_Age_For_Top_Up, 999)
+         AND emp_ded.cap_ytd_catchup_amt IS NOT NULL
+         AND emp_ded.cap_ytd_catchup_amt > 0
+         AND emp_ded.cap_ytd_catchup_amt <= COALESCE(ded_limit.Top_Up_Limit, 999999)
+    THEN
+        emp_ded.cap_ytd_catchup_amt
+
+    -- STANDARD CATCH-UP (limit level) 
+    WHEN DATEDIFF(DAY, @P_Pay_Date, CONVERT(DATE, COALESCE(t1.birth_date, GETDATE())))
+         >= COALESCE(ded_limit.Min_Age_For_Top_Up, 999)
+    THEN
+        COALESCE(ded_limit.Top_Up_Limit, 0)
+
+    ELSE
+        0
+END AS topUpLimit,
                                 COALESCE(emp_ded.net_check_min, 0) AS netCheckMinimum,
 								  
                                 COALESCE(emp_ded.pay_cycle, t1.payfrequency) AS payCycle,
@@ -751,9 +841,27 @@ AS
                                                                       AND ded_type.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                         AND ded_class.is_deleted = 0
-                LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
-                                                                        AND ded_limit.[year] = YEAR(@P_Pay_Date)
-                                                                        AND ded_limit.is_deleted = 0
+                    LEFT JOIN (
+                            SELECT
+                            dl.Symmetry_Tax_Id,
+                            dl.[Year],
+                            dl.Ytd_Limit,
+                            dl.Top_Up_Limit,
+                            dl.Super_Catch_Up_Limit,
+                            dl.Min_Age_For_Top_Up,
+                            dl.Minimum_Age_For_Super_Catch_Up,
+                            dl.Maximum_Age_For_Super_Catch_Up,
+                            dl.Updated_On,
+                            ROW_NUMBER() OVER (
+                            PARTITION BY dl.Symmetry_Tax_Id, dl.[Year]
+                            ORDER BY dl.Updated_On DESC
+                            ) AS rn
+                        FROM CapsPay.Pr_Deduction_Limit dl
+                        WHERE dl.Is_Deleted = 0
+                                AND dl.[Year] = YEAR(@P_Pay_Date)
+                        ) ded_limit
+                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        AND ded_limit.rn = 1
                 INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = t1.employee_type_id
                                                                      AND emp_type.is_deleted = 0
                 UNION ALL
@@ -811,15 +919,14 @@ AS
 								 -- 401K special handling
                              WHEN
                             (
-                                ded_class.Description = '401K'
+                                ded_class.Description  IN ('401K', '403B', 'Roth 401K', 'Roth 403B')
                                 AND COALESCE(ded_limit.Ytd_Limit, 0) > 0
                             )
-                        AND COALESCE(ded_limit.Ytd_Limit, 0) <= COALESCE(ded_limit.Ytd_Limit, 999999)
                         THEN
                         ded_limit.Ytd_Limit
 
                         WHEN
-                        ded_class.Description <> '401K'
+                        ded_class.Description NOT IN ('401K', '403B', 'Roth 401K', 'Roth 403B')
                         AND ded_type.cap_ytd_amt IS NOT NULL
                                        AND ded_type.cap_ytd_amt > 0
                                        AND ded_type.cap_ytd_amt <= COALESCE(ded_limit.ytd_limit, 999999) THEN
@@ -877,16 +984,35 @@ AS
                                 emp_ded.is_active AS isActive,
                                 COALESCE(emp_ded.inactive_reason, '') AS inactiveReason,
                                 CASE
-                                  WHEN DATEDIFF(DAY, @P_Pay_Date, CONVERT(DATE, COALESCE(t1.birth_date, GETDATE()))) >= COALESCE(ded_limit.min_age_for_top_up, 999)
-                                       AND emp_ded.cap_ytd_catchup_amt IS NOT NULL
-                                       AND emp_ded.cap_ytd_catchup_amt > 0
-                                       AND emp_ded.cap_ytd_catchup_amt <= COALESCE(ded_limit.top_up_limit, 999999) THEN
-                                    emp_ded.cap_ytd_catchup_amt
-                                  WHEN DATEDIFF(DAY, @P_Pay_Date, CONVERT(DATE, COALESCE(t1.birth_date, GETDATE()))) >= COALESCE(ded_limit.min_age_for_top_up, 999) THEN
-                                    COALESCE(ded_limit.top_up_limit, 0)
-                                  ELSE
-                                    0
-                                END AS topUpLimit,
+    -- SUPER CATCH-UP (Age between 60 - 63) 
+    WHEN YEAR(@P_Pay_Date) - YEAR(COALESCE(t1.birth_date, GETDATE()))
+         BETWEEN COALESCE(ded_limit.Minimum_Age_For_Super_Catch_Up, 0)
+             AND COALESCE(ded_limit.Maximum_Age_For_Super_Catch_Up, 0)
+    THEN
+        COALESCE(
+            ded_limit.Super_Catch_Up_Limit,
+            ded_limit.Top_Up_Limit,
+            0
+        )
+
+    -- STANDARD CATCH-UP with employee override 
+    WHEN DATEDIFF(DAY, @P_Pay_Date, CONVERT(DATE, COALESCE(t1.birth_date, GETDATE())))
+         >= COALESCE(ded_limit.Min_Age_For_Top_Up, 999)
+         AND emp_ded.cap_ytd_catchup_amt IS NOT NULL
+         AND emp_ded.cap_ytd_catchup_amt > 0
+         AND emp_ded.cap_ytd_catchup_amt <= COALESCE(ded_limit.Top_Up_Limit, 999999)
+    THEN
+        emp_ded.cap_ytd_catchup_amt
+
+    -- STANDARD CATCH-UP (limit level) 
+    WHEN DATEDIFF(DAY, @P_Pay_Date, CONVERT(DATE, COALESCE(t1.birth_date, GETDATE())))
+         >= COALESCE(ded_limit.Min_Age_For_Top_Up, 999)
+    THEN
+        COALESCE(ded_limit.Top_Up_Limit, 0)
+
+    ELSE
+        0
+END AS topUpLimit,
                                 COALESCE(emp_ded.net_check_min, 0) AS netCheckMin,
 								COALESCE(emp_ded.pay_cycle, t1.payfrequency) AS payCycle,
                                 t1.unionid AS unionId,
@@ -916,9 +1042,27 @@ AS
 																	  AND ded_type.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                         AND ded_class.is_deleted = 0
-                LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
-                                                                        AND ded_limit.[year] = YEAR(@P_Pay_Date)
-                                                                        AND ded_limit.is_deleted = 0
+                    LEFT JOIN (
+                            SELECT
+                            dl.Symmetry_Tax_Id,
+                            dl.[Year],
+                            dl.Ytd_Limit,
+                            dl.Top_Up_Limit,
+                            dl.Super_Catch_Up_Limit,
+                            dl.Min_Age_For_Top_Up,
+                            dl.Minimum_Age_For_Super_Catch_Up,
+                            dl.Maximum_Age_For_Super_Catch_Up,
+                            dl.Updated_On,
+                            ROW_NUMBER() OVER (
+                            PARTITION BY dl.Symmetry_Tax_Id, dl.[Year]
+                            ORDER BY dl.Updated_On DESC
+                            ) AS rn
+                        FROM CapsPay.Pr_Deduction_Limit dl
+                        WHERE dl.Is_Deleted = 0
+                                AND dl.[Year] = YEAR(@P_Pay_Date)
+                        ) ded_limit
+                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        AND ded_limit.rn = 1
                 INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = t1.employee_type_id
                                                                      AND emp_type.is_deleted = 0
                 UNION ALL
@@ -964,15 +1108,14 @@ AS
                                   -- 401K special handling
                              WHEN
                             (
-                                ded_class.Description = '401K'
+                                ded_class.Description  IN ('401K', '403B', 'Roth 401K', 'Roth 403B')
                                 AND COALESCE(ded_limit.Ytd_Limit, 0) > 0
                             )
-                        AND COALESCE(ded_limit.Ytd_Limit, 0) <= COALESCE(ded_limit.Ytd_Limit, 999999)
                         THEN
                         ded_limit.Ytd_Limit
 
                         WHEN
-                        ded_class.Description <> '401K'
+                        ded_class.Description NOT IN ('401K', '403B', 'Roth 401K', 'Roth 403B')
                         AND ded_type.cap_ytd_amt IS NOT NULL
                                        AND ded_type.cap_ytd_amt > 0
                                        AND ded_type.cap_ytd_amt <= COALESCE(ded_limit.ytd_limit, 999999) THEN
@@ -990,6 +1133,17 @@ AS
                                 1 AS isActive,
                                 '' AS inactiveReason,
                                 CASE
+                                 -- SUPER CATCH-UP (Age between configured Super Catch-Up range)
+    WHEN YEAR(@P_Pay_Date) - YEAR(COALESCE(t1.birth_date, GETDATE()))
+         BETWEEN COALESCE(ded_limit.Minimum_Age_For_Super_Catch_Up, 0)
+             AND COALESCE(ded_limit.Maximum_Age_For_Super_Catch_Up, 0)
+    THEN
+        COALESCE(
+            ded_limit.Super_Catch_Up_Limit,
+            ded_limit.Top_Up_Limit,
+            0
+        )
+                                -- STANDARD CATCH-UP
                                   WHEN DATEDIFF(DAY, @P_Pay_Date, CONVERT(DATE, COALESCE(t1.birth_date, GETDATE()))) >= COALESCE(ded_limit.min_age_for_top_up, 999) THEN
                                     COALESCE(ded_limit.top_up_limit, 0)
                                   ELSE
@@ -1024,9 +1178,27 @@ AS
 																	  AND ded_type.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                         AND ded_class.is_deleted = 0
-                LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
-                                                                        AND ded_limit.[year] = YEAR(@P_Pay_Date)
-                                                                        AND ded_limit.is_deleted = 0
+                    LEFT JOIN (
+                            SELECT
+                            dl.Symmetry_Tax_Id,
+                            dl.[Year],
+                            dl.Ytd_Limit,
+                            dl.Top_Up_Limit,
+                            dl.Super_Catch_Up_Limit,
+                            dl.Min_Age_For_Top_Up,
+                            dl.Minimum_Age_For_Super_Catch_Up,
+                            dl.Maximum_Age_For_Super_Catch_Up,
+                            dl.Updated_On,
+                            ROW_NUMBER() OVER (
+                            PARTITION BY dl.Symmetry_Tax_Id, dl.[Year]
+                            ORDER BY dl.Updated_On DESC
+                            ) AS rn
+                        FROM CapsPay.Pr_Deduction_Limit dl
+                        WHERE dl.Is_Deleted = 0
+                                AND dl.[Year] = YEAR(@P_Pay_Date)
+                        ) ded_limit
+                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        AND ded_limit.rn = 1
                 INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = t1.employee_type_id
                                                                      AND emp_type.is_deleted = 0
                 UNION ALL
@@ -1084,6 +1256,17 @@ AS
                                 1 AS isActive,
                                 '' AS inactiveReason,
                                 CASE
+                                -- SUPER CATCH-UP (Age between configured Super Catch-Up range)
+    WHEN YEAR(@P_Pay_Date) - YEAR(COALESCE(t1.birth_date, GETDATE()))
+         BETWEEN COALESCE(ded_limit.Minimum_Age_For_Super_Catch_Up, 0)
+             AND COALESCE(ded_limit.Maximum_Age_For_Super_Catch_Up, 0)
+    THEN
+        COALESCE(
+            ded_limit.Super_Catch_Up_Limit,
+            ded_limit.Top_Up_Limit,
+            0
+        )
+                                -- STANDARD CATCH-UP
                                   WHEN DATEDIFF(DAY, @P_Pay_Date, CONVERT(DATE, COALESCE(t1.birth_date, GETDATE()))) >= COALESCE(ded_limit.min_age_for_top_up, 999) THEN
                                     COALESCE(ded_limit.top_up_limit, 0)
                                   ELSE
@@ -1118,9 +1301,27 @@ AS
 																	  AND ded_type.is_deleted = 0
                 INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                         AND ded_class.is_deleted = 0
-                LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
-                                                                        AND ded_limit.[year] = YEAR(@P_Pay_Date)
-                                                                        AND ded_limit.is_deleted = 0
+                    LEFT JOIN (
+                            SELECT
+                            dl.Symmetry_Tax_Id,
+                            dl.[Year],
+                            dl.Ytd_Limit,
+                            dl.Top_Up_Limit,
+                            dl.Super_Catch_Up_Limit,
+                            dl.Min_Age_For_Top_Up,
+                            dl.Minimum_Age_For_Super_Catch_Up,
+                            dl.Maximum_Age_For_Super_Catch_Up,
+                            dl.Updated_On,
+                            ROW_NUMBER() OVER (
+                            PARTITION BY dl.Symmetry_Tax_Id, dl.[Year]
+                            ORDER BY dl.Updated_On DESC
+                            ) AS rn
+                        FROM CapsPay.Pr_Deduction_Limit dl
+                        WHERE dl.Is_Deleted = 0
+                                AND dl.[Year] = YEAR(@P_Pay_Date)
+                        ) ded_limit
+                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        AND ded_limit.rn = 1
                 INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = t1.employee_type_id
                                                                      AND emp_type.is_deleted = 0
                 ORDER           BY
