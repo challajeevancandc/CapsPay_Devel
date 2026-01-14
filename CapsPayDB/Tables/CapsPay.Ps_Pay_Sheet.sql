@@ -54,7 +54,10 @@ CREATE TABLE [CapsPay].[Ps_Pay_Sheet]
 [Vacation_Qualified_Hours] DECIMAL(18, 6) NOT NULL CONSTRAINT DF_Ps_Pay_Sheet_Vacation_Qualified_Hours DEFAULT ((0.00)),
 [Vacation_Accrued] DECIMAL(18, 6) NOT NULL CONSTRAINT DF_Ps_Pay_Sheet_Paysheet_Vacation_Accrued DEFAULT ((0.00)),
 [Vacation_Taken] DECIMAL(18, 6) NOT NULL CONSTRAINT DF_Ps_Pay_Sheet_Paysheet_Vacation_Taken DEFAULT ((0.00)),
-[Vacation_Balance] DECIMAL(18, 6) NOT NULL CONSTRAINT DF_Ps_Pay_Sheet_Vacation_Balance DEFAULT (( 0.00))
+[Vacation_Balance] DECIMAL(18, 6) NOT NULL CONSTRAINT DF_Ps_Pay_Sheet_Vacation_Balance DEFAULT (( 0.00)),
+[Paysheet_Vacation_Hours]	DECIMAL (18,6)  CONSTRAINT DF_Ps_Pay_Sheet_Paysheet_Vacation_Hours DEFAULT ((0.00)),
+[Paysheet_Vacation_Accrued]	DECIMAL (18,6)  CONSTRAINT DF_Ps_Pay_Sheet_Vacation_Accrued DEFAULT ((0.00)),
+[Paysheet_Vacation_Taken]	DECIMAL (18,6) NOT NULL CONSTRAINT DF_Ps_Pay_Sheet_Vacation_Taken DEFAULT ((0.00))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Ps_Pay_Sheet] ADD CONSTRAINT [PK_Ps_Pay_Sheet] PRIMARY KEY CLUSTERED  ([Pay_Sheet_Id]) ON [PRIMARY]
@@ -125,7 +128,10 @@ SET NOCOUNT ON
         Vacation_Qualified_Hours,
 		Vacation_Accrued,
 		Vacation_Taken,
-		Vacation_Balance
+		Vacation_Balance,
+		Paysheet_Vacation_Hours	,
+		Paysheet_Vacation_Accrued,
+		Paysheet_Vacation_Taken	
     )
     SELECT dd.Pay_Sheet_Id,
            dd.Invoice_Group_Id,
@@ -181,7 +187,10 @@ SET NOCOUNT ON
            dd.Vacation_Qualified_Hours,
 		   dd.Vacation_Accrued,
 		   dd.Vacation_Taken,
-		   dd.Vacation_Balance
+		   dd.Vacation_Balance,
+		   dd.Paysheet_Vacation_Hours	,
+		   dd.Paysheet_Vacation_Accrued,
+		   dd.Paysheet_Vacation_Taken	
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Pay_Sheet_Id = dd.Pay_Sheet_Id
@@ -239,7 +248,10 @@ SET NOCOUNT ON
               OR ISNULL(id.Vacation_Qualified_Hours, 0) != ISNULL(dd.Vacation_Qualified_Hours, 0)
               OR ISNULL(id.Vacation_Accrued, 0) != ISNULL(dd.Vacation_Accrued, 0)
               OR ISNULL(id.Vacation_Taken, 0) != ISNULL(dd.Vacation_Taken, 0)
-			  OR ISNULL(id.Vacation_Balance, 0) != ISNULL(dd.Vacation_Balance, 0)			  
+			  OR ISNULL(id.Vacation_Balance, 0) != ISNULL(dd.Vacation_Balance, 0)
+			  OR ISNULL(id.Paysheet_Vacation_Hours, 0) != ISNULL(dd.Paysheet_Vacation_Hours, 0)
+			  OR ISNULL(id.Paysheet_Vacation_Accrued, 0) != ISNULL(dd.Paysheet_Vacation_Accrued, 0)
+			  OR ISNULL(id.Paysheet_Vacation_Taken, 0) != ISNULL(dd.Paysheet_Vacation_Taken, 0)
           );
 END;
 GO
