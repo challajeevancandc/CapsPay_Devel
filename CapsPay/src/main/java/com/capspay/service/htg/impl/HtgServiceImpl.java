@@ -2302,7 +2302,14 @@ public class HtgServiceImpl implements HtgService
 			mealsWithPenalties++;
 		}
 		
-		tcd.setMpAmount(tcd.getMpAmount().add(mpAmount));
+		//Only one MP applicable for NON-UNION per day
+		if(crewTimeCardHtgDetails.getIsNonUnion() == 1){
+				if( tcd.getMpAmount().compareTo(BigDecimal.ZERO) <= 0)){
+					tcd.setMpAmount(tcd.getMpAmount().add(mpAmount));
+				}
+		} else {
+					tcd.setMpAmount(tcd.getMpAmount().add(mpAmount));
+		}
 		tcd.setMeal1Units(tcd.getMeal1Units() + meal1Numbers);
 		tcd.setMeal2Units(tcd.getMeal2Units() + meal2Numbers);
 		
