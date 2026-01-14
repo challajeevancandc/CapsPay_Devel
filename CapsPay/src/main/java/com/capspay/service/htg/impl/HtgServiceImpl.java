@@ -2304,7 +2304,7 @@ public class HtgServiceImpl implements HtgService
 		
 		//Only one MP applicable for NON-UNION per day
 		if(crewTimeCardHtgDetails.getIsNonUnion() == 1){
-				if( tcd.getMpAmount().compareTo(BigDecimal.ZERO) <= 0)){
+				if( tcd.getMpAmount().compareTo(BigDecimal.ZERO) <= 0){
 					tcd.setMpAmount(tcd.getMpAmount().add(mpAmount));
 				}
 		} else {
