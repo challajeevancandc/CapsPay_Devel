@@ -1950,7 +1950,6 @@ public class ExternalController extends ErrorHandlingController {
     EorEmployeeMappingDataDto updateEmployeeDataByForm(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
         logger.info("fmsController -> updateEmployeeDataByForm");
 
-        // CPY-4036: Sanitize employee name fields to ASCII-only before processing
         sanitizeEmployeeNameFields(employeeFormDataDto);
 
         EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
@@ -6142,7 +6141,6 @@ public class ExternalController extends ErrorHandlingController {
     public @ResponseBody
     Map<String,Object> updateEmployeeDataByForm2(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
         logger.info("External Controller -> updateEmployeeDataByForm");
-        // CPY-4036: Name sanitization is applied within updateEmployeeDataByForm()
         EorEmployeeMappingDataDto employeeMappingDto = null;
         Map<String, Object> response = new LinkedHashMap<>();
         try {
@@ -7376,29 +7374,6 @@ public class ExternalController extends ErrorHandlingController {
         return dto;
     }
 
-    /**
-     * Sanitizes employee name fields to enforce ASCII-only canonical storage.
-     *
-     * <p>This method applies ASCII sanitization to firstName, middleInitial, and lastName
-     * across all form types (I9, W4, W9) contained in the EmployeeFormDataDto.</p>
-     *
-     * <p>Sanitization is performed at the controller boundary before any processing,
-     * validation, or persistence occurs. This ensures that only ASCII-sanitized values
-     * are stored in the database and returned in API responses.</p>
-     *
-     * <h3>Implementation Notes:</h3>
-     * <ul>
-     *   <li>Uses {@link com.capspay.utils.AsciiNameSanitizer} for sanitization</li>
-     *   <li>Sanitization is idempotent - safe to call multiple times</li>
-     *   <li>Logs Unicode transformations at DEBUG level</li>
-     *   <li>Validates against malicious patterns (XSS, injection)</li>
-     * </ul>
-     *
-     * @param employeeFormDataDto the form data containing employee information
-     * @throws IllegalArgumentException if malicious patterns are detected in name fields
-     * @see <a href="https://jira.company.com/browse/CPY-4036">CPY-4036</a>
-     * @since 2.0.24
-     */
     private void sanitizeEmployeeNameFields(EmployeeFormDataDto employeeFormDataDto) {
         if (employeeFormDataDto == null) {
             return;

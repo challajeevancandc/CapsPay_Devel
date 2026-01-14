@@ -21,10 +21,6 @@ import static org.junit.jupiter.api.Assertions.*;
  *   <li>Unicode detection</li>
  * </ul>
  *
- * @author CAPS Security Team
- * @see AsciiNameSanitizer
- * @see <a href="https://jira.company.com/browse/CPY-4036">CPY-4036</a>
- * @since 2.0.24
  */
 @DisplayName("AsciiNameSanitizer Tests")
 class AsciiNameSanitizerTest {
