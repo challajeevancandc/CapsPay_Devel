@@ -856,7 +856,7 @@ WHERE isQualifiedOTPrem = 1
 GROUP BY Eor_Employee_Id,
          ssn;
 
-
+         DROP TABLE IF EXISTS #alOTHoursData
 SELECT ps.Eor_Employee_Id,
        ps.Pay_Sheet_Id,
        tcg.G_Hours,
@@ -1674,7 +1674,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                    END AS transit_state
             INTO   #tmp_w2_raw
             FROM   #tmp_ee_taxes
-
+            
             UPDATE te SET te.box16=b1.box1
             FROM #tmp_w2_raw te
             JOIN #tmp_w2_raw b1 ON te.ideor_employee=b1.ideor_employee AND b1.Mastertax_Code='FIT'
@@ -1682,7 +1682,9 @@ join capspay.pr_tax_type tt (NOLOCK)
             WHERE NOT EXISTS(SELECT 1
             FROM #iscapartialresident ca
             WHERE te.ideor_employee=ca.Eor_Employee_Id AND ca.isCAPartialResident=1)
-            
+            AND EXISTS(SELECT 1
+            FROM #iscapartialresident ca
+            WHERE te.ideor_employee=ca.Eor_Employee_Id)            
             
             UPDATE te SET te.box16=s.state_calculated_on
             FROM #tmp_w2_raw te
