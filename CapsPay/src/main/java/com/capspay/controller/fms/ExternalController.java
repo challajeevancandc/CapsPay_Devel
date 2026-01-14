@@ -7379,7 +7379,7 @@ public class ExternalController extends ErrorHandlingController {
             return;
         }
 
-        // Sanitize I9 Form names
+        // Sanitize I9 Form name
         I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
         if (i9FormData != null) {
             i9FormData.setFirstName(sanitizeName(i9FormData.getFirstName()));
