@@ -1,5 +1,5 @@
 DECLARE @PayYear INT = 2025;
-DECLARE @Pchecknumber INT 
+DECLARE @Pchecknumber INT
 DECLARE @pssn VARCHAR(10)
 
 BEGIN
@@ -487,12 +487,10 @@ BEGIN
              t.residentState
              
              
-             UPDATE ytd SET isWorkedInCanada=CASE WHEN EXISTS(SELECT 1 FROM #gross isw WHERE isw.Pay_Sheet_Id=sw.Pay_Sheet_Id AND isw.work_country='CA') THEN 1 ELSE 0 END
+             UPDATE ytd SET isWorkedInCanada=CASE WHEN EXISTS(SELECT 1 FROM #gross isw WHERE isw.Eor_Employee_Id=ytd.Eor_Employee_Id AND isw.work_country='CA') THEN 1 ELSE 0 END
              FROM #ytd_by_emp_state ytd
-             JOIN #gross sw ON sw.Work_State = ytd.Work_State
-             AND sw.Eor_Employee_Id=ytd.Eor_Employee_Id
 
-
+             
     DROP TABLE IF EXISTS #ytd_emp_taxable;
     SELECT ytdemp.Eor_Employee_Id,
            SUM(ytdemp.[Taxable Wages]) AS [Taxable Wages]
@@ -584,12 +582,14 @@ BEGIN
            [Taxable Wages],
            [Fed Taxable],
            [Corrected Fed Taxable],
+           [Corrected Fed Taxable]-[Fed Taxable] AS feddiff,
            [Fed Taxable Match?],
            Work_State,
            residentState,
            [State Wages],
            [State Taxable],
            [Corrected State Taxable],
+           [Corrected State Taxable]-[State Taxable] AS statediff,
            [State Taxable Match?],
            [401k],
            s125,
@@ -600,13 +600,17 @@ BEGIN
                    'Multiple'
            END AS Category,
            CASE WHEN EXISTS (SELECT 1 FROM #gross g WHERE g.Eor_Employee_Id=ytd.Eor_Employee_Id AND g.isPaidInSuppPayType=1) THEN 1 ELSE 0 END AS isPaidInSuppPayType,
-           CASE WHEN EXISTS (SELECT 1 FROM #gross g WHERE g.Eor_Employee_Id=ytd.Eor_Employee_Id AND g.isWorkedInPA=1) THEN 1 ELSE 0 END AS isWorkedInPA
+           CASE WHEN EXISTS (SELECT 1 FROM #gross g WHERE g.Eor_Employee_Id=ytd.Eor_Employee_Id AND g.isWorkedInPA=1) THEN 1 ELSE 0 END AS isWorkedInPA,
+           isWorkedInCanada
            INTO #ytd_final
     FROM #ytd_by_emp_state ytd
     WHERE (
               [Fed Taxable Match?] = 'no match'
-              OR [State Taxable Match?] = 'no match'
+              --OR [State Taxable Match?] = 'no match'
           )
+          AND ytd.isWorkedInCanada=0
+          AND NOT([Corrected Fed Taxable]-[Fed Taxable]>=-0.5
+          AND [Corrected Fed Taxable]-[Fed Taxable]<=0.5)
     ORDER BY eor,last4SSN,First_Name,Last_Name
    
     SELECT eor,
@@ -630,9 +634,10 @@ BEGIN
            s125,
            Category,
            isPaidInSuppPayType,
-           isWorkedInPA 
+           isWorkedInPA,
+           isWorkedInCanada
     FROM #ytd_final
-    
+
 
     ------------------------------------------------------------
     -- 10) FINAL OUTPUT by check
@@ -852,7 +857,7 @@ INSERT INTO #bycheck
             UPDATE chk SET chk.[Fed Taxable Match?]=CASE WHEN [Fed Taxable] = [Corrected Fed Taxable] THEN 'match' ELSE 'no match' END
             FROM #bycheck chk
 
-            
+
             DROP TABLE IF EXISTS #final_by_check
             SELECT eor,
                    Check_Number,
@@ -886,7 +891,7 @@ INSERT INTO #bycheck
                 and check_number IS NOT NULL
                 AND Work_State!=''
                 AND isWorkedInCanada=0
-
+                
             Order by eor,last4SSN,Last_Name,First_Name,Check_Number
             
             SELECT DISTINCT cl.Client_Name,cl.Am_Customer_Num,
@@ -934,7 +939,7 @@ INSERT INTO #bycheck
 END
 GO
 
-            --insert scripts for fed differences
+    --insert scripts for fed differences
            ;WITH fedwagefix
             AS(
             SELECT bc.Pay_Sheet_Id,MAX(t.Timecard_Header_Id) AS Timecard_Header_Id, 4529 AS tax_type_id
