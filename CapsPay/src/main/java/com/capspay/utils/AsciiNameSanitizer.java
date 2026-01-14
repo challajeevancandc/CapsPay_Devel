@@ -58,7 +58,7 @@ public final class AsciiNameSanitizer {
         // Normalize whitespace
         s = MULTI_WS.matcher(s).replaceAll(" ").trim();
 
-        // Simple log: show input -> output only if transformation occurred
+
         if (!original.equals(s) && logger.isDebugEnabled()) {
             logger.debug("Name sanitized: [{}] -> [{}]", original, s);
         }

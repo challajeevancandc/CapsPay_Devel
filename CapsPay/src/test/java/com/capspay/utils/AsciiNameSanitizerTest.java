@@ -7,25 +7,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Comprehensive unit tests for {@link AsciiNameSanitizer}.
- *
- * <p>Tests cover:</p>
- * <ul>
- *   <li>Latin American names with diacritics</li>
- *   <li>Names with apostrophes and hyphens</li>
- *   <li>Idempotency verification</li>
- *   <li>Security validation (malicious patterns)</li>
- *   <li>Edge cases (null, empty, whitespace)</li>
- *   <li>Middle initial extraction</li>
- *   <li>Unicode detection</li>
- * </ul>
- *
- */
 @DisplayName("AsciiNameSanitizer Tests")
 class AsciiNameSanitizerTest {
 
-    // ==================== Latin American Names ====================
 
     @Test
     @DisplayName("Should sanitize common Latin American names with diacritics")
@@ -82,7 +66,6 @@ class AsciiNameSanitizerTest {
         assertEquals("Soren", AsciiNameSanitizer.sanitizeName("Søren"));
     }
 
-    // ==================== Names with Apostrophes ====================
 
     @Test
     @DisplayName("Should preserve apostrophes in names")
@@ -102,7 +85,6 @@ class AsciiNameSanitizerTest {
         assertEquals("O'Connor", AsciiNameSanitizer.sanitizeName("O'Connor"));
     }
 
-    // ==================== Names with Hyphens ====================
 
     @Test
     @DisplayName("Should preserve hyphens in names")
@@ -121,7 +103,6 @@ class AsciiNameSanitizerTest {
         assertEquals("Garcia-Lopez", AsciiNameSanitizer.sanitizeName("García–López"));
     }
 
-    // ==================== Idempotency ====================
 
     @Test
     @DisplayName("Should be idempotent - repeated sanitization produces same result")
@@ -163,7 +144,6 @@ class AsciiNameSanitizerTest {
         }
     }
 
-    // ==================== Security - Malicious Patterns ====================
 
     @Test
     @DisplayName("Should reject names with angle brackets (HTML tags)")
@@ -215,7 +195,6 @@ class AsciiNameSanitizerTest {
             "Should reject name containing: " + keyword);
     }
 
-    // ==================== Middle Initial ====================
 
     @Test
     @DisplayName("Should extract and uppercase middle initials")
@@ -258,7 +237,6 @@ class AsciiNameSanitizerTest {
         assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("123"));
     }
 
-    // ==================== Edge Cases ====================
 
     @Test
     @DisplayName("Should handle null input")
@@ -327,7 +305,6 @@ class AsciiNameSanitizerTest {
         assertEquals("", AsciiNameSanitizer.sanitizeName("!!!"));
     }
 
-    // ==================== Unicode Detection ====================
 
     @Test
     @DisplayName("Should detect non-ASCII characters")
@@ -351,7 +328,6 @@ class AsciiNameSanitizerTest {
         assertFalse(AsciiNameSanitizer.containsNonAscii("Test-Name"));
     }
 
-    // ==================== Complex Real-World Cases ====================
 
     @Test
     @DisplayName("Should handle complex real-world names")
@@ -391,7 +367,6 @@ class AsciiNameSanitizerTest {
         assertEquals("Williams III", AsciiNameSanitizer.sanitizeName("Williams III"));
     }
 
-    // ==================== Performance/Stress Tests ====================
 
     @Test
     @DisplayName("Should handle very long names")
