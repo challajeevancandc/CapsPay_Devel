@@ -1,8 +1,6 @@
 DECLARE @PayYear INT = 2025;
 DECLARE @Pchecknumber INT 
-DECLARE @pssn VARCHAR(10) 
-
-                           --AS
+DECLARE @pssn VARCHAR(10)
 
 BEGIN
     SET NOCOUNT ON;
@@ -49,6 +47,7 @@ BEGIN
         JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0
     WHERE YEAR(ig.Pay_Date) = @PayYear
           --AND ps.Eor_Employee_Id=1978916
+          --AND ps.Eor_Employee_Id IN (2005445,1440123,1865424,1865424,1865424,1865424,1865424,1865424,1865424,1865424,1865424,1865424,1865424,1865424,1865424,1865424,1865424,1865424,1865424,1865424,1865424,1874388,1874388,1874388,1874388,1874388,1874388,1874388,1874388,1874388,1874388,1874388,1874388,1874388,1874388,1874388,1874388,1874388,1874388,1874388,1874388,1874388,1874388,1436446,2004490,2004490,2007744,1848442,1848442,1848442,1848442,1848442,1848442,1848442,1848442,1848442,1848442,1462885,1164757,1607318,1276347,1979109,1979109,1979109,2007435,613827,1276419,1920231,2008030,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1838073,1795590,1795590,1795590,2005847,1928784,1928784,1928784,1928784,1928784,1928784,1505683,2007196,1885509,1979487,1276863,1419660,1419660,1844312,2008545,1412089,1412089,1412089,1412089,1412089,1412089,1412089,1412089,1412089,1634194,645314,1832839,1489337,1822836,1551994,1292669,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1554277,1844308,651190,651190,651190,651190,651190,1766019,1766019,1766019,1766019,1766019,1766019,1766019,1766019,1766019,1766019,1766019,1766019,1766019,1766019,1766019,1766019,1766019,1766019,1766019,1766019,2008765,930170,930170,930170,930170,930170,930170,930170,930170,930170,1165627,1299342)
           AND
           (
               ps.Ssn = @pssn
@@ -62,10 +61,8 @@ BEGIN
           )
           AND empadd.Country = 'US'
           AND ps.Employee_Type_Id <> 2
-          AND ISNULL(pb.Batch_Type, '') IN ( 'Adjustment', 'CREW' )
-         -- AND ps.Check_Number IS NOT NULL;
-         AND ps.Pay_Sheet_Id NOT IN (13631508)
-
+          AND ISNULL(pb.Batch_Type, '') IN ( 'Adjustment', 'CREW','Extras' )
+         
     DROP TABLE IF EXISTS #gross;
 
     SELECT a.Invoice_Group_Id,
@@ -354,13 +351,18 @@ BEGIN
            p.amt401k,
            p.amt125,
            CONVERT(DECIMAL(20,2),0) AS alloc401k,
-           CONVERT(DECIMAL(20,2),0) AS alloc125
+           CONVERT(DECIMAL(20,2),0) AS alloc125,
+           CONVERT(DECIMAL(20,2),0) AS alloc401kFed
     INTO #alloc
     FROM #proration p
     
     UPDATE a SET a.alloc401k=a.amt401k*a.pct
     FROM #alloc a
             WHERE NOT( a.residentState='PA')
+
+    UPDATE a SET a.alloc401kFed=a.amt401k*a.pct
+    FROM #alloc a
+
 
     UPDATE a SET a.alloc125=a.amt125 * a.pct
     FROM #alloc a
@@ -372,7 +374,8 @@ BEGIN
     SELECT a.Pay_Sheet_Id,a.isNegativeAdjustment,
            a.Work_State,
            a.alloc401k AS final401k,
-           a.alloc125 AS final125
+           a.alloc125 AS final125,
+           a.alloc401kFed AS final401kFed
     INTO #pretax
     FROM #alloc a;
     
@@ -380,12 +383,15 @@ BEGIN
     SET final401k = ISNULL(final401k, 0)
     WHERE final401k IS NULL;
     UPDATE #pretax
+    SET final401kFed = ISNULL(final401kFed, 0)
+    WHERE final401kFed IS NULL;
+    UPDATE #pretax
     SET final125 = ISNULL(final125, 0)
     WHERE final125 IS NULL;
 
     DROP TABLE IF EXISTS #pretaxfit;
     SELECT ps.Eor_Employee_Id,
-           SUM(final401k) AS final401k,
+           SUM(final401kFed) AS final401k,
            SUM(final125) AS final125
     INTO #pretaxfit
     FROM #pretax p
@@ -601,12 +607,32 @@ BEGIN
               [Fed Taxable Match?] = 'no match'
               OR [State Taxable Match?] = 'no match'
           )
-    AND NOT(residentState='PA')
     ORDER BY eor,last4SSN,First_Name,Last_Name
+   
+    SELECT eor,
+           last4SSN,
+           Last_Name,
+           First_Name,
+           Eor_Employee_Id,
+           [Taxable Wages],
+           [Fed Taxable],
+           [Corrected Fed Taxable],
+           [Corrected Fed Taxable]-[Fed Taxable] AS feddiff,
+           [Fed Taxable Match?],
+           Work_State,
+           residentState,
+           [State Wages],
+           [State Taxable],
+           [Corrected State Taxable],
+           [Corrected State Taxable]-[State Taxable] AS statediff,
+           [State Taxable Match?],
+           [401k],
+           s125,
+           Category,
+           isPaidInSuppPayType,
+           isWorkedInPA 
+    FROM #ytd_final
     
-    SELECT * FROM #ytd_final
-    
-
 
     ------------------------------------------------------------
     -- 10) FINAL OUTPUT by check
@@ -644,7 +670,7 @@ BEGIN
     SELECT 
 
            t.Pay_Sheet_Id,
-           SUM(ISNULL(t.final401k, 0.00)) AS "401k",
+           SUM(ISNULL(t.final401kFed, 0.00)) AS "401k",
            SUM(ISNULL(t.final125, 0.00)) AS "s125"
            INTO #bycheckfit
 
@@ -838,46 +864,75 @@ INSERT INTO #bycheck
                    [Taxable Wages],
                    [Fed Taxable],
                    [Corrected Fed Taxable],
+                   [Corrected Fed Taxable]-[Fed Taxable] AS fedDiff,
                    [Fed Taxable Match?],
                    Work_State,
                    residentState,
                    [State Wages],
                    [State Taxable],
                    [Corrected State Taxable],
+                   [Corrected State Taxable]-[State Taxable] AS stateDiff,
                    [State Taxable Match?],
                    [401k],
                    s125,
                    Category,
                    isPaidInSuppPayType,
                    Batch_Type,
-				   isWorkedInCanada
+				   isWorkedInCanada,
+                   isZeroNetCheck
                    INTO #final_by_check
             FROM #bycheck
             WHERE ([Fed Taxable Match?]='no match' OR [State Taxable Match?]='no match')
                 and check_number IS NOT NULL
-                and isZeroNetCheck=0
-                AND NOT (residentState='PA')
                 AND Work_State!=''
                 AND isWorkedInCanada=0
-            Order by eor,last4SSN,Last_Name,First_Name,Check_Number
 
-            SELECT DISTINCT cl.Client_Name,cl.Am_Customer_Num, f.eor,
-                                                      
+            Order by eor,last4SSN,Last_Name,First_Name,Check_Number
+            
+            SELECT DISTINCT cl.Client_Name,cl.Am_Customer_Num,
+            f.eor,                                                      
                                                               f.last4SSN,
                                                               f.Eor_Employee_Id,
                                                               f.Last_Name,
-                                                              f.First_Name
+                                                              f.First_Name,
+                                                              f.Pay_Sheet_Id,
+                                                              f.Check_Number,
+                                                              f.[Taxable Wages],
+                                                              f.[Fed Taxable],
+                                                              f.[Corrected Fed Taxable],
+                                                              f.[Fed Taxable Match?],
+                                                              f.fedDiff,
+                                                              bf.[401k],
+                                                              bf.s125,
+                                                              bf.[401k]+bf.s125 AS "[401k]+s125",
+                                                              f.Work_State,
+                                                              f.residentState,
+                                                              f.[State Wages],
+                                                              f.[State Taxable],
+                                                              f.[Corrected State Taxable],
+                                                              f.stateDiff,
+                                                              f.[State Taxable Match?],
+                                                              f.[401k],
+                                                              f.s125,
+                                                              f.Category,
+                                                              f.isPaidInSuppPayType,
+                                                              f.Batch_Type,
+                                                              f.isWorkedInCanada,
+                                                              CASE WHEN EXISTS(SELECT 1 FROM #gross g WHERE g.Pay_Sheet_Id=f.Pay_Sheet_Id
+                                                              AND g.Work_State='PA') THEN 1 ELSE 0 END isWorkedinPA,
+                                                              f.isZeroNetCheck
+                                                              
             FROM #final_by_check f
+            LEFT JOIN #bycheckfit bf ON bf.Pay_Sheet_Id = f.Pay_Sheet_Id
             JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = f.Pay_Sheet_Id
             JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
             JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ig.Client_Id
-            WHERE f.[Fed Taxable Match?]='no match'
-            ORDER BY cl.Client_Name
+            WHERE (f.[Fed Taxable Match?]='no match' OR f.[State Taxable Match?]='no match')
+       
+            ORDER BY f.Last_Name
 
 END
 GO
-
-
 
             --insert scripts for fed differences
            ;WITH fedwagefix
@@ -886,6 +941,7 @@ GO
                         FROM #final_by_check bc
             JOIN #tch t ON t.Pay_Sheet_Id = bc.Pay_Sheet_Id
             WHERE bc.[Fed Taxable Match?]='no match'
+            AND NOT(bc.fedDiff>=-0.5 and bc.fedDiff<=0.5)
             GROUP BY bc.Pay_Sheet_Id)
             
 			/*INSERT INTO CapsPay.Ps_Eor_Tax
@@ -944,7 +1000,6 @@ GO
             JOIN fedwagefix t ON t.Pay_Sheet_Id = bc.Pay_Sheet_Id
             JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id=t.Pay_Sheet_Id AND ps.Is_Deleted=0
             JOIN CapsPay.Pr_Tax_Type pt ON pt.Tax_Type_Id = t.tax_type_id
-            WHERE bc.[Corrected Fed Taxable]-bc.[Fed Taxable]!=-0.01
  
            ;WITH statewagefix
             AS(
@@ -955,6 +1010,7 @@ GO
             JOIN CapsPay.Pr_Tax_Type pt ON bc.Work_State=pt.State AND pt.Is_Deleted=0 AND pt.Tax_Type LIKE '%-sit-%'
             AND pt.Tax_Type NOT LIKE '%-SIT-CORP%' and ISNULL(tcha.Is_Negative_Adjustment,0)=0
             WHERE bc.[State Taxable Match?]='no match'
+            AND NOT(bc.stateDiff>=-0.5 and bc.stateDiff<=0.5)
             GROUP BY bc.Pay_Sheet_Id,pt.State,pt.Tax_Type_Id,pt.Tax_Type)
             
             --insert scripts for state differences
@@ -997,7 +1053,7 @@ GO
                 pt.Country Country,
                 pt.State AS State,
                 0 AS Amount,
-                bc.[Corrected State Taxable]-bc.[State Taxable] AS Amount_Calculated_On,
+                bc.stateDiff AS Amount_Calculated_On,
                 bc.[Taxable Wages] AS Taxable_Amount,
                 null AS Tax_Rate,
                 null AS Geocode,
@@ -1019,7 +1075,6 @@ GO
             JOIN CapsPay.Pr_Tax_Type pt ON pt.Tax_Type_Id = st.Tax_Type_Id
             JOIN CapsPay.Ps_Pay_Sheet ps ON bc.Pay_Sheet_Id=ps.Pay_Sheet_Id
             WHERE bc.[State Taxable Match?]='no match'
-            AND bc.[Corrected State Taxable]-bc.[State Taxable]!=-0.01
            
 
 
