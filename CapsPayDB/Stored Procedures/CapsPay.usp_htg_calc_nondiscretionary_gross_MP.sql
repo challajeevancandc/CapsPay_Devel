@@ -97,7 +97,7 @@ AS
 					tcg.Work_Start_Date,
 					pt.Pay_Type
             ORDER BY
-                    1;
+                    Timecard_Header_Id;
 
             SELECT
                  tmp.Timecard_Header_Id,
