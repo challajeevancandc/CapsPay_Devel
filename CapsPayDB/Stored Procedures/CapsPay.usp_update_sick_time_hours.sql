@@ -301,7 +301,7 @@ AS
             UPDATE
                     tcg
             SET
-                    tcg.Exempt_Hours = i.G_Hours
+                    tcg.Exempt_Hours = NULL
             FROM
                     CapsPay.Tc_Timecard_Gross    tcg
                 JOIN
