@@ -179,8 +179,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			'eorId' : eorCmb.getValue()
 		});
 		clientParentComboStore.load();
-		me.lookupReference('is111LineProducerOtApproved').show();
-		me.lookupReference('is111MpApproved').show();
 	},
 	// Reseting the form
 	onClearBtnClick : function(btn) {

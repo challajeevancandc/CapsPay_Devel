@@ -178,6 +178,8 @@ import io.swagger.annotations.ApiParam;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import static com.capspay.utils.AsciiNameSanitizer.sanitizeName;
+import static com.capspay.utils.AsciiNameSanitizer.sanitizeMiddleInitial;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -1813,6 +1815,7 @@ public class ExternalController extends ErrorHandlingController {
     public @ResponseBody
     EorEmployeeMappingDataDto createEmployeeDataByForm(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
         logger.info("fmsController -> createEmployeeDataByForm");
+        sanitizeEmployeeNameFields(employeeFormDataDto);
         I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
         W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
         W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
@@ -1946,6 +1949,9 @@ public class ExternalController extends ErrorHandlingController {
     public @ResponseBody
     EorEmployeeMappingDataDto updateEmployeeDataByForm(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
         logger.info("fmsController -> updateEmployeeDataByForm");
+
+        sanitizeEmployeeNameFields(employeeFormDataDto);
+
         EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
@@ -7367,4 +7373,35 @@ public class ExternalController extends ErrorHandlingController {
 
         return dto;
     }
+
+    private void sanitizeEmployeeNameFields(EmployeeFormDataDto employeeFormDataDto) {
+        if (employeeFormDataDto == null) {
+            return;
+        }
+
+        // Sanitize I9 Form name
+        I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
+        if (i9FormData != null) {
+            i9FormData.setFirstName(sanitizeName(i9FormData.getFirstName()));
+            i9FormData.setMiddleInitial(sanitizeMiddleInitial(i9FormData.getMiddleInitial()));
+            i9FormData.setLastName(sanitizeName(i9FormData.getLastName()));
+        }
+
+        // Sanitize W4 Form names
+        W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
+        if (w4FormData != null) {
+            w4FormData.setFirstName(sanitizeName(w4FormData.getFirstName()));
+            w4FormData.setMiddleInitial(sanitizeMiddleInitial(w4FormData.getMiddleInitial()));
+            w4FormData.setLastName(sanitizeName(w4FormData.getLastName()));
+        }
+
+        // Sanitize W9 Form names
+        W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
+        if (w9FormData != null) {
+            w9FormData.setFirstName(sanitizeName(w9FormData.getFirstName()));
+            w9FormData.setMiddleInitial(sanitizeMiddleInitial(w9FormData.getMiddleInitial()));
+            w9FormData.setLastName(sanitizeName(w9FormData.getLastName()));
+        }
+    }
 }
+
