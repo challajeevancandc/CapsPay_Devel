@@ -327,8 +327,8 @@ AS
              isnull(format(CAST(#treport.dhire AS DATE), 'yyyyMMdd'), '')
              + REPLICATE(' ', 8), 8), @Field_Delimiter, LEFT(
              '' + REPLICATE(' ', 33), 33), @Field_Delimiter)
-      FROM   #treport,
-             (SELECT 0 AS SWA_ColAl) AS r
+      FROM   #treport
+      cross join (SELECT 0 AS SWA_ColAl) AS r
       ORDER  BY
         CASE @P_SortBy
           WHEN 'Last Name' THEN
