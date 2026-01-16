@@ -469,6 +469,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			dataIndex : 'timecardType',
 			filterField : true
 		}, {
+            text : 'Errors (E)',
+            minWidth : 100,
+            dataIndex : 'errorsCount',
+            filterField : true
+        }, {
+            text : 'Warnings (W)',
+            minWidth : 100,
+            dataIndex : 'warningsCount',
+            filterField : true
+        }, {
 			text : 'Notes',
 			minWidth : 120,
 			flex : 1,
