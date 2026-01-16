@@ -307,7 +307,7 @@ BEGIN
                 DROP TABLE #tmp_eoremp_deds;
 
             SELECT emp.Eor_Employee_Id,
-                   MIN(tch.Timecard_Header_Id) AS Timecard_header_id,
+                   tch.Timecard_Header_Id,
                    un_cont.Union_Contract_Id,
                    emp_ded.Deduction_Type_Id,
                    emp_ded.[Description],
@@ -406,7 +406,7 @@ BEGIN
                       OR tch.Timecard_Header_Id IS NOT NULL
                   )
             GROUP BY emp.Eor_Employee_Id,
-                     -- tch.timecard_header_id,
+                     tch.timecard_header_id,
                      un_cont.Union_Contract_Id,
                      emp_ded.Deduction_Type_Id,
                      emp_ded.[Description],
