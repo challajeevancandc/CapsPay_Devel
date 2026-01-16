@@ -127,7 +127,7 @@
      </select>
      
       <select id="getOccupationComboListForTimecard" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardOccupationComboDto">
-		EXEC  CapsPay.usp_Get_Schedule_Occupations #clientId, #projectId, #unionId, #locationId, #contractType, #isHRCSchedules
+		EXEC  CapsPay.usp_Get_Schedule_Occupations #{clientId}, #{projectId}, #{unionId}, #{locationId}, #{contractType}, #{isHRCSchedules}
      </select>
      
     <select id="checkScheduleOccupationInUseInPayCard" parameterType="java.lang.Integer" resultType="java.lang.Long">
