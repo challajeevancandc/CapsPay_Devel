@@ -63,7 +63,8 @@ AS
                         ISNULL(bt.batchTotal, 0.00) AS batchTotal,
 						ISNULL(pb.Estimated_Gross, 0) AS estimatedGross,
 						ISNULL(pb.Expected_Timecard_Count, 0) AS expectedTimecardCount,
-						fi.File_Reference_Id        AS importFileReference
+						fi.File_Reference_Id        AS importFileReference,
+						pb.Source                   AS source
                 FROM
                         CapsPay.Pa_Batch         pb
                     LEFT JOIN
