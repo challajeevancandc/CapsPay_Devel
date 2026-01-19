@@ -120,7 +120,7 @@ AS
 		        timecard_header_id,
 		        batch_type,
 		        is_negative_adjustment,
-			 Client_Id
+				Client_Id
 		    )
 
 		          SELECT          ig.invoice_group_id,
@@ -131,7 +131,7 @@ AS
                           tch.Timecard_Header_Id AS timecard_header_id,
                           pb.Batch_Type AS batch_type,
                           0 AS is_negative_adjustment,
-			     ig.Client_Id
+						  ig.Client_Id
           FROM            CapsPay.Pr_Invoice_Group ig
 		  JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0
 		  JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
@@ -270,7 +270,9 @@ AS
 			vapd.Vacation_Accrual_Employee_Id,
 			vapd.Pay_Sheet_Id,
 			vapd.Created_On,
-			ps.Vacation_Accrued
+			ps.Paysheet_Vacation_Hours,
+			ps.Paysheet_Vacation_Accrued,
+			ps.Paysheet_Vacation_Taken
 		INTO #unConsol_Accrual
 		FROM CapsPay.Vacation_Accrual_Process_Data AS vapd
 		INNER JOIN CapsPay.Ps_Pay_Sheet ps
@@ -283,7 +285,10 @@ AS
 		-- Update Vacation_Balance for max records minus unconsolidated accrual
 
 		UPDATE ps
-		SET ps.Vacation_Balance = ps.Vacation_Balance - uncon.Vacation_Accrued
+		SET ps.Vacation_Balance         = ps.Vacation_Balance - uncon.Paysheet_Vacation_Accrued,
+			ps.Vacation_Accrued         = ps.Vacation_Accrued - uncon.Paysheet_Vacation_Accrued,
+			ps.Vacation_Taken           = ps.Vacation_Taken   - uncon.Paysheet_Vacation_Taken,
+			ps.Vacation_Qualified_Hours = ps.Vacation_Qualified_Hours - uncon.Paysheet_Vacation_Hours
 		FROM #maxVacation_Accrual_Employee AS maxemp
 		INNER JOIN CapsPay.Ps_Pay_Sheet AS ps
 			ON ps.Pay_Sheet_Id = maxemp.Pay_Sheet_Id_Max
@@ -383,7 +388,7 @@ AS
                                                       AND eor_ded.is_deleted = 0
                  INNER JOIN Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = eor_ded.deduction_type_id
                                                                   AND ded_type.Is_Active = 1
-																  AND ded_type.is_deleted = 0
+                                                                  AND ded_type.is_deleted = 0
                  INNER JOIN Capspay.Su_Lookup lkp ON ded_type.deduction_type = lkp.value
                                                      AND lkp.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP'
                                                      AND lkp.is_deleted = 0
@@ -398,8 +403,8 @@ AS
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tc_ded.timecard_header_id
                                                       AND tc_ded.is_deleted = 0
                  INNER JOIN Capspay.Pr_Deduction_Type ded_type ON tc_ded.deduction_type_id = ded_type.deduction_type_id
-                                                                  AND ded_type.Is_Active = 1
-																  AND ded_type.is_deleted = 0
+                                                                                   AND ded_type.Is_Active = 1
+                                                                  AND ded_type.is_deleted = 0
                  INNER JOIN Capspay.Su_Lookup lkp ON ded_type.deduction_type = lkp.value
                                                      AND (lkp.lookup_name = 'DEDUCTION_TYPE_GARN_CORRECTION'
                                                            OR lkp.lookup_name = 'DEDUCTION_TYPE_MTF_CORRECTION')
@@ -414,8 +419,8 @@ AS
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tc_ded.timecard_header_id
                                                       AND tc_ded.is_deleted = 0
                  INNER JOIN Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
-                                                                  AND ded_type.Is_Active = 1
-																  AND ded_type.is_deleted = 0
+                                                                                   AND ded_type.Is_Active = 1
+                                                                  AND ded_type.is_deleted = 0
                  INNER JOIN Capspay.Su_Lookup lkp ON ded_type.deduction_type = lkp.value
                                                      AND lkp.lookup_name = 'DEDUCTION_TYPE_AUTO_OFFSET'
                                                      AND lkp.value = 'OSET'
@@ -428,8 +433,8 @@ AS
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tc_ded.timecard_header_id
                                                       AND tc_ded.is_deleted = 1
                  INNER JOIN Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
-                                                                  AND ded_type.Is_Active = 1
-																  AND ded_type.is_deleted = 0
+                                                                                   AND ded_type.Is_Active = 1
+                                                                  AND ded_type.is_deleted = 0
                  INNER JOIN Capspay.Su_Lookup lkp ON ded_type.deduction_type = lkp.value
                                                      AND lkp.lookup_name = 'DEDUCTION_TYPE_AUTO_OFFSET'
                                                      AND (lkp.value = 'OSETGARN2'
