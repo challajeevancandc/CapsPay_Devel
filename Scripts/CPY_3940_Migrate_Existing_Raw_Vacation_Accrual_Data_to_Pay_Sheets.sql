@@ -2,8 +2,6 @@
 -- CPY-3940
 -- Migrate Raw vacation accrual data to CapsPay.Ps_Pay_Sheet
 
-BEGIN tran
-
 
 		DROP TABLE IF EXISTS #cur;
 		CREATE TABLE #cur
@@ -423,29 +421,3 @@ BEGIN tran
 		ON fn.Eor_Employee_Id = ps.Eor_Employee_Id
 		AND fn.Last_Paysheet_Id  = ps.Pay_Sheet_Id
 		WHERE ps.Is_Deleted = 0 
-
--- Commit tran
-
-
-
-(91 rows affected)
-
-(742 rows affected)
-
-(742 rows affected)
-
-(8 rows affected)
-
-(9 rows affected)
-
-(701 rows affected)
-
-(701 rows affected)
-
-(701 rows affected)
-
-(701 rows affected)
-
-(701 rows affected)
-
-Completion time: 2026-01-13T22:47:48.9584599+05:30
