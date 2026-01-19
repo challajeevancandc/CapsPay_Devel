@@ -84,7 +84,6 @@ AS
 					 frontLoadHours,
 					 isPerPayPeriod,
 					 flatUnits,
-					 Cap_Hours,
 					 Client_Id,
 					 convert(decimal(18,2),SUM(ISNULL(workedHours,0.00)))		AS workedHours,
 					 convert(decimal(18,2),SUM(ISNULL(vacationAccrued,0.00)))	AS vacationAccrued,
@@ -105,7 +104,6 @@ AS
 					frontLoadHours,
 					isPerPayPeriod,
 					flatUnits,
-					Cap_Hours,
 					Client_Id
 
 				UPDATE vacd1
