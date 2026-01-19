@@ -1913,7 +1913,7 @@ BEGIN
                  Ps.eor_employee_id AS Eor_employee_id,
                  Ps.ssn AS Ssn,
                  CONCAT('xxx-xx-', SUBSTRING(Ps.ssn, 6, 4)) AS Ssn_masked,
-                 CONCAT((ISNULL(CONCAT(Ps.last_name, ', '), '')), ISNULL(Ps.first_name, ''), (ISNULL(CONCAT(' ', Ps.middle_initial), ''))) AS Payee,
+                 CONCAT((ISNULL(CONCAT(eor_master.last_name, ', '), '')), ISNULL(eor_master.first_name, ''), (ISNULL(CONCAT(' ', eor_master.middle_initial), ''))) AS Payee,
                  COALESCE((CASE
                              WHEN Eor_emp_addr_mail.addr_line_1 IS NULL THEN
                                NULL
@@ -2061,13 +2061,13 @@ BEGIN
                    WHEN @P_Aggregate_By = 'CPJN' THEN
                      ISNULL(CONCAT(Cliprod.prod_job_num, ' : ', Cliprod.[description]), '')
                    WHEN @P_Aggregate_By = 'Employee' THEN
-                     CONCAT((ISNULL(CONCAT(Ps.last_name, ', '), '')), ISNULL(Ps.first_name, ''), (ISNULL(CONCAT(' ', Ps.middle_initial), '')), ISNULL(Ps.ssn, CAST(Ps.eor_employee_id AS CHAR)))
+                     CONCAT((ISNULL(CONCAT(eor_master.last_name, ', '), '')), ISNULL(eor_master.first_name, ''), (ISNULL(CONCAT(' ', eor_master.middle_initial), '')), ISNULL(Ps.ssn, CAST(Ps.eor_employee_id AS CHAR)))
                    ELSE
                      'a1'
                  END AS Order_by_1,
                  CASE
                    WHEN ISNULL(@P_Aggregate_By, 'Invoice') = 'Invoice' THEN
-                     CONCAT((ISNULL(CONCAT(Ps.last_name, ', '), '')), ISNULL(Ps.first_name, ''), (ISNULL(CONCAT(' ', Ps.middle_initial), '')), ISNULL(Ps.ssn, CAST(Ps.eor_employee_id AS CHAR)))
+                     CONCAT((ISNULL(CONCAT(eor_master.last_name, ', '), '')), ISNULL(eor_master.first_name, ''), (ISNULL(CONCAT(' ', eor_master.middle_initial), '')), ISNULL(Ps.ssn, CAST(Ps.eor_employee_id AS CHAR)))
                    WHEN @P_Aggregate_By = 'CPJN' THEN
                      CAST(Ig.invoice_group_id AS VARCHAR)
                    WHEN @P_Aggregate_By = 'Employee' THEN
@@ -2087,6 +2087,10 @@ BEGIN
       FROM       #tmp_iwr_keys
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON #tmp_Iwr_Keys.pay_sheet_id = Ps.pay_sheet_id
                                             AND Ps.is_deleted = 0
+	  INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON eor_emp.eor_employee_id = ps.eor_employee_id
+												AND eor_emp.is_deleted = 0
+      INNER JOIN Capspay.Eo_Eor_Employee_Master eor_master  ON eor_master.eor_employee_master_id = eor_emp.eor_employee_master_id
+																AND eor_master.is_deleted = 0
       INNER JOIN Capspay.Pr_Invoice_Group ig ON Ps.invoice_group_id = Ig.invoice_group_id
                                                 AND Ig.is_deleted = 0
       INNER JOIN Capspay.Pr_Invoice inv ON Ig.invoice_group_id = Inv.invoice_group_id

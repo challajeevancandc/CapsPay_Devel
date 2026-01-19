@@ -568,7 +568,7 @@ AS
 			tcHed.project_employee_id, 
 			sheet.eor_employee_id,  
 			sheet.ssn,  
-			CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')) AS payee,  
+			CONCAT(ISNULL(CONCAT(eor_master.last_name, ', '), ''), ISNULL(eor_master.first_name, ''), ISNULL(CONCAT(' ', eor_master.middle_initial), '')) AS payee,  
 			sheet.eor_loan_out_corp_id,  
 			batch_client_prod_job_num_id, 
 			proj_client_prod_job_num_id,
@@ -590,6 +590,14 @@ AS
 					Capspay.Ps_Pay_Sheet sheet 
 						ON tcHed.pay_sheet_id = sheet.pay_sheet_id 
 							AND sheet.is_deleted = 0  
+		INNER JOIN 
+					Capspay.Eo_Eor_Employee eor 
+						ON eor.eor_employee_id = sheet.eor_employee_id
+							AND eor.is_deleted = 0
+        INNER JOIN 
+					Capspay.Eo_Eor_Employee_Master eor_master 
+						ON eor_master.eor_employee_master_id = eor.eor_employee_master_id
+							AND eor_master.is_deleted = 0
 		LEFT JOIN  
 					Capspay.Eo_Eor_Employee_Address eor_emp 
 						ON sheet.eor_employee_address_res_id = eor_emp.eor_employee_address_id 
