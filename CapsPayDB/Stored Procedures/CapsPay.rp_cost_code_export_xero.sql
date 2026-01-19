@@ -572,7 +572,8 @@ BEGIN
 			 --	'\n\r'
              --	'\r'
              )
-      FROM   #tresultfinal tResult, #billing_office o
+      FROM   #tresultfinal tResult
+	  cross join #billing_office o
    --   WHERE  ((isnull(tresult.vacation, 0))
 			--+ (isnull(tresult.holiday, 0))
 			--+ (isnull(tresult.overtime_amount, 0))
