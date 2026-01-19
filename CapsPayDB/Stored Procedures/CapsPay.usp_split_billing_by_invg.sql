@@ -1155,13 +1155,12 @@ AS
                 CREATE INDEX Ix_#tmp_timecard_billing_diffs
                   ON #tmp_timecard_billing_diffs (timecard_billing_id)
 
-                UPDATE #tmp_timecard_billing
+                UPDATE tcb
                 SET    amount = tcb.amount + difs.diff,
                        taxable_amount = tcb.taxable_amount + taxable_diff,
                        amount_billed_on = tcb.amount_billed_on + billed_diff
-                FROM   #tmp_timecard_billing tcb,
-                       #tmp_timecard_billing_diffs difs
-                WHERE  tcb.timecard_billing_id = difs.timecard_billing_id
+                FROM   #tmp_timecard_billing tcb
+                INNER JOIN #tmp_timecard_billing_diffs difs ON tcb.timecard_billing_id = difs.timecard_billing_id
 
 				UPDATE tcb
 				SET tcb.calc_by='H'
@@ -3114,41 +3113,37 @@ AS
           CREATE INDEX Swi_zz_timecard_billing_diffs2
             ON #tmp_timecard_billing_diffs_1(timecard_billing_id)
 
-          UPDATE Capspay.Tc_Timecard_Billing_Fee
+          UPDATE tcb
           SET    amount = tcb.amount + difs.diff,
                  taxable_amount = tcb.taxable_amount + taxable_diff,
                  amount_billed_on = tcb.amount_billed_on + billed_diff
-          FROM   Capspay.Tc_Timecard_Billing_Fee tcb,
-                 #tmp_timecard_billing_diffs_1 difs
-          WHERE  tcb.timecard_billing_fee_id = difs.timecard_billing_id
-                 AND difs.line_type IN ('F', 'R')
+          FROM   Capspay.Tc_Timecard_Billing_Fee tcb
+          INNER JOIN #tmp_timecard_billing_diffs_1 difs ON tcb.timecard_billing_fee_id = difs.timecard_billing_id
+          WHERE difs.line_type IN ('F', 'R')
 
-          UPDATE Capspay.Tc_Timecard_Billing_Tax
+          UPDATE tcb
           SET    amount = tcb.amount + difs.diff,
                  taxable_amount = tcb.taxable_amount + taxable_diff,
                  amount_billed_on = tcb.amount_billed_on + billed_diff
-          FROM   Capspay.Tc_Timecard_Billing_Tax tcb,
-                 #tmp_timecard_billing_diffs_1 difs
-          WHERE  tcb.timecard_billing_tax_id = difs.timecard_billing_id
-                 AND difs.line_type = 'T'
+          FROM   Capspay.Tc_Timecard_Billing_Tax tcb
+          INNER JOIN #tmp_timecard_billing_diffs_1 difs ON tcb.timecard_billing_tax_id = difs.timecard_billing_id
+          WHERE difs.line_type = 'T'
 
-          UPDATE Capspay.Tc_Timecard_Billing_Workers_Comp
+          UPDATE tcb
           SET    amount = tcb.amount + difs.diff,
                  taxable_amount = tcb.taxable_amount + taxable_diff,
                  amount_billed_on = tcb.amount_billed_on + billed_diff
-          FROM   Capspay.Tc_Timecard_Billing_Workers_Comp tcb,
-                 #tmp_timecard_billing_diffs_1 difs
-          WHERE  tcb.timecard_billing_workers_comp_id = difs.timecard_billing_id
-                 AND difs.line_type = 'W'
+          FROM   Capspay.Tc_Timecard_Billing_Workers_Comp tcb
+          INNER JOIN #tmp_timecard_billing_diffs_1 difs ON tcb.timecard_billing_workers_comp_id = difs.timecard_billing_id
+          WHERE difs.line_type = 'W'
 
-          UPDATE Capspay.Tc_Timecard_Billing_Deduction
+          UPDATE tcb
           SET    amount = tcb.amount + difs.diff,
                  taxable_amount = tcb.taxable_amount + taxable_diff,
                  amount_billed_on = tcb.amount_billed_on + billed_diff
-          FROM   Capspay.Tc_Timecard_Billing_Deduction tcb,
-                 #tmp_timecard_billing_diffs_1 difs
-          WHERE  tcb.timecard_billing_deduction_id = difs.timecard_billing_id
-                 AND difs.line_type = 'D'
+          FROM   Capspay.Tc_Timecard_Billing_Deduction tcb
+          INNER JOIN #tmp_timecard_billing_diffs_1 difs ON tcb.timecard_billing_deduction_id = difs.timecard_billing_id
+          WHERE difs.line_type = 'D'
 
           -- check for null-cpjn rows, only if client uses cpjn.   
           SET @V_Cpjn_Count = 0
@@ -3368,12 +3363,11 @@ AS
           -- 
           --delete saved original rows from prev run
           --
-          UPDATE Capspay.Tc_Fringe
+          UPDATE tcf
           SET    is_deleted = 1
-          FROM   Capspay.Tc_Fringe tcf,
-                 #tmp_work_billing1 b1
-          WHERE  tcf.timecard_header_id = b1.timecard_header_id
-                 AND tcf.is_deleted IN(3, 4)
+          FROM   Capspay.Tc_Fringe tcf
+          INNER JOIN #tmp_work_billing1 b1 ON tcf.timecard_header_id = b1.timecard_header_id
+          WHERE tcf.is_deleted IN(3, 4)
 
           --
           --create a temp table of the timecards in the batch
@@ -3402,14 +3396,12 @@ AS
             ON #tmp_work_fringe2 (timecard_header_id)
 
           --save original billing rows for later
-          UPDATE Capspay.Tc_Fringe
+          UPDATE tcb
           SET    is_deleted = 3
-          FROM   Capspay.Tc_Fringe tcb,
-                 #tmp_work_fringe1 b1,
-                 Capspay.Fr_Fringe_Line fl
-          WHERE  tcb.timecard_header_id = b1.timecard_header_id
-                 AND tcb.is_deleted = 0
-                 AND tcb.fr_fringe_line_id = fl.fr_fringe_line_id
+          FROM   Capspay.Tc_Fringe tcb
+          INNER JOIN #tmp_work_fringe1 b1 ON tcb.timecard_header_id = b1.timecard_header_id
+          INNER JOIN Capspay.Fr_Fringe_Line fl ON tcb.fr_fringe_line_id = fl.fr_fringe_line_id
+          WHERE  tcb.is_deleted = 0
                  AND fl.is_bill_to_client = 1
                  AND @P_Is_Recalc_Billing = 0
 
@@ -3729,13 +3721,12 @@ AS
             ON #tmp_timecard_fringe_diffs (tc_fringe_id)
 
           --
-          UPDATE Capspay.Tc_Fringe
+          UPDATE tcb
           SET    fringe_amount = tcb.fringe_amount + difs.diff,
                  fringe_quantity = tcb.fringe_quantity
                                    + difs.fringe_quantity_diff
-          FROM   Capspay.Tc_Fringe tcb,
-                 #tmp_timecard_fringe_diffs difs
-          WHERE  tcb.tc_fringe_id = difs.tc_fringe_id
+          FROM   Capspay.Tc_Fringe tcb
+          INNER JOIN #tmp_timecard_fringe_diffs difs ON tcb.tc_fringe_id = difs.tc_fringe_id
 
           ----
           ----check that the new mapped tax billing rows sum to the same amount as the original rows
@@ -3802,20 +3793,18 @@ AS
                                                    WHERE      t1.new_amt != t1.old_amt
                                                    FOR Xml Path ('')), 1, 1, '')
 
-                UPDATE Capspay.Tc_Fringe
+                UPDATE tcf
                 SET    is_deleted = 1
-                FROM   Capspay.Tc_Fringe tcf,
-                       #tmp_work_billing1 b1
-                WHERE  tcf.timecard_header_id = b1.timecard_header_id
-                       AND tcf.is_deleted = 0
+                FROM   Capspay.Tc_Fringe tcf
+                INNER JOIN #tmp_work_billing1 b1 ON tcf.timecard_header_id = b1.timecard_header_id
+                WHERE tcf.is_deleted = 0
 
                 --undelete saved original rows from start of run
-                UPDATE Capspay.Tc_Fringe
+                UPDATE tcf
                 SET    is_deleted = 0
-                FROM   Capspay.Tc_Fringe tcf,
-                       #tmp_work_billing1 b1
-                WHERE  tcf.timecard_header_id = b1.timecard_header_id
-                       AND tcf.is_deleted IN(3, 4)
+                FROM   Capspay.Tc_Fringe tcf
+                INNER JOIN #tmp_work_billing1 b1 ON tcf.timecard_header_id = b1.timecard_header_id
+                WHERE tcf.is_deleted IN(3, 4)
 
                 --
                 SET @P_Return_Code = -1
@@ -3915,20 +3904,18 @@ AS
                 -- 
                 --delete any undeleted rows from this run
                 --
-                UPDATE Capspay.Tc_Fringe
+                UPDATE tcf
                 SET    is_deleted = 1
-                FROM   Capspay.Tc_Fringe tcf,
-                       #tmp_work_billing1 b1
-                WHERE  tcf.timecard_header_id = b1.timecard_header_id
-                       AND tcf.is_deleted = 0
+                FROM   Capspay.Tc_Fringe tcf
+                INNER JOIN #tmp_work_billing1 b1 ON tcf.timecard_header_id = b1.timecard_header_id
+                WHERE tcf.is_deleted = 0
 
                 --undelete saved original rows from start of run
-                UPDATE Capspay.Tc_Fringe
+                UPDATE tcf
                 SET    is_deleted = 0
-                FROM   Capspay.Tc_Fringe tcf,
-                       #tmp_work_billing1 b1
-                WHERE  tcf.timecard_header_id = b1.timecard_header_id
-                       AND tcf.is_deleted IN(3, 4)
+                FROM   Capspay.Tc_Fringe tcf
+                INNER JOIN #tmp_work_billing1 b1 ON tcf.timecard_header_id = b1.timecard_header_id
+                WHERE tcf.is_deleted IN(3, 4)
 
                 SET @P_Return_Code = -2
                 SET @P_Error_Employees = @V_Error_Employees
@@ -4032,21 +4019,19 @@ AS
 
                 --put back fringes
                 --delete any undeleted rows from this run
-                UPDATE Capspay.Tc_Fringe
+                UPDATE tcf
                 SET    is_deleted = 1
-                FROM   Capspay.Tc_Fringe tcf,
-                       #tmp_work_billing1 b1
-                WHERE  tcf.timecard_header_id = b1.timecard_header_id
-                       AND tcf.is_deleted = 0
+                FROM   Capspay.Tc_Fringe tcf
+                INNER JOIN #tmp_work_billing1 b1 ON tcf.timecard_header_id = b1.timecard_header_id
+                WHERE tcf.is_deleted = 0
                        AND @P_User_Id != 1
 
                 --undelete saved original rows from start of run
-                UPDATE Capspay.Tc_Fringe
+                UPDATE tcf
                 SET    is_deleted = 0
-                FROM   Capspay.Tc_Fringe tcf,
-                       #tmp_work_billing1 b1
-                WHERE  tcf.timecard_header_id = b1.timecard_header_id
-                       AND tcf.is_deleted IN(3, 4)
+                FROM   Capspay.Tc_Fringe tcf
+                INNER JOIN #tmp_work_billing1 b1 ON tcf.timecard_header_id = b1.timecard_header_id
+                WHERE tcf.is_deleted IN(3, 4)
                        AND @P_User_Id != 1
 
                 SET @P_Return_Code = -3

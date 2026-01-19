@@ -1435,14 +1435,14 @@ INSERT INTO Capspay.Pr_Invoice_Messages
                       GROUP      BY
                         eor_ded.eor_employee_id;
 
-                      UPDATE Capspay.Eo_Eor_Employee_Deduction
+                      UPDATE eor_ded
                       SET    is_deleted = 0,
                              updated_on = GETDATE(),
                              updated_by = @P_User_Id
-                      FROM   Capspay.Eo_Eor_Employee_Deduction eor_ded,
-                             #zz_eor_employee_deduction zz
-                      WHERE  eor_ded.eor_employee_deduction_id = zz.eor_employee_deduction_id
-                             AND eor_ded.is_deleted = 1;
+                      FROM   Capspay.Eo_Eor_Employee_Deduction eor_ded
+                      INNER JOIN #zz_eor_employee_deduction zz
+                          ON eor_ded.eor_employee_deduction_id = zz.eor_employee_deduction_id
+                      WHERE  eor_ded.is_deleted = 1;
                   END;
 
                 RETURN;
