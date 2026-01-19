@@ -747,13 +747,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							isAcrossProjectsCount ++;
 						}
 					}
-
+					boolean isMatchList = Arrays.asList("Adjustment", "Reissue-Checks").contains(crewTimecardDto.getBatchType());
 					if (dayRange == 0) {
 						msgText.append("There are duplicate days in the following Batch(es) ");
 					} else {
 						if(isAcrossProjectsCount > 0) {
 							msgText.append("THERE ARE RELATED DAYS FOR THIS WEEK ACROSS MULTIPLE PROJECTS IN THE FOLLOWING BATCH(ES) ");
-						}else {
+						}else if(!isMatchList){
 							msgText.append("There are related days for this week in the following Batch(es) ");
 						}
 					}
