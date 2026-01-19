@@ -2985,10 +2985,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('jobTitleCombo').setRawValue('');
 					}
 				}
-				if (jobTitleExists.data.is111MpApproved == 1) {
-					me.showHideMPApprovedColumns(true, true);
-				} else {
-					me.showHideMPApprovedColumns(false, true);
+				if (jobTitleExists != null) {
+					if (jobTitleExists.data.is111MpApproved == 1) {
+						me.showHideMPApprovedColumns(true, true);
+					} else {
+						me.showHideMPApprovedColumns(false, true);
+					}
 				}
 
 
@@ -4503,11 +4505,32 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				unpaidTravelButton.show();
 			}
 		}
-		if (record.get('is111MpApproved' == 1)) {
+		if (record.get('is111MpApproved') == 1) {
 			me.showHideMPApprovedColumns(true, true);
 		} else {
 			me.showHideMPApprovedColumns(false, true);
 		}
+
+		var inheritStore = me.getStore('inheritMpApprovedStatus');
+		var rec = inheritStore && inheritStore.first();
+		if (!rec) {
+			return;
+		}
+
+		var batchInherited    = rec.get('batchIs111MpApproved');
+		var grid = me.lookupReference('crewTimecardGrid');
+
+		var defaultValueSet = 0;
+		if (batchInherited == 1) {
+			defaultValueSet = 1;
+		}
+
+		var store = grid.getStore();
+		store.each(function (rec) {
+			rec.set({
+				is111MpApproved: defaultValueSet
+			});
+		});
 	},
 	
 	isRetainColumnsChecked : function() {
@@ -5191,11 +5214,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (showMPApproved) {
 			mpApprovedColumn.setHidden(false);
 		} else {
-			if (mpApprovedColumn.isHidden()) {
-				mpApprovedColumn.setHidden(false);
-			} else {
-				mpApprovedColumn.setHidden(true);
-			}
+			mpApprovedColumn.setHidden(true);
 		}
 	},
 
