@@ -614,4 +614,35 @@
 						AND (#{clientId} IS NULL OR clc.Client_Id = #{clientId})
 			where pb.batch_id = #{batchId} AND Pb.is_deleted = 0 AND Pb.project_id = #{projectId}
 	</select>
+
+	<select id="isUnionAndMpApproved" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		DECLARE @Is_111_MP_Approved BIT = 0;
+		IF EXISTS (
+			SELECT 1
+			FROM CapsPay.Hg_Schedule_Occupation so WITH (NOLOCK)
+			JOIN CapsPay.Hg_Schedule s WITH (NOLOCK)
+				ON so.Schedule_Id = s.Schedule_Id
+			   AND s.Is_Deleted = 0
+			JOIN CapsPay.Hg_Union_Contract uc WITH (NOLOCK)
+				ON s.Union_Contract_Id = uc.Union_Contract_Id
+			   AND uc.Is_Deleted = 0
+			JOIN CapsPay.Ax_Union_Local ul WITH (NOLOCK)
+				ON uc.Union_Local_Id = ul.Union_Local_Id
+			   AND ul.Is_Deleted = 0
+			JOIN CapsPay.Hg_Contract c WITH (NOLOCK)
+				ON c.Contract_Id = uc.Contract_Id
+			   AND c.Is_Deleted = 0
+			   AND c.Is_Active = 1
+			JOIN CapsPay.Hg_Meal_Penalty_Assignment hmp WITH (NOLOCK)
+				ON hmp.Contract_Id = c.Contract_Id
+			   AND hmp.Is_Deleted = 0
+			   AND hmp.Is_111_MP_Approved = 1
+			WHERE ul.Union_Local_Id = #{unionLocalId}
+		)
+			BEGIN
+		SET @Is_111_MP_Approved = 1;
+			END;
+
+			SELECT @Is_111_MP_Approved AS Is_111_MP_Approved;
+	</select>
 </mapper>
