@@ -37,7 +37,6 @@ import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
-import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.htg.HtgDayPunchData;
 import com.capspay.dto.htg.HtgNpRuleDetail;
 import com.capspay.dto.htg.HtgOtRule;
@@ -808,6 +807,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				timecardHeader.setTimecardHeaderId(null);
 				timecardHeader.setUpdateCount(0);
 				timecardHeader.setCreatedBy(timecardHeaderDto.getUpdateUser());
+				timecardHeader.setCreateDatetime(new Date());
 			} else {
 				timecardHeader.setUpdateCount(timecardHeaderDto.getUpdateCount() + 1);
 			}
@@ -858,7 +858,6 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				timecardHeader.setPayFrequency(oneDaySagHeaderDto.getTaxFrequency());
 			}
 			timecardHeader.setIsAuto(oneDaySagHeaderDto.getIsAuto());
-			timecardHeader.setCreateDatetime(new Date());
 			timecardHeader.setHourlyPayRate(timecardHeader.getPayRate().divide(tcd.getGuaranteeHours(), 6, RoundingMode.HALF_UP));
 			timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 			oneDaySagHeaderDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
