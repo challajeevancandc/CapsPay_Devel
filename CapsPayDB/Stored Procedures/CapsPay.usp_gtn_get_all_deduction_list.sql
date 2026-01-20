@@ -682,21 +682,7 @@ BEGIN
                        COALESCE(emp_ded.Calc_By, '') AS calculateBy,
                        COALESCE(emp_ded.Calc_On, '') AS calcOn,
                        0.00 AS calculateOn,
-                       CASE
-                        WHEN emp_ded.Is_Highly_Compensated = 1
-                            AND emp_ded.Is_Allow_401K_CatchUp = 1
-                            AND ded_class.Description IN ('401K', '403B', 'Roth 401K', 'Roth 403B')
-                            AND one_ded.Amount_Calculated_On >
-                     CASE
-                        WHEN YEAR(@P_Pay_Date) - YEAR(emp_m.Birth_Date)
-                      BETWEEN COALESCE(ded_limit.Minimum_Age_For_Super_Catch_Up,0)
-                          AND COALESCE(ded_limit.Maximum_Age_For_Super_Catch_Up,0)
-                        THEN COALESCE(ded_limit.Super_Catch_Up_Limit, ded_limit.Top_Up_Limit)
-                        ELSE COALESCE(ded_limit.Top_Up_Limit, 0)
-                    END
-                        THEN 0
-                        ELSE COALESCE(emp_ded.Calc_Rate, 0)
-                    END AS calculateRate,
+                       COALESCE(emp_ded.Calc_Rate, 0) AS calculateRate,
                        CASE
                            WHEN emp_ded.Cap_Lifetime_Amt IS NOT NULL
                                 AND emp_ded.Cap_Lifetime_Amt > 0
@@ -773,36 +759,38 @@ BEGIN
                                COALESCE(ded_type.Cap_Check_Amt, 0)
                        END AS capCheckAmount,
                        COALESCE(emp_ded.Is_Zero_Net, 0) AS isZeroNet,
+                       COALESCE(emp_ded.Is_Highly_Compensated, 0) AS isHighlyCompensated,
+                       COALESCE(emp_ded.Is_Allow_401K_CatchUp, 0) AS isAllow401KCatchUp,
                        0 AS isNotTaken,
                        COALESCE(emp_ded.Emp_Match_Pct, 0) AS employeeMatchPercent,
                        COALESCE(emp_ded.Emp_Match_Amt, 0) AS employeeMatchAmount,
                        COALESCE(emp_ded.Is_Active, 0) AS isActive,
                        COALESCE(emp_ded.Inactive_Reason, '') AS inActiveReason,
                       CASE
-    -- SUPER CATCH-UP : Age 60 – 63 
-    WHEN YEAR(@P_Pay_Date) - YEAR(emp_m.Birth_Date)
-         BETWEEN COALESCE(ded_limit.Minimum_Age_For_Super_Catch_Up, 0)
-             AND COALESCE(ded_limit.Maximum_Age_For_Super_Catch_Up, 0)
-    THEN
-        -- Use employee-specific catchup if present, else Super limit 
-        CASE
-            WHEN emp_ded.Cap_Ytd_Catchup_Amt IS NOT NULL
-                 AND emp_ded.Cap_Ytd_Catchup_Amt > 0
-                 AND emp_ded.Cap_Ytd_Catchup_Amt
-                     <= COALESCE(ded_limit.Super_Catch_Up_Limit,
-                                 ded_limit.Top_Up_Limit,
-                                 999999)
-            THEN emp_ded.Cap_Ytd_Catchup_Amt
-            ELSE COALESCE(ded_limit.Super_Catch_Up_Limit,
-                          ded_limit.Top_Up_Limit,
-                          0)
-        END
+    /* FR3: Highly Compensated + Pre-Tax → Catch-up NOT allowed */
+    WHEN emp_ded.Is_Highly_Compensated = 1
+         AND emp_ded.Is_Allow_401K_CatchUp = 1
+         AND ded_class.Description IN ('401K', '403B')
+    THEN 0
 
-    -- STANDARD CATCH-UP 
-    WHEN DATEDIFF(YEAR, emp_m.Birth_Date, @P_Pay_Date)
-         >= COALESCE(ded_limit.Min_Age_For_Top_Up, 999)
+    /* Super Catch-Up (Age 60–63) */
+    WHEN emp_ded.Is_Allow_401K_CatchUp = 1
+         AND YEAR(@P_Pay_Date) - YEAR(emp_m.Birth_Date)
+             BETWEEN COALESCE(ded_limit.Minimum_Age_For_Super_Catch_Up, 60)
+                 AND COALESCE(ded_limit.Maximum_Age_For_Super_Catch_Up, 63)
     THEN
-        CASE
+        COALESCE(
+            ded_limit.Super_Catch_Up_Limit,
+            ded_limit.Top_Up_Limit,
+            0
+        )
+
+    /* Standard Catch-Up */
+    WHEN emp_ded.Is_Allow_401K_CatchUp = 1
+         AND DATEDIFF(YEAR, emp_m.Birth_Date, @P_Pay_Date)
+             >= COALESCE(ded_limit.Min_Age_For_Top_Up, 999)
+    THEN
+         CASE
             WHEN emp_ded.Cap_Ytd_Catchup_Amt IS NOT NULL
                  AND emp_ded.Cap_Ytd_Catchup_Amt > 0
                  AND emp_ded.Cap_Ytd_Catchup_Amt
@@ -1122,6 +1110,8 @@ END AS topUpLimit,
                                COALESCE(ded_type.Cap_Check_Amt, 0)
                        END AS capCheckAmount,
                        COALESCE(un_ded.Is_Zero_Net, 0) AS isZeroNet,
+                       0 AS isHighlyCompensated,
+                       0 AS isAllow401KCatchUp,
                        0 AS isNotTaken,
                        COALESCE(un_ded.Emp_Match_Pct, 0) AS employeeMatchPercent,
                        COALESCE(un_ded.Emp_Match_Amt, 0) AS employeeMatchAmount,
@@ -1134,7 +1124,6 @@ END AS topUpLimit,
              AND COALESCE(ded_limit.Maximum_Age_For_Super_Catch_Up, 0)
     THEN
         COALESCE(
-            un_ded.Cap_Ytd_Catchup_Amt,
             ded_limit.Super_Catch_Up_Limit,
             ded_limit.Top_Up_Limit,
             0
@@ -1384,6 +1373,8 @@ END AS topUpLimit,
                        COALESCE(ded_type.Cap_Month_Amt, 0) AS capMonthAmount,
                        COALESCE(ded_type.Cap_Check_Amt, 0) AS capCheckAmount,
                        0 AS isZeroNet,
+                       0 AS isHighlyCompensated,
+                       0 AS isAllow401KCatchUp,
                        0 AS isNotTaken,
                        0 AS employeeMatchPercent,
                        0 AS employeeMatchAmount,
@@ -1602,19 +1593,7 @@ END AS topUpLimit,
                                ded_type.Calc_On
                        END AS calcOn,
                        COALESCE(one_Ded.Amount_Calculated_On, 0) AS calculateOn,
-                       CASE
-                       WHEN eor_ded.Is_Highly_Compensated = 1
-                            AND eor_ded.Is_Allow_401K_CatchUp = 1
-                            AND ded_class.Description IN ('401K', '403B', 'Roth 401K', 'Roth 403B')
-                            AND one_Ded.Amount_Calculated_On >
-                                CASE
-                                    WHEN YEAR(@P_Pay_Date) - YEAR(emp_m.Birth_Date) BETWEEN COALESCE(ded_Limit.Minimum_Age_For_Super_Catch_Up,0) AND COALESCE(ded_Limit.Maximum_Age_For_Super_Catch_Up,0)
-                                        THEN COALESCE(ded_Limit.Super_Catch_Up_Limit, ded_Limit.Top_Up_Limit)
-                                    ELSE COALESCE(ded_Limit.Top_Up_Limit, 0)
-                                END
-                       THEN 0
-                       ELSE one_Ded.Calc_Rate
-                   END AS calculateRate,
+                       COALESCE(one_Ded.Calc_Rate, 0) AS calculateRate,
                        CASE
                            WHEN eor_ded.Eor_Employee_Deduction_Id IS NOT NULL THEN
                                CASE
@@ -1820,6 +1799,8 @@ END AS topUpLimit,
                                ded_type.Cap_Check_Amt
                        END AS capCheckAmount,
                        one_Ded.Is_Zero_Net AS isZeroNet,
+                       0 AS isHighlyCompensated,
+                       0 AS isAllow401KCatchUp,
                        one_Ded.Is_Not_Taken AS isNotTaken,
                        CASE
                            WHEN eor_ded.Eor_Employee_Deduction_Id IS NOT NULL THEN
@@ -1858,44 +1839,39 @@ END AS topUpLimit,
      --  EMPLOYEE DEDUCTION (EOR)
     WHEN eor_ded.Eor_Employee_Deduction_Id IS NOT NULL THEN
         CASE
-            --SUPER CATCH-UP (Age between 60 - 63) 
-            WHEN YEAR(@P_Pay_Date) - YEAR(emp_m.Birth_Date)
-                 BETWEEN COALESCE(ded_Limit.Minimum_Age_For_Super_Catch_Up, 0)
-                     AND COALESCE(ded_Limit.Maximum_Age_For_Super_Catch_Up, 0)
-            THEN
-                COALESCE(ded_Limit.Super_Catch_Up_Limit,
-                         ded_Limit.Top_Up_Limit,
-                         0)
+    /* FR3: Highly Compensated + Pre-Tax → Catch-up NOT allowed */
+    WHEN eor_ded.Is_Highly_Compensated = 1
+         AND eor_ded.Is_Allow_401K_CatchUp = 1
+         AND ded_class.Description IN ('401K', '403B')
+    THEN 0
 
-            --STANDARD CATCH-UP 
-            WHEN DATEDIFF(YEAR, emp_m.Birth_Date, @P_Pay_Date)
-                 >= COALESCE(ded_Limit.Min_Age_For_Top_Up, 999)
-            THEN
-                COALESCE(ded_Limit.Top_Up_Limit, 0)
+    /* Super Catch-Up (Age 60–63) */
+    WHEN eor_ded.Is_Allow_401K_CatchUp = 1
+         AND YEAR(@P_Pay_Date) - YEAR(emp_m.Birth_Date)
+             BETWEEN COALESCE(ded_limit.Minimum_Age_For_Super_Catch_Up, 60)
+                 AND COALESCE(ded_limit.Maximum_Age_For_Super_Catch_Up, 63)
+    THEN
+        COALESCE(
+            ded_limit.Super_Catch_Up_Limit,
+            ded_limit.Top_Up_Limit,
+            0
+        )
 
-            ELSE 0
+    /* Standard Catch-Up */
+    WHEN eor_ded.Is_Allow_401K_CatchUp = 1
+         AND DATEDIFF(YEAR, emp_m.Birth_Date, @P_Pay_Date)
+             >= COALESCE(ded_limit.Min_Age_For_Top_Up, 999)
+    THEN
+         CASE
+            WHEN eor_ded.Cap_Ytd_Catchup_Amt IS NOT NULL
+                 AND eor_ded.Cap_Ytd_Catchup_Amt > 0
+                 AND eor_ded.Cap_Ytd_Catchup_Amt
+                     <= COALESCE(ded_limit.Top_Up_Limit, 999999)
+            THEN eor_ded.Cap_Ytd_Catchup_Amt
+            ELSE COALESCE(ded_limit.Top_Up_Limit, 0)
         END
 
-    
-        --  UNION DEDUCTION
-    WHEN un_ded.Union_Contract_Deduction_Id IS NOT NULL THEN
-        CASE
-            /* SUPER CATCH-UP */
-            WHEN YEAR(@P_Pay_Date) - YEAR(emp_m.Birth_Date)
-                 BETWEEN COALESCE(ded_Limit.Minimum_Age_For_Super_Catch_Up, 0)
-                     AND COALESCE(ded_Limit.Maximum_Age_For_Super_Catch_Up, 0)
-            THEN
-                COALESCE(ded_Limit.Super_Catch_Up_Limit,
-                         ded_Limit.Top_Up_Limit,
-                         0)
-
-            /* STANDARD CATCH-UP */
-            WHEN DATEDIFF(YEAR, emp_m.Birth_Date, @P_Pay_Date)
-                 >= COALESCE(ded_Limit.Min_Age_For_Top_Up, 999)
-            THEN
-                COALESCE(ded_Limit.Top_Up_Limit, 0)
-
-            ELSE 0
+    ELSE 0
         END
 
     
@@ -2059,25 +2035,33 @@ END AS topUpLimit,
         --WARNING MESSAGE  HCE PRE-TAX CATCH-UP BLOCKED
 
         INSERT INTO CapsPay.Pr_Invoice_Messages
-        (
-            Invoice_Id, Message_Type, Message, Created_On, Invoice_Group_Id, Severity
-        )
-        SELECT DISTINCT
-               NULL,
-               'GTN',
-               CONCAT(
-                   'For Highly Compensated employees ',
-                   emp_m.First_Name, ' ', emp_m.Last_Name,
-                   ', catch-up and super catch-up contributions must be Roth.'
-               ),
-               GETDATE(),
-               @P_Invoice_Group_Id,
-               'W'
-        FROM #tmp_results r
-        JOIN CapsPay.Eo_Eor_Employee_Master emp_m
-             ON r.eorEmployeeId = emp_m.Eor_Employee_Master_Id
-        WHERE r.calculateRate = 0
-         AND r.deductionClass IN ('401K','403B','Roth 401K','Roth 403B');
+(
+    Invoice_Id,
+    Message_Type,
+    Message,
+    Created_On,
+    Invoice_Group_Id,
+    Severity
+)
+SELECT DISTINCT
+       NULL,
+       'GTN',
+       CONCAT(
+           'For Highly Compensated employees ',
+           emp_m.First_Name, ' ', emp_m.Last_Name,
+           ', catch-up and super catch-up contributions must be Roth.'
+       ),
+       GETDATE(),
+       @P_Invoice_Group_Id,
+       'W'
+FROM #tmp_results r
+JOIN CapsPay.Eo_Eor_Employee_Master emp_m
+     ON r.eorEmployeeId = emp_m.Eor_Employee_Master_Id
+WHERE
+      r.isHighlyCompensated = 1
+  AND r.isAllow401KCatchUp  = 1
+  AND r.deductionClass IN ('401K', '403B')   -- Pre-Tax only
+  AND r.topUpLimit = 0;                       -- Catch-up blocked 
 
 
             /*BELOW QUERY IS TO IDENTIFY LAST CANADA DEDUCTION TO SET TAXES*/
