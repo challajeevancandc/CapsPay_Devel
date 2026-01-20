@@ -477,4 +477,26 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 	}
+
+	@RequestMapping(value = "/crewTimecardController/isUnionAndMpApproved", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Integer isUnionAndMpApproved(@RequestParam Integer unionLocalId){
+		return crewTimecardService.isUnionAndMpApproved(unionLocalId);
+	}
+
+	@RequestMapping(value = "/crewTimecardController/getUniqueContractId", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Integer getUniqueContractId(@RequestParam Integer unionLocalId, @RequestParam Integer clientId, @RequestParam Integer projectId,
+								@RequestParam Integer locationId, @RequestParam String occupationCode, @RequestParam String contractType){
+
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("clientId", clientId);
+		params.put("locationId", locationId);
+		params.put("unionLocalId", unionLocalId);
+		params.put("scheduleOccCode", occupationCode);
+		params.put("contractType", contractType);
+		return crewTimecardService.getUniqueContractId(params);
+	}
+
 }

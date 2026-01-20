@@ -747,18 +747,20 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							isAcrossProjectsCount ++;
 						}
 					}
-
+					
 					if (dayRange == 0) {
 						msgText.append("There are duplicate days in the following Batch(es) ");
-					} else {
+					} else if(!"Adjustment".equalsIgnoreCase(crewTimecardDto.getBatchType())){
 						if(isAcrossProjectsCount > 0) {
 							msgText.append("THERE ARE RELATED DAYS FOR THIS WEEK ACROSS MULTIPLE PROJECTS IN THE FOLLOWING BATCH(ES) ");
 						}else {
 							msgText.append("There are related days for this week in the following Batch(es) ");
 						}
 					}
-					msgText.append(batchIds.toString());
-					crewTimecardDto.getMessageList().add(new MessageDto(0, msgText.toString().substring(0, msgText.toString().length() - 2)));
+					if(!msgText.toString().isEmpty()) {
+						msgText.append(batchIds.toString());
+						crewTimecardDto.getMessageList().add(new MessageDto(0, msgText.toString().substring(0, msgText.toString().length() - 2)));
+					}
 				}
 			}
 			/*if(CommonUtil.nullCheck(crewTimecardDto.getIsPaySheetPerTimecard())==1){
@@ -3421,6 +3423,23 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void calculateNonDiscretionaryGrossOT(Long timecardHeaderId, Integer updatedUser) {
 		crewTimecardDao.calculateNonDiscretionaryGrossOT(timecardHeaderId,updatedUser);
+	}
+
+	@Override
+	public Integer isUnionAndMpApproved(Integer unionLocalId) {
+		return crewTimecardDao.isUnionAndMpApproved(unionLocalId);
+	}
+
+	@Override
+	public Integer getUniqueContractId(Map<String, Object> params) {
+		List<Integer> contractIds =  htgCalculationDao.getUniqueContractId(params);
+		Integer isMpChecked = 0;
+		if (contractIds.size() == 1) {
+			 isMpChecked =  hourTimecardDao.checkIs111MpFlagForContract(contractIds.get(0));
+		 } else {
+			 // need to check with Business
+		 }
+		return isMpChecked;
 	}
 
 	public Map<String, Object> validateTimecardDates(List<String> dates) throws Exception {

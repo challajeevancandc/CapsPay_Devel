@@ -38,6 +38,8 @@ public final class AsciiNameSanitizer {
             return s;
         }
 
+        boolean hadNonAscii = containsNonAscii(s);
+
         // Security: Validate against malicious patterns first
         validateNotMalicious(s, "name");
 
@@ -52,12 +54,22 @@ public final class AsciiNameSanitizer {
         // Remove any remaining non-ASCII
         s = NON_ASCII.matcher(s).replaceAll("");
 
-        // More restrictive: Allow only letters, spaces, hyphens, and apostrophes
-        s = s.replaceAll("[^A-Za-z \\-']", "");
+        // More restrictive: Allow only letters, numbers, spaces, hyphens, apostrophes, and periods
+        // Allows: A-Z, a-z, 0-9, space, hyphen (-), apostrophe ('), period (.)
+        s = s.replaceAll("[^A-Za-z0-9 \\-'.]", "");
 
         // Normalize whitespace
         s = MULTI_WS.matcher(s).replaceAll(" ").trim();
 
+
+        if (!original.trim().isEmpty() && s.isEmpty() && hadNonAscii) {
+            logger.warn("Name sanitization resulted in empty string. Original contained non-ASCII: [{}]", original);
+            throw new IllegalArgumentException(
+                    "Name contains only non-ASCII characters that cannot be transliterated to ASCII. " +
+                    "Original name: '" + original + "'. " +
+                    "Please provide a name using Latin alphabet characters (A-Z)."
+            );
+        }
 
         if (!original.equals(s) && logger.isDebugEnabled()) {
             logger.debug("Name sanitized: [{}] -> [{}]", original, s);
@@ -76,29 +88,34 @@ public final class AsciiNameSanitizer {
             return "";
         }
 
-        // Security validation
-        validateNotMalicious(s, "middle initial");
-
         // Use sanitizeName first
+        // No need to call validateNotMalicious() here - avoid redundancy
         s = sanitizeName(input);
         if (s == null || s.isEmpty()) {
             return "";
         }
 
-        // Remove all punctuation and spaces
+        // Remove spaces, periods, hyphens, and apostrophes (keep letters and numbers)
         s = s.replaceAll("[\\s.\\-']", "");
 
         if (s.isEmpty()) {
             return "";
         }
 
-        // Get first character and validate it's a letter
+        // Get first character and validate it's a letter or number
         char c = s.charAt(0);
+
+        // If it's a letter, convert to uppercase
         if (c >= 'A' && c <= 'Z') {
             return String.valueOf(c);
         }
         if (c >= 'a' && c <= 'z') {
             return String.valueOf((char) (c - 32)); // Convert to uppercase
+        }
+
+        // If it's a number, return as-is
+        if (c >= '0' && c <= '9') {
+            return String.valueOf(c);
         }
 
         return "";
@@ -116,7 +133,7 @@ public final class AsciiNameSanitizer {
             return;
         }
 
-        // Check for dangerous characters
+
         if (MALICIOUS_CHARS.matcher(input).find()) {
             logger.warn("Rejected {} with malicious characters", fieldName);
             throw new IllegalArgumentException(
