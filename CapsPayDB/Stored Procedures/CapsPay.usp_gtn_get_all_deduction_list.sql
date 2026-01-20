@@ -2054,9 +2054,11 @@ SELECT DISTINCT
        GETDATE(),
        @P_Invoice_Group_Id,
        'W'
-FROM #tmp_results r
+FROM #tmp_results r 
+Join CapsPay.Eo_Eor_Employee emp 
+on emp.Eor_Employee_Id = r.eorEmployeeId
 JOIN CapsPay.Eo_Eor_Employee_Master emp_m
-     ON r.eorEmployeeId = emp_m.Eor_Employee_Master_Id
+     ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
 WHERE
       r.isHighlyCompensated = 1
   AND r.isAllow401KCatchUp  = 1
