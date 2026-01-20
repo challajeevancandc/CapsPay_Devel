@@ -22,8 +22,7 @@ BEGIN
            so.Description           AS description,
            s.Is_Hide_Drive_Time     AS isHideDriveTime,
            s.Is_Hide_Unpaid_Travel  AS isHideUnpaidTravel,
-           s.Is_Exempt_Ind          AS isExemptIndicator,
-           hmp.Is_111_MP_Approved    AS is111MpApproved
+           s.Is_Exempt_Ind          AS isExemptIndicator
     FROM CapsPay.Hg_Schedule_Occupation so WITH (NOLOCK)
          INNER JOIN CapsPay.Hg_Schedule s WITH (NOLOCK)
                 ON so.Schedule_Id = s.Schedule_Id
@@ -53,15 +52,6 @@ BEGIN
                 ON cont_type.Contract_Type_Id = c.Contract_Type_Id
          INNER JOIN CapsPay.Tc_Timecard_Type tc_type WITH (NOLOCK)
                 ON tc_type.Timecard_Type_Id = s.Timecard_Type_Id
-		 LEFT JOIN (
-    SELECT
-        Contract_Id,
-        MAX(CAST(Is_111_MP_Approved AS INT)) AS Is_111_MP_Approved
-    FROM CapsPay.Hg_Meal_Penalty_Assignment
-    WHERE Is_Deleted = 0
-    GROUP BY Contract_Id
-) hmp
-ON hmp.Contract_Id = c.Contract_Id
     WHERE ul.Union_Id = @unionId
       AND cwl.Location_Id = @locationId
       AND cont_type.Contract_Type = @contractType

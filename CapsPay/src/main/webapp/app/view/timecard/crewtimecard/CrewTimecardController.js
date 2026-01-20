@@ -3005,6 +3005,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						contractUnionCombo.select(selectedRecord);
 						contractUnionCombo.fireEvent('select', contractUnionCombo, selectedRecord);
 					}
+				} else {
+					if (crewTimecardData.timecardHeaderId == null) {
+						me.isUnionAndMpApproved(unoinExists.data.unionLocalId);
+					}
 				}
 			}
 			// check for workLocation exist or not
@@ -4197,10 +4201,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 											}
 
 											me.loadHeaderDetail(crewTimecardData, request);
-											if (crewTimecardData.timecardHeaderId) {
+											/*if (crewTimecardData.timecardHeaderId) {
 												me.getUniqueContractId(Helper.getClientId(), Helper.getProjectId(), me.crewTimecardData.locationId, Helper.getCurrentProjectData().contractType,
 													jobTitleExists.get('occupationCode'), unionExists.get('unionLocalId'));
-											}
+											}*/
 										}
 									});
 								}
@@ -4290,6 +4294,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				} else if(unpaidTravelButton != null){
 					unpaidTravelButton.show();
 				}
+				me.isUnionAndMpApproved(record.get('unionLocalId'));
 			}
 
 			me.checkAndSetRateUnits();
@@ -4319,9 +4324,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						}
 					}
 					me.lookupReference('hireLocationCombo').setValue(me.crewTimecardData.hireLocationId);
-				} else {
-					me.showHideMPApprovedColumns(false, true);
 				}
+				/*else {
+					me.showHideMPApprovedColumns(false, true);
+				}*/
 			}
 
 
@@ -4478,8 +4484,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				unpaidTravelButton.show();
 			}
 		}
+		/*if (me.crewTimecardData.timecardHeaderId > 0) {
+			me.isUnionAndMpApproved(unionLocal.get('unionLocalId'));
+		}*/
 
-		me.getUniqueContractId(Helper.getClientId(), Helper.getProjectId(), me.crewTimecardData.locationId, Helper.getCurrentProjectData().contractType, record.get('occupationCode'), unionLocal.get('unionLocalId'));
+		// me.getUniqueContractId(Helper.getClientId(), Helper.getProjectId(), me.crewTimecardData.locationId, Helper.getCurrentProjectData().contractType, record.get('occupationCode'), unionLocal.get('unionLocalId'));
 		var inheritStore = me.getStore('inheritMpApprovedStatus');
 		var rec = inheritStore && inheritStore.first();
 		if (!rec) {
@@ -9253,26 +9262,28 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					} else {
 						me.showHideMPApprovedColumns(false, true);
 					}
-					var inheritStore = me.getStore('inheritMpApprovedStatus');
-					var rec = inheritStore && inheritStore.first();
-					if (!rec) {
-						return;
-					}
+					if (!me.crewTimecardData.timecardHeaderId > 0) {
+						var inheritStore = me.getStore('inheritMpApprovedStatus');
+						var rec = inheritStore && inheritStore.first();
+						if (!rec) {
+							return;
+						}
 
-					var batchInherited    = rec.get('batchIs111MpApproved');
-					var grid = me.lookupReference('crewTimecardGrid');
+						var batchInherited = rec.get('batchIs111MpApproved');
+						var grid = me.lookupReference('crewTimecardGrid');
 
-					var defaultValueSet = 0;
-					if (batchInherited == 1) {
-						defaultValueSet = 1;
-					}
+						var defaultValueSet = 0;
+						if (batchInherited == 1) {
+							defaultValueSet = 1;
+						}
 
-					var store = grid.getStore();
-					store.each(function (rec) {
-						rec.set({
-							is111MpApproved: defaultValueSet
+						var store = grid.getStore();
+						store.each(function (rec) {
+							rec.set({
+								is111MpApproved: defaultValueSet
+							});
 						});
-					});
+					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
