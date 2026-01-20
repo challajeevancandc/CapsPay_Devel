@@ -747,10 +747,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							isAcrossProjectsCount ++;
 						}
 					}
-					boolean isMatchList = Arrays.asList("Adjustment", "Reissue-Checks").contains(crewTimecardDto.getBatchType());
+					
 					if (dayRange == 0) {
 						msgText.append("There are duplicate days in the following Batch(es) ");
-					} else if(!isMatchList){
+					} else if(!"Adjustment".equalsIgnoreCase(crewTimecardDto.getBatchType())){
 						if(isAcrossProjectsCount > 0) {
 							msgText.append("THERE ARE RELATED DAYS FOR THIS WEEK ACROSS MULTIPLE PROJECTS IN THE FOLLOWING BATCH(ES) ");
 						}else {
@@ -758,7 +758,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 					}
 					if(!msgText.toString().isEmpty()) {
-						msgText.append("There are duplicate days in the following Batch(es) ");
+						msgText.append(batchIds.toString());
 						crewTimecardDto.getMessageList().add(new MessageDto(0, msgText.toString().substring(0, msgText.toString().length() - 2)));
 					}
 				}
