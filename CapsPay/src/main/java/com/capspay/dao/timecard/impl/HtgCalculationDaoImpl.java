@@ -5,6 +5,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
@@ -35,6 +38,7 @@ import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.OverlapingDaysDto;
+import com.capspay.dao.common.CommonDao;
 
 @Repository
 public class HtgCalculationDaoImpl implements HtgCalculationDao {
@@ -43,6 +47,9 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+	@Autowired
+    private CommonDao commonDao;
 	
 	@PersistenceContext
     private EntityManager entityManager;
@@ -74,6 +81,14 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	
 	@Override
 	public HtgMpRule getMpRule(Map<String, Object> params) {
+		  /* ObjectMapper mapper = new ObjectMapper();
+        String payload = "";
+      try {
+            payload = mapper.writeValueAsString(params);
+			commonDao.saveAPILog("getMpRule", "getMpRule", "payload- " + payload,"");
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        } */
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getMpRule", params);
 	}
 	

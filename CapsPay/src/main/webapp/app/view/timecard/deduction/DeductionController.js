@@ -66,6 +66,15 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 			me.lookupReference('billableDeduction').setValue('No');
 			me.lookupReference('trackingKeysFieldSet').hide();
 		}
+		var preTax = record.get('isPreTax');
+		var zeroNet = me.lookupReference('zeroNetCheckBox');
+
+		if (preTax === 'Y' || preTax === true  || preTax == 1) {
+			zeroNet.setValue(0);
+			zeroNet.setDisabled(true);
+		} else {
+			zeroNet.setDisabled(false);
+		}
 	},
 
 	onZeroNetChange : function(field, newVal, oldVal) {
@@ -155,6 +164,16 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 
 			if (selectedRecord.get('isBillableDeduction') == 1) {
 				me.lookupReference('billableDeduction').setValue(selectedRecord.get('isBillableDeduction') == 1 ? 'Yes' : 'No');
+			}
+
+			var preTax = selectedRecord.get('isPreTax');
+			var zeroNet = me.lookupReference('zeroNetCheckBox');
+
+			if (preTax === 'Y' || preTax === true  || preTax == 1) {
+				zeroNet.setValue(0);
+				zeroNet.setDisabled(true);
+			} else {
+				zeroNet.setDisabled(false);
 			}
 		} else {
 			me.lookupReference('deleteButton').disable();

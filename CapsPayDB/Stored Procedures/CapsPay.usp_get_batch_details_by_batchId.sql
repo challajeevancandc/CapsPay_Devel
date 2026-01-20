@@ -62,7 +62,9 @@ AS
                         pb.Project_Id               AS projectId,
                         ISNULL(bt.batchTotal, 0.00) AS batchTotal,
 						ISNULL(pb.Estimated_Gross, 0) AS estimatedGross,
-						ISNULL(pb.Expected_Timecard_Count, 0) AS expectedTimecardCount
+						ISNULL(pb.Expected_Timecard_Count, 0) AS expectedTimecardCount,
+						fi.File_Reference_Id        AS importFileReference,
+						pb.Source                   AS source
                 FROM
                         CapsPay.Pa_Batch         pb
                     LEFT JOIN
@@ -76,6 +78,14 @@ AS
                         CapsPay.Pr_Invoice_Group ig
                             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
                                AND ig.Is_Deleted = 0
+                    OUTER APPLY (
+                        SELECT TOP 1 File_Reference_Id
+                        FROM CapsPay.File_Input
+                        WHERE Batch_Id = pb.Batch_Id
+                          AND Is_Deleted = 0
+                          AND File_Reference_Id IS NOT NULL
+                        ORDER BY Created_On DESC
+                    ) fi
                 WHERE
                         pb.Batch_Id = @P_Batch_Id;
             END;

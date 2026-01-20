@@ -69,5 +69,5 @@ public interface ProjectService {
 	List<EorRecordDto> getEorRecordList(EorSearchRequestDto eorSearchRequestDto) throws Exception;
 	public Integer getIsStandardTimeData(Integer clientId);
 
-	MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer clientId);
+	MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer clientId, Integer projectId);
 }

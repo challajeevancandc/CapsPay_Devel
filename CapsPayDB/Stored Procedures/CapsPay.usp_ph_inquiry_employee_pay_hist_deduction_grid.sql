@@ -217,6 +217,7 @@ AS
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                          AND ig.is_checks_printed = 1
           INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
+																AND ded_type.Is_Deleted = 0
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Deduction eor_ded ON tc_ded.eor_employee_deduction_id = eor_ded.eor_employee_deduction_id
                                                                        AND eor_ded.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract_Deduction uc_ded ON tc_ded.union_contract_deduction_id = uc_ded.union_contract_deduction_id
@@ -236,6 +237,7 @@ AS
                                           OR ps.pay_period_q = @V_Pay_Period_Q)))
                           AND (@P_Chk_Num IS NULL
                                 OR ps.check_number = @P_Chk_Num)
+                          AND ISNULL(Is_Not_Taken,0)=0      
           GROUP           BY
             ded_type.deduction_type,
             ded_type.short_description,

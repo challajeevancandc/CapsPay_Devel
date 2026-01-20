@@ -22,11 +22,19 @@
 		        ded_type.cap_check_amt AS capCheckAmount,
 		        ded_type.is_union_deduction AS isUnionDeduction,
 		        ded_type.is_billable_deduction AS isBillableDeduction,
-		        ded_type.w2_code AS w2Code
+		        ded_type.w2_code AS w2Code,
+				CASE
+					WHEN COALESCE(ded_class.symmetry_tax_id, 0) > 0 THEN
+						1
+					ELSE
+						0
+					END AS isPreTax
 		FROM    CapsPay.pr_deduction_type ded_type
+				LEFT JOIN Capspay.Pr_Deduction_Class ded_class ON ded_class.deduction_class_id = ded_type.deduction_class_id AND ded_class.is_deleted = 0
 		        LEFT JOIN CapsPay.sys_security_user t3 ON t3.security_user_id = ded_type.updated_by
 		WHERE   ded_type.is_deleted = 0
-		        AND ded_type.is_allow_for_tc = 1
+		  AND ded_type.Is_Active = 1
+		  AND ded_type.is_allow_for_tc = 1
 		ORDER BY ded_type.deduction_type ASC; 
     	
     </select>

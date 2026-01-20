@@ -1829,7 +1829,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		} else {
 			params.put("workState", tch.getWorkState());
 		}
-
+		params.put("is111LineProducerOtApproved", tch.getIs111LineProducerOtApproved());
 		boolean flag=false;
 		try{
 			//min wage
@@ -2261,6 +2261,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 
 		params.put("effectiveDate", tcd.getGridDate());
+		params.put("is111MpApproved", tcd.getIs111MpApproved());
 		mpRule = htgCalculationDao.getMpRule(params);
 
 		if (mpRule != null) {

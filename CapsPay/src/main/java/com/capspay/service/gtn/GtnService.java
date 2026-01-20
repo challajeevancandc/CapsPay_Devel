@@ -143,4 +143,6 @@ public interface GtnService {
 	void saveInvoiceMessage(InvoiceMessage invoiceMessage);
 
     boolean checkForNetCalError(Long invoiceGroupId, Long eorId, Integer userId) throws Exception;
+	void vacationAccrualCalculation(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails);
+	void updateTimecardHeaderTotals(Long timecardHeaderId)throws Exception;
 }

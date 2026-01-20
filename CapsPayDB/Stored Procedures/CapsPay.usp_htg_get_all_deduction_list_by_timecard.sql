@@ -15,7 +15,7 @@ AS
                               1
                             ELSE
                               0
-                          END AS preTax,
+                          END AS isPreTax,
                           CASE
                             WHEN tc_ded.is_one_time_deduction = 1 THEN
                               'ONE TIME'
@@ -92,7 +92,8 @@ AS
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
           INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
-                                                                AND ded_type.is_deleted = 0
+                                                                AND ded_type.Is_Active = 1
+																AND ded_type.is_deleted = 0
           INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_class.deduction_class_id = ded_type.deduction_class_id
                                                                   AND ded_class.is_deleted = 0
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Deduction eor_ded ON eor_ded.eor_employee_deduction_id = tc_ded.eor_employee_deduction_id
@@ -110,7 +111,7 @@ AS
           WHERE           tc_ded.timecard_header_id = @P_Timecard_Header_Id
                           AND tc_ded.is_deleted = 0
           ORDER           BY
-            pretax DESC,
+            isPreTax DESC,
             priority,
             ded_class.description
       END Try

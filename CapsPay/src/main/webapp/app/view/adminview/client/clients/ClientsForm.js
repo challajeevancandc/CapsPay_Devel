@@ -749,6 +749,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 						name : 'is111MpApproved',
 						labelWidth : 110,
 						reference : 'is111MpApproved',
+						hidden : true,
 						inputValue : 1,
 						uncheckedValue : 0,
 						margin : '0 0 0 10'
@@ -781,6 +782,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 						labelWidth : 210,
 						width : 250,
 						margin : '0 0 0 15',
+						hidden : true,
 						inputValue : 1,
 						uncheckedValue : 0
 					}

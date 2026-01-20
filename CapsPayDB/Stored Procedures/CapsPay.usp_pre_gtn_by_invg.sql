@@ -105,7 +105,17 @@ AS
 						 [work_day_num] int NULL,
 						 Employee_Type_Id INT,
 						 Extras_Project_Type_Id INT NULL,
-						 Contract_Type_Id INT null
+						 Contract_Type_Id INT NULL,
+						 wc_group_id INT,
+						 is_force_wc_on_res BIT,
+						 Eor_Employee_Address_Res_Id INT,
+						 country VARCHAR(20),
+						 Wcomp_Type_Code VARCHAR(20),
+						 Is_Wc_Setup_Misssing BIT,
+						 ssn VARCHAR(20),
+						 last_name VARCHAR(50),
+						 first_name VARCHAR(50)
+
 				)
 	  
 	 INSERT     INTO      #tmp_gross_lines					
@@ -148,11 +158,21 @@ AS
 							NULL,
 							ps.Employee_Type_Id,
 							proj.Extras_Project_Type_Id,
-							proj.Contract_Type_Id 
+							proj.Contract_Type_Id,
+							COALESCE(proj.Wc_Group_Id, cl.Wc_Group_Id) AS wc_group_id,
+							cl.Is_Force_Wc_On_Res AS is_force_wc_on_res,
+						    ps.Eor_Employee_Address_Res_Id,
+						    loc.Country,
+						    sched_occ.Wcomp_Type_Code,
+						    1 AS Is_Wc_Setup_Misssing,
+						    ps.Ssn,
+						    ps.Last_Name,
+						    ps.First_Name
             FROM            CapsPay.Pr_Invoice_Group ig
 			INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0 AND ig.is_deleted = 0
 			INNER JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
 			INNER JOIN CapsPay.Cl_Project proj on proj.Project_Id=pb.Project_Id AND proj.is_deleted=0
+			INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0 
 			INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id AND tch.Is_Deleted=0
             INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                            AND tcd.is_deleted = 0
@@ -170,7 +190,7 @@ AS
             INNER JOIN      Capspay.Hg_Contract cont ON cont.contract_id = tcg.contract_id
                                                         AND cont.is_deleted = 0
             INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = tcg.union_local_id
-                                                         AND un.is_deleted = 0
+                                                         AND un.is_deleted = 0          
             LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                     AND tch_tk.is_deleted = 0
             INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
@@ -212,17 +232,27 @@ AS
                                           loc.location_id,
                                           ig.invoice_group_id,
 										  COALESCE(tch.is_cfwt_exempt,0) AS is_cfwt_exempt,
-										  							NULL,
-																	NULL,
-																	NULL,
-																	NULL,
-																	ps.Employee_Type_Id,
-																	proj.Extras_Project_Type_Id,
-							                                        proj.Contract_Type_Id
+										  NULL,
+									      NULL,
+									      NULL,
+									      NULL,
+									      ps.Employee_Type_Id,
+									      proj.Extras_Project_Type_Id,
+									      proj.Contract_Type_Id,
+										  COALESCE(proj.Wc_Group_Id, cl.Wc_Group_Id) AS wc_group_id,
+									      cl.Is_Force_Wc_On_Res AS is_force_wc_on_res,
+						                  ps.Eor_Employee_Address_Res_Id,
+						                  loc.Country,
+						                  sched_occ.Wcomp_Type_Code,
+						                  1 AS Is_Wc_Setup_Misssing,
+						                  ps.Ssn,
+						                  ps.Last_Name,
+						                  ps.First_Name
             FROM            CapsPay.Pr_Invoice_Group ig
 			INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0 AND ig.is_deleted = 0
 			INNER JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
 			INNER JOIN CapsPay.Cl_Project proj on proj.Project_Id=pb.Project_Id AND proj.is_deleted=0
+			INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0 
 			INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id AND tch.Is_Deleted=0
             INNER JOIN      CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                       AND tce.is_deleted = 0
@@ -279,17 +309,27 @@ AS
                                            loc.location_id,
                                            ig.invoice_group_id,
 										   COALESCE(tch.is_cfwt_exempt,0) AS is_cfwt_exempt,
-										   							NULL,
-																	NULL,
-																	NULL,
-																	NULL,
-																	ps.Employee_Type_Id,
-																	proj.Extras_Project_Type_Id,
-							                                        proj.Contract_Type_Id
+                                           NULL,
+									       NULL,
+									       NULL,
+									       NULL,
+									       ps.Employee_Type_Id,
+									       proj.Extras_Project_Type_Id,
+									       proj.Contract_Type_Id,
+										   COALESCE(proj.Wc_Group_Id, cl.Wc_Group_Id) AS wc_group_id,
+									       cl.Is_Force_Wc_On_Res AS is_force_wc_on_res,
+						                   ps.Eor_Employee_Address_Res_Id,
+						                   loc.Country,
+						                   sched_occ.Wcomp_Type_Code,
+						                   1 AS Is_Wc_Setup_Misssing,
+						                   ps.Ssn,
+						                   ps.Last_Name,
+						                   ps.First_Name
             FROM            CapsPay.Pr_Invoice_Group ig
 			INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0 AND ig.is_deleted = 0
 			INNER JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
 			INNER JOIN CapsPay.Cl_Project proj on proj.Project_Id=pb.Project_Id AND proj.is_deleted=0
+			INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0 
 			INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id AND tch.Is_Deleted=0
           INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                       AND tco.is_deleted = 0
@@ -496,7 +536,7 @@ AS
                                                                                                                              END), ' ', emp_m.last_name)
                             ELSE
                               CONCAT(emp_m.first_name, (CASE
-                                                          WHEN COALESCE(emp_m.middle_initial, '') <> '' THEN
+   WHEN COALESCE(emp_m.middle_initial, '') <> '' THEN
                                                             CONCAT(' ', emp_m.middle_initial)
                                                           ELSE
                                                             ''
@@ -652,7 +692,7 @@ AS
                                                          AND (pd.eor_employee_garnishment_id = psdnew.eor_employee_garnishment_id
                                                                OR pd.eor_employee_minor_trust_fund_id = psdnew.eor_employee_minor_trust_fund_id)
                                                          AND psdnew.is_deleted = 0
-          WHERE           pd.is_deleted = 0
+   WHERE           pd.is_deleted = 0
                           AND (pd.eor_employee_minor_trust_fund_id IS NOT NULL)
                           AND ((DATEDIFF(DAY, sel.adj_pay_date, sel.orig_pay_date) >= 0
                                 AND DATEDIFF(DAY, sel.adj_pay_date, sel.orig_pay_date) <= 6
@@ -736,7 +776,8 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
           LEFT JOIN  Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
                                                              AND tc_ded.is_deleted = 0
           LEFT JOIN  Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
-                                                           AND ded_type.is_deleted = 0
+                                                           AND ded_type.Is_Active = 1
+														   AND ded_type.is_deleted = 0
           WHERE      loc.country = 'CA'
                      AND tcg.is_taxable = 1
           GROUP      BY
@@ -1014,7 +1055,7 @@ WHERE tg.work_state = 'HI'
                      AND inv.is_deleted = 0 AND cl.Is_Active=0
 
          	 INSERT INTO Capspay.Pr_Invoice_Messages  
-                      (invoice_id,  
+           (invoice_id,  
                        invoice_sheet_id,  
                        message_type,
                        [message],  
@@ -1107,7 +1148,7 @@ WHERE tg.work_state = 'HI'
                        created_by,
                        invoice_group_id,
                        severity)
-          SELECT DISTINCT
+       SELECT DISTINCT
                  NULL AS Invoice_id,
                  NULL AS Invoice_sheet_id,
                  'GTN' AS Message_type,
@@ -1156,7 +1197,8 @@ WHERE tg.work_state = 'HI'
           INNER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
                                                              AND tc_ded.is_deleted = 0
           INNER JOIN Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
-                                                           AND ded_type.is_deleted = 0
+                                                           AND ded_type.Is_Active = 1
+														   AND ded_type.is_deleted = 0
           INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = ps.eor_employee_id
                                                     AND emp.is_deleted = 0
           WHERE      ded_type.deduction_class_id = 13
@@ -1187,7 +1229,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                     GETDATE()          AS Created_on,
                     @P_User_Id         AS Created_by,
                     @P_Invoice_Group_Id,
-                    'E'                AS Severity
+                    'E'  AS Severity
             FROM
                     #tmp_gross_lines                   t
                 JOIN
@@ -1272,7 +1314,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
           INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                        AND tch.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                   AND tcha.is_deleted = 0
+                                                              AND tcha.is_deleted = 0
                                                                    AND ISNULL(tcha.is_negative_adjustment, 0) = 1
                                                                    AND tch.timecard_header_adjusted_from_id IS NOT NULL
                                                                    AND tch.is_deleted = 0
@@ -1325,7 +1367,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                                         OR tc_ded.eor_employee_minor_trust_fund_id IS NOT NULL)
                                                                   AND tc_ded.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                        AND ISNULL(tcha.is_negative_adjustment, 0) = 1
+        AND ISNULL(tcha.is_negative_adjustment, 0) = 1
                                                                         AND tch.timecard_header_adjusted_from_id IS NOT NULL
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch_old ON tch.timecard_header_adjusted_from_id = tch_old.timecard_header_id
@@ -1381,7 +1423,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                                   AND proj_emp.is_deleted = 0
           INNER JOIN      Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
                                                         AND cl_emp.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
+        INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
                                                          AND @V_Ig_Eor = emp.eor_id
                                                          AND emp.employee_type_id != 2
                                                          AND emp.is_deleted = 0
@@ -1438,7 +1480,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                             AND ps2.is_deleted = 0
                                                             AND ing2.is_deleted = 0
                                                             AND ing2.status = 'Running') psdup ON psdup.eor_id = ig.eor_id --AND psdup.client_id = ig.client_id
-                                                                                                  AND psdup.eor_id = @V_Ig_Eor
+                                                AND psdup.eor_id = @V_Ig_Eor
                                                                                                   AND psdup.eor_employee_id = ps.eor_employee_id
           INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
                                                AND inv.is_deleted = 0
@@ -1494,7 +1536,6 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                              AND ing2.is_deleted = 0
                                                              AND ing2.is_finalized = 1
                                                              AND ing2.is_checks_printed = 0) psdup ON psdup.eor_id = ig.eor_id
-                                                                                                      AND psdup.client_id = ig.client_id
                                                                                                       AND psdup.eor_id = @V_Ig_Eor
                                                                                                       AND psdup.eor_employee_id = ps.eor_employee_id
           INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
@@ -1555,7 +1596,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                                                                         AND psdup.eor_id = @V_Ig_Eor
                                                                                                         AND psdup.eor_employee_id = ps.eor_employee_id
             INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
-                                                 AND inv.is_deleted = 0
+                                             AND inv.is_deleted = 0
             INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                          AND tch.is_deleted = 0
                                                          AND tch.timecard_header_adjusted_from_id IS NULL
@@ -1874,7 +1915,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                        err_message)
           SELECT          @P_Invoice_Group_Id,
                           0,
-                          tcg.timecard_header_id,
+       tcg.timecard_header_id,
                           emp.eor_employee_id,
                           'GTN',
                           'E',
@@ -1915,7 +1956,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                                    AND fra.is_prod IN(tcg.is_on_prod, '')
                                                                    AND COALESCE(fra.day_type, '') IN(COALESCE(ws.work_status, tcg.work_status), '')
                                                                    AND COALESCE(fra.work_status_desc, '') IN(COALESCE(ws.work_status_desc, '*' + tcg.work_status), '')
-                                                                   AND fra.day_number IN(tcg.work_day_num, '')
+ AND fra.day_number IN(tcg.work_day_num, '')
                                                                    AND ((Fra.day_of_week IN ( CONVERT(VARCHAR(10),Datepart(WEEKDAY, Tcg.work_start_date)), '' ) AND fra.Day_Of_Week NOT IN ('MF','SS'))
 																   OR  (fra.day_of_week ='MF' AND DATENAME(WEEKDAY, Tcg.work_start_date) IN ('Monday','Tuesday','Wednesday','Thursday','Friday'))
 																   OR  (fra.day_of_week ='SS' AND DATENAME(WEEKDAY, Tcg.work_start_date) IN ('Saturday','Sunday')))
@@ -1953,6 +1994,197 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
             fr.fringe_code,
             fl.pay_type_code
 
+						
+				DROP TABLE IF EXISTS #tmp_Wc_sui_state
+
+                CREATE TABLE #tmp_Wc_sui_state
+                  (
+                     eor_employee_id INT,
+                     sui_state       VARCHAR(10),
+					 Is_Specify_Sui_State BIT  
+                  );
+			  INSERT INTO #tmp_Wc_sui_state
+                SELECT     DISTINCT
+                           w4fed.eor_employee_id,
+                           w4fed.sui_state,
+						   w4fed.Is_Specify_Sui_State
+
+                FROM       Capspay.Eo_Eor_Employee_W4_Fed w4fed
+                INNER JOIN (SELECT     w4fed.eor_employee_id,
+                                       MAX(w4fed.effective_date) AS w4fed_effective_date
+                            FROM       #tmp_gross_lines tcg
+                            INNER JOIN Capspay.Tc_Timecard_Header tch ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                         AND tch.is_deleted = 0
+                            INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                                  AND ps.is_deleted = 0
+                            INNER JOIN Capspay.Eo_Eor_Employee emp ON Emp.eor_employee_id = Ps.eor_employee_id
+                                                                      AND Emp.is_deleted = 0
+                            INNER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON Emp.eor_employee_id = Emp_addr.eor_employee_id
+                                                                                   AND Emp_addr.eor_employee_address_id = Ps.eor_employee_address_res_id
+                                                                                   AND Emp_addr.is_deleted = 0
+                            INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4fed ON w4fed.eor_employee_w4_fed_id = ps.eor_employee_w4_fed_id
+                                                                               AND w4fed.is_deleted = 0
+                            WHERE      isnull(emp_addr.country, '') != 'USA'
+									   AND ISNULL(w4fed.Sui_State,'')!=''
+									   --AND w4fed.Is_Sui_Res_State=1
+									   AND w4fed.Is_Specify_Sui_State=1
+ 
+
+                            GROUP      BY
+                             w4fed.eor_employee_id) AS max_w4fed ON max_w4fed.eor_employee_id = w4fed.eor_employee_id
+                                                                    AND w4fed.is_deleted = 0
+                                                                    AND max_w4fed.w4fed_effective_date = w4fed.effective_date;     
+
+
+		       UPDATE
+							tcg
+						SET
+							tcg.Is_Wc_Setup_Misssing = 0
+						FROM
+							#tmp_gross_lines tcg
+						WHERE
+							(ISNULL(tcg.wc_group_id, 0) = 0 OR ISNULL(is_compable,0)=0 )
+
+						UPDATE
+								tcg
+						SET
+								tcg.Is_Wc_Setup_Misssing = 0
+						FROM
+								#tmp_gross_lines                tcg
+							INNER JOIN
+								CapsPay.Eo_Eor_Employee_Address emp_addr
+									ON tcg.eor_employee_id = emp_addr.Eor_Employee_Id
+									   AND emp_addr.Eor_Employee_Address_Id = tcg.Eor_Employee_Address_Res_Id
+									   AND emp_addr.Is_Deleted = 0
+							INNER JOIN
+								CapsPay.Cf_Wc_Group             wcg
+									ON wcg.Wc_Group_Id = tcg.wc_group_id
+									   AND wcg.Is_Exclude_Corp = 0
+									   AND wcg.Is_Active = 1
+									   AND wcg.Is_Deleted = 0
+							INNER JOIN
+								CapsPay.Cf_Wc_State             wcstate
+									ON wcg.Wc_Group_Id = wcstate.Wc_Group_Id
+									   --AND tcg.Work_State = wcstate.State
+									   AND wcstate.Is_Deleted = 0
+									   AND COALESCE(wcstate.Is_Employee_Workers_Comp, 0) = 0
+							INNER JOIN
+								CapsPay.Cf_Wc_Code              wccode
+									ON wccode.Wc_Code_Id = wcstate.Wc_Code_Id
+									   AND wccode.Is_Deleted = 0
+							INNER JOIN
+								CapsPay.Ax_Work_Comp_Def        wcdef
+									ON tcg.Contract_Type_Id = wcdef.Contract_Type_Id
+									   AND tcg.Wcomp_Type_Code = wcdef.Work_Comp_Type
+									   AND wcdef.Is_Deleted = 0
+							INNER JOIN
+								CapsPay.Ax_Work_Comp_Mapping    wcmap
+									ON wcmap.Am_Wcomp_Code = CONCAT(wccode.Wc_Code, ISNULL(wcstate.sub_wc_code, ''))
+									   AND wcdef.Ax_Work_Comp_Def_Id = wcmap.Ax_Work_Comp_Def_Id
+									   --AND tcg.Work_State = wcmap.State
+									   AND wcmap.Is_Deleted = 0
+							LEFT JOIN
+								#tmp_Wc_sui_state               sui_state
+									ON sui_state.eor_employee_id = tcg.eor_employee_id
+						WHERE
+								tcg.is_compable = 1
+								--AND tcg.Employee_Type_Id != 2
+								AND tcg.Is_Wc_Setup_Misssing = 1
+								AND wcstate.State =CASE
+                                                                          WHEN tcg.work_state = 'WA' THEN
+                                                                            'WA' -- Can't opt out or in of WA
+                                                                          WHEN tcg.is_force_wc_on_res = 1
+                                                                               AND COALESCE(sui_state.Is_Specify_Sui_State, 0) = 1
+                                                                               AND sui_state.sui_state != 'WA' THEN
+                                                                            sui_state.sui_state
+                                                                          WHEN tcg.is_force_wc_on_res = 1
+                                                                               AND emp_addr.country = 'US'
+                                                                               AND emp_addr.State != 'WA' THEN
+                                                                            emp_addr.State
+                                                                          WHEN COALESCE(tcg.geocode, '') <= ' '
+                                                                               AND COALESCE(sui_state.Is_Specify_Sui_State, 0) = 1
+                                                                               AND sui_state.sui_state!= 'WA' THEN
+                                                                            sui_state.sui_state
+                                                                          WHEN COALESCE(tcg.geocode, '') <= ' '
+                                                                               AND emp_addr.country = 'US'
+                                                                               AND emp_addr.State != 'WA' THEN
+                                                                           emp_addr.State
+                                                                          WHEN COALESCE(tcg.geocode, '') <= ' '
+                                                                               AND emp_addr.country != 'US' THEN
+                                                                            'XX'
+                                                                          /*if work state doesn't exist in tax states, check with resident state*/
+                                                                          WHEN not exists(Select 1 From CapsPay.Pr_Tax_States
+                                      where state_code=tcg.work_state) THEN
+                                                                            emp_addr.State
+                                                                          ELSE
+                                                                            tcg.work_state
+                                                                        END							
+
+						INSERT INTO @tmp_invalid_timecards
+							(
+								invoice_group_id,
+								batch_id,
+								timecard_header_id,
+								eor_employee_id,
+								process_type,
+								severity,
+								err_message
+							)
+									SELECT DISTINCT
+											@P_Invoice_Group_Id,
+											0,
+											0,
+											tcg.eor_employee_id,
+											'GTN',
+											'E',
+											CONCAT(
+													  ' Workers compensation rate setup is missing for this state ',												
+
+									CASE
+                                                                          WHEN tcg.work_state = 'WA' THEN
+                                                                            'WA' -- Can't opt out or in of WA
+                                                                          WHEN tcg.is_force_wc_on_res = 1
+                                                                               AND COALESCE(sui_state.Is_Specify_Sui_State, 0) = 1
+                                                                               AND sui_state.sui_state != 'WA' THEN
+                                                                            sui_state.sui_state
+                                                                          WHEN tcg.is_force_wc_on_res = 1
+                                                                               AND emp_addr.country = 'US'
+                                                                               AND emp_addr.State != 'WA' THEN
+                                                                            emp_addr.State
+                                                                          WHEN COALESCE(tcg.geocode, '') <= ' '
+                                                                               AND COALESCE(sui_state.Is_Specify_Sui_State, 0) = 1
+                                                                               AND sui_state.sui_state!= 'WA' THEN
+                                                                            sui_state.sui_state
+                                                                          WHEN COALESCE(tcg.geocode, '') <= ' '
+                                                                               AND emp_addr.country = 'US'
+                                                                               AND emp_addr.State != 'WA' THEN
+                                                                           emp_addr.State
+                                                                          WHEN COALESCE(tcg.geocode, '') <= ' '
+                                                                               AND emp_addr.country != 'US' THEN
+                                                                            'XX'
+                                                                          /*if work state doesn't exist in tax states, check with resident state*/
+                                                                          WHEN not exists(Select 1 From CapsPay.Pr_Tax_States
+                                      where state_code=tcg.work_state) THEN
+                                                                            emp_addr.State
+                                                                          ELSE
+                                                                            tcg.work_state
+                                                                        END	
+
+												  )
+									FROM
+											#tmp_gross_lines                tcg
+										INNER JOIN
+											CapsPay.Eo_Eor_Employee_Address emp_addr
+												ON tcg.eor_employee_id = emp_addr.Eor_Employee_Id
+												   AND emp_addr.Eor_Employee_Address_Id = tcg.Eor_Employee_Address_Res_Id
+												   AND emp_addr.Is_Deleted = 0
+										LEFT JOIN
+											#tmp_Wc_sui_state               sui_state
+												ON sui_state.eor_employee_id = tcg.eor_employee_id
+									WHERE
+											tcg.Is_Wc_Setup_Misssing = 1;
+
+
           -- Check Workers Comp for each Employee's WC Code / State 
           INSERT INTO @tmp_invalid_timecards
                       (invoice_group_id,
@@ -1977,23 +2209,23 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                  AND COALESCE(defst.state_code, '') < ' ' THEN
                               ' specify SUI State is not set up'
                             WHEN wcmap.state IS NULL THEN
-                              CONCAT(' - WC Group ', COALESCE(wcg.wc_group, 'null'), ' does not have a valid WC Mapping for ', COALESCE(occ.wcomp_type_code, 'null'),
+                              CONCAT( ' does not have a valid WC Mapping for ', COALESCE(occ.wcomp_type_code, 'null'),
                               ' (' + COALESCE(wccode.wc_code, 'null')
                               + ') in State ',
                               COALESCE(st.state_code, 'null'), ' on ',
                                                               COALESCE(tcg.work_start_date, pb.work_start_date, 'null'))
                             WHEN wcg.wc_group_id IS NOT NULL
                                  AND wcg.is_active = 0 THEN
-                              CONCAT(' - WC Group ', wcg.wc_group, ' is not Active for ', COALESCE(occ.wcomp_type_code, 'null'), ' (', COALESCE(wccode.wc_code, 'null'), ') in State ',
+                              CONCAT(' is not Active for ', COALESCE(occ.wcomp_type_code, 'null'), ' (', COALESCE(wccode.wc_code, 'null'), ') in State ',
                               COALESCE(st.state_code, 'null'), ' on ',
                                                                 COALESCE(tcg.work_start_date, pb.work_start_date, 'null'))
                             WHEN wcg.wc_group_id IS NULL THEN
-                              CONCAT(' - WC Group ', COALESCE(wcg.wc_group, 'null'), ' does not have a valid/active WC Group for ', COALESCE(occ.wcomp_type_code, 'null'), ' (',
+                              CONCAT(' does not have a valid/active WC Group for ', COALESCE(occ.wcomp_type_code, 'null'), ' (',
                               COALESCE(wccode.wc_code, 'null'),
                               ') in State ',
                                                                   COALESCE(st.state_code, 'null'), ' on ', COALESCE(tcg.work_start_date, pb.work_start_date, 'null'))
                             ELSE
-                              CONCAT(' - WC Group ', COALESCE(wcg.wc_group, 'null'), ' does not have a valid/effective WC Rate on ', COALESCE(tcg.work_start_date, pb.work_start_date, 'null'), ' for ',
+                              CONCAT(' does not have a valid/effective WC Rate on ', COALESCE(tcg.work_start_date, pb.work_start_date, 'null'), ' for ',
                                      COALESCE(occ.wcomp_type_code, 'null'), ' (' + COALESCE(wccode.wc_code, 'null'), ') in State ', COALESCE(st.state_code, 'null'))
                           END
           FROM            Capspay.Pr_Invoice_Group ig
@@ -2018,7 +2250,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
           INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                   AND tcg.is_compable = 1
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
-                                                         AND @V_Ig_Eor = emp.eor_id
+                                                     AND @V_Ig_Eor = emp.eor_id
                                                          AND emp.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Address paddr ON emp.eor_employee_id = paddr.eor_employee_id
                                                                    AND paddr.is_deleted = 0
@@ -2057,7 +2289,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                                       END
           INNER JOIN      Capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
                                                                 AND occ.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Ax_Work_Comp_Def wcdef ON proj.contract_type_id = wcdef.contract_type_id
+LEFT OUTER JOIN Capspay.Ax_Work_Comp_Def wcdef ON proj.contract_type_id = wcdef.contract_type_id
                                                             AND occ.wcomp_type_code = wcdef.work_comp_type
                                                             AND wcdef.is_deleted = 0
           LEFT OUTER JOIN Capspay.Ax_Work_Comp_Mapping wcmap ON st.state_code = wcmap.state
@@ -2349,7 +2581,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
           INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
                                                AND inv.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                       AND tch.is_deleted = 0
+                                                AND tch.is_deleted = 0
                                                        AND tch.timecard_header_adjusted_from_id IS NULL
           INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                             AND pb.is_deleted = 0
@@ -2466,7 +2698,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                     AND inv.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                             AND tch.is_deleted = 0
-                                                            AND tch.timecard_header_adjusted_from_id IS NULL
+                                                           AND tch.timecard_header_adjusted_from_id IS NULL
           LEFT OUTER JOIN Capspay.Tc_Timecard_Type tc_type ON tc_type.timecard_type_id = tch.timecard_type_id
                                                               AND tc_type.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
@@ -2569,7 +2801,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
           --           AND ig.invoice_group_id = @P_Invoice_Group_Id
           --           AND paddr.eor_employee_address_id = (SELECT TOP(1) eor_employee_address_id
           --                                                FROM   Capspay.Eo_Eor_Employee_Address t2
-          --                                                WHERE  t2.eor_employee_id = emp.eor_employee_id
+          --                                    WHERE  t2.eor_employee_id = emp.eor_employee_id
           --                                                       AND t2.addr_type = 'P'
           --                                                       AND t2.is_deleted = 0
           --                                                       AND CONVERT(DATE, t2.effective_date) <= @V_Pay_Date
@@ -2666,7 +2898,8 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                               AND ded.is_deleted = 0															  
 															  AND isNull(ded.inactive_reason,'')NOT IN('FULLYRECOUPED','CANCELLED')
           INNER JOIN Capspay.Pr_Deduction_Type pr ON ded.deduction_type_id = pr.deduction_type_id
-                                                     AND pr.is_deleted = 0
+                                                     AND pr.Is_Active = 1
+													 AND pr.is_deleted = 0
           INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
                                              AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP'
                                              AND su.is_deleted = 0
@@ -2701,7 +2934,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
           INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
                                                AND inv.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                       AND tch.is_deleted = 0
+                                         AND tch.is_deleted = 0
                                                        AND tch.timecard_header_adjusted_from_id IS NULL
           INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                             AND pb.is_deleted = 0
@@ -2898,7 +3131,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
           INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                       AND tcg.is_deleted = 0
           INNER JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = ISNULL(tcg.project_employee_id, tch.project_employee_id)
-          INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
+    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
                                                     AND ig.is_deleted = 0
           WHERE      ps.pay_year = YEAR(GETDATE())
                      AND ISNULL(t.employee_type_id, '') != ISNULL(ps.employee_type_id, '')
@@ -3129,7 +3362,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                     AND (icoi.is_wcomp_expiration = 1
                                                          AND (tcg.work_start_date BETWEEN COALESCE(icoi.wcomp_expiration_start_date, '1900-01-01') AND COALESCE(icoi.wcomp_expiration_end_date, '2099-12-31')
                                                                AND tcg.work_end_date BETWEEN COALESCE(icoi.wcomp_expiration_start_date, '1900-01-01') AND COALESCE(icoi.wcomp_expiration_end_date, '2099-12-31'))
-                                                        ))) AS a
+                                    ))) AS a
           
 		  SELECT @V_Bad_Rows = COUNT(invoice_group_id)
           FROM   Capspay.Pr_Invoice_Messages
@@ -3171,7 +3404,8 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                               AND (ISNULL(tcha.is_negative_adjustment, 0) = 0
                                                                     OR t1.note LIKE 'System Generated 1-Time Offsetting Deduction for previously Cashed amount%')
           INNER JOIN      Capspay.Pr_Deduction_Type pr ON t1.deduction_type_id = pr.deduction_type_id
-                                                          AND pr.is_deleted = 0
+                                                          AND pr.Is_Active = 1
+														  AND pr.is_deleted = 0
           INNER JOIN      Capspay.Su_Lookup su ON pr.deduction_type = su.value
                                                   AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_OFFSET'
                                                   AND su.value = 'OSET'
@@ -3204,7 +3438,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                   INNER JOIN Capspay.Pa_Batch bat ON bat.invoice_id = inv.invoice_id
                                                      AND bat.is_deleted = 0
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = bat.batch_id
-                                                               AND tch.is_deleted = 0
+                                                         AND tch.is_deleted = 0
                   LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                            AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                                                                            AND tcha.is_deleted = 0
@@ -3214,7 +3448,8 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                   INNER JOIN Capspay.Eo_Eor_Employee_Deduction ded ON cl_emp.eor_employee_id = ded.eor_employee_id
                                                                       AND ded.invoice_group_id = @P_Invoice_Group_Id -- AND ded.is_deleted = 0
                   INNER JOIN Capspay.Pr_Deduction_Type pr ON ded.deduction_type_id = pr.deduction_type_id
-                                                             AND pr.is_deleted = 0
+                                                             AND pr.Is_Active = 1
+															 AND pr.is_deleted = 0
                   INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
                                                      AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP'
                                                      AND su.is_deleted = 0
@@ -3242,7 +3477,8 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                                            AND tcha.is_deleted = 0
                   INNER JOIN Capspay.Tc_Timecard_Deduction ded2 ON tch.timecard_header_id = ded2.timecard_header_id -- AND ded2.is_deleted = 0
                   INNER JOIN Capspay.Pr_Deduction_Type pr ON ded2.deduction_type_id = pr.deduction_type_id
-                                                             AND pr.is_deleted = 0
+                                                             AND pr.Is_Active = 1
+															 AND pr.is_deleted = 0
                   INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
                                                      AND (su.lookup_name = 'DEDUCTION_TYPE_GARN_CORRECTION'
                                                            OR su.lookup_name = 'DEDUCTION_TYPE_MTF_CORRECTION')
@@ -3251,7 +3487,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
           WHERE  ded.timecard_deduction_id = tk.timecard_deduction_id
 
           -- Delete Positive (being created in this IG) and Negative (being used in this IG) Garnishment Credits
-          UPDATE Capspay.Eo_Eor_Employee_Garnishment_Credit
+   UPDATE Capspay.Eo_Eor_Employee_Garnishment_Credit
           SET    is_deleted = 1
           WHERE  invoice_group_id = @P_Invoice_Group_Id
                  AND pay_sheet_id IS NOT NULL
@@ -3311,6 +3547,6 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
           THROW;
       END CATCH
   END
-GO
+  GO  
 
 

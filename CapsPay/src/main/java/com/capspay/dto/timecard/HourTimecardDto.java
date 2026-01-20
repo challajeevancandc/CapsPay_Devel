@@ -218,6 +218,7 @@ public class HourTimecardDto implements Serializable {
 	private String last4Ssn;
 	private List<ImportTimecardDeductionDto> importTimecardDeduction;
 	private String taxId;
+	private String country;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1573,4 +1574,11 @@ public class HourTimecardDto implements Serializable {
 	public void setTaxId(String taxId) {
 		this.taxId = taxId;
 	}
+
+	public String getCountry() {
+        return country;
+    }
+    public void setCountry(String country) {
+        this.country = country;
+    }
 }

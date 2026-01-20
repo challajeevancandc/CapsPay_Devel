@@ -1196,6 +1196,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			fieldLabel: 'Other Weekending Date',
 			reference: 'otherDateField',
 			format: 'Y-m-d',
+			formatText: '',
 			width: 230,
 			labelWidth: 130,
 			margin: '3 0 5 30',
@@ -1295,8 +1296,30 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			if (expenseCombo) {
 				me.lookupReference('expenseQuantityField').setValue(expenseCombo.selection.data.expenseCode === 'KITN' ? null : me.lookupReference('expenseQuantityField').getValue());
 			}
+			// Destroy any existing tooltip when field is cleared
+			if (me.invalidDateTooltip) {
+				me.invalidDateTooltip.destroy();
+				me.invalidDateTooltip = null;
+			}
 			return;
-		} else if (!Ext.isDate(newDate) || isNaN(newDate.getTime())) {// Handle partial or invalid manual entry gracefully
+		} else if (!Ext.isDate(newDate) || isNaN(newDate.getTime())) {
+			// Invalid format - show custom format error tooltip
+			var rawValue = datefield.getRawValue();
+			if (rawValue && rawValue.trim() !== '') {
+				// Destroy any existing tooltip
+				if (me.invalidDateTooltip) {
+					me.invalidDateTooltip.destroy();
+					me.invalidDateTooltip = null;
+				}
+				// Create custom format error tooltip
+				me.invalidDateTooltip = Ext.create('Ext.tip.ToolTip', {
+					target: datefield.getEl(),
+					html: 'Please enter date in format YYYY-MM-DD',
+					anchor: 'top',
+					dismissDelay: 5000,
+					autoHide: true
+				});
+			}
 			return;
 		}
 		// Date constraints
@@ -1321,10 +1344,14 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				autoHide: true
 			});
 			return;
-		} else if (startOfWeek) {
+		}
+
+		// Check if Saturday is in current week
+		if (startOfWeek) {
 			var isSaturday = newDate.getDay() === 6;
 			var isInSameWeek = newDate >= startOfWeek && newDate <= Ext.Date.add(startOfWeek, Ext.Date.DAY, 6);
 			if (isSaturday && isInSameWeek) {
+				// Destroy any existing tooltip before creating new
 				if (me.invalidDateTooltip) {
 					me.invalidDateTooltip.destroy();
 					me.invalidDateTooltip = null;
@@ -1340,12 +1367,12 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				});
 				return;
 			}
-		} else {
-			// Valid date: remove any existing tooltip
-			if (me.invalidDateTooltip) {
-				me.invalidDateTooltip.destroy();
-				me.invalidDateTooltip = null;
-			}
+		}
+
+		// Valid date: remove any existing tooltip
+		if (me.invalidDateTooltip) {
+			me.invalidDateTooltip.destroy();
+			me.invalidDateTooltip = null;
 		}
 		//if (!otherDatesFieldSet) return;
         // Clear existing Other Date checkboxes

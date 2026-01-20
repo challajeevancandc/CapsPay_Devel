@@ -48,7 +48,9 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Deduction]
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Last_Payroll_Input_Id] [bigint] NULL,
-[Wire_Template_Id] varchar(10) NULL
+[Wire_Template_Id] varchar(10) NULL,
+[Is_Allow_401K_CatchUp] [bit] NULL,
+[Is_Highly_Compensated] [bit] NULL
 CONSTRAINT [PK_Eo_Eor_Employee_Deduction] PRIMARY KEY CLUSTERED
 (
 	[Eor_Employee_Deduction_Id] ASC

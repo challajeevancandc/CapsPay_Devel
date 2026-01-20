@@ -1,154 +1,138 @@
 [
-	{
-		"file": "jnidispatch.dll",
-		"path": "/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "2d2475f1f026dd54e9f3e787ae4f81da",
-		"sha1": "27ff882ac271db547aee520b38e3ba9aa91e136c"
-	}
-,
-	{
-		"file": "ste-net.dll",
-		"path": "ste-interface-files/.NET 2.0/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "1259f5e1673f33c016cfedd2fde42b6d",
-		"sha1": "1f344ee3f3ec7d439856a4e61beaff1d6ca76ad1"
-	}
-,
-	{
-		"file": "ste-net.dll",
-		"path": "ste-interface-files/.NET 4.0/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "b6fedf49e7171a994b3e1bfaf6a4b1b6",
-		"sha1": "3c50255edde55c581b295cde7a175db467b3509a"
-	}
-,
-	{
-		"file": "ste-v1.json",
-		"path": "ste-interface-files/api/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "d6e552ac16ef39b88522968dd64ad087",
-		"sha1": "ad91da017e77552f19b23a6772ffdf442f0bd4ab"
-	}
-,
-	{
-		"file": "ste-v1.xsd",
-		"path": "ste-interface-files/api/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "e70c07b1bccd2d2b77ca4b904e3feeca",
-		"sha1": "85e3bf4927f0dc565df3849ffd33dbd8fb25ed04"
-	}
-,
-	{
-		"file": "ste-v2.json",
-		"path": "ste-interface-files/api/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "0e989397ee7036ac5074b24e14eab226",
-		"sha1": "3d9fc4eb34a80213744c27a70556e1d10dedb44a"
-	}
-,
-	{
-		"file": "ste-v2.xsd",
-		"path": "ste-interface-files/api/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "97e9abc240609d91684bfbb49bae5cdb",
-		"sha1": "51de7daf94e2ab01024ce63e15ba7680cbcc4ce2"
-	}
-,
-	{
-		"file": "ste.h",
-		"path": "ste-interface-files/c/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "749cdc19848db4c2d208fc5bd96a4f60",
-		"sha1": "d45e150723543167e507025deed574fe5765e05f"
-	}
-,
-	{
-		"file": "ste.lib",
-		"path": "ste-interface-files/c/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "30e0658b1f6835440f29d0171458c146",
-		"sha1": "d113eb5ac39f58d51281af2679920faa41404ad0"
-	}
-,
-	{
-		"file": "STE.pas",
-		"path": "ste-interface-files/delphi/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "5388cb07e6423ab6666b7fadf46608e8",
-		"sha1": "039b2a3e17bb1b38e59daf761b233863f295e131"
-	}
-,
-	{
-		"file": "ste-net-core.dll",
-		"path": "ste-interface-files/dotnet standard 1.1/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "de37084dc4fed191311d19cf87d75bcc",
-		"sha1": "c8b560213c61083b093a11c0eb06dc86ed86715a"
-	}
-,
-	{
-		"file": "ste-net-core.dll",
-		"path": "ste-interface-files/dotnet standard 2.0/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "ef25eb40d8be97b0e7a7a563b2682ad5",
-		"sha1": "99c6052728e96a1c5d79935cb2891452b2ac9ff7"
-	}
-,
-	{
-		"file": "ste-javadoc.zip",
-		"path": "ste-interface-files/java/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "feb7c88b5822aeb7c693bfbc216d992a",
-		"sha1": "3742b56254dc0e2919ac9736a2807688d9309f9c"
-	}
-,
-	{
-		"file": "ste.jar",
-		"path": "ste-interface-files/java/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "0ea9b3000b1064310fd3048e3c661ff0",
-		"sha1": "7c96c03e1e5381050c0dd16a8dff7b966d206ebe"
-	}
-,
-	{
-		"file": "ste.conf",
-		"path": "/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "771357f6cb7212bae76fc8fb95dc6db9",
-		"sha1": "000e4e34d1f77b4ff0611d0205b4c56c31a08517"
-	}
-,
-	{
-		"file": "ste.db",
-		"path": "/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "bec9cb5131f8b94d423c91c97a4665bc",
-		"sha1": "d6d13fac5be142fa1952656b9b13ad9c7c3318d1"
-	}
-,
-	{
-		"file": "ste.dll",
-		"path": "/",
-		"version": "N/A",
-		"steVersion": "2025.10.1",
-		"md5": "e63fc2af3ec21cf2f44be6b8198a5436",
-		"sha1": "6579e82352c942a4df2103f3f407d730db268d3e"
-	}
+  {
+    "file": "jnidispatch.dll",
+    "path": "/",
+    "version": "N/A",
+    "steVersion": "2025.12.3",
+    "md5": "2d2475f1f026dd54e9f3e787ae4f81da",
+    "sha1": "27ff882ac271db547aee520b38e3ba9aa91e136c"
+  },
+  {
+    "file": "ste-net.dll",
+    "path": "ste-interface-files/.NET 2.0/",
+    "version": "1.45.0",
+    "steVersion": "2025.12.3",
+    "md5": "26e537327710acc4ca72eb0292f7b9dd",
+    "sha1": "775d7ab623407386c47e46bd37b341f790ddc690"
+  },
+  {
+    "file": "ste-net.dll",
+    "path": "ste-interface-files/.NET 4.0/",
+    "version": "1.45.0",
+    "steVersion": "2025.12.3",
+    "md5": "400895d1c4cb1a999ebc2f016fdf245a",
+    "sha1": "b799b1cb79cdc6e657d9cf9faea92e65e8cadb60"
+  },
+  {
+    "file": "ste-v1.json",
+    "path": "ste-interface-files/api/",
+    "version": "1.2.0",
+    "steVersion": "2025.12.3",
+    "md5": "86908ce62626ff8b102d6d12d396b32d",
+    "sha1": "730b2ed93caf1e66f2bc456d7bed4eb867498747"
+  },
+  {
+    "file": "ste-v1.xsd",
+    "path": "ste-interface-files/api/",
+    "version": "1.2.0",
+    "steVersion": "2025.12.3",
+    "md5": "d9688a289b87cfdd933dbb5f79d763d8",
+    "sha1": "4cd2de69b19da80d74406420b83f214be2a9b658"
+  },
+  {
+    "file": "ste-v2.json",
+    "path": "ste-interface-files/api/",
+    "version": "1.2.0",
+    "steVersion": "2025.12.3",
+    "md5": "508fac84bb91f88803eda0afae1b6ec1",
+    "sha1": "47c2ca2a18bf5f219adbfab47df464b73e2ef627"
+  },
+  {
+    "file": "ste-v2.xsd",
+    "path": "ste-interface-files/api/",
+    "version": "1.2.0",
+    "steVersion": "2025.12.3",
+    "md5": "e9481d9b842248267b82afe4c2311548",
+    "sha1": "e93bca9ce78d59c75cc38e486b60aa8ad3296ec5"
+  },
+  {
+    "file": "ste.h",
+    "path": "ste-interface-files/c/",
+    "version": "1.61.0",
+    "steVersion": "2025.12.3",
+    "md5": "eb76002647b13afb64244830476fb08d",
+    "sha1": "335a7b0521ab7207b3a917792b0183739ef8f923"
+  },
+  {
+    "file": "ste.lib",
+    "path": "ste-interface-files/c/",
+    "version": "1.61.0",
+    "steVersion": "2025.12.3",
+    "md5": "ced4955d0c36af9423d58ced8be2a047",
+    "sha1": "a058d5f007746b6e3918daa2f578635fe8529e88"
+  },
+  {
+    "file": "STE.pas",
+    "path": "ste-interface-files/delphi/",
+    "version": "1.61.0",
+    "steVersion": "2025.12.3",
+    "md5": "31cae26ca348c58671c7d2e11d3f94aa",
+    "sha1": "3e219553cfe81ddbb527664939a2e70658351932"
+  },
+  {
+    "file": "ste-net-core.dll",
+    "path": "ste-interface-files/dotnet standard 1.1/",
+    "version": "1.61.0",
+    "steVersion": "2025.12.3",
+    "md5": "9558bd676177df43c7529538305f4e80",
+    "sha1": "a9e469212ec3d4993d7368098416953fab4bcfaa"
+  },
+  {
+    "file": "ste-net-core.dll",
+    "path": "ste-interface-files/dotnet standard 2.0/",
+    "version": "1.61.0",
+    "steVersion": "2025.12.3",
+    "md5": "2b714a6f80eb6b96d9e84a61b1414ef9",
+    "sha1": "07eb532ccccba81d1290e170b0e52ba2bf4ad9ba"
+  },
+  {
+    "file": "ste-javadoc.zip",
+    "path": "ste-interface-files/java/",
+    "version": "1.1.0",
+    "steVersion": "2025.12.3",
+    "md5": "6ff0b60644976cf222bf8a3a49cb8c8d",
+    "sha1": "721d0105a2d308a127aff640b5ed64cc6d413ca6"
+  },
+  {
+    "file": "ste.jar",
+    "path": "ste-interface-files/java/",
+    "version": "1.43.0",
+    "steVersion": "2025.12.3",
+    "md5": "480bb481335b34e6a64b67b1d41a93c8",
+    "sha1": "6d55ebc2c6df97681e3868874d895c59187fc317"
+  },
+  {
+    "file": "ste.conf",
+    "path": "/",
+    "version": "N/A",
+    "steVersion": "2025.12.3",
+    "md5": "771357f6cb7212bae76fc8fb95dc6db9",
+    "sha1": "000e4e34d1f77b4ff0611d0205b4c56c31a08517"
+  },
+  {
+    "file": "ste.db",
+    "path": "/",
+    "version": "2025.12.3",
+    "steVersion": "2025.12.3",
+    "md5": "322e54dddb30faf461fed0ec6d3d7ec3",
+    "sha1": "44705ccf1e1ea5a0d3c1b143f47555472b1f3537"
+  },
+  {
+    "file": "ste.dll",
+    "path": "/",
+    "version": "N/A",
+    "steVersion": "2025.12.3",
+    "md5": "54990af429c3e5f246b60af96e8b22c2",
+    "sha1": "55f0d3bf0d141b66b96cf641db41de5664e67cfc"
+  }
 ]

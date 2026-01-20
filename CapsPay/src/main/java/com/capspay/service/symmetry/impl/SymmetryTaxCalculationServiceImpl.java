@@ -822,7 +822,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (ytdFliGrossDto != null) {
 			ytdFliGross = ytdFliGrossDto.getTaxes();
 		}
-		if (!(stateCode.equals("23") || stateCode.equals("10"))) {
+		if (!(stateCode.equals("23") || stateCode.equals("10") || stateCode.equals("27"))) {
 			ste.setFLI(stateCode + DEFAULT_TAX_CODE,
 					new Money(ytdFliGross),
 					null,
@@ -1430,7 +1430,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						|| taxCalculation.getUniqueTaxID().contains("SUI-")
 						|| taxCalculation.getUniqueTaxID().contains("ER_SDI")
 						|| (taxCalculation.getUniqueTaxID().contains("SDI-") && !taxCalculation.getUniqueTaxID().startsWith("53"))
-						|| (taxCalculation.getUniqueTaxID().contains("FLI-") && (!taxCalculation.getUniqueTaxID().startsWith("10") && !taxCalculation.getUniqueTaxID().startsWith("23")) )))) {  // condition to include FLI taxes for states Delaware and Maine for PAI batches (Suta states)
+						|| (taxCalculation.getUniqueTaxID().contains("FLI-") && (!taxCalculation.getUniqueTaxID().startsWith("10") && !taxCalculation.getUniqueTaxID().startsWith("23") && !taxCalculation.getUniqueTaxID().startsWith("27")) )))) {  // condition to include FLI taxes for states Delaware and Maine for PAI batches (Suta states)
 					continue;
 				}
 				boolean isValidTax = true;
@@ -1558,7 +1558,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						taxCalculation.setTaxAmt(money);
 					}
 				}
-
+				// Handling SUTA taxes when Resident is CA 
+				if (gtnData.getResStateCode() != null && "06".equalsIgnoreCase(gtnData.getResStateCode())) {
+                    if (!gtnData.getResStateCode().equals(taxId.substring(0, 2)) && taxId.endsWith("-000-0000-ER_SUTA-000")) {
+                        continue;
+                    }
+                }
 
 				taxData.setTaxId(taxId);
 				taxData.setTaxGeoCode(taxCalculation.getLocationCode());
@@ -2010,6 +2015,43 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								Money.zero());
 					}
 				}
+				
+				//Wyoming CSD (3122) Tax & City taxes
+				if(stateGrossDto.getStateCode().equals("39")){
+					ste.setJurisdictionData("39-000-0000-SCHL-3122",
+						stateGrossDto.getStateGeoCode(),
+						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+						stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+						Money.zero(),
+						Money.zero(),
+						Money.zero(),
+						Money.zero(),
+						getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+						JurisdictionRounding.DEFAULT,
+						false,
+						nonResCertificate,
+						new Rate(0),
+						Money.zero(),
+						new Rate(0),
+						Money.zero());
+				ste.setJurisdictionData("39-000-1049349-CITY-000",
+						stateGrossDto.getStateGeoCode(),
+						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+						stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+						Money.zero(),
+						Money.zero(),
+						Money.zero(),
+						Money.zero(),
+						getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+						JurisdictionRounding.DEFAULT,
+						false,
+						nonResCertificate,
+						new Rate(0),
+						Money.zero(),
+						new Rate(0),
+						Money.zero());
+				}
+				
 				/*if (stateGrossDto.getStateCode().equals("39")) {
 					//To calculate Norton Barberton JEDZ Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-132",
@@ -2401,7 +2443,44 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero());
 				}
 
-				ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
+                // Minnesota Jurisdiction Data
+                if ("27".equals(stateGrossDto.getStateCode())) {
+                    ste.setJurisdictionData("27-000-0000-FLI-000",
+                            stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+                            false,
+                            stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+                            Money.zero(),
+                            Money.zero(),
+                            Money.zero(),
+                            Money.zero(),
+                            Money.zero(),
+                            JurisdictionRounding.DEFAULT,
+                            false,
+                            false,
+                            new Rate(0),
+                            Money.zero(),
+                            new Rate(0),
+                            Money.zero());
+
+                    ste.setJurisdictionData("27-000-0000-ER_FLI-000",
+                            stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+                            false,
+                            true,
+                            Money.zero(),
+                            Money.zero(),
+                            Money.zero(),
+                            Money.zero(),
+                            Money.zero(),
+                            JurisdictionRounding.DEFAULT,
+                            false,
+                            false,
+                            new Rate(0),
+                            Money.zero(),
+                            new Rate(0),
+                            Money.zero());
+                }
+
+                ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
 				//ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGrossDto.getStateHours()), new Money(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), Money.zero());
 
 				// Load state miscellaneous parameter
@@ -2877,6 +2956,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			stateW4Dto1.setParmValue("25");
 			stateParmsList.add(stateW4Dto1);
 		}
+
+        if(stateCode !=null && stateCode.equals("27")) {
+            GtnStateW4Dto stateW4Dto1 = new GtnStateW4Dto();
+            stateW4Dto1.setuTaxId("27-000-0000-ER_FLI-000");
+            stateW4Dto1.setInternalParmName("NUMBER_EMPLOYEES");
+            stateW4Dto1.setParmValue("31");
+            stateParmsList.add(stateW4Dto1);
+        }
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
 
 			for (GtnStateW4Dto stateParam : stateParmsList) {
@@ -3281,7 +3368,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					if (ytdStateGrossDto != null) {
 						ytdStateTaxAmount = ytdStateGrossDto.getTaxes();
 					}
-					if (!(stateCode.equals("23") || stateCode.equals("10"))) {
+					if (!(stateCode.equals("23") || stateCode.equals("10") || stateCode.equals("27"))) {
 						ste.setFLI(stateCode + DEFAULT_TAX_CODE,
 								getMoney(ytdStateTaxAmount),
 								null,

@@ -630,7 +630,7 @@ AS
 				SELECT *
 				INTO #tmp_emp_greater_1_pay_range
 				FROM #tmp t
-				WHERE (t.IsExempt=1 OR t.Eor_Id=3)
+        WHERE t.IsExempt=1
 				AND t.Work_Start_Date=t.Work_End_Date
 				AND EXISTS(SELECT 1
 				FROM #tmp i
@@ -1540,6 +1540,8 @@ AS
           CREATE NONCLUSTERED INDEX IX_#employee_work_days_Timecard_Header_Id_Work_Start_Date_Work_End_Date
             ON [dbo].[#employee_work_days] ([timecard_header_id], [work_start_date], [work_end_date])
 
+
+/*
           DECLARE @yeprocess BIT = 0;
 
           SET @yeprocess=CASE
@@ -1757,7 +1759,7 @@ AS
             ---------------------------------------------------------------Pool Sick Time End---------------------------------------------------------------------------------------------------------------------------------
             ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
             END;
-
+*/
           INSERT INTO #tmp_tch_id
           SELECT DISTINCT
                  tch.timecard_header_id,

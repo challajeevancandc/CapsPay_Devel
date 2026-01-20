@@ -37,6 +37,7 @@ public class EorEmployeeDto implements Serializable {
 	private String corporationName;
 	private String state;
 	private String employeeType;
+	private String country;
 
 	private Integer alternateEmployeeId;
 	public String getState() {
@@ -233,4 +234,11 @@ public class EorEmployeeDto implements Serializable {
 	public void setAlternateEmployeeId(Integer alternateEmployeeId) {
 		this.alternateEmployeeId = alternateEmployeeId;
 	}
+
+	public String getCountry() {
+        return country;
+    }
+    public void setCountry(String country) {
+        this.country = country;
+    }
 }

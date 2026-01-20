@@ -15,12 +15,15 @@ public class DeductionLimitDto implements Serializable {
 	private BigDecimal ytdLimit;
 	private Integer minimumAgeForCatchUp;
 	private BigDecimal catchUpLimit;
+	private BigDecimal superCatchUpLimit;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date createDatetime;
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;
+    private Integer minimumAgeForSuperCatchUp = 0;
+    private Integer maximumAgeForSuperCatchUp = 0;
 
 	public Integer getDeductionLimitId() {
 		return deductionLimitId;
@@ -78,6 +81,14 @@ public class DeductionLimitDto implements Serializable {
 		this.catchUpLimit = catchUpLimit;
 	}
 
+	public BigDecimal getSuperCatchUpLimit() {
+		return superCatchUpLimit;
+	}
+
+	public void setSuperCatchUpLimit(BigDecimal superCatchUpLimit) {
+		this.superCatchUpLimit = superCatchUpLimit;
+	}
+
 	public Integer getDeleted() {
 		return deleted;
 	}
@@ -126,4 +137,19 @@ public class DeductionLimitDto implements Serializable {
 		this.userId = userId;
 	}
 
+    public Integer getMinimumAgeForSuperCatchUp() {
+        return minimumAgeForSuperCatchUp;
+    }
+
+    public void setMinimumAgeForSuperCatchUp(Integer minimumAgeForSuperCatchUp) {
+        this.minimumAgeForSuperCatchUp = minimumAgeForSuperCatchUp;
+    }
+
+    public Integer getMaximumAgeForSuperCatchUp() {
+        return maximumAgeForSuperCatchUp;
+    }
+
+    public void setMaximumAgeForSuperCatchUp(Integer maximumAgeForSuperCatchUp) {
+        this.maximumAgeForSuperCatchUp = maximumAgeForSuperCatchUp;
+    }
 }

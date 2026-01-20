@@ -1404,6 +1404,95 @@ SET tcl.isTimecardWarnings = tw.isTimecardWarnings
 FROM #tc_list tcl
 INNER JOIN #temp_iswarnings tw ON tcl.timecardHeaderId = tw.Timecard_Header_Id
 
+-- ===============================================
+-- Add Errors & Warnings Count per Timecard Header
+-- ===============================================
+
+	DROP TABLE IF EXISTS #temp_errors_warnings;
+
+	CREATE TABLE #temp_errors_warnings
+	(
+		Timecard_Header_Id BIGINT,
+		errorsCount INT DEFAULT 0,
+		warningsCount INT DEFAULT 0
+	);
+
+	INSERT INTO #temp_errors_warnings (Timecard_Header_Id, errorsCount, warningsCount)
+	SELECT 
+		A.timecardHeaderId,
+		SUM(CASE WHEN A.Severity = 'E' THEN 1 ELSE 0 END) AS errorsCount,
+		SUM(CASE WHEN A.Severity = 'W' THEN 1 ELSE 0 END) AS warningsCount
+	FROM (
+		-- HEADER LEVEL IMPORT ERRORS
+		SELECT tch.timecardHeaderId, ie.Severity
+		FROM #tc_list tch
+		INNER JOIN CapsPay.Import_Errors ie 
+			ON tch.timecardHeaderId = ie.Source_Id
+			AND ie.Source_Type = 'TIMECARD_HEADER'
+			AND ie.Is_Deleted = 0
+			AND ie.Is_Resolved = 0
+			AND ie.Severity IN ('E','W')
+
+		UNION ALL
+
+		-- DAY LEVEL IMPORT ERRORS
+		SELECT tch.timecardHeaderId, ie.Severity
+		FROM #tc_list tch
+		INNER JOIN CapsPay.Tc_Timecard_Day tcd 
+			ON tch.timecardHeaderId = tcd.Timecard_Header_Id AND tcd.Is_Deleted = 0
+		INNER JOIN CapsPay.Import_Errors ie 
+			ON tcd.Timecard_Day_Id = ie.Source_Id
+			AND ie.Source_Type = 'TIMECARD_DAY'
+			AND ie.Is_Deleted = 0
+			AND ie.Is_Resolved = 0
+			AND ie.Severity IN ('E','W')
+
+		UNION ALL
+
+		-- GROSS LEVEL IMPORT ERRORS
+		SELECT tch.timecardHeaderId, ie.Severity
+		FROM #tc_list tch
+		INNER JOIN CapsPay.Tc_Timecard_Gross tcg 
+			ON tch.timecardHeaderId = tcg.Timecard_Header_Id AND tcg.Is_Deleted = 0
+		INNER JOIN CapsPay.Import_Errors ie 
+			ON tcg.Timecard_Gross_Id = ie.Source_Id
+			AND ie.Source_Type = 'TIMECARD_DAY'
+			AND ie.Is_Deleted = 0
+			AND ie.Is_Resolved = 0
+			AND ie.Severity IN ('E','W')
+
+		UNION ALL
+
+		-- NORMAL SYSTEM MESSAGES
+		SELECT tch.timecardHeaderId, tc_msg.Severity
+		FROM #tc_list tch
+		INNER JOIN CapsPay.Tc_Timecard_Msgs tc_msg
+			ON tch.timecardHeaderId = tc_msg.Timecard_Header_Id
+			AND tc_msg.Is_Deleted = 0
+			AND tc_msg.Is_Resolved = 0
+			AND tc_msg.Severity IN ('E','W')
+	) A
+	GROUP BY A.timecardHeaderId;	
+
+	-- Add new columns in #tc_list
+	ALTER TABLE #tc_list 
+	ADD errorsCount INT NULL, 
+		warningsCount INT NULL;
+		
+	-- Initialize to 0 to avoid NULLs
+	UPDATE #tc_list
+	SET errorsCount = 0,
+		warningsCount = 0;
+
+	-- Update counts into #tc_list
+	UPDATE tcl
+	SET 
+		tcl.errorsCount = ISNULL(ew.errorsCount, 0),
+		tcl.warningsCount = ISNULL(ew.warningsCount, 0)
+	FROM #tc_list tcl
+	INNER JOIN #temp_errors_warnings ew 
+		ON tcl.timecardHeaderId = ew.Timecard_Header_Id;
+
   SELECT  TOP 0
                 *
         INTO
@@ -1425,6 +1514,69 @@ INNER JOIN #temp_iswarnings tw ON tcl.timecardHeaderId = tw.Timecard_Header_Id
 
 
         INSERT INTO #tmp_results
+					(
+						lastName,
+						firstName,
+						ssn,
+						startOfWeek,
+						occupationCode,
+						jobTitle,
+						totalGross,
+						estimatedGross,
+						PaidGross,
+						timecardType,
+						previousTimecardType,
+						batchId,
+						projectEmployeeId,
+						occupationId,
+						timecardHeaderId,
+						deleted,
+						updateCount,
+						updateUser,
+						isFlagged,
+						checkMemo,
+						batchAdjustedFrom,
+						batchAdjustedTo,
+						notes,
+						eorEmployeeId,
+						payFrequency,
+						workPeriod,
+						adjustmentType,
+						voidType,
+						unions,
+						offsetRecordCount,
+						batchType,
+						isChecksPrinted,
+						batchStatus,
+						invoiceGroupId,
+						isScaleRateExists,
+						effectiveScaleRateMessage,
+						detail_type,
+						clientEmployeeId,
+						workLocation,
+						isDoNotReCalculateEmployerTaxes,
+						isDoNotReCalculateEmployeeTaxes,
+						isDoNotReCalculateWorkersComp,
+						isDoNotReCalculateHandlingFees,
+						isReduceFWT,
+						isReduceSWT,
+						isResidentAddress,
+						isFederalStateW4s,
+						isForceMTFRefund,
+						isForceGarnRefund,
+						adjustmentReason,
+						isErrored,
+						payrollSourceId,
+						isBatchDefault,
+						timecardStatus,
+						corpName,
+						eorStatus,
+						timecardPayrollSource,
+						clientEmployeeAlternateID,
+						isTimecardWarnings,
+						errorsCount,
+						warningsCount
+					)
                     SELECT
                         ''          AS lastName,
                         ''          AS firstName,
@@ -1484,7 +1636,9 @@ INNER JOIN #temp_iswarnings tw ON tcl.timecardHeaderId = tw.Timecard_Header_Id
 						''          AS eorStatus,
 						''  		AS timecardPayrollSource,
 						''          AS clientEmployeeAlternateID,
-						0           AS isTimecardWarnings
+						0           AS isTimecardWarnings,
+						0			AS errorsCount,
+						0			AS warningsCount
                     FROM
                         #tc_list;
 

@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	retainTimesForNextTimecard : 0,
 	inputNextTimecard : 0,
 	isClientProdJobNumSetupExists : 0,
+	is111MpColumnShown : 0,
 
 	onCrewTimeCardRender : function(field) {
 		var me = this;
@@ -837,10 +838,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			xtype : 'button',
 			text : '111 MP APPROVED',
 			reference : 'MPApprovedButton',
-			enableToggle : true,
+			enableToggle : false,
+			hidden : true,
 			listeners : {
 				toggle : function() {
-					me.showHideMPApprovedColumns(false, skipRetainCheck);
+					//me.showHideMPApprovedColumns(false, skipRetainCheck);
 				}
 			}
 		};
@@ -963,7 +965,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							me.showHideNDBColumns(false, skipRetainCheck);
 						}
 					}
-				}, graceButton, walkingButton]);
+				}, graceButton, walkingButton, mpApprovedButton]);
 	
 			}
 	
@@ -979,7 +981,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							me.showHideNDBColumns(false, skipRetainCheck);
 						}
 					 }
-					}
+					},
+					mpApprovedButton
 				]);
 			}
 	
@@ -1012,7 +1015,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					});
 				}
 	
-				gridTopButtonBar.add([trackingKeysButton, consecutiveDaysButton, mpApprovedButton]);
+				gridTopButtonBar.add([trackingKeysButton, consecutiveDaysButton]);
 
 				if (isInternalUser) {
 					gridTopButtonBar.add({
@@ -2133,7 +2136,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	loadTimecardDayData: function(crewTimecardData, request) {
 		var me = this;
-		var crewTimecardGridStore = me.getView().getViewModel().getStore('timecardDayList');
+		var crewTimecardGridStore = me.lookupReference('crewTimecardGrid').getStore();
 		if (request != 'Refresh') {
 			if (me.requestType == 'CopyTimesNewEmployee') {
 				var noOfDaysForCopyTimes = Ext.create('Ext.data.Store');
@@ -2253,19 +2256,19 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 				}
 				noOfDaysForCopyTimes = null;
-				crewTimecardGridStore.removeAll();                         // always clear first
-				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList, false);
+				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);
 				me.checkBatchDefaultsForRetainTC();
 			} else {
-				// set default work status as 'HOL' if holidayColumn is checked
-				for(var i=0; i<crewTimecardData.timecardDayList.length; i++) {
-					var record = crewTimecardData.timecardDayList[i];
-					if (record.jobTitle==null || record.jobTitle=='') {
-						record.scaleOtRate = '';
+				if (Ext.isArray(crewTimecardData.timecardDayList) && crewTimecardData.timecardDayList.length > 0) {
+					// set default work status as 'HOL' if holidayColumn is checked
+					for(var i=0; i<crewTimecardData.timecardDayList.length; i++) {
+						var record = crewTimecardData.timecardDayList[i];
+						if (record.jobTitle==null || record.jobTitle=='') {
+							record.scaleOtRate = '';
+						}
 					}
 				}
-				crewTimecardGridStore.removeAll();                         // always clear first
-				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList, false);
+				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);
 			}
 		
 		} else {
@@ -2274,9 +2277,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			 * When the user clicks on duplicate timecard buttons & then hits refresh there is a possibility that timecardDayList will be null.
 			 * Ideally refresh button should be enabled to handle this.. need to check with team on the same.
 			 */
-			crewTimecardGridStore.removeAll();                         // always clear first
-			crewTimecardGridStore.loadData(crewTimecardData.timecardDayList, false);
-
+			crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);
 			//me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
 			for (var i = 0; i < crewTimecardGridStore.getCount(); i++ ) {
 				var record = me.getStore('timecardDayList').getAt(i);
@@ -2328,7 +2329,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}
 		}
-		me.setMpAllowedDefault();
 	},
 	
 	toggleActionButtons: function(timecardHeaderRecord) {
@@ -2412,6 +2412,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if(Helper.isInternalUser()){
 			me.lookupReference('eorEmpButton').show();
 		}
+		//me.setMpAllowedDefault();
 	},
 	
 	populateHeaderDetails: function(crewTimecardData, timecardHeaderRecord) {
@@ -2859,12 +2860,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			// to clear deduction list
 			me.tempDeductionList = [];
 			me.isStartOfWeekChanged = 0;
-
-			// FIX: Always load the ViewModel store, not the grid store
-			var vmStore = me.getView().getViewModel().getStore('timecardDayList');
-			vmStore.removeAll();
-			vmStore.loadData(crewTimecardData.timecardDayList || []);
-
+			var crewTimecardGridStore = me.lookupReference('crewTimecardGrid').getStore();
 			// setting totals
 			if (me.showTotalFlag == 1) {
 				me.showTotalFlag = 0;
@@ -2895,6 +2891,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						});
 					}
 				}
+			}
+
+			if (crewTimecardData.isMpColumnShown != null) {
+				is111MpColumnShown = crewTimecardData.isMpColumnShown;
 			}
 
 			if (crewTimecardData.timecardHeaderId > 0) {
@@ -5582,7 +5582,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			crewTimecardData.startOfWeek = Ext.Date.format(new Date(crewTimecardData.startOfWeek), 'Y-m-d');
 			crewTimecardData.notes = me.lookupReference('notesField').getValue();
 			crewTimecardData.estimatedGross = me.lookupReference('estimatedGrossField').getValue();
-
 			// send Expense list if TC computing first time
 			if (me.expenseList.length > 0) {
 				for (var i = 0; i < me.expenseList.length; i++ ) {
@@ -5609,7 +5608,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			// if Start of week is changed set as 1
 			crewTimecardData.isStartOfWeekChanged = me.isStartOfWeekChanged;
 			crewTimecardData.timecardHeaderAdjustedFromId = me.crewTimecardData.timecardHeaderAdjustedFromId;
-			
+			if (me.lookupReference('MPApprovedColumn')) {
+				crewTimecardData.isMpColumnShown = 1;
+			} else {
+				crewTimecardData.isMpColumnShown = 0;
+			}
 			if (me.validateFields(timecardDayList) && me.checkNoOfDay(crewTimecardData)) {
 				var timecardDayList = [];
 				// Check for manual delete
@@ -9033,7 +9036,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 
 // ---------------------------------------------------------------------
-// Retreive the inheritance rules for MP Approved status
+// Retrieve the inheritance rules for MP Approved status
 // ---------------------------------------------------------------------
 	setMpApprovedState: function () {
 		var batchId = Helper.getBatchId();
@@ -9070,67 +9073,181 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this;
 
 		var inheritStore = me.getStore('inheritMpApprovedStatus');
-		var rec = inheritStore.first();
-		if (!rec) return;
+		var rec = inheritStore && inheritStore.first();
+		if (!rec) {
+			return;
+		}
 
 		var contractInherited = rec.get('contractIs111MpApproved');
 		var batchInherited    = rec.get('batchIs111MpApproved');
 
-		// ---- LOOKUP COMPONENTS SAFELY ----
-		var col   = me.lookupReference('MPApprovedColumn');
-		var btn   = me.lookupReference('MPApprovedButton');
+		var MPApprovedColumn = me.lookupReference('MPApprovedColumn');
+		var MPApprovedButton = me.lookupReference('MPApprovedButton');
 
-		// hide UI if contract inheritance disabled
-		if (!contractInherited || contractInherited < 1) {
-			if (col && btn) {
-				col.setHidden(true);
-				btn.setHidden(true);
-			}
+		/*var defaultsApplied = me.applyMpDefaults(contractInherited, batchInherited, MPApprovedColumn, MPApprovedButton);
+
+		if (defaultsApplied){
+
 			return;
-		}
+		}*/
 
-		// show UI when inheritance is active
-		if (col && btn) {
-			col.setHidden(false);
-			btn.setHidden(false);
-		}
-
-		// apply defaults when batch-level inheritance is enabled
-		if (batchInherited > 0) {
-			me.applyMpDefaults();
+		var hasCheckBoxes = me.hasAnyMpCheckboxChecked();
+		if (hasCheckBoxes) {
+			if (MPApprovedColumn && MPApprovedButton) {
+				MPApprovedColumn.setHidden(false);
+				MPApprovedButton.setHidden(false);
+			}
+			// if (!me.isOpen()) {
+			// 	me.applyMpCheckboxState(false);
+			// }
+		} else {
+			if (MPApprovedColumn && MPApprovedButton) {
+				MPApprovedColumn.setHidden(true);
+				MPApprovedButton.setHidden(true);
+			}
 		}
 	},
-
 // ---------------------------------------------------------------------
 // Ensures store is fully loaded before applying default MP values
 // ---------------------------------------------------------------------
-	applyMpDefaults: function () {
-
+	applyMpDefaults: function (contractInherited, batchInherited, MPApprovedColumn, MPApprovedButton) {
 		var me = this;
-		var grid  = me.lookupReference('crewTimecardGrid');
-		var store = grid.getStore();     // Correct live store
-		var view  = grid.getView();
+		var grid = me.lookupReference('crewTimecardGrid');
 
-		if (store.getCount() > 0) {
-			store.each(function (rec, idx) {
-				var timecardHeaderId = rec.get('timecardHeaderId');
-				var timecardDayId = rec.get('timecardDayId');
-				var mpInitDone = rec.get('_mpInitDone');
-
-				// NEW TIMECARD = timecardHeaderId is null, undefined, or 0
-				var isNewTimecard = (timecardHeaderId == null || timecardHeaderId === 0);
-
-				// NEW ROW = timecardDayId is null, undefined, or 0
-				var isNewRow = (timecardDayId == null || timecardDayId === 0);
-
-				// FIRST-TIME initialization only
-				var needsInit = (mpInitDone == null || mpInitDone === 0);
-
-				if (isNewTimecard && isNewRow && needsInit) {
-					rec.set('is111MpApproved', 1);
-					rec.set('_mpInitDone', 1);
-				}
-			});
+		var defaultValueSet = false;
+		if (!grid) {
+			return defaultValueSet;
 		}
+
+		var store = grid.getStore();
+		if (!store) {
+			return defaultValueSet;
+		}
+
+		var hideMPApprovedColumnButton = false;
+
+		store.each(function (rec) {
+			var isNewTimecard = !rec.get('timecardHeaderId');
+			var isNewRow      = !rec.get('timecardDayId');
+			var needsInit     = !rec.get('_mpInitDone');
+
+			if (isNewTimecard && isNewRow && needsInit) {
+				defaultValueSet = true;
+				if (contractInherited === 0) {
+					hideMPApprovedColumnButton = true
+					rec.set({
+						is111MpApproved: 0,
+						_mpInitDone: 1
+					});
+				} else {
+					if(batchInherited === 1) {
+						rec.set({
+							is111MpApproved: 1,
+							_mpInitDone: 1
+						});
+					} else {
+						rec.set({
+							is111MpApproved: 0,
+							_mpInitDone: 1
+						});
+					}
+				}
+			} else if (!isNewTimecard) {
+	            if (isNewRow) {
+					if (is111MpColumnShown === 1) {
+						defaultValueSet = true;
+					}
+				}
+			}
+		});
+
+		if (hideMPApprovedColumnButton) {
+			if (MPApprovedColumn && MPApprovedButton) {
+				MPApprovedColumn.setHidden(true);
+				MPApprovedButton.setHidden(true);
+			}
+		}
+		return defaultValueSet;
+	},
+// --------------------------------------------------------------------
+// Enable or disable MP-related checkboxes based on a flag
+// ---------------------------------------------------------------------
+	applyMpCheckboxState: function (enabledFlag) {
+		var me = this;
+		var grid = me.lookupReference('crewTimecardGrid');
+
+		if (!grid) {
+			return;
+		}
+
+		// Normalize flag to boolean
+		var enable = (enabledFlag === true || enabledFlag === 1);
+
+		// List of checkbox column references to control
+		var checkboxRefs = [
+			'MPApprovedColumn'
+		];
+
+		Ext.Array.each(checkboxRefs, function (ref) {
+			var column = me.lookupReference(ref);
+			if (column) {
+				column.setDisabled(!enable);
+			}
+		});
+	},
+	// --------------------------------------------------------------------
+	// Returns true if any MP-related checkbox is checked in the grid
+	// --------------------------------------------------------------------
+	hasAnyMpCheckboxChecked: function () {
+		var me = this;
+		var grid = me.lookupReference('crewTimecardGrid');
+
+		if (!grid) {
+			return false;
+		}
+
+		var store = grid.getStore();
+		if (!store) {
+			return false;
+		}
+
+		var isChecked = false;
+
+		store.each(function (record) {
+			// is111MpApproved is the dataIndex of MPApprovedColumn
+			if (record.get('is111MpApproved') === true ||
+				record.get('is111MpApproved') === 1) {
+				isChecked = true;
+				return false; // stop iteration early
+			}
+		});
+		isChecked = false;
+		return isChecked;
+	},
+// --------------------------------------------------------------------
+// Enable or disable MP-related checkboxes based on a flag
+// ---------------------------------------------------------------------
+	applyMpCheckboxState: function (enabledFlag) {
+		var me = this;
+		var grid = me.lookupReference('crewTimecardGrid');
+
+		if (!grid) {
+			return;
+		}
+
+		// Normalize flag to boolean
+		var enable = (enabledFlag === true || enabledFlag === 1);
+
+		// List of checkbox column references to control
+		var checkboxRefs = [
+			'MPApprovedColumn'
+		];
+
+		Ext.Array.each(checkboxRefs, function (ref) {
+			var column = me.lookupReference(ref);
+			if (column) {
+				column.setDisabled(!enable);
+			}
+		});
 	}
 });	

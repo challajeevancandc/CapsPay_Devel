@@ -213,7 +213,12 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isAicp401k' 
-		}],
+		}, {
+            text : 'Active',
+            minWidth : 80,
+            hidden : true,
+            dataIndex : 'isActive'
+        }],
 		bind : {
 			store : '{setupDeductionTypeList}'
 		},

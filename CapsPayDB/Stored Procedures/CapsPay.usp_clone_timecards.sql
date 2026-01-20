@@ -982,7 +982,8 @@ AS
                     Hg_Rest_Violation_Rule_Id,
                     Night_Premium_Id,
                     Spread_Of_Hours_Rule_Id,
-                    SOH_Rule_Name
+                    SOH_Rule_Name,
+                    Is_111_MP_Approved
                 )
                         SELECT  DISTINCT
                                 tch.Timecard_Header_Id,
@@ -1119,7 +1120,8 @@ AS
                                 tcd.Hg_Rest_Violation_Rule_Id,
                                 tcd.Night_Premium_Id,
                                 tcd.Spread_Of_Hours_Rule_Id,
-                                tcd.SOH_Rule_Name
+                                tcd.SOH_Rule_Name,
+                                tcd.Is_111_MP_Approved
                         FROM
                                 CapsPay.Tc_Timecard_Header tch
                             INNER JOIN

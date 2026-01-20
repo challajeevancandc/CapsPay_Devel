@@ -1306,4 +1306,16 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	public void saveInvoiceMessage(InvoiceMessage invoiceMessage) {
 		invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 	}
+	@Override
+	public void vacationAccrualCalculation(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails) {
+		logger.info("GtnServiceImpl -> vacationAccrualCalculation");
+		saveInvoiceLog(postGtnDto.getInvoiceGroupId(), (int)postGtnDto.getUpdateUser(), "CalcVacationAccrual", invGrpDetails);
+		checkPrintDao.vacationAccrualCalculation(postGtnDto.getInvoiceGroupId(), (int) postGtnDto.getUpdateUser());
+	}
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Override
+	public void updateTimecardHeaderTotals(Long timecardHeaderId) throws Exception {
+		logger.info("GtnServiceImpl -> updateTimecardHeaderTotals");
+		preInvoiceAuditDao.updateTimecardHeaderTotals(timecardHeaderId);
+	}
 }

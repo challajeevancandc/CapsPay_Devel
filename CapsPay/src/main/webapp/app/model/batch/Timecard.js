@@ -185,5 +185,11 @@ Ext.define('CapsPay.model.batch.Timecard', {
 	}, {
 		name : 'isTimecardWarnings',
 		type : 'int',
-	}]
+	}, {
+        name : 'errorsCount',
+        type : 'int',
+    }, {
+        name : 'warningsCount',
+        type : 'int',
+    }]
 });

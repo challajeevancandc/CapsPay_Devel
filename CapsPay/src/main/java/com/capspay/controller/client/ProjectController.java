@@ -230,7 +230,7 @@ public class ProjectController extends ErrorHandlingController {
 		fileDataVO.setJobType(jobType);
 		Integer projectOrgId=fileDataVO.getProjectOrganizationId();
 		if(fileDataVO.getIsDeleted()==1 && CommonUtil.nullCheck(projectOrgId)>0){
-			createOrgServiceV2.deleteOrganizationsByOrgId(projectOrgId,authResp.getAccessToken(),paramId,jobType, String.valueOf(String.valueOf(fileDataVO.getCreatedBy())));
+			createOrgServiceV2.deleteOrganizationsByNameOrgId(fileDataVO.getProjectName(),projectOrgId,authResp.getAccessToken(),paramId,jobType, String.valueOf(String.valueOf(fileDataVO.getCreatedBy())));
 			return;
 		}
 		if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId())>0) {
@@ -263,10 +263,10 @@ public class ProjectController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/projectController/isLineProducerAndMpApproved", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	MporOtApprovalStatusDto isLineProducerAndMpApproved(@RequestParam Integer clientId) throws Exception {
+	MporOtApprovalStatusDto isLineProducerAndMpApproved(@RequestParam Integer clientId, @RequestParam Integer projectId) throws Exception {
 		logger.info("projectController -> isLineProducerAndMpApproved");
 		try {
-			return projectService.isLineProducerAndMpApproved(clientId);
+			return projectService.isLineProducerAndMpApproved(clientId, projectId);
 		} catch (Exception e) {
 			throw e;
 		}

@@ -82,7 +82,10 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 	},{
 		name : 'is401kDeduction',
 		type : 'int'
-	},{
+    }, {
+        name: 'is401CatchUpEligible',
+        type: 'int'
+    },{
 		name : 'deleted',
 		type : 'int'
 	}, {
@@ -100,6 +103,8 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 		convert : function(v, record) {
 			return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 		}
-	}]
-
+	}, {
+        name : 'isActive',
+        type : 'int'
+    }]
 });

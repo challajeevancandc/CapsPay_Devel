@@ -1866,9 +1866,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if ("CapsPayOne".equalsIgnoreCase(projectDto.getSource()) || "".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser() + ""))) {
 				projectDto.setIsExternalUser(1);
 				projectDto.setIsStandardTime(1);
-				MporOtApprovalStatusDto mporOtApprovalStatusDto = isLineProducerAndMpApproved(projectDto.getClientId());
-				projectDto.setIs111MpApproved(mporOtApprovalStatusDto.getIs111MpApproved());
-				projectDto.setIs111LineProducerOtApproved(mporOtApprovalStatusDto.getIs111LineProducerOtApproved());
+				MporOtApprovalStatusDto mporOtApprovalStatusDto = isLineProducerAndMpApproved(projectDto.getClientId(), projectDto.getProjectId());
+				projectDto.setIs111MpApproved(mporOtApprovalStatusDto.getClIs111MpApproved());
+				projectDto.setIs111LineProducerOtApproved(mporOtApprovalStatusDto.getClIs111LineProducerOtApproved());
 			}
 			clientDetails = clientService.getCurrentClientDetailByClientIdAndISExternalForALL(projectDto.getClientId(), projectDto.getUpdateUser());
 			if (CollectionUtils.isEmpty(clientDetails)) {
@@ -2091,8 +2091,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	@Override
-	public MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer clientId) {
-		MporOtApprovalStatusDto mporOtApprovalStatusDto = projectDao.isLineProducerAndMpApproved(clientId);
+	public MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer clientId, Integer projectId) {
+		MporOtApprovalStatusDto mporOtApprovalStatusDto = projectDao.isLineProducerAndMpApproved(clientId, projectId);
 		return mporOtApprovalStatusDto;
 	}
 }

@@ -106,7 +106,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                                                                          AND tc_ded.is_deleted = 0
                                                                          AND tc_ded.amount = emp_ded.cap_lifetime_amt * -1
                       INNER JOIN Capspay.Pr_Deduction_Type ded_type ON tc_ded.deduction_type_id = ded_type.deduction_type_id
-                                                                       AND ded_type.is_deleted = 0
+                                                                       AND ded_type.Is_Active = 1
+																	   AND ded_type.is_deleted = 0
                                                                        AND ded_type.deduction_type IN('OSET')
                       WHERE      ps.invoice_group_id = @P_Invoice_Group_Id) recdemp_ded ON ps.pay_sheet_id = recdemp_ded.pay_sheet_id
       WHERE           eor_tax.is_deleted = 0
