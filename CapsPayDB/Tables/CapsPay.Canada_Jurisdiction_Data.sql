@@ -9,7 +9,7 @@ CREATE TABLE CapsPay.Canada_Jurisdiction_Data
     Is_Optional BIT,
     Certificate_Line_No VARCHAR(255),
     Regex VARCHAR(255),
-    Help_Text TEXT,
+    Help_Text VARCHAR(MAX),
     Parameter_Name VARCHAR(255),
     Data_Type VARCHAR(255),
     Regex_Description VARCHAR(255),

@@ -3412,22 +3412,22 @@ LEFT OUTER JOIN Capspay.Ax_Work_Comp_Def wcdef ON proj.contract_type_id = wcdef.
                                                   AND su.is_deleted = 0
           WHERE           inv.invoice_group_id = @P_Invoice_Group_Id
 
-          UPDATE Capspay.Tc_Timecard_Deduction
+          UPDATE ded
           SET    is_deleted = 1,
                  updated_on = GETDATE(),
                  updated_by = @P_User_Id
-          FROM   Capspay.Tc_Timecard_Deduction ded,
-                 #zz_timecard_deduction zz
-          WHERE  ded.timecard_deduction_id = zz.timecard_deduction_id
+          FROM   Capspay.Tc_Timecard_Deduction ded
+          INNER JOIN #zz_timecard_deduction zz
+          ON ded.timecard_deduction_id = zz.timecard_deduction_id
 
           IF OBJECT_ID('tempdb..#zz_timecard_deduction') IS NOT NULL
             DROP TABLE #zz_timecard_deduction
 
           -- Delete Recoup Deductions
-          UPDATE Capspay.Eo_Eor_Employee_Deduction
+          UPDATE ded
           SET    is_deleted = 2
-          FROM   Capspay.Eo_Eor_Employee_Deduction ded,
-                 (SELECT     ig.invoice_group_id,
+          FROM   Capspay.Eo_Eor_Employee_Deduction ded
+          INNER JOIN (SELECT     ig.invoice_group_id,
                              inv.invoice_id,
                              bat.batch_id,
                              tch.timecard_header_id,
@@ -3453,14 +3453,13 @@ LEFT OUTER JOIN Capspay.Ax_Work_Comp_Def wcdef ON proj.contract_type_id = wcdef.
                   INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
                                                      AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP'
                                                      AND su.is_deleted = 0
-                  WHERE      ig.invoice_group_id = @P_Invoice_Group_Id) tk
-          WHERE  ded.eor_employee_deduction_id = tk.eor_employee_deduction_id
+                  WHERE      ig.invoice_group_id = @P_Invoice_Group_Id) tk ON ded.eor_employee_deduction_id = tk.eor_employee_deduction_id
 
           -- Delete 1-Time Correction Deductions
-          UPDATE Capspay.Tc_Timecard_Deduction
+          UPDATE ded
           SET    is_deleted = 1
-          FROM   Capspay.Tc_Timecard_Deduction ded,
-                 (SELECT     ig.invoice_group_id,
+          FROM   Capspay.Tc_Timecard_Deduction ded
+          INNER JOIN (SELECT ig.invoice_group_id,
                              inv.invoice_id,
                              bat.batch_id,
                              tch.timecard_header_id,
@@ -3483,8 +3482,7 @@ LEFT OUTER JOIN Capspay.Ax_Work_Comp_Def wcdef ON proj.contract_type_id = wcdef.
                                                      AND (su.lookup_name = 'DEDUCTION_TYPE_GARN_CORRECTION'
                                                            OR su.lookup_name = 'DEDUCTION_TYPE_MTF_CORRECTION')
                                                      AND su.is_deleted = 0
-                  WHERE      ig.invoice_group_id = @P_Invoice_Group_Id) tk
-          WHERE  ded.timecard_deduction_id = tk.timecard_deduction_id
+                  WHERE      ig.invoice_group_id = @P_Invoice_Group_Id) tk on ded.timecard_deduction_id = tk.timecard_deduction_id
 
           -- Delete Positive (being created in this IG) and Negative (being used in this IG) Garnishment Credits
    UPDATE Capspay.Eo_Eor_Employee_Garnishment_Credit

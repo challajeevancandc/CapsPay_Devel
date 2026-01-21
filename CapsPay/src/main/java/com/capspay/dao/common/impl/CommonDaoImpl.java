@@ -7,6 +7,7 @@ import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.InvoiceNumberSageExportDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
+import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.batch.FileReviewLog;
 import com.capspay.model.common.*;
@@ -317,5 +318,25 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		logger.info("CommonDaoImpl -> saveOrUpdateImportErrors");
 		importErrors = entityManager.merge(importErrors);
 		return importErrors;
+	}
+
+	@Override
+	public void saveTaxLog(List<GtnCalculatedTaxData> calculatedTaxes) {
+		ObjectMapper mapper = new ObjectMapper();
+		for(GtnCalculatedTaxData taxData : calculatedTaxes) {
+			try {
+				String taxDataJson = mapper.writeValueAsString(taxData);
+				SymmetryTaxLog stlog = new SymmetryTaxLog();
+				stlog.setLogMsg(taxDataJson);
+				stlog.setInvoiceGroupId(taxData.getInvoiceGroupId());
+				stlog.setEorEmployeeId(taxData.getEorEmployeeId());
+				stlog.setCreatedOn(new Date());
+				entityManager.persist(stlog);
+				entityManager.clear();
+
+			} catch (Exception e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			}
+		}
 	}
 }

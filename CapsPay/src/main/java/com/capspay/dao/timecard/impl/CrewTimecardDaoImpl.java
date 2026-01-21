@@ -432,4 +432,9 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("timecardHeaderId", timecardHeaderId);
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getIsStandardTimeSelection", params);
 	}
+
+	@Override
+	public Integer isUnionAndMpApproved(Integer unionLocalId) {
+		return sessionTemplate.selectOne("crewTimecardSqlMap.isUnionAndMpApproved", unionLocalId);
+	}
 }

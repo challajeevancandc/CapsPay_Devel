@@ -832,19 +832,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					me.showHideConsecdayColumns(false, skipRetainCheck);
 				}
 			}
-		},
-		mpApprovedButton = {
-			xtype : 'button',
-			text : '111 MP APPROVED',
-			reference : 'MPApprovedButton',
-			enableToggle : true,
-			listeners : {
-				toggle : function() {
-					me.showHideMPApprovedColumns(false, skipRetainCheck);
-				}
-			}
 		};
-		
+
 		var jobTitleButton = {
 				xtype : 'button',
 				text : "Add'l Job Title",
@@ -963,7 +952,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							me.showHideNDBColumns(false, skipRetainCheck);
 						}
 					}
-				}, graceButton, walkingButton, mpApprovedButton]);
+				}, graceButton, walkingButton]);
 	
 			}
 	
@@ -979,8 +968,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							me.showHideNDBColumns(false, skipRetainCheck);
 						}
 					 }
-					},
-					mpApprovedButton
+					}
 				]);
 			}
 	
@@ -2263,9 +2251,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						if (record.jobTitle==null || record.jobTitle=='') {
 							record.scaleOtRate = '';
 						}
+						if (record.is111MpApproved == 1) {
+							me.showHideMPApprovedColumns(true, true);
+						}
 					}
+					me.getUniqueContractId(crewTimecardData.contractId);
 				}
 				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);
+
 			}
 		
 		} else {
@@ -2409,7 +2402,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if(Helper.isInternalUser()){
 			me.lookupReference('eorEmpButton').show();
 		}
-		me.setMpAllowedDefault();
+		//me.setMpAllowedDefault();
 	},
 	
 	populateHeaderDetails: function(crewTimecardData, timecardHeaderRecord) {
@@ -3013,6 +3006,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var contractUnionCombo = me.lookupReference('unionLocalCombo');
 						contractUnionCombo.select(selectedRecord);
 						contractUnionCombo.fireEvent('select', contractUnionCombo, selectedRecord);
+					}
+				} else {
+					if (crewTimecardData.timecardHeaderId == null) {
+						me.isUnionAndMpApproved(unoinExists.data.unionLocalId);
 					}
 				}
 			}
@@ -4206,7 +4203,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 											}
 
 											me.loadHeaderDetail(crewTimecardData, request);
-
+											/*if (crewTimecardData.timecardHeaderId) {
+												me.getUniqueContractId(Helper.getClientId(), Helper.getProjectId(), me.crewTimecardData.locationId, Helper.getCurrentProjectData().contractType,
+													jobTitleExists.get('occupationCode'), unionExists.get('unionLocalId'));
+											}*/
 										}
 									});
 								}
@@ -4296,6 +4296,27 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				} else if(unpaidTravelButton != null){
 					unpaidTravelButton.show();
 				}
+				me.isUnionAndMpApproved(record.get('unionLocalId'));
+				var inheritStore = me.getStore('inheritMpApprovedStatus');
+				var rec = inheritStore && inheritStore.first();
+				if (!rec) {
+					return;
+				}
+
+				var batchInherited = rec.get('batchIs111MpApproved');
+				var grid = me.lookupReference('crewTimecardGrid');
+
+				var defaultValueSet = 0;
+				if (batchInherited == 1) {
+					defaultValueSet = 1;
+				}
+
+				var store = grid.getStore();
+				store.each(function (rec) {
+					rec.set({
+						is111MpApproved: defaultValueSet
+					});
+				});
 			}
 
 			me.checkAndSetRateUnits();
@@ -4326,7 +4347,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 					me.lookupReference('hireLocationCombo').setValue(me.crewTimecardData.hireLocationId);
 				}
+				/*else {
+					me.showHideMPApprovedColumns(false, true);
+				}*/
 			}
+
+
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
@@ -4480,6 +4506,31 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				unpaidTravelButton.show();
 			}
 		}
+		/*if (me.crewTimecardData.timecardHeaderId > 0) {
+			me.isUnionAndMpApproved(unionLocal.get('unionLocalId'));
+		}*/
+
+		// me.getUniqueContractId(Helper.getClientId(), Helper.getProjectId(), me.crewTimecardData.locationId, Helper.getCurrentProjectData().contractType, record.get('occupationCode'), unionLocal.get('unionLocalId'));
+		/*var inheritStore = me.getStore('inheritMpApprovedStatus');
+		var rec = inheritStore && inheritStore.first();
+		if (!rec) {
+			return;
+		}
+
+		var batchInherited = rec.get('batchIs111MpApproved');
+		var grid = me.lookupReference('crewTimecardGrid');
+
+		var defaultValueSet = 0;
+		if (batchInherited == 1) {
+			defaultValueSet = 1;
+		}
+
+		var store = grid.getStore();
+		store.each(function (rec) {
+			rec.set({
+				is111MpApproved: defaultValueSet
+			});
+		});*/
 	},
 	
 	isRetainColumnsChecked : function() {
@@ -5159,18 +5210,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	showHideMPApprovedColumns : function(showMPApproved, skipRetainCheck) {
 		var me = this;
-		if (!skipRetainCheck && me.retainColumns) {
-			return;
-		}
-		var mpApprovedColumn=me.lookupReference('MPApprovedColumn');
+		var mpApprovedColumn= me.lookupReference('MPApprovedColumn');
 		if (showMPApproved) {
 			mpApprovedColumn.setHidden(false);
 		} else {
-			if (mpApprovedColumn.isHidden()) {
-				mpApprovedColumn.setHidden(false);
-			} else {
-				mpApprovedColumn.setHidden(true);
-			}
+			mpApprovedColumn.setHidden(true);
 		}
 	},
 
@@ -9089,9 +9133,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var batchInherited    = rec.get('batchIs111MpApproved');
 
 		var MPApprovedColumn = me.lookupReference('MPApprovedColumn');
-		var MPApprovedButton = me.lookupReference('MPApprovedButton');
 
-		var defaultsApplied = me.applyMpDefaults(contractInherited, batchInherited, MPApprovedColumn, MPApprovedButton);
+		var defaultsApplied = me.applyMpDefaults(contractInherited, batchInherited, MPApprovedColumn);
 
 		if (defaultsApplied){
 			return;
@@ -9099,24 +9142,22 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 		var hasCheckBoxes = me.hasAnyMpCheckboxChecked();
 		if (hasCheckBoxes) {
-			if (MPApprovedColumn && MPApprovedButton) {
+			if (MPApprovedColumn) {
 				MPApprovedColumn.setHidden(false);
-				MPApprovedButton.setHidden(false);
 			}
 			// if (!me.isOpen()) {
 			// 	me.applyMpCheckboxState(false);
 			// }
 		} else {
-			if (MPApprovedColumn && MPApprovedButton) {
+			if (MPApprovedColumn) {
 				MPApprovedColumn.setHidden(true);
-				MPApprovedButton.setHidden(true);
 			}
 		}
 	},
 // ---------------------------------------------------------------------
 // Ensures store is fully loaded before applying default MP values
 // ---------------------------------------------------------------------
-	applyMpDefaults: function (contractInherited, batchInherited, MPApprovedColumn, MPApprovedButton) {
+	applyMpDefaults: function (contractInherited, batchInherited, MPApprovedColumn) {
 		var me = this;
 		var grid = me.lookupReference('crewTimecardGrid');
 
@@ -9162,9 +9203,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		});
 
 		if (hideMPApprovedColumnButton) {
-			if (MPApprovedColumn && MPApprovedButton) {
+			if (MPApprovedColumn) {
 				MPApprovedColumn.setHidden(true);
-				MPApprovedButton.setHidden(true);
 			}
 		}
 		return defaultValueSet;
@@ -9223,5 +9263,103 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		});
 
 		return isChecked;
+	},
+
+	isUnionAndMpApproved : function(unionLocalId) {
+		var me = this;
+		var paramsObject = {
+			unionLocalId : unionLocalId
+		};
+
+		Ext.Ajax.request({
+			url : 'crewTimecardController/isUnionAndMpApproved',
+			timeout : 360000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					var data = Ext.decode(response.responseText);
+					if (data == 1) {
+						me.showHideMPApprovedColumns(true, true);
+					} else {
+						me.showHideMPApprovedColumns(false, true);
+					}
+					if (!me.crewTimecardData.timecardHeaderId > 0) {
+						var inheritStore = me.getStore('inheritMpApprovedStatus');
+						var rec = inheritStore && inheritStore.first();
+						if (!rec) {
+							return;
+						}
+
+						var batchInherited = rec.get('batchIs111MpApproved');
+						var grid = me.lookupReference('crewTimecardGrid');
+
+						var defaultValueSet = 0;
+						if (batchInherited == 1) {
+							defaultValueSet = 1;
+						}
+
+						var store = grid.getStore();
+						store.each(function (rec) {
+							rec.set({
+								is111MpApproved: defaultValueSet
+							});
+						});
+					}
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+
+
+
+	getUniqueContractId : function(contractId) {
+		var me = this;
+		var paramsObject = {
+			contractId : contractId
+		};
+
+		Ext.Ajax.request({
+			url : 'crewTimecardController/getUniqueContractId',
+			timeout : 360000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					var data = Ext.decode(response.responseText);
+					if (data == 1) {
+						me.showHideMPApprovedColumns(true, true);
+					} else {
+						me.showHideMPApprovedColumns(false, true);
+					}
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	}
 });	
