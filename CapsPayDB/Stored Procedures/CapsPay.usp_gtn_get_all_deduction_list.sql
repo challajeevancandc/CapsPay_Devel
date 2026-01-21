@@ -2063,7 +2063,8 @@ WHERE
       r.isHighlyCompensated = 1
   AND r.isAllow401KCatchUp  = 1
   AND r.deductionClass IN ('401K', '403B')   -- Pre-Tax only
-  AND r.topUpLimit = 0;                       -- Catch-up blocked 
+  AND r.topUpLimit = 0
+  AND r.calculateRate >= r.capYtdAmount;                       -- Catch-up blocked 
 
 
             /*BELOW QUERY IS TO IDENTIFY LAST CANADA DEDUCTION TO SET TAXES*/
