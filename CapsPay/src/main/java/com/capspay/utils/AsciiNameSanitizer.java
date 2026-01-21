@@ -52,7 +52,7 @@ public final class AsciiNameSanitizer {
         s = s.replaceAll("[^A-Za-z0-9 \\-'.]", "");
         s = MULTI_WS.matcher(s).replaceAll(" ").trim();
 
-        // SOLO WARNING, no exception
+        // Log warning if sanitization results in empty string
         if (!original.trim().isEmpty() && s.isEmpty() && hadNonAscii) {
             logger.warn("Name sanitization resulted in empty string. Original contained non-ASCII: [{}]", original);
         }
@@ -61,7 +61,7 @@ public final class AsciiNameSanitizer {
             logger.debug("Name sanitized: [{}] -> [{}]", original, s);
         }
 
-        return s; // Siempre retorna el resultado
+        return s;
     }
 
     public static String sanitizeMiddleInitial(String input) {
