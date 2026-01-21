@@ -8,6 +8,7 @@ import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
+import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.batch.FileReviewLog;
 import com.capspay.model.common.Country;
@@ -65,4 +66,6 @@ public interface CommonDao {
 	List<ImportErrorsDto> getImportErrorsList(Long sourceId, String sourceType, String severity);
 
 	ImportErrors saveOrUpdateImportErrors(ImportErrors importErrors);
+
+	void saveTaxLog(List<GtnCalculatedTaxData> calculatedTaxes);
 }
