@@ -7,7 +7,7 @@ import javax.persistence.*;
 import java.util.Date;
 
 @Entity
-@Table(name = "Import_Errors")
+@Table(name = "Symmetry_Tax_Log")
 @Setter
 @Getter
 
