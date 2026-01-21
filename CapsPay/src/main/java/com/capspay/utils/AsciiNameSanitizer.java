@@ -38,26 +38,24 @@ public final class AsciiNameSanitizer {
             return s;
         }
 
+        boolean hadNonAscii = containsNonAscii(s);
+
         // Security: Validate against malicious patterns first
         validateNotMalicious(s, "name");
 
         // Perform sanitization
         s = replaceUnicodePunctuation(s);
         s = mapSpecialLetters(s);
-
-        // Normalize and strip diacritics
         s = Normalizer.normalize(s, Normalizer.Form.NFKD);
         s = DIACRITICS.matcher(s).replaceAll("");
-
-        // Remove any remaining non-ASCII
         s = NON_ASCII.matcher(s).replaceAll("");
-
-        // More restrictive: Allow only letters, spaces, hyphens, and apostrophes
-        s = s.replaceAll("[^A-Za-z \\-']", "");
-
-        // Normalize whitespace
+        s = s.replaceAll("[^A-Za-z0-9 \\-'.]", "");
         s = MULTI_WS.matcher(s).replaceAll(" ").trim();
 
+        // Log warning if sanitization results in empty string
+        if (!original.trim().isEmpty() && s.isEmpty() && hadNonAscii) {
+            logger.warn("Name sanitization resulted in empty string. Original contained non-ASCII: [{}]", original);
+        }
 
         if (!original.equals(s) && logger.isDebugEnabled()) {
             logger.debug("Name sanitized: [{}] -> [{}]", original, s);
@@ -76,32 +74,21 @@ public final class AsciiNameSanitizer {
             return "";
         }
 
-        // Security validation
-        validateNotMalicious(s, "middle initial");
-
         // Use sanitizeName first
         s = sanitizeName(input);
         if (s == null || s.isEmpty()) {
             return "";
         }
 
-        // Remove all punctuation and spaces
+        // Remove spaces, periods, hyphens, and apostrophes (keep letters and numbers)
         s = s.replaceAll("[\\s.\\-']", "");
 
         if (s.isEmpty()) {
             return "";
         }
 
-        // Get first character and validate it's a letter
-        char c = s.charAt(0);
-        if (c >= 'A' && c <= 'Z') {
-            return String.valueOf(c);
-        }
-        if (c >= 'a' && c <= 'z') {
-            return String.valueOf((char) (c - 32)); // Convert to uppercase
-        }
-
-        return "";
+        // Convert everything to uppercase and return
+        return s.toUpperCase();
     }
 
     public static boolean containsNonAscii(String input) {
@@ -116,7 +103,7 @@ public final class AsciiNameSanitizer {
             return;
         }
 
-        // Check for dangerous characters
+
         if (MALICIOUS_CHARS.matcher(input).find()) {
             logger.warn("Rejected {} with malicious characters", fieldName);
             throw new IllegalArgumentException(
@@ -159,8 +146,8 @@ public final class AsciiNameSanitizer {
                 .replace("ø", "o")
                 .replace("Ł", "L")
                 .replace("ł", "l")
-                .replace("Đ", "D")
-                .replace("đ", "d")
+                .replace("Đ", "Dj")
+                .replace("đ", "dj")
                 .replace("Þ", "Th")
                 .replace("þ", "th")
                 .replace("Æ", "AE")
