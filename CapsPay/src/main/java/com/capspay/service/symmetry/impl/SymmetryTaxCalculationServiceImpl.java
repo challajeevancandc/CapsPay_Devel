@@ -1406,7 +1406,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	private List<GtnCalculatedTaxData> retrieveTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {
 
 		List<GtnCalculatedTaxData> calculatedTaxes = gtnData.getCalculatedTaxList();
-
+		//commonDao.saveTaxLog(calculatedTaxes);
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
 
 		BigDecimal resStateTaxableWages = BigDecimal.ZERO;
@@ -1626,6 +1626,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			}
 		}
 		gtnData.setCalculatedTaxes(calculatedTaxes);
+		//commonDao.saveTaxLog(calculatedTaxes);
 		return calculatedTaxes;
 	}
 

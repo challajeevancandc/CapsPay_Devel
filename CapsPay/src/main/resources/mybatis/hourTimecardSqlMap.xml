@@ -912,4 +912,15 @@
 			pb.Expected_Timecard_Count;
 	</select>
 
+	<select id="checkIs111MpFlagForContract" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		SELECT
+			MAX(CAST(ISNULL(hmp.Is_111_MP_Approved, 0) AS INT)) AS is111MpApproved
+		FROM CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
+			JOIN capspay.hg_meal_penalty_assignment hmp WITH (NOLOCK)
+		ON hmp.Contract_Id = cc.Contract_Id
+		WHERE cc.Is_Deleted = 0
+		  AND cc.Contract_Id = #{contractId}
+		  AND hmp.Is_Deleted = 0
+	</select>
+
 </mapper>

@@ -508,7 +508,7 @@ WHERE tce.Is_Deleted = 0
 					AND eor.Is_Active = 1
 		   LEFT JOIN [CapsPay].[Eo_Eor_Loan_Out_Corp] 
 				ON [Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] = [Eo_Eor_Loan_Out_Corp].[Eor_Loan_Out_Corp_Id]
-			order by 1, 23
+			---order by 1, 23   ---in this case order by has no meaning since we are selecting top 1
 
 			SELECT
 			CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN ISNULL([CapsPay].[Eo_Eor_Employee_Master].[SSN], SPACE(10)) ELSE ISNULL([CapsPay].[Eo_Eor_Loan_Out_Corp].[Fed_Id], SPACE(10)) END as Payee_Taxpayer_Id,
@@ -565,7 +565,7 @@ WHERE tce.Is_Deleted = 0
 					AND eor.Is_Active = 1
 		   LEFT JOIN [CapsPay].[Eo_Eor_Loan_Out_Corp] 
 				ON [Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] = [Eo_Eor_Loan_Out_Corp].[Eor_Loan_Out_Corp_Id]
-			order by 1, 23
+			ORDER BY Payee_Taxpayer_Id, golden_parachute
 		END
 		ELSE
 		BEGIN
@@ -624,7 +624,7 @@ WHERE tce.Is_Deleted = 0
 					AND eor.Is_Active = 1
 		   LEFT JOIN [CapsPay].[Eo_Eor_Loan_Out_Corp] 
 				ON [Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] = [Eo_Eor_Loan_Out_Corp].[Eor_Loan_Out_Corp_Id]
-			order by 1, 23
+			order by Payee_Taxpayer_Id, golden_parachute
 
 			SELECT
 			CASE WHEN [CapsPay].[Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] IS NULL THEN ISNULL([CapsPay].[Eo_Eor_Employee_Master].[SSN], SPACE(10)) ELSE ISNULL([CapsPay].[Eo_Eor_Loan_Out_Corp].[Fed_Id], SPACE(10)) END as Payee_Taxpayer_Id,
@@ -681,7 +681,7 @@ WHERE tce.Is_Deleted = 0
 					AND eor.Is_Active = 1
 		   LEFT JOIN [CapsPay].[Eo_Eor_Loan_Out_Corp] 
 				ON [Eo_Eor_Employee].[Eor_Loan_Out_Corp_Id] = [Eo_Eor_Loan_Out_Corp].[Eor_Loan_Out_Corp_Id]
-			order by 1, 23
+			order by Payee_Taxpayer_Id, golden_parachute
 		END;
 
 END

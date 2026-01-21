@@ -133,5 +133,25 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 		}
 
 
-	}
+	},
+
+    onDeductionClassComboSelect : function(cmb, record, eOpts) {
+        var me = this;
+        var deductionClass = cmb.getSelectedRecord();
+        if (deductionClass) {
+            if (deductionClass.get('deductionClassId') === 2 || deductionClass.get('deductionClassId') === 3 || deductionClass.get('deductionClassId') === 5 || deductionClass.get('deductionClassId') === 6){
+                me.lookupReference('capWorkPeriodAmount').setDisabled(true);
+                me.lookupReference('capCheckAmount').setDisabled(true);
+                me.lookupReference('capMonthAmount').setDisabled(true);
+                me.lookupReference('capYtdAmount').setDisabled(true);
+                me.lookupReference('capLifeTimeAmount').setDisabled(true);
+            } else {
+                me.lookupReference('capWorkPeriodAmount').setDisabled(false);
+                me.lookupReference('capCheckAmount').setDisabled(false);
+                me.lookupReference('capMonthAmount').setDisabled(false);
+                me.lookupReference('capYtdAmount').setDisabled(false);
+                me.lookupReference('capLifeTimeAmount').setDisabled(false);
+            }
+        }
+    }
 });

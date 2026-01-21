@@ -2489,6 +2489,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					dataIndex: 'is111MpApproved',
 					align: 'center',
 					hideable: false,
+					hidden: true,
 					width: 120,
 					listeners: {
 						checkchange: function (column, rowIndex, checked) {

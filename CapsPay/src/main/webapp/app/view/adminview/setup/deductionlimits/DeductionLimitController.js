@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitControlle
             return false;
         }
 
-        if (maxSuperCatchUp > 0 && minSuperCatchUp > maxSuperCatchUp) { //Min Super ≤ Max Super
+        if (minSuperCatchUp > maxSuperCatchUp) { //Min Super ≤ Max Super
             Helper.showMessage(
                 'Error',
                 'Minimum Age For Super Catch-Up cannot exceed Maximum Age.',

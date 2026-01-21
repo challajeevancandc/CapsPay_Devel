@@ -75,8 +75,7 @@ import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.FileNotesErrorsWarningsService;
 import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.impl.EorEmployeeDataFacade;
-import com.capspay.utils.ParamsEnum;
-import com.capspay.utils.SourceContext;
+import com.capspay.utils.*;
 import com.capspay.service.eor.EmployeeOnboardingService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.PreInvoiceAuditService;
@@ -104,11 +103,6 @@ import com.capspay.service.timecard.DeductionService;
 import com.capspay.service.timecard.ExpenseService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.TimecardImportService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.BatchStatus;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.DateUtil;
-import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ParamsEnum.UserParams;
 import com.capspay.utils.ParamsEnum.DeductionParams;
 import com.capspay.utils.ParamsEnum.ClientParams;
@@ -156,7 +150,6 @@ import com.capspay.utils.ParamsEnum.ParentClientParams;
 import com.capspay.utils.ParamsEnum.GetContractWorkLocationListByPrams;
 import com.capspay.utils.ParamsEnum.GetArrivalMethodDetails;
 import com.capspay.utils.ResponseList;
-import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -527,6 +520,18 @@ public class ExternalController extends ErrorHandlingController {
     public @ResponseBody
     EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
         logger.info("FMSController -> saveOrUpdateEorEmployeeData");
+
+        // Sanitize employee names to ASCII before processing
+        if (eorEmployeeDataDto.getFirstName() != null) {
+            eorEmployeeDataDto.setFirstName(AsciiNameSanitizer.sanitizeName(eorEmployeeDataDto.getFirstName()));
+        }
+        if (eorEmployeeDataDto.getMiddleInitial() != null) {
+            eorEmployeeDataDto.setMiddleInitial(AsciiNameSanitizer.sanitizeMiddleInitial(eorEmployeeDataDto.getMiddleInitial()));
+        }
+        if (eorEmployeeDataDto.getLastName() != null) {
+            eorEmployeeDataDto.setLastName(AsciiNameSanitizer.sanitizeName(eorEmployeeDataDto.getLastName()));
+        }
+
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         PayrollInput payrollInput = new PayrollInput();
         ObjectMapper mapper = new ObjectMapper();
@@ -2875,6 +2880,17 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/fmsController/saveEorEmployeeAsDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     Map<String, String> saveEorEmployeeAsDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+        // Sanitize employee names to ASCII before processing
+        if (eorEmployeeDataDto.getFirstName() != null) {
+            eorEmployeeDataDto.setFirstName(AsciiNameSanitizer.sanitizeName(eorEmployeeDataDto.getFirstName()));
+        }
+        if (eorEmployeeDataDto.getMiddleInitial() != null) {
+            eorEmployeeDataDto.setMiddleInitial(AsciiNameSanitizer.sanitizeMiddleInitial(eorEmployeeDataDto.getMiddleInitial()));
+        }
+        if (eorEmployeeDataDto.getLastName() != null) {
+            eorEmployeeDataDto.setLastName(AsciiNameSanitizer.sanitizeName(eorEmployeeDataDto.getLastName()));
+        }
+
         eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
         Map<String, String> draftEmployeeResponse = new LinkedHashMap<String, String>();
         PayrollInput payrollInput = new PayrollInput();

@@ -525,18 +525,6 @@ class AsciiNameSanitizerTest {
                 AsciiNameSanitizer.sanitizeName("äëïöüÄËÏÖÜ"));
     }
 
-    // ============================================================================
-    // NOTE: CPY-4036 BEHAVIOR CHANGE
-    // ============================================================================
-    // Old tests that expected IllegalArgumentException for untransliteratable Unicode
-    // (Chinese, Russian, Arabic, Greek, Japanese, Hebrew) have been removed.
-    //
-    // NEW BEHAVIOR: Unicode-only input returns empty string instead of throwing exception.
-    // Validation now happens at service/controller layer.
-    //
-    // See comprehensive new tests in section:
-    // "CRITICAL FIX VERIFICATION: UNICODE-ONLY INPUT HANDLING" (line ~1180)
-    // ============================================================================
 
     // ============================================================================
     // PROBLEM 2: Mapeo incompleto - verify common European characters work

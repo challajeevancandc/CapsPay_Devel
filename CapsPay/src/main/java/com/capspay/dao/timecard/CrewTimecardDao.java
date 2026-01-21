@@ -107,4 +107,6 @@ public interface CrewTimecardDao {
 	String getPayFrequencyByTimecardHeaderId(Long batchId,Integer eorEmployeeId,Long timecardHeaderId) throws Exception;
 
 	Integer getIsStandardTimeSelection(Integer clientId, Integer projectId, Long batchId, Long timecardHeaderId);
+
+    Integer isUnionAndMpApproved(Integer unionLocalId);
 }

@@ -112,7 +112,11 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 					             Vacation_Qualified_Hours,
 					             Vacation_Accrued,
 					             Vacation_Taken,
-					             Vacation_Balance)
+					             Vacation_Balance,
+								       Paysheet_Vacation_Hours ,
+								       Paysheet_Vacation_Accrued ,
+								       Paysheet_Vacation_Taken
+								 )
           SELECT    DISTINCT
                     @P_Invoice_Group_Id,
                     ps.eor_employee_id,
@@ -166,7 +170,10 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 					          ps.Vacation_Qualified_Hours,
 					          ps.Vacation_Accrued,
 					          ps.Vacation_Taken,
-					          ps.Vacation_Balance
+					          ps.Vacation_Balance,
+							      ps.Paysheet_Vacation_Hours ,
+							      ps.Paysheet_Vacation_Accrued ,
+							      ps.Paysheet_Vacation_Taken
           FROM      Capspay.Ps_Pay_Sheet ps
           JOIN      #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = ps.pay_sheet_id
 		INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted=0

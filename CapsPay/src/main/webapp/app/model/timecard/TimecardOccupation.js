@@ -48,6 +48,9 @@ Ext.define('CapsPay.model.timecard.TimecardOccupation', {
 	}, {
 		name : 'updateUser',
 		type : 'int'
+	}, {
+		name : 'is111MpApproved',
+		type : 'int'
 	}]
 
 });

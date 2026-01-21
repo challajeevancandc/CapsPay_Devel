@@ -36,8 +36,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.mail.javamail.JavaMailSender;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
@@ -59,6 +61,7 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 import static org.apache.commons.lang3.ObjectUtils.defaultIfNull;
 import com.capspay.dto.eor.EorEmployeeDataDto;
+import javax.mail.internet.MimeMessage;
 
 /**
  * This service class performs CRUD operation for the (eor employee) table
@@ -117,6 +120,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
     @Autowired
     EorEmployeeEventProducerFPSProxy eorEmployeeEventProducerFPSProxy;
+
+	@Autowired
+	private JavaMailSender mailSender;
+
 
 	@Override
 	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String sscn, String lastName,
@@ -4232,7 +4239,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(CommonUtil.nullCheck(sscn).length() <= 4){
 				sscn = "%" + sscn;
 			}
-			else if(alternateEmployeeId != null){
+			else if(CommonUtil.nullCheck(alternateEmployeeId) > 0){
 				sscn="";
 			}
 			eorEmployeeDtoList = eorEmployeeDao.getEorEmployeeMatchList(firstName, lastName, sscn, eorId, alternateEmployeeId, taxId);
@@ -4254,15 +4261,60 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public PayrollInput saveOrUpdateEorEmployeeDirectDeposit(List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto,String ssn, Integer isDirectDeposite,PayrollInput payrollInput) throws Exception{
 			String message ="";
 		List<EorEmployeeDirectDepositDto> sortEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
+		List<EorEmployeeDirectDepositDto> sortEorEmployeeDirectDepositListDelete = new ArrayList<EorEmployeeDirectDepositDto>();
+
+
 		for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
 			if (ddSortDto.getDeleted() == 0) {
 				sortEorEmployeeDirectDepositList.add(ddSortDto);
+			} else if (ddSortDto.getDeleted() == 1) {
+				sortEorEmployeeDirectDepositListDelete.add(ddSortDto);
 			}
 			if (ddSortDto.getBankName() != null && ddSortDto.getBankName().length() > 78) {
 				throw new Exception(ApplicationConstants.DD_BANK_NAME_RANGE);
 			}
 		}
+		List<EorEmployeeDirectDepositDto> eorEmployeeDDDetails = this.getEorEmployeeDDDetailsBySSN(eorEmployeeDirectDepositDto.get(0));
 
+		if(sortEorEmployeeDirectDepositList.size() == 0 && sortEorEmployeeDirectDepositListDelete.size() > 0) {
+			
+			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+			String serverEnvironment = resource.getString("serverEnvironment");
+			logger.info("EorEmployeeServiceImpl -> Server Environment " + serverEnvironment);
+			
+			String subject ="";
+			if (serverEnvironment.equals("PROD")) {
+				subject = "CapsPay - Single Delete DD Request – Potential Payroll Impact";
+			}	else {
+				subject = serverEnvironment + " - CapsPay - Single Delete DD Request – Potential Payroll Impact";
+				}
+			String body = "";
+			try {
+				body = "Hi Team,\n\n"
+						+ "It has been observed that we have received a single request for deleting a DD. "
+						+ "This may cause payroll issues for employees who currently have active DDs in force.\n\n"
+						+ "Employee Details:\n"
+						+ "EorEmployee ID : " + eorEmployeeDDDetails.get(0).getEorEmployeeId() + "\n"
+						+ "Last Name  : " + eorEmployeeDDDetails.get(0).getLastName() + "\n"
+						+ "First Name  : " + eorEmployeeDDDetails.get(0).getFirstName() + "\n"
+						+ "Last 4 SSN : " + ssn.substring(ssn.length() - 4) + "\n\n"
+						+ "Please note that a few records may vary. Kindly validate the records from your side "
+						+ "and let us know your findings at the earliest.\n\n"
+						+ "Thank You,\n"
+						+ "Your CAPS Team";
+				MimeMessage messages = mailSender.createMimeMessage();
+				MimeMessageHelper helper = new MimeMessageHelper(messages, true);
+				String notifyToAddresses = "srinivas.marumoju@castandcrew.com,divyasri.pamulapati@castandcrew.com,sampath.asealu@castandcrew.com";
+				helper.setTo(notifyToAddresses.split(ApplicationConstants.STR_COMMA));
+				helper.setFrom(ApplicationConstants.FROM_ADDRESS);
+				helper.setSubject(subject);
+				helper.setText(body);
+				mailSender.send(messages);
+			}catch(Exception e){
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			}
+			//throw new Exception("Fail, Cannot delete all Direct Deposit records. At least one Direct Deposit record must be active.");
+		}
 		//deleting all the DD records
 		this.deleteEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto.get(0).getSsn(), eorEmployeeDirectDepositDto.get(0).getEmployeeTypeId(), eorEmployeeDirectDepositDto.get(0).getUpdateUser(), eorEmployeeDirectDepositDto.get(0).getIsDirectDeposit(), payrollInput.getPayrollInputId());
 
@@ -4271,7 +4323,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				throw new Exception(ApplicationConstants.DD_ORDER_OF_PAYMENTS);
 			}
 
-			List<EorEmployeeDirectDepositDto> eorEmployeeDDDetails = this.getEorEmployeeDDDetailsBySSN(eorEmployeeDirectDepositDto.get(0));
 
 			if (!eorEmployeeDDDetails.isEmpty()) {
 				Map<Integer, List<Integer>> eorEmployeePaymentMap = new HashMap<Integer, List<Integer>>();
