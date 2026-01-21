@@ -10,7 +10,7 @@ AS
 
 		DROP TABLE IF EXISTS #Vacation_Detail
 		--01 Retrieve the curreny paysheet details 
-				SELECT
+				SELECT DISTINCT
 				vacemp.Eor_Employee_Id,
 				vacemp.Client_Id,
 				ps.Pay_Sheet_Id,
@@ -36,7 +36,6 @@ AS
 			INNER JOIN
 				CapsPay.Ps_Pay_Sheet                  AS ps
 					ON ps.Pay_Sheet_Id = vacdata.Pay_Sheet_Id
-					   AND ps.Is_Deleted = 0
 		WHERE
 				vacemp.Is_Exclude_From_Calculation = 0
 				AND ps.Pay_Sheet_Id = @P_Pay_Sheet_Id
@@ -46,7 +45,7 @@ AS
 
 	   DROP TABLE IF EXISTS #Pay_Sheet_Detail
 	   --02 Retrieve the all paysheet details for client an employee and only for finalized batches
-       SELECT 
+       SELECT   DISTINCT 
 				vacdet.Eor_Employee_Id,
 				vacdet.Client_Id,
 				vacdet.Pay_Sheet_Accrued,

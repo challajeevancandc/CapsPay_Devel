@@ -92,13 +92,7 @@ AS
                                    p2.Vacation_Accrual_Processed_Data_Id = vacdata.Vacation_Accrual_Processed_Data_Id
                                    AND p2.Is_Deleted = 0
                            )
-			AND NOT EXISTS (
-							SELECT 1
-							FROM CapsPay.Vacation_Accrual_Process_Data v
-							WHERE v.Vacation_Accrual_Processed_Data_Void_From_Id
-								  = vacdata.Vacation_Accrual_Processed_Data_Id
-						  )
-				AND vacdata.Vacation_Accrual_Processed_Data_Void_From_Id IS null
+
             INNER JOIN
                 CapsPay.Vacation_Accrual              AS vac
                     ON vac.Client_Id = vacemp.Client_Id
@@ -291,9 +285,9 @@ AS
 						emptype.Employee_Type																		AS employeeType,
 						vaccemp.Hire_Date																			AS hireDate,
 						0.00																						AS workedHours,
-						ISNULL(Vacation_Accrued,0.00)																AS vacationAccrued,
+						CONVERT(DECIMAL(18, 2),Vacation_Accrued)													AS vacationAccrued,
 						0.00																						AS vacationTaken,
-						ISNULL(Vacation_Accrued,0.00)																AS TotalVacctionAvailable,
+						CONVERT(DECIMAL(18, 2),Vacation_Accrued)													AS TotalVacctionAvailable,
 						CASE
 							WHEN Is_Eligible = 0
 								THEN

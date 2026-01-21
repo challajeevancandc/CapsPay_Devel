@@ -450,7 +450,8 @@ WHERE
 		JOIN
 			#calcnumbers         cal
 				ON cal.Pay_Sheet_Id = ps.Pay_Sheet_Id
-					   AND ps.Is_Deleted = 0;
+					   AND ps.Is_Deleted = 0
+					   AND cal.Pay_Sheet_Accrued >= 0.00;
 
 					  
 				DROP TABLE IF EXISTS #runningBalance;
@@ -483,7 +484,8 @@ WHERE
 
 			INTO #runningBalance
 			FROM
-				 #calcnumbers c;
+				 #calcnumbers c
+		    where c.Pay_Sheet_Accrued >= 0.00;
 
 						UPDATE
 					t
@@ -497,17 +499,17 @@ WHERE
 					#runningBalance rb
 						ON rb.Pay_Sheet_Id = t.Pay_Sheet_Id;
 
-
+                        
 	UPDATE
 			ps
 	SET
 			ps.Vacation_Balance = CONVERT(
 											   DECIMAL(18, 2),
 											   CASE
-												   WHEN (ISNULL(histemp.Vacation_Balance,0.00) + cal.Running_Balance) - cal.Running_Pay_Sheet_Taken > vapd.Cap_Hours
+												   WHEN (ISNULL(histemp.Vacation_Balance,0.00) + cal.Running_Balance) - ( ISNULL(histemp.Vacation_Taken,0.00) + cal.Running_Pay_Sheet_Taken ) > vapd.Cap_Hours
 														AND vapd.Cap_Hours > 0
 													   THEN
-													   vapd.Cap_Hours
+													   vapd.Cap_Hours - ( ISNULL(histemp.Vacation_Taken,0.00) + cal.Running_Pay_Sheet_Taken )
 												   ELSE
 											   (ISNULL(histemp.Vacation_Balance,0.00) + cal.Running_Balance) - cal.Running_Pay_Sheet_Taken
 											   END
@@ -517,7 +519,7 @@ WHERE
 			ps.Vacation_Accrued         = CONVERT(
 											   DECIMAL(18, 2),
 											   CASE
-												   WHEN (ISNULL(histemp.Vacation_Accrued,0.00) + cal.Running_Balance) - cal.Running_Pay_Sheet_Taken > vapd.Cap_Hours
+												   WHEN (ISNULL(histemp.Vacation_Accrued,0.00) + cal.Running_Balance) - ( ISNULL(histemp.Vacation_Taken,0.00) + cal.Running_Pay_Sheet_Taken ) > vapd.Cap_Hours
 														AND vapd.Cap_Hours > 0
 													   THEN
 													   vapd.Cap_Hours
@@ -542,6 +544,7 @@ WHERE
 				ON histemp.Vacation_Accrual_Employee_Id = vapd.Vacation_Accrual_Employee_Id
 				   AND vapd.Is_Deleted =0
         WHERE ps.Vacation_Balance  = 0.00
+		AND   cal.Pay_Sheet_Accrued >= 0.00;
         
 
 		IF  ( SELECT COUNT(ps.Pay_Sheet_Id)
