@@ -99,7 +99,9 @@ import com.capspay.utils.UploadTypeEnum;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.gson.annotations.JsonAdapter;
 import com.capspay.model.gtn.InvoiceGroup;
+
 import com.capspay.utils.DateUtil;
+import com.capspay.utils.SecurityUtils;
 
 @RestController
 public class GtnController  extends ErrorHandlingController {
@@ -446,22 +448,38 @@ public class GtnController  extends ErrorHandlingController {
     @RequestMapping(produces = "application/pdf", value = "/gtnController/displayReport", method = RequestMethod.GET)
     @ResponseBody
     public FileSystemResource displayReport(Integer userId, String reportName, HttpServletResponse response) throws Exception {
-        logger.info("GtnController -> displayReport " + reportName);
+        logger.info("GtnController -> displayReport RECEIVED: userId={}, reportName={}", userId, reportName);
+
         reportName = escapeHtml(reportName);
         reportName = unescapeHtml(reportName);
+        logger.debug("After HTML escape/unescape: reportName={}", reportName);
+
         if(reportName != null && !reportName.isEmpty()) {
-            reportName = sanitizePathTraversal(reportName);
+            try {
+                String originalReportName = reportName;
+                reportName = SecurityUtils.sanitizeFileName(reportName);
+                logger.info("SecurityUtils.sanitizeFileName() PASSED. Original: '{}', Sanitized: '{}'", originalReportName, reportName);
+            } catch (SecurityException e) {
+                logger.error("SecurityUtils.sanitizeFileName() FAILED: {}", e.getMessage());
+                throw new Exception("Invalid report name");
+            }
         }
         File report = null;
         if(reportName != null && !reportName.isEmpty()) {
+            logger.info("Calling submitReportService.displayReportNew with reportName: '{}'", reportName);
             report = submitReportService.displayReportNew(null, userId, reportName, response);
+            logger.info("submitReportService.displayReportNew returned: {}", report != null ? report.getAbsolutePath() : "null");
         } else {
+            logger.info("reportName is empty, calling default displayReport");
             PrintJobDto printJobDto = new PrintJobDto();
             report = submitReportService.displayReport(null, userId,null,null,null, response, EMPTY_STRING, printJobDto, false);
         }
-        if(report.getName().contains("InvalidFile")) {
+
+        if(report != null && report.getName().contains("InvalidFile")) {
+            logger.error("Report file contains 'InvalidFile'. File path: {}", report.getAbsolutePath());
             throw new Exception("Invalid Report Name");
         }
+        logger.info("Returning FileSystemResource for: {}", report != null ? report.getAbsolutePath() : "null");
         return new FileSystemResource(report);
     }
 
@@ -790,13 +808,30 @@ public class GtnController  extends ErrorHandlingController {
         invoiceNumber = escapeHtml(invoiceNumber);
         batchNumber = escapeHtml(batchNumber);
         reportName = escapeHtml(reportName);
+
         if(invoiceGroupId != null) {
-            String invoiceGroupIdTemp = sanitizePathTraversal(invoiceGroupId.toString());
-            invoiceGroupId =  Integer.parseInt(invoiceGroupIdTemp);
+            try {
+                String invoiceGroupIdTemp = SecurityUtils.sanitizeFileName(invoiceGroupId.toString());
+                invoiceGroupId = Integer.parseInt(invoiceGroupIdTemp);
+            } catch (SecurityException e) {
+                logger.error("Security violation in invoiceGroupId: " + e.getMessage());
+                throw new Exception("Invalid invoice group ID");
+            }
         }
+
+        if(reportName != null && !reportName.isEmpty()) {
+            try {
+                reportName = SecurityUtils.sanitizeFileName(reportName);
+            } catch (SecurityException e) {
+                logger.error("Security violation in reportName: " + e.getMessage());
+                throw new Exception("Invalid report name");
+            }
+        }
+
         boolean invoiceStatus = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
         Integer isSent = invoiceDao.checkSentToGLOrNot(invoiceGroupId.longValue());
         Map<String, Object> result = null;
+
         if(invoiceStatus && isSent.intValue() == 1) {
             commonDao.saveAPILog(methodName, "checkReportFileExistOrNot", "before checkReportFileExistOrNot for invgrp: "+invoiceGroupId,null);
             result = submitReportService.checkReportFileExistOrNot(invoiceNumber, batchNumber, invoiceGroupId, reportName);
@@ -807,6 +842,7 @@ public class GtnController  extends ErrorHandlingController {
                 commonDao.saveAPILog(methodName, "getFMSUploadURL", "after getFMSUploadURL for invgrp: "+invoiceGroupId,null);
             }
         }
+
         if (invoiceStatus && isSent != null && isSent == 1 && result != null) {
             return result;
         } else {
@@ -874,10 +910,24 @@ public class GtnController  extends ErrorHandlingController {
     @ResponseBody
     public Map<String, Object> getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName) throws Exception {
         logger.info("GtnController -> getBatchEntryAuditIdByFuzzyName");
+
         reportName = escapeHtml(reportName);
         reportName = unescapeHtml(reportName);
-        String invGroupId = sanitizePathTraversal(invoiceGroupId.toString());
-        invoiceGroupId =  Long.parseLong(invGroupId);
+
+        try {
+            if(reportName != null && !reportName.isEmpty()) {
+                reportName = SecurityUtils.sanitizeFileName(reportName);
+            }
+
+            if(invoiceGroupId != null) {
+                String invGroupId = SecurityUtils.sanitizeFileName(invoiceGroupId.toString());
+                invoiceGroupId = Long.parseLong(invGroupId);
+            }
+        } catch (SecurityException e) {
+            logger.error("Security violation in getBatchEntryAuditIdByFuzzyName: " + e.getMessage());
+            throw new Exception("Invalid input parameters");
+        }
+
         boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId.intValue());
         if(isConsolidatedAdjustment) {
             Map<String, Object> map = new HashMap<String, Object>();
@@ -1070,41 +1120,76 @@ public class GtnController  extends ErrorHandlingController {
 
     @RequestMapping(value = "/gtnController/downloadReportToDrive", method = RequestMethod.GET, headers = "Accept=application/json")
     public @ResponseBody
-    void downloadFileInDisk(String fileName,String requestFrom ,Long eorId,HttpServletResponse response) throws Exception {
-        logger.info("Inside  downloadFileInDrive");
+    void downloadFileInDisk(String fileName, String requestFrom, Long eorId, HttpServletResponse response) throws Exception {
+        logger.info("Inside downloadFileInDrive");
+
         if(fileName == null || fileName.isEmpty()) {
-            throw new Exception("Invalid request");
+            throw new Exception("Invalid request: filename is required");
         }
+
         String regex = ".*\\d+.*";
         if (!fileName.matches(regex)) {
-            throw new Exception("In valid File");
+            throw new Exception("Invalid File: must contain at least one digit");
         }
+
         InputStream inputStream = null;
+        File file = null;
+
         try {
-            File file;
-            if(fileName!=null && fileName.endsWith(".csv") || "btnExportPayrollUploads".equalsIgnoreCase(requestFrom)) {
-                file = new File(environment.getProperty("MOUNT_PATH")+(eorId!=null && eorId.compareTo(1l) ==0? "caps":"pai")+"/CLIENTDISK", escapeHtml(fileName));
+            String basePath;
+
+            if(fileName.endsWith(".csv") || "btnExportPayrollUploads".equalsIgnoreCase(requestFrom)) {
+                basePath = environment.getProperty("MOUNT_PATH") +
+                        (eorId != null && eorId.compareTo(1l) == 0 ? "caps" : "pai") +
+                        "/CLIENTDISK";
             } else {
-                file= new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(fileName));
+                basePath = environment.getProperty("FILESERVER_OUTPATH");
             }
+
+            // Use SecurityUtils for complete validation
+            file = SecurityUtils.validateAndAccessFile(basePath, fileName);
+
             inputStream = new FileInputStream(file);
+
             if (fileName.contains(".zip")) {
                 response.setContentType("application/zip");
+            } else if (fileName.contains(".csv")) {
+                response.setContentType("text/csv");
             } else {
                 response.setContentType("application/pdf");
             }
-            response.setHeader("Content-Disposition", "attachment; filename=" + fileName);
+
+            String safeFileName = SecurityUtils.sanitizeFileNameForHeader(fileName);
+            response.setHeader("Content-Disposition", "attachment; filename=\"" + safeFileName + "\"");
+
             IOUtils.copy(inputStream, response.getOutputStream());
             response.flushBuffer();
+
             if (fileName.contains(".zip")) {
-                file.delete();
+                boolean deleted = file.delete();
+                if (!deleted) {
+                    logger.warn("Could not delete temporary ZIP file: " + fileName);
+                }
             }
-            //		logger.info("Your file has been generated!");
-        } catch (Exception e) {
-            throw new Exception("Error while uploading file");
-        }finally {
+
+            logger.info("File downloaded successfully: " + fileName);
+
+        } catch (SecurityException e) {
+            logger.error("Security violation in downloadFileInDisk: " + e.getMessage());
+            throw new Exception("Access denied: " + e.getMessage());
+        } catch (FileNotFoundException e) {
+            logger.error("File not found: " + fileName, e);
+            throw new Exception("Error: File not found");
+        } catch (IOException e) {
+            logger.error("IO error downloading file: " + fileName, e);
+            throw new Exception("Error while downloading file");
+        } finally {
             if(inputStream != null) {
-                inputStream.close();
+                try {
+                    inputStream.close();
+                } catch (IOException e) {
+                    logger.error("Error closing input stream", e);
+                }
             }
         }
     }
