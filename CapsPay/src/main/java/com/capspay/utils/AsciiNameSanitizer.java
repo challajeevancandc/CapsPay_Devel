@@ -46,36 +46,22 @@ public final class AsciiNameSanitizer {
         // Perform sanitization
         s = replaceUnicodePunctuation(s);
         s = mapSpecialLetters(s);
-
-        // Normalize and strip diacritics
         s = Normalizer.normalize(s, Normalizer.Form.NFKD);
         s = DIACRITICS.matcher(s).replaceAll("");
-
-        // Remove any remaining non-ASCII
         s = NON_ASCII.matcher(s).replaceAll("");
-
-        // More restrictive: Allow only letters, numbers, spaces, hyphens, apostrophes, and periods
-        // Allows: A-Z, a-z, 0-9, space, hyphen (-), apostrophe ('), period (.)
         s = s.replaceAll("[^A-Za-z0-9 \\-'.]", "");
-
-        // Normalize whitespace
         s = MULTI_WS.matcher(s).replaceAll(" ").trim();
 
-
+        // SOLO WARNING, no exception
         if (!original.trim().isEmpty() && s.isEmpty() && hadNonAscii) {
             logger.warn("Name sanitization resulted in empty string. Original contained non-ASCII: [{}]", original);
-            throw new IllegalArgumentException(
-                    "Name contains only non-ASCII characters that cannot be transliterated to ASCII. " +
-                    "Original name: '" + original + "'. " +
-                    "Please provide a name using Latin alphabet characters (A-Z)."
-            );
         }
 
         if (!original.equals(s) && logger.isDebugEnabled()) {
             logger.debug("Name sanitized: [{}] -> [{}]", original, s);
         }
 
-        return s;
+        return s; // Siempre retorna el resultado
     }
 
     public static String sanitizeMiddleInitial(String input) {
@@ -176,8 +162,8 @@ public final class AsciiNameSanitizer {
                 .replace("ø", "o")
                 .replace("Ł", "L")
                 .replace("ł", "l")
-                .replace("Đ", "D")
-                .replace("đ", "d")
+                .replace("Đ", "Dj")
+                .replace("đ", "dj")
                 .replace("Þ", "Th")
                 .replace("þ", "th")
                 .replace("Æ", "AE")
