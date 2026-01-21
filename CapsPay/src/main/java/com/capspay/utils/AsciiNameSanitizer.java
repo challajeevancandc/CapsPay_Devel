@@ -1,14 +1,10 @@
 package com.capspay.utils;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.text.Normalizer;
 import java.util.regex.Pattern;
 
 public final class AsciiNameSanitizer {
 
-    private static final Logger logger = LoggerFactory.getLogger(AsciiNameSanitizer.class);
 
     // Regex patterns
     private static final Pattern DIACRITICS = Pattern.compile("\\p{M}+");
@@ -52,14 +48,6 @@ public final class AsciiNameSanitizer {
         s = s.replaceAll("[^A-Za-z0-9 \\-'.]", "");
         s = MULTI_WS.matcher(s).replaceAll(" ").trim();
 
-        // Log warning if sanitization results in empty string
-        if (!original.trim().isEmpty() && s.isEmpty() && hadNonAscii) {
-            logger.warn("Name sanitization resulted in empty string. Original contained non-ASCII: [{}]", original);
-        }
-
-        if (!original.equals(s) && logger.isDebugEnabled()) {
-            logger.debug("Name sanitized: [{}] -> [{}]", original, s);
-        }
 
         return s;
     }
@@ -121,7 +109,6 @@ public final class AsciiNameSanitizer {
 
 
         if (MALICIOUS_CHARS.matcher(input).find()) {
-            logger.warn("Rejected {} with malicious characters", fieldName);
             throw new IllegalArgumentException(
                     "Invalid " + fieldName + ": contains prohibited characters (<>{}\\\\)"
             );
@@ -129,7 +116,6 @@ public final class AsciiNameSanitizer {
 
         // Check for script keywords
         if (SCRIPT_KEYWORDS.matcher(input).find()) {
-            logger.warn("Rejected {} with script-related keywords", fieldName);
             throw new IllegalArgumentException(
                     "Invalid " + fieldName + ": contains prohibited script-related content"
             );
