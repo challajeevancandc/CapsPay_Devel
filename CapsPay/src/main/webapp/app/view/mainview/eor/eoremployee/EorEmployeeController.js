@@ -3819,6 +3819,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('deductionDescriptionDsp').setValue(deductionType.get('description'));
 			calculateOnCmb.setValue(deductionType.get('calculateOn'));
 			calculateByCmb.setValue(deductionType.get('calculateBy'));
+            var deductionClassId = deductionType.get('deductionClassId');
 			if (!Permission.getIsMasterAdmin()) {
 				calculateByCmb.setDisabled(true);
 			}
@@ -3851,6 +3852,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('nfCapMonthAmount').setValue(deductionType.get('capMonthAmount'));
 			me.lookupReference('nfCapCheckAmount').setValue(deductionType.get('capCheckAmount'));
 			me.isBillableDeduction = deductionType.get('isBillableDeduction') ? true : false;
+            if (deductionClassId === 2 || deductionClassId === 3 || deductionClassId === 5 || deductionClassId === 6) {
+                me.lookupReference('nfCapLifetimeAmount').disable();
+                me.lookupReference('nfCapMonthAmount').disable();
+                me.lookupReference('nfCapYtdAmount').disable();
+                me.lookupReference('nfCapCheckAmount').disable();
+                me.lookupReference('capYtdCatchupAmount1').disable();
+                me.lookupReference('nfCapWorkPeriodAmount').disable();
+            }
 			var isRestrictToClient = deductionType.get('isRestrictToClient');
 			(deductionType.get('description').startsWith('WIRE') && deductionType.get('description') != 'WIRE FEE') ? me.lookupReference('wireTemplateId').show() : me.lookupReference('wireTemplateId').hide();
 
