@@ -297,9 +297,10 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 
 									//Current Period Limit or Flat
 									if (deductionDto.getCapWorkPeriodAmount().compareTo(BigDecimal.ZERO) > 0 || (deductionDto.getCalcOn().equals("F") && deductionDto.getCalculateRate().compareTo(BigDecimal.ZERO) > 0)) {
-
-										if (deductionDto.getCapWorkPeriodAmount().compareTo(BigDecimal.ZERO) == 0 || deductionDto.getCalculateRate().compareTo(deductionDto.getCapWorkPeriodAmount()) < 0) {
-											deductionDto.setCapWorkPeriodAmount(deductionDto.getCalculateRate());
+										if (!((deductionDto.getDeductionType().equals(BenefitType._401K)) || (deductionDto.getDeductionType().equals(BenefitType._Roth401K)) || (deductionDto.getDeductionType().equals(BenefitType._403B)) || (deductionDto.getDeductionType().equals(BenefitType._Roth403B)))) {
+											if (deductionDto.getCapWorkPeriodAmount().compareTo(BigDecimal.ZERO) == 0 || deductionDto.getCalculateRate().compareTo(deductionDto.getCapWorkPeriodAmount()) < 0) {
+												deductionDto.setCapWorkPeriodAmount(deductionDto.getCalculateRate());
+											}
 										}
 										checkWorkPeriodLimit(deductionDto);
 									}
