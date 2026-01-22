@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.capspay.dto.gtn.*;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -384,7 +385,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					//System.out.println("After Local Taxes ---" + tx.getUniqueTaxID() + "--- " + tx.getTaxLimitPeriod() + " -- " + tx.getDescription() + " -- " + tx.getRate() + " -- " + tx.getTaxLimitAmount() + " -- ");
 					//System.out.println(tx.getRate());
 				}
-
+				// Save STE logs before calculation
+				try {
+					ObjectMapper mapper = new ObjectMapper();
+					String taxDataJson = mapper.writeValueAsString(ste);
+					commonDao.saveTaxLog(taxDataJson,eorEmpId,invoiceGroupId,gtnData.getTimecardHeaderId());
+				}catch(Exception e) {
+					logger.error(e.getMessage());
+				}
 				// calculate taxes
 				ste.calculateTaxes(); //Calculate SUI Related Taxes based on Total (Federal) Gross when "Force SUI" in effect
 
@@ -1406,7 +1414,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	private List<GtnCalculatedTaxData> retrieveTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {
 
 		List<GtnCalculatedTaxData> calculatedTaxes = gtnData.getCalculatedTaxList();
-		commonDao.saveTaxLog(calculatedTaxes);
+
+		try {
+			ObjectMapper mapper = new ObjectMapper();
+			String taxDataJson = mapper.writeValueAsString(calculatedTaxes);
+			commonDao.saveTaxLog(taxDataJson,gtnData.getEorEmployeeId(),gtnData.getInvoiceGroupId(),gtnData.getTimecardHeaderId());
+		}catch(Exception e) {
+			logger.error(e.getMessage());
+		}
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
 
 		BigDecimal resStateTaxableWages = BigDecimal.ZERO;
@@ -1626,7 +1641,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			}
 		}
 		gtnData.setCalculatedTaxes(calculatedTaxes);
-		commonDao.saveTaxLog(calculatedTaxes);
+		try {
+			ObjectMapper mapper = new ObjectMapper();
+			String taxDataJson = mapper.writeValueAsString(calculatedTaxes);
+			commonDao.saveTaxLog(taxDataJson,gtnData.getEorEmployeeId(),gtnData.getInvoiceGroupId(),gtnData.getTimecardHeaderId());
+		}catch(Exception e) {
+			logger.error(e.getMessage());
+		}
 		return calculatedTaxes;
 	}
 
