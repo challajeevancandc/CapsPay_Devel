@@ -2,7 +2,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @P_Year INT = 2025,
-        @P_format VARCHAR(10) = 'T4A',
+        @P_format VARCHAR(10) = 'RL-1',
         @P_Eor_Id INT = 3,
         @Us_To_CA_exchange_rate DECIMAL(8,4)=1.3978
 
@@ -63,7 +63,7 @@ WHERE ps.Pay_Year = @P_Year
               @P_format = 'T4A'
               AND emp.Employee_Type_Id = 2
           )
-          OR emp.Employee_Type_Id != 2
+          OR (@P_format!='T4A' AND emp.Employee_Type_Id != 2)
       )
       AND ig.Is_Sent_To_Accounting = 1;
 
@@ -263,42 +263,42 @@ FROM CapsPay.Eo_Eor_Employee_Address addr
 DROP TABLE IF EXISTS #commonfields;
 
 SELECT DISTINCT
-       UPPER(COALESCE(IIF(@P_format='T4A', loc.Corp_Name,empm.Last_Name), '')) AS recipientLastName,
-       UPPER(COALESCE(IIF(@P_format='T4A','',empm.First_Name), '')) AS recipientFirstName,
-       UPPER(COALESCE(IIF(@P_format='T4A','',empm.Middle_Initial), '')) AS recipientInitial,
-       UPPER(COALESCE(loc.Addr_Line_1, addr.Addr_Line_1, '')) AS addrLine1,
-       UPPER(COALESCE(loc.Addr_Line_2, addr.Addr_Line_2, '')) AS addrLine2,
-       UPPER(COALESCE(loc.City, addr.City, '')) AS city,
+       UPPER(TRIM(COALESCE(IIF(@P_format='T4A', loc.Corp_Name,empm.Last_Name), ''))) AS recipientLastName,
+       UPPER(TRIM(COALESCE(IIF(@P_format='T4A','',empm.First_Name), ''))) AS recipientFirstName,
+       UPPER(TRIM(COALESCE(IIF(@P_format='T4A','',empm.Middle_Initial), ''))) AS recipientInitial,
+       UPPER(TRIM(COALESCE(loc.Addr_Line_1, addr.Addr_Line_1, ''))) AS addrLine1,
+       UPPER(TRIM(COALESCE(loc.Addr_Line_2, addr.Addr_Line_2, ''))) AS addrLine2,
+       UPPER(TRIM(COALESCE(loc.City, addr.City, ''))) AS city,
        IIF(ISNULL(loc.Country, addr.Country) = 'US', 1, IIF(ISNULL(loc.Country, addr.Country) = 'CA', 2, 3)) AS countryIndicator,
-       UPPER(IIF(IIF(ISNULL(loc.Country, addr.Country) = 'US', 1, IIF(ISNULL(loc.Country, addr.Country) = 'CA', 2, 3)) = 3,
+       UPPER(TRIM(IIF(IIF(ISNULL(loc.Country, addr.Country) = 'US', 1, IIF(ISNULL(loc.Country, addr.Country) = 'CA', 2, 3)) = 3,
                  '',
-                 COALESCE(loc.State, addr.State, ''))
+                 COALESCE(loc.State, addr.State, '')))
             ) AS stateOrProvince,
-       UPPER(IIF(IIF(ISNULL(loc.Country, addr.Country) = 'US', 1, IIF(ISNULL(loc.Country, addr.Country) = 'CA', 2, 3)) = 3,
+       UPPER(TRIM(IIF(IIF(ISNULL(loc.Country, addr.Country) = 'US', 1, IIF(ISNULL(loc.Country, addr.Country) = 'CA', 2, 3)) = 3,
                  '',
-                 COALESCE(loc.Zip, addr.Zip, ''))
+                 COALESCE(loc.Zip, addr.Zip, '')))
             ) AS zip,
-       UPPER(IIF(IIF(ISNULL(loc.Country, addr.Country) = 'US', 1, IIF(ISNULL(loc.Country, addr.Country) = 'CA', 2, 3)) = 3,
+       UPPER(TRIM(IIF(IIF(ISNULL(loc.Country, addr.Country) = 'US', 1, IIF(ISNULL(loc.Country, addr.Country) = 'CA', 2, 3)) = 3,
                  COALESCE(loc.State, addr.State, ''),
-                 '')
+                 ''))
             ) AS foreignProvince,
-       UPPER(IIF(IIF(ISNULL(loc.Country, addr.Country) = 'US', 1, IIF(ISNULL(loc.Country, addr.Country) = 'CA', 2, 3)) = 3,
+       UPPER(TRIM(IIF(IIF(ISNULL(loc.Country, addr.Country) = 'US', 1, IIF(ISNULL(loc.Country, addr.Country) = 'CA', 2, 3)) = 3,
                  COALESCE(loc.Zip, addr.Zip, ''),
-                 '')
+                 ''))
             ) AS foreignPostalCode,
-       UPPER(IIF(
+       UPPER(TRIM(IIF(
                  IIF(ISNULL(loc.Country, addr.Country) = 'US', 1, IIF(ISNULL(loc.Country, addr.Country) = 'CA', 2, 3)) IN ( 1,
                                                                                                                             3
                                                                                                                           ),
                  COALESCE(loc.Country, addr.Country, ''),
-                 '')
+                 ''))
             ) AS foreignCountryName,
-       UPPER(eor.Corp_Name) AS payerName,
-       UPPER(eor.Addr_Line_1) AS payerAddrLine1,
-       UPPER(eor.Addr_Line_2) AS payerAddrLine2,
-       UPPER(eor.City) AS payerCity,
-       UPPER(eor.State) AS payerState,
-       UPPER(eor.Zip) AS payerZip,
+       UPPER(TRIM(eor.Corp_Name)) AS payerName,
+       UPPER(TRIM(eor.Addr_Line_1)) AS payerAddrLine1,
+       UPPER(TRIM(eor.Addr_Line_2)) AS payerAddrLine2,
+       UPPER(TRIM(eor.City)) AS payerCity,
+       UPPER(TRIM(eor.State)) AS payerState,
+       UPPER(TRIM(eor.Zip)) AS payerZip,
        SPACE(1) AS employeeStatusCode,
        UPPER('Bethany Suarez') AS employerContactName,
        '818' AS contactAreaCode,
@@ -320,7 +320,6 @@ FROM #tmp t
     LEFT JOIN CapsPay.Aa_Eor eor
         ON eor.Eor_Id = t.Eor_Id
            AND eor.Is_Deleted = 0;
-
            
 SELECT CONCAT('CastCrew_',IIF(DB_NAME(DB_ID()) LIKE '%PROD','P','T'),'CAPS_',@P_format,'_Data_file',IIF(@P_Eor_Id=1,1,2),'_',FORMAT(GETDATE(),'MMddyyyyHHmm'),'.dat') AS filename
 
