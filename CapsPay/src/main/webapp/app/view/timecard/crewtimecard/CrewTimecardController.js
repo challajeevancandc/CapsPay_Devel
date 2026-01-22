@@ -2255,10 +2255,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							me.showHideMPApprovedColumns(true, true);
 						}
 					}
-					me.getUniqueContractId(crewTimecardData.contractId);
+					if (crewTimecardData.contractId != null) {
+						me.getUniqueContractId(crewTimecardData.contractId);
+					}
 				}
 				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);
-
 			}
 		
 		} else {
