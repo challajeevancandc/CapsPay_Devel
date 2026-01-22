@@ -3432,14 +3432,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Override
 	public Integer getUniqueContractId(Map<String, Object> params) {
-		List<Integer> contractIds =  htgCalculationDao.getUniqueContractId(params);
-		Integer isMpChecked = 0;
-		if (contractIds.size() == 1) {
-			 isMpChecked =  hourTimecardDao.checkIs111MpFlagForContract(contractIds.get(0));
-		 } else {
-			 // need to check with Business
-		 }
-		return isMpChecked;
+		return  hourTimecardDao.checkIs111MpFlagForContract((Integer) params.get("contractId"));
 	}
 
 	public Map<String, Object> validateTimecardDates(List<String> dates) throws Exception {

@@ -285,7 +285,7 @@ AS
 		-- Update Vacation_Balance for max records minus unconsolidated accrual
 
 		UPDATE ps
-		SET ps.Vacation_Balance         = ps.Vacation_Balance - uncon.Paysheet_Vacation_Accrued,
+		SET ps.Vacation_Balance         = ( ps.Vacation_Balance - uncon.Paysheet_Vacation_Accrued ) + uncon.Paysheet_Vacation_Taken , 
 			ps.Vacation_Accrued         = ps.Vacation_Accrued - uncon.Paysheet_Vacation_Accrued,
 			ps.Vacation_Taken           = ps.Vacation_Taken   - uncon.Paysheet_Vacation_Taken,
 			ps.Vacation_Qualified_Hours = ps.Vacation_Qualified_Hours - uncon.Paysheet_Vacation_Hours

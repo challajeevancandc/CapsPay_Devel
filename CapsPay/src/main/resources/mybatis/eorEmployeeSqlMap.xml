@@ -1141,7 +1141,8 @@
     
     <select id="getEorEmployeeDDDetailsBySSN" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDirectDepositDto">
     	SELECT DISTINCT emp.Eor_Employee_Id AS eorEmployeeId,
-		                emp_pay.Eor_Employee_Payment_Id AS eorEmployeePaymentId
+		                emp_pay.Eor_Employee_Payment_Id AS eorEmployeePaymentId,
+						empm.last_name AS lastName,empm.first_name AS firstName
 		FROM   CapsPay.Eo_Eor_Employee_Master empm WITH ( NOLOCK )
 		       JOIN CapsPay.Eo_Eor_Employee emp WITH (NOLOCK) ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
 		                                           AND emp.Is_Deleted = 0

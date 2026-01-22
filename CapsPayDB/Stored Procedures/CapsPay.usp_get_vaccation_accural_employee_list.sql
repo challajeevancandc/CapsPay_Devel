@@ -40,12 +40,7 @@ AS
 							ON vacdata.Vacation_Accrual_Employee_Id = vacemp.Vacation_Accrual_Employee_Id
 								AND vacemp.Is_Deleted = 0
 								AND vacdata.Is_Deleted = 0
-				   				AND NOT EXISTS (
-									SELECT 1
-									FROM CapsPay.Vacation_Accrual_Process_Data v
-										WHERE v.Vacation_Accrual_Processed_Data_Void_From_Id = vacdata.Vacation_Accrual_Processed_Data_Id
-						  						)
-				   				AND vacdata.Vacation_Accrual_Processed_Data_Void_From_Id IS null
+				   		
                    LEFT JOIN
                         CapsPay.Ps_Pay_Sheet              ps
                             ON ps.Pay_Sheet_Id             = vacdata.Pay_Sheet_Id

@@ -2255,8 +2255,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							me.showHideMPApprovedColumns(true, true);
 						}
 					}
+					me.getUniqueContractId(crewTimecardData.contractId);
 				}
 				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);
+
 			}
 		
 		} else {
@@ -4295,6 +4297,26 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					unpaidTravelButton.show();
 				}
 				me.isUnionAndMpApproved(record.get('unionLocalId'));
+				var inheritStore = me.getStore('inheritMpApprovedStatus');
+				var rec = inheritStore && inheritStore.first();
+				if (!rec) {
+					return;
+				}
+
+				var batchInherited = rec.get('batchIs111MpApproved');
+				var grid = me.lookupReference('crewTimecardGrid');
+
+				var defaultValueSet = 0;
+				if (batchInherited == 1) {
+					defaultValueSet = 1;
+				}
+
+				var store = grid.getStore();
+				store.each(function (rec) {
+					rec.set({
+						is111MpApproved: defaultValueSet
+					});
+				});
 			}
 
 			me.checkAndSetRateUnits();
@@ -4489,7 +4511,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}*/
 
 		// me.getUniqueContractId(Helper.getClientId(), Helper.getProjectId(), me.crewTimecardData.locationId, Helper.getCurrentProjectData().contractType, record.get('occupationCode'), unionLocal.get('unionLocalId'));
-		var inheritStore = me.getStore('inheritMpApprovedStatus');
+		/*var inheritStore = me.getStore('inheritMpApprovedStatus');
 		var rec = inheritStore && inheritStore.first();
 		if (!rec) {
 			return;
@@ -4508,7 +4530,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			rec.set({
 				is111MpApproved: defaultValueSet
 			});
-		});
+		});*/
 	},
 	
 	isRetainColumnsChecked : function() {
@@ -9304,15 +9326,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 
 
-	getUniqueContractId : function(clientId, projectId, locationId, contractType, occupationCode, unionLocalId) {
+	getUniqueContractId : function(contractId) {
 		var me = this;
 		var paramsObject = {
-			unionLocalId : unionLocalId,
-			clientId : clientId,
-			projectId : projectId,
-			locationId : locationId,
-			contractType : contractType,
-			occupationCode : occupationCode
+			contractId : contractId
 		};
 
 		Ext.Ajax.request({
@@ -9327,29 +9344,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.showHideMPApprovedColumns(true, true);
 					} else {
 						me.showHideMPApprovedColumns(false, true);
-					}
-
-					if (!me.crewTimecardData.timecardHeaderId > 0) {
-						var inheritStore = me.getStore('inheritMpApprovedStatus');
-						var rec = inheritStore && inheritStore.first();
-						if (!rec) {
-							return;
-						}
-
-						var batchInherited = rec.get('batchIs111MpApproved');
-						var grid = me.lookupReference('crewTimecardGrid');
-
-						var defaultValueSet = 0;
-						if (batchInherited == 1) {
-							defaultValueSet = 1;
-						}
-
-						var store = grid.getStore();
-						store.each(function (rec) {
-							rec.set({
-								is111MpApproved: defaultValueSet
-							});
-						});
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation

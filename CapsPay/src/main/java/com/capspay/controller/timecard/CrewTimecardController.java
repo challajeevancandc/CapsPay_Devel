@@ -486,17 +486,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 
 	@RequestMapping(value = "/crewTimecardController/getUniqueContractId", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Integer getUniqueContractId(@RequestParam Integer unionLocalId, @RequestParam Integer clientId, @RequestParam Integer projectId,
-								@RequestParam Integer locationId, @RequestParam String occupationCode, @RequestParam String contractType){
-
+	Integer getUniqueContractId(@RequestParam Integer contractId) {
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("projectId", projectId);
-		params.put("clientId", clientId);
-		params.put("locationId", locationId);
-		params.put("unionLocalId", unionLocalId);
-		params.put("scheduleOccCode", occupationCode);
-		params.put("contractType", contractType);
+		params.put("contractId", contractId);
 		return crewTimecardService.getUniqueContractId(params);
 	}
-
 }
