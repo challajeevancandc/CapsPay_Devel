@@ -9280,33 +9280,38 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			success : function(response) {
 				try {
 					var data = Ext.decode(response.responseText);
+					var grid = me.lookupReference('crewTimecardGrid');
+					var store = grid.getStore();
 					if (data == 1) {
 						me.showHideMPApprovedColumns(true, true);
+						if (!me.crewTimecardData.timecardHeaderId > 0) {
+							var inheritStore = me.getStore('inheritMpApprovedStatus');
+							var rec = inheritStore && inheritStore.first();
+							if (!rec) {
+								return;
+							}
+
+							var batchInherited = rec.get('batchIs111MpApproved');
+							var defaultValueSet = 0;
+							if (batchInherited == 1) {
+								defaultValueSet = 1;
+							}
+							store.each(function (rec) {
+								rec.set({
+									is111MpApproved: defaultValueSet
+								});
+							});
+						}
 					} else {
 						me.showHideMPApprovedColumns(false, true);
-					}
-					if (!me.crewTimecardData.timecardHeaderId > 0) {
-						var inheritStore = me.getStore('inheritMpApprovedStatus');
-						var rec = inheritStore && inheritStore.first();
-						if (!rec) {
-							return;
-						}
-
-						var batchInherited = rec.get('batchIs111MpApproved');
-						var grid = me.lookupReference('crewTimecardGrid');
-
 						var defaultValueSet = 0;
-						if (batchInherited == 1) {
-							defaultValueSet = 1;
-						}
-
-						var store = grid.getStore();
 						store.each(function (rec) {
 							rec.set({
 								is111MpApproved: defaultValueSet
 							});
 						});
 					}
+
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
