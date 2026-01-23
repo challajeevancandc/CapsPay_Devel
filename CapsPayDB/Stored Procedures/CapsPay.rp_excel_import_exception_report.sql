@@ -462,16 +462,34 @@ WHERE
 
                   
         SELECT
-            *
+            eor,
+            parent_client_number,
+            parent_client_name,
+            client_number,
+            client_name,
+            project_name,
+            batch_number,
+            timecardid,
+            employee_name,
+            Severity,
+            err_message,
+            work_start_date,
+            work_end_date,
+            batch_created_by,
+            file_import_date,
+            excel_file_name,
+            worksheet_name,
+            packageid,
+            external_referenceid
         FROM
             #tmpresults
 		WHERE ISNULL(err_message,'') <> ''
         ORDER BY
-            err_message,
             client_number,
             project_name,
             batch_number,
-            employee_name;
+            employee_name,			
+            err_message
 
  
 END TRY
