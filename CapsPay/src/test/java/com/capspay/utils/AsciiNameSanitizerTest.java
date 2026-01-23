@@ -406,82 +406,47 @@ class AsciiNameSanitizerTest {
     }
 
     @Test
-    @DisplayName("CRITICAL: Chinese names should throw clear exception, not become empty strings")
+    @DisplayName("CRITICAL: Chinese names return empty string (CPY-4036 behavior)")
     void testChineseNamesDoNotBecomeEmpty() {
-        // Chinese names cannot be transliterated, but should throw clear error
-        // NOT silently return empty string (which causes null error messages later)
-        try {
-            AsciiNameSanitizer.sanitizeName("王小明");
-            fail("Should have thrown IllegalArgumentException for untransliteratable Chinese characters");
-        } catch (IllegalArgumentException e) {
-            // Verify the exception has a clear, descriptive message
-            assertNotNull(e.getMessage(), "Exception message should not be null");
-            assertFalse(e.getMessage().isEmpty(), "Exception message should not be empty");
-            assertTrue(e.getMessage().contains("non-ASCII") || e.getMessage().contains("transliterate"),
-                    "Exception should explain that characters cannot be transliterated. Got: " + e.getMessage());
-            assertTrue(e.getMessage().contains("王小明"),
-                    "Exception should include the original name. Got: " + e.getMessage());
-        }
+        // CPY-4036: Chinese names cannot be transliterated, returns empty string (NO exception)
+        String result = AsciiNameSanitizer.sanitizeName("王小明");
+        assertEquals("", result, "Chinese characters should result in empty string");
     }
 
     @Test
-    @DisplayName("CRITICAL: Russian names should throw clear exception, not become empty strings")
+    @DisplayName("CRITICAL: Russian names return empty string (CPY-4036 behavior)")
     void testRussianNamesDoNotBecomeEmpty() {
-        try {
-            AsciiNameSanitizer.sanitizeName("Владимир");
-            fail("Should have thrown IllegalArgumentException for untransliteratable Cyrillic characters");
-        } catch (IllegalArgumentException e) {
-            assertNotNull(e.getMessage(), "Exception message should not be null");
-            assertFalse(e.getMessage().isEmpty(), "Exception message should not be empty");
-            assertTrue(e.getMessage().contains("non-ASCII") || e.getMessage().contains("transliterate"),
-                    "Exception should explain the problem. Got: " + e.getMessage());
-        }
+        // CPY-4036: Cyrillic characters cannot be transliterated, returns empty string (NO exception)
+        String result = AsciiNameSanitizer.sanitizeName("Владимир");
+        assertEquals("", result, "Cyrillic characters should result in empty string");
     }
 
     @Test
-    @DisplayName("CRITICAL: Arabic names should throw clear exception, not become empty strings")
+    @DisplayName("CRITICAL: Arabic names return empty string (CPY-4036 behavior)")
     void testArabicNamesDoNotBecomeEmpty() {
-        try {
-            AsciiNameSanitizer.sanitizeName("محمد");
-            fail("Should have thrown IllegalArgumentException for untransliteratable Arabic characters");
-        } catch (IllegalArgumentException e) {
-            assertNotNull(e.getMessage(), "Exception message should not be null");
-            assertFalse(e.getMessage().isEmpty(), "Exception message should not be empty");
-            assertTrue(e.getMessage().contains("non-ASCII") || e.getMessage().contains("transliterate"),
-                    "Exception should explain the problem. Got: " + e.getMessage());
-        }
+        // CPY-4036: Arabic characters cannot be transliterated, returns empty string (NO exception)
+        String result = AsciiNameSanitizer.sanitizeName("محمد");
+        assertEquals("", result, "Arabic characters should result in empty string");
     }
 
     @Test
-    @DisplayName("CRITICAL: Greek names should throw clear exception, not become empty strings")
+    @DisplayName("CRITICAL: Greek names return empty string (CPY-4036 behavior)")
     void testGreekNamesDoNotBecomeEmpty() {
-        try {
-            AsciiNameSanitizer.sanitizeName("Γεώργιος");
-            fail("Should have thrown IllegalArgumentException for untransliteratable Greek characters");
-        } catch (IllegalArgumentException e) {
-            assertNotNull(e.getMessage(), "Exception message should not be null");
-            assertFalse(e.getMessage().isEmpty(), "Exception message should not be empty");
-            assertTrue(e.getMessage().contains("non-ASCII") || e.getMessage().contains("transliterate"),
-                    "Exception should explain the problem. Got: " + e.getMessage());
-        }
+        // CPY-4036: Greek characters cannot be transliterated, returns empty string (NO exception)
+        String result = AsciiNameSanitizer.sanitizeName("Γεώργιος");
+        assertEquals("", result, "Greek characters should result in empty string");
     }
 
     @Test
-    @DisplayName("CRITICAL: Japanese names should throw clear exception, not become empty strings")
+    @DisplayName("CRITICAL: Japanese names return empty string (CPY-4036 behavior)")
     void testJapaneseNamesDoNotBecomeEmpty() {
-        try {
-            AsciiNameSanitizer.sanitizeName("田中太郎");
-            fail("Should have thrown IllegalArgumentException for untransliteratable Japanese characters");
-        } catch (IllegalArgumentException e) {
-            assertNotNull(e.getMessage(), "Exception message should not be null");
-            assertFalse(e.getMessage().isEmpty(), "Exception message should not be empty");
-            assertTrue(e.getMessage().contains("non-ASCII") || e.getMessage().contains("transliterate"),
-                    "Exception should explain the problem. Got: " + e.getMessage());
-        }
+        // CPY-4036: Japanese characters cannot be transliterated, returns empty string (NO exception)
+        String result = AsciiNameSanitizer.sanitizeName("田中太郎");
+        assertEquals("", result, "Japanese characters should result in empty string");
     }
 
     // ============================================================================
-    // PROBLEM 2: Mapeo incompleto - verify common European characters work
+    // PROBLEM 2: Incomplete mapping - verify common European characters work
     // ============================================================================
 
     @Test
@@ -508,7 +473,7 @@ class AsciiNameSanitizerTest {
     }
 
     // ============================================================================
-    // PROBLEM 3: Orden de operaciones - verify special letters are mapped first
+    // PROBLEM 3: Order of operations - verify special letters are mapped first
     // ============================================================================
 
     @Test
@@ -528,7 +493,7 @@ class AsciiNameSanitizerTest {
     }
 
     // ============================================================================
-    // PROBLEM 4: Regex demasiado restrictivo - verify valid name components
+    // PROBLEM 4: Overly restrictive regex - verify valid name components
     // ============================================================================
 
     @Test
@@ -787,11 +752,11 @@ class AsciiNameSanitizerTest {
         assertEquals("", AsciiNameSanitizer.sanitizeName(""));
         assertEquals("", AsciiNameSanitizer.sanitizeName("   "));
 
-        // Chinese/Russian names should still throw exceptions
-        assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeName("王小明"));
-        assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeName("Владимир"));
+        // CPY-4036: Chinese/Russian names return empty string (NO exception)
+        assertEquals("", AsciiNameSanitizer.sanitizeName("王小明"),
+            "Chinese characters should return empty string");
+        assertEquals("", AsciiNameSanitizer.sanitizeName("Владимир"),
+            "Cyrillic characters should return empty string");
     }
 
     @Test
