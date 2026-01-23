@@ -89,12 +89,12 @@ public class DeductionDto implements Serializable {
 	private String calculateBy;
 	private String calcOn;
 	private BigDecimal calculateRate;
-	private BigDecimal capLifetimeAmount;
-	private BigDecimal capYtdAmount;
-	private BigDecimal capWorkPeriodAmount;
-	private BigDecimal capMonthAmount;
-	private BigDecimal capCheckAmount;
-	private BigDecimal employeeMatchAmount;
+	private BigDecimal capLifetimeAmount = BigDecimal.ZERO;
+	private BigDecimal capYtdAmount = BigDecimal.ZERO;
+	private BigDecimal capWorkPeriodAmount = BigDecimal.ZERO;
+	private BigDecimal capMonthAmount = BigDecimal.ZERO;
+	private BigDecimal capCheckAmount = BigDecimal.ZERO;
+	private BigDecimal employeeMatchAmount = BigDecimal.ZERO;
 	private String inActiveReason;
 	private BigDecimal topUpLimit;
 	private BigDecimal netCheckMinimum;

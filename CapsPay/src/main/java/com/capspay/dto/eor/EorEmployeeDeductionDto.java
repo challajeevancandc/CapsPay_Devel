@@ -31,11 +31,11 @@ public class EorEmployeeDeductionDto implements Serializable {
 	private String calculateOn;
 	private BigDecimal calculateRate;
 	private String payCycle;
-	private BigDecimal capLifetimeAmount;
-	private BigDecimal capYtdAmount;
-	private BigDecimal capWorkPeriodAmount;
-	private BigDecimal capMonthAmount;
-	private BigDecimal capCheckAmount;
+	private BigDecimal capLifetimeAmount = BigDecimal.ZERO;
+	private BigDecimal capYtdAmount = BigDecimal.ZERO;
+	private BigDecimal capWorkPeriodAmount = BigDecimal.ZERO;
+	private BigDecimal capMonthAmount = BigDecimal.ZERO;
+	private BigDecimal capCheckAmount = BigDecimal.ZERO;
 	private Integer vendorId;
 	private String bankAccount;
 	private String bankRoute;
@@ -43,7 +43,7 @@ public class EorEmployeeDeductionDto implements Serializable {
 	private String inActiveReason;
 	private Integer priority;
 	private String effectiveDate;
-	private BigDecimal capYtdCatchupAmount;
+	private BigDecimal capYtdCatchupAmount = BigDecimal.ZERO;
 	private Integer isZeroNet;
 	private BigDecimal employeeMatchPercent;
 	private BigDecimal employeeMatchAmount;
