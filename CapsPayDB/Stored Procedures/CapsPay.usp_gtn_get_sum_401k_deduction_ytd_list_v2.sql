@@ -36,11 +36,18 @@ AS
 														   AND ded_type.is_deleted = 0
           INNER JOIN Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                              AND ded_class.is_deleted = 0
-                                                             AND (ded_class.symmetry_tax_id = @P_Pretax
-                                                                   OR ((ded_class.symmetry_tax_id = 6
-                                                                        AND @P_Pretax = 2)
-                                                                        OR (ded_class.symmetry_tax_id = 2
-                                                                            AND @P_Pretax = 6)))
+                                                             AND (
+                                                                  -- Combined 401k / 403B group (Pre-tax + Roth)
+                                                                    (
+                                                                       @P_Pretax IN (2, 3, 0, 7)
+                                                                       AND ded_class.Deduction_Class_Id IN (2, 3, 5, 6)
+                                                                    )
+                                                                  -- All other deductions: original behavior
+                                                              OR (
+                                                                      @P_Pretax NOT IN (2, 3, 0, 7)
+                                                                      AND ded_class.Symmetry_Tax_Id = @P_Pretax
+                                                                  )
+                                                                )
           WHERE      ig.is_deleted = 0
                      AND (@P_Deduction_Id IS NULL
                            OR tc_ded.deduction_type_id = @P_Deduction_Id)

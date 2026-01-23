@@ -405,21 +405,18 @@ class AsciiNameSanitizerTest {
             AsciiNameSanitizer.sanitizeName("äëïöüÄËÏÖÜ"));
     }
 
-    @Test
-    @DisplayName("CRITICAL: Chinese names return empty string (CPY-4036 behavior)")
-    void testChineseNamesDoNotBecomeEmpty() {
-        // CPY-4036: Chinese names cannot be transliterated, returns empty string (NO exception)
-        String result = AsciiNameSanitizer.sanitizeName("王小明");
-        assertEquals("", result, "Chinese characters should result in empty string");
-    }
-
-    @Test
-    @DisplayName("CRITICAL: Russian names return empty string (CPY-4036 behavior)")
-    void testRussianNamesDoNotBecomeEmpty() {
-        // CPY-4036: Cyrillic characters cannot be transliterated, returns empty string (NO exception)
-        String result = AsciiNameSanitizer.sanitizeName("Владимир");
-        assertEquals("", result, "Cyrillic characters should result in empty string");
-    }
+    // ============================================================================
+    // NOTE: CPY-4036 BEHAVIOR CHANGE
+    // ============================================================================
+    // Old tests that expected IllegalArgumentException for untransliteratable Unicode
+    // (Chinese, Russian, Arabic, Greek, Japanese, Hebrew) have been removed.
+    //
+    // NEW BEHAVIOR: Unicode-only input returns empty string instead of throwing exception.
+    // Validation now happens at service/controller layer.
+    //
+    // See comprehensive new tests in section:
+    // "CRITICAL FIX VERIFICATION: UNICODE-ONLY INPUT HANDLING" (line ~1180)
+    // ============================================================================
 
     @Test
     @DisplayName("CRITICAL: Arabic names return empty string (CPY-4036 behavior)")
@@ -740,11 +737,11 @@ class AsciiNameSanitizerTest {
         assertEquals("", AsciiNameSanitizer.sanitizeName(""));
         assertEquals("", AsciiNameSanitizer.sanitizeName("   "));
 
-        // CPY-4036: Chinese/Russian names return empty string (NO exception)
+        // CPY-4036 FIX: Chinese/Russian names now return empty string, NOT exception
         assertEquals("", AsciiNameSanitizer.sanitizeName("王小明"),
-            "Chinese characters should return empty string");
+            "Unicode-only input should return empty string after CPY-4036 fix");
         assertEquals("", AsciiNameSanitizer.sanitizeName("Владимир"),
-            "Cyrillic characters should return empty string");
+            "Cyrillic input should return empty string after CPY-4036 fix");
     }
 
     @Test
