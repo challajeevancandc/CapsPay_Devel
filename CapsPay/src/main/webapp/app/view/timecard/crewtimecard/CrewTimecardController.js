@@ -2903,7 +2903,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					return item.timecardDayId !== null && item.timecardDayId !== undefined;
 				});
 				if (hasTimecardDayId && (crewTimecardData.batchType != 'Adjustment' || crewTimecardData.totalGross < 0 || crewTimecardData.batchStatus.toLowerCase() != 'open')) {
-					me.lookupReference('crewTimeFormatToggle').disable();
+                    me.lookupReference('crewTimeFormatToggle').enable();
+                    me.lookupReference('crewTimeFormatToggle').disable();
 				} else {
 					me.lookupReference('crewTimeFormatToggle').enable();
 				}
