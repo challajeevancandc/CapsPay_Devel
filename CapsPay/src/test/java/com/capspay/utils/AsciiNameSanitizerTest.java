@@ -445,12 +445,8 @@ class AsciiNameSanitizerTest {
         assertEquals("", result, "Japanese characters should result in empty string");
     }
 
-    // ============================================================================
-    // PROBLEM 2: Incomplete mapping - verify common European characters work
-    // ============================================================================
-
     @Test
-    @DisplayName("PROBLEM 2: Common European characters should be properly mapped")
+    @DisplayName("Common European characters should be properly mapped")
     void testCommonEuropeanCharactersAreMapped() {
         // Spanish
         assertEquals("Pena", AsciiNameSanitizer.sanitizeName("Peña"), "ñ should map to n");
@@ -472,19 +468,15 @@ class AsciiNameSanitizerTest {
         assertEquals("Olaf", AsciiNameSanitizer.sanitizeName("Øłaf"), "Ø should map to O");
     }
 
-    // ============================================================================
-    // PROBLEM 3: Order of operations - verify special letters are mapped first
-    // ============================================================================
-
     @Test
-    @DisplayName("PROBLEM 3: German ß should be mapped to ss before normalization")
+    @DisplayName("German eszett should be mapped to ss before normalization")
     void testGermanEszettMappedProperly() {
         assertEquals("Grossmann", AsciiNameSanitizer.sanitizeName("Großmann"));
         assertEquals("ss", AsciiNameSanitizer.sanitizeName("ß"));
     }
 
     @Test
-    @DisplayName("PROBLEM 3: Nordic ligatures should be mapped properly")
+    @DisplayName("Nordic ligatures should be mapped properly")
     void testNordicLigaturesMappedProperly() {
         assertEquals("AE", AsciiNameSanitizer.sanitizeName("Æ"));
         assertEquals("ae", AsciiNameSanitizer.sanitizeName("æ"));
@@ -492,12 +484,8 @@ class AsciiNameSanitizerTest {
         assertEquals("oe", AsciiNameSanitizer.sanitizeName("œ"));
     }
 
-    // ============================================================================
-    // PROBLEM 4: Overly restrictive regex - verify valid name components
-    // ============================================================================
-
     @Test
-    @DisplayName("PROBLEM 4: Suffixes with periods should be handled correctly (periods NOW ALLOWED)")
+    @DisplayName("Suffixes with periods should be handled correctly")
     void testSuffixesAreHandled() {
         // NEW REQUIREMENT: Periods are now ALLOWED and preserved
         String result = AsciiNameSanitizer.sanitizeName("John Smith Jr.");
@@ -511,7 +499,7 @@ class AsciiNameSanitizerTest {
     }
 
     @Test
-    @DisplayName("PROBLEM 4: Roman numerals in names should be preserved")
+    @DisplayName("Roman numerals in names should be preserved")
     void testRomanNumeralsPreserved() {
         String result = AsciiNameSanitizer.sanitizeName("King Louis XIV");
         assertTrue(result.contains("Louis"), "Name should be preserved");
@@ -521,7 +509,7 @@ class AsciiNameSanitizerTest {
 
 
     @Test
-    @DisplayName("PROBLEM 5: XSS validation should be separate from Unicode conversion")
+    @DisplayName("XSS validation should be separate from Unicode conversion")
     void testXSSValidationDoesNotInterfereWithUnicode() {
         // Valid Unicode name should pass
         assertDoesNotThrow(() -> AsciiNameSanitizer.sanitizeName("José María"));
@@ -534,7 +522,7 @@ class AsciiNameSanitizerTest {
 
 
     @Test
-    @DisplayName("PROBLEM 6: sanitizeMiddleInitial should not double-validate")
+    @DisplayName("sanitizeMiddleInitial should not double-validate")
     void testMiddleInitialDoesNotDoubleValidate() {
         // This is more of a code review check, but we verify it works correctly
         assertDoesNotThrow(() -> AsciiNameSanitizer.sanitizeMiddleInitial("José"));
@@ -546,7 +534,7 @@ class AsciiNameSanitizerTest {
     }
 
     @Test
-    @DisplayName("PROBLEM 7: Compound names with hyphens should be preserved")
+    @DisplayName("Compound names with hyphens should be preserved")
     void testCompoundNamesWithHyphens() {
         assertEquals("Garcia-Lopez", AsciiNameSanitizer.sanitizeName("García-López"));
         assertEquals("Smith-Jones-Williams", AsciiNameSanitizer.sanitizeName("Smith-Jones-Williams"));
@@ -554,7 +542,7 @@ class AsciiNameSanitizerTest {
     }
 
     @Test
-    @DisplayName("PROBLEM 7: Names with apostrophes should be preserved")
+    @DisplayName("Names with apostrophes should be preserved")
     void testNamesWithApostrophes() {
         assertEquals("O'Connor", AsciiNameSanitizer.sanitizeName("O'Connor"));
         assertEquals("D'Angelo", AsciiNameSanitizer.sanitizeName("D'Angelo"));
