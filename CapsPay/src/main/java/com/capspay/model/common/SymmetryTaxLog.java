@@ -34,6 +34,10 @@ public class SymmetryTaxLog {
     @Column(name = "Created_By")
     private String createdBy;
 
+    @Column(name = "Timecard_Header_Id")
+    private Long timecardHeaderId;
+
+
     public Long getSymmetryTaxLogId() {
         return symmetryTaxLogId;
     }
@@ -81,4 +85,7 @@ public class SymmetryTaxLog {
     public void setCreatedBy(String createdBy) {
         this.createdBy = createdBy;
     }
+    public Long getTimecardHeaderId() { return timecardHeaderId;}
+
+    public void setTimecardHeaderId(Long timecardHeaderId) { this.timecardHeaderId = timecardHeaderId;}
 }

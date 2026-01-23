@@ -243,4 +243,5 @@ public class ApplicationConstants {
 
 	public static final String FILE_TYPE_EXCEL_IMPORTS= "EXCEL_IMPORTS";
 	public static final String EMPLOYEE_STATUS_CHECK = "Employee with 'Active' status cannot be updated with 'Draft' or 'Pending'";
+	public static final String EMAIL_DELETE_DD_NOTIFICATION = "EMAIL_DELETE_DD_NOTIFICATION";
 }

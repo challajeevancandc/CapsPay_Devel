@@ -48,6 +48,7 @@ public final class AsciiNameSanitizer {
         s = s.replaceAll("[^A-Za-z0-9 \\-'.]", "");
         s = MULTI_WS.matcher(s).replaceAll(" ").trim();
 
+
         return s;
     }
 
@@ -62,6 +63,7 @@ public final class AsciiNameSanitizer {
         }
 
         // Use sanitizeName first
+        // No need to call validateNotMalicious() here - avoid redundancy
         s = sanitizeName(input);
         if (s == null || s.isEmpty()) {
             return "";
@@ -74,8 +76,23 @@ public final class AsciiNameSanitizer {
             return "";
         }
 
-        // Convert everything to uppercase and return
-        return s.toUpperCase();
+        // Get first character and validate it's a letter or number
+        char c = s.charAt(0);
+
+        // If it's a letter, convert to uppercase
+        if (c >= 'A' && c <= 'Z') {
+            return String.valueOf(c);
+        }
+        if (c >= 'a' && c <= 'z') {
+            return String.valueOf((char) (c - 32)); // Convert to uppercase
+        }
+
+        // If it's a number, return as-is
+        if (c >= '0' && c <= '9') {
+            return String.valueOf(c);
+        }
+
+        return "";
     }
 
     public static boolean containsNonAscii(String input) {

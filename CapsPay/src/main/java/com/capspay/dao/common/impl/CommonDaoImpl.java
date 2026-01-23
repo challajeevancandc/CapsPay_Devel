@@ -321,22 +321,19 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	}
 
 	@Override
-	public void saveTaxLog(List<GtnCalculatedTaxData> calculatedTaxes) {
-		ObjectMapper mapper = new ObjectMapper();
-		for(GtnCalculatedTaxData taxData : calculatedTaxes) {
-			try {
-				String taxDataJson = mapper.writeValueAsString(taxData);
-				SymmetryTaxLog stlog = new SymmetryTaxLog();
-				stlog.setLogMsg(taxDataJson);
-				stlog.setInvoiceGroupId(taxData.getInvoiceGroupId());
-				stlog.setEorEmployeeId(taxData.getEorEmployeeId());
-				stlog.setCreatedOn(new Date());
-				entityManager.persist(stlog);
-				entityManager.clear();
+	public void saveTaxLog(String taxDataJson,Integer eorEmployeeId, Long invoiceGroupId,Long timecardHeaderId) {
+		try{
+			SymmetryTaxLog stlog = new SymmetryTaxLog();
+			stlog.setLogMsg(taxDataJson);
+			stlog.setInvoiceGroupId(invoiceGroupId);
+			stlog.setEorEmployeeId(eorEmployeeId);
+			stlog.setTimecardHeaderId(timecardHeaderId);
+			stlog.setCreatedOn(new Date());
+			entityManager.persist(stlog);
+			entityManager.clear();
 
-			} catch (Exception e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			}
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 	}
 }

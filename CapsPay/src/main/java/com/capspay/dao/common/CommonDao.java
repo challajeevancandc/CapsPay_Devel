@@ -67,5 +67,5 @@ public interface CommonDao {
 
 	ImportErrors saveOrUpdateImportErrors(ImportErrors importErrors);
 
-	void saveTaxLog(List<GtnCalculatedTaxData> calculatedTaxes);
+	public void saveTaxLog(String taxDataJson,Integer eorEmployeeId, Long invoiceGroupId,Long timecardHeaderId) ;
 }

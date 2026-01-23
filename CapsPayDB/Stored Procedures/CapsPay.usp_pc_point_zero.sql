@@ -379,13 +379,27 @@ AS
                             AND tch.is_pay_premium_ot = 1 THEN CASE
                            -- Adjust OT hours to maintain consistent hourly rate
                            WHEN tch.pay_rate > 0
-                               THEN tch.guarantee_hours * Sum(CASE
-                                                                  WHEN ( isnull(tch.guarantee_hours,0) > 0 )
-                                                                      AND ( tcg.pay_type_code = 'REG' ) THEN tcg.pay_amount
-                                                                  WHEN ( tcg.multiplier = min_mult_on_day )
-                                                                      AND ( tcg.pay_type_code IN ('REG', 'OREG') ) THEN tcg.pay_amount
-                                                                  ELSE 0.00
-                               END) / tch.pay_rate
+                               THEN ISNULL(tch.guarantee_hours * Sum(CASE
+                                                                         WHEN ( isnull(tch.guarantee_hours,0) > 0 )
+                                                                             AND ( tcg.pay_type_code = 'REG' ) THEN tcg.pay_amount
+                                                                         WHEN ( tcg.multiplier = min_mult_on_day )
+                                                                             AND ( tcg.pay_type_code IN ('REG', 'OREG') ) THEN tcg.pay_amount
+                                                                         ELSE 0.00
+                               END) / CASE
+                                          WHEN tch.rate_units = 'H' THEN
+                                              NULLIF(tch.pay_rate * Sum(CASE
+                                                                            WHEN ( isnull(tch.guarantee_hours,0) > 0 )
+                                                                                AND ( tcg.pay_type_code = 'REG' ) THEN tcg.pay_units * tcg.multiplier / 100
+                                                                            WHEN ( tcg.multiplier = min_mult_on_day )
+                                                                                AND ( tcg.pay_type_code IN ('REG', 'OREG') ) THEN tcg.pay_units * tcg.multiplier / 100
+                                                                            ELSE 0.00
+                                                  END), 0)
+                                          WHEN tch.rate_units = 'W' THEN
+                                              NULLIF(tch.pay_rate / 5, 0)
+                                          ELSE
+                                              tch.pay_rate
+                                               END
+                               , 0)
                            ELSE tch.guarantee_hours
                            END
                        WHEN tch.is_pay_premium_ot = 1 THEN COALESCE(Max(td.ot_premium_based_on), tch.ot_premium_based_on) * min_mult_on_day / 100

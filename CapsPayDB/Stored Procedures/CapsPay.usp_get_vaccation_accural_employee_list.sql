@@ -126,19 +126,9 @@ AS
                         vacs.employeeType,
                         vacs.hireDate,
                         CONVERT(DECIMAL(18,2),vacd.workedHours)										AS workedHours,  						 
-						 CASE WHEN CONVERT(DECIMAL(18,2),vacd.vacationAccrued 	) <> 0.00
-						 			THEN CONVERT(DECIMAL(18,2),vacd.vacationAccrued 	)  
-						 		WHEN CONVERT(DECIMAL(18,2),vacd.vacationAccrued 	)  = 0.00
-								 		AND vaccemp.Vacation_Accrued > 0.00
-						 			THEN vaccemp.Vacation_Accrued 
-						 		ELSE cast (0.00  AS decimal(18,2)) END   							AS vacationAccrued,
-                         CONVERT(DECIMAL(18,2),vacd.vacationTaken)									AS vacationTaken,
-						 CASE WHEN CONVERT(DECIMAL(18,2),vacd.Vacation_Balance)  <> 0.00
-						 			THEN CONVERT(DECIMAL(18,2),vacd.Vacation_Balance) 
-						 		WHEN CONVERT(DECIMAL(18,2),vacd.Vacation_Balance)  = 0.00 
-								 		AND vaccemp.Vacation_Accrued > 0.00
-									 THEN vaccemp.Vacation_Accrued 
-								 ELSE CAST (0.00  AS DECIMAL(18,2)) END  							AS vacationAvailable,
+						CONVERT(DECIMAL(18,2),vacd.vacationAccrued)									AS vacationAccrued,
+                        CONVERT(DECIMAL(18,2),vacd.vacationTaken)									AS vacationTaken,
+						CONVERT(DECIMAL(18,2),vacd.Vacation_Balance) 								AS vacationAvailable,
                         vacs.Eligible,
 						vacs.isExcludeFromCalculation,
 						vacs.isFrontLoaded,

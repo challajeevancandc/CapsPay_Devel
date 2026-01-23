@@ -36,6 +36,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -123,6 +124,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 	@Autowired
 	private JavaMailSender mailSender;
+
+	@Autowired
+	Environment environment;
 
 
 	@Override
@@ -4304,7 +4308,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						+ "Your CAPS Team";
 				MimeMessage messages = mailSender.createMimeMessage();
 				MimeMessageHelper helper = new MimeMessageHelper(messages, true);
-				String notifyToAddresses = "srinivas.marumoju@castandcrew.com,divyasri.pamulapati@castandcrew.com,sampath.asealu@castandcrew.com";
+				String notifyToAddresses = environment.getProperty(ApplicationConstants.EMAIL_DELETE_DD_NOTIFICATION);
 				helper.setTo(notifyToAddresses.split(ApplicationConstants.STR_COMMA));
 				helper.setFrom(ApplicationConstants.FROM_ADDRESS);
 				helper.setSubject(subject);
