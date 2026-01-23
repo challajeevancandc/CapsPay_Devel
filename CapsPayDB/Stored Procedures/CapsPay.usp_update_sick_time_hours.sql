@@ -99,6 +99,7 @@ AS
             WHERE
                     pb.Is_Deleted = 0
                     AND tch.Is_Sick_Time_Processed = 0
+					AND ISNULL(tcg.Is_Expense, 0) = 0
                     AND pb.Batch_Id = @P_Batch_Id;
 
 
