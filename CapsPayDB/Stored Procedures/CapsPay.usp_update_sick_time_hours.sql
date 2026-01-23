@@ -99,6 +99,8 @@ AS
             WHERE
                     pb.Is_Deleted = 0
                     AND tch.Is_Sick_Time_Processed = 0
+                    AND pt.is_sicktime_accrual  = 1
+                    AND cl.is_sick_time_accrual = 1
                     AND pb.Batch_Id = @P_Batch_Id;
 
 
