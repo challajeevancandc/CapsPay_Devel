@@ -562,7 +562,7 @@ class AsciiNameSanitizerTest {
     }
 
     @Test
-    @DisplayName("PROBLEM 7: Different types of apostrophes should be normalized")
+    @DisplayName("Different types of apostrophes should be normalized")
     void testDifferentApostropheTypes() {
         // Unicode right single quotation mark (U+2019)
         assertEquals("O'Brien", AsciiNameSanitizer.sanitizeName("O'Brien"));
