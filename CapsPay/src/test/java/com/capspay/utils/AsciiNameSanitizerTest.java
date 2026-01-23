@@ -405,18 +405,80 @@ class AsciiNameSanitizerTest {
             AsciiNameSanitizer.sanitizeName("äëïöüÄËÏÖÜ"));
     }
 
-    // ============================================================================
-    // NOTE: CPY-4036 BEHAVIOR CHANGE
-    // ============================================================================
-    // Old tests that expected IllegalArgumentException for untransliteratable Unicode
-    // (Chinese, Russian, Arabic, Greek, Japanese, Hebrew) have been removed.
-    //
-    // NEW BEHAVIOR: Unicode-only input returns empty string instead of throwing exception.
-    // Validation now happens at service/controller layer.
-    //
-    // See comprehensive new tests in section:
-    // "CRITICAL FIX VERIFICATION: UNICODE-ONLY INPUT HANDLING" (line ~1180)
-    // ============================================================================
+    @Test
+    @DisplayName("CRITICAL: Chinese names should throw clear exception, not become empty strings")
+    void testChineseNamesDoNotBecomeEmpty() {
+        // Chinese names cannot be transliterated, but should throw clear error
+        // NOT silently return empty string (which causes null error messages later)
+        try {
+            AsciiNameSanitizer.sanitizeName("王小明");
+            fail("Should have thrown IllegalArgumentException for untransliteratable Chinese characters");
+        } catch (IllegalArgumentException e) {
+            // Verify the exception has a clear, descriptive message
+            assertNotNull(e.getMessage(), "Exception message should not be null");
+            assertFalse(e.getMessage().isEmpty(), "Exception message should not be empty");
+            assertTrue(e.getMessage().contains("non-ASCII") || e.getMessage().contains("transliterate"),
+                    "Exception should explain that characters cannot be transliterated. Got: " + e.getMessage());
+            assertTrue(e.getMessage().contains("王小明"),
+                    "Exception should include the original name. Got: " + e.getMessage());
+        }
+    }
+
+    @Test
+    @DisplayName("CRITICAL: Russian names should throw clear exception, not become empty strings")
+    void testRussianNamesDoNotBecomeEmpty() {
+        try {
+            AsciiNameSanitizer.sanitizeName("Владимир");
+            fail("Should have thrown IllegalArgumentException for untransliteratable Cyrillic characters");
+        } catch (IllegalArgumentException e) {
+            assertNotNull(e.getMessage(), "Exception message should not be null");
+            assertFalse(e.getMessage().isEmpty(), "Exception message should not be empty");
+            assertTrue(e.getMessage().contains("non-ASCII") || e.getMessage().contains("transliterate"),
+                    "Exception should explain the problem. Got: " + e.getMessage());
+        }
+    }
+
+    @Test
+    @DisplayName("CRITICAL: Arabic names should throw clear exception, not become empty strings")
+    void testArabicNamesDoNotBecomeEmpty() {
+        try {
+            AsciiNameSanitizer.sanitizeName("محمد");
+            fail("Should have thrown IllegalArgumentException for untransliteratable Arabic characters");
+        } catch (IllegalArgumentException e) {
+            assertNotNull(e.getMessage(), "Exception message should not be null");
+            assertFalse(e.getMessage().isEmpty(), "Exception message should not be empty");
+            assertTrue(e.getMessage().contains("non-ASCII") || e.getMessage().contains("transliterate"),
+                    "Exception should explain the problem. Got: " + e.getMessage());
+        }
+    }
+
+    @Test
+    @DisplayName("CRITICAL: Greek names should throw clear exception, not become empty strings")
+    void testGreekNamesDoNotBecomeEmpty() {
+        try {
+            AsciiNameSanitizer.sanitizeName("Γεώργιος");
+            fail("Should have thrown IllegalArgumentException for untransliteratable Greek characters");
+        } catch (IllegalArgumentException e) {
+            assertNotNull(e.getMessage(), "Exception message should not be null");
+            assertFalse(e.getMessage().isEmpty(), "Exception message should not be empty");
+            assertTrue(e.getMessage().contains("non-ASCII") || e.getMessage().contains("transliterate"),
+                    "Exception should explain the problem. Got: " + e.getMessage());
+        }
+    }
+
+    @Test
+    @DisplayName("CRITICAL: Japanese names should throw clear exception, not become empty strings")
+    void testJapaneseNamesDoNotBecomeEmpty() {
+        try {
+            AsciiNameSanitizer.sanitizeName("田中太郎");
+            fail("Should have thrown IllegalArgumentException for untransliteratable Japanese characters");
+        } catch (IllegalArgumentException e) {
+            assertNotNull(e.getMessage(), "Exception message should not be null");
+            assertFalse(e.getMessage().isEmpty(), "Exception message should not be empty");
+            assertTrue(e.getMessage().contains("non-ASCII") || e.getMessage().contains("transliterate"),
+                    "Exception should explain the problem. Got: " + e.getMessage());
+        }
+    }
 
     // ============================================================================
     // PROBLEM 2: Mapeo incompleto - verify common European characters work
@@ -725,11 +787,11 @@ class AsciiNameSanitizerTest {
         assertEquals("", AsciiNameSanitizer.sanitizeName(""));
         assertEquals("", AsciiNameSanitizer.sanitizeName("   "));
 
-        // CPY-4036 FIX: Chinese/Russian names now return empty string, NOT exception
-        assertEquals("", AsciiNameSanitizer.sanitizeName("王小明"),
-            "Unicode-only input should return empty string after CPY-4036 fix");
-        assertEquals("", AsciiNameSanitizer.sanitizeName("Владимир"),
-            "Cyrillic input should return empty string after CPY-4036 fix");
+        // Chinese/Russian names should still throw exceptions
+        assertThrows(IllegalArgumentException.class,
+            () -> AsciiNameSanitizer.sanitizeName("王小明"));
+        assertThrows(IllegalArgumentException.class,
+            () -> AsciiNameSanitizer.sanitizeName("Владимир"));
     }
 
     @Test
