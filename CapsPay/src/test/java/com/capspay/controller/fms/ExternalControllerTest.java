@@ -1647,11 +1647,11 @@ class ExternalControllerTest {
 
     @Test
     public void testGetClientTypes_error_withSpecificMessage() throws Exception {
-        // Arrange - Simulamos una excepción con mensaje específico que NO contiene "exception"
+        // Arrange - Simulate an exception with a specific message that does NOT contain "exception"
         String specificErrorMessage = "Connection timeout to database server";
         when(clientService.getActiveClientTypes()).thenThrow(new RuntimeException(specificErrorMessage));
 
-        // Act & Assert - Verificamos que el mensaje específico se retorna en la respuesta
+        // Act & Assert - Verify that the specific message is returned in the response
         mockMvc.perform(get("/externalController/getClientTypes")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andDo(print())
@@ -1667,10 +1667,10 @@ class ExternalControllerTest {
 
     @Test
     public void testGetClientTypes_error_nullPointerException() throws Exception {
-        // Arrange - Simulamos un NullPointerException
+        // Arrange - Simulate a NullPointerException
         when(clientService.getActiveClientTypes()).thenThrow(new NullPointerException("Null client type list"));
 
-        // Act & Assert - Verificamos que se maneja el NullPointerException
+        // Act & Assert - Verify that the NullPointerException is handled
         mockMvc.perform(get("/externalController/getClientTypes")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andDo(print())
@@ -3951,6 +3951,271 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
 
         // Expected: firstName="Djordje", suffix preserved
+    }
+
+
+
+    // ============================================================================
+// CPY-4028: INGESTED TIMECARD COUNT - UNIT TESTS
+// Verify that getBatchDetailsByBatchId correctly returns ingestedTimecardCount
+// ============================================================================
+
+    @Test
+    @DisplayName("CPY-4028: Batch 1867732 should return ingestedTimecardCount = 33")
+    public void testGetBatchDetailsByBatchId_CPY4028_Batch1867732_Returns33IngestedTimecards() throws Exception {
+        // GIVEN - Batch 1867732 from database has 33 ingested timecards
+        Long batchId = 1867732L;
+
+        Map<String, Object> batchDetails = new HashMap<>();
+        batchDetails.put("batchTotal", 0.00);
+        batchDetails.put("expectedTimecardCount", 0);
+        batchDetails.put("ingestedTimecardCount", 33);
+        batchDetails.put("batchDefaultDetails", null);
+        batchDetails.put("isDeleted", false);
+        batchDetails.put("estimatedGross", 0.00);
+        batchDetails.put("projectLocationId", 166483);
+        batchDetails.put("workStartDate", "2026-01-11");
+        batchDetails.put("Batchstatus", "Open");
+        batchDetails.put("batchDescription", "TEST FERNANDO - IMPORT SSN MISMATCH");
+        batchDetails.put("projectId", 166483);
+        batchDetails.put("source", "CapsPay");
+
+        when(batchService.getBatchDetailsByBatchId(batchId)).thenReturn(batchDetails);
+
+        // WHEN - Call API
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":1867732,\"updateUser\":45852,\"source\":\"CapsPayOne\"}"))
+                // THEN - Verify response
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.Message").value("Batch details retrieved successfully"))
+                .andExpect(jsonPath("$.batchDetails.expectedTimecardCount").value(0))
+                .andExpect(jsonPath("$.batchDetails.ingestedTimecardCount").value(33)) // ✅ CRÍTICO
+                .andExpect(jsonPath("$.batchDetails.Batchstatus").value("Open"))
+                .andExpect(jsonPath("$.batchDetails.projectId").value(166483));
+
+        verify(batchService, times(1)).getBatchDetailsByBatchId(batchId);
+    }
+
+    @Test
+    @DisplayName("CPY-4028: Batch 1921414 should return ingestedTimecardCount = 0 (no ingested records)")
+    public void testGetBatchDetailsByBatchId_CPY4028_Batch1921414_ReturnsZeroIngestedTimecards() throws Exception {
+        // GIVEN - Batch 1921414 has NO ingested timecards in Payroll_Input
+        Long batchId = 1921414L;
+
+        Map<String, Object> batchDetails = new HashMap<>();
+        batchDetails.put("batchTotal", 6000.00);
+        batchDetails.put("expectedTimecardCount", 0);
+        batchDetails.put("ingestedTimecardCount", 0);
+        batchDetails.put("batchDefaultDetails", null);
+        batchDetails.put("isDeleted", false);
+        batchDetails.put("estimatedGross", 0.00);
+        batchDetails.put("projectLocationId", 1879058);
+        batchDetails.put("workStartDate", "2024-12-29");
+        batchDetails.put("Batchstatus", "Open");
+        batchDetails.put("batchDescription", "test tc count");
+        batchDetails.put("projectId", 188857);
+
+        when(batchService.getBatchDetailsByBatchId(batchId)).thenReturn(batchDetails);
+
+        // WHEN - Call API
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":1921414,\"updateUser\":45852,\"source\":\"CapsPayOne\"}"))
+                // THEN - Verify response shows 0 (not an error, just no data)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.Message").value("Batch details retrieved successfully"))
+                .andExpect(jsonPath("$.batchDetails.expectedTimecardCount").value(0))
+                .andExpect(jsonPath("$.batchDetails.ingestedTimecardCount").value(0)) // ✅ ESPERADO
+                .andExpect(jsonPath("$.batchDetails.Batchstatus").value("Open"));
+
+        verify(batchService, times(1)).getBatchDetailsByBatchId(batchId);
+    }
+
+    @Test
+    @DisplayName("CPY-4028: Verify ingestedTimecardCount field is ALWAYS present in response")
+    public void testGetBatchDetailsByBatchId_CPY4028_IngestedTimecardCountFieldAlwaysPresent() throws Exception {
+        // GIVEN - Any valid batch
+        Long batchId = 123456L;
+
+        Map<String, Object> batchDetails = new HashMap<>();
+        batchDetails.put("batchTotal", 1000.00);
+        batchDetails.put("expectedTimecardCount", 10);
+        batchDetails.put("ingestedTimecardCount", 5); // Puede ser cualquier valor
+        batchDetails.put("Batchstatus", "Open");
+
+        when(batchService.getBatchDetailsByBatchId(batchId)).thenReturn(batchDetails);
+
+        // WHEN - Call API
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":123456,\"updateUser\":1,\"source\":\"TEST\"}"))
+                // THEN - Field MUST exist in response
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(1))
+                .andExpect(jsonPath("$.batchDetails").exists())
+                .andExpect(jsonPath("$.batchDetails.ingestedTimecardCount").exists()) // ✅ DEBE EXISTIR
+                .andExpect(jsonPath("$.batchDetails.ingestedTimecardCount").isNumber()); // ✅ DEBE SER NÚMERO
+
+        verify(batchService, times(1)).getBatchDetailsByBatchId(batchId);
+    }
+
+    @Test
+    @DisplayName("CPY-4028: Verify service layer is called to retrieve ingestedTimecardCount")
+    public void testGetBatchDetailsByBatchId_CPY4028_VerifyServiceLayerCalled() throws Exception {
+        // GIVEN
+        Long batchId = 1867732L;
+
+        Map<String, Object> batchDetails = new HashMap<>();
+        batchDetails.put("batchTotal", 0.00);
+        batchDetails.put("expectedTimecardCount", 0);
+        batchDetails.put("ingestedTimecardCount", 33);
+        batchDetails.put("Batchstatus", "Open");
+
+        when(batchService.getBatchDetailsByBatchId(batchId)).thenReturn(batchDetails);
+
+        // WHEN
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":1867732,\"updateUser\":45852,\"source\":\"TEST\"}"))
+                .andExpect(status().isOk());
+
+        // THEN - Verify service was called exactly once with correct batchId
+        verify(batchService, times(1)).getBatchDetailsByBatchId(eq(1867732L));
+        verifyNoMoreInteractions(batchService);
+    }
+
+    @Test
+    @DisplayName("CPY-4028: Compare ingestedTimecardCount with expectedTimecardCount")
+    public void testGetBatchDetailsByBatchId_CPY4028_CompareIngestedVsExpected() throws Exception {
+        // GIVEN - Batch with partial ingestion
+        Long batchId = 999999L;
+
+        Map<String, Object> batchDetails = new HashMap<>();
+        batchDetails.put("expectedTimecardCount", 100);
+        batchDetails.put("ingestedTimecardCount", 50); // 50% ingestion
+        batchDetails.put("Batchstatus", "Open");
+
+        when(batchService.getBatchDetailsByBatchId(batchId)).thenReturn(batchDetails);
+
+        // WHEN
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":999999,\"updateUser\":1,\"source\":\"TEST\"}"))
+                // THEN - Both fields present and comparable
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.batchDetails.expectedTimecardCount").value(100))
+                .andExpect(jsonPath("$.batchDetails.ingestedTimecardCount").value(50))
+                // Verify ingested is less than expected
+                .andExpect(jsonPath("$.batchDetails.ingestedTimecardCount").value(Matchers.lessThan(100)));
+
+        verify(batchService, times(1)).getBatchDetailsByBatchId(batchId);
+    }
+
+    @Test
+    @DisplayName("CPY-4028: Batch not found should NOT crash when checking ingestedTimecardCount")
+    public void testGetBatchDetailsByBatchId_CPY4028_BatchNotFound_GracefulHandling() throws Exception {
+        // GIVEN - Batch doesn't exist
+        Long batchId = 999999999L;
+
+        when(batchService.getBatchDetailsByBatchId(batchId)).thenReturn(null);
+
+        // WHEN
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":999999999,\"updateUser\":1,\"source\":\"TEST\"}"))
+                // THEN - Should return error response, not crash
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isSuccess").value(0))
+                .andExpect(jsonPath("$.Message").value("Batch details not found for this combination"))
+                .andExpect(jsonPath("$.batchDetails").isEmpty());
+
+        verify(batchService, times(1)).getBatchDetailsByBatchId(batchId);
+    }
+
+
+    @Test
+    @DisplayName("CPY-4028: Response structure matches API specification")
+    public void testGetBatchDetailsByBatchId_CPY4028_ResponseStructureMatchesSpec() throws Exception {
+        // GIVEN - Batch matching the spec example
+        Long batchId = 1868375L;
+
+        Map<String, Object> batchDetails = new HashMap<>();
+        batchDetails.put("batchTotal", 76001.37);
+        batchDetails.put("expectedTimecardCount", 86);
+        batchDetails.put("ingestedTimecardCount", 86); // Spec example value
+        batchDetails.put("batchDefaultDetails", null);
+        batchDetails.put("isDeleted", 0);
+        batchDetails.put("estimatedGross", 39521.19);
+        batchDetails.put("projectLocationId", 448);
+        batchDetails.put("workStartDate", "2025-06-29");
+        batchDetails.put("Batchstatus", "Open");
+        batchDetails.put("batchDescription", "WE 07/05/25-Egnyte - FOEN01 - adelapla - 07052025 Kesha Stagehand Payroll Actual w OT (2) (1) (1) (1) (1)-Timesheet.xlsx");
+        batchDetails.put("projectId", 348);
+        batchDetails.put("importFileReference", "dd9674e1-450b-4b3e-9bfb-a4a3120094aa");
+
+        when(batchService.getBatchDetailsByBatchId(batchId)).thenReturn(batchDetails);
+
+        // WHEN
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":1868375,\"updateUser\":45852,\"source\":\"CapsPayOne\"}"))
+                // THEN - Verify EXACT structure from spec
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.Message").value("Batch details retrieved successfully"))
+                .andExpect(jsonPath("$.batchDetails.batchTotal").value(76001.37))
+                .andExpect(jsonPath("$.batchDetails.expectedTimecardCount").value(86))
+                .andExpect(jsonPath("$.batchDetails.ingestedTimecardCount").value(86)) // ✅ NEW FIELD
+                .andExpect(jsonPath("$.batchDetails.batchDefaultDetails").isEmpty())
+                .andExpect(jsonPath("$.batchDetails.isDeleted").value(0))
+                .andExpect(jsonPath("$.batchDetails.estimatedGross").value(39521.19))
+                .andExpect(jsonPath("$.batchDetails.projectLocationId").value(448))
+                .andExpect(jsonPath("$.batchDetails.workStartDate").value("2025-06-29"))
+                .andExpect(jsonPath("$.batchDetails.Batchstatus").value("Open"))
+                .andExpect(jsonPath("$.batchDetails.projectId").value(348))
+                .andExpect(jsonPath("$.batchDetails.importFileReference").value("dd9674e1-450b-4b3e-9bfb-a4a3120094aa"))
+                .andExpect(jsonPath("$.isSuccess").value(1));
+
+        verify(batchService, times(1)).getBatchDetailsByBatchId(batchId);
+    }
+
+    @Test
+    @DisplayName("CPY-4028: Multiple batches with different ingested counts")
+    public void testGetBatchDetailsByBatchId_CPY4028_MultipleBatchesDifferentCounts() throws Exception {
+        // Test 1: Batch with 0 ingested
+        Long batchId1 = 1921414L;
+        Map<String, Object> batch1 = new HashMap<>();
+        batch1.put("expectedTimecardCount", 0);
+        batch1.put("ingestedTimecardCount", 0);
+        batch1.put("Batchstatus", "Open");
+
+        when(batchService.getBatchDetailsByBatchId(batchId1)).thenReturn(batch1);
+
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":1921414,\"updateUser\":1,\"source\":\"TEST\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.batchDetails.ingestedTimecardCount").value(0));
+
+        // Test 2: Batch with 33 ingested
+        Long batchId2 = 1867732L;
+        Map<String, Object> batch2 = new HashMap<>();
+        batch2.put("expectedTimecardCount", 0);
+        batch2.put("ingestedTimecardCount", 33);
+        batch2.put("Batchstatus", "Open");
+
+        when(batchService.getBatchDetailsByBatchId(batchId2)).thenReturn(batch2);
+
+        mockMvc.perform(post("/externalController/getBatchDetailsByBatchId")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":1867732,\"updateUser\":1,\"source\":\"TEST\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.batchDetails.ingestedTimecardCount").value(33));
+
+        verify(batchService, times(1)).getBatchDetailsByBatchId(batchId1);
+        verify(batchService, times(1)).getBatchDetailsByBatchId(batchId2);
     }
 }
 

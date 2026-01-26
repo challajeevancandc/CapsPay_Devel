@@ -1,6 +1,5 @@
 package com.capspay.dao.projects.impl;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -14,8 +13,6 @@ import com.capspay.dto.combo.ArrivalMethodDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.TimecardDiffTotalDto;
 import com.capspay.model.projects.BatchGrossDefaults;
-import com.capspay.model.rules.OtRule;
-import com.capspay.model.timecard.TimecardGross;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,7 +25,6 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
-import com.capspay.dto.eor.PayrollInputDataDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
@@ -40,17 +36,7 @@ import com.capspay.model.projects.BatchDefault;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.mybatis.spring.SqlSessionTemplate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 import java.util.*;
 
 
@@ -514,7 +500,7 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("batchId", batchId);
 		params.put("outputId",	outputId);
 		return externalRSessionTemplate.selectList("batchSqlMap.getBatchDetailsByBatchId", params);
-	
+
 	}
 
 	@Override
@@ -710,4 +696,10 @@ public class BatchDaoImpl implements BatchDao {
 	public MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer projectId) {
 		return sessionTemplate.selectOne("batchSqlMap.isLineProducerAndMpApproved", projectId);
 	}
+
+    @Override
+    public Integer getIngestedTimecardCountByBatchId(Long batchId) {
+        Integer count = sessionTemplate.selectOne("batchSqlMap.getIngestedTimecardCountByBatchId", batchId);
+        return count != null ? count : 0;
+    }
 }
