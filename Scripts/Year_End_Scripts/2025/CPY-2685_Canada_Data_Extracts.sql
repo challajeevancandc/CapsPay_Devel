@@ -122,7 +122,7 @@ SELECT t.Eor_Employee_Id,
        SUM(t.Amount_Calculated_On) AS grossTaxableForCAFIT,
        SUM(   CASE
                   WHEN pt.State = 'QC'
-                       AND @P_format != 'R1' THEN
+                       AND @P_format != 'RL-1' THEN
                       0.00
                   ELSE
                       t.Amount
@@ -212,12 +212,15 @@ SELECT Eor_Employee_Id,
 INTO #taxes
 FROM #taxes_inv t
 WHERE (
-          @P_format != 'R1'
-          OR t.State = 'QC'
+          (@P_format = 'RL-1'
+          AND t.State = 'QC')
+          OR (@P_format!='RL-1' AND t.State!='QC')
       )
 GROUP BY Eor_Employee_Id,
          pan,
          State;
+
+
 
 DROP TABLE IF EXISTS #taxes_total;
 SELECT SUM(grossTaxableForCAFIT) AS grossTaxableForCAFIT,
@@ -226,8 +229,9 @@ SELECT SUM(grossTaxableForCAFIT) AS grossTaxableForCAFIT,
 INTO #taxes_total
 FROM #taxes t
 WHERE (
-          @P_format != 'R1'
-          OR t.State = 'QC'
+          (@P_format = 'RL-1'
+          AND t.State = 'QC')
+          OR (@P_format!='RL-1' AND t.State!='QC')
       )
 GROUP BY t.pan;
 
@@ -320,7 +324,7 @@ FROM #tmp t
     LEFT JOIN CapsPay.Aa_Eor eor
         ON eor.Eor_Id = t.Eor_Id
            AND eor.Is_Deleted = 0;
-           
+
 SELECT CONCAT('CastCrew_',IIF(DB_NAME(DB_ID()) LIKE '%PROD','P','T'),'CAPS_',@P_format,'_Data_file',IIF(@P_Eor_Id=1,1,2),'_',FORMAT(GETDATE(),'MMddyyyyHHmm'),'.dat') AS filename
 
 IF (@P_format = 'T4')
@@ -869,6 +873,7 @@ BEGIN
                      SPACE(842)
                  )
     FROM #taxes_total t;
+    
 END;
 
 
