@@ -91,7 +91,7 @@ BEGIN
             mpd.meal_len_max                         AS mealLengthMaximum,
             mpd.only_1_meal_within_code              AS only1MealWithinCode,
             mpd.only_1_meal_within_amt               AS only1MealWithinAmount,
-            mpd.max_meals_with_penalty               AS maxMealsWithPenalty,
+            mpd.max_meals_with_penalty               AS maximumMealsWithPenalty,
             mpd.last_meal_min_hrs_code               AS lastMealMinimumHoursCode,
             mpd.last_meal_min_hrs_amt                AS lastMealMinimumHoursAmount,
             mpd.last_meal_total_work_min             AS lastMealTotalWorkMinimum,

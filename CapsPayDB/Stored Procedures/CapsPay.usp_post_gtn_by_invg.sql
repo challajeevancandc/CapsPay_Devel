@@ -1421,6 +1421,7 @@ INSERT INTO Capspay.Pr_Invoice_Messages
 										INNER JOIN
 											CapsPay.Pr_Deduction_Type     pr
 												ON ded.Deduction_Type_Id = pr.Deduction_Type_Id
+													AND pr.Is_Active = 1
 													AND pr.Is_Deleted = 0
 													AND ded.Is_Deleted = 0
 									WHERE
@@ -1514,7 +1515,8 @@ INSERT INTO Capspay.Pr_Invoice_Messages
                                                                               AND eor_ded.invoice_group_id = @P_Invoice_Group_Id
                       -- AND eor_ded.is_deleted = 1
                       INNER JOIN Capspay.Pr_Deduction_Type pr ON eor_ded.deduction_type_id = pr.deduction_type_id
-                                                                 AND pr.is_deleted = 0
+                                                                 AND pr.Is_Active = 1
+																 AND pr.is_deleted = 0
                       INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
                                                          AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP'
                                                          AND su.is_deleted = 0
@@ -1523,14 +1525,14 @@ INSERT INTO Capspay.Pr_Invoice_Messages
                       GROUP      BY
                         eor_ded.eor_employee_id;
 
-                      UPDATE Capspay.Eo_Eor_Employee_Deduction
+                      UPDATE eor_ded
                       SET    is_deleted = 0,
                              updated_on = GETDATE(),
                              updated_by = @P_User_Id
-                      FROM   Capspay.Eo_Eor_Employee_Deduction eor_ded,
-                             #zz_eor_employee_deduction zz
-                      WHERE  eor_ded.eor_employee_deduction_id = zz.eor_employee_deduction_id
-                             AND eor_ded.is_deleted = 1;
+                      FROM   Capspay.Eo_Eor_Employee_Deduction eor_ded
+                      INNER JOIN #zz_eor_employee_deduction zz
+                          ON eor_ded.eor_employee_deduction_id = zz.eor_employee_deduction_id
+                      WHERE  eor_ded.is_deleted = 1;
                   END;
 
                 RETURN;

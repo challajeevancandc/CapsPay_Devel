@@ -47,7 +47,7 @@ AS
 				ps.Vacation_Taken AS Pay_Sheet_Taken,
 				vacemp.Is_Per_Pay_Period,
 				ps.Pay_Sheet_Id AS Pay_Sheet_Id,
-				CAST(0.00 AS decimal(18,2)) AS Vacation_Balance
+				CAST(0.00 AS DECIMAL(18,2)) AS Vacation_Balance
 		INTO    #Vacation_Detail
 		FROM
 				CapsPay.Vacation_Accrual_Employee     AS vacemp WITH (NOLOCK)
@@ -63,13 +63,7 @@ AS
            WHERE p2.Vacation_Accrual_Processed_Data_Id = vacdata.Vacation_Accrual_Processed_Data_Id
              AND p2.Is_Deleted = 0
        )
-	    AND NOT EXISTS (
-							SELECT 1
-							FROM CapsPay.Vacation_Accrual_Process_Data v
-							WHERE v.Vacation_Accrual_Processed_Data_Void_From_Id
-								  = vacdata.Vacation_Accrual_Processed_Data_Id
-						  )
-				AND vacdata.Vacation_Accrual_Processed_Data_Void_From_Id IS null
+
 			INNER JOIN
 				CapsPay.Vacation_Accrual              AS vac
 					ON vac.Client_Id = vacemp.Client_Id
@@ -136,7 +130,10 @@ AS
 			Client_Id
 
 		UPDATE vacd1
-		SET vacd1.Vacation_Balance = CAST(pps.vacation_Balance AS DECIMAL(5,2))
+		SET vacd1.Vacation_Balance  = CAST(pps.vacation_Balance AS DECIMAL(18,2)),
+			vacd1.Pay_Sheet_Accrued = CAST(pps.vacation_Accrued AS DECIMAL(18,2)),
+			vacd1.Pay_Sheet_Taken   = CAST(pps.vacation_taken AS DECIMAL(18,2)),
+			vacd1.Pay_Sheet_Hours   = CAST(pps.Vacation_Qualified_Hours AS DECIMAL(18,2))
 		FROM CapsPay.Ps_Pay_Sheet AS pps
 		INNER JOIN ( SELECT Eor_Employee_Id,Client_Id,MAX(Pay_Sheet_Id)  AS 'Pay_Sheet_Id'
 					 FROM #Vacation_Detail GROUP BY Eor_Employee_Id,Client_Id) vacd
@@ -144,6 +141,7 @@ AS
 		INNER JOIN #Vacation_Detail vacd1
 		ON vacd1.Eor_Employee_Id = vacd.Eor_Employee_Id
 		AND vacd1.Client_Id = vacd.Client_Id
+		WHERE pps.is_deleted = 0
 
 		-- Step 3: Final selection and formatting of vacation details
 		IF EXISTS (SELECT '1' FROM #Vacation_Summary WITH (NOLOCK) )
@@ -160,15 +158,15 @@ AS
 						'xxx-xx-' + CONVERT(VARCHAR(4), RIGHT(vac.SSN, 4))
 					ELSE
 						vac.SSN
-				END                                                                                          AS ssn,
-				vac.Last_Name                                                                                 AS lastName,
-				vac.First_Name                                                                                AS firstName,
-				vac.Employee_Type                                                                        AS employeeType,
-				vac.Hire_Date                                                                                 AS hireDate,
-				CONVERT(DECIMAL(18, 2), t.Worked_Hours)                                                     AS workedHours,
-				vac.vacation_Balance + t.Vacation_Taken 	                                                                          AS vacationAccrued,
-				CONVERT(DECIMAL(18, 2),t. Vacation_Taken)                                                   AS vacationTaken,
-				vac.vacation_Balance 																		AS TotalVacctionAvailable,
+				END                                                                                          	AS ssn,
+				vac.Last_Name                                                                                 	AS lastName,
+				vac.First_Name                                                                                	AS firstName,
+				vac.Employee_Type                                                                        		AS employeeType,
+				vac.Hire_Date                                                                                 	AS hireDate,
+				CONVERT(DECIMAL(18, 2),vac.Pay_Sheet_Hours)                                                     AS workedHours,
+				CONVERT(DECIMAL(18, 2),vac.Pay_Sheet_Accrued)    											    AS vacationAccrued,
+				CONVERT(DECIMAL(18, 2),vac.Pay_Sheet_Taken)                                                     AS vacationTaken,
+				CONVERT(DECIMAL(18, 2),vac.vacation_Balance)												    AS TotalVacctionAvailable,
 				CASE
 					WHEN vac.Is_Eligible = 0
 						THEN
@@ -202,9 +200,9 @@ AS
 				emptype.Employee_Type																		AS employeeType,
 				vaccemp.Hire_Date																			AS hireDate,
 				0.00																						AS workedHours,
-				0.00																						AS vacationAccrued,
+				CONVERT(DECIMAL(18, 2),Vacation_Accrued)											        AS vacationAccrued,
 				0.00																						AS vacationTaken,
-				0.00																						AS TotalVacctionAvailable,
+				CONVERT(DECIMAL(18, 2),Vacation_Accrued)													AS TotalVacctionAvailable,
 				CASE
 					WHEN Is_Eligible = 0
 						THEN

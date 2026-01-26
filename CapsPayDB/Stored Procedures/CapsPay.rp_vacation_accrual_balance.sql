@@ -10,11 +10,11 @@ AS
 
 		DROP TABLE IF EXISTS #Vacation_Detail
 		--01 Retrieve the curreny paysheet details 
-				SELECT
+				SELECT DISTINCT
 				vacemp.Eor_Employee_Id,
 				vacemp.Client_Id,
 				ps.Pay_Sheet_Id,
-				ps.Vacation_Accrued AS Pay_Sheet_Accrued,
+				ps.Paysheet_Vacation_Accrued AS Pay_Sheet_Accrued,
 				vacdata.Cap_Hours,
 				CAST (0.00 AS DECIMAL(18,6)) AS Worked_Hours,
 				CAST (0.00 AS DECIMAL(18,6)) AS Vaction_accrued,
@@ -36,7 +36,6 @@ AS
 			INNER JOIN
 				CapsPay.Ps_Pay_Sheet                  AS ps
 					ON ps.Pay_Sheet_Id = vacdata.Pay_Sheet_Id
-					   AND ps.Is_Deleted = 0
 		WHERE
 				vacemp.Is_Exclude_From_Calculation = 0
 				AND ps.Pay_Sheet_Id = @P_Pay_Sheet_Id
@@ -46,7 +45,7 @@ AS
 
 	   DROP TABLE IF EXISTS #Pay_Sheet_Detail
 	   --02 Retrieve the all paysheet details for client an employee and only for finalized batches
-       SELECT 
+       SELECT   DISTINCT 
 				vacdet.Eor_Employee_Id,
 				vacdet.Client_Id,
 				vacdet.Pay_Sheet_Accrued,
@@ -92,15 +91,7 @@ AS
 				psdet.Pay_Sheet_Accrued,
 				psdet.Cap_Hours
 
-	    UPDATE vacd1
-		SET vacd1.Vacation_Balance = CAST(pps.vacation_Balance AS DECIMAL(5,2))
-		FROM CapsPay.Ps_Pay_Sheet AS pps
-		INNER JOIN ( SELECT Eor_Employee_Id,Client_Id,MAX(Pay_Sheet_Id)  AS 'Pay_Sheet_Id'
-					 FROM #Vacation_Detail GROUP BY Eor_Employee_Id,Client_Id) vacd
-		ON pps.Pay_Sheet_Id =vacd.Pay_Sheet_Id
-		INNER JOIN #Vacation_Detail vacd1
-		ON vacd1.Eor_Employee_Id = vacd.Eor_Employee_Id
-		AND vacd1.Client_Id = vacd.Client_Id
+	   
 
 
 		-- 04 update
@@ -114,6 +105,21 @@ AS
 			#Pay_Sheet_Summary pssumry
 				ON	pssumry.Client_Id = vacdet.Client_Id
 					AND	pssumry.Eor_Employee_Id = vacdet.Eor_Employee_Id
+
+		 UPDATE vacd1
+		SET vacd1.Vacation_Balance = CAST(pps.vacation_Balance AS DECIMAL(18,2)),
+			vacd1.Vaction_Taken    = CAST(pps.vacation_taken AS DECIMAL(18,2))
+		FROM 
+			CapsPay.Ps_Pay_Sheet AS pps
+		INNER JOIN 
+			( SELECT Eor_Employee_Id,Client_Id,MAX(Pay_Sheet_Id)  AS 'Pay_Sheet_Id'
+					 FROM #Vacation_Detail GROUP BY Eor_Employee_Id,Client_Id) vacd
+				ON pps.Pay_Sheet_Id =vacd.Pay_Sheet_Id
+		INNER JOIN 
+			#Vacation_Detail vacd1
+				ON vacd1.Eor_Employee_Id = vacd.Eor_Employee_Id
+					AND vacd1.Client_Id = vacd.Client_Id
+		where pps.is_deleted = 0
 		
 		/*
 		SELECT
@@ -148,7 +154,7 @@ AS
 				CONVERT(DECIMAL(18, 2), Worked_Hours)															AS workedHours,
 				CONVERT(DECIMAL(18, 2), Pay_Sheet_Accrued)														AS vacationAccrued,
 				CONVERT(DECIMAL(18, 2), Vaction_Taken)															AS vacationTaken,
-				Vacation_Balance																			    AS totalVacationAvailable
+				CONVERT(DECIMAL(18, 2), Vacation_Balance)														AS totalVacationAvailable
 		FROM
 				#Vacation_Detail                  
 

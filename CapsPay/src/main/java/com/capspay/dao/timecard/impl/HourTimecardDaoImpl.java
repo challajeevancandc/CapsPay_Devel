@@ -453,6 +453,10 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		return sessionTemplate.selectOne("hourTimecardSqlMap.isCountMet", params);
 	}
 
+	@Override
+	public Integer checkIs111MpFlagForContract(Integer contractId) {
+		return sessionTemplate.selectOne("hourTimecardSqlMap.checkIs111MpFlagForContract", contractId);
+	}
 
 
 }

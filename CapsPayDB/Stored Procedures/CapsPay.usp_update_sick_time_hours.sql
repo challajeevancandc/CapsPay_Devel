@@ -99,6 +99,7 @@ AS
             WHERE
                     pb.Is_Deleted = 0
                     AND tch.Is_Sick_Time_Processed = 0
+                    AND (pt.is_sicktime_accrual = 1 OR pt.Is_Sick_Pay=1)	
                     AND pb.Batch_Id = @P_Batch_Id;
 
 
@@ -301,7 +302,7 @@ AS
             UPDATE
                     tcg
             SET
-                    tcg.Exempt_Hours = NULL
+                    tcg.Exempt_Hours = i.G_Hours
             FROM
                     CapsPay.Tc_Timecard_Gross    tcg
                 JOIN

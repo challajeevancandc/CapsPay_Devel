@@ -152,6 +152,7 @@
             Capspay.Pr_Deduction_Type
         WHERE
             Is_allow_For_TC = 1
+            AND Is_Active = 1
           AND is_Deleted = 0
           AND GETDATE() BETWEEN valid_from AND valid_to
         ORDER BY

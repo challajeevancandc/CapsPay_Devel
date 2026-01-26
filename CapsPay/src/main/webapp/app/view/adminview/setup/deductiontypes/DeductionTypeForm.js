@@ -79,7 +79,10 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				allowBlank : false,
 				forceSelection : true,
 				reference : 'deductionClassCmb',
-				name : 'deductionClassId'
+				name : 'deductionClassId',
+                listeners : {
+                    change : 'onDeductionClassComboSelect'
+                }
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Calc Rate',
@@ -168,12 +171,14 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Work Period Amt',
 				maxWidth : 300,
-				name : 'capWorkPeriodAmount'
+				name : 'capWorkPeriodAmount',
+                reference : 'capWorkPeriodAmount'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Check Amt',
 				maxWidth : 300,
-				name : 'capCheckAmount'
+				name : 'capCheckAmount',
+                reference : 'capCheckAmount'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Month Amt',
@@ -196,7 +201,8 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Lifetime Amt',
 				maxWidth : 300,
-				name : 'capLifeTimeAmount'
+				name : 'capLifeTimeAmount',
+                reference : 'capLifeTimeAmount'
 			},
 			// {
 			// xtype:'tbspacer',
@@ -235,6 +241,16 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
                     fieldLabel : 'Agent Fee',
                     labelWidth : 60,
                     name : 'isAgentFee'
+                }, {
+                    xtype: 'checkbox',
+                    fieldLabel: 'Active',
+                    checked: true,
+                    width: 100,
+                    labelWidth: 40,
+                    margin: '0 0 0 30',
+                    uncheckedValue: 0,
+                    name: 'isActive',
+                    reference: 'isActive'
                 }]
 			}, {
 				xtype : 'container',

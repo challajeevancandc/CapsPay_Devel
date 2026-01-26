@@ -33,8 +33,8 @@ FROM (
 	UNION SELECT DISTINCT(work_date) AS work_date
 FROM CapsPay.Tc_Timecard_Gross tcGross WITH (NOLOCK) 
 		INNER JOIN CapsPay.Tc_Timecard_Header tcHed		on tcGross.Timecard_Header_Id = tcHed.Timecard_Header_Id
-														and tcGross.Is_Deleted = 0,
-		(SELECT DATEADD(DD, (a.a + (10 * b.a)), th.Start_Of_Week) AS work_date
+														and tcGross.Is_Deleted = 0
+		INNER JOIN (SELECT DATEADD(DD, (a.a + (10 * b.a)), th.Start_Of_Week) AS work_date
 		FROM CapsPay.Tc_Timecard_Header th WITH (NOLOCK)
 			CROSS JOIN (SELECT 0 AS a UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) as a
 			CROSS JOIN (SELECT 0 AS a UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) as b
@@ -42,10 +42,9 @@ FROM CapsPay.Tc_Timecard_Gross tcGross WITH (NOLOCK)
 		WHERE th.Pay_Sheet_Id = @p_idPay_sheet
 			AND th.Is_Deleted = 0
 			AND tcType.timecard_type = 'HRC'
-		) wd
+		) wd ON wd.work_date BETWEEN tcGross.work_start_date AND tcGross.work_end_date
 	WHERE tcHed.Pay_Sheet_Id = @p_idPay_sheet
-		AND tcGross.Is_Deleted = 0
-		AND wd.work_date BETWEEN tcGross.work_start_date AND tcGross.work_end_date
+		AND tcGross.Is_Deleted = 0 
 		AND tcGross.work_start_date != tcGross.work_end_date
 	GROUP BY wd.work_date) worDays
 ORDER BY work_date;

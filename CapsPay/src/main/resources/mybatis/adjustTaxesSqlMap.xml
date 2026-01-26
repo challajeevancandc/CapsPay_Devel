@@ -95,6 +95,7 @@
 		                                                              AND emp_ded.invoice_group_id = ps.invoice_group_id
 		                                    INNER JOIN Capspay.pr_deduction_type emp_ded_type ON emp_ded.deduction_type_id = emp_ded_type.deduction_type_id
 		                                                              AND emp_ded_type.is_deleted = 0
+                                                                      AND emp_ded_type.Is_Active = 1
 		                                                              AND emp_ded_type.deduction_type IN (
 		                                                              'REC' )
 		                                    INNER JOIN Capspay.tc_timecard_header tch ON ps.pay_sheet_id = tch.pay_sheet_id
@@ -106,6 +107,7 @@
 		                                                              * -1
 		                                    INNER JOIN Capspay.pr_deduction_type ded_type ON tc_ded.deduction_type_id = ded_type.deduction_type_id
 		                                                              AND ded_type.is_deleted = 0
+                                                                      AND ded_type.Is_Active = 1
 		                                                              AND ded_type.deduction_type IN (
 		                                                              'OSET' )
 		                          WHERE     ps.invoice_group_id = #{invoiceGroupId}

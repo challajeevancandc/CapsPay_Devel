@@ -462,7 +462,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			TimecardMessage timecardMessage = new TimecardMessage();
-			timecardMessage.setSeverity("W");
+			timecardMessage.setSeverity(fpsMessage.getIsError() == 1 ? "E" : "W");
 			timecardMessage.setBatchId(crewTimecardHeaderDto.getBatchId());
 			timecardMessage.setUpdateUser(crewTimecardHeaderDto.getUpdateUser());
 			timecardMessage.setTimecardHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
@@ -476,5 +476,19 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			commonDao.saveAPILog(methodName, "insertFpsMessage - "+crewTimecardHeaderDto.getTimecardHeaderId(), "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e), CommonUtil.nullCheck(crewTimecardHeaderDto.getUpdateUser()).toString());
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
+	}
+
+	@RequestMapping(value = "/crewTimecardController/isUnionAndMpApproved", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Integer isUnionAndMpApproved(@RequestParam Integer unionLocalId){
+		return crewTimecardService.isUnionAndMpApproved(unionLocalId);
+	}
+
+	@RequestMapping(value = "/crewTimecardController/getUniqueContractId", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Integer getUniqueContractId(@RequestParam Integer contractId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("contractId", contractId);
+		return crewTimecardService.getUniqueContractId(params);
 	}
 }

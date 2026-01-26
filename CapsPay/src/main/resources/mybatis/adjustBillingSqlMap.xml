@@ -39,6 +39,7 @@
 		                                           AND wc.is_deleted = 0
 		        LEFT JOIN Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tcb.deduction_type_id
 		                                                        AND tcb.line_type = 'D'
+                                                                AND ded_type.Is_Active = 1
 		                                                        AND ded_type.is_deleted = 0
 		WHERE   tcb.is_deleted = 0
 		        AND ps.invoice_group_id = #{invoiceGroupId}

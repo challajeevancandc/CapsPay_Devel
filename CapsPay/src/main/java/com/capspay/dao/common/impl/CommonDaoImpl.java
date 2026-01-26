@@ -7,6 +7,7 @@ import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.InvoiceNumberSageExportDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
+import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.batch.FileReviewLog;
 import com.capspay.model.common.*;
@@ -293,10 +294,10 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	public List<FileDataVO> getDeleteFMSOrgDetails(Boolean isClient){
 		List<FileDataVO> fileVO=new ArrayList<>();
 		if(isClient) {
-		fileVO=sessionTemplate.selectList("projectSqlMap.getDeleteProjectFMSOrgDetails");
+			fileVO=sessionTemplate.selectList("clientSqlMap.getDeleteClientFMSOrgDetails");		
 			}
 		else {
-			fileVO=sessionTemplate.selectList("clientSqlMap.getDeleteClientFMSOrgDetails");
+			fileVO=sessionTemplate.selectList("projectSqlMap.getDeleteProjectFMSOrgDetails");
 			}
 		return fileVO;
 	}
@@ -317,5 +318,22 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		logger.info("CommonDaoImpl -> saveOrUpdateImportErrors");
 		importErrors = entityManager.merge(importErrors);
 		return importErrors;
+	}
+
+	@Override
+	public void saveTaxLog(String taxDataJson,Integer eorEmployeeId, Long invoiceGroupId,Long timecardHeaderId) {
+		try{
+			SymmetryTaxLog stlog = new SymmetryTaxLog();
+			stlog.setLogMsg(taxDataJson);
+			stlog.setInvoiceGroupId(invoiceGroupId);
+			stlog.setEorEmployeeId(eorEmployeeId);
+			stlog.setTimecardHeaderId(timecardHeaderId);
+			stlog.setCreatedOn(new Date());
+			entityManager.persist(stlog);
+			entityManager.clear();
+
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		}
 	}
 }

@@ -222,6 +222,7 @@ public class HourTimecardDto implements Serializable {
 	private Integer isAutoDeductionDefault;
 
 	private String deductionType;
+    private String country;
 
 
 	public Long getTimecardHeaderId() {
@@ -1592,4 +1593,11 @@ public class HourTimecardDto implements Serializable {
 	public void setDeductionType(String deductionType) {
 		this.deductionType = deductionType;
 	}
+
+    public String getCountry() {
+        return country;
+    }
+    public void setCountry(String country) {
+        this.country = country;
+    }
 }

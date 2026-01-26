@@ -832,8 +832,13 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 	public void saveEorTax(GtnGrossData gtnData) {
 		logger.info("saveEorTax - Started");
 		List<GtnCalculatedTaxData> eorTaxList = gtnData.getCalculatedTaxList();
-
-		if (eorTaxList != null && !eorTaxList.isEmpty() && gtnData.getNumberOfNonWhStates() > 0) {
+        List<String> NonSymEmpRecords = gtnCalculationDao.getNonSymmetryIsEmployerRecords();
+        eorTaxList.removeIf(taxData ->
+                NonSymEmpRecords.contains(taxData.getTaxId()) &&
+                        taxData.getTaxGrossSubjectWages() != null &&
+                        taxData.getTaxGrossSubjectWages().compareTo(BigDecimal.ZERO) == 0
+        );
+        if (eorTaxList != null && !eorTaxList.isEmpty() && gtnData.getNumberOfNonWhStates() > 0) {
 			for (GtnGrossDataDetail	locationGrossDetail : gtnData.getLocationGrossDetails()) {
 				if (!GtnServiceHelper.stateHasSwt(locationGrossDetail.getLocationCode().substring(0, 2))) {
 					String locationCode = locationGrossDetail.getLocationCode().substring(0, 2);

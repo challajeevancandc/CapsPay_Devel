@@ -67,4 +67,8 @@ public interface CrewTimecardService {
 	void calculateNonDiscretionaryGrossMP(Long timecardHeaderId,Integer updatedUser);
 
     void calculateNonDiscretionaryGrossOT(Long timecardHeaderId, Integer updatedUser);
+
+	Integer isUnionAndMpApproved(Integer unionLocalId);
+
+    Integer getUniqueContractId(Map<String, Object> params);
 }

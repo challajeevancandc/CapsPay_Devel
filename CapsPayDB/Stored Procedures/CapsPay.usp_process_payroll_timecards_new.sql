@@ -5196,6 +5196,26 @@ FROM
                                            AND tc.gridDate IS NOT NULL
                             WHERE
                                     tc.timecardDayId IS NULL;
+							UPDATE
+											tcd
+									SET
+											tcd.Is_111_MP_Approved = CASE WHEN pb.Batch_Status = 'Unclaimed'
+								  THEN cp.Is_111_MP_Approved ELSE pb.Is_111_MP_Approved END
+						 FROM
+											#timecard_details       tk
+										JOIN
+											CapsPay.Tc_Timecard_Day tcd
+						   ON tcd.Timecard_Day_Id = tk.timecardDayId
+												   AND tcd.Is_Deleted = 0
+						 JOIN CapsPay.Tc_Timecard_Header AS tth
+						   ON tth.Timecard_Header_Id = tcd.Timecard_Header_Id
+							AND tth.Is_Deleted = 0
+						 JOIN CapsPay.Pa_Batch AS pb
+						   ON pb.Batch_Id = tth.Batch_Id
+							AND pb.Is_Deleted = 0
+						 JOIN CapsPay.Cl_Project AS cp
+						   ON cp.Project_Id = pb.Project_Id
+							AND cp.Is_Deleted = 0
 
                 UPDATE
                         tcd

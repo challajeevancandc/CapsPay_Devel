@@ -1903,7 +1903,7 @@ public class GtnServiceHelper {
 	
 	
 	public static void addYtdGrossForEmployee(GtnGrossData gtnData, GtnYtdTaxGrossDto ytdGross) {
-		logger.info("addYtdGrossForEmployee - Started");
+		//logger.info("addYtdGrossForEmployee - Started");
 		if (ytdGross.getTaxType().substring(0, 2).equals(STR_ZERO)) {
 			// FED TAX
 			if (TAX_CODE_FIT.equals(ytdGross.getTaxType())) {
@@ -1969,7 +1969,7 @@ public class GtnServiceHelper {
 			
 			gtnData.getYtdStateTaxGross().put(ytdGross.getTaxType(), grossYtdData);
 		}
-		logger.info("addYtdGrossForEmployee - Completed");
+		//logger.info("addYtdGrossForEmployee - Completed");
 	}
 	
 	

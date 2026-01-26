@@ -89,15 +89,14 @@ public class AutomateCreateOrUpdateFMSOrg {
                     }
 
                     List<FileDataVO> clientFileDataVOS2 = commonDao.getDeleteFMSOrgDetails(true);
-                    commonDao.saveAPILog(methodName, scheduleJob, "deleteClienttFMSOrg Size : "+ clientFileDataVOS2.size()+" at interval :"+interval, "");
+                    commonDao.saveAPILog(methodName, scheduleJob, "deleteClientFMSOrg Size : "+ clientFileDataVOS2.size()+" at interval :"+interval, "");
                     for (FileDataVO fileDataVO : clientFileDataVOS2) {
                         try {
                             Integer clientId=fileDataVO.getClientId();
                             fileDataVO.setIsClientRequest(true);
-                            fileDataVO.setJobType("scheduleDeleteClient");
-                            commonDao.saveAPILog(methodName, scheduleJob, "deleteClientFMSOrg clientId: "+clientId , "");
-                            if(CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId()) > 0) {
-                                createOrgServiceV2.deleteOrganizationsByNameOrgId(fileDataVO.getClientName(),fileDataVO.getProjectOrganizationId(),ar.getAccessToken(),clientId+"",fileDataVO.getJobType(),"");
+                            fileDataVO.setJobType("scheduleDeleteClient");commonDao.saveAPILog("deleteClient", "deleteClient", "deleteClientFMSOrg clientId: "+clientId +" and clientOrgId "+fileDataVO.getClientOrganizationId(), "");
+                            if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId()) > 0) {
+                                createOrgServiceV2.deleteOrganizationsByNameOrgId(fileDataVO.getClientName(),fileDataVO.getClientOrganizationId(),ar.getAccessToken(),clientId+"",fileDataVO.getJobType(),"");
                             }
                         }catch (Exception e) {
                             logger.error("Exception in createOrUpdateProjectFMSOrg : " + e.getMessage());

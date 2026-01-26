@@ -25,7 +25,12 @@
 		        t1.calc_on AS calculateOn,
 		        t1.calc_rate AS calculateRate,
 		        t1.cap_lifetime_amt AS capLifeTimeAmount,
-		        t1.cap_ytd_amt AS capYtdAmount,
+				CASE
+				WHEN t2.[Description] = '401K'
+				AND COALESCE(ded_limit.Ytd_Limit, 0) > 0
+				THEN ded_limit.Ytd_Limit
+				ELSE t1.cap_ytd_amt
+				END AS capYtdAmount,
 		        t1.cap_work_period_amt AS capWorkPeriodAmount,
 		        t1.cap_month_amt AS capMonthAmount,
 		        t1.cap_check_amt AS capCheckAmount,
@@ -50,10 +55,14 @@
 		FROM    capspay.pr_deduction_type t1
 		        LEFT JOIN capspay.pr_deduction_class t2 ON t2.deduction_class_id = t1.deduction_class_id
 		                                           AND t2.is_deleted = 0
+				LEFT JOIN capspay.pr_deduction_limit ded_limit ON ded_limit.symmetry_tax_id = t2.symmetry_tax_id
+							AND ded_limit.[Year] = YEAR(GETDATE())
+							AND ded_limit.is_deleted = 0
 		        LEFT JOIN capspay.su_lookup sul ON sul.value = t1.deduction_type
 		                                   AND sul.is_deleted = 0
 		        LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
 		WHERE   t1.is_deleted = 0
+                AND t1.Is_Active = 1
 				<if test="isUnionDeduction != null">
 				  AND t1.is_union_deduction  = #{isUnionDeduction}
 				</if>
@@ -109,6 +118,8 @@
 		        LEFT JOIN capspay.pr_vendor t2 ON t2.pr_vendor_id = t1.pr_vendor_id
 		        LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
 		        LEFT JOIN capspay.pr_deduction_type t4 ON t4.deduction_type_id = t1.deduction_type_id
+                                                        AND t4.Is_Active = 1
+                                                        AND t4.Is_Deleted = 0
 		        LEFT JOIN capspay.pa_batch t5 ON t5.batch_id = t1.batch_id
 		WHERE   t1.batch_id = #{batchId}
 		        AND t1.is_deleted = 0

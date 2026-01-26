@@ -18,11 +18,11 @@ public class DeductionTypeDto implements Serializable {
 	private String calculateOn;
 	private BigDecimal calculateRate;
 	private String payableAccount; // GL account
-	private BigDecimal capLifeTimeAmount;
-	private BigDecimal capYtdAmount;
-	private BigDecimal capWorkPeriodAmount;
-	private BigDecimal capMonthAmount;
-	private BigDecimal capCheckAmount;
+	private BigDecimal capLifeTimeAmount = BigDecimal.ZERO;
+	private BigDecimal capYtdAmount = BigDecimal.ZERO;
+	private BigDecimal capWorkPeriodAmount = BigDecimal.ZERO;
+	private BigDecimal capMonthAmount = BigDecimal.ZERO;
+	private BigDecimal capCheckAmount = BigDecimal.ZERO;
 	private Integer isUnionDeduction;
 	private Integer isAllowForBatch;
 	private Integer isAllowForTc;
@@ -47,6 +47,7 @@ public class DeductionTypeDto implements Serializable {
 	private Integer isAicp401k;
 	private String deductionTypeDescription;
     private Integer is401CatchUpEligible;
+    private Integer isActive = 1;
 
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
@@ -350,5 +351,13 @@ public class DeductionTypeDto implements Serializable {
 
     public void setIs401CatchUpEligible(Integer is401CatchUpEligible) {
         this.is401CatchUpEligible = is401CatchUpEligible;
+    }
+
+    public Integer getIsActive() {
+        return isActive;
+    }
+
+    public void setIsActive(Integer isActive) {
+        this.isActive = isActive;
     }
 }
