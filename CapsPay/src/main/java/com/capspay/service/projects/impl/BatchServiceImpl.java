@@ -1559,34 +1559,34 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
         return timecardPaidGrossHeaderDtos;
     }
 
-	@Override
-	public Map<String,Object> getBatchDetailsByBatchId(Long batchId)throws Exception{
+    @Override
+    public Map<String, Object> getBatchDetailsByBatchId(Long batchId) throws Exception {
+        List<Map<String, Object>> batchDetailsList = batchDao.getBatchDetailsByBatchId(batchId, 1);
 
-		List<Map<String, Object>> batchDetailsList = batchDao.getBatchDetailsByBatchId(batchId, 1);
-		if(batchDetailsList == null || batchDetailsList.isEmpty())
-			return null;
+        if(batchDetailsList == null || batchDetailsList.isEmpty())
+            return null;
 
-		List<Map<String, Object>> batchDefaultDetailsList = batchDao.getBatchDetailsByBatchId(batchId, 2);
+        List<Map<String, Object>> batchDefaultDetailsList = batchDao.getBatchDetailsByBatchId(batchId, 2);
 
-		if(batchDefaultDetailsList != null && !batchDefaultDetailsList.isEmpty()){
-			batchDefaultDetailsList.forEach(map -> {
-				map.computeIfPresent("isNdbFlag", (k, v) -> (boolean) v ? 1 : 0);
-				map.computeIfPresent("isWalkingMeal", (k, v) -> (boolean) v ? 1 : 0);
-				map.computeIfPresent("isGraceMeal1", (k, v) -> (boolean) v ? 1 : 0);
-				map.computeIfPresent("isGraceMeal2", (k, v) -> (boolean) v ? 1 : 0);
-				map.computeIfPresent("isGraceWrap", (k, v) -> (boolean) v ? 1 : 0);
-			});
-		}
+        if(batchDefaultDetailsList != null && !batchDefaultDetailsList.isEmpty()){
+            batchDefaultDetailsList.forEach(map -> {
+                map.computeIfPresent("isNdbFlag", (k, v) -> (boolean) v ? 1 : 0);
+                map.computeIfPresent("isWalkingMeal", (k, v) -> (boolean) v ? 1 : 0);
+                map.computeIfPresent("isGraceMeal1", (k, v) -> (boolean) v ? 1 : 0);
+                map.computeIfPresent("isGraceMeal2", (k, v) -> (boolean) v ? 1 : 0);
+                map.computeIfPresent("isGraceWrap", (k, v) -> (boolean) v ? 1 : 0);
+            });
+        }
 
-		Map<String,Object> batchDetailsMap = batchDetailsList.get(0);
-		batchDetailsMap.put("batchDefaultDetails", (batchDefaultDetailsList == null || batchDefaultDetailsList.isEmpty()) ? null : batchDefaultDetailsList);
+        Map<String, Object> batchDetailsMap = batchDetailsList.get(0);
+        batchDetailsMap.put("batchDefaultDetails",
+                (batchDefaultDetailsList == null || batchDefaultDetailsList.isEmpty()) ? null : batchDefaultDetailsList);
 
-		// Add ingested timecard count from Payroll_Input table
-		Integer ingestedTimecardCount = payrollInputDao.getIngestedTimecardCountByBatchId(batchId);
-		batchDetailsMap.put("ingestedTimecardCount", ingestedTimecardCount);
+        Integer ingestedTimecardCount = payrollInputDao.getIngestedTimecardCountByBatchId(batchId);
+        batchDetailsMap.put("ingestedTimecardCount", ingestedTimecardCount);
 
-		return batchDetailsMap;
-	}
+        return batchDetailsMap;
+    }
 
 	@Override
 	public Integer getIsTimecardsAvailable(Long batchId) throws Exception {
