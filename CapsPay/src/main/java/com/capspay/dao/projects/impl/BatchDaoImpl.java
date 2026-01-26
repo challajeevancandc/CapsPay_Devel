@@ -697,9 +697,4 @@ public class BatchDaoImpl implements BatchDao {
 		return sessionTemplate.selectOne("batchSqlMap.isLineProducerAndMpApproved", projectId);
 	}
 
-    @Override
-    public Integer getIngestedTimecardCountByBatchId(Long batchId) {
-        Integer count = sessionTemplate.selectOne("batchSqlMap.getIngestedTimecardCountByBatchId", batchId);
-        return count != null ? count : 0;
-    }
 }

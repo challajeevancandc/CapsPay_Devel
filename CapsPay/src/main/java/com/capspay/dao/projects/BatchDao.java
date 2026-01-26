@@ -150,6 +150,4 @@ public interface BatchDao {
     Integer getIsStandardTimeDataFromBatch(Long batchId);
 
     MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer projectId);
-
-    Integer getIngestedTimecardCountByBatchId(Long batchId);
 }
