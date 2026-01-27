@@ -121,6 +121,10 @@ public class DeductionDto implements Serializable {
 	public TreeMap<String, DeductionDto> preTaxDeductions;
 	public TreeMap<String, DeductionDto> postTaxDeductions;
 
+	private Integer isHighlyCompensated;
+
+	private Integer isAllow401KCatchUp;
+
 	public Long getTimecardDeductionId() {
 		return timecardDeductionId;
 	}
@@ -957,4 +961,16 @@ public class DeductionDto implements Serializable {
 	public String getWireTemplateId() {return wireTemplateId;}
 
 	public void setWireTemplateId(String wireTemplateId) {this.wireTemplateId = wireTemplateId;}
+	public Integer getIsHighlyCompensated() {
+		return isHighlyCompensated;
+	}
+	public void setIsHighlyCompensated(Integer isHighlyCompensated) {
+		this.isHighlyCompensated = isHighlyCompensated;
+	}
+	public Integer getIsAllow401KCatchUp() {
+		return isAllow401KCatchUp;
+	}
+	public void setIsAllow401KCatchUp(Integer isAllow401KCatchUp) {
+		this.isAllow401KCatchUp = isAllow401KCatchUp;
+	}
 }
