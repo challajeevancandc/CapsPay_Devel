@@ -2,7 +2,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @P_Year INT = 2025,
-        @P_format VARCHAR(10) = 'RL-1',
+        @P_format VARCHAR(10) = 'T4A',
         @P_Eor_Id INT = 3,
         @Us_To_CA_exchange_rate DECIMAL(8,4)=1.3978
 
@@ -219,8 +219,6 @@ WHERE (
 GROUP BY Eor_Employee_Id,
          pan,
          State;
-
-
 
 DROP TABLE IF EXISTS #taxes_total;
 SELECT SUM(grossTaxableForCAFIT) AS grossTaxableForCAFIT,
@@ -603,6 +601,7 @@ BEGIN
                      REPLICATE(0, 11),
                      RIGHT(REPLICATE('0', 11) + CAST(CAST(t.incomeTax * 100 AS INT) AS VARCHAR(11)), 11),
                      REPLICATE(0, 11),
+                     RIGHT(REPLICATE('0', 11) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS INT) AS VARCHAR(11)), 11),
                      REPLICATE(0, 11),
                      REPLICATE(0, 9),
                      CONCAT(LEFT('000000000RP0000', 15), IIF(LEN('000000000RP0000') < 15, SPACE(15 - LEN('000000000RP0000')), '')),
@@ -669,6 +668,7 @@ BEGIN
                      REPLICATE(0, 15),
                      RIGHT(REPLICATE('0', 15) + CAST(CAST(t.incomeTax * 100 AS INT) AS VARCHAR(15)), 15),
                      REPLICATE(0, 15),
+                     RIGHT(REPLICATE('0', 15) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS INT) AS VARCHAR(15)), 15),
                      REPLICATE(0, 15),
                      
                      REPLICATE(0, 12),
