@@ -206,18 +206,18 @@ class AsciiNameSanitizerTest {
     }
 
     @Test
-    @DisplayName("Should extract first letter from full middle names")
+    @DisplayName("Should return full middle name in uppercase (FIXED BUG)")
     void testMiddleNameToInitial() {
-        assertEquals("M", AsciiNameSanitizer.sanitizeMiddleInitial("Marie"));
-        assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("José"));
-        assertEquals("A", AsciiNameSanitizer.sanitizeMiddleInitial("Alexander"));
+        assertEquals("MARIE", AsciiNameSanitizer.sanitizeMiddleInitial("Marie"));
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("José"));
+        assertEquals("ALEXANDER", AsciiNameSanitizer.sanitizeMiddleInitial("Alexander"));
     }
 
     @Test
-    @DisplayName("Should sanitize Unicode in middle initials")
+    @DisplayName("Should sanitize Unicode in middle initials and return full string")
     void testMiddleInitialUnicode() {
-        assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("José"));
-        assertEquals("M", AsciiNameSanitizer.sanitizeMiddleInitial("María"));
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("José"));
+        assertEquals("MARIA", AsciiNameSanitizer.sanitizeMiddleInitial("María"));
     }
 
     @Test
@@ -229,12 +229,12 @@ class AsciiNameSanitizerTest {
     }
 
     @Test
-    @DisplayName("Should return empty string for invalid middle initials (numbers are valid now)")
+    @DisplayName("Should return empty string for invalid middle initials (numbers return full string)")
     void testInvalidMiddleInitials() {
         assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial(""));
         assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("   "));
         assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("..."));
-        assertEquals("1", AsciiNameSanitizer.sanitizeMiddleInitial("123"));  // Numbers are NOW ALLOWED - takes first char
+        assertEquals("123", AsciiNameSanitizer.sanitizeMiddleInitial("123"));  // Numbers are NOW ALLOWED - returns full string
     }
 
 
@@ -523,7 +523,7 @@ class AsciiNameSanitizerTest {
     void testMiddleInitialDoesNotDoubleValidate() {
         // This is more of a code review check, but we verify it works correctly
         assertDoesNotThrow(() -> AsciiNameSanitizer.sanitizeMiddleInitial("José"));
-        assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("José"));
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("José"));
 
         // Malicious input should still be caught once
         assertThrows(IllegalArgumentException.class,
@@ -677,21 +677,21 @@ class AsciiNameSanitizerTest {
     }
 
     @Test
-    @DisplayName("Middle initial should accept numbers")
+    @DisplayName("Middle initial should accept numbers and return full string")
     void testMiddleInitialWithNumbers() {
-        // Numbers should be accepted as middle initials
-        assertEquals("3", AsciiNameSanitizer.sanitizeMiddleInitial("3rd"));
-        assertEquals("2", AsciiNameSanitizer.sanitizeMiddleInitial("2nd"));
-        assertEquals("1", AsciiNameSanitizer.sanitizeMiddleInitial("1st"));
+        // Numbers should be accepted as middle initials - returns full string
+        assertEquals("3RD", AsciiNameSanitizer.sanitizeMiddleInitial("3rd"));
+        assertEquals("2ND", AsciiNameSanitizer.sanitizeMiddleInitial("2nd"));
+        assertEquals("1ST", AsciiNameSanitizer.sanitizeMiddleInitial("1st"));
         assertEquals("8", AsciiNameSanitizer.sanitizeMiddleInitial("8"));
 
-        // But periods are removed, only first character returned
-        assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("Jr."));
+        // Periods are removed, full string uppercase returned
+        assertEquals("JR", AsciiNameSanitizer.sanitizeMiddleInitial("Jr."));
         assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("J."));
 
-        // Letters still work
-        assertEquals("A", AsciiNameSanitizer.sanitizeMiddleInitial("Angel"));
-        assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("jose"));
+        // Letters return full string uppercase
+        assertEquals("ANGEL", AsciiNameSanitizer.sanitizeMiddleInitial("Angel"));
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("jose"));
     }
 
     @Test
@@ -1282,9 +1282,9 @@ class AsciiNameSanitizerTest {
         // Full name "Miloš Đuro Smith" -> middle name is "Đuro"
         String middleInitial = AsciiNameSanitizer.sanitizeMiddleInitial("Đuro");
 
-        // Should take first character of "Djuro" = "D"
-        assertEquals("D", middleInitial,
-            "Middle initial of Đuro should be D (first char of Djuro)");
+        // Should return full sanitized string "DJURO" (FIXED BUG: no longer truncates to first char)
+        assertEquals("DJURO", middleInitial,
+            "Middle initial of Đuro should be DJURO (full string uppercase)");
     }
 
     @Test
@@ -1697,14 +1697,14 @@ class AsciiNameSanitizerTest {
         assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("..."));
         assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("---"));
 
-        // Number first
-        assertEquals("3", AsciiNameSanitizer.sanitizeMiddleInitial("3rd"));
+        // Number - returns full string
+        assertEquals("3RD", AsciiNameSanitizer.sanitizeMiddleInitial("3rd"));
 
-        // Unicode to ASCII
-        assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("Józef"));
+        // Unicode to ASCII - returns full string uppercase
+        assertEquals("JOZEF", AsciiNameSanitizer.sanitizeMiddleInitial("Józef"));
 
-        // With spaces
-        assertEquals("M", AsciiNameSanitizer.sanitizeMiddleInitial("  María  "));
+        // With spaces - returns full string uppercase
+        assertEquals("MARIA", AsciiNameSanitizer.sanitizeMiddleInitial("  María  "));
     }
 
     @Test
@@ -1722,7 +1722,259 @@ class AsciiNameSanitizerTest {
         assertTrue(AsciiNameSanitizer.containsNonAscii("ABC€DEF"));
         assertFalse(AsciiNameSanitizer.containsNonAscii("ABCDEF123!@#"));
     }
+
+
+    // ============================================================================
+    // CRITICAL BUG FIX: sanitizeMiddleInitial returns FULL string, not just first char
+    // CPY-3809 / CPY-4036 / CPY-4028: Fixed to return complete sanitized string in uppercase
+    // ============================================================================
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: 'Úm' should return 'UM' not 'U'")
+    void testMiddleInitialUmBugFix() {
+        // This is the original bug case reported
+        String result = AsciiNameSanitizer.sanitizeMiddleInitial("Úm");
+        assertEquals("UM", result,
+                "CRITICAL: 'Úm' must return 'UM' (full string uppercase), not just 'U'");
+
+        // Verify it's exactly 2 characters
+        assertEquals(2, result.length(),
+                "Result should be 2 characters: 'UM'");
+
+        // Verify both characters are uppercase ASCII
+        assertEquals('U', result.charAt(0));
+        assertEquals('M', result.charAt(1));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Multi-character middle initials return full string")
+    void testMiddleInitialMultiCharacterReturnsFull() {
+        // All these should return the FULL sanitized string in uppercase, not just first char
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("José"));
+        assertEquals("MARIA", AsciiNameSanitizer.sanitizeMiddleInitial("María"));
+        assertEquals("ANGEL", AsciiNameSanitizer.sanitizeMiddleInitial("Ángel"));
+        assertEquals("RENE", AsciiNameSanitizer.sanitizeMiddleInitial("René"));
+        assertEquals("FRANCOIS", AsciiNameSanitizer.sanitizeMiddleInitial("François"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Two-character middle initials work correctly")
+    void testMiddleInitialTwoCharacters() {
+        // Two character inputs
+        assertEquals("UM", AsciiNameSanitizer.sanitizeMiddleInitial("Úm"));
+        assertEquals("UM", AsciiNameSanitizer.sanitizeMiddleInitial("Um"));
+        assertEquals("UM", AsciiNameSanitizer.sanitizeMiddleInitial("um"));
+        assertEquals("AB", AsciiNameSanitizer.sanitizeMiddleInitial("AB"));
+        assertEquals("AB", AsciiNameSanitizer.sanitizeMiddleInitial("ab"));
+        assertEquals("JR", AsciiNameSanitizer.sanitizeMiddleInitial("Jr"));
+        assertEquals("MA", AsciiNameSanitizer.sanitizeMiddleInitial("Ma"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Three+ character middle initials return full uppercase")
+    void testMiddleInitialThreePlusCharacters() {
+        assertEquals("ANN", AsciiNameSanitizer.sanitizeMiddleInitial("Ann"));
+        assertEquals("LEE", AsciiNameSanitizer.sanitizeMiddleInitial("Lee"));
+        assertEquals("MAE", AsciiNameSanitizer.sanitizeMiddleInitial("Mae"));
+        assertEquals("RAY", AsciiNameSanitizer.sanitizeMiddleInitial("Ray"));
+        assertEquals("SUE", AsciiNameSanitizer.sanitizeMiddleInitial("Sue"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Middle initial with periods returns full string without punctuation")
+    void testMiddleInitialWithPeriodsReturnsFullString() {
+        // Periods are removed, then full string is uppercased
+        assertEquals("JR", AsciiNameSanitizer.sanitizeMiddleInitial("J.R."));
+        assertEquals("MA", AsciiNameSanitizer.sanitizeMiddleInitial("M.A."));
+        assertEquals("AB", AsciiNameSanitizer.sanitizeMiddleInitial("A.B."));
+        assertEquals("JK", AsciiNameSanitizer.sanitizeMiddleInitial("J.K."));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Middle initial with hyphens returns full string")
+    void testMiddleInitialWithHyphensReturnsFullString() {
+        // Hyphens are removed, then full string is uppercased
+        assertEquals("MARYANNE", AsciiNameSanitizer.sanitizeMiddleInitial("Mary-Anne"));
+        assertEquals("JEANPAUL", AsciiNameSanitizer.sanitizeMiddleInitial("Jean-Paul"));
+        assertEquals("AB", AsciiNameSanitizer.sanitizeMiddleInitial("A-B"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Middle initial with apostrophes returns full string")
+    void testMiddleInitialWithApostrophesReturnsFullString() {
+        // Apostrophes are removed, then full string is uppercased
+        assertEquals("OBRIEN", AsciiNameSanitizer.sanitizeMiddleInitial("O'Brien"));
+        assertEquals("OB", AsciiNameSanitizer.sanitizeMiddleInitial("O'B"));
+        assertEquals("DANGELO", AsciiNameSanitizer.sanitizeMiddleInitial("D'Angelo"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Middle initial removes spaces then returns full uppercase")
+    void testMiddleInitialRemovesSpacesThenReturnsFullUppercase() {
+        // Spaces are removed, then full string is uppercased
+        assertEquals("MARYJO", AsciiNameSanitizer.sanitizeMiddleInitial("Mary Jo"));
+        assertEquals("AB", AsciiNameSanitizer.sanitizeMiddleInitial("A B"));
+        assertEquals("ABC", AsciiNameSanitizer.sanitizeMiddleInitial("A B C"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Single character middle initials still work (backward compatibility)")
+    void testMiddleInitialSingleCharacterStillWorks() {
+        // Single characters should still work correctly
+        assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("J"));
+        assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("j"));
+        assertEquals("M", AsciiNameSanitizer.sanitizeMiddleInitial("M"));
+        assertEquals("M", AsciiNameSanitizer.sanitizeMiddleInitial("m"));
+        assertEquals("A", AsciiNameSanitizer.sanitizeMiddleInitial("A."));
+        assertEquals("B", AsciiNameSanitizer.sanitizeMiddleInitial("B."));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Numbers in middle initials are uppercased (no change for digits)")
+    void testMiddleInitialWithNumbersReturnsFullString() {
+        // Numbers don't have uppercase, so they stay as-is
+        assertEquals("3RD", AsciiNameSanitizer.sanitizeMiddleInitial("3rd"));
+        assertEquals("2ND", AsciiNameSanitizer.sanitizeMiddleInitial("2nd"));
+        assertEquals("1ST", AsciiNameSanitizer.sanitizeMiddleInitial("1st"));
+        assertEquals("123", AsciiNameSanitizer.sanitizeMiddleInitial("123"));
+        assertEquals("8TH", AsciiNameSanitizer.sanitizeMiddleInitial("8th"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Output must be ALL uppercase")
+    void testMiddleInitialOutputIsAllUppercase() {
+        String[] testInputs = {
+                "um", "Um", "UM", "úm", "Úm",
+                "jose", "Jose", "JOSE", "josé",
+                "maria", "Maria", "MARIA", "maría",
+                "ann", "Ann", "ANN",
+                "jr", "Jr", "JR", "jr."
+        };
+
+        for (String input : testInputs) {
+            String result = AsciiNameSanitizer.sanitizeMiddleInitial(input);
+
+            // Skip empty results (from invalid input)
+            if (result.isEmpty()) {
+                continue;
+            }
+
+            // Every character should be uppercase or a digit
+            for (char c : result.toCharArray()) {
+                assertTrue(Character.isUpperCase(c) || Character.isDigit(c),
+                        "Character '" + c + "' in result '" + result + "' (from input '" + input +
+                                "') should be uppercase or digit");
+            }
+
+            // Verify no lowercase letters
+            assertFalse(result.matches(".*[a-z].*"),
+                    "Result '" + result + "' from input '" + input + "' should NOT contain lowercase letters");
+        }
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Complex Unicode middle initials return full ASCII uppercase")
+    void testMiddleInitialComplexUnicodeReturnsFullAscii() {
+        // Serbian/Croatian
+        assertEquals("DJORDJE", AsciiNameSanitizer.sanitizeMiddleInitial("Đorđe"));
+        assertEquals("DJURO", AsciiNameSanitizer.sanitizeMiddleInitial("Đuro"));
+
+        // German - ü becomes u (not ue)
+        assertEquals("MULLER", AsciiNameSanitizer.sanitizeMiddleInitial("Müller"));
+
+        // French
+        assertEquals("FRANCOIS", AsciiNameSanitizer.sanitizeMiddleInitial("François"));
+
+        // Spanish
+        assertEquals("PENA", AsciiNameSanitizer.sanitizeMiddleInitial("Peña"));
+
+        // Nordic
+        assertEquals("BJORN", AsciiNameSanitizer.sanitizeMiddleInitial("Björn"));
+        assertEquals("SOREN", AsciiNameSanitizer.sanitizeMiddleInitial("Søren"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Length verification - not truncated to 1 character")
+    void testMiddleInitialLengthNotTruncated() {
+        // Verify that multi-character inputs produce multi-character outputs
+        String twoChar = AsciiNameSanitizer.sanitizeMiddleInitial("Um");
+        assertEquals(2, twoChar.length(), "'Um' should produce 2-character result");
+
+        String threeChar = AsciiNameSanitizer.sanitizeMiddleInitial("Ann");
+        assertEquals(3, threeChar.length(), "'Ann' should produce 3-character result");
+
+        String fourChar = AsciiNameSanitizer.sanitizeMiddleInitial("Jose");
+        assertEquals(4, fourChar.length(), "'Jose' should produce 4-character result");
+
+        String fiveChar = AsciiNameSanitizer.sanitizeMiddleInitial("María");
+        assertEquals(5, fiveChar.length(), "'María' should produce 5-character result");
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Empty/null handling unchanged")
+    void testMiddleInitialEmptyNullHandlingUnchanged() {
+        // These edge cases should still work as before
+        assertNull(AsciiNameSanitizer.sanitizeMiddleInitial(null));
+        assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial(""));
+        assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("   "));
+        assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("..."));
+        assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("---"));
+        assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("'''"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Real-world test cases from production")
+    void testMiddleInitialRealWorldProductionCases() {
+        // Based on actual bug report: "Úm" was returning "U" instead of "UM"
+        assertEquals("UM", AsciiNameSanitizer.sanitizeMiddleInitial("Úm"),
+                "Production bug case: 'Úm' must return 'UM'");
+
+        // Other common real-world middle names
+        assertEquals("MARIE", AsciiNameSanitizer.sanitizeMiddleInitial("Marie"));
+        assertEquals("ANNE", AsciiNameSanitizer.sanitizeMiddleInitial("Anne"));
+        assertEquals("LYNN", AsciiNameSanitizer.sanitizeMiddleInitial("Lynn"));
+        assertEquals("RAY", AsciiNameSanitizer.sanitizeMiddleInitial("Ray"));
+        assertEquals("LEE", AsciiNameSanitizer.sanitizeMiddleInitial("Lee"));
+        assertEquals("JO", AsciiNameSanitizer.sanitizeMiddleInitial("Jo"));
+        assertEquals("JOE", AsciiNameSanitizer.sanitizeMiddleInitial("Joe"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Comparison with old buggy behavior")
+    void testMiddleInitialNewBehaviorVsOldBug() {
+        // Document what the OLD BUGGY behavior was vs NEW CORRECT behavior
+        String input = "Úm";
+        String result = AsciiNameSanitizer.sanitizeMiddleInitial(input);
+
+        // NEW CORRECT: Should return "UM" (full string uppercase)
+        assertEquals("UM", result, "NEW BEHAVIOR: Returns full string uppercase");
+
+        // OLD BUG: Would have returned "U" (only first character)
+        assertNotEquals("U", result, "OLD BUG: Used to return only first character");
+
+        // Verify the fix
+        assertEquals(2, result.length(), "Result should be 2 characters, not 1");
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: toUpperCase() is called on entire string")
+    void testMiddleInitialUppercaseCalledOnEntireString() {
+        // Test that toUpperCase is applied to the ENTIRE sanitized string
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("jose"),
+                "Lowercase 'jose' should become 'JOSE'");
+
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("JoSe"),
+                "Mixed case 'JoSe' should become 'JOSE'");
+
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("JOSE"),
+                "Uppercase 'JOSE' should stay 'JOSE'");
+
+        // Verify case is converted for entire string, not just first char
+        String result = AsciiNameSanitizer.sanitizeMiddleInitial("aBcDeF");
+        assertEquals("ABCDEF", result);
+        for (char c : result.toCharArray()) {
+            assertTrue(Character.isUpperCase(c),
+                    "Every letter should be uppercase");
+        }
+    }
 }
-
-
-
