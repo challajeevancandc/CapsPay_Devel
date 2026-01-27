@@ -24,6 +24,7 @@ import java.util.stream.Collectors;
 
 import com.capspay.dto.gtn.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -1416,14 +1417,17 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 		List<GtnCalculatedTaxData> calculatedTaxes = gtnData.getCalculatedTaxList();
 
+		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
+
+		//capture calculated tax list from symmetry into logs
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String taxDataJson = mapper.writeValueAsString(calculatedTaxes);
+			mapper.disable(SerializationFeature.FAIL_ON_EMPTY_BEANS);
+			String taxDataJson = mapper.writeValueAsString(symmetryTaxList);
 			commonDao.saveTaxLog(taxDataJson,gtnData.getEorEmployeeId(),gtnData.getInvoiceGroupId(),gtnData.getTimecardHeaderId());
 		}catch(Exception e) {
 			logger.error(e.getMessage());
 		}
-		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
 
 		BigDecimal resStateTaxableWages = BigDecimal.ZERO;
 		BigDecimal nonresStateTaxableWages = BigDecimal.ZERO;
