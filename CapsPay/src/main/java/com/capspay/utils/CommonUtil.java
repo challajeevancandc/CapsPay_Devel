@@ -456,4 +456,16 @@ public class CommonUtil {
 		}
 		return taxDataJson;
     }
+
+	public static boolean isValidDirectory(String dir) {
+		// Reject directory traversal patterns like '../', '..\', or absolute paths
+		if (dir.contains("../") || dir.contains("..\\") || dir.equals("..")) {
+			return false;
+		}
+		// Reject absolute paths (e.g., starts with '/' or 'C:\')
+		if (dir.startsWith("/") || dir.startsWith("\\") || dir.matches("^[A-Za-z]:\\\\.*")) {
+			return false;
+		}
+		return true;
+	}
 }
