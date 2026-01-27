@@ -53,15 +53,8 @@ public final class AsciiNameSanitizer {
     }
 
     public static String sanitizeMiddleInitial(String input) {
-        if (input == null) {
-            return null;
-        }
 
-        String s = input.trim();
-        if (s.isEmpty()) {
-            return "";
-        }
-
+        String s;
         // Use sanitizeName first
         // No need to call validateNotMalicious() here - avoid redundancy
         s = sanitizeName(input);
