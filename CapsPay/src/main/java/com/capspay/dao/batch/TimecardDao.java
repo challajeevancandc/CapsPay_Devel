@@ -132,4 +132,6 @@ public interface TimecardDao {
     void updateExistingMessagesForTimecard(Long timecardHeaderId);
 
 	InheritMpApprovedStatusDto getInheritMpApprovedStatus(Integer batchId) throws Exception;
+
+	Integer getis111MpValue(Long timecardHeaderId);
 }

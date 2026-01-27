@@ -362,7 +362,12 @@ AS
                         WHERE dl.Is_Deleted = 0
                                 AND dl.[Year] = YEAR(@P_Pay_Date)
                         ) ded_limit
-                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        ON ded_limit.Symmetry_Tax_Id =  
+                        CASE
+                    WHEN ded_class.Deduction_Class_Id IN (2, 3, 5, 6)
+                        THEN 2
+                        ELSE ded_class.Symmetry_Tax_Id
+                    END
                         AND ded_limit.rn = 1
                 LEFT OUTER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON emp_ded.eor_employee_deduction_id = tc_ded.eor_employee_deduction_id
                                                                         AND t.timecard_header_id = tc_ded.timecard_header_id
@@ -462,7 +467,12 @@ AS
                         WHERE dl.Is_Deleted = 0
                                 AND dl.[Year] = YEAR(@P_Pay_Date)
                         ) ded_limit
-                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        ON ded_limit.Symmetry_Tax_Id =  
+                        CASE
+                    WHEN ded_class.Deduction_Class_Id IN (2, 3, 5, 6)
+                        THEN 2
+                        ELSE ded_class.Symmetry_Tax_Id
+                    END
                         AND ded_limit.rn = 1
                 LEFT OUTER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON un_ded.union_contract_deduction_id = tc_ded.union_contract_deduction_id
                                                                         AND t.timecard_header_id = tc_ded.timecard_header_id
@@ -545,7 +555,12 @@ AS
                         WHERE dl.Is_Deleted = 0
                                 AND dl.[Year] = YEAR(@P_Pay_Date)
                         ) ded_limit
-                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        ON ded_limit.Symmetry_Tax_Id =  
+                        CASE
+                    WHEN ded_class.Deduction_Class_Id IN (2, 3, 5, 6)
+                        THEN 2
+                        ELSE ded_class.Symmetry_Tax_Id
+                    END
                         AND ded_limit.rn = 1
                 LEFT OUTER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON pb_ded.batch_deduction_id = tc_ded.batch_deduction_id
                                                                         AND t.timecard_header_id = tc_ded.timecard_header_id
@@ -624,7 +639,12 @@ AS
                         WHERE dl.Is_Deleted = 0
                                 AND dl.[Year] = YEAR(@P_Pay_Date)
                         ) ded_limit
-                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        ON ded_limit.Symmetry_Tax_Id =  
+                        CASE
+                    WHEN ded_class.Deduction_Class_Id IN (2, 3, 5, 6)
+                        THEN 2
+                        ELSE ded_class.Symmetry_Tax_Id
+                    END
                         AND ded_limit.rn = 1
                 LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Deduction emp_ded ON tc_ded.eor_employee_deduction_id = emp_ded.eor_employee_deduction_id
                                                                              AND emp_ded.is_deleted = 0
@@ -860,7 +880,12 @@ END AS topUpLimit,
                         WHERE dl.Is_Deleted = 0
                                 AND dl.[Year] = YEAR(@P_Pay_Date)
                         ) ded_limit
-                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        ON ded_limit.Symmetry_Tax_Id =  
+                        CASE
+                    WHEN ded_class.Deduction_Class_Id IN (2, 3, 5, 6)
+                        THEN 2
+                        ELSE ded_class.Symmetry_Tax_Id
+                    END
                         AND ded_limit.rn = 1
                 INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = t1.employee_type_id
                                                                      AND emp_type.is_deleted = 0
@@ -1061,7 +1086,12 @@ END AS topUpLimit,
                         WHERE dl.Is_Deleted = 0
                                 AND dl.[Year] = YEAR(@P_Pay_Date)
                         ) ded_limit
-                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        ON ded_limit.Symmetry_Tax_Id =  
+                        CASE
+                    WHEN ded_class.Deduction_Class_Id IN (2, 3, 5, 6)
+                        THEN 2
+                        ELSE ded_class.Symmetry_Tax_Id
+                    END
                         AND ded_limit.rn = 1
                 INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = t1.employee_type_id
                                                                      AND emp_type.is_deleted = 0
@@ -1197,7 +1227,12 @@ END AS topUpLimit,
                         WHERE dl.Is_Deleted = 0
                                 AND dl.[Year] = YEAR(@P_Pay_Date)
                         ) ded_limit
-                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        ON ded_limit.Symmetry_Tax_Id =  
+                        CASE
+                    WHEN ded_class.Deduction_Class_Id IN (2, 3, 5, 6)
+                        THEN 2
+                        ELSE ded_class.Symmetry_Tax_Id
+                    END
                         AND ded_limit.rn = 1
                 INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = t1.employee_type_id
                                                                      AND emp_type.is_deleted = 0
@@ -1320,7 +1355,12 @@ END AS topUpLimit,
                         WHERE dl.Is_Deleted = 0
                                 AND dl.[Year] = YEAR(@P_Pay_Date)
                         ) ded_limit
-                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        ON ded_limit.Symmetry_Tax_Id =  
+                        CASE
+                    WHEN ded_class.Deduction_Class_Id IN (2, 3, 5, 6)
+                        THEN 2
+                        ELSE ded_class.Symmetry_Tax_Id
+                    END
                         AND ded_limit.rn = 1
                 INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = t1.employee_type_id
                                                                      AND emp_type.is_deleted = 0

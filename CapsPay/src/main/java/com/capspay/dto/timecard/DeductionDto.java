@@ -89,12 +89,12 @@ public class DeductionDto implements Serializable {
 	private String calculateBy;
 	private String calcOn;
 	private BigDecimal calculateRate;
-	private BigDecimal capLifetimeAmount;
-	private BigDecimal capYtdAmount;
-	private BigDecimal capWorkPeriodAmount;
-	private BigDecimal capMonthAmount;
-	private BigDecimal capCheckAmount;
-	private BigDecimal employeeMatchAmount;
+	private BigDecimal capLifetimeAmount = BigDecimal.ZERO;
+	private BigDecimal capYtdAmount = BigDecimal.ZERO;
+	private BigDecimal capWorkPeriodAmount = BigDecimal.ZERO;
+	private BigDecimal capMonthAmount = BigDecimal.ZERO;
+	private BigDecimal capCheckAmount = BigDecimal.ZERO;
+	private BigDecimal employeeMatchAmount = BigDecimal.ZERO;
 	private String inActiveReason;
 	private BigDecimal topUpLimit;
 	private BigDecimal netCheckMinimum;
@@ -120,6 +120,10 @@ public class DeductionDto implements Serializable {
 	
 	public TreeMap<String, DeductionDto> preTaxDeductions;
 	public TreeMap<String, DeductionDto> postTaxDeductions;
+
+	private Integer isHighlyCompensated;
+
+	private Integer isAllow401KCatchUp;
 
 	public Long getTimecardDeductionId() {
 		return timecardDeductionId;
@@ -957,4 +961,16 @@ public class DeductionDto implements Serializable {
 	public String getWireTemplateId() {return wireTemplateId;}
 
 	public void setWireTemplateId(String wireTemplateId) {this.wireTemplateId = wireTemplateId;}
+	public Integer getIsHighlyCompensated() {
+		return isHighlyCompensated;
+	}
+	public void setIsHighlyCompensated(Integer isHighlyCompensated) {
+		this.isHighlyCompensated = isHighlyCompensated;
+	}
+	public Integer getIsAllow401KCatchUp() {
+		return isAllow401KCatchUp;
+	}
+	public void setIsAllow401KCatchUp(Integer isAllow401KCatchUp) {
+		this.isAllow401KCatchUp = isAllow401KCatchUp;
+	}
 }

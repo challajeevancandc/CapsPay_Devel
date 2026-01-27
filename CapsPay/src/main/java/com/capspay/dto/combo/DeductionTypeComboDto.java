@@ -16,11 +16,11 @@ public class DeductionTypeComboDto implements Serializable {
 	private String calculateOn;
 	private BigDecimal calculateRate;
 	private String payableAccount;
-	private BigDecimal capLifeTimeAmount;
-	private BigDecimal capYtdAmount;
-	private BigDecimal capWorkPeriodAmount;
-	private BigDecimal capMonthAmount;
-	private BigDecimal capCheckAmount;
+	private BigDecimal capLifeTimeAmount = BigDecimal.ZERO;
+	private BigDecimal capYtdAmount = BigDecimal.ZERO;
+	private BigDecimal capWorkPeriodAmount = BigDecimal.ZERO;
+	private BigDecimal capMonthAmount = BigDecimal.ZERO;
+	private BigDecimal capCheckAmount = BigDecimal.ZERO;
 	private Integer isUnionDeduction;
 	private Integer isAllowForBatch;
 	private Integer isAllowForTc;
