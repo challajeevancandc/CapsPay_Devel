@@ -391,7 +391,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					ObjectMapper mapper = new ObjectMapper();
 					List<GtnStateGrossDataDetails> stateGrossDetails = gtnData.getStateGrossDetails();
 					String taxDataJson = mapper.writeValueAsString(stateGrossDetails);
-					commonDao.saveTaxLog(taxDataJson,eorEmpId,invoiceGroupId,gtnData.getTimecardHeaderId());
+					commonDao.saveTaxLog("taxDataToSymmetry: "+taxDataJson,eorEmpId,invoiceGroupId,gtnData.getTimecardHeaderId());
 				}catch(Exception e) {
 					logger.error(e.getMessage());
 				}
@@ -1424,7 +1424,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			ObjectMapper mapper = new ObjectMapper();
 			mapper.disable(SerializationFeature.FAIL_ON_EMPTY_BEANS);
 			String taxDataJson = mapper.writeValueAsString(symmetryTaxList);
-			commonDao.saveTaxLog(taxDataJson,gtnData.getEorEmployeeId(),gtnData.getInvoiceGroupId(),gtnData.getTimecardHeaderId());
+			commonDao.saveTaxLog("taxesFromSymmetry: "+taxDataJson,gtnData.getEorEmployeeId(),gtnData.getInvoiceGroupId(),gtnData.getTimecardHeaderId());
 		}catch(Exception e) {
 			logger.error(e.getMessage());
 		}
@@ -1649,7 +1649,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		try {
 			ObjectMapper mapper = new ObjectMapper();
 			String taxDataJson = mapper.writeValueAsString(calculatedTaxes);
-			commonDao.saveTaxLog(taxDataJson,gtnData.getEorEmployeeId(),gtnData.getInvoiceGroupId(),gtnData.getTimecardHeaderId());
+			commonDao.saveTaxLog("modifiedSymmetryTaxes: "+taxDataJson,gtnData.getEorEmployeeId(),gtnData.getInvoiceGroupId(),gtnData.getTimecardHeaderId());
 		}catch(Exception e) {
 			logger.error(e.getMessage());
 		}
