@@ -1283,7 +1283,7 @@ BEGIN
                  0 AS Pay_units,
                  0 AS Pay_rate,
                  100000 AS Sort_order,
-                 SUM(ISNULL(-garn_credit.amount, 0)) AS Pay_gross,
+                 SUM(ISNULL(garn_credit.amount, 0)) AS Pay_gross,--Changed for cpy-2159
                  0 AS Taxable_gross,
                  0 AS Nontaxable_gross,
                  0 AS Taxable_units,

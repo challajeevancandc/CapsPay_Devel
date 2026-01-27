@@ -1,10 +1,10 @@
 SET ANSI_NULLS ON
-GO
+GO	
 
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_simple_check_register] @P_Office                TINYINT,
+ALTER PROCEDURE [CapsPay].[rp_simple_check_register] @P_Office                TINYINT,
                                                       @P_Client_Id             VARCHAR(MAX),
                                                       @P_Project_Id            VARCHAR(MAX),
                                                       @P_Invoice_Group_Id_From BIGINT,
@@ -295,6 +295,7 @@ AS
 				--ELSE 0
 			 -- END 
                  CASE
+				   WHEN pp.Payment_Status = 'V' THEN 1
                    WHEN RTRIM(LTRIM(pb.Batch_Type)) != 'REISSUE_CHECK' THEN
                      isnull(iif(Tcha.is_void_check > Tcha.is_negative_adjustment, Tcha.is_void_check, Tcha.is_negative_adjustment), (CASE
                                                                                                                                        WHEN Tchavoid.timecard_header_id IS NOT NULL THEN
@@ -626,20 +627,58 @@ AS
 	 GROUP      BY
         #tmp_Scr_Keys_Ps.pay_sheet_id,
         isnull(iif(Tcha.is_void_check > Tcha.is_negative_adjustment, Tcha.is_void_check, Tcha.is_negative_adjustment), 0)
-
+		--commented for CPY-2159
       --  garnisments and trust funds
-      INSERT #tmp_scr_ded
-      SELECT     #tmp_Scr_Keys_Ps.pay_sheet_id,
-                 iif(Deduction.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0) AS Is_negative,
-                 'G' AS Ded_category,
-                 'Deductions' AS Ded_type,
-                 SUM(isnull(Deduction.amount, 0)) AS Ded_amount
-      FROM       #tmp_scr_keys_ps
-      INNER JOIN Capspay.Ps_Deduction deduction ON #tmp_Scr_Keys_Ps.pay_sheet_id_coalesced = Deduction.pay_sheet_id
-                                                   AND Deduction.is_deleted = 0
-      GROUP      BY
-        #tmp_Scr_Keys_Ps.pay_sheet_id,
-        iif(Deduction.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0)
+      --INSERT #tmp_scr_ded
+      --SELECT     #tmp_Scr_Keys_Ps.pay_sheet_id,
+      --           iif(Deduction.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0) AS Is_negative,
+      --           'G' AS Ded_category,
+      --           'Deductions' AS Ded_type,
+      --           SUM(isnull(Deduction.amount, 0)) AS Ded_amount
+      --FROM       #tmp_scr_keys_ps
+      --INNER JOIN Capspay.Ps_Deduction deduction ON #tmp_Scr_Keys_Ps.pay_sheet_id_coalesced = Deduction.pay_sheet_id
+      --                                             AND Deduction.is_deleted = 0
+      --GROUP      BY
+      --  #tmp_Scr_Keys_Ps.pay_sheet_id,
+      --  iif(Deduction.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0)
+
+	  --Added for CPY-2159
+	  INSERT #tmp_scr_ded
+		SELECT
+			k.pay_sheet_id,
+
+			CASE
+				WHEN d.ps_deduction_adjustment_from_id IS NOT NULL THEN 1
+				ELSE 0
+			END AS Is_negative,
+
+			'G' AS Ded_category,
+			'Deductions' AS Ded_type,
+
+			ISNULL(d.amount, 0) AS Ded_amount
+		FROM #tmp_scr_keys_ps k
+		JOIN Capspay.Ps_Deduction d
+			ON k.pay_sheet_id_coalesced = d.pay_sheet_id
+		   AND d.is_deleted = 0
+
+		UNION ALL
+
+		SELECT
+			k.pay_sheet_id,
+
+			0 AS Is_negative,
+
+			'G' AS Ded_category,
+			'Deductions' AS Ded_type,
+
+			ISNULL(orig.amount, 0) AS Ded_amount
+		FROM #tmp_scr_keys_ps k
+		JOIN Capspay.Ps_Deduction d
+			ON k.pay_sheet_id_coalesced = d.pay_sheet_id
+		   AND d.is_deleted = 0
+		JOIN Capspay.Ps_Deduction orig
+			ON orig.ps_deduction_id = d.ps_deduction_adjustment_from_id
+		   AND orig.is_deleted = 0;
 
       --  Payments - by pay_sheet
       SELECT     DISTINCT
