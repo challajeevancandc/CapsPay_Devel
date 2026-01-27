@@ -3402,6 +3402,16 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		crewTimecardDao.calculateNonDiscretionaryGrossOT(timecardHeaderId,updatedUser);
 	}
 
+	@Override
+	public Integer isUnionAndMpApproved(Integer unionLocalId) {
+		return crewTimecardDao.isUnionAndMpApproved(unionLocalId);
+	}
+
+	@Override
+	public Integer getUniqueContractId(Map<String, Object> params) {
+		return  hourTimecardDao.checkIs111MpFlagForContract((Integer) params.get("contractId"));
+	}
+
 	public Map<String, Object> validateTimecardDates(List<String> dates) throws Exception {
 		Map<String, Object> result = new HashMap<>();
 

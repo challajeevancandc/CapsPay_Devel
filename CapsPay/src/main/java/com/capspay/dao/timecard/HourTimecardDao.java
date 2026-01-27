@@ -111,7 +111,8 @@ public interface HourTimecardDao {
 	List<Long> getContractIdList(Long timecardHeaderId);
 
 	String getTaxFrequency(TaxFrequencyHeaderRequest taxFrequencyHeaderRequest);
-
 	ClientProdJobNumberDto getCpjnDetails(Integer clientId, String cpjn);
+	Boolean hasCreatedCountMetEstimatedCount (Long batchId, Integer projectId);
+    Integer checkIs111MpFlagForContract(Integer contractId);
 }
  

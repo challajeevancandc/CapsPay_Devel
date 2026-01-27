@@ -444,4 +444,17 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		params.put("cpjn", cpjn);
 		return sessionTemplate.selectOne("hourTimecardSqlMap.getCpjnDetails", params);
 	}
+	@Override
+	public Boolean hasCreatedCountMetEstimatedCount(Long batchId, Integer projectId) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("batchId", batchId);
+		params.put("projectId", projectId);
+		return sessionTemplate.selectOne("hourTimecardSqlMap.isCountMet", params);
+	}
+
+	@Override
+	public Integer checkIs111MpFlagForContract(Integer contractId) {
+		return sessionTemplate.selectOne("hourTimecardSqlMap.checkIs111MpFlagForContract", contractId);
+	}
+
 }

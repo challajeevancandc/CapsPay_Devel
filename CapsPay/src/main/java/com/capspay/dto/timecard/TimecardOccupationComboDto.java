@@ -47,6 +47,8 @@ public class TimecardOccupationComboDto implements Serializable {
 
 	private Integer isForcePremOtBased10;
 
+	private Integer is111MpApproved;
+
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
@@ -205,5 +207,13 @@ public class TimecardOccupationComboDto implements Serializable {
 
 	public void setIsForcePremOtBased10(Integer isForcePremOtBased10) {
 		this.isForcePremOtBased10 = isForcePremOtBased10;
+	}
+
+	public Integer getIs111MpApproved() {
+		return is111MpApproved;
+	}
+
+	public void setIs111MpApproved(Integer is111MpApproved) {
+		this.is111MpApproved = is111MpApproved;
 	}
 }
