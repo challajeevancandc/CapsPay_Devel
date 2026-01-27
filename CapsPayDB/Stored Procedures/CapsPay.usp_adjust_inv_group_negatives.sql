@@ -508,15 +508,13 @@ AS
           INNER JOIN #tmp_adjust_billing_neg_timecards sel ON sel.timecard_header_id_old = tcb.timecard_header_id
           WHERE      tcb.is_deleted = 0
 
-		  -- ;with selPaySheets
-		  -- AS
-		  -- (
-        SELECT     DISTINCT
+		  ;with selPaySheets
+		  AS
+		  (SELECT     DISTINCT
                                 tch.pay_sheet_id,
                                 tch_old.pay_sheet_id AS pay_sheet_id_old,
                                 MAX(tch.timecard_header_id) AS Timecard_Header_Id,
-                                MAX(tch_old.timecard_header_id) AS Timecard_Header_Id_old 
-                     INTO #selPaySheets
+                                MAX(tch_old.timecard_header_id) AS Timecard_Header_Id_old
                      FROM       #tmp_neg_timecards zz
                      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = zz.timecard_header_id
                                                                   AND tch.is_deleted = 0
@@ -532,49 +530,7 @@ AS
                                 AND ISNULL(tcha.is_void_check, 0) = 1
                      GROUP      BY
                       tch.pay_sheet_id,
-                      tch_old.pay_sheet_id
-                      --)
-
-
-			INSERT INTO CapsPay.Vacation_Accrual_Process_Data
-			       (
-			           Pay_Sheet_Id,
-			           Is_Eligible,
-			           Is_Deleted,			      
-			           Flat_Units,
-			           Calc_Rate,
-			           Band,
-			           Cap_Hours,
-			           Created_By,
-			           Created_On,
-					       Updated_on,
-					       Updated_By,
-			           Vacation_Accrual_Employee_Id,
-					       Vacation_Accrual_Processed_Data_Void_From_Id
-			       ) 
-
-				   SELECT DISTINCT 
-					      sel.Pay_Sheet_Id,
-			           vacpd.Is_Eligible,
-			           0,
-			           0,
-			           vacpd.Calc_Rate,
-			           vacpd.Band,
-			           vacpd.Cap_Hours,
-			           @P_User_Id,
-			           GETDATE(),
-					       NULL,
-					       NULL,
-			           vacpd.Vacation_Accrual_Employee_Id,
-					       vacpd.Vacation_Accrual_Processed_Data_Id
-				FROM  Capspay.Ps_Pay_Sheet ps 
-				INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
-															                 AND ig.is_deleted = 0
-				INNER JOIN #selPaySheets sel ON sel.pay_sheet_id_old = ps.pay_sheet_id
-				INNER JOIN CapsPay.Vacation_Accrual_Process_Data vacpd ON sel.pay_sheet_id_old = vacpd.Pay_Sheet_Id AND vacpd.Is_Deleted = 0 
-				WHERE   vacpd.Vacation_Accrual_Employee_Id IS NOT NULL
-				  AND   ps.is_deleted = 0
-
+                      tch_old.pay_sheet_id)
           -- ps_payment for void check
           INSERT INTO Capspay.Ps_Payment
                       (pay_sheet_id,
@@ -624,13 +580,9 @@ AS
                                                 AND ps.is_deleted = 0
           INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
                                                     AND ig.is_deleted = 0
-          INNER JOIN #selPaySheets sel ON sel.pay_sheet_id_old = pmt.pay_sheet_id
+          INNER JOIN selPaySheets sel ON sel.pay_sheet_id_old = pmt.pay_sheet_id
           WHERE      pmt.is_deleted = 0
                      AND ISNULL(pmt.payment_status, '') = ''
-
-
-                     
-
 
           -- Adjustment inside "Week" Window - START
           -- OK to write negative PS_DEDUCTIONS for Garnishments and MTFs
@@ -649,8 +601,7 @@ AS
                      (SELECT     TOP(1) deduction_type_id
                       FROM       Capspay.Pr_Deduction_Type pr
                       INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
-                                                         AND pr.Is_Active = 1
-														 AND pr.is_deleted = 0
+                                                         AND pr.is_deleted = 0
                                                          AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_OFFSET'
                                                          AND su.value = 'OSETGARN2'
                                                          AND su.is_deleted = 0) AS deduction_type_id,
@@ -716,31 +667,6 @@ AS
             timecard_header_id,
             eor_employee_garnishment_id
 
-
-          DROP TABLE IF EXISTS #updatenegativepaymentrecord;
-          
-          SELECT pmt.Ps_Payment_Id,(ABS(pmt.amount) + ABS(ded.amount)) * -1 AS amount
-          INTO #updatenegativepaymentrecord
-          FROM #selPaySheets sel
-          INNER JOIN Capspay.Ps_Payment pmt ON pmt.Pay_Sheet_Id = sel.Pay_Sheet_Id
-          INNER JOIN Capspay.Ps_Pay_Sheet ps 
-            ON pmt.pay_sheet_id = ps.pay_sheet_id AND ps.is_deleted = 0
-          INNER JOIN Capspay.Tc_Timecard_Header tch 
-            ON tch.pay_sheet_id = ps.pay_sheet_id AND tch.is_deleted = 0
-          INNER JOIN #tmp_tc_neg_deductions ded 
-            ON ded.timecard_header_id = tch.timecard_header_id
-          INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha 
-            ON tcha.timecard_header_id = tch.timecard_header_id AND tcha.is_deleted = 0            
-          WHERE pmt.is_deleted = 0
-            AND ISNULL(pmt.payment_status, '') = 'V'
-            AND ISNULL(tcha.is_force_garnishments_refund, 0) = 0
-
-            UPDATE pmt SET pmt.Amount=upmt.amount
-            FROM #updatenegativepaymentrecord upmt
-            INNER JOIN CapsPay.Ps_Payment pmt ON pmt.Ps_Payment_Id = upmt.Ps_Payment_Id
-            WHERE pmt.Is_Deleted=0
-
-
           INSERT INTO Capspay.Tc_Timecard_Deduction
                       (timecard_header_id,
                        eor_employee_garnishment_id,
@@ -784,8 +710,7 @@ AS
                      (SELECT     TOP(1) deduction_type_id
                       FROM       Capspay.Pr_Deduction_Type pr
                       INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
-                                                         AND pr.Is_Active = 1
-														 AND pr.is_deleted = 0
+                                                         AND pr.is_deleted = 0
                                                          AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_OFFSET'
                                                          AND su.value = 'OSETGARN2'
                                                          AND su.is_deleted = 0) AS deduction_type_id,
@@ -866,7 +791,8 @@ AS
                        update_count,
                        created_on,
                        updated_on,
-                       updated_by)
+                       updated_by,
+					   Ps_Deduction_Adjustment_From_Id)
           SELECT timecard_header_id,
                  eor_employee_garnishment_id,
                  deduction_type_id,
@@ -883,7 +809,8 @@ AS
                  update_count,
                  created_on,
                  updated_on,
-                 updated_by
+                 updated_by,
+				 Ps_Deduction_Id
           FROM   #tmp_tc_pos_deductions*/
 
           --
@@ -914,8 +841,7 @@ AS
                      (SELECT     TOP(1) pr.deduction_type_id
                       FROM       Capspay.Pr_Deduction_Type pr
                       INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
-                                                         AND pr.Is_Active = 1
-														 AND pr.is_deleted = 0
+                                                         AND pr.is_deleted = 0
                                                          AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_OFFSET'
                                                          AND su.value = 'OSETMTF2'
                                                          AND su.is_deleted = 0) AS idDeduction_type,
@@ -1046,6 +972,7 @@ AS
                      AND eor_employee_minor_trust_fund_id IS NOT NULL
 
           --Refund Garnishments
+		  --Added CPY-2159
           INSERT INTO Capspay.Ps_Deduction
                       (pay_sheet_id,
                        eor_employee_garnishment_id,
@@ -1068,7 +995,7 @@ AS
                      deduction_date,
                      -amount,
                      calc_by,
-                     -amount_calculated_on,
+                     amount_calculated_on,
                      is_not_taken,
                      0 AS is_deleted,
                      0 AS update_count,
@@ -1082,7 +1009,7 @@ AS
           INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = ps.orig_pay_sheet_id
                                                    AND sheet.is_deleted = 0
           WHERE      pd.is_deleted = 0
-                     AND ps.is_force_garnishments_refund = 1
+                     AND ps.is_force_garnishments_refund = 0
                      AND eor_employee_garnishment_id IS NOT NULL
 
           INSERT INTO Capspay.Eo_Eor_Employee_Minor_Trust_Fund_Credit
