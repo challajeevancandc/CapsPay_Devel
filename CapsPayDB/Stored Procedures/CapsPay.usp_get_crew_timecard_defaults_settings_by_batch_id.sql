@@ -106,7 +106,7 @@ AS
 				END AS projectSource,
                 ISNULL(ps.Payroll_Source,pb.Source) as batchPayrollSource,
 		COALESCE(pb.Is_Standard_Time, proj.Is_Standard_Time, cl.Is_Standard_Time, 0)  AS isStandardTime,
-				ISNULL(pb.Is_111_Line_Producer_OT_Approved, 0) AS is111LineProducerOtApproved
+				ISNULL(pb.Is_111_Line_Producer_OT_Approved, 0) AS is111LineProducerOtApproved,
 
 				CASE 
 					WHEN pb.Batch_Status = 'Unclaimed'  
