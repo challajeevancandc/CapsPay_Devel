@@ -458,5 +458,11 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		return sessionTemplate.selectOne("hourTimecardSqlMap.checkIs111MpFlagForContract", contractId);
 	}
 
-
+	@Override
+	public Integer resolveScheduleOccupationId(Long timecardDayId, Integer occupationId) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("timecardDayId", timecardDayId);
+		params.put("occupationId", occupationId);
+		return sessionTemplate.selectOne("hourTimecardSqlMap.resolveScheduleOccupationId", params);
+	}
 }
