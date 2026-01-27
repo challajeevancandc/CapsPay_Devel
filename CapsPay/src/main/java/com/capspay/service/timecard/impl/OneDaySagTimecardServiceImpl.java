@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dao.projects.BatchDao;
 import org.apache.commons.lang3.StringUtils;
 
 import org.slf4j.Logger;
@@ -119,6 +120,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 	
 	@Autowired
 	TimecardMessageDao timecardMsgeDao;
+
+	@Autowired
+	BatchDao batchDao;
 	
 	@Override
 	public OneDaySagHeaderDto getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
@@ -1629,6 +1633,11 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			commonDao.saveAPILog(methodName, "Computing OneDaySag", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 		}
 		return crewTimecardDto;
+	}
+
+	@Override
+	public Integer getIsStandardTimeDataFromBatch(Long batchId) {
+		return batchDao.getIsStandardTimeDataFromBatch(batchId);
 	}
 
 }
