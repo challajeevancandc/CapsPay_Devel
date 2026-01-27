@@ -931,4 +931,10 @@
 			tch.Timecard_Header_Id = #{timecardHeaderId}
 		  AND g.payAmount != tch.Total_Gross;
 	</select>
+    <select id="getNonSymmetryIsEmployerRecords" resultType="java.lang.String">
+        SELECT distinct pt.Tax_Type
+        FROM CapsPay.Pr_Tax_Non_Symmetry nonsym
+                 JOIN CapsPay.Pr_Tax_Type pt ON pt.Tax_Type_Id = nonsym.Tax_Type_Id AND pt.Is_Deleted=0
+        WHERE nonsym.Is_Deleted=0 AND pt.Is_Employer=1 AND nonsym.Is_Active=1
+    </select>
 </mapper>

@@ -998,4 +998,8 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	public void saveTimeCardGross(TimecardHeader tch){
 		entityManager.merge(tch);
 	}
+
+    public List<String> getNonSymmetryIsEmployerRecords() {
+        return sessionTemplate.selectList("gtnCalculationSqlMap.getNonSymmetryIsEmployerRecords");
+    }
 }
