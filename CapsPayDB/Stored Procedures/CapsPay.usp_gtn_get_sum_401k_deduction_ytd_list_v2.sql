@@ -49,8 +49,8 @@ AS
                                                                   )
                                                                 )
           WHERE      ig.is_deleted = 0
-                     AND (@P_Deduction_Id IS NULL
-                           OR tc_ded.deduction_type_id = @P_Deduction_Id)
+                   -- 401k, 403B, Roth 401k, Roth 403B are treated as one combined deduction set.
+                  -- Deduction_Type filtering is intentionally NOT applied, since this procedure is invoked only for the above-mentioned deduction classes.
                      AND (ig.is_finalized = 1
                            OR ig.invoice_group_id = @P_Invoice_Group_Id)
                      AND ig.pay_date <= @P_Pay_Date

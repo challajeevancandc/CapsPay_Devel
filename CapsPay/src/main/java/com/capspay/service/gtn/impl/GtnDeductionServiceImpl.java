@@ -502,6 +502,38 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 								invoiceMessage.setInvoiceSheetId(null);
 							}
 							invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+
+							BigDecimal totalAfterCurrentPeriod =
+									periodDeduction.add(deductionDto.getCalculatedDeduction());
+
+							if (Integer.valueOf(1).equals(deductionDto.getIsHighlyCompensated())
+									&& Integer.valueOf(1).equals(deductionDto.getIsAllow401KCatchUp())
+									&& (BenefitType._401K.equals(deductionDto.getDeductionType())
+									|| BenefitType._403B.equals(deductionDto.getDeductionType()))
+									&& BigDecimal.ZERO.compareTo(deductionDto.getTopUpLimit()) == 0
+									&& totalAfterCurrentPeriod.compareTo(deductionDto.getCapYtdAmount()) >= 0) {
+
+								invoiceMessage.setMessageType("GTN Deductions");
+								invoiceMessage.setSeverity(ApplicationConstants.WARNING);
+
+								invoiceMessage.setMessage(
+										"For Highly Compensated employees "
+												+ deductionDto.getFirstName() + " "
+												+ deductionDto.getLastName()
+												+ ", catch-up and super catch-up contributions must be Roth."
+								);
+
+								invoiceMessage.setCreatedUser(deductionDto.getUpdateUser());
+								invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
+								invoiceMessage.setDeleted(0);
+
+								if (invoiceMessage.getInvoiceGroupId() == null
+										|| invoiceMessage.getInvoiceGroupId() == 0) {
+									invoiceMessage.setInvoiceGroupId(null);
+								}
+
+								invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+							}
 						}
 					}
 				} else if (deductionDto.getCalculatedDeduction().compareTo(capYtd) > 0 && capYtd.compareTo(BigDecimal.ZERO) > 0) {
@@ -517,6 +549,34 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						invoiceMessage.setInvoiceSheetId(null);
 					}
 					invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+					if (Integer.valueOf(1).equals(deductionDto.getIsHighlyCompensated())
+							&& Integer.valueOf(1).equals(deductionDto.getIsAllow401KCatchUp())
+							&& (BenefitType._401K.equals(deductionDto.getDeductionType())
+							|| BenefitType._403B.equals(deductionDto.getDeductionType()))
+							&& BigDecimal.ZERO.compareTo(deductionDto.getTopUpLimit()) == 0
+							&& capYtd.compareTo(deductionDto.getCapYtdAmount()) >= 0) {
+
+						invoiceMessage.setMessageType("GTN Deductions");
+						invoiceMessage.setSeverity(ApplicationConstants.WARNING);
+
+						invoiceMessage.setMessage(
+								"For Highly Compensated employees "
+										+ deductionDto.getFirstName() + " "
+										+ deductionDto.getLastName()
+										+ ", catch-up and super catch-up contributions must be Roth."
+						);
+
+						invoiceMessage.setCreatedUser(deductionDto.getUpdateUser());
+						invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
+						invoiceMessage.setDeleted(0);
+
+						if (invoiceMessage.getInvoiceGroupId() == null
+								|| invoiceMessage.getInvoiceGroupId() == 0) {
+							invoiceMessage.setInvoiceGroupId(null);
+						}
+
+						invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+					}
 				}
 			}
 		}
