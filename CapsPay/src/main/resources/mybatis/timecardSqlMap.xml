@@ -943,5 +943,30 @@
 		AND b.Is_Deleted = 0;
 	</select>
 
+	<select id= "getis111MpValue" parameterType="java.lang.Long" resultType="java.lang.Integer">
+
+		SELECT
+			CASE
+				WHEN pb.Batch_Status = 'Unclaimed'
+					THEN
+					cp.Is_111_MP_Approved
+				ELSE
+					pb.Is_111_MP_Approved
+				END
+
+			AS 'Is_111_MP_Approved'
+		FROM
+			CapsPay.Tc_Timecard_Header AS tth
+				JOIN
+			CapsPay.Pa_Batch           AS pb
+			ON pb.Batch_Id = tth.Batch_Id
+				AND pb.Is_Deleted = 0
+				JOIN
+			CapsPay.Cl_Project         AS cp
+			ON cp.Project_Id = pb.Project_Id
+				AND cp.Is_Deleted = 0
+		WHERE
+			tth.Timecard_Header_Id = #{timecardHeaderId};
+	</select>
 
 </mapper>

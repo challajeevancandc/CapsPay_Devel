@@ -942,7 +942,12 @@ END AS topUpLimit,
                         WHERE dl.Is_Deleted = 0
                                 AND dl.[Year] = YEAR(@P_Pay_Date)
                         ) ded_limit
-                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        ON ded_limit.Symmetry_Tax_Id = 
+                        CASE
+                    WHEN ded_class.Deduction_Class_Id IN (2, 3, 5, 6)
+                        THEN 2
+                        ELSE ded_class.Symmetry_Tax_Id
+                    END
                         AND ded_limit.rn = 1
                     LEFT OUTER JOIN CapsPay.Tc_Timecard_Deduction one_ded
                         ON emp_ded.Eor_Employee_Deduction_Id = one_ded.Eor_Employee_Deduction_Id
@@ -1255,7 +1260,12 @@ END AS topUpLimit,
                         WHERE dl.Is_Deleted = 0
                                 AND dl.[Year] = YEAR(@P_Pay_Date)
                         ) ded_limit
-                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        ON ded_limit.Symmetry_Tax_Id =  
+                        CASE
+                    WHEN ded_class.Deduction_Class_Id IN (2, 3, 5, 6)
+                        THEN 2
+                        ELSE ded_class.Symmetry_Tax_Id
+                    END
                         AND ded_limit.rn = 1
                     LEFT OUTER JOIN CapsPay.Tc_Timecard_Deduction one_Ded
                         ON un_ded.Union_Contract_Deduction_Id = one_Ded.Union_Contract_Deduction_Id
@@ -1483,7 +1493,12 @@ END AS topUpLimit,
                         WHERE dl.Is_Deleted = 0
                                 AND dl.[Year] = YEAR(@P_Pay_Date)
                         ) ded_limit
-                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        ON ded_limit.Symmetry_Tax_Id =  
+                        CASE
+                    WHEN ded_class.Deduction_Class_Id IN (2, 3, 5, 6)
+                        THEN 2
+                        ELSE ded_class.Symmetry_Tax_Id
+                    END
                         AND ded_limit.rn = 1
                     LEFT OUTER JOIN CapsPay.Tc_Timecard_Deduction one_ded
                         ON pb_ded.Batch_Deduction_Id = one_ded.Batch_Deduction_Id
@@ -1984,7 +1999,12 @@ END AS topUpLimit,
                         WHERE dl.Is_Deleted = 0
                                 AND dl.[Year] = YEAR(@P_Pay_Date)
                         ) ded_limit
-                        ON ded_limit.Symmetry_Tax_Id = ded_class.Symmetry_Tax_Id
+                        ON ded_limit.Symmetry_Tax_Id =  
+                        CASE
+                    WHEN ded_class.Deduction_Class_Id IN (2, 3, 5, 6)
+                        THEN 2
+                        ELSE ded_class.Symmetry_Tax_Id
+                    END
                         AND ded_limit.rn = 1
                     LEFT OUTER JOIN CapsPay.Eo_Eor_Employee_Deduction eor_ded
                         ON one_Ded.Eor_Employee_Deduction_Id = eor_ded.Eor_Employee_Deduction_Id
@@ -2032,39 +2052,6 @@ END AS topUpLimit,
             ) AS a;
 
              
-        --WARNING MESSAGE  HCE PRE-TAX CATCH-UP BLOCKED
-
-        INSERT INTO CapsPay.Pr_Invoice_Messages
-(
-    Invoice_Id,
-    Message_Type,
-    Message,
-    Created_On,
-    Invoice_Group_Id,
-    Severity
-)
-SELECT DISTINCT
-       NULL,
-       'GTN',
-       CONCAT(
-           'For Highly Compensated employees ',
-           emp_m.First_Name, ' ', emp_m.Last_Name,
-           ', catch-up and super catch-up contributions must be Roth.'
-       ),
-       GETDATE(),
-       @P_Invoice_Group_Id,
-       'W'
-FROM #tmp_results r 
-Join CapsPay.Eo_Eor_Employee emp 
-on emp.Eor_Employee_Id = r.eorEmployeeId
-JOIN CapsPay.Eo_Eor_Employee_Master emp_m
-     ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
-WHERE
-      r.isHighlyCompensated = 1
-  AND r.isAllow401KCatchUp  = 1
-  AND r.deductionClass IN ('401K', '403B')   -- Pre-Tax only
-  AND r.topUpLimit = 0
-  AND r.calculateRate >= r.capYtdAmount;                       -- Catch-up blocked 
 
 
             /*BELOW QUERY IS TO IDENTIFY LAST CANADA DEDUCTION TO SET TAXES*/

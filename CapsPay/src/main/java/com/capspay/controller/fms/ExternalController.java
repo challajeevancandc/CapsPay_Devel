@@ -49,6 +49,7 @@ import com.capspay.dto.symmetry.TaxIDListRequestWrapper;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
+import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.ImportTimecardDto;
@@ -4116,6 +4117,14 @@ public class ExternalController extends ErrorHandlingController {
             Integer isTimecardExists = timecardDao.validateTimecardHeaderId(timecardHeaderId);
             if (isTimecardExists != 0) {
                 timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId, "3", false);
+                if (timecardHeaderDto != null && !timecardHeaderDto.getTimecardDayList().isEmpty()) {
+                    Integer is111MpValue = timecardDao.getis111MpValue(timecardHeaderDto.getTimecardHeaderId());
+
+                    for (CrewTimecardDayDto timecardDayDto : timecardHeaderDto.getTimecardDayList()) {
+                        timecardDayDto.setIs111MpApproved(is111MpValue);
+                    }
+                }
+
                 if (timecardHeaderDto != null && timecardHeaderDto.getMessageList().isEmpty()) {
                     payrollInput.setPayrollInput(mapper.writeValueAsString(timecardHeaderDto));
                     payrollInput.setPayrollInputSource(source);

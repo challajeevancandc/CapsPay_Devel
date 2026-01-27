@@ -23,7 +23,9 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.capspay.dto.gtn.*;
+import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -388,8 +390,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				// Save STE logs before calculation
 				try {
 					ObjectMapper mapper = new ObjectMapper();
-					String taxDataJson = mapper.writeValueAsString(gtnData);
-					commonDao.saveTaxLog(taxDataJson,eorEmpId,invoiceGroupId,gtnData.getTimecardHeaderId());
+					List<GtnStateGrossDataDetails> stateGrossDetails = gtnData.getStateGrossDetails();
+					String taxDataJson = mapper.writeValueAsString(stateGrossDetails);
+					commonDao.saveTaxLog("taxDataToSymmetry: "+taxDataJson,eorEmpId,invoiceGroupId,gtnData.getTimecardHeaderId());
 				}catch(Exception e) {
 					logger.error(e.getMessage());
 				}
@@ -1415,14 +1418,15 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 		List<GtnCalculatedTaxData> calculatedTaxes = gtnData.getCalculatedTaxList();
 
-		try {
-			ObjectMapper mapper = new ObjectMapper();
-			String taxDataJson = mapper.writeValueAsString(calculatedTaxes);
-			commonDao.saveTaxLog(taxDataJson,gtnData.getEorEmployeeId(),gtnData.getInvoiceGroupId(),gtnData.getTimecardHeaderId());
-		}catch(Exception e) {
-			logger.error(e.getMessage());
-		}
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
+		
+		//capture calculated tax list from symmetry into logs
+			try {
+				String taxDataJson = CommonUtil.buildTaxJson(symmetryTaxList);
+				commonDao.saveTaxLog("taxesFromSymmetry: " + taxDataJson, gtnData.getEorEmployeeId(), gtnData.getInvoiceGroupId(), gtnData.getTimecardHeaderId());
+			}catch (Exception e) {
+				logger.error(e.getMessage());
+			}
 
 		BigDecimal resStateTaxableWages = BigDecimal.ZERO;
 		BigDecimal nonresStateTaxableWages = BigDecimal.ZERO;
@@ -1644,7 +1648,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		try {
 			ObjectMapper mapper = new ObjectMapper();
 			String taxDataJson = mapper.writeValueAsString(calculatedTaxes);
-			commonDao.saveTaxLog(taxDataJson,gtnData.getEorEmployeeId(),gtnData.getInvoiceGroupId(),gtnData.getTimecardHeaderId());
+			commonDao.saveTaxLog("modifiedSymmetryTaxes: "+taxDataJson,gtnData.getEorEmployeeId(),gtnData.getInvoiceGroupId(),gtnData.getTimecardHeaderId());
 		}catch(Exception e) {
 			logger.error(e.getMessage());
 		}
