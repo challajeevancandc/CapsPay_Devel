@@ -388,7 +388,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				// Save STE logs before calculation
 				try {
 					ObjectMapper mapper = new ObjectMapper();
-					String taxDataJson = mapper.writeValueAsString(gtnData);
+					List<GtnStateGrossDataDetails> stateGrossDetails = gtnData.getStateGrossDetails();
+					String taxDataJson = mapper.writeValueAsString(stateGrossDetails);
 					commonDao.saveTaxLog(taxDataJson,eorEmpId,invoiceGroupId,gtnData.getTimecardHeaderId());
 				}catch(Exception e) {
 					logger.error(e.getMessage());
