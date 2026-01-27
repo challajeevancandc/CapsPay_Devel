@@ -400,11 +400,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			String userName = parametersCopy.get("userName");
 
 			// Validate the directory inputs to avoid unwanted paths
-			if (StringUtils.isNotBlank(exportDir) && !isValidDirectory(exportDir)) {
+			if (StringUtils.isNotBlank(exportDir) && !CommonUtil.isValidDirectory(exportDir)) {
 				results.put("ERROR", "Invalid directory name detected in exportDirectory. Possible path traversal attempt.");
 				return results;
 			}
-			if (StringUtils.isNotBlank(userName) && !isValidDirectory(userName)) {
+			if (StringUtils.isNotBlank(userName) && !CommonUtil.isValidDirectory(userName)) {
 				results.put("ERROR", "Invalid directory name detected in userName. Possible path traversal attempt.");
 				return results;
 			}
@@ -575,11 +575,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			String userName = parametersCopy.get("userName");
 
 			// Validate the directory inputs to avoid unwanted paths
-			if (StringUtils.isNotBlank(exportDir) && !isValidDirectory(exportDir)) {
+			if (StringUtils.isNotBlank(exportDir) && !CommonUtil.isValidDirectory(exportDir)) {
 				results.put("ERROR", "Invalid directory name detected in exportDirectory. Possible path traversal attempt.");
 				return results;
 			}
-			if (StringUtils.isNotBlank(userName) && !isValidDirectory(userName)) {
+			if (StringUtils.isNotBlank(userName) && !CommonUtil.isValidDirectory(userName)) {
 				results.put("ERROR", "Invalid directory name detected in userName. Possible path traversal attempt.");
 				return results;
 			}
@@ -676,18 +676,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return results;
 	}
 
-	// Validate directory name (sanitization)
-	private boolean isValidDirectory(String dir) {
-		// Reject directory traversal patterns like '../', '..\', or absolute paths
-		if (dir.contains("../") || dir.contains("..\\") || dir.equals("..")) {
-			return false;
-		}
-		// Reject absolute paths (e.g., starts with '/' or 'C:\')
-		if (dir.startsWith("/") || dir.startsWith("\\") || dir.matches("^[A-Za-z]:\\\\.*")) {
-			return false;
-		}
-		return true;
-	}
 
 	private Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath, boolean isScheduleFMS) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
