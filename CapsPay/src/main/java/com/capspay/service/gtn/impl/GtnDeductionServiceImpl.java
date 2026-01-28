@@ -222,8 +222,12 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 							case 4:
 								deductionDto.setDeductionType(BenefitType._457);
 								break;
-							case 6:
-								deductionDto.setDeductionType(BenefitType._Roth401K);
+							case 0:
+								if("Roth 401K".equalsIgnoreCase(gtnDeductionDto.getDeductionClass())) {
+									deductionDto.setDeductionType(BenefitType._Roth401K);
+								} else {
+									deductionDto.setDeductionType(null);
+								}
 								break;
 							case 7:
 								deductionDto.setDeductionType(BenefitType._Roth403B);
@@ -297,9 +301,15 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 
 									//Current Period Limit or Flat
 									if (deductionDto.getCapWorkPeriodAmount().compareTo(BigDecimal.ZERO) > 0 || (deductionDto.getCalcOn().equals("F") && deductionDto.getCalculateRate().compareTo(BigDecimal.ZERO) > 0)) {
-
-										if (deductionDto.getCapWorkPeriodAmount().compareTo(BigDecimal.ZERO) == 0 || deductionDto.getCalculateRate().compareTo(deductionDto.getCapWorkPeriodAmount()) < 0) {
-											deductionDto.setCapWorkPeriodAmount(deductionDto.getCalculateRate());
+										if (!(
+												BenefitType._401K.equals(deductionDto.getDeductionType()) ||
+												BenefitType._Roth401K.equals(deductionDto.getDeductionType()) ||
+												BenefitType._403B.equals(deductionDto.getDeductionType()) ||
+												BenefitType._Roth403B.equals(deductionDto.getDeductionType())
+										)) {
+											if (deductionDto.getCapWorkPeriodAmount().compareTo(BigDecimal.ZERO) == 0 || deductionDto.getCalculateRate().compareTo(deductionDto.getCapWorkPeriodAmount()) < 0) {
+												deductionDto.setCapWorkPeriodAmount(deductionDto.getCalculateRate());
+											}
 										}
 										checkWorkPeriodLimit(deductionDto);
 									}
@@ -447,7 +457,10 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		BigDecimal periodDeduction = getPreviousDeductionAmount(deductionDto, "YTD");
 
 
-		if ((deductionDto.getDeductionType() != null) && ((deductionDto.getDeductionType().equals(BenefitType._401K)) || (deductionDto.getDeductionType().equals(BenefitType._Roth401K)))) {
+		if ((deductionDto.getDeductionType() != null) && (BenefitType._401K.equals(deductionDto.getDeductionType()) ||
+				BenefitType._Roth401K.equals(deductionDto.getDeductionType()) ||
+				BenefitType._403B.equals(deductionDto.getDeductionType()) ||
+				BenefitType._Roth403B.equals(deductionDto.getDeductionType()))) {
 			// For 401K
 			htgCurrentPeriodDeductionDto = gtnDeductionDao.getSumOf401KDeductionYtd(deductionDto.getInvoiceGroupId(), deductionDto.getEorEmployeeId(), deductionDto.getSymmetryTaxId(), deductionDto.getPayDate(), deductionDto.getDeductionTypeId());
 		} else {
@@ -489,6 +502,38 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 								invoiceMessage.setInvoiceSheetId(null);
 							}
 							invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+
+							BigDecimal totalAfterCurrentPeriod =
+									periodDeduction.add(deductionDto.getCalculatedDeduction());
+
+							if (Integer.valueOf(1).equals(deductionDto.getIsHighlyCompensated())
+									&& Integer.valueOf(1).equals(deductionDto.getIsAllow401KCatchUp())
+									&& (BenefitType._401K.equals(deductionDto.getDeductionType())
+									|| BenefitType._403B.equals(deductionDto.getDeductionType()))
+									&& BigDecimal.ZERO.compareTo(deductionDto.getTopUpLimit()) == 0
+									&& totalAfterCurrentPeriod.compareTo(deductionDto.getCapYtdAmount()) >= 0) {
+
+								invoiceMessage.setMessageType("GTN Deductions");
+								invoiceMessage.setSeverity(ApplicationConstants.WARNING);
+
+								invoiceMessage.setMessage(
+										"For Highly Compensated employees "
+												+ deductionDto.getFirstName() + " "
+												+ deductionDto.getLastName()
+												+ ", catch-up and super catch-up contributions must be Roth."
+								);
+
+								invoiceMessage.setCreatedUser(deductionDto.getUpdateUser());
+								invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
+								invoiceMessage.setDeleted(0);
+
+								if (invoiceMessage.getInvoiceGroupId() == null
+										|| invoiceMessage.getInvoiceGroupId() == 0) {
+									invoiceMessage.setInvoiceGroupId(null);
+								}
+
+								invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+							}
 						}
 					}
 				} else if (deductionDto.getCalculatedDeduction().compareTo(capYtd) > 0 && capYtd.compareTo(BigDecimal.ZERO) > 0) {
@@ -504,6 +549,34 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						invoiceMessage.setInvoiceSheetId(null);
 					}
 					invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+					if (Integer.valueOf(1).equals(deductionDto.getIsHighlyCompensated())
+							&& Integer.valueOf(1).equals(deductionDto.getIsAllow401KCatchUp())
+							&& (BenefitType._401K.equals(deductionDto.getDeductionType())
+							|| BenefitType._403B.equals(deductionDto.getDeductionType()))
+							&& BigDecimal.ZERO.compareTo(deductionDto.getTopUpLimit()) == 0
+							&& capYtd.compareTo(deductionDto.getCapYtdAmount()) >= 0) {
+
+						invoiceMessage.setMessageType("GTN Deductions");
+						invoiceMessage.setSeverity(ApplicationConstants.WARNING);
+
+						invoiceMessage.setMessage(
+								"For Highly Compensated employees "
+										+ deductionDto.getFirstName() + " "
+										+ deductionDto.getLastName()
+										+ ", catch-up and super catch-up contributions must be Roth."
+						);
+
+						invoiceMessage.setCreatedUser(deductionDto.getUpdateUser());
+						invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
+						invoiceMessage.setDeleted(0);
+
+						if (invoiceMessage.getInvoiceGroupId() == null
+								|| invoiceMessage.getInvoiceGroupId() == 0) {
+							invoiceMessage.setInvoiceGroupId(null);
+						}
+
+						invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+					}
 				}
 			}
 		}
