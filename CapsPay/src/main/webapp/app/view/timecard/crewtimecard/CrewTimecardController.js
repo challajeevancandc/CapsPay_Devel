@@ -6695,6 +6695,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this;
 		me.requestType = "NewTimesSameEmployee";
 		me.getNewTimecardSameEmployeeToFollowingWeek();
+
 	},
 	
 	getNewTimecardSameEmployeeToFollowingWeek : function() {
@@ -6728,6 +6729,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						// load crew timecard
 						me.loadHeaderDetail(me.crewTimecardData, 'Read');
 						me.isClientProdJobNumSetupExists  = crewTimecardData.isClientProdJobNumSetupExists;
+						me.isUnionAndMpApproved(me.crewTimecardData.unionLocalId);
 					}
 
 				}
