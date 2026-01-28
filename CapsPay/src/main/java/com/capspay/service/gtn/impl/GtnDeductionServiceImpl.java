@@ -86,6 +86,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 				Long previousTimecardHeaderId = -1L;
 				Integer previousWorkPeriod = -1;
 				String previousUnionId = ApplicationConstants.EMPTY_STRING;
+				BigDecimal priorRecordDedAmt = BigDecimal.ZERO;
 
 				Integer preTaxSequence = 1;
 				Integer postTaxSequence = 1;
@@ -325,7 +326,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 
 									//if CAP Annual limit Amount is specified check YTD
 									if ((deductionDto.getCapYtdAmount().compareTo(BigDecimal.ZERO) > 0)) {
-										checkYtdLimit(deductionDto);
+										checkYtdLimit(deductionDto, priorRecordDedAmt);
 									}
 
 									//if CAP Life time limit Amount is specified check LTD
@@ -357,8 +358,15 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 
 						if (listIterator.hasNext()) {
 							gtnDeductionDto  = listIterator.next();
+							if ((deductionDto.getDeductionType() != null) && (BenefitType._401K.equals(deductionDto.getDeductionType()) ||
+									BenefitType._Roth401K.equals(deductionDto.getDeductionType()) ||
+									BenefitType._403B.equals(deductionDto.getDeductionType()) ||
+									BenefitType._Roth403B.equals(deductionDto.getDeductionType()))) {
+								priorRecordDedAmt = priorRecordDedAmt.add(deductionDto.getCalculatedDeduction());
+							}
 						} else {
 							gtnDeductionDto = null;
+							priorRecordDedAmt = BigDecimal.ZERO;
 						}
 					}
 
@@ -441,7 +449,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		}
 	}
 
-	private void checkYtdLimit(DeductionDto deductionDto) {
+	private void checkYtdLimit(DeductionDto deductionDto, BigDecimal priorRecordDedAmt) {
 
 		HtgCurrentPeriodDeductionDto htgCurrentPeriodDeductionDto = new HtgCurrentPeriodDeductionDto();
 
@@ -467,7 +475,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 			htgCurrentPeriodDeductionDto = gtnDeductionDao.getSumOfDeductionYtd(deductionDto.getInvoiceGroupId(), deductionDto.getEorEmployeeId(), deductionDto.getEorEmployeeDeductionId(), deductionDto.getPayDate(), deductionDto.getDeductionTypeId(), deductionDto.getContractUnionDeductionId());
 		}
 		if (htgCurrentPeriodDeductionDto != null) {
-			periodDeduction = periodDeduction.add(htgCurrentPeriodDeductionDto.getDeductionAmount());
+			periodDeduction = periodDeduction.add(htgCurrentPeriodDeductionDto.getDeductionAmount().add(priorRecordDedAmt));
 
 			if (!(capYtd.compareTo(BigDecimal.ZERO) == 0) && periodDeduction.compareTo(capYtd) >= 0) {
 				// Nothing to do deduction already processed for this Work Period
@@ -526,6 +534,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 								invoiceMessage.setCreatedUser(deductionDto.getUpdateUser());
 								invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
 								invoiceMessage.setDeleted(0);
+								invoiceMessage.setCreatedDatetime(new Date());
 
 								if (invoiceMessage.getInvoiceGroupId() == null
 										|| invoiceMessage.getInvoiceGroupId() == 0) {
@@ -569,6 +578,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						invoiceMessage.setCreatedUser(deductionDto.getUpdateUser());
 						invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
 						invoiceMessage.setDeleted(0);
+						invoiceMessage.setCreatedDatetime(new Date());
 
 						if (invoiceMessage.getInvoiceGroupId() == null
 								|| invoiceMessage.getInvoiceGroupId() == 0) {
