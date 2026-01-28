@@ -175,5 +175,15 @@ AS
       WHERE  vacc_pross.is_deleted = 0
              AND sheet.is_deleted = 0
              AND sheet.invoice_group_id = @P_Invoice_Group_Id;
+
+	  UPDATE sick_ps
+      SET    sick_ps.is_deleted = 1,
+	      sick_ps.updated_by = @P_User_Id,
+	      sick_ps.updated_On = GETDATE()
+      FROM   Capspay.Sick_Time_Pay_Sheet_History sick_ps
+             INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = sick_ps.pay_sheet_id
+      WHERE  sick_ps.is_deleted = 0
+             AND sheet.is_deleted = 0
+             AND sheet.invoice_group_id = @P_Invoice_Group_Id;
   END 
 GO
