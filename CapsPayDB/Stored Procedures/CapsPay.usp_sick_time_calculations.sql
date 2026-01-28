@@ -2407,7 +2407,7 @@ AS
       IF @V_Row_Count > 0
         BEGIN
 			
-			DECLARE @History_Id TABLE ( Eor_Employee_ID INT , Processeed_Histort_Id INT )
+			DECLARE @History_Id TABLE ( Eor_Employee_ID INT , Processed_Histort_Id INT )
 
             -- Maintain history
             INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
@@ -2429,7 +2429,7 @@ AS
                          rule_id,
                          processed_week_number,
                          first_worked_date,
-                         all_years_worked_hours) OUTPUT Inserted.Processeed_History_Id , Inserted.Eor_Employee_Id INTO @History_Id ( Processeed_Histort_Id, Eor_Employee_ID )
+                         all_years_worked_hours) OUTPUT Inserted.Processeed_History_Id , Inserted.Eor_Employee_Id INTO @History_Id ( Processed_Histort_Id, Eor_Employee_ID )
             SELECT DISTINCT
                    sp.client_id,
                    sp.eor_employee_id,
@@ -2463,20 +2463,34 @@ AS
                            0
                        END = 1;
 
-			UPDATE
-					ps
-			SET
-					ps.Sick_Time_Processeed_History_Id = hist.Processeed_Histort_Id
-			FROM
-					CapsPay.Ps_Pay_Sheet AS ps
-				INNER JOIN
-					@History_Id          AS hist
-						ON hist.Eor_Employee_ID = ps.Eor_Employee_Id
-						   AND ps.Is_Deleted = 0
-				INNER JOIN
-					#tmp_paysheet        tmp
-						ON hist.Eor_Employee_ID = tmp.Eor_Employee_Id
-						   AND ps.Pay_Sheet_Id = tmp.Pay_Sheet_Id;
+			INSERT INTO CapsPay.Sick_Time_Pay_Sheet_History		
+						(								
+							Pay_Sheet_Id,
+							Sick_Time_Processed_History_Id,
+							Eor_Employee_Id,
+							Is_Deleted,
+							Created_By,
+							Created_On,
+							Updated_On,
+							Updated_By
+						)
+		    SELECT DISTINCT 
+							tmp.Pay_Sheet_Id,
+							hist.Processed_Histort_Id,
+							tmp.Eor_Employee_ID,
+							0,
+							SYSTEM_USER,
+							GETDATE(),
+							NULL,
+							NULL
+			FROM #tmp_paysheet AS tmp
+				INNER JOIN @History_Id AS hist
+					ON tmp.Eor_Employee_ID = hist.Eor_Employee_Id
+				INNER JOIN CapsPay.Ps_Pay_Sheet AS ps
+					ON ps.Eor_Employee_Id = hist.Eor_Employee_ID
+						AND ps.Pay_Sheet_Id = tmp.Pay_Sheet_Id
+			WHERE ps.is_deleted = 0;
+			
         END
 
       ------------------------------------------------------------------------------------------------------------------------
@@ -3266,7 +3280,7 @@ AS
       IF @V_Row_Count > 0
         BEGIN
 
-			DECLARE @History_Pool_Id TABLE ( Eor_Employee_ID INT , Processeed_Histort_Id INT )
+			DECLARE @History_Pool_Id TABLE ( Eor_Employee_ID INT , Processed_Histort_Id INT )
 
             -- Maintain history
             INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data
@@ -3288,7 +3302,7 @@ AS
                          rule_id,
                          processed_week_number,
                          first_worked_date,
-                         all_years_worked_hours)OUTPUT Inserted.Pool_Processeed_History_Id , Inserted.Eor_Employee_Id INTO @History_Pool_Id ( Processeed_Histort_Id, Eor_Employee_ID )
+                         all_years_worked_hours)OUTPUT Inserted.Pool_Processeed_History_Id , Inserted.Eor_Employee_Id INTO @History_Pool_Id ( Processed_Histort_Id, Eor_Employee_ID )
             SELECT DISTINCT
                    sp.client_sick_time_pool_id,
                    sp.eor_employee_id,
@@ -3322,20 +3336,33 @@ AS
                            0
                        END = 1;
 
-			UPDATE
-					ps
-			SET
-					ps.Sick_Time_Processeed_History_Id = hist.Processeed_Histort_Id
-			FROM
-					CapsPay.Ps_Pay_Sheet AS ps
-				INNER JOIN
-					@History_Pool_Id          AS hist
-						ON hist.Eor_Employee_ID = ps.Eor_Employee_Id
-						   AND ps.Is_Deleted = 0
-				INNER JOIN
-					#tmp_paysheet        tmp
-						ON hist.Eor_Employee_ID = tmp.Eor_Employee_Id
-						   AND ps.Pay_Sheet_Id = tmp.Pay_Sheet_Id;
+			INSERT INTO CapsPay.Sick_Time_Pay_Sheet_History		
+						(								
+							Pay_Sheet_Id,
+							Sick_Time_Processed_History_Id,
+							Eor_Employee_Id,
+							Is_Deleted,
+							Created_By,
+							Created_On,
+							Updated_On,
+							Updated_By
+						)
+		    SELECT DISTINCT 
+							tmp.Pay_Sheet_Id,
+							hist.Processed_Histort_Id,
+							tmp.Eor_Employee_ID,
+							0,
+							SYSTEM_USER,
+							GETDATE(),
+							NULL,
+							NULL
+			FROM #tmp_paysheet AS tmp
+				INNER JOIN @History_Pool_Id AS hist
+					ON tmp.Eor_Employee_ID = hist.Eor_Employee_Id
+				INNER JOIN CapsPay.Ps_Pay_Sheet AS ps
+					ON ps.Eor_Employee_Id = hist.Eor_Employee_ID
+						AND ps.Pay_Sheet_Id = tmp.Pay_Sheet_Id
+			WHERE ps.is_deleted = 0;
         END;
 
       ------------------------------------------------------------------------------------------------------------------------
