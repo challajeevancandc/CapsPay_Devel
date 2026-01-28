@@ -3275,8 +3275,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 		List<Integer> contractIds = null;
 
-		if (("COMMERCIAL".equalsIgnoreCase(tch.getClientType()) || "EXTRAS".equalsIgnoreCase(tch.getBatchType())) && tch.getIsEtcTimecard() == 0) {
-
+		/* if (("COMMERCIAL".equalsIgnoreCase(tch.getClientType()) || "EXTRAS".equalsIgnoreCase(tch.getBatchType())) && tch.getIsEtcTimecard() == 0) {*/
+		
 			if (tch.getHireLocationId() != null && tch.getHireLocationId() != 0) {
 				tch.setIsRequiredHireLocation(1);
 				contractIds = htgCalculationDao.getUniqueContractIdByHireLocations(params);
@@ -3284,12 +3284,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				contractIds = htgCalculationDao.getUniqueContractId(params);
 			}
 
-			if ((contractIds == null || contractIds.isEmpty()) && "EXTRAS".equalsIgnoreCase(tch.getBatchType()) && tch.getProjectEmployeeId() > 0) {
+		/*	if ((contractIds == null || contractIds.isEmpty()) && "EXTRAS".equalsIgnoreCase(tch.getBatchType()) && tch.getProjectEmployeeId() > 0) {
 				contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
 			}
 		} else {
 			contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
-		}
+		}*/
 
 		if (contractIds == null || contractIds.isEmpty()) {
 			// No Contract Found
