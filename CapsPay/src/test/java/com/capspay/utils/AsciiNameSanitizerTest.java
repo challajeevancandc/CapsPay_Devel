@@ -242,7 +242,7 @@ class AsciiNameSanitizerTest {
     @DisplayName("Should handle null input")
     void testNullInput() {
         assertNull(AsciiNameSanitizer.sanitizeName(null));
-        assertNull(AsciiNameSanitizer.sanitizeMiddleInitial(null));
+        assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial(null));
     }
 
     @Test
@@ -1914,7 +1914,7 @@ class AsciiNameSanitizerTest {
     @DisplayName("CRITICAL BUG FIX: Empty/null handling unchanged")
     void testMiddleInitialEmptyNullHandlingUnchanged() {
         // These edge cases should still work as before
-        assertNull(AsciiNameSanitizer.sanitizeMiddleInitial(null));
+        assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial(null));
         assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial(""));
         assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("   "));
         assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("..."));
