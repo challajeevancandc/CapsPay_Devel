@@ -37,3 +37,5 @@ GO
 --GO
 ALTER TABLE [CapsPay].[Pool_Sick_Time_Accrual_Processed_History_Data] WITH NOCHECK ADD CONSTRAINT [FK_Pool_Sick_Time_Accrual_Processed_History_Data_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
 GO
+CREATE NONCLUSTERED INDEX IX_Pool_History_Pool_Emp_Rule_PaidDate ON [CapsPay].[Pool_Sick_Time_Accrual_Processed_History_Data](Client_Sick_Time_Pool_Id, Eor_Employee_Id,rule_id, Last_Paid_Date)INCLUDE (Pool_Processeed_History_Id, Total_Worked_Hours, Total_Sick_Time_Availble, Total_Sick_Time_Taken, prev_year_sick_time_available, Last_Run_Date, Work_State, City,is_deleted)  ON [PRIMARY]
+GO
