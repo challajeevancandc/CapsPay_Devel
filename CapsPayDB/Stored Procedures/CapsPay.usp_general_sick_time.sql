@@ -1,3 +1,4 @@
+
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
@@ -6,13 +7,18 @@ CREATE PROCEDURE CapsPay.usp_general_sick_time
 (
     @P_Start_Date DATE,
     @P_End_Date DATE,
-    @P_Eor_Employee_Id INT
+    @P_Eor_Employee_Id INT,
+	@P_Invoice_Group_Ids VARCHAR(MAX)
 
 )
 AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+	 IF isnull(@P_Invoice_Group_Ids, '0') = '0'
+              OR @P_Invoice_Group_Ids = ''
+            SET @P_Invoice_Group_Ids = NULL;
 	
       --Audit
 	  BEGIN TRY
@@ -35,6 +41,19 @@ BEGIN
           ROLLBACK TRANSACTION Sick_Time_Audit;
           THROW;
       END CATCH;
+
+	 DECLARE @Sql NVARCHAR(MAX);
+
+	  CREATE TABLE #tmp_invg_id
+            (
+               invoice_group_id BIGINT
+            );
+
+    SET @Sql = 'INSERT INTO #tmp_invg_id Select '
+                + REPLACE( @P_Invoice_Group_Ids, ',', ' UNION ALL Select ' );
+
+    EXEC sys.sp_executesql
+    @Sql;
 
     DROP TABLE IF EXISTS #tmp_main_sick_accrual_rule;
     SELECT sr.*
@@ -301,6 +320,7 @@ FROM #tmp_client_employee_sick_accrual_rule cerle
                AND tcha.Is_Deleted = 0
     WHERE ig.Is_Sent_To_Accounting = 1
           AND cl.Is_Sick_Time_Accrual = 1
+		  AND ps.invoice_group_id IN (SELECT * FROM #tmp_invg_id)
           AND ps.Pay_Date >= @P_Start_Date
           AND ps.Pay_Date <= @P_End_Date
           AND
