@@ -722,4 +722,9 @@ public class TimecardDaoImpl implements TimecardDao {
 		param.put("batchId",batchId);
 		return sessionTemplate.selectOne("timecardSqlMap.getInheritMpApprovedStatus", batchId);
 	}
+
+	@Override
+	public Integer getis111MpValue(Long timecardHeaderId) {
+		return sessionTemplate.selectOne("timecardSqlMap.getis111MpValue", timecardHeaderId);
+	}
 }
