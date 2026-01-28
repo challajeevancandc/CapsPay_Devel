@@ -39,11 +39,11 @@ public class HtgDeductionDto implements Serializable {
 	private String calcOn;
 	private BigDecimal calculateOn;
 	private BigDecimal calculateRate;
-	private BigDecimal capLifetimeAmount;
-	private BigDecimal capYtdAmount;
-	private BigDecimal capWorkPeriodAmount;
-	private BigDecimal capMonthAmount;
-	private BigDecimal capCheckAmount;
+	private BigDecimal capLifetimeAmount = BigDecimal.ZERO;
+	private BigDecimal capYtdAmount = BigDecimal.ZERO;
+	private BigDecimal capWorkPeriodAmount = BigDecimal.ZERO;
+	private BigDecimal capMonthAmount = BigDecimal.ZERO;
+	private BigDecimal capCheckAmount = BigDecimal.ZERO;
 	private Integer isZeroNet;
 	private Integer isNotTaken;
 	private BigDecimal employeeMatchAmount;

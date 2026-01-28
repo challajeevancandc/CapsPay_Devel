@@ -3819,6 +3819,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('deductionDescriptionDsp').setValue(deductionType.get('description'));
 			calculateOnCmb.setValue(deductionType.get('calculateOn'));
 			calculateByCmb.setValue(deductionType.get('calculateBy'));
+            var deductionClassId = deductionType.get('deductionClassId');
 			if (!Permission.getIsMasterAdmin()) {
 				calculateByCmb.setDisabled(true);
 			}
@@ -3834,16 +3835,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 //				calculateByCmb.setValue(deductionType.get('calculateBy'));
 //			}
 			// calculateByCmb.setValue(deductionType.get('calculateBy'));
-			if(deductionType.get('capYtdAmount')>0){
-				me.lookupReference('nfCapYtdAmount').disable();
-			}else{
-				me.lookupReference('nfCapYtdAmount').enable();
-			}
-			if(deductionType.get('capMonthAmount')>0){
-				me.lookupReference('nfCapMonthAmount').disable();
-			}else{
-				me.lookupReference('nfCapMonthAmount').enable();
-			}
+            if (deductionClassId === 2 || deductionClassId === 3 || deductionClassId === 5 || deductionClassId === 6) {
+                me.lookupReference('nfCapLifetimeAmount').disable();
+                me.lookupReference('nfCapMonthAmount').disable();
+                me.lookupReference('nfCapYtdAmount').disable();
+                me.lookupReference('nfCapCheckAmount').disable();
+                me.lookupReference('capYtdCatchupAmount1').disable();
+                me.lookupReference('nfCapWorkPeriodAmount').disable();
+            } else {
+                me.lookupReference('nfCapLifetimeAmount').enable();
+                me.lookupReference('nfCapMonthAmount').setDisabled(deductionType.get('capMonthAmount')>0);
+                me.lookupReference('nfCapYtdAmount').setDisabled(deductionType.get('capYtdAmount') > 0);
+                me.lookupReference('nfCapCheckAmount').enable();
+                me.lookupReference('capYtdCatchupAmount1').enable();
+                me.lookupReference('nfCapWorkPeriodAmount').enable();
+            }
 			me.lookupReference('nfCalculateRate').setValue(deductionType.get('calculateRate'));
 			me.lookupReference('nfCapLifetimeAmount').setValue(deductionType.get('capLifeTimeAmount'));
 			me.lookupReference('nfCapYtdAmount').setValue(deductionType.get('capYtdAmount'));
@@ -4149,6 +4155,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('calculateOnCmb').disable();
 		me.lookupReference('nfCapYtdAmount').enable();
 		me.lookupReference('nfCapMonthAmount').enable();
+        me.lookupReference('nfCapLifetimeAmount').enable();
+        me.lookupReference('nfCapCheckAmount').enable();
+        me.lookupReference('capYtdCatchupAmount1').enable();
+        me.lookupReference('nfCapWorkPeriodAmount').enable();
 		me.clientSearch = false;
 		me.lookupReference('clientCombo').reset();
 		me.refreshClientList();
