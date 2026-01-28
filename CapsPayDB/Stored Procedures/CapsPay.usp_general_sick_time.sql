@@ -5,11 +5,10 @@ GO
 
 CREATE PROCEDURE CapsPay.usp_general_sick_time
 (
-    @P_Start_Date DATE,
+    @P_Invoice_Group_Ids VARCHAR(MAX),
+	@P_Start_Date DATE,
     @P_End_Date DATE,
-    @P_Eor_Employee_Id INT,
-	@P_Invoice_Group_Ids VARCHAR(MAX)
-
+    @P_Eor_Employee_Id INT
 )
 AS
 BEGIN
