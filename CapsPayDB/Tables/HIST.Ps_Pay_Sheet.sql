@@ -58,6 +58,7 @@ CREATE TABLE [HIST].[Ps_Pay_Sheet]
 [Vacation_Balance] DECIMAL(18, 6),
 [Paysheet_Vacation_Hours] DECIMAL(18, 6),
 [Paysheet_Vacation_Accrued] DECIMAL(18, 6),	
-[Paysheet_Vacation_Taken] DECIMAL(18, 6)	
+[Paysheet_Vacation_Taken] DECIMAL(18, 6),
+[Sick_Time_Processeed_History_Id] BIGINT  NULL
 ) 
 GO	
