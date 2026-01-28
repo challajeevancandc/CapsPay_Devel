@@ -249,6 +249,17 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		}
 	}
 
+	@RequestMapping(value = "/oneDaySagTimecardController/getIsStandardTimeData", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Integer getIsStandardTimeData(@RequestParam Long batchId) throws Exception {
+		logger.info("projectController -> getIsStandardTimeData");
+		try {
+			return oneDaySagTimecardService.getIsStandardTimeDataFromBatch(batchId);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+
 	public void setOneDaySagTimecardService(OneDaySagTimecardService oneDaySagTimecardService) {
 		this.oneDaySagTimecardService = oneDaySagTimecardService;
 	}

@@ -8,6 +8,10 @@ import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.symmetry.ste.TaxCalculation;
 import org.apache.commons.lang3.StringUtils;
 import java.time.LocalDate;
 import java.time.Period;
@@ -427,4 +431,41 @@ public class CommonUtil {
 		}
 	}
 
+	public static String buildTaxJson(List<TaxCalculation> taxList) {
+		String taxDataJson = "";
+		try {
+			ObjectMapper mapper = new ObjectMapper();
+			ArrayNode arrayNode = mapper.createArrayNode();
+
+			for (TaxCalculation obj : taxList) {
+				ObjectNode node = mapper.createObjectNode();
+				node.put("locationCode", obj.getLocationCode());
+				node.put("uniqueTaxID", obj.getUniqueTaxID());
+				node.put("description", obj.getDescription());
+				node.put("taxAmt", obj.getTaxAmt().toString());
+				node.put("grossWages", obj.getGrossWages().toString());
+				node.put("subjectWages", obj.getSubjectWages().toString());
+				node.put("grossSubjectWages", obj.getGrossSubjectWages().toString());
+				arrayNode.add(node);
+			}
+			 taxDataJson = mapper.writerWithDefaultPrettyPrinter()
+					.writeValueAsString(arrayNode);
+
+		} catch (Exception e) {
+			logger.error("Error converting TaxCalculation to JSON: " + e.getMessage());
+		}
+		return taxDataJson;
+    }
+
+	public static boolean isValidDirectory(String dir) {
+		// Reject directory traversal patterns like '../', '..\', or absolute paths
+		if (dir.contains("../") || dir.contains("..\\") || dir.equals("..")) {
+			return false;
+		}
+		// Reject absolute paths (e.g., starts with '/' or 'C:\')
+		if (dir.startsWith("/") || dir.startsWith("\\") || dir.matches("^[A-Za-z]:\\\\.*")) {
+			return false;
+		}
+		return true;
+	}
 }

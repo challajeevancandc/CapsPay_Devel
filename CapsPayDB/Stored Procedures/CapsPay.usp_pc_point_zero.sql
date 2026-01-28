@@ -101,7 +101,7 @@ AS
                                                           AND tce.is_deleted = 0
                      INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                        AND pb.is_deleted = 0
-                     INNER JOIN CapsPay.Cl_Project_Location cpl ON cpl.Project_Location_Id = tce.Project_Location_Id
+                     INNER JOIN CapsPay.Cl_Project_Location cpl ON cpl.Project_Location_Id = isnull(tce.Project_Location_Id, tch.project_location_id)
                                                                    AND cpl.Is_Deleted = 0
                      INNER JOIN Capspay.As_Expense_Definition exp_def (NOLOCK) ON exp_def.expense_definition_id = tce.expense_definition_id
                                                                                   AND exp_def.is_deleted = 0

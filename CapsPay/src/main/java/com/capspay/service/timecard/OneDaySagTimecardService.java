@@ -21,4 +21,6 @@ public interface OneDaySagTimecardService {
 	public CrewTimecardHeaderDto saveOrUpdateOneDaySagTc(CrewTimecardHeaderDto crewTimecardDto) throws Exception;
 
 	CrewTimecardHeaderDto coiWarningMessage(CrewTimecardHeaderDto crewTimecardDto) throws Exception;
+
+	Integer getIsStandardTimeDataFromBatch(Long batchId);
 }

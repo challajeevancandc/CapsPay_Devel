@@ -2052,39 +2052,6 @@ END AS topUpLimit,
             ) AS a;
 
              
-        --WARNING MESSAGE  HCE PRE-TAX CATCH-UP BLOCKED
-
-        INSERT INTO CapsPay.Pr_Invoice_Messages
-(
-    Invoice_Id,
-    Message_Type,
-    Message,
-    Created_On,
-    Invoice_Group_Id,
-    Severity
-)
-SELECT DISTINCT
-       NULL,
-       'GTN',
-       CONCAT(
-           'For Highly Compensated employees ',
-           emp_m.First_Name, ' ', emp_m.Last_Name,
-           ', catch-up and super catch-up contributions must be Roth.'
-       ),
-       GETDATE(),
-       @P_Invoice_Group_Id,
-       'W'
-FROM #tmp_results r 
-Join CapsPay.Eo_Eor_Employee emp 
-on emp.Eor_Employee_Id = r.eorEmployeeId
-JOIN CapsPay.Eo_Eor_Employee_Master emp_m
-     ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
-WHERE
-      r.isHighlyCompensated = 1
-  AND r.isAllow401KCatchUp  = 1
-  AND r.deductionClass IN ('401K', '403B')   -- Pre-Tax only
-  AND r.topUpLimit = 0
-  AND r.calculateRate >= r.capYtdAmount;                       -- Catch-up blocked 
 
 
             /*BELOW QUERY IS TO IDENTIFY LAST CANADA DEDUCTION TO SET TAXES*/

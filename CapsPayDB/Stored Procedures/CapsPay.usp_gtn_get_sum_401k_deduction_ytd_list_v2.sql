@@ -19,8 +19,8 @@ AS
               OR @P_Pay_Date IS NULL
             RETURN;
 
-          SELECT     SUM(tc_ded.amount) AS deductionAmount,
-                     SUM(tc_ded.amount_calculated_on) AS amountCalculatedOn
+          SELECT     isnull(SUM(tc_ded.amount),0.00) AS deductionAmount,
+                     isnull(SUM(tc_ded.amount_calculated_on),0.00) AS amountCalculatedOn
           FROM       Capspay.Pr_Invoice_Group ig
           INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
                                                 AND ps.is_deleted = 0
@@ -49,8 +49,8 @@ AS
                                                                   )
                                                                 )
           WHERE      ig.is_deleted = 0
-                     AND (@P_Deduction_Id IS NULL
-                           OR tc_ded.deduction_type_id = @P_Deduction_Id)
+                   -- 401k, 403B, Roth 401k, Roth 403B are treated as one combined deduction set.
+                  -- Deduction_Type filtering is intentionally NOT applied, since this procedure is invoked only for the above-mentioned deduction classes.
                      AND (ig.is_finalized = 1
                            OR ig.invoice_group_id = @P_Invoice_Group_Id)
                      AND ig.pay_date <= @P_Pay_Date

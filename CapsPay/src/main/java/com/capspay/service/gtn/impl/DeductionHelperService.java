@@ -179,7 +179,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 				gtnDeductionDto.setIsLastCanadaDeduction(deductionDetailDto.getIsLastCanadaDeduction());
 				
 				// Insert Billable Deductions 
-				if (deductionDetailDto.getIsBillableDeduction() == 1 && deductionDetailDto.getIsNotTaken() == 0 && deductionDetailDto.getIsZeroNet() == 0) {
+				if (CommonUtil.nullCheck(deductionDetailDto.getIsBillableDeduction()) == 1 && CommonUtil.nullCheck(deductionDetailDto.getIsNotTaken()) == 0 && CommonUtil.nullCheck(deductionDetailDto.getIsZeroNet()) == 0) {
 					saveBillableDeductions(timecardDeduction);
 				}
 				

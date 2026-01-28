@@ -53,15 +53,8 @@ public final class AsciiNameSanitizer {
     }
 
     public static String sanitizeMiddleInitial(String input) {
-        if (input == null) {
-            return null;
-        }
 
-        String s = input.trim();
-        if (s.isEmpty()) {
-            return "";
-        }
-
+        String s;
         // Use sanitizeName first
         // No need to call validateNotMalicious() here - avoid redundancy
         s = sanitizeName(input);
@@ -76,23 +69,9 @@ public final class AsciiNameSanitizer {
             return "";
         }
 
-        // Get first character and validate it's a letter or number
-        char c = s.charAt(0);
-
-        // If it's a letter, convert to uppercase
-        if (c >= 'A' && c <= 'Z') {
-            return String.valueOf(c);
-        }
-        if (c >= 'a' && c <= 'z') {
-            return String.valueOf((char) (c - 32)); // Convert to uppercase
-        }
-
-        // If it's a number, return as-is
-        if (c >= '0' && c <= '9') {
-            return String.valueOf(c);
-        }
-
-        return "";
+        // Convert entire sanitized string to uppercase
+        // This ensures "Úm" becomes "UM" not just "U"
+        return s.toUpperCase();
     }
 
     public static boolean containsNonAscii(String input) {

@@ -118,9 +118,27 @@ AS
                 CapsPay.Eo_Eor_Employee_Master        AS em
                     ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
                        AND em.Is_Deleted = 0
+			LEFT JOIN 
+				CapsPay.Vacation_Accrual_Process_Data AS DataAdj
+					ON DataAdj.Vacation_Accrual_Employee_Id = vacdata.Vacation_Accrual_Employee_Id							
+						AND DataAdj.Is_Deleted = 0
+			INNER JOIN 
+				CapsPay.Tc_Timecard_Header AS tch
+					ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+						AND tch.Is_Deleted = 0
+			LEFT JOIN 
+				CapsPay.Tc_Timecard_Header_Adjustment tcha 
+					ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
+						AND tcha.Is_Deleted=0
+			 LEFT JOIN 
+				CapsPay.Tc_Timecard_Header tcho 
+					ON tcho.Timecard_Header_Id=tch.Timecard_Header_Adjusted_From_Id
+						AND tcho.Is_Deleted=0
         WHERE
                 vacemp.Is_Exclude_From_Calculation = 0
                 AND ee.Eor_Id = @P_Eor_Id
+				AND ps.Vacation_Accrued > 0.00
+				AND DataAdj.Vacation_Accrual_Processed_Data_Void_From_Id <> vacdata.Vacation_Accrual_Processed_Data_Id
                 AND
                     (
                         @P_Client_Ids IS NULL

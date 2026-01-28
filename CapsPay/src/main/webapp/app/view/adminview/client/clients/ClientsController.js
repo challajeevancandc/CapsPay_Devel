@@ -136,34 +136,31 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				});
 				projectSpecialRuleCmbStore.load();
 			}
-			/*if (selectedRecord.data.is111LineProducerOtApproved == 0) {
-				if (selectedRecord.data.oTRuleIs111LineProducerOtApproved == 0) {
-					me.lookupReference('is111LineProducerOtApproved').hide();
-				} else {
-					me.lookupReference('is111LineProducerOtApproved').show();
-				}
-			}*/
 			if (selectedRecord.data.oTRuleIs111LineProducerOtApproved == 0) {
-				me.lookupReference('is111LineProducerOtApproved').hide();
+				if (selectedRecord.data.is111LineProducerOtApproved == 1) {
+					me.lookupReference('is111LineProducerOtApproved').show();
+					me.lookupReference('is111LineProducerOtApproved').setValue(selectedRecord.data.is111LineProducerOtApproved);
+				} else {
+					me.lookupReference('is111LineProducerOtApproved').setValue(0);
+					me.lookupReference('is111LineProducerOtApproved').hide();
+				}
 			} else {
 				me.lookupReference('is111LineProducerOtApproved').show();
+				me.lookupReference('is111LineProducerOtApproved').setValue(selectedRecord.data.is111LineProducerOtApproved);
 			}
 
-
-
-			/*if (selectedRecord.data.is111MpApproved == 0) {
-				if (selectedRecord.data.mPRuleIs111MpApproved == 0) {
-					me.lookupReference('is111MpApproved').hide();
-				} else {
-					me.lookupReference('is111MpApproved').show();
-				}
-			}*/
 			if (selectedRecord.data.mPRuleIs111MpApproved == 0) {
-				me.lookupReference('is111MpApproved').hide();
+				if (selectedRecord.data.is111MpApproved == 1) {
+					me.lookupReference('is111MpApproved').show();
+					me.lookupReference('is111MpApproved').setValue(selectedRecord.data.is111MpApproved);
+				} else {
+					me.lookupReference('is111MpApproved').setValue(0);
+					me.lookupReference('is111MpApproved').hide();
+				}
 			} else {
 				me.lookupReference('is111MpApproved').show();
+				me.lookupReference('is111MpApproved').setValue(selectedRecord.data.is111MpApproved);
 			}
-
 		}
 	},
 	// Refreshing the grid data
