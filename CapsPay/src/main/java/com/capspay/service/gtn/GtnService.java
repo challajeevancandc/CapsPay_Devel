@@ -146,4 +146,14 @@ public interface GtnService {
 	void vacationAccrualCalculation(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails);
 
 	void updateTimecardHeaderTotals(Long timecardHeaderId)throws Exception;
+
+    void calculateChicagoSickTime(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails);
+
+	void calculateWestHollywoodSickTime(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails);
+
+	void calculateRegularSickTime(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails);
+
+	void calculateGeneralRegularSickTime(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails);
+
+	void calculateGeneralPoolSickTime(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails);
 }

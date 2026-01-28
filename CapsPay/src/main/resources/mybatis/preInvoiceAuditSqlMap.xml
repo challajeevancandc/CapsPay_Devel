@@ -325,4 +325,24 @@
 	<select id="updateYearEndDate" parameterType="java.util.HashMap" statementType="CALLABLE">
 		EXEC capspay.usp_update_year_end_date #{invoiceGroupId}, #{returnCode, mode=INOUT, jdbcType=INTEGER, javaType=java.lang.Integer}, #{errorMessage, mode=INOUT, jdbcType=VARCHAR, javaType=java.lang.String};
 	</select>
+
+	<update id="calculateChicagoSickTime" parameterType="java.util.Map">
+		EXEC capspay.usp_sick_time_process_Chicago #{invoiceGroupId}, #{rerunStartDate}, #{rerunEndDate}, #{nSsn}
+	</update>
+
+	<update id="calculateWestHollywoodSickTime" parameterType="java.util.Map">
+		EXEC capspay.usp_sick_time_process_west_hollywood #{invoiceGroupId}, #{rerunStartDate}, #{rerunEndDate}, #{nSsn}
+	</update>
+
+	<update id="calculateRegularSickTime" parameterType="java.util.Map">
+		EXEC capspay.usp_sick_time_process  #{invoiceGroupId}, #{rerunStartDate}, #{rerunEndDate}, #{nSsn}
+	</update>
+
+	<update id="calculateGeneralRegularSickTime" parameterType="java.util.Map">
+		EXEC capspay.usp_general_sick_time #{invoiceGroupId}, #{startDate}, #{endDate}, #{eorEmployeeId}
+	</update>
+
+	<update id="calculateGeneralPoolSickTime" parameterType="java.util.Map">
+		EXEC capspay.usp_general_pool_sick_time #{invoiceGroupId}, #{startDate}, #{endDate}, #{eorEmployeeId}
+	</update>
 </mapper>

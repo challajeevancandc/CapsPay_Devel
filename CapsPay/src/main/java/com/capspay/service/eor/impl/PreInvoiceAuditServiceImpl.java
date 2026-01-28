@@ -1066,6 +1066,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			// Vacation Accrual Calculation
 			gtnService.vacationAccrualCalculation(postGtnDto, invGrpDetails);
 
+			gtnService.calculateChicagoSickTime(postGtnDto, invGrpDetails);
+
+			gtnService.calculateWestHollywoodSickTime(postGtnDto, invGrpDetails);
+			gtnService.calculateRegularSickTime(postGtnDto, invGrpDetails);
+			gtnService.calculateGeneralRegularSickTime(postGtnDto, invGrpDetails);
+			gtnService.calculateGeneralPoolSickTime(postGtnDto, invGrpDetails);
 			// RUN PRORATION BILLING / SPLIT GTN BILLING
 			postGtnDto = gtnService.runProrateBillingProcess(postGtnDto, invGrpDetails);
 			

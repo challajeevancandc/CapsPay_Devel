@@ -532,4 +532,59 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		//Get Latest Total
 		sessionTemplate.update("timecardSqlMap.updateTimecardHeaderTotals", timecardHeaderId);
 	}
+
+	@Override
+	public void calculateChicagoSickTime(long invoiceGroupId, String rerunStartDate, String rerunEndDate, String Nssn) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("rerunStartDate", null);
+		params.put("rerunEndDate", null);
+		params.put("nSsn", null);
+
+		sessionTemplate.update("preInvoiceAuditSqlMap.calculateChicagoSickTime", params);
+	}
+
+	@Override
+	public void calculateWestHollywoodSickTime(long invoiceGroupId, String rerunStartDate, String rerunEndDate, String Nssn) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("rerunStartDate", null);
+		params.put("rerunEndDate", null);
+		params.put("nSsn", null);
+
+		sessionTemplate.update("preInvoiceAuditSqlMap.calculateWestHollywoodSickTime", params);
+	}
+
+	@Override
+	public void calculateRegularSickTime(long invoiceGroupId, String rerunStartDate, String rerunEndDate, String Nssn) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("rerunStartDate", null);
+		params.put("rerunEndDate", null);
+		params.put("nSsn", null);
+
+		sessionTemplate.update("preInvoiceAuditSqlMap.calculateRegularSickTime", params);
+	}
+
+	@Override
+	public void calculateGeneralRegularSickTime(long invoiceGroupId, Date startDate, Date endDate, int eorEmployeeId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("startDate", startDate);
+		params.put("endDate", endDate);
+		params.put("eorEmployeeId", 0);
+
+		sessionTemplate.update("preInvoiceAuditSqlMap.calculateGeneralRegularSickTime", params);
+	}
+
+	@Override
+	public void calculateGeneralPoolSickTime(long invoiceGroupId, Date startDate, Date endDate, int eorEmployeeId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("startDate", startDate);
+		params.put("endDate", endDate);
+		params.put("eorEmployeeId", 0);
+
+		sessionTemplate.update("preInvoiceAuditSqlMap.calculateGeneralPoolSickTime", params);
+	}
 }

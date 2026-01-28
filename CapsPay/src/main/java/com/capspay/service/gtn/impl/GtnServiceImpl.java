@@ -1320,4 +1320,34 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		logger.info("GtnServiceImpl -> updateTimecardHeaderTotals");
 		preInvoiceAuditDao.updateTimecardHeaderTotals(timecardHeaderId);
 	}
+
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void calculateChicagoSickTime(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails) {
+		preInvoiceAuditDao.calculateChicagoSickTime(postGtnDto.getInvoiceGroupId(), null, null, null);
+	}
+
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void calculateWestHollywoodSickTime(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails) {
+		preInvoiceAuditDao.calculateWestHollywoodSickTime(postGtnDto.getInvoiceGroupId(), null, null, null);
+	}
+
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void calculateRegularSickTime(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails) {
+		preInvoiceAuditDao.calculateRegularSickTime(postGtnDto.getInvoiceGroupId(), null, null, null);
+	}
+
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void calculateGeneralRegularSickTime(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails) {
+		preInvoiceAuditDao.calculateGeneralRegularSickTime(postGtnDto.getInvoiceGroupId(), DateUtil.getFullDate(), DateUtil.getFullDate(), 0);
+	}
+
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void calculateGeneralPoolSickTime(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails) {
+		preInvoiceAuditDao.calculateGeneralPoolSickTime(postGtnDto.getInvoiceGroupId(), DateUtil.getFullDate(), DateUtil.getFullDate(), 0);
+	}
 }
