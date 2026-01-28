@@ -9,6 +9,7 @@ import com.amazonaws.services.s3.model.*;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.service.awsS3.S3Service;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +29,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.capspay.utils.CommonUtil;
+
 @Service(value = "S3Service")
 @PropertySource("file:///var/capspay/login.properties")
 public class S3ServiceImpl implements S3Service {
@@ -46,6 +49,10 @@ public class S3ServiceImpl implements S3Service {
 
             String bucketName = environment.getProperty("S3_BUCKET_NAME");
             s3ResponseMap = new HashMap<>();
+
+            if (StringUtils.isNotBlank(sourcePath) && !CommonUtil.isValidDirectory(sourcePath)) {
+                s3ResponseMap.put("ERROR", "Invalid directory name detected in sendtoS3. Possible path traversal attempt.");
+            }else{
             if (sourcePath != null && !sourcePath.isEmpty()) {
                 String targetPath = "30_Days_Expiry/" + fileName;
                 Path sourceFilePath = Paths.get(sourcePath);
@@ -74,11 +81,13 @@ public class S3ServiceImpl implements S3Service {
 
                 s3ResponseMap.put("fileKey", request.getKey());
                 s3ResponseMap.put("versionId", result.getVersionId());
-                s3ResponseMap.put("preSignedURL",presignedURL.toString());
-                s3ResponseMap.put("expTimeSeconds",String.valueOf(expTimeMillis/1000));
+                s3ResponseMap.put("preSignedURL", presignedURL.toString());
+                s3ResponseMap.put("expTimeSeconds", String.valueOf(expTimeMillis / 1000));
                 s3ResponseMap.put("errorMessage", "");
 
                 Files.delete(sourceFilePath);
+            }
+
             }
 
         } catch (AmazonS3Exception s3Exception) {

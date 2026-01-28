@@ -441,29 +441,32 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
           IF Object_id('tempdpb..#tmp_batch_pcg_inserts') IS NOT NULL
             DROP TABLE #tmp_batch_pcg_inserts;
 
-          WITH Tc_gross(timecard_day_id, pay_type_code, multiplier, timecard_gross_id, pay_units, calc_rate, pay_amount, actual_work)
-               AS (SELECT DISTINCT Tcg.timecard_day_id,
-                                   Tcg.pay_type_code,
-                                   Tcg.multiplier,
-                                   Tcg.timecard_gross_id AS Timecard_gross_id,
-                                   Tcg.pay_units AS pay_units,
-                                   Tcg.calc_rate AS calc_rate,
-                                   Tcg.pay_amount AS pay_amount,
-                                   0 AS Actual_work
-                   FROM   Capspay.Tc_Timecard_Header Tch
-                          INNER JOIN Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
-                                                                    AND Tcd.is_deleted = 0
-                          INNER JOIN #tmp_gross_lines Tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                             AND Tcd.timecard_day_id = Tcg.timecard_day_id
-                                                             AND Substring(Tcg.pay_type_code, 1, 3) = 'FR-'
-                                                             AND Tcg.is_deleted = 0
-                          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
-                                                                                        AND Isnull(Tcha.is_negative_adjustment, 0) = 0
-                   WHERE  Tch.is_deleted = 0
-                          AND ( @P_Batch_Id IS NULL
-                                 OR Tch.batch_id = @P_Batch_Id )
-                          AND ( @P_Timecard_Header_Id IS NULL
-                                 OR Tch.timecard_header_id = @P_Timecard_Header_Id )),
+          WITH Tc_gross(timecard_day_id, pay_type_code, multiplier, timecard_gross_id, pay_units, calc_rate, pay_amount, actual_work, occupation_id, schedule_occupation_id)
+               AS (
+                  SELECT DISTINCT
+                      Tcg.timecard_day_id,
+                      Tcg.pay_type_code,
+                      Tcg.multiplier,
+                      Tcg.timecard_gross_id,
+                      Tcg.pay_units,
+                      Tcg.calc_rate,
+                      Tcg.pay_amount,
+                      0 AS actual_work,
+                      Tcg.occupation_id,
+                      Tcg.schedule_occupation_id
+                  FROM   Capspay.Tc_Timecard_Header Tch
+                             INNER JOIN Capspay.Tc_Timecard_Day Tcd
+                                        ON Tcd.timecard_header_id = Tch.timecard_header_id
+                                            AND Tcd.is_deleted = 0
+                             INNER JOIN #tmp_gross_lines Tcg
+                                        ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                            AND Tcd.timecard_day_id    = Tcg.timecard_day_id
+                                            AND SUBSTRING(Tcg.pay_type_code, 1, 3) = 'FR-'
+                                            AND Tcg.is_deleted = 0
+                  WHERE  Tch.is_deleted = 0
+                    AND ( @P_Batch_Id IS NULL OR Tch.batch_id = @P_Batch_Id )
+                    AND ( @P_Timecard_Header_Id IS NULL OR Tch.timecard_header_id = @P_Timecard_Header_Id )
+              ),
                Tcg_tot(timecard_header_id, timecard_day_id, tot_taxable, work_start_date, work_end_date, scheduleoccupation_id)
                AS (SELECT tch.timecard_header_id,
                           Tcg.timecard_day_id AS Timecard_day_id,
@@ -588,7 +591,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
           Tcd.location_id,
           Tcd.project_location_id,
           COALESCE(Rate.occupation_id, Occ.occupation_id) AS Occupation_id,
-          COALESCE(Rate.schedule_occupation_id, Sched_occ.schedule_occupation_id, Tcd.schedule_occupation_id, Occ.schedule_occupation_id) AS Scheduleoccupation_id,
+          COALESCE(tcg.schedule_occupation_id, Rate.schedule_occupation_id, Sched_occ.schedule_occupation_id, Tcd.schedule_occupation_id, Occ.schedule_occupation_id) AS Scheduleoccupation_id,
           Tcd.work_status,
           Tcd.g_work_zone,
           Tcd.g_is_on_prod,
@@ -813,8 +816,12 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                                                                    AND 0 = Proj_loc.is_deleted
                                                                    AND ( COALESCE(Tcd.project_location_id, Tch.project_location_id, '') = ''
                                                                           OR Proj_loc.project_location_id = COALESCE(Tcd.project_location_id, Tch.project_location_id) )
-                 INNER JOIN Tcg_rate rate ON Tcd.timecard_header_id = Rate.timecard_header_id
-                                             AND Tcd.timecard_day_id = Rate.timecard_day_id
+                 INNER JOIN Tcg_rate rate
+                            ON Tcd.timecard_header_id = rate.timecard_header_id
+                                AND Tcd.timecard_day_id    = rate.timecard_day_id
+                                AND rate.occupation_id     = tcg.occupation_id
+                                -- optional (safer if rate has multiple sched occs for same occupation)
+                                AND rate.schedule_occupation_id = tcg.schedule_occupation_id
                  LEFT JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = COALESCE(Rate.schedule_occupation_id, Tcd.schedule_occupation_id, Occ.schedule_occupation_id)
                  INNER JOIN Capspay.Hg_Union_Contract un_cont ON Sched.union_contract_id = Un_cont.union_contract_id
                                                                  AND 0 = Un_cont.is_deleted

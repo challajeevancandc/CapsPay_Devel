@@ -923,4 +923,14 @@
 		  AND hmp.Is_Deleted = 0
 	</select>
 
+	<select id="resolveScheduleOccupationId" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT TOP 1 tcg.schedule_occupation_id
+		FROM CapsPay.tc_timecard_gross tcg WITH (NOLOCK)
+		WHERE tcg.timecard_day_id = #{timecardDayId}
+		  AND tcg.occupation_id = #{occupationId}
+		  AND tcg.is_deleted = 0
+		  AND tcg.pay_type_code != 'FR-VAC'
+		ORDER BY tcg.timecard_gross_id DESC;
+	</select>
+
 </mapper>
