@@ -84,7 +84,7 @@ AS
 																		  AND sickrule.effective_date<=tcg.Work_Start_Date
 																		  AND sickRule.record_type='Standard'
                             WHERE      ps.is_deleted = 0
-                                       AND ig.is_sent_to_accounting = 1
+
                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
                             GROUP      BY
                              ig.client_id,
@@ -332,7 +332,7 @@ AS
                                          AND cl.is_deleted = 0
       LEFT JOIN  CapsPay.Sick_Time_Accrual_Processed_Data t2 ON t1.client_id = t2.client_id
                                                                 AND t2.is_deleted = 0
-                                                                AND t1.eor_employee_id = t2.eor_employee_id
+       AND t1.eor_employee_id = t2.eor_employee_id
                                                                 AND t1.work_state = t2.work_state
                                                                 AND COALESCE(t1.city, '') = COALESCE(t2.city, '')
 																AND t1.Rule_Id=t2.rule_id
@@ -446,7 +446,7 @@ AS
                                                                             AND intdata.workstate = t2.work_state
                                                                             AND COALESCE(intdata.city, '') = COALESCE(t2.city, '')
                                                                             AND t2.last_run_date = (SELECT MAX(t4.last_run_date)
-                                                                                                    FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data t4
+                                                                                        FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data t4
                                                                                                     WHERE  t4.client_sick_time_pool_id = t2.client_sick_time_pool_id
                                                                                                            AND t4.eor_employee_id = t2.eor_employee_id
                                                                                                            AND t4.work_state = t2.work_state
@@ -747,7 +747,7 @@ AS
                                         AND empDetail.eoremployeeid = prev.eor_employee_id
                                         AND empDetail.clientid = prev.client_id
       LEFT JOIN #tmp_emp_min_prev_date empdaysprevdate ON empdaysprevdate.rule_id = empDetail.rule_id
-                                                          AND empdaysprevdate.eor_employee_id = empDetail.eoremployeeid
+                                              AND empdaysprevdate.eor_employee_id = empDetail.eoremployeeid
                                                           AND empdaysprevdate.client_id = empDetail.clientid
                                                           AND empdaysprevdate.work_state = empDetail.workstate
                                                           AND empdaysprevdate.city = empDetail.city
@@ -958,7 +958,7 @@ AS
                                            WHEN Aggr.max_accrual_per_year IS NULL THEN
                                              sickrule.max_accrual_per_year
                                            ELSE
-                                             Aggr.max_accrual_per_year
+                                      Aggr.max_accrual_per_year
                                          END,
              aggr.employee_min_work_hours = CASE
                                               WHEN Aggr.employee_min_work_hours IS NULL THEN
@@ -1021,7 +1021,7 @@ AS
                                           Aggr.accrual_min_hours
                                       END,
              aggr.accrual_rate = CASE
-                                   WHEN Aggr.accrual_rate IS NULL THEN
+                              WHEN Aggr.accrual_rate IS NULL THEN
                                      sickrule.accrual_rate
                                    ELSE
                                      Aggr.accrual_rate
@@ -1092,7 +1092,7 @@ AS
                                            WHEN Aggr.max_accrual_per_year IS NULL THEN
                                              sickrule.max_accrual_per_year
                                            ELSE
-                                             Aggr.max_accrual_per_year
+                                            Aggr.max_accrual_per_year
                                          END,
              aggr.employee_min_work_hours = CASE
                                               WHEN Aggr.employee_min_work_hours IS NULL THEN
@@ -1226,7 +1226,7 @@ AS
                                              sickrule.max_accrual_per_year
                                            ELSE
                                              Aggr.max_accrual_per_year
-                                         END,
+                                       END,
              aggr.employee_min_work_hours = CASE
                                               WHEN Aggr.employee_min_work_hours IS NULL THEN
                                                 sickrule.employee_min_work_hours
@@ -1361,7 +1361,7 @@ AS
                                              Aggr.max_accrual_per_year
                                          END,
              aggr.employee_min_work_hours = CASE
-                                              WHEN Aggr.employee_min_work_hours IS NULL THEN
+                                   WHEN Aggr.employee_min_work_hours IS NULL THEN
                                                 sickrule.employee_min_work_hours
                                               ELSE
                                                 Aggr.employee_min_work_hours
@@ -1424,7 +1424,7 @@ AS
                                    WHEN Aggr.accrual_rate IS NULL THEN
                                      sickrule.accrual_rate
                                    ELSE
-                                     Aggr.accrual_rate
+                                Aggr.accrual_rate
                                  END,
              aggr.is_payout = CASE
                                 WHEN Aggr.is_payout IS NULL THEN
@@ -1497,7 +1497,7 @@ AS
                                                                             aggr.front_load_hours
                                                                         END), CASE
                                                                                 WHEN (aggr.is_carry_on_rehire = 1
-                                                                                      AND DATEDIFF(DAY, aggr.prevworkeddate, isnull(rgp.first_start_date, aggr.lastworkeddate)) > aggr.rehired_days)
+                                                                   AND DATEDIFF(DAY, aggr.prevworkeddate, isnull(rgp.first_start_date, aggr.lastworkeddate)) > aggr.rehired_days)
                                                                               THEN
                                                                                   iif(aggr.calculated_sick_time > aggr.max_accrual_per_year
                                                                                       AND aggr.max_accrual_per_year > 0, aggr.max_accrual_per_year, aggr.calculated_sick_time)
@@ -1534,7 +1534,7 @@ AS
                 aggr.lastworkeddate,
                 aggr.lastpaiddate,
                 CONVERT(DECIMAL(18, 6), CASE
-                                          WHEN (aggr.is_carry_on_rehire = 1
+                           WHEN (aggr.is_carry_on_rehire = 1
                                                 AND DATEDIFF(DAY, aggr.prevworkeddate, isnull(rgp.first_start_date, aggr.lastworkeddate)) > aggr.rehired_days) THEN
                                             aggr.currentsicktimetaken
                                           ELSE
@@ -1602,7 +1602,7 @@ AS
       FROM      #tmp_aagrt aggr
       LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sprocess ON aggr.clientid = sprocess.client_id
                                                                      AND aggr.eoremployeeid = sprocess.eor_employee_id
-                                                                     AND sprocess.rule_id = aggr.rule_id
+              AND sprocess.rule_id = aggr.rule_id
       LEFT JOIN #tmp_for_rehiregapcheck rgp ON aggr.eoremployeeid = rgp.eor_employee_id
                                                AND rgp.client_id = aggr.clientid
                                                AND aggr.rule_id = rgp.rule_id
@@ -1813,7 +1813,7 @@ AS
              calcData.city AS calcData_city,
              calcData.workstate,
              calcData.rule_id AS calcData_rule_id,
-             calcData.clientid AS calcData_clientid,
+           calcData.clientid AS calcData_clientid,
              calcData.eoremployeeid AS calcData_eoremployeeid,
              calcData.employeeaccrualid AS calcData_employeeaccrualid,
              procData.total_worked_hours,
@@ -2027,7 +2027,7 @@ AS
                                                                                                               + prevyearsicktimeavailable))), iif(
                                                                                                               (procData.total_sick_time_availble
                                                                                                                + rdata.totalsicktimeavailable) > rdata.calcdata_max_accrual_per_year
-                                                                                                              AND rdata.calcdata_max_accrual_per_year > 0, rdata.calcdata_max_accrual_per_year,
+                                                                                        AND rdata.calcdata_max_accrual_per_year > 0, rdata.calcdata_max_accrual_per_year,
                                                                                                                                               procData.total_sick_time_availble
                                                                                                                                               + rdata.totalsicktimeavailable)),
                                                                                                                            rdata.totalsicktimeavailable)),
@@ -2072,7 +2072,7 @@ AS
                                                                                                                     + procData.prev_year_sick_time_available
                                                                                                                     + procData.partial_hours <=
                                                                                                                     isnull(rdata.rle_max_accrual_per_year, 0),
-                                                                                                                procData.total_sick_time_availble
+                                                      procData.total_sick_time_availble
                                                                                                                 + procData.partial_hours,
                                                                                                                 iif(procData.total_sick_time_availble
                                                                                                                     + procData.prev_year_sick_time_available
@@ -2114,7 +2114,7 @@ AS
              AND YEAR(rdata.lastworkeddate) = (SELECT CASE
                                                         WHEN iteration = 1
                                                              AND prev_data = 1 THEN
-                                                          preyear
+                             preyear
                                                         ELSE
                                                           curyear
                                                       END
@@ -2532,7 +2532,7 @@ AS
                                                                                 ELSE
                                                                                   CASE
                                                                                     WHEN aggr.max_accrual_per_year > 0
-                                                                                         AND (aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
+                                           AND (aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
                                                                                       0
                                                                                     WHEN aggr.max_accrual_per_year > 0
                                                                                          AND (aggr.calculated_sick_time
@@ -2577,7 +2577,7 @@ AS
                        AND ((iif(isnull(ovl.is_only_void, 0)=1, 0, isnull(aggr.totalworkedhours, 0))
                              + COALESCE(existpool.worked_hours, aggr.prevhours, 0) < aggr.employee_min_work_hours) -- min work hours
                              OR (COALESCE(CASE
-                                            WHEN ((aggr.is_carry_on_rehire = 1)
+                                       WHEN ((aggr.is_carry_on_rehire = 1)
                                                   AND rgp.dg > aggr.rehired_days) THEN
                                               poolmindays.numberofworkdays
                                             ELSE
@@ -2648,7 +2648,7 @@ AS
                          FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data sph
                          WHERE  YEAR(sph.last_worked_date) = (SELECT CASE
                                                                        WHEN iteration = 1
-                                                                            AND prev_data = 1 THEN
+             AND prev_data = 1 THEN
                                                                          preyear
                                                                        ELSE
                                                                          curyear
@@ -2861,7 +2861,7 @@ AS
              calcData.clientid AS rle_clientid,
              calcData.eoremployeeid AS rle_eoremployeeid,
              calcData.pool_accrual_id,
-             calcData.isforceeligibility,/*
+    calcData.isforceeligibility,/*
                                                                                                calcData.client_sick_time_rule_id,
                                                                                                calcData.client_employee_sick_time_accrual_id*/
              row_number()
@@ -2898,7 +2898,7 @@ AS
                                                                                                               + prevyearsicktimeavailable))), iif(
                                                                                                               (procData.total_sick_time_availble
                                                                                                                + rdata.totalsicktimeavailable) > rdata.calcdata_max_accrual_per_year
-                                                                                                              AND rdata.calcdata_max_accrual_per_year > 0, rdata.calcdata_max_accrual_per_year,
+                            AND rdata.calcdata_max_accrual_per_year > 0, rdata.calcdata_max_accrual_per_year,
                                                                                                                                               procData.total_sick_time_availble
                                                                                                                                               + rdata.totalsicktimeavailable)),
                                                                                                                            rdata.totalsicktimeavailable)),
@@ -2943,7 +2943,7 @@ AS
                                                                                                                     + procData.prev_year_sick_time_available
                                                                                                                     + procData.partial_hours <=
                                                                                                                     isnull(rdata.rle_max_accrual_per_year, 0),
-                                                                                                                procData.total_sick_time_availble
+procData.total_sick_time_availble
                                                                                                                 + procData.partial_hours,
                                                                                                                 iif(procData.total_sick_time_availble
                                                                                                                     + procData.prev_year_sick_time_available
@@ -2986,7 +2986,7 @@ AS
                                                         WHEN iteration = 1
                                                              AND prev_data = 1 THEN
                                                           preyear
-                                                        ELSE
+                                               ELSE
                                                           curyear
                                                       END
                                                FROM   #tmpyear)
@@ -3021,7 +3021,7 @@ AS
       WHERE  procData.is_deleted = 0
              AND YEAR(rdata.lastworkeddate) = (SELECT CASE
                                                         WHEN iteration = 1
-                                                             AND prev_data = 1 THEN
+                            AND prev_data = 1 THEN
                                                           preyear
                                                         ELSE
                                                           curyear
@@ -3388,4 +3388,3 @@ AS
         DROP TABLE #tmp_final_data;
   END;
 
-GO
