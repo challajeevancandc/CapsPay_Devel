@@ -7,6 +7,7 @@ CREATE PROCEDURE CapsPay.usp_general_pool_sick_time
     @P_Start_Date DATE,
     @P_End_Date DATE,
     @P_Eor_Employee_Id INT
+    @P_User_Id INT
 )
 AS
 BEGIN
@@ -114,7 +115,7 @@ BEGIN
                Accrual_Rate,
                Max_Accrual_Per_Year,
                Is_Balance_Carry_Over,
-               Is_Payout,
+Is_Payout,
                Is_Carry_On_Rehire,
                Rehired_Days,
                Wait_Period_Days,
@@ -294,8 +295,8 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
         LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
             ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcha.Is_Deleted = 0
-    WHERE ig.Is_Sent_To_Accounting = 1
-          AND cl.Is_Sick_Time_Accrual = 1
+    WHERE 
+              cl.Is_Sick_Time_Accrual = 1
           AND ps.Pay_Date >= @P_Start_Date
           AND ps.Pay_Date <= @P_End_Date
           AND cl.Client_Sick_Time_Pool_Id IS NOT NULL
@@ -973,4 +974,3 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
     END CATCH;
 
 END;
-GO
