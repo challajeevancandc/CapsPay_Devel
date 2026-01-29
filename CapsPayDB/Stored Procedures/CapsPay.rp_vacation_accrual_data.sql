@@ -47,7 +47,9 @@ AS
 				ps.Vacation_Taken AS Pay_Sheet_Taken,
 				vacemp.Is_Per_Pay_Period,
 				ps.Pay_Sheet_Id AS Pay_Sheet_Id,
-				CAST(0.00 AS DECIMAL(18,2)) AS Vacation_Balance			
+				CAST(0.00 AS DECIMAL(18,2)) AS Vacation_Balance,
+				vacdata.Vacation_Accrual_Processed_Data_Void_From_Id ,
+				vacdata.Vacation_Accrual_Processed_Data_Id
 		INTO    #Vacation_Detail
 		FROM
 				CapsPay.Vacation_Accrual_Employee     AS vacemp WITH (NOLOCK)
@@ -90,26 +92,9 @@ AS
 				CapsPay.Eo_Eor_Employee_Master        AS em
 					ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
 					   AND em.Is_Deleted = 0
-			LEFT JOIN 
-				CapsPay.Vacation_Accrual_Process_Data AS DataAdj  -- DataAdj
-					ON DataAdj.Vacation_Accrual_Employee_Id = vacdata.Vacation_Accrual_Employee_Id							
-						AND DataAdj.Is_Deleted = 0
-			INNER JOIN 
-				CapsPay.Tc_Timecard_Header AS tch
-					ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-						AND tch.Is_Deleted = 0
-			LEFT JOIN 
-				CapsPay.Tc_Timecard_Header_Adjustment tcha 
-					ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
-						AND tcha.Is_Deleted=0
-			 LEFT JOIN 
-				CapsPay.Tc_Timecard_Header tcho 
-					ON tcho.Timecard_Header_Id=tch.Timecard_Header_Adjusted_From_Id
-						AND tcho.Is_Deleted=0
+			
 		WHERE
 				vacemp.Is_Exclude_From_Calculation = 0
-				AND ps.Vacation_Accrued > 0.00
-				AND DataAdj.Vacation_Accrual_Processed_Data_Void_From_Id <> vacdata.Vacation_Accrual_Processed_Data_Id
 				AND ee.Eor_Id = @P_Eor_Id
 				AND
 					(
@@ -154,7 +139,14 @@ AS
 			vacd1.Pay_Sheet_Hours   = CAST(pps.Vacation_Qualified_Hours AS DECIMAL(18,2))
 		FROM CapsPay.Ps_Pay_Sheet AS pps
 		INNER JOIN ( SELECT Eor_Employee_Id,Client_Id,MAX(Pay_Sheet_Id)  AS 'Pay_Sheet_Id'
-					 FROM #Vacation_Detail GROUP BY Eor_Employee_Id,Client_Id) vacd
+					 FROM #Vacation_Detail vac1
+					 WHERE NOT EXISTS (
+									SELECT 1
+									FROM CapsPay.#Vacation_Detail vac2
+									WHERE vac2.Vacation_Accrual_Processed_Data_Void_From_Id = vac1.Vacation_Accrual_Processed_Data_Id
+									   )
+					 AND vac1.Vacation_Accrual_Processed_Data_Void_From_Id IS NULL
+					 GROUP BY Eor_Employee_Id,Client_Id) vacd
 		ON pps.Pay_Sheet_Id =vacd.Pay_Sheet_Id
 		INNER JOIN #Vacation_Detail vacd1
 		ON vacd1.Eor_Employee_Id = vacd.Eor_Employee_Id

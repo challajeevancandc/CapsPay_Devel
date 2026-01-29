@@ -50,7 +50,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 	 -- Update netgetive amount
         UPDATE  CapsPay.Ps_Pay_Sheet
-        SET     Net_Amount = -t1.Net_Amount, Vacation_Qualified_Hours = t1.Vacation_Qualified_Hours,Vacation_Accrued = t1.Vacation_Accrued, Vacation_Taken = t1.Vacation_Taken
+        SET     Net_Amount = -t1.Net_Amount
         FROM    CapsPay.Ps_Pay_Sheet sheet
                 INNER JOIN #zz_pay_sheets t1 ON t1.Pay_Sheet_Id = sheet.Pay_Sheet_Id
         WHERE   sheet.Is_Deleted = 0
@@ -95,60 +95,6 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                                    AND  sheet.Invoice_Group_Id = @P_Invoice_Group_Id			  
 				   AND 	ISNULL(t1.Adjustment_Type, '') != 'CUSTOMER_VOID' AND ISNULL(t1.Is_Void_Check, 0) != 1;		   
 		
-	DROP TABLE IF EXISTS #vacc_client_emp
-	DROP TABLE IF EXISTS #Vacc_Pay_Sheet
-	 -- Get client , employee, vacation accrued from voided paysheet
-	 IF NOT EXISTS ( SELECT '1' FROM    CapsPay.Ps_Pay_Sheet sheet
-                                INNER JOIN #zz_pay_sheets t1 ON t1.Pay_Sheet_Id = sheet.Pay_Sheet_Id
-                                INNER JOIN CapsPay.Vacation_Accrual_Process_Data vacpd ON t1.orig_pay_sheet_id = vacpd.Pay_Sheet_Id AND vacpd.Is_Deleted = 0 
-                                INNER JOIN CapsPay.Pr_Invoice_Group AS ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id AND ig.Is_Deleted = 0
-                                WHERE   sheet.Is_Deleted = 0
-				AND  sheet.Vacation_Accrued >0.00
-				AND ISNULL(t1.Adjustment_Type, '') = 'CUSTOMER_VOID'
-                                AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id
-			)
-	BEGIN 
-        SELECT   ig.Client_Id, sheet.Eor_Employee_Id, sheet.Pay_Sheet_Id,sheet.Vacation_Accrued,sheet.Vacation_Taken
-	         ,sheet.Paysheet_Vacation_Accrued,sheet.Paysheet_Vacation_Taken ,sheet.Paysheet_Vacation_Hours ,
-		CAST( '' AS VARCHAR(30)) AS Adjustment_Type
-        INTO    #vacc_client_emp 
-        FROM    CapsPay.Ps_Pay_Sheet sheet
-                                INNER JOIN #zz_pay_sheets t1 ON t1.Pay_Sheet_Id = sheet.Pay_Sheet_Id
-                                INNER JOIN CapsPay.Vacation_Accrual_Process_Data vacpd ON t1.orig_pay_sheet_id = vacpd.Pay_Sheet_Id AND vacpd.Is_Deleted = 0 
-                                INNER JOIN CapsPay.Pr_Invoice_Group AS ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id AND ig.Is_Deleted = 0
-                                WHERE   sheet.Is_Deleted = 0
-                                AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id;
-        
-        SELECT #vacc_client_emp.Client_Id, #vacc_client_emp.Eor_Employee_Id, MAX(ps.Pay_Sheet_Id)  AS 'Pay_Sheet_Id'
-        INTO #Vacc_Pay_Sheet
-        FROM #vacc_client_emp 
-                INNER JOIN 	CapsPay.Vacation_Accrual_Employee     AS vacemp WITH (NOLOCK) ON	vacemp.Client_Id = #vacc_client_emp.Client_Id AND vacemp.Eor_Employee_Id = #vacc_client_emp.Eor_Employee_Id
-                INNER JOIN  CapsPay.Vacation_Accrual_Process_Data AS vacdata WITH (NOLOCK) ON vacdata.Vacation_Accrual_Employee_Id = vacemp.Vacation_Accrual_Employee_Id AND vacemp.Is_Deleted = 0 AND vacdata.Is_Deleted = 0
-                                        AND vacdata.Vacation_Accrual_Processed_Data_Id =
-                                                (
-                                                        SELECT MAX(p2.Vacation_Accrual_Processed_Data_Id)
-                                                        FROM CapsPay.Vacation_Accrual_Process_Data p2
-                                                        WHERE p2.Vacation_Accrual_Processed_Data_Id = vacdata.Vacation_Accrual_Processed_Data_Id
-                                                                AND p2.Is_Deleted = 0
-                                                )
-
-
-                INNER JOIN  CapsPay.Ps_Pay_Sheet AS ps ON	ps.Eor_Employee_Id	= vacemp.Eor_Employee_Id AND ps.Pay_Sheet_Id = vacdata.Pay_Sheet_Id AND ps.Is_Deleted	= 0
-                GROUP BY #vacc_client_emp.Client_Id, #vacc_client_emp.Eor_Employee_Id
-
-	UPDATE  sheet
-        SET     sheet.vacation_balance =  (sheet.vacation_balance - vce.Paysheet_Vacation_Accrued)  + vce.Paysheet_Vacation_Taken,
-		sheet.Vacation_Accrued =   sheet.Vacation_Accrued - vce.Paysheet_Vacation_Accrued,
-		sheet.Vacation_Taken   =   sheet.Vacation_Taken	  - vce.Paysheet_Vacation_Taken,
-                sheet.Vacation_Qualified_Hours =  sheet.Vacation_Qualified_Hours - sheet.Paysheet_Vacation_Hours
-        FROM    #Vacc_Pay_Sheet vaccpay
-		INNER JOIN CapsPay.Ps_Pay_Sheet sheet  ON sheet.Eor_Employee_Id = vaccpay.Eor_Employee_Id AND sheet.Pay_Sheet_Id = vaccpay.Pay_Sheet_Id
-		INNER JOIN #vacc_client_emp AS vce ON vce.Eor_Employee_Id = sheet.Eor_Employee_Id AND vce.Eor_Employee_Id = vaccpay.Eor_Employee_Id
-        WHERE   sheet.Is_Deleted = 0
-		AND 	vaccpay.Pay_Sheet_Id <> vce.Pay_Sheet_Id
-      END 
-	ELSE
-        BEGIN 
 	DROP TABLE IF EXISTS #vacc_client_emp1
 		DROP TABLE IF EXISTS #Vacc_Pay_Sheet1
 
@@ -212,14 +158,14 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
         SET     sheet.vacation_balance =  (sheet.vacation_balance - vce.Paysheet_Vacation_Accrued)  + vce.Paysheet_Vacation_Taken,
 		sheet.Vacation_Accrued =   sheet.Vacation_Accrued - vce.Paysheet_Vacation_Accrued,
 		sheet.Vacation_Taken   =   sheet.Vacation_Taken	  - vce.Paysheet_Vacation_Taken,
-                sheet.Vacation_Qualified_Hours =  sheet.Vacation_Qualified_Hours - sheet.Paysheet_Vacation_Hours
+                sheet.Vacation_Qualified_Hours =  sheet.Vacation_Qualified_Hours - vce.Paysheet_Vacation_Hours
         FROM    #Vacc_Pay_Sheet1 vaccpay
 		INNER JOIN CapsPay.Ps_Pay_Sheet sheet  ON sheet.Eor_Employee_Id = vaccpay.Eor_Employee_Id AND sheet.Pay_Sheet_Id = vaccpay.Pay_Sheet_Id
 		INNER JOIN #vacc_client_emp1 AS vce ON vce.Eor_Employee_Id = sheet.Eor_Employee_Id AND vce.Eor_Employee_Id = vaccpay.Eor_Employee_Id
         WHERE   sheet.Is_Deleted = 0
 		AND 	vaccpay.Pay_Sheet_Id <> vce.Pay_Sheet_Id
 
-	END
+
 
 	 -- Update netgetive amount
         INSERT  INTO Capspay.Ps_Payment
