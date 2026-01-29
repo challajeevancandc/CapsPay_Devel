@@ -121,6 +121,9 @@ SET pb.Is_111_Line_Producer_OT_Approved = 1,
  SELECT *
  */
 FROM CapsPay.Pa_Batch pb
+JOIN CapsPay.Cl_Project proj
+ON proj.Project_Id = pb.Project_Id
+AND proj.Is_Deleted=0
 WHERE pb.Is_Deleted = 0
       AND NOT EXISTS
 (
@@ -141,5 +144,5 @@ WHERE pb.Is_Deleted = 0
           AND projspec.Is_Deleted = 0
           AND projspec.Project_Special_Rule IN ( '111 MP NO PERM', '111 MP&OT NO PERM', '111 OT NO PERM' )
 )
-      AND pb.Is_111_Line_Producer_OT_Approved = 1
-      AND pb.Is_111_MP_Approved = 1;
+      AND proj.Is_111_Line_Producer_OT_Approved = 1
+      AND proj.Is_111_MP_Approved = 1;
