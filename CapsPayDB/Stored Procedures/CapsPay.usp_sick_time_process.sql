@@ -194,7 +194,7 @@ AS
                      cl_rle.is_carry_on_rehire,
                      cl_rle.rehired_days,
                      cl_rle.wait_period_days,
-                     cl_rle.is_show_on_check_stub,
+                 cl_rle.is_show_on_check_stub,
                      cl_rle.balance_carry_over_cap,
                      cl_rle.available_balance_cap,
                      cl_rle.front_load_all_employees,
@@ -456,7 +456,7 @@ AS
           INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                     AND tcd.is_deleted = 0
           INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                      AND tcg.is_deleted = 0
+                    AND tcg.is_deleted = 0
                                                       AND tcg.timecard_day_id = tcd.timecard_day_id
           INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                 AND proj.is_deleted = 0
@@ -785,7 +785,7 @@ AS
           INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = ig.client_id
                                              AND cl.is_deleted = 0
           WHERE      ps.is_deleted = 0
-                     AND ig.is_sent_to_accounting = 1
+
                      AND isnull(tcha.is_negative_adjustment, 0) = 0
           GROUP      BY
             ig.client_id,
@@ -874,7 +874,6 @@ AS
                      AND ig.is_deleted = 0
                      AND tch.is_deleted = 0
                      AND tcg.is_deleted = 0
-                     AND ig.is_sent_to_accounting = 1
                      AND sheet.pay_date >= '2014-01-01'
                      AND tcg.work_start_date >= '2014-01-01'
 
@@ -1002,7 +1001,7 @@ AS
 					FROM CapsPay.Sick_Time_City_Zip_Code_Mapping zip
 					WHERE zip.State = sr.State
 						  AND
-						  (
+						 (
 							  pd.zip
 						  BETWEEN zip.zip_from AND zip.zip_to
 							  OR ISNULL(zip.City, '') = ''
@@ -1011,7 +1010,7 @@ AS
 				);
 				  
 				  
-				  INSERT INTO #pre_employee_work_days2
+				 INSERT INTO #pre_employee_work_days2
 				  SELECT DISTINCT client_id, client_sick_time_pool_id, eor_employee_id, pay_sheet_id, pay_date, batch_id, timecard_header_id, timecard_gross_id, work_state, work_start_date, work_end_date, sick_time_hours, is_negative_line, city, is_sick_time_processed, timecard_header_adjusted_from_id, timecard_header_adjusted_to_id
 				  FROM (
 				  SELECT client_id, client_sick_time_pool_id, eor_employee_id, pay_sheet_id, pay_date, batch_id, timecard_header_id, timecard_gross_id, work_state, work_start_date, work_end_date, sick_time_hours, is_negative_line, city, is_sick_time_processed, timecard_header_adjusted_from_id, timecard_header_adjusted_to_id
@@ -1185,7 +1184,7 @@ AS
                                                  AND ps.is_deleted = 0
                  JOIN CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
                                                      AND ig.is_deleted = 0
-          WHERE  ig.is_sent_to_accounting = 1
+
 
           UPDATE Ed
           SET    ed.prev_work_end_date = a.pwe
@@ -1383,7 +1382,7 @@ AS
                               city) od ON od.client_sick_time_pool_id = ed.client_sick_time_pool_id
                                           AND od.eor_employee_id = ed.eor_employee_id
                                           AND od.work_state = ed.work_state
-                                          AND ed.city = od.city
+                                         AND ed.city = od.city
                                           AND ed.work_start_date <= od.prev_work_end_date
           WHERE  Ed.client_sick_time_pool_id IS NOT NULL
 
@@ -1487,7 +1486,7 @@ AS
                        WHEN is_current_hours = 0 THEN
                          CASE
                            WHEN is_negative_line = 1 THEN
-                             (DATEDIFF(DAY, work_start_date, work_end_date)
+   (DATEDIFF(DAY, work_start_date, work_end_date)
                               + 1) * -1
                            ELSE
                              DATEDIFF(DAY, work_start_date, work_end_date)
@@ -1549,7 +1548,7 @@ AS
                                                                                                      iif(isnull(warncap.max_accrual_per_year, COALESCE(sickpool.max_accrual_per_year,clientemployee.max_accrual_per_year,client.max_accrual_per_year,t2.max_accrual_per_year)) >=
                                                                                                          isnull(warncap.balance_carry_over_cap, COALESCE(sickpool.balance_carry_over_cap,client.balance_carry_over_cap,t2.balance_carry_over_cap)),
                                                                                                                       isnull(warncap.balance_carry_over_cap, COALESCE(sickpool.balance_carry_over_cap,client.balance_carry_over_cap,t2.balance_carry_over_cap)),
-                                                                                                     isnull(warncap.max_accrual_per_year, COALESCE(sickpool.max_accrual_per_year,clientemployee.max_accrual_per_year,client.max_accrual_per_year,t2.max_accrual_per_year)))
+                                                                                                     isnull(warncap.max_accrual_per_year, COALESCE(sickpool.max_accrual_per_year,clientemployee.max_accrual_per_year,client.max_accrual_per_year,t2.max_accrual_per_year)))                                            
                                                                                                    WHEN (t1.total_sick_time_availble
                                                                                                          + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >=
                                                                                                         isnull(warncap.balance_carry_over_cap, COALESCE(sickpool.balance_carry_over_cap,client.balance_carry_over_cap,t2.balance_carry_over_cap)) THEN
@@ -1577,7 +1576,7 @@ AS
                                                  ELSE
                                                    isnull(pt.dg, COALESCE(sickpool.rehired_days,client.rehired_days,t2.rehired_days) + 1)
                                                END > COALESCE(sickpool.rehired_days,client.rehired_days,t2.rehired_days))
-                                              AND COALESCE(sickpool.is_carry_on_rehire,client.is_carry_on_rehire,t2.is_carry_on_rehire) = 1), 0, num_worked_days)
+                                         AND COALESCE(sickpool.is_carry_on_rehire,client.is_carry_on_rehire,t2.is_carry_on_rehire) = 1), 0, num_worked_days)
                 FROM   CapsPay.Sick_Time_Accrual_Processed_Data t1
                        INNER JOIN #tmp_sick_accrual_rule t2 ON t1.rule_id = t2.rule_id
                                                                AND t2.is_deleted = 0
