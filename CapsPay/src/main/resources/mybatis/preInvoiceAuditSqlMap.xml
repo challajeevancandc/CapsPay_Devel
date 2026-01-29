@@ -327,22 +327,22 @@
 	</select>
 
 	<update id="calculateChicagoSickTime" parameterType="java.util.Map">
-		EXEC capspay.usp_sick_time_process_Chicago #{invoiceGroupId}, #{rerunStartDate}, #{rerunEndDate}, #{nSsn}
+		EXEC capspay.usp_sick_time_process_Chicago #{invoiceGroupId}, null, null, null, #{userId}
 	</update>
 
 	<update id="calculateWestHollywoodSickTime" parameterType="java.util.Map">
-		EXEC capspay.usp_sick_time_process_west_hollywood #{invoiceGroupId}, #{rerunStartDate}, #{rerunEndDate}, #{nSsn}
+		EXEC capspay.usp_sick_time_process_west_hollywood #{invoiceGroupId}, null, null, null, #{userId}
 	</update>
 
 	<update id="calculateRegularSickTime" parameterType="java.util.Map">
-		EXEC capspay.usp_sick_time_process  #{invoiceGroupId}, #{rerunStartDate}, #{rerunEndDate}, #{nSsn}
+		EXEC capspay.usp_sick_time_process  #{invoiceGroupId}, null, null, null, #{userId}
 	</update>
 
 	<update id="calculateGeneralRegularSickTime" parameterType="java.util.Map">
-		EXEC capspay.usp_general_sick_time #{invoiceGroupId}, #{startDate}, #{endDate}, #{eorEmployeeId}
+		EXEC capspay.usp_general_sick_time #{invoiceGroupId}, #{startDate}, #{endDate}, 0, #{userId}
 	</update>
 
 	<update id="calculateGeneralPoolSickTime" parameterType="java.util.Map">
-		EXEC capspay.usp_general_pool_sick_time #{invoiceGroupId}, #{startDate}, #{endDate}, #{eorEmployeeId}
+		EXEC capspay.usp_general_pool_sick_time #{invoiceGroupId}, #{startDate}, #{endDate}, 0, #{userId}
 	</update>
 </mapper>

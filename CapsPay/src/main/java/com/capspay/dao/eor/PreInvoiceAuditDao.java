@@ -99,13 +99,13 @@ public interface PreInvoiceAuditDao {
 	
 	void updateTimecardHeaderTotals(Long timecardHeaderId);
 
-    void calculateChicagoSickTime(long invoiceGroupId, String rerunStartDate, String rerunEndDate, String Nssn);
+    void calculateChicagoSickTime(Long invoiceGroupId, Integer updateBy);
 
-	void calculateWestHollywoodSickTime(long invoiceGroupId, String rerunStartDate, String rerunEndDate, String Nssn);
+	void calculateWestHollywoodSickTime(Long invoiceGroupId, Integer updateBy);
 
-	void calculateRegularSickTime(long invoiceGroupId, String rerunStartDate, String rerunEndDate, String Nssn);
+	void calculateRegularSickTime(Long invoiceGroupId, Integer updateBy);
 
-	void calculateGeneralRegularSickTime(long invoiceGroupId, Date startDate, Date endDate, int eorEmployeeId);
+	void calculateGeneralRegularSickTime(Long invoiceGroupId, Integer updateBy);
 
-	void calculateGeneralPoolSickTime(long invoiceGroupId, Date startDate, Date endDate, int eorEmployeeId);
+	void calculateGeneralPoolSickTime(Long invoiceGroupId, Integer updateBy);
 }

@@ -1323,31 +1323,36 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void calculateChicagoSickTime(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails) {
-		preInvoiceAuditDao.calculateChicagoSickTime(postGtnDto.getInvoiceGroupId(), null, null, null);
+	public void calculateChicagoSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails ) {
+		saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateChicagoSickTime", invGrpDetails);
+		preInvoiceAuditDao.calculateChicagoSickTime(invoiceGroupId, updateBy);
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void calculateWestHollywoodSickTime(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails) {
-		preInvoiceAuditDao.calculateWestHollywoodSickTime(postGtnDto.getInvoiceGroupId(), null, null, null);
+	public void calculateWestHollywoodSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
+		saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateWestHollywoodSickTime", invGrpDetails);
+		preInvoiceAuditDao.calculateWestHollywoodSickTime(invoiceGroupId, (int)updateBy);
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void calculateRegularSickTime(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails) {
-		preInvoiceAuditDao.calculateRegularSickTime(postGtnDto.getInvoiceGroupId(), null, null, null);
+	public void calculateRegularSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
+		saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateRegularSickTime", invGrpDetails);
+		preInvoiceAuditDao.calculateRegularSickTime(invoiceGroupId, (int)updateBy);
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void calculateGeneralRegularSickTime(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails) {
-		preInvoiceAuditDao.calculateGeneralRegularSickTime(postGtnDto.getInvoiceGroupId(), DateUtil.getFullDate(), DateUtil.getFullDate(), 0);
+	public void calculateGeneralRegularSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
+		saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateGeneralRegularSickTime", invGrpDetails);
+		preInvoiceAuditDao.calculateGeneralRegularSickTime(invoiceGroupId, (int)updateBy);
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void calculateGeneralPoolSickTime(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails) {
-		preInvoiceAuditDao.calculateGeneralPoolSickTime(postGtnDto.getInvoiceGroupId(), DateUtil.getFullDate(), DateUtil.getFullDate(), 0);
+	public void calculateGeneralPoolSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
+		saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateGeneralPoolSickTime", invGrpDetails);
+		preInvoiceAuditDao.calculateGeneralPoolSickTime(invoiceGroupId, (int)updateBy);
 	}
 }

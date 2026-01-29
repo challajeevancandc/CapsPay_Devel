@@ -14,6 +14,7 @@ import javax.persistence.Query;
 
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.utils.CommonUtil;
+import com.capspay.utils.DateUtil;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.ibatis.session.TransactionIsolationLevel;
 import org.apache.commons.lang3.StringUtils;
@@ -534,57 +535,46 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	}
 
 	@Override
-	public void calculateChicagoSickTime(long invoiceGroupId, String rerunStartDate, String rerunEndDate, String Nssn) {
+	public void calculateChicagoSickTime(Long invoiceGroupId, Integer updateBy) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("rerunStartDate", null);
-		params.put("rerunEndDate", null);
-		params.put("nSsn", null);
-
+		params.put("userId", updateBy);
 		sessionTemplate.update("preInvoiceAuditSqlMap.calculateChicagoSickTime", params);
 	}
 
 	@Override
-	public void calculateWestHollywoodSickTime(long invoiceGroupId, String rerunStartDate, String rerunEndDate, String Nssn) {
+	public void calculateWestHollywoodSickTime(Long invoiceGroupId, Integer updateBy) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("rerunStartDate", null);
-		params.put("rerunEndDate", null);
-		params.put("nSsn", null);
-
+		params.put("userId", updateBy);
 		sessionTemplate.update("preInvoiceAuditSqlMap.calculateWestHollywoodSickTime", params);
 	}
 
 	@Override
-	public void calculateRegularSickTime(long invoiceGroupId, String rerunStartDate, String rerunEndDate, String Nssn) {
+	public void calculateRegularSickTime(Long invoiceGroupId, Integer updateBy) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("rerunStartDate", null);
-		params.put("rerunEndDate", null);
-		params.put("nSsn", null);
-
+		params.put("userId", updateBy);
 		sessionTemplate.update("preInvoiceAuditSqlMap.calculateRegularSickTime", params);
 	}
 
 	@Override
-	public void calculateGeneralRegularSickTime(long invoiceGroupId, Date startDate, Date endDate, int eorEmployeeId) {
+	public void calculateGeneralRegularSickTime(Long invoiceGroupId, Integer updateBy) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("startDate", startDate);
-		params.put("endDate", endDate);
-		params.put("eorEmployeeId", 0);
-
+		params.put("startDate", DateUtil.getFullDate());
+		params.put("endDate", DateUtil.getFullDate());
+		params.put("userId", updateBy);
 		sessionTemplate.update("preInvoiceAuditSqlMap.calculateGeneralRegularSickTime", params);
 	}
 
 	@Override
-	public void calculateGeneralPoolSickTime(long invoiceGroupId, Date startDate, Date endDate, int eorEmployeeId) {
+	public void calculateGeneralPoolSickTime(Long invoiceGroupId, Integer updateBy) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("startDate", startDate);
-		params.put("endDate", endDate);
-		params.put("eorEmployeeId", 0);
-
+		params.put("startDate", DateUtil.getFullDate());
+		params.put("endDate", DateUtil.getFullDate());
+		params.put("userId", updateBy);
 		sessionTemplate.update("preInvoiceAuditSqlMap.calculateGeneralPoolSickTime", params);
 	}
 }
