@@ -1891,6 +1891,188 @@ class AsciiNameSanitizerTest {
         // Nordic
         assertEquals("BJORN", AsciiNameSanitizer.sanitizeMiddleInitial("Björn"));
         assertEquals("SOREN", AsciiNameSanitizer.sanitizeMiddleInitial("Søren"));
+
+        assertEquals("L", AsciiNameSanitizer.sanitizeMiddleInitial("Ł"));
+        assertEquals("LU", AsciiNameSanitizer.sanitizeMiddleInitial("Łu"));
+        assertEquals("LUU", AsciiNameSanitizer.sanitizeMiddleInitial("Łuu"));
+        assertEquals("LUKASZ", AsciiNameSanitizer.sanitizeMiddleInitial("Łukasz"));
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Comprehensive multi-character special letter middle initials")
+    void testMiddleInitialMultiCharacterSpecialLetters() {
+        assertEquals("L", AsciiNameSanitizer.sanitizeMiddleInitial("Ł"));
+        assertEquals("L", AsciiNameSanitizer.sanitizeMiddleInitial("ł"));
+        assertEquals("LU", AsciiNameSanitizer.sanitizeMiddleInitial("Łu"));
+        assertEquals("LUU", AsciiNameSanitizer.sanitizeMiddleInitial("Łuu"));
+        assertEquals("LUKASZ", AsciiNameSanitizer.sanitizeMiddleInitial("Łukasz"));
+        assertEquals("LA", AsciiNameSanitizer.sanitizeMiddleInitial("Ła"));
+        assertEquals("LO", AsciiNameSanitizer.sanitizeMiddleInitial("ło"));
+
+        assertEquals("O", AsciiNameSanitizer.sanitizeMiddleInitial("Ø"));
+        assertEquals("O", AsciiNameSanitizer.sanitizeMiddleInitial("ø"));
+        assertEquals("OL", AsciiNameSanitizer.sanitizeMiddleInitial("Øl"));
+        assertEquals("OLE", AsciiNameSanitizer.sanitizeMiddleInitial("Øle"));
+        assertEquals("OSTER", AsciiNameSanitizer.sanitizeMiddleInitial("Øster"));
+        assertEquals("OVERGARD", AsciiNameSanitizer.sanitizeMiddleInitial("Øvergård"));
+
+        assertEquals("DJ", AsciiNameSanitizer.sanitizeMiddleInitial("Đ"));
+        assertEquals("DJ", AsciiNameSanitizer.sanitizeMiddleInitial("đ"));
+        assertEquals("DJO", AsciiNameSanitizer.sanitizeMiddleInitial("Đo"));
+        assertEquals("DJORDJE", AsciiNameSanitizer.sanitizeMiddleInitial("Đorđe"));
+        assertEquals("DJURA", AsciiNameSanitizer.sanitizeMiddleInitial("Đura"));
+        assertEquals("DJUKIC", AsciiNameSanitizer.sanitizeMiddleInitial("Đukić"));
+
+        assertEquals("TH", AsciiNameSanitizer.sanitizeMiddleInitial("Þ"));
+        assertEquals("TH", AsciiNameSanitizer.sanitizeMiddleInitial("þ"));
+        assertEquals("THOR", AsciiNameSanitizer.sanitizeMiddleInitial("Þor"));
+        assertEquals("THORSTEN", AsciiNameSanitizer.sanitizeMiddleInitial("Þorsten"));
+
+        assertEquals("SS", AsciiNameSanitizer.sanitizeMiddleInitial("ß"));
+        assertEquals("SS", AsciiNameSanitizer.sanitizeMiddleInitial("ẞ"));
+        assertEquals("SSER", AsciiNameSanitizer.sanitizeMiddleInitial("ßer"));
+
+        assertEquals("AE", AsciiNameSanitizer.sanitizeMiddleInitial("Æ"));
+        assertEquals("AE", AsciiNameSanitizer.sanitizeMiddleInitial("æ"));
+        assertEquals("OE", AsciiNameSanitizer.sanitizeMiddleInitial("Œ"));
+        assertEquals("OE", AsciiNameSanitizer.sanitizeMiddleInitial("œ"));
+        assertEquals("AEGIR", AsciiNameSanitizer.sanitizeMiddleInitial("Ægir"));
+        assertEquals("OELRIK", AsciiNameSanitizer.sanitizeMiddleInitial("Œlrik"));
+
+        assertEquals("LOLA", AsciiNameSanitizer.sanitizeMiddleInitial("Łøła"));
+        assertEquals("DJOLE", AsciiNameSanitizer.sanitizeMiddleInitial("Đøle"));
+        assertEquals("THOER", AsciiNameSanitizer.sanitizeMiddleInitial("Þøer"));
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Multi-character middle initials with accented characters")
+    void testMiddleInitialMultiCharacterAccented() {
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("José"));
+        assertEquals("MARIA", AsciiNameSanitizer.sanitizeMiddleInitial("María"));
+        assertEquals("ANGEL", AsciiNameSanitizer.sanitizeMiddleInitial("Ángel"));
+        assertEquals("PENA", AsciiNameSanitizer.sanitizeMiddleInitial("Peña"));
+        assertEquals("RAUL", AsciiNameSanitizer.sanitizeMiddleInitial("Raúl"));
+
+        assertEquals("FRANCOIS", AsciiNameSanitizer.sanitizeMiddleInitial("François"));
+        assertEquals("RENE", AsciiNameSanitizer.sanitizeMiddleInitial("René"));
+        assertEquals("ANDRE", AsciiNameSanitizer.sanitizeMiddleInitial("André"));
+        assertEquals("NOEL", AsciiNameSanitizer.sanitizeMiddleInitial("Noël"));
+        assertEquals("CHLOE", AsciiNameSanitizer.sanitizeMiddleInitial("Chloé"));
+
+        assertEquals("MULLER", AsciiNameSanitizer.sanitizeMiddleInitial("Müller"));
+        assertEquals("JURGEN", AsciiNameSanitizer.sanitizeMiddleInitial("Jürgen"));
+        assertEquals("GUNTHER", AsciiNameSanitizer.sanitizeMiddleInitial("Günther"));
+        assertEquals("KOHLER", AsciiNameSanitizer.sanitizeMiddleInitial("Köhler"));
+
+        assertEquals("JOAO", AsciiNameSanitizer.sanitizeMiddleInitial("João"));
+        assertEquals("PAULO", AsciiNameSanitizer.sanitizeMiddleInitial("Paulo"));
+        assertEquals("ANTONIO", AsciiNameSanitizer.sanitizeMiddleInitial("Antônio"));
+
+        assertEquals("UM", AsciiNameSanitizer.sanitizeMiddleInitial("Úm"));
+        assertEquals("UMA", AsciiNameSanitizer.sanitizeMiddleInitial("Úmá"));
+        assertEquals("UMBER", AsciiNameSanitizer.sanitizeMiddleInitial("Ümber"));
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Multi-character middle initials with punctuation")
+    void testMiddleInitialMultiCharacterWithPunctuation() {
+        assertEquals("JR", AsciiNameSanitizer.sanitizeMiddleInitial("J.R."));
+        assertEquals("MA", AsciiNameSanitizer.sanitizeMiddleInitial("M.A."));
+        assertEquals("JK", AsciiNameSanitizer.sanitizeMiddleInitial("J.K."));
+        assertEquals("MARIE", AsciiNameSanitizer.sanitizeMiddleInitial("Marie."));
+
+        assertEquals("MARYANNE", AsciiNameSanitizer.sanitizeMiddleInitial("Mary-Anne"));
+        assertEquals("JEANPAUL", AsciiNameSanitizer.sanitizeMiddleInitial("Jean-Paul"));
+        assertEquals("ANNEMARIE", AsciiNameSanitizer.sanitizeMiddleInitial("Anne-Marie"));
+
+        assertEquals("OBRIEN", AsciiNameSanitizer.sanitizeMiddleInitial("O'Brien"));
+        assertEquals("DANGELO", AsciiNameSanitizer.sanitizeMiddleInitial("D'Angelo"));
+        assertEquals("OLEARY", AsciiNameSanitizer.sanitizeMiddleInitial("O'Leary"));
+
+        assertEquals("MARYJO", AsciiNameSanitizer.sanitizeMiddleInitial("Mary Jo"));
+        assertEquals("SARAHANNE", AsciiNameSanitizer.sanitizeMiddleInitial("Sarah Anne"));
+        assertEquals("BILLYRAY", AsciiNameSanitizer.sanitizeMiddleInitial("Billy Ray"));
+
+        assertEquals("MARYJANE", AsciiNameSanitizer.sanitizeMiddleInitial("Mary-Jane."));
+        assertEquals("JEANPAUL", AsciiNameSanitizer.sanitizeMiddleInitial("Jean-Paul."));
+        assertEquals("OBRIENMARIE", AsciiNameSanitizer.sanitizeMiddleInitial("O'Brien Marie"));
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Multi-character middle initials - Real world production cases")
+    void testMiddleInitialRealWorldMultiCharacter() {
+        assertEquals("MARIE", AsciiNameSanitizer.sanitizeMiddleInitial("Marie"));
+        assertEquals("ANNE", AsciiNameSanitizer.sanitizeMiddleInitial("Anne"));
+        assertEquals("LYNN", AsciiNameSanitizer.sanitizeMiddleInitial("Lynn"));
+        assertEquals("RAY", AsciiNameSanitizer.sanitizeMiddleInitial("Ray"));
+        assertEquals("LEE", AsciiNameSanitizer.sanitizeMiddleInitial("Lee"));
+        assertEquals("MAE", AsciiNameSanitizer.sanitizeMiddleInitial("Mae"));
+        assertEquals("JO", AsciiNameSanitizer.sanitizeMiddleInitial("Jo"));
+        assertEquals("JOE", AsciiNameSanitizer.sanitizeMiddleInitial("Joe"));
+
+        assertEquals("LUU", AsciiNameSanitizer.sanitizeMiddleInitial("Łuu"));
+        assertEquals("BJORN", AsciiNameSanitizer.sanitizeMiddleInitial("Bjørn"));
+        assertEquals("SOREN", AsciiNameSanitizer.sanitizeMiddleInitial("Søren"));
+        assertEquals("DJURO", AsciiNameSanitizer.sanitizeMiddleInitial("Đuro"));
+        assertEquals("THOR", AsciiNameSanitizer.sanitizeMiddleInitial("Þór"));
+
+        assertEquals("MARIE", AsciiNameSanitizer.sanitizeMiddleInitial("marie"));
+        assertEquals("MARIE", AsciiNameSanitizer.sanitizeMiddleInitial("MaRiE"));
+        assertEquals("MARIE", AsciiNameSanitizer.sanitizeMiddleInitial("MARIE"));
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Edge cases with multiple special characters in sequence")
+    void testMiddleInitialEdgeCasesMultipleSpecialChars() {
+        assertEquals("LL", AsciiNameSanitizer.sanitizeMiddleInitial("ŁŁ"));
+        assertEquals("OO", AsciiNameSanitizer.sanitizeMiddleInitial("ØØ"));
+        assertEquals("DJDJ", AsciiNameSanitizer.sanitizeMiddleInitial("ĐĐ"));
+
+        assertEquals("LARS", AsciiNameSanitizer.sanitizeMiddleInitial("Łars"));
+        assertEquals("OSKAR", AsciiNameSanitizer.sanitizeMiddleInitial("Øskar"));
+        assertEquals("DJANA", AsciiNameSanitizer.sanitizeMiddleInitial("Đana"));
+
+        assertEquals("KOLO", AsciiNameSanitizer.sanitizeMiddleInitial("Koło"));
+        assertEquals("BORK", AsciiNameSanitizer.sanitizeMiddleInitial("Børk"));
+        assertEquals("VIDOJE", AsciiNameSanitizer.sanitizeMiddleInitial("Vidoje"));
+
+        assertEquals("LOJO", AsciiNameSanitizer.sanitizeMiddleInitial("Łøjø"));
+        assertEquals("AEOL", AsciiNameSanitizer.sanitizeMiddleInitial("Æøł"));
+        assertEquals("THOE", AsciiNameSanitizer.sanitizeMiddleInitial("Þøe"));
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Length verification for special character conversions")
+    void testMiddleInitialLengthWithSpecialCharConversions() {
+        String singleL = AsciiNameSanitizer.sanitizeMiddleInitial("Ł");
+        assertEquals(1, singleL.length(), "Ł should produce 1-character result 'L'");
+
+        String singleO = AsciiNameSanitizer.sanitizeMiddleInitial("Ø");
+        assertEquals(1, singleO.length(), "Ø should produce 1-character result 'O'");
+
+        String singleDj = AsciiNameSanitizer.sanitizeMiddleInitial("Đ");
+        assertEquals(2, singleDj.length(), "Đ should produce 2-character result 'DJ'");
+
+        String singleTh = AsciiNameSanitizer.sanitizeMiddleInitial("Þ");
+        assertEquals(2, singleTh.length(), "Þ should produce 2-character result 'TH'");
+
+        String singleSs = AsciiNameSanitizer.sanitizeMiddleInitial("ß");
+        assertEquals(2, singleSs.length(), "ß should produce 2-character result 'SS'");
+
+        String singleAe = AsciiNameSanitizer.sanitizeMiddleInitial("Æ");
+        assertEquals(2, singleAe.length(), "Æ should produce 2-character result 'AE'");
+
+        String lPlusU = AsciiNameSanitizer.sanitizeMiddleInitial("Łu");
+        assertEquals(2, lPlusU.length(), "Łu should produce 2-character result 'LU'");
+
+        String djPlusO = AsciiNameSanitizer.sanitizeMiddleInitial("Đo");
+        assertEquals(3, djPlusO.length(), "Đo should produce 3-character result 'DJO'");
+
+        String luu = AsciiNameSanitizer.sanitizeMiddleInitial("Łuu");
+        assertEquals(3, luu.length(), "Łuu should produce 3-character result 'LUU'");
+
+        String complex = AsciiNameSanitizer.sanitizeMiddleInitial("Đorđe");
+        assertEquals(7, complex.length(), "Đorđe should produce 7-character result 'DJORDJE'");
     }
 
     @Test
