@@ -8,7 +8,8 @@ CREATE PROCEDURE CapsPay.usp_general_sick_time
     @P_Invoice_Group_Ids VARCHAR(MAX),
 	@P_Start_Date DATE,
     @P_End_Date DATE,
-    @P_Eor_Employee_Id INT
+    @P_Eor_Employee_Id INT,
+    @P_User_Id INT
 )
 AS
 BEGIN
@@ -317,8 +318,8 @@ FROM #tmp_client_employee_sick_accrual_rule cerle
         LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
             ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcha.Is_Deleted = 0
-    WHERE ig.Is_Sent_To_Accounting = 1
-          AND cl.Is_Sick_Time_Accrual = 1
+    WHERE 
+             cl.Is_Sick_Time_Accrual = 1
 		  AND ps.invoice_group_id IN (SELECT * FROM #tmp_invg_id)
           AND ps.Pay_Date >= @P_Start_Date
           AND ps.Pay_Date <= @P_End_Date
@@ -442,7 +443,7 @@ FROM #tmp_client_employee_sick_accrual_rule cerle
     INTO #tmprehiredgrossline
     FROM #Sick_Time_Data_details sp
         JOIN #tmp_sick_accrual_rule sr
-            ON sr.Record_type = 'Standard'
+ ON sr.Record_type = 'Standard'
                AND sr.Rule_Id = sp.Rule_Id
         LEFT JOIN #tmp_sick_accrual_rule csr
             ON csr.Record_type = 'client'
