@@ -9,7 +9,8 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process_west_hollywood] @P_Invoice_Group_Ids VARCHAR(MAX),
                                                    @P_Rerun_Start_Date  VARCHAR(100),
                                                    @P_Rerun_End_Date    VARCHAR(100),
-                                                   @P_SSN               VARCHAR(20)
+                                                   @P_SSN               VARCHAR(20),
+												                           @P_User_Id  INT
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -167,7 +168,7 @@ AS
                             OR (@P_Start_Date IS NOT NULL
                                 AND (ps.pay_date BETWEEN CONVERT(DATE, @P_Start_Date) AND CONVERT(DATE, @P_End_Date)))))
                      AND ps.is_deleted = 0
-                     AND invg.is_sent_to_accounting = 1
+
           UNION ALL
           SELECT          DISTINCT
                           ps.pay_sheet_id,
@@ -188,7 +189,7 @@ AS
           WHERE           ps.invoice_group_id IN (SELECT *
                                                   FROM   #tmp_invg_id)
                           AND ps.is_deleted = 0
-                          AND invg.is_sent_to_accounting = 1
+
 
           -- Sick Accrual
           SELECT *
@@ -266,7 +267,7 @@ AS
                          is_show_on_check_stub,
                          balance_carry_over_cap,
                          available_balance_cap,
-                         0 AS front_load_hours,
+                        0 AS front_load_hours,
                          is_active,
                          is_deleted,
                          NULL AS clientid,
@@ -325,7 +326,7 @@ AS
                             iif(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.employee_min_weekly_work_hours, srle.employee_min_weekly_work_hours) AS employee_min_weekly_work_hours,
                             iif(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.min_employees_count, srle.min_employees_count) AS min_employees_count,
                             iif(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.max_employee_count, srle.max_employee_count) AS max_employee_count,
-                            iif(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.accrual_min_hours, srle.accrual_min_hours) AS accrual_min_hours,
+       iif(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.accrual_min_hours, srle.accrual_min_hours) AS accrual_min_hours,
                             iif(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.accrual_rate, srle.accrual_rate) AS accrual_rate,
                             cerle.max_accrual_per_year,
                             iif(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.is_balance_carry_over, srle.is_balance_carry_over) AS is_balance_carry_over,
@@ -638,7 +639,7 @@ AS
                        JOIN CapsPay.Tc_Timecard_Header tcho ON neg.timecard_header_adjusted_from_id = tcho.timecard_header_id
                        JOIN CapsPay.tc_timecard_gross tcgo ON tcgo.timecard_header_id = tcho.timecard_header_id
                                                               AND tcgo.is_deleted = 0
-                                                              AND tcgo.work_start_date = neg.work_start_date
+                           AND tcgo.work_start_date = neg.work_start_date
                                                               AND tcgo.work_end_date = neg.work_end_date
                                                               AND -1 * tcgo.g_hours = neg.g_hours
                                                               AND tcgo.pay_type_id = neg.pay_type_id
@@ -885,7 +886,7 @@ AS
           INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = ig.client_id
                                              AND cl.is_deleted = 0
           WHERE      ps.is_deleted = 0
-                     AND ig.is_sent_to_accounting = 1
+
                      AND isnull(tcha.is_negative_adjustment, 0) = 0
           GROUP      BY
             ig.client_id,
@@ -973,7 +974,6 @@ AS
                      AND ig.is_deleted = 0
                      AND tch.is_deleted = 0
                      AND tcg.is_deleted = 0
-                     AND ig.is_sent_to_accounting = 1
                      AND sheet.pay_date >= '2014-01-01'
                      AND tcg.work_start_date >= '2014-01-01'
 
@@ -995,7 +995,7 @@ AS
                              pd.is_negative_line,
                              isnull(zip.city, '')AS city,
                              pd.is_sick_time_processed,
-                             pd.timecard_header_adjusted_from_id,
+              pd.timecard_header_adjusted_from_id,
                              pd.timecard_header_adjusted_to_id
                   FROM       #pre_details pd
                   INNER JOIN #Sick_Time_City_Zip_Code_Mapping zip ON zip.state = pd.state
@@ -1074,7 +1074,7 @@ AS
                  a.timecard_header_id,
                  a.work_state,
                  CONVERT(DATE, NULL) AS Prev_Work_End_Date,
-                 a.work_start_date,
+           a.work_start_date,
                  a.work_end_date,
                  SUM(a.sick_time_hours) AS Sick_Time_Hours,
                  SUM(CASE
@@ -1201,7 +1201,7 @@ AS
                                                  AND ps.is_deleted = 0
                  JOIN CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
                                                      AND ig.is_deleted = 0
-          WHERE  ig.is_sent_to_accounting = 1
+
 
           UPDATE Ed
           SET    ed.prev_work_end_date = a.pwe
@@ -1219,7 +1219,7 @@ AS
                                                                                   AND a.work_state = ed.work_state
                                                                                   AND a.city = ed.city;
 
-          SELECT     tcg.client_sick_time_pool_id,
+         SELECT     tcg.client_sick_time_pool_id,
                      tcg.client_id,
                      tcg.eor_employee_id,
                      tcg.work_state,
@@ -1463,7 +1463,7 @@ AS
 
           SELECT client_id,
                  eor_employee_id,
-                 work_state,
+         work_state,
                  city,
                  rule_id,
                  SUM(CASE
@@ -1662,7 +1662,7 @@ AS
                 ---------------------------------------------------------------Pool Sick Time Start-------------------------------------------------------------------------------------------------------------------------------
                 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
                 UPDATE t1
-                SET    last_run_date = GETDATE(),
+   SET    last_run_date = GETDATE(),
                        prev_year_sick_time_available = iif(t2.is_balance_carry_over = 1
                                                            AND t2.balance_carry_over_cap > 0
                                                            AND ((CASE
@@ -1745,7 +1745,7 @@ AS
                                     AND DATEDIFF(DAY, sp.last_worked_date, ISNULL(IIF(YEAR(@P_End_Date) = YEAR(GETDATE()), GETDATE(), @P_End_Date), CONVERT(DATE, GETDATE()))) > sr.rehired_days
                                     AND sr.is_carry_on_rehire = 1) AS a ON a.client_sick_time_pool_id = sickproc.client_sick_time_pool_id
                                                                            AND a.eor_employee_id = sickproc.eor_employee_id
-                                                                           AND a.rule_id = sickproc.rule_id
+                                             AND a.rule_id = sickproc.rule_id
                 WHERE  sickproc.is_eligible = 1;
             ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
             ---------------------------------------------------------------Pool Sick Time End---------------------------------------------------------------------------------------------------------------------------------
@@ -1810,7 +1810,7 @@ AS
                             WHERE  sr.state = empd.work_state)
 
           DECLARE @minworkeddate DATE;
-          DECLARE @maxworkeddate DATE;
+DECLARE @maxworkeddate DATE;
 
           SELECT @minworkeddate = minworkeddate,
                  @maxworkeddate = maxworkeddate
