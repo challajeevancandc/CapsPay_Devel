@@ -21,6 +21,32 @@ BEGIN
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	  DECLARE @P_W2_Type  VARCHAR(10) = '0' --  SET TO '1' for federal only wages
 
+
+      INSERT INTO CapsPay.API_Log
+      (
+          Method_Name,
+          Step,
+          Msg,
+          Created_On,
+          Created_By
+      )
+      VALUES
+      (   'rp_w2_tax_export_2_wide', -- Method_Name - varchar(1000)
+          'Parameters', -- Step - varchar(1000)
+          CONCAT('@P_Eor_Id : ',CONVERT(VARCHAR(500),@P_Eor_Id),
+          '@P_Client_Id : ',CONVERT(VARCHAR(500),@P_Client_Id),
+          '@P_Project_Id : ',CONVERT(VARCHAR(500),@P_Project_Id),
+          '@P_Ssn_From : ', CONVERT(VARCHAR(500),@P_Ssn_From),
+          '@P_Ssn_To : ',CONVERT(VARCHAR(500),@P_Ssn_To),
+          '@P_Year : ',CONVERT(VARCHAR(500),@P_Year),
+          '@P_Rpt_Fmt : ',CONVERT(VARCHAR(500),@P_Rpt_Fmt),
+          '@P_User_Id : ',CONVERT(VARCHAR(500),@P_User_Id),
+          '@P_Is_Reissued : ',CONVERT(VARCHAR(500),@P_Is_Reissued),
+          '@P_Is_Static : ',CONVERT(VARCHAR(500),@P_Is_Static)), -- Msg - varchar(max)
+          GETDATE(), -- Created_On - datetime
+          @P_User_Id  -- Created_By - varchar(50)
+          )
+BEGIN TRY
 /*
 
 DECLARE @RC int
@@ -856,7 +882,7 @@ WHERE isQualifiedOTPrem = 1
 GROUP BY Eor_Employee_Id,
          ssn;
 
-
+         DROP TABLE IF EXISTS #alOTHoursData
 SELECT ps.Eor_Employee_Id,
        ps.Pay_Sheet_Id,
        tcg.G_Hours,
@@ -1674,7 +1700,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                    END AS transit_state
             INTO   #tmp_w2_raw
             FROM   #tmp_ee_taxes
-
+            
             UPDATE te SET te.box16=b1.box1
             FROM #tmp_w2_raw te
             JOIN #tmp_w2_raw b1 ON te.ideor_employee=b1.ideor_employee AND b1.Mastertax_Code='FIT'
@@ -1682,7 +1708,9 @@ join capspay.pr_tax_type tt (NOLOCK)
             WHERE NOT EXISTS(SELECT 1
             FROM #iscapartialresident ca
             WHERE te.ideor_employee=ca.Eor_Employee_Id AND ca.isCAPartialResident=1)
-            
+            AND EXISTS(SELECT 1
+            FROM #iscapartialresident ca
+            WHERE te.ideor_employee=ca.Eor_Employee_Id)            
             
             UPDATE te SET te.box16=s.state_calculated_on
             FROM #tmp_w2_raw te
@@ -3580,6 +3608,22 @@ join capspay.pr_tax_type tt (NOLOCK)
 
 
         END
+INSERT INTO CapsPay.API_Log
+      (
+          Method_Name,
+          Step,
+          Msg,
+          Created_On,
+          Created_By
+      )
+      VALUES
+      (   'rp_w2_tax_export_2_wide', -- Method_Name - varchar(1000)
+          'end', -- Step - varchar(1000)
+          'completed', -- Msg - varchar(max)
+          GETDATE(), -- Created_On - datetime
+          @P_User_Id  -- Created_By - varchar(50)
+          )
+
 
         DROP TABLE IF EXISTS #tmp_ee_taxes;
         DROP TABLE IF EXISTS #tmp_canadian_deductions;
@@ -3632,5 +3676,25 @@ DROP TABLE IF EXISTS #tmp_la_sit_projects
 DROP TABLE IF EXISTS #tmp_ee_taxes_raw
 DROP TABLE IF EXISTS #tmp_resident_state
 DROP TABLE IF EXISTS #tmp_res_state_adjustment
-	
+
+END TRY
+BEGIN CATCH
+INSERT INTO CapsPay.API_Log
+      (
+          Method_Name,
+          Step,
+          Msg,
+          Created_On,
+          Created_By
+      )
+      VALUES
+      (   'rp_w2_tax_export_2_wide', -- Method_Name - varchar(1000)
+          'catch', -- Step - varchar(1000)
+          'exception', -- Msg - varchar(max)
+          GETDATE(), -- Created_On - datetime
+          @P_User_Id  -- Created_By - varchar(50)
+          );
+THROW
+END CATCH
+
   END 
