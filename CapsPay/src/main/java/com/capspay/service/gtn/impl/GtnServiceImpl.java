@@ -1349,7 +1349,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void calculateGeneralRegularSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
 		commonDao.saveAPILog("calculateGeneralRegularSickTime", "GTN", "Exception Message",  null);
-		saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateGeneralRegularSickTime", invGrpDetails);
+		//saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateGeneralRegularSickTime", invGrpDetails);
 		preInvoiceAuditDao.calculateGeneralRegularSickTime(invoiceGroupId, (int)updateBy);
 	}
 
@@ -1357,7 +1357,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void calculateGeneralPoolSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
 		commonDao.saveAPILog("calculateGeneralPoolSickTime", "GTN", "Exception Message" ,  null);
-		saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateGeneralPoolSickTime", invGrpDetails);
+		//saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateGeneralPoolSickTime", invGrpDetails);
 		preInvoiceAuditDao.calculateGeneralPoolSickTime(invoiceGroupId, (int)updateBy);
 	}
 }
