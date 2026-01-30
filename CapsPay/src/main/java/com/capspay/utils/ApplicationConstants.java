@@ -252,4 +252,6 @@ public class ApplicationConstants {
 	public static final String FR_VAC = "FR-VAC";
 	public static final String VAC_DASH = "-VAC";
 	public static final String VAC_UNDERSCORE = "_VAC";
+
+	public static final	String TRAVEL_PAY_TYPE_CODE = "TRVD";
 }
