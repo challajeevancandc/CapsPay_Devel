@@ -2,7 +2,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @P_Year INT = 2025,
-        @P_format VARCHAR(10) = 'T4',
+        @P_format VARCHAR(10) = 'RL-1',
         @P_Eor_Id INT = 3,
         @Us_To_CA_exchange_rate DECIMAL(8,4)=1.3978
 
@@ -488,7 +488,7 @@ BEGIN
                      REPLICATE(0, 12),
                      REPLICATE(0, 12),
                      REPLICATE(0, 12),
-                     REPLICATE(0, 12),
+                     REPLICATE(0, 13),
                      REPLICATE(0, 12),
                      REPLICATE(0, 12),
                      REPLICATE(0, 12),
@@ -504,8 +504,8 @@ BEGIN
                      CONCAT(LEFT(t.pan, 15), IIF(LEN(t.pan) < 15, SPACE(15 - LEN(t.pan)), '')),
                      REPLICATE(0, 12),
                      REPLICATE(0, 12),
-                     REPLICATE(0, 6),
-                     REPLICATE(0, 6)
+                     REPLICATE(0, 12),
+                     REPLICATE(0, 12)
                  )
     FROM #taxes_total t;
 END;
@@ -602,7 +602,6 @@ BEGIN
                      RIGHT(REPLICATE('0', 11) + CAST(CAST(t.incomeTax * 100 AS INT) AS VARCHAR(11)), 11),
                      REPLICATE(0, 11),
                      RIGHT(REPLICATE('0', 11) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS INT) AS VARCHAR(11)), 11),
-                     REPLICATE(0, 11),
                      REPLICATE(0, 9),
                      IIF(c.payerName='CAPS','808872808RP0001', '808871404RP0001'),
                      CONCAT(LEFT(t.pan, 15), IIF(LEN(t.pan) < 15, SPACE(15 - LEN(t.pan)), '')),
@@ -669,7 +668,6 @@ BEGIN
                      RIGHT(REPLICATE('0', 15) + CAST(CAST(t.incomeTax * 100 AS INT) AS VARCHAR(15)), 15),
                      REPLICATE(0, 15),
                      RIGHT(REPLICATE('0', 15) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS INT) AS VARCHAR(15)), 15),
-                     REPLICATE(0, 15),
                      
                      REPLICATE(0, 12),
                      REPLICATE(0, 12),
@@ -875,6 +873,3 @@ BEGIN
     FROM #taxes_total t;
     
 END;
-
-
-
