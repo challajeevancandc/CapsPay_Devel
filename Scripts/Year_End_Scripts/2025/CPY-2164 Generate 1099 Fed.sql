@@ -17,7 +17,7 @@ BEGIN
         eor_employee_id INT,
         box_1_amount DECIMAL(18, 2)
     );
-
+    
     INSERT INTO #tmp_box_rental_details
     (
         eor_id,
@@ -90,7 +90,7 @@ BEGIN
         eor_employee_id INT,
         box_1_amount DECIMAL(18, 2)
     );
-
+    
     INSERT INTO #tmp_box_rentals
     (
         eor_id,
@@ -101,7 +101,6 @@ BEGIN
            eor_employee_id,
            SUM(box_1_amount)
     FROM #tmp_box_rental_details
-    WHERE eor_employee_id=1031924
     GROUP BY eor_id,
              eor_employee_id;
              DROP TABLE IF EXISTS #latestmailingaddresseff
