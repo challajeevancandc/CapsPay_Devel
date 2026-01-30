@@ -496,5 +496,31 @@
 		AND zcl.Is_Deleted = 0;
 	</select>
 
-	
+    <select id="getLocationDetailsByZipAndContractId" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
+    SELECT  TOP 1
+            zc.Zip_Code     AS zip,
+            zcl.Location_Id AS locationId,
+            sul.Loc_State   AS state,
+            sul.Country     AS country,
+            sul.Loc_Code    AS locationCode,
+            sul.Loc_Name    AS locationName
+    FROM
+            CapsPay.Zip_Codes        zc WITH (NOLOCK)
+            INNER JOIN
+            CapsPay.Zip_Codes_Location        zcl WITH (NOLOCK)
+            ON zcl.Zip_Code_Id = zc.Zip_Code_Id
+            AND zcl.Is_Deleted = 0
+            INNER JOIN
+            CapsPay.Su_Location               sul WITH (NOLOCK)
+            ON sul.Location_Id = zcl.Location_Id
+            AND sul.Is_Deleted = 0
+            INNER JOIN
+            CapsPay.Hg_Contract_Work_Location cwl WITH (NOLOCK)
+            ON cwl.Location_Id = zcl.Location_Id
+            AND cwl.Is_Deleted = 0
+    WHERE
+            zc.Zip_Code = #{zip}
+            AND cwl.Contract_Id = #{contractId}
+            AND zc.Is_Deleted = 0;
+    </select>
 </mapper>

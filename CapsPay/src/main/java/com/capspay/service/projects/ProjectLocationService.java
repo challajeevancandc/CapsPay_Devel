@@ -44,4 +44,6 @@ public interface ProjectLocationService {
 	List<ProjectLocationDto> getProjectLocationByParams(Integer projectId, String zipCode, String city, String state) throws Exception;
 
 	List<Map<String, Object>> getZipAndLocationByCityAndState(String city, String state) throws Exception;
+
+    ProjectLocationDto getLocationDetailsByZipAndContractId(String zip, Integer contractId);
 }

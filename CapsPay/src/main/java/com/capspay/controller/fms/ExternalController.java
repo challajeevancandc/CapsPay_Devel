@@ -3936,6 +3936,9 @@ public class ExternalController extends ErrorHandlingController {
             tch.setHireLocationId(hireLocationId);
             tch.setStartOfWeek(workStartDate);
 
+            ObjectMapper objectMapper = new ObjectMapper();
+            commonDao.saveAPILog("getContractAndScheduleInformationByParams","paylaod", objectMapper.writeValueAsString(tch), "");
+
             crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch, false);
             if (tch.getMessageList() != null && tch.getMessageList().size() > 0) {
                 throw new Exception(tch.getMessageList().get(0).getMessage());

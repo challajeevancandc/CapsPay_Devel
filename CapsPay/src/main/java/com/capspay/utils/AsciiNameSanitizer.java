@@ -5,13 +5,9 @@ import java.util.regex.Pattern;
 
 public final class AsciiNameSanitizer {
 
-
-    // Regex patterns
     private static final Pattern DIACRITICS = Pattern.compile("\\p{M}+");
     private static final Pattern NON_ASCII = Pattern.compile("[^\\x00-\\x7F]");
     private static final Pattern MULTI_WS = Pattern.compile("\\s+");
-
-    // Malicious pattern detection
     private static final Pattern MALICIOUS_CHARS = Pattern.compile("[<>{}\\\\]");
     private static final Pattern SCRIPT_KEYWORDS = Pattern.compile(
             "(?i)(script|onclick|onerror|onload|javascript|eval|expression|vbscript)",
@@ -19,7 +15,6 @@ public final class AsciiNameSanitizer {
     );
 
     private AsciiNameSanitizer() {
-        // utility class - prevent instantiation
     }
 
     public static String sanitizeName(String input) {
@@ -27,19 +22,13 @@ public final class AsciiNameSanitizer {
             return null;
         }
 
-        String original = input;
         String s = input.trim();
-
         if (s.isEmpty()) {
             return s;
         }
 
-        boolean hadNonAscii = containsNonAscii(s);
-
-        // Security: Validate against malicious patterns first
         validateNotMalicious(s, "name");
 
-        // Perform sanitization
         s = replaceUnicodePunctuation(s);
         s = mapSpecialLetters(s);
         s = Normalizer.normalize(s, Normalizer.Form.NFKD);
@@ -48,51 +37,21 @@ public final class AsciiNameSanitizer {
         s = s.replaceAll("[^A-Za-z0-9 \\-'.]", "");
         s = MULTI_WS.matcher(s).replaceAll(" ").trim();
 
-
         return s;
     }
 
     public static String sanitizeMiddleInitial(String input) {
-        if (input == null) {
-            return null;
-        }
-
-        String s = input.trim();
-        if (s.isEmpty()) {
-            return "";
-        }
-
-        // Use sanitizeName first
-        // No need to call validateNotMalicious() here - avoid redundancy
-        s = sanitizeName(input);
+        String s = sanitizeName(input);
         if (s == null || s.isEmpty()) {
             return "";
         }
 
-        // Remove spaces, periods, hyphens, and apostrophes (keep letters and numbers)
         s = s.replaceAll("[\\s.\\-']", "");
-
         if (s.isEmpty()) {
             return "";
         }
 
-        // Get first character and validate it's a letter or number
-        char c = s.charAt(0);
-
-        // If it's a letter, convert to uppercase
-        if (c >= 'A' && c <= 'Z') {
-            return String.valueOf(c);
-        }
-        if (c >= 'a' && c <= 'z') {
-            return String.valueOf((char) (c - 32)); // Convert to uppercase
-        }
-
-        // If it's a number, return as-is
-        if (c >= '0' && c <= '9') {
-            return String.valueOf(c);
-        }
-
-        return "";
+        return s.toUpperCase();
     }
 
     public static boolean containsNonAscii(String input) {
@@ -107,14 +66,12 @@ public final class AsciiNameSanitizer {
             return;
         }
 
-
         if (MALICIOUS_CHARS.matcher(input).find()) {
             throw new IllegalArgumentException(
                     "Invalid " + fieldName + ": contains prohibited characters (<>{}\\\\)"
             );
         }
 
-        // Check for script keywords
         if (SCRIPT_KEYWORDS.matcher(input).find()) {
             throw new IllegalArgumentException(
                     "Invalid " + fieldName + ": contains prohibited script-related content"
@@ -142,19 +99,25 @@ public final class AsciiNameSanitizer {
 
     private static String mapSpecialLetters(String s) {
         return s
-                .replace("ß", "ss")
-                .replace("ẞ", "SS")
-                .replace("Ø", "O")
-                .replace("ø", "o")
-                .replace("Ł", "L")
-                .replace("ł", "l")
-                .replace("Đ", "Dj")
-                .replace("đ", "dj")
-                .replace("Þ", "Th")
-                .replace("þ", "th")
-                .replace("Æ", "AE")
-                .replace("æ", "ae")
-                .replace("Œ", "OE")
-                .replace("œ", "oe");
+                // German sharp s
+                .replace("\u00DF", "ss")  // ß
+                .replace("\u1E9E", "SS")  // ẞ
+                // Nordic O with stroke
+                .replace("\u00D8", "O")   // Ø
+                .replace("\u00F8", "o")   // ø
+                // Polish L with stroke
+                .replace("\u0141", "L")   // Ł
+                .replace("\u0142", "l")   // ł
+                // Serbian/Croatian D with stroke
+                .replace("\u0110", "Dj")  // Đ
+                .replace("\u0111", "dj")  // đ
+                // Icelandic Thorn
+                .replace("\u00DE", "Th")  // Þ
+                .replace("\u00FE", "th")  // þ
+                // Ligatures
+                .replace("\u00C6", "AE")  // Æ
+                .replace("\u00E6", "ae")  // æ
+                .replace("\u0152", "OE")  // Œ
+                .replace("\u0153", "oe"); // œ
     }
 }

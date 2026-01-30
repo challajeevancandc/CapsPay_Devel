@@ -108,11 +108,11 @@ class AsciiNameSanitizerTest {
     @DisplayName("Should be idempotent - repeated sanitization produces same result")
     void testIdempotency() {
         String[] names = {
-            "José María",
-            "O'Brien",
-            "François",
-            "Müller",
-            "Smith-Jones"
+                "José María",
+                "O'Brien",
+                "François",
+                "Müller",
+                "Smith-Jones"
         };
 
         for (String name : names) {
@@ -121,9 +121,9 @@ class AsciiNameSanitizerTest {
             String sanitized3 = AsciiNameSanitizer.sanitizeName(sanitized2);
 
             assertEquals(sanitized1, sanitized2,
-                "Second sanitization should match first for: " + name);
+                    "Second sanitization should match first for: " + name);
             assertEquals(sanitized2, sanitized3,
-                "Third sanitization should match second for: " + name);
+                    "Third sanitization should match second for: " + name);
         }
     }
 
@@ -131,16 +131,16 @@ class AsciiNameSanitizerTest {
     @DisplayName("Should not modify already ASCII-only names")
     void testPureAsciiNames() {
         String[] names = {
-            "John Smith",
-            "Mary Johnson",
-            "Robert Williams",
-            "Jennifer Brown",
-            "Michael Davis"
+                "John Smith",
+                "Mary Johnson",
+                "Robert Williams",
+                "Jennifer Brown",
+                "Michael Davis"
         };
 
         for (String name : names) {
             assertEquals(name, AsciiNameSanitizer.sanitizeName(name),
-                "ASCII-only name should not be modified: " + name);
+                    "ASCII-only name should not be modified: " + name);
         }
     }
 
@@ -149,50 +149,50 @@ class AsciiNameSanitizerTest {
     @DisplayName("Should reject names with angle brackets (HTML tags)")
     void testRejectAngleBrackets() {
         assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeName("<script>alert('xss')</script>"));
+                () -> AsciiNameSanitizer.sanitizeName("<script>alert('xss')</script>"));
         assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeName("John<img src=x>"));
+                () -> AsciiNameSanitizer.sanitizeName("John<img src=x>"));
         assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeName("<div>Smith</div>"));
+                () -> AsciiNameSanitizer.sanitizeName("<div>Smith</div>"));
     }
 
     @Test
     @DisplayName("Should reject names with curly braces")
     void testRejectCurlyBraces() {
         assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeName("Smith{test}"));
+                () -> AsciiNameSanitizer.sanitizeName("Smith{test}"));
         assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeName("{John}"));
+                () -> AsciiNameSanitizer.sanitizeName("{John}"));
     }
 
     @Test
     @DisplayName("Should reject names with backslashes")
     void testRejectBackslashes() {
         assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeName("Smith\\Jones"));
+                () -> AsciiNameSanitizer.sanitizeName("Smith\\Jones"));
         assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeName("\\' OR '1'='1"));
+                () -> AsciiNameSanitizer.sanitizeName("\\' OR '1'='1"));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {
-        "script",
-        "onclick",
-        "onerror",
-        "onload",
-        "javascript",
-        "eval",
-        "expression",
-        "vbscript",
-        "SCRIPT",
-        "onClick",
-        "JavaScript"
+            "script",
+            "onclick",
+            "onerror",
+            "onload",
+            "javascript",
+            "eval",
+            "expression",
+            "vbscript",
+            "SCRIPT",
+            "onClick",
+            "JavaScript"
     })
     @DisplayName("Should reject names containing script-related keywords")
     void testRejectScriptKeywords(String keyword) {
         assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeName("John" + keyword),
-            "Should reject name containing: " + keyword);
+                () -> AsciiNameSanitizer.sanitizeName("John" + keyword),
+                "Should reject name containing: " + keyword);
     }
 
 
@@ -206,18 +206,18 @@ class AsciiNameSanitizerTest {
     }
 
     @Test
-    @DisplayName("Should extract first letter from full middle names")
+    @DisplayName("Should return full middle name in uppercase (FIXED BUG)")
     void testMiddleNameToInitial() {
-        assertEquals("M", AsciiNameSanitizer.sanitizeMiddleInitial("Marie"));
-        assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("José"));
-        assertEquals("A", AsciiNameSanitizer.sanitizeMiddleInitial("Alexander"));
+        assertEquals("MARIE", AsciiNameSanitizer.sanitizeMiddleInitial("Marie"));
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("José"));
+        assertEquals("ALEXANDER", AsciiNameSanitizer.sanitizeMiddleInitial("Alexander"));
     }
 
     @Test
-    @DisplayName("Should sanitize Unicode in middle initials")
+    @DisplayName("Should sanitize Unicode in middle initials and return full string")
     void testMiddleInitialUnicode() {
-        assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("José"));
-        assertEquals("M", AsciiNameSanitizer.sanitizeMiddleInitial("María"));
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("José"));
+        assertEquals("MARIA", AsciiNameSanitizer.sanitizeMiddleInitial("María"));
     }
 
     @Test
@@ -229,12 +229,12 @@ class AsciiNameSanitizerTest {
     }
 
     @Test
-    @DisplayName("Should return empty string for invalid middle initials (numbers are valid now)")
+    @DisplayName("Should return empty string for invalid middle initials (numbers return full string)")
     void testInvalidMiddleInitials() {
         assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial(""));
         assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("   "));
         assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("..."));
-        assertEquals("1", AsciiNameSanitizer.sanitizeMiddleInitial("123"));  // Numbers are NOW ALLOWED - takes first char
+        assertEquals("123", AsciiNameSanitizer.sanitizeMiddleInitial("123"));  // Numbers are NOW ALLOWED - returns full string
     }
 
 
@@ -242,7 +242,7 @@ class AsciiNameSanitizerTest {
     @DisplayName("Should handle null input")
     void testNullInput() {
         assertNull(AsciiNameSanitizer.sanitizeName(null));
-        assertNull(AsciiNameSanitizer.sanitizeMiddleInitial(null));
+        assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial(null));
     }
 
     @Test
@@ -333,28 +333,28 @@ class AsciiNameSanitizerTest {
     void testComplexRealWorldNames() {
         // Hyphenated name with accents
         assertEquals("Garcia-Lopez",
-            AsciiNameSanitizer.sanitizeName("García-López"));
+                AsciiNameSanitizer.sanitizeName("García-López"));
 
         // Name with apostrophe and accent
         assertEquals("D'Angelo",
-            AsciiNameSanitizer.sanitizeName("D'Ángelo"));
+                AsciiNameSanitizer.sanitizeName("D'Ángelo"));
 
         // Triple-barrel name
         assertEquals("Smith-Jones-Williams",
-            AsciiNameSanitizer.sanitizeName("Smith-Jones-Williams"));
+                AsciiNameSanitizer.sanitizeName("Smith-Jones-Williams"));
 
         // Name with multiple accents
         assertEquals("Gonzalez Rodriguez",
-            AsciiNameSanitizer.sanitizeName("González Rodríguez"));
+                AsciiNameSanitizer.sanitizeName("González Rodríguez"));
     }
 
     @Test
     @DisplayName("Should handle names with mixed Unicode and ASCII")
     void testMixedUnicodeAscii() {
         assertEquals("Maria Smith",
-            AsciiNameSanitizer.sanitizeName("María Smith"));
+                AsciiNameSanitizer.sanitizeName("María Smith"));
         assertEquals("John Gonzalez",
-            AsciiNameSanitizer.sanitizeName("John González"));
+                AsciiNameSanitizer.sanitizeName("John González"));
     }
 
     @Test
@@ -386,23 +386,23 @@ class AsciiNameSanitizerTest {
     void testAllDiacritics() {
         // Acute accents
         assertEquals("aeiouAEIOU",
-            AsciiNameSanitizer.sanitizeName("áéíóúÁÉÍÓÚ"));
+                AsciiNameSanitizer.sanitizeName("áéíóúÁÉÍÓÚ"));
 
         // Grave accents
         assertEquals("aeiouAEIOU",
-            AsciiNameSanitizer.sanitizeName("àèìòùÀÈÌÒÙ"));
+                AsciiNameSanitizer.sanitizeName("àèìòùÀÈÌÒÙ"));
 
         // Circumflex
         assertEquals("aeiouAEIOU",
-            AsciiNameSanitizer.sanitizeName("âêîôûÂÊÎÔÛ"));
+                AsciiNameSanitizer.sanitizeName("âêîôûÂÊÎÔÛ"));
 
         // Tilde
         assertEquals("anAN",
-            AsciiNameSanitizer.sanitizeName("ãñÃÑ"));
+                AsciiNameSanitizer.sanitizeName("ãñÃÑ"));
 
         // Umlaut
         assertEquals("aeiouAEIOU",
-            AsciiNameSanitizer.sanitizeName("äëïöüÄËÏÖÜ"));
+                AsciiNameSanitizer.sanitizeName("äëïöüÄËÏÖÜ"));
     }
 
     // ============================================================================
@@ -513,8 +513,8 @@ class AsciiNameSanitizerTest {
 
         // XSS attack should fail (not related to Unicode)
         assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeName("<script>alert('xss')</script>"),
-            "XSS should be caught by malicious pattern detection, not Unicode handling");
+                () -> AsciiNameSanitizer.sanitizeName("<script>alert('xss')</script>"),
+                "XSS should be caught by malicious pattern detection, not Unicode handling");
     }
 
 
@@ -523,11 +523,11 @@ class AsciiNameSanitizerTest {
     void testMiddleInitialDoesNotDoubleValidate() {
         // This is more of a code review check, but we verify it works correctly
         assertDoesNotThrow(() -> AsciiNameSanitizer.sanitizeMiddleInitial("José"));
-        assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("José"));
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("José"));
 
         // Malicious input should still be caught once
         assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeMiddleInitial("<script>"));
+                () -> AsciiNameSanitizer.sanitizeMiddleInitial("<script>"));
     }
 
     @Test
@@ -576,7 +576,7 @@ class AsciiNameSanitizerTest {
             assertNotNull(e.getMessage(), "Exception message should not be null");
             assertFalse(e.getMessage().isEmpty(), "Exception message should not be empty");
             assertTrue(e.getMessage().contains("prohibited") || e.getMessage().contains("Invalid"),
-                "Exception message should be descriptive");
+                    "Exception message should be descriptive");
         }
     }
 
@@ -677,21 +677,21 @@ class AsciiNameSanitizerTest {
     }
 
     @Test
-    @DisplayName("Middle initial should accept numbers")
+    @DisplayName("Middle initial should accept numbers and return full string")
     void testMiddleInitialWithNumbers() {
-        // Numbers should be accepted as middle initials
-        assertEquals("3", AsciiNameSanitizer.sanitizeMiddleInitial("3rd"));
-        assertEquals("2", AsciiNameSanitizer.sanitizeMiddleInitial("2nd"));
-        assertEquals("1", AsciiNameSanitizer.sanitizeMiddleInitial("1st"));
+        // Numbers should be accepted as middle initials - returns full string
+        assertEquals("3RD", AsciiNameSanitizer.sanitizeMiddleInitial("3rd"));
+        assertEquals("2ND", AsciiNameSanitizer.sanitizeMiddleInitial("2nd"));
+        assertEquals("1ST", AsciiNameSanitizer.sanitizeMiddleInitial("1st"));
         assertEquals("8", AsciiNameSanitizer.sanitizeMiddleInitial("8"));
 
-        // But periods are removed, only first character returned
-        assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("Jr."));
+        // Periods are removed, full string uppercase returned
+        assertEquals("JR", AsciiNameSanitizer.sanitizeMiddleInitial("Jr."));
         assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("J."));
 
-        // Letters still work
-        assertEquals("A", AsciiNameSanitizer.sanitizeMiddleInitial("Angel"));
-        assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("jose"));
+        // Letters return full string uppercase
+        assertEquals("ANGEL", AsciiNameSanitizer.sanitizeMiddleInitial("Angel"));
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("jose"));
     }
 
     @Test
@@ -739,9 +739,9 @@ class AsciiNameSanitizerTest {
 
         // CPY-4036 FIX: Chinese/Russian names now return empty string, NOT exception
         assertEquals("", AsciiNameSanitizer.sanitizeName("王小明"),
-            "Unicode-only input should return empty string after CPY-4036 fix");
+                "Unicode-only input should return empty string after CPY-4036 fix");
         assertEquals("", AsciiNameSanitizer.sanitizeName("Владимир"),
-            "Cyrillic input should return empty string after CPY-4036 fix");
+                "Cyrillic input should return empty string after CPY-4036 fix");
     }
 
     @Test
@@ -797,15 +797,15 @@ class AsciiNameSanitizerTest {
     void testFinalOutputIsOnlyAscii() {
         // Test various inputs and verify EVERY character in output is ASCII
         String[] testInputs = {
-            "José García",
-            "François René",
-            "María José González",
-            "O'Brien-Smith Jr.",
-            "John Smith 3rd.",
-            "Jean-Pierre Côté",
-            "Łukasz Wójcik",
-            "Søren Østergård",
-            "Müller Straße"
+                "José García",
+                "François René",
+                "María José González",
+                "O'Brien-Smith Jr.",
+                "John Smith 3rd.",
+                "Jean-Pierre Côté",
+                "Łukasz Wójcik",
+                "Søren Østergård",
+                "Müller Straße"
         };
 
         for (String input : testInputs) {
@@ -816,8 +816,8 @@ class AsciiNameSanitizerTest {
             for (int i = 0; i < output.length(); i++) {
                 char c = output.charAt(i);
                 assertTrue(c <= 0x7F,
-                    "Character '" + c + "' (0x" + Integer.toHexString(c) + ") at position " + i +
-                    " in output '" + output + "' is NOT ASCII (must be 0x00-0x7F). Input was: " + input);
+                        "Character '" + c + "' (0x" + Integer.toHexString(c) + ") at position " + i +
+                                " in output '" + output + "' is NOT ASCII (must be 0x00-0x7F). Input was: " + input);
             }
         }
     }
@@ -862,14 +862,14 @@ class AsciiNameSanitizerTest {
         // Verify character codes
         for (char c : output.toCharArray()) {
             assertTrue(
-                (c >= 0x41 && c <= 0x5A) ||  // A-Z
-                (c >= 0x61 && c <= 0x7A) ||  // a-z
-                (c >= 0x30 && c <= 0x39) ||  // 0-9
-                c == 0x20 ||                  // space
-                c == 0x2D ||                  // hyphen
-                c == 0x27 ||                  // apostrophe
-                c == 0x2E,                    // period
-                "Character '" + c + "' (0x" + Integer.toHexString(c) + ") should be allowed"
+                    (c >= 0x41 && c <= 0x5A) ||  // A-Z
+                            (c >= 0x61 && c <= 0x7A) ||  // a-z
+                            (c >= 0x30 && c <= 0x39) ||  // 0-9
+                            c == 0x20 ||                  // space
+                            c == 0x2D ||                  // hyphen
+                            c == 0x27 ||                  // apostrophe
+                            c == 0x2E,                    // period
+                    "Character '" + c + "' (0x" + Integer.toHexString(c) + ") should be allowed"
             );
         }
     }
@@ -940,14 +940,14 @@ class AsciiNameSanitizerTest {
 
         // For pure ASCII, UTF-8 and ASCII byte counts should be equal to char count
         assertEquals(output.length(), utf8Bytes.length,
-            "UTF-8 byte count should equal character count for ASCII-only string");
+                "UTF-8 byte count should equal character count for ASCII-only string");
         assertEquals(output.length(), asciiBytes.length,
-            "ASCII byte count should equal character count for ASCII-only string");
+                "ASCII byte count should equal character count for ASCII-only string");
 
         // All bytes should be < 0x80
         for (byte b : utf8Bytes) {
             assertTrue((b & 0xFF) < 0x80,
-                "Byte value 0x" + Integer.toHexString(b & 0xFF) + " is not ASCII (<0x80)");
+                    "Byte value 0x" + Integer.toHexString(b & 0xFF) + " is not ASCII (<0x80)");
         }
     }
 
@@ -961,7 +961,7 @@ class AsciiNameSanitizerTest {
         // Should be converted to ASCII 'a' or removed
         for (char c : result.toCharArray()) {
             assertTrue(c <= 0x7F,
-                "Output contains non-ASCII character: " + c + " (0x" + Integer.toHexString(c) + ")");
+                    "Output contains non-ASCII character: " + c + " (0x" + Integer.toHexString(c) + ")");
         }
     }
 
@@ -974,22 +974,22 @@ class AsciiNameSanitizerTest {
     @DisplayName("CRITICAL FIX: Đ should map to 'Dj' (uppercase)")
     void testUppercaseDjordjeMapping() {
         assertEquals("Djordje", AsciiNameSanitizer.sanitizeName("Đorđe"),
-            "Đorđe should convert to Djordje, not Dorde");
+                "Đorđe should convert to Djordje, not Dorde");
         assertEquals("DjDj", AsciiNameSanitizer.sanitizeName("ĐĐ"),
-            "ĐĐ should convert to DjDj (each Đ becomes Dj)");
+                "ĐĐ should convert to DjDj (each Đ becomes Dj)");
         assertEquals("DjOKOVIC", AsciiNameSanitizer.sanitizeName("ĐOKOVIC"),
-            "ĐOKOVIC should convert to DjOKOVIC (Đ becomes Dj, rest stays uppercase)");
+                "ĐOKOVIC should convert to DjOKOVIC (Đ becomes Dj, rest stays uppercase)");
     }
 
     @Test
     @DisplayName("CRITICAL FIX: đ should map to 'dj' (lowercase)")
     void testLowercaseDjordjeMapping() {
         assertEquals("djordje", AsciiNameSanitizer.sanitizeName("đorđe"),
-            "đorđe should convert to djordje, not dorde");
+                "đorđe should convert to djordje, not dorde");
         assertEquals("djdj", AsciiNameSanitizer.sanitizeName("đđ"),
-            "đđ should convert to djdj (each đ becomes dj)");
+                "đđ should convert to djdj (each đ becomes dj)");
         assertEquals("djokovic", AsciiNameSanitizer.sanitizeName("đokovic"),
-            "đokovic should convert to djokovic");
+                "đokovic should convert to djokovic");
     }
 
     @Test
@@ -997,7 +997,7 @@ class AsciiNameSanitizerTest {
     void testMixedCaseDjordjeMapping() {
         assertEquals("Djordje Djokovic", AsciiNameSanitizer.sanitizeName("Đorđe Đokovic"));
         assertEquals("djordje DjOKOVIC", AsciiNameSanitizer.sanitizeName("đorđe ĐOKOVIC"),
-            "đorđe ĐOKOVIC should preserve case: đ→dj, Đ→Dj");
+                "đorđe ĐOKOVIC should preserve case: đ→dj, Đ→Dj");
         assertEquals("Djuro djuro", AsciiNameSanitizer.sanitizeName("Đuro đuro"));
     }
 
@@ -1006,11 +1006,11 @@ class AsciiNameSanitizerTest {
     void testDjordjeWithOtherDiacritics() {
         // Combinations with other Balkan characters
         assertEquals("Djordje Petrovic", AsciiNameSanitizer.sanitizeName("Đorđe Petrović"),
-            "Should handle Đ/đ with Latin diacritics");
+                "Should handle Đ/đ with Latin diacritics");
         assertEquals("Djuro Susic", AsciiNameSanitizer.sanitizeName("Đuro Šušić"),
-            "Should handle Đ with Czech/Slovak š character");
+                "Should handle Đ with Czech/Slovak š character");
         assertEquals("Djulija Mandic", AsciiNameSanitizer.sanitizeName("Đulija Mandić"),
-            "Should handle Đ with other diacritics");
+                "Should handle Đ with other diacritics");
     }
 
     @Test
@@ -1018,12 +1018,12 @@ class AsciiNameSanitizerTest {
     void testCommonBalkanNamesWithDjordje() {
         // Serbian/Croatian names that must work correctly
         assertEquals("Djordje", AsciiNameSanitizer.sanitizeName("Đorđe"),
-            "Most common Serbian name must be correct");
+                "Most common Serbian name must be correct");
         assertEquals("Djuro", AsciiNameSanitizer.sanitizeName("Đuro"));
         assertEquals("Djuradj", AsciiNameSanitizer.sanitizeName("Đurađ"));
         assertEquals("Djurdjevic", AsciiNameSanitizer.sanitizeName("Đurđević"));
         assertEquals("Djokovic", AsciiNameSanitizer.sanitizeName("Đoković"),
-            "Famous surname must be correct");
+                "Famous surname must be correct");
 
         // Verify lowercase versions
         assertEquals("djordje", AsciiNameSanitizer.sanitizeName("đorđe"));
@@ -1073,12 +1073,12 @@ class AsciiNameSanitizerTest {
         // Verify every character is ASCII
         for (char c : result.toCharArray()) {
             assertTrue(c <= 0x7F,
-                "Character '" + c + "' (0x" + Integer.toHexString(c) + ") is not ASCII");
+                    "Character '" + c + "' (0x" + Integer.toHexString(c) + ") is not ASCII");
         }
 
         // Verify no Unicode characters remain
         assertFalse(AsciiNameSanitizer.containsNonAscii(result),
-            "Result should contain only ASCII characters");
+                "Result should contain only ASCII characters");
     }
 
     @Test
@@ -1172,19 +1172,19 @@ class AsciiNameSanitizerTest {
     void testNoExceptionForUntransliteratableCharacters() {
         // All these should NOT throw exceptions - just return empty strings
         assertDoesNotThrow(() -> AsciiNameSanitizer.sanitizeName("王小明"),
-            "Chinese characters should not throw exception");
+                "Chinese characters should not throw exception");
         assertDoesNotThrow(() -> AsciiNameSanitizer.sanitizeName("Владимир"),
-            "Cyrillic characters should not throw exception");
+                "Cyrillic characters should not throw exception");
         assertDoesNotThrow(() -> AsciiNameSanitizer.sanitizeName("محمد"),
-            "Arabic characters should not throw exception");
+                "Arabic characters should not throw exception");
         assertDoesNotThrow(() -> AsciiNameSanitizer.sanitizeName("Γεώργιος"),
-            "Greek characters should not throw exception");
+                "Greek characters should not throw exception");
         assertDoesNotThrow(() -> AsciiNameSanitizer.sanitizeName("דוד"),
-            "Hebrew characters should not throw exception");
+                "Hebrew characters should not throw exception");
         assertDoesNotThrow(() -> AsciiNameSanitizer.sanitizeName("田中太郎"),
-            "Japanese characters should not throw exception");
+                "Japanese characters should not throw exception");
         assertDoesNotThrow(() -> AsciiNameSanitizer.sanitizeName("😀😃😄"),
-            "Emoji should not throw exception");
+                "Emoji should not throw exception");
     }
 
     // ============================================================================
@@ -1196,16 +1196,16 @@ class AsciiNameSanitizerTest {
     void testXSSStillThrowsExceptions() {
         // Malicious patterns should STILL throw exceptions
         assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeName("<script>alert('xss')</script>"),
-            "Script tags should still throw exception");
+                () -> AsciiNameSanitizer.sanitizeName("<script>alert('xss')</script>"),
+                "Script tags should still throw exception");
 
         assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeName("javascript:alert(1)"),
-            "JavaScript protocol should still throw exception");
+                () -> AsciiNameSanitizer.sanitizeName("javascript:alert(1)"),
+                "JavaScript protocol should still throw exception");
 
         assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeName("<img src=x onerror=alert(1)>"),
-            "HTML with event handlers should still throw exception");
+                () -> AsciiNameSanitizer.sanitizeName("<img src=x onerror=alert(1)>"),
+                "HTML with event handlers should still throw exception");
     }
 
     @Test
@@ -1241,22 +1241,22 @@ class AsciiNameSanitizerTest {
     @DisplayName("INTEGRATION: Đ/đ with apostrophes and hyphens")
     void testDjordjeWithApostrophesHyphens() {
         assertEquals("O'Djordje", AsciiNameSanitizer.sanitizeName("O'Đorđe"),
-            "Should handle Đ/đ with apostrophes");
+                "Should handle Đ/đ with apostrophes");
         assertEquals("Djordje-Smith", AsciiNameSanitizer.sanitizeName("Đorđe-Smith"),
-            "Should handle Đ/đ with hyphens");
+                "Should handle Đ/đ with hyphens");
         assertEquals("Jean-Djuro", AsciiNameSanitizer.sanitizeName("Jean-Đuro"),
-            "Should handle Đ with French-style hyphenated names");
+                "Should handle Đ with French-style hyphenated names");
     }
 
     @Test
     @DisplayName("INTEGRATION: Đ/đ with numbers and periods")
     void testDjordjeWithNumbersPeriods() {
         assertEquals("Djordje III", AsciiNameSanitizer.sanitizeName("Đorđe III"),
-            "Should handle Đ/đ with Roman numerals");
+                "Should handle Đ/đ with Roman numerals");
         assertEquals("Djokovic Jr.", AsciiNameSanitizer.sanitizeName("Đokovic Jr."),
-            "Should handle Đ with suffixes");
+                "Should handle Đ with suffixes");
         assertEquals("Djuro 2nd", AsciiNameSanitizer.sanitizeName("Đuro 2nd"),
-            "Should handle Đ with numbers");
+                "Should handle Đ with numbers");
     }
 
     @Test
@@ -1267,12 +1267,12 @@ class AsciiNameSanitizerTest {
         String result = AsciiNameSanitizer.sanitizeName(input);
 
         assertEquals("Djordje Jovic-Saric III Jr.", result,
-            "Should handle complex Balkan name with Đ/đ, diacritics, hyphens, and suffixes");
+                "Should handle complex Balkan name with Đ/đ, diacritics, hyphens, and suffixes");
 
         // Verify all ASCII
         for (char c : result.toCharArray()) {
             assertTrue(c <= 0x7F,
-                "Character '" + c + "' should be ASCII");
+                    "Character '" + c + "' should be ASCII");
         }
     }
 
@@ -1282,9 +1282,9 @@ class AsciiNameSanitizerTest {
         // Full name "Miloš Đuro Smith" -> middle name is "Đuro"
         String middleInitial = AsciiNameSanitizer.sanitizeMiddleInitial("Đuro");
 
-        // Should take first character of "Djuro" = "D"
-        assertEquals("D", middleInitial,
-            "Middle initial of Đuro should be D (first char of Djuro)");
+        // Should return full sanitized string "DJURO" (FIXED BUG: no longer truncates to first char)
+        assertEquals("DJURO", middleInitial,
+                "Middle initial of Đuro should be DJURO (full string uppercase)");
     }
 
     @Test
@@ -1297,7 +1297,7 @@ class AsciiNameSanitizerTest {
 
         // Mixed Đ and regular D
         assertEquals("Djordje David", AsciiNameSanitizer.sanitizeName("Đorđe David"),
-            "Should distinguish between Đ and regular D");
+                "Should distinguish between Đ and regular D");
     }
 
     // ============================================================================
@@ -1308,29 +1308,29 @@ class AsciiNameSanitizerTest {
     @DisplayName("EDGE CASE: Only Đ character")
     void testOnlyDjordjeCharacter() {
         assertEquals("Dj", AsciiNameSanitizer.sanitizeName("Đ"),
-            "Single Đ should become Dj");
+                "Single Đ should become Dj");
         assertEquals("dj", AsciiNameSanitizer.sanitizeName("đ"),
-            "Single đ should become dj");
+                "Single đ should become dj");
     }
 
     @Test
     @DisplayName("EDGE CASE: Multiple consecutive Đ/đ")
     void testMultipleConsecutiveDjordje() {
         assertEquals("DjDjDj", AsciiNameSanitizer.sanitizeName("ĐĐĐ"),
-            "Three Đ should become DjDjDj");
+                "Three Đ should become DjDjDj");
         assertEquals("djdjdj", AsciiNameSanitizer.sanitizeName("đđđ"),
-            "Three đ should become djdjdj");
+                "Three đ should become djdjdj");
         assertEquals("DjdjDj", AsciiNameSanitizer.sanitizeName("ĐđĐ"),
-            "Mixed case should preserve case per character");
+                "Mixed case should preserve case per character");
     }
 
     @Test
     @DisplayName("EDGE CASE: Đ/đ with whitespace")
     void testDjordjeWithWhitespace() {
         assertEquals("Djordje", AsciiNameSanitizer.sanitizeName("  Đorđe  "),
-            "Should trim whitespace and convert Đ/đ");
+                "Should trim whitespace and convert Đ/đ");
         assertEquals("Djordje Smith", AsciiNameSanitizer.sanitizeName("Đorđe    Smith"),
-            "Should normalize multiple spaces and convert Đ/đ");
+                "Should normalize multiple spaces and convert Đ/đ");
     }
 
     @Test
@@ -1338,14 +1338,14 @@ class AsciiNameSanitizerTest {
     void testEmptyResultAfterRemovingUntransliteratable() {
         // Only untransliteratable characters -> empty string
         assertEquals("", AsciiNameSanitizer.sanitizeName("王😀Γ"),
-            "Mixed untransliteratable Unicode should result in empty string");
+                "Mixed untransliteratable Unicode should result in empty string");
 
         // Note: ™ normalizes to TM, so not empty
         String result2 = AsciiNameSanitizer.sanitizeName("©®");
         assertEquals("", result2, "© and ® should result in empty string");
 
         assertEquals("", AsciiNameSanitizer.sanitizeName("!!!@@@###"),
-            "Only special chars should result in empty string");
+                "Only special chars should result in empty string");
     }
 
     // ============================================================================
@@ -1366,7 +1366,7 @@ class AsciiNameSanitizerTest {
         assertNotNull(result, "Should handle long strings with many Đ/đ characters");
         assertTrue(result.contains("Djordje"), "Should convert all Đorđe to Djordje");
         assertFalse(AsciiNameSanitizer.containsNonAscii(result),
-            "Result should be pure ASCII");
+                "Result should be pure ASCII");
     }
 
     @Test
@@ -1426,11 +1426,11 @@ class AsciiNameSanitizerTest {
     void testSecuritySanitization() {
         // Backslashes trigger IllegalArgumentException
         assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeName("Test\\Path"));
+                () -> AsciiNameSanitizer.sanitizeName("Test\\Path"));
 
         // Angle brackets trigger IllegalArgumentException
         assertThrows(IllegalArgumentException.class,
-            () -> AsciiNameSanitizer.sanitizeName("<script>"));
+                () -> AsciiNameSanitizer.sanitizeName("<script>"));
 
         // Other dangerous characters are removed
         String result = AsciiNameSanitizer.sanitizeName("Test;DROP=TABLE");
@@ -1530,16 +1530,16 @@ class AsciiNameSanitizerTest {
     @DisplayName("OUTPUT INTEGRITY: Result never contains consecutive spaces")
     void testNoConsecutiveSpaces() {
         String[] inputs = {
-            "John    Smith",
-            "María   José   González",
-            "Jean  -  Pierre",
-            "O'  Brien"
+                "John    Smith",
+                "María   José   González",
+                "Jean  -  Pierre",
+                "O'  Brien"
         };
 
         for (String input : inputs) {
             String result = AsciiNameSanitizer.sanitizeName(input);
             assertFalse(result.contains("  "),
-                "Result should not contain consecutive spaces: " + result);
+                    "Result should not contain consecutive spaces: " + result);
         }
     }
 
@@ -1659,7 +1659,7 @@ class AsciiNameSanitizerTest {
         }
 
         String result = assertDoesNotThrow(() ->
-            AsciiNameSanitizer.sanitizeName(longInput.toString()));
+                AsciiNameSanitizer.sanitizeName(longInput.toString()));
 
         assertNotNull(result);
         assertTrue(result.length() > 0);
@@ -1697,14 +1697,14 @@ class AsciiNameSanitizerTest {
         assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("..."));
         assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("---"));
 
-        // Number first
-        assertEquals("3", AsciiNameSanitizer.sanitizeMiddleInitial("3rd"));
+        // Number - returns full string
+        assertEquals("3RD", AsciiNameSanitizer.sanitizeMiddleInitial("3rd"));
 
-        // Unicode to ASCII
-        assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("Józef"));
+        // Unicode to ASCII - returns full string uppercase
+        assertEquals("JOZEF", AsciiNameSanitizer.sanitizeMiddleInitial("Józef"));
 
-        // With spaces
-        assertEquals("M", AsciiNameSanitizer.sanitizeMiddleInitial("  María  "));
+        // With spaces - returns full string uppercase
+        assertEquals("MARIA", AsciiNameSanitizer.sanitizeMiddleInitial("  María  "));
     }
 
     @Test
@@ -1722,7 +1722,441 @@ class AsciiNameSanitizerTest {
         assertTrue(AsciiNameSanitizer.containsNonAscii("ABC€DEF"));
         assertFalse(AsciiNameSanitizer.containsNonAscii("ABCDEF123!@#"));
     }
+
+
+    // ============================================================================
+    // CRITICAL BUG FIX: sanitizeMiddleInitial returns FULL string, not just first char
+    // CPY-3809 / CPY-4036 / CPY-4028: Fixed to return complete sanitized string in uppercase
+    // ============================================================================
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: 'Úm' should return 'UM' not 'U'")
+    void testMiddleInitialUmBugFix() {
+        // This is the original bug case reported
+        String result = AsciiNameSanitizer.sanitizeMiddleInitial("Úm");
+        assertEquals("UM", result,
+                "CRITICAL: 'Úm' must return 'UM' (full string uppercase), not just 'U'");
+
+        // Verify it's exactly 2 characters
+        assertEquals(2, result.length(),
+                "Result should be 2 characters: 'UM'");
+
+        // Verify both characters are uppercase ASCII
+        assertEquals('U', result.charAt(0));
+        assertEquals('M', result.charAt(1));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Multi-character middle initials return full string")
+    void testMiddleInitialMultiCharacterReturnsFull() {
+        // All these should return the FULL sanitized string in uppercase, not just first char
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("José"));
+        assertEquals("MARIA", AsciiNameSanitizer.sanitizeMiddleInitial("María"));
+        assertEquals("ANGEL", AsciiNameSanitizer.sanitizeMiddleInitial("Ángel"));
+        assertEquals("RENE", AsciiNameSanitizer.sanitizeMiddleInitial("René"));
+        assertEquals("FRANCOIS", AsciiNameSanitizer.sanitizeMiddleInitial("François"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Two-character middle initials work correctly")
+    void testMiddleInitialTwoCharacters() {
+        // Two character inputs
+        assertEquals("UM", AsciiNameSanitizer.sanitizeMiddleInitial("Úm"));
+        assertEquals("UM", AsciiNameSanitizer.sanitizeMiddleInitial("Um"));
+        assertEquals("UM", AsciiNameSanitizer.sanitizeMiddleInitial("um"));
+        assertEquals("AB", AsciiNameSanitizer.sanitizeMiddleInitial("AB"));
+        assertEquals("AB", AsciiNameSanitizer.sanitizeMiddleInitial("ab"));
+        assertEquals("JR", AsciiNameSanitizer.sanitizeMiddleInitial("Jr"));
+        assertEquals("MA", AsciiNameSanitizer.sanitizeMiddleInitial("Ma"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Three+ character middle initials return full uppercase")
+    void testMiddleInitialThreePlusCharacters() {
+        assertEquals("ANN", AsciiNameSanitizer.sanitizeMiddleInitial("Ann"));
+        assertEquals("LEE", AsciiNameSanitizer.sanitizeMiddleInitial("Lee"));
+        assertEquals("MAE", AsciiNameSanitizer.sanitizeMiddleInitial("Mae"));
+        assertEquals("RAY", AsciiNameSanitizer.sanitizeMiddleInitial("Ray"));
+        assertEquals("SUE", AsciiNameSanitizer.sanitizeMiddleInitial("Sue"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Middle initial with periods returns full string without punctuation")
+    void testMiddleInitialWithPeriodsReturnsFullString() {
+        // Periods are removed, then full string is uppercased
+        assertEquals("JR", AsciiNameSanitizer.sanitizeMiddleInitial("J.R."));
+        assertEquals("MA", AsciiNameSanitizer.sanitizeMiddleInitial("M.A."));
+        assertEquals("AB", AsciiNameSanitizer.sanitizeMiddleInitial("A.B."));
+        assertEquals("JK", AsciiNameSanitizer.sanitizeMiddleInitial("J.K."));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Middle initial with hyphens returns full string")
+    void testMiddleInitialWithHyphensReturnsFullString() {
+        // Hyphens are removed, then full string is uppercased
+        assertEquals("MARYANNE", AsciiNameSanitizer.sanitizeMiddleInitial("Mary-Anne"));
+        assertEquals("JEANPAUL", AsciiNameSanitizer.sanitizeMiddleInitial("Jean-Paul"));
+        assertEquals("AB", AsciiNameSanitizer.sanitizeMiddleInitial("A-B"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Middle initial with apostrophes returns full string")
+    void testMiddleInitialWithApostrophesReturnsFullString() {
+        // Apostrophes are removed, then full string is uppercased
+        assertEquals("OBRIEN", AsciiNameSanitizer.sanitizeMiddleInitial("O'Brien"));
+        assertEquals("OB", AsciiNameSanitizer.sanitizeMiddleInitial("O'B"));
+        assertEquals("DANGELO", AsciiNameSanitizer.sanitizeMiddleInitial("D'Angelo"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Middle initial removes spaces then returns full uppercase")
+    void testMiddleInitialRemovesSpacesThenReturnsFullUppercase() {
+        // Spaces are removed, then full string is uppercased
+        assertEquals("MARYJO", AsciiNameSanitizer.sanitizeMiddleInitial("Mary Jo"));
+        assertEquals("AB", AsciiNameSanitizer.sanitizeMiddleInitial("A B"));
+        assertEquals("ABC", AsciiNameSanitizer.sanitizeMiddleInitial("A B C"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Single character middle initials still work (backward compatibility)")
+    void testMiddleInitialSingleCharacterStillWorks() {
+        // Single characters should still work correctly
+        assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("J"));
+        assertEquals("J", AsciiNameSanitizer.sanitizeMiddleInitial("j"));
+        assertEquals("M", AsciiNameSanitizer.sanitizeMiddleInitial("M"));
+        assertEquals("M", AsciiNameSanitizer.sanitizeMiddleInitial("m"));
+        assertEquals("A", AsciiNameSanitizer.sanitizeMiddleInitial("A."));
+        assertEquals("B", AsciiNameSanitizer.sanitizeMiddleInitial("B."));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Numbers in middle initials are uppercased (no change for digits)")
+    void testMiddleInitialWithNumbersReturnsFullString() {
+        // Numbers don't have uppercase, so they stay as-is
+        assertEquals("3RD", AsciiNameSanitizer.sanitizeMiddleInitial("3rd"));
+        assertEquals("2ND", AsciiNameSanitizer.sanitizeMiddleInitial("2nd"));
+        assertEquals("1ST", AsciiNameSanitizer.sanitizeMiddleInitial("1st"));
+        assertEquals("123", AsciiNameSanitizer.sanitizeMiddleInitial("123"));
+        assertEquals("8TH", AsciiNameSanitizer.sanitizeMiddleInitial("8th"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Output must be ALL uppercase")
+    void testMiddleInitialOutputIsAllUppercase() {
+        String[] testInputs = {
+                "um", "Um", "UM", "úm", "Úm",
+                "jose", "Jose", "JOSE", "josé",
+                "maria", "Maria", "MARIA", "maría",
+                "ann", "Ann", "ANN",
+                "jr", "Jr", "JR", "jr."
+        };
+
+        for (String input : testInputs) {
+            String result = AsciiNameSanitizer.sanitizeMiddleInitial(input);
+
+            // Skip empty results (from invalid input)
+            if (result.isEmpty()) {
+                continue;
+            }
+
+            // Every character should be uppercase or a digit
+            for (char c : result.toCharArray()) {
+                assertTrue(Character.isUpperCase(c) || Character.isDigit(c),
+                        "Character '" + c + "' in result '" + result + "' (from input '" + input +
+                                "') should be uppercase or digit");
+            }
+
+            // Verify no lowercase letters
+            assertFalse(result.matches(".*[a-z].*"),
+                    "Result '" + result + "' from input '" + input + "' should NOT contain lowercase letters");
+        }
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Complex Unicode middle initials return full ASCII uppercase")
+    void testMiddleInitialComplexUnicodeReturnsFullAscii() {
+        // Serbian/Croatian
+        assertEquals("DJORDJE", AsciiNameSanitizer.sanitizeMiddleInitial("Đorđe"));
+        assertEquals("DJURO", AsciiNameSanitizer.sanitizeMiddleInitial("Đuro"));
+
+        // German - ü becomes u (not ue)
+        assertEquals("MULLER", AsciiNameSanitizer.sanitizeMiddleInitial("Müller"));
+
+        // French
+        assertEquals("FRANCOIS", AsciiNameSanitizer.sanitizeMiddleInitial("François"));
+
+        // Spanish
+        assertEquals("PENA", AsciiNameSanitizer.sanitizeMiddleInitial("Peña"));
+
+        // Nordic
+        assertEquals("BJORN", AsciiNameSanitizer.sanitizeMiddleInitial("Björn"));
+        assertEquals("SOREN", AsciiNameSanitizer.sanitizeMiddleInitial("Søren"));
+
+        assertEquals("L", AsciiNameSanitizer.sanitizeMiddleInitial("Ł"));
+        assertEquals("LU", AsciiNameSanitizer.sanitizeMiddleInitial("Łu"));
+        assertEquals("LUU", AsciiNameSanitizer.sanitizeMiddleInitial("Łuu"));
+        assertEquals("LUKASZ", AsciiNameSanitizer.sanitizeMiddleInitial("Łukasz"));
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Comprehensive multi-character special letter middle initials")
+    void testMiddleInitialMultiCharacterSpecialLetters() {
+        assertEquals("L", AsciiNameSanitizer.sanitizeMiddleInitial("Ł"));
+        assertEquals("L", AsciiNameSanitizer.sanitizeMiddleInitial("ł"));
+        assertEquals("LU", AsciiNameSanitizer.sanitizeMiddleInitial("Łu"));
+        assertEquals("LUU", AsciiNameSanitizer.sanitizeMiddleInitial("Łuu"));
+        assertEquals("LUKASZ", AsciiNameSanitizer.sanitizeMiddleInitial("Łukasz"));
+        assertEquals("LA", AsciiNameSanitizer.sanitizeMiddleInitial("Ła"));
+        assertEquals("LO", AsciiNameSanitizer.sanitizeMiddleInitial("ło"));
+
+        assertEquals("O", AsciiNameSanitizer.sanitizeMiddleInitial("Ø"));
+        assertEquals("O", AsciiNameSanitizer.sanitizeMiddleInitial("ø"));
+        assertEquals("OL", AsciiNameSanitizer.sanitizeMiddleInitial("Øl"));
+        assertEquals("OLE", AsciiNameSanitizer.sanitizeMiddleInitial("Øle"));
+        assertEquals("OSTER", AsciiNameSanitizer.sanitizeMiddleInitial("Øster"));
+        assertEquals("OVERGARD", AsciiNameSanitizer.sanitizeMiddleInitial("Øvergård"));
+
+        assertEquals("DJ", AsciiNameSanitizer.sanitizeMiddleInitial("Đ"));
+        assertEquals("DJ", AsciiNameSanitizer.sanitizeMiddleInitial("đ"));
+        assertEquals("DJO", AsciiNameSanitizer.sanitizeMiddleInitial("Đo"));
+        assertEquals("DJORDJE", AsciiNameSanitizer.sanitizeMiddleInitial("Đorđe"));
+        assertEquals("DJURA", AsciiNameSanitizer.sanitizeMiddleInitial("Đura"));
+        assertEquals("DJUKIC", AsciiNameSanitizer.sanitizeMiddleInitial("Đukić"));
+
+        assertEquals("TH", AsciiNameSanitizer.sanitizeMiddleInitial("Þ"));
+        assertEquals("TH", AsciiNameSanitizer.sanitizeMiddleInitial("þ"));
+        assertEquals("THOR", AsciiNameSanitizer.sanitizeMiddleInitial("Þor"));
+        assertEquals("THORSTEN", AsciiNameSanitizer.sanitizeMiddleInitial("Þorsten"));
+
+        assertEquals("SS", AsciiNameSanitizer.sanitizeMiddleInitial("ß"));
+        assertEquals("SS", AsciiNameSanitizer.sanitizeMiddleInitial("ẞ"));
+        assertEquals("SSER", AsciiNameSanitizer.sanitizeMiddleInitial("ßer"));
+
+        assertEquals("AE", AsciiNameSanitizer.sanitizeMiddleInitial("Æ"));
+        assertEquals("AE", AsciiNameSanitizer.sanitizeMiddleInitial("æ"));
+        assertEquals("OE", AsciiNameSanitizer.sanitizeMiddleInitial("Œ"));
+        assertEquals("OE", AsciiNameSanitizer.sanitizeMiddleInitial("œ"));
+        assertEquals("AEGIR", AsciiNameSanitizer.sanitizeMiddleInitial("Ægir"));
+        assertEquals("OELRIK", AsciiNameSanitizer.sanitizeMiddleInitial("Œlrik"));
+
+        assertEquals("LOLA", AsciiNameSanitizer.sanitizeMiddleInitial("Łøła"));
+        assertEquals("DJOLE", AsciiNameSanitizer.sanitizeMiddleInitial("Đøle"));
+        assertEquals("THOER", AsciiNameSanitizer.sanitizeMiddleInitial("Þøer"));
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Multi-character middle initials with accented characters")
+    void testMiddleInitialMultiCharacterAccented() {
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("José"));
+        assertEquals("MARIA", AsciiNameSanitizer.sanitizeMiddleInitial("María"));
+        assertEquals("ANGEL", AsciiNameSanitizer.sanitizeMiddleInitial("Ángel"));
+        assertEquals("PENA", AsciiNameSanitizer.sanitizeMiddleInitial("Peña"));
+        assertEquals("RAUL", AsciiNameSanitizer.sanitizeMiddleInitial("Raúl"));
+
+        assertEquals("FRANCOIS", AsciiNameSanitizer.sanitizeMiddleInitial("François"));
+        assertEquals("RENE", AsciiNameSanitizer.sanitizeMiddleInitial("René"));
+        assertEquals("ANDRE", AsciiNameSanitizer.sanitizeMiddleInitial("André"));
+        assertEquals("NOEL", AsciiNameSanitizer.sanitizeMiddleInitial("Noël"));
+        assertEquals("CHLOE", AsciiNameSanitizer.sanitizeMiddleInitial("Chloé"));
+
+        assertEquals("MULLER", AsciiNameSanitizer.sanitizeMiddleInitial("Müller"));
+        assertEquals("JURGEN", AsciiNameSanitizer.sanitizeMiddleInitial("Jürgen"));
+        assertEquals("GUNTHER", AsciiNameSanitizer.sanitizeMiddleInitial("Günther"));
+        assertEquals("KOHLER", AsciiNameSanitizer.sanitizeMiddleInitial("Köhler"));
+
+        assertEquals("JOAO", AsciiNameSanitizer.sanitizeMiddleInitial("João"));
+        assertEquals("PAULO", AsciiNameSanitizer.sanitizeMiddleInitial("Paulo"));
+        assertEquals("ANTONIO", AsciiNameSanitizer.sanitizeMiddleInitial("Antônio"));
+
+        assertEquals("UM", AsciiNameSanitizer.sanitizeMiddleInitial("Úm"));
+        assertEquals("UMA", AsciiNameSanitizer.sanitizeMiddleInitial("Úmá"));
+        assertEquals("UMBER", AsciiNameSanitizer.sanitizeMiddleInitial("Ümber"));
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Multi-character middle initials with punctuation")
+    void testMiddleInitialMultiCharacterWithPunctuation() {
+        assertEquals("JR", AsciiNameSanitizer.sanitizeMiddleInitial("J.R."));
+        assertEquals("MA", AsciiNameSanitizer.sanitizeMiddleInitial("M.A."));
+        assertEquals("JK", AsciiNameSanitizer.sanitizeMiddleInitial("J.K."));
+        assertEquals("MARIE", AsciiNameSanitizer.sanitizeMiddleInitial("Marie."));
+
+        assertEquals("MARYANNE", AsciiNameSanitizer.sanitizeMiddleInitial("Mary-Anne"));
+        assertEquals("JEANPAUL", AsciiNameSanitizer.sanitizeMiddleInitial("Jean-Paul"));
+        assertEquals("ANNEMARIE", AsciiNameSanitizer.sanitizeMiddleInitial("Anne-Marie"));
+
+        assertEquals("OBRIEN", AsciiNameSanitizer.sanitizeMiddleInitial("O'Brien"));
+        assertEquals("DANGELO", AsciiNameSanitizer.sanitizeMiddleInitial("D'Angelo"));
+        assertEquals("OLEARY", AsciiNameSanitizer.sanitizeMiddleInitial("O'Leary"));
+
+        assertEquals("MARYJO", AsciiNameSanitizer.sanitizeMiddleInitial("Mary Jo"));
+        assertEquals("SARAHANNE", AsciiNameSanitizer.sanitizeMiddleInitial("Sarah Anne"));
+        assertEquals("BILLYRAY", AsciiNameSanitizer.sanitizeMiddleInitial("Billy Ray"));
+
+        assertEquals("MARYJANE", AsciiNameSanitizer.sanitizeMiddleInitial("Mary-Jane."));
+        assertEquals("JEANPAUL", AsciiNameSanitizer.sanitizeMiddleInitial("Jean-Paul."));
+        assertEquals("OBRIENMARIE", AsciiNameSanitizer.sanitizeMiddleInitial("O'Brien Marie"));
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Multi-character middle initials - Real world production cases")
+    void testMiddleInitialRealWorldMultiCharacter() {
+        assertEquals("MARIE", AsciiNameSanitizer.sanitizeMiddleInitial("Marie"));
+        assertEquals("ANNE", AsciiNameSanitizer.sanitizeMiddleInitial("Anne"));
+        assertEquals("LYNN", AsciiNameSanitizer.sanitizeMiddleInitial("Lynn"));
+        assertEquals("RAY", AsciiNameSanitizer.sanitizeMiddleInitial("Ray"));
+        assertEquals("LEE", AsciiNameSanitizer.sanitizeMiddleInitial("Lee"));
+        assertEquals("MAE", AsciiNameSanitizer.sanitizeMiddleInitial("Mae"));
+        assertEquals("JO", AsciiNameSanitizer.sanitizeMiddleInitial("Jo"));
+        assertEquals("JOE", AsciiNameSanitizer.sanitizeMiddleInitial("Joe"));
+
+        assertEquals("LUU", AsciiNameSanitizer.sanitizeMiddleInitial("Łuu"));
+        assertEquals("BJORN", AsciiNameSanitizer.sanitizeMiddleInitial("Bjørn"));
+        assertEquals("SOREN", AsciiNameSanitizer.sanitizeMiddleInitial("Søren"));
+        assertEquals("DJURO", AsciiNameSanitizer.sanitizeMiddleInitial("Đuro"));
+        assertEquals("THOR", AsciiNameSanitizer.sanitizeMiddleInitial("Þór"));
+
+        assertEquals("MARIE", AsciiNameSanitizer.sanitizeMiddleInitial("marie"));
+        assertEquals("MARIE", AsciiNameSanitizer.sanitizeMiddleInitial("MaRiE"));
+        assertEquals("MARIE", AsciiNameSanitizer.sanitizeMiddleInitial("MARIE"));
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Edge cases with multiple special characters in sequence")
+    void testMiddleInitialEdgeCasesMultipleSpecialChars() {
+        assertEquals("LL", AsciiNameSanitizer.sanitizeMiddleInitial("ŁŁ"));
+        assertEquals("OO", AsciiNameSanitizer.sanitizeMiddleInitial("ØØ"));
+        assertEquals("DJDJ", AsciiNameSanitizer.sanitizeMiddleInitial("ĐĐ"));
+
+        assertEquals("LARS", AsciiNameSanitizer.sanitizeMiddleInitial("Łars"));
+        assertEquals("OSKAR", AsciiNameSanitizer.sanitizeMiddleInitial("Øskar"));
+        assertEquals("DJANA", AsciiNameSanitizer.sanitizeMiddleInitial("Đana"));
+
+        assertEquals("KOLO", AsciiNameSanitizer.sanitizeMiddleInitial("Koło"));
+        assertEquals("BORK", AsciiNameSanitizer.sanitizeMiddleInitial("Børk"));
+        assertEquals("VIDOJE", AsciiNameSanitizer.sanitizeMiddleInitial("Vidoje"));
+
+        assertEquals("LOJO", AsciiNameSanitizer.sanitizeMiddleInitial("Łøjø"));
+        assertEquals("AEOL", AsciiNameSanitizer.sanitizeMiddleInitial("Æøł"));
+        assertEquals("THOE", AsciiNameSanitizer.sanitizeMiddleInitial("Þøe"));
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Length verification for special character conversions")
+    void testMiddleInitialLengthWithSpecialCharConversions() {
+        String singleL = AsciiNameSanitizer.sanitizeMiddleInitial("Ł");
+        assertEquals(1, singleL.length(), "Ł should produce 1-character result 'L'");
+
+        String singleO = AsciiNameSanitizer.sanitizeMiddleInitial("Ø");
+        assertEquals(1, singleO.length(), "Ø should produce 1-character result 'O'");
+
+        String singleDj = AsciiNameSanitizer.sanitizeMiddleInitial("Đ");
+        assertEquals(2, singleDj.length(), "Đ should produce 2-character result 'DJ'");
+
+        String singleTh = AsciiNameSanitizer.sanitizeMiddleInitial("Þ");
+        assertEquals(2, singleTh.length(), "Þ should produce 2-character result 'TH'");
+
+        String singleSs = AsciiNameSanitizer.sanitizeMiddleInitial("ß");
+        assertEquals(2, singleSs.length(), "ß should produce 2-character result 'SS'");
+
+        String singleAe = AsciiNameSanitizer.sanitizeMiddleInitial("Æ");
+        assertEquals(2, singleAe.length(), "Æ should produce 2-character result 'AE'");
+
+        String lPlusU = AsciiNameSanitizer.sanitizeMiddleInitial("Łu");
+        assertEquals(2, lPlusU.length(), "Łu should produce 2-character result 'LU'");
+
+        String djPlusO = AsciiNameSanitizer.sanitizeMiddleInitial("Đo");
+        assertEquals(3, djPlusO.length(), "Đo should produce 3-character result 'DJO'");
+
+        String luu = AsciiNameSanitizer.sanitizeMiddleInitial("Łuu");
+        assertEquals(3, luu.length(), "Łuu should produce 3-character result 'LUU'");
+
+        String complex = AsciiNameSanitizer.sanitizeMiddleInitial("Đorđe");
+        assertEquals(7, complex.length(), "Đorđe should produce 7-character result 'DJORDJE'");
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Length verification - not truncated to 1 character")
+    void testMiddleInitialLengthNotTruncated() {
+        // Verify that multi-character inputs produce multi-character outputs
+        String twoChar = AsciiNameSanitizer.sanitizeMiddleInitial("Um");
+        assertEquals(2, twoChar.length(), "'Um' should produce 2-character result");
+
+        String threeChar = AsciiNameSanitizer.sanitizeMiddleInitial("Ann");
+        assertEquals(3, threeChar.length(), "'Ann' should produce 3-character result");
+
+        String fourChar = AsciiNameSanitizer.sanitizeMiddleInitial("Jose");
+        assertEquals(4, fourChar.length(), "'Jose' should produce 4-character result");
+
+        String fiveChar = AsciiNameSanitizer.sanitizeMiddleInitial("María");
+        assertEquals(5, fiveChar.length(), "'María' should produce 5-character result");
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Empty/null handling unchanged")
+    void testMiddleInitialEmptyNullHandlingUnchanged() {
+        // These edge cases should still work as before
+        assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial(null));
+        assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial(""));
+        assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("   "));
+        assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("..."));
+        assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("---"));
+        assertEquals("", AsciiNameSanitizer.sanitizeMiddleInitial("'''"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Real-world test cases from production")
+    void testMiddleInitialRealWorldProductionCases() {
+        // Based on actual bug report: "Úm" was returning "U" instead of "UM"
+        assertEquals("UM", AsciiNameSanitizer.sanitizeMiddleInitial("Úm"),
+                "Production bug case: 'Úm' must return 'UM'");
+
+        // Other common real-world middle names
+        assertEquals("MARIE", AsciiNameSanitizer.sanitizeMiddleInitial("Marie"));
+        assertEquals("ANNE", AsciiNameSanitizer.sanitizeMiddleInitial("Anne"));
+        assertEquals("LYNN", AsciiNameSanitizer.sanitizeMiddleInitial("Lynn"));
+        assertEquals("RAY", AsciiNameSanitizer.sanitizeMiddleInitial("Ray"));
+        assertEquals("LEE", AsciiNameSanitizer.sanitizeMiddleInitial("Lee"));
+        assertEquals("JO", AsciiNameSanitizer.sanitizeMiddleInitial("Jo"));
+        assertEquals("JOE", AsciiNameSanitizer.sanitizeMiddleInitial("Joe"));
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: Comparison with old buggy behavior")
+    void testMiddleInitialNewBehaviorVsOldBug() {
+        // Document what the OLD BUGGY behavior was vs NEW CORRECT behavior
+        String input = "Úm";
+        String result = AsciiNameSanitizer.sanitizeMiddleInitial(input);
+
+        // NEW CORRECT: Should return "UM" (full string uppercase)
+        assertEquals("UM", result, "NEW BEHAVIOR: Returns full string uppercase");
+
+        // OLD BUG: Would have returned "U" (only first character)
+        assertNotEquals("U", result, "OLD BUG: Used to return only first character");
+
+        // Verify the fix
+        assertEquals(2, result.length(), "Result should be 2 characters, not 1");
+    }
+
+    @Test
+    @DisplayName("CRITICAL BUG FIX: toUpperCase() is called on entire string")
+    void testMiddleInitialUppercaseCalledOnEntireString() {
+        // Test that toUpperCase is applied to the ENTIRE sanitized string
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("jose"),
+                "Lowercase 'jose' should become 'JOSE'");
+
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("JoSe"),
+                "Mixed case 'JoSe' should become 'JOSE'");
+
+        assertEquals("JOSE", AsciiNameSanitizer.sanitizeMiddleInitial("JOSE"),
+                "Uppercase 'JOSE' should stay 'JOSE'");
+
+        // Verify case is converted for entire string, not just first char
+        String result = AsciiNameSanitizer.sanitizeMiddleInitial("aBcDeF");
+        assertEquals("ABCDEF", result);
+        for (char c : result.toCharArray()) {
+            assertTrue(Character.isUpperCase(c),
+                    "Every letter should be uppercase");
+        }
+    }
 }
-
-
-

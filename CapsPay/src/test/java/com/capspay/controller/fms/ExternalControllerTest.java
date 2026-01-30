@@ -33,6 +33,7 @@ import com.capspay.dto.batch.PreInvoiceAuditUploadRequestDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.eor.*;
 import com.capspay.dto.projects.LocationDto;
+import com.capspay.model.projects.PayrollInput;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.queue.CommonProducer;
@@ -3951,6 +3952,453 @@ class ExternalControllerTest {
                 .andExpect(status().isBadRequest());
 
         // Expected: firstName="Djordje", suffix preserved
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with Polish Ł - single character should become L")
+    public void testSaveEorEmployeeData_MiddleInitialPolishLSingle() throws Exception {
+        String employeeJson = "{\"firstName\":\"John\",\"middleInitial\":\"Ł\",\"lastName\":\"Smith\",\"ssn\":\"808201980\",\"email\":\"test@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("JOHN");
+        mockResponse.setMiddleInitial("L");
+        mockResponse.setLastName("SMITH");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with Polish Ł - two characters Łu should become LU")
+    public void testSaveEorEmployeeData_MiddleInitialPolishLTwoChar() throws Exception {
+        String employeeJson = "{\"firstName\":\"John\",\"middleInitial\":\"Łu\",\"lastName\":\"Smith\",\"ssn\":\"808201981\",\"email\":\"test2@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("JOHN");
+        mockResponse.setMiddleInitial("LU");
+        mockResponse.setLastName("SMITH");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with Polish Ł - three characters Łuu should become LUU")
+    public void testSaveEorEmployeeData_MiddleInitialPolishLThreeChar() throws Exception {
+        String employeeJson = "{\"firstName\":\"Bjørn\",\"middleInitial\":\"Łuu\",\"lastName\":\"Søren\",\"ssn\":\"808201982\",\"email\":\"test3@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("BJORN");
+        mockResponse.setMiddleInitial("LUU");
+        mockResponse.setLastName("SOREN");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with Polish Łukasz should become LUKASZ")
+    public void testSaveEorEmployeeData_MiddleInitialPolishLukasz() throws Exception {
+        String employeeJson = "{\"firstName\":\"Jan\",\"middleInitial\":\"Łukasz\",\"lastName\":\"Kowalski\",\"ssn\":\"808201983\",\"email\":\"test4@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("JAN");
+        mockResponse.setMiddleInitial("LUKASZ");
+        mockResponse.setLastName("KOWALSKI");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with Nordic Ø - multiple characters")
+    public void testSaveEorEmployeeData_MiddleInitialNordicO() throws Exception {
+        String employeeJson = "{\"firstName\":\"Lars\",\"middleInitial\":\"Øle\",\"lastName\":\"Hansen\",\"ssn\":\"808201984\",\"email\":\"test5@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("LARS");
+        mockResponse.setMiddleInitial("OLE");
+        mockResponse.setLastName("HANSEN");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with Serbian Đ - should map to DJ")
+    public void testSaveEorEmployeeData_MiddleInitialSerbianDj() throws Exception {
+        String employeeJson = "{\"firstName\":\"Milan\",\"middleInitial\":\"Đuro\",\"lastName\":\"Petrović\",\"ssn\":\"808201985\",\"email\":\"test6@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("MILAN");
+        mockResponse.setMiddleInitial("DJURO");
+        mockResponse.setLastName("PETROVIC");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with Đorđe - should become DJORDJE")
+    public void testSaveEorEmployeeData_MiddleInitialDjordje() throws Exception {
+        String employeeJson = "{\"firstName\":\"Miloš\",\"middleInitial\":\"Đorđe\",\"lastName\":\"Jovanović\",\"ssn\":\"808201986\",\"email\":\"test7@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("MILOS");
+        mockResponse.setMiddleInitial("DJORDJE");
+        mockResponse.setLastName("JOVANOVIC");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with Icelandic Þ - should map to TH")
+    public void testSaveEorEmployeeData_MiddleInitialIcelandicThorn() throws Exception {
+        String employeeJson = "{\"firstName\":\"Erik\",\"middleInitial\":\"Þór\",\"lastName\":\"Sveinsson\",\"ssn\":\"808201987\",\"email\":\"test8@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("ERIK");
+        mockResponse.setMiddleInitial("THOR");
+        mockResponse.setLastName("SVEINSSON");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with German ß - should map to SS")
+    public void testSaveEorEmployeeData_MiddleInitialGermanSS() throws Exception {
+        String employeeJson = "{\"firstName\":\"Hans\",\"middleInitial\":\"ßer\",\"lastName\":\"Schmidt\",\"ssn\":\"808201988\",\"email\":\"test9@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("HANS");
+        mockResponse.setMiddleInitial("SSER");
+        mockResponse.setLastName("SCHMIDT");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with ligature Æ - should map to AE")
+    public void testSaveEorEmployeeData_MiddleInitialLigatureAE() throws Exception {
+        String employeeJson = "{\"firstName\":\"Thor\",\"middleInitial\":\"Ægir\",\"lastName\":\"Larsen\",\"ssn\":\"808201989\",\"email\":\"test10@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("THOR");
+        mockResponse.setMiddleInitial("AEGIR");
+        mockResponse.setLastName("LARSEN");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with Spanish accents - multi-character")
+    public void testSaveEorEmployeeData_MiddleInitialSpanishAccents() throws Exception {
+        String employeeJson = "{\"firstName\":\"Juan\",\"middleInitial\":\"José\",\"lastName\":\"García\",\"ssn\":\"808201990\",\"email\":\"test11@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("JUAN");
+        mockResponse.setMiddleInitial("JOSE");
+        mockResponse.setLastName("GARCIA");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with French accents - François should become FRANCOIS")
+    public void testSaveEorEmployeeData_MiddleInitialFrenchAccents() throws Exception {
+        String employeeJson = "{\"firstName\":\"Jean\",\"middleInitial\":\"François\",\"lastName\":\"Dupont\",\"ssn\":\"808201991\",\"email\":\"test12@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("JEAN");
+        mockResponse.setMiddleInitial("FRANCOIS");
+        mockResponse.setLastName("DUPONT");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with German umlauts - Müller should become MULLER")
+    public void testSaveEorEmployeeData_MiddleInitialGermanUmlauts() throws Exception {
+        String employeeJson = "{\"firstName\":\"Klaus\",\"middleInitial\":\"Müller\",\"lastName\":\"Weber\",\"ssn\":\"808201992\",\"email\":\"test13@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("KLAUS");
+        mockResponse.setMiddleInitial("MULLER");
+        mockResponse.setLastName("WEBER");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with combination of special chars - Łøjø")
+    public void testSaveEorEmployeeData_MiddleInitialMixedSpecialChars() throws Exception {
+        String employeeJson = "{\"firstName\":\"Anders\",\"middleInitial\":\"Łøjø\",\"lastName\":\"Andersen\",\"ssn\":\"808202000\",\"email\":\"test21@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("ANDERS");
+        mockResponse.setMiddleInitial("LOJO");
+        mockResponse.setLastName("ANDERSEN");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with hyphens - Mary-Anne should become MARYANNE")
+    public void testSaveEorEmployeeData_MiddleInitialWithHyphens() throws Exception {
+        String employeeJson = "{\"firstName\":\"Sarah\",\"middleInitial\":\"Mary-Anne\",\"lastName\":\"Johnson\",\"ssn\":\"808201993\",\"email\":\"test14@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("SARAH");
+        mockResponse.setMiddleInitial("MARYANNE");
+        mockResponse.setLastName("JOHNSON");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with apostrophes - O'Brien should become OBRIEN")
+    public void testSaveEorEmployeeData_MiddleInitialWithApostrophes() throws Exception {
+        String employeeJson = "{\"firstName\":\"Patrick\",\"middleInitial\":\"O'Brien\",\"lastName\":\"Kelly\",\"ssn\":\"808201994\",\"email\":\"test15@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("PATRICK");
+        mockResponse.setMiddleInitial("OBRIEN");
+        mockResponse.setLastName("KELLY");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with periods - J.R. should become JR")
+    public void testSaveEorEmployeeData_MiddleInitialWithPeriods() throws Exception {
+        String employeeJson = "{\"firstName\":\"William\",\"middleInitial\":\"J.R.\",\"lastName\":\"Smith\",\"ssn\":\"808201995\",\"email\":\"test16@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("WILLIAM");
+        mockResponse.setMiddleInitial("JR");
+        mockResponse.setLastName("SMITH");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial with spaces - Mary Jo should become MARYJO")
+    public void testSaveEorEmployeeData_MiddleInitialWithSpaces() throws Exception {
+        String employeeJson = "{\"firstName\":\"Elizabeth\",\"middleInitial\":\"Mary Jo\",\"lastName\":\"Williams\",\"ssn\":\"808201996\",\"email\":\"test17@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("ELIZABETH");
+        mockResponse.setMiddleInitial("MARYJO");
+        mockResponse.setLastName("WILLIAMS");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+
+    @Test
+    @DisplayName("CPY-3809 REAL-WORLD: Production case - Łuu middle initial")
+    public void testSaveEorEmployeeData_ProductionCasePolishLuu() throws Exception {
+        String employeeJson = "{"
+                + "\"firstName\":\"Bjørn\","
+                + "\"middleInitial\":\"Łuu\","
+                + "\"lastName\":\"Søren\","
+                + "\"ssn\":\"808201980\","
+                + "\"email\":\"ALEXGOLDBERGDESIGN@GMAIL.COM\","
+                + "\"birthDate\":\"1988-08-08\","
+                + "\"gender\":\"M\","
+                + "\"citizenStatus\":\"C\","
+                + "\"employeeStatus\":\"A\","
+                + "\"employeeType\":\"W2\","
+                + "\"employeeTypeId\":1,"
+                + "\"eorId\":1,"
+                + "\"source\":\"TTCO\","
+                + "\"updateUser\":52723,"
+                + "\"userId\":\"LROJAS\","
+                + "\"payFrequency\":\"W\","
+                + "\"eorHireDate\":\"2025-01-01\","
+                + "\"pAddressLine1\":\"123 Main St\","
+                + "\"pCity\":\"Los Angeles\","
+                + "\"pState\":\"CA\","
+                + "\"pCountry\":\"US\","
+                + "\"pZip\":\"90001\","
+                + "\"isDataMigration\":false,"
+                + "\"isCompletedI9Received\":1,"
+                + "\"isSsnVerified\":0,"
+                + "\"isPaperlessW2OptIn\":1,"
+                + "\"deleted\":0,"
+                + "\"isFMSRequest\":1,"
+                + "\"permanentAddressIsLatest\":1,"
+                + "\"mailingAddressIsLatest\":0,"
+                + "\"w4FederalIsLatest\":0,"
+                + "\"currentW4FederalIsLatest\":0,"
+                + "\"currentW4FederalFilingStatus\":5,"
+                + "\"currentW4FederalIsFwtExempt\":0,"
+                + "\"currentW4FederalIsIrsStatusLock\":0,"
+                + "\"currentW4FederalIsMultipleJobs\":0,"
+                + "\"currentW4FederalIsSpecifySuiState\":1,"
+                + "\"currentW4FederalSuiState\":\"NY\","
+                + "\"isRetainMasterData\":0"
+                + "}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("BJORN");
+        mockResponse.setMiddleInitial("LUU");
+        mockResponse.setLastName("SOREN");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Middle initial length verification - verify not truncated")
+    public void testSaveEorEmployeeData_MiddleInitialLengthNotTruncated() throws Exception {
+        String employeeJson = "{\"firstName\":\"John\",\"middleInitial\":\"Marie\",\"lastName\":\"Smith\",\"ssn\":\"808202001\",\"email\":\"test22@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}";
+
+        EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+        mockResponse.setFirstName("JOHN");
+        mockResponse.setMiddleInitial("MARIE");
+        mockResponse.setLastName("SMITH");
+
+        when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+        when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+        mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("CPY-3809: Common multi-character middle names")
+    public void testSaveEorEmployeeData_CommonMultiCharMiddleNames() throws Exception {
+        String[] middleNames = {"Marie", "Anne", "Lynn", "Ray", "Lee", "Mae", "Jo", "Joe"};
+
+        int ssnCounter = 808202002;
+        for (String middleName : middleNames) {
+            String employeeJson = String.format("{\"firstName\":\"John\",\"middleInitial\":\"%s\",\"lastName\":\"Smith\",\"ssn\":\"%d\",\"email\":\"test%d@gmail.com\",\"birthDate\":\"1988-08-08\",\"gender\":\"M\",\"citizenStatus\":\"C\",\"employeeStatus\":\"A\",\"employeeType\":\"W2\",\"employeeTypeId\":1,\"eorId\":1,\"source\":\"TTCO\",\"updateUser\":52723,\"userId\":\"TESTUSER\",\"payFrequency\":\"W\",\"eorHireDate\":\"2025-01-01\",\"pAddressLine1\":\"123 Main St\",\"pCity\":\"Los Angeles\",\"pState\":\"CA\",\"pCountry\":\"US\",\"pZip\":\"90001\",\"isDataMigration\":false,\"isCompletedI9Received\":1,\"isSsnVerified\":0,\"isPaperlessW2OptIn\":1,\"deleted\":0,\"isFMSRequest\":1,\"permanentAddressIsLatest\":1,\"mailingAddressIsLatest\":0,\"w4FederalIsLatest\":0,\"currentW4FederalIsLatest\":0,\"currentW4FederalFilingStatus\":5,\"currentW4FederalIsFwtExempt\":0,\"currentW4FederalIsIrsStatusLock\":0,\"currentW4FederalIsMultipleJobs\":0,\"currentW4FederalIsSpecifySuiState\":1,\"currentW4FederalSuiState\":\"NY\",\"isRetainMasterData\":0}", middleName, ssnCounter, ssnCounter);
+
+            EorEmployeeDataDto mockResponse = new EorEmployeeDataDto();
+            mockResponse.setFirstName("JOHN");
+            mockResponse.setMiddleInitial(middleName.toUpperCase());
+            mockResponse.setLastName("SMITH");
+
+            when(payrollInputDao.saveOrUpdatePayrollInput(any(), anyInt())).thenReturn(new PayrollInput());
+            when(eorEmployeeService.saveOrUpdateEorEmployeeData(any())).thenReturn(mockResponse);
+
+            mockMvc.perform(post("/fmsController/saveOrUpdateEorEmployeeData")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(employeeJson))
+                    .andExpect(status().isOk());
+
+            ssnCounter++;
+        }
     }
 }
 

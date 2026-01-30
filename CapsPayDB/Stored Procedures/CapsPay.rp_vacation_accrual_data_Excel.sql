@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON;
 GO
 
@@ -73,7 +74,9 @@ AS
                 ps.Vacation_Accrued         AS Pay_Sheet_Accrued,
                 ps.Vacation_Taken           AS Pay_Sheet_Taken,
 				ps.Pay_Sheet_Id,
-				CAST(0.00 AS decimal(18,2)) AS Vacation_Balance
+				CAST(0.00 AS decimal(18,2)) AS Vacation_Balance,
+			    vacdata.Vacation_Accrual_Processed_Data_Void_From_Id ,
+				vacdata.Vacation_Accrual_Processed_Data_Id
         INTO    #Vacation_Detail
         FROM
                 CapsPay.Vacation_Accrual_Employee     AS vacemp WITH (NOLOCK)
@@ -165,7 +168,14 @@ AS
 			CapsPay.Ps_Pay_Sheet AS pps
 		INNER JOIN 
 			( SELECT Eor_Employee_Id,Client_Id,MAX(Pay_Sheet_Id)  AS 'Pay_Sheet_Id'
-					 FROM #Vacation_Detail GROUP BY Eor_Employee_Id,Client_Id) vacd
+					 FROM #Vacation_Detail vac1
+					 WHERE NOT EXISTS (
+									SELECT 1
+									FROM CapsPay.#Vacation_Detail vac2
+									WHERE vac2.Vacation_Accrual_Processed_Data_Void_From_Id = vac1.Vacation_Accrual_Processed_Data_Id
+									   )
+					 AND vac1.Vacation_Accrual_Processed_Data_Void_From_Id IS NULL
+					 GROUP BY Eor_Employee_Id,Client_Id) vacd
 				ON pps.Pay_Sheet_Id =vacd.Pay_Sheet_Id
 		INNER JOIN 
 			#Vacation_Detail vacd1
@@ -333,6 +343,7 @@ AS
 							)
 					);
 		  END 
+
 
         SELECT
             CONCAT(
