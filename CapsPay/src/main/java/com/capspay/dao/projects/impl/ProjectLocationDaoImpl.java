@@ -252,4 +252,11 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 		return externalRSessionTemplate.selectList("projectLocationSqlMap.getZipAndLocationByCityAndState", params);
 	}
 
+    @Override
+    public ProjectLocationDto getLocationDetailsByZipAndContractId(String zip, Integer contractId) {
+        Map<String, Object> params = new HashMap<String, Object>();
+        params.put("zip", zip);
+        params.put("contractId", contractId);
+        return externalRSessionTemplate.selectOne("projectLocationSqlMap.getLocationDetailsByZipAndContractId", params);
+    }
 }

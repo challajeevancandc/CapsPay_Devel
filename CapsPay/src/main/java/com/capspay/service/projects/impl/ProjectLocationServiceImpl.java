@@ -561,4 +561,9 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	public List<Map<String, Object>> getZipAndLocationByCityAndState(String city, String state) throws Exception {
 		return projectLocationDao.getZipAndLocationByCityAndState(city, state);
 	}
+
+    @Override
+    public ProjectLocationDto getLocationDetailsByZipAndContractId(String zip, Integer contractId) {
+        return projectLocationDao.getLocationDetailsByZipAndContractId(zip, contractId);
+    }
 }

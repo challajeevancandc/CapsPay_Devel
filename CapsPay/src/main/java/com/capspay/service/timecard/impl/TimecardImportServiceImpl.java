@@ -506,6 +506,39 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                                 hourTimecardGross.setWorkCountry(locationDtos.get(0).getCountry());
                                 isHomeStateRequired = false;
                                 isLocationFound = true;
+                            } else {
+                                ProjectLocationDto locationZipDetailsDto = projectLocationService.getLocationDetailsByZipAndContractId(hourTimecardGross.getZipCode(), hourTimecardGross.getContractId());
+                                if (locationZipDetailsDto != null && locationZipDetailsDto.getLocationId() != null) {
+                                    ProjectLocationDto projectLocationDto = new ProjectLocationDto();
+                                    projectLocationDto.setState(locationZipDetailsDto.getState());
+                                    projectLocationDto.setCity(hourTimecardGross.getCity());
+                                    projectLocationDto.setLocationId(locationZipDetailsDto.getLocationId());
+                                    projectLocationDto.setCountry(locationZipDetailsDto.getCountry());
+                                    projectLocationDto.setZip(locationZipDetailsDto.getZip());
+                                    projectLocationDto.setProjectId(hourTimecardDto.getProjectId());
+                                    projectLocationDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+                                    projectLocationDto.setSource(SourceUtil.getSourceByValue(13));
+                                    projectLocationDto.setDeleted(0);
+                                    projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+                                    if (!CommonUtil.nullCheck(projectLocationDto.getMessage()).isEmpty()) {
+                                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + " " + projectLocationDto.getMessage()));
+                                        break;
+                                    } else {
+                                        hourTimecardGross.setLocationId(projectLocationDto.getLocationId());
+                                        hourTimecardGross.setLocationZipCode(projectLocationDto.getZip());
+                                        hourTimecardGross.setLocationCode(projectLocationDto.getLocationCode());
+                                        hourTimecardGross.setProjectLocationId(projectLocationDto.getProjectLocationId());
+                                        hourTimecardGross.setGeoCode(projectLocationDto.getGeocode());
+                                        hourTimecardGross.setWorkLocation(projectLocationDto.getLocationCode());
+                                        hourTimecardGross.setWorkState(projectLocationDto.getState());
+                                        hourTimecardGross.setWorkCountry(projectLocationDto.getCountry());
+                                        isHomeStateRequired = false;
+                                        isLocationFound = true;
+                                    }
+                                } else if (EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getCity())) && EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkState()))) {
+                                    hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "No location found for the given Zip Code : '" + hourTimecardGross.getZipCode() + "'"));
+                                    break;
+                                }
                             }
                         }
 
