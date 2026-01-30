@@ -448,7 +448,9 @@ AS
 						   WHEN (unionLocal.union_id = 'DGA'  --CPY-38
 								AND tcg.multiplier > 200
                                 AND tcg.multiplier < 300
-								AND tcg.multiplier != 262) THEN tcg.pay_units
+								AND tcg.multiplier != 262
+                                AND tcg.multiplier != 262.5
+                               AND tcg.multiplier != 263) THEN tcg.pay_units
                            WHEN ( unionLocal.union_id != 'DGA'  --CPY-38
 								  AND (tcg.multiplier != min_mult_on_day
                                   AND ( tcg.multiplier = 200
@@ -508,6 +510,8 @@ AS
 										OR (tcg.pay_type_code IN ('REG', 'OREG')
 												AND (tcg.multiplier = 200
 														OR tcg.multiplier = 262
+                                                        OR tcg.multiplier = 262.5
+                                                        OR tcg.multiplier = 263
 														OR tcg.multiplier = 300
 														OR tcg.multiplier >= 400) ) ) ) THEN tcg.pay_amount
 						   --CPY-38: for non-DGA multipliers everything except for 1x, 1.5x, 2.0x, 3.0x should go to Misc Tax
