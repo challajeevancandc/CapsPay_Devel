@@ -86,6 +86,7 @@ import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.FileNotesErrorsWarningsService;
 import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.impl.EorEmployeeDataFacade;
+import com.capspay.utils.*;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.utils.ParamsEnum;
 import com.capspay.utils.SourceContext;
@@ -194,12 +195,15 @@ import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletResponse;
+import javax.validation.Valid;
 
 import io.swagger.annotations.ApiParam;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import static com.capspay.utils.AsciiNameSanitizer.sanitizeName;
+import static com.capspay.utils.AsciiNameSanitizer.sanitizeMiddleInitial;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -219,7 +223,6 @@ import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.util.HtmlUtils;
-
 import static com.capspay.utils.ApplicationConstants.*;
 import static com.capspay.utils.HtgConstants.CLIENT_TYPE_COMMERCIAL;
 import static com.capspay.utils.HtgConstants.WORK_STATUS_SHOOT;
@@ -451,7 +454,6 @@ public class ExternalController extends ErrorHandlingController {
     @Autowired
     TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
 
-
     @Autowired
     private DeductionService deductionService;
 
@@ -463,7 +465,6 @@ public class ExternalController extends ErrorHandlingController {
 
  	@Autowired
     private TimecardImportService timecardImportService;
-
 
     @Autowired
     FileNotesErrorsWarningsService fileNotesErrorsWarningsService;
@@ -558,7 +559,6 @@ public class ExternalController extends ErrorHandlingController {
       return status;
     }
 
-
     @RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDirectDeposit", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     String saveOrUpdateEorEmployeeDirectDeposit(@RequestBody ExternalDirectDepositDto externalDirectDepositDto) throws Exception {
@@ -608,6 +608,18 @@ public class ExternalController extends ErrorHandlingController {
     public @ResponseBody
     EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
         logger.info("FMSController -> saveOrUpdateEorEmployeeData");
+
+        // Sanitize employee names to ASCII before processing
+        if (eorEmployeeDataDto.getFirstName() != null) {
+            eorEmployeeDataDto.setFirstName(AsciiNameSanitizer.sanitizeName(eorEmployeeDataDto.getFirstName()));
+        }
+        if (eorEmployeeDataDto.getMiddleInitial() != null) {
+            eorEmployeeDataDto.setMiddleInitial(AsciiNameSanitizer.sanitizeMiddleInitial(eorEmployeeDataDto.getMiddleInitial()));
+        }
+        if (eorEmployeeDataDto.getLastName() != null) {
+            eorEmployeeDataDto.setLastName(AsciiNameSanitizer.sanitizeName(eorEmployeeDataDto.getLastName()));
+        }
+
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         PayrollInput payrollInput = new PayrollInput();
         ObjectMapper mapper = new ObjectMapper();
@@ -1896,6 +1908,7 @@ public class ExternalController extends ErrorHandlingController {
     public @ResponseBody
     EorEmployeeMappingDataDto createEmployeeDataByForm(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
         logger.info("fmsController -> createEmployeeDataByForm");
+        sanitizeEmployeeNameFields(employeeFormDataDto);
         I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
         W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
         W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
@@ -2029,6 +2042,9 @@ public class ExternalController extends ErrorHandlingController {
     public @ResponseBody
     EorEmployeeMappingDataDto updateEmployeeDataByForm(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
         logger.info("fmsController -> updateEmployeeDataByForm");
+
+        sanitizeEmployeeNameFields(employeeFormDataDto);
+
         EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
@@ -2948,6 +2964,17 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/fmsController/saveEorEmployeeAsDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     Map<String, String> saveEorEmployeeAsDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+        // Sanitize employee names to ASCII before processing
+        if (eorEmployeeDataDto.getFirstName() != null) {
+            eorEmployeeDataDto.setFirstName(AsciiNameSanitizer.sanitizeName(eorEmployeeDataDto.getFirstName()));
+        }
+        if (eorEmployeeDataDto.getMiddleInitial() != null) {
+            eorEmployeeDataDto.setMiddleInitial(AsciiNameSanitizer.sanitizeMiddleInitial(eorEmployeeDataDto.getMiddleInitial()));
+        }
+        if (eorEmployeeDataDto.getLastName() != null) {
+            eorEmployeeDataDto.setLastName(AsciiNameSanitizer.sanitizeName(eorEmployeeDataDto.getLastName()));
+        }
+
         eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
         Map<String, String> draftEmployeeResponse = new LinkedHashMap<String, String>();
         PayrollInput payrollInput = new PayrollInput();
@@ -7444,4 +7471,35 @@ public class ExternalController extends ErrorHandlingController {
 
         return dto;
     }
+
+    private void sanitizeEmployeeNameFields(EmployeeFormDataDto employeeFormDataDto) {
+        if (employeeFormDataDto == null) {
+            return;
+        }
+
+        // Sanitize I9 Form name
+        I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
+        if (i9FormData != null) {
+            i9FormData.setFirstName(sanitizeName(i9FormData.getFirstName()));
+            i9FormData.setMiddleInitial(sanitizeMiddleInitial(i9FormData.getMiddleInitial()));
+            i9FormData.setLastName(sanitizeName(i9FormData.getLastName()));
+        }
+
+        // Sanitize W4 Form names
+        W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
+        if (w4FormData != null) {
+            w4FormData.setFirstName(sanitizeName(w4FormData.getFirstName()));
+            w4FormData.setMiddleInitial(sanitizeMiddleInitial(w4FormData.getMiddleInitial()));
+            w4FormData.setLastName(sanitizeName(w4FormData.getLastName()));
+        }
+
+        // Sanitize W9 Form names
+        W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
+        if (w9FormData != null) {
+            w9FormData.setFirstName(sanitizeName(w9FormData.getFirstName()));
+            w9FormData.setMiddleInitial(sanitizeMiddleInitial(w9FormData.getMiddleInitial()));
+            w9FormData.setLastName(sanitizeName(w9FormData.getLastName()));
+        }
+    }
 }
+
