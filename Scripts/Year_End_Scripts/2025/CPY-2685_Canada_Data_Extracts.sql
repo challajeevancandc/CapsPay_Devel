@@ -2,7 +2,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @P_Year INT = 2025,
-        @P_format VARCHAR(10) = 'T4A',
+        @P_format VARCHAR(10) = 'T4',
         @P_Eor_Id INT = 3,
         @Us_To_CA_exchange_rate DECIMAL(8,4)=1.3978
 
@@ -414,8 +414,8 @@ BEGIN
                      CONCAT(LEFT(t.pan, 21), IIF(LEN(t.pan) < 21, SPACE(21 - LEN(t.pan)), '')),
                      CONCAT(LEFT(t.State, 3), IIF(LEN(t.State) < 3, SPACE(3 - LEN(t.State)), '')),
                      REPLICATE(0, 9),
-                     0,
-                     SPACE(1),
+                     'X',
+                     'X',
                      SPACE(2),
                      RIGHT(REPLICATE('0', 10) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS INT) AS VARCHAR(10)), 10),
                      RIGHT(REPLICATE('0', 10) + CAST(CAST(t.incomeTax * 100 AS INT) AS VARCHAR(10)), 10),
@@ -467,7 +467,7 @@ BEGIN
                      SPACE(1),
                      REPLICATE(0, 10),
                      REPLICATE(0, 10),
-                     SPACE(1),
+                     1,
                      REPLICATE(0, 6),
                      REPLICATE(0, 6)
                  )
@@ -604,7 +604,7 @@ BEGIN
                      RIGHT(REPLICATE('0', 11) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS INT) AS VARCHAR(11)), 11),
                      REPLICATE(0, 11),
                      REPLICATE(0, 9),
-                     CONCAT(LEFT('000000000RP0000', 15), IIF(LEN('000000000RP0000') < 15, SPACE(15 - LEN('000000000RP0000')), '')),
+                     IIF(c.payerName='CAPS','808872808RP0001', '808871404RP0001'),
                      CONCAT(LEFT(t.pan, 15), IIF(LEN(t.pan) < 15, SPACE(15 - LEN(t.pan)), '')),
                      CONCAT(LEFT(c.payerName, 40), IIF(LEN(c.payerName) < 40, SPACE(40 - LEN(c.payerName)), '')),
                      REPLICATE(0, 3),
