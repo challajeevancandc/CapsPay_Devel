@@ -248,3 +248,47 @@ WHERE pb.Is_Deleted = 0
           AND projspec.Project_Special_Rule IN ( '111 MP NO PERM', '111 MP&OT NO PERM', '111 OT NO PERM' )
 )
       AND proj.Is_111_Line_Producer_OT_Approved = 1;
+
+
+UPDATE tcd
+SET tcd.Is_111_MP_Approved = 1,
+    tcd.Updated_By = 53042,
+    tcd.Updated_On = GETDATE()
+
+--SELECT pb.Batch_Id,
+--       tch.Timecard_Header_Id
+FROM CapsPay.Pa_Batch pb
+    JOIN CapsPay.Tc_Timecard_Header tch
+        ON tch.Batch_Id = pb.Batch_Id
+           AND tch.Is_Deleted = 0
+		   JOIN CapsPay.Tc_Timecard_Day tcd 
+		   ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+		   AND tcd.Is_Deleted=0
+WHERE pb.Is_Deleted = 0
+      AND pb.Is_111_MP_Approved = 1
+      AND pb.Batch_Status IN ( 'Open', 'Completed', 'Submitted', 'Sent', 'InReview', 'Submitted-ING',
+                               'In Progress-ING', 'Completed-ING', 'Error-ING'
+                             )
+      AND EXISTS
+(
+    SELECT 1
+    FROM CapsPay.Hg_Meal_Penalty_Assignment mpa
+    WHERE mpa.Contract_Id = tch.Contract_Id
+          AND mpa.Is_111_MP_Approved = 1
+)
+AND ISNULL(tcd.Is_111_MP_Approved,0)=0
+
+
+
+
+--SELECT pb.Batch_Id,
+--       tch.Timecard_Header_Id
+--FROM CapsPay.Pa_Batch pb
+--    JOIN CapsPay.Tc_Timecard_Header tch
+--        ON tch.Batch_Id = pb.Batch_Id
+--           AND tch.Is_Deleted = 0
+--		   JOIN CapsPay.Tc_Timecard_Day tcd 
+--		   ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+--		   AND tcd.Is_Deleted=0
+--WHERE pb.Is_Deleted = 0
+--      AND tcd.Is_111_MP_Approved = 1
