@@ -1908,6 +1908,7 @@ public class ExternalController extends ErrorHandlingController {
     public @ResponseBody
     EorEmployeeMappingDataDto createEmployeeDataByForm(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
         logger.info("fmsController -> createEmployeeDataByForm");
+        // Apply ASCII name sanitizer utility to remove non-ASCII characters from employee name fields
         sanitizeEmployeeNameFields(employeeFormDataDto);
         I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
         W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
@@ -2043,6 +2044,7 @@ public class ExternalController extends ErrorHandlingController {
     EorEmployeeMappingDataDto updateEmployeeDataByForm(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
         logger.info("fmsController -> updateEmployeeDataByForm");
 
+        // Apply ASCII name sanitizer utility to remove non-ASCII characters from employee name fields
         sanitizeEmployeeNameFields(employeeFormDataDto);
 
         EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
@@ -6253,6 +6255,7 @@ public class ExternalController extends ErrorHandlingController {
         EorEmployeeMappingDataDto employeeMappingDto = null;
         Map<String, Object> response = new LinkedHashMap<>();
         try {
+            // Delegates to updateEmployeeDataByForm which applies ASCII name sanitizer utility
             employeeMappingDto = updateEmployeeDataByForm(employeeFormDataDto);
             if (employeeMappingDto != null && (employeeMappingDto.getExceptionMessage()==null || (employeeMappingDto.getExceptionMessage() != null && employeeMappingDto.getExceptionMessage().isEmpty()))) {
                 response.put("isSuccess", 1);
