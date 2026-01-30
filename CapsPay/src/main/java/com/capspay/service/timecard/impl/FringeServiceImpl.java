@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.capspay.dao.timecard.CrewTimecardDao;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 
 import com.capspay.dao.common.CommonDao;
@@ -1131,7 +1132,28 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			return;
 			
 		}
-		
+
+		if(ApplicationConstants.TRAVEL_PAY_TYPE_CODE.equalsIgnoreCase(fringeDetails.getPayTypeCode())) {
+			// CHECK IF MINIMUM UNITS DAILY APPLY
+			BigDecimal minimumUnitsDaily = fringeDetails.getMinimumUnitsDaily();
+			BigDecimal adjustmentTotalFringeableGross = BigDecimal.ZERO;
+			if (minimumUnitsDaily != null && minimumUnitsDaily.compareTo(BigDecimal.ZERO) > 0) {
+
+				BigDecimal originalHours = fringeDetails.getPensionHours();
+				BigDecimal evaluatedHours = evaluateFringeMinimumUnitsDaily(fringeDetails, originalHours);
+
+				// Only adjust when evaluatedHours exceeds the original value
+				if (evaluatedHours.compareTo(originalHours) >= 0) {
+					BigDecimal adjustment = evaluatedHours.subtract(originalHours);
+					timecardTotalFringeHours = timecardTotalFringeHours.add(adjustment);
+					fringeDetails.setPensionHours(originalHours.add(adjustment));
+					adjustmentTotalFringeableGross = adjustmentTotalFringeableGross.add(fringeDetails.getPensionHours().multiply(fringeDetails.getScaleMultiplier()).multiply(fringeDetails.getHourlyPayRate()));
+					fringeDetails.setTotalGross(adjustmentTotalFringeableGross);
+					fringeDetails.setFringeableAmount(adjustmentTotalFringeableGross);
+				}
+			}
+		}
+
 		if ((fringeDetails.getMultiplierCode().equalsIgnoreCase("1/5GGROSS"))
 		  && (!fringeDetails.getRateUnits().equalsIgnoreCase(RATE_UNIT_WEEK))) {
 
@@ -1512,7 +1534,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				BigDecimal evaluatedHours = evaluateFringeMinimumUnitsDaily(fringeDetails, originalHours);
 
 				// Only adjust when evaluatedHours exceeds the original value
-				if (evaluatedHours.compareTo(originalHours) > 0) {
+				if (evaluatedHours.compareTo(originalHours) >= 0) {
 					BigDecimal adjustment = evaluatedHours.subtract(originalHours);
 					timecardTotalFringeHours = timecardTotalFringeHours.add(adjustment);
 					fringeDetails.setPensionHours(originalHours.add(adjustment));
@@ -1524,6 +1546,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			fringeDetails.setFringeAmount(fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
 			fringeDetails.setCalculatedBy("%");
+			fringeDetails.setMinAmtDaily(fringeDetails.getFringeAmount().add(fringeDetails.getTotalEmployerFringes()));
 			return;
 		}
 		
