@@ -219,6 +219,9 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	private Integer contractId;
 
+	private BigDecimal guaranteeHrs = BigDecimal.ZERO;
+	private int guaranteeDays;
+
 	private List<Map<String,String>> holidayDates;
 	private List<Map<String,Object>> projectSpecialRuleList;
 
@@ -1283,6 +1286,22 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
+	}
+
+	public BigDecimal getGuaranteeHrs() {
+		return guaranteeHrs;
+	}
+
+	public void setGuaranteeHrs(BigDecimal guaranteeHrs) {
+		this.guaranteeHrs = guaranteeHrs;
+	}
+
+	public int getGuaranteeDays() {
+		return guaranteeDays;
+	}
+
+	public void setGuaranteeDays(int guaranteeDays) {
+		this.guaranteeDays = guaranteeDays;
 	}
 
 	public List<Map<String, String>> getHolidayDates() {
