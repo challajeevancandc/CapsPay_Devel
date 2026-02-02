@@ -376,32 +376,19 @@ AS
                      CASE
                        WHEN unionLocal.union_id = 'DGA' THEN 12
                        WHEN cl.ignore_premium_ot = 2
-                            AND tch.is_pay_premium_ot = 1 THEN CASE
-                           -- Adjust OT hours to maintain consistent hourly rate
-                           WHEN tch.pay_rate > 0
-                               THEN ISNULL(tch.guarantee_hours * Sum(CASE
-                                                                         WHEN ( isnull(tch.guarantee_hours,0) > 0 )
-                                                                             AND ( tcg.pay_type_code = 'REG' ) THEN tcg.pay_amount
-                                                                         WHEN ( tcg.multiplier = min_mult_on_day )
-                                                                             AND ( tcg.pay_type_code IN ('REG', 'OREG') ) THEN tcg.pay_amount
-                                                                         ELSE 0.00
-                               END) / CASE
-                                          WHEN tch.rate_units = 'H' THEN
-                                              NULLIF(tch.pay_rate * Sum(CASE
-                                                                            WHEN ( isnull(tch.guarantee_hours,0) > 0 )
-                                                                                AND ( tcg.pay_type_code = 'REG' ) THEN tcg.pay_units * tcg.multiplier / 100
-                                                                            WHEN ( tcg.multiplier = min_mult_on_day )
-                                                                                AND ( tcg.pay_type_code IN ('REG', 'OREG') ) THEN tcg.pay_units * tcg.multiplier / 100
-                                                                            ELSE 0.00
-                                                  END), 0)
-                                          WHEN tch.rate_units = 'W' THEN
-                                              NULLIF(tch.pay_rate / 5, 0)
-                                          ELSE
-                                              tch.pay_rate
-                                               END
-                               , 0)
-                           ELSE tch.guarantee_hours
-                           END
+                            AND tch.is_pay_premium_ot = 1 THEN
+                           -- Hours-based calculation: SUM(hours at min_mult) × standard_day_mult / 100
+                           Sum(CASE
+                                   WHEN (ISNULL(tch.guarantee_hours,0) > 0) AND (tcg.pay_type_code = 'REG') THEN tcg.pay_units
+                                   WHEN (tcg.multiplier = min_mult_on_day) AND (tcg.pay_type_code IN ('REG', 'OREG')) THEN tcg.pay_units
+                                   ELSE 0.00
+                               END) *
+                           CASE
+                               WHEN ISNULL(min_mult_on_day, 100) < 150 THEN 100
+                               WHEN min_mult_on_day >= 150 AND min_mult_on_day < 200 THEN 150
+                               WHEN min_mult_on_day >= 200 AND min_mult_on_day < 300 THEN 200
+                               ELSE 300
+                               END / 100.0
                        WHEN tch.is_pay_premium_ot = 1 THEN COALESCE(Max(td.ot_premium_based_on), tch.ot_premium_based_on) * min_mult_on_day / 100
                        ELSE Sum(CASE
                                   WHEN ( isnull(tch.guarantee_hours,0) > 0 )
@@ -448,7 +435,9 @@ AS
 						   WHEN (unionLocal.union_id = 'DGA'  --CPY-38
 								AND tcg.multiplier > 200
                                 AND tcg.multiplier < 300
-								AND tcg.multiplier != 262) THEN tcg.pay_units
+								AND tcg.multiplier != 262
+                                AND tcg.multiplier != 262.5
+                               AND tcg.multiplier != 263) THEN tcg.pay_units
                            WHEN ( unionLocal.union_id != 'DGA'  --CPY-38
 								  AND (tcg.multiplier != min_mult_on_day
                                   AND ( tcg.multiplier = 200
@@ -508,6 +497,8 @@ AS
 										OR (tcg.pay_type_code IN ('REG', 'OREG')
 												AND (tcg.multiplier = 200
 														OR tcg.multiplier = 262
+                                                        OR tcg.multiplier = 262.5
+                                                        OR tcg.multiplier = 263
 														OR tcg.multiplier = 300
 														OR tcg.multiplier >= 400) ) ) ) THEN tcg.pay_amount
 						   --CPY-38: for non-DGA multipliers everything except for 1x, 1.5x, 2.0x, 3.0x should go to Misc Tax
