@@ -15,7 +15,7 @@ SELECT * FROM CapsPay.Pa_Batch AS pb WHERE pb.Project_Id = 188940
 */
 
 
--- Origonal values : 0,2026-01-30 11:40:09.737, 42948
+-- Original values : 0,2026-01-30 11:40:09.737, 42948
 
 UPDATE pb
 SET  pb.Is_Deleted = 1
@@ -25,7 +25,7 @@ SET  pb.Is_Deleted = 1
 FROM CapsPay.Pa_Batch AS pb WHERE pb.Project_Id = 188940
 
 
--- Origonal values : 0,2026-01-30 17:18:48.103, 45852
+-- Original values : 0,2026-01-30 17:18:48.103, 45852
 
 UPDATE proj
 SET  proj.Is_Deleted = 1
