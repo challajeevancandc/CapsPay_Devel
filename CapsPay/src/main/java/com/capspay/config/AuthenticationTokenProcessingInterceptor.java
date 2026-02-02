@@ -69,6 +69,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				}
 			}
 		}
+		logger.info("request url 1 == "+request.getRequestURL().toString());
 		if (isMainServer && request.getRequestURL() != null && (request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
 				|| request.getRequestURL().toString().matches("(.*)CapsPay/(.*)swagger-ui.html(.*)")
 				|| request.getRequestURL().toString().matches("(.*)CapsPay/(.*)swagger-ui/(.*)")
@@ -87,7 +88,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 					return false;
 				}
-
+logger.info("request SECURED_TOKEN = "+(String) request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN));
 				// Token expiration logic for Swagger requests
 				Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
 				if (tokenTime != null) {
@@ -98,7 +99,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					if (timeLogin > 60) {
 						request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
 						request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
-						response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+						response.sendError(941, ApplicationConstants.SESSOIN_TIME_OUT);
 						return false;
 					} else {
 						// Update session token time if still valid
@@ -106,7 +107,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 						return true;  // Token is still valid
 					}
 				} else {
-					response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+					logger.info("request SECURED_TOKEN_Time Null ");
+					response.sendError(940, ApplicationConstants.SESSOIN_TIME_OUT);
 					return false;
 				}
 			}
@@ -125,7 +127,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			// Check whether request contains token or not.
 			String securedToken = request.getHeader("securedtoken");
 			if(sessionToken == null ) {
-				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+				response.sendError(944, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
 			} 
 			/**Authorization changes start here**/
@@ -207,7 +209,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			}
 			// check token expire
 			if (!validRequest) {
-				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+				response.sendError(945, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
 				
 			}
@@ -219,7 +221,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				&& !request.getRequestURL().toString().contains("/auth")){
 				boolean status = this.getCokie(request);
 				if(status == false) {
-					response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+					response.sendError(942, ApplicationConstants.SESSOIN_TIME_OUT);
 					return false;
 				} else {
 					return checkAuthorizationGtnRpt(request);
