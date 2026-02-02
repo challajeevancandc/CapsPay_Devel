@@ -2193,6 +2193,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					var toCheckNumber = data[j].toCheckNum;
 					var invoiceRptName = data[j].invoiceRptName;
 					var clientCoordinatorName = data[j].clientCoordinatorName;
+					var checkPrintDate = data[j].checkPrintDate;
 					var index = store.findExact('invoiceGroupId', invoiceGrpId);
 					if(index >= 0) {
 						var selectRecord = store.getAt(index);
@@ -2202,6 +2203,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						selectRecord.set('toCheckNumber', toCheckNumber);
 						selectRecord.set('invoiceRptName', invoiceRptName);
 						selectRecord.set('clientCoordinatorName', clientCoordinatorName);
+						selectRecord.set('checkPrintDate', checkPrintDate);
 						if(ddEffectiveDate && invoiceStatus.toUpperCase() == "PROCESSED-CP(H)"){
 							store.getAt(index).set('ddEffectiveDate', ddEffectiveDate);
 							var invoice = Ext.create('CapsPay.model.eor.Invoice');

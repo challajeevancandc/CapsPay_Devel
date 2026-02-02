@@ -55,6 +55,8 @@ public class InvoiceDataVO {
 	private Long isCheckPrinted;
 	private Long isReadyToPrint;
 	private Long approvalStatus;
+
+	private String checkPrintDate;
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -254,5 +256,13 @@ public class InvoiceDataVO {
 
 	public void setApprovalStatus(Long approvalStatus) {
 		this.approvalStatus = approvalStatus;
+	}
+
+	public String getCheckPrintDate() {
+		return checkPrintDate;
+	}
+
+	public void setCheckPrintDate(String checkPrintDate) {
+		this.checkPrintDate = checkPrintDate;
 	}
 }

@@ -54,7 +54,8 @@ BEGIN
 		IsSentToAccounting BIT NULL,
 		isCheckPrinted BIT NULL,
 		isReadyToPrint BIT NULL,
-		approvalStatus tinyint NULL
+		approvalStatus tinyint NULL,
+		checkPrintDate DATE
     );
 
     INSERT INTO #invoicegroupdetails
@@ -82,7 +83,8 @@ BEGIN
 		IsSentToAccounting,
 		isCheckPrinted,
 		isReadyToPrint,
-		approvalStatus
+		approvalStatus,
+		checkPrintDate
     )
     SELECT DISTINCT ig.Invoice_Group_Id AS invoiceGroupId,
            IIF(ig.Status = 'Processed',
@@ -121,7 +123,8 @@ BEGIN
 		   ISNULL(ig.Is_Sent_To_Accounting,0) AS isSentToAccounting,
 		   ISNULL(ig.Is_Checks_Printed,0) AS isCheckPrinted,
 		   ISNULL(ig.Is_Ready_To_Print,0) AS isReadyToPrint,
-		   ISNULL(ig.Approval_Status, 0) AS approvalStatus
+		   ISNULL(ig.Approval_Status, 0) AS approvalStatus,
+		   ig.Check_Print_Date as checkPrintDate
     FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
 	JOIN #tmp_Invoice_group filters ON ig.Invoice_Group_Id=filters.Invoice_group
 	left JOIN CapsPay.Sys_Security_User sysuser ON sysuser.Security_User_Id = ig.Updated_By
@@ -200,7 +203,8 @@ BEGIN
 		   ig.isSentToAccounting,
 		   ig.isCheckPrinted,
 		   ig.isReadyToPrint,
-		   ig.approvalStatus
+		   ig.approvalStatus,
+		   ig.checkPrintDate
     FROM #invoicegroupdetails ig
         JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK)
             ON inv.Invoice_Group_Id = ig.invoiceGroupId
