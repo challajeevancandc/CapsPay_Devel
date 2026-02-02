@@ -2,7 +2,7 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-ALTER PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide] 
+CREATE PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide] 
 													(@P_Eor_Id      VARCHAR(50) = 1,
                                                       @P_Client_Id   VARCHAR(50) = NULL,
                                                       @P_Project_Id  VARCHAR(50) = NULL,
