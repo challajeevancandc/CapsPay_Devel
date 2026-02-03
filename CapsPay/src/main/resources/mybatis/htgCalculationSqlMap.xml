@@ -243,7 +243,9 @@
            	un.union_local_id AS unionLocalId,
 			hc.Is_Sick_Time_Accrual AS isSickTimeAccrual,
 		    ISNULL(hc.is_apply_producers_week, 0) as isOnProducerWeek,
-		    ISNULL(hc.Is_At_Scale, 0) AS isAtScale
+		    ISNULL(hc.Is_At_Scale, 0) AS isAtScale,
+		    hs.Guarantee_Days AS guaranteeDays,
+		    hs.Guarantee_Hrs AS guaranteeHrs
 		FROM CapsPay.Hg_Contract hc 
 		INNER JOIN CapsPay.Hg_Union_Contract huc WITH (NOLOCK) ON huc.Contract_Id = hc.Contract_Id
 		INNER JOIN Capspay.Ax_union_local un WITH (NOLOCK) ON huc.union_local_id = un.union_local_id
@@ -330,7 +332,9 @@
 			hc.Is_Sick_Time_Accrual AS isSickTimeAccrual,
 			ISNULL(hc.is_apply_producers_week, 0) as isOnProducerWeek,
 			ISNULL(hc.Is_At_Scale, 0) AS isAtScale,
-			hsr.Scale_Rate AS scaleRate
+			hsr.Scale_Rate AS scaleRate,
+			hs.Guarantee_Days AS guaranteeDays,
+			hs.Guarantee_Hrs AS guaranteeHrs
 		FROM CapsPay.Hg_Contract hc 
 		INNER JOIN CapsPay.Hg_Union_Contract huc WITH (NOLOCK) ON huc.Contract_Id = hc.Contract_Id
 		INNER JOIN Capspay.Ax_union_local un WITH (NOLOCK) ON huc.union_local_id = un.union_local_id
