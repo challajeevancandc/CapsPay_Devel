@@ -2020,7 +2020,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 					var h = parseInt(parts[0], 10) || 0;
 					var m = parseInt(parts[1], 10) || 0;
 					var decimal = h + m / 60;
-					convertedMiltValue = decimal.toFixed(2).replace(/\.00$/, ''); // strip .00
+					convertedMiltValue = decimal.toFixed(2); // strip .00
 				} else {
 					// Normalize decimals
 					var num = parseFloat(val);
