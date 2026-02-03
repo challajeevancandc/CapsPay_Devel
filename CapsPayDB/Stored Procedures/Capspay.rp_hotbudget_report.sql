@@ -143,73 +143,14 @@ BEGIN
 		    ot200Hrs,
 		    ot300Hrs,
 		    miscTax,
-		    miscNonTax,
+		    miscNonTax
 		    --cost_group_id,
 		    --Eor_Id,
 		    --cost_code_desc
 		)
 		EXEC Capspay.usp_pc_point_zero @P_Batch_Id
 
-	  DROP TABLE IF EXISTS #pointzero_result
-      
-	  CREATE TABLE #pointzero_result
-	  (
-	  aicpCode	varchar(150)
-      ,employeeName	varchar(150)
-      ,po	varchar(10)
-      ,pAndW	varchar(10)
-      ,otBasedOnHrs	decimal(20,2)
-      ,numDays	int
-      ,dailyRate	decimal(20,2)
-      ,ot150Hrs	decimal(20,2)
-      ,ot200Hrs	decimal(20,2)
-      ,ot300Hrs	decimal(20,2)
-      ,miscTax	decimal(20,2)
-      ,miscNonTax	decimal(20,2)
-      ,cost_code_desc	varchar(250)
-	  )
 
-	  INSERT INTO #pointzero_result
-	  (
-	      aicpCode,
-	      employeeName,
-	      po,
-	      pAndW,
-	      otBasedOnHrs,
-	      numDays,
-	      dailyRate,
-	      ot150Hrs,
-	      ot200Hrs,
-	      ot300Hrs,
-	      miscTax,
-	      miscNonTax,
-	      cost_code_desc
-	  )
-	  SELECT          p.aicpCode,
-					  p.employeeName,
-					  p.po,
-					  p.pAndW,
-					  SUM(p.otBasedOnHrs) as otBasedOnHrs,
-					  SUM(p.numDays) as numDays,
-					  p.dailyRate,
-					  SUM(p.ot150Hrs) as ot150Hrs,
-					  SUM(p.ot200Hrs) as ot200Hrs,
-					  SUM(p.ot300Hrs) as ot300Hrs,
-					  SUM(p.miscTax) as miscTax,
-					  SUM(p.miscNonTax) as miscNonTax,
-					  p.cost_code_desc
-	   FROM #pointzerodata p
-	   GROUP BY p.aicpCode,
-				p.employeeName,
-				p.po,
-				p.pAndW,
-				p.dailyRate,
-				p.cost_code_desc
-		
-
-		CREATE INDEX ix_pointzero_result_emp_aicp
-		ON #pointzero_result (employeeName, aicpCode)
-	  
 	  --FINAL RESULT
 	  DROP TABLE IF EXISTS #final_result
 
@@ -277,7 +218,7 @@ BEGIN
 						   THEN CONVERT(DECIMAL(20,2), (f.employer_fringes/f.eff_rate_denominator)*100 )
 						   ELSE 0.00
 		              END AS fringe2Percentage
-	   FROM #pointzero_result p
+	   FROM #pointzerodata p
 	   LEFT JOIN #tresult_fringes f ON LTRIM(RTRIM(p.employeeName)) = LTRIM(RTRIM(f.employee_name)) 
 									   AND ISNULL(p.aicpCode,'') = ISNULL(f.tk1_val,'')
 		
