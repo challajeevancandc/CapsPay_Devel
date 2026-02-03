@@ -31,6 +31,9 @@ import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.eor.*;
 import com.capspay.dto.projects.LocationDto;
+import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.common.MessageDto;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
@@ -70,6 +73,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.hamcrest.Matchers;
 import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
@@ -85,6 +89,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 import static com.capspay.utils.SourceUtil.CAPSPAY;
@@ -266,6 +271,7 @@ class ExternalControllerTest {
     private CommonUtil commonUtil;
 
     private static final String GET_EOR_RECORD_LIST_ENDPOINT = "/externalController/getEorRecordList";
+    private static final String CONTRACT_SCHEDULE_INFO_ENDPOINT = "/externalController/getContractAndScheduleInformationByParams";
 
     @BeforeEach
     void setUp() {
@@ -1378,7 +1384,7 @@ class ExternalControllerTest {
     @Test
     public void testGetClientTypes_error_genericException() throws Exception {
         // Arrange
-        when(clientService.getActiveClientTypes()).thenThrow(new Exception("Some exception occurred"));
+        when(clientService.getActiveClientTypes()).thenThrow(new RuntimeException("Some exception occurred"));
 
         // Act & Assert
         mockMvc.perform(get("/externalController/getClientTypes")
@@ -2323,5 +2329,734 @@ class ExternalControllerTest {
                         .content(employeeJson))
                 .andExpect(status().isOk());
     }
+
+
+
+    @Nested
+    @DisplayName("GuaranteeDays & GuaranteeHrs - Database Retrieval Tests")
+    class GuaranteeDaysAndHrsRetrievalTests {
+
+        @Test
+        @DisplayName("Test 1: Should retrieve standard guarantee values (5 days, 8 hrs)")
+        void testRetrieveStandardGuarantees() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(5, new BigDecimal("8.00"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.isSuccess").value(1))
+                    .andExpect(jsonPath("$.message").value("Contract And Schedule Information retrievd successfully"))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(5))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(8.00));
+
+            verify(crewTimecardService, times(1)).getContractAndScheduleInformation(any(), eq(false));
+        }
+
+        @Test
+        @DisplayName("Test 2: Should retrieve decimal guaranteeHrs with precision (7.50)")
+        void testRetrieveDecimalGuaranteeHrs() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(3, new BigDecimal("7.50"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(3))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(7.50));
+        }
+
+        @Test
+        @DisplayName("Test 3: Should retrieve high precision guaranteeHrs (8.333333)")
+        void testRetrieveHighPrecisionGuaranteeHrs() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(4, new BigDecimal("8.333333"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(8.333333));
+        }
+
+        @Test
+        @DisplayName("Test 4: Should retrieve union contract with guarantees (6 days, 10 hrs)")
+        void testRetrieveUnionContractGuarantees() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            request.put("unionId", "600");
+            request.put("unionLocalId", 653);
+
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(6, new BigDecimal("10.00"));
+            htgDetails.setContractName("IATSE Local 600");
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(6))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(10.00))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.contractName").value("IATSE Local 600"));
+        }
+
+        @Test
+        @DisplayName("Test 5: Should retrieve guarantees with very small hours (0.01)")
+        void testRetrieveVerySmallGuaranteeHrs() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(1, new BigDecimal("0.01"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(0.01));
+        }
+    }
+
+    @Nested
+    @DisplayName("GuaranteeDays & GuaranteeHrs - Zero and Null Value Tests")
+    class ZeroAndNullValueTests {
+
+        @Test
+        @DisplayName("Test 6: Should handle guaranteeDays = 0 (no guaranteed days)")
+        void testZeroGuaranteeDays() throws Exception {
+            // Arrange - Contract with no guaranteed days
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(0, new BigDecimal("8.00"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(0))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(8.00));
+        }
+
+        @Test
+        @DisplayName("Test 7: Should handle guaranteeHrs = 0 (no guaranteed hours)")
+        void testZeroGuaranteeHrs() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(5, BigDecimal.ZERO);
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(5))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(0));
+        }
+
+        @Test
+        @DisplayName("Test 8: Should handle both guarantees = 0 (day player contract)")
+        void testBothZeroGuarantees() throws Exception {
+            // Arrange - Day player with no guarantees
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(0, BigDecimal.ZERO);
+            htgDetails.setContractName("Day Player - No Guarantee");
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(0))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(0));
+        }
+
+        @Test
+        @DisplayName("Test 9: Should handle NULL guaranteeHrs from DB - DTO defaults to ZERO")
+        void testNullGuaranteeHrsFromDB() throws Exception {
+            // Arrange - DB returns NULL, DTO should have BigDecimal.ZERO default
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+            htgDetails.setGuaranteeDays(5);
+            htgDetails.setContractName("Test Contract");
+            htgDetails.setScheduleId(3513);
+            // guaranteeHrs not set - should use default BigDecimal.ZERO
+
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(5))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(0));
+        }
+
+        @Test
+        @DisplayName("Test 10: Should handle guaranteeHrs = 0.00 with exact precision")
+        void testExactZeroWithDecimals() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(3, new BigDecimal("0.00"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(0.00));
+        }
+    }
+
+    @Nested
+    @DisplayName("GuaranteeDays & GuaranteeHrs - Extreme Values from Database")
+    class ExtremeValuesTests {
+
+        @Test
+        @DisplayName("Test 11: Should handle maximum realistic guaranteeDays (365)")
+        void testMaximumRealisticGuaranteeDays() throws Exception {
+            // Arrange - Annual contract
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(365, new BigDecimal("8.00"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(365));
+        }
+
+        @Test
+        @DisplayName("Test 12: Should handle maximum daily hours (24.00)")
+        void testMaximumDailyHours() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(7, new BigDecimal("24.00"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(24.00));
+        }
+
+        @Test
+        @DisplayName("Test 13: Should handle very large guaranteeHrs (999.99)")
+        void testVeryLargeGuaranteeHrs() throws Exception {
+            // Arrange - Edge case: very high value (possible data migration artifact)
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(5, new BigDecimal("999.99"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(999.99));
+        }
+
+        @Test
+        @DisplayName("Test 14: Should handle guaranteeDays = 1 (minimum)")
+        void testMinimumGuaranteeDays() throws Exception {
+            // Arrange - Single day guarantee
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(1, new BigDecimal("8.00"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(1));
+        }
+
+        @Test
+        @DisplayName("Test 15: Should handle Integer.MAX_VALUE for guaranteeDays")
+        void testMaxIntegerGuaranteeDays() throws Exception {
+            // Arrange - Extreme edge case
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(Integer.MAX_VALUE, new BigDecimal("8.00"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(Integer.MAX_VALUE));
+        }
+    }
+
+    @Nested
+    @DisplayName("GuaranteeDays & GuaranteeHrs - Real-World Contract Scenarios")
+    class RealWorldContractScenarios {
+
+        @Test
+        @DisplayName("Test 16: SAG-AFTRA Weekly Guarantee (5 days, 8 hrs)")
+        void testSAGAFTRAWeeklyGuarantee() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(5, new BigDecimal("8.00"));
+            htgDetails.setContractName("SAG-AFTRA Television Agreement");
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(5))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(8.00))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.contractName")
+                            .value("SAG-AFTRA Television Agreement"));
+        }
+
+        @Test
+        @DisplayName("Test 17: DGA Feature Film (6 days, 10 hrs)")
+        void testDGAFeatureFilmGuarantee() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(6, new BigDecimal("10.00"));
+            htgDetails.setContractName("DGA Basic Agreement - Feature Films");
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(6))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(10.00));
+        }
+
+        @Test
+        @DisplayName("Test 18: IATSE Local 600 Commercial (3 days, 12 hrs)")
+        void testIATSECommercialGuarantee() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(3, new BigDecimal("12.00"));
+            htgDetails.setContractName("IATSE Local 600 Commercial Agreement");
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(3))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(12.00));
+        }
+
+        @Test
+        @DisplayName("Test 19: Non-Union Indie Film (4 days, 10 hrs)")
+        void testNonUnionIndieFilmGuarantee() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(4, new BigDecimal("10.00"));
+            htgDetails.setContractName("Non-Union Indie Film Contract");
+            htgDetails.setIsNonUnion(1);
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(4))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(10.00))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.isNonUnion").value(1));
+        }
+
+        @Test
+        @DisplayName("Test 20: Pay-or-Play Deal (7 days, 8 hrs)")
+        void testPayOrPlayFullWeekGuarantee() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(7, new BigDecimal("8.00"));
+            htgDetails.setContractName("Pay-or-Play Deal");
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(7))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(8.00));
+        }
+
+        @Test
+        @DisplayName("Test 21: Half-Day Guarantee (1 day, 4 hrs)")
+        void testHalfDayGuarantee() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(1, new BigDecimal("4.00"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(1))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(4.00));
+        }
+
+        @Test
+        @DisplayName("Test 22: Weekly TV Series (5 days, 10 hrs)")
+        void testWeeklyTVSeriesGuarantee() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(5, new BigDecimal("10.00"));
+            htgDetails.setContractName("Weekly TV Series - Network");
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(5))
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(10.00));
+        }
+    }
+
+    @Nested
+    @DisplayName("GuaranteeDays & GuaranteeHrs - Data Quality Issues from Database")
+    class DataQualityIssuesTests {
+
+        @Test
+        @DisplayName("Test 23: Should handle negative guaranteeDays from corrupt DB")
+        void testCorruptNegativeGuaranteeDays() throws Exception {
+            // Arrange - Simulating corrupt data in DB
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(-5, new BigDecimal("8.00"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert - API returns what DB has, validation elsewhere
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(-5));
+        }
+
+        @Test
+        @DisplayName("Test 24: Should handle negative guaranteeHrs from corrupt DB")
+        void testCorruptNegativeGuaranteeHrs() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(5, new BigDecimal("-8.00"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(-8.00));
+        }
+
+        @Test
+        @DisplayName("Test 25: Should handle illogical guaranteeDays exceeding week (8 days)")
+        void testIllogicalGuaranteeDaysExceedingWeek() throws Exception {
+            // Arrange - Illogical but technically valid data
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(8, new BigDecimal("10.00"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(8));
+        }
+
+        @Test
+        @DisplayName("Test 26: Should handle illogical guaranteeHrs exceeding 24h (30 hrs)")
+        void testIllogicalGuaranteeHrsExceeding24Hours() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(5, new BigDecimal("30.00"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(30.00));
+        }
+    }
+
+    @Nested
+    @DisplayName("GuaranteeDays & GuaranteeHrs - Serialization Tests")
+    class SerializationTests {
+
+        @Test
+        @DisplayName("Test 27: Should serialize guaranteeHrs as number, not string")
+        void testGuaranteeHrsSerializationAsNumber() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(5, new BigDecimal("8.50"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").isNumber())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(8.50));
+        }
+
+        @Test
+        @DisplayName("Test 28: Should serialize guaranteeDays as integer, not string")
+        void testGuaranteeDaysSerializationAsInteger() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(5, new BigDecimal("8.00"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").isNumber())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").value(5));
+        }
+
+        @Test
+        @DisplayName("Test 29: Should preserve decimal precision in serialization (8.123456)")
+        void testDecimalPrecisionPreservation() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(5, new BigDecimal("8.123456"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").value(8.123456));
+        }
+    }
+
+    @Nested
+    @DisplayName("GuaranteeDays & GuaranteeHrs - Backward Compatibility Tests")
+    class BackwardCompatibilityTests {
+
+        @Test
+        @DisplayName("Test 30: Should not break existing response structure")
+        void testBackwardCompatibilityWithExistingFields() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(5, new BigDecimal("8.00"));
+            htgDetails.setContractName("Test Contract");
+            htgDetails.setScheduleId(3513);
+            htgDetails.setUnionContractId(1187);
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert - Verify new fields don't break existing ones
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.contractName").exists())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.scheduleId").exists())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.unionContractId").exists())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").exists())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").exists());
+        }
+
+        @Test
+        @DisplayName("Test 31: Should maintain response structure integrity")
+        void testResponseStructureIntegrity() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(5, new BigDecimal("8.00"));
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.isSuccess").exists())
+                    .andExpect(jsonPath("$.message").exists())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation").exists())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation").isMap());
+        }
+
+        @Test
+        @DisplayName("Test 32: Should include guarantee fields in all successful responses")
+        void testGuaranteeFieldsAlwaysPresent() throws Exception {
+            // Arrange - Even with zero values, fields should be present
+            Map<String, Object> request = createValidContractRequest();
+            CrewTimeCardHtgDetails htgDetails = createHtgDetailsWithGuarantees(0, BigDecimal.ZERO);
+            setupSuccessfulContractMocks(htgDetails);
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeDays").exists())
+                    .andExpect(jsonPath("$.contractAndScheduleInformation.guaranteeHrs").exists());
+        }
+    }
+
+    @Nested
+    @DisplayName("GuaranteeDays & GuaranteeHrs - Error Scenario Tests")
+    class ErrorScenarioTests {
+
+        @Test
+        @DisplayName("Test 33: Should handle service exception gracefully")
+        void testServiceExceptionHandling() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+
+            Map<String, Object> clientDetails = new HashMap<>();
+            clientDetails.put("clientType", "THEATRICAL");
+            clientDetails.put("clientId", 1);
+
+            when(projectDao.getClientDetailsByProjectId(anyInt())).thenReturn(clientDetails);
+            when(projectDao.getContractTypeByProjectId(anyInt())).thenReturn("THEATRICAL");
+            when(userService.isExternalUser(anyInt(), anyInt(), anyInt())).thenReturn(1);
+            when(crewTimecardService.getContractAndScheduleInformation(any(), eq(false)))
+                    .thenThrow(new RuntimeException("Database connection exception occurred"));
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.isSuccess").value(0))
+                    .andExpect(jsonPath("$.message").value("Internal Server Error"));
+
+            verify(commonDao, times(1)).saveAPILog(
+                    eq("getContractAndScheduleInformationByParams"),
+                    eq("Exception"),
+                    anyString(),
+                    anyString()
+            );
+        }
+
+        @Test
+        @DisplayName("Test 34: Should handle contract not found scenario")
+        void testContractNotFoundScenario() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+
+            Map<String, Object> clientDetails = new HashMap<>();
+            clientDetails.put("clientType", "THEATRICAL");
+            clientDetails.put("clientId", 1);
+
+            CrewTimecardHeaderDto tch = new CrewTimecardHeaderDto();
+            tch.setMessageList(Collections.singletonList(
+                    new MessageDto(0, "Error - No Active Contract Found")
+            ));
+
+            when(projectDao.getClientDetailsByProjectId(anyInt())).thenReturn(clientDetails);
+            when(projectDao.getContractTypeByProjectId(anyInt())).thenReturn("THEATRICAL");
+            when(userService.isExternalUser(anyInt(), anyInt(), anyInt())).thenReturn(1);
+            when(crewTimecardService.getContractAndScheduleInformation(any(), eq(false)))
+                    .thenAnswer(invocation -> {
+                        CrewTimecardHeaderDto tchArg = invocation.getArgument(0);
+                        tchArg.setMessageList(tch.getMessageList());
+                        return new CrewTimeCardHtgDetails(); // Empty DTO with defaults
+                    });
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.isSuccess").value(0))
+                    .andExpect(jsonPath("$.message").exists());
+        }
+
+        @Test
+        @DisplayName("Test 35: Should handle invalid source parameter")
+        void testInvalidSourceParameter() throws Exception {
+            // Arrange
+            Map<String, Object> request = createValidContractRequest();
+            request.put("source", "INVALID_SOURCE");
+
+            // Act & Assert
+            mockMvc.perform(post(CONTRACT_SCHEDULE_INFO_ENDPOINT)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.isSuccess").value(0))
+                    .andExpect(jsonPath("$.message").value("Invalid source"));
+
+            verifyNoInteractions(crewTimecardService);
+        }
+    }
+
+
+    private Map<String, Object> createValidContractRequest() {
+        Map<String, Object> request = new HashMap<>();
+        request.put("projectId", 81606);
+        request.put("projectLocationId", 504752);
+        request.put("scheduleOccCode", "TECH");
+        request.put("workStartDate", "2026-01-18");
+        request.put("unionId", "600");
+        request.put("unionLocalId", 653);
+        request.put("updateUser", 45852);
+        request.put("hireLocationId", 5);
+        request.put("source", "CapsPayOne");
+        return request;
+    }
+
+    private CrewTimeCardHtgDetails createHtgDetailsWithGuarantees(int days, BigDecimal hours) {
+        CrewTimeCardHtgDetails htgDetails = new CrewTimeCardHtgDetails();
+        htgDetails.setGuaranteeDays(days);
+        htgDetails.setGuaranteeHrs(hours);
+        htgDetails.setContractName("CPA - 600");
+        htgDetails.setScheduleId(3513);
+        htgDetails.setUnionContractId(1187);
+        return htgDetails;
+    }
+
+    private void setupSuccessfulContractMocks(CrewTimeCardHtgDetails htgDetails) throws Exception {
+        Map<String, Object> clientDetails = new HashMap<>();
+        clientDetails.put("clientType", "THEATRICAL");
+        clientDetails.put("clientId", 1);
+
+        when(projectDao.getClientDetailsByProjectId(anyInt())).thenReturn(clientDetails);
+        when(projectDao.getContractTypeByProjectId(anyInt())).thenReturn("THEATRICAL");
+        when(userService.isExternalUser(anyInt(), anyInt(), anyInt())).thenReturn(1);
+        when(crewTimecardService.getContractAndScheduleInformation(any(), eq(false)))
+                .thenReturn(htgDetails);
+    }
+
 
 }
