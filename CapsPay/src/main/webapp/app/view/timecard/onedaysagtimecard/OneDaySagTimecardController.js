@@ -20,6 +20,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	isForeignTitle : null,
 	isForeignLocation : null,
 	isNegativeTimeCard : false,
+	globleToggleValue : 0,
 
 	initViewModel : function(viewModel) {
 		var me = this;
@@ -101,10 +102,14 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.lookupReference('textIdReference').setValue(null);
 		me.lookupReference('totalsGrid').getStore().removeAll();
 		me.lookupReference('txtSSN').focus();
+		me.lookupReference('oneDayTimeFormatToggle').enable();
 	},
 	
 	onRetainTimesForNextTimecardBtnClick : function() {
 		var me = this;
+		var toggle = this.lookupReference('oneDayTimeFormatToggle');
+		var activeVal = toggle ? toggle.getValue() : null;
+		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
 		me.lookupReference('employeeDetailPanel').show();
 		me.lookupReference('txtSSN').reset();
 		me.lookupReference('oneDaySagVoucherForm').disable();
@@ -114,9 +119,9 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.lookupReference('txtNotes').setValue('');
 		me.lookupReference('textIdReference').setValue(null);
 		me.lookupReference('txtEstimatedGross').setValue(0);
+		me.globleToggleValue = activeVal;
 		me.requestType = "CopyTimesNewEmployee";
 		me.lookupReference('txtSSN').focus();
-
 	},
 	
 	onDuplicateEmployeeToFollowingdayBtnClick : function(btn) {
@@ -138,7 +143,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		startOfWeekField.setValue(startDate);
 		workLocationField.setValue(workLocation);
 		me.lookupReference('oneDayTimeFormatToggle').enable();
-
+		me.getIsStandardTimeData(Helper.getBatchId());
 	},
 	
 	onDuplicateEmployeeAndTimesToFollowingdayBtnClick : function(btn) {
@@ -161,7 +166,48 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.lookupReference('oneDayTimeFormatToggle').enable();
 
 	},
-	
+
+	getIsStandardTimeData : function(batchId) {
+		var me = this;
+		var paramsObject = {
+			batchId : batchId
+		};
+
+		Ext.Ajax.request({
+			url : 'oneDaySagTimecardController/getIsStandardTimeData',
+			timeout : 360000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=oneDayTimeFormatToggle]')[0];
+				var standardFlag = parseInt(response.responseText, 10);
+				if (segBtn) {
+					// set the correct pressed item based on API value
+					segBtn.setValue(standardFlag);
+
+					// also update active/inactive styles
+					segBtn.items.each(function(item) {
+						if (item.value == standardFlag) {
+							item.addCls('seg-btn-active');
+							item.removeCls('seg-btn-inactive');
+						} else {
+							item.addCls('seg-btn-inactive');
+							item.removeCls('seg-btn-active');
+						}
+					});
+					me.lookupReference('oneDayTimeFormatToggle').enable();
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+
 	onSaveOnlyBtnClick : function() {
 
 	},
@@ -256,6 +302,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				if (Ext.isEmpty(oneDaySagHeaderDto.miles)) {
 					oneDaySagHeaderDto.mileage = '';
 				}
+				//me.genericConvertStandardTimeToMilitery();
+				oneDaySagHeaderDto.isClientUser = Helper.isClientUser() == true ? 1 : 0;
 				var toggle = this.lookupReference('oneDayTimeFormatToggle');
 				var activeVal = toggle ? toggle.getValue() : null;
 				if (Ext.isArray(activeVal)) activeVal = activeVal[0];
@@ -297,13 +345,97 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						oneDaySagHeaderDto.workEndTime = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.workEndTime);
 					}
 				}
-				oneDaySagHeaderDto.isClientUser = Helper.isClientUser() == true ? 1 : 0;
 				oneDaySagHeaderDto.isStandardTime = activeVal;
 				me.saveOneDaySagTimecard(oneDaySagHeaderDto, 'oneDaySagTimecardController/saveOrUpdateOneDaySagTimecard');
 			}
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
+		}
+	},
+
+	genericConvertStandardTimeToMilitery : function () {
+		var me = this;
+		var toggle = this.lookupReference('oneDayTimeFormatToggle');
+		var activeVal = toggle ? toggle.getValue() : null;
+		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
+		var oneDaySagInformationForm = me.lookupReference('oneDaySagVoucherForm');
+		var oneDaySagHeaderDto = oneDaySagInformationForm.getValues();
+		if (activeVal == 1) {
+			if (oneDaySagHeaderDto.meal1Start != "") {
+				oneDaySagHeaderDto.meal1Start = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.meal1Start);
+			}
+			if (oneDaySagHeaderDto.meal1Finish != "") {
+				oneDaySagHeaderDto.meal1Finish = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.meal1Finish);
+			}
+			if (oneDaySagHeaderDto.meal2Start != "") {
+				oneDaySagHeaderDto.meal2Start = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.meal2Start);
+			}
+			if (oneDaySagHeaderDto.meal2Finish != "") {
+				oneDaySagHeaderDto.meal2Finish = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.meal2Finish);
+			}
+			if (oneDaySagHeaderDto.travelStartBeforeWork != "") {
+				oneDaySagHeaderDto.travelStartBeforeWork = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.travelStartBeforeWork);
+			}
+			if (oneDaySagHeaderDto.travelFinishBeforeWork != "") {
+				oneDaySagHeaderDto.travelFinishBeforeWork = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.travelFinishBeforeWork);
+			}
+			if (oneDaySagHeaderDto.travelStartAfterWork != "") {
+				oneDaySagHeaderDto.travelStartAfterWork = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.travelStartAfterWork);
+			}
+			if (oneDaySagHeaderDto.travelFinishAfterWork != "") {
+				oneDaySagHeaderDto.travelFinishAfterWork = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.travelFinishAfterWork);
+			}
+			if (oneDaySagHeaderDto.ndbStart != "") {
+				oneDaySagHeaderDto.ndbStart = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.ndbStart);
+			}
+			if (oneDaySagHeaderDto.ndbEnd != "") {
+				oneDaySagHeaderDto.ndbEnd = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.ndbEnd);
+			}
+			if (oneDaySagHeaderDto.workStartingTime != "") {
+				oneDaySagHeaderDto.workStartingTime = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.workStartingTime);
+			}
+			if (oneDaySagHeaderDto.workEndTime != "") {
+				oneDaySagHeaderDto.workEndTime = me.convertStandardTimeToMilitery(oneDaySagHeaderDto.workEndTime);
+			}
+		} else {
+
+			if (oneDaySagHeaderDto.meal1Start != "") {
+				oneDaySagHeaderDto.meal1Start = me.convertMilitaryToStandard(oneDaySagHeaderDto.meal1Start);
+			}
+			if (oneDaySagHeaderDto.meal1Finish != "") {
+				oneDaySagHeaderDto.meal1Finish = me.convertMilitaryToStandard(oneDaySagHeaderDto.meal1Finish);
+			}
+			if (oneDaySagHeaderDto.meal2Start != "") {
+				oneDaySagHeaderDto.meal2Start = me.convertMilitaryToStandard(oneDaySagHeaderDto.meal2Start);
+			}
+			if (oneDaySagHeaderDto.meal2Finish != "") {
+				oneDaySagHeaderDto.meal2Finish = me.convertMilitaryToStandard(oneDaySagHeaderDto.meal2Finish);
+			}
+			if (oneDaySagHeaderDto.travelStartBeforeWork != "") {
+				oneDaySagHeaderDto.travelStartBeforeWork = me.convertMilitaryToStandard(oneDaySagHeaderDto.travelStartBeforeWork);
+			}
+			if (oneDaySagHeaderDto.travelFinishBeforeWork != "") {
+				oneDaySagHeaderDto.travelFinishBeforeWork = me.convertMilitaryToStandard(oneDaySagHeaderDto.travelFinishBeforeWork);
+			}
+			if (oneDaySagHeaderDto.travelStartAfterWork != "") {
+				oneDaySagHeaderDto.travelStartAfterWork = me.convertMilitaryToStandard(oneDaySagHeaderDto.travelStartAfterWork);
+			}
+			if (oneDaySagHeaderDto.travelFinishAfterWork != "") {
+				oneDaySagHeaderDto.travelFinishAfterWork = me.convertMilitaryToStandard(oneDaySagHeaderDto.travelFinishAfterWork);
+			}
+			if (oneDaySagHeaderDto.ndbStart != "") {
+				oneDaySagHeaderDto.ndbStart = me.convertMilitaryToStandard(oneDaySagHeaderDto.ndbStart);
+			}
+			if (oneDaySagHeaderDto.ndbEnd != "") {
+				oneDaySagHeaderDto.ndbEnd = me.convertMilitaryToStandard(oneDaySagHeaderDto.ndbEnd);
+			}
+			if (oneDaySagHeaderDto.workStartingTime != "") {
+				oneDaySagHeaderDto.workStartingTime = me.convertMilitaryToStandard(oneDaySagHeaderDto.workStartingTime);
+			}
+			if (oneDaySagHeaderDto.workEndTime != "") {
+				oneDaySagHeaderDto.workEndTime = me.convertMilitaryToStandard(oneDaySagHeaderDto.workEndTime);
+			}
 		}
 	},
 
@@ -868,6 +1000,26 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		Ext.apply(oneDaySagRecord.data, sagTimecardData);
 		if (me.requestType == 'CopyTimesNewEmployee') {
 			me.lookupReference('employeeInformationForm').loadRecord(oneDaySagRecord);
+			var toggleActiveValue = me.globleToggleValue;
+			var segBtn = Ext.ComponentQuery.query('segmentedbutton[reference=oneDayTimeFormatToggle]')[0];
+			var standardFlag = toggleActiveValue;
+			if (segBtn) {
+				// set the correct pressed item based on API value
+				segBtn.setValue(standardFlag);
+
+				// also update active/inactive styles
+				segBtn.items.each(function(item) {
+					if (item.value == standardFlag) {
+						item.addCls('seg-btn-active');
+						item.removeCls('seg-btn-inactive');
+					} else {
+						item.addCls('seg-btn-inactive');
+						item.removeCls('seg-btn-active');
+					}
+				});
+				me.lookupReference('oneDayTimeFormatToggle').enable();
+			}
+			me.genericConvertStandardTimeToMilitery();
 		} else {
 			me.lookupReference('oneDaySagVoucherForm').loadRecord(oneDaySagRecord);
 		}
