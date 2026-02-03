@@ -725,18 +725,19 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							isAcrossProjectsCount ++;
 						}
 					}
-
 					if (dayRange == 0) {
 						msgText.append("There are duplicate days in the following Batch(es) ");
-					} else {
+						} else if(!"Adjustment".equalsIgnoreCase(crewTimecardDto.getBatchType())){
 						if(isAcrossProjectsCount > 0) {
 							msgText.append("THERE ARE RELATED DAYS FOR THIS WEEK ACROSS MULTIPLE PROJECTS IN THE FOLLOWING BATCH(ES) ");
 						}else {
 							msgText.append("There are related days for this week in the following Batch(es) ");
 						}
 					}
-					msgText.append(batchIds.toString());
-					crewTimecardDto.getMessageList().add(new MessageDto(0, msgText.toString().substring(0, msgText.toString().length() - 2)));
+					if(!msgText.toString().isEmpty()) {
+						msgText.append(batchIds.toString());
+						crewTimecardDto.getMessageList().add(new MessageDto(0, msgText.toString().substring(0, msgText.toString().length() - 2)));
+					}	
 				}
 			}
 			/*if(CommonUtil.nullCheck(crewTimecardDto.getIsPaySheetPerTimecard())==1){
