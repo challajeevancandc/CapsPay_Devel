@@ -16,6 +16,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.service.login.LoginService;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +44,9 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	LoginService loginService;
 
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 		boolean validRequest = true;
@@ -116,7 +120,40 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			if(apiAuthStatus != null) {
 				return apiAuthStatus;
 			}
+			/**Authorization changes start here**/
+			String shortURL = request.getRequestURL().toString().split("CapsPay/")[1];
+			if(shortURL.contains("?")) {
+				shortURL = shortURL.split("?")[0];
+			}
+			logger.info("shortURL == "+shortURL+" ");
+			if (shortURL.contains("submitReportController/submitReport")) {
+				commonDao.saveAPILog("preHandle", "URL", shortURL, null);
+				String authHeader = request.getHeader("Authorization");
 
+				if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+					response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Missing Okta token");
+					return false;
+				}
+
+				String accessToken = authHeader.substring(7);
+				commonDao.saveAPILog("preHandle", "Token Value", accessToken, null);
+
+				try {
+					List<UserDto> userDtoAuth = new ArrayList<UserDto>();
+					userDtoAuth = loginService.verifyUserOktaCredentials(accessToken);
+					commonDao.saveAPILog("preHandle", "verifyUserOktaCredentials", "User DTO is blank", null);
+					if(userDtoAuth.isEmpty() || userDtoAuth.size() == 0) {
+						response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid Okta token");
+						return false;
+					}
+				} catch (Exception e) {
+					response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token validation failed");
+					return false;
+				}
+
+				// Okta token verified → allow request
+				return true;
+			}
 			Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
 			String sessionToken = (String) request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
 			if(sessionToken != null) {
@@ -128,11 +165,11 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
 			} 
-			/**Authorization changes start here**/
+			/**Authorization changes start here**//*
 			String shortURL = request.getRequestURL().toString().split("CapsPay/")[1];
 			if(shortURL.contains("?")) {
 				shortURL = shortURL.split("?")[0];
-			}
+			}*/
 			boolean timecardGetSkip = this.skipGetMethodFromTimecard(shortURL);
 
 			UserDto userDto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO); 
