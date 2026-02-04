@@ -50,9 +50,6 @@ public class S3ServiceImpl implements S3Service {
             String bucketName = environment.getProperty("S3_BUCKET_NAME");
             s3ResponseMap = new HashMap<>();
 
-            if (StringUtils.isNotBlank(sourcePath) && !CommonUtil.isValidDirectory(sourcePath)) {
-                s3ResponseMap.put("ERROR", "Invalid directory name detected in sendtoS3. Possible path traversal attempt.");
-            }else{
             if (sourcePath != null && !sourcePath.isEmpty()) {
                 String targetPath = "30_Days_Expiry/" + fileName;
                 Path sourceFilePath = Paths.get(sourcePath);
@@ -86,8 +83,6 @@ public class S3ServiceImpl implements S3Service {
                 s3ResponseMap.put("errorMessage", "");
 
                 Files.delete(sourceFilePath);
-            }
-
             }
 
         } catch (AmazonS3Exception s3Exception) {
