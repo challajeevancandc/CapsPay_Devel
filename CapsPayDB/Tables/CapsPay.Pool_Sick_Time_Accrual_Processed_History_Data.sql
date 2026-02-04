@@ -20,7 +20,9 @@ CREATE TABLE [CapsPay].[Pool_Sick_Time_Accrual_Processed_History_Data]
 [is_deleted] [bit] NOT NULL CONSTRAINT [DF_Pool_Sick_Time_Accrual_Processed_History_Data_is_deleted] DEFAULT ((0)),
 [processed_week_number] [int] NULL,
 All_Years_Worked_Hours DECIMAL(18,6),
-First_Worked_Date DATE NULL
+First_Worked_Date DATE NULL,
+[Updated_On] [datetime] NULL,
+[Updated_By] [int] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pool_Sick_Time_Accrual_Processed_History_Data] ADD CONSTRAINT [PK_Pool_Sick_Time_Accrual_Processed_History_Data] PRIMARY KEY CLUSTERED  ([Pool_Processeed_History_Id]) ON [PRIMARY]
