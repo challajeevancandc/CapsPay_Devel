@@ -2464,7 +2464,7 @@ AS
                            0
                        END = 1;
 
-			INSERT INTO CapsPay.Sick_Time_Pay_Sheet_History		
+			INSERT INTO CapsPay.Sick_Time_Pay_Sheet		
 						(								
 							Pay_Sheet_Id,
 							Sick_Time_Processed_History_Id,
@@ -3337,7 +3337,7 @@ procData.total_sick_time_availble
                            0
                        END = 1;
 
-			INSERT INTO CapsPay.Sick_Time_Pay_Sheet_History		
+			INSERT INTO CapsPay.Sick_Time_Pay_Sheet		
 						(								
 							Pay_Sheet_Id,
 							Sick_Time_Processed_History_Id,
