@@ -156,16 +156,15 @@ AS
                           invg.eor_id,
                           0 AS is_sick_time_processed,
                           cl.client_sick_time_pool_id
-          FROM       CapsPay.Ps_Pay_Sheet ps
+          FROM   #tmp_invg_id tmp         
+		  INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = tmp.invoice_group_id
           INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
                                                       AND invg.is_deleted = 0
           INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
 		  INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
 		  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
 		  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
-          WHERE           ps.invoice_group_id IN (SELECT *
-                                                  FROM   #tmp_invg_id)
-                          AND ps.is_deleted = 0
+          WHERE ps.is_deleted = 0
                       
 
           -- Sick Accrual
