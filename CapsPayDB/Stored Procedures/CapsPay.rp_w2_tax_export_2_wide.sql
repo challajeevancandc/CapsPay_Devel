@@ -2,7 +2,7 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide] 
+CREATE PROCEDURE CapsPay.rp_w2_tax_export_2_wide 
 													(@P_Eor_Id      VARCHAR(50) = 1,
                                                       @P_Client_Id   VARCHAR(50) = NULL,
                                                       @P_Project_Id  VARCHAR(50) = NULL,
@@ -22,30 +22,7 @@ BEGIN
 	  DECLARE @P_W2_Type  VARCHAR(10) = '0' --  SET TO '1' for federal only wages
 
 
-      INSERT INTO CapsPay.API_Log
-      (
-          Method_Name,
-          Step,
-          Msg,
-          Created_On,
-          Created_By
-      )
-      VALUES
-      (   'rp_w2_tax_export_2_wide', -- Method_Name - varchar(1000)
-          'Parameters', -- Step - varchar(1000)
-          CONCAT('@P_Eor_Id : ',CONVERT(VARCHAR(500),@P_Eor_Id),
-          '@P_Client_Id : ',CONVERT(VARCHAR(500),@P_Client_Id),
-          '@P_Project_Id : ',CONVERT(VARCHAR(500),@P_Project_Id),
-          '@P_Ssn_From : ', CONVERT(VARCHAR(500),@P_Ssn_From),
-          '@P_Ssn_To : ',CONVERT(VARCHAR(500),@P_Ssn_To),
-          '@P_Year : ',CONVERT(VARCHAR(500),@P_Year),
-          '@P_Rpt_Fmt : ',CONVERT(VARCHAR(500),@P_Rpt_Fmt),
-          '@P_User_Id : ',CONVERT(VARCHAR(500),@P_User_Id),
-          '@P_Is_Reissued : ',CONVERT(VARCHAR(500),@P_Is_Reissued),
-          '@P_Is_Static : ',CONVERT(VARCHAR(500),@P_Is_Static)), -- Msg - varchar(max)
-          GETDATE(), -- Created_On - datetime
-          @P_User_Id  -- Created_By - varchar(50)
-          )
+      
 BEGIN TRY
 /*
 
@@ -178,6 +155,22 @@ DROP TABLE IF EXISTS #tmp_ee_taxes_raw
 DROP TABLE IF EXISTS #tmp_resident_state
 DROP TABLE IF EXISTS #tmp_res_state_adjustment
 
+DROP TABLE IF EXISTS #exclude_employee_list_2025;
+
+CREATE TABLE #exclude_employee_list_2025
+(Eor_Employee_Id INT)
+
+INSERT INTO #exclude_employee_list_2025
+(
+    Eor_Employee_Id
+)
+SELECT DISTINCT emp.Eor_Employee_Id
+FROM CapsPay.Eo_Eor_Employee_Master empm
+JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
+AND emp.Is_Deleted=0
+WHERE empm.ssn IN ('088880906','252776247','593533342','617406488','176723187','532396899')
+AND YEAR(@Ppaydate_From)=2025
+
       CREATE TABLE #tmp_all_keys
         (
            ideor          INT,
@@ -307,8 +300,10 @@ DROP TABLE IF EXISTS #tmp_res_state_adjustment
                     OR (Proj.project_id IN (SELECT *
                                             FROM   #tmp_project_id)))
 			  )
-              AND (ps.SSN NOT LIKE '8888%' OR ps.SSN NOT LIKE '999%') --CPY-3562 exclude fake ssns
-
+              AND (ps.SSN NOT LIKE '8888%' AND ps.SSN NOT LIKE '999%') --CPY-3562 exclude fake ssns
+              AND NOT EXISTS(SELECT 1
+              FROM #exclude_employee_list_2025 ep
+              WHERE ep.Eor_Employee_Id=ps.Eor_Employee_Id)
 				 GROUP      BY
         ig.eor_id,
         ps.pay_sheet_id,
@@ -3437,129 +3432,10 @@ join capspay.pr_tax_type tt (NOLOCK)
 			UPDATE #tmp_w2_final set box16_2 = 536099.31 WHERE ssn = '546537115' and @P_Year = '2018' AND box15_state_2 = 'HI';
 			UPDATE #tmp_w2_final set box16_1 = 1569064.13 WHERE ssn = '563252383' and @P_Year = '2018' AND box15_state_1 = 'CO';
 			UPDATE #tmp_w2_final set box16_2 = 1569064.13 WHERE ssn = '563252383' and @P_Year = '2018' AND box15_state_2 = 'CO';
-            IF NOT EXISTS(SELECT 1 FROM dbo.w2_static_data WHERE w2_year = @P_Year)
-            BEGIN
-            BEGIN TRAN insertIntoW2_Static_Data;
 
-            INSERT INTO dbo.w2_static_data
-            (
-                ideor,
-                ideor_employee,
-                ssn,
-                first_name,
-                last_name,
-                cinitial,
-                ee_address_1,
-                ee_address_2,
-                ee_city,
-                ee_state,
-                ee_zip,
-                ee_country,
-                ee_phone,
-                mail_address_1,
-                mail_address_2,
-                mail_city,
-                mail_state,
-                mail_zip,
-                mail_country,
-                mail_phone,
-                fed_id,
-                er_corp_name,
-                er_legal_name,
-                er_dba_name,
-                er_address_1,
-                er_address_2,
-                er_city,
-                er_state,
-                er_zip,
-                er_country,
-                er_office_id,
-                er_office_address_1,
-                er_office_address_2,
-                er_office_city,
-                er_office_state,
-                er_office_zip,
-                er_office_country,
-                er_office_phone,
-                er_office_fax,
-                contact_name,
-                contact_e_mail,
-                box1,
-                box2,
-                box3,
-                box4,
-                box5,
-                box6,
-                box7,
-                box8,
-                box9,
-                box10,
-                box11,
-                box12a_code,
-                box12a_amount,
-                box12b_code,
-                box12b_amount,
-                box12c_code,
-                box12c_amount,
-                box12d_code,
-                box12d_amount,
-                box12e_code,
-                box12e_amount,
-                box13,
-                box14a_code,
-                box14a_amount,
-                box14b_code,
-                box14b_amount,
-                box14c_code,
-                box14c_amount,
-                box14d_code,
-                box14d_amount,
-                box14e_code,
-                box14e_amount,
-                box14f_code,
-                box14f_amount,
-                box14g_code,
-                box14g_amount,
-                box14h_code,
-                box14h_amount,
-                box14i_code,
-                box14i_amount,
-                box14j_code,
-                box14j_amount,
-                box14k_code,
-                box14k_amount,
-                box14l_code,
-                box14l_amount,
-                box15_state_1,
-                box15_state_id_1,
-                box16_1,
-                box17_1,
-                box18_1,
-                box19_1,
-                box20_1,
-                box15_state_2,
-                box15_state_id_2,
-                box16_2,
-                box17_2,
-                box18_2,
-                box19_2,
-                box20_2,
-                w2_year,
-                is_reissued,
-                is_static,
-                is_retirement_plan,
-                is_statutory_employee,
-                is_third_party_sick_pay,
-                is_first_state,
-                is_second_state,
-                ee_record_number,
-                state_record_number,
-                first_worked,
-                first_worked_in_california
-            )
-           SELECT ideor AS ideor,
-                   ideor_employee AS ideor_employee,
-                   ssn AS ssn,
+           SELECT ideor,
+                   ideor_employee,
+                   ssn,
                    UPPER(first_name) AS first_name,
                    UPPER(last_name) AS last_name,
                    UPPER(cinitial) AS cinitial,
@@ -3569,15 +3445,15 @@ join capspay.pr_tax_type tt (NOLOCK)
                    UPPER(ee_state) AS ee_state,
                    UPPER(ee_zip) AS ee_zip,
                    UPPER(ee_country) AS ee_country,
-                   ee_phone AS ee_phone,
+                   ee_phone,
                    UPPER(mail_address_1) AS mail_address_1,
                    UPPER(mail_address_2) AS mail_address_2,
                    UPPER(mail_city) AS mail_city,
                    UPPER(mail_state) AS mail_state,
                    UPPER(mail_zip) AS mail_zip,
                    UPPER(mail_country) AS mail_country,
-                   mail_phone AS mail_phone,
-                   fed_id AS fed_id,
+                   mail_phone,
+                   fed_id,
                    UPPER(er_corp_name) AS er_corp_name,
                    UPPER(er_legal_name) AS er_legal_name,
                    UPPER(er_dba_name) AS er_dba_name,
@@ -3587,236 +3463,146 @@ join capspay.pr_tax_type tt (NOLOCK)
                    UPPER(er_state) AS er_state,
                    UPPER(er_zip) AS er_zip,
                    UPPER(er_country) AS er_country,
-                   er_office_id AS er_office_id,
+                   er_office_id,
                    UPPER(er_office_address_1) AS er_office_address_1,
                    UPPER(er_office_address_2) AS er_office_address_2,
                    UPPER(er_office_city) AS er_office_city,
                    UPPER(er_office_state) AS er_office_state,
                    UPPER(er_office_zip) AS er_office_zip,
                    UPPER(er_office_country) AS er_office_country,
-                   er_office_phone AS er_office_phone,
-                   er_office_fax AS er_office_fax,
+                   er_office_phone,
+                   er_office_fax,
                    UPPER('Bethany Suarez                               ') AS contact_name,
                    UPPER('bethany.suarez@castandcrew.com               ') AS contact_e_mail,
-                   box1 AS box1,
-                   box2 AS box2,
-                   box3 AS box3,
-                   box4 AS box4,
-                   box5 AS box5,
-                   box6 AS box6,
-                   box7 AS box7,
-                   box8 AS box8,
-                   box9 AS box9,
-                   box10 AS box10,
-                   box11 AS box11,
-                   box12a_code AS box12a_code,
-                   box12a_amount AS box12a_amount,
-                   box12b_code AS box12b_code,
-                   box12b_amount AS box12b_amount,
-                   box12c_code AS box12c_code,
-                   box12c_amount AS box12c_amount,
-                   box12d_code AS box12d_code,
-                   box12d_amount AS box12d_amount,
-                   box12e_code AS box12e_code,
-                   box12e_amount AS box12e_amount,
-                   box13 AS box13,
-                   box14a_code AS box14a_code,
-                   box14a_amount AS box14a_amount,
-                   box14b_code AS box14b_code,
-                   box14b_amount AS box14b_amount,
-                   box14c_code AS box14c_code,
-                   box14c_amount AS box14c_amount,
-                   box14d_code AS box14d_code,
-                   box14d_amount AS box14d_amount,
-                   box14e_code AS box14e_code,
-                   box14e_amount AS box14e_amount,
-                   box14f_code AS box14f_code,
-                   box14f_amount AS box14f_amount,
-                   box14g_code AS box14g_code,
-                   box14g_amount AS box14g_amount,
-                   box14h_code AS box14h_code,
-                   box14h_amount AS box14h_amount,
-                   box14i_code AS box14i_code,
-                   box14i_amount AS box14i_amount,
-                   box14j_code AS box14j_code,
-                   box14j_amount AS box14j_amount,
-                   box14k_code AS box14k_code,
-                   box14k_amount AS box14k_amount,
-                   box14l_code AS box14l_code,
-                   box14l_amount AS box14l_amount,
-                   box15_state_1 AS box15_state_1,
-                   box15_state_id_1 AS box15_state_id_1,
-                   box16_1 AS box16_1,
-                   box17_1 AS box17_1,
-                   box18_1 AS box18_1,
-                   box19_1 AS box19_1,
-                   box20_1 AS box20_1,
-                   box15_state_2 AS box15_state_2,
-                   box15_state_id_2 AS box15_state_id_2,
-                   box16_2 AS box16_2,
-                   box17_2 AS box17_2,
-                   box18_2 AS box18_2,
-                   box19_2 AS box19_2,
-                   box20_2 AS box20_2,
+                   box1,
+                   box2,
+                   box3,
+                   box4,
+                   box5,
+                   box6,
+                   box7,
+                   box8,
+                   box9,
+                   box10,
+                   box11,
+                   box12a_code,
+                   box12a_amount,
+                   box12b_code,
+                   box12b_amount,
+                   box12c_code,
+                   box12c_amount,
+                   box12d_code,
+                   box12d_amount,
+                   box12e_code,
+                   box12e_amount,
+                   box13,
+                   box14a_code,
+                   box14a_amount,
+                   box14b_code,
+                   box14b_amount,
+                   box14c_code,
+                   box14c_amount,
+                   box14d_code,
+                   box14d_amount,
+                   box14e_code,
+                   box14e_amount,
+                   box14f_code,
+                   box14f_amount,
+                   box14g_code,
+                   box14g_amount,
+                   box14h_code,
+                   box14h_amount,
+                   box14i_code,
+                   box14i_amount,
+                   box14j_code,
+                   box14j_amount,
+                   box14k_code,
+                   box14k_amount,
+                   box14l_code,
+                   box14l_amount,
+                   box15_state_1,
+                   box15_state_id_1,
+                   box16_1,
+                   box17_1,
+                   box18_1,
+                   box19_1,
+                   box20_1,
+                   box15_state_2,
+                   box15_state_id_2,
+                   box16_2,
+                   box17_2,
+                   box18_2,
+                   box19_2,
+                   box20_2,
                    @P_Year AS w2_year,
-                   is_reissued AS is_reissued,
-                   is_static AS is_static,
-                   is_retirement_plan AS is_retirement_plan,
-                   is_statutory_employee AS is_statutory_employee,
-                   is_third_party_sick_pay AS is_third_party_sick_pay,
-                   is_first_state AS is_first_state,
-                   is_second_state AS is_second_state,
-                   ee_record_number AS ee_record_number,
-                   state_record_number AS state_record_number,
-                   first_worked AS first_worked,
-                   first_worked_in_california AS first_worked_in_california
+                   is_reissued,
+                   is_static,
+                   is_retirement_plan,
+                   is_statutory_employee,
+                   is_third_party_sick_pay,
+                   is_first_state,
+                   is_second_state,
+                   ee_record_number,
+                   state_record_number,
+                   first_worked,
+                   first_worked_in_california
             FROM   #tmp_w2_final w2
-            WHERE  (w2.ee_record_number % 2) = 1
+            WHERE  (w2.ee_record_number % 2) = 1 
+			/*
+			AND (box20_1  in ('KYLOU',
+					'LOU SCHOOL',
+					'KYLEX',
+					'KYLEX School',
+					'MIDET',
+					'MIGR',
+					'MOKNC',
+					'MOSTL',
+					'OHAKR',
+					'OHCAN',
+					'OHCIN',
+					'OHCLE',
+					'OHCOL',
+					'OHDAY',
+					'OHTOL',
+					'OH WEST',
+					'PAACT32',
+					'PALST 027451',
+					'PALST 460302',
+					'PAPHL')
+					OR
+					box20_2  in ('KYLOU',
+					'LOU SCHOOL',
+					'KYLEX',
+					'KYLEX School',
+					'MIDET',
+					'MIGR',
+					'MOKNC',
+					'MOSTL',
+					'OHAKR',
+					'OHCAN',
+					'OHCIN',
+					'OHCLE',
+					'OHCOL',
+					'OHDAY',
+					'OHTOL',
+					'OH WEST',
+					'PAACT32',
+					'PALST 027451',
+					'PALST 460302',
+					'PAPHL')
+					)
+					*/
             ORDER  BY
               w2.ssn,
               w2.ideor_employee,
               w2.ee_record_number;
 
-              COMMIT TRAN insertIntoW2_Static_Data;
-              END
 
-              SELECT ideor AS ideor,
-                   ideor_employee AS ideor_employee,
-                   ssn AS ssn,
-                   UPPER(first_name) AS first_name,
-                   UPPER(last_name) AS last_name,
-                   UPPER(cinitial) AS cinitial,
-                   UPPER(ee_address_1) AS ee_address_1,
-                   UPPER(ee_address_2) AS ee_address_2,
-                   UPPER(ee_city) AS ee_city,
-                   UPPER(ee_state) AS ee_state,
-                   UPPER(ee_zip) AS ee_zip,
-                   UPPER(ee_country) AS ee_country,
-                   ee_phone AS ee_phone,
-                   UPPER(mail_address_1) AS mail_address_1,
-                   UPPER(mail_address_2) AS mail_address_2,
-                   UPPER(mail_city) AS mail_city,
-                   UPPER(mail_state) AS mail_state,
-                   UPPER(mail_zip) AS mail_zip,
-                   UPPER(mail_country) AS mail_country,
-                   mail_phone AS mail_phone,
-                   fed_id AS fed_id,
-                   UPPER(er_corp_name) AS er_corp_name,
-                   UPPER(er_legal_name) AS er_legal_name,
-                   UPPER(er_dba_name) AS er_dba_name,
-                   UPPER(er_address_1) AS er_address_1,
-                   UPPER(er_address_2) AS er_address_2,
-                   UPPER(er_city) AS er_city,
-                   UPPER(er_state) AS er_state,
-                   UPPER(er_zip) AS er_zip,
-                   UPPER(er_country) AS er_country,
-                   er_office_id AS er_office_id,
-                   UPPER(er_office_address_1) AS er_office_address_1,
-                   UPPER(er_office_address_2) AS er_office_address_2,
-                   UPPER(er_office_city) AS er_office_city,
-                   UPPER(er_office_state) AS er_office_state,
-                   UPPER(er_office_zip) AS er_office_zip,
-                   UPPER(er_office_country) AS er_office_country,
-                   er_office_phone AS er_office_phone,
-                   er_office_fax AS er_office_fax,
-                   UPPER('Bethany Suarez                               ') AS contact_name,
-                   UPPER('bethany.suarez@castandcrew.com               ') AS contact_e_mail,
-                   box1 AS box1,
-                   box2 AS box2,
-                   box3 AS box3,
-                   box4 AS box4,
-                   box5 AS box5,
-                   box6 AS box6,
-                   box7 AS box7,
-                   box8 AS box8,
-                   box9 AS box9,
-                   box10 AS box10,
-                   box11 AS box11,
-                   box12a_code AS box12a_code,
-                   box12a_amount AS box12a_amount,
-                   box12b_code AS box12b_code,
-                   box12b_amount AS box12b_amount,
-                   box12c_code AS box12c_code,
-                   box12c_amount AS box12c_amount,
-                   box12d_code AS box12d_code,
-                   box12d_amount AS box12d_amount,
-                   box12e_code AS box12e_code,
-                   box12e_amount AS box12e_amount,
-                   box13 AS box13,
-                   box14a_code AS box14a_code,
-                   box14a_amount AS box14a_amount,
-                   box14b_code AS box14b_code,
-                   box14b_amount AS box14b_amount,
-                   box14c_code AS box14c_code,
-                   box14c_amount AS box14c_amount,
-                   box14d_code AS box14d_code,
-                   box14d_amount AS box14d_amount,
-                   box14e_code AS box14e_code,
-                   box14e_amount AS box14e_amount,
-                   box14f_code AS box14f_code,
-                   box14f_amount AS box14f_amount,
-                   box14g_code AS box14g_code,
-                   box14g_amount AS box14g_amount,
-                   box14h_code AS box14h_code,
-                   box14h_amount AS box14h_amount,
-                   box14i_code AS box14i_code,
-                   box14i_amount AS box14i_amount,
-                   box14j_code AS box14j_code,
-                   box14j_amount AS box14j_amount,
-                   box14k_code AS box14k_code,
-                   box14k_amount AS box14k_amount,
-                   box14l_code AS box14l_code,
-                   box14l_amount AS box14l_amount,
-                   box15_state_1 AS box15_state_1,
-                   box15_state_id_1 AS box15_state_id_1,
-                   box16_1 AS box16_1,
-                   box17_1 AS box17_1,
-                   box18_1 AS box18_1,
-                   box19_1 AS box19_1,
-                   box20_1 AS box20_1,
-                   box15_state_2 AS box15_state_2,
-                   box15_state_id_2 AS box15_state_id_2,
-                   box16_2 AS box16_2,
-                   box17_2 AS box17_2,
-                   box18_2 AS box18_2,
-                   box19_2 AS box19_2,
-                   box20_2 AS box20_2,
-                   @P_Year AS w2_year,
-                   is_reissued AS is_reissued,
-                   is_static AS is_static,
-                   is_retirement_plan AS is_retirement_plan,
-                   is_statutory_employee AS is_statutory_employee,
-                   is_third_party_sick_pay AS is_third_party_sick_pay,
-                   is_first_state AS is_first_state,
-                   is_second_state AS is_second_state,
-                   ee_record_number AS ee_record_number,
-                   state_record_number AS state_record_number,
-                   first_worked AS first_worked,
-                   first_worked_in_california AS first_worked_in_california
-            FROM   #tmp_w2_final w2
-            WHERE  (w2.ee_record_number % 2) = 1
-            ORDER  BY
-              w2.ssn,
-              w2.ideor_employee,
-              w2.ee_record_number;
+
+
+
 
         END
-INSERT INTO CapsPay.API_Log
-      (
-          Method_Name,
-          Step,
-          Msg,
-          Created_On,
-          Created_By
-      )
-      VALUES
-      (   'rp_w2_tax_export_2_wide', -- Method_Name - varchar(1000)
-          'end', -- Step - varchar(1000)
-          'completed', -- Msg - varchar(max)
-          GETDATE(), -- Created_On - datetime
-          @P_User_Id  -- Created_By - varchar(50)
-          )
-
 
         DROP TABLE IF EXISTS #tmp_ee_taxes;
         DROP TABLE IF EXISTS #tmp_canadian_deductions;
@@ -3872,22 +3658,6 @@ DROP TABLE IF EXISTS #tmp_res_state_adjustment
 
 END TRY
 BEGIN CATCH
-ROLLBACK TRAN insertIntoW2_Static_Data;
-INSERT INTO CapsPay.API_Log
-      (
-          Method_Name,
-          Step,
-          Msg,
-          Created_On,
-          Created_By
-      )
-      VALUES
-      (   'rp_w2_tax_export_2_wide', -- Method_Name - varchar(1000)
-          'catch', -- Step - varchar(1000)
-          'exception', -- Msg - varchar(max)
-          GETDATE(), -- Created_On - datetime
-          @P_User_Id  -- Created_By - varchar(50)
-          );
 THROW
 END CATCH
 
