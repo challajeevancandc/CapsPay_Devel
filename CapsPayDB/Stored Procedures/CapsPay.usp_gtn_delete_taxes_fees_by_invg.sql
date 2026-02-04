@@ -13,21 +13,25 @@ AS
       IF OBJECT_ID('tempdb..#tmp_timecard_billing') IS NOT NULL
         DROP TABLE #tmp_timecard_billing;
 
+	  SELECT sheet.Pay_Sheet_Id
+	  INTO   #tmp_pay_sheet
+	  FROM   Capspay.Ps_Pay_Sheet sheet
+	  WHERE  sheet.Is_Deleted = 0
+	  AND    sheet.invoice_group_id = @P_Invoice_Group_Id;
+
       --Retrieving the billing taxes and fees list
       SELECT     tcb.timecard_billing_id,
                  tch.timecard_header_id,
                  tcb.line_type
       INTO       #tmp_timecard_billing
-      FROM       Capspay.Ps_Pay_Sheet sheet
+      FROM       #tmp_pay_sheet sheet
       INNER JOIN Capspay.Tc_Timecard_Header tch ON sheet.pay_sheet_id = tch.pay_sheet_id
-                                                   AND sheet.is_deleted = 0
       INNER JOIN Capspay.Vw_Timecard_Billing tcb ON tch.timecard_header_id = tcb.timecard_header_id
                                                     AND tch.is_deleted = 0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       WHERE      tcb.is_deleted = 0
                  AND isnull(tcha.is_negative_adjustment, 0) = 0
-                 AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
       CREATE INDEX Ix_#tmp_timecard_billing_timecard_billing_id
         ON #tmp_timecard_billing(timecard_billing_id, line_type);
@@ -39,16 +43,14 @@ AS
       SELECT     tax.ps_eor_tax_id,
                  tch.timecard_header_id
       INTO       #tmp_timecard_eor_tax
-      FROM       Capspay.Ps_Pay_Sheet sheet
+      FROM       #tmp_pay_sheet sheet
       INNER JOIN Capspay.Tc_Timecard_Header tch ON sheet.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Ps_Eor_Tax tax ON tch.timecard_header_id = tax.timecard_header_id
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       WHERE      tax.is_deleted = 0
                  AND tch.is_deleted = 0
-                 AND sheet.is_deleted = 0
                  AND isnull(tcha.is_negative_adjustment, 0) = 0
-                 AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
       CREATE INDEX Ix_#tmp_timecard_eor_tax_ps_eor_tax_id
         ON #tmp_timecard_eor_tax(ps_eor_tax_id);
@@ -60,16 +62,14 @@ AS
       SELECT     tax.timecard_billing_workers_comp_id,
                  tch.timecard_header_id
       INTO       #tmp_timecard_billing_wc
-      FROM       Capspay.Ps_Pay_Sheet sheet
+      FROM       #tmp_pay_sheet sheet
       INNER JOIN Capspay.Tc_Timecard_Header tch ON sheet.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Billing_Workers_Comp tax ON tch.timecard_header_id = tax.timecard_header_id
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       WHERE      tax.is_deleted = 0
                  AND tch.is_deleted = 0
-                 AND sheet.is_deleted = 0
                  AND ISNULL(tcha.is_negative_adjustment, 0) = 0
-                 AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
       CREATE INDEX Ix_#tmp_timecard_billing_wc
         ON #tmp_timecard_billing_wc(timecard_billing_workers_comp_id);
@@ -81,16 +81,14 @@ AS
       SELECT     tax.timecard_billing_deduction_id,
                  tch.timecard_header_id
       INTO       #tmp_timecard_billing_deductions
-      FROM       Capspay.Ps_Pay_Sheet sheet
+      FROM       #tmp_pay_sheet sheet
       INNER JOIN Capspay.Tc_Timecard_Header tch ON sheet.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Billing_Deduction tax ON tch.timecard_header_id = tax.timecard_header_id
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       WHERE      tax.is_deleted = 0
                  AND tch.is_deleted = 0
-                 AND sheet.is_deleted = 0
                  AND ISNULL(tcha.is_negative_adjustment, 0) = 0
-                 AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
       CREATE INDEX Ix_#tmp_timecard_billing_deduction
         ON #tmp_timecard_billing_deductions(timecard_billing_deduction_id);
@@ -140,7 +138,7 @@ AS
              AND inv.is_deleted = 0
 		
 
-	  
+
 
       ---- Delete Errors and Warnings From pr_Invoice message for this Invoice Group
       --UPDATE inv_msgs
@@ -152,38 +150,33 @@ AS
       UPDATE Capspay.Ps_Deduction
       SET    is_deleted = 1
       FROM   Capspay.Ps_Deduction pd
-             INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = pd.pay_sheet_id
+             INNER JOIN #tmp_pay_sheet sheet ON sheet.pay_sheet_id = pd.pay_sheet_id
       WHERE  pd.is_deleted = 0
-             AND sheet.is_deleted = 0
              AND pd.amount >= 0
-             AND sheet.invoice_group_id = @P_Invoice_Group_Id;
 
       UPDATE Capspay.Eo_Eor_Employee_Garnishment_Credit
       SET    is_deleted = 1
       FROM   Capspay.Eo_Eor_Employee_Garnishment_Credit pd
-             INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = pd.pay_sheet_id
+             INNER JOIN #tmp_pay_sheet sheet ON sheet.pay_sheet_id = pd.pay_sheet_id
       WHERE  pd.is_deleted = 0
-             AND sheet.is_deleted = 0
-             AND sheet.invoice_group_id = @P_Invoice_Group_Id;
+
 
 	  UPDATE vacc_pross
       SET    vacc_pross.is_deleted = 1,
 			 vacc_pross.updated_by = @P_User_Id,
 			 vacc_pross.updated_On = GETDATE()
       FROM   Capspay.Vacation_Accrual_Process_Data vacc_pross
-             INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = vacc_pross.pay_sheet_id
+             INNER JOIN #tmp_pay_sheet sheet ON sheet.pay_sheet_id = vacc_pross.pay_sheet_id
       WHERE  vacc_pross.is_deleted = 0
-             AND sheet.is_deleted = 0
-             AND sheet.invoice_group_id = @P_Invoice_Group_Id;
+
 
 	  UPDATE sick_ps
       SET    sick_ps.is_deleted = 1,
 	      sick_ps.updated_by = @P_User_Id,
 	      sick_ps.updated_On = GETDATE()
       FROM   Capspay.Sick_Time_Pay_Sheet_History sick_ps
-             INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = sick_ps.pay_sheet_id
+             INNER JOIN #tmp_pay_sheet sheet ON sheet.pay_sheet_id = sick_ps.pay_sheet_id
       WHERE  sick_ps.is_deleted = 0
-             AND sheet.is_deleted = 0
-             AND sheet.invoice_group_id = @P_Invoice_Group_Id;
+
   END 
 GO
