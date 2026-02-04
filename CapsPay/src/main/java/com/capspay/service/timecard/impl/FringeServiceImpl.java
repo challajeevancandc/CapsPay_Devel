@@ -1546,7 +1546,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			fringeDetails.setFringeAmount(fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
 			fringeDetails.setCalculatedBy("%");
-			fringeDetails.setMinAmtDaily(fringeDetails.getFringeAmount().add(fringeDetails.getTotalEmployerFringes()));
+			//fringeDetails.setMinAmtDaily(fringeDetails.getFringeAmount().add(fringeDetails.getTotalEmployerFringes()));
 			return;
 		}
 		
