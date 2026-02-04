@@ -5,9 +5,6 @@ GO
 CREATE PROCEDURE CapsPay.usp_general_pool_sick_time
 (	
 	@P_Invoice_Group_Ids VARCHAR(MAX),
-    @P_Start_Date DATE,
-    @P_End_Date DATE,
-    @P_Eor_Employee_Id INT,
     @P_User_Id INT
 )
 AS
@@ -23,14 +20,10 @@ BEGIN
 	  BEGIN TRY 
 	  BEGIN TRANSACTION Sick_Time_Audit;
       INSERT INTO CapsPay.Sick_Time_Audit
-                  (invoice_groups,
-                   rerun_start_date,
-                   rerun_end_date,
+                  (invoice_groups,                
                    run_on,
 				   run_by)
-      VALUES      ( @P_Invoice_Group_Ids,-- Invoice_Groups - nvarchar(max)
-                    @P_Start_Date,-- Rerun_Start_Date - nvarchar(100)
-                    @P_End_Date,-- Rerun_End_Date - nvarchar(100)
+      VALUES      ( @P_Invoice_Group_Ids,-- Invoice_Groups - nvarchar(max)               
                     GETDATE(), -- Run_On - datetime
 					'3' --1 for regular, 2 for hollywood, 3 for general
       );
@@ -320,15 +313,7 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
                AND tcha.Is_Deleted = 0
     WHERE 
               cl.Is_Sick_Time_Accrual = 1
-          AND ( @P_Start_Date IS NULL 
-				OR ( ps.Pay_Date >= @P_Start_Date
-					 AND ps.Pay_Date <= @P_End_Date ))
           AND cl.Client_Sick_Time_Pool_Id IS NOT NULL
-		  AND
-          (
-              @P_Eor_Employee_Id IS NULL
-              OR ps.Eor_Employee_Id = @P_Eor_Employee_Id
-          )
           AND NOT EXISTS
     (
         SELECT 1
