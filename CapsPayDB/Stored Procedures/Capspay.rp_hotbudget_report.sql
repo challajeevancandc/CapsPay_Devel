@@ -131,7 +131,6 @@ BEGIN
 
 		INSERT INTO #pointzerodata
 		(
-		    --Timecard_Header_Id,
 		    aicpCode,
 		    employeeName,
 		    po,
@@ -144,9 +143,6 @@ BEGIN
 		    ot300Hrs,
 		    miscTax,
 		    miscNonTax
-		    --cost_group_id,
-		    --Eor_Id,
-		    --cost_code_desc
 		)
 		EXEC Capspay.usp_pc_point_zero @P_Batch_Id
 
