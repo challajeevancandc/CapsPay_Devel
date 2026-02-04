@@ -293,9 +293,10 @@ FROM #tmp_client_employee_sick_accrual_rule cerle
            0 AS Is_Processed,
            cl.Client_Sick_Time_Pool_Id AS Client_Sick_Time_Pool_Id,
 		   GETDATE() AS Created_On
-    FROM #tmp_invg_id tmp_ig
+    FROM #tmp_invg_id tmp
 		JOIN CapsPay.Pr_Invoice_Group ig
-			ON ig.Invoice_Group_Id = tmp_ig.invoice_group_id
+			ON ig.Invoice_Group_Id = tmp.invoice_group_id	
+				AND ig.Is_Deleted = 0
         JOIN CapsPay.Ps_Pay_Sheet ps
             ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
                AND ps.Is_Deleted = 0
@@ -322,8 +323,9 @@ FROM #tmp_client_employee_sick_accrual_rule cerle
                AND tcha.Is_Deleted = 0
     WHERE 
              cl.Is_Sick_Time_Accrual = 1
-          AND ps.Pay_Date >= @P_Start_Date
-          AND ps.Pay_Date <= @P_End_Date
+          AND ( @P_Start_Date IS NULL 
+				OR ( ps.Pay_Date >= @P_Start_Date
+                    AND ps.Pay_Date <= @P_End_Date )) 
           AND
           (
               @P_Eor_Employee_Id IS NULL
