@@ -2053,7 +2053,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 
 				//Wyoming CSD (3122) Tax & City taxes
-				if(stateGrossDto.getStateCode().equals("39")){
+				if(stateGrossDto.getStateGeoCode().contains("39-061")){
 					ste.setJurisdictionData("39-000-0000-SCHL-3122",
 						stateGrossDto.getStateGeoCode(),
 						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
