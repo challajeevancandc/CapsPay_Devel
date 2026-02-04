@@ -2329,7 +2329,7 @@ AS
 							hist.Processed_Histort_Id,
 							tmp.Eor_Employee_ID,
 							0,
-							SYSTEM_USER,
+							@P_User_ID,
 							GETDATE(),
 							NULL,
 							NULL
@@ -3203,7 +3203,7 @@ WHERE  iteration = 1
 							hist.Processed_Histort_Id,
 							tmp.Eor_Employee_ID,
 							0,
-							SYSTEM_USER,
+							@P_User_ID,
 							GETDATE(),
 							NULL,
 							NULL
