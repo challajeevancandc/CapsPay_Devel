@@ -204,12 +204,28 @@ GROUP BY t.Eor_Id,
          t.Tax_Type_Id;
 
 DROP TABLE IF EXISTS #taxes;
+CREATE TABLE [#taxes]
+(
+[Eor_Employee_Id] INT NOT NULL,
+[pan] VARCHAR(200),
+[State] VARCHAR(2),
+[grossTaxableForCAFIT] DECIMAL(36,2),
+[incomeTax] DECIMAL(36,2)
+)
+
+INSERT INTO #taxes
+(
+    Eor_Employee_Id,
+    pan,
+    State,
+    grossTaxableForCAFIT,
+    incomeTax
+)
 SELECT Eor_Employee_Id,
        pan,
        State,
        SUM(grossTaxableForCAFIT) AS grossTaxableForCAFIT,
        SUM(incomeTax) AS incomeTax
-INTO #taxes
 FROM #taxes_inv t
 WHERE (
           (@P_format = 'RL-1'
@@ -221,10 +237,21 @@ GROUP BY Eor_Employee_Id,
          State;
 
 DROP TABLE IF EXISTS #taxes_total;
-SELECT SUM(grossTaxableForCAFIT) AS grossTaxableForCAFIT,
-       SUM(incomeTax) AS incomeTax,
-       t.pan
-INTO #taxes_total
+CREATE TABLE [#taxes_total]
+(
+[pan] VARCHAR(200),
+[grossTaxableForCAFIT] DECIMAL(36,2),
+[incomeTax] DECIMAL(36,2)
+)
+INSERT INTO #taxes_total
+(
+    pan,
+    grossTaxableForCAFIT,
+    incomeTax
+)
+SELECT t.pan,
+SUM(grossTaxableForCAFIT) AS grossTaxableForCAFIT,
+       SUM(incomeTax) AS incomeTax       
 FROM #taxes t
 WHERE (
           (@P_format = 'RL-1'
@@ -372,8 +399,8 @@ BEGIN
                                IIF(LEN(c.foreignPostalCode) < 15, SPACE(15 - LEN(c.foreignPostalCode)), '')
                            ),
                      CONCAT(
-                               LEFT(c.foreignCountryName, 40),
-                               IIF(LEN(c.foreignCountryName) < 40, SPACE(40 - LEN(c.foreignCountryName)), '')
+                               LEFT(ISNULL(iso.Country_Code,c.foreignCountryName), 40),
+                               IIF(LEN(ISNULL(iso.Country_Code,c.foreignCountryName)) < 40, SPACE(40 - LEN(ISNULL(iso.Country_Code,c.foreignCountryName))), '')
                            ),
                      CONCAT(LEFT(c.payerName, 40), IIF(LEN(c.payerName) < 40, SPACE(40 - LEN(c.payerName)), '')),
                      CONCAT(
@@ -474,6 +501,7 @@ BEGIN
     FROM #commonfields c
         JOIN #taxes t
             ON t.Eor_Employee_Id = c.Eor_Employee_Id
+        LEFT JOIN CapsPay.Sys_Iso_Country iso ON c.foreignCountryName=iso.Iso
     UNION ALL
     SELECT CONCAT(
                      3,
@@ -589,7 +617,7 @@ BEGIN
                      SPACE(1),
                      SPACE(10),
                      SPACE(1),
-                     SPACE(1),
+                     'B',
                      SPACE(1),
                      SPACE(1),
                      SPACE(109),
