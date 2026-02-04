@@ -398,8 +398,7 @@ AS
       LEFT JOIN  Capspay.Cl_Client_Billing_Contact clAddr ON cli.client_id = clAddr.client_id
                                                              AND clAddr.addr_type = 'P'
                                                              AND clAddr.is_deleted = 0
-      LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON ps.eor_loan_out_corp_id = loan_out.eor_loan_out_corp_id,
-                 (SELECT 0 AS SWA_ColAl) r
+      LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON ps.eor_loan_out_corp_id = loan_out.eor_loan_out_corp_id
       WHERE      ig.is_sent_to_accounting = 1
       GROUP      BY
         #tmpkeys.ideor_employee,
