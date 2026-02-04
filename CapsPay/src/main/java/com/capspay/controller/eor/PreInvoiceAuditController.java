@@ -1,5 +1,6 @@
 package com.capspay.controller.eor;
 
+import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -9,9 +10,11 @@ import java.util.List;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import com.capspay.service.reports.SubmitReportService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -38,6 +41,9 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	
 	@Autowired
 	PreInvoiceAuditDao preInvoiceAuditDao;
+
+	@Autowired
+	SubmitReportService submitReportService;
 	
 	@RequestMapping(value = "/preInvoiceAuditController/getPreInvoiceAuditList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -112,5 +118,18 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	public Integer getInvoiceGroupFinalizeStatusByBatchId(Long batchId) throws Exception {
 		Integer isFinalized = preInvoiceAuditDao.getInvoiceGroupFinalizeStatusByBatchId(batchId);
 		return isFinalized;
+	}
+
+	@RequestMapping(produces = "application/xls", value = "/preInvoiceAuditController/hotBudgetReport", method = RequestMethod.GET)
+	@ResponseBody
+	public FileSystemResource hotBudgetReport(Long batchId, Long invoiceGroupId,Long invoiceNumber, Integer isTcRequest, HttpServletResponse response) throws Exception {
+		logger.info("preInvoiceAuditController -> hotBudgetReport");
+		File report = submitReportService.hotBudgetReport(batchId,invoiceGroupId,invoiceNumber, isTcRequest, response);
+		if(report == null) {
+			return null;
+		}
+		FileSystemResource fileSystemResource = new FileSystemResource(report);
+		response.setHeader("Content-Disposition", "attachment;filename=\"" + report.getName() + "\";");
+		return fileSystemResource;
 	}
 }

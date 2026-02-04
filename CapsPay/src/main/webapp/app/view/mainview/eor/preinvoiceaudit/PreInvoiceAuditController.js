@@ -312,6 +312,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnUploadPreInvoice').enable();
 			me.lookupReference('btnUploadTcr').enable();
 			me.lookupReference('btnSaveAuto').enable();
+			me.lookupReference('btnHotBudget').enable();
+
 		} else {
 			me.lookupReference('btnShowErrorWarnings').disable();
 			me.lookupReference('btnUpdateDueDate').disable();
@@ -338,6 +340,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			} else {
 				me.lookupReference('achDebitBtnUnclick').disable();
 			}
+			me.lookupReference('btnHotBudget').disable();
 		}
 	},
 	
@@ -2016,6 +2019,31 @@ onSaveAutoClick : function() {
 			Ext.Msg.alert('Error',  conslodatedMsg);
 			return 0;
 		}
+	},
+
+	onHotBudgettBtnClick: function(btn){
+		var me = this;
+		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING" || selectedRecord.invoiceGroupStatus.toUpperCase() == "QUEUE") {
+			Helper.showMessage('', "Invoice Group status is " +selectedRecord.invoiceGroupStatus+ " and unable to get Hot Budget Report.", btn, Ext.Msg.ALERT);
+			return;
+		} else {
+			var batchId = selectedRecord.batchList;
+			var invoiceGroupId = selectedRecord.invoiceGroupId;
+			var invoiceNumber = selectedRecord.invoiceList;
+			var paramsObject = {
+				batchId : batchId == null || batchId == undefined || batchId == '' || batchId.includes(',') ? 0 : batchId,
+				invoiceGroupId : invoiceGroupId == null || invoiceGroupId == undefined || invoiceGroupId == ''? 0 : invoiceGroupId,
+				invoiceNumber : invoiceNumber == null || invoiceNumber == undefined || invoiceNumber == '' || invoiceNumber.includes(',')? 0 : invoiceNumber,
+				isTcRequest : 0
+			};
+			me.sendAjaxRequestForHotBudget('preInvoiceAuditController/hotBudgetReport', paramsObject);
+		}
+	},
+
+	sendAjaxRequestForHotBudget : function(serviceUrl, paramsObject) {
+		window.open(serviceUrl + "?batchId=" + paramsObject.batchId+"&invoiceGroupId="+paramsObject.invoiceGroupId+"&invoiceNumber="+paramsObject.invoiceNumber+"&isTcRequest="+paramsObject.isTcRequest ,"_blank");
+		return;
 	},
 
     getColumnsViewOrder : function() {
