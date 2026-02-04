@@ -2,7 +2,7 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide] 
+CREATE PROCEDURE CapsPay.rp_w2_tax_export_2_wide 
 													(@P_Eor_Id      VARCHAR(50) = 1,
                                                       @P_Client_Id   VARCHAR(50) = NULL,
                                                       @P_Project_Id  VARCHAR(50) = NULL,
@@ -155,6 +155,22 @@ DROP TABLE IF EXISTS #tmp_ee_taxes_raw
 DROP TABLE IF EXISTS #tmp_resident_state
 DROP TABLE IF EXISTS #tmp_res_state_adjustment
 
+DROP TABLE IF EXISTS #exclude_employee_list_2025;
+
+CREATE TABLE #exclude_employee_list_2025
+(Eor_Employee_Id INT)
+
+INSERT INTO #exclude_employee_list_2025
+(
+    Eor_Employee_Id
+)
+SELECT DISTINCT emp.Eor_Employee_Id
+FROM CapsPay.Eo_Eor_Employee_Master empm
+JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
+AND emp.Is_Deleted=0
+WHERE empm.ssn IN ('088880906','252776247','593533342','617406488','176723187','532396899')
+AND YEAR(@Ppaydate_From)=2025
+
       CREATE TABLE #tmp_all_keys
         (
            ideor          INT,
@@ -284,8 +300,10 @@ DROP TABLE IF EXISTS #tmp_res_state_adjustment
                     OR (Proj.project_id IN (SELECT *
                                             FROM   #tmp_project_id)))
 			  )
-              AND (ps.SSN NOT LIKE '8888%' OR ps.SSN NOT LIKE '999%') --CPY-3562 exclude fake ssns
-
+              AND (ps.SSN NOT LIKE '8888%' AND ps.SSN NOT LIKE '999%') --CPY-3562 exclude fake ssns
+              AND NOT EXISTS(SELECT 1
+              FROM #exclude_employee_list_2025 ep
+              WHERE ep.Eor_Employee_Id=ps.Eor_Employee_Id)
 				 GROUP      BY
         ig.eor_id,
         ps.pay_sheet_id,
