@@ -168,33 +168,7 @@ END
                client_sick_time_pool_id BIGINT
             );
 
-          INSERT INTO #tmp_paysheet
-          SELECT     DISTINCT
-                     ps.pay_sheet_id,
-                     ps.eor_employee_id,
-                     ps.pay_date,
-                     ps.invoice_group_id,
-                     invg.client_id,
-                     invg.eor_id,
-                     0 AS is_sick_time_processed,
-                     cl.client_sick_time_pool_id
-          FROM       CapsPay.Ps_Pay_Sheet ps
-          INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
-                                                      AND invg.is_deleted = 0
-          INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
-		  INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
-		  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
-		  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
-          WHERE      (@P_Invoice_Group_Ids IS NULL 
-		           AND (@P_SSN IS NULL  OR ps.Ssn=@P_SSN)  
-                      AND ((@P_Start_Date IS NULL
-                            AND (ps.pay_date BETWEEN DATEADD(DAY, -7, CONVERT(DATE, GETDATE())) AND CONVERT(DATE, GETDATE())))
-                            OR (@P_Start_Date IS NOT NULL
-                                AND (ps.pay_date BETWEEN CONVERT(DATE, @P_Start_Date) AND CONVERT(DATE, @P_End_Date)))))
-                     AND ps.is_deleted = 0
-
-					 
-          UNION ALL
+          INSERT INTO #tmp_paysheet         
           SELECT          DISTINCT
                           ps.pay_sheet_id,
                           ps.eor_employee_id,
@@ -204,16 +178,15 @@ END
                           invg.eor_id,
                           0 AS is_sick_time_processed,
                  cl.client_sick_time_pool_id
-          FROM       CapsPay.Ps_Pay_Sheet ps
+          FROM   #tmp_invg_id tmp    
+		  INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = tmp.invoice_group_id
           INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
                                                       AND invg.is_deleted = 0
           INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
 		  INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
 		  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
 		  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
-          WHERE           ps.invoice_group_id IN (SELECT *
-                                                  FROM   #tmp_invg_id)
-                          AND ps.is_deleted = 0
+          WHERE ps.is_deleted = 0
 
           -- Sick Accrual
           SELECT *
