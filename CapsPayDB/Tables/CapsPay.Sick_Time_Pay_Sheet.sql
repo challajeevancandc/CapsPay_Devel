@@ -50,12 +50,11 @@ SET NOCOUNT ON
     WHERE (
               ISNULL(id.Sick_Time_Pay_Sheet_Id, 0)	!= ISNULL(dd.Sick_Time_Pay_Sheet_Id, 0)
               OR ISNULL(id.Pay_Sheet_Id, 0)			!= ISNULL(dd.Pay_Sheet_Id, 0)
-              OR ISNULL(id.Sick_Time_Processed_History_Id, 0) != ISNULL(dd.Sick_Time_Processed_History_Id, 0)
               OR ISNULL(id.Eor_Employee_Id, 0)		!= ISNULL(dd.Eor_Employee_Id, 0)
-              OR ISNULL(id.Is_Deleted, '')			!= ISNULL(dd.Is_Deleted, '')
-              OR ISNULL(id.Created_By, '')			!= ISNULL(dd.Created_By, '')
-              OR ISNULL(id.Created_On, 0)			!= ISNULL(dd.Created_On, 0)
-              OR ISNULL(id.Updated_On, 0)			!= ISNULL(dd.Updated_On, 0)
+              OR ISNULL(id.Is_Deleted, 0)			!= ISNULL(dd.Is_Deleted, '')
+              OR ISNULL(id.Created_By, 0)			!= ISNULL(dd.Created_By, '')
+              OR ISNULL(id.Created_On, '')			!= ISNULL(dd.Created_On, 0)
+              OR ISNULL(id.Updated_On, '')			!= ISNULL(dd.Updated_On, 0)
               OR ISNULL(id.Updated_By, 0)			!= ISNULL(dd.Updated_By, 0)
           );
 END;
