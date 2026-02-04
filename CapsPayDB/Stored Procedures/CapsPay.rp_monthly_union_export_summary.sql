@@ -2361,8 +2361,7 @@ AS
              + @SWGV_field_delimiter
              + [CapsPay].rpad('', 5, ' ')
              + @SWGV_field_delimiter
-      FROM   #tResultAgg #tResult,
-             (SELECT 0 AS SWA_ColAl) r
+      FROM   #tResultAgg #tResult
       ORDER  BY
         #tResult.invoice_number,
         #tResult.cunionno,
