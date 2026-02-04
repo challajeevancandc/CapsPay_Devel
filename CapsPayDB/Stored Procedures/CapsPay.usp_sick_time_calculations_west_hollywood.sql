@@ -2313,7 +2313,7 @@ AS
                            0
                        END = 1;
 
-		INSERT INTO CapsPay.Sick_Time_Pay_Sheet_History		
+		INSERT INTO CapsPay.Sick_Time_Pay_Sheet		
 						(								
 							Pay_Sheet_Id,
 							Sick_Time_Processed_History_Id,
@@ -3187,7 +3187,7 @@ WHERE  iteration = 1
                            0
                        END = 1;
 
-		INSERT INTO CapsPay.Sick_Time_Pay_Sheet_History		
+		INSERT INTO CapsPay.Sick_Time_Pay_Sheet		
 						(								
 							Pay_Sheet_Id,
 							Sick_Time_Processed_History_Id,
