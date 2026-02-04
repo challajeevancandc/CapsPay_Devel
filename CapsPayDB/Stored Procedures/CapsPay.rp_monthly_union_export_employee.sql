@@ -1953,8 +1953,7 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
              + CapsPay.RPad(isnull(#tResult.nF001amt, '0'), 50, ' ')
              + @SWGV_field_delimiter + CapsPay.RPad('', 5, ' ')
              + @SWGV_field_delimiter
-      FROM   #tResult,
-             (SELECT 0 AS SWA_ColAl) r
+      FROM   #tResult
       ORDER  BY
         #tResult.invoice_number,
         #tResult.cunionno,
