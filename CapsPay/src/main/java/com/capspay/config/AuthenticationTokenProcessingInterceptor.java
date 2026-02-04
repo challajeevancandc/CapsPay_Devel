@@ -117,6 +117,15 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				return apiAuthStatus;
 			}
 
+			/**Authorization changes start here**/
+			String shortURL = request.getRequestURL().toString().split("CapsPay/")[1];
+			if(shortURL.contains("?")) {
+				shortURL = shortURL.split("?")[0];
+			}
+			logger.info("shortURL == "+shortURL+" ");
+			if (shortURL.contains("submitReportController/submitReport")) {
+				return true;
+			}
 			Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
 			String sessionToken = (String) request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
 			if(sessionToken != null) {
@@ -128,11 +137,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
 			} 
-			/**Authorization changes start here**/
-			String shortURL = request.getRequestURL().toString().split("CapsPay/")[1];
-			if(shortURL.contains("?")) {
-				shortURL = shortURL.split("?")[0];
-			}
+
 			boolean timecardGetSkip = this.skipGetMethodFromTimecard(shortURL);
 
 			UserDto userDto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO); 
