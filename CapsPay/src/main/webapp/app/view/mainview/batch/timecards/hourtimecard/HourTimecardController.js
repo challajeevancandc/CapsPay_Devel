@@ -1977,6 +1977,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					Helper.setComputeFlag(true);
 					// reseting the modified records on save
 					me.modifiedRecords = [];
+					me.keepHourcardGrossList = false;
 					while(me.copyEntrieRecords.length > 0) {
 						me.copyEntrieRecords.pop();
 					}
