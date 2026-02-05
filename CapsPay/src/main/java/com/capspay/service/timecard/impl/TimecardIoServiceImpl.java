@@ -470,7 +470,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				Integer dtoValue = timecardDayDto.getIs111MpApproved();
 				timecardDay.setIs111MpApproved(dtoValue != null && dtoValue != 0 ? 1 : 0);
 				Integer isMpChecked = timecardDao.checkIs111MpFlagForContract(crewTimecardDto.getContractId());
-				if (isMpChecked == 0) {
+				if(CommonUtil.nullCheck(isMpChecked) == 0) {
 					timecardDay.setIs111MpApproved(isMpChecked);
 				}
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
