@@ -1,10 +1,9 @@
 package com.capspay.dao.reports.impl;
 
 import java.text.ParseException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.*;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -528,7 +527,6 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		}
 	}
 
-
 	@Override
 	public List<HotBudgetDto> getHotBudgetData(Long batchId, Long invoiceGroupId){
 		logger.info("SubmitReportDaoImpl -> getHotBudgetData");
@@ -537,4 +535,20 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		params.put("invoiceGroupId", CommonUtil.nullCheck(invoiceGroupId) == 0 ? null : invoiceGroupId);
 		return sessionTemplate.selectList("reportSqlMap.getHotBudgetData", params);
 	}
+
+    @Override
+    public String inprogressSubmitReportRequest(Integer securityUserId, Integer reportId, String reportParams) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("securityUserId", securityUserId);
+        params.put("reportId", reportId);
+        params.put("reportParams", reportParams);
+
+        Date createdOn = sessionTemplate.selectOne("reportSqlMap.inprogressSubmitReportRequest", params);
+        if (createdOn != null) {
+            long minutes = Duration.between(createdOn.toInstant(), Instant.now()).toMinutes();
+            return "A similar report request is already in progress since " + minutes + " minutes. Please wait for it to complete.";
+        } else {
+            return null;
+        }
+    }
 }
