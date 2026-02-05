@@ -214,18 +214,24 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		}
 
 	@Override
-	public List<String> getPaidDatesForEmployee(Integer eorEmployeeId) {
+	public List<String> getPaidDatesForEmployee(Integer clientId, Integer eorEmployeeId) {
 		logger.info("ExpenseDaoImpl -> getPaidDatesForEmployee");
 		List<String> paidDates = new ArrayList<>();
-		paidDates = sessionTemplate.selectList("expenseSqlMap.getPaidDatesForEmployee", eorEmployeeId);
+        Map<String, Object> params  = new HashMap<String, Object>();
+        params.put("clientId", clientId);
+        params.put("eorEmployeeId", eorEmployeeId);
+		paidDates = sessionTemplate.selectList("expenseSqlMap.getPaidDatesForEmployee", params);
 		return paidDates == null || paidDates.isEmpty() ? null : paidDates;
 	}
 
 	@Override
-	public List<String> getKitRentalDatesForEmployee(Integer eorEmployeeId) {
+	public List<String> getKitRentalDatesForEmployee(Integer clientId, Integer eorEmployeeId) {
 		logger.info("ExpenseDaoImpl -> getKitRentalDatesForEmployee");
 		List<String> rentalDates = new ArrayList<>();
-		rentalDates = sessionTemplate.selectList("expenseSqlMap.getKitRentalDatesForEmployee", eorEmployeeId);
+        Map<String, Object> params  = new HashMap<String, Object>();
+        params.put("clientId", clientId);
+        params.put("eorEmployeeId", eorEmployeeId);
+		rentalDates = sessionTemplate.selectList("expenseSqlMap.getKitRentalDatesForEmployee", params);
 		return rentalDates == null || rentalDates.isEmpty() ? null : rentalDates;
 	}
 }

@@ -128,10 +128,10 @@ public class ExpenseController extends ErrorHandlingController  {
 
 	@RequestMapping(value = "/expenseController/getPaidDatesForEmployee", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	List<String> getPaidDatesForEmployee(Integer eorEmployeeId) throws Exception {
+	List<String> getPaidDatesForEmployee(Integer clientId, Integer eorEmployeeId) throws Exception {
 		logger.info("ExpenseController -> getPaidDatesForEmployee");
 		try {
-			List<String> paidDates = expenseService.getPaidDatesForEmployee(eorEmployeeId);
+			List<String> paidDates = expenseService.getPaidDatesForEmployee(clientId,eorEmployeeId);
 			return paidDates;
 		} catch (Exception e) {
 			throw e;
@@ -140,10 +140,10 @@ public class ExpenseController extends ErrorHandlingController  {
 
 	@RequestMapping(value = "/expenseController/getKitRentalDatesForEmployee", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	List<String> getKitRentalDatesForEmployee(Integer eorEmployeeId) throws Exception {
+	List<String> getKitRentalDatesForEmployee(Integer clientId, Integer eorEmployeeId) throws Exception {
 		logger.info("ExpenseController -> getKitRentalDatesForEmployee");
 		try {
-			List<String> rentalDates = expenseService.getKitRentalDatesForEmployee(eorEmployeeId);
+			List<String> rentalDates = expenseService.getKitRentalDatesForEmployee(clientId, eorEmployeeId);
 			return rentalDates;
 		} catch (Exception e) {
 			throw e;

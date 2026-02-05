@@ -283,10 +283,10 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	@Override
-	public List<String> getPaidDatesForEmployee(Integer eorEmployeeId) throws Exception {
+	public List<String> getPaidDatesForEmployee(Integer clientId, Integer eorEmployeeId) throws Exception {
 		logger.info("ExpenseServiceImpl -> getPaidDatesForEmployee");
 		try {
-			List<String> paidDates = expenseDao.getPaidDatesForEmployee(eorEmployeeId);
+			List<String> paidDates = expenseDao.getPaidDatesForEmployee(clientId, eorEmployeeId);
 			if (paidDates != null) {
 				return paidDates;
 			}
@@ -298,10 +298,10 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	@Override
-	public List<String> getKitRentalDatesForEmployee(Integer eorEmployeeId) throws Exception {
+	public List<String> getKitRentalDatesForEmployee(Integer clientId, Integer eorEmployeeId) throws Exception {
 		logger.info("ExpenseServiceImpl -> getKitRentalDatesForEmployee");
 		try {
-			List<String> rentalDates = expenseDao.getKitRentalDatesForEmployee(eorEmployeeId);
+			List<String> rentalDates = expenseDao.getKitRentalDatesForEmployee(clientId, eorEmployeeId);
 			if (rentalDates != null) {
 				return rentalDates;
 			}
