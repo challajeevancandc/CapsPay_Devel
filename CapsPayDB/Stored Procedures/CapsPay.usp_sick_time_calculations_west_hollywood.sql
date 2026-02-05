@@ -210,7 +210,9 @@ AS
       UPDATE osw
       SET    osw.Total_Worked_Days = osw.employee_work_days,
              osw.first_worked_date = COALESCE(mp.minworkstartdate, rg.first_start_date,osw.first_worked_date),
-             osw.Rehire_Date = COALESCE(mp.minworkstartdate, rg.first_start_date,osw.rehire_date)
+             osw.Rehire_Date = COALESCE(mp.minworkstartdate, rg.first_start_date,osw.rehire_date),
+			 osw.Updated_On = GETDATE(),
+			 osw.Updated_By =  @P_User_Id
       FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data osw
              JOIN (SELECT sw.client_id,
                           sw.eor_employee_id,
@@ -1893,7 +1895,9 @@ AS
              procData.tmp_id = 1,
              procData.Rehire_Date = isnull(rdata.rehiredate, procData.rehire_date),
              procData.First_Worked_Date = rdata.first_worked_date,
-             procData.All_Years_Worked_Hours = rdata.all_years_worked_hours
+             procData.All_Years_Worked_Hours = rdata.all_years_worked_hours,
+			       procData.Updated_On = GETDATE(),
+             procData.Updated_By =  @P_User_Id
       FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
              JOIN #tmp_final_raw_data rdata ON rdata.procdata_employeeaccrualid = procData.employee_accrual_id
       WHERE  procData.is_deleted = 0
@@ -1933,7 +1937,9 @@ AS
                                                                                                                 isnull(rdata.rle_max_accrual_per_year, 0) - (
                                                                                                                 procData.total_sick_time_availble
                                                                                                                 + procData.prev_year_sick_time_available)),
-                                                                                                                       isnull(rdata.rle_max_accrual_per_year, 0)))))
+                                                                                                                       isnull(rdata.rle_max_accrual_per_year, 0))))),
+			 procData.Updated_On = GETDATE(),
+			 procData.Updated_By =  @P_User_Id
       FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
              JOIN #tmp_final_raw_data rdata ON rdata.procdata_employeeaccrualid = procData.employee_accrual_id
       WHERE  procData.is_deleted = 0
@@ -1955,7 +1961,9 @@ AS
 
       UPDATE procData
       SET    procData.partial_hours = (((procData.total_worked_hours * rdata.accrual_rate) / (iif(isnull(rdata.accrual_min_hours, 0) != 0, rdata.accrual_min_hours, 1))) -
-                                       procData.total_sick_time_availble)
+                                       procData.total_sick_time_availble),
+			 procData.Updated_On = GETDATE(),
+			 procData.Updated_By =  @P_User_Id
       FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
              JOIN #tmp_final_raw_data rdata ON rdata.procdata_employeeaccrualid = procData.employee_accrual_id
       WHERE  procData.is_deleted = 0
@@ -1992,7 +2000,9 @@ AS
                                                                                                                 isnull(rdata.rle_max_accrual_per_year, 0) - (
                                                                                                                 procData.total_sick_time_availble
                                                                                                                 + procData.prev_year_sick_time_available)),
-                                                                                                                       isnull(rdata.rle_max_accrual_per_year, 0)))))
+                                                                                                                       isnull(rdata.rle_max_accrual_per_year, 0))))),
+			 procData.Updated_On = GETDATE(),
+			 procData.Updated_By =  @P_User_Id
       FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
              JOIN #tmp_final_raw_data rdata ON rdata.procdata_employeeaccrualid = procData.employee_accrual_id
       WHERE  procData.is_deleted = 0
@@ -2041,7 +2051,9 @@ AS
              procData.tmp_id = 1,
              procData.Rehire_Date = isnull(rdata.rehiredate, procData.rehire_date),
              procData.First_Worked_Date = rdata.first_worked_date,
-             procData.All_Years_Worked_Hours = rdata.all_years_worked_hours
+             procData.All_Years_Worked_Hours = rdata.all_years_worked_hours,
+			 procData.Updated_On = GETDATE(),
+			 procData.Updated_By =  @P_User_Id
       FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
              JOIN #tmp_final_raw_data rdata ON rdata.procdata_employeeaccrualid = procData.employee_accrual_id
                                                AND rData.calcdata_employeeaccrualid IS NOT NULL
@@ -2764,7 +2776,9 @@ AS
              procData.tmp_id = 1,
              procData.Rehire_Date = isnull(rdata.rehiredate, procData.rehire_date),
              procData.First_Worked_Date = rdata.first_worked_date,
-             procData.All_Years_Worked_Hours = rdata.all_years_worked_hours
+             procData.All_Years_Worked_Hours = rdata.all_years_worked_hours,
+			 procData.Updated_On = GETDATE(),
+			 procData.Updated_By =  @P_User_Id
       FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data procData
              JOIN #tmp_pool_final_raw_data rdata ON rdata.procdata_employeeaccrualid = procData.pool_accrual_id
       WHERE  procData.is_deleted = 0
@@ -2804,7 +2818,9 @@ WHERE  iteration = 1
                                                                                                                 isnull(rdata.rle_max_accrual_per_year, 0) - (
                                                                                                                 procData.total_sick_time_availble
                                                                                                                 + procData.prev_year_sick_time_available)),
-                                                                                                                       isnull(rdata.rle_max_accrual_per_year, 0)))))
+                                                                                                                       isnull(rdata.rle_max_accrual_per_year, 0))))),
+			 procData.Updated_On = GETDATE(),
+			 procData.Updated_By =  @P_User_Id
       FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data procData
              JOIN #tmp_pool_final_raw_data rdata ON rdata.procdata_employeeaccrualid = procData.pool_accrual_id
       WHERE  procData.is_deleted = 0
@@ -2826,7 +2842,9 @@ WHERE  iteration = 1
 
       UPDATE procData
       SET    procData.partial_hours = (((procData.total_worked_hours * rdata.accrual_rate) / (iif(isnull(rdata.accrual_min_hours, 0) != 0, rdata.accrual_min_hours, 1))) -
-                                       procData.total_sick_time_availble)
+                                       procData.total_sick_time_availble),
+			 procData.Updated_On = GETDATE(),
+			 procData.Updated_By =  @P_User_Id
       FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data procData
              JOIN #tmp_final_raw_data rdata ON rdata.procdata_employeeaccrualid = procData.pool_accrual_id
       WHERE  procData.is_deleted = 0
@@ -2863,7 +2881,9 @@ WHERE  iteration = 1
                                                                                                                 isnull(rdata.rle_max_accrual_per_year, 0) - (
                                                                                                                 procData.total_sick_time_availble
                                                                                                                 + procData.prev_year_sick_time_available)),
-                                                                                                                       isnull(rdata.rle_max_accrual_per_year, 0)))))
+                                                                                                                       isnull(rdata.rle_max_accrual_per_year, 0))))),
+			 procData.Updated_On = GETDATE(),
+			 procData.Updated_By =  @P_User_Id
       FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data procData
              JOIN #tmp_pool_final_raw_data rdata ON rdata.procdata_employeeaccrualid = procData.pool_accrual_id
       WHERE  procData.is_deleted = 0
@@ -2912,7 +2932,9 @@ WHERE  iteration = 1
              procData.tmp_id = 1,
              procData.Rehire_Date = isnull(rdata.rehiredate, procData.rehire_date),
              procData.First_Worked_Date = rdata.first_worked_date,
-             procData.All_Years_Worked_Hours = rdata.all_years_worked_hours
+             procData.All_Years_Worked_Hours = rdata.all_years_worked_hours,
+			 procData.Updated_On = GETDATE(),
+			 procData.Updated_By =  @P_User_Id
       FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data procData
              JOIN #tmp_pool_final_raw_data rdata ON rdata.procdata_employeeaccrualid = procData.pool_accrual_id
                                                     AND rData.procdata_employeeaccrualid IS NOT NULL
