@@ -142,7 +142,7 @@ AS
 					 FROM #Vacation_Detail vac1
 					 WHERE NOT EXISTS (
 									SELECT 1
-									FROM CapsPay.#Vacation_Detail vac2
+									FROM #Vacation_Detail vac2
 									WHERE vac2.Vacation_Accrual_Processed_Data_Void_From_Id = vac1.Vacation_Accrual_Processed_Data_Id
 									   )
 					 AND vac1.Vacation_Accrual_Processed_Data_Void_From_Id IS NULL
