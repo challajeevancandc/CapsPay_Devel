@@ -39,6 +39,30 @@ AS
 					AND ISNULL(tch.Is_Sick_Time_Accrual, 0) = 0
 					AND pb.Batch_Id = @P_Batch_Id;
 
+            UPDATE
+					tcg
+			SET
+					tcg.Is_Pay_Type_Sick_Time_Accrual = pt.Is_Sicktime_Accrual,
+					tcg.Is_Sick_Pay = pt.Is_Sick_Pay
+			FROM
+					CapsPay.Tc_Timecard_Header tch
+				JOIN
+					CapsPay.Tc_Timecard_Gross  tcg
+						ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+						   AND tcg.Is_Deleted = 0
+				JOIN
+					CapsPay.Pr_Pay_Type        pt
+						ON pt.Pay_Type_Id = tcg.Pay_Type_Id
+						   AND pt.Is_Deleted = 0
+			WHERE
+					tch.Is_Sick_Time_Processed = 0
+					AND
+						(
+							ISNULL(pt.Is_Sicktime_Accrual, 0) != ISNULL(tcg.Is_Pay_Type_Sick_Time_Accrual, 0)
+							OR ISNULL(pt.Is_Sick_Pay, 0) != ISNULL(tcg.Is_Sick_Pay, 0)
+						)
+					AND tch.Batch_Id = @P_Batch_Id;
+
             IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
                 DROP TABLE #tmp;
 
@@ -344,30 +368,6 @@ AS
                     tcg.Exempt_Hours IS NOT NULL;
 
           
-
-			UPDATE
-					tcg
-			SET
-					tcg.Is_Pay_Type_Sick_Time_Accrual = pt.Is_Sicktime_Accrual,
-					tcg.Is_Sick_Pay = pt.Is_Sick_Pay
-			FROM
-					CapsPay.Tc_Timecard_Header tch
-				JOIN
-					CapsPay.Tc_Timecard_Gross  tcg
-						ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-						   AND tcg.Is_Deleted = 0
-				JOIN
-					CapsPay.Pr_Pay_Type        pt
-						ON pt.Pay_Type_Id = tcg.Pay_Type_Id
-						   AND pt.Is_Deleted = 0
-			WHERE
-					tch.Is_Sick_Time_Processed = 0
-					AND
-						(
-							ISNULL(pt.Is_Sicktime_Accrual, 0) != ISNULL(tcg.Is_Pay_Type_Sick_Time_Accrual, 0)
-							OR ISNULL(pt.Is_Sick_Pay, 0) != ISNULL(tcg.Is_Sick_Pay, 0)
-						)
-					AND tch.Batch_Id = @P_Batch_Id;
  
         END TRY
         BEGIN CATCH
