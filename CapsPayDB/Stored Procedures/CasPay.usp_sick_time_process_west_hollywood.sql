@@ -1579,14 +1579,11 @@ DECLARE @maxworkeddate DATE;
                       -- Load weekly data
                       EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_west_hollywood]
                         @P_Invoice_Group_Ids,
-                        @P_Rerun_Start_Date,
-                        @P_Rerun_End_Date;
+                        @P_User_Id;
 
                       EXECUTE [CapsPay].[usp_sick_time_calculations_west_hollywood]
                         @P_Invoice_Group_Ids,
-                        @P_Rerun_Start_Date,
-                        @P_Rerun_End_Date,
-						            @P_User_Id;
+                        @P_User_Id;
 
                       TRUNCATE TABLE #tmpyear;
 
@@ -1604,14 +1601,11 @@ DECLARE @maxworkeddate DATE;
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_west_hollywood]
                   @P_Invoice_Group_Ids,
-                  @P_Rerun_Start_Date,
-                  @P_Rerun_End_Date;
+                  @P_User_Id;
 
                 EXECUTE [CapsPay].[usp_sick_time_calculations_west_hollywood]
                   @P_Invoice_Group_Ids,
-                  @P_Rerun_Start_Date,
-                  @P_Rerun_End_Date,
-				          @P_User_Id;
+                  @P_User_Id;
             END
           ELSE IF (@V_Prev_Data = 1)
             BEGIN
@@ -1632,14 +1626,11 @@ DECLARE @maxworkeddate DATE;
                       -- Load weekly data
                       EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_west_hollywood]
                         @P_Invoice_Group_Ids,
-                        @P_Rerun_Start_Date,
-                        @P_Rerun_End_Date;
+                        @P_User_Id;
 
                       EXECUTE [CapsPay].[usp_sick_time_calculations_west_hollywood]
                         @P_Invoice_Group_Ids,
-                        @P_Rerun_Start_Date,
-                        @P_Rerun_End_Date,
-						@P_User_Id;
+                        @P_User_Id;
 
                       TRUNCATE TABLE #tmpyear;
 
@@ -1656,14 +1647,11 @@ DECLARE @maxworkeddate DATE;
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_west_hollywood]
                   @P_Invoice_Group_Ids,
-                  @P_Rerun_Start_Date,
-                  @P_Rerun_End_Date;
+                  @P_User_Id;
 
                 EXECUTE [CapsPay].[usp_sick_time_calculations_west_hollywood]
                   @P_Invoice_Group_Ids,
-                  @P_Rerun_Start_Date,
-                  @P_Rerun_End_Date,
-				          @P_User_Id;
+                  @P_User_Id;
             END;
 
           -- Make Weekly data as processed
