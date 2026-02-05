@@ -5200,7 +5200,7 @@ FROM
 											tcd
 									SET
 											tcd.Is_111_MP_Approved = CASE WHEN pb.Batch_Status = 'Unclaimed'
-								  THEN cp.Is_111_MP_Approved ELSE pb.Is_111_MP_Approved END
+								  THEN ISNULL(cp.Is_111_MP_Approved, 0) ELSE ISNULL(pb.Is_111_MP_Approved, 0) END
 						 FROM
 											#timecard_details       tk
 										JOIN

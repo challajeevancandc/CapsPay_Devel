@@ -134,4 +134,6 @@ public interface TimecardDao {
 	InheritMpApprovedStatusDto getInheritMpApprovedStatus(Integer batchId) throws Exception;
 
 	Integer getis111MpValue(Long timecardHeaderId);
+
+	Integer getisContractMPRuleIs111MpApproved(Integer contractId);
 }

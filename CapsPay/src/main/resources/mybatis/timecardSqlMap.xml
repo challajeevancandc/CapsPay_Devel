@@ -949,9 +949,9 @@
 			CASE
 				WHEN pb.Batch_Status = 'Unclaimed'
 					THEN
-					cp.Is_111_MP_Approved
+					ISNULL(cp.Is_111_MP_Approved, 0)
 				ELSE
-					pb.Is_111_MP_Approved
+					ISNULL(pb.Is_111_MP_Approved, 0)
 				END
 
 			AS 'Is_111_MP_Approved'
@@ -969,4 +969,12 @@
 			tth.Timecard_Header_Id = #{timecardHeaderId};
 	</select>
 
+	<select id= "getisContractMPRuleIs111MpApproved" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		SELECT MAX(CAST(hmp.Is_111_MP_Approved AS INT)) AS contractMPRuleIs111MpApproved
+		FROM CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
+        	JOIN CapsPay.Hg_Meal_Penalty_Assignment hmp WITH (NOLOCK) ON hmp.Contract_Id = cc.Contract_Id
+				AND hmp.Is_Deleted = 0
+		WHERE cc.Is_Deleted = 0
+		AND hmp.Contract_Id = #{contractId};
+    </select>
 </mapper>

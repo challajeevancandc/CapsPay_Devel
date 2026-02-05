@@ -1787,7 +1787,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	onSubmitBtnClick : function() {
 		var me = this;
 		me.isSucess = false;
-
+        var submitBtn = me.lookupReference('btnSubmitReport');
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var reportcmb = this.lookupReference('cmbReportList').getSelection();
 		/*
@@ -1831,7 +1831,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			if(reportName == 'Sick Time Accrual Group' && currentForm.pSickAccrual != null){
 				if( currentForm.pClientSickPoolIds_from != null || currentForm.pClient_from != null || currentForm.pInvoiceDate_from != null || currentForm.pSSN_from != null){
 					me.toastAndInfo();
-					me.sendAjaxRequest('submitReportController/submitReport', params);
+					me.sendAjaxRequest('submitReportController/submitReport', params, submitBtn);
 				}else{
 					Ext.Msg.alert('Error','Please select any one parameter along with Sick Report ');
 					return;
@@ -1842,14 +1842,14 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			}
 			if(reportName == 'Production Tax Credit - STATE'&& currentForm.pWorkState != null){
 					me.toastAndInfo();
-					me.sendAjaxRequest('submitReportController/submitReport', params);
+					me.sendAjaxRequest('submitReportController/submitReport', params, submitBtn);
 			}else if(reportName == 'Production Tax Credit - STATE'){
 					Ext.Msg.alert('Error','Work State is a required field');
 					return;
 			}
 			if(reportName == 'Production Tax Credit - STATE(Excel)'&& currentForm.pWorkState!= null){
 					me.toastAndInfo();
-					me.sendAjaxRequest('submitReportController/submitReport', params);
+					me.sendAjaxRequest('submitReportController/submitReport', params, submitBtn);
 			}else if(reportName == 'Production Tax Credit - STATE(Excel)'){
 					Ext.Msg.alert('Error','Work State is a required field');
 					return;
@@ -1860,9 +1860,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			}
 			if(reportName != 'Sick Time Accrual Group' && reportName != 'Production Tax Credit - STATE' && reportName != 'Production Tax Credit - STATE(Excel)'){
 				me.toastAndInfo();
-				me.sendAjaxRequest('submitReportController/submitReport', params);
+				me.sendAjaxRequest('submitReportController/submitReport', params, submitBtn);
 			}
-			
 		}
 	},
 	
@@ -1886,8 +1885,15 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			}, 30000);
 	},
 
-	sendAjaxRequest : function(serviceUrl, paramsObject) {
+	sendAjaxRequest : function(serviceUrl, paramsObject, submitBtn) {
 		var me = this;
+        submitBtn.setDisabled(true);
+
+        // auto-enable after 5 seconds
+        Ext.defer(function () {
+            submitBtn.setDisabled(false);
+        }, 5000);
+
 		Ext.Ajax.request({
 			url : serviceUrl,
 			timeout : 1500000,
@@ -1912,7 +1918,12 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						};
 						me.sendAjaxRequestforDisplayReport('submitReportController/displaySubmitReport', param);
 						Ext.MessageBox.hide();
-					} else if (result.ERROR != undefined) {
+					} else if (result.DUPLICATE != undefined) {
+                        Ext.Msg.alert(
+                            'Report In Progress',
+                            result.DUPLICATE
+                        );
+                    } else if (result.ERROR != undefined) {
 						Helper.showMessage('Error', result.ERROR, null, Ext.MessageBox.ERROR);
 					}
 				} catch (ex) {

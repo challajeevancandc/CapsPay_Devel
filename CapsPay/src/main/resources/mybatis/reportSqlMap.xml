@@ -428,4 +428,14 @@ SELECT
 	<select id="getHotBudgetData" parameterType="java.util.Map" resultType="com.capspay.dto.reports.HotBudgetDto">
 		EXEC CapsPay.rp_hotbudget_report #{batchId},#{invoiceGroupId}, #{rptformat}, #{userId},#{eorId};
 	</select>
+
+    <select id="inprogressSubmitReportRequest" parameterType="java.util.Map" resultType="java.util.Date">
+        SELECT MAX(rpa.Created_On) AS createdOn
+        FROM CapsPay.Rp_Submit_Report_Audit rpa
+        WHERE rpa.Security_User_Id = #{securityUserId}
+          AND rpa.Report_Id = #{reportId}
+          AND rpa.Report_Params = #{reportParams}
+          AND rpa.Is_Error = 0
+          AND rpa.Report_Complete_Datetime IS NULL;
+    </select>
 </mapper>

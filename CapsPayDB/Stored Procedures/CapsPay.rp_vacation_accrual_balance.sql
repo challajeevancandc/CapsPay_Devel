@@ -28,12 +28,12 @@ AS
 						ON vac.Client_Id = vacemp.Client_Id
 						    AND vac.Is_Deleted=0 
                             AND vac.Is_Active=1   
-							and vacemp.Is_Eligible = 1
 			INNER JOIN
 				CapsPay.Vacation_Accrual_Process_Data AS vacdata WITH (NOLOCK)
 					ON vacdata.Vacation_Accrual_Employee_Id = vacemp.Vacation_Accrual_Employee_Id
 					   AND vacemp.Is_Deleted = 0
 					   AND vacdata.Is_Deleted = 0
+					   AND vacdata.Is_Eligible = 1
 			INNER JOIN
 				CapsPay.Ps_Pay_Sheet                  AS ps
 					ON ps.Pay_Sheet_Id = vacdata.Pay_Sheet_Id
