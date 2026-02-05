@@ -111,7 +111,7 @@ BEGIN
 
     DROP TABLE IF EXISTS #tmp_sick_accrual_rule;
     SELECT *
-    INTO #tmp_sick_accrual_rule
+   INTO #tmp_sick_accrual_rule
     FROM
     (
         SELECT DISTINCT
@@ -455,7 +455,9 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
         sp.Total_Sick_Time_Availble = 0,
         sp.Total_Sick_Time_Taken = 0,
         sp.Is_Eligible = 0,
-        sp.prev_year_sick_time_available = 0
+        sp.prev_year_sick_time_available = 0,
+		sp.Updated_On = GETDATE(),
+		sp.Updated_By =  @P_User_Id
     FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
         JOIN #tmprehiredgrossline rcg
             ON rcg.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
