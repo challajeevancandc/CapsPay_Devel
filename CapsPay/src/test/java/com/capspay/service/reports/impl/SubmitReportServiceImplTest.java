@@ -19,8 +19,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -57,7 +56,7 @@ class SubmitReportServiceImplTest {
         report.setDiskExport(false);
 
         when(submitReportDao.inprogressSubmitReportRequest(
-                anyInt(), anyInt(), anyString()))
+                any(), any(), any()))
                 .thenReturn(null);
     }
 
