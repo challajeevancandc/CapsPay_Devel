@@ -129,22 +129,38 @@ BEGIN
 		)
 
 
-		INSERT INTO #pointzerodata
-		(
-		    aicpCode,
-		    employeeName,
-		    po,
-		    pAndW,
-		    otBasedOnHrs,
-		    numDays,
-		    dailyRate,
-		    ot150Hrs,
-		    ot200Hrs,
-		    ot300Hrs,
-		    miscTax,
-		    miscNonTax
-		)
-		EXEC Capspay.usp_pc_point_zero @P_Batch_Id
+        DECLARE @Current_Batch_Id BIGINT
+
+        DECLARE batch_cursor CURSOR LOCAL FAST_FORWARD FOR
+        SELECT batch_id FROM #temp_batches
+
+        OPEN batch_cursor
+        FETCH NEXT FROM batch_cursor INTO @Current_Batch_Id
+
+            WHILE @@FETCH_STATUS = 0
+        BEGIN
+        INSERT INTO #pointzerodata
+        (
+            aicpCode,
+            employeeName,
+            po,
+            pAndW,
+            otBasedOnHrs,
+            numDays,
+            dailyRate,
+            ot150Hrs,
+            ot200Hrs,
+            ot300Hrs,
+            miscTax,
+            miscNonTax
+        )
+            EXEC Capspay.usp_pc_point_zero @Current_Batch_Id
+
+            FETCH NEXT FROM batch_cursor INTO @Current_Batch_Id
+        END
+
+        CLOSE batch_cursor
+        DEALLOCATE batch_cursor
 
 
 	  --FINAL RESULT
@@ -232,15 +248,13 @@ BEGIN
                     SELECT 0 AS rn,
                         CONCAT(
                             'AICP Code', ',', 'Employee Name', ',', 'PO', ',', 'P&W', ',', 'OT Based on Hrs', ',', 'Num Days', ',',
-                            'Daily Rate', ',', 'OT 1.5 Hrs', ',', 'OT 2.0 Hrs', ',', 'OT 3.0 Hrs', ',', 'Misc Tax', ',', 'Misc Non-Tax', ',',
-                            'Line Code Description', ',', 'Union PHW', ',', 'Employer Fringes', ',', 'Union PHW %', ',', 'Employer Fringes %'
+                            'Daily Rate', ',', 'OT 1.5 Hrs', ',', 'OT 2.0 Hrs', ',', 'OT 3.0 Hrs', ',', 'Misc Tax', ',', 'Misc Non-Tax'
                         ) AS FinalOutput
                 UNION ALL
                     SELECT rn,
                         CONCAT(
                                 aicpCode, ',', REPLACE(employeeName, ',', ''), ',', po, ',', pAndW, ',', otBasedOnHrs, ',', numDays, ',',
-                                dailyRate, ',', ot150Hrs, ',', ot200Hrs, ',', ot300Hrs, ',', miscTax, ',', miscNonTax, ',',
-                                REPLACE(lineCodeDescription, ',', ''), ',', fringe1Total, ',', fringe2Total, ',', fringe1Percentage, ',', fringe2Percentage
+                                dailyRate, ',', ot150Hrs, ',', ot200Hrs, ',', ot300Hrs, ',', miscTax, ',', miscNonTax
                     ) AS FinalOutput
                     FROM SortedData
             ) AS Combined
@@ -263,12 +277,7 @@ FROM (
            CAST('OT 2.0 Hrs' AS VARCHAR(50)) AS ot200Hrs,
            CAST('OT 3.0 Hrs' AS VARCHAR(50)) AS ot300Hrs,
            CAST('Misc Tax' AS VARCHAR(50)) AS miscTax,
-           CAST('Misc Non-Tax' AS VARCHAR(50)) AS miscNonTax,
-           CAST('Line Code Description' AS VARCHAR(100)) AS lineCodeDescription,
-           CAST('Union PHW' AS VARCHAR(50)) AS fringe1Total,
-           CAST('Employer Fringes' AS VARCHAR(50)) AS fringe2Total,
-           CAST('Union PHW %' AS VARCHAR(50)) AS fringe1Percentage,
-           CAST('Employer Fringes %' AS VARCHAR(50)) AS fringe2Percentage
+           CAST('Misc Non-Tax' AS VARCHAR(50)) AS miscNonTax
     UNION ALL
     SELECT CAST(ROW_NUMBER() OVER (ORDER BY employeeName, aicpCode, numDays) AS VARCHAR(10)) AS rn,
            CAST(aicpCode AS VARCHAR(50)),
@@ -282,12 +291,7 @@ FROM (
            CAST(ot200Hrs AS VARCHAR(50)),
            CAST(ot300Hrs AS VARCHAR(50)),
            CAST(miscTax AS VARCHAR(50)),
-           CAST(miscNonTax AS VARCHAR(50)),
-           CAST(lineCodeDescription AS VARCHAR(100)),
-           CAST(fringe1Total AS VARCHAR(50)),
-           CAST(fringe2Total AS VARCHAR(50)),
-           CAST(fringe1Percentage AS VARCHAR(50)),
-           CAST(fringe2Percentage AS VARCHAR(50))
+           CAST(miscNonTax AS VARCHAR(50))
     FROM #final_result
 ) AS Combined
 ORDER BY rn;
