@@ -1552,7 +1552,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					BigDecimal adjustment = evaluatedHours.subtract(originalHours);
 					timecardTotalFringeHours = timecardTotalFringeHours.add(adjustment);
 					fringeDetails.setPensionHours(originalHours.add(adjustment));
-					adjustmentTotalFringeableGross = adjustmentTotalFringeableGross.add(fringeDetails.getPensionHours().multiply(fringeDetails.getScaleMultiplier()).multiply(fringeDetails.getHourlyPayRate()));
+					adjustmentTotalFringeableGross = adjustmentTotalFringeableGross.add(fringeDetails.getFringeableAmount());
 				}
 			}
 
@@ -1560,7 +1560,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			fringeDetails.setFringeAmount(fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
 			fringeDetails.setCalculatedBy("%");
-			fringeDetails.setMinAmtDaily(fringeDetails.getFringeAmount().add(fringeDetails.getTotalEmployerFringes()));
+			//fringeDetails.setMinAmtDaily(fringeDetails.getFringeAmount().add(fringeDetails.getTotalEmployerFringes()));
 			return;
 		}
 		

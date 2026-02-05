@@ -27,7 +27,8 @@ AS
             INNER JOIN CapsPay.Vacation_Accrual vac 
 						ON vac.Client_Id = vacemp.Client_Id
 						    AND vac.Is_Deleted=0 
-                            AND vac.Is_Active=1    
+                            AND vac.Is_Active=1   
+							and vacemp.Is_Eligible = 1
 			INNER JOIN
 				CapsPay.Vacation_Accrual_Process_Data AS vacdata WITH (NOLOCK)
 					ON vacdata.Vacation_Accrual_Employee_Id = vacemp.Vacation_Accrual_Employee_Id
