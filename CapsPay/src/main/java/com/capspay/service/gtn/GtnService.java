@@ -147,13 +147,13 @@ public interface GtnService {
 
 	void updateTimecardHeaderTotals(Long timecardHeaderId)throws Exception;
 
-    void calculateChicagoSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails);
+    boolean calculateChicagoSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails);
 
-	void calculateWestHollywoodSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails);
+	boolean calculateWestHollywoodSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails);
 
-	void calculateRegularSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails);
+	boolean calculateRegularSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails);
 
-	void calculateGeneralRegularSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails);
+	boolean calculateGeneralRegularSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails);
 
-	void calculateGeneralPoolSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails);
+	boolean calculateGeneralPoolSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails);
 }

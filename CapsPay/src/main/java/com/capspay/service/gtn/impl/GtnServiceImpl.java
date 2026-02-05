@@ -1323,41 +1323,66 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void calculateChicagoSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails ) {
-		commonDao.saveAPILog("calculateChicagoSickTime", "GTN", "Exception Message",  null);
-		saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateChicagoSickTime", invGrpDetails);
-		preInvoiceAuditDao.calculateChicagoSickTime(invoiceGroupId, updateBy);
+	public boolean calculateChicagoSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails ) {
+		try {
+			saveInvoiceLog(invoiceGroupId, (int) updateBy, "calculateChicagoSickTime", invGrpDetails);
+			preInvoiceAuditDao.calculateChicagoSickTime(invoiceGroupId, updateBy);
+		} catch (Exception e) {
+		logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		return false;
+	}
+		return true;
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void calculateWestHollywoodSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
-		commonDao.saveAPILog("calculateWestHollywoodSickTime", "GTN", "Exception Message",  null);
-		saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateWestHollywoodSickTime", invGrpDetails);
-		preInvoiceAuditDao.calculateWestHollywoodSickTime(invoiceGroupId, (int)updateBy);
+	public boolean calculateWestHollywoodSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
+		try {
+			saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateWestHollywoodSickTime", invGrpDetails);
+			preInvoiceAuditDao.calculateWestHollywoodSickTime(invoiceGroupId, (int)updateBy);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			return false;
+		}
+		return true;
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void calculateRegularSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
-		commonDao.saveAPILog("calculateRegularSickTime", "GTN", "Exception Message",  null);
-		saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateRegularSickTime", invGrpDetails);
-		preInvoiceAuditDao.calculateRegularSickTime(invoiceGroupId, (int)updateBy);
+	public boolean calculateRegularSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
+		try {
+			saveInvoiceLog(invoiceGroupId, (int) updateBy, "calculateRegularSickTime", invGrpDetails);
+			preInvoiceAuditDao.calculateRegularSickTime(invoiceGroupId, (int) updateBy);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			return false;
+		}
+		return true;
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void calculateGeneralRegularSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
-		commonDao.saveAPILog("calculateGeneralRegularSickTime", "GTN", "Exception Message",  null);
-		//saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateGeneralRegularSickTime", invGrpDetails);
-		preInvoiceAuditDao.calculateGeneralRegularSickTime(invoiceGroupId, (int)updateBy);
+	public boolean calculateGeneralRegularSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
+		try {
+			saveInvoiceLog(invoiceGroupId, (int) updateBy, "calculateGeneralRegularSickTime", invGrpDetails);
+			preInvoiceAuditDao.calculateGeneralRegularSickTime(invoiceGroupId, (int) updateBy);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			return false;
+		}
+		return true;
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void calculateGeneralPoolSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
-		commonDao.saveAPILog("calculateGeneralPoolSickTime", "GTN", "Exception Message" ,  null);
-		//saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateGeneralPoolSickTime", invGrpDetails);
-		preInvoiceAuditDao.calculateGeneralPoolSickTime(invoiceGroupId, (int)updateBy);
+	public boolean calculateGeneralPoolSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
+		try {
+			saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateGeneralPoolSickTime", invGrpDetails);
+			preInvoiceAuditDao.calculateGeneralPoolSickTime(invoiceGroupId, (int)updateBy);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			return false;
+		}
+		return true;
 	}
 }
