@@ -4199,14 +4199,19 @@ public class ExternalController extends ErrorHandlingController {
             if (userService.isExternalUser(updateUser, null, null) != 1) {
                 throw new Exception("invalid user");
             }
+
             Integer isTimecardExists = timecardDao.validateTimecardHeaderId(timecardHeaderId);
             if (isTimecardExists != 0) {
                 timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId, "3", false);
-                if (timecardHeaderDto != null && !timecardHeaderDto.getTimecardDayList().isEmpty()) {
-                    Integer is111MpValue = timecardDao.getis111MpValue(timecardHeaderDto.getTimecardHeaderId());
+                Integer getisContractMPRuleIs111MpApproved = timecardDao.getisContractMPRuleIs111MpApproved(timecardHeaderDto.getContractId());
 
-                    for (CrewTimecardDayDto timecardDayDto : timecardHeaderDto.getTimecardDayList()) {
-                        timecardDayDto.setIs111MpApproved(is111MpValue);
+                if (Integer.valueOf(1).equals(getisContractMPRuleIs111MpApproved)) {
+                    if (timecardHeaderDto != null && !timecardHeaderDto.getTimecardDayList().isEmpty()) {
+                        Integer is111MpValue = timecardDao.getis111MpValue(timecardHeaderDto.getTimecardHeaderId());
+
+                        for (CrewTimecardDayDto timecardDayDto : timecardHeaderDto.getTimecardDayList()) {
+                            timecardDayDto.setIs111MpApproved(is111MpValue);
+                        }
                     }
                 }
 
