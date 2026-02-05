@@ -7,9 +7,6 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                   @P_Rerun_Start_Date  VARCHAR(100),
-                                                   @P_Rerun_End_Date    VARCHAR(100),
-                                                   @P_SSN               VARCHAR(20),
                                                    @P_User_Id INT
 AS
     SET NOCOUNT ON;
@@ -18,14 +15,10 @@ AS
   BEGIN
       --Audit
       INSERT INTO CapsPay.Sick_Time_Audit
-                  (invoice_groups,
-                   rerun_start_date,
-                   rerun_end_date,
+                  (invoice_groups,            
                    run_on,
 				   run_by)
       VALUES      ( @P_Invoice_Group_Ids,-- Invoice_Groups - nvarchar(max)
-                    @P_Rerun_Start_Date,-- Rerun_Start_Date - nvarchar(100)
-                    @P_Rerun_End_Date,-- Rerun_End_Date - nvarchar(100)
                     GETDATE(), -- Run_On - datetime
 					'1' --1 for regular, 2 for hollywood, 3 for general
       );
@@ -81,8 +74,6 @@ AS
             SET @P_Invoice_Group_Ids = NULL;
 
           DECLARE @Sql NVARCHAR(MAX);
-          DECLARE @P_Start_Date DATETIME;
-          DECLARE @P_End_Date DATETIME;
           DECLARE @P_Last_Run_Date DATETIME;
           DECLARE @V_Prev_Data BIT;
           DECLARE @V_Cur_Data BIT;
@@ -90,16 +81,6 @@ AS
           SET @P_Last_Run_Date = (SELECT MAX(last_run_date)
                                   FROM   CapsPay.Sick_Time_Accrual_Processed_Data
                                   WHERE  is_deleted = 0);
-
-          IF @P_Rerun_Start_Date IS NOT NULL
-             AND @P_Rerun_Start_Date != '0'
-             AND @P_Rerun_Start_Date != ''
-            SET @P_Start_Date = CONVERT(DATE, @P_Rerun_Start_Date);
-
-          IF @P_Rerun_End_Date IS NOT NULL
-             AND @P_Rerun_End_Date != '0'
-             AND @P_Rerun_End_Date != ''
-            SET @P_End_Date = CONVERT(DATE, @P_Rerun_End_Date);
 
       /*below if condition is for rerunning invoice groups and date range, required*/
           --IF (@P_Invoice_Group_Ids IS NULL
@@ -1765,7 +1746,7 @@ AS
                                             FROM   #employee_work_days empd
                                             JOIN   #tmp_sick_accrual_rule sr ON sr.rule_id = empd.rule_id
                                             WHERE  empd.is_current_hours = 1
-                                                   AND YEAR(work_start_date) < YEAR(isnull(@P_Start_Date, empd.pay_date))) THEN
+                                                   AND YEAR(work_start_date) < YEAR (empd.pay_date)) THEN
                                  1
                                ELSE
                                  0
@@ -1774,8 +1755,8 @@ AS
                               WHEN EXISTS (SELECT 1
                                            FROM   #employee_work_days empd
                                            JOIN   #tmp_sick_accrual_rule sr ON sr.rule_id = empd.rule_id
-                                           WHERE  YEAR(empd.work_start_date) = YEAR(isnull(@P_Start_Date, empd.pay_date))
-                                                  AND YEAR(isnull(@P_Start_Date, empd.pay_date)) >= 2014) THEN
+                                           WHERE  YEAR(empd.work_start_date) = YEAR(empd.pay_date)
+                                                  AND YEAR(empd.pay_date) >= 2014) THEN
                                 1
                               ELSE
                                 0
@@ -1824,15 +1805,11 @@ AS
                       -- Load weekly data
                       EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
                         @P_Invoice_Group_Ids,
-                        @P_Rerun_Start_Date,
-                        @P_Rerun_End_Date,
-                  @P_User_Id
+                        @P_User_Id
 
                       EXECUTE [CapsPay].[usp_sick_time_calculations]
                         @P_Invoice_Group_Ids,
-                        @P_Rerun_Start_Date,
-                        @P_Rerun_End_Date,
-                  @P_User_Id
+                        @P_User_Id
 
                       TRUNCATE TABLE #tmpyear;
 
@@ -1843,21 +1820,17 @@ AS
                 TRUNCATE TABLE #tmpyear;
 
                 INSERT #tmpyear
-                SELECT YEAR(isnull(@P_Start_Date, @maxworkeddate)),
-                       YEAR(isnull(@P_Start_Date, @minworkeddate)) - 1,
+                SELECT YEAR(@maxworkeddate),
+                       YEAR(@minworkeddate) - 1,
                        2,
                        1; --sending iteration as 2 by default as the data is of current year
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
                   @P_Invoice_Group_Ids,
-                  @P_Rerun_Start_Date,
-                  @P_Rerun_End_Date,
                   @P_User_Id
 
                 EXECUTE [CapsPay].[usp_sick_time_calculations]
                   @P_Invoice_Group_Ids,
-                  @P_Rerun_Start_Date,
-                  @P_Rerun_End_Date,
                   @P_User_Id
             END
           ELSE IF (@V_Prev_Data = 1)
@@ -1879,15 +1852,11 @@ AS
                       -- Load weekly data
                       EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
                         @P_Invoice_Group_Ids,
-                        @P_Rerun_Start_Date,
-                        @P_Rerun_End_Date,
-                  @P_User_Id
+                        @P_User_Id
 
                       EXECUTE [CapsPay].[usp_sick_time_calculations]
                         @P_Invoice_Group_Ids,
-                        @P_Rerun_Start_Date,
-                        @P_Rerun_End_Date,
-                  @P_User_Id
+                        @P_User_Id
 
                       TRUNCATE TABLE #tmpyear;
 
@@ -1904,14 +1873,10 @@ AS
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
                   @P_Invoice_Group_Ids,
-                  @P_Rerun_Start_Date,
-                  @P_Rerun_End_Date,
                   @P_User_Id
 
                 EXECUTE [CapsPay].[usp_sick_time_calculations]
                   @P_Invoice_Group_Ids,
-                  @P_Rerun_Start_Date,
-                  @P_Rerun_End_Date,
                   @P_User_Id
             END;
 
