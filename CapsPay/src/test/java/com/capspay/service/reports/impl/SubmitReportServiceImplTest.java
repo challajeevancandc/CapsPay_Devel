@@ -1,6 +1,7 @@
 package com.capspay.service.reports.impl;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ReportComboDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,6 +19,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("SubmitReportServiceImpl - buildStoredProcedureReport Sanitization Tests")
@@ -25,6 +29,9 @@ class SubmitReportServiceImplTest {
 
     @Mock
     private CommonDao commonDao;
+
+    @Mock
+    private SubmitReportDao submitReportDao;
 
     @InjectMocks
     private SubmitReportServiceImpl submitReportService;
@@ -48,6 +55,10 @@ class SubmitReportServiceImplTest {
         report.setStoreProcedureName("ValidProcedureName");
         report.setUserId("100");
         report.setDiskExport(false);
+
+        when(submitReportDao.inprogressSubmitReportRequest(
+                anyInt(), anyInt(), anyString()))
+                .thenReturn(null);
     }
 
     @ParameterizedTest(name = "[{index}] Should reject procedure name: ''{0}''")
