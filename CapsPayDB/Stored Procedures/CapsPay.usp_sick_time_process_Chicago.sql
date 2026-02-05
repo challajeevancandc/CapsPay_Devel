@@ -1666,14 +1666,11 @@ CONVERT(INT, NULL) AS is_carry_on_rehire,
                       -- Load weekly data
                       EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_chicago]
                         @P_Invoice_Group_Ids,
-                        @P_Rerun_Start_Date,
-                        @P_Rerun_End_Date;
+                        @P_User_Id
 
                       EXECUTE [CapsPay].[usp_sick_time_calculations]
                         @P_Invoice_Group_Ids,
-                        @P_Rerun_Start_Date,
-                        @P_Rerun_End_Date,
-						            @P_User_Id;
+						@P_User_Id;
 
                       TRUNCATE TABLE #tmpyear;
 
@@ -1691,14 +1688,11 @@ CONVERT(INT, NULL) AS is_carry_on_rehire,
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_chicago]
                   @P_Invoice_Group_Ids,
-                  @P_Rerun_Start_Date,
-                  @P_Rerun_End_Date;
+                  @P_User_Id
 
                 EXECUTE [CapsPay].[usp_sick_time_calculations]
                   @P_Invoice_Group_Ids,
-                  @P_Rerun_Start_Date,
-                  @P_Rerun_End_Date,
-				          @P_User_Id;
+				   @P_User_Id;
             END
           ELSE IF (@V_Prev_Data = 1)
             BEGIN
@@ -1719,13 +1713,10 @@ CONVERT(INT, NULL) AS is_carry_on_rehire,
                       -- Load weekly data
                       EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_chicago]
                         @P_Invoice_Group_Ids,
-                        @P_Rerun_Start_Date,
-                        @P_Rerun_End_Date;
+                        @P_User_Id;
 
                       EXECUTE [CapsPay].[usp_sick_time_calculations]
                         @P_Invoice_Group_Ids,
-                        @P_Rerun_Start_Date,
-                        @P_Rerun_End_Date,
                         @P_User_Id;
 
                       TRUNCATE TABLE #tmpyear;
@@ -1743,13 +1734,10 @@ CONVERT(INT, NULL) AS is_carry_on_rehire,
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_chicago]
                   @P_Invoice_Group_Ids,
-                  @P_Rerun_Start_Date,
-                  @P_Rerun_End_Date;
+                  @P_User_Id;
 
                 EXECUTE [CapsPay].[usp_sick_time_calculations]
                   @P_Invoice_Group_Ids,
-                  @P_Rerun_Start_Date,
-                  @P_Rerun_End_Date,
 				  @P_User_Id;
             END;
 
