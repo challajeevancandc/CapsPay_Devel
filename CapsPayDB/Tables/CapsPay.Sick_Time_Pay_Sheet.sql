@@ -54,7 +54,7 @@ SET NOCOUNT ON
         INNER JOIN Deleted dd
             ON id.Sick_Time_Pay_Sheet_Id = dd.Sick_Time_Pay_Sheet_Id
     WHERE (
-              ISNULL(id.Sick_Time_Pay_Sheet_Id, 0)	!= ISNULL(dd.Sick_Time_Pay_Sheet_Id, 0)
+              ISNULL(id.Sick_Time_Processed_History_Id, 0)	!= ISNULL(dd.Sick_Time_Processed_History_Id, 0)
               OR ISNULL(id.Pay_Sheet_Id, 0)			!= ISNULL(dd.Pay_Sheet_Id, 0)
               OR ISNULL(id.Eor_Employee_Id, 0)		!= ISNULL(dd.Eor_Employee_Id, 0)
               OR ISNULL(id.Is_Deleted, 0)			!= ISNULL(dd.Is_Deleted, 0)
