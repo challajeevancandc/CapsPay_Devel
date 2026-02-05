@@ -562,8 +562,6 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	public void calculateGeneralRegularSickTime(Long invoiceGroupId, Integer updateBy) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("startDate", DateUtil.getFullDate());
-		params.put("endDate", DateUtil.getFullDate());
 		params.put("userId", updateBy);
 		sessionTemplate.update("preInvoiceAuditSqlMap.calculateGeneralRegularSickTime", params);
 	}
@@ -572,8 +570,6 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	public void calculateGeneralPoolSickTime(Long invoiceGroupId, Integer updateBy) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("startDate", DateUtil.getFullDate());
-		params.put("endDate", DateUtil.getFullDate());
 		params.put("userId", updateBy);
 		sessionTemplate.update("preInvoiceAuditSqlMap.calculateGeneralPoolSickTime", params);
 	}

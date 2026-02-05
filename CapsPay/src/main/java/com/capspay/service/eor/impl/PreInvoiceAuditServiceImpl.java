@@ -1063,12 +1063,21 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					gtnCheckPrintService.updatePaySheetPayPeriodsAndReportIds(invoiceGroupId, checkReports.get(0).getReportId(), null);
 				}
 			}
-
-			gtnService.calculateChicagoSickTime(postGtnDto.getInvoiceGroupId(), (int) postGtnDto.getUpdateUser(), invGrpDetails);
-			gtnService.calculateWestHollywoodSickTime(postGtnDto.getInvoiceGroupId(), (int) postGtnDto.getUpdateUser(), invGrpDetails);
-			gtnService.calculateRegularSickTime(postGtnDto.getInvoiceGroupId(), (int) postGtnDto.getUpdateUser(), invGrpDetails);
-			gtnService.calculateGeneralRegularSickTime(postGtnDto.getInvoiceGroupId(), (int) postGtnDto.getUpdateUser(), invGrpDetails);
-			gtnService.calculateGeneralPoolSickTime(postGtnDto.getInvoiceGroupId(), (int) postGtnDto.getUpdateUser(), invGrpDetails);
+			if (!gtnService.calculateWestHollywoodSickTime(postGtnDto.getInvoiceGroupId(), (int) postGtnDto.getUpdateUser(), invGrpDetails)) {
+				return ERRORED;
+			}
+			if (!gtnService.calculateChicagoSickTime(postGtnDto.getInvoiceGroupId(), (int) postGtnDto.getUpdateUser(), invGrpDetails)) {
+				return ERRORED;
+			}
+			if (!gtnService.calculateRegularSickTime(postGtnDto.getInvoiceGroupId(), (int) postGtnDto.getUpdateUser(), invGrpDetails)) {
+				return ERRORED;
+			}
+			if (!gtnService.calculateGeneralRegularSickTime(postGtnDto.getInvoiceGroupId(), (int) postGtnDto.getUpdateUser(), invGrpDetails)) {
+				return ERRORED;
+			}
+			if (!gtnService.calculateGeneralPoolSickTime(postGtnDto.getInvoiceGroupId(), (int) postGtnDto.getUpdateUser(), invGrpDetails)) {
+				return ERRORED;
+			}
 
 			// Vacation Accrual Calculation
 			gtnService.vacationAccrualCalculation(postGtnDto, invGrpDetails);
