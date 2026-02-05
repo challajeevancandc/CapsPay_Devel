@@ -1538,7 +1538,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					BigDecimal adjustment = evaluatedHours.subtract(originalHours);
 					timecardTotalFringeHours = timecardTotalFringeHours.add(adjustment);
 					fringeDetails.setPensionHours(originalHours.add(adjustment));
-					adjustmentTotalFringeableGross = adjustmentTotalFringeableGross.add(fringeDetails.getPensionHours().multiply(fringeDetails.getScaleMultiplier()).multiply(fringeDetails.getHourlyPayRate()));
+					adjustmentTotalFringeableGross = adjustmentTotalFringeableGross.add(fringeDetails.getFringeableAmount());
 				}
 			}
 
