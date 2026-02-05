@@ -7,8 +7,8 @@ SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_west_hollywood] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                                         @P_Rerun_Start_Date  VARCHAR(100),
-                                                                         @P_Rerun_End_Date    VARCHAR(100)
+                                                                         @P_User_Id INT
+
 AS
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -42,16 +42,6 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       SET @P_Last_Run_Date = (SELECT MAX(last_run_date)
                               FROM   CapsPay.Sick_Time_Accrual_Processed_Data
                               WHERE  is_deleted = 0);
-
-      IF @P_Rerun_Start_Date IS NOT NULL
-         AND @P_Rerun_Start_Date != '0'
-         AND @P_Rerun_Start_Date != ''
-        SET @P_Start_Date = CONVERT(DATE, @P_Rerun_Start_Date);
-
-      IF @P_Rerun_End_Date IS NOT NULL
-         AND @P_Rerun_End_Date != '0'
-         AND @P_Rerun_End_Date != ''
-        SET @P_End_Date = CONVERT(DATE, @P_Rerun_End_Date);
 
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list;
