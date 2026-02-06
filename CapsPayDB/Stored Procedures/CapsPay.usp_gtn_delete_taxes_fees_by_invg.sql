@@ -174,7 +174,7 @@ AS
       SET    sick_ps.is_deleted = 1,
 	      sick_ps.updated_by = @P_User_Id,
 	      sick_ps.updated_On = GETDATE()
-      FROM   Capspay.Sick_Time_Pay_Sheet_History sick_ps
+      FROM   Capspay.Sick_Time_Pay_Sheet sick_ps
              INNER JOIN #tmp_pay_sheet sheet ON sheet.pay_sheet_id = sick_ps.pay_sheet_id
       WHERE  sick_ps.is_deleted = 0
 
