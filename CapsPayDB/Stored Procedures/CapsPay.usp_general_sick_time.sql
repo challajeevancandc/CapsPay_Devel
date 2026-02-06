@@ -814,7 +814,9 @@ FROM #tmp_client_employee_sick_accrual_rule cerle
                                                                 + ach.prevyearsicktimeavailable
                                                                )
                                                                - sh.previous_Sick_Taken_Hours)
-                                               END),0)
+                                               END),0),
+        sp.Updated_On = GETDATE(),
+		sp.Updated_By =  @P_User_Id
     FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
         JOIN #sick_hours sh
             ON sh.Client_Id = sp.Client_Id
@@ -867,7 +869,9 @@ FROM #tmp_client_employee_sick_accrual_rule cerle
         Is_Covid_Sick_Time,
         Pay_Type_Id,
         Employee_Work_Type,
-        Verbiage
+        Verbiage,
+        Updated_On,
+		Updated_By
     )
     SELECT DISTINCT
            sh.Client_Id,
@@ -905,7 +909,9 @@ FROM #tmp_client_employee_sick_accrual_rule cerle
            0 AS Is_Covid_Sick_Time,
            NULL AS Pay_Type_Id,
            NULL AS Employee_Work_Type,
-           NULL AS Verbiage
+           NULL AS Verbiage,
+           GETDATE(),
+		   @P_User_Id
     FROM #sick_hours sh
         JOIN #tmp_sick_accrual_rule sr
             ON sr.Rule_Id = sh.Rule_Id
@@ -962,7 +968,9 @@ FROM #tmp_client_employee_sick_accrual_rule cerle
         Is_Covid_Sick_Time,
         Pay_Type_Id,
         Employee_Work_Type,
-        Verbiage
+        Verbiage,
+        Updated_On,
+		Updated_By
     )
     SELECT sp.Client_Id,
            sp.Eor_Employee_Id,
@@ -988,7 +996,9 @@ FROM #tmp_client_employee_sick_accrual_rule cerle
            sp.Is_Covid_Sick_Time,
            sp.Pay_Type_Id,
            sp.Employee_Work_Type,
-           sp.Verbiage
+           sp.Verbiage,
+           GETDATE(),
+		   @P_User_Id
     FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
         JOIN #sick_hours sh
             ON sh.Client_Id = sp.Client_Id
