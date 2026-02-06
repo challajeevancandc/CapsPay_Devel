@@ -915,6 +915,8 @@ public class ConsumerProcessService {
 					Date currentDate = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
 					invoiceGroupData.setCheckPrintDate(currentDate);
 					preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
+					List<Long> batchIds = batchService.getBatchIdsByInvoiceGroupId(printJobs.get(0).getInvoiceGroupId());
+					batchService.updateCheckPrintDate(batchIds, DateUtil.getCurrentDate(), 0);
 					commonDao.saveAPILog(methodName, "Save Paydate", "PayDate updated Completed",null);
 				}
 			}
