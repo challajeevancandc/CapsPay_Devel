@@ -456,7 +456,7 @@ and sheet.is_deleted=0
              Pay_sheet_id,
              Deduction_description,
              SUM(COALESCE(Current_deduction_amount, 0)) Current_deduction_amount,
-             Ytd_deduction_amount,
+             SUM(COALESCE(Ytd_deduction_amount,0)) Ytd_deduction_amount,
              Is_ytd
       FROM   #tworkingded
       WHERE  ((isnull(@V_Display_Deductions, 1) = 1)
@@ -470,7 +470,6 @@ and sheet.is_deleted=0
       GROUP  BY
         Pay_sheet_id,
         Deduction_description,
-        Ytd_deduction_amount,
         Is_ytd,
         Sort_order
 
