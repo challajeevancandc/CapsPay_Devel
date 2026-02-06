@@ -2242,7 +2242,9 @@ AS
                    processed_week_number,
                    tmp_id,
                    first_worked_date,
-                   all_years_worked_hours)
+                   all_years_worked_hours,
+                   sp.Updated_On,
+		               sp.Updated_By)
       SELECT DISTINCT
              sickRule.clientid,
              sickRule.eoremployeeid,
@@ -2298,7 +2300,9 @@ AS
              @V_Week_number,
              1,
              sickRule.first_worked_date,
-             sickRule.all_years_worked_hours
+             sickRule.all_years_worked_hours,
+             GETDATE(),
+		         @P_User_Id
       FROM   #tmp_final_data sickRule
       WHERE  sickRule.employeeaccrualid IS NULL AND sickRule.clientId IS NOT NULL
              AND sickRule.is_pool = 0;
@@ -2378,7 +2382,9 @@ AS
                    is_deleted,
                    processed_week_number,
                    first_worked_date,
-                   all_years_worked_hours)
+                   all_years_worked_hours,
+                   GETDATE(),
+		               @P_User_Id)
       SELECT sp.client_id,
              sp.eor_employee_id,
              sp.work_state,
@@ -2398,7 +2404,9 @@ AS
              0,
              @V_Week_number,
              sp.first_worked_date,
-             sp.all_years_worked_hours
+             sp.all_years_worked_hours,
+             GETDATE(),
+		         @P_User_Id
       FROM   #tmp_final_data sickRule
       JOIN   CapsPay.Sick_Time_Accrual_Processed_Data sp ON sp.eor_employee_id = sickRule.eoremployeeid
                                                             AND sp.rule_id = sickRule.rule_id
@@ -2438,7 +2446,9 @@ AS
                          rule_id,
                          processed_week_number,
                          first_worked_date,
-                         all_years_worked_hours) OUTPUT Inserted.Processeed_History_Id , Inserted.Eor_Employee_Id INTO @History_Id ( Processed_Histort_Id, Eor_Employee_ID )
+                         all_years_worked_hours,
+                         Updated_On,
+		                     Updated_By) OUTPUT Inserted.Processeed_History_Id , Inserted.Eor_Employee_Id INTO @History_Id ( Processed_Histort_Id, Eor_Employee_ID )
             SELECT DISTINCT
                    sp.client_id,
                    sp.eor_employee_id,
@@ -2458,7 +2468,9 @@ AS
                    sp.rule_id,
                    @V_Week_number,
                    sp.first_worked_date,
-                   sp.all_years_worked_hours
+                   sp.all_years_worked_hours,
+                   GETDATE(),
+		               @P_User_Id
             FROM   CapsPay.Sick_Time_Accrual_Processed_Data sp
             WHERE  sp.last_run_date = format(GETDATE(), 'yyyy-MM-dd')
                    AND sp.is_deleted = 0
@@ -3123,7 +3135,9 @@ procData.total_sick_time_availble
                    processed_week_number,
                    tmp_id,
                    first_worked_date,
-                   all_years_worked_hours)
+                   all_years_worked_hours,
+                   Updated_On,
+		               @P_User_Id)
       SELECT DISTINCT
              sickRule.client_sick_time_pool_id,
              sickRule.eoremployeeid,
@@ -3179,7 +3193,9 @@ procData.total_sick_time_availble
              @V_Week_number,
              1,
              sickRule.first_worked_date,
-             sickRule.all_years_worked_hours
+             sickRule.all_years_worked_hours,
+             GETDATE(),
+		         @P_User_Id
       FROM   #tmp_pool_final_data sickRule
       WHERE  sickRule.pool_accrual_id IS NULL
              AND sickRule.is_pool = 1
@@ -3321,7 +3337,9 @@ procData.total_sick_time_availble
                          rule_id,
                          processed_week_number,
                          first_worked_date,
-                         all_years_worked_hours)OUTPUT Inserted.Pool_Processeed_History_Id , Inserted.Eor_Employee_Id INTO @History_Pool_Id ( Processed_Histort_Id, Eor_Employee_ID )
+                         all_years_worked_hours,
+                         Updated_On,
+		                     Updated_By)OUTPUT Inserted.Pool_Processeed_History_Id , Inserted.Eor_Employee_Id INTO @History_Pool_Id ( Processed_Histort_Id, Eor_Employee_ID )
             SELECT DISTINCT
                    sp.client_sick_time_pool_id,
                    sp.eor_employee_id,
@@ -3341,7 +3359,9 @@ procData.total_sick_time_availble
                    sp.rule_id,
                    @V_Week_number,
                    sp.first_worked_date,
-                   sp.all_years_worked_hours
+                   sp.all_years_worked_hours,
+                   GETDATE(),
+		               @P_User_Id
             FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
             WHERE  sp.last_run_date = format(GETDATE(), 'yyyy-MM-dd')
                    AND sp.is_deleted = 0
