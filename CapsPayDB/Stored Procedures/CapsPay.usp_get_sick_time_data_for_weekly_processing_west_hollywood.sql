@@ -1366,7 +1366,9 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                    client_sick_time_rule_id,
                    client_employee_sick_time_accrual_id,
                    pool_sick_time_accrual_rule_id,
-                   client_sick_time_pool_id)
+                   client_sick_time_pool_id,
+                   Updated_On,
+		               Updated_By)
       SELECT client_id,
              eor_employee_id,
              work_state,
@@ -1389,7 +1391,9 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
              client_sick_time_rule_id,
              client_employee_sick_time_accrual_id,
              pool_sick_time_accrual_rule_id,
-             client_sick_time_pool_id
+             client_sick_time_pool_id,
+             GETDATE(),
+		         @P_User_Id
       FROM   #tmp_sick_time_accrual_caps_weekly_data;
   END; 
 GO
