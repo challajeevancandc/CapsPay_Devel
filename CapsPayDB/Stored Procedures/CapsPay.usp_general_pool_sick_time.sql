@@ -813,7 +813,9 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
                                                                 + ach.prevyearsicktimeavailable
                                                                )
                                                                - sh.previous_Sick_Taken_Hours)
-                                               END),0)
+                                               END),0),
+        sp.Updated_On = GETDATE(),
+		sp.Updated_By =  @P_User_Id
     FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
         JOIN #sick_hours sh
             ON sh.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
@@ -859,7 +861,9 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
         processed_week_number,
         tmp_id,
         All_Years_Worked_Hours,
-        First_Worked_Date
+        First_Worked_Date,
+        Updated_On,
+		Updated_By
     )
     SELECT DISTINCT
            sh.Client_Sick_Time_Pool_Id,
@@ -892,7 +896,9 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
            NULL AS processed_week_number,
            NULL AS Tmp_Id,
            NULL AS All_Work_Hours,
-           sh.Day_work_start AS First_Worked_Date
+           sh.Day_work_start AS First_Worked_Date,
+           GETDATE(),
+		   @P_User_Id
     FROM #sick_hours sh
         JOIN #tmp_sick_accrual_rule sr
             ON sr.Rule_Id = sh.Rule_Id
@@ -942,7 +948,9 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
         is_deleted,
         processed_week_number,
         All_Years_Worked_Hours,
-        First_Worked_Date
+        First_Worked_Date,
+        Updated_On,
+		Updated_By
     )
     SELECT sp.Client_Sick_Time_Pool_Id,
            sp.Eor_Employee_Id,
@@ -963,7 +971,9 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
            sp.is_deleted,
            sp.processed_week_number,
            sp.All_Years_Worked_Hours,
-           sp.First_Worked_Date
+           sp.First_Worked_Date,
+           GETDATE(),
+		   @P_User_Id
     FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
         JOIN #sick_hours sh
             ON sh.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
