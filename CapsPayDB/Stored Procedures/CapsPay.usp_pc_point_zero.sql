@@ -463,7 +463,7 @@ AS
                            WHEN ( unionLocal.union_id != 'DGA'  --CPY-38
 								  AND (tcg.multiplier != min_mult_on_day
                                   AND ( cl.ignore_premium_ot = 2
-                                        AND tcg.multiplier = 300
+                                        AND tcg.multiplier >= 300
                                         AND tcg.multiplier < 400 )
                                   AND ( tcg.pay_type_code IN ('REG', 'OREG') ) ) ) THEN tcg.pay_units  --CPY-38
                            ELSE 0.00
@@ -518,7 +518,7 @@ AS
                                 AND ( ( tcg.pay_type_code != 'REG'
                                         AND tcg.pay_type_code != 'OREG' )
                                        OR ( cl.ignore_premium_ot = 2
-                                            AND tcg.multiplier > 300 ) ) ) THEN tcg.pay_amount
+                                            AND tcg.multiplier > 300 AND tcg.multiplier NOT IN (330, 350) ) ) ) THEN tcg.pay_amount
                            ELSE 0.00
                          END) AS Misc_tax,
                      Sum(CASE
