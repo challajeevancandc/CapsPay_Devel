@@ -545,8 +545,11 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 
         Date createdOn = sessionTemplate.selectOne("reportSqlMap.inprogressSubmitReportRequest", params);
         if (createdOn != null) {
-            long minutes = Duration.between(createdOn.toInstant(), Instant.now()).toMinutes();
-            return "A similar report request is already in progress since " + minutes + " minutes. Please wait for it to complete.";
+            Duration duration = Duration.between(createdOn.toInstant(), Instant.now());
+            long minutes = duration.toMinutes();
+            long seconds = duration.minusMinutes(minutes).getSeconds();
+
+            return "A similar report request is already in progress since " + minutes + " minutes and " + seconds + " seconds. Please wait for it to complete.";
         } else {
             return null;
         }
