@@ -506,7 +506,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     }
 
                     if(!isLocationFound && !"Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
-                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getZipCode()))) {
+                        if (!EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getZipCode())) && !"Home".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getZipCode()))) {
                             List<ProjectLocationDto> locationDtos = projectLocationService.getProjectLocationByParams(hourTimecardDto.getProjectId(), hourTimecardGross.getZipCode(), null, null);
                             if (locationDtos != null && !locationDtos.isEmpty()) {
                                 hourTimecardGross.setLocationId(locationDtos.get(0).getLocationId());
@@ -556,7 +556,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         }
 
                         if (!isLocationFound && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getCity()))
-                                && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkState()))) {
+                                && !EMPTY_STRING.equals(CommonUtil.nullCheck(hourTimecardGross.getWorkState()))
+                                && !"Home".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getCity()))
+                                && !"Home".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getWorkState()))) {
 
                             List<ProjectLocationDto> locationDtos = projectLocationService.getProjectLocationByParams(hourTimecardDto.getProjectId(), null, hourTimecardGross.getCity(), hourTimecardGross.getWorkState());
                             if (locationDtos != null && !locationDtos.isEmpty()) {
@@ -659,6 +661,13 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     if(isHomeStateRequired && CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) == 0 && "Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
                         hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Please add the Employee to CAPS and then select their Home State for this timecard"));
                         isHomeStateRequired = false;
+                    }
+                    if ("Home".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))
+                        || "Home".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode()))
+                        || "Home".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getZipCode()))
+                        || "Home".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getCity()))
+                        || "Home".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getWorkState()))) {
+                        hourTimecardGross.setLocationCode("Home State");
                     }
                     if (isHomeStateRequired && "Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
                         HomeStateForBDDto homeStateDto = new HomeStateForBDDto();
