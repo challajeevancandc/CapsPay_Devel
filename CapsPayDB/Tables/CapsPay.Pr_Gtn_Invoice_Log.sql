@@ -2,7 +2,7 @@ CREATE TABLE [CapsPay].[Pr_Gtn_Invoice_Log]
 (
 [Gtn_Invoice_Log_Id] [int] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
 [Invoice_Group_Id] [bigint] NULL,
-[Process_Type] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Process_Type] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Process_Start_Time] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Check_Print_Date] [Date] NULL,
