@@ -5877,7 +5877,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var d1 = inpt1.split('-')[2];		
 						var inpt2 = gridDates[gridDates.length - 1];
 						var d2 = inpt2.split('-')[2];
-						if(!((d1<=15 && d2<=15) || (d1>16 && d2>16) )){
+						if(!((d1<=15 && d2<=15) || (d1>=16 && d2>=16) )){
 							Helper.showMessage("Error", 'Work date must be within the semi-monthly pay period of either 1-15 or 16-EOM.', null, Ext.MessageBox.ERROR);
 							return
 						}	
