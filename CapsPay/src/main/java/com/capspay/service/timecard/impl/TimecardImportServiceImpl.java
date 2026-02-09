@@ -303,7 +303,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             BigDecimal totalGross = BigDecimal.ZERO;
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
                 if (!hourTimecardGross.isSkipDayTC() && !"".equals(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
-                    if ("Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
+                    if ("Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode())) || "Home".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
                         if (CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) != 0 && !"US".equalsIgnoreCase(hourTimecardDto.getCountry())) {
                             hourTimecardGross.setIsForeignLocation(1);
                         }
