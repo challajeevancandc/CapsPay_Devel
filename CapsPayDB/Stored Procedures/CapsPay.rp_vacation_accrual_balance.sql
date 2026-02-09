@@ -33,6 +33,7 @@ AS
 					ON vacdata.Vacation_Accrual_Employee_Id = vacemp.Vacation_Accrual_Employee_Id
 					   AND vacemp.Is_Deleted = 0
 					   AND vacdata.Is_Deleted = 0
+					   AND vacdata.Is_Eligible = 1
 			INNER JOIN
 				CapsPay.Ps_Pay_Sheet                  AS ps
 					ON ps.Pay_Sheet_Id = vacdata.Pay_Sheet_Id
