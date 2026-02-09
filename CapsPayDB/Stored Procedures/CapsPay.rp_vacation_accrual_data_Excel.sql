@@ -222,10 +222,16 @@ AS
 
         IF EXISTS
             (
-                SELECT
-                    '1'
-                FROM
-                    #Vacation_Summary WITH (NOLOCK)
+				SELECT
+						'1'
+				FROM
+						#Vacation_Summary t
+					JOIN
+						#Vacation_Detail  vac
+							ON vac.Client_Id = t.Client_Id
+							   AND vac.Eor_Employee_Id = t.Eor_Employee_Id
+				WHERE
+						vac.Pay_Sheet_Accrued > 0.00
             )
             BEGIN
                 INSERT INTO #tresult
