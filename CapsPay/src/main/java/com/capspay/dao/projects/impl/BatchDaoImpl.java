@@ -701,4 +701,13 @@ public class BatchDaoImpl implements BatchDao {
 	public MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer projectId) {
 		return sessionTemplate.selectOne("batchSqlMap.isLineProducerAndMpApproved", projectId);
 	}
+
+	@Override
+	public List<Long> getBatchIdsByInvoice(Long invoiceGroupId, Long invoiceNumber) throws Exception {
+		List<Map<String, Object>> officeIdList = new ArrayList<Map<String, Object>>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", CommonUtil.nullCheck(invoiceGroupId) == 0 ? null : invoiceGroupId);
+		params.put("invoiceNumber", CommonUtil.nullCheck(invoiceNumber) == 0 ? null : invoiceNumber);
+		return sessionTemplate.selectList("batchSqlMap.getBatchIdsByInvoice", params);
+	}
 }
