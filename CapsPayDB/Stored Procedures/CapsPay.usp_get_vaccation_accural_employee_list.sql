@@ -140,6 +140,21 @@ AS
 				WHERE pps.is_deleted = 0
 				AND vacd1.Adjustment_Type != 'CUSTOMER_VOID'
 
+				UPDATE vacd1
+				SET vacd1.Vacation_Balance  = CAST(pps.vacation_Balance AS DECIMAL(18,2)),
+					vacd1.vacationAccrued	= CAST(pps.vacation_Accrued AS DECIMAL(18,2)),
+					vacd1.vacationTaken		= CAST(pps.vacation_taken AS DECIMAL(18,2)),
+					vacd1.workedHours		= CAST(pps.Vacation_Qualified_Hours AS DECIMAL(18,2))
+				FROM CapsPay.Ps_Pay_Sheet AS pps
+				INNER JOIN ( SELECT eorEmployeeId,Client_Id,MAX(Pay_Sheet_Id)  AS 'Pay_Sheet_Id'
+							 FROM #Vacation_Accrual_Detail GROUP BY eorEmployeeId,Client_Id) vacd
+				ON pps.Pay_Sheet_Id =vacd.Pay_Sheet_Id
+				INNER JOIN #Vacation_Accrual_Detail vacd1
+				ON vacd1.eorEmployeeId = vacd.eorEmployeeId
+				AND vacd1.Client_Id = vacd.Client_Id
+				WHERE pps.is_deleted = 0
+				AND vacd1.Adjustment_Type IS NULL
+
 				DELETE vacd2
                 FROM   
 						( SELECT eorEmployeeId,Client_Id , vacd1.Pay_Sheet_Id, COUNT(1) AS 'cnt' FROM #Vacation_Accrual_Detail AS vacd1
