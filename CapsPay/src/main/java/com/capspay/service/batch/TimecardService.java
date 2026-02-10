@@ -128,5 +128,7 @@ public interface TimecardService {
 
 	List<String> getFpsTimecardWarningMessages(Integer timecardHeaderId);
 
+	List<String> getFpsTimecardErrorMessages(Integer timecardHeaderId);
+
 	InheritMpApprovedStatusDto getInheritMpApprovedStatus(Integer batchId) throws Exception;
 }
