@@ -320,7 +320,7 @@ AS
                         TotalVacationAvailable,
                         isEligible
                     )
-				SELECT
+				SELECT  DISTINCT
 						emp.Eor_Employee_Id																			AS eorEmployeeId,
 						vaccemp.Client_Id																			AS clientId,
 						''																							AS clientName,
@@ -341,7 +341,7 @@ AS
 						0.00																						AS vacationTaken,
 						CONVERT(DECIMAL(18, 2),Vacation_Accrued)													AS TotalVacctionAvailable,
 						CASE
-							WHEN Is_Eligible = 0
+							WHEN vaccp.Is_Eligible = 0
 								THEN
 								'N'
 							ELSE
@@ -362,6 +362,10 @@ AS
 				CapsPay.Eo_Eor_Employee_Master    AS empmst
 					ON empmst.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
 					   AND empmst.Is_Deleted = 0
+			INNER JOIN 
+				CapsPay.Vacation_Accrual_Process_Data AS vaccp
+					ON vaccp.Vacation_Accrual_Employee_Id = vaccemp.Vacation_Accrual_Employee_Id
+						AND vaccp.Is_Deleted = 0
 			WHERE
 				emp.Eor_Id = @P_Eor_Id
 				AND
@@ -387,7 +391,7 @@ AS
 		  END 
 
 
-        SELECT
+        SELECT 
             CONCAT(
                       eorEmployeeId, @Field_Delimiter, clientId, @Field_Delimiter, customerNumber, @Field_Delimiter,
                       ssn, @Field_Delimiter, lastName, @Field_Delimiter, firstName, @Field_Delimiter, employeeType,
