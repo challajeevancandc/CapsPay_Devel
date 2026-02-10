@@ -196,7 +196,7 @@ AS
 			 Is_Eligible;
 			 */
 		-- Calculate the available vacation balance by joining relevant tables
-		SELECT
+		SELECT  DISTINCT  
 				CONVERT(DECIMAL(18, 2), Worked_Hours)															AS workedHours,
 				CONVERT(DECIMAL(18, 2), Pay_Sheet_Accrued)														AS vacationAccrued,
 				CONVERT(DECIMAL(18, 2), Vaction_Taken)															AS vacationTaken,
