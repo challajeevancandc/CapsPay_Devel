@@ -163,7 +163,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 		INNER JOIN CapsPay.Ps_Pay_Sheet sheet  ON sheet.Eor_Employee_Id = vaccpay.Eor_Employee_Id AND sheet.Pay_Sheet_Id = vaccpay.Pay_Sheet_Id
 		INNER JOIN #vacc_client_emp1 AS vce ON vce.Eor_Employee_Id = sheet.Eor_Employee_Id AND vce.Eor_Employee_Id = vaccpay.Eor_Employee_Id
         WHERE   sheet.Is_Deleted = 0
-		AND 	vaccpay.Pay_Sheet_Id <> vce.Pay_Sheet_Id
+		AND 	vaccpay.Pay_Sheet_Id = vce.Pay_Sheet_Id
 
 
 
