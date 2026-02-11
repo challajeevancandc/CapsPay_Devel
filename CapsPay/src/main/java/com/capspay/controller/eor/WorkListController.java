@@ -123,6 +123,13 @@ public class WorkListController extends ErrorHandlingController {
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
 
+			if (isToIncludeAdditional != null && isToIncludeAdditional == 1) {
+				columnHeader = new ExcelColumnHeader();
+				columnHeader.setHeaderName("Additional Coordinator");
+				columnHeader.setIsHidden(0);
+				columnHeaderList.add(columnHeader);
+			}
+
 			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Client Number");
 			columnHeader.setIsHidden(0);
@@ -297,6 +304,14 @@ public class WorkListController extends ErrorHandlingController {
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getCoordinatorName());
 				columnDataList.add(columnData);
+
+				if (isToIncludeAdditional != null && isToIncludeAdditional == 1) {
+					columnData = new ExcelColumnData();
+					columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+					columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+					columnData.setColumnValue(workList.getAdditionalCoordinatorName());
+					columnDataList.add(columnData);
+				}
 
 				columnData = new ExcelColumnData();
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
