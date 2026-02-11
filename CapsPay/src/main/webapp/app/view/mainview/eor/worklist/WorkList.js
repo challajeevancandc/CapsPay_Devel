@@ -256,7 +256,10 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 					name : 'isToIncludeAdditional',
 					inputValue: 1,
 					uncheckedValue: 0,
-					checked : false
+					checked : false,
+					listeners : {
+						change : 'onIncludeAdditionalChange'
+					}
 
 				}]
 			}, {
@@ -625,7 +628,8 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 		},{
 			text : 'Additional Coordinator',
 			width : 100,
-			hidden : false,
+			hidden : true,
+			reference : 'additionalCoordinatorColumn',
 			dataIndex : 'additionalCoordinatorName'
 		},{
 			text : 'Client Number',
