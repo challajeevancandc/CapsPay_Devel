@@ -14,13 +14,16 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import com.capspay.config.RedisTokenService;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.security.UserDto;
 import com.capspay.utils.*;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -127,6 +130,9 @@ public class SubmitReportController extends ErrorHandlingController {
 
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	RedisTokenService redisTokenService;
 
 
 	@RequestMapping(value = "/submitReportController/getSubmitReportComboList", method = RequestMethod.GET,headers = "Accept=application/json")
@@ -1878,5 +1884,24 @@ public class SubmitReportController extends ErrorHandlingController {
 			return msg;
 		}
 		return msg;
+	}
+
+	@RequestMapping(value = "/submitReportController/init", method = RequestMethod.GET,headers = "Accept=application/json")
+	public Map<String, String> initSubmitReport(HttpServletRequest request) throws Exception {
+		UserDto userDto =
+				(UserDto) request.getSession()
+						.getAttribute(ApplicationConstants.USER_INFO);
+
+		if (userDto == null) {
+			throw new RuntimeException("Session expired");
+		}
+
+		String token = UUID.randomUUID().toString();
+		redisTokenService.storeToken(token, userDto);
+
+		Map<String, String> response = new HashMap<>();
+		response.put("submitReportToken", token);
+
+		return response;
 	}
 }
