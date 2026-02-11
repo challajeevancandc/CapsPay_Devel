@@ -20,7 +20,9 @@ BEGIN
 			ps.Pay_Period_Start_Date,
 			ps.Pay_Period_End_Date,
            tcg.Pay_Type,
-           IIF(ISNULL(tcg.Exempt_Hours, 0.00) = 0.00, tcg.G_Hours, tcg.Exempt_Hours) AS Units
+           IIF(ISNULL(tcg.Exempt_Hours, 0.00) = 0.00, tcg.G_Hours, tcg.Exempt_Hours) AS Units,
+           ISNULL(tcha.Is_Negative_Adjustment,0) AS Is_Negative_Adjustment,
+           tcho.Pay_Sheet_Id AS Void_Pay_Sheet_Id
     INTO #tmp 
     FROM CapsPay.Pr_Invoice_Group ig
         JOIN CapsPay.Ps_Pay_Sheet ps
@@ -43,16 +45,22 @@ BEGIN
         INNER JOIN CapsPay.Eo_Eor_Employee ee
             ON ee.Eor_Employee_Id = tch.Eor_Employee_Id
                AND ee.Is_Deleted = 0
+        LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha 
+            ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
+                AND tcha.Is_Deleted=0
+        LEFT JOIN CapsPay.Tc_Timecard_Header tcho 
+            ON tcho.Timecard_Header_Id=tch.Timecard_Header_Adjusted_From_Id
+                AND tcho.Is_Deleted=0
     WHERE ps.Is_Deleted = 0
           AND ps.Invoice_Group_Id = @P_Invoice_Group_Id
           AND ISNULL(tcg.Is_Expense, 0) = 0
           AND ISNULL(pt.Is_Exclude_From_Vacation_Accruals, 0) = 0
-		  AND IIF(ISNULL(tcg.Exempt_Hours, 0.00) = 0.00, tcg.G_Hours, tcg.Exempt_Hours)  > 0.00;
 
     DROP TABLE IF EXISTS #workedHours;
     SELECT t.Client_Id,
 		   t.Eor_Employee_Id,
            t.Pay_Sheet_Id,
+           t.Void_Pay_Sheet_Id,
            t.Pay_Period_Start_Date,
 		   t.Pay_Period_End_Date,
            SUM(   CASE
@@ -62,14 +70,17 @@ BEGIN
                           0
                   END
               ) AS vacctaken,
-           CONVERT(DECIMAL(18, 6), SUM(t.Units)) AS workedHours
+           CONVERT(DECIMAL(18, 6), SUM(t.Units)) AS workedHours,
+           t.Is_Negative_Adjustment
     INTO #workedHours
     FROM #tmp t
     GROUP BY t.Client_Id,
 			 t.Eor_Employee_Id,
              t.Pay_Sheet_Id,
              t.Pay_Period_Start_Date,
-		     t.Pay_Period_End_Date
+		     t.Pay_Period_End_Date,
+             t.Is_Negative_Adjustment,
+             t.Void_Pay_Sheet_Id
 
     DROP TABLE IF EXISTS #distinctemployees;
 
@@ -177,6 +188,7 @@ BEGIN
           AND t.Pay_Period_End_Date = ps.Pay_Period_End_Date
 		  ) OR (t.Pay_Period_Start_Date BETWEEN ps.Pay_Period_Start_Date AND ps.Pay_Period_End_Date
 		  AND t.Pay_Period_End_Date BETWEEN ps.Pay_Period_Start_Date AND ps.Pay_Period_End_Date))
+		  AND vac.Vacation_Accrual_Processed_Data_Void_From_Id IS NULL
           AND ps.Vacation_Accrued > 0;
            
     DROP TABLE IF EXISTS #vaccdetails;
@@ -288,8 +300,11 @@ BEGIN
             ELSE
                 0.00 END
 				ELSE CONVERT(DECIMAL(18,6),wh.workedHours * vs.AccrualRate)  END AS Pay_Sheet_Accrued,
-				CONVERT(DECIMAL(18, 6), 0.00) AS Running_Balance               
-
+				CONVERT(DECIMAL(18, 6), 0.00) AS Running_Balance ,
+				CONVERT(DECIMAL(18, 6), 0.00) AS Running_workedHours,
+				CONVERT(DECIMAL(18, 6), 0.00) AS Running_Pay_Sheet_Taken,
+                voidid.Vacation_Accrual_Processed_Data_Id AS Vacation_Accrual_Processed_Data_Void_From_Id,
+                vs.Flat_Units
 INTO    #calcnumbers
 FROM
         #workedHours wh
@@ -299,7 +314,10 @@ FROM
                AND vs.Eor_Employee_Id = wh.Eor_Employee_Id
 			     INNER JOIN CapsPay.Vacation_Accrual_Employee vacemp
 						ON vs.Client_Id = vacemp.Client_Id
-						 AND vs.Eor_Employee_Id = vacemp.Eor_Employee_Id
+						    AND vs.Eor_Employee_Id = vacemp.Eor_Employee_Id
+                LEFT JOIN CapsPay.Vacation_Accrual_Process_Data voidid 
+                        ON wh.Void_Pay_Sheet_Id=voidid.Pay_Sheet_Id
+                            AND voidid.is_deleted = 0
 	WHERE vacemp.Is_Exclude_From_Calculation = 0;
 
 
@@ -350,13 +368,10 @@ WHERE
 			CapsPay.Ps_Pay_Sheet                  ps
 				ON ps.Eor_Employee_Id = t.Eor_Employee_Id
 				   AND ps.Is_Deleted = 0
-		INNER JOIN CapsPay.Vacation_Accrual_Employee AS vacemp
-				ON vacemp.Client_Id = ig.Client_Id
-					AND	vacemp.Eor_Employee_Id = ps.Eor_Employee_Id
+
 		JOIN
 			CapsPay.Vacation_Accrual_Process_Data AS vacdata
-				ON vacdata.Vacation_Accrual_Employee_Id = vacdata.Vacation_Accrual_Employee_Id
-				   AND vacdata.Pay_Sheet_Id = ps.Pay_Sheet_Id
+				   on vacdata.Pay_Sheet_Id = ps.Pay_Sheet_Id
 				   AND vacdata.Is_Deleted = 0
 				   AND ps.Is_Deleted = 0
 				   AND NOT EXISTS (
@@ -365,7 +380,8 @@ WHERE
 							WHERE v.Vacation_Accrual_Processed_Data_Void_From_Id
 								  = vacdata.Vacation_Accrual_Processed_Data_Id
 						  )
-				AND vacdata.Vacation_Accrual_Processed_Data_Void_From_Id IS null
+				AND vacdata.Vacation_Accrual_Processed_Data_Void_From_Id IS NULL
+           WHERE ig.Is_Finalized = 1
 	GROUP BY
 			 vacdata.Vacation_Accrual_Employee_Id;
 
@@ -374,7 +390,10 @@ WHERE
 	SELECT
 			vapd.Vacation_Accrual_Employee_Id,
 			vapd.Pay_sheet_Id,
-			pps.Vacation_Balance
+			pps.Vacation_Balance,
+			pps.Vacation_Qualified_Hours,
+			pps.Vacation_Accrued,
+			pps.Vacation_Taken
 	INTO    #histVacation_Accrual_Employee
 	FROM
 			#maxVacation_Accrual_Employee  ps
@@ -389,53 +408,53 @@ WHERE
 				   AND pps.Is_Deleted = 0
 
 	INSERT INTO CapsPay.Vacation_Accrual_Process_Data
-			       (
-			           Pay_Sheet_Id,
-			           Is_Eligible,
-			           Is_Deleted,			      
-			           Flat_Units,
-			           Calc_Rate,
-			           Band,
-			           Cap_Hours,
-			           Created_By,
-			           Created_On,
-					   Updated_on,
-					   Updated_By,
-			           Vacation_Accrual_Employee_Id
-			       )  
-	SELECT 
-					   cal.Pay_Sheet_Id,
-			           cal.Is_Eligible,
-			           0,
-			           vacemp.Flat_Units AS  Flat_Units,
-			           cal.Calc_Rate,
-			           cal.Band,
-			           cal.Cap_Hours,
-			          @P_Updated_By,
-			           GETDATE(),
-					   NULL,
-					   NULL,
-			           cal.Vacation_Accrual_Employee_Id
+	(
+	    Vacation_Accrual_Employee_Id,
+	    Pay_Sheet_Id,
+	    Vacation_Accrual_Processed_Data_Void_From_Id,
+	    Calc_Rate,
+	    Band,
+	    Cap_Hours,
+	    Flat_Units,
+	    Is_Eligible,
+	    Is_Deleted,
+	    Created_By,
+	    Created_On,
+	    Updated_By,
+	    Updated_On
+	)
+    SELECT             
+        cal.Vacation_Accrual_Employee_Id,
+        cal.Pay_Sheet_Id,
+        cal.Vacation_Accrual_Processed_Data_Void_From_Id,
+        cal.Calc_Rate,
+        cal.band,
+        cal.Cap_Hours,
+        cal.Flat_Units,
+        cal.Is_Eligible,
+        0 AS Is_Deleted,
+        @P_Updated_By,
+        GETDATE(),
+        NULL,
+        NULL
 	FROM #calcnumbers cal
-	INNER JOIN CapsPay.Vacation_Accrual_Employee vacemp
-	  ON cal.Client_Id = vacemp.Client_Id
-               AND cal.Eor_Employee_Id = vacemp.Eor_Employee_Id
-	WHERE vacemp.Is_Exclude_From_Calculation = 0;
 
-	UPDATE
+
+    	UPDATE
 			ps
 	SET
-			ps.Vacation_Qualified_Hours = cal.Pay_Sheet_Hours,
-			ps.Vacation_Accrued			= ISNULL(cal.Pay_Sheet_Accrued, 0),
-			ps.Vacation_Taken			= cal.Pay_Sheet_Taken
+			ps.Paysheet_Vacation_Hours	  = cal.Pay_Sheet_Hours,
+			ps.Paysheet_Vacation_Accrued  = ISNULL(cal.Pay_Sheet_Accrued, 0),
+			ps.Paysheet_Vacation_Taken	  = cal.Pay_Sheet_Taken
 	FROM
 			CapsPay.Ps_Pay_Sheet ps
 		JOIN
 			#calcnumbers         cal
 				ON cal.Pay_Sheet_Id = ps.Pay_Sheet_Id
-					   AND ps.Is_Deleted = 0;
+					   AND ps.Is_Deleted = 0
+					   AND cal.Pay_Sheet_Accrued >= 0.00;
 
-					   
+					  
 				DROP TABLE IF EXISTS #runningBalance;
 
 			SELECT
@@ -447,36 +466,70 @@ WHERE
 																		c.Eor_Employee_Id
 																	ORDER BY
 																		c.Pay_Sheet_Id
-																   ) AS Running_Balance
+																   ) AS Running_Balance,
+
+
+				SUM(c.workedHours) OVER (PARTITION BY
+																		c.Client_Id,
+																		c.Eor_Employee_Id
+																	ORDER BY
+																		c.Pay_Sheet_Id
+																   ) AS Running_workedHours,
+
+				SUM(c.Pay_Sheet_Taken) OVER (PARTITION BY
+																		c.Client_Id,
+																		c.Eor_Employee_Id
+																	ORDER BY
+																		c.Pay_Sheet_Id
+																   ) AS Running_Pay_Sheet_Taken
+
 			INTO #runningBalance
 			FROM
-				 #calcnumbers c;
+				 #calcnumbers c
+		    where c.Pay_Sheet_Accrued >= 0.00;
 
 						UPDATE
 					t
 			SET
-					t.Running_Balance = CONVERT(DECIMAL(18, 2), rb.Running_Balance)
+					t.Running_Balance = CONVERT(DECIMAL(18, 2), rb.Running_Balance),
+					t.Running_workedHours = 			CONVERT(DECIMAL(18, 6),rb.Running_workedHours),
+				    t.Running_Pay_Sheet_Taken  = CONVERT(DECIMAL(18, 6),rb.Running_Pay_Sheet_Taken) 
 			FROM
 					#calcnumbers    t
 				JOIN
 					#runningBalance rb
 						ON rb.Pay_Sheet_Id = t.Pay_Sheet_Id;
 
-
+                        
 	UPDATE
 			ps
 	SET
 			ps.Vacation_Balance = CONVERT(
 											   DECIMAL(18, 2),
 											   CASE
-												   WHEN (ISNULL(histemp.Vacation_Balance,0.00) + cal.Running_Balance) - ps.Vacation_taken > vapd.Cap_Hours
+												   WHEN (ISNULL(histemp.Vacation_Balance,0.00) + cal.Running_Balance) - ( ISNULL(histemp.Vacation_Taken,0.00) + cal.Running_Pay_Sheet_Taken ) > vapd.Cap_Hours
+														AND vapd.Cap_Hours > 0
+													   THEN
+													   vapd.Cap_Hours - ( ISNULL(histemp.Vacation_Taken,0.00) + cal.Running_Pay_Sheet_Taken )
+												   ELSE
+											   (ISNULL(histemp.Vacation_Balance,0.00) + cal.Running_Balance) - cal.Running_Pay_Sheet_Taken
+											   END
+										   ),
+			ps.Vacation_Qualified_Hours = ISNULL(histemp.Vacation_Qualified_Hours,0.00) +ISNULL(cal.Running_workedHours,0.00),
+			ps.Vacation_Taken           = ISNULL(histemp.Vacation_Taken,0.00)  +ISNULL(cal.Running_Pay_Sheet_Taken, 0),
+			ps.Vacation_Accrued         = CONVERT(
+											   DECIMAL(18, 2),
+											   CASE
+												   WHEN (ISNULL(histemp.Vacation_Accrued,0.00) + cal.Running_Balance) - ( ISNULL(histemp.Vacation_Taken,0.00) + cal.Running_Pay_Sheet_Taken ) > vapd.Cap_Hours
 														AND vapd.Cap_Hours > 0
 													   THEN
 													   vapd.Cap_Hours
 												   ELSE
-											   (ISNULL(histemp.Vacation_Balance,0.00) + cal.Running_Balance) - ps.Vacation_taken
+											   (ISNULL(histemp.Vacation_Accrued,0.00) + ISNULL(cal.Running_Balance,0.00)) 
 											   END
 										   )
+
+
 	FROM
 			CapsPay.Vacation_Accrual_Process_Data AS vapd
 		
@@ -492,6 +545,44 @@ WHERE
 				ON histemp.Vacation_Accrual_Employee_Id = vapd.Vacation_Accrual_Employee_Id
 				   AND vapd.Is_Deleted =0
         WHERE ps.Vacation_Balance  = 0.00
+		AND   cal.Pay_Sheet_Accrued >= 0.00;
+        
+
+		IF  ( SELECT COUNT(ps.Pay_Sheet_Id)
+			  FROM
+					CapsPay.Ps_Pay_Sheet ps
+				JOIN
+					#calcnumbers         cal
+						ON cal.Eor_Employee_Id = ps.Eor_Employee_Id
+							   AND ps.Is_Deleted = 0
+				INNER   JOIN CapsPay.Vacation_Accrual_Employee AS vae
+						ON vae.Client_Id = cal.Client_Id
+						   AND vae.Eor_Employee_Id = cal.Eor_Employee_Id
+						   AND vae.Last_Paysheet_Id = 0 
+						   AND vae.Vacation_Accrued > 0.00 ) = 1
+           BEGIN 
+			UPDATE
+					ps
+			SET
+					
+					ps.Vacation_Accrued			= cal.Running_Balance	+ISNULL(vae.Vacation_Accrued, 0),
+					ps.Vacation_Balance			= cal.Running_Balance   +ISNULL(vae.Vacation_Accrued, 0)
+			FROM
+					CapsPay.Ps_Pay_Sheet ps
+				JOIN
+					#calcnumbers         cal
+						ON cal.Pay_Sheet_Id = ps.Pay_Sheet_Id
+							   AND ps.Is_Deleted = 0
+				INNER   JOIN CapsPay.Vacation_Accrual_Employee AS vae
+						ON vae.Client_Id = cal.Client_Id
+						   AND vae.Eor_Employee_Id = cal.Eor_Employee_Id
+						   AND vae.Vacation_Accrued > 0.00
+				 WHERE   vae.Last_Paysheet_Id = 0  
+				 AND ps.Vacation_Balance < cal.Running_Balance   +ISNULL(vae.Vacation_Accrued, 0)
+
+	     END 
+
+
     
 END;
 GO
