@@ -3,15 +3,15 @@
 	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="P_Office" class="java.lang.Integer"/>
+	<parameter name="P_Office" class="java.lang.String"/>
 	<parameter name="P_Client_Id" class="java.lang.String"/>
 	<parameter name="P_Project_Id" class="java.lang.String"/>
-	<parameter name="P_Invoice_Group_From" class="java.lang.Long"/>
-	<parameter name="P_Invoice_Group_To" class="java.lang.Long"/>
-	<parameter name="P_Invoice_From" class="java.lang.Long"/>
-	<parameter name="P_Invoice_To" class="java.lang.Long"/>
-	<parameter name="P_Batch_From" class="java.lang.Long"/>
-	<parameter name="P_Batch_To" class="java.lang.Long"/>
+	<parameter name="P_Invoice_Group_From" class="java.lang.String"/>
+	<parameter name="P_Invoice_Group_To" class="java.lang.String"/>
+	<parameter name="P_Invoice_From" class="java.lang.String"/>
+	<parameter name="P_Invoice_To" class="java.lang.String"/>
+	<parameter name="P_Batch_From" class="java.lang.String"/>
+	<parameter name="P_Batch_To" class="java.lang.String"/>
 	<parameter name="P_Union_Local_Id_From" class="java.lang.String"/>
 	<parameter name="P_Union_Local_Id_To" class="java.lang.String"/>
 	<parameter name="P_Contract_Id_From" class="java.lang.String"/>
@@ -20,18 +20,18 @@
 	<parameter name="P_Work_State_To" class="java.lang.String"/>
 	<parameter name="P_Rate_Group_From" class="java.lang.String"/>
 	<parameter name="P_Rate_Group_To" class="java.lang.String"/>
-	<parameter name="P_Invoice_Date_From" class="java.util.Date"/>
-	<parameter name="P_Invoice_Date_To" class="java.util.Date"/>
-	<parameter name="P_Check_Date_From" class="java.util.Date"/>
-	<parameter name="P_Check_Date_To" class="java.util.Date"/>
-	<parameter name="P_Work_Date_From" class="java.util.Date"/>
-	<parameter name="P_Work_Date_To" class="java.util.Date"/>
+	<parameter name="P_Invoice_Date_From" class="java.lang.String"/>
+	<parameter name="P_Invoice_Date_To" class="java.lang.String"/>
+	<parameter name="P_Check_Date_From" class="java.lang.String"/>
+	<parameter name="P_Check_Date_To" class="java.lang.String"/>
+	<parameter name="P_Work_Date_From" class="java.lang.String"/>
+	<parameter name="P_Work_Date_To" class="java.lang.String"/>
 	<parameter name="P_Sort_By" class="java.lang.String"/>
 	<parameter name="P_Aggregate_By" class="java.lang.String"/>
-	<parameter name="P_Show_Adjustment" class="java.lang.Short"/>
-	<parameter name="P_Print_Params" class="java.lang.String"/>
-	<parameter name="P_Eor_Id" class="java.lang.Byte"/>
-	<parameter name="P_User_Id" class="java.lang.Integer"/>
+	<parameter name="P_Show_Adjustment" class="java.lang.Byte"/>
+	<parameter name="P_Print_Params" class="java.lang.Boolean"/>
+	<parameter name="P_Eor_Id" class="java.lang.String"/>
+	<parameter name="P_User_Id" class="java.lang.String"/>
 	<parameter name="P_Is_Gtn" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_union_new_summary
