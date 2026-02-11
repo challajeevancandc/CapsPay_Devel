@@ -641,16 +641,16 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             }
                         }
                     }
-                    if(isHomeStateRequired && CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) == 0 && "Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
-                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Please add the Employee to CAPS and then select their Home State for this timecard"));
-                        isHomeStateRequired = false;
-                    }
                     if ("Home".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))
                         || "Home".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationZipCode()))
                         || "Home".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getZipCode()))
                         || "Home".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getCity()))
                         || "Home".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getWorkState()))) {
                         hourTimecardGross.setLocationCode("Home State");
+                    }
+                    if(isHomeStateRequired && CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) == 0 && "Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
+                        hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Please add the Employee to CAPS and then select their Home State for this timecard"));
+                        isHomeStateRequired = false;
                     }
                     if (isHomeStateRequired && "Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
                         HomeStateForBDDto homeStateDto = new HomeStateForBDDto();
