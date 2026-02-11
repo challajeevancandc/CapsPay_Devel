@@ -3,6 +3,7 @@
 	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
+<<<<<<< Updated upstream
 	<parameter name="P_Office" class="java.lang.Integer"/>
 	<parameter name="P_Client_Id" class="java.lang.String"/>
 	<parameter name="P_Project_Id" class="java.lang.String"/>
@@ -32,6 +33,47 @@
 	<parameter name="P_Print_Params" class="java.lang.String"/>
 	<parameter name="P_Eor_Id" class="java.lang.Byte"/>
 	<parameter name="P_User_Id" class="java.lang.Integer"/>
+=======
+	<parameter name="P_Office" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Client_Id" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="P_Project_Id" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Invoice_Group_From" class="java.lang.String"/>
+	<parameter name="P_Invoice_Group_To" class="java.lang.String"/>
+	<parameter name="P_Invoice_From" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Invoice_To" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Batch_From" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Batch_To" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Union_Local_Id_From" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Union_Local_Id_To" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Contract_Id_From" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Contract_Id_To" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Work_State_From" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="P_Work_State_To" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Rate_Group_From" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Rate_Group_To" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="P_Invoice_Date_From" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Invoice_Date_To" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Check_Date_From" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Check_Date_To" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Work_Date_From" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Work_Date_To" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Sort_By" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="P_Aggregate_By" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[new String("Invoice")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="P_Show_Adjustment" class="java.lang.Byte" isForPrompting="false"/>
+	<parameter name="P_Print_Params" class="java.lang.Boolean" isForPrompting="false"/>
+	<parameter name="P_Eor_Id" class="java.lang.String"/>
+	<parameter name="P_User_Id" class="java.lang.String"/>
+>>>>>>> Stashed changes
 	<parameter name="P_Is_Gtn" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_union_new_summary
