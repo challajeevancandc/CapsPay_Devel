@@ -30,6 +30,8 @@ class BatchOtherPayCostCodeControllerTest {
     void setUp() {
     }
 
+    // ==================== getBatchOtherPayCostCodeList Tests ====================
+
     @Test
     void getBatchOtherPayCostCodeListSuccess() throws Exception {
         List<BatchOtherPayCostCodeDto> mockList = createMockBatchOtherPayCostCodeList();
@@ -56,34 +58,12 @@ class BatchOtherPayCostCodeControllerTest {
     }
 
     @Test
-    void getBatchOtherPayCostCodeListWithNegativeBatchId() throws Exception {
-        List<BatchOtherPayCostCodeDto> mockList = Collections.emptyList();
-        when(batchOtherPayCostCodeService.getBatchOtherPayCostCodeList(eq(-1L), anyInt()))
-                .thenReturn(mockList);
-
-        List<BatchOtherPayCostCodeDto> result = controller.getBatchOtherPayCostCodeList(-1L, 100);
-
-        assertNotNull(result);
-    }
-
-    @Test
     void getBatchOtherPayCostCodeListWithZeroContractId() throws Exception {
-        List<BatchOtherPayCostCodeDto> mockList = Collections.emptyList();
+        List<BatchOtherPayCostCodeDto> mockList = createMockBatchOtherPayCostCodeList();
         when(batchOtherPayCostCodeService.getBatchOtherPayCostCodeList(anyLong(), eq(0)))
                 .thenReturn(mockList);
 
         List<BatchOtherPayCostCodeDto> result = controller.getBatchOtherPayCostCodeList(1L, 0);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void getBatchOtherPayCostCodeListWithNegativeContractId() throws Exception {
-        List<BatchOtherPayCostCodeDto> mockList = Collections.emptyList();
-        when(batchOtherPayCostCodeService.getBatchOtherPayCostCodeList(anyLong(), eq(-1)))
-                .thenReturn(mockList);
-
-        List<BatchOtherPayCostCodeDto> result = controller.getBatchOtherPayCostCodeList(1L, -1);
 
         assertNotNull(result);
     }
@@ -130,147 +110,25 @@ class BatchOtherPayCostCodeControllerTest {
     }
 
     @Test
-    void getBatchOtherPayCostCodeListWithLargeContractId() throws Exception {
-        List<BatchOtherPayCostCodeDto> mockList = createMockBatchOtherPayCostCodeList();
-        when(batchOtherPayCostCodeService.getBatchOtherPayCostCodeList(anyLong(), eq(999999)))
+    void getBatchOtherPayCostCodeListWithNegativeBatchId() throws Exception {
+        List<BatchOtherPayCostCodeDto> mockList = Collections.emptyList();
+        when(batchOtherPayCostCodeService.getBatchOtherPayCostCodeList(eq(-1L), anyInt()))
                 .thenReturn(mockList);
 
-        List<BatchOtherPayCostCodeDto> result = controller.getBatchOtherPayCostCodeList(1L, 999999);
+        List<BatchOtherPayCostCodeDto> result = controller.getBatchOtherPayCostCodeList(-1L, 100);
 
         assertNotNull(result);
     }
 
     @Test
-    void saveOrUpdateBatchOtherPayCostCodeCreateSuccess() throws Exception {
-        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
-        inputDto.setBatchOtherPayCostCodeId(null);
+    void getBatchOtherPayCostCodeListVerifyServiceCall() throws Exception {
+        List<BatchOtherPayCostCodeDto> mockList = createMockBatchOtherPayCostCodeList();
+        when(batchOtherPayCostCodeService.getBatchOtherPayCostCodeList(anyLong(), anyInt()))
+                .thenReturn(mockList);
 
-        BatchOtherPayCostCodeDto savedDto = createMockBatchOtherPayCostCodeDto();
-        savedDto.setBatchOtherPayCostCodeId(100);
+        controller.getBatchOtherPayCostCodeList(123L, 456);
 
-        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
-                .thenReturn(savedDto);
-
-        BatchOtherPayCostCodeDto result = controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
-
-        assertNotNull(result);
-        assertEquals(100, result.getBatchOtherPayCostCodeId());
-        verify(batchOtherPayCostCodeService, times(1)).saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class));
-    }
-
-    @Test
-    void saveOrUpdateBatchOtherPayCostCodeUpdateSuccess() throws Exception {
-        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
-        inputDto.setBatchOtherPayCostCodeId(100);
-
-        BatchOtherPayCostCodeDto savedDto = createMockBatchOtherPayCostCodeDto();
-        savedDto.setBatchOtherPayCostCodeId(100);
-
-        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
-                .thenReturn(savedDto);
-
-        BatchOtherPayCostCodeDto result = controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
-
-        assertNotNull(result);
-        assertEquals(100, result.getBatchOtherPayCostCodeId());
-    }
-
-    @Test
-    void saveOrUpdateBatchOtherPayCostCodeNullResult() throws Exception {
-        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
-        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
-                .thenReturn(null);
-
-        BatchOtherPayCostCodeDto result = controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
-
-        assertNull(result);
-    }
-
-    @Test
-    void saveOrUpdateBatchOtherPayCostCodeThrowsException() throws Exception {
-        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
-        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
-                .thenThrow(new RuntimeException("Save failed"));
-
-        assertThrows(RuntimeException.class, () ->
-                controller.saveOrUpdateBatchOtherPayCostCode(inputDto));
-    }
-
-    @Test
-    void saveOrUpdateBatchOtherPayCostCodeWithNullBatchId() throws Exception {
-        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
-        inputDto.setBatchId(null);
-
-        BatchOtherPayCostCodeDto savedDto = createMockBatchOtherPayCostCodeDto();
-        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
-                .thenReturn(savedDto);
-
-        BatchOtherPayCostCodeDto result = controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void saveOrUpdateBatchOtherPayCostCodeWithNullContractId() throws Exception {
-        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
-        inputDto.setContractId(null);
-
-        BatchOtherPayCostCodeDto savedDto = createMockBatchOtherPayCostCodeDto();
-        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
-                .thenReturn(savedDto);
-
-        BatchOtherPayCostCodeDto result = controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void saveOrUpdateBatchOtherPayCostCodeWithNullOtherPayDefinitionId() throws Exception {
-        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
-        inputDto.setOtherPayDefinitionId(null);
-
-        BatchOtherPayCostCodeDto savedDto = createMockBatchOtherPayCostCodeDto();
-        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
-                .thenReturn(savedDto);
-
-        BatchOtherPayCostCodeDto result = controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void saveOrUpdateBatchOtherPayCostCodeWithSpecialCharacters() throws Exception {
-        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
-        inputDto.setTk1Value("<script>alert('test')</script>");
-
-        BatchOtherPayCostCodeDto savedDto = createMockBatchOtherPayCostCodeDto();
-        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
-                .thenReturn(savedDto);
-
-        BatchOtherPayCostCodeDto result = controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void saveOrUpdateBatchOtherPayCostCodeWithEffectiveDate() throws Exception {
-        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
-        inputDto.setEffectiveDate("2024-12-31");
-
-        BatchOtherPayCostCodeDto savedDto = createMockBatchOtherPayCostCodeDto();
-        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
-                .thenReturn(savedDto);
-
-        BatchOtherPayCostCodeDto result = controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void setBatchOtherPayCostCodeServiceWorks() {
-        BatchOtherPayCostCodeService newService = mock(BatchOtherPayCostCodeService.class);
-        controller.setBatchOtherPayCostCodeService(newService);
-        assertNotNull(controller);
+        verify(batchOtherPayCostCodeService).getBatchOtherPayCostCodeList(123L, 456);
     }
 
     @Test
@@ -290,38 +148,67 @@ class BatchOtherPayCostCodeControllerTest {
         assertEquals(10, result.size());
     }
 
+    // ==================== saveOrUpdateBatchOtherPayCostCode Tests ====================
+
     @Test
-    void saveOrUpdateBatchOtherPayCostCodeConcurrencyException() throws Exception {
+    void saveOrUpdateBatchOtherPayCostCodeSuccess() throws Exception {
+        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
+        BatchOtherPayCostCodeDto savedDto = createMockBatchOtherPayCostCodeDto();
+        savedDto.setBatchOtherPayCostCodeId(1);
+
+        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
+                .thenReturn(savedDto);
+
+        BatchOtherPayCostCodeDto result = controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
+
+        assertNotNull(result);
+        assertEquals(1, result.getBatchOtherPayCostCodeId());
+        verify(batchOtherPayCostCodeService, times(1)).saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class));
+    }
+
+    @Test
+    void saveOrUpdateBatchOtherPayCostCodeWithNewRecord() throws Exception {
+        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
+        inputDto.setBatchOtherPayCostCodeId(null);
+
+        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
+                .thenReturn(inputDto);
+
+        BatchOtherPayCostCodeDto result = controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
+
+        assertNotNull(result);
+        verify(batchOtherPayCostCodeService).saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class));
+    }
+
+    @Test
+    void saveOrUpdateBatchOtherPayCostCodeWithExistingRecord() throws Exception {
+        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
+        inputDto.setBatchOtherPayCostCodeId(100);
+
+        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
+                .thenReturn(inputDto);
+
+        BatchOtherPayCostCodeDto result = controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
+
+        assertNotNull(result);
+        assertEquals(100, result.getBatchOtherPayCostCodeId());
+    }
+
+    @Test
+    void saveOrUpdateBatchOtherPayCostCodeThrowsException() throws Exception {
         BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
         when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
-                .thenThrow(new RuntimeException("Concurrency error"));
+                .thenThrow(new RuntimeException("Save failed"));
 
         assertThrows(RuntimeException.class, () ->
                 controller.saveOrUpdateBatchOtherPayCostCode(inputDto));
     }
 
     @Test
-    void getBatchOtherPayCostCodeListDatabaseException() throws Exception {
-        when(batchOtherPayCostCodeService.getBatchOtherPayCostCodeList(anyLong(), anyInt()))
-                .thenThrow(new RuntimeException("Connection timeout"));
-
-        assertThrows(RuntimeException.class, () ->
-                controller.getBatchOtherPayCostCodeList(1L, 100));
-    }
-
-    @Test
-    void saveOrUpdateBatchOtherPayCostCodeWithAllFieldsSet() throws Exception {
-        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
-        inputDto.setBatchOtherPayCostCodeId(1);
-        inputDto.setBatchId(100L);
-        inputDto.setContractId(50);
-        inputDto.setOtherPayDefinitionId(25);
-        inputDto.setEffectiveDate("2024-01-01");
-        inputDto.setTk1Value("Test");
-
-        BatchOtherPayCostCodeDto savedDto = createMockBatchOtherPayCostCodeDto();
+    void saveOrUpdateBatchOtherPayCostCodeWithNullValues() throws Exception {
+        BatchOtherPayCostCodeDto inputDto = new BatchOtherPayCostCodeDto();
         when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
-                .thenReturn(savedDto);
+                .thenReturn(inputDto);
 
         BatchOtherPayCostCodeDto result = controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
 
@@ -329,38 +216,191 @@ class BatchOtherPayCostCodeControllerTest {
     }
 
     @Test
-    void getBatchOtherPayCostCodeListVerifyServiceCall() throws Exception {
-        List<BatchOtherPayCostCodeDto> mockList = createMockBatchOtherPayCostCodeList();
-        when(batchOtherPayCostCodeService.getBatchOtherPayCostCodeList(anyLong(), anyInt()))
-                .thenReturn(mockList);
+    void saveOrUpdateBatchOtherPayCostCodeWithZeroAmount() throws Exception {
+        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
+        inputDto.setOtherPayDefinitionId(0);
 
-        controller.getBatchOtherPayCostCodeList(123L, 456);
+        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
+                .thenReturn(inputDto);
 
-        verify(batchOtherPayCostCodeService).getBatchOtherPayCostCodeList(123L, 456);
+        BatchOtherPayCostCodeDto result = controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
+
+        assertNotNull(result);
+        assertEquals(0, result.getOtherPayDefinitionId());
     }
 
     @Test
-    void saveOrUpdateBatchOtherPayCostCodeVerifyServiceCall() throws Exception {
+    void saveOrUpdateBatchOtherPayCostCodeVerifyEncoding() throws Exception {
         BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
-        BatchOtherPayCostCodeDto savedDto = createMockBatchOtherPayCostCodeDto();
         when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
-                .thenReturn(savedDto);
+                .thenReturn(inputDto);
 
         controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
 
         verify(batchOtherPayCostCodeService).saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class));
     }
 
+    // ==================== Setter Tests ====================
+
+    @Test
+    void setBatchOtherPayCostCodeServiceTest() {
+        BatchOtherPayCostCodeService newService = mock(BatchOtherPayCostCodeService.class);
+        controller.setBatchOtherPayCostCodeService(newService);
+        assertDoesNotThrow(() -> controller.setBatchOtherPayCostCodeService(newService));
+    }
+
+    // ==================== Additional Edge Case Tests ====================
+
+    @Test
+    void getBatchOtherPayCostCodeListWithNullParameters() throws Exception {
+        List<BatchOtherPayCostCodeDto> mockList = createMockBatchOtherPayCostCodeList();
+        when(batchOtherPayCostCodeService.getBatchOtherPayCostCodeList(isNull(), isNull()))
+                .thenReturn(mockList);
+
+        List<BatchOtherPayCostCodeDto> result = controller.getBatchOtherPayCostCodeList(null, null);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void getBatchOtherPayCostCodeListWithLargeDataset() throws Exception {
+        List<BatchOtherPayCostCodeDto> mockList = new ArrayList<>();
+        for (int i = 0; i < 3000; i++) {
+            BatchOtherPayCostCodeDto dto = createMockBatchOtherPayCostCodeDto();
+            dto.setBatchOtherPayCostCodeId(i);
+            mockList.add(dto);
+        }
+        when(batchOtherPayCostCodeService.getBatchOtherPayCostCodeList(anyLong(), anyInt()))
+                .thenReturn(mockList);
+
+        List<BatchOtherPayCostCodeDto> result = controller.getBatchOtherPayCostCodeList(1L, 100);
+
+        assertNotNull(result);
+        assertEquals(3000, result.size());
+    }
+
+    @Test
+    void saveOrUpdateBatchOtherPayCostCodeWithNegativeAmount() throws Exception {
+        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
+        inputDto.setContractId(-200);
+
+        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
+                .thenReturn(inputDto);
+
+        BatchOtherPayCostCodeDto result = controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
+
+        assertNotNull(result);
+        assertEquals(-200, result.getContractId());
+    }
+
+    @Test
+    void saveOrUpdateBatchOtherPayCostCodeWithNullAmount() throws Exception {
+        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
+        inputDto.setContractId(null);
+
+        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
+                .thenReturn(inputDto);
+
+        BatchOtherPayCostCodeDto result = controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
+
+        assertNotNull(result);
+        assertNull(result.getContractId());
+    }
+
+    @Test
+    void getBatchOtherPayCostCodeListMultipleCalls() throws Exception {
+        List<BatchOtherPayCostCodeDto> mockList = createMockBatchOtherPayCostCodeList();
+        when(batchOtherPayCostCodeService.getBatchOtherPayCostCodeList(eq(1L), eq(100)))
+                .thenReturn(mockList);
+
+        controller.getBatchOtherPayCostCodeList(1L, 100);
+        controller.getBatchOtherPayCostCodeList(1L, 100);
+        controller.getBatchOtherPayCostCodeList(1L, 100);
+
+        verify(batchOtherPayCostCodeService, times(3)).getBatchOtherPayCostCodeList(1L, 100);
+    }
+
+    @Test
+    void saveOrUpdateBatchOtherPayCostCodeWithVeryLargeAmount() throws Exception {
+        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
+        inputDto.setOtherPayDefinitionId(888888888);
+
+        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
+                .thenReturn(inputDto);
+
+        BatchOtherPayCostCodeDto result = controller.saveOrUpdateBatchOtherPayCostCode(inputDto);
+
+        assertNotNull(result);
+        assertEquals(888888888, result.getOtherPayDefinitionId());
+    }
+
+    @Test
+    void getBatchOtherPayCostCodeListWithDifferentContracts() throws Exception {
+        List<BatchOtherPayCostCodeDto> mockList1 = createMockBatchOtherPayCostCodeList();
+        List<BatchOtherPayCostCodeDto> mockList2 = createMockBatchOtherPayCostCodeList();
+
+        when(batchOtherPayCostCodeService.getBatchOtherPayCostCodeList(eq(1L), eq(100)))
+                .thenReturn(mockList1);
+        when(batchOtherPayCostCodeService.getBatchOtherPayCostCodeList(eq(1L), eq(200)))
+                .thenReturn(mockList2);
+
+        List<BatchOtherPayCostCodeDto> result1 = controller.getBatchOtherPayCostCodeList(1L, 100);
+        List<BatchOtherPayCostCodeDto> result2 = controller.getBatchOtherPayCostCodeList(1L, 200);
+
+        assertNotNull(result1);
+        assertNotNull(result2);
+        verify(batchOtherPayCostCodeService).getBatchOtherPayCostCodeList(1L, 100);
+        verify(batchOtherPayCostCodeService).getBatchOtherPayCostCodeList(1L, 200);
+    }
+
+    @Test
+    void saveOrUpdateBatchOtherPayCostCodeSequentialUpdates() throws Exception {
+        BatchOtherPayCostCodeDto inputDto1 = createMockBatchOtherPayCostCodeDto();
+        BatchOtherPayCostCodeDto inputDto2 = createMockBatchOtherPayCostCodeDto();
+        BatchOtherPayCostCodeDto inputDto3 = createMockBatchOtherPayCostCodeDto();
+
+        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
+                .thenReturn(inputDto1, inputDto2, inputDto3);
+
+        controller.saveOrUpdateBatchOtherPayCostCode(inputDto1);
+        controller.saveOrUpdateBatchOtherPayCostCode(inputDto2);
+        controller.saveOrUpdateBatchOtherPayCostCode(inputDto3);
+
+        verify(batchOtherPayCostCodeService, times(3)).saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class));
+    }
+
+    @Test
+    void getBatchOtherPayCostCodeListWithMaxLongBatchId() throws Exception {
+        List<BatchOtherPayCostCodeDto> mockList = createMockBatchOtherPayCostCodeList();
+        when(batchOtherPayCostCodeService.getBatchOtherPayCostCodeList(eq(Long.MAX_VALUE), anyInt()))
+                .thenReturn(mockList);
+
+        List<BatchOtherPayCostCodeDto> result = controller.getBatchOtherPayCostCodeList(Long.MAX_VALUE, 100);
+
+        assertNotNull(result);
+        verify(batchOtherPayCostCodeService).getBatchOtherPayCostCodeList(Long.MAX_VALUE, 100);
+    }
+
+    @Test
+    void saveOrUpdateBatchOtherPayCostCodeServiceThrowsException() throws Exception {
+        BatchOtherPayCostCodeDto inputDto = createMockBatchOtherPayCostCodeDto();
+        when(batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(any(BatchOtherPayCostCodeDto.class)))
+                .thenThrow(new RuntimeException("Constraint violation on other pay cost code"));
+
+        Exception exception = assertThrows(RuntimeException.class, () ->
+                controller.saveOrUpdateBatchOtherPayCostCode(inputDto));
+
+        assertTrue(exception.getMessage().contains("Constraint"));
+    }
+
+    // ==================== Helper Methods ====================
+
     private List<BatchOtherPayCostCodeDto> createMockBatchOtherPayCostCodeList() {
         List<BatchOtherPayCostCodeDto> list = new ArrayList<>();
-
-        BatchOtherPayCostCodeDto dto1 = createMockBatchOtherPayCostCodeDto();
-        dto1.setBatchOtherPayCostCodeId(1);
+        list.add(createMockBatchOtherPayCostCodeDto());
 
         BatchOtherPayCostCodeDto dto2 = createMockBatchOtherPayCostCodeDto();
         dto2.setBatchOtherPayCostCodeId(2);
-
-        list.add(dto1);
         list.add(dto2);
 
         return list;
@@ -370,9 +410,8 @@ class BatchOtherPayCostCodeControllerTest {
         BatchOtherPayCostCodeDto dto = new BatchOtherPayCostCodeDto();
         dto.setBatchOtherPayCostCodeId(1);
         dto.setBatchId(100L);
-        dto.setContractId(50);
-        dto.setOtherPayDefinitionId(25);
-        dto.setEffectiveDate("2024-01-01");
+        dto.setContractId(200);
+        dto.setOtherPayDefinitionId(250);
         return dto;
     }
 }

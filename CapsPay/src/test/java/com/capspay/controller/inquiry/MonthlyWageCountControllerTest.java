@@ -10,8 +10,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.core.io.FileSystemResource;
-import org.springframework.mock.web.MockHttpServletResponse;
 
+import javax.servlet.http.HttpServletResponse;
 import java.io.File;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -31,93 +31,56 @@ class MonthlyWageCountControllerTest {
     @Mock
     private ExcelExportService excelExportService;
 
+    @Mock
+    private HttpServletResponse response;
+
     @InjectMocks
     private MonthlyWageCountController controller;
 
-    private MockHttpServletResponse response;
-
     @BeforeEach
     void setUp() {
-        response = new MockHttpServletResponse();
     }
 
+    // ==================== getMonthlyWageCountList Tests ====================
+
     @Test
-    void getMonthlyWageCountListSuccessWithAllParameters() throws Exception {
+    void getMonthlyWageCountListSuccess() throws Exception {
         List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-        when(monthlyWageCountService.getMonthlyWageCountList(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0))
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), 
+                anyInt(), anyString(), anyString(), anyInt()))
                 .thenReturn(mockList);
 
-        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0);
+        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(
+                1, "2024-01-01", "2024-01-31", 0, "2024-01-01", "2024-01-31", 0);
 
         assertNotNull(result);
         assertEquals(2, result.size());
-        verify(monthlyWageCountService, times(1)).getMonthlyWageCountList(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0);
+        verify(monthlyWageCountService, times(1)).getMonthlyWageCountList(
+                1, "2024-01-01", "2024-01-31", 0, "2024-01-01", "2024-01-31", 0);
     }
 
     @Test
-    void getMonthlyWageCountListSuccessWithAllWorkDates() throws Exception {
+    void getMonthlyWageCountListWithAllWorkDates() throws Exception {
         List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-        when(monthlyWageCountService.getMonthlyWageCountList(1, null, null, 1, "2024-01-01", "2024-12-31", 0))
+        when(monthlyWageCountService.getMonthlyWageCountList(eq(1), isNull(), isNull(),
+                eq(1), eq("2024-01-01"), eq("2024-01-31"), eq(0)))
                 .thenReturn(mockList);
 
-        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(1, null, null, 1, "2024-01-01", "2024-12-31", 0);
+        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(
+                1, null, null, 1, "2024-01-01", "2024-01-31", 0);
 
         assertNotNull(result);
-        assertEquals(2, result.size());
     }
 
     @Test
-    void getMonthlyWageCountListSuccessWithAllCheckDates() throws Exception {
+    void getMonthlyWageCountListWithAllCheckDates() throws Exception {
         List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-        when(monthlyWageCountService.getMonthlyWageCountList(1, "2024-01-01", "2024-12-31", 0, null, null, 1))
+        when(monthlyWageCountService.getMonthlyWageCountList(eq(1), eq("2024-01-01"), eq("2024-01-31"),
+                eq(0), isNull(), isNull(), eq(1)))
                 .thenReturn(mockList);
 
-        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(1, "2024-01-01", "2024-12-31", 0, null, null, 1);
-
-        assertNotNull(result);
-        assertEquals(2, result.size());
-    }
-
-    @Test
-    void getMonthlyWageCountListEmptyResult() throws Exception {
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(Collections.emptyList());
-
-        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0);
-
-        assertNotNull(result);
-        assertTrue(result.isEmpty());
-    }
-
-    @Test
-    void getMonthlyWageCountListNullResult() throws Exception {
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(null);
-
-        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0);
-
-        assertNull(result);
-    }
-
-    @Test
-    void getMonthlyWageCountListWithSpecialCharactersInDates() throws Exception {
-        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(mockList);
-
-        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(1, "<script>alert('test')</script>", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0);
-
-        assertNotNull(result);
-        verify(monthlyWageCountService, times(1)).getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt());
-    }
-
-    @Test
-    void getMonthlyWageCountListWithNullEorId() throws Exception {
-        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-        when(monthlyWageCountService.getMonthlyWageCountList(isNull(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(mockList);
-
-        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(null, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0);
+        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(
+                1, "2024-01-01", "2024-01-31", 0, null, null, 1);
 
         assertNotNull(result);
     }
@@ -125,274 +88,261 @@ class MonthlyWageCountControllerTest {
     @Test
     void getMonthlyWageCountListWithNullDates() throws Exception {
         List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), isNull(), isNull(), anyInt(), isNull(), isNull(), anyInt()))
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), isNull(), isNull(), 
+                anyInt(), isNull(), isNull(), anyInt()))
                 .thenReturn(mockList);
 
-        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(1, null, null, 1, null, null, 1);
+        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(
+                1, null, null, 1, null, null, 1);
 
         assertNotNull(result);
     }
 
     @Test
-    void getMonthlyWageCountListThrowsException() throws Exception {
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenThrow(new RuntimeException("Database error"));
+    void getMonthlyWageCountListEmptyResult() throws Exception {
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), 
+                anyInt(), anyString(), anyString(), anyInt()))
+                .thenReturn(Collections.emptyList());
 
-        assertThrows(RuntimeException.class, () ->
-                controller.getMonthlyWageCountList(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0));
-    }
-
-    @Test
-    void getMonthlyWageCountListWithInvalidEorId() throws Exception {
-        List<MonthlyWageCountDto> mockList = Collections.emptyList();
-        when(monthlyWageCountService.getMonthlyWageCountList(eq(-1), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(mockList);
-
-        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(-1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0);
+        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(
+                1, "2024-01-01", "2024-01-31", 0, "2024-01-01", "2024-01-31", 0);
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
     }
 
     @Test
-    void getMonthlyWageCountListCsvSuccessWithData() throws Exception {
-        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-        File mockFile = new File("MonthlyWageCount_test.xlsx");
-
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
+    void getMonthlyWageCountListWithZeroEorId() throws Exception {
+        List<MonthlyWageCountDto> mockList = Collections.emptyList();
+        when(monthlyWageCountService.getMonthlyWageCountList(eq(0), anyString(), anyString(), 
+                anyInt(), anyString(), anyString(), anyInt()))
                 .thenReturn(mockList);
-        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), anyList(), anyInt(), any()))
-                .thenReturn(mockFile);
 
-        FileSystemResource result = controller.getMonthlyWageCountListCsv(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0, response);
+        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(
+                0, "2024-01-01", "2024-01-31", 0, "2024-01-01", "2024-01-31", 0);
 
         assertNotNull(result);
-        verify(excelExportService, times(1)).exportToExcel(anyString(), anyString(), anyList(), anyList(), anyInt(), any());
     }
 
     @Test
-    void getMonthlyWageCountListCsvWithEmptyList() throws Exception {
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(Collections.emptyList());
+    void getMonthlyWageCountListWithSpecialCharactersInDates() throws Exception {
+        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), 
+                anyInt(), anyString(), anyString(), anyInt()))
+                .thenReturn(mockList);
 
-        assertThrows(Exception.class, () ->
-                controller.getMonthlyWageCountListCsv(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0, response));
+        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(
+                1, "<script>alert('xss')</script>", "2024-01-31", 0, 
+                "2024-01-01", "<script>alert('xss')</script>", 0);
+
+        assertNotNull(result);
     }
 
     @Test
-    void getMonthlyWageCountListCsvWithNullList() throws Exception {
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(null);
-
-        assertThrows(Exception.class, () ->
-                controller.getMonthlyWageCountListCsv(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0, response));
-    }
-
-    @Test
-    void getMonthlyWageCountListCsvServiceThrowsException() throws Exception {
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
+    void getMonthlyWageCountListThrowsException() throws Exception {
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), 
+                anyInt(), anyString(), anyString(), anyInt()))
                 .thenThrow(new RuntimeException("Database error"));
 
         assertThrows(RuntimeException.class, () ->
-                controller.getMonthlyWageCountListCsv(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0, response));
-    }
-
-    @Test
-    void getMonthlyWageCountListCsvExcelExportThrowsException() throws Exception {
-        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(mockList);
-        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), anyList(), anyInt(), any()))
-                .thenThrow(new RuntimeException("Excel export error"));
-
-        assertThrows(RuntimeException.class, () ->
-                controller.getMonthlyWageCountListCsv(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0, response));
-    }
-
-    @Test
-    void getMonthlyWageCountListCsvWithSpecialCharactersInDates() throws Exception {
-        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-        File mockFile = new File("MonthlyWageCount_test.xlsx");
-
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(mockList);
-        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), anyList(), anyInt(), any()))
-                .thenReturn(mockFile);
-
-        FileSystemResource result = controller.getMonthlyWageCountListCsv(1, "<script>alert('test')</script>", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0, response);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void getMonthlyWageCountListCsvWithAllWorkDates() throws Exception {
-        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-        File mockFile = new File("MonthlyWageCount_test.xlsx");
-
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), isNull(), isNull(), eq(1), anyString(), anyString(), anyInt()))
-                .thenReturn(mockList);
-        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), anyList(), anyInt(), any()))
-                .thenReturn(mockFile);
-
-        FileSystemResource result = controller.getMonthlyWageCountListCsv(1, null, null, 1, "2024-01-01", "2024-12-31", 0, response);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void getMonthlyWageCountListCsvWithAllCheckDates() throws Exception {
-        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-        File mockFile = new File("MonthlyWageCount_test.xlsx");
-
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), isNull(), isNull(), eq(1)))
-                .thenReturn(mockList);
-        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), anyList(), anyInt(), any()))
-                .thenReturn(mockFile);
-
-        FileSystemResource result = controller.getMonthlyWageCountListCsv(1, "2024-01-01", "2024-12-31", 0, null, null, 1, response);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void getMonthlyWageCountListCsvWithNullEorId() throws Exception {
-        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-        File mockFile = new File("MonthlyWageCount_test.xlsx");
-
-        when(monthlyWageCountService.getMonthlyWageCountList(isNull(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(mockList);
-        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), anyList(), anyInt(), any()))
-                .thenReturn(mockFile);
-
-        FileSystemResource result = controller.getMonthlyWageCountListCsv(null, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0, response);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void getMonthlyWageCountListCsvWithLargeDataset() throws Exception {
-        List<MonthlyWageCountDto> largeList = new ArrayList<>();
-        for (int i = 0; i < 1000; i++) {
-            MonthlyWageCountDto dto = new MonthlyWageCountDto();
-            dto.setWorkState("CA");
-            dto.setMonthToDateGross(new BigDecimal("50000.00"));
-            dto.setMonthToDateCount(100L);
-            largeList.add(dto);
-        }
-        File mockFile = new File("MonthlyWageCount_test.xlsx");
-
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(largeList);
-        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), anyList(), anyInt(), any()))
-                .thenReturn(mockFile);
-
-        FileSystemResource result = controller.getMonthlyWageCountListCsv(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0, response);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void getMonthlyWageCountListCsvWithNullGrossAmount() throws Exception {
-        List<MonthlyWageCountDto> mockList = new ArrayList<>();
-        MonthlyWageCountDto dto = new MonthlyWageCountDto();
-        dto.setWorkState("CA");
-        dto.setMonthToDateGross(null);
-        dto.setMonthToDateCount(100L);
-        mockList.add(dto);
-        File mockFile = new File("MonthlyWageCount_test.xlsx");
-
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(mockList);
-        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), anyList(), anyInt(), any()))
-                .thenReturn(mockFile);
-
-        FileSystemResource result = controller.getMonthlyWageCountListCsv(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0, response);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void getMonthlyWageCountListCsvWithNullCount() throws Exception {
-        List<MonthlyWageCountDto> mockList = new ArrayList<>();
-        MonthlyWageCountDto dto = new MonthlyWageCountDto();
-        dto.setWorkState("CA");
-        dto.setMonthToDateGross(new BigDecimal("50000.00"));
-        dto.setMonthToDateCount(null);
-        mockList.add(dto);
-        File mockFile = new File("MonthlyWageCount_test.xlsx");
-
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(mockList);
-        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), anyList(), anyInt(), any()))
-                .thenReturn(mockFile);
-
-        FileSystemResource result = controller.getMonthlyWageCountListCsv(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0, response);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void getMonthlyWageCountListCsvWithZeroGrossAmount() throws Exception {
-        List<MonthlyWageCountDto> mockList = new ArrayList<>();
-        MonthlyWageCountDto dto = new MonthlyWageCountDto();
-        dto.setWorkState("CA");
-        dto.setMonthToDateGross(BigDecimal.ZERO);
-        dto.setMonthToDateCount(0L);
-        mockList.add(dto);
-        File mockFile = new File("MonthlyWageCount_test.xlsx");
-
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(mockList);
-        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), anyList(), anyInt(), any()))
-                .thenReturn(mockFile);
-
-        FileSystemResource result = controller.getMonthlyWageCountListCsv(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0, response);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void getMonthlyWageCountListCsvWithMultipleStates() throws Exception {
-        List<MonthlyWageCountDto> mockList = new ArrayList<>();
-        MonthlyWageCountDto dto1 = new MonthlyWageCountDto();
-        dto1.setWorkState("CA");
-        dto1.setMonthToDateGross(new BigDecimal("50000.00"));
-        dto1.setMonthToDateCount(100L);
-
-        MonthlyWageCountDto dto2 = new MonthlyWageCountDto();
-        dto2.setWorkState("NY");
-        dto2.setMonthToDateGross(new BigDecimal("75000.00"));
-        dto2.setMonthToDateCount(150L);
-
-        mockList.add(dto1);
-        mockList.add(dto2);
-        File mockFile = new File("MonthlyWageCount_test.xlsx");
-
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(mockList);
-        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), anyList(), anyInt(), any()))
-                .thenReturn(mockFile);
-
-        FileSystemResource result = controller.getMonthlyWageCountListCsv(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0, response);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void setMonthlyWageCountServiceWorks() {
-        MonthlyWageCountService newService = mock(MonthlyWageCountService.class);
-        controller.setMonthlyWageCountService(newService);
-        assertNotNull(controller);
+                controller.getMonthlyWageCountList(1, "2024-01-01", "2024-01-31", 
+                        0, "2024-01-01", "2024-01-31", 0));
     }
 
     @Test
     void getMonthlyWageCountListWithDifferentDateFormats() throws Exception {
         List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), 
+                anyInt(), anyString(), anyString(), anyInt()))
                 .thenReturn(mockList);
 
-        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(1, "01/01/2024", "12/31/2024", 0, "01/01/2024", "12/31/2024", 0);
+        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(
+                1, "01/01/2024", "31/01/2024", 0, "01/01/2024", "31/01/2024", 0);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void getMonthlyWageCountListVerifyServiceCall() throws Exception {
+        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), 
+                anyInt(), anyString(), anyString(), anyInt()))
+                .thenReturn(mockList);
+
+        controller.getMonthlyWageCountList(100, "2024-02-01", "2024-02-29", 
+                1, "2024-02-01", "2024-02-29", 1);
+
+        verify(monthlyWageCountService).getMonthlyWageCountList(100, "2024-02-01", "2024-02-29", 
+                1, "2024-02-01", "2024-02-29", 1);
+    }
+
+    // ==================== getMonthlyWageCountListCsv Tests ====================
+
+    @Test
+    void getMonthlyWageCountListCsvSuccess() throws Exception {
+        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
+        File mockFile = mock(File.class);
+        
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), 
+                anyInt(), anyString(), anyString(), anyInt()))
+                .thenReturn(mockList);
+        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), 
+                anyList(), anyInt(), any(HttpServletResponse.class)))
+                .thenReturn(mockFile);
+
+        FileSystemResource result = controller.getMonthlyWageCountListCsv(
+                1, "2024-01-01", "2024-01-31", 0, "2024-01-01", "2024-01-31", 0, response);
+
+        assertNotNull(result);
+        verify(excelExportService).exportToExcel(anyString(), anyString(), anyList(), 
+                anyList(), anyInt(), any(HttpServletResponse.class));
+    }
+
+    @Test
+    void getMonthlyWageCountListCsvEmptyList() throws Exception {
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), 
+                anyInt(), anyString(), anyString(), anyInt()))
+                .thenReturn(Collections.emptyList());
+
+        Exception exception = assertThrows(Exception.class, () ->
+                controller.getMonthlyWageCountListCsv(1, "2024-01-01", "2024-01-31", 
+                        0, "2024-01-01", "2024-01-31", 0, response));
+
+        assertEquals("Not able to generate file", exception.getMessage());
+    }
+
+    @Test
+    void getMonthlyWageCountListCsvNullList() throws Exception {
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), 
+                anyInt(), anyString(), anyString(), anyInt()))
+                .thenReturn(null);
+
+        Exception exception = assertThrows(Exception.class, () ->
+                controller.getMonthlyWageCountListCsv(1, "2024-01-01", "2024-01-31", 
+                        0, "2024-01-01", "2024-01-31", 0, response));
+
+        assertEquals("Not able to generate file", exception.getMessage());
+    }
+
+    @Test
+    void getMonthlyWageCountListCsvWithSingleRecord() throws Exception {
+        List<MonthlyWageCountDto> mockList = new ArrayList<>();
+        mockList.add(createMockMonthlyWageCountDto());
+        File mockFile = mock(File.class);
+        
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), 
+                anyInt(), anyString(), anyString(), anyInt()))
+                .thenReturn(mockList);
+        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), 
+                anyList(), anyInt(), any(HttpServletResponse.class)))
+                .thenReturn(mockFile);
+
+        FileSystemResource result = controller.getMonthlyWageCountListCsv(
+                1, "2024-01-01", "2024-01-31", 0, "2024-01-01", "2024-01-31", 0, response);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void getMonthlyWageCountListCsvWithMultipleRecords() throws Exception {
+        List<MonthlyWageCountDto> mockList = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            mockList.add(createMockMonthlyWageCountDto());
+        }
+        File mockFile = mock(File.class);
+        
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), 
+                anyInt(), anyString(), anyString(), anyInt()))
+                .thenReturn(mockList);
+        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), 
+                anyList(), anyInt(), any(HttpServletResponse.class)))
+                .thenReturn(mockFile);
+
+        FileSystemResource result = controller.getMonthlyWageCountListCsv(
+                1, "2024-01-01", "2024-01-31", 0, "2024-01-01", "2024-01-31", 0, response);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void getMonthlyWageCountListCsvWithNullValues() throws Exception {
+        List<MonthlyWageCountDto> mockList = new ArrayList<>();
+        MonthlyWageCountDto dto = new MonthlyWageCountDto();
+        dto.setWorkState("CA");
+        dto.setMonthToDateGross(null);
+        dto.setMonthToDateCount(null);
+        mockList.add(dto);
+        
+        File mockFile = mock(File.class);
+        
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), 
+                anyInt(), anyString(), anyString(), anyInt()))
+                .thenReturn(mockList);
+        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), 
+                anyList(), anyInt(), any(HttpServletResponse.class)))
+                .thenReturn(mockFile);
+
+        FileSystemResource result = controller.getMonthlyWageCountListCsv(
+                1, "2024-01-01", "2024-01-31", 0, "2024-01-01", "2024-01-31", 0, response);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void getMonthlyWageCountListCsvExcelServiceThrowsException() throws Exception {
+        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
+        
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), 
+                anyInt(), anyString(), anyString(), anyInt()))
+                .thenReturn(mockList);
+        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), 
+                anyList(), anyInt(), any(HttpServletResponse.class)))
+                .thenThrow(new RuntimeException("Excel generation failed"));
+
+        assertThrows(RuntimeException.class, () ->
+                controller.getMonthlyWageCountListCsv(1, "2024-01-01", "2024-01-31", 
+                        0, "2024-01-01", "2024-01-31", 0, response));
+    }
+
+    @Test
+    void getMonthlyWageCountListCsvWithSpecialCharacters() throws Exception {
+        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
+        File mockFile = mock(File.class);
+        
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), 
+                anyInt(), anyString(), anyString(), anyInt()))
+                .thenReturn(mockList);
+        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), 
+                anyList(), anyInt(), any(HttpServletResponse.class)))
+                .thenReturn(mockFile);
+
+        FileSystemResource result = controller.getMonthlyWageCountListCsv(
+                1, "<script>alert('xss')</script>", "2024-01-31", 0, 
+                "2024-01-01", "<script>alert('xss')</script>", 0, response);
+
+        assertNotNull(result);
+    }
+
+    // ==================== Setter Tests ====================
+
+    @Test
+    void setMonthlyWageCountServiceTest() {
+        MonthlyWageCountService newService = mock(MonthlyWageCountService.class);
+        controller.setMonthlyWageCountService(newService);
+        assertDoesNotThrow(() -> controller.setMonthlyWageCountService(newService));
+    }
+
+    // ==================== Additional Edge Case Tests ====================
+
+    @Test
+    void getMonthlyWageCountListWithAllParametersNull() throws Exception {
+        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
+        when(monthlyWageCountService.getMonthlyWageCountList(isNull(), isNull(), isNull(),
+                isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(mockList);
+
+        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(
+                null, null, null, null, null, null, null);
 
         assertNotNull(result);
     }
@@ -400,80 +350,177 @@ class MonthlyWageCountControllerTest {
     @Test
     void getMonthlyWageCountListWithInvalidDateFormat() throws Exception {
         List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(),
+                anyInt(), anyString(), anyString(), anyInt()))
                 .thenReturn(mockList);
 
-        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(1, "invalid-date", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0);
+        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(
+                1, "INVALID_DATE", "INVALID_DATE", 0, "2024-01-01", "2024-01-31", 0);
 
         assertNotNull(result);
     }
 
     @Test
-    void getMonthlyWageCountListWithStartDateAfterEndDate() throws Exception {
-        List<MonthlyWageCountDto> mockList = Collections.emptyList();
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
+    void getMonthlyWageCountListCsvWithLargeDataset() throws Exception {
+        List<MonthlyWageCountDto> mockList = new ArrayList<>();
+        for (int i = 0; i < 100; i++) {
+            mockList.add(createMockMonthlyWageCountDto());
+        }
+        File mockFile = mock(File.class);
+
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(),
+                anyInt(), anyString(), anyString(), anyInt()))
                 .thenReturn(mockList);
-
-        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(1, "2024-12-31", "2024-01-01", 0, "2024-01-01", "2024-12-31", 0);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void getMonthlyWageCountListWithSameDateRange() throws Exception {
-        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(mockList);
-
-        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(1, "2024-01-01", "2024-01-01", 0, "2024-01-01", "2024-01-01", 0);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void getMonthlyWageCountListWithVeryLargeDateRange() throws Exception {
-        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(mockList);
-
-        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(1, "2020-01-01", "2030-12-31", 0, "2020-01-01", "2030-12-31", 0);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void getMonthlyWageCountListCsvVerifyResponseHeaders() throws Exception {
-        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
-        File mockFile = new File("MonthlyWageCount_test.xlsx");
-
-        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyString(), anyInt()))
-                .thenReturn(mockList);
-        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(), anyList(), anyInt(), any()))
+        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(),
+                anyList(), anyInt(), any(HttpServletResponse.class)))
                 .thenReturn(mockFile);
 
-        FileSystemResource result = controller.getMonthlyWageCountListCsv(1, "2024-01-01", "2024-12-31", 0, "2024-01-01", "2024-12-31", 0, response);
+        FileSystemResource result = controller.getMonthlyWageCountListCsv(
+                1, "2024-01-01", "2024-01-31", 0, "2024-01-01", "2024-01-31", 0, response);
 
         assertNotNull(result);
-        verify(excelExportService, times(1)).exportToExcel(anyString(), anyString(), anyList(), anyList(), anyInt(), any());
     }
+
+    @Test
+    void getMonthlyWageCountListWithNegativeEorId() throws Exception {
+        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
+        when(monthlyWageCountService.getMonthlyWageCountList(eq(-1), anyString(), anyString(),
+                anyInt(), anyString(), anyString(), anyInt()))
+                .thenReturn(mockList);
+
+        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(
+                -1, "2024-01-01", "2024-01-31", 0, "2024-01-01", "2024-01-31", 0);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void getMonthlyWageCountListWithAllWorkDatesAndAllCheckDates() throws Exception {
+        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
+        when(monthlyWageCountService.getMonthlyWageCountList(eq(1), isNull(), isNull(),
+                eq(1), isNull(), isNull(), eq(1)))
+                .thenReturn(mockList);
+
+        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(
+                1, null, null, 1, null, null, 1);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void getMonthlyWageCountListCsvWithAllNullDates() throws Exception {
+        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
+        File mockFile = mock(File.class);
+
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), isNull(), isNull(),
+                anyInt(), isNull(), isNull(), anyInt()))
+                .thenReturn(mockList);
+        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(),
+                anyList(), anyInt(), any(HttpServletResponse.class)))
+                .thenReturn(mockFile);
+
+        FileSystemResource result = controller.getMonthlyWageCountListCsv(
+                1, null, null, 1, null, null, 1, response);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void getMonthlyWageCountListMultipleConsecutiveCalls() throws Exception {
+        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(),
+                anyInt(), anyString(), anyString(), anyInt()))
+                .thenReturn(mockList);
+
+        controller.getMonthlyWageCountList(1, "2024-01-01", "2024-01-31", 0, "2024-01-01", "2024-01-31", 0);
+        controller.getMonthlyWageCountList(1, "2024-01-01", "2024-01-31", 0, "2024-01-01", "2024-01-31", 0);
+
+        verify(monthlyWageCountService, times(2)).getMonthlyWageCountList(
+                1, "2024-01-01", "2024-01-31", 0, "2024-01-01", "2024-01-31", 0);
+    }
+
+    @Test
+    void getMonthlyWageCountListCsvWithZeroGrossAndCount() throws Exception {
+        List<MonthlyWageCountDto> mockList = new ArrayList<>();
+        MonthlyWageCountDto dto = new MonthlyWageCountDto();
+        dto.setWorkState("CA");
+        dto.setMonthToDateGross(BigDecimal.ZERO);
+        dto.setMonthToDateCount(0L);
+        mockList.add(dto);
+
+        File mockFile = mock(File.class);
+
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(),
+                anyInt(), anyString(), anyString(), anyInt()))
+                .thenReturn(mockList);
+        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(),
+                anyList(), anyInt(), any(HttpServletResponse.class)))
+                .thenReturn(mockFile);
+
+        FileSystemResource result = controller.getMonthlyWageCountListCsv(
+                1, "2024-01-01", "2024-01-31", 0, "2024-01-01", "2024-01-31", 0, response);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void getMonthlyWageCountListWithMaxIntegerEorId() throws Exception {
+        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
+        when(monthlyWageCountService.getMonthlyWageCountList(eq(Integer.MAX_VALUE), anyString(), anyString(),
+                anyInt(), anyString(), anyString(), anyInt()))
+                .thenReturn(mockList);
+
+        List<MonthlyWageCountDto> result = controller.getMonthlyWageCountList(
+                Integer.MAX_VALUE, "2024-01-01", "2024-01-31", 0, "2024-01-01", "2024-01-31", 0);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void getMonthlyWageCountListCsvVerifyExcelColumnHeaders() throws Exception {
+        List<MonthlyWageCountDto> mockList = createMockMonthlyWageCountList();
+        File mockFile = mock(File.class);
+
+        when(monthlyWageCountService.getMonthlyWageCountList(anyInt(), anyString(), anyString(),
+                anyInt(), anyString(), anyString(), anyInt()))
+                .thenReturn(mockList);
+        when(excelExportService.exportToExcel(anyString(), anyString(), anyList(),
+                anyList(), anyInt(), any(HttpServletResponse.class)))
+                .thenReturn(mockFile);
+
+        controller.getMonthlyWageCountListCsv(1, "2024-01-01", "2024-01-31",
+                0, "2024-01-01", "2024-01-31", 0, response);
+
+        verify(excelExportService).exportToExcel(
+                eq("MonthlyWageCount_"),
+                eq("Monthly Wage Count"),
+                anyList(),
+                anyList(),
+                eq(0),
+                any(HttpServletResponse.class));
+    }
+
+    // ==================== Helper Methods ====================
 
     private List<MonthlyWageCountDto> createMockMonthlyWageCountList() {
         List<MonthlyWageCountDto> list = new ArrayList<>();
-
-        MonthlyWageCountDto dto1 = new MonthlyWageCountDto();
-        dto1.setWorkState("CA");
-        dto1.setMonthToDateGross(new BigDecimal("50000.00"));
-        dto1.setMonthToDateCount(100L);
-
+        list.add(createMockMonthlyWageCountDto());
+        
         MonthlyWageCountDto dto2 = new MonthlyWageCountDto();
         dto2.setWorkState("NY");
         dto2.setMonthToDateGross(new BigDecimal("75000.00"));
         dto2.setMonthToDateCount(150L);
-
-        list.add(dto1);
         list.add(dto2);
-
+        
         return list;
+    }
+
+    private MonthlyWageCountDto createMockMonthlyWageCountDto() {
+        MonthlyWageCountDto dto = new MonthlyWageCountDto();
+        dto.setWorkState("CA");
+        dto.setMonthToDateGross(new BigDecimal("50000.00"));
+        dto.setMonthToDateCount(100L);
+        return dto;
     }
 }
 

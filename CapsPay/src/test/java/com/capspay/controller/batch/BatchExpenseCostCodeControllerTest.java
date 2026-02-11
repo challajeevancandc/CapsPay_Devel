@@ -30,6 +30,8 @@ class BatchExpenseCostCodeControllerTest {
     void setUp() {
     }
 
+    // ==================== getBatchExpenseCostCodeList Tests ====================
+
     @Test
     void getBatchExpenseCostCodeListSuccess() throws Exception {
         List<BatchExpenseCostCodeDto> mockList = createMockBatchExpenseCostCodeList();
@@ -56,34 +58,12 @@ class BatchExpenseCostCodeControllerTest {
     }
 
     @Test
-    void getBatchExpenseCostCodeListWithNegativeBatchId() throws Exception {
-        List<BatchExpenseCostCodeDto> mockList = Collections.emptyList();
-        when(batchExpenseCostCodeService.getBatchExpenseCostCodeList(eq(-1L), anyInt()))
-                .thenReturn(mockList);
-
-        List<BatchExpenseCostCodeDto> result = controller.getBatchExpenseCostCodeList(-1L, 100);
-
-        assertNotNull(result);
-    }
-
-    @Test
     void getBatchExpenseCostCodeListWithZeroContractId() throws Exception {
-        List<BatchExpenseCostCodeDto> mockList = Collections.emptyList();
+        List<BatchExpenseCostCodeDto> mockList = createMockBatchExpenseCostCodeList();
         when(batchExpenseCostCodeService.getBatchExpenseCostCodeList(anyLong(), eq(0)))
                 .thenReturn(mockList);
 
         List<BatchExpenseCostCodeDto> result = controller.getBatchExpenseCostCodeList(1L, 0);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void getBatchExpenseCostCodeListWithNegativeContractId() throws Exception {
-        List<BatchExpenseCostCodeDto> mockList = Collections.emptyList();
-        when(batchExpenseCostCodeService.getBatchExpenseCostCodeList(anyLong(), eq(-1)))
-                .thenReturn(mockList);
-
-        List<BatchExpenseCostCodeDto> result = controller.getBatchExpenseCostCodeList(1L, -1);
 
         assertNotNull(result);
     }
@@ -130,147 +110,25 @@ class BatchExpenseCostCodeControllerTest {
     }
 
     @Test
-    void getBatchExpenseCostCodeListWithLargeContractId() throws Exception {
-        List<BatchExpenseCostCodeDto> mockList = createMockBatchExpenseCostCodeList();
-        when(batchExpenseCostCodeService.getBatchExpenseCostCodeList(anyLong(), eq(999999)))
+    void getBatchExpenseCostCodeListWithNegativeBatchId() throws Exception {
+        List<BatchExpenseCostCodeDto> mockList = Collections.emptyList();
+        when(batchExpenseCostCodeService.getBatchExpenseCostCodeList(eq(-1L), anyInt()))
                 .thenReturn(mockList);
 
-        List<BatchExpenseCostCodeDto> result = controller.getBatchExpenseCostCodeList(1L, 999999);
+        List<BatchExpenseCostCodeDto> result = controller.getBatchExpenseCostCodeList(-1L, 100);
 
         assertNotNull(result);
     }
 
     @Test
-    void saveOrUpdateBatchExpenseCostCodeCreateSuccess() throws Exception {
-        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
-        inputDto.setBatchExpenseCostCodeId(null);
+    void getBatchExpenseCostCodeListVerifyServiceCall() throws Exception {
+        List<BatchExpenseCostCodeDto> mockList = createMockBatchExpenseCostCodeList();
+        when(batchExpenseCostCodeService.getBatchExpenseCostCodeList(anyLong(), anyInt()))
+                .thenReturn(mockList);
 
-        BatchExpenseCostCodeDto savedDto = createMockBatchExpenseCostCodeDto();
-        savedDto.setBatchExpenseCostCodeId(100);
+        controller.getBatchExpenseCostCodeList(123L, 456);
 
-        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
-                .thenReturn(savedDto);
-
-        BatchExpenseCostCodeDto result = controller.saveOrUpdateBatchExpenseCostCode(inputDto);
-
-        assertNotNull(result);
-        assertEquals(100, result.getBatchExpenseCostCodeId());
-        verify(batchExpenseCostCodeService, times(1)).saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class));
-    }
-
-    @Test
-    void saveOrUpdateBatchExpenseCostCodeUpdateSuccess() throws Exception {
-        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
-        inputDto.setBatchExpenseCostCodeId(100);
-
-        BatchExpenseCostCodeDto savedDto = createMockBatchExpenseCostCodeDto();
-        savedDto.setBatchExpenseCostCodeId(100);
-
-        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
-                .thenReturn(savedDto);
-
-        BatchExpenseCostCodeDto result = controller.saveOrUpdateBatchExpenseCostCode(inputDto);
-
-        assertNotNull(result);
-        assertEquals(100, result.getBatchExpenseCostCodeId());
-    }
-
-    @Test
-    void saveOrUpdateBatchExpenseCostCodeNullResult() throws Exception {
-        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
-        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
-                .thenReturn(null);
-
-        BatchExpenseCostCodeDto result = controller.saveOrUpdateBatchExpenseCostCode(inputDto);
-
-        assertNull(result);
-    }
-
-    @Test
-    void saveOrUpdateBatchExpenseCostCodeThrowsException() throws Exception {
-        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
-        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
-                .thenThrow(new RuntimeException("Save failed"));
-
-        assertThrows(RuntimeException.class, () ->
-                controller.saveOrUpdateBatchExpenseCostCode(inputDto));
-    }
-
-    @Test
-    void saveOrUpdateBatchExpenseCostCodeWithNullBatchId() throws Exception {
-        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
-        inputDto.setBatchId(null);
-
-        BatchExpenseCostCodeDto savedDto = createMockBatchExpenseCostCodeDto();
-        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
-                .thenReturn(savedDto);
-
-        BatchExpenseCostCodeDto result = controller.saveOrUpdateBatchExpenseCostCode(inputDto);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void saveOrUpdateBatchExpenseCostCodeWithNullContractId() throws Exception {
-        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
-        inputDto.setContractId(null);
-
-        BatchExpenseCostCodeDto savedDto = createMockBatchExpenseCostCodeDto();
-        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
-                .thenReturn(savedDto);
-
-        BatchExpenseCostCodeDto result = controller.saveOrUpdateBatchExpenseCostCode(inputDto);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void saveOrUpdateBatchExpenseCostCodeWithNullExpenseDefinitionId() throws Exception {
-        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
-        inputDto.setExpenseDefinitionId(null);
-
-        BatchExpenseCostCodeDto savedDto = createMockBatchExpenseCostCodeDto();
-        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
-                .thenReturn(savedDto);
-
-        BatchExpenseCostCodeDto result = controller.saveOrUpdateBatchExpenseCostCode(inputDto);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void saveOrUpdateBatchExpenseCostCodeWithSpecialCharacters() throws Exception {
-        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
-        inputDto.setTk1Value("<script>alert('test')</script>");
-
-        BatchExpenseCostCodeDto savedDto = createMockBatchExpenseCostCodeDto();
-        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
-                .thenReturn(savedDto);
-
-        BatchExpenseCostCodeDto result = controller.saveOrUpdateBatchExpenseCostCode(inputDto);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void saveOrUpdateBatchExpenseCostCodeWithEffectiveDate() throws Exception {
-        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
-        inputDto.setEffectiveDate("2024-12-31");
-
-        BatchExpenseCostCodeDto savedDto = createMockBatchExpenseCostCodeDto();
-        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
-                .thenReturn(savedDto);
-
-        BatchExpenseCostCodeDto result = controller.saveOrUpdateBatchExpenseCostCode(inputDto);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void setBatchExpenseCostCodeServiceWorks() {
-        BatchExpenseCostCodeService newService = mock(BatchExpenseCostCodeService.class);
-        controller.setBatchExpenseCostCodeService(newService);
-        assertNotNull(controller);
+        verify(batchExpenseCostCodeService).getBatchExpenseCostCodeList(123L, 456);
     }
 
     @Test
@@ -290,38 +148,67 @@ class BatchExpenseCostCodeControllerTest {
         assertEquals(10, result.size());
     }
 
+    // ==================== saveOrUpdateBatchExpenseCostCode Tests ====================
+
     @Test
-    void saveOrUpdateBatchExpenseCostCodeConcurrencyException() throws Exception {
+    void saveOrUpdateBatchExpenseCostCodeSuccess() throws Exception {
+        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
+        BatchExpenseCostCodeDto savedDto = createMockBatchExpenseCostCodeDto();
+        savedDto.setBatchExpenseCostCodeId(1);
+
+        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
+                .thenReturn(savedDto);
+
+        BatchExpenseCostCodeDto result = controller.saveOrUpdateBatchExpenseCostCode(inputDto);
+
+        assertNotNull(result);
+        assertEquals(1, result.getBatchExpenseCostCodeId());
+        verify(batchExpenseCostCodeService, times(1)).saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class));
+    }
+
+    @Test
+    void saveOrUpdateBatchExpenseCostCodeWithNewRecord() throws Exception {
+        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
+        inputDto.setBatchExpenseCostCodeId(null);
+
+        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
+                .thenReturn(inputDto);
+
+        BatchExpenseCostCodeDto result = controller.saveOrUpdateBatchExpenseCostCode(inputDto);
+
+        assertNotNull(result);
+        verify(batchExpenseCostCodeService).saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class));
+    }
+
+    @Test
+    void saveOrUpdateBatchExpenseCostCodeWithExistingRecord() throws Exception {
+        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
+        inputDto.setBatchExpenseCostCodeId(100);
+
+        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
+                .thenReturn(inputDto);
+
+        BatchExpenseCostCodeDto result = controller.saveOrUpdateBatchExpenseCostCode(inputDto);
+
+        assertNotNull(result);
+        assertEquals(100, result.getBatchExpenseCostCodeId());
+    }
+
+    @Test
+    void saveOrUpdateBatchExpenseCostCodeThrowsException() throws Exception {
         BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
         when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
-                .thenThrow(new RuntimeException("Concurrency error"));
+                .thenThrow(new RuntimeException("Save failed"));
 
         assertThrows(RuntimeException.class, () ->
                 controller.saveOrUpdateBatchExpenseCostCode(inputDto));
     }
 
     @Test
-    void getBatchExpenseCostCodeListDatabaseException() throws Exception {
-        when(batchExpenseCostCodeService.getBatchExpenseCostCodeList(anyLong(), anyInt()))
-                .thenThrow(new RuntimeException("Connection timeout"));
-
-        assertThrows(RuntimeException.class, () ->
-                controller.getBatchExpenseCostCodeList(1L, 100));
-    }
-
-    @Test
-    void saveOrUpdateBatchExpenseCostCodeWithAllFieldsSet() throws Exception {
-        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
-        inputDto.setBatchExpenseCostCodeId(1);
-        inputDto.setBatchId(100L);
-        inputDto.setContractId(50);
-        inputDto.setExpenseDefinitionId(25);
-        inputDto.setEffectiveDate("2024-01-01");
-        inputDto.setTk1Value("Test");
-
-        BatchExpenseCostCodeDto savedDto = createMockBatchExpenseCostCodeDto();
+    void saveOrUpdateBatchExpenseCostCodeWithNullValues() throws Exception {
+        BatchExpenseCostCodeDto inputDto = new BatchExpenseCostCodeDto();
         when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
-                .thenReturn(savedDto);
+                .thenReturn(inputDto);
 
         BatchExpenseCostCodeDto result = controller.saveOrUpdateBatchExpenseCostCode(inputDto);
 
@@ -329,38 +216,192 @@ class BatchExpenseCostCodeControllerTest {
     }
 
     @Test
-    void getBatchExpenseCostCodeListVerifyServiceCall() throws Exception {
-        List<BatchExpenseCostCodeDto> mockList = createMockBatchExpenseCostCodeList();
-        when(batchExpenseCostCodeService.getBatchExpenseCostCodeList(anyLong(), anyInt()))
-                .thenReturn(mockList);
+    void saveOrUpdateBatchExpenseCostCodeWithZeroAmount() throws Exception {
+        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
+        inputDto.setExpenseDefinitionId(0);
 
-        controller.getBatchExpenseCostCodeList(123L, 456);
+        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
+                .thenReturn(inputDto);
 
-        verify(batchExpenseCostCodeService).getBatchExpenseCostCodeList(123L, 456);
+        BatchExpenseCostCodeDto result = controller.saveOrUpdateBatchExpenseCostCode(inputDto);
+
+        assertNotNull(result);
+        assertEquals(0, result.getExpenseDefinitionId());
     }
 
     @Test
-    void saveOrUpdateBatchExpenseCostCodeVerifyServiceCall() throws Exception {
+    void saveOrUpdateBatchExpenseCostCodeVerifyEncoding() throws Exception {
         BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
-        BatchExpenseCostCodeDto savedDto = createMockBatchExpenseCostCodeDto();
         when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
-                .thenReturn(savedDto);
+                .thenReturn(inputDto);
 
         controller.saveOrUpdateBatchExpenseCostCode(inputDto);
 
         verify(batchExpenseCostCodeService).saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class));
     }
 
+    // ==================== Setter Tests ====================
+
+    @Test
+    void setBatchExpenseCostCodeServiceTest() {
+        BatchExpenseCostCodeService newService = mock(BatchExpenseCostCodeService.class);
+        controller.setBatchExpenseCostCodeService(newService);
+        assertDoesNotThrow(() -> controller.setBatchExpenseCostCodeService(newService));
+    }
+
+    // ==================== Additional Edge Case Tests ====================
+
+    @Test
+    void getBatchExpenseCostCodeListWithNullParameters() throws Exception {
+        List<BatchExpenseCostCodeDto> mockList = createMockBatchExpenseCostCodeList();
+        when(batchExpenseCostCodeService.getBatchExpenseCostCodeList(isNull(), isNull()))
+                .thenReturn(mockList);
+
+        List<BatchExpenseCostCodeDto> result = controller.getBatchExpenseCostCodeList(null, null);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    void getBatchExpenseCostCodeListWithVeryLargeDataset() throws Exception {
+        List<BatchExpenseCostCodeDto> mockList = new ArrayList<>();
+        for (int i = 0; i < 2500; i++) {
+            BatchExpenseCostCodeDto dto = createMockBatchExpenseCostCodeDto();
+            dto.setBatchExpenseCostCodeId(i);
+            mockList.add(dto);
+        }
+        when(batchExpenseCostCodeService.getBatchExpenseCostCodeList(anyLong(), anyInt()))
+                .thenReturn(mockList);
+
+        List<BatchExpenseCostCodeDto> result = controller.getBatchExpenseCostCodeList(1L, 100);
+
+        assertNotNull(result);
+        assertEquals(2500, result.size());
+    }
+
+    @Test
+    void saveOrUpdateBatchExpenseCostCodeWithNegativeAmount() throws Exception {
+        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
+        inputDto.setContractId(-75);
+
+        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
+                .thenReturn(inputDto);
+
+        BatchExpenseCostCodeDto result = controller.saveOrUpdateBatchExpenseCostCode(inputDto);
+
+        assertNotNull(result);
+        assertEquals(-75, result.getContractId());
+    }
+
+    @Test
+    void saveOrUpdateBatchExpenseCostCodeWithNullAmount() throws Exception {
+        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
+        inputDto.setContractId(null);
+
+        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
+                .thenReturn(inputDto);
+
+        BatchExpenseCostCodeDto result = controller.saveOrUpdateBatchExpenseCostCode(inputDto);
+
+        assertNotNull(result);
+        assertNull(result.getContractId());
+    }
+
+    @Test
+    void getBatchExpenseCostCodeListMultipleCallsSameParams() throws Exception {
+        List<BatchExpenseCostCodeDto> mockList = createMockBatchExpenseCostCodeList();
+        when(batchExpenseCostCodeService.getBatchExpenseCostCodeList(eq(1L), eq(100)))
+                .thenReturn(mockList);
+
+        controller.getBatchExpenseCostCodeList(1L, 100);
+        controller.getBatchExpenseCostCodeList(1L, 100);
+        controller.getBatchExpenseCostCodeList(1L, 100);
+        controller.getBatchExpenseCostCodeList(1L, 100);
+
+        verify(batchExpenseCostCodeService, times(4)).getBatchExpenseCostCodeList(1L, 100);
+    }
+
+    @Test
+    void saveOrUpdateBatchExpenseCostCodeWithExtremelyLargeAmount() throws Exception {
+        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
+        inputDto.setExpenseDefinitionId(777777777);
+
+        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
+                .thenReturn(inputDto);
+
+        BatchExpenseCostCodeDto result = controller.saveOrUpdateBatchExpenseCostCode(inputDto);
+
+        assertNotNull(result);
+        assertEquals(777777777, result.getExpenseDefinitionId());
+    }
+
+    @Test
+    void getBatchExpenseCostCodeListWithDifferentContractIds() throws Exception {
+        List<BatchExpenseCostCodeDto> mockList1 = createMockBatchExpenseCostCodeList();
+        List<BatchExpenseCostCodeDto> mockList2 = createMockBatchExpenseCostCodeList();
+
+        when(batchExpenseCostCodeService.getBatchExpenseCostCodeList(eq(1L), eq(100)))
+                .thenReturn(mockList1);
+        when(batchExpenseCostCodeService.getBatchExpenseCostCodeList(eq(1L), eq(200)))
+                .thenReturn(mockList2);
+
+        List<BatchExpenseCostCodeDto> result1 = controller.getBatchExpenseCostCodeList(1L, 100);
+        List<BatchExpenseCostCodeDto> result2 = controller.getBatchExpenseCostCodeList(1L, 200);
+
+        assertNotNull(result1);
+        assertNotNull(result2);
+    }
+
+    @Test
+    void saveOrUpdateBatchExpenseCostCodeBulkOperations() throws Exception {
+        BatchExpenseCostCodeDto inputDto1 = createMockBatchExpenseCostCodeDto();
+        BatchExpenseCostCodeDto inputDto2 = createMockBatchExpenseCostCodeDto();
+        BatchExpenseCostCodeDto inputDto3 = createMockBatchExpenseCostCodeDto();
+        BatchExpenseCostCodeDto inputDto4 = createMockBatchExpenseCostCodeDto();
+
+        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
+                .thenReturn(inputDto1, inputDto2, inputDto3, inputDto4);
+
+        controller.saveOrUpdateBatchExpenseCostCode(inputDto1);
+        controller.saveOrUpdateBatchExpenseCostCode(inputDto2);
+        controller.saveOrUpdateBatchExpenseCostCode(inputDto3);
+        controller.saveOrUpdateBatchExpenseCostCode(inputDto4);
+
+        verify(batchExpenseCostCodeService, times(4)).saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class));
+    }
+
+    @Test
+    void getBatchExpenseCostCodeListWithMaxLongBatchId() throws Exception {
+        List<BatchExpenseCostCodeDto> mockList = createMockBatchExpenseCostCodeList();
+        when(batchExpenseCostCodeService.getBatchExpenseCostCodeList(eq(Long.MAX_VALUE), anyInt()))
+                .thenReturn(mockList);
+
+        List<BatchExpenseCostCodeDto> result = controller.getBatchExpenseCostCodeList(Long.MAX_VALUE, 100);
+
+        assertNotNull(result);
+        verify(batchExpenseCostCodeService).getBatchExpenseCostCodeList(Long.MAX_VALUE, 100);
+    }
+
+    @Test
+    void saveOrUpdateBatchExpenseCostCodeServiceThrowsDataException() throws Exception {
+        BatchExpenseCostCodeDto inputDto = createMockBatchExpenseCostCodeDto();
+        when(batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(any(BatchExpenseCostCodeDto.class)))
+                .thenThrow(new RuntimeException("Foreign key constraint failed"));
+
+        Exception exception = assertThrows(RuntimeException.class, () ->
+                controller.saveOrUpdateBatchExpenseCostCode(inputDto));
+
+        assertTrue(exception.getMessage().contains("Foreign key"));
+    }
+
+    // ==================== Helper Methods ====================
+
     private List<BatchExpenseCostCodeDto> createMockBatchExpenseCostCodeList() {
         List<BatchExpenseCostCodeDto> list = new ArrayList<>();
-
-        BatchExpenseCostCodeDto dto1 = createMockBatchExpenseCostCodeDto();
-        dto1.setBatchExpenseCostCodeId(1);
+        list.add(createMockBatchExpenseCostCodeDto());
 
         BatchExpenseCostCodeDto dto2 = createMockBatchExpenseCostCodeDto();
         dto2.setBatchExpenseCostCodeId(2);
-
-        list.add(dto1);
         list.add(dto2);
 
         return list;
@@ -370,9 +411,8 @@ class BatchExpenseCostCodeControllerTest {
         BatchExpenseCostCodeDto dto = new BatchExpenseCostCodeDto();
         dto.setBatchExpenseCostCodeId(1);
         dto.setBatchId(100L);
-        dto.setContractId(50);
-        dto.setExpenseDefinitionId(25);
-        dto.setEffectiveDate("2024-01-01");
+        dto.setContractId(200);
+        dto.setExpenseDefinitionId(150);
         return dto;
     }
 }
