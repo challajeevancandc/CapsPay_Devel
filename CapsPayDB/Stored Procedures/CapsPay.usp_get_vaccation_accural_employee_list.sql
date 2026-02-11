@@ -17,7 +17,7 @@ AS
                         empm.Last_Name															AS lastName,
                         emptype.Employee_Type													AS employeeType,
                         vacemp.Hire_Date														AS hireDate,
-                        IIF(ISNULL(vacdata.Is_Eligible,vacemp.Is_Eligible) = 1, 'Y', 'N')		AS Eligible,
+                        vacdata.Is_Eligible														AS Eligible,
 						IIF(vacemp.Is_Exclude_From_Calculation=1,'Y', 'N')						AS isExcludeFromCalculation,
 						IIF(vacemp.Is_Front_Loaded=1,'Y','N')									AS isFrontLoaded,
 						ISNULL(vacemp.Front_Load_Hours,0)										AS frontLoadHours,
@@ -196,7 +196,10 @@ AS
 						CONVERT(DECIMAL(18,2),vacd.vacationAccrued)									AS vacationAccrued,
                         CONVERT(DECIMAL(18,2),vacd.vacationTaken)									AS vacationTaken,
 						CONVERT(DECIMAL(18,2),vacd.Vacation_Balance) 								AS vacationAvailable,
-                        vacs.Eligible,
+                        IIF(CASE WHEN CONVERT(DECIMAL(18,2),vacd.vacationAccrued)  = 0.00 
+								THEN vaccemp.IS_Eligible
+									ELSE vacs.Eligible
+								END =1, 'Y'	,'N')													AS Eligible,
 						vacs.isExcludeFromCalculation,
 						vacs.isFrontLoaded,
 						vacs.frontLoadHours,
@@ -211,7 +214,7 @@ AS
 				LEFT JOIN 
 						CapsPay.Vacation_Accrual_Employee AS vaccemp
 							ON vaccemp.Client_Id = vacd.Client_Id
-								AND vaccemp.Eor_Employee_Id	=	vacd.eorEmployeeId 
+								AND vaccemp.Eor_Employee_Id	=	vacd.eorEmployeeId
 			
 			
 

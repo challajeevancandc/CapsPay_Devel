@@ -782,16 +782,29 @@ AS
                                     ON empd.Clone_Timecard_Header_Id = Tch.Timecard_Header_Id
                             INNER JOIN
                                 (
-                                    SELECT
-                                        Clone_Timecard_Header_Id,
-                                        Eor_Employee_Id,
-                                        MAX(Project_Employee_Id) AS Project_Employee_Id,
-                                        MAX(Occupation_Id)       AS Occupation_Id
-                                    FROM
-                                        #tmp_employee_details
-                                    GROUP BY
-                                        Clone_Timecard_Header_Id,
-                                        Eor_Employee_Id
+                                    SELECT t.Clone_Timecard_Header_Id,
+                                           t.Eor_Employee_Id,
+                                           MAX(t.Project_Employee_Id) AS Project_Employee_Id,
+                                           MAX(t.Occupation_Id) AS Occupation_Id
+                                    FROM #tmp_employee_details t
+                                        JOIN CapsPay.Tc_Timecard_Header tch
+                                            ON t.clone_timecard_header_id = tch.Timecard_Header_Id
+                                        JOIN CapsPay.Em_Occupation occ
+                                            ON occ.Occupation_Id = tch.Occupation_Id
+                                               AND occ.Is_Deleted = 0
+                                        JOIN CapsPay.Hg_Schedule_Occupation schedocc
+                                            ON schedocc.Schedule_Occupation_Id = occ.Schedule_Occupation_Id
+                                               AND schedocc.Is_Deleted = 0
+                                        JOIN CapsPay.Em_Occupation tocc
+                                            ON tocc.Schedule_Occupation_Id = t.Schedule_Occupation_Id
+                                               AND tocc.Is_Deleted = 0
+                                               AND t.Occupation_Id = tocc.Occupation_Id
+                                        JOIN CapsPay.Hg_Schedule_Occupation tschedocc
+                                            ON tocc.Schedule_Occupation_Id = tschedocc.Schedule_Occupation_Id
+                                               AND tschedocc.Is_Deleted = 0
+                                               AND schedocc.Occ_Code = tschedocc.Occ_Code
+                                    GROUP BY t.Clone_Timecard_Header_Id,
+                                             t.Eor_Employee_Id                                        
                                 )                          AS a
                                     ON a.Clone_Timecard_Header_Id = empd.Clone_Timecard_Header_Id
                                        AND a.Eor_Employee_Id = empd.Eor_Employee_Id
@@ -1793,6 +1806,7 @@ AS
 
 
             --Updating temp id null for reuse
+            DROP TABLE IF EXISTS #timecardids
             SELECT
                  tch.Timecard_Header_Id
             INTO #timecardids
