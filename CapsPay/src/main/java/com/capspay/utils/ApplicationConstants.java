@@ -243,6 +243,15 @@ public class ApplicationConstants {
 
 	public static final String FILE_TYPE_EXCEL_IMPORTS= "EXCEL_IMPORTS";
 	public static final String EMPLOYEE_STATUS_CHECK = "Employee with 'Active' status cannot be updated with 'Draft' or 'Pending'";
+	public static final String EMAIL_DELETE_DD_NOTIFICATION = "EMAIL_DELETE_DD_NOTIFICATION";
+
+	// Common vacation identifiers
+	public static final String VACATION = "VACATION";
+	public static final String VAC = "VAC";
+	// Known vacation pay type patterns
+	public static final String FR_VAC = "FR-VAC";
+	public static final String VAC_DASH = "-VAC";
+	public static final String VAC_UNDERSCORE = "_VAC";
 
 	public static final	String TRAVEL_PAY_TYPE_CODE = "TRVD";
 }

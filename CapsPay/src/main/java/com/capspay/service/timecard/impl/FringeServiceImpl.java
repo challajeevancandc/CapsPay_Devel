@@ -376,6 +376,10 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					String previousWorkStartDate = fringeDetails.getWorkStartDate();
 					String previousJobTittle = fringeDetails.getJobTitle();
 
+					previousFringeRuleDetails.setScheduleOccupationId(fringeDetails.getScheduleOccupationId());
+					previousFringeRuleDetails.setOccupationId(fringeDetails.getOccupationId());
+					previousFringeRuleDetails.setTimecardDayId(fringeDetails.getTimecardDayId());
+
 					if (fringeDetails.getTimecardDayId() > 0) {
 						previousTimecardDayId = fringeDetails.getTimecardDayId();
 					}	
@@ -407,10 +411,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 						if (fringeDetails.getScheduleOccupationId() != previoudScheduleOccupationId) {
 							previoudScheduleOccupationId = fringeDetails.getScheduleOccupationId();
+							previousFringeRuleDetails.setScheduleOccupationId(previoudScheduleOccupationId);
 							previousFringeRuleAssignmentId = fringeDetails.getFringeRuleAssignmentId();
 							previousFringeRuleId = fringeDetails.getFringeRuleId();
 						}
-						
+
 						if (previousFringeRuleAssignmentId == fringeDetails.getFringeRuleAssignmentId() && (previousFringeRuleId == fringeDetails.getFringeRuleId())) {
 							// duplicate Rules from different assignments 
 							saveFringes(previousFringeRuleDetails, fringeDetails);
@@ -702,7 +707,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		tcg.setGeoCode(fringeDetails.getGeocode());
 		tcg.setOccupationId(fringeDetails.getOccupationId());
 		tcg.setContractUnionScheduleOccupationId(fringeDetails.getScheduleOccupationId());
-	    tcg.setDeleted(0);
+		tcg.setDeleted(0);
 	    tcg.setUpdateCount(0);
 	    tcg.setUpdateUser(fringeDetails.getUpdateUser());
 	    tcg.setUpdateDatetime(new Date());
@@ -855,8 +860,19 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	    	if (timecardGross.getTcFringePayoutId() == null || timecardGross.getTcFringePayoutId() == 0) {
 	    		timecardGross.setTcFringePayoutId(null);
 	    	}
-	    	
-	    	hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
+
+			if (isVacationPayType(timecardGross.getPayTypeCode())) {
+				Integer resolved = hourTimecardDao.resolveScheduleOccupationId(
+						timecardGross.getTimecardDayId(),
+						timecardGross.getOccupationId()
+				);
+
+				if (resolved != null && resolved > 0) {
+					timecardGross.setContractUnionScheduleOccupationId(resolved);
+				}
+			}
+
+			hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
 	    }
 	    
 	    if (!result) {    	
@@ -2656,5 +2672,43 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			throw new Exception(exceptionMsg);
 		}
 		return result;
+	}
+
+	private boolean isVacationPayType(String payTypeCode) {
+
+		if (payTypeCode == null || payTypeCode.trim().isEmpty()) {
+			return false;
+		}
+
+		String code = payTypeCode.trim().toUpperCase();
+
+		// Exact known values (fast path)
+		if (ApplicationConstants.FR_VAC.equals(code)) {
+			return true;
+		}
+
+		// Normalize separators
+		String normalized = code
+				.replace("_", "-")
+				.replace(" ", "");
+
+		/*
+		 * Valid vacation examples:
+		 *  FR-VAC
+		 *  VAC
+		 *  VACATION
+		 *  VAC-PAY
+		 *  PAY-VAC
+		 *  FRVAC
+		 *  FR-VAC-ADJ
+		 */
+		if (normalized.contains(ApplicationConstants.VACATION)
+				|| normalized.endsWith(ApplicationConstants.VAC)
+				|| normalized.contains("-VAC")
+				|| normalized.startsWith("VAC")) {
+			return true;
+		}
+
+		return false;
 	}
 }
