@@ -28,7 +28,7 @@ AS
             @Sql;
 
 		-- Step 1: Retrieve and store vacation details in a temporary table
-
+	
 		DROP TABLE IF EXISTS #Vacation_Detail
 		SELECT  DISTINCT
 				ee.Eor_Employee_Id,
@@ -42,12 +42,15 @@ AS
 				vacemp.Hire_Date,
 				vacdata.Cap_Hours,
 				vacdata.Is_Eligible,
-				ps.Vacation_Qualified_Hours AS Pay_Sheet_Hours,
-				ps.Vacation_Accrued AS Pay_Sheet_Accrued,
-				ps.Vacation_Taken AS Pay_Sheet_Taken,
+				CAST(0.00 AS DECIMAL(18,2)) AS Pay_Sheet_Hours,
+				CAST(0.00 AS DECIMAL(18,2)) AS Pay_Sheet_Accrued,
+				CAST(0.00 AS DECIMAL(18,2)) AS Pay_Sheet_Taken,
 				vacemp.Is_Per_Pay_Period,
 				ps.Pay_Sheet_Id AS Pay_Sheet_Id,
-				CAST(0.00 AS decimal(18,2)) AS Vacation_Balance
+				CAST(0.00 AS DECIMAL(18,2)) AS Vacation_Balance,
+				vacdata.Vacation_Accrual_Processed_Data_Void_From_Id ,
+				vacdata.Vacation_Accrual_Processed_Data_Id,
+				tcha.Adjustment_Type
 		INTO    #Vacation_Detail
 		FROM
 				CapsPay.Vacation_Accrual_Employee     AS vacemp WITH (NOLOCK)
@@ -63,13 +66,7 @@ AS
            WHERE p2.Vacation_Accrual_Processed_Data_Id = vacdata.Vacation_Accrual_Processed_Data_Id
              AND p2.Is_Deleted = 0
        )
-	    AND NOT EXISTS (
-							SELECT 1
-							FROM CapsPay.Vacation_Accrual_Process_Data v
-							WHERE v.Vacation_Accrual_Processed_Data_Void_From_Id
-								  = vacdata.Vacation_Accrual_Processed_Data_Id
-						  )
-				AND vacdata.Vacation_Accrual_Processed_Data_Void_From_Id IS null
+
 			INNER JOIN
 				CapsPay.Vacation_Accrual              AS vac
 					ON vac.Client_Id = vacemp.Client_Id
@@ -96,6 +93,15 @@ AS
 				CapsPay.Eo_Eor_Employee_Master        AS em
 					ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
 					   AND em.Is_Deleted = 0
+			JOIN CapsPay.Tc_Timecard_Header tch
+					ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+						AND tch.Is_Deleted = 0
+			LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha 
+					ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
+						AND tcha.Is_Deleted=0
+			LEFT JOIN CapsPay.Tc_Timecard_Header tcho 
+					ON tcho.Timecard_Header_Id=tch.Timecard_Header_Adjusted_From_Id
+						AND tcho.Is_Deleted=0
 		WHERE
 				vacemp.Is_Exclude_From_Calculation = 0
 				AND ee.Eor_Id = @P_Eor_Id
@@ -122,21 +128,43 @@ AS
 
 		-- Step 2: Summarize vacation details into a second temporary table
 		DROP TABLE IF EXISTS #Vacation_Summary
-		SELECT
+		SELECT DISTINCT 
 			 Eor_Employee_Id,
-			 Client_Id,
-			 SUM(Pay_Sheet_Hours)   AS Worked_Hours,
-			 SUM(Pay_Sheet_Accrued) AS Vacation_Accrued,
-			 SUM(Pay_Sheet_Taken)   AS Vacation_Taken
+			 Client_Id
 		INTO #Vacation_Summary
 		FROM
 			 #Vacation_Detail
-		GROUP BY
-			Eor_Employee_Id,
-			Client_Id
+
+
+
 
 		UPDATE vacd1
-		SET vacd1.Vacation_Balance = CAST(pps.vacation_Balance AS DECIMAL(5,2))
+		SET vacd1.Vacation_Balance  = CAST(pps.vacation_Balance AS DECIMAL(18,2)),
+			vacd1.Pay_Sheet_Accrued = CAST(pps.vacation_Accrued AS DECIMAL(18,2)),
+			vacd1.Pay_Sheet_Taken   = CAST(pps.vacation_taken AS DECIMAL(18,2)),
+			vacd1.Pay_Sheet_Hours   = CAST(pps.Vacation_Qualified_Hours AS DECIMAL(18,2))
+		FROM CapsPay.Ps_Pay_Sheet AS pps
+		INNER JOIN ( SELECT Eor_Employee_Id,Client_Id,MAX(Pay_Sheet_Id)  AS 'Pay_Sheet_Id'
+					 FROM #Vacation_Detail vac1
+					 WHERE NOT EXISTS (
+									SELECT 1
+									FROM #Vacation_Detail vac2
+									WHERE vac2.Vacation_Accrual_Processed_Data_Void_From_Id = vac1.Vacation_Accrual_Processed_Data_Id
+									   )
+					 AND vac1.Vacation_Accrual_Processed_Data_Void_From_Id IS NULL
+					 GROUP BY Eor_Employee_Id,Client_Id) vacd
+		ON pps.Pay_Sheet_Id =vacd.Pay_Sheet_Id
+		INNER JOIN #Vacation_Detail vacd1
+		ON vacd1.Eor_Employee_Id = vacd.Eor_Employee_Id
+		AND vacd1.Client_Id = vacd.Client_Id
+		WHERE pps.is_deleted = 0
+		AND vacd1.Adjustment_Type = 'CUSTOMER_VOID'
+
+		UPDATE vacd1
+		SET vacd1.Vacation_Balance  = CAST(pps.vacation_Balance AS DECIMAL(18,2)),
+			vacd1.Pay_Sheet_Accrued = CAST(pps.vacation_Accrued AS DECIMAL(18,2)),
+			vacd1.Pay_Sheet_Taken   = CAST(pps.vacation_taken AS DECIMAL(18,2)),
+			vacd1.Pay_Sheet_Hours   = CAST(pps.Vacation_Qualified_Hours AS DECIMAL(18,2))
 		FROM CapsPay.Ps_Pay_Sheet AS pps
 		INNER JOIN ( SELECT Eor_Employee_Id,Client_Id,MAX(Pay_Sheet_Id)  AS 'Pay_Sheet_Id'
 					 FROM #Vacation_Detail GROUP BY Eor_Employee_Id,Client_Id) vacd
@@ -144,9 +172,32 @@ AS
 		INNER JOIN #Vacation_Detail vacd1
 		ON vacd1.Eor_Employee_Id = vacd.Eor_Employee_Id
 		AND vacd1.Client_Id = vacd.Client_Id
+		WHERE pps.is_deleted = 0
+		AND vacd1.Adjustment_Type != 'CUSTOMER_VOID'
+
+		UPDATE vacd1
+		SET vacd1.Vacation_Balance  = CAST(pps.vacation_Balance AS DECIMAL(18,2)),
+			vacd1.Pay_Sheet_Accrued = CAST(pps.vacation_Accrued AS DECIMAL(18,2)),
+			vacd1.Pay_Sheet_Taken   = CAST(pps.vacation_taken AS DECIMAL(18,2)),
+			vacd1.Pay_Sheet_Hours   = CAST(pps.Vacation_Qualified_Hours AS DECIMAL(18,2))
+		FROM CapsPay.Ps_Pay_Sheet AS pps
+		INNER JOIN ( SELECT Eor_Employee_Id,Client_Id,MAX(Pay_Sheet_Id)  AS 'Pay_Sheet_Id'
+					 FROM #Vacation_Detail GROUP BY Eor_Employee_Id,Client_Id) vacd
+		ON pps.Pay_Sheet_Id =vacd.Pay_Sheet_Id
+		INNER JOIN #Vacation_Detail vacd1
+		ON vacd1.Eor_Employee_Id = vacd.Eor_Employee_Id
+		AND vacd1.Client_Id = vacd.Client_Id
+		WHERE pps.is_deleted = 0
+		AND vacd1.Adjustment_Type IS NULL
+
 
 		-- Step 3: Final selection and formatting of vacation details
-		IF EXISTS (SELECT '1' FROM #Vacation_Summary WITH (NOLOCK) )
+		IF EXISTS ( SELECT '1' FROM #Vacation_Summary t 
+							   JOIN #Vacation_Detail vac
+									ON vac.Client_Id = t.Client_Id
+										AND vac.Eor_Employee_Id = t.Eor_Employee_Id
+							   WHERE vac.Pay_Sheet_Accrued >0.00
+							   )
 		BEGIN
 
 		SELECT DISTINCT
@@ -160,15 +211,15 @@ AS
 						'xxx-xx-' + CONVERT(VARCHAR(4), RIGHT(vac.SSN, 4))
 					ELSE
 						vac.SSN
-				END                                                                                          AS ssn,
-				vac.Last_Name                                                                                 AS lastName,
-				vac.First_Name                                                                                AS firstName,
-				vac.Employee_Type                                                                        AS employeeType,
-				vac.Hire_Date                                                                                 AS hireDate,
-				CONVERT(DECIMAL(18, 2), t.Worked_Hours)                                                     AS workedHours,
-				vac.vacation_Balance + t.Vacation_Taken 	                                                                          AS vacationAccrued,
-				CONVERT(DECIMAL(18, 2),t. Vacation_Taken)                                                   AS vacationTaken,
-				vac.vacation_Balance 																		AS TotalVacctionAvailable,
+				END                                                                                          	AS ssn,
+				vac.Last_Name                                                                                 	AS lastName,
+				vac.First_Name                                                                                	AS firstName,
+				vac.Employee_Type                                                                        		AS employeeType,
+				vac.Hire_Date                                                                                 	AS hireDate,
+				CONVERT(DECIMAL(18, 2),vac.Pay_Sheet_Hours)                                                     AS workedHours,
+				CONVERT(DECIMAL(18, 2),vac.Pay_Sheet_Accrued)    											    AS vacationAccrued,
+				CONVERT(DECIMAL(18, 2),vac.Pay_Sheet_Taken)                                                     AS vacationTaken,
+				CONVERT(DECIMAL(18, 2),vac.vacation_Balance)												    AS TotalVacctionAvailable,
 				CASE
 					WHEN vac.Is_Eligible = 0
 						THEN
@@ -181,11 +232,12 @@ AS
 				JOIN #Vacation_Detail vac
 				ON vac.Client_Id = t.Client_Id
 				AND vac.Eor_Employee_Id = t.Eor_Employee_Id
+				WHERE vac.Pay_Sheet_Accrued >0.00
 		END
 		ELSE
         BEGIN 
 
-		SELECT
+		SELECT  DISTINCT 
 				emp.Eor_Employee_Id																			AS eorEmployeeId,
 				vaccemp.Client_Id																			AS clientId,
 				''																							AS clientName,
@@ -202,11 +254,11 @@ AS
 				emptype.Employee_Type																		AS employeeType,
 				vaccemp.Hire_Date																			AS hireDate,
 				0.00																						AS workedHours,
-				0.00																						AS vacationAccrued,
+				CONVERT(DECIMAL(18, 2),Vacation_Accrued)											        AS vacationAccrued,
 				0.00																						AS vacationTaken,
-				0.00																						AS TotalVacctionAvailable,
+				CONVERT(DECIMAL(18, 2),Vacation_Accrued)													AS TotalVacctionAvailable,
 				CASE
-					WHEN Is_Eligible = 0
+					WHEN vaccemp.Is_Eligible = 0
 						THEN
 						'N'
 					ELSE
@@ -227,6 +279,10 @@ AS
 				CapsPay.Eo_Eor_Employee_Master    AS empmst
 					ON empmst.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
 					   AND empmst.Is_Deleted = 0
+			INNER JOIN 
+			    CapsPay.Vacation_Accrual_Process_Data AS vaccp
+					ON vaccp.Vacation_Accrual_Employee_Id = vaccemp.Vacation_Accrual_Employee_Id
+						AND vaccp.Is_Deleted = 0
 		WHERE
 				emp.Eor_Id = @P_Eor_Id
 				AND
