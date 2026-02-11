@@ -341,7 +341,7 @@ AS
 						0.00																						AS vacationTaken,
 						CONVERT(DECIMAL(18, 2),Vacation_Accrued)													AS TotalVacctionAvailable,
 						CASE
-							WHEN vaccp.Is_Eligible = 0
+							WHEN vaccemp.Is_Eligible = 0
 								THEN
 								'N'
 							ELSE
