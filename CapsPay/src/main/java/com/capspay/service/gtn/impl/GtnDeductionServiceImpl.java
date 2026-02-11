@@ -358,11 +358,13 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 
 						if (listIterator.hasNext()) {
 							gtnDeductionDto  = listIterator.next();
-							if ((deductionDto.getDeductionType() != null) && (BenefitType._401K.equals(deductionDto.getDeductionType()) ||
+							if (gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId) && (deductionDto.getDeductionType() != null) && (BenefitType._401K.equals(deductionDto.getDeductionType()) ||
 									BenefitType._Roth401K.equals(deductionDto.getDeductionType()) ||
 									BenefitType._403B.equals(deductionDto.getDeductionType()) ||
 									BenefitType._Roth403B.equals(deductionDto.getDeductionType()))) {
 								priorRecordDedAmt = priorRecordDedAmt.add(deductionDto.getCalculatedDeduction());
+							}else {
+								priorRecordDedAmt = BigDecimal.ZERO;
 							}
 						} else {
 							gtnDeductionDto = null;
