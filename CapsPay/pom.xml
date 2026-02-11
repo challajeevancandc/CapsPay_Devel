@@ -34,12 +34,12 @@
         <org.mapstruct.version>1.6.3</org.mapstruct.version>
     </properties>
     <dependencies>
-        <!-- Jackson -->
-        <dependency>
+        <!--Removing Jackson library as it is depricated, Conflicts with Spring, Redis, and Okta and Causes subtle serialization bugs (especially with Redis) -->
+        <!--<dependency>
             <groupId>org.codehaus.jackson</groupId>
             <artifactId>jackson-mapper-asl</artifactId>
             <version>1.9.13</version>
-        </dependency>
+        </dependency>-->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-annotations</artifactId>
