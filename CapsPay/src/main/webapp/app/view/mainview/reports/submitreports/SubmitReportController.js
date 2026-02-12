@@ -6,7 +6,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	myMask : null,
 	tempParamList : null,
 	searchRangeCascade : null,
-	submitReportAccessToken : null,
+	submitReportAccessT : null,
 
 	onSubmitReportDataRender : function() {
 		var me = this;
@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			success: function (response) {
 				try {
 					var data = Ext.decode(response.responseText);
-					me.submitReportAccessToken = data.submitReportToken;
+					me.submitReportAccessT = data.submitReportT;
 				} catch (e) {
 					Ext.Msg.alert(
 						'Error',
@@ -1831,7 +1831,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			currentForm.userName = Helper.getLoginData().userId;
 			currentForm.peor = eorId;
 			currentForm.reportSubmitType = 'UserSubmitted';
-			currentForm.submitReportToken = me.submitReportAccessToken;
+			currentForm.submitReportT = me.submitReportAccessT;
 			if (currentForm.isCrystal == 1) {
 				if (currentForm.pWorkState_from || currentForm.pWorkState_from == null) {
 					var workState = currentForm.pWorkState_from;

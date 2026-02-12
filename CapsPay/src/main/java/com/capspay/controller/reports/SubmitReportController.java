@@ -1900,7 +1900,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		redisTokenService.storeToken(token, userDto);
 
 		Map<String, String> response = new HashMap<>();
-		response.put("submitReportToken", token);
+		response.put("submitReportT", token);
 
 		return response;
 	}
