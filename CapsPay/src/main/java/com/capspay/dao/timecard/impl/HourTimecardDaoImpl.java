@@ -28,8 +28,6 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import com.capspay.utils.CommonUtil;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -364,33 +362,16 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	@Override
 	public HomeStateForBDDto getHomeStateLocationIdforBD(Integer projectId, Integer eorEmployeeId, String zip, String LocationCode) {
 		logger.info("HourTimecardDaoImpl -> getHomeStateLocationIdforBD");
-        ObjectMapper mapper = new ObjectMapper();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", projectId);
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("zip", "".equals(CommonUtil.nullCheck(zip)) ? null : zip);
 		params.put("locationCode", "".equals(CommonUtil.nullCheck(LocationCode)) ? null : LocationCode);
-        try {
-            commonDao.saveAPILog(
-                    "getHomeStateLocationIdforBD",
-                    "Validate HomeState",
-                    "params for getHomeStateLocationIdforBD : " + mapper.writeValueAsString(params),
-                    null
-            );
-        } catch (JsonProcessingException e) {
-            commonDao.saveAPILog(
-                    "getHomeStateLocationIdforBD",
-                    "Validate HomeState",
-                    "JSON_CONVERSION_ERROR",
-                    null
-            );
-        }
-        return this.sessionTemplate.selectOne("hourTimecardSqlMap.getHomeStateLocationIdforBD", params);
+		return this.sessionTemplate.selectOne("hourTimecardSqlMap.getHomeStateLocationIdforBD", params);
 	}
 
 	@Override
 	public List<Integer> getLocationIdByZipCode (String zipCode) {
-        commonDao.saveAPILog("getLocationIdByZipCode", "Validate HomeState", "Zip Code :"+ zipCode, null);
 		List<Integer> locationId = this.sessionTemplate.selectList("hourTimecardSqlMap.getLocationIdByZipCode", zipCode);
 		return locationId;
 	}
@@ -412,26 +393,10 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 
 	@Override
 	public Map<String, Object> isLocationExistsInContractWorkLocation (Integer projectId, Integer contractId, Integer locationId) {
-        ObjectMapper mapper = new ObjectMapper();
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("projectId", projectId);
 		params.put("locationId", locationId);
 		params.put("contractId", contractId);
-        try {
-            commonDao.saveAPILog(
-                    "isLocationExistsInContractWorkLocation",
-                    "Validate HomeState",
-                    "Params for isLocationExistsInContractWorkLocation : " + mapper.writeValueAsString(params),
-                    null
-            );
-        } catch (JsonProcessingException e) {
-            commonDao.saveAPILog(
-                    "isLocationExistsInContractWorkLocation",
-                    "Validate HomeState",
-                    "JSON_CONVERSION_ERROR",
-                    null
-            );
-        }
 		Map<String, Object> exists = this.sessionTemplate.selectOne("hourTimecardSqlMap.isLocationExistsInContractWorkLocation", params);
 		return exists;
 	}

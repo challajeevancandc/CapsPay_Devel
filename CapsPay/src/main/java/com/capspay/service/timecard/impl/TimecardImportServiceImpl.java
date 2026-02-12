@@ -43,8 +43,6 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.SourceUtil;
 import com.capspay.utils.States;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -466,7 +464,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
             // get Location details
             for (HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
-                ObjectMapper mapper = new ObjectMapper();
                 if(!hourTimecardGross.isSkipDayTC()){
                     String workStartDate = CommonUtil.nullCheck(hourTimecardGross.getWorkStartDate());
                     if (!EMPTY_STRING.equals(workStartDate)) {
@@ -651,10 +648,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         || "Home".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getWorkState()))) {
                         hourTimecardGross.setLocationCode("Home State");
                     }
-                    commonDao.saveAPILog("setDefaultValues", "Validate HomeState", "Home State Parameters : "+ isHomeStateRequired + " and " + hourTimecardGross.getLocationCode() + " and " + hourTimecardDto.getEorEmployeeId(), null);
                     if(isHomeStateRequired && CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId()) == 0 && "Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
                         hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + "Please add the Employee to CAPS and then select their Home State for this timecard"));
-                        commonDao.saveAPILog("setDefaultValues", "validateHomeStateForBatchDefault", "Message List :"+ mapper.writeValueAsString(hourTimecardDto.getMessageList()), null);
                         isHomeStateRequired = false;
                     }
                     if (isHomeStateRequired && "Home State".equalsIgnoreCase(CommonUtil.nullCheck(hourTimecardGross.getLocationCode()))) {
@@ -666,9 +661,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         homeStateDto.setEorId(hourTimecardDto.getEorId());
                         homeStateDto.setContractId(hourTimecardGross.getContractId());
                         homeStateDto.setUpdateUser(CommonUtil.nullCheck(hourTimecardDto.getUpdateUser()));
-                        commonDao.saveAPILog("setDefaultValues", "validateHomeStateForBatchDefault", "Before Validate Homestate :"+ mapper.writeValueAsString(homeStateDto), null);
                         homeStateDto = this.validateHomeStateForBatchDefault(homeStateDto);
-                        commonDao.saveAPILog("setDefaultValues", "validateHomeStateForBatchDefault", "After Validate Homestate :"+ mapper.writeValueAsString(homeStateDto), null);
+
                         if (homeStateDto.getIsError() == 1) {
                             hourTimecardDto.getMessageList().add(new MessageDto(1, workStartDate + homeStateDto.getErrorMessage()));
                         } else {
@@ -1017,11 +1011,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
         Integer projectLocationValueExists = 0;
         Integer isProjectLocationCreated = 0;
         ProjectLocationDto projectLocationCreatedDto = new ProjectLocationDto();
-        ObjectMapper mapper = new ObjectMapper();
         try {
             if (CommonUtil.nullCheck(homeState.getEorEmployeeId()) > 0) {
                 homeStateDto = hourTimecardDao.getHomeStateLocationIdforBD(homeState.getProjectId(), homeState.getEorEmployeeId(), homeState.getZip(), homeState.getLocationCode());
-                commonDao.saveAPILog("getHomeStateLocationIdforBD", "Validate HomeStateLocationId", "homeStateDto  has :"+ mapper.writeValueAsString(homeStateDto), homeState.getUpdateUser().toString());
                 if (homeStateDto != null && homeStateDto.getEmployeeLocation() != null) {
                     homeState.setEmployeeLocation(homeStateDto.getEmployeeLocation());
                 }
@@ -1035,10 +1027,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     homeState.setIsError(0);
                 } else {
                     List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeDao.getEorEmployeeDataDetails(homeState.getEorId(), homeState.getEorEmployeeId(), null);
-                    commonDao.saveAPILog("getHomeStateLocationIdforBD", "Validate HomeState", "Has Employee :"+ mapper.writeValueAsString(eorEmployeeDataDtos.get(0)), homeState.getUpdateUser().toString());
                     if (!eorEmployeeDataDtos.isEmpty() && isProjectLocationCreated == 0) {
                         EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
-                        commonDao.saveAPILog("getHomeStateLocationIdforBD", "Validate HomeState", "Employee check confirm :"+ mapper.writeValueAsString(eorEmployeeData), homeState.getUpdateUser().toString());
                         if (!CommonUtil.nullCheck(eorEmployeeData.getpCountry()).equalsIgnoreCase("US")) {
                             if (!CommonUtil.nullCheck(eorEmployeeData.getCurrentW4FederalSuiState()).isEmpty()) {
                                 List<LocationDto> locationDto = hourTimecardDao.getLocationDetailsByState(eorEmployeeData.getCurrentW4FederalSuiState());
@@ -1100,27 +1090,11 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                             } else {
                                 locationId = hourTimecardDao.getLocationIdByZipCode(homeState.getZip());
                             }
-                            commonDao.saveAPILog("getLocationIdByZipCode", "Validate HomeState", "Has LocationId :"+ locationId, homeState.getUpdateUser().toString());
                             // Saving Project Location
                             if (!locationId.isEmpty()) {
                                 if (locationId.size() == 1) {
                                     // Checking if location exists in contract work location
                                     Map<String, Object> isLocationExistsInContractWorkLocation = hourTimecardDao.isLocationExistsInContractWorkLocation(homeState.getProjectId(), homeState.getContractId(), locationId.get(0));
-                                    try {
-                                        commonDao.saveAPILog(
-                                                "isLocationExistsInContractWorkLocation",
-                                                "Validate HomeState",
-                                                "Exists for contract : " + mapper.writeValueAsString(isLocationExistsInContractWorkLocation),
-                                                null
-                                        );
-                                    } catch (JsonProcessingException e) {
-                                        commonDao.saveAPILog(
-                                                "isLocationExistsInContractWorkLocation",
-                                                "Validate HomeState",
-                                                "JSON_CONVERSION_ERROR",
-                                                null
-                                        );
-                                    }
                                     if (isLocationExistsInContractWorkLocation != null && !isLocationExistsInContractWorkLocation.isEmpty()) {
                                         Integer setupExists = (Integer) isLocationExistsInContractWorkLocation.get("setupExists");
                                         String locationCode = (String) isLocationExistsInContractWorkLocation.get("locationCode");
