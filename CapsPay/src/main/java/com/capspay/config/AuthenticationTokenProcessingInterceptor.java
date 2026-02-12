@@ -65,7 +65,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			String paramsJson = request.getParameter("params");
 
 			if (paramsJson == null) {
-				response.sendError(440, "Missing request params");
+				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 				return false;
 			}
 
@@ -73,15 +73,15 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			Map<String, Object> paramsMap =
 					mapper.readValue(paramsJson, Map.class);
 
-			String token = (String) paramsMap.get("submitReportToken");
+			String token = (String) paramsMap.get("submitReportT");
 
 			if (token == null) {
-				response.sendError(440);
+				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 				return false;
 			}
 			UserDto userDto = redisTokenService.validateToken(token);
 			if (userDto == null) {
-				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 				return false;
 			}
 			return true;

@@ -23,13 +23,13 @@ public class RedisTokenService {
     @Autowired
     private ObjectMapper objectMapper;
 
-    public String generateToken(UserDto context) {
+    public String generateToken(UserDto userDto) {
         String token = UUID.randomUUID().toString();
         String key = TOKEN_PREFIX + token;
 
         jsonRedisTemplate.opsForValue().set(
                 key,
-                context,
+                userDto,
                 TOKEN_TTL_MINUTES,
                 TimeUnit.MINUTES
         );
