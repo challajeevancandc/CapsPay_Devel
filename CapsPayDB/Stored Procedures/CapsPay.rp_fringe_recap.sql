@@ -38,6 +38,9 @@ AS
       DECLARE @Logo_Path VARCHAR(8000) --VARBINARY(8000)
       DECLARE @Sql NVARCHAR(MAX);
       DECLARE @V_Param_String VARCHAR(MAX);
+	  DECLARE @override_Master_Employee_Name BIT = 0
+
+	  SET @override_Master_Employee_Name = CASE WHEN @P_Aggregate_By IN ('Employee', 'Project') THEN 1 ELSE 0 END;
 
 	  DECLARE @Show_Proj_Name BIT = IIF((@P_Batch_From IS NOT NULL 
 									  OR @P_Invoice_Num_From IS NOT NULL 
@@ -568,7 +571,11 @@ AS
 			tcHed.project_employee_id, 
 			sheet.eor_employee_id,  
 			sheet.ssn,  
-			CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')) AS payee,  
+			CASE WHEN @override_Master_Employee_Name = 0 THEN
+				CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), ''))
+			ELSE 
+				CONCAT(ISNULL(CONCAT(eor_master.last_name, ', '), ''), ISNULL(eor_master.first_name, ''), ISNULL(CONCAT(' ', eor_master.middle_initial), '')) 
+			END AS payee,
 			sheet.eor_loan_out_corp_id,  
 			batch_client_prod_job_num_id, 
 			proj_client_prod_job_num_id,
@@ -590,6 +597,14 @@ AS
 					Capspay.Ps_Pay_Sheet sheet 
 						ON tcHed.pay_sheet_id = sheet.pay_sheet_id 
 							AND sheet.is_deleted = 0  
+		 INNER JOIN 
+			 Capspay.Eo_Eor_Employee eor 
+				ON eor.eor_employee_id = sheet.eor_employee_id
+					AND eor.is_deleted = 0
+		  INNER JOIN 
+			 Capspay.Eo_Eor_Employee_Master eor_master 
+				ON eor_master.eor_employee_master_id = eor.eor_employee_master_id
+					AND eor_master.is_deleted = 0
 		LEFT JOIN  
 					Capspay.Eo_Eor_Employee_Address eor_emp 
 						ON sheet.eor_employee_address_res_id = eor_emp.eor_employee_address_id 
