@@ -1,7 +1,9 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
+
 
 CREATE PROCEDURE [CapsPay].[usp_mycnc_checkstub_dashboard] @P_SSN VARCHAR(9), @P_START_Date DATE, @P_End_Date DATE
   AS
@@ -16,7 +18,7 @@ CREATE PROCEDURE [CapsPay].[usp_mycnc_checkstub_dashboard] @P_SSN VARCHAR(9), @P
   if (@V_SSN is null)
   Begin
   Select 'SSN is a mandatory parameter, it can not be null' as ErrorMessage;
-  Return;
+  RETURN;
   END;
   
   SET @V_End_Date = ISNULL(@V_End_Date,@V_Start_Date);
@@ -233,7 +235,7 @@ CREATE PROCEDURE [CapsPay].[usp_mycnc_checkstub_dashboard] @P_SSN VARCHAR(9), @P
                     @P_Report_Group_Id = NULL,
                     @P_Pay_Sheet_Id = @paysheetid,
                     @P_Output = 1
-                    WITH RECOMPILE						 
+ --                   WITH RECOMPILE						 
 
                 FETCH NEXT FROM payperiod_cursor
                 INTO
@@ -258,9 +260,9 @@ CREATE PROCEDURE [CapsPay].[usp_mycnc_checkstub_dashboard] @P_SSN VARCHAR(9), @P
   UPDATE Res
   SET    res.checkgross = ISNULL(gross.pay_amount, 0)
   FROM   #tmp_results res
-  INNER JOIN (Select tcg.paysheetid, sum(tcg.pay_amount) as pay_amount
-  From #tmp_gross_details tcg
-  Group By tcg.paysheetid
+  INNER JOIN (SELECT tcg.paysheetid, SUM(tcg.pay_amount) AS pay_amount
+  FROM #tmp_gross_details tcg
+  GROUP BY tcg.paysheetid
   ) gross ON res.paysheetid = gross.paysheetid;
   
   
@@ -268,16 +270,16 @@ CREATE PROCEDURE [CapsPay].[usp_mycnc_checkstub_dashboard] @P_SSN VARCHAR(9), @P
   SET    res.workState = IIF(wsCount.workStateCount>1, 'Multiple', tcg.workState),
   res.workCountry = IIF(wcCount.workCountryCount>1, 'Multiple', tcg.workCountry)
   FROM   #tmp_results res
-  INNER JOIN (Select tcg.paysheetid, count(distinct workState) as workStateCount
-  From #tmp_gross_details tcg
-  Group By tcg.paysheetid
+  INNER JOIN (SELECT tcg.paysheetid, COUNT(DISTINCT workState) AS workStateCount
+  FROM #tmp_gross_details tcg
+  GROUP BY tcg.paysheetid
   ) wsCount ON res.paysheetid = wsCount.paysheetid
-  INNER JOIN (Select tcg.paysheetid, count(distinct workCountry) as workCountryCount
-  From #tmp_gross_details tcg
-  Group By tcg.paysheetid
+  INNER JOIN (SELECT tcg.paysheetid, COUNT(DISTINCT workCountry) AS workCountryCount
+  FROM #tmp_gross_details tcg
+  GROUP BY tcg.paysheetid
   ) wcCount ON res.paysheetid = wcCount.paysheetid
-  INNER JOIN #tmp_gross_details tcg on tcg.paysheetid = res.paysheetid
-  and wscount.paysheetid = tcg.paysheetid;
+  INNER JOIN #tmp_gross_details tcg ON tcg.paysheetid = res.paysheetid
+  AND wscount.paysheetid = tcg.paysheetid;
   
   -- Return the final result set
   SELECT checknumber,
@@ -285,7 +287,7 @@ CREATE PROCEDURE [CapsPay].[usp_mycnc_checkstub_dashboard] @P_SSN VARCHAR(9), @P
   checkamount,
   checkgross,
   projecttitle,
-  NULL as weekEndingDate,
+  NULL AS weekEndingDate,
   payPeriodStartDate AS 'payStartDate',
   payPeriodEndDate AS 'payEndDate',
   workState,
@@ -304,4 +306,7 @@ CREATE PROCEDURE [CapsPay].[usp_mycnc_checkstub_dashboard] @P_SSN VARCHAR(9), @P
   DROP TABLE IF EXISTS #tmp_gross_details;
  
   END;
-  GO
+  
+GO
+
+
