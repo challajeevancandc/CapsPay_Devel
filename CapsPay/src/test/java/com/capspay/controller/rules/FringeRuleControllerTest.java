@@ -229,8 +229,7 @@ class FringeRuleControllerTest {
     }
 
     @Test
-    void saveOrUpdateFringeRuleWithNullDto() throws Exception {
-
+    void saveOrUpdateFringeRuleWithNullDto() {
         assertThrows(NullPointerException.class, () -> controller.saveOrUpdateFringeRule(null));
     }
 
@@ -279,7 +278,6 @@ class FringeRuleControllerTest {
     }
 
     private FringeRuleDto createMockFringeRuleDto() {
-        FringeRuleDto dto = new FringeRuleDto();
-        return dto;
+        return new FringeRuleDto();
     }
 }
