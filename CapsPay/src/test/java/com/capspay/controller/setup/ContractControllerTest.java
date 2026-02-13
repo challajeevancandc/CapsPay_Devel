@@ -71,6 +71,9 @@ class ContractControllerTest {
         mockDto.setContractId(1);
         mockDto.setUpdateCount(1);
         mockDto.setDescription("Test Description");
+        mockDto.setScaleNotes("Notes");
+        mockDto.setRuleNotes("Rules");
+        mockDto.setFringeNotes("Fringe");
 
         when(contractService.saveOrUpdateContract(any(ContractDto.class)))
                 .thenReturn(mockDto);
@@ -88,6 +91,10 @@ class ContractControllerTest {
         ContractDto mockDto = new ContractDto();
         mockDto.setContractId(1);
         mockDto.setUpdateCount(-1);
+        mockDto.setDescription("");
+        mockDto.setScaleNotes("");
+        mockDto.setRuleNotes("");
+        mockDto.setFringeNotes("");
 
         when(contractService.saveOrUpdateContract(any(ContractDto.class)))
                 .thenReturn(mockDto);
@@ -103,6 +110,10 @@ class ContractControllerTest {
         ContractDto mockDto = new ContractDto();
         mockDto.setContractId(1);
         mockDto.setUpdateCount(-2);
+        mockDto.setDescription("");
+        mockDto.setScaleNotes("");
+        mockDto.setRuleNotes("");
+        mockDto.setFringeNotes("");
 
         when(contractService.saveOrUpdateContract(any(ContractDto.class)))
                 .thenReturn(mockDto);
@@ -118,6 +129,10 @@ class ContractControllerTest {
         ContractDto mockDto = new ContractDto();
         mockDto.setContractId(1);
         mockDto.setUpdateCount(-3);
+        mockDto.setDescription("");
+        mockDto.setScaleNotes("");
+        mockDto.setRuleNotes("");
+        mockDto.setFringeNotes("");
 
         when(contractService.saveOrUpdateContract(any(ContractDto.class)))
                 .thenReturn(mockDto);

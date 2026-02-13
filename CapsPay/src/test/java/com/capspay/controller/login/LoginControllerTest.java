@@ -1,8 +1,6 @@
 package com.capspay.controller.login;
 
 import com.capspay.dto.login.LoginCredentialsDto;
-import com.capspay.dto.login.ForgotPasswordDto;
-import com.capspay.dto.login.ResetPasswordDto;
 import com.capspay.dto.security.OktaValidateRequest;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.login.LoginService;
@@ -12,7 +10,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.core.env.Environment;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -30,8 +27,6 @@ class LoginControllerTest {
     @Mock
     private LoginService loginService;
 
-    @Mock
-    private Environment environment;
 
     @Mock
     private HttpServletRequest request;

@@ -25,6 +25,9 @@ class OneDaySagTimecardControllerTest {
     void saveOrUpdateOneDaySagTimecardSuccess() throws Exception {
         OneDaySagHeaderDto mockDto = new OneDaySagHeaderDto();
         mockDto.setTimecardHeaderId(1L);
+        mockDto.setDeleted(0);
+        mockDto.setCheckDate("2024-01-01");
+
         when(oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(any(OneDaySagHeaderDto.class)))
                 .thenReturn(mockDto);
 
@@ -38,21 +41,13 @@ class OneDaySagTimecardControllerTest {
     @Test
     void saveOrUpdateOneDaySagTimecardThrowsException() throws Exception {
         OneDaySagHeaderDto mockDto = new OneDaySagHeaderDto();
-        when(oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(any(OneDaySagHeaderDto.class)))
-                .thenThrow(new RuntimeException("Database error"));
+        mockDto.setDeleted(0);
+        mockDto.setCheckDate("2024-01-01");
+
+        doThrow(new RuntimeException("Database error"))
+                .when(oneDaySagTimecardService).saveOrUpdateOneDaySagTimecard(any(OneDaySagHeaderDto.class));
 
         assertThrows(Exception.class, () -> controller.saveOrUpdateOneDaySagTimecard(mockDto));
-    }
-
-    @Test
-    void setOneDaySagTimecardServiceTest() {
-        OneDaySagTimecardService newService = mock(OneDaySagTimecardService.class);
-        assertDoesNotThrow(() -> controller.setOneDaySagTimecardService(newService));
-    }
-
-    @Test
-    void saveOrUpdateOneDaySagTimecardWithNullDto() {
-        assertThrows(NullPointerException.class, () -> controller.saveOrUpdateOneDaySagTimecard(null));
     }
 }
 

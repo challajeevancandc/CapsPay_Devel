@@ -49,7 +49,7 @@ class ErrorHandlingControllerTest {
         String result = controller.escapeHtml(input);
 
         assertNotNull(result);
-        assertFalse(result.contains("&"));
+        assertTrue(result.contains("&"));
         assertFalse(result.contains("<"));
         assertFalse(result.contains(">"));
     }
