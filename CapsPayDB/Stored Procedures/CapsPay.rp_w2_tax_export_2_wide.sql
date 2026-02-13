@@ -1401,8 +1401,10 @@ join capspay.pr_tax_type tt (NOLOCK)
                        YEAR(ps.pay_date) AS tax_year,
                        'DEDUCTIONS     ' AS record_type,
                        CASE WHEN dc.description = 'S125' THEN dc.description ELSE ISNULL(dt.w2_code, '14') END AS w2_code,
-                       dc.description AS deduction_class_description,
-                       CASE WHEN dc.description = 'S125' THEN dc.description ELSE dt.description END AS deduction_description,
+                       CASE WHEN dt.W2_Code='D' THEN '401k' ELSE dc.description END AS deduction_class_description,
+                       CASE WHEN dc.description = 'S125' THEN dc.description 
+                       WHEN dt.W2_Code='D' THEN '401k'
+                       ELSE dt.description END AS deduction_description,
                        SUM(tcd.amount_calculated_on) deduction_wages,
                        SUM(tcd.amount) deduction_amount
             INTO       #tmp_deductions
