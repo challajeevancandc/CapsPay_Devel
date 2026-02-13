@@ -304,6 +304,14 @@ AND YEAR(@Ppaydate_From)=2025
               AND NOT EXISTS(SELECT 1
               FROM #exclude_employee_list_2025 ep
               WHERE ep.Eor_Employee_Id=ps.Eor_Employee_Id)
+              AND NOT EXISTS(SELECT 1
+              FROM CapsPay.Tc_Timecard_Header tch
+              JOIN CapsPay.Tc_Timecard_Header tcho ON tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
+              AND tcho.Is_Deleted=0
+              JOIN CapsPay.Ps_Pay_Sheet pso ON pso.Pay_Sheet_Id = tcho.Pay_Sheet_Id AND pso.Is_Deleted=0
+              WHERE ps.Pay_Sheet_Id=tch.Pay_Sheet_Id
+              AND ps.Pay_Year>pso.Pay_Year
+              AND tch.Is_Deleted=0)
 				 GROUP      BY
         ig.eor_id,
         ps.pay_sheet_id,
@@ -838,7 +846,7 @@ SELECT Pay_Sheet_Id,
        SUM(G_Hours) AS totalHours
 INTO #qualifiedpaysheets
 FROM #otwages
-WHERE Is_Overtime_Pay = 1
+--WHERE Is_Overtime_Pay = 1
 GROUP BY Eor_Employee_Id,
          Week_Ending_Date,
          Pay_Sheet_Id
@@ -864,13 +872,13 @@ FROM #otwages ot
         ON q.Pay_Sheet_Id = ot.Pay_Sheet_Id
            AND q.Eor_Employee_Id = ot.Eor_Employee_Id
            AND q.Week_Ending_Date = ot.Week_Ending_Date
-           AND ot.Is_Overtime_Pay = 1;
+           --AND ot.Is_Overtime_Pay = 1;
 
 DROP TABLE IF EXISTS #otprem;
 SELECT Eor_Employee_Id,
        Ssn,
-       SUM(G_Hours * Hourly_Pay_Rate * Scale) otWages,
-       SUM(G_Hours * Hourly_Pay_Rate * Scale) * 0.5 AS otPrem
+       SUM((CASE WHEN Is_Overtime_Pay=1 THEN G_Hours ELSE 0 END) * Hourly_Pay_Rate * Scale) otWages,
+       SUM((CASE WHEN Is_Overtime_Pay=1 THEN G_Hours ELSE 0 END) * Hourly_Pay_Rate * Scale) * 0.5 AS otPrem
        INTO #otprem
 FROM #otwages
 WHERE isQualifiedOTPrem = 1
@@ -1419,8 +1427,10 @@ join capspay.pr_tax_type tt (NOLOCK)
                        YEAR(ps.pay_date) AS tax_year,
                        'DEDUCTIONS     ' AS record_type,
                        CASE WHEN dc.description = 'S125' THEN dc.description ELSE ISNULL(dt.w2_code, '14') END AS w2_code,
-                       dc.description AS deduction_class_description,
-                       CASE WHEN dc.description = 'S125' THEN dc.description ELSE dt.description END AS deduction_description,
+                       CASE WHEN dt.W2_Code='D' THEN '401k' ELSE dc.description END AS deduction_class_description,
+                       CASE WHEN dc.description = 'S125' THEN dc.description 
+                       WHEN dt.W2_Code='D' THEN '401k'
+                       ELSE dt.description END AS deduction_description,
                        SUM(tcd.amount_calculated_on) deduction_wages,
                        SUM(tcd.amount) deduction_amount
             INTO       #tmp_deductions

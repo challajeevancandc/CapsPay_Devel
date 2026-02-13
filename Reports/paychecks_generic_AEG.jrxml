@@ -1006,7 +1006,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="50">
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="ff4e30cd-70c0-4c43-bf91-7b53a93e0d4d" x="395" y="11" width="80" height="11">
+				<reportElement uuid="ff4e30cd-70c0-4c43-bf91-7b53a93e0d4d" x="382" y="11" width="80" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1015,7 +1015,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$V{worked_hours}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="147b4325-66f0-4d24-a391-64e5b8f937a0" x="475" y="11" width="48" height="11">
+				<reportElement uuid="147b4325-66f0-4d24-a391-64e5b8f937a0" x="480" y="11" width="48" height="11">
 					<printWhenExpression><![CDATA[$F{is_features}.compareTo(true) == 0 ?
     new Boolean(false)
     :
@@ -1080,7 +1080,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{proj_work_site_employer_address}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="29b3f8c3-ed30-489c-bfd0-e0905d1ae09b" x="452" y="0" width="69" height="11">
+				<reportElement uuid="29b3f8c3-ed30-489c-bfd0-e0905d1ae09b" x="459" y="0" width="69" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1098,7 +1098,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Gross]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="b9ed2a2b-1df2-490d-af63-fd8abda7892a" x="352" y="0" width="105" height="11">
+				<reportElement uuid="b9ed2a2b-1df2-490d-af63-fd8abda7892a" x="357" y="0" width="105" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
