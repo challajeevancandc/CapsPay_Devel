@@ -5866,17 +5866,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					&& !Ext.isEmpty(Helper.getCurrentClientData().payPeriodSOW) && Helper.getCurrentClientData().payPeriodSOW.toLowerCase() === 'Semi-monthly'.toLowerCase()) {
 					var gridDates = timecardDayList.filter(function(p) { return p.deleted !== 1 && !Ext.isEmpty(p.workStatusDescription); }).map(function(p) { return p.gridDate; });
 					if (!Ext.isEmpty(gridDates) && gridDates.length > 1) {
-						gridDates.sort(function (a, b) {
-								return a - b;
-								});
-						var inpt1= gridDates[0];
-						var d1 = inpt1.split('-')[2];		
-						var inpt2 = gridDates[gridDates.length - 1];
-						var d2 = inpt2.split('-')[2];
-						if(!((d1<=15 && d2<=15) || (d1>=16 && d2>=16) )){
-							Helper.showMessage("Error", 'Work date must be within the semi-monthly pay period of either 1-15 or 16-EOM.', null, Ext.MessageBox.ERROR);
-							return
-						}	
+						var result = me.validateTimecardDates(gridDates);
+						if (!Ext.isEmpty(result) && !result.isValid) {
+							Helper.showMessage("Error", result.message, null, Ext.MessageBox.ERROR);
+							return;
+						}
 					}
 				}
 				crewTimecardData.updateDatetime = me.crewTimecardData.updateDatetime;
@@ -8438,7 +8432,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 		}
 	},
-	/*
+
 	validateTimecardDates : function(dates) {
 		var me = this;
 		var payPeriod = me.getPayPeriod(dates[0]);
@@ -8462,7 +8456,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var day = d.getDate();
 		return day <= 15 ? '1-15' : '16-EOM';
 	},
-	*/
+
 	validateTimeEntry : function(value, field) {
 		var me = this;
 		var toggle = this.lookupReference('crewTimeFormatToggle');
