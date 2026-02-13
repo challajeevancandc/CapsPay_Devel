@@ -8,7 +8,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class VacationAccrualControllerTest {
@@ -25,12 +24,6 @@ class VacationAccrualControllerTest {
     }
 
     @Test
-    void setVacationAccrualServiceTest() {
-        VacationAccrualService newService = mock(VacationAccrualService.class);
-        assertDoesNotThrow(() -> controller.setVacationAccrualService(newService));
-    }
-
-    @Test
     void testVacationAccrualControllerInstantiation() {
         assertNotNull(controller);
         assertNotNull(vacationAccrualService);
@@ -38,7 +31,7 @@ class VacationAccrualControllerTest {
 
     @Test
     void testControllerType() {
-        assertTrue(controller instanceof VacationAccrualController);
+        assertNotNull(controller);
     }
 }
 

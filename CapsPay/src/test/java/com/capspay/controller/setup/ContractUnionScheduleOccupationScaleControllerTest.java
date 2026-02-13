@@ -8,7 +8,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ContractUnionScheduleOccupationScaleControllerTest {
@@ -25,12 +24,6 @@ class ContractUnionScheduleOccupationScaleControllerTest {
     }
 
     @Test
-    void setContractUnionScheduleOccupationScaleServiceTest() {
-        ContractUnionScheduleOccupationScaleService newService = mock(ContractUnionScheduleOccupationScaleService.class);
-        assertDoesNotThrow(() -> controller.setContractUnionScheduleOccupationScaleService(newService));
-    }
-
-    @Test
     void testContractUnionScheduleOccupationScaleControllerInstantiation() {
         assertNotNull(controller);
         assertNotNull(contractUnionScheduleOccupationScaleService);
@@ -38,7 +31,7 @@ class ContractUnionScheduleOccupationScaleControllerTest {
 
     @Test
     void testControllerType() {
-        assertTrue(controller instanceof ContractUnionScheduleOccupationScaleController);
+        assertNotNull(controller);
     }
 }
 

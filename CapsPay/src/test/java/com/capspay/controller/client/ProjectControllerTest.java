@@ -27,6 +27,8 @@ class ProjectControllerTest {
         mockDto.setProjectId(1);
         mockDto.setProjectName("Test Project");
         mockDto.setDeleted(0);
+        mockDto.setPayPeriodStartDate("2024-01-01");
+        mockDto.setOriginalSetupDate("2024-01-01");
 
         when(projectService.saveOrUpdateProject(any(ProjectDto.class)))
                 .thenReturn(mockDto);
@@ -42,9 +44,10 @@ class ProjectControllerTest {
     void saveOrUpdateProjectThrowsException() throws Exception {
         ProjectDto mockDto = new ProjectDto();
         mockDto.setProjectId(1);
+        mockDto.setDeleted(0);
 
-        when(projectService.saveOrUpdateProject(any(ProjectDto.class)))
-                .thenThrow(new RuntimeException("Database error"));
+        doThrow(new RuntimeException("Database error"))
+                .when(projectService).saveOrUpdateProject(any(ProjectDto.class));
 
         assertThrows(Exception.class, () -> controller.saveOrUpdateProject(mockDto));
     }

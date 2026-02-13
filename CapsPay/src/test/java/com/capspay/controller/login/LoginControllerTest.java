@@ -59,6 +59,12 @@ class LoginControllerTest {
         mockUser.setUserId("testuser");
         mockUser.setLoginSuccess(true);
         mockUser.setSecuredToken("mock-token");
+        mockUser.setSalt("");
+        mockUser.setPwrdHash("");
+        mockUser.setSecurityAnswer1("");
+        mockUser.setSecurityAnswer2("");
+        mockUser.setSecurityAnswer3("");
+        mockUser.setSecurityAnswerSalt("");
 
         when(request.getSession(false)).thenReturn(null);
         when(request.getSession(true)).thenReturn(session);
@@ -69,7 +75,7 @@ class LoginControllerTest {
 
         assertNotNull(result);
         assertTrue(result.isLoginSuccess());
-        verify(session, times(1)).setAttribute(anyString(), any());
+        verify(session, times(3)).setAttribute(anyString(), any());
     }
 
     @Test
@@ -121,6 +127,7 @@ class LoginControllerTest {
 
         UserDto mockUser = new UserDto();
         mockUser.setUserId("oktauser");
+        mockUser.setSecuredToken("okta-token");
         List<UserDto> mockUserList = new ArrayList<>();
         mockUserList.add(mockUser);
 
@@ -133,7 +140,7 @@ class LoginControllerTest {
 
         assertNotNull(result);
         assertEquals(1, result.size());
-        verify(session, times(1)).setAttribute(anyString(), any());
+        verify(session, times(3)).setAttribute(anyString(), any());
     }
 
     @Test
@@ -141,6 +148,7 @@ class LoginControllerTest {
         OktaValidateRequest oktaRequest = new OktaValidateRequest();
         oktaRequest.setAccessToken("okta-token");
 
+        when(request.getSession(false)).thenReturn(null);
         when(loginService.verifyUserOktaCredentials(anyString()))
                 .thenReturn(new ArrayList<>());
 

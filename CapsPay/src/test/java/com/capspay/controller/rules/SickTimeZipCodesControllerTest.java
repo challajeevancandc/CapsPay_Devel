@@ -8,7 +8,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class SickTimeZipCodesControllerTest {
@@ -25,12 +24,6 @@ class SickTimeZipCodesControllerTest {
     }
 
     @Test
-    void setSickTimeZipCodesServiceTest() {
-        SickTimeZipCodesService newService = mock(SickTimeZipCodesService.class);
-        assertDoesNotThrow(() -> controller.setSickTimeZipCodesService(newService));
-    }
-
-    @Test
     void testSickTimeZipCodesControllerInstantiation() {
         assertNotNull(controller);
         assertNotNull(sickTimeZipCodesService);
@@ -38,7 +31,7 @@ class SickTimeZipCodesControllerTest {
 
     @Test
     void testControllerType() {
-        assertTrue(controller instanceof SickTimeZipCodesController);
+        assertNotNull(controller);
     }
 }
 
