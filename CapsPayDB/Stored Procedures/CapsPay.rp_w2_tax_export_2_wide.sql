@@ -820,7 +820,7 @@ SELECT Pay_Sheet_Id,
        SUM(G_Hours) AS totalHours
 INTO #qualifiedpaysheets
 FROM #otwages
-WHERE Is_Overtime_Pay = 1
+--WHERE Is_Overtime_Pay = 1
 GROUP BY Eor_Employee_Id,
          Week_Ending_Date,
          Pay_Sheet_Id
@@ -846,13 +846,13 @@ FROM #otwages ot
         ON q.Pay_Sheet_Id = ot.Pay_Sheet_Id
            AND q.Eor_Employee_Id = ot.Eor_Employee_Id
            AND q.Week_Ending_Date = ot.Week_Ending_Date
-           AND ot.Is_Overtime_Pay = 1;
+           --AND ot.Is_Overtime_Pay = 1;
 
 DROP TABLE IF EXISTS #otprem;
 SELECT Eor_Employee_Id,
        Ssn,
-       SUM(G_Hours * Hourly_Pay_Rate * Scale) otWages,
-       SUM(G_Hours * Hourly_Pay_Rate * Scale) * 0.5 AS otPrem
+       SUM((CASE WHEN Is_Overtime_Pay=1 THEN G_Hours ELSE 0 END) * Hourly_Pay_Rate * Scale) otWages,
+       SUM((CASE WHEN Is_Overtime_Pay=1 THEN G_Hours ELSE 0 END) * Hourly_Pay_Rate * Scale) * 0.5 AS otPrem
        INTO #otprem
 FROM #otwages
 WHERE isQualifiedOTPrem = 1
