@@ -1071,7 +1071,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{customer_name}+", "+$F{controlling_employer_address}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="04a9109f-7ef6-4092-ab04-ace589cec89e" x="453" y="0" width="69" height="11">
+				<reportElement uuid="04a9109f-7ef6-4092-ab04-ace589cec89e" x="454" y="0" width="69" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1080,7 +1080,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Hours/Units]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="1215515a-2e83-4b52-82ac-3fef38878792" x="350" y="0" width="105" height="11">
+				<reportElement uuid="1215515a-2e83-4b52-82ac-3fef38878792" x="351" y="0" width="105" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1089,7 +1089,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Worked Hours/Units]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="a82a13a9-1c13-485e-828c-a236a3df8107" x="523" y="0" width="46" height="11">
+				<reportElement uuid="a82a13a9-1c13-485e-828c-a236a3df8107" x="526" y="0" width="46" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1425,6 +1425,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			</textField>
 		</band>
 		<band/>
+		<band height="15"/>
 	</detail>
 	<summary>
 		<band>
