@@ -99,6 +99,11 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 	}
 
 	@Override
+	public List<String> getFpsTimecardErrorMessages(Integer timecardHeaderId){
+		return sessionTemplate.selectList("timecardMessageSqlMap.getFpsTimecardErrorMessages", timecardHeaderId);
+	}
+
+	@Override
 	public List<String> checkUnresolvedMsgExists (Long timecardHeaderId, List<String> computeMessages) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);

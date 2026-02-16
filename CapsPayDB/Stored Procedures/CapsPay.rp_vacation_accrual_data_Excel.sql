@@ -203,6 +203,21 @@ AS
 		WHERE pps.is_deleted = 0
 		AND vacd1.Adjustment_Type != 'CUSTOMER_VOID'
 
+        UPDATE vacd1
+		SET vacd1.Vacation_Balance  = CAST(pps.vacation_Balance AS DECIMAL(18,2)),
+			vacd1.Pay_Sheet_Accrued = CAST(pps.vacation_Accrued AS DECIMAL(18,2)),
+			vacd1.Pay_Sheet_Taken   = CAST(pps.vacation_taken AS DECIMAL(18,2)),
+			vacd1.Pay_Sheet_Hours   = CAST(pps.Vacation_Qualified_Hours AS DECIMAL(18,2))
+		FROM CapsPay.Ps_Pay_Sheet AS pps
+		INNER JOIN ( SELECT Eor_Employee_Id,Client_Id,MAX(Pay_Sheet_Id)  AS 'Pay_Sheet_Id'
+					 FROM #Vacation_Detail GROUP BY Eor_Employee_Id,Client_Id) vacd
+		ON pps.Pay_Sheet_Id =vacd.Pay_Sheet_Id
+		INNER JOIN #Vacation_Detail vacd1
+		ON vacd1.Eor_Employee_Id = vacd.Eor_Employee_Id
+		AND vacd1.Client_Id = vacd.Client_Id
+		WHERE pps.is_deleted = 0
+		AND vacd1.Adjustment_Type IS NULL
+
         INSERT INTO #tresult
                     SELECT
                         'eorEmployeeId',
@@ -305,7 +320,7 @@ AS
                         TotalVacationAvailable,
                         isEligible
                     )
-				SELECT
+				SELECT  DISTINCT
 						emp.Eor_Employee_Id																			AS eorEmployeeId,
 						vaccemp.Client_Id																			AS clientId,
 						''																							AS clientName,
@@ -326,7 +341,7 @@ AS
 						0.00																						AS vacationTaken,
 						CONVERT(DECIMAL(18, 2),Vacation_Accrued)													AS TotalVacctionAvailable,
 						CASE
-							WHEN Is_Eligible = 0
+							WHEN vaccemp.Is_Eligible = 0
 								THEN
 								'N'
 							ELSE
@@ -347,6 +362,10 @@ AS
 				CapsPay.Eo_Eor_Employee_Master    AS empmst
 					ON empmst.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
 					   AND empmst.Is_Deleted = 0
+			INNER JOIN 
+				CapsPay.Vacation_Accrual_Process_Data AS vaccp
+					ON vaccp.Vacation_Accrual_Employee_Id = vaccemp.Vacation_Accrual_Employee_Id
+						AND vaccp.Is_Deleted = 0
 			WHERE
 				emp.Eor_Id = @P_Eor_Id
 				AND
@@ -372,7 +391,7 @@ AS
 		  END 
 
 
-        SELECT
+        SELECT 
             CONCAT(
                       eorEmployeeId, @Field_Delimiter, clientId, @Field_Delimiter, customerNumber, @Field_Delimiter,
                       ssn, @Field_Delimiter, lastName, @Field_Delimiter, firstName, @Field_Delimiter, employeeType,

@@ -45,6 +45,7 @@ BEGIN
       DECLARE @I INT=0
       DECLARE @J INT=0
       DECLARE @Sql NVARCHAR(MAX);
+	  DECLARE @override_Master_Employee_Name BIT = 0
 	  
 	  IF @P_Client_Prod_Job_Num_Id = ''
 	   SET @P_Client_Prod_Job_Num_Id = NULL
@@ -55,7 +56,8 @@ BEGIN
 	  SET @P_Ssn_To = ISNULL(@P_Ssn_To, @P_Ssn_From)
 	  SET @P_Invoice_Date_To = ISNULL(@P_Invoice_Date_To, @P_Invoice_Date_From)
 	  SET @P_Work_Date_To = ISNULL(@P_Work_Date_To, @P_Work_Date_From)
-	  SET @P_Check_Date_To = ISNULL(@P_Check_Date_To, @P_Check_Date_From)                                 
+	  SET @P_Check_Date_To = ISNULL(@P_Check_Date_To, @P_Check_Date_From) 
+	  SET @override_Master_Employee_Name = CASE WHEN @P_Aggregate_By IN ('Employee', 'Project') THEN 1 ELSE 0 END;
                                      
       IF ISNULL(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from dev IDE, not Application
         BEGIN
@@ -1913,7 +1915,11 @@ BEGIN
                  Ps.eor_employee_id AS Eor_employee_id,
                  Ps.ssn AS Ssn,
                  CONCAT('xxx-xx-', SUBSTRING(Ps.ssn, 6, 4)) AS Ssn_masked,
-                 CONCAT((ISNULL(CONCAT(Ps.last_name, ', '), '')), ISNULL(Ps.first_name, ''), (ISNULL(CONCAT(' ', Ps.middle_initial), ''))) AS Payee,
+                 CASE WHEN @override_Master_Employee_Name = 0 THEN
+					CONCAT(ISNULL(CONCAT(ps.last_name, ', '), ''), ISNULL(ps.first_name, ''), ISNULL(CONCAT(' ', ps.middle_initial), ''))
+				 ELSE 
+					CONCAT(ISNULL(CONCAT(eor_master.last_name, ', '), ''), ISNULL(eor_master.first_name, ''), ISNULL(CONCAT(' ', eor_master.middle_initial), '')) 
+				 END AS payee,                 
                  COALESCE((CASE
                              WHEN Eor_emp_addr_mail.addr_line_1 IS NULL THEN
                                NULL
@@ -2087,6 +2093,10 @@ BEGIN
       FROM       #tmp_iwr_keys
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON #tmp_Iwr_Keys.pay_sheet_id = Ps.pay_sheet_id
                                             AND Ps.is_deleted = 0
+	  INNER JOIN Capspay.Eo_Eor_Employee eor_employee ON eor_employee.eor_employee_id = ps.eor_employee_id
+												AND eor_employee.is_deleted = 0
+	  INNER JOIN Capspay.Eo_Eor_Employee_Master eor_master ON eor_master.eor_employee_master_id = eor_employee.eor_employee_master_id
+																AND eor_master.is_deleted = 0
       INNER JOIN Capspay.Pr_Invoice_Group ig ON Ps.invoice_group_id = Ig.invoice_group_id
                                                 AND Ig.is_deleted = 0
       INNER JOIN Capspay.Pr_Invoice inv ON Ig.invoice_group_id = Inv.invoice_group_id

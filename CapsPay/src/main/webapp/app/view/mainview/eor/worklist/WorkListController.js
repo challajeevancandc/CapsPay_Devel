@@ -288,6 +288,19 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		me.loadProjectType();
 	},
 	
+	onIncludeAdditionalChange : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
+		var additionalCoordinatorColumn = me.lookupReference('additionalCoordinatorColumn');
+		
+		if (additionalCoordinatorColumn) {
+			if (newValue) {
+				additionalCoordinatorColumn.show();
+			} else {
+				additionalCoordinatorColumn.hide();
+			}
+		}
+	},
+	
 	getCoordinatorList : function() {
 		var me = this;
 		var coordinatorStore = me.getStore('coordinatorComboList');

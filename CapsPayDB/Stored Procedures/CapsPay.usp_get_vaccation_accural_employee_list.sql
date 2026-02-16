@@ -17,7 +17,7 @@ AS
                         empm.Last_Name															AS lastName,
                         emptype.Employee_Type													AS employeeType,
                         vacemp.Hire_Date														AS hireDate,
-                        IIF(ISNULL(vacdata.Is_Eligible,vacemp.Is_Eligible) = 1, 'Y', 'N')		AS Eligible,
+                        vacdata.Is_Eligible														AS Eligible,
 						IIF(vacemp.Is_Exclude_From_Calculation=1,'Y', 'N')						AS isExcludeFromCalculation,
 						IIF(vacemp.Is_Front_Loaded=1,'Y','N')									AS isFrontLoaded,
 						ISNULL(vacemp.Front_Load_Hours,0)										AS frontLoadHours,
@@ -140,6 +140,21 @@ AS
 				WHERE pps.is_deleted = 0
 				AND vacd1.Adjustment_Type != 'CUSTOMER_VOID'
 
+				UPDATE vacd1
+				SET vacd1.Vacation_Balance  = CAST(pps.vacation_Balance AS DECIMAL(18,2)),
+					vacd1.vacationAccrued	= CAST(pps.vacation_Accrued AS DECIMAL(18,2)),
+					vacd1.vacationTaken		= CAST(pps.vacation_taken AS DECIMAL(18,2)),
+					vacd1.workedHours		= CAST(pps.Vacation_Qualified_Hours AS DECIMAL(18,2))
+				FROM CapsPay.Ps_Pay_Sheet AS pps
+				INNER JOIN ( SELECT eorEmployeeId,Client_Id,MAX(Pay_Sheet_Id)  AS 'Pay_Sheet_Id'
+							 FROM #Vacation_Accrual_Detail GROUP BY eorEmployeeId,Client_Id) vacd
+				ON pps.Pay_Sheet_Id =vacd.Pay_Sheet_Id
+				INNER JOIN #Vacation_Accrual_Detail vacd1
+				ON vacd1.eorEmployeeId = vacd.eorEmployeeId
+				AND vacd1.Client_Id = vacd.Client_Id
+				WHERE pps.is_deleted = 0
+				AND vacd1.Adjustment_Type IS NULL
+
 				DELETE vacd2
                 FROM   
 						( SELECT eorEmployeeId,Client_Id , vacd1.Pay_Sheet_Id, COUNT(1) AS 'cnt' FROM #Vacation_Accrual_Detail AS vacd1
@@ -181,7 +196,10 @@ AS
 						CONVERT(DECIMAL(18,2),vacd.vacationAccrued)									AS vacationAccrued,
                         CONVERT(DECIMAL(18,2),vacd.vacationTaken)									AS vacationTaken,
 						CONVERT(DECIMAL(18,2),vacd.Vacation_Balance) 								AS vacationAvailable,
-                        vacs.Eligible,
+                        IIF(CASE WHEN CONVERT(DECIMAL(18,2),vacd.vacationAccrued)  = 0.00 
+								THEN vaccemp.IS_Eligible
+									ELSE vacs.Eligible
+								END =1, 'Y'	,'N')													AS Eligible,
 						vacs.isExcludeFromCalculation,
 						vacs.isFrontLoaded,
 						vacs.frontLoadHours,
@@ -196,7 +214,7 @@ AS
 				LEFT JOIN 
 						CapsPay.Vacation_Accrual_Employee AS vaccemp
 							ON vaccemp.Client_Id = vacd.Client_Id
-								AND vaccemp.Eor_Employee_Id	=	vacd.eorEmployeeId 
+								AND vaccemp.Eor_Employee_Id	=	vacd.eorEmployeeId
 			
 			
 

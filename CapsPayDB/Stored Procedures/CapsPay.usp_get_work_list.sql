@@ -212,7 +212,7 @@ AS
                         OR coor.Coordinator_User_Id = @P_Coordinator_User_Id )
 				   AND (@P_Check_Print_Date IS NULL
                         OR pb.Check_Print_Date = @P_Check_Print_Date)
-                   AND ( @P_Is_To_Include_Additional = 1  OR  coor.Coordinator_Type = 'M' )
+                   AND ( coor.Coordinator_Type = 'M'  OR (@P_Is_To_Include_Additional = 1 AND addcoor.Coordinator_Type = 'M') )
                    AND (@P_From_Due_Date IS NULL
 						OR (pb.Is_Internal_Use = 0 
 							AND pb.Due_Date IS NULL 
@@ -387,7 +387,7 @@ AS
                         OR coor.Coordinator_User_Id = @P_Coordinator_User_Id )
 				   AND (@P_Check_Print_Date IS NULL
                         OR pb.Check_Print_Date = @P_Check_Print_Date)
-                   AND ( @P_Is_To_Include_Additional = 1 OR coor.Coordinator_Type = 'M' )
+                   AND ( coor.Coordinator_Type = 'M'  OR (@P_Is_To_Include_Additional = 1 AND addcoor.Coordinator_Type = 'M') )
                    AND (@P_From_Due_Date IS NULL
 						OR (pb.Is_Internal_Use = 0 
 							AND pb.Due_Date IS NULL 
