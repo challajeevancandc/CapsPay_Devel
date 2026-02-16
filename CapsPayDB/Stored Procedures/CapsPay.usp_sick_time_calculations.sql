@@ -2383,8 +2383,8 @@ AS
                    processed_week_number,
                    first_worked_date,
                    all_years_worked_hours,
-                   GETDATE(),
-		               @P_User_Id)
+                   Updated_On,
+                   Updated_By)
       SELECT sp.client_id,
              sp.eor_employee_id,
              sp.work_state,
