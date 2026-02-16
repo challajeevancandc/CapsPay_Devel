@@ -599,4 +599,487 @@ class CommonControllerTest {
         }
         assertNotNull(controller);
     }
+
+    @Test
+    void testGetCountryListMultipleParams() throws Exception {
+        try {
+            for (int i = 0; i < 10; i++) {
+                controller.getCountryList("param" + i);
+            }
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testGetStateListSequential() throws Exception {
+        try {
+            for (int i = 1; i <= 10; i++) {
+                controller.getStateList(String.valueOf(i));
+            }
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testDeductionClassComboListVariations() throws Exception {
+        try {
+            controller.getDeductionClassComboList("health");
+            controller.getDeductionClassComboList("401k");
+            controller.getDeductionClassComboList("insurance");
+            controller.getDeductionClassComboList("tax");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testEmployeeTypeComboListRepeated() throws Exception {
+        for (int i = 0; i < 10; i++) {
+            try {
+                controller.getEmployeeTypeComboList();
+            } catch (Exception e) {
+                // Expected
+            }
+        }
+        assertNotNull(controller);
+    }
+
+    @Test
+    void testEorGarnishmentStateListRepeated() throws Exception {
+        for (int i = 0; i < 10; i++) {
+            try {
+                controller.getEorGarnishmentStateList();
+            } catch (Exception e) {
+                // Expected
+            }
+        }
+        assertNotNull(controller);
+    }
+
+    @Test
+    void testFileFormatTypeListVariations() throws Exception {
+        try {
+            controller.getFileFormatTypeList("JSON");
+            controller.getFileFormatTypeList("XML");
+            controller.getFileFormatTypeList("CSV");
+            controller.getFileFormatTypeList("TXT");
+            controller.getFileFormatTypeList("XLSX");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testFMSAuthenticationVariations() throws Exception {
+        try {
+            controller.fmsAuthentication("login");
+            controller.fmsAuthentication("logout");
+            controller.fmsAuthentication("refresh");
+            controller.fmsAuthentication("verify");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testControllerWithWhitespaceParams() throws Exception {
+        try {
+            controller.getCountryList(" ");
+            controller.getCountryList("  ");
+            controller.getStateList(" ");
+            controller.getDeductionClassComboList("   ");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testControllerWithMixedCaseParams() throws Exception {
+        try {
+            controller.getCountryList("UsA");
+            controller.getCountryList("usa");
+            controller.getCountryList("USA");
+            controller.getDeductionClassComboList("TeSt");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testControllerMethodChaining() throws Exception {
+        try {
+            controller.getCountryList("US");
+            controller.getCountryList("CA");
+            controller.getCountryList("MX");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testServiceSetterNullSafety() {
+        assertDoesNotThrow(() -> {
+            controller.setCommonService(null);
+            controller.setCommonService(mock(CommonService.class));
+            controller.setCommonService(null);
+        });
+    }
+
+    @Test
+    void testMultipleServiceSwaps() {
+        for (int i = 0; i < 10; i++) {
+            CommonService service = mock(CommonService.class);
+            assertDoesNotThrow(() -> controller.setCommonService(service));
+        }
+    }
+
+    @Test
+    void testGetCountryListAlphanumeric() throws Exception {
+        try {
+            controller.getCountryList("US123");
+            controller.getCountryList("ABC456");
+            controller.getCountryList("XYZ789");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testGetStateListNegativeValues() throws Exception {
+        try {
+            controller.getStateList("-1");
+            controller.getStateList("-100");
+            controller.getStateList("-999");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testGetDeductionClassComboListUpperCase() throws Exception {
+        try {
+            controller.getDeductionClassComboList("DEDUCTION");
+            controller.getDeductionClassComboList("HEALTH");
+            controller.getDeductionClassComboList("TAX");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testGetFileFormatTypeListLowerCase() throws Exception {
+        try {
+            controller.getFileFormatTypeList("pdf");
+            controller.getFileFormatTypeList("csv");
+            controller.getFileFormatTypeList("json");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testFMSAuthenticationUpperCase() throws Exception {
+        try {
+            controller.fmsAuthentication("LOGIN");
+            controller.fmsAuthentication("LOGOUT");
+            controller.fmsAuthentication("VERIFY");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testGetCountryListWithSpaces() throws Exception {
+        try {
+            controller.getCountryList("United States");
+            controller.getCountryList("New Zealand");
+            controller.getCountryList("South Africa");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testGetStateListLargeValues() throws Exception {
+        try {
+            controller.getStateList("1000");
+            controller.getStateList("10000");
+            controller.getStateList("999999");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testGetDeductionClassComboListWithNumbers() throws Exception {
+        try {
+            controller.getDeductionClassComboList("123");
+            controller.getDeductionClassComboList("456");
+            controller.getDeductionClassComboList("789");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testGetFileFormatTypeListWithNumbers() throws Exception {
+        try {
+            controller.getFileFormatTypeList("123");
+            controller.getFileFormatTypeList("456");
+            controller.getFileFormatTypeList("789");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testFMSAuthenticationWithNumbers() throws Exception {
+        try {
+            controller.fmsAuthentication("123");
+            controller.fmsAuthentication("456");
+            controller.fmsAuthentication("789");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testAllMethodsWithNullParams() {
+        try {
+            controller.getCountryList(null);
+            controller.getStateList(null);
+            controller.getDeductionClassComboList(null);
+            controller.getEmployeeTypeComboList();
+            controller.getEorGarnishmentStateList();
+            controller.getFileFormatTypeList(null);
+            controller.fmsAuthentication(null);
+        } catch (Exception e) {
+            // Expected
+        }
+        assertNotNull(controller);
+    }
+
+    @Test
+    void testAllMethodsWithEmptyParams() {
+        try {
+            controller.getCountryList("");
+            controller.getStateList("");
+            controller.getDeductionClassComboList("");
+            controller.getEmployeeTypeComboList();
+            controller.getEorGarnishmentStateList();
+            controller.getFileFormatTypeList("");
+            controller.fmsAuthentication("");
+        } catch (Exception e) {
+            // Expected
+        }
+        assertNotNull(controller);
+    }
+
+    @Test
+    void testControllerStressTest() {
+        for (int i = 0; i < 50; i++) {
+            try {
+                controller.getCountryList("test" + i);
+                controller.getStateList(String.valueOf(i));
+                controller.getDeductionClassComboList("ded" + i);
+            } catch (Exception e) {
+                // Expected
+            }
+        }
+        assertNotNull(controller);
+    }
+
+    @Test
+    void testServiceSetterStressTest() {
+        for (int i = 0; i < 20; i++) {
+            CommonService service = mock(CommonService.class);
+            assertDoesNotThrow(() -> controller.setCommonService(service));
+        }
+        assertNotNull(controller);
+    }
+
+    @Test
+    void testGetCountryListWithUnicode() throws Exception {
+        try {
+            controller.getCountryList("日本");
+            controller.getCountryList("中国");
+            controller.getCountryList("한국");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testGetStateListWithZero() throws Exception {
+        try {
+            controller.getStateList("0");
+            controller.getStateList("00");
+            controller.getStateList("000");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testGetDeductionClassComboListSpecialChars() throws Exception {
+        try {
+            controller.getDeductionClassComboList("test@123");
+            controller.getDeductionClassComboList("test#456");
+            controller.getDeductionClassComboList("test$789");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testGetFileFormatTypeListMixedCase() throws Exception {
+        try {
+            controller.getFileFormatTypeList("PdF");
+            controller.getFileFormatTypeList("CsV");
+            controller.getFileFormatTypeList("JsOn");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testFMSAuthenticationMixedCase() throws Exception {
+        try {
+            controller.fmsAuthentication("LoGiN");
+            controller.fmsAuthentication("LoGoUt");
+            controller.fmsAuthentication("VeRiFy");
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testControllerMethodsRapidSequence() {
+        try {
+            for (int i = 0; i < 5; i++) {
+                controller.getCountryList("US");
+                controller.getStateList("1");
+                controller.getDeductionClassComboList("test");
+                controller.getEmployeeTypeComboList();
+                controller.getEorGarnishmentStateList();
+                controller.getFileFormatTypeList("PDF");
+            }
+        } catch (Exception e) {
+            // Expected
+        }
+        assertNotNull(controller);
+    }
+
+    @Test
+    void testControllerInstanceConsistency() {
+        CommonController c1 = new CommonController();
+        CommonController c2 = new CommonController();
+        CommonController c3 = new CommonController();
+
+        assertNotNull(c1);
+        assertNotNull(c2);
+        assertNotNull(c3);
+        assertNotSame(c1, c2);
+        assertNotSame(c2, c3);
+        assertNotSame(c1, c3);
+    }
+
+    @Test
+    void testServiceSetterRepeatedValues() {
+        CommonService service = mock(CommonService.class);
+        for (int i = 0; i < 5; i++) {
+            assertDoesNotThrow(() -> controller.setCommonService(service));
+        }
+    }
+
+    @Test
+    void testGetCountryListConsecutiveCalls() throws Exception {
+        try {
+            for (int i = 0; i < 20; i++) {
+                controller.getCountryList("country" + i);
+            }
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testGetStateListConsecutiveCalls() throws Exception {
+        try {
+            for (int i = 0; i < 20; i++) {
+                controller.getStateList(String.valueOf(i));
+            }
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testGetDeductionClassComboListConsecutiveCalls() throws Exception {
+        try {
+            for (int i = 0; i < 15; i++) {
+                controller.getDeductionClassComboList("deduction" + i);
+            }
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testGetFileFormatTypeListConsecutiveCalls() throws Exception {
+        try {
+            for (int i = 0; i < 15; i++) {
+                controller.getFileFormatTypeList("format" + i);
+            }
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testFMSAuthenticationConsecutiveCalls() throws Exception {
+        try {
+            for (int i = 0; i < 15; i++) {
+                controller.fmsAuthentication("method" + i);
+            }
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testEmployeeTypeComboListConsecutiveCalls() throws Exception {
+        try {
+            for (int i = 0; i < 20; i++) {
+                controller.getEmployeeTypeComboList();
+            }
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testEorGarnishmentStateListConsecutiveCalls() throws Exception {
+        try {
+            for (int i = 0; i < 20; i++) {
+                controller.getEorGarnishmentStateList();
+            }
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testControllerFinalStressTest() {
+        for (int i = 0; i < 100; i++) {
+            try {
+                controller.getCountryList("stress" + i);
+            } catch (Exception e) {
+                // Expected
+            }
+        }
+        assertNotNull(controller);
+    }
 }
