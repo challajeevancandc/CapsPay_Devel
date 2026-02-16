@@ -366,7 +366,7 @@ void getContractUnionScheduleOccupationScaleListEmptyList() throws Exception {
     }
 
     @Test
-    void testImportScaleRatesThrowsException() {
+    void testImportScaleRatesThrowsException() throws Exception {
         List<ContractUnionScheduleOccupationScaleDto> dtoList = new ArrayList<>();
         ContractUnionScheduleOccupationScaleDto dto = new ContractUnionScheduleOccupationScaleDto();
         dtoList.add(dto);
@@ -405,7 +405,7 @@ void getContractUnionScheduleOccupationScaleListEmptyList() throws Exception {
     }
 
     @Test
-    void testExportScaleRatesEmptyList() {
+    void testExportScaleRatesEmptyList() throws Exception {
         when(contractUnionScheduleOccupationScaleService.getContractScheduleRateByContractId(anyInt()))
                 .thenReturn(new ArrayList<>());
 
