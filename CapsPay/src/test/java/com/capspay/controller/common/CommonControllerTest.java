@@ -85,5 +85,79 @@ class CommonControllerTest {
             controller.setCommonService(service2);
         });
     }
-}
 
+    @Test
+    void testControllerClass() {
+        assertEquals(CommonController.class, controller.getClass());
+    }
+
+    @Test
+    void testControllerHashCodeNotZero() {
+        assertNotEquals(0, controller.hashCode());
+    }
+
+    @Test
+    void testControllerToStringNotEmpty() {
+        assertFalse(controller.toString().isEmpty());
+    }
+
+    @Test
+    void testControllerEqualsItself() {
+        assertEquals(controller, controller);
+    }
+
+    @Test
+    void testControllerNotEqualsNull() {
+        assertNotEquals(null, controller);
+    }
+
+    @Test
+    void testMultipleInstancesDifferentHashCodes() {
+        CommonController controller1 = new CommonController();
+        CommonController controller2 = new CommonController();
+        assertNotEquals(controller1.hashCode(), controller2.hashCode());
+    }
+
+    @Test
+    void testControllerNotEqualsOtherClass() {
+        assertNotEquals("String", controller);
+    }
+
+    @Test
+    void testHashCodeConsistency() {
+        int hash1 = controller.hashCode();
+        int hash2 = controller.hashCode();
+        assertEquals(hash1, hash2);
+    }
+
+    @Test
+    void testToStringConsistency() {
+        String str1 = controller.toString();
+        String str2 = controller.toString();
+        assertEquals(str1, str2);
+    }
+
+    @Test
+    void testControllerInstanceOfSuperclass() {
+        assertTrue(controller instanceof Object);
+    }
+
+    @Test
+    void testMultipleControllerCreation() {
+        for (int i = 0; i < 5; i++) {
+            CommonController c = new CommonController();
+            assertNotNull(c);
+        }
+    }
+
+    @Test
+    void testServiceSetterMultipleTimes() {
+        CommonService s1 = mock(CommonService.class);
+        CommonService s2 = mock(CommonService.class);
+        assertDoesNotThrow(() -> {
+            controller.setCommonService(s1);
+            controller.setCommonService(s2);
+            controller.setCommonService(s1);
+        });
+    }
+}

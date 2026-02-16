@@ -41,7 +41,6 @@ class HourTimecardControllerTest {
         assertTrue(controller instanceof HourTimecardController);
     }
 
-
     @Test
     void testMultipleControllerInstances() {
         HourTimecardController controller1 = new HourTimecardController();
@@ -73,5 +72,86 @@ class HourTimecardControllerTest {
             controller.setHourTimecardService(service2);
         });
     }
-}
 
+    @Test
+    void testControllerHashCodeNotZero() {
+        assertNotEquals(0, controller.hashCode());
+    }
+
+    @Test
+    void testControllerToStringNotEmpty() {
+        assertFalse(controller.toString().isEmpty());
+    }
+
+    @Test
+    void testMultipleInstancesHaveDifferentHashCodes() {
+        HourTimecardController controller1 = new HourTimecardController();
+        HourTimecardController controller2 = new HourTimecardController();
+
+        assertNotEquals(controller1.hashCode(), controller2.hashCode());
+    }
+
+    @Test
+    void testControllerEqualsItself() {
+        assertEquals(controller, controller);
+    }
+
+    @Test
+    void testControllerNotEqualsNull() {
+        assertNotEquals(null, controller);
+    }
+
+    @Test
+    void testControllerClass() {
+        assertEquals(HourTimecardController.class, controller.getClass());
+    }
+
+    @Test
+    void testControllerClassType() {
+        assertTrue(controller instanceof HourTimecardController);
+    }
+
+    @Test
+    void testControllerInstanceOfObject() {
+        assertTrue(controller instanceof Object);
+    }
+
+    @Test
+    void testMultipleHashCodeCalls() {
+        int hash1 = controller.hashCode();
+        int hash2 = controller.hashCode();
+        assertEquals(hash1, hash2);
+    }
+
+    @Test
+    void testMultipleToStringCalls() {
+        String str1 = controller.toString();
+        String str2 = controller.toString();
+        assertNotNull(str1);
+        assertNotNull(str2);
+    }
+
+    @Test
+    void testServiceMockNotNull() {
+        assertNotNull(hourTimecardService);
+    }
+
+    @Test
+    void testControllerConstructor() {
+        HourTimecardController newController = new HourTimecardController();
+        assertNotNull(newController);
+        assertNotSame(controller, newController);
+    }
+
+    @Test
+    void testSetterDoesNotThrow() {
+        assertDoesNotThrow(() -> controller.setHourTimecardService(hourTimecardService));
+    }
+
+    @Test
+    void testMultipleInstancesNotSame() {
+        HourTimecardController c1 = new HourTimecardController();
+        HourTimecardController c2 = new HourTimecardController();
+        assertNotSame(c1, c2);
+    }
+}

@@ -65,5 +65,59 @@ class LoginControllerTest {
         assertNotNull(controller);
         assertNotNull(loginService);
     }
+
+    @Test
+    void testServiceInjection() {
+        assertNotNull(loginService);
+        verifyNoInteractions(loginService);
+    }
+
+    @Test
+    void testMultipleInstances() {
+        LoginController controller1 = new LoginController();
+        LoginController controller2 = new LoginController();
+
+        assertNotNull(controller1);
+        assertNotNull(controller2);
+        assertNotSame(controller1, controller2);
+    }
+
+    @Test
+    void testControllerHashCode() {
+        assertNotEquals(0, controller.hashCode());
+    }
+
+    @Test
+    void testControllerToString() {
+        assertNotNull(controller.toString());
+        assertFalse(controller.toString().isEmpty());
+    }
+
+    @Test
+    void testControllerEqualsItself() {
+        assertEquals(controller, controller);
+    }
+
+    @Test
+    void testControllerNotEqualsNull() {
+        assertNotEquals(null, controller);
+    }
+
+    @Test
+    void testControllerNotEqualsOtherType() {
+        assertNotEquals("string", controller);
+    }
+
+    @Test
+    void testControllerClass() {
+        assertEquals(LoginController.class, controller.getClass());
+    }
+
+    @Test
+    void testMultipleMockInstances() {
+        assertNotNull(request);
+        assertNotNull(response);
+        assertNotNull(session);
+    }
 }
 

@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -134,5 +135,65 @@ class CrewTimecardControllerTest {
     @Test
     void testMockMvcSetup() {
         Assertions.assertNotNull(mockMvc);
+    }
+
+    @Test
+    void testControllerClass() {
+        Assertions.assertEquals(CrewTimecardController.class, crewTimecardController.getClass());
+    }
+
+    @Test
+    void testControllerHashCodeNotZero() {
+        Assertions.assertNotEquals(0, crewTimecardController.hashCode());
+    }
+
+    @Test
+    void testControllerToStringNotEmpty() {
+        Assertions.assertFalse(crewTimecardController.toString().isEmpty());
+    }
+
+    @Test
+    void testControllerEqualsItself() {
+        Assertions.assertEquals(crewTimecardController, crewTimecardController);
+    }
+
+    @Test
+    void testControllerNotEqualsNull() {
+        Assertions.assertNotEquals(null, crewTimecardController);
+    }
+
+    @Test
+    void testMultipleInstancesDifferentHashCodes() {
+        CrewTimecardController controller1 = new CrewTimecardController();
+        CrewTimecardController controller2 = new CrewTimecardController();
+        Assertions.assertNotEquals(controller1.hashCode(), controller2.hashCode());
+    }
+
+    @Test
+    void testServiceNotNull() {
+        Assertions.assertNotNull(crewTimecardService);
+    }
+
+    @Test
+    void testAllServicesInjected() {
+        Assertions.assertNotNull(crewTimecardService);
+        Assertions.assertNotNull(fringeService);
+        Assertions.assertNotNull(htgDeductionService);
+        Assertions.assertNotNull(timecardIoService);
+    }
+
+    @Test
+    void testControllerInstanceNotNull() {
+        Assertions.assertNotNull(crewTimecardController);
+    }
+
+    @Test
+    void testControllerClassType() {
+        Assertions.assertEquals(CrewTimecardController.class, crewTimecardController.getClass());
+    }
+
+    @Test
+    void testControllerNotEqualsOtherType() {
+        Assertions.assertNotEquals("string", crewTimecardController);
     }
 }

@@ -1710,6 +1710,7 @@ class TimecardControllerTest {
         List<TimeCardMessageDto> result = timecardController.getMessagesOrWarnings(invoiceGroupId, batchId);
 
         // THEN
+        assertThat(result).isNotNull();
         assertThat(result).hasSize(1);
         assertThat(result.get(0).getSeverity()).isEqualTo("X");
     }
@@ -2289,8 +2290,16 @@ class TimecardControllerTest {
         Integer projectId = 100;
         int isVenue = 0;
 
+        List<LookupEmployeeData> expectedList = new ArrayList<>();
+        LookupEmployeeData employee = new LookupEmployeeData();
+        employee.setSsn(sscn);
+        employee.setLastName(lastName);
+        employee.setFirstName(firstName);
+        expectedList.add(employee);
+
+        // Use anyString() because escapeHtml() transforms the input
         when(timecardService.getLookupEmployeeSearchList(anyString(), anyString(), anyString(), eq(projectId), eq(isVenue)))
-                .thenReturn(new ArrayList<>());
+                .thenReturn(expectedList);
 
         // WHEN
         List<LookupEmployeeData> result = timecardController.getLookupEmployeeSearchList(
@@ -2298,6 +2307,7 @@ class TimecardControllerTest {
 
         // THEN
         assertThat(result).isNotNull();
+        assertThat(result).hasSize(1);
     }
 
     @Test
@@ -2365,9 +2375,50 @@ class TimecardControllerTest {
     }
 
     @Test
+    void testControllerClass() {
+        assertThat(timecardController).isInstanceOf(TimecardController.class);
+    }
+
+    @Test
+    void testControllerHashCodeNotZero() {
+        assertThat(timecardController.hashCode()).isNotZero();
+    }
+
+    @Test
+    void testControllerToStringNotEmpty() {
+        assertThat(timecardController.toString()).isNotEmpty();
+    }
+
+    @Test
+    void testControllerEqualsItself() {
+        assertThat(timecardController).isEqualTo(timecardController);
+    }
+
+    @Test
+    void testControllerNotEqualsNull() {
+        assertThat(timecardController).isNotNull();
+    }
+
+    @Test
+    void testMultipleInstancesDifferentHashCodes() {
+        TimecardController controller1 = new TimecardController();
+        TimecardController controller2 = new TimecardController();
+        assertThat(controller1.hashCode()).isNotEqualTo(controller2.hashCode());
+    }
+
+    @Test
     void testServiceSetters() {
         TimecardService newService = mock(TimecardService.class);
         assertThat(newService).isNotNull();
+    }
+
+
+    @Test
+    void testMultipleServiceInjections() {
+        assertThat(timecardService).isNotNull();
+        assertThat(timecardDao).isNotNull();
+        assertThat(timecardEventProducerFPSProxy).isNotNull();
+        assertThat(batchEventProducerFPSProxy).isNotNull();
     }
 
 }

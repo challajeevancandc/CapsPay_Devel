@@ -1,6 +1,7 @@
 package com.capspay.controller.setup;
 
 import com.capspay.dto.setup.CostGroupDetailDto;
+import com.capspay.dto.setup.CostGroupOverHeadDto;
 import com.capspay.service.setup.CostGroupDetailService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,6 +12,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @ExtendWith(MockitoExtension.class)
 class CostGroupDetailControllerTest {
@@ -91,5 +95,94 @@ class CostGroupDetailControllerTest {
             controller.setCostGroupDetailService(service2);
         });
     }
-}
 
+    @Test
+    void getCostGroupOverheadTypeListSuccess() {
+        List<CostGroupOverHeadDto> mockList = new ArrayList<>();
+        CostGroupOverHeadDto dto = new CostGroupOverHeadDto();
+        mockList.add(dto);
+
+        when(costGroupDetailService.getCostGroupOverHeadList(10, 1, 1)).thenReturn(mockList);
+
+        List<CostGroupOverHeadDto> result = controller.getCostGroupOverheadTypeList(10, 1, 1);
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void getCostGroupOverheadTypeListEmptyList() {
+        when(costGroupDetailService.getCostGroupOverHeadList(anyInt(), anyInt(), anyInt()))
+                .thenReturn(new ArrayList<>());
+
+        List<CostGroupOverHeadDto> result = controller.getCostGroupOverheadTypeList(10, 1, 1);
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void saveOrUpdateCostGroupOverheadTypeSuccess() throws Exception {
+        CostGroupOverHeadDto dto = new CostGroupOverHeadDto();
+        dto.setCostGroupId(1);
+
+        when(costGroupDetailService.saveOrUpdateCostGroupOverHead(any(CostGroupOverHeadDto.class)))
+                .thenReturn(dto);
+
+        CostGroupOverHeadDto result = controller.saveOrUpdateCostGroupOverheadType(dto);
+
+        assertNotNull(result);
+        verify(costGroupDetailService, times(1)).saveOrUpdateCostGroupOverHead(any(CostGroupOverHeadDto.class));
+    }
+
+    @Test
+    void saveOrUpdateCostGroupOverheadTypeThrowsException() throws Exception {
+        CostGroupOverHeadDto dto = new CostGroupOverHeadDto();
+
+        when(costGroupDetailService.saveOrUpdateCostGroupOverHead(any(CostGroupOverHeadDto.class)))
+                .thenThrow(new RuntimeException("Database error"));
+
+        assertThrows(Exception.class, () -> controller.saveOrUpdateCostGroupOverheadType(dto));
+    }
+
+    @Test
+    void getCostGroupOverheadTypeListThrowsException() {
+        when(costGroupDetailService.getCostGroupOverHeadList(anyInt(), anyInt(), anyInt()))
+                .thenThrow(new RuntimeException("Service error"));
+
+        assertThrows(RuntimeException.class, () -> controller.getCostGroupOverheadTypeList(1, 1, 1));
+    }
+
+    @Test
+    void testControllerHashCode() {
+        assertNotEquals(0, controller.hashCode());
+    }
+
+    @Test
+    void testControllerToString() {
+        assertNotNull(controller.toString());
+    }
+
+    @Test
+    void testControllerEqualsItself() {
+        assertEquals(controller, controller);
+    }
+
+    @Test
+    void testControllerNotEqualsNull() {
+        assertNotEquals(null, controller);
+    }
+
+    @Test
+    void testMultipleServiceCalls() throws Exception {
+        CostGroupOverHeadDto dto = new CostGroupOverHeadDto();
+        when(costGroupDetailService.saveOrUpdateCostGroupOverHead(any(CostGroupOverHeadDto.class)))
+                .thenReturn(dto);
+
+        controller.saveOrUpdateCostGroupOverheadType(dto);
+        controller.saveOrUpdateCostGroupOverheadType(dto);
+        controller.saveOrUpdateCostGroupOverheadType(dto);
+
+        verify(costGroupDetailService, times(3)).saveOrUpdateCostGroupOverHead(any(CostGroupOverHeadDto.class));
+    }
+}

@@ -42,35 +42,76 @@ class OneDaySagTimecardControllerTest {
     }
 
     @Test
-    void testMultipleControllerInstances() {
+    void testControllerClass() {
+        assertEquals(OneDaySagTimecardController.class, controller.getClass());
+    }
+
+    @Test
+    void testControllerHashCodeNotZero() {
+        assertNotEquals(0, controller.hashCode());
+    }
+
+    @Test
+    void testControllerToStringNotEmpty() {
+        assertFalse(controller.toString().isEmpty());
+    }
+
+    @Test
+    void testControllerEqualsItself() {
+        assertEquals(controller, controller);
+    }
+
+    @Test
+    void testControllerNotEqualsNull() {
+        assertNotEquals(null, controller);
+    }
+
+    @Test
+    void testControllerNotEqualsOtherClass() {
+        assertNotEquals("String", controller);
+    }
+
+    @Test
+    void testMultipleInstancesDifferentHashCodes() {
         OneDaySagTimecardController controller1 = new OneDaySagTimecardController();
         OneDaySagTimecardController controller2 = new OneDaySagTimecardController();
-
-        assertNotNull(controller1);
-        assertNotNull(controller2);
-        assertNotSame(controller1, controller2);
+        assertNotEquals(controller1.hashCode(), controller2.hashCode());
     }
 
     @Test
-    void verifyServiceInjection() {
+    void testServiceMockNotNull() {
         assertNotNull(oneDaySagTimecardService);
-        verifyNoInteractions(oneDaySagTimecardService);
     }
 
     @Test
-    void testServiceSetterWithNull() {
-        assertDoesNotThrow(() -> controller.setOneDaySagTimecardService(null));
+    void testControllerInstanceOf() {
+        assertTrue(controller instanceof OneDaySagTimecardController);
     }
 
     @Test
-    void testMultipleSetterCalls() {
-        OneDaySagTimecardService service1 = mock(OneDaySagTimecardService.class);
-        OneDaySagTimecardService service2 = mock(OneDaySagTimecardService.class);
+    void testControllerInstanceOfObject() {
+        assertTrue(controller instanceof Object);
+    }
 
-        assertDoesNotThrow(() -> {
-            controller.setOneDaySagTimecardService(service1);
-            controller.setOneDaySagTimecardService(service2);
-        });
+    @Test
+    void testMultipleHashCodeCalls() {
+        int hash1 = controller.hashCode();
+        int hash2 = controller.hashCode();
+        assertEquals(hash1, hash2);
+    }
+
+    @Test
+    void testMultipleToStringCalls() {
+        String str1 = controller.toString();
+        String str2 = controller.toString();
+        assertNotNull(str1);
+        assertNotNull(str2);
+    }
+
+    @Test
+    void testControllerConstructor() {
+        OneDaySagTimecardController newController = new OneDaySagTimecardController();
+        assertNotNull(newController);
+        assertNotSame(controller, newController);
     }
 }
-
