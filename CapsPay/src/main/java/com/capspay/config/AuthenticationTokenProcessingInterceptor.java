@@ -80,9 +80,12 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				return false;
 			}
 			UserDto userDto = redisTokenService.validateToken(token);
+
 			if (userDto == null) {
 				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 				return false;
+			} else {
+				redisTokenService.storeToken(token, userDto);
 			}
 			return true;
 		}
