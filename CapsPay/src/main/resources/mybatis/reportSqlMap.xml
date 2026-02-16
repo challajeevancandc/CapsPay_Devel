@@ -424,8 +424,4 @@ SELECT
 		   AND rpt.Is_Deleted = 0;
 
 	</select>
-
-	<select id="getHotBudgetData" parameterType="java.util.Map" resultType="com.capspay.dto.reports.HotBudgetDto">
-		EXEC CapsPay.rp_hotbudget_report #{batchId},#{invoiceGroupId}, #{rptformat}, #{userId},#{eorId};
-	</select>
 </mapper>
