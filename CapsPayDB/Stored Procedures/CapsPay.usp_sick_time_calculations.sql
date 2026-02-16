@@ -3137,7 +3137,7 @@ procData.total_sick_time_availble
                    first_worked_date,
                    all_years_worked_hours,
                    Updated_On,
-		               @P_User_Id)
+		               Updated_By)
       SELECT DISTINCT
              sickRule.client_sick_time_pool_id,
              sickRule.eoremployeeid,
