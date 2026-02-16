@@ -8,6 +8,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class VacationAccrualControllerTest {
@@ -32,6 +33,32 @@ class VacationAccrualControllerTest {
     @Test
     void testControllerType() {
         assertNotNull(controller);
+    }
+
+    @Test
+    void testMultipleControllerInstances() {
+        VacationAccrualController controller1 = new VacationAccrualController();
+        VacationAccrualController controller2 = new VacationAccrualController();
+
+        assertNotNull(controller1);
+        assertNotNull(controller2);
+        assertNotSame(controller1, controller2);
+    }
+
+    @Test
+    void verifyServiceInjection() {
+        assertNotNull(vacationAccrualService);
+        verifyNoInteractions(vacationAccrualService);
+    }
+
+    @Test
+    void testControllerHashCode() {
+        assertNotEquals(0, controller.hashCode());
+    }
+
+    @Test
+    void testControllerToString() {
+        assertNotNull(controller.toString());
     }
 }
 

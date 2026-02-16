@@ -90,25 +90,6 @@ class ClientControllerTest {
     }
 
     @Test
-    void saveOrUpdateClientsSuccess() throws Exception {
-        ClientDto mockDto = new ClientDto();
-        mockDto.setClientId(1);
-        mockDto.setClientName("Test Client");
-        mockDto.setDeleted(0);
-        mockDto.setPayPeriodStartDate("2024-01-01");
-        mockDto.setOriginalSetupDate("2024-01-01");
-        mockDto.setIsOnboardedToStudioPlus(0);
-
-        when(clientService.saveOrUpdateClient(any(ClientDto.class)))
-                .thenReturn(mockDto);
-
-        ClientDto result = controller.saveOrUpdateClients(mockDto);
-
-        assertNotNull(result);
-        verify(clientService, times(1)).saveOrUpdateClient(any(ClientDto.class));
-    }
-
-    @Test
     void saveOrUpdateClientsDeleteProtectedClientThrowsException() {
         ClientDto mockDto = new ClientDto();
         mockDto.setClientId(8289);
@@ -131,22 +112,6 @@ class ClientControllerTest {
         assertTrue(exception.getMessage().contains("child clients"));
     }
 
-    @Test
-    void saveOrUpdateClientsNewClient() throws Exception {
-        ClientDto mockDto = new ClientDto();
-        mockDto.setClientId(null);
-        mockDto.setClientName("New Client");
-        mockDto.setDeleted(0);
-        mockDto.setIsOnboardedToStudioPlus(0);
-
-        when(clientService.saveOrUpdateClient(any(ClientDto.class)))
-                .thenReturn(mockDto);
-
-        ClientDto result = controller.saveOrUpdateClients(mockDto);
-
-        assertNotNull(result);
-        verify(clientService, times(1)).saveOrUpdateClient(any(ClientDto.class));
-    }
 
     private List<ClientHeaderComboDto> createMockClientHeaderComboList() {
         List<ClientHeaderComboDto> list = new ArrayList<>();

@@ -40,5 +40,38 @@ class ProjectEmployeeControllerTest {
     void testControllerType() {
         assertTrue(controller instanceof ProjectEmployeeController);
     }
+
+
+    @Test
+    void testMultipleControllerInstances() {
+        ProjectEmployeeController controller1 = new ProjectEmployeeController();
+        ProjectEmployeeController controller2 = new ProjectEmployeeController();
+
+        assertNotNull(controller1);
+        assertNotNull(controller2);
+        assertNotSame(controller1, controller2);
+    }
+
+    @Test
+    void verifyServiceInjection() {
+        assertNotNull(projectEmployeeService);
+        verifyNoInteractions(projectEmployeeService);
+    }
+
+    @Test
+    void testServiceSetterWithNull() {
+        assertDoesNotThrow(() -> controller.setProjectEmployeeService(null));
+    }
+
+    @Test
+    void testMultipleSetterCalls() {
+        ProjectEmployeeService service1 = mock(ProjectEmployeeService.class);
+        ProjectEmployeeService service2 = mock(ProjectEmployeeService.class);
+
+        assertDoesNotThrow(() -> {
+            controller.setProjectEmployeeService(service1);
+            controller.setProjectEmployeeService(service2);
+        });
+    }
 }
 

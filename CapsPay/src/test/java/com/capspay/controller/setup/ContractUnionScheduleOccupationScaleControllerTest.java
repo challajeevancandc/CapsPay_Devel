@@ -8,6 +8,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ContractUnionScheduleOccupationScaleControllerTest {
@@ -32,6 +33,32 @@ class ContractUnionScheduleOccupationScaleControllerTest {
     @Test
     void testControllerType() {
         assertNotNull(controller);
+    }
+
+    @Test
+    void testMultipleControllerInstances() {
+        ContractUnionScheduleOccupationScaleController controller1 = new ContractUnionScheduleOccupationScaleController();
+        ContractUnionScheduleOccupationScaleController controller2 = new ContractUnionScheduleOccupationScaleController();
+
+        assertNotNull(controller1);
+        assertNotNull(controller2);
+        assertNotSame(controller1, controller2);
+    }
+
+    @Test
+    void verifyServiceInjection() {
+        assertNotNull(contractUnionScheduleOccupationScaleService);
+        verifyNoInteractions(contractUnionScheduleOccupationScaleService);
+    }
+
+    @Test
+    void testControllerHashCode() {
+        assertNotEquals(0, controller.hashCode());
+    }
+
+    @Test
+    void testControllerToString() {
+        assertNotNull(controller.toString());
     }
 }
 

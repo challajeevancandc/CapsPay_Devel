@@ -40,5 +40,38 @@ class BatchControllerTest {
     void testControllerType() {
         assertTrue(controller instanceof BatchController);
     }
+
+
+    @Test
+    void testMultipleControllerInstances() {
+        BatchController controller1 = new BatchController();
+        BatchController controller2 = new BatchController();
+
+        assertNotNull(controller1);
+        assertNotNull(controller2);
+        assertNotSame(controller1, controller2);
+    }
+
+    @Test
+    void verifyServiceInjection() {
+        assertNotNull(batchService);
+        verifyNoInteractions(batchService);
+    }
+
+    @Test
+    void testServiceSetterWithNull() {
+        assertDoesNotThrow(() -> controller.setBatchService(null));
+    }
+
+    @Test
+    void testMultipleSetterCalls() {
+        BatchService service1 = mock(BatchService.class);
+        BatchService service2 = mock(BatchService.class);
+
+        assertDoesNotThrow(() -> {
+            controller.setBatchService(service1);
+            controller.setBatchService(service2);
+        });
+    }
 }
 

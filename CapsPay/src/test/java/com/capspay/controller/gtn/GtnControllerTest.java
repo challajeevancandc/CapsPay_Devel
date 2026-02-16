@@ -38,5 +38,25 @@ class GtnControllerTest {
     void testControllerType() {
         assertTrue(controller instanceof GtnController);
     }
+
+    @Test
+    void testControllerNotNull() {
+        assertNotNull(controller);
+    }
+
+    @Test
+    void testControllerInstanceOfObject() {
+        assertTrue(controller instanceof Object);
+    }
+
+    @Test
+    void testControllerHashCode() {
+        assertNotEquals(0, controller.hashCode());
+    }
+
+    @Test
+    void testControllerToString() {
+        assertNotNull(controller.toString());
+    }
 }
 

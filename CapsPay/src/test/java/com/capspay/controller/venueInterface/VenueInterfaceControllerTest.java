@@ -2,12 +2,17 @@ package com.capspay.controller.venueInterface;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 class VenueInterfaceControllerTest {
+
+
+    @InjectMocks
+    private VenueInterfaceController controller;
 
     @Test
     void returnStatusEnumValues() {
@@ -151,5 +156,16 @@ class VenueInterfaceControllerTest {
     void returnStatusNameMethod() {
         assertEquals("SUCCESSFUL_SUBMISSION", VenueInterfaceController.ReturnStatus.SUCCESSFUL_SUBMISSION.name());
         assertEquals("FAIL_SUBMISSION", VenueInterfaceController.ReturnStatus.FAIL_SUBMISSION.name());
+    }
+
+    @Test
+    void controllerNotNull() {
+        assertNotNull(controller);
+    }
+
+    @Test
+    void testVenueInterfaceControllerInstantiation() {
+        VenueInterfaceController newController = new VenueInterfaceController();
+        assertNotNull(newController);
     }
 }

@@ -109,4 +109,30 @@ class CrewTimecardControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(content().string(containsString("unable to process request")));
     }
+
+    @Test
+    void testControllerNotNull() {
+        Assertions.assertNotNull(crewTimecardController);
+    }
+
+    @Test
+    void testServiceInjection() {
+        Assertions.assertNotNull(crewTimecardService);
+        Assertions.assertNotNull(fringeService);
+    }
+
+    @Test
+    void testMultipleInstances() {
+        CrewTimecardController controller1 = new CrewTimecardController();
+        CrewTimecardController controller2 = new CrewTimecardController();
+
+        Assertions.assertNotNull(controller1);
+        Assertions.assertNotNull(controller2);
+        Assertions.assertNotSame(controller1, controller2);
+    }
+
+    @Test
+    void testMockMvcSetup() {
+        Assertions.assertNotNull(mockMvc);
+    }
 }

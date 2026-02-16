@@ -54,5 +54,42 @@ class CostGroupDetailControllerTest {
         CostGroupDetailService newService = mock(CostGroupDetailService.class);
         assertDoesNotThrow(() -> controller.setCostGroupDetailService(newService));
     }
+
+    @Test
+    void testControllerType() {
+        assertTrue(controller instanceof CostGroupDetailController);
+    }
+
+    @Test
+    void testMultipleControllerInstances() {
+        CostGroupDetailController controller1 = new CostGroupDetailController();
+        CostGroupDetailController controller2 = new CostGroupDetailController();
+
+        assertNotNull(controller1);
+        assertNotNull(controller2);
+        assertNotSame(controller1, controller2);
+    }
+
+    @Test
+    void verifyServiceInjection() {
+        assertNotNull(costGroupDetailService);
+        verifyNoInteractions(costGroupDetailService);
+    }
+
+    @Test
+    void testServiceSetterWithNull() {
+        assertDoesNotThrow(() -> controller.setCostGroupDetailService(null));
+    }
+
+    @Test
+    void testMultipleSetterCalls() {
+        CostGroupDetailService service1 = mock(CostGroupDetailService.class);
+        CostGroupDetailService service2 = mock(CostGroupDetailService.class);
+
+        assertDoesNotThrow(() -> {
+            controller.setCostGroupDetailService(service1);
+            controller.setCostGroupDetailService(service2);
+        });
+    }
 }
 

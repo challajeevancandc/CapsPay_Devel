@@ -2343,4 +2343,31 @@ class TimecardControllerTest {
         assertThat(result.get(1).getOccupationCode()).isEqualTo("OCC001");
     }
 
+    @Test
+    void testControllerNotNull() {
+        assertThat(timecardController).isNotNull();
+    }
+
+    @Test
+    void testServiceInjection() {
+        assertThat(timecardService).isNotNull();
+        assertThat(timecardDao).isNotNull();
+    }
+
+    @Test
+    void testMultipleInstances() {
+        TimecardController controller1 = new TimecardController();
+        TimecardController controller2 = new TimecardController();
+
+        assertThat(controller1).isNotNull();
+        assertThat(controller2).isNotNull();
+        assertThat(controller1).isNotSameAs(controller2);
+    }
+
+    @Test
+    void testServiceSetters() {
+        TimecardService newService = mock(TimecardService.class);
+        assertThat(newService).isNotNull();
+    }
+
 }

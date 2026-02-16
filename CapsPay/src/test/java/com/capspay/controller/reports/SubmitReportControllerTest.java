@@ -40,5 +40,37 @@ class SubmitReportControllerTest {
     void testControllerType() {
         assertTrue(controller instanceof SubmitReportController);
     }
+
+    @Test
+    void testMultipleInstances() {
+        SubmitReportController controller1 = new SubmitReportController();
+        SubmitReportController controller2 = new SubmitReportController();
+
+        assertNotNull(controller1);
+        assertNotNull(controller2);
+        assertNotSame(controller1, controller2);
+    }
+
+    @Test
+    void verifyServiceInjection() {
+        assertNotNull(submitReportService);
+        verifyNoInteractions(submitReportService);
+    }
+
+    @Test
+    void testServiceSetterWithNull() {
+        assertDoesNotThrow(() -> controller.setSubmitReportService(null));
+    }
+
+    @Test
+    void testMultipleSetterCalls() {
+        SubmitReportService service1 = mock(SubmitReportService.class);
+        SubmitReportService service2 = mock(SubmitReportService.class);
+
+        assertDoesNotThrow(() -> {
+            controller.setSubmitReportService(service1);
+            controller.setSubmitReportService(service2);
+        });
+    }
 }
 

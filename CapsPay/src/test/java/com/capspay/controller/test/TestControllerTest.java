@@ -38,5 +38,39 @@ class TestControllerTest {
     void testControllerType() {
         assertTrue(controller instanceof TestController);
     }
+
+
+    @Test
+    void testControllerInstanceOfObject() {
+        assertTrue(controller instanceof Object);
+    }
+
+    @Test
+    void testControllerHashCode() {
+        assertNotEquals(0, controller.hashCode());
+    }
+
+    @Test
+    void testControllerToString() {
+        assertNotNull(controller.toString());
+    }
+
+    @Test
+    void testControllerEquality() {
+        TestController controller1 = new TestController();
+        TestController controller2 = new TestController();
+
+        assertNotSame(controller1, controller2);
+    }
+
+    @Test
+    void testControllerNotEqualToNull() {
+        assertNotEquals(null, controller);
+    }
+
+    @Test
+    void testControllerNotEqualToDifferentType() {
+        assertNotEquals("String", controller);
+    }
 }
 

@@ -40,5 +40,38 @@ class HourTimecardControllerTest {
     void testControllerType() {
         assertTrue(controller instanceof HourTimecardController);
     }
+
+
+    @Test
+    void testMultipleControllerInstances() {
+        HourTimecardController controller1 = new HourTimecardController();
+        HourTimecardController controller2 = new HourTimecardController();
+
+        assertNotNull(controller1);
+        assertNotNull(controller2);
+        assertNotSame(controller1, controller2);
+    }
+
+    @Test
+    void verifyServiceInjection() {
+        assertNotNull(hourTimecardService);
+        verifyNoInteractions(hourTimecardService);
+    }
+
+    @Test
+    void testServiceSetterWithNull() {
+        assertDoesNotThrow(() -> controller.setHourTimecardService(null));
+    }
+
+    @Test
+    void testMultipleSetterCalls() {
+        HourTimecardService service1 = mock(HourTimecardService.class);
+        HourTimecardService service2 = mock(HourTimecardService.class);
+
+        assertDoesNotThrow(() -> {
+            controller.setHourTimecardService(service1);
+            controller.setHourTimecardService(service2);
+        });
+    }
 }
 
