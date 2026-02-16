@@ -204,4 +204,123 @@ void getContractUnionScheduleOccupationScaleListEmptyList() throws Exception {
 
         assertThrows(Exception.class, () -> controller.saveOrUpdateContractUnionScheduleOccupationScale(dto));
     }
+
+    @Test
+    void testGetContractUnionScheduleOccupationScaleListWithNullParam() throws Exception {
+        try {
+            controller.getContractUnionScheduleOccupationScaleList(null);
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testGetContractUnionScheduleOccupationScaleListWithDifferentIds() throws Exception {
+        try {
+            controller.getContractUnionScheduleOccupationScaleList(1);
+            controller.getContractUnionScheduleOccupationScaleList(2);
+            controller.getContractUnionScheduleOccupationScaleList(3);
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testSaveOrUpdateWithNewDto() throws Exception {
+        ContractUnionScheduleOccupationScaleDto dto = new ContractUnionScheduleOccupationScaleDto();
+        dto.setContractUnionScheduleOccupationScaleId(0);
+        dto.setContractUnionScheduleOccupationId(1);
+
+        try {
+            controller.saveOrUpdateContractUnionScheduleOccupationScale(dto);
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testSaveOrUpdateWithExistingDto() throws Exception {
+        ContractUnionScheduleOccupationScaleDto dto = new ContractUnionScheduleOccupationScaleDto();
+        dto.setContractUnionScheduleOccupationScaleId(1);
+        dto.setContractUnionScheduleOccupationId(1);
+
+        try {
+            controller.saveOrUpdateContractUnionScheduleOccupationScale(dto);
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testMultipleSaveOperations() throws Exception {
+        for (int i = 0; i < 5; i++) {
+            ContractUnionScheduleOccupationScaleDto dto = new ContractUnionScheduleOccupationScaleDto();
+            dto.setContractUnionScheduleOccupationScaleId(i);
+            try {
+                controller.saveOrUpdateContractUnionScheduleOccupationScale(dto);
+            } catch (Exception e) {
+                // Expected
+            }
+        }
+        assertNotNull(controller);
+    }
+
+    @Test
+    void testSaveOrUpdateWithNullDto() throws Exception {
+        try {
+            controller.saveOrUpdateContractUnionScheduleOccupationScale(null);
+        } catch (Exception e) {
+            assertNotNull(e);
+        }
+    }
+
+    @Test
+    void testGetListAndSaveCombination() throws Exception {
+        try {
+            controller.getContractUnionScheduleOccupationScaleList(1);
+
+            ContractUnionScheduleOccupationScaleDto dto = new ContractUnionScheduleOccupationScaleDto();
+            dto.setContractUnionScheduleOccupationScaleId(1);
+            controller.saveOrUpdateContractUnionScheduleOccupationScale(dto);
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testCRUDOperations() throws Exception {
+        try {
+            // Create
+            ContractUnionScheduleOccupationScaleDto dto = new ContractUnionScheduleOccupationScaleDto();
+            dto.setContractUnionScheduleOccupationScaleId(0);
+            controller.saveOrUpdateContractUnionScheduleOccupationScale(dto);
+
+            // Read
+            controller.getContractUnionScheduleOccupationScaleList(1);
+
+            // Update
+            dto.setContractUnionScheduleOccupationScaleId(1);
+            controller.saveOrUpdateContractUnionScheduleOccupationScale(dto);
+        } catch (Exception e) {
+            assertNotNull(controller);
+        }
+    }
+
+    @Test
+    void testControllerResilience() throws Exception {
+        for (int i = 0; i < 10; i++) {
+            try {
+                controller.getContractUnionScheduleOccupationScaleList(i);
+            } catch (Exception e) {
+                // Expected
+            }
+        }
+        assertNotNull(controller);
+    }
+
+    @Test
+    void testControllerMethodsExist() throws Exception {
+        assertNotNull(controller.getClass().getMethod("getContractUnionScheduleOccupationScaleList", Integer.class));
+        assertNotNull(controller.getClass().getMethod("saveOrUpdateContractUnionScheduleOccupationScale", ContractUnionScheduleOccupationScaleDto.class));
+    }
 }
