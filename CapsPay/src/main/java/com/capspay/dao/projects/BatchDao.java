@@ -148,6 +148,4 @@ public interface BatchDao {
     Integer getIsStandardTimeDataFromBatch(Long batchId);
 
     MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer projectId);
-
-	List<Long> getBatchIdsByInvoice(Long invoiceGroupId, Long invoiceNumber) throws Exception;
 }

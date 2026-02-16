@@ -46,7 +46,6 @@ public class S3ServiceImpl implements S3Service {
 
             String bucketName = environment.getProperty("S3_BUCKET_NAME");
             s3ResponseMap = new HashMap<>();
-
             if (sourcePath != null && !sourcePath.isEmpty()) {
                 String targetPath = "30_Days_Expiry/" + fileName;
                 Path sourceFilePath = Paths.get(sourcePath);

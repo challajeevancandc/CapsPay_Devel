@@ -4529,64 +4529,47 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		logger.info("SubmitReportServiceImpl -> hotBudgetReport");
 		File hotBudgetFile = null;
 		try {
-			// Determine file name based on request type
-			String fileName;
-			if (isTcRequest == 1) {
-				fileName = String.format("Hot Budget_Batch %s.csv", batchId);
-			} else {
-				fileName = CommonUtil.nullCheck(batchId) == 0
-						? String.format("Hot Budget_Invoice Group ID %s.csv", invoiceGroupId)
-						: String.format("Hot Budget_Invoice Number %s.csv", invoiceNumber);
-			}
-
-			String filePath = environment.getProperty("FILESERVER_TMPPATH");
-			List<HotBudgetDto> hotBudgetDtoList = submitReportDao.getHotBudgetData(batchId, invoiceGroupId);
-
-			if (hotBudgetDtoList != null && !hotBudgetDtoList.isEmpty()) {
-				hotBudgetFile = new File(filePath, fileName);
-
-				// Use try-with-resources for automatic resource management
-				try (BufferedWriter writer = Files.newBufferedWriter(
-						hotBudgetFile.toPath(),
-						StandardCharsets.UTF_8)) {
-
-					for (HotBudgetDto hotBudgetDto : hotBudgetDtoList) {
-						String line = buildCsvLine(hotBudgetDto);
-						writer.write(line);
-						writer.newLine();
-					}
+			String fileName = "";
+			if(isTcRequest == 1){
+				fileName = "Hot Budget_Batch " + batchId + ".csv";
+			}else{
+				if(CommonUtil.nullCheck(batchId) ==0){
+					fileName = "Hot Budget_Invoice Group ID " + invoiceGroupId + ".csv";
+				}else{
+					fileName = "Hot Budget_Invoice Number " + invoiceNumber + ".csv";
 				}
 			}
+			String filePath = environment.getProperty("FILESERVER_TMPPATH");
+			List<HotBudgetDto> hotBudgetDtoList = submitReportDao.getHotBudgetData(batchId,invoiceGroupId);
+			if (hotBudgetDtoList != null && hotBudgetDtoList.size() > 0) {
+				hotBudgetFile = new File(filePath, fileName);
+				FileOutputStream outputStream = new FileOutputStream(hotBudgetFile.getCanonicalPath());
+				for (HotBudgetDto hotBudgetDto : hotBudgetDtoList) {
+					String line ="\"" + hotBudgetDto.getAicpCode() + "\","
+							+ "\"" + hotBudgetDto.getEmployeeName() + "\","
+							+ "\"" + hotBudgetDto.getPo() + "\","
+							+ "\"" + hotBudgetDto.getPAndW() + "\","
+							+ "\"" + hotBudgetDto.getOtBasedOnHrs() + "\","
+							+ "\"" + hotBudgetDto.getNumDays() + "\","
+							+ "\"" + hotBudgetDto.getDailyRate() + "\","
+							+ "\"" + hotBudgetDto.getOt150Hrs() + "\","
+							+ "\"" + hotBudgetDto.getOt200Hrs() + "\","
+							+ "\"" + hotBudgetDto.getOt300Hrs() + "\","
+							+ "\"" + hotBudgetDto.getMiscTax() + "\","
+							+ "\"" + hotBudgetDto.getMiscNonTax() + "\","
+							+ "\"" + hotBudgetDto.getLineCodeDescription() + "\","
+							+ "\"" + hotBudgetDto.getFringe1Total() + "\","
+							+ "\"" + hotBudgetDto.getFringe2Total() + "\","
+							+ "\"" + hotBudgetDto.getFringe1Percentage() + "\","
+							+ "\"" + hotBudgetDto.getFringe2Percentage() + "\"\n";
+					outputStream.write(line.getBytes());
+				}
+				outputStream.close();
+			}
 		} catch (Exception e) {
-			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName()
-					+ " and Method : " + e.getStackTrace()[1].getMethodName()
-					+ " : " + e.getMessage());
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
 		}
 		return hotBudgetFile;
-	}
-
-	/**
-	 * Builds a CSV line from HotBudgetDto object.
-	 * Each field is quoted and comma-separated.
-	 *
-	 * @param hotBudgetDto the DTO containing budget data
-	 * @return CSV formatted string
-	 */
-	private String buildCsvLine(HotBudgetDto hotBudgetDto) {
-		StringJoiner joiner = new StringJoiner(",");
-		joiner.add("\"" + hotBudgetDto.getAicpCode() + "\"")
-			  .add("\"" + hotBudgetDto.getEmployeeName() + "\"")
-			  .add("\"" + hotBudgetDto.getPo() + "\"")
-			  .add("\"" + hotBudgetDto.getPAndW() + "\"")
-			  .add("\"" + hotBudgetDto.getOtBasedOnHrs() + "\"")
-			  .add("\"" + hotBudgetDto.getNumDays() + "\"")
-			  .add("\"" + hotBudgetDto.getDailyRate() + "\"")
-			  .add("\"" + hotBudgetDto.getOt150Hrs() + "\"")
-			  .add("\"" + hotBudgetDto.getOt200Hrs() + "\"")
-			  .add("\"" + hotBudgetDto.getOt300Hrs() + "\"")
-			  .add("\"" + hotBudgetDto.getMiscTax() + "\"")
-			  .add("\"" + hotBudgetDto.getMiscNonTax() + "\"");
-		return joiner.toString();
 	}
 }

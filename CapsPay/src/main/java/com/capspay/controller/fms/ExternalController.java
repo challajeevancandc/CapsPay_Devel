@@ -5735,9 +5735,9 @@ public class ExternalController extends ErrorHandlingController {
             validateInputParams(params, validParams);
 
             String reportName = "";
-            Long batchId;
-            Long invoiceNumber;
-            Long invoiceGroupId;
+            String batchId;
+            String invoiceNumber;
+            String invoiceGroupId;
             String reportFormat = (String) params.get("reportFormat");
             String source;
             String userId;
@@ -5745,17 +5745,17 @@ public class ExternalController extends ErrorHandlingController {
                 userId = params.get(HotBudgetExportParams.userId.toString()).toString();
                 source = params.get(HotBudgetExportParams.source.toString()).toString();
                 if(params.get(HotBudgetExportParams.batchId.toString()) != null) {
-                    batchId =  Long.parseLong(params.get(HotBudgetExportParams.batchId.toString()).toString());
+                    batchId = params.get(HotBudgetExportParams.batchId.toString()).toString();
                 }else{
                     batchId = null;
                 }
                 if(params.get(HotBudgetExportParams.invoiceNumber.toString()) != null) {
-                    invoiceNumber = Long.parseLong(params.get(HotBudgetExportParams.invoiceNumber.toString()).toString());
+                    invoiceNumber = params.get(HotBudgetExportParams.invoiceNumber.toString()).toString();
                 }else{
                     invoiceNumber = null;
                 }
                 if(params.get(HotBudgetExportParams.invoiceGroupId.toString()) != null) {
-                    invoiceGroupId = Long.parseLong(params.get(HotBudgetExportParams.invoiceGroupId.toString()).toString());
+                    invoiceGroupId = params.get(HotBudgetExportParams.invoiceGroupId.toString()).toString();
                 }else{
                     invoiceGroupId = null;
                 }
@@ -5774,31 +5774,32 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid User");
             }
 
-            if (CommonUtil.nullCheck(batchId) == 0 && CommonUtil.nullCheck(invoiceGroupId) == 0 && CommonUtil.nullCheck(invoiceNumber) == 0) {
+            if ("".equalsIgnoreCase(CommonUtil.nullCheck(batchId)) && "".equalsIgnoreCase(CommonUtil.nullCheck(invoiceGroupId))
+                    && "".equalsIgnoreCase(CommonUtil.nullCheck(invoiceNumber))) {
                 throw CommonUtil.invalidParams;
-            }
-
-            if (CommonUtil.nullCheck(batchId) == 0 && (CommonUtil.nullCheck(invoiceGroupId) != 0 || CommonUtil.nullCheck(invoiceNumber) != 0)) {
-                List<Long> batchIds = batchDao.getBatchIdsByInvoice(invoiceGroupId,invoiceNumber);
-                if(!batchIds.isEmpty()){
-                    batchId = batchIds.get(0);
-                } else{
-                    throw new Exception("No batch found for this invoice");
-                }
             }
 
             RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
             HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
 
-            File result = submitReportService.hotBudgetReport(batchId, invoiceGroupId, invoiceNumber,  1,responses);
+            LinkedHashMap<String, String> parameterMap = new LinkedHashMap<>();
+            parameterMap.put("p_Batch", batchId);
+            parameterMap.put("pInvoice", invoiceNumber);
+            parameterMap.put("pInvoice_Group", invoiceGroupId);
+            parameterMap.put("pRptFmt", reportFormat);
+            parameterMap.put("pUserId", userId);
+            parameterMap.put("reportId", String.valueOf(1139));
+            parameterMap.put("exportDirectory" , "/var/export_dir");
+            parameterMap.put("isAutomated", "true");
+            Map<String, String> result = submitReportService.buildReport(parameterMap);
             if (result !=null) {
-                reportName = result.getName();
+                reportName = result.get("reportName");
                 String fileName = reportName;
-                String filePath = result.getPath();
+                String filePath = environment.getProperty("FILESERVER_TMPPATH")+fileName;
                 ObjectMetadata metadata = new ObjectMetadata();
                 metadata.setContentType("text/csv"); // Set Content-Type
                 metadata.addUserMetadata("fileName", reportName);
-                metadata.addUserMetadata("description", "Hot Budget Report");
+                metadata.addUserMetadata("description", "Hot Budget Export Report");
                 ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(filePath, fileName, metadata);
                 if (s3ResponseMap != null) {
                     Map<String, String> s3Response = s3ResponseMap.getBody();
