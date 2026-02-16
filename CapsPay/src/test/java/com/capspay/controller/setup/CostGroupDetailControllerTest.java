@@ -185,4 +185,90 @@ class CostGroupDetailControllerTest {
 
         verify(costGroupDetailService, times(3)).saveOrUpdateCostGroupOverHead(any(CostGroupOverHeadDto.class));
     }
+
+    @Test
+    void getCostGroupCostCodeListSuccess() {
+        List<CostGroupDetailDto> mockList = new ArrayList<>();
+        CostGroupDetailDto dto = new CostGroupDetailDto();
+        dto.setCostGroupDetailId(1);
+        mockList.add(dto);
+
+        when(costGroupDetailService.getCostGroupCostCodeList(anyInt(), anyInt(), anyString(), anyInt()))
+                .thenReturn(mockList);
+
+        List<CostGroupDetailDto> result = controller.getCostGroupCostCodeList(1, 1, "test", 1);
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        verify(costGroupDetailService, times(1)).getCostGroupCostCodeList(anyInt(), anyInt(), anyString(), anyInt());
+    }
+
+    @Test
+    void getCostGroupCostCodeListEmptyList() {
+        when(costGroupDetailService.getCostGroupCostCodeList(anyInt(), anyInt(), anyString(), anyInt()))
+                .thenReturn(new ArrayList<>());
+
+        List<CostGroupDetailDto> result = controller.getCostGroupCostCodeList(1, 1, "test", 1);
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void getCostGroupCostCodeListWithNullTk1Value() {
+        List<CostGroupDetailDto> mockList = new ArrayList<>();
+        when(costGroupDetailService.getCostGroupCostCodeList(anyInt(), anyInt(), isNull(), anyInt()))
+                .thenReturn(mockList);
+
+        List<CostGroupDetailDto> result = controller.getCostGroupCostCodeList(1, 1, null, 1);
+
+        assertNotNull(result);
+        verify(costGroupDetailService, times(1)).getCostGroupCostCodeList(anyInt(), anyInt(), isNull(), anyInt());
+    }
+
+    @Test
+    void deleteCostGroupDetailsSuccess() throws Exception {
+        List<CostGroupDetailDto> mockList = new ArrayList<>();
+        CostGroupDetailDto dto = new CostGroupDetailDto();
+        dto.setCostGroupDetailId(1);
+        mockList.add(dto);
+
+        when(costGroupDetailService.deleteCostGroupDetails(anyList()))
+                .thenReturn("Success");
+
+        String result = controller.deleteCostGroupDetails(mockList);
+
+        assertNotNull(result);
+        verify(costGroupDetailService, times(1)).deleteCostGroupDetails(anyList());
+    }
+
+    @Test
+    void deleteCostGroupOverheadTypeSuccess() throws Exception {
+        List<CostGroupOverHeadDto> mockList = new ArrayList<>();
+        CostGroupOverHeadDto dto = new CostGroupOverHeadDto();
+        mockList.add(dto);
+
+        when(costGroupDetailService.deleteCostGroupOverheadType(anyList()))
+                .thenReturn("Success");
+
+        String result = controller.deleteCostGroupOverheadType(mockList);
+
+        assertNotNull(result);
+        verify(costGroupDetailService, times(1)).deleteCostGroupOverheadType(anyList());
+    }
+
+    @Test
+    void saveOrUpdateCostGroupDetailWithUpdateCountNegativeOne() throws Exception {
+        CostGroupDetailDto mockDto = new CostGroupDetailDto();
+        mockDto.setCostGroupDetailId(1);
+        mockDto.setUpdateCount(-1);
+
+        when(costGroupDetailService.saveOrUpdateCostGroupDetail(any(CostGroupDetailDto.class)))
+                .thenReturn(mockDto);
+
+        CostGroupDetailDto result = controller.saveOrUpdateCostGroupDetail(mockDto);
+
+        assertNotNull(result);
+        assertEquals("Cost Code and Cost Group cannot be the same as an existing record", result.getMessage());
+    }
 }

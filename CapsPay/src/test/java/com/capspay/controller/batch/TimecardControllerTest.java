@@ -2421,4 +2421,39 @@ class TimecardControllerTest {
         assertThat(batchEventProducerFPSProxy).isNotNull();
     }
 
+    @Test
+    void getWarningListForBatch_success_returnsWarningList() throws Exception {
+        //GIVEN
+        Long batchId = 1000L;
+        List<TimeCardMessageDto> warnings = new ArrayList<>();
+        TimeCardMessageDto warning1 = new TimeCardMessageDto();
+        warning1.setComputeMessage("Warning 1");
+        warnings.add(warning1);
+
+        when(timecardService.getWarningListForBatch(batchId)).thenReturn(warnings);
+
+        //WHEN
+        List<TimeCardMessageDto> result = timecardController.getWarningListForBatch(batchId);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(1);
+        verify(timecardService, times(1)).getWarningListForBatch(batchId);
+    }
+
+    @Test
+    void getWarningListForBatch_emptyList_returnsEmptyList() throws Exception {
+        //GIVEN
+        Long batchId = 1000L;
+        when(timecardService.getWarningListForBatch(batchId)).thenReturn(new ArrayList<>());
+
+        //WHEN
+        List<TimeCardMessageDto> result = timecardController.getWarningListForBatch(batchId);
+
+        //THEN
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
 }
+

@@ -1,5 +1,6 @@
 package com.capspay.controller.setup;
 
+import com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -7,8 +8,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.*;
 
 @ExtendWith(MockitoExtension.class)
 class ContractUnionScheduleOccupationScaleControllerTest {
@@ -143,5 +148,60 @@ class ContractUnionScheduleOccupationScaleControllerTest {
     void testServiceMockNotNull() {
         ContractUnionScheduleOccupationScaleService s1 = mock(ContractUnionScheduleOccupationScaleService.class);
         assertNotNull(s1);
+    }
+
+@Test
+void getContractUnionScheduleOccupationScaleListSuccess() throws Exception {
+    List<ContractUnionScheduleOccupationScaleDto> mockList = new ArrayList<>();
+    ContractUnionScheduleOccupationScaleDto dto = new ContractUnionScheduleOccupationScaleDto();
+    dto.setContractUnionScheduleOccupationScaleId(1);
+    mockList.add(dto);
+
+    when(contractUnionScheduleOccupationScaleService.getContractUnionScheduleOccupationScaleList(anyInt()))
+            .thenReturn(mockList);
+
+    List<ContractUnionScheduleOccupationScaleDto> result = controller.getContractUnionScheduleOccupationScaleList(1);
+
+    assertNotNull(result);
+    assertEquals(1, result.size());
+    verify(contractUnionScheduleOccupationScaleService, times(1))
+            .getContractUnionScheduleOccupationScaleList(anyInt());
+}
+
+@Test
+void getContractUnionScheduleOccupationScaleListEmptyList() throws Exception {
+    when(contractUnionScheduleOccupationScaleService.getContractUnionScheduleOccupationScaleList(anyInt()))
+            .thenReturn(new ArrayList<>());
+
+    List<ContractUnionScheduleOccupationScaleDto> result = controller.getContractUnionScheduleOccupationScaleList(1);
+
+    assertNotNull(result);
+    assertTrue(result.isEmpty());
+}
+
+    @Test
+    void saveOrUpdateContractUnionScheduleOccupationScaleSuccess() throws Exception {
+        ContractUnionScheduleOccupationScaleDto dto = new ContractUnionScheduleOccupationScaleDto();
+        dto.setContractUnionScheduleOccupationScaleId(1);
+
+        when(contractUnionScheduleOccupationScaleService.saveOrUpdateContractUnionScheduleOccupationScale(any(ContractUnionScheduleOccupationScaleDto.class)))
+                .thenReturn(dto);
+
+        ContractUnionScheduleOccupationScaleDto result = controller.saveOrUpdateContractUnionScheduleOccupationScale(dto);
+
+        assertNotNull(result);
+        assertEquals(1, result.getContractUnionScheduleOccupationScaleId());
+        verify(contractUnionScheduleOccupationScaleService, times(1))
+                .saveOrUpdateContractUnionScheduleOccupationScale(any(ContractUnionScheduleOccupationScaleDto.class));
+    }
+
+    @Test
+    void saveOrUpdateContractUnionScheduleOccupationScaleThrowsException() throws Exception {
+        ContractUnionScheduleOccupationScaleDto dto = new ContractUnionScheduleOccupationScaleDto();
+
+        when(contractUnionScheduleOccupationScaleService.saveOrUpdateContractUnionScheduleOccupationScale(any(ContractUnionScheduleOccupationScaleDto.class)))
+                .thenThrow(new RuntimeException("Database error"));
+
+        assertThrows(Exception.class, () -> controller.saveOrUpdateContractUnionScheduleOccupationScale(dto));
     }
 }

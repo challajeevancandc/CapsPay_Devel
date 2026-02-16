@@ -1,14 +1,28 @@
 package com.capspay.controller.gtn;
 
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.service.eor.InvoiceService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class GtnControllerTest {
+
+    @Mock
+    private InvoiceService invoiceService;
+
+    @Mock
+    private InvoiceDao invoiceDao;
+
+    @Mock
+    private CommonDao commonDao;
 
     @InjectMocks
     private GtnController controller;
@@ -133,5 +147,24 @@ class GtnControllerTest {
     @Test
     void testConstructorDoesNotThrow() {
         assertDoesNotThrow(() -> new GtnController());
+    }
+
+    @Test
+    void testServicesInjected() {
+        assertNotNull(invoiceService);
+        assertNotNull(invoiceDao);
+        assertNotNull(commonDao);
+    }
+
+    @Test
+    void testInvoiceServiceMock() {
+        assertNotNull(invoiceService);
+        verifyNoInteractions(invoiceService);
+    }
+
+    @Test
+    void testInvoiceDaoMock() {
+        assertNotNull(invoiceDao);
+        verifyNoInteractions(invoiceDao);
     }
 }

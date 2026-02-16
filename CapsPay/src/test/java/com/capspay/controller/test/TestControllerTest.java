@@ -1,14 +1,20 @@
 package com.capspay.controller.test;
 
+import com.capspay.dao.common.CommonDao;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class TestControllerTest {
+
+    @Mock
+    private CommonDao commonDao;
 
     @InjectMocks
     private TestController controller;
@@ -147,5 +153,23 @@ class TestControllerTest {
     @Test
     void testConstructorDoesNotThrow() {
         assertDoesNotThrow(() -> new TestController());
+    }
+
+    @Test
+    void testCommonDaoInjected() {
+        assertNotNull(commonDao);
+        verifyNoInteractions(commonDao);
+    }
+
+    @Test
+    void testControllerMethods() {
+        // Basic test to ensure controller is properly initialized
+        assertNotNull(controller);
+        assertTrue(controller instanceof TestController);
+    }
+
+    @Test
+    void testCommonDaoMockNotNull() {
+        assertNotNull(commonDao);
     }
 }
