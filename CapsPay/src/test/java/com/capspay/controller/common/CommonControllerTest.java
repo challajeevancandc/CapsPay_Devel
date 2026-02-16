@@ -1,11 +1,21 @@
 package com.capspay.controller.common;
 
+import com.capspay.dto.combo.DeductionClassComboDto;
+import com.capspay.dto.combo.EmployeeTypeComboDto;
+import com.capspay.dto.common.CountryDto;
+import com.capspay.dto.common.StateDto;
 import com.capspay.service.common.CommonService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -18,6 +28,71 @@ class CommonControllerTest {
 
     @InjectMocks
     private CommonController controller;
+
+    private List<CountryDto> mockCountryList;
+    private List<StateDto> mockStateList;
+    private List<DeductionClassComboDto> mockDeductionList;
+    private List<EmployeeTypeComboDto> mockEmployeeTypeList;
+
+    @BeforeEach
+    void setup() {
+        mockCountryList = createMockCountryList();
+        mockStateList = createMockStateList();
+        mockDeductionList = createMockDeductionList();
+        mockEmployeeTypeList = createMockEmployeeTypeList();
+    }
+
+    private List<CountryDto> createMockCountryList() {
+        List<CountryDto> list = new ArrayList<>();
+        CountryDto dto1 = new CountryDto();
+        dto1.setCountryId(1);
+        dto1.setCountryName("United States");
+        CountryDto dto2 = new CountryDto();
+        dto2.setCountryId(2);
+        dto2.setCountryName("Canada");
+        list.add(dto1);
+        list.add(dto2);
+        return list;
+    }
+
+    private List<StateDto> createMockStateList() {
+        List<StateDto> list = new ArrayList<>();
+        StateDto dto1 = new StateDto();
+        dto1.setStateId(1);
+        dto1.setStateName("California");
+        StateDto dto2 = new StateDto();
+        dto2.setStateId(2);
+        dto2.setStateName("New York");
+        list.add(dto1);
+        list.add(dto2);
+        return list;
+    }
+
+    private List<DeductionClassComboDto> createMockDeductionList() {
+        List<DeductionClassComboDto> list = new ArrayList<>();
+        DeductionClassComboDto dto1 = new DeductionClassComboDto();
+        dto1.setDeductionClassId(1);
+        dto1.setDeductionClassName("Health");
+        DeductionClassComboDto dto2 = new DeductionClassComboDto();
+        dto2.setDeductionClassId(2);
+        dto2.setDeductionClassName("401K");
+        list.add(dto1);
+        list.add(dto2);
+        return list;
+    }
+
+    private List<EmployeeTypeComboDto> createMockEmployeeTypeList() {
+        List<EmployeeTypeComboDto> list = new ArrayList<>();
+        EmployeeTypeComboDto dto1 = new EmployeeTypeComboDto();
+        dto1.setEmployeeTypeId(1);
+        dto1.setEmployeeTypeName("Full Time");
+        EmployeeTypeComboDto dto2 = new EmployeeTypeComboDto();
+        dto2.setEmployeeTypeId(2);
+        dto2.setEmployeeTypeName("Part Time");
+        list.add(dto1);
+        list.add(dto2);
+        return list;
+    }
 
     @Test
     void controllerNotNull() {
