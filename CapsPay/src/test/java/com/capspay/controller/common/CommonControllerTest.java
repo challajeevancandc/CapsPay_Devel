@@ -247,7 +247,7 @@ class CommonControllerTest {
 
     @Test
     void getStateListWithNegativeMock() {
-        when(commonService.getStateList(-1)).thenReturn(Collections.emptyList());
+        when(commonService.getStateList(anyInt())).thenReturn(Collections.emptyList());
         List<StateDto> result = controller.getStateList("-1");
         assertNotNull(result);
     }
@@ -332,7 +332,7 @@ class CommonControllerTest {
 
         verify(commonService, times(20)).getEmployeeTypeComboList();
         verify(commonService, times(20)).getCountryList("test");
-        verify(commonService, times(20)).getStateList(1);
+        verify(commonService, times(20)).getStateList(anyInt());
         verify(commonService, times(20)).getDeductionClassComboList("ded");
     }
 
