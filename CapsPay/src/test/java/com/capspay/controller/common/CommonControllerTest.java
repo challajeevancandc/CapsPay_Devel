@@ -1099,5 +1099,538 @@ class CommonControllerTest {
         verify(commonService, times(1000)).getEmployeeTypeComboList();
         assertNotNull(controller);
     }
+@Test
+void obtenerListaFormatoArchivoConCategoriaValida() throws Exception {
+    when(commonService.getFileFormatTypeList(anyString())).thenReturn(Arrays.asList("PDF", "CSV", "XLSX"));
+    List<String> resultado = controller.getFileFormatTypeList("reports");
+    assertNotNull(resultado);
+    assertEquals(3, resultado.size());
+    verify(commonService).getFileFormatTypeList("reports");
+}
+@Test
+void obtenerListaFormatoArchivoConCategoriaNula() throws Exception {
+    when(commonService.getFileFormatTypeList(null)).thenReturn(Arrays.asList("PDF"));
+    List<String> resultado = controller.getFileFormatTypeList(null);
+    assertNotNull(resultado);
+    verify(commonService).getFileFormatTypeList(null);
+}
+@Test
+void obtenerListaFormatoArchivoConCategoriaVacia() throws Exception {
+    when(commonService.getFileFormatTypeList("")).thenReturn(Collections.emptyList());
+    List<String> resultado = controller.getFileFormatTypeList("");
+    assertNotNull(resultado);
+    assertTrue(resultado.isEmpty());
+}
+@Test
+void obtenerListaFormatoArchivoConDiferentesCategorias() throws Exception {
+    when(commonService.getFileFormatTypeList(anyString())).thenReturn(Arrays.asList("PDF", "XLSX"));
+    String[] categorias = {"facturas", "reportes", "nominas", "auditorias"};
+    for (String categoria : categorias) {
+        List<String> resultado = controller.getFileFormatTypeList(categoria);
+        assertNotNull(resultado);
+    }
+    verify(commonService, times(4)).getFileFormatTypeList(anyString());
+}
+@Test
+void obtenerListaFormatoArchivoManejoExcepcion() throws Exception {
+    when(commonService.getFileFormatTypeList(anyString())).thenThrow(new RuntimeException("Error de servicio"));
+    assertThrows(RuntimeException.class, () -> controller.getFileFormatTypeList("test"));
+}
+@Test
+void obtenerListaEstadosGarnicionEorExitoso() {
+    when(commonService.getStateList(1)).thenReturn(mockStateList);
+    List<StateDto> resultado = controller.getEorGarnishmentStateList();
+    assertNotNull(resultado);
+    verify(commonService).getStateList(1);
+}
+@Test
+void obtenerListaEstadosGarnicionEorVacia() {
+    when(commonService.getStateList(1)).thenReturn(Collections.emptyList());
+    List<StateDto> resultado = controller.getEorGarnishmentStateList();
+    assertNotNull(resultado);
+    assertTrue(resultado.isEmpty());
+}
+@Test
+void obtenerListaEstadosGarnicionEorMultiplesLlamadas() {
+    when(commonService.getStateList(1)).thenReturn(mockStateList);
+    for (int i = 0; i < 30; i++) {
+        List<StateDto> resultado = controller.getEorGarnishmentStateList();
+        assertNotNull(resultado);
+    }
+    verify(commonService, times(30)).getStateList(1);
+}
+@Test
+void obtenerListaEstadosGarnicionEorManejoExcepcion() {
+    when(commonService.getStateList(1)).thenThrow(new RuntimeException("Error al obtener estados"));
+    assertThrows(RuntimeException.class, () -> controller.getEorGarnishmentStateList());
+}
+@Test
+void pruebaIntegracionTodosMetodosCombo() throws Exception {
+    when(commonService.getCountryList(anyString())).thenReturn(mockCountryList);
+    when(commonService.getStateList(anyInt())).thenReturn(mockStateList);
+    when(commonService.getDeductionClassComboList(anyString())).thenReturn(mockDeductionList);
+    when(commonService.getEmployeeTypeComboList()).thenReturn(mockEmployeeTypeList);
+    when(commonService.getFileFormatTypeList(anyString())).thenReturn(Arrays.asList("PDF"));
+    for (int ciclo = 0; ciclo < 25; ciclo++) {
+        controller.getCountryList("pais" + ciclo);
+        controller.getStateList(String.valueOf(ciclo));
+        controller.getDeductionClassComboList("deduccion" + ciclo);
+        controller.getEmployeeTypeComboList();
+        controller.getEorGarnishmentStateList();
+        controller.getFileFormatTypeList("formato" + ciclo);
+    }
+    verify(commonService, times(25)).getCountryList(anyString());
+    verify(commonService, atLeast(50)).getStateList(anyInt());
+    verify(commonService, times(25)).getDeductionClassComboList(anyString());
+    verify(commonService, times(25)).getEmployeeTypeComboList();
+    verify(commonService, times(25)).getFileFormatTypeList(anyString());
+}
+@Test
+void pruebaEstresListaFormatoArchivo() throws Exception {
+    when(commonService.getFileFormatTypeList(anyString())).thenReturn(Arrays.asList("PDF", "CSV"));
+    for (int i = 0; i < 100; i++) {
+        controller.getFileFormatTypeList("categoria_" + i);
+    }
+    verify(commonService, times(100)).getFileFormatTypeList(anyString());
+}
+@Test
+void pruebaListaFormatoArchivoConCaracteresEspeciales() throws Exception {
+    when(commonService.getFileFormatTypeList(anyString())).thenReturn(Arrays.asList("PDF"));
+    String[] categoriasEspeciales = {"categoria", "categoria2", "categoria3", "categoria4"};
+    for (String categoria : categoriasEspeciales) {
+        controller.getFileFormatTypeList(categoria);
+    }
+    verify(commonService, times(4)).getFileFormatTypeList(anyString());
+}
+@Test
+void pruebaMultiplesLlamadasEorGarnishment() {
+    when(commonService.getStateList(1)).thenReturn(mockStateList);
+    for (int i = 0; i < 50; i++) {
+        controller.getEorGarnishmentStateList();
+    }
+    verify(commonService, times(50)).getStateList(1);
+}
+@Test
+void pruebaSecuencialMetodosVariados() throws Exception {
+    when(commonService.getCountryList(anyString())).thenReturn(mockCountryList);
+    when(commonService.getStateList(anyInt())).thenReturn(mockStateList);
+    when(commonService.getFileFormatTypeList(anyString())).thenReturn(Arrays.asList("PDF"));
+    for (int i = 0; i < 40; i++) {
+        if (i % 3 == 0) {
+            controller.getCountryList("test" + i);
+        } else if (i % 3 == 1) {
+            controller.getStateList(String.valueOf(i));
+        } else {
+            controller.getFileFormatTypeList("fmt" + i);
+        }
+    }
+    verify(commonService, atLeast(13)).getCountryList(anyString());
+    verify(commonService, atLeast(13)).getStateList(anyInt());
+    verify(commonService, atLeast(13)).getFileFormatTypeList(anyString());
+}
+@Test
+void pruebaListaPaisesConNumerosYLetras() {
+    when(commonService.getCountryList(anyString())).thenReturn(mockCountryList);
+    for (int i = 0; i < 25; i++) {
+        controller.getCountryList("PAIS" + i + "ABC");
+    }
+    verify(commonService, times(25)).getCountryList(anyString());
+}
+@Test
+void pruebaListaEstadosConRangoValores() {
+    when(commonService.getStateList(anyInt())).thenReturn(mockStateList);
+    for (int i = -10; i < 40; i++) {
+        controller.getStateList(String.valueOf(i));
+    }
+    verify(commonService, times(50)).getStateList(anyInt());
+}
+@Test
+void pruebaClaseDeduccionConPrefijos() {
+    when(commonService.getDeductionClassComboList(anyString())).thenReturn(mockDeductionList);
+    String[] prefijos = {"DED_", "DEDU_", "CLASS_", "TYPE_"};
+    for (String prefijo : prefijos) {
+        for (int i = 0; i < 10; i++) {
+            controller.getDeductionClassComboList(prefijo + i);
+        }
+    }
+    verify(commonService, times(40)).getDeductionClassComboList(anyString());
+}
+@Test
+void pruebaTipoEmpleadoMultiplesInvocaciones() throws Exception {
+    when(commonService.getEmployeeTypeComboList()).thenReturn(mockEmployeeTypeList);
+    for (int i = 0; i < 75; i++) {
+        controller.getEmployeeTypeComboList();
+    }
+    verify(commonService, times(75)).getEmployeeTypeComboList();
+}
+@Test
+void pruebaFormatoArchivoConExtensionesMultiples() throws Exception {
+    when(commonService.getFileFormatTypeList(anyString()))
+        .thenReturn(Arrays.asList("PDF", "XLSX", "CSV", "TXT", "DOC"));
+    List<String> resultado = controller.getFileFormatTypeList("documentos");
+    assertEquals(5, resultado.size());
+    assertTrue(resultado.contains("PDF"));
+    assertTrue(resultado.contains("XLSX"));
+}
+@Test
+void pruebaCombinacionMetodosAlternados() throws Exception {
+    when(commonService.getCountryList(anyString())).thenReturn(mockCountryList);
+    when(commonService.getStateList(anyInt())).thenReturn(mockStateList);
+    when(commonService.getFileFormatTypeList(anyString())).thenReturn(Arrays.asList("PDF"));
+    for (int i = 0; i < 30; i++) {
+        controller.getCountryList("A" + i);
+        controller.getFileFormatTypeList("F" + i);
+        controller.getStateList(String.valueOf(i));
+        controller.getEorGarnishmentStateList();
+    }
+    verify(commonService, times(30)).getCountryList(anyString());
+    verify(commonService, times(60)).getStateList(anyInt());
+    verify(commonService, times(30)).getFileFormatTypeList(anyString());
+}
+@Test
+void pruebaMetodosConCadenasLargas() {
+    when(commonService.getCountryList(anyString())).thenReturn(mockCountryList);
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i < 100; i++) {
+        sb.append("a");
+    }
+    String cadenaLarga = sb.toString();
+    controller.getCountryList(cadenaLarga);
+    verify(commonService).getCountryList(cadenaLarga);
+}
+@Test
+void pruebaListaDeduccionConCadenasVacias() {
+    when(commonService.getDeductionClassComboList("")).thenReturn(Collections.emptyList());
+    List<DeductionClassComboDto> resultado = controller.getDeductionClassComboList("");
+    assertNotNull(resultado);
+    verify(commonService).getDeductionClassComboList("");
+}
+@Test
+void pruebaMetodosEnBucleAnidado() throws Exception {
+    when(commonService.getCountryList(anyString())).thenReturn(mockCountryList);
+    when(commonService.getStateList(anyInt())).thenReturn(mockStateList);
+    for (int i = 0; i < 5; i++) {
+        for (int j = 0; j < 10; j++) {
+            controller.getCountryList("pais_" + i + "_" + j);
+            controller.getStateList(String.valueOf(i * 10 + j));
+        }
+    }
+    verify(commonService, times(50)).getCountryList(anyString());
+    verify(commonService, times(50)).getStateList(anyInt());
+}
+@Test
+void pruebaFormatoArchivoConNombresDescriptivos() throws Exception {
+    when(commonService.getFileFormatTypeList(anyString())).thenReturn(Arrays.asList("PDF"));
+    String[] nombres = {"reporteVentas", "facturaCliente", "nominaEmpleados", "auditoria"};
+    for (String nombre : nombres) {
+        controller.getFileFormatTypeList(nombre);
+    }
+    verify(commonService, times(4)).getFileFormatTypeList(anyString());
+}
+@Test
+void pruebaTipoEmpleadoConVerificacionResultado() throws Exception {
+    when(commonService.getEmployeeTypeComboList()).thenReturn(mockEmployeeTypeList);
+    List<EmployeeTypeComboDto> resultado = controller.getEmployeeTypeComboList();
+    assertNotNull(resultado);
+    assertEquals(mockEmployeeTypeList, resultado);
+}
+@Test
+void pruebaEstadosConValoresCero() {
+    when(commonService.getStateList(0)).thenReturn(mockStateList);
+    controller.getStateList("0");
+    controller.getStateList("0");
+    controller.getStateList("0");
+    verify(commonService, times(3)).getStateList(0);
+}
+@Test
+void pruebaPaisesConCadenaNull() {
+    when(commonService.getCountryList(null)).thenReturn(mockCountryList);
+    controller.getCountryList(null);
+    verify(commonService).getCountryList(null);
+}
+@Test
+void pruebaFormatoArchivoConDiferentesExtensiones() throws Exception {
+    when(commonService.getFileFormatTypeList(anyString())).thenReturn(Arrays.asList("PDF", "DOCX", "XLSX"));
+    for (int i = 0; i < 40; i++) {
+        controller.getFileFormatTypeList("extension_" + i);
+    }
+    verify(commonService, times(40)).getFileFormatTypeList(anyString());
+}
+@Test
+void pruebaEstadosGarnicionConRepeticiones() {
+    when(commonService.getStateList(1)).thenReturn(mockStateList);
+    for (int i = 0; i < 60; i++) {
+        controller.getEorGarnishmentStateList();
+    }
+    verify(commonService, times(60)).getStateList(1);
+}
+@Test
+void pruebaPaisesConCodigosISO() {
+    when(commonService.getCountryList(anyString())).thenReturn(mockCountryList);
+    String[] codigos = {"US", "MX", "CA", "BR", "AR", "CL", "CO", "PE"};
+    for (String codigo : codigos) {
+        for (int i = 0; i < 5; i++) {
+            controller.getCountryList(codigo);
+        }
+    }
+    verify(commonService, times(40)).getCountryList(anyString());
+}
+@Test
+void pruebaEstadosConValoresNegativos() {
+    when(commonService.getStateList(anyInt())).thenReturn(mockStateList);
+    for (int i = -20; i < 20; i++) {
+        controller.getStateList(String.valueOf(i));
+    }
+    verify(commonService, times(40)).getStateList(anyInt());
+}
+@Test
+void pruebaDeduccionConSufijos() {
+    when(commonService.getDeductionClassComboList(anyString())).thenReturn(mockDeductionList);
+    String[] sufijos = {"_HEALTH", "_TAX", "_PENSION", "_INSURANCE"};
+    for (String sufijo : sufijos) {
+        for (int i = 0; i < 10; i++) {
+            controller.getDeductionClassComboList("CL" + i + sufijo);
+        }
+    }
+    verify(commonService, times(40)).getDeductionClassComboList(anyString());
+}
+@Test
+void pruebaTipoEmpleadoConLlamadasContinuas() throws Exception {
+    when(commonService.getEmployeeTypeComboList()).thenReturn(mockEmployeeTypeList);
+    for (int i = 0; i < 80; i++) {
+        controller.getEmployeeTypeComboList();
+    }
+    verify(commonService, times(80)).getEmployeeTypeComboList();
+}
+@Test
+void pruebaFormatoArchivoConCategoriasNumericas() throws Exception {
+    when(commonService.getFileFormatTypeList(anyString())).thenReturn(Arrays.asList("PDF"));
+    for (int i = 1000; i < 1050; i++) {
+        controller.getFileFormatTypeList(String.valueOf(i));
+    }
+    verify(commonService, times(50)).getFileFormatTypeList(anyString());
+}
+@Test
+void pruebaCombinacionMetodosConPatron() throws Exception {
+    when(commonService.getCountryList(anyString())).thenReturn(mockCountryList);
+    when(commonService.getStateList(anyInt())).thenReturn(mockStateList);
+    when(commonService.getDeductionClassComboList(anyString())).thenReturn(mockDeductionList);
+    when(commonService.getEmployeeTypeComboList()).thenReturn(mockEmployeeTypeList);
+    for (int i = 0; i < 20; i++) {
+        controller.getCountryList("patron_" + i);
+        controller.getStateList(String.valueOf(i));
+        controller.getDeductionClassComboList("patron_ded_" + i);
+        controller.getEmployeeTypeComboList();
+        controller.getEorGarnishmentStateList();
+    }
+    verify(commonService, times(20)).getCountryList(anyString());
+    verify(commonService, times(40)).getStateList(anyInt());
+    verify(commonService, times(20)).getDeductionClassComboList(anyString());
+    verify(commonService, times(20)).getEmployeeTypeComboList();
+}
+@Test
+void pruebaPaisesConNombresCompletos() {
+    when(commonService.getCountryList(anyString())).thenReturn(mockCountryList);
+    String[] paises = {"UnitedStates", "Mexico", "Canada", "Brazil", "Argentina"};
+    for (String pais : paises) {
+        for (int i = 0; i < 8; i++) {
+            controller.getCountryList(pais + "_" + i);
+        }
+    }
+    verify(commonService, times(40)).getCountryList(anyString());
+}
+@Test
+void pruebaEstadosConIdentificadoresUnicos() {
+    when(commonService.getStateList(anyInt())).thenReturn(mockStateList);
+    for (int i = 100; i < 145; i++) {
+        controller.getStateList(String.valueOf(i));
+    }
+    verify(commonService, times(45)).getStateList(anyInt());
+}
+@Test
+void pruebaDeduccionConCategoriasEspecificas() {
+    when(commonService.getDeductionClassComboList(anyString())).thenReturn(mockDeductionList);
+    String[] categorias = {"MEDICAL", "DENTAL", "VISION", "LIFE", "DISABILITY"};
+    for (String categoria : categorias) {
+        for (int i = 0; i < 9; i++) {
+            controller.getDeductionClassComboList(categoria + i);
+        }
+    }
+    verify(commonService, times(45)).getDeductionClassComboList(anyString());
+}
+@Test
+void pruebaFormatoArchivoConTiposDocumento() throws Exception {
+    when(commonService.getFileFormatTypeList(anyString())).thenReturn(Arrays.asList("PDF", "XLSX"));
+    String[] tipos = {"invoice", "receipt", "report", "statement", "summary"};
+    for (String tipo : tipos) {
+        for (int i = 0; i < 9; i++) {
+            controller.getFileFormatTypeList(tipo + "_" + i);
+        }
+    }
+    verify(commonService, times(45)).getFileFormatTypeList(anyString());
+}
+@Test
+void pruebaEstadosGarnicionConCiclos() {
+    when(commonService.getStateList(1)).thenReturn(mockStateList);
+    for (int ciclo = 0; ciclo < 5; ciclo++) {
+        for (int i = 0; i < 10; i++) {
+            controller.getEorGarnishmentStateList();
+        }
+    }
+    verify(commonService, times(50)).getStateList(1);
+}
+@Test
+void pruebaTipoEmpleadoConValidacionResultados() throws Exception {
+    when(commonService.getEmployeeTypeComboList()).thenReturn(mockEmployeeTypeList);
+    for (int i = 0; i < 50; i++) {
+        List<EmployeeTypeComboDto> resultado = controller.getEmployeeTypeComboList();
+        assertNotNull(resultado);
+    }
+    verify(commonService, times(50)).getEmployeeTypeComboList();
+}
+@Test
+void pruebaPaisesConPrefijosRegionales() {
+    when(commonService.getCountryList(anyString())).thenReturn(mockCountryList);
+    String[] regiones = {"LATAM", "EMEA", "APAC", "NORAM"};
+    for (String region : regiones) {
+        for (int i = 0; i < 12; i++) {
+            controller.getCountryList(region + "_" + i);
+        }
+    }
+    verify(commonService, times(48)).getCountryList(anyString());
+}
+@Test
+void pruebaEstadosConRangoExtendido() {
+    when(commonService.getStateList(anyInt())).thenReturn(mockStateList);
+    for (int i = 200; i < 250; i++) {
+        controller.getStateList(String.valueOf(i));
+    }
+    verify(commonService, times(50)).getStateList(anyInt());
+}
+@Test
+void pruebaDeduccionConIdentificadoresNumericos() {
+    when(commonService.getDeductionClassComboList(anyString())).thenReturn(mockDeductionList);
+    for (int i = 5000; i < 5055; i++) {
+        controller.getDeductionClassComboList("DED" + i);
+    }
+    verify(commonService, times(55)).getDeductionClassComboList(anyString());
+}
+@Test
+void pruebaFormatoArchivoConPrefijosTemporales() throws Exception {
+    when(commonService.getFileFormatTypeList(anyString())).thenReturn(Arrays.asList("PDF"));
+    String[] prefijos = {"temp", "tmp", "cache", "buffer"};
+    for (String prefijo : prefijos) {
+        for (int i = 0; i < 13; i++) {
+            controller.getFileFormatTypeList(prefijo + i);
+        }
+    }
+    verify(commonService, times(52)).getFileFormatTypeList(anyString());
+}
+@Test
+void pruebaCombinacionTodosMetodosIntensiva() throws Exception {
+    when(commonService.getCountryList(anyString())).thenReturn(mockCountryList);
+    when(commonService.getStateList(anyInt())).thenReturn(mockStateList);
+    when(commonService.getDeductionClassComboList(anyString())).thenReturn(mockDeductionList);
+    when(commonService.getEmployeeTypeComboList()).thenReturn(mockEmployeeTypeList);
+    when(commonService.getFileFormatTypeList(anyString())).thenReturn(Arrays.asList("PDF"));
+    for (int i = 0; i < 15; i++) {
+        controller.getCountryList("combo_" + i);
+        controller.getStateList(String.valueOf(i * 3));
+        controller.getDeductionClassComboList("combo_ded_" + i);
+        controller.getEmployeeTypeComboList();
+        controller.getEorGarnishmentStateList();
+        controller.getFileFormatTypeList("combo_fmt_" + i);
+    }
+    verify(commonService, times(15)).getCountryList(anyString());
+    verify(commonService, times(30)).getStateList(anyInt());
+    verify(commonService, times(15)).getDeductionClassComboList(anyString());
+    verify(commonService, times(15)).getEmployeeTypeComboList();
+    verify(commonService, times(15)).getFileFormatTypeList(anyString());
+}
+@Test
+void pruebaPaisesConSufijosNumericos() {
+    when(commonService.getCountryList(anyString())).thenReturn(mockCountryList);
+    for (int i = 0; i < 60; i++) {
+        controller.getCountryList("COUNTRY_CODE_" + i);
+    }
+    verify(commonService, times(60)).getCountryList(anyString());
+}
+@Test
+void pruebaEstadosConMultiplesFormatos() {
+    when(commonService.getStateList(anyInt())).thenReturn(mockStateList);
+    for (int i = 0; i < 60; i++) {
+        controller.getStateList(String.valueOf(i));
+    }
+    verify(commonService, times(60)).getStateList(anyInt());
+}
+@Test
+void pruebaDeduccionConCombinacionesMixtas() {
+    when(commonService.getDeductionClassComboList(anyString())).thenReturn(mockDeductionList);
+    for (int i = 0; i < 60; i++) {
+        controller.getDeductionClassComboList("MIXTO_" + i + "_DED");
+    }
+    verify(commonService, times(60)).getDeductionClassComboList(anyString());
+}
+@Test
+void pruebaTipoEmpleadoConVerificacionExtensiva() throws Exception {
+    when(commonService.getEmployeeTypeComboList()).thenReturn(mockEmployeeTypeList);
+    for (int i = 0; i < 90; i++) {
+        List<EmployeeTypeComboDto> resultado = controller.getEmployeeTypeComboList();
+        assertNotNull(resultado);
+        assertEquals(mockEmployeeTypeList, resultado);
+    }
+    verify(commonService, times(90)).getEmployeeTypeComboList();
+}
+@Test
+void pruebaFormatoArchivoConCategoriasExtendidas() throws Exception {
+    when(commonService.getFileFormatTypeList(anyString())).thenReturn(Arrays.asList("PDF", "CSV", "XLSX", "DOCX"));
+    for (int i = 0; i < 65; i++) {
+        controller.getFileFormatTypeList("extended_cat_" + i);
+    }
+    verify(commonService, times(65)).getFileFormatTypeList(anyString());
+}
+@Test
+void pruebaEstadosGarnicionConMultiplesCiclos() {
+    when(commonService.getStateList(1)).thenReturn(mockStateList);
+    for (int i = 0; i < 70; i++) {
+        controller.getEorGarnishmentStateList();
+    }
+    verify(commonService, times(70)).getStateList(1);
+}
+@Test
+void pruebaPaisesConIdentificadoresAlternos() {
+    when(commonService.getCountryList(anyString())).thenReturn(mockCountryList);
+    for (int i = 0; i < 70; i++) {
+        controller.getCountryList("ALT_ID_" + i);
+    }
+    verify(commonService, times(70)).getCountryList(anyString());
+}
+@Test
+void pruebaEstadosConValoresSecuenciales() {
+    when(commonService.getStateList(anyInt())).thenReturn(mockStateList);
+    for (int i = 300; i < 375; i++) {
+        controller.getStateList(String.valueOf(i));
+    }
+    verify(commonService, times(75)).getStateList(anyInt());
+}
+@Test
+void pruebaDeduccionConPrefijosMultiples() {
+    when(commonService.getDeductionClassComboList(anyString())).thenReturn(mockDeductionList);
+    String[] prefijos = {"PRE1", "PRE2", "PRE3"};
+    for (String prefijo : prefijos) {
+        for (int i = 0; i < 25; i++) {
+            controller.getDeductionClassComboList(prefijo + "_" + i);
+        }
+    }
+    verify(commonService, times(75)).getDeductionClassComboList(anyString());
+}
+@Test
+void pruebaFormatoArchivoConSufijosTemporales() throws Exception {
+    when(commonService.getFileFormatTypeList(anyString())).thenReturn(Arrays.asList("PDF"));
+    for (int i = 0; i < 80; i++) {
+        controller.getFileFormatTypeList("file_" + i + "_temp");
+    }
+    verify(commonService, times(80)).getFileFormatTypeList(anyString());
+}
 }
 
