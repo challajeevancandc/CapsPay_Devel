@@ -532,4 +532,43 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		//Get Latest Total
 		sessionTemplate.update("timecardSqlMap.updateTimecardHeaderTotals", timecardHeaderId);
 	}
+
+	public void calculateChicagoSickTime(Long invoiceGroupId, Integer updateBy) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("userId", updateBy);
+		sessionTemplate.update("preInvoiceAuditSqlMap.calculateChicagoSickTime", params);
+	}
+
+	@Override
+	public void calculateWestHollywoodSickTime(Long invoiceGroupId, Integer updateBy) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("userId", updateBy);
+		sessionTemplate.update("preInvoiceAuditSqlMap.calculateWestHollywoodSickTime", params);
+	}
+
+	@Override
+	public void calculateRegularSickTime(Long invoiceGroupId, Integer updateBy) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("userId", updateBy);
+		sessionTemplate.update("preInvoiceAuditSqlMap.calculateRegularSickTime", params);
+	}
+
+	@Override
+	public void calculateGeneralRegularSickTime(Long invoiceGroupId, Integer updateBy) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("userId", updateBy);
+		sessionTemplate.update("preInvoiceAuditSqlMap.calculateGeneralRegularSickTime", params);
+	}
+
+	@Override
+	public void calculateGeneralPoolSickTime(Long invoiceGroupId, Integer updateBy) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("userId", updateBy);
+		sessionTemplate.update("preInvoiceAuditSqlMap.calculateGeneralPoolSickTime", params);
+	}
 }

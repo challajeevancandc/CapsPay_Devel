@@ -190,13 +190,15 @@ BEGIN
 		  AND t.Pay_Period_End_Date BETWEEN ps.Pay_Period_Start_Date AND ps.Pay_Period_End_Date))
 		  AND vac.Vacation_Accrual_Processed_Data_Void_From_Id IS NULL
           AND ps.Vacation_Accrued > 0
-		   AND NOT EXISTS (
+		  /*  
+          ----removed this code for credit debit adjustments
+           AND NOT EXISTS (
 							SELECT 1
 							FROM CapsPay.Vacation_Accrual_Process_Data v
 							WHERE v.Vacation_Accrual_Processed_Data_Void_From_Id
 								  = vac.Vacation_Accrual_Processed_Data_Id
                                   and v.Is_deleted=0
-						  )
+						  )*/
            
     DROP TABLE IF EXISTS #vaccdetails;
     SELECT b.Client_Id,

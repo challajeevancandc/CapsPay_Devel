@@ -67,7 +67,7 @@ BEGIN
                       ig.Is_Finalized = 1
                       OR ig.Invoice_Group_Id = @P_Invoice_Group_Id
                   )
-                  AND ig.Pay_Date
+                  AND tch.Start_Of_Week
                   BETWEEN @P_Pay_Period_Start_Date AND @P_Pay_Period_End_Date
                   AND tc_ded.Is_Not_Taken = 0;
         END;

@@ -762,6 +762,12 @@ DEPRECATED STE_API(void) STE_STDCALL  ste_set_errno( uint16_t err );
 
 STE_API(uint16_t) STE_STDCALL ste_set_option(const ste_handle *ste, int32_t optionNo, const char *optionValue );
 STE_API(uint16_t) STE_STDCALL ste_set_option_flag(const ste_handle *ste, int32_t optionNo, bool flagValue );
+/**
+ * Free memory allocated by STE API functions that return pointers.
+ * This must be called to free memory returned by: ste_xml, ste_json, ste_get_schema,
+ * ste_get_benefit_status_list_json, ste_get_paycalc_session, and ste_get_paycalc_session_as_string.
+ * @param[in] ptr Pointer to memory previously returned by an STE API function.
+ */
 STE_API(void)	  STE_STDCALL ste_free_ptr(void *ptr);
 STE_API(uint16_t) STE_STDCALL ste_set_log_entry(const ste_handle *ste, const char *logLevel, const char *message);
 
@@ -867,6 +873,66 @@ STE_API(uint16_t) STE_STDCALL ste_ca_set_ei(const ste_handle *ste, bool exemptSt
 
 STE_API(uint16_t) STE_STDCALL ste_ca_set_provincial_workers_comp(const ste_handle *ste, const char *locationCode, double withheldYTD, double wcRate, double overrideWageBase, bool autoAdjust, bool isExempt);
 STE_API(double)	  STE_STDCALL ste_ca_get_provincial_workers_comp(const ste_handle *ste, const char *locationCode);
+
+/**
+ * Start paycalc session recording mode.
+ * When enabled, all Lua-exposed STE function calls are recorded
+ * for later retrieval via ste_get_paycalc_session. Clears any previously recorded data.
+ * @param[in] ste The STE handle.
+ * @return 0 if no error
+ */
+STE_API(uint16_t) STE_STDCALL ste_start_paycalc_session_recording(const ste_handle *ste);
+
+/**
+ * Stop paycalc session recording mode and clear recorded data.
+ * @param[in] ste The STE handle.
+ * @return 0 if no error
+ */
+STE_API(uint16_t) STE_STDCALL ste_stop_paycalc_session_recording(const ste_handle *ste);
+
+/**
+ * Get the recorded paycalc session as raw binary data (LZ-compressed).
+ * This is the most efficient format for storage. The binary data may contain null bytes;
+ * use dataLength to determine the data size.
+ * @param[in] ste The STE handle.
+ * @param[out] errorCode Pointer to receive the error code (0 if no error).
+ * @param[out] dataLength Pointer to receive the length of the returned binary data.
+ * @return Pointer to the binary session data, or NULL on error.
+ *         The caller must free this pointer using ste_free_ptr() when done.
+ */
+STE_API(void *) STE_STDCALL ste_get_paycalc_session(const ste_handle *ste, uint16_t *errorCode, size_t *dataLength);
+
+/**
+ * Replay a previously recorded paycalc session from raw binary data.
+ * This re-executes all the function calls that were recorded in the session,
+ * restoring the STE state to what it was when the session was recorded.
+ * @param[in] ste The STE handle.
+ * @param[in] session_data The binary session data from ste_get_paycalc_session.
+ * @param[in] dataLength The length of the binary session data.
+ * @return 0 if no error
+ */
+STE_API(uint16_t) STE_STDCALL ste_replay_paycalc_session(const ste_handle *ste, const void *session_data, size_t dataLength);
+
+/**
+ * Get the recorded paycalc session as a base64-encoded string.
+ * This format is suitable for text transport (JSON, logging, etc.) but is approximately
+ * 33% larger than the binary format due to base64 encoding overhead.
+ * @param[in] ste The STE handle.
+ * @param[out] errorCode Pointer to receive the error code (0 if no error).
+ * @return Pointer to the encoded session string, or NULL on error.
+ *         The caller must free this pointer using ste_free_ptr() when done.
+ */
+STE_API(char *) STE_STDCALL ste_get_paycalc_session_as_string(const ste_handle *ste, uint16_t *errorCode);
+
+/**
+ * Replay a previously recorded paycalc session from a base64-encoded string.
+ * This re-executes all the function calls that were recorded in the session,
+ * restoring the STE state to what it was when the session was recorded.
+ * @param[in] ste The STE handle.
+ * @param[in] session_data The encoded session string from ste_get_paycalc_session_as_string.
+ * @return 0 if no error
+ */
+STE_API(uint16_t) STE_STDCALL ste_replay_paycalc_session_string(const ste_handle *ste, const char *session_data);
 
 #ifdef __cplusplus
 }

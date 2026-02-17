@@ -1320,4 +1320,69 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		logger.info("GtnServiceImpl -> updateTimecardHeaderTotals");
 		preInvoiceAuditDao.updateTimecardHeaderTotals(timecardHeaderId);
 	}
+
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public boolean calculateChicagoSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails ) {
+		try {
+			saveInvoiceLog(invoiceGroupId, (int) updateBy, "calculateChicagoSickTime", invGrpDetails);
+			preInvoiceAuditDao.calculateChicagoSickTime(invoiceGroupId, updateBy);
+		} catch (Exception e) {
+			commonDao.saveAPILog("calculateChicagoSickTime", "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateBy +"");
+			return false;
+		}
+		return true;
+	}
+
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public boolean calculateWestHollywoodSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
+		try {
+			saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateWestHollywoodSickTime", invGrpDetails);
+			preInvoiceAuditDao.calculateWestHollywoodSickTime(invoiceGroupId, (int)updateBy);
+		} catch (Exception e) {
+			commonDao.saveAPILog("calculateWestHollywoodSickTime", "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateBy +"");
+			return false;
+		}
+		return true;
+	}
+
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public boolean calculateRegularSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
+		try {
+			saveInvoiceLog(invoiceGroupId, (int) updateBy, "calculateRegularSickTime", invGrpDetails);
+			preInvoiceAuditDao.calculateRegularSickTime(invoiceGroupId, (int) updateBy);
+		} catch (Exception e) {
+			commonDao.saveAPILog("calculateRegularSickTime", "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateBy +"");
+			return false;
+		}
+		return true;
+	}
+
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public boolean calculateGeneralRegularSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
+		try {
+			saveInvoiceLog(invoiceGroupId, (int) updateBy, "calculateGeneralRegularSickTime", invGrpDetails);
+			preInvoiceAuditDao.calculateGeneralRegularSickTime(invoiceGroupId, (int) updateBy);
+		} catch (Exception e) {
+			commonDao.saveAPILog("calculateGeneralRegularSickTime", "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateBy +"");
+			return false;
+		}
+		return true;
+	}
+
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public boolean calculateGeneralPoolSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails) {
+		try {
+			saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateGeneralPoolSickTime", invGrpDetails);
+			preInvoiceAuditDao.calculateGeneralPoolSickTime(invoiceGroupId, (int)updateBy);
+		} catch (Exception e) {
+			commonDao.saveAPILog("calculateGeneralPoolSickTime", "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateBy +"");
+			return false;
+		}
+		return true;
+	}
 }
