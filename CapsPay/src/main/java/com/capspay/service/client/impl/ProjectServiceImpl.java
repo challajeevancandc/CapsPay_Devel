@@ -354,7 +354,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			// Checks for duplicate Job Number
 			boolean duplicateJobNumber = false;
 			String checkJobNumber = ApplicationConstants.EMPTY_STRING;
-			if(!projectDto.isDuplicateJobNumber()) {
+			boolean isFPSProject = BooleanUtils.toBoolean(projectDao.isFPSProject(projectDto.getProjectId()));
+			if(!projectDto.isDuplicateJobNumber()  || isFPSProject) {
 			if (projectDto.getJobNumber().trim().length() > 0) {
 				checkJobNumber = projectDao.checkForDuplicateJobNumber(projectDto.getClientId(), projectDto.getJobNumber(), projectDto.getProjectId());
 				if ((checkJobNumber != null) && (checkJobNumber.length() > 0)) {
@@ -362,6 +363,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 			}
 			}
+
 			if (projectDto.getAmJobNumber() == null) {
 				projectDto.setAmJobNumber(0);
 			}
@@ -1688,7 +1690,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			// Checks for duplicate Job Number
 			boolean duplicateJobNumber = false;
 			String checkJobNumber = ApplicationConstants.EMPTY_STRING;
-			if (!projectDto.isDuplicateJobNumber()) {
+			boolean isFPSProject = BooleanUtils.toBoolean(projectDao.isFPSProject(projectDto.getProjectId()));
+			if (!projectDto.isDuplicateJobNumber() || isFPSProject) {
 				if (projectDto.getJobNumber().trim().length() > 0) {
 					checkJobNumber = projectDao.checkForDuplicateJobNumber(projectDto.getClientId(), projectDto.getJobNumber(), projectDto.getProjectId());
 					if ((checkJobNumber != null) && (checkJobNumber.length() > 0)) {
@@ -1696,6 +1699,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					}
 				}
 			}
+
 			if (projectDto.getAmJobNumber() == null) {
 				projectDto.setAmJobNumber(0);
 			}
