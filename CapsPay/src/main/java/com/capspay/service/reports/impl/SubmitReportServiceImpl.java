@@ -46,6 +46,7 @@ import javax.naming.InitialContext;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 
+import com.capspay.dto.reports.HotBudgetDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.Project;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -4520,5 +4521,72 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		} else {
 			commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report not found for Client Disk Fromat : "+clientDiskFromat, userId);
 		}
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public File hotBudgetReport(Long batchId, Long invoiceGroupId,Long invoiceNumber, Integer isTcRequest, HttpServletResponse response) {
+		logger.info("SubmitReportServiceImpl -> hotBudgetReport");
+		File hotBudgetFile = null;
+		try {
+			// Determine file name based on request type
+			String fileName;
+			if (isTcRequest == 1) {
+				fileName = String.format("Hot Budget_Batch %s.csv", batchId);
+			} else {
+				fileName = CommonUtil.nullCheck(batchId) == 0
+						? String.format("Hot Budget_Invoice Group ID %s.csv", invoiceGroupId)
+						: String.format("Hot Budget_Invoice Number %s.csv", invoiceNumber);
+			}
+
+			String filePath = environment.getProperty("FILESERVER_TMPPATH");
+			List<HotBudgetDto> hotBudgetDtoList = submitReportDao.getHotBudgetData(batchId, invoiceGroupId);
+
+			if (hotBudgetDtoList != null && !hotBudgetDtoList.isEmpty()) {
+				hotBudgetFile = new File(filePath, fileName);
+
+				// Use try-with-resources for automatic resource management
+				try (BufferedWriter writer = Files.newBufferedWriter(
+						hotBudgetFile.toPath(),
+						StandardCharsets.UTF_8)) {
+
+					for (HotBudgetDto hotBudgetDto : hotBudgetDtoList) {
+						String line = buildCsvLine(hotBudgetDto);
+						writer.write(line);
+						writer.newLine();
+					}
+				}
+			}
+		} catch (Exception e) {
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName()
+					+ " and Method : " + e.getStackTrace()[1].getMethodName()
+					+ " : " + e.getMessage());
+			logger.error(e.getLocalizedMessage());
+		}
+		return hotBudgetFile;
+	}
+
+	/**
+	 * Builds a CSV line from HotBudgetDto object.
+	 * Each field is quoted and comma-separated.
+	 *
+	 * @param hotBudgetDto the DTO containing budget data
+	 * @return CSV formatted string
+	 */
+	private String buildCsvLine(HotBudgetDto hotBudgetDto) {
+		StringJoiner joiner = new StringJoiner(",");
+		joiner.add("\"" + hotBudgetDto.getAicpCode() + "\"")
+			  .add("\"" + hotBudgetDto.getEmployeeName() + "\"")
+			  .add("\"" + hotBudgetDto.getPo() + "\"")
+			  .add("\"" + hotBudgetDto.getPAndW() + "\"")
+			  .add("\"" + hotBudgetDto.getOtBasedOnHrs() + "\"")
+			  .add("\"" + hotBudgetDto.getNumDays() + "\"")
+			  .add("\"" + hotBudgetDto.getDailyRate() + "\"")
+			  .add("\"" + hotBudgetDto.getOt150Hrs() + "\"")
+			  .add("\"" + hotBudgetDto.getOt200Hrs() + "\"")
+			  .add("\"" + hotBudgetDto.getOt300Hrs() + "\"")
+			  .add("\"" + hotBudgetDto.getMiscTax() + "\"")
+			  .add("\"" + hotBudgetDto.getMiscNonTax() + "\"");
+		return joiner.toString();
 	}
 }
