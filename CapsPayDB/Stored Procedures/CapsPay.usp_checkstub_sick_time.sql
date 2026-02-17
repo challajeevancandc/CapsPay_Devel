@@ -354,7 +354,31 @@ BEGIN
                AND szip.is_deleted = 0
     WHERE ps.Is_Deleted = 0
           AND ps.Pay_Sheet_Id = @V_Pay_Sheet_Id;
+
 		  */
+
+ 
+	INSERT INTO #accrued_hours
+    SELECT psph.Client_Id,
+           psph.Eor_Employee_Id,
+           psph.rule_id,
+           psph.Work_State,
+           psph.City,
+           psph.Total_Worked_Hours,
+           psph.Total_Sick_Time_Availble,
+           psph.Total_Sick_Time_Taken,
+           psph.prev_year_sick_time_available,
+           psph.Last_Paid_Date,
+           psph.Last_Run_Date,
+           0 AS is_pool,
+           sps.pay_sheet_id
+    FROM CapsPay.Sick_Time_Accrual_Processed_History_Data psph
+	JOIN CapsPay.Sick_Time_Pay_Sheet AS sps
+	ON sps.Sick_Time_Processed_History_Id = psph.Processeed_History_Id
+	AND sps.Is_Deleted = 0
+	AND psph.Is_Deleted = 0
+	WHERE sps.Pay_Sheet_Id =  @P_Pay_Sheet_Id
+	
     INSERT INTO #accrued_hours
     SELECT psph.Client_Id,
            psph.Eor_Employee_Id,
@@ -417,7 +441,32 @@ BEGIN
                      isph.rule_id,
                      b.pay_sheet_id
         ) AS c
-            ON c.Processeed_History_Id = psph.Processeed_History_Id;
+            ON c.Processeed_History_Id = psph.Processeed_History_Id
+			AND NOT EXISTS ( SELECT 1 FROM CapsPay.Sick_Time_Pay_Sheet sps WHERE sps.Sick_Time_Processed_History_Id = psph.Processeed_History_Id 
+			                                                                AND sps.Pay_Sheet_Id =  @P_Pay_Sheet_Id
+																			AND sps.Is_Deleted = 0
+																			)
+
+    INSERT INTO #accrued_hours
+    SELECT psph.Client_Sick_Time_Pool_Id,
+           psph.Eor_Employee_Id,
+           psph.rule_id,
+           psph.Work_State,
+           psph.City,
+           psph.Total_Worked_Hours,
+           psph.Total_Sick_Time_Availble,
+           psph.Total_Sick_Time_Taken,
+           psph.prev_year_sick_time_available,
+           psph.Last_Paid_Date,
+           psph.Last_Run_Date,
+           1 AS is_pool,
+           sps.pay_sheet_id
+    FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data psph 
+	JOIN CapsPay.Sick_Time_Pay_Sheet AS sps
+	ON sps.Sick_Time_Processed_History_Id = psph.Pool_Processeed_History_Id
+	AND sps.Is_Deleted = 0
+	AND psph.Is_Deleted = 0
+	WHERE sps.Pay_Sheet_Id =  @P_Pay_Sheet_Id
 
     INSERT INTO #accrued_hours
     SELECT psph.Client_Sick_Time_Pool_Id,
@@ -481,8 +530,28 @@ BEGIN
                      isph.rule_id,
                      b.pay_sheet_id
         ) AS c
-            ON c.Pool_Processeed_History_Id = psph.Pool_Processeed_History_Id;
-	
+            ON c.Pool_Processeed_History_Id = psph.Pool_Processeed_History_Id
+			AND NOT EXISTS ( SELECT 1 FROM CapsPay.Sick_Time_Pay_Sheet sps WHERE sps.Sick_Time_Processed_History_Id = psph.Pool_Processeed_History_Id 
+			                                                                AND sps.Pay_Sheet_Id =  @P_Pay_Sheet_Id
+																			AND sps.Is_Deleted = 0
+																			);
+INSERT INTO @tbl_accrual2
+SELECT  psph.Eor_Employee_Id,
+        psph.Client_Id,
+        psph.Work_State,
+        psph.City,
+        psph.Processeed_History_Id AS Employee_accrual_id,
+        psph.Last_Paid_Date AS Last_paid_date,
+        psph.Last_Worked_Date AS Last_Worked_Date,
+        sps.Pay_Sheet_Id,
+		0  AS Client_Sick_Time_Pool_Id
+FROM CapsPay.Sick_Time_Accrual_Processed_History_Data psph
+JOIN CapsPay.Sick_Time_Pay_Sheet AS sps
+ON sps.Sick_Time_Processed_History_Id = psph.Processeed_History_Id
+AND sps.Is_Deleted = 0
+AND psph.Is_Deleted = 0
+WHERE sps.Pay_Sheet_Id =  @P_Pay_Sheet_Id
+
 --Added on CPY-235
 INSERT INTO @tbl_accrual2
 SELECT sheet.Eor_Employee_Id,
@@ -518,6 +587,10 @@ WHERE
         AND stapd.Last_Paid_Date < sheet.Pay_Date
 		AND ISNULL(stapd.Pay_Type_Id,0) =0
 		AND ISNULL(stapd.Is_Covid_Sick_Time, 0) = 0
+		AND NOT EXISTS ( SELECT 1 FROM CapsPay.Sick_Time_Pay_Sheet sps WHERE sps.Sick_Time_Processed_History_Id = stapd.Processeed_History_Id 
+			                                                                AND sps.Pay_Sheet_Id =  @P_Pay_Sheet_Id
+																			AND sps.Is_Deleted = 0
+																			)
 GROUP BY sheet.Eor_Employee_Id,
             sheet.Client_Id,
             Work_State,
@@ -606,6 +679,10 @@ INSERT INTO #taccrual2
                AND sick.Is_Deleted = 0
     WHERE 
 	 stapd.Pay_Type_Id=@V_Pay_Type_Id
+	 AND NOT EXISTS ( SELECT 1 FROM CapsPay.Sick_Time_Pay_Sheet sps WHERE sps.Sick_Time_Processed_History_Id = stapd.Processeed_History_Id 
+			                                                                AND sps.Pay_Sheet_Id =  @P_Pay_Sheet_Id
+																			AND sps.Is_Deleted = 0
+																			)
     GROUP BY stapd.Work_State,
              stapd.City,
              stapd.rule_id,
@@ -744,6 +821,10 @@ INSERT INTO #taccrual2
 		  AND sick.Rule_Name!='GENERAL SICK TIME'
           AND ISNULL(stapd.Is_Covid_Sick_Time, 0) = 0
 		  AND ISNULL(stapd.Pay_Type_Id,0) =0
+		  AND NOT EXISTS ( SELECT 1 FROM CapsPay.Sick_Time_Pay_Sheet sps WHERE sps.Sick_Time_Processed_History_Id = stapd.Processeed_History_Id 
+			                                                                AND sps.Pay_Sheet_Id =  @P_Pay_Sheet_Id
+																			AND sps.Is_Deleted = 0
+																			)
     GROUP BY stapd.Work_State,
              stapd.City,
              stapd.rule_id,
@@ -861,7 +942,11 @@ INSERT INTO #taccrual2
                AND cesr.Is_Deleted = 0
 			   AND cesr.Is_Apply_Sick_Time = 1)       
                AND csr.Is_Show_On_Check_Stub = 1 
-               AND sick.Rule_Name='GENERAL SICK TIME'  
+               AND sick.Rule_Name='GENERAL SICK TIME' 
+			   AND NOT EXISTS ( SELECT 1 FROM CapsPay.Sick_Time_Pay_Sheet sps WHERE sps.Sick_Time_Processed_History_Id = stapd.Processeed_History_Id 
+			                                                                AND sps.Pay_Sheet_Id =  @P_Pay_Sheet_Id
+																			AND sps.Is_Deleted = 0
+																			)
     GROUP BY stapd.Work_State,
              stapd.City,
              stapd.rule_id,
@@ -955,11 +1040,70 @@ INSERT INTO #taccrual2
 			   AND cesr.Is_Apply_Sick_Time = 1      
     WHERE t1.Client_Sick_Time_Pool_Id IS NULL    
                AND sick.Rule_Name='GENERAL SICK TIME'
+			   AND NOT EXISTS ( SELECT 1 FROM CapsPay.Sick_Time_Pay_Sheet sps WHERE sps.Sick_Time_Processed_History_Id = stapd.Processeed_History_Id 
+			                                                                AND sps.Pay_Sheet_Id =  @P_Pay_Sheet_Id
+																			AND sps.Is_Deleted = 0
+																			)
     GROUP BY stapd.Work_State,
              stapd.City,
              stapd.rule_id,
              t1.Pay_Sheet_Id,
 			 sick.Rule_Name;
+
+    INSERT INTO #taccrual2
+    (
+        employee_accrual_id,
+        work_state,
+        city,
+        hours,
+        accrued_hours,
+        taken_hours,
+        rule_id,
+        total_accrued_hours,
+        Is_Show_Last_Pay_Period_Balance,
+        Is_Covid_Sick_Time,
+        pay_sheet_id,
+		Is_Display_YTD_Sick_Time_Used,
+		rule_name
+    )
+	SELECT psph.Pool_Processeed_History_Id,
+           psph.Work_State,
+		   psph.City,
+		   psph.Total_Worked_Hours,
+		   psph.Total_Sick_Time_Availble,
+           psph.Total_Sick_Time_Taken,
+		   psph.rule_id,
+		   psph.Total_Sick_Time_Availble,
+		   poolclrule.Is_Show_Last_Pay_Period_Balance,
+		   0,
+		   sps.Pay_Sheet_Id,
+		   poolclrule.Is_Display_YTD_Sick_Time_Used,
+		   sick.Rule_Name
+    FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data psph 
+	JOIN CapsPay.Sick_Time_Pay_Sheet AS sps
+	ON sps.Sick_Time_Processed_History_Id = psph.Pool_Processeed_History_Id
+	AND sps.Is_Deleted = 0
+	AND psph.Is_Deleted = 0
+	INNER JOIN CapsPay.Sick_Time_Accrual_Rule sick 
+            ON sick.Rule_Id = psph.rule_id
+               AND ISNULL(sick.City, '') = ISNULL(psph.City, '')
+               AND sick.Is_Deleted = 0
+        LEFT JOIN CapsPay.Cl_Client_Sick_Time_Pool clpool 
+            ON clpool.Client_Sick_Time_Pool_Id = psph.Client_Sick_Time_Pool_Id
+               AND clpool.Is_Deleted = 0
+               AND clpool.Is_Active = 1
+        LEFT JOIN CapsPay.Pool_Sick_Time_Accrual_Rule poolclrule 
+            ON poolclrule.Client_Sick_Time_Pool_Id = clpool.Client_Sick_Time_Pool_Id
+               AND poolclrule.Sick_Time_Rule_Id = psph.rule_id
+               AND poolclrule.Is_Active = 1
+               AND poolclrule.Is_Deleted = 0
+        LEFT JOIN CapsPay.Pool_Employee_Sick_Time_Accrual poolemprule 
+            ON poolemprule.Client_Sick_Time_Pool_Id = clpool.Client_Sick_Time_Pool_Id
+               AND poolemprule.Sick_Time_Rule_Id = psph.rule_id
+               AND poolemprule.Eor_Employee_Id = psph.Eor_Employee_Id
+               AND poolemprule.Is_Apply_Sick_Time = 1
+               AND poolemprule.Is_Deleted = 0
+	WHERE sps.Pay_Sheet_Id =  @P_Pay_Sheet_Id
 
     INSERT INTO #taccrual2
     (
@@ -1128,6 +1272,10 @@ INSERT INTO #taccrual2
 			 
 
           )
+		  AND NOT EXISTS ( SELECT 1 FROM CapsPay.Sick_Time_Pay_Sheet sps WHERE sps.Sick_Time_Processed_History_Id = stapd.Pool_Processeed_History_Id 
+			                                                                AND sps.Pay_Sheet_Id =  @P_Pay_Sheet_Id
+																			AND sps.Is_Deleted = 0
+																			)
     GROUP BY stapd.Work_State,
              stapd.City,
              stapd.rule_id,
@@ -1215,6 +1363,10 @@ INSERT INTO #taccrual2
                AND sick.Is_Deleted = 0			 
     WHERE ISNULL(sick.is_show_on_check_stub,0) = 1
           AND ISNULL(stapd.Is_Covid_Sick_Time, 0) = 1
+		  AND NOT EXISTS ( SELECT 1 FROM CapsPay.Sick_Time_Pay_Sheet sps WHERE sps.Sick_Time_Processed_History_Id = stapd.Processeed_History_Id 
+			                                                                AND sps.Pay_Sheet_Id =  @P_Pay_Sheet_Id
+																			AND sps.Is_Deleted = 0
+																			)
     GROUP BY stapd.Work_State,
              stapd.City,
              stapd.rule_id,
