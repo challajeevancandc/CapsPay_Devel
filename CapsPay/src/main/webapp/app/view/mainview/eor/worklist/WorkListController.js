@@ -299,6 +299,12 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				additionalCoordinatorColumn.hide();
 			}
 		}
+		
+		// Refresh the grid data if it's already loaded
+		var workListStore = me.getStore('workListDetails');
+		if (workListStore && workListStore.getCount() > 0) {
+			me.fetchWorkListDetails();
+		}
 	},
 	
 	getCoordinatorList : function() {
