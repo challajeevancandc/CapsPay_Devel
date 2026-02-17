@@ -98,4 +98,14 @@ public interface PreInvoiceAuditDao {
 	void updateYearEndDate(Long invoiceGrpId) throws Exception;
 	
 	void updateTimecardHeaderTotals(Long timecardHeaderId);
+
+	void calculateChicagoSickTime(Long invoiceGroupId, Integer updateBy);
+
+	void calculateWestHollywoodSickTime(Long invoiceGroupId, Integer updateBy);
+
+	void calculateRegularSickTime(Long invoiceGroupId, Integer updateBy);
+
+	void calculateGeneralRegularSickTime(Long invoiceGroupId, Integer updateBy);
+
+	void calculateGeneralPoolSickTime(Long invoiceGroupId, Integer updateBy);
 }
