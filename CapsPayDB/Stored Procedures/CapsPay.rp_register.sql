@@ -2067,7 +2067,7 @@ BEGIN
                    WHEN @P_Aggregate_By = 'CPJN' THEN
                      ISNULL(CONCAT(Cliprod.prod_job_num, ' : ', Cliprod.[description]), '')
                    WHEN @P_Aggregate_By = 'Employee' THEN
-                     CONCAT((ISNULL(CONCAT(Ps.last_name, ', '), '')), ISNULL(Ps.first_name, ''), (ISNULL(CONCAT(' ', Ps.middle_initial), '')), ISNULL(Ps.ssn, CAST(Ps.eor_employee_id AS CHAR)))
+                     CONCAT((ISNULL(CONCAT(eor_master.last_name, ', '), '')), ISNULL(eor_master.first_name, ''), (ISNULL(CONCAT(' ', eor_master.middle_initial), '')), ISNULL(eor_master.ssn, CAST(Ps.eor_employee_id AS CHAR)))
                    ELSE
                      'a1'
                  END AS Order_by_1,
