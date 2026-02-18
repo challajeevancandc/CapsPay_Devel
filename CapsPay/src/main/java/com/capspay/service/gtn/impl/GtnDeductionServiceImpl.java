@@ -260,7 +260,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 								&& "F".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getCalculateBy()))
 								&& "AP".equals(gtnDeductionDto.getPayCycle())) {
 							//get pay period and pay period date from the Employess's Deductions client.
-							Map<String, Object> payPeriodMap = gtnDeductionDao.getPayPeriodAndPayPeriodDate(gtnDeductionDto.getEorEmployeeDeductionId(), gtnDeductionDto.getEorEmployeeId());
+							Map<String, Object> payPeriodMap = gtnDeductionDao.getPayPeriodAndPayPeriodDate(gtnDeductionDto.getEorEmployeeDeductionId(), gtnDeductionDto.getEorEmployeeId(), gtnDeductionDto.getClientId());
 							if(!CommonUtil.isNullOrEmpty(payPeriodMap)){
 								Integer clientParentId = null;
 								Integer isRestrictToClientParent = null;
@@ -271,8 +271,8 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 								Integer clientId = "".equals(CommonUtil.nullCheck(payPeriodMap.get("clientId").toString()))? 0 : Integer.parseInt(payPeriodMap.get("clientId").toString());
 								String payPeriod = "".equals(CommonUtil.nullCheck(payPeriodMap.get("payPeriod").toString())) ? ApplicationConstants.EMPTY_STRING : payPeriodMap.get("payPeriod").toString();
 
-								Map<String,String> dates  = this.calculateStartPayPeriodandEndPayPeriod(payPeriod, payDate);
-								if(!CommonUtil.isNullOrEmpty(dates)){
+								Map<String,String> dates  = this.calculateStartPayPeriodandEndPayPeriod(payPeriod, gtnDeductionDto.getStartOfWeek());
+								if (!CommonUtil.isNullOrEmpty(dates)) {
 									String startPayPeriodDate = dates.get("startPayPeriodDate");
 									String endPayPeriodDate = dates.get("endPayPeriodDate");
 									if (isRestrictToClientParent == 1) {

@@ -69,6 +69,14 @@
 		WHERE Batch_Id = #{batchId}
 		AND Is_Deleted = 0;
 	</select>
-
-
+    <select id="getClientPayPeriodDetails" resultType="java.util.Map" parameterType = "java.lang.Integer">
+        SELECT ISNULL(cl.Pay_Period_SOW, '') AS payPeriod,
+               ISNULL(cl.Pay_Period_Start_Date, '') AS payPeriodDate,
+               0 AS isRestrictToClientParent,
+               ISNULL(cl.Client_Id, 0) AS clientId
+        FROM CapsPay.Cl_Client cl
+        WHERE cl.Client_Id = #{clientId}
+          AND cl.Has_Pay_Period = 1
+          AND cl.Is_Deleted = 0;
+    </select>
 </mapper>

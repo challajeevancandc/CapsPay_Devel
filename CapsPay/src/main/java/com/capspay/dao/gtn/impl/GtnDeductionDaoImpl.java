@@ -156,13 +156,20 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	}
 
 	@Override
-	public Map<String, Object> getPayPeriodAndPayPeriodDate(Integer eorEmployeeDeductionId, Integer eorEmployeeId)
+	public Map<String, Object> getPayPeriodAndPayPeriodDate(Integer eorEmployeeDeductionId, Integer eorEmployeeId, Integer clientId)
 	{
 		try{
 			Map<String, Object> params = new HashMap<>();
 			params.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
 			params.put("eorEmployeeId", eorEmployeeId);
-			return sessionTemplate.selectOne("gtnDeductionSqlMap.getPayPeriodAndPayPeriodDate", params);
+            Map<String, Object> getPayPeriodDetails = new HashMap<>();
+            getPayPeriodDetails = sessionTemplate.selectOne("gtnDeductionSqlMap.getPayPeriodAndPayPeriodDate", params);
+            if (getPayPeriodDetails != null && !getPayPeriodDetails.isEmpty()) {
+                return getPayPeriodDetails;
+            } else {
+                getPayPeriodDetails = sessionTemplate.selectOne("gtnDeductionSqlMap.getClientPayPeriodDetails", clientId);
+            }
+            return getPayPeriodDetails;
 		}catch (Exception e) {
 			logger.error("Error in getPayPeriodAndPayPeriodDate: ", e);
 			return null;

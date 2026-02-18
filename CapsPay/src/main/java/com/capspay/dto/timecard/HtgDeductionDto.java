@@ -100,6 +100,7 @@ public class HtgDeductionDto implements Serializable {
 	private Integer isHighlyCompensated;
 
 	private Integer isAllow401KCatchUp;
+    private Integer clientId;
 	
 	public String getDeductionType() {
 		return deductionType;
@@ -796,4 +797,11 @@ public class HtgDeductionDto implements Serializable {
 	public void setIsAllow401KCatchUp(Integer isAllow401KCatchUp) {
 		this.isAllow401KCatchUp = isAllow401KCatchUp;
 	}
+
+    public Integer getClientId() {
+        return clientId;
+    }
+    public void setClientId(Integer clientId) {
+        this.clientId = clientId;
+    }
 }
