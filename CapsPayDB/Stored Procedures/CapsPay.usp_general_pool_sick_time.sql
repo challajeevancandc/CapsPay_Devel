@@ -5,7 +5,8 @@ GO
 CREATE PROCEDURE CapsPay.usp_general_pool_sick_time
 (	
 	@P_Invoice_Group_Ids VARCHAR(MAX),
-    @P_User_Id INT
+    @P_User_Id INT,
+	@P_Is_Reversal BIT
 )
 AS
 BEGIN

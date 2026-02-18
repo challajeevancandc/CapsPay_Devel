@@ -7,7 +7,8 @@ SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                                         @P_User_Id INT
+                                                                         @P_User_Id INT,
+																		 @P_Is_Reversal BIT
 AS
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -95,7 +96,7 @@ INSERT INTO #tmpexcludebmpcorp
                  tcg.work_end_date,
                  tcg.schedule_occupation_id,
                  tcg.pay_type_code,
-                 tcg.actual_work_hours,
+                 tcg.actual_work_hours * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END actual_work_hours ,
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
@@ -117,7 +118,7 @@ INSERT INTO #tmpexcludebmpcorp
                      tcg.sick_time_hours
                    ELSE
                      0
-                 END AS worked_hours,
+                 END * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END AS worked_hours,
                  --CASE
                  --  WHEN (tcg.work_start_date >= sickRule.effective_date) THEN
                  --    tcg.sick_time_hours
@@ -214,7 +215,7 @@ INSERT INTO #tmpexcludebmpcorp
                  tcg.work_end_date,
                  tcg.schedule_occupation_id,
                  tcg.pay_type_code,
-                 tcg.actual_work_hours,
+                 tcg.actual_work_hours * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END actual_work_hours,
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
@@ -236,7 +237,7 @@ INSERT INTO #tmpexcludebmpcorp
                      tcg.sick_time_hours
                    ELSE
                      0
-                 END AS worked_hours,
+                 END * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END AS worked_hours,
                  COALESCE(tcg.sick_time_hours, 0) AS total_worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  COALESCE(map.city, '') AS city,
@@ -336,7 +337,7 @@ INSERT INTO #tmpexcludebmpcorp
                  tcg.work_end_date,
                  tcg.schedule_occupation_id,
                  tcg.pay_type_code,
-                 tcg.actual_work_hours,
+                 tcg.actual_work_hours * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END actual_work_hours,
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
@@ -358,7 +359,7 @@ INSERT INTO #tmpexcludebmpcorp
                      tcg.sick_time_hours
                    ELSE
                      0
-                 END AS worked_hours,
+                 END * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END AS worked_hours,
                  tcg.sick_time_hours AS total_worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  COALESCE(map.city, '') AS city,
