@@ -150,6 +150,12 @@ AS
 
 		CREATE INDEX IX_#tmp_unconsol_rows_Eor_Employee_Id ON #tmp_unconsol_rows(Eor_Employee_Id)
 
+	  exec capspay.usp_sick_time_process_Chicago @P_Invoice_Group_Id , @P_User_Id, 1
+         exec capspay.usp_sick_time_process_west_hollywood @P_Invoice_Group_Id , @P_User_Id, 1
+         exec capspay.usp_sick_time_process  @P_Invoice_Group_Id , @P_User_Id, 1
+         exec capspay.usp_general_sick_time @P_Invoice_Group_Id , @P_User_Id, 1
+         exec capspay.usp_general_pool_sick_time @P_Invoice_Group_Id , @P_User_Id, 1
+             
 
           SET @V_Num_Batches = 0
 
@@ -159,9 +165,10 @@ AS
           IF COALESCE(@V_Num_Batches, 0) = 0
             SET @V_Num_Batches = 0
 
-          --
+          
           UPDATE tch
-          SET    pay_sheet_id = NULL
+          SET    pay_sheet_id = NULL,
+		   tch.Is_Sick_Time_Processed = 0
           FROM   Capspay.Tc_Timecard_Header tch
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tch.timecard_header_id
 
@@ -594,6 +601,15 @@ IIF(tcb.update_count = 0 and ucr.is_negative_adjustment=1 and ucr.batch_type = '
                  updated_by = @P_User_Id
           FROM   Capspay.Tc_Timecard_Deduction tc_ded
                  INNER JOIN #tmp_timecard_deduction tcded ON tcded.timecard_deduction_id = tc_ded.timecard_deduction_id
+
+		  UPDATE sick_ps
+		  SET    sick_ps.is_deleted = 1,
+			  sick_ps.updated_by = @P_User_Id,
+			  sick_ps.updated_On = GETDATE()
+		  FROM   Capspay.Sick_Time_Pay_Sheet sick_ps
+				 INNER JOIN #tmp_unconsol_rows unsheet ON unsheet.pay_sheet_id = sick_ps.pay_sheet_id
+		  WHERE  sick_ps.is_deleted = 0
+
 
           IF OBJECT_ID('tempdb..#tmp_timecard_deduction') IS NOT NULL
             DROP TABLE #tmp_timecard_deduction
