@@ -592,7 +592,7 @@ AS
                  agent_id = x1.agent_id,
                  eor_loan_out_corp_id = x1.eor_loan_out_corp_id,
                  pay_frequency = x1.pay_frequency,
-                 eor_employee_w4_fed_id = x1.eor_employee_w4_fed_id,
+                 eor_employee_w4_fed_id = COALESCE(x1.eor_employee_w4_fed_id,ps2.eor_employee_w4_fed_id),
                  check_memo = x1.check_memo,
                  eor_employee_address_res_id = COALESCE(x1.eor_employee_address_res_id, ps2.eor_employee_address_res_id),
                  state_w4_effective_date = CASE WHEN @V_Is_Adjustment=0 THEN ps2.State_W4_Effective_Date
