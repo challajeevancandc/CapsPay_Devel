@@ -68,6 +68,13 @@ BEGIN
 
             RETURN;
         END;
+
+        exec capspay.usp_sick_time_process_Chicago @P_Invoice_Group_Id , @P_User_Id, 1
+        exec capspay.usp_sick_time_process_west_hollywood @P_Invoice_Group_Id , @P_User_Id, 1
+        exec capspay.usp_sick_time_process  @P_Invoice_Group_Id , @P_User_Id, 1
+        exec capspay.usp_general_sick_time @P_Invoice_Group_Id , @P_User_Id, 1
+        exec capspay.usp_general_pool_sick_time @P_Invoice_Group_Id , @P_User_Id, 1
+        
         UPDATE CapsPay.Pa_Batch
         SET Batch_Status = 'Invoiced',
             Updated_By = @P_User_Id
