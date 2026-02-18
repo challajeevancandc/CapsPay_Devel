@@ -466,8 +466,8 @@ WHERE
 			#calcnumbers         cal
 				ON cal.Pay_Sheet_Id = ps.Pay_Sheet_Id
 					   AND ps.Is_Deleted = 0
-					   AND cal.Pay_Sheet_Accrued >= 0.00
-					   AND cal.workedHours>=0.00
+					   --AND cal.Pay_Sheet_Accrued >= 0.00
+					   --AND cal.workedHours>=0.00
 
 					  
 				DROP TABLE IF EXISTS #runningBalance;
@@ -501,8 +501,8 @@ WHERE
 			INTO #runningBalance
 			FROM
 				 #calcnumbers c
-		    where c.Pay_Sheet_Accrued >= 0.00
-			      AND c.workedHours>=0.00
+		    --where c.Pay_Sheet_Accrued >= 0.00
+			      --AND c.workedHours>=0.00
 
 						UPDATE
 					t
