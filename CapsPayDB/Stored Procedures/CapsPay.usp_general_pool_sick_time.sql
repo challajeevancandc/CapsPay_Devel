@@ -3,28 +3,27 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE CapsPay.usp_general_pool_sick_time
-(
-    @P_Start_Date DATE,
-    @P_End_Date DATE,
-    @P_Eor_Employee_Id INT
+(	
+	@P_Invoice_Group_Ids VARCHAR(MAX),
+    @P_User_Id INT
 )
 AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+	 IF isnull(@P_Invoice_Group_Ids, '0') = '0'
+              OR @P_Invoice_Group_Ids = ''
+            SET @P_Invoice_Group_Ids = NULL;
 	
 	      --Audit
 	  BEGIN TRY 
 	  BEGIN TRANSACTION Sick_Time_Audit;
       INSERT INTO CapsPay.Sick_Time_Audit
-                  (invoice_groups,
-                   rerun_start_date,
-                   rerun_end_date,
+                  (invoice_groups,                
                    run_on,
 				   run_by)
-      VALUES      ( @P_Eor_Employee_Id,-- Invoice_Groups - nvarchar(max)
-                    @P_Start_Date,-- Rerun_Start_Date - nvarchar(100)
-                    @P_End_Date,-- Rerun_End_Date - nvarchar(100)
+      VALUES      ( @P_Invoice_Group_Ids,-- Invoice_Groups - nvarchar(max)               
                     GETDATE(), -- Run_On - datetime
 					'3' --1 for regular, 2 for hollywood, 3 for general
       );
@@ -34,6 +33,21 @@ BEGIN
           ROLLBACK TRANSACTION Sick_Time_Audit;
           THROW;
       END CATCH;
+
+	DECLARE @Sql NVARCHAR(MAX);
+
+	  CREATE TABLE #tmp_invg_id
+            (
+               invoice_group_id BIGINT
+            );
+
+    SET @Sql = 'INSERT INTO #tmp_invg_id Select '
+                + REPLACE( @P_Invoice_Group_Ids, ',', ' UNION ALL Select ' );
+
+    EXEC sys.sp_executesql
+    @Sql;
+
+
     DROP TABLE IF EXISTS #tmp_main_sick_accrual_rule;
     SELECT sr.*
     INTO #tmp_main_sick_accrual_rule
@@ -97,7 +111,7 @@ BEGIN
 
     DROP TABLE IF EXISTS #tmp_sick_accrual_rule;
     SELECT *
-    INTO #tmp_sick_accrual_rule
+   INTO #tmp_sick_accrual_rule
     FROM
     (
         SELECT DISTINCT
@@ -114,7 +128,7 @@ BEGIN
                Accrual_Rate,
                Max_Accrual_Per_Year,
                Is_Balance_Carry_Over,
-               Is_Payout,
+Is_Payout,
                Is_Carry_On_Rehire,
                Rehired_Days,
                Wait_Period_Days,
@@ -269,7 +283,10 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
            0 AS Is_Processed,
            cl.Client_Sick_Time_Pool_Id AS Client_Sick_Time_Pool_Id,
 		   GETDATE() AS Created_On
-    FROM CapsPay.Pr_Invoice_Group ig
+    FROM #tmp_invg_id tmp
+		JOIN CapsPay.Pr_Invoice_Group ig
+			ON ig.Invoice_Group_Id = tmp.invoice_group_id
+				AND ig.Is_Deleted = 0
         JOIN CapsPay.Ps_Pay_Sheet ps
             ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
                AND ps.Is_Deleted = 0
@@ -294,16 +311,9 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
         LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
             ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcha.Is_Deleted = 0
-    WHERE ig.Is_Sent_To_Accounting = 1
-          AND cl.Is_Sick_Time_Accrual = 1
-          AND ps.Pay_Date >= @P_Start_Date
-          AND ps.Pay_Date <= @P_End_Date
+    WHERE 
+              cl.Is_Sick_Time_Accrual = 1
           AND cl.Client_Sick_Time_Pool_Id IS NOT NULL
-		  AND
-          (
-              @P_Eor_Employee_Id IS NULL
-              OR ps.Eor_Employee_Id = @P_Eor_Employee_Id
-          )
           AND NOT EXISTS
     (
         SELECT 1
@@ -445,7 +455,9 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
         sp.Total_Sick_Time_Availble = 0,
         sp.Total_Sick_Time_Taken = 0,
         sp.Is_Eligible = 0,
-        sp.prev_year_sick_time_available = 0
+        sp.prev_year_sick_time_available = 0,
+		sp.Updated_On = GETDATE(),
+		sp.Updated_By =  @P_User_Id
     FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
         JOIN #tmprehiredgrossline rcg
             ON rcg.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
@@ -801,7 +813,9 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
                                                                 + ach.prevyearsicktimeavailable
                                                                )
                                                                - sh.previous_Sick_Taken_Hours)
-                                               END),0)
+                                               END),0),
+        sp.Updated_On = GETDATE(),
+		sp.Updated_By =  @P_User_Id
     FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
         JOIN #sick_hours sh
             ON sh.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
@@ -847,7 +861,9 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
         processed_week_number,
         tmp_id,
         All_Years_Worked_Hours,
-        First_Worked_Date
+        First_Worked_Date,
+        Updated_On,
+		Updated_By
     )
     SELECT DISTINCT
            sh.Client_Sick_Time_Pool_Id,
@@ -880,7 +896,9 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
            NULL AS processed_week_number,
            NULL AS Tmp_Id,
            NULL AS All_Work_Hours,
-           sh.Day_work_start AS First_Worked_Date
+           sh.Day_work_start AS First_Worked_Date,
+           GETDATE(),
+		   @P_User_Id
     FROM #sick_hours sh
         JOIN #tmp_sick_accrual_rule sr
             ON sr.Rule_Id = sh.Rule_Id
@@ -930,7 +948,9 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
         is_deleted,
         processed_week_number,
         All_Years_Worked_Hours,
-        First_Worked_Date
+        First_Worked_Date,
+        Updated_On,
+		Updated_By
     )
     SELECT sp.Client_Sick_Time_Pool_Id,
            sp.Eor_Employee_Id,
@@ -951,7 +971,9 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
            sp.is_deleted,
            sp.processed_week_number,
            sp.All_Years_Worked_Hours,
-           sp.First_Worked_Date
+           sp.First_Worked_Date,
+           GETDATE(),
+		   @P_User_Id
     FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
         JOIN #sick_hours sh
             ON sh.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
@@ -973,4 +995,3 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
     END CATCH;
 
 END;
-GO

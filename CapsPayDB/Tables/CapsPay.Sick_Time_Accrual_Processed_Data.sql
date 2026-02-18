@@ -26,7 +26,9 @@ CREATE TABLE [CapsPay].[Sick_Time_Accrual_Processed_Data]
 [Is_Covid_Sick_Time] [int] NULL CONSTRAINT [DF_Sick_Time_Accrual_Processed_Data_Is_Covid_Sick_Time] DEFAULT ((0)),
 [Pay_Type_Id] [INT] NULL,
 [Employee_Work_Type] [VARCHAR](5) NULL,
-[Verbiage] [VARCHAR](100) NULL
+[Verbiage] [VARCHAR](100) NULL,
+[Updated_On] [datetime] NULL,
+[Updated_By] [int] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Processed_Data] ADD CONSTRAINT [PK_Sick_Time_Accrual_Processed_Data] PRIMARY KEY CLUSTERED ([Employee_Accrual_Id]) WITH (FILLFACTOR=70) ON [PRIMARY]

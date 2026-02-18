@@ -10,6 +10,58 @@ AS
     BEGIN
 
         BEGIN TRY
+           /*-----------------------------
+			  -- Update_Paytype_codes
+		   -----------------------------*/
+
+			UPDATE
+					tch
+			SET
+					tch.Is_Sick_Time_Accrual = 1
+			FROM
+					CapsPay.Tc_Timecard_Header tch
+				JOIN
+					CapsPay.Pa_Batch           pb
+						ON pb.Batch_Id = tch.Batch_Id
+						   AND pb.Is_Deleted = 0
+				JOIN
+					CapsPay.Cl_Project         proj
+						ON proj.Project_Id = pb.Project_Id
+						   AND proj.Is_Deleted = 0
+				JOIN
+					CapsPay.Cl_Client          cl
+						ON cl.Client_Id = proj.Client_Id
+						   AND cl.Is_Deleted = 0
+			WHERE
+					tch.Is_Deleted = 0
+					AND cl.Is_Sick_Time_Accrual = 1
+					AND proj.Is_Sick_Time_Accrual = 1
+					AND ISNULL(tch.Is_Sick_Time_Accrual, 0) = 0
+					AND pb.Batch_Id = @P_Batch_Id;
+
+            UPDATE
+					tcg
+			SET
+					tcg.Is_Pay_Type_Sick_Time_Accrual = pt.Is_Sicktime_Accrual,
+					tcg.Is_Sick_Pay = pt.Is_Sick_Pay
+			FROM
+					CapsPay.Tc_Timecard_Header tch
+				JOIN
+					CapsPay.Tc_Timecard_Gross  tcg
+						ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+						   AND tcg.Is_Deleted = 0
+				JOIN
+					CapsPay.Pr_Pay_Type        pt
+						ON pt.Pay_Type_Id = tcg.Pay_Type_Id
+						   AND pt.Is_Deleted = 0
+			WHERE
+					tch.Is_Sick_Time_Processed = 0
+					AND
+						(
+							ISNULL(pt.Is_Sicktime_Accrual, 0) != ISNULL(tcg.Is_Pay_Type_Sick_Time_Accrual, 0)
+							OR ISNULL(pt.Is_Sick_Pay, 0) != ISNULL(tcg.Is_Sick_Pay, 0)
+						)
+					AND tch.Batch_Id = @P_Batch_Id;
 
             IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
                 DROP TABLE #tmp;
@@ -315,7 +367,8 @@ AS
             WHERE
                     tcg.Exempt_Hours IS NOT NULL;
 
-
+          
+ 
         END TRY
         BEGIN CATCH
 
