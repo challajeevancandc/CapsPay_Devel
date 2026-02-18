@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.capspay.service.setup.FeeCalculationService;
+import com.capspay.utils.CommonUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -140,9 +141,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 					logger.info("===================================================");
 					
 					while (gtnTimecardBillingListDto != null && gtnTimecardBillingListDto.getEorEmployeeId() == previousEorEmployeeId) {
-						if(gtnTimecardBillingListDto.getIsCheckPerTimecard() >0 && "Per Paycheck".equalsIgnoreCase(gtnTimecardBillingListDto.getRateType())){
-							gtnTimecardBillingListDto.setRateType("PER TIMECARD");
-						}	
+						
 						if (!previousFeeTypeId.equals(gtnTimecardBillingListDto.getFeeTypeId())) {
 							
 							logger.info("===================================================");
@@ -186,13 +185,19 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									gtnTimecardBillingDto.setCalculatedOn(gtnTimecardBillingListDto.getSumFeesableAmount());
 									
 								}
-							} else if (gtnTimecardBillingListDto.getRateType().equalsIgnoreCase("PER PAYCHECK")) {
+							} else if (gtnTimecardBillingListDto.getRateType().equalsIgnoreCase("PER PAYCHECK") && CommonUtil.nullCheck(gtnTimecardBillingListDto.getIsCheckPerTimecard()) == 0) {
 								
 								if (isFirstRowForEmployee || !previousFeeTypeId.equals(gtnTimecardBillingListDto.getFeeTypeId())) {
 									
 									gtnTimecardBillingDto.setFeesable(gtnTimecardBillingListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
 									gtnTimecardBillingDto.setCalculatedOn(gtnTimecardBillingListDto.getSumFeesableAmount());
 								}
+							}
+							else if(CommonUtil.nullCheck(gtnTimecardBillingListDto.getIsCheckPerTimecard()) > 0 && "PER PAYCHECK".equalsIgnoreCase(gtnTimecardBillingListDto.getRateType())){
+
+								gtnTimecardBillingDto.setFeesable(gtnTimecardBillingListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
+								gtnTimecardBillingDto.setCalculatedOn(gtnTimecardBillingListDto.getSumFeesableAmount());
+
 							} else if (gtnTimecardBillingListDto.getRateType().equalsIgnoreCase("PER TIMECARD")) {
 								
 								if (gtnTimecardBillingListDto.getWorkPeriod() != previousWorkPeriod || !previousFeeTypeId.equals(gtnTimecardBillingListDto.getFeeTypeId())) {

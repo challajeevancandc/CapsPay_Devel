@@ -189,7 +189,12 @@ BEGIN
 		  ) OR (t.Pay_Period_Start_Date BETWEEN ps.Pay_Period_Start_Date AND ps.Pay_Period_End_Date
 		  AND t.Pay_Period_End_Date BETWEEN ps.Pay_Period_Start_Date AND ps.Pay_Period_End_Date))
 		  AND vac.Vacation_Accrual_Processed_Data_Void_From_Id IS NULL
-          AND ps.Vacation_Accrued > 0
+          AND ps.Vacation_Accrued > 0 AND EXISTS (SELECT 1
+		  FROM #workedHours t1 
+		  WHERE t1.Pay_Sheet_Id=t.Pay_Sheet_Id
+		  AND t1.Eor_Employee_Id=t.Eor_Employee_Id
+		  AND t1.Client_Id=t.Client_Id 
+		  AND t1.workedHours>0)
 		  /*  
           ----removed this code for credit debit adjustments
            AND NOT EXISTS (
@@ -556,8 +561,8 @@ WHERE
 				ON histemp.Vacation_Accrual_Employee_Id = vapd.Vacation_Accrual_Employee_Id
 				   AND vapd.Is_Deleted =0
         WHERE ps.Vacation_Balance  = 0.00
-		AND   cal.Pay_Sheet_Accrued >= 0.00
-		AND cal.workedHours>=0.00
+		--AND   cal.Pay_Sheet_Accrued >= 0.00
+		--AND cal.workedHours>=0.00
         
 
 			
