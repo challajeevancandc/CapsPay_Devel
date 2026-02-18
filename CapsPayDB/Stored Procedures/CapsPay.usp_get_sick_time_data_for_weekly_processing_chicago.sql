@@ -6,8 +6,8 @@ SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_chicago] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                                         @P_Rerun_Start_Date  VARCHAR(100),
-                                                                         @P_Rerun_End_Date    VARCHAR(100)
+																				  @P_User_Id  INT,
+                                          @P_Is_Reversal BIT
 AS
     SET NOCOUNT ON;
 
@@ -41,16 +41,6 @@ AS
                               FROM   CapsPay.Sick_Time_Accrual_Processed_Data
                               WHERE  is_deleted = 0);
 
-      IF @P_Rerun_Start_Date IS NOT NULL
-         AND @P_Rerun_Start_Date != '0'
-         AND @P_Rerun_Start_Date != ''
-        SET @P_Start_Date = CONVERT(DATE, @P_Rerun_Start_Date);
-
-      IF @P_Rerun_End_Date IS NOT NULL
-         AND @P_Rerun_End_Date != '0'
-         AND @P_Rerun_End_Date != ''
-        SET @P_End_Date = CONVERT(DATE, @P_Rerun_End_Date);
-
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list;
 
@@ -65,7 +55,7 @@ AS
                  tcg.work_end_date,
                  tcg.schedule_occupation_id,
                  tcg.pay_type_code,
-                 tcg.actual_work_hours,
+                 tcg.actual_work_hours * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END AS actual_work_hours ,
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
@@ -87,7 +77,7 @@ AS
                      tcg.sick_time_hours
                    ELSE
                      0
-                 END AS worked_hours,
+                 END * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END  AS worked_hours,
                  --CASE
                  --  WHEN (tcg.work_start_date >= sickRule.effective_date) THEN
                  --    tcg.sick_time_hours
@@ -187,7 +177,7 @@ AS
                  tcg.work_end_date,
                  tcg.schedule_occupation_id,
                  tcg.pay_type_code,
-                 tcg.actual_work_hours,
+                 tcg.actual_work_hours * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END AS actual_work_hours ,
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
@@ -209,7 +199,7 @@ AS
                      tcg.sick_time_hours
                    ELSE
                      0
-                 END AS worked_hours,
+                 END * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END AS worked_hours,
                  COALESCE(tcg.sick_time_hours, 0) AS total_worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  'Chicago' AS city,
@@ -311,7 +301,7 @@ AS
                  tcg.work_end_date,
                  tcg.schedule_occupation_id,
                  tcg.pay_type_code,
-                 tcg.actual_work_hours,
+                 tcg.actual_work_hours * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END AS actual_work_hours ,
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
@@ -333,7 +323,7 @@ AS
                      tcg.sick_time_hours
                    ELSE
                      0
-                 END AS worked_hours,
+                 END * * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END AS worked_hours,
                  tcg.sick_time_hours AS total_worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  'Chicago' AS city,
@@ -427,7 +417,7 @@ AS
                  tcg.work_end_date,
                  tcg.schedule_occupation_id,
                  tcg.pay_type_code,
-                 tcg.actual_work_hours,
+                 tcg.actual_work_hours * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END AS actual_work_hours ,
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
@@ -449,7 +439,7 @@ AS
                      tcg.sick_time_hours
                    ELSE
                      0
-                 END AS worked_hours,
+                 END * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END AS worked_hours,
                  --CASE
                  --  WHEN (tcg.work_start_date >= sickRule.effective_date) THEN
                  --    tcg.sick_time_hours
@@ -548,7 +538,7 @@ AS
                  tcg.work_end_date,
                  tcg.schedule_occupation_id,
                  tcg.pay_type_code,
-                 tcg.actual_work_hours,
+                 tcg.actual_work_hours * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END AS actual_work_hours ,
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
@@ -570,7 +560,7 @@ AS
                      tcg.sick_time_hours
                    ELSE
                      0
-                 END AS worked_hours,
+                 END * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END AS worked_hours,
                  COALESCE(tcg.sick_time_hours, 0) AS total_worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  'Chicago' AS city,
@@ -672,7 +662,7 @@ AS
                  tcg.work_end_date,
                  tcg.schedule_occupation_id,
                  tcg.pay_type_code,
-                 tcg.actual_work_hours,
+                 tcg.actual_work_hours * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END AS actual_work_hours ,
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
@@ -694,7 +684,7 @@ AS
                      tcg.sick_time_hours
                    ELSE
                      0
-                 END AS worked_hours,
+                 END * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END AS worked_hours,
                  tcg.sick_time_hours AS total_worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  'Chicago' AS city,
@@ -1885,7 +1875,9 @@ DROP TABLE IF EXISTS #tmp_sick_rule_effective_date
                    client_sick_time_rule_id,
                    client_employee_sick_time_accrual_id,
                    pool_sick_time_accrual_rule_id,
-                   client_sick_time_pool_id)
+                   client_sick_time_pool_id,
+                   Updated_On,
+		               Updated_By)
       SELECT client_id,
              eor_employee_id,
              work_state,
@@ -1908,6 +1900,8 @@ DROP TABLE IF EXISTS #tmp_sick_rule_effective_date
              client_sick_time_rule_id,
              client_employee_sick_time_accrual_id,
              pool_sick_time_accrual_rule_id,
-             client_sick_time_pool_id
+             client_sick_time_pool_id,
+             GETDATE(),
+	           @P_User_Id
       FROM   #tmp_sick_time_accrual_caps_weekly_data;
   END; 
