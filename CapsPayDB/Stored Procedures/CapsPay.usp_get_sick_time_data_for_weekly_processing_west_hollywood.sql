@@ -200,7 +200,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                      tcg.sick_time_hours
                    ELSE
                      0
-                 END * * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END  AS worked_hours,
+                 END * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END  AS worked_hours,
                  COALESCE(tcg.sick_time_hours, 0) AS total_worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  'WEST HOLLYWOOD' AS city,

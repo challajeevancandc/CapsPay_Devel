@@ -1662,9 +1662,7 @@ DECLARE @maxworkeddate DATE;
 
           -- Make Weekly data as processed
           UPDATE CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
-          SET    is_processed = 1,
-                 Updated_On = GETDATE(),
-		             Updated_By =  @P_User_Id
+          SET    is_processed = 1
           WHERE  is_processed = 0
                  AND is_deleted = 0;
 
