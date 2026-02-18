@@ -323,7 +323,8 @@ AS
                      tcg.sick_time_hours
                    ELSE
                      0
-                 END * * CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END AS worked_hours,
+                 END,
+                 CASE WHEN @P_Is_Reversal = 1 THEN -1 ELSE 1 END AS worked_hours,
                  tcg.sick_time_hours AS total_worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  'Chicago' AS city,
