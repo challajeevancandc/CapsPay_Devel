@@ -6,7 +6,8 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process_Chicago] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                   @P_User_Id  INT
+                                                   @P_User_Id  INT,
+												   @P_Is_Reversal BIT
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -1666,7 +1667,8 @@ CONVERT(INT, NULL) AS is_carry_on_rehire,
                       -- Load weekly data
                       EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_chicago]
                         @P_Invoice_Group_Ids,
-                        @P_User_Id
+                        @P_User_Id,
+                        @P_Is_Reversal
 
                       EXECUTE [CapsPay].[usp_sick_time_calculations]
                         @P_Invoice_Group_Ids,
@@ -1688,7 +1690,8 @@ CONVERT(INT, NULL) AS is_carry_on_rehire,
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_chicago]
                   @P_Invoice_Group_Ids,
-                  @P_User_Id
+                  @P_User_Id,
+                  @P_Is_Reversal
 
                 EXECUTE [CapsPay].[usp_sick_time_calculations]
                   @P_Invoice_Group_Ids,
@@ -1713,7 +1716,8 @@ CONVERT(INT, NULL) AS is_carry_on_rehire,
                       -- Load weekly data
                       EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_chicago]
                         @P_Invoice_Group_Ids,
-                        @P_User_Id;
+                        @P_User_Id,
+                        @P_Is_Reversal;
 
                       EXECUTE [CapsPay].[usp_sick_time_calculations]
                         @P_Invoice_Group_Ids,
@@ -1738,7 +1742,8 @@ CONVERT(INT, NULL) AS is_carry_on_rehire,
 
                 EXECUTE [CapsPay].[usp_sick_time_calculations]
                   @P_Invoice_Group_Ids,
-				  @P_User_Id;
+				          @P_User_Id,
+                  @P_Is_Reversal;
             END;
 
           -- Make Weekly data as processed
