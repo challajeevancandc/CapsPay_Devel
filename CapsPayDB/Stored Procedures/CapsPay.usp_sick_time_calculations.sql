@@ -4,8 +4,7 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                        @P_User_Id INT,
-														                            @P_Is_Reversal BIT
+                                                        @P_User_Id INT
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
