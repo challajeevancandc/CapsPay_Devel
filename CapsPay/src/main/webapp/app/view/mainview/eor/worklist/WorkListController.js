@@ -34,6 +34,17 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		}
 	},
 	
+	/**
+	 * Helper function to safely encode parameter values for URL.
+	 * Returns empty string for null/undefined/NaN values, otherwise returns the value.
+	 */
+	safeParam : function(value) {
+		if (value == null || value === undefined || value === '' || (typeof value === 'number' && isNaN(value))) {
+			return '';
+		}
+		return value;
+	},
+	
 	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
 		var me = this;
 		me.currentRowIndex = ctx.rowIdx;
@@ -338,26 +349,27 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			} else {
 				me.lookupReference('dspSearchMessage').setValue();
 			}
-		     if(!Ext.isEmpty(me.lookupReference('coordinator').getValue())) {
+			//set coordinator id to current logged in user id if coordinator is selected but no value in coordinator combo
+		    if(!Ext.isEmpty(me.lookupReference('coordinator').getValue())) {
 				currentForm.securityUserId = (currentForm.securityUserId==null || isNaN(currentForm.securityUserId) || currentForm.securityUserId == '')?Helper.getLoginData().securityUserId:currentForm.securityUserId;
 			 }
 			var workListStore = me.getStore('workListDetails');
 			workListStore.getProxy().setExtraParams({
 				'eorId' : Helper.getEorId(),
-				'clientId' : currentForm.clientId,
-				'projectId' : currentForm.projectId,
-				'batchId' : currentForm.batchId,
-				'clientTypeId' : currentForm.clientTypeId,
-				'projectTypeId' : currentForm.contractTypeId,
-				'officeId' : currentForm.officeId,
-				'coordinatorUserId' : currentForm.securityUserId,
-				'batchStatus' : currentForm.batchStatus,
-				'fromDueDate' : currentForm.fromDueDate,
-				'toDueDate' : currentForm.toDueDate,
-				'updatedBy' : currentForm.updateUser,
-				'clientParentId' : currentForm.clientParentId,
-				'checkPrintDate' : currentForm.checkPrintDate,
-				'isToIncludeAdditional' : currentForm.isToIncludeAdditional
+				'clientId' : me.safeParam(currentForm.clientId),
+				'projectId' : me.safeParam(currentForm.projectId),
+				'batchId' : me.safeParam(currentForm.batchId),
+				'clientTypeId' : me.safeParam(currentForm.clientTypeId),
+				'projectTypeId' : me.safeParam(currentForm.contractTypeId),
+				'officeId' : me.safeParam(currentForm.officeId),
+				'coordinatorUserId' : me.safeParam(currentForm.securityUserId),
+				'batchStatus' : me.safeParam(currentForm.batchStatus),
+				'fromDueDate' : me.safeParam(currentForm.fromDueDate),
+				'toDueDate' : me.safeParam(currentForm.toDueDate),
+				'updatedBy' : me.safeParam(currentForm.updateUser),
+				'clientParentId' : me.safeParam(currentForm.clientParentId),
+				'checkPrintDate' : me.safeParam(currentForm.checkPrintDate),
+				'isToIncludeAdditional' : me.safeParam(currentForm.isToIncludeAdditional)
 			});
 			workListStore.load(function(records, operation, success) {
 				if (success) {
@@ -559,24 +571,28 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				d.setMonth(d.getMonth() - 6);
 				currentForm.fromDueDate = Ext.util.Format.date(new Date(d), Helper.getDefaultDateFormat());
 			}
+			//set coordinator id to current logged in user id if coordinator is selected but no value in coordinator combo
+			if(!Ext.isEmpty(me.lookupReference('coordinator').getValue())) {
+				currentForm.securityUserId = (currentForm.securityUserId==null || isNaN(currentForm.securityUserId) || currentForm.securityUserId == '')?Helper.getLoginData().securityUserId:currentForm.securityUserId;
+			}
 			var workListStore = me.getStore('workListDetails');
 			if (workListStore.getCount() > 0) {
 				var paramsObject = {
 						'eorId' : Helper.getEorId(),
-						'clientId' : currentForm.clientId,
-						'projectId' : currentForm.projectId,
-						'batchId' : currentForm.batchId,
-						'clientTypeId' : currentForm.clientTypeId,
-						'projectTypeId' : currentForm.contractTypeId,
-						'officeId' : currentForm.officeId,
-						'coordinatorUserId' : currentForm.securityUserId,
-						'batchStatus' : currentForm.batchStatus,
-						'fromDueDate' : currentForm.fromDueDate,
-						'toDueDate' : currentForm.toDueDate,
-						'updatedBy' : currentForm.updateUser,
-						'clientParentId' : currentForm.clientParentId,
-						'checkPrintDate' : currentForm.checkPrintDate,
-						'isToIncludeAdditional' : currentForm.isToIncludeAdditional
+						'clientId' : me.safeParam(currentForm.clientId),
+						'projectId' : me.safeParam(currentForm.projectId),
+						'batchId' : me.safeParam(currentForm.batchId),
+						'clientTypeId' : me.safeParam(currentForm.clientTypeId),
+						'projectTypeId' : me.safeParam(currentForm.contractTypeId),
+						'officeId' : me.safeParam(currentForm.officeId),
+						'coordinatorUserId' : me.safeParam(currentForm.securityUserId),
+						'batchStatus' : me.safeParam(currentForm.batchStatus),
+						'fromDueDate' : me.safeParam(currentForm.fromDueDate),
+						'toDueDate' : me.safeParam(currentForm.toDueDate),
+						'updatedBy' : me.safeParam(currentForm.updateUser),
+						'clientParentId' : me.safeParam(currentForm.clientParentId),
+						'checkPrintDate' : me.safeParam(currentForm.checkPrintDate),
+						'isToIncludeAdditional' : me.safeParam(currentForm.isToIncludeAdditional)
 				};
 				me.sendAjaxRequestforWorkListExport('workListController/getWorkListExportExcel', paramsObject);
 			} else {
