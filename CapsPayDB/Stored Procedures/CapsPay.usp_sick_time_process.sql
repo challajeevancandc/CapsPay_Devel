@@ -7,9 +7,8 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                   @P_Rerun_Start_Date  VARCHAR(100),
-                                                   @P_Rerun_End_Date    VARCHAR(100),
-                                                   @P_SSN               VARCHAR(20)
+                                                   @P_User_Id INT,
+												                           @P_Is_Reversal BIT
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -17,14 +16,10 @@ AS
   BEGIN
       --Audit
       INSERT INTO CapsPay.Sick_Time_Audit
-                  (invoice_groups,
-                   rerun_start_date,
-                   rerun_end_date,
+                  (invoice_groups,            
                    run_on,
 				   run_by)
       VALUES      ( @P_Invoice_Group_Ids,-- Invoice_Groups - nvarchar(max)
-                    @P_Rerun_Start_Date,-- Rerun_Start_Date - nvarchar(100)
-                    @P_Rerun_End_Date,-- Rerun_End_Date - nvarchar(100)
                     GETDATE(), -- Run_On - datetime
 					'1' --1 for regular, 2 for hollywood, 3 for general
       );
@@ -80,8 +75,6 @@ AS
             SET @P_Invoice_Group_Ids = NULL;
 
           DECLARE @Sql NVARCHAR(MAX);
-          DECLARE @P_Start_Date DATETIME;
-          DECLARE @P_End_Date DATETIME;
           DECLARE @P_Last_Run_Date DATETIME;
           DECLARE @V_Prev_Data BIT;
           DECLARE @V_Cur_Data BIT;
@@ -89,16 +82,6 @@ AS
           SET @P_Last_Run_Date = (SELECT MAX(last_run_date)
                                   FROM   CapsPay.Sick_Time_Accrual_Processed_Data
                                   WHERE  is_deleted = 0);
-
-          IF @P_Rerun_Start_Date IS NOT NULL
-             AND @P_Rerun_Start_Date != '0'
-             AND @P_Rerun_Start_Date != ''
-            SET @P_Start_Date = CONVERT(DATE, @P_Rerun_Start_Date);
-
-          IF @P_Rerun_End_Date IS NOT NULL
-             AND @P_Rerun_End_Date != '0'
-             AND @P_Rerun_End_Date != ''
-            SET @P_End_Date = CONVERT(DATE, @P_Rerun_End_Date);
 
       /*below if condition is for rerunning invoice groups and date range, required*/
           --IF (@P_Invoice_Group_Ids IS NULL
@@ -145,32 +128,7 @@ AS
             );
 
           INSERT INTO #tmp_paysheet
-          SELECT     DISTINCT
-                     ps.pay_sheet_id,
-                     ps.eor_employee_id,
-                     ps.pay_date,
-                     ps.invoice_group_id,
-                     invg.client_id,
-                     invg.eor_id,
-                     0 AS is_sick_time_processed,
-                     cl.client_sick_time_pool_id
-          FROM       CapsPay.Ps_Pay_Sheet ps
-          INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
-                                                      AND invg.is_deleted = 0
-          INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
-		  INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
-		  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
-		  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
-          WHERE      (@P_Invoice_Group_Ids IS NULL 
-		           AND (@P_SSN IS NULL  OR ps.Ssn=@P_SSN)  
-                      AND ((@P_Start_Date IS NULL
-                            AND (ps.pay_date BETWEEN DATEADD(DAY, -7, CONVERT(DATE, GETDATE())) AND CONVERT(DATE, GETDATE())))
-                            OR (@P_Start_Date IS NOT NULL
-                                AND (ps.pay_date BETWEEN CONVERT(DATE, @P_Start_Date) AND CONVERT(DATE, @P_End_Date)))))
-                     AND ps.is_deleted = 0
-                     AND invg.is_sent_to_accounting = 1
-					 
-          UNION ALL
+          
           SELECT          DISTINCT
                           ps.pay_sheet_id,
                           ps.eor_employee_id,
@@ -180,17 +138,16 @@ AS
                           invg.eor_id,
                           0 AS is_sick_time_processed,
                           cl.client_sick_time_pool_id
-          FROM       CapsPay.Ps_Pay_Sheet ps
+          FROM   #tmp_invg_id tmp         
+		  INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = tmp.invoice_group_id
           INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
                                                       AND invg.is_deleted = 0
           INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
 		  INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
 		  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
 		  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
-          WHERE           ps.invoice_group_id IN (SELECT *
-                                                  FROM   #tmp_invg_id)
-                          AND ps.is_deleted = 0
-                          AND invg.is_sent_to_accounting = 1
+          WHERE ps.is_deleted = 0
+                      
 
           -- Sick Accrual
           SELECT *
@@ -218,7 +175,7 @@ AS
                      cl_rle.is_carry_on_rehire,
                      cl_rle.rehired_days,
                      cl_rle.wait_period_days,
-                     cl_rle.is_show_on_check_stub,
+                 cl_rle.is_show_on_check_stub,
                      cl_rle.balance_carry_over_cap,
                      cl_rle.available_balance_cap,
                      cl_rle.front_load_all_employees,
@@ -480,7 +437,7 @@ AS
           INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                     AND tcd.is_deleted = 0
           INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                      AND tcg.is_deleted = 0
+                    AND tcg.is_deleted = 0
                                                       AND tcg.timecard_day_id = tcd.timecard_day_id
           INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                 AND proj.is_deleted = 0
@@ -809,7 +766,7 @@ AS
           INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = ig.client_id
                                              AND cl.is_deleted = 0
           WHERE      ps.is_deleted = 0
-                     AND ig.is_sent_to_accounting = 1
+
                      AND isnull(tcha.is_negative_adjustment, 0) = 0
           GROUP      BY
             ig.client_id,
@@ -898,7 +855,6 @@ AS
                      AND ig.is_deleted = 0
                      AND tch.is_deleted = 0
                      AND tcg.is_deleted = 0
-                     AND ig.is_sent_to_accounting = 1
                      AND sheet.pay_date >= '2014-01-01'
                      AND tcg.work_start_date >= '2014-01-01'
 
@@ -1026,7 +982,7 @@ AS
 					FROM CapsPay.Sick_Time_City_Zip_Code_Mapping zip
 					WHERE zip.State = sr.State
 						  AND
-						  (
+						 (
 							  pd.zip
 						  BETWEEN zip.zip_from AND zip.zip_to
 							  OR ISNULL(zip.City, '') = ''
@@ -1035,7 +991,7 @@ AS
 				);
 				  
 				  
-				  INSERT INTO #pre_employee_work_days2
+				 INSERT INTO #pre_employee_work_days2
 				  SELECT DISTINCT client_id, client_sick_time_pool_id, eor_employee_id, pay_sheet_id, pay_date, batch_id, timecard_header_id, timecard_gross_id, work_state, work_start_date, work_end_date, sick_time_hours, is_negative_line, city, is_sick_time_processed, timecard_header_adjusted_from_id, timecard_header_adjusted_to_id
 				  FROM (
 				  SELECT client_id, client_sick_time_pool_id, eor_employee_id, pay_sheet_id, pay_date, batch_id, timecard_header_id, timecard_gross_id, work_state, work_start_date, work_end_date, sick_time_hours, is_negative_line, city, is_sick_time_processed, timecard_header_adjusted_from_id, timecard_header_adjusted_to_id
@@ -1209,7 +1165,7 @@ AS
                                                  AND ps.is_deleted = 0
                  JOIN CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
                                                      AND ig.is_deleted = 0
-          WHERE  ig.is_sent_to_accounting = 1
+
 
           UPDATE Ed
           SET    ed.prev_work_end_date = a.pwe
@@ -1407,7 +1363,7 @@ AS
                               city) od ON od.client_sick_time_pool_id = ed.client_sick_time_pool_id
                                           AND od.eor_employee_id = ed.eor_employee_id
                                           AND od.work_state = ed.work_state
-                                          AND ed.city = od.city
+                                         AND ed.city = od.city
                                           AND ed.work_start_date <= od.prev_work_end_date
           WHERE  Ed.client_sick_time_pool_id IS NOT NULL
 
@@ -1511,7 +1467,7 @@ AS
                        WHEN is_current_hours = 0 THEN
                          CASE
                            WHEN is_negative_line = 1 THEN
-                             (DATEDIFF(DAY, work_start_date, work_end_date)
+   (DATEDIFF(DAY, work_start_date, work_end_date)
                               + 1) * -1
                            ELSE
                              DATEDIFF(DAY, work_start_date, work_end_date)
@@ -1573,7 +1529,7 @@ AS
                                                                                                      iif(isnull(warncap.max_accrual_per_year, COALESCE(sickpool.max_accrual_per_year,clientemployee.max_accrual_per_year,client.max_accrual_per_year,t2.max_accrual_per_year)) >=
                                                                                                          isnull(warncap.balance_carry_over_cap, COALESCE(sickpool.balance_carry_over_cap,client.balance_carry_over_cap,t2.balance_carry_over_cap)),
                                                                                                                       isnull(warncap.balance_carry_over_cap, COALESCE(sickpool.balance_carry_over_cap,client.balance_carry_over_cap,t2.balance_carry_over_cap)),
-                                                                                                     isnull(warncap.max_accrual_per_year, COALESCE(sickpool.max_accrual_per_year,clientemployee.max_accrual_per_year,client.max_accrual_per_year,t2.max_accrual_per_year)))
+                                                                                                     isnull(warncap.max_accrual_per_year, COALESCE(sickpool.max_accrual_per_year,clientemployee.max_accrual_per_year,client.max_accrual_per_year,t2.max_accrual_per_year)))                                            
                                                                                                    WHEN (t1.total_sick_time_availble
                                                                                                          + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >=
                                                                                                         isnull(warncap.balance_carry_over_cap, COALESCE(sickpool.balance_carry_over_cap,client.balance_carry_over_cap,t2.balance_carry_over_cap)) THEN
@@ -1601,7 +1557,7 @@ AS
                                                  ELSE
                                                    isnull(pt.dg, COALESCE(sickpool.rehired_days,client.rehired_days,t2.rehired_days) + 1)
                                                END > COALESCE(sickpool.rehired_days,client.rehired_days,t2.rehired_days))
-                                              AND COALESCE(sickpool.is_carry_on_rehire,client.is_carry_on_rehire,t2.is_carry_on_rehire) = 1), 0, num_worked_days)
+                                         AND COALESCE(sickpool.is_carry_on_rehire,client.is_carry_on_rehire,t2.is_carry_on_rehire) = 1), 0, num_worked_days)
                 FROM   CapsPay.Sick_Time_Accrual_Processed_Data t1
                        INNER JOIN #tmp_sick_accrual_rule t2 ON t1.rule_id = t2.rule_id
                                                                AND t2.is_deleted = 0
@@ -1791,7 +1747,7 @@ AS
                                             FROM   #employee_work_days empd
                                             JOIN   #tmp_sick_accrual_rule sr ON sr.rule_id = empd.rule_id
                                             WHERE  empd.is_current_hours = 1
-                                                   AND YEAR(work_start_date) < YEAR(isnull(@P_Start_Date, empd.pay_date))) THEN
+                                                   AND YEAR(work_start_date) < YEAR (empd.pay_date)) THEN
                                  1
                                ELSE
                                  0
@@ -1800,8 +1756,8 @@ AS
                               WHEN EXISTS (SELECT 1
                                            FROM   #employee_work_days empd
                                            JOIN   #tmp_sick_accrual_rule sr ON sr.rule_id = empd.rule_id
-                                           WHERE  YEAR(empd.work_start_date) = YEAR(isnull(@P_Start_Date, empd.pay_date))
-                                                  AND YEAR(isnull(@P_Start_Date, empd.pay_date)) >= 2014) THEN
+                                           WHERE  YEAR(empd.work_start_date) = YEAR(empd.pay_date)
+                                                  AND YEAR(empd.pay_date) >= 2014) THEN
                                 1
                               ELSE
                                 0
@@ -1850,13 +1806,11 @@ AS
                       -- Load weekly data
                       EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
                         @P_Invoice_Group_Ids,
-                        @P_Rerun_Start_Date,
-                        @P_Rerun_End_Date;
+                        @P_User_Id
 
                       EXECUTE [CapsPay].[usp_sick_time_calculations]
                         @P_Invoice_Group_Ids,
-                        @P_Rerun_Start_Date,
-                        @P_Rerun_End_Date;
+                        @P_User_Id
 
                       TRUNCATE TABLE #tmpyear;
 
@@ -1867,20 +1821,18 @@ AS
                 TRUNCATE TABLE #tmpyear;
 
                 INSERT #tmpyear
-                SELECT YEAR(isnull(@P_Start_Date, @maxworkeddate)),
-                       YEAR(isnull(@P_Start_Date, @minworkeddate)) - 1,
+                SELECT YEAR(@maxworkeddate),
+                       YEAR(@minworkeddate) - 1,
                        2,
                        1; --sending iteration as 2 by default as the data is of current year
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
                   @P_Invoice_Group_Ids,
-                  @P_Rerun_Start_Date,
-                  @P_Rerun_End_Date;
+                  @P_User_Id
 
                 EXECUTE [CapsPay].[usp_sick_time_calculations]
                   @P_Invoice_Group_Ids,
-                  @P_Rerun_Start_Date,
-                  @P_Rerun_End_Date;
+                  @P_User_Id
             END
           ELSE IF (@V_Prev_Data = 1)
             BEGIN
@@ -1901,13 +1853,11 @@ AS
                       -- Load weekly data
                       EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
                         @P_Invoice_Group_Ids,
-                        @P_Rerun_Start_Date,
-                        @P_Rerun_End_Date;
+                        @P_User_Id
 
                       EXECUTE [CapsPay].[usp_sick_time_calculations]
                         @P_Invoice_Group_Ids,
-                        @P_Rerun_Start_Date,
-                        @P_Rerun_End_Date;
+                        @P_User_Id
 
                       TRUNCATE TABLE #tmpyear;
 
@@ -1924,18 +1874,18 @@ AS
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
                   @P_Invoice_Group_Ids,
-                  @P_Rerun_Start_Date,
-                  @P_Rerun_End_Date;
+                  @P_User_Id
 
                 EXECUTE [CapsPay].[usp_sick_time_calculations]
                   @P_Invoice_Group_Ids,
-                  @P_Rerun_Start_Date,
-                  @P_Rerun_End_Date;
+                  @P_User_Id
             END;
 
           -- Make Weekly data as processed
           UPDATE CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
-          SET    is_processed = 1
+          SET    is_processed = 1,
+				 Updated_On = GETDATE(),
+				 Updated_By =  @P_User_Id
           WHERE  is_processed = 0
                  AND is_deleted = 0;
 
