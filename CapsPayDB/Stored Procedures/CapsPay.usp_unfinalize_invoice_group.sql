@@ -152,6 +152,18 @@ BEGIN
             INNER JOIN #tmp_invoice_group_id ig
                 ON ig.invoice_group_id = sheet.Invoice_Group_Id;
 
+		UPDATE sick_ps
+		  SET    sick_ps.is_deleted = 1,
+			  sick_ps.updated_by = @P_User_Id,
+			  sick_ps.updated_On = GETDATE()
+		  FROM CapsPay.Ps_Pay_Sheet ps
+            INNER JOIN #tmp_invoice_group_id ig
+                ON ig.invoice_group_id = ps.Invoice_Group_Id		  
+		  INNER JOIN Capspay.Sick_Time_Pay_Sheet sick_ps
+				 ON ps.pay_sheet_id = sick_ps.pay_sheet_id
+		  WHERE  sick_ps.is_deleted = 0
+		  and ps.Is_Deleted = 0;
+
         IF OBJECT_ID('tempdb..#tmp_minor_trust_fund_credit') IS NOT NULL
             DROP TABLE #tmp_minor_trust_fund_credit;
 
