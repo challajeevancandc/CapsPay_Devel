@@ -45,6 +45,25 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		return value;
 	},
 	
+	/**
+	 * Helper function to validate and set coordinator user ID in the form.
+	 * If coordinator combo has a value, validates it and uses it or falls back to logged-in user.
+	 * If coordinator combo is empty, sets securityUserId to null (search all coordinators).
+	 * @param {Object} currentForm - The form object to update
+	 */
+	resolveCoordinatorUserId : function(currentForm) {
+		var me = this;
+		var coordinatorCombo = me.lookupReference('coordinator');
+		
+		if(!Ext.isEmpty(coordinatorCombo.getValue())) {
+			var coordinatorValue = coordinatorCombo.getValue();
+			currentForm.securityUserId = (coordinatorValue==null || isNaN(coordinatorValue) || coordinatorValue == '')?Helper.getLoginData().securityUserId:coordinatorValue;
+		} else {
+			// If coordinator is empty, set to null to allow "all coordinators" search
+			currentForm.securityUserId = null;
+		}
+	},
+	
 	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
 		var me = this;
 		me.currentRowIndex = ctx.rowIdx;
@@ -350,9 +369,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				me.lookupReference('dspSearchMessage').setValue();
 			}
 			//set coordinator id to current logged in user id if coordinator is selected but no value in coordinator combo
-		    if(!Ext.isEmpty(me.lookupReference('coordinator').getValue())) {
-				currentForm.securityUserId = (currentForm.securityUserId==null || isNaN(currentForm.securityUserId) || currentForm.securityUserId == '')?Helper.getLoginData().securityUserId:currentForm.securityUserId;
-			 }
+			me.resolveCoordinatorUserId(currentForm);
 			var workListStore = me.getStore('workListDetails');
 			workListStore.getProxy().setExtraParams({
 				'eorId' : Helper.getEorId(),
@@ -572,9 +589,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				currentForm.fromDueDate = Ext.util.Format.date(new Date(d), Helper.getDefaultDateFormat());
 			}
 			//set coordinator id to current logged in user id if coordinator is selected but no value in coordinator combo
-			if(!Ext.isEmpty(me.lookupReference('coordinator').getValue())) {
-				currentForm.securityUserId = (currentForm.securityUserId==null || isNaN(currentForm.securityUserId) || currentForm.securityUserId == '')?Helper.getLoginData().securityUserId:currentForm.securityUserId;
-			}
+			me.resolveCoordinatorUserId(currentForm);
 			var workListStore = me.getStore('workListDetails');
 			if (workListStore.getCount() > 0) {
 				var paramsObject = {
