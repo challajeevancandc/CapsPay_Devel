@@ -1592,7 +1592,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				taxData.setTaxId(taxId);
 				taxData.setTaxGeoCode(taxCalculation.getLocationCode());
 				taxData.setTaxGrossWages(taxId.contains("41-000-0000-WC-000") || taxId.contains("41-000-0000-ER_WC-000")? gtnData.getLocationGrossDetails().get(0).getHours() : taxCalculation.getGrossWages().toBigDecimal());
-				taxData.setTaxGrossSubjectWages(taxCalculation.getGrossSubjectWages().toBigDecimal());
+				taxData.setTaxGrossSubjectWages(taxCalculation.getGrossSubjectWages().toBigDecimal()); // taxable amount
 				taxData.setTaxSubjectWages(taxId.contains("41-000-0000-WC-000") || taxId.contains("41-000-0000-ER_WC-000") ? gtnData.getLocationGrossDetails().get(0).getHours() : taxCalculation.getSubjectWages().toBigDecimal());
 				taxData.setTaxAmount(taxCalculation.getTaxAmt().toBigDecimal());
 				taxData.setTaxDescription(taxDescription);
@@ -1607,19 +1607,19 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 			// changed the home state calculation logic based on new tax team
 			// If employee is resident of CA and working in different states. The SIT should calculate on their actual wages worked on that state.
-			if (gtnData.getIsBilling() == 0 && resStateTaxPos != -1 && !calculatedTaxes.isEmpty() && GtnServiceHelper.stateWithAllSwt(resTaxCode)) {
+			/*if (gtnData.getIsBilling() == 0 && resStateTaxPos != -1 && !calculatedTaxes.isEmpty() && GtnServiceHelper.stateWithAllSwt(resTaxCode)) {
 				BigDecimal correctTaxable = resStateTaxableWages.subtract(nonresStateTaxableWages);
 
-				/*
+				*//*
 				 * if (correctTaxable.compareTo(BigDecimal.ZERO) < 0) { correctTaxable =
 				 * resStateTaxableWages; } else { correctTaxable =
 				 * correctTaxable.add(nonTaxableStateWages); }
-				 */
+				 *//*
 
 				GtnCalculatedTaxData residentStateTax = calculatedTaxes.get(resStateTaxPos);
 				residentStateTax.setTaxGrossSubjectWages(correctTaxable);
 				residentStateTax.setTaxSubjectWages(correctTaxable);
-				/*
+				*//*
 				if (gtnData.getIsPreTaxDeductionApplied() == 1) {
 					BigDecimal deductionGross = calculateDeductionResGross(residentStateTax, gtnData);
 					residentStateTax.setTaxGrossWages(deductionGross);
@@ -1628,7 +1628,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						residentStateTax.setTaxSubjectWages(deductionGross);
 					}
 				}
-				*/
+				*//*
 				// As per #7826 changes are adding
 				if (ORstateW4Status) {
 					String stateNum = residentStateTax.getTaxId().substring(0, 1);
@@ -1642,7 +1642,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						}
 					}
 				}
-			}
+			}*/
 		}
 		gtnData.setCalculatedTaxes(calculatedTaxes);
 		try {
