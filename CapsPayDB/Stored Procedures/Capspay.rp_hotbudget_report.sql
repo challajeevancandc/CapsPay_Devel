@@ -324,31 +324,12 @@ FROM (SELECT tch.timecard_header_id,
                  END)                                                                  AS daily_rate,
 
           /*
-          =================================================================
-          OT BUCKETS — Uniform 3-branch pattern per bucket
-          =================================================================
-          Business Rules:
-            Non-Premium:  1.5X→ot150, 2X→ot200, 2.5X→ot250, 3X→ot300
-            10hr Premium: 1.65X→ot150, 2.2X→ot200, 2.75X→ot250, 3.3X→ot300
-            12hr Premium: 1.75X→ot150, 2.3333X→ot200, 2.91667X→ot250, 3.5X→ot300
-            DGA:          1.75X→ot150, 2.3333X→ot200, NO 2.5X, 3.5X→ot300
-
-          Branch 1 (DGA):
-            Exclusive range (lo, hi). Tier boundaries (150, 200, 300)
-            are NOT captured — they go to Misc Tax per DGA rules.
-
-          Branch 2 (Non-DGA, non-premium):
-            Exact match = lo. Clean integer multipliers only.
-
-          Branch 3 (Non-DGA, premium):
-            Guarantee-aware exact match via #premium_ot_pivot with
-            ABS tolerance for decimal precision.
-            NULL pm (unmapped guarantee) → 0 → falls to Misc Tax.
-
-          Guard (Branches 2 & 3):
-            != min_mult AND (OREG OR (guarantee=0 AND REG))
-            Prevents double-counting with daily_rate.
-          =================================================================
+          OT BUCKETS — 3 branches per bucket, all return pay_units
+            B1 DGA:         (lo, hi) exclusive — boundaries → Misc Tax
+            B2 Non-premium: (pm NULL OR ipo≠1) AND mult = lo
+            B3 Premium:     pm NOT NULL AND ipo=1 AND ABS(mult-pm) < tol
+          B2 & B3 are mutually exclusive via is_pay_premium_ot.
+          Guard: ≠min_mult AND (OREG OR (guarantee=0 AND REG))
           */
 
              -- ot150: DGA 175 | Non-prem 150 | 10hr 165 | 12hr 175
@@ -358,22 +339,22 @@ FROM (SELECT tch.timecard_header_id,
                          AND tcg.multiplier < @ot150_hi
                          THEN tcg.pay_units
                      WHEN unionLocal.union_id != 'DGA'
-                 AND cl.ignore_premium_ot != 2
-                        AND tcg.multiplier = @ot150_lo
-                        AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
+                 AND (pm.mult_150 IS NULL OR tch.is_pay_premium_ot != 1)
+                 AND tcg.multiplier = @ot150_lo
+                 AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
                         AND (tcg.pay_type_code = 'OREG'
                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
                         THEN tcg.pay_units
                    WHEN unionLocal.union_id != 'DGA'
-                        AND cl.ignore_premium_ot = 2
                         AND pm.mult_150 IS NOT NULL
+                        AND tch.is_pay_premium_ot = 1
                         AND ABS(tcg.multiplier - pm.mult_150) < @mult_tolerance
                         AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
                         AND (tcg.pay_type_code = 'OREG'
                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
                         THEN tcg.pay_units
                    ELSE 0.00
-               END)                          AS ot150_hrs,
+               END)                                AS ot150_hrs,
 
              -- ot200: DGA 233.33 | Non-prem 200 | 10hr 220 | 12hr 233.33
              Sum(CASE
@@ -382,22 +363,22 @@ FROM (SELECT tch.timecard_header_id,
                          AND tcg.multiplier < @ot200_hi
                          THEN tcg.pay_units
                      WHEN unionLocal.union_id != 'DGA'
-                 AND cl.ignore_premium_ot != 2
-                        AND tcg.multiplier = @ot200_lo
-                        AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
+                 AND (pm.mult_200 IS NULL OR tch.is_pay_premium_ot != 1)
+                 AND tcg.multiplier = @ot200_lo
+                 AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
                         AND (tcg.pay_type_code = 'OREG'
                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
                         THEN tcg.pay_units
                    WHEN unionLocal.union_id != 'DGA'
-                        AND cl.ignore_premium_ot = 2
                         AND pm.mult_200 IS NOT NULL
+                        AND tch.is_pay_premium_ot = 1
                         AND ABS(tcg.multiplier - pm.mult_200) < @mult_tolerance
                         AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
                         AND (tcg.pay_type_code = 'OREG'
                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
                         THEN tcg.pay_units
                    ELSE 0.00
-               END)                          AS ot200_hrs,
+               END)                                AS ot200_hrs,
 
              -- ot250: DGA=none | Non-prem 250 | 10hr 275 | 12hr 291.667
              Sum(CASE
@@ -405,22 +386,22 @@ FROM (SELECT tch.timecard_header_id,
                      WHEN unionLocal.union_id = 'DGA'
                          THEN 0.00
                      WHEN unionLocal.union_id != 'DGA'
-                 AND cl.ignore_premium_ot != 2
-                        AND tcg.multiplier = @ot250_lo
-                        AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
+                 AND (pm.mult_250 IS NULL OR tch.is_pay_premium_ot != 1)
+                 AND tcg.multiplier = @ot250_lo
+                 AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
                         AND (tcg.pay_type_code = 'OREG'
                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
                         THEN tcg.pay_units
                    WHEN unionLocal.union_id != 'DGA'
-                        AND cl.ignore_premium_ot = 2
                         AND pm.mult_250 IS NOT NULL
+                        AND tch.is_pay_premium_ot = 1
                         AND ABS(tcg.multiplier - pm.mult_250) < @mult_tolerance
                         AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
                         AND (tcg.pay_type_code = 'OREG'
                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
                         THEN tcg.pay_units
                    ELSE 0.00
-               END)                          AS ot250_hrs,
+               END)                                AS ot250_hrs,
 
              -- ot300: DGA 350 | Non-prem 300 | 10hr 330 | 12hr 350
              Sum(CASE
@@ -429,50 +410,32 @@ FROM (SELECT tch.timecard_header_id,
                          AND tcg.multiplier < @ot300_hi
                          THEN tcg.pay_units
                      WHEN unionLocal.union_id != 'DGA'
-                 AND cl.ignore_premium_ot != 2
-                        AND tcg.multiplier = @ot300_lo
-                        AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
+                 AND (pm.mult_300 IS NULL OR tch.is_pay_premium_ot != 1)
+                 AND tcg.multiplier = @ot300_lo
+                 AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
                         AND (tcg.pay_type_code = 'OREG'
                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
                         THEN tcg.pay_units
                    WHEN unionLocal.union_id != 'DGA'
-                        AND cl.ignore_premium_ot = 2
                         AND pm.mult_300 IS NOT NULL
+                        AND tch.is_pay_premium_ot = 1
                         AND ABS(tcg.multiplier - pm.mult_300) < @mult_tolerance
                         AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
                         AND (tcg.pay_type_code = 'OREG'
                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
                         THEN tcg.pay_units
                    ELSE 0.00
-               END)                          AS ot300_hrs,
+               END)                                AS ot300_hrs,
 
           /*
-          =================================================================
-          MISC TAX — Inverse approach: "everything else"
-          =================================================================
-          Business Rules (all scenarios):
-            "All other OT multipliers go into Misc Taxable.
-             Do not include day rate minimum (already being paid)."
-
-          Gate 1: non-taxable → 0 (goes to misc_non_tax)
-          Gate 2: non-REG/OREG → always Misc Tax
-
-          Branch 3 (DGA):
-            NOT in (150,200), (200,250), (300,400) AND != min_mult.
-            Note: (250,300) NOT excluded — DGA has no 2.5X tier,
-            so mults like 262 must flow here.
-
-          Branch 4 (Non-DGA, premium):
-            ABS >= tolerance for ALL pm values (inverse of OT match).
-            NULL pm (unmapped guarantee) → IS NULL passes → Misc Tax.
-
-          Branch 5 (Non-DGA, non-premium):
-            != all tier boundaries (150, 200, 250, 300).
-
-          Guard (all branches):
-            != min_mult AND (OREG OR (guarantee=0 AND REG))
-            Prevents double-counting with daily_rate.
-          =================================================================
+          MISC TAX — Inverse: everything taxable NOT in daily_rate or OT buckets
+            Gate 1: non-taxable → 0
+            Gate 2: non-REG/OREG → Misc Tax
+            DGA:    NOT in any (lo,hi) range, no (250,300) exclusion
+            Non-DGA per tier:
+              (pm NOT NULL AND ipo=1) OR mult ≠ lo  ← inverse of B2
+              AND (pm NULL OR ipo≠1 OR ABS≥tol)     ← inverse of B3
+          Same guard as OT buckets to prevent double-counting.
           */
 
              Sum(CASE
@@ -489,24 +452,18 @@ FROM (SELECT tch.timecard_header_id,
                      AND (tcg.pay_type_code = 'OREG'
                      OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
                  THEN tcg.pay_amount
-                 WHEN unionLocal.union_id != 'DGA'
-                        AND cl.ignore_premium_ot = 2
-                        AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
-                        AND (pm.mult_150 IS NULL OR ABS(tcg.multiplier - pm.mult_150) >= @mult_tolerance)
-                        AND (pm.mult_200 IS NULL OR ABS(tcg.multiplier - pm.mult_200) >= @mult_tolerance)
-                        AND (pm.mult_250 IS NULL OR ABS(tcg.multiplier - pm.mult_250) >= @mult_tolerance)
-                        AND (pm.mult_300 IS NULL OR ABS(tcg.multiplier - pm.mult_300) >= @mult_tolerance)
-                        AND (tcg.pay_type_code = 'OREG'
-                             OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
-                        THEN tcg.pay_amount
 
-                   WHEN unionLocal.union_id != 'DGA'
-                        AND cl.ignore_premium_ot != 2
+                 -- Non-DGA: exact inverse of OT Branches 2+3 per tier
+                 WHEN unionLocal.union_id != 'DGA'
                         AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
-                        AND tcg.multiplier != @ot150_lo
-                        AND tcg.multiplier != @ot200_lo
-                        AND tcg.multiplier != @ot250_lo
-                        AND tcg.multiplier != @ot300_lo
+                        AND ((pm.mult_150 IS NOT NULL AND tch.is_pay_premium_ot = 1) OR tcg.multiplier != @ot150_lo)
+                        AND (pm.mult_150 IS NULL OR tch.is_pay_premium_ot != 1 OR ABS(tcg.multiplier - pm.mult_150) >= @mult_tolerance)
+                        AND ((pm.mult_200 IS NOT NULL AND tch.is_pay_premium_ot = 1) OR tcg.multiplier != @ot200_lo)
+                        AND (pm.mult_200 IS NULL OR tch.is_pay_premium_ot != 1 OR ABS(tcg.multiplier - pm.mult_200) >= @mult_tolerance)
+                        AND ((pm.mult_250 IS NOT NULL AND tch.is_pay_premium_ot = 1) OR tcg.multiplier != @ot250_lo)
+                        AND (pm.mult_250 IS NULL OR tch.is_pay_premium_ot != 1 OR ABS(tcg.multiplier - pm.mult_250) >= @mult_tolerance)
+                        AND ((pm.mult_300 IS NOT NULL AND tch.is_pay_premium_ot = 1) OR tcg.multiplier != @ot300_lo)
+                        AND (pm.mult_300 IS NULL OR tch.is_pay_premium_ot != 1 OR ABS(tcg.multiplier - pm.mult_300) >= @mult_tolerance)
                         AND (tcg.pay_type_code = 'OREG'
                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
                         THEN tcg.pay_amount
