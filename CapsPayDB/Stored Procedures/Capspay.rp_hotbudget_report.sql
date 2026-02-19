@@ -5,7 +5,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-ALTER PROCEDURE Capspay.rp_hotbudget_report
+CREATE PROCEDURE Capspay.rp_hotbudget_report
     (
     @P_Batch_Id BIGINT
     ,@P_Invoice_Group_Id BIGINT
