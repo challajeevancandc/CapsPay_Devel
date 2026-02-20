@@ -189,7 +189,21 @@ BEGIN
 		  ) OR (t.Pay_Period_Start_Date BETWEEN ps.Pay_Period_Start_Date AND ps.Pay_Period_End_Date
 		  AND t.Pay_Period_End_Date BETWEEN ps.Pay_Period_Start_Date AND ps.Pay_Period_End_Date))
 		  AND vac.Vacation_Accrual_Processed_Data_Void_From_Id IS NULL
-          AND ps.Vacation_Accrued > 0;
+          AND ps.Vacation_Accrued > 0 AND EXISTS (SELECT 1
+		  FROM #workedHours t1 
+		  WHERE t1.Pay_Sheet_Id=t.Pay_Sheet_Id
+		  AND t1.Eor_Employee_Id=t.Eor_Employee_Id
+		  AND t1.Client_Id=t.Client_Id 
+		  AND t1.workedHours>0)
+		  /*  
+          ----removed this code for credit debit adjustments
+           AND NOT EXISTS (
+							SELECT 1
+							FROM CapsPay.Vacation_Accrual_Process_Data v
+							WHERE v.Vacation_Accrual_Processed_Data_Void_From_Id
+								  = vac.Vacation_Accrual_Processed_Data_Id
+                                  and v.Is_deleted=0
+						  )*/
            
     DROP TABLE IF EXISTS #vaccdetails;
     SELECT b.Client_Id,
@@ -374,12 +388,12 @@ WHERE
 				   on vacdata.Pay_Sheet_Id = ps.Pay_Sheet_Id
 				   AND vacdata.Is_Deleted = 0
 				   AND ps.Is_Deleted = 0
-				   AND NOT EXISTS (
+				 /*  AND NOT EXISTS (
 							SELECT 1
 							FROM CapsPay.Vacation_Accrual_Process_Data v
 							WHERE v.Vacation_Accrual_Processed_Data_Void_From_Id
 								  = vacdata.Vacation_Accrual_Processed_Data_Id
-						  )
+						  )*/
 				AND vacdata.Vacation_Accrual_Processed_Data_Void_From_Id IS NULL
            WHERE ig.Is_Finalized = 1
 	GROUP BY
@@ -452,7 +466,8 @@ WHERE
 			#calcnumbers         cal
 				ON cal.Pay_Sheet_Id = ps.Pay_Sheet_Id
 					   AND ps.Is_Deleted = 0
-					   AND cal.Pay_Sheet_Accrued >= 0.00;
+					   --AND cal.Pay_Sheet_Accrued >= 0.00
+					   --AND cal.workedHours>=0.00
 
 					  
 				DROP TABLE IF EXISTS #runningBalance;
@@ -486,7 +501,8 @@ WHERE
 			INTO #runningBalance
 			FROM
 				 #calcnumbers c
-		    where c.Pay_Sheet_Accrued >= 0.00;
+		    --where c.Pay_Sheet_Accrued >= 0.00
+			      --AND c.workedHours>=0.00
 
 						UPDATE
 					t
@@ -545,8 +561,11 @@ WHERE
 				ON histemp.Vacation_Accrual_Employee_Id = vapd.Vacation_Accrual_Employee_Id
 				   AND vapd.Is_Deleted =0
         WHERE ps.Vacation_Balance  = 0.00
-		AND   cal.Pay_Sheet_Accrued >= 0.00;
+		--AND   cal.Pay_Sheet_Accrued >= 0.00
+		--AND cal.workedHours>=0.00
         
+
+			
 
 		IF  ( SELECT COUNT(ps.Pay_Sheet_Id)
 			  FROM
