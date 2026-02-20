@@ -814,7 +814,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 		//batchDto.setIsStandardTime(0);
 
-
 		officeList = this.getOfficeId(CommonUtil.nullCheck(batchDto.getClientId()) == 0 ? details.getClientId() : batchDto.getClientId(), batchDto.getEmail());
 		if (officeList != null && !officeList.isEmpty()) {
 			Integer userId = officeList.get(0).get("userId") != null ? Integer.parseInt(officeList.get(0).get("userId").toString()) : 0;
@@ -949,7 +948,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 			batchDto.setDeleted(CommonUtil.nullCheck(batchDto.getDeleted()));
 
-			if (officeList != null && !officeList.isEmpty()) {
+			if (getSourceByValue(13).equalsIgnoreCase(batchDto.getSource()) &&
+					officeList != null && !officeList.isEmpty()) {
 				batchDto.setOfficeId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
 				batchDto.setOfficeInvoiceId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
 			}
