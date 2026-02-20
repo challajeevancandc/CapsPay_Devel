@@ -25,14 +25,21 @@
 		</layout>
 	</appender>
 
-	<!-- Disable Crystal reports logs -->
-	<logger name="com.crystaldecisions">
+
+	<!-- 🔇 Disable Crystal reports logs -->
+	<logger name="com.crystaldecisions" additivity="false">
 		<level value="OFF"/>
 	</logger>
-	<logger name="com.crystaldecisions12">
+	<logger name="com.crystaldecisions12" additivity="false">
 		<level value="OFF"/>
 	</logger>
-	<logger name="com.businessobjects">
+	<logger name="com.businessobjects" additivity="false">
+		<level value="OFF"/>
+	</logger>
+	<logger name="com.businessobjects12" additivity="false">
+		<level value="OFF"/>
+	</logger>
+	<logger name="com.crystalreports" additivity="false">
 		<level value="OFF"/>
 	</logger>
 
