@@ -1457,8 +1457,16 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						|| (taxCalculation.getUniqueTaxID().contains("FLI-") && (!taxCalculation.getUniqueTaxID().startsWith("10") && !taxCalculation.getUniqueTaxID().startsWith("23") && !taxCalculation.getUniqueTaxID().startsWith("27")) )))) {  // condition to include FLI taxes for states Delaware and Maine for PAI batches (Suta states)
 					continue;
 				}
+								
 				boolean isValidTax = true;
 				String taxDescription = EMPTY_STRING;
+
+				String taxId = taxCalculation.getUniqueTaxID();
+				if (gtnData.getResStateCode() != null && "06".equalsIgnoreCase(gtnData.getResStateCode())) {
+					if (!gtnData.getResStateCode().equals(taxId.substring(0, 2)) && taxId.endsWith("-000-0000-ER_SUTA-000")) {
+						continue;
+					}
+				}
 				int pos = -1;
 				String taxId = taxCalculation.getUniqueTaxID();
 				pos = taxCalculation.getUniqueTaxID().indexOf("-Res");
