@@ -49,6 +49,7 @@ import javax.sql.DataSource;
 import com.capspay.dto.reports.HotBudgetDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.Project;
+import com.capspay.model.reports.SubmitReportAudit;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
@@ -337,6 +338,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			//#9586 Invoice Packet report generation for submit report
 			PreInvoiceAuditDto auditDto = new PreInvoiceAuditDto();
 			auditDto.setIsSubmitReport(1);
+            auditDto.setReportId(mainReport.getReportId().longValue());
 			if (parameters.get("pInvoice_Group") != null) {
 				auditDto.setInvoiceGroupId(Long.parseLong(parameters.get("pInvoice_Group").trim()));
 			}
@@ -448,6 +450,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				reportResults = buildJasperReport(parametersCopy, report, baseDir, useOutPath, false);
 			}
 
+            if (reportResults != null && reportResults.containsKey("DUPLICATE")) {
+                return reportResults;
+            }
 			// Only the main results are returned except if there has been an error
 			if (!report.isChild() && useOutPath) {
 				results.putAll(reportResults);
@@ -707,6 +712,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		// Insert initial row in the database
 		SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(parameters);
+        String existResult = submitReportDao.inprogressSubmitReportRequest(auditRow.getSecurityUserId(), auditRow.getReportId(), auditRow.getReportParams());
+        if (existResult != null) {
+            results.put("DUPLICATE", existResult);
+            return results;
+        }
 		if (useOutPath && auditRow != null) {
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			BeanUtils.copyProperties(reportAudit, auditRow);
@@ -804,7 +814,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			parametersFillEvent.setEndTime();
 
 			auditRow = AuditReportUtil.buildParametersToAuditRow(parameters);
-
 			ReportEvent fillReportEvent = new ReportEvent("'" + reportName + "' run SQL query and fill report to file.");
 			reportEvents.add(fillReportEvent);
 
@@ -1078,6 +1087,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		// Insert initial row in the database
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(parameters);
+        String existResult = submitReportDao.inprogressSubmitReportRequest(auditRow.getSecurityUserId(), auditRow.getReportId(), auditRow.getReportParams());
+        if (existResult != null) {
+            results.put("DUPLICATE", existResult);
+            return results;
+        }
 		auditRow.setFileExt(reportFormatParameter.toLowerCase());
 		SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 		if (useOutPath && auditRow != null) {
@@ -1493,6 +1507,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		// Insert initial row in the database
 		SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(paramsCopy);
+        String existResult = submitReportDao.inprogressSubmitReportRequest(auditRow.getSecurityUserId(), auditRow.getReportId(), auditRow.getReportParams());
+        if (existResult != null) {
+            results.put("DUPLICATE", existResult);
+            return results;
+        }
 		if (usingOutPath && auditRow != null) {
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			BeanUtils.copyProperties(reportAudit, auditRow);
@@ -2308,6 +2327,18 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						ReportEvent buildStartEvent = new ReportEvent("'" + collatedName + "' Build Start");
 						reportEvents.add(buildStartEvent);
 						collatedAuditRow = AuditReportUtil.buildParametersToAuditRow(parameters);
+                        if (preInvoiceAudit.getIsSubmitReport() == 1) {
+                            collatedAuditRow.setReportId(Math.toIntExact(preInvoiceAudit.getReportId()));
+                            String existResult = submitReportDao.inprogressSubmitReportRequest(collatedAuditRow.getSecurityUserId(), collatedAuditRow.getReportId(), collatedAuditRow.getReportParams());
+                            if (existResult != null) {
+                                preInvoiceAudit.setErrorMessage(existResult);
+                                return preInvoiceAudit;
+                            }
+                            SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
+                            BeanUtils.copyProperties(reportAudit, collatedAuditRow);
+                            reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
+                            collatedAuditRow.setReportAuditId(reportAudit.getReportAuditId());
+                        }
 						collatedAuditRow.setCreatedOn(buildStartEvent.getStartTime().toDate());
 						collatedAuditRow.setUserViewable(true); // default for the collated report
 
@@ -2615,7 +2646,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 						
 						// Filling the parameters
-						collatedAuditRow.setReportAuditId(null);
+						collatedAuditRow.setReportAuditId(collatedAuditRow.getReportAuditId() != null ? collatedAuditRow.getReportAuditId() : null);
 						collatedAuditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEndTime().toDate());
 						Date reportStart = reportEvents.peekFirst().getStartTime().toDate();
 						Date reportEnd = reportEvents.peekFirst().getEndTime().toDate();
@@ -3967,7 +3998,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		// Insert initial row in the database
 		SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(paramsCopy);
-		if (useOutPath && auditRow != null) {
+        String existResult = submitReportDao.inprogressSubmitReportRequest(auditRow.getSecurityUserId(), auditRow.getReportId(), auditRow.getReportParams());
+        if (existResult != null) {
+            results.put("DUPLICATE", existResult);
+            return results;
+        }
+        if (useOutPath && auditRow != null) {
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			BeanUtils.copyProperties(reportAudit, auditRow);
 			reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
