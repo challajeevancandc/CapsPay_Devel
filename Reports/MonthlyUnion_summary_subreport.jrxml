@@ -42,7 +42,6 @@
 	<parameter name="P_Print_Params" class="java.lang.Boolean" isForPrompting="false"/>
 	<parameter name="P_Eor_Id" class="java.lang.String"/>
 	<parameter name="P_User_Id" class="java.lang.String"/>
-
 	<parameter name="P_Is_Gtn" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_union_new_summary
@@ -102,8 +101,8 @@
 	</columnHeader>
 	<detail>
 		<band height="16">
-			<textField>
-				<reportElement uuid="f3734710-4b7f-45ab-a2af-77d1edd78572" x="0" y="0" width="184" height="14"/>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="f3734710-4b7f-45ab-a2af-77d1edd78572" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="259" height="14"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{FeeType}]]></textFieldExpression>
 			</textField>
