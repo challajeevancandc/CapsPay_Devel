@@ -125,6 +125,7 @@ public class DeductionDto implements Serializable {
 
 	private Integer isAllow401KCatchUp;
     private Integer clientId;
+    private Integer isNotTakenForEorDeduction = 0;
 
 	public Long getTimecardDeductionId() {
 		return timecardDeductionId;
@@ -979,5 +980,12 @@ public class DeductionDto implements Serializable {
     }
     public void setClientId(Integer clientId) {
         this.clientId = clientId;
+    }
+
+    public Integer getIsNotTakenForEorDeduction() {
+        return isNotTakenForEorDeduction;
+    }
+    public void setIsNotTakenForEorDeduction(Integer isNotTakenForEorDeduction) {
+        this.isNotTakenForEorDeduction = isNotTakenForEorDeduction;
     }
 }

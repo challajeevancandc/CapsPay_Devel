@@ -60,23 +60,16 @@
 	</select>
 
 	<select id="getEmployeeFlatDeductedAmount" resultType="java.math.BigDecimal" parameterType = "java.util.Map">
-		EXEC CapsPay.usp_gtn_get_employee_flat_deducted_amount #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{startPayPeriodDate}, #{endPayPeriodDate}, #{clientParentId}, #{clientId};
+		EXEC CapsPay.usp_gtn_get_employee_flat_deducted_amount #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{startPayPeriodDate}, #{endPayPeriodDate}, #{clientId};
 	</select>
 
-	<select id="isCheckPerTimecard" resultType="java.lang.Integer" parameterType = "java.lang.Long">
-		SELECT ISNULL(Is_Pay_Sheet_Per_Timecard ,0)
-		FROM CapsPay.Pa_Batch WITH(NOLOCK)
-		WHERE Batch_Id = #{batchId}
-		AND Is_Deleted = 0;
-	</select>
     <select id="getClientPayPeriodDetails" resultType="java.util.Map" parameterType = "java.lang.Integer">
         SELECT ISNULL(cl.Pay_Period_SOW, '') AS payPeriod,
                ISNULL(cl.Pay_Period_Start_Date, '') AS payPeriodDate,
-               0 AS isRestrictToClientParent,
-               ISNULL(cl.Client_Id, 0) AS clientId
+               ISNULL(cl.Client_Id, 0) AS clientId,
+               ISNULL(cl.Has_Pay_Period, 0) hasPayPeriod
         FROM CapsPay.Cl_Client cl
         WHERE cl.Client_Id = #{clientId}
-          AND cl.Has_Pay_Period = 1
           AND cl.Is_Deleted = 0;
     </select>
 </mapper>
