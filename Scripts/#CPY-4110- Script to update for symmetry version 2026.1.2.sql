@@ -12,7 +12,9 @@ WHERE Tax_Type In (
 
 -- Updating MasterTax Code and W2 Local
 UPDATE CapsPay.Pr_Tax_Type
-SET Mastertax_Code = 'ClgCrnrOHCWT',
+SET Is_Exclude_Billing = 1,
+    Is_Exclude_Eor = 1,
+	Mastertax_Code = 'ClgCrnrOHCWT',
 	W2_Local = 'College Corner',
     Updated_By = 10347,
     Updated_On = GETDATE()
@@ -33,6 +35,14 @@ SET Mastertax_Code = 'SMITHERS CSF',
     Updated_By = 10347,
     Updated_On = GETDATE()
 WHERE  Tax_Type = '54-000-1547007-CITY-000'
+AND Is_Deleted=0;
+
+UPDATE CapsPay.Pr_Tax_Type
+SET Mastertax_Code = 'INDIOHCWT',
+	W2_Local = 'Indian Hill',
+    Updated_By = 10347,
+    Updated_On = GETDATE()
+WHERE  Tax_Type = '39-000-1079598-CITY-000'
 AND Is_Deleted=0;
 
 UPDATE CapsPay.Pr_Tax_Type
