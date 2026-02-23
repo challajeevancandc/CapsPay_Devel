@@ -8,6 +8,8 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dao.common.CommonDao;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +32,9 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+    @Autowired
+    private CommonDao commonDao;
 
 	@Override
 	public Integer deleteBillingFeesForBillableDeduction(Long invoiceGroupId) {
@@ -171,7 +176,7 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
             }
             return getPayPeriodDetails;
 		}catch (Exception e) {
-			logger.error("Error in getPayPeriodAndPayPeriodDate: ", e);
+            commonDao.saveAPILog("getPayPeriodAndPayPeriodDate","Exception", "Exception Occured due to : "+ ExceptionUtils.getStackTrace(e),null);
 			return null;
 		}
 
@@ -190,7 +195,7 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 
 			return sessionTemplate.selectOne("gtnDeductionSqlMap.getEmployeeFlatDeductedAmount", params);
 		}catch (Exception e) {
-			logger.error("Error in getPayPeriodAndPayPeriodDate: ", e);
+            commonDao.saveAPILog("getEmployeeFlatDeductedAmount","Exception", "Exception Occured due to : "+ ExceptionUtils.getStackTrace(e),null);
 			return null;
 		}
 	}
