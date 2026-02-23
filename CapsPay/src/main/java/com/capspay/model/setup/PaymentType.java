@@ -166,6 +166,9 @@ public class PaymentType implements Serializable {
 	@Column(name = "Deduction_Type_Id")
 	private Integer deductionTypeId;
 
+	@Column(name = "Is_Vacation_Accrual_Taken")
+	private Integer isVacationAccrualTaken;
+
 	public Integer getPaymentTypeId() {
 		return paymentTypeId;
 	}
@@ -535,5 +538,13 @@ public class PaymentType implements Serializable {
 	}
 	public void setDeductionTypeId(Integer deductionTypeId) {
 		this.deductionTypeId = deductionTypeId;
+	}
+
+	public Integer getIsVacationAccrualTaken() {
+		return isVacationAccrualTaken;
+	}
+
+	public void setIsVacationAccrualTaken(Integer isVacationAccrualTaken) {
+		this.isVacationAccrualTaken = isVacationAccrualTaken;
 	}
 }

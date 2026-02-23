@@ -236,6 +236,11 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                         Boolean hasPayPeriod = Boolean.parseBoolean(details.get("hasPayPeriod").toString());
                         hourTimecardDto.setHasPayPeriod(hasPayPeriod ? 1 : 0);
                     }
+                    if (hourTimecardDto.getPayFrequency() == null) {
+                        if (details.get("taxFrequency") != null) {
+                            hourTimecardDto.setPayFrequency(details.get("taxFrequency").toString());
+                        }
+                    }
                 } else {
                     hourTimecardDto.getMessageList().add(new MessageDto(1, "Project & Client details not found for batch ID: " + hourTimecardDto.getBatchId()));
                 }

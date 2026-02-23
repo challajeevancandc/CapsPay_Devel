@@ -32,9 +32,7 @@ public interface GtnDeductionDao {
 	
 	VacationHolidayGross getVacationHolidayGross(Long timecardHeaderId);
 
-	Map<String, Object> getPayPeriodAndPayPeriodDate(Integer eorEmployeeDeductionId, Integer eorEmployeeId);
+	Map<String, Object> getPayPeriodAndPayPeriodDate(Integer eorEmployeeDeductionId, Integer eorEmployeeId, Integer clientId);
 
-	BigDecimal getEmployeeFlatDeductedAmount(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String startPayPeriodDate, String endPayPeriodDate, Integer clientParentId, Integer clientId);
-
-	Integer isCheckPerTimecard (Long batchId);
+	BigDecimal getEmployeeFlatDeductedAmount(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String startPayPeriodDate, String endPayPeriodDate, Integer clientId);
 }

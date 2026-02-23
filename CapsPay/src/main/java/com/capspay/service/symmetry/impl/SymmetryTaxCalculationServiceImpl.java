@@ -26,6 +26,7 @@ import com.capspay.dto.gtn.*;
 import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.symmetry.ste.JurisdictionSubAcct;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -1353,6 +1354,30 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						if (taxAmount.compareTo(BigDecimal.ZERO) != 0) {
 							taxAmount = ((taxAmount.setScale(2, RoundingMode.HALF_UP).multiply(actualTaxableWages.setScale(2, RoundingMode.HALF_UP))).divide(taxCalculation.getSubjectWages().asBigDecimal(), 2, RoundingMode.HALF_UP)).setScale(2, RoundingMode.HALF_UP);
 						}
+						if(taxId.equals("36-000-0000-ER_POP-008") || taxId.equals("36-000-0000-ER_POP-008-Zone_2")) {
+							ArrayList<JurisdictionCalculation> steCalcs = ste.getJurisdictionCalculations();
+							for (JurisdictionCalculation steCalc : steCalcs) {
+							ArrayList<JurisdictionSubAcct>	subaccounts = steCalc.getSubAcctDetails();
+								for (JurisdictionSubAcct subAccount : subaccounts) {
+
+									String description = subAccount.getDescription();
+									BigDecimal subTaxAmount = subAccount.getTaxAmt() != null
+											? subAccount.getTaxAmt().toBigDecimal()
+											: BigDecimal.ZERO;
+
+									if (taxAmount.compareTo(subTaxAmount) == 0 && description != null) {
+
+										if (description.startsWith("Zone 1")) {
+											taxDescription += " - Zone 1";
+
+										} else if (description.startsWith("Zone 2")) {
+											taxDescription += " - Zone 2";
+											taxId += "-Zone_2";
+										}
+									}
+								}
+							}
+						}
 					} else if (taxCalculation.getUniqueTaxID().contains("ER_EHT")) {
 						// OPT Taxes
 						cityTaxData = gtnData.getMtdLocalTaxes().get(taxId);
@@ -1457,10 +1482,17 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						|| (taxCalculation.getUniqueTaxID().contains("FLI-") && (!taxCalculation.getUniqueTaxID().startsWith("10") && !taxCalculation.getUniqueTaxID().startsWith("23") && !taxCalculation.getUniqueTaxID().startsWith("27")) )))) {  // condition to include FLI taxes for states Delaware and Maine for PAI batches (Suta states)
 					continue;
 				}
+								
 				boolean isValidTax = true;
 				String taxDescription = EMPTY_STRING;
-				int pos = -1;
+
 				String taxId = taxCalculation.getUniqueTaxID();
+				if (gtnData.getResStateCode() != null && "06".equalsIgnoreCase(gtnData.getResStateCode())) {
+					if (!gtnData.getResStateCode().equals(taxId.substring(0, 2)) && taxId.endsWith("-000-0000-ER_SUTA-000")) {
+						continue;
+					}
+				}
+				int pos = -1;
 				pos = taxCalculation.getUniqueTaxID().indexOf("-Res");
 
 				if (pos <= 0) {
@@ -1582,17 +1614,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						taxCalculation.setTaxAmt(money);
 					}
 				}
-				// Handling SUTA taxes when Resident is CA 
-				if (gtnData.getResStateCode() != null && "06".equalsIgnoreCase(gtnData.getResStateCode())) {
-                    if (!gtnData.getResStateCode().equals(taxId.substring(0, 2)) && taxId.endsWith("-000-0000-ER_SUTA-000")) {
-                        continue;
-                    }
-                }
-
+				
 				taxData.setTaxId(taxId);
 				taxData.setTaxGeoCode(taxCalculation.getLocationCode());
 				taxData.setTaxGrossWages(taxId.contains("41-000-0000-WC-000") || taxId.contains("41-000-0000-ER_WC-000")? gtnData.getLocationGrossDetails().get(0).getHours() : taxCalculation.getGrossWages().toBigDecimal());
-				taxData.setTaxGrossSubjectWages(taxCalculation.getGrossSubjectWages().toBigDecimal());
+				taxData.setTaxGrossSubjectWages(taxCalculation.getGrossSubjectWages().toBigDecimal()); // taxable amount
 				taxData.setTaxSubjectWages(taxId.contains("41-000-0000-WC-000") || taxId.contains("41-000-0000-ER_WC-000") ? gtnData.getLocationGrossDetails().get(0).getHours() : taxCalculation.getSubjectWages().toBigDecimal());
 				taxData.setTaxAmount(taxCalculation.getTaxAmt().toBigDecimal());
 				taxData.setTaxDescription(taxDescription);
@@ -1607,19 +1633,19 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 			// changed the home state calculation logic based on new tax team
 			// If employee is resident of CA and working in different states. The SIT should calculate on their actual wages worked on that state.
-			if (gtnData.getIsBilling() == 0 && resStateTaxPos != -1 && !calculatedTaxes.isEmpty() && GtnServiceHelper.stateWithAllSwt(resTaxCode)) {
+			/*if (gtnData.getIsBilling() == 0 && resStateTaxPos != -1 && !calculatedTaxes.isEmpty() && GtnServiceHelper.stateWithAllSwt(resTaxCode)) {
 				BigDecimal correctTaxable = resStateTaxableWages.subtract(nonresStateTaxableWages);
 
-				/*
+				*//*
 				 * if (correctTaxable.compareTo(BigDecimal.ZERO) < 0) { correctTaxable =
 				 * resStateTaxableWages; } else { correctTaxable =
 				 * correctTaxable.add(nonTaxableStateWages); }
-				 */
+				 *//*
 
 				GtnCalculatedTaxData residentStateTax = calculatedTaxes.get(resStateTaxPos);
 				residentStateTax.setTaxGrossSubjectWages(correctTaxable);
 				residentStateTax.setTaxSubjectWages(correctTaxable);
-				/*
+				*//*
 				if (gtnData.getIsPreTaxDeductionApplied() == 1) {
 					BigDecimal deductionGross = calculateDeductionResGross(residentStateTax, gtnData);
 					residentStateTax.setTaxGrossWages(deductionGross);
@@ -1628,7 +1654,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						residentStateTax.setTaxSubjectWages(deductionGross);
 					}
 				}
-				*/
+				*//*
 				// As per #7826 changes are adding
 				if (ORstateW4Status) {
 					String stateNum = residentStateTax.getTaxId().substring(0, 1);
@@ -1642,7 +1668,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						}
 					}
 				}
-			}
+			}*/
 		}
 		gtnData.setCalculatedTaxes(calculatedTaxes);
 		try {
@@ -2331,24 +2357,26 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero());
 				}
 				if (stateGrossDto.getStateCode().equals("36")) {
-					isRegularPay = 1;
-					//To calculate Cumberland County - OLF
-					ste.setJurisdictionData("36-000-0000-ER_POP-008",
-							gtnData.getLocationGrossDetails().get(0).getLocationCode(),
-							false,
-							false,
-							Money.zero(),
-							Money.zero(),
-							Money.zero(),
-							Money.zero(),
-							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
-							JurisdictionRounding.DEFAULT,
-							false,
-							false,
-							new Rate(0),
-							Money.zero(),
-							new Rate(0),
-							Money.zero());
+					/*isRegularPay = 1;
+					String mctmtLocation = GtnServiceHelper.getErPopMcMtLocation(gtnData, "36");
+					if (StringUtils.isNotBlank(mctmtLocation)) {
+						ste.setJurisdictionData("36-000-0000-ER_POP-008",
+								gtnData.getLocationGrossDetails().get(0).getLocationCode(),
+								false,
+								false,
+								Money.zero(),
+								Money.zero(),
+								Money.zero(),
+								Money.zero(),
+								getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+								JurisdictionRounding.DEFAULT,
+								false,
+								false,
+								new Rate(0.0),
+								Money.zero(),
+								new Rate(0.0),
+								Money.zero());
+					}*/
 				}
 				// To calculate Washington
 				if(stateGrossDto.getStateCode().equals("53") && gtnData.getApplicableTaxList().containsKey("53-000-0000-LTI-000")) {
@@ -3500,7 +3528,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						// Pop taxes will be calculated on total employer payroll. So hard coding big amount and later we will be recalculating based on state taxable wages.
 						if (stateCode.equals("32")) {
 							popWages = popWages.add(new BigDecimal(62500));
-						} else if (!stateCode.equals("53")) {
+						} else if (!stateCode.equals("53") && !stateCode.equals("36")) {
 							popWages = popWages.add(new BigDecimal(1000000));
 						}
 
@@ -3509,9 +3537,32 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 							if (tax.getUniqueTaxID().equals("36-000-0000-ER_POP-008")) {
 								if (!isNyMcmt) {
-									String mcmtLocation = GtnServiceHelper.getErPopMcMtLocation(gtnData, stateCode, fullLocation);
+									String mcmtLocation = GtnServiceHelper.getErPopMcMtLocation(gtnData, stateCode);
 									if (StringUtils.isNotBlank(mcmtLocation)) {
-										ste.setPercentTotalPayrollTax(mcmtLocation, PercentOfPayrollTax.NEW_YORK_MCTMT, new Money(popWages), false, Money.zero());
+										ste.setJurisdictionData("36-000-0000-ER_POP-008",
+												mcmtLocation,
+												false,
+												false,
+												Money.zero(),
+												Money.zero(),
+												Money.zero(),
+												Money.zero(),
+												Money.zero(),
+												JurisdictionRounding.DEFAULT,
+												false,
+												false,
+												new Rate(0.0),
+												Money.zero(),
+												new Rate(0.0),
+												Money.zero());
+
+										ZoneWagesDto wages  = GtnServiceHelper.getErPopMcMtZone(gtnData, "36");
+										BigDecimal zone1 = wages.getZone1Wages();
+										BigDecimal zone2 = wages.getZone2Wages();
+
+										ste.setJurisdictionMiscellaneousParms("36-000-0000-ER_POP-008", "TOTAL_ZONE_1_WAGES", new Money(zone1));
+										ste.setJurisdictionMiscellaneousParms("36-000-0000-ER_POP-008", "TOTAL_ZONE_2_WAGES", new Money(zone2));
+										//ste.setPercentTotalPayrollTax(mcmtLocation, PercentOfPayrollTax.NEW_YORK_MCTMT, new Money(popWages), false, Money.zero());
 										isNyMcmt = true;
 									}
 

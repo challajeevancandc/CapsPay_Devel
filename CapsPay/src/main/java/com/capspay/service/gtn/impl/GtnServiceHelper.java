@@ -15,8 +15,10 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.capspay.dto.gtn.*;
 import org.apache.commons.lang3.StringUtils;
@@ -1848,18 +1850,18 @@ public class GtnServiceHelper {
 	
 	
 	// Returns MCMT location 
-	public static String getErPopMcMtLocation(GtnGrossData gtnData, String stateCode, String fullLocation) {
+	public static String getErPopMcMtLocation(GtnGrossData gtnData, String stateCode) {
 		for (GtnGrossDataDetail locCodeDto : gtnData.getLocationGrossDetails()) {
 			String countyCode = locCodeDto.getLocationCode().substring(3, 6);
 			// Must be in a MCTMT County
 			if (locCodeDto.getLocationCode().substring(0, 2).equals(stateCode) 
 					&& (countyCode.equals("005")
-							|| countyCode.equals("005")
 							|| countyCode.equals("027")
 							|| countyCode.equals("047")
 							|| countyCode.equals("059")
 							|| countyCode.equals("061")
 							|| countyCode.equals("071")
+							|| countyCode.equals("079")
 							|| countyCode.equals("081")
 							|| countyCode.equals("085")
 							|| countyCode.equals("087")
@@ -1870,6 +1872,41 @@ public class GtnServiceHelper {
 		}
 		
 		return null;
+	}
+
+	public static ZoneWagesDto getErPopMcMtZone(GtnGrossData gtnData, String stateCode) {
+		BigDecimal zone1wages = BigDecimal.ZERO;
+		BigDecimal zone2wages = BigDecimal.ZERO;
+		Set<String> ZONE1_COUNTIES =
+				new HashSet<>(Arrays.asList("005","047","061","081","085"));
+		Set<String> ZONE2_COUNTIES =
+				new HashSet<>(Arrays.asList("059","027","071","079","087","119","103"));
+
+		if (gtnData == null || gtnData.getLocationGrossDetails() == null) {
+			return new ZoneWagesDto(zone1wages, zone2wages);
+		}
+
+		for (GtnGrossDataDetail gtnGrossData : gtnData.getLocationGrossDetails()) {
+
+			if (gtnGrossData == null || gtnGrossData.getLocationCode() == null) {
+				continue;
+			}
+
+			String locationCode = gtnGrossData.getLocationCode();
+			if (locationCode.length() < 6 || !locationCode.startsWith(stateCode)) {
+				continue;
+			}
+			String countyCode = locationCode.substring(3, 6);
+			BigDecimal wages = gtnGrossData.getWages() == null ? BigDecimal.ZERO : gtnGrossData.getWages();
+
+			if (ZONE1_COUNTIES.contains(countyCode)) {
+				zone1wages = zone1wages.add(wages);
+			} else if (ZONE2_COUNTIES.contains(countyCode)) {
+				zone2wages = zone2wages.add(wages);
+			}
+		}
+
+		return new ZoneWagesDto(zone1wages, zone2wages);
 	}
 	
 	// Get Mtd taxes

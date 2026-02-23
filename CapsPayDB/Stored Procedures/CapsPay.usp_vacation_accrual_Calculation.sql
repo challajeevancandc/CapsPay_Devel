@@ -388,12 +388,12 @@ WHERE
 				   on vacdata.Pay_Sheet_Id = ps.Pay_Sheet_Id
 				   AND vacdata.Is_Deleted = 0
 				   AND ps.Is_Deleted = 0
-				   AND NOT EXISTS (
+				 /*  AND NOT EXISTS (
 							SELECT 1
 							FROM CapsPay.Vacation_Accrual_Process_Data v
 							WHERE v.Vacation_Accrual_Processed_Data_Void_From_Id
 								  = vacdata.Vacation_Accrual_Processed_Data_Id
-						  )
+						  )*/
 				AND vacdata.Vacation_Accrual_Processed_Data_Void_From_Id IS NULL
            WHERE ig.Is_Finalized = 1
 	GROUP BY
@@ -466,8 +466,8 @@ WHERE
 			#calcnumbers         cal
 				ON cal.Pay_Sheet_Id = ps.Pay_Sheet_Id
 					   AND ps.Is_Deleted = 0
-					   AND cal.Pay_Sheet_Accrued >= 0.00
-					   AND cal.workedHours>=0.00
+					   --AND cal.Pay_Sheet_Accrued >= 0.00
+					   --AND cal.workedHours>=0.00
 
 					  
 				DROP TABLE IF EXISTS #runningBalance;
@@ -501,8 +501,8 @@ WHERE
 			INTO #runningBalance
 			FROM
 				 #calcnumbers c
-		    where c.Pay_Sheet_Accrued >= 0.00
-			      AND c.workedHours>=0.00
+		    --where c.Pay_Sheet_Accrued >= 0.00
+			      --AND c.workedHours>=0.00
 
 						UPDATE
 					t

@@ -68,6 +68,13 @@ BEGIN
 
             RETURN;
         END;
+
+        exec capspay.usp_sick_time_process_Chicago @P_Invoice_Group_Id , @P_User_Id, 1
+        exec capspay.usp_sick_time_process_west_hollywood @P_Invoice_Group_Id , @P_User_Id, 1
+        exec capspay.usp_sick_time_process  @P_Invoice_Group_Id , @P_User_Id, 1
+        exec capspay.usp_general_sick_time @P_Invoice_Group_Id , @P_User_Id, 1
+        exec capspay.usp_general_pool_sick_time @P_Invoice_Group_Id , @P_User_Id, 1
+        
         UPDATE CapsPay.Pa_Batch
         SET Batch_Status = 'Invoiced',
             Updated_By = @P_User_Id
@@ -151,6 +158,18 @@ BEGIN
                 ON sheet.Pay_Sheet_Id = eor_gar_cred.Pay_Sheet_Id
             INNER JOIN #tmp_invoice_group_id ig
                 ON ig.invoice_group_id = sheet.Invoice_Group_Id;
+
+		UPDATE sick_ps
+		  SET    sick_ps.is_deleted = 1,
+			  sick_ps.updated_by = @P_User_Id,
+			  sick_ps.updated_On = GETDATE()
+		  FROM CapsPay.Ps_Pay_Sheet ps
+            INNER JOIN #tmp_invoice_group_id ig
+                ON ig.invoice_group_id = ps.Invoice_Group_Id		  
+		  INNER JOIN Capspay.Sick_Time_Pay_Sheet sick_ps
+				 ON ps.pay_sheet_id = sick_ps.pay_sheet_id
+		  WHERE  sick_ps.is_deleted = 0
+		  and ps.Is_Deleted = 0;
 
         IF OBJECT_ID('tempdb..#tmp_minor_trust_fund_credit') IS NOT NULL
             DROP TABLE #tmp_minor_trust_fund_credit;

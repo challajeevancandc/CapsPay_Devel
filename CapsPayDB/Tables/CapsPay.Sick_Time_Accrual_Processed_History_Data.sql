@@ -25,7 +25,9 @@ First_Worked_Date DATE NULL,
 Is_Covid_Sick_Time INT NULL CONSTRAINT [DF_Sick_Time_Accrual_Processed_History_Data_Is_Covid_Sick_Time] DEFAULT ((0)),
 [Pay_Type_Id] [INT] NULL,
 [Employee_Work_Type] [VARCHAR](5) NULL,
-[Verbiage] [VARCHAR](100) NULL
+[Verbiage] [VARCHAR](100) NULL,
+[Updated_On] [datetime] NULL,
+[Updated_By] [int] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Processed_History_Data] ADD CONSTRAINT [PK_Sick_Time_Accrual_Processed_History_Data] PRIMARY KEY CLUSTERED  ([Processeed_History_Id]) ON [PRIMARY]
