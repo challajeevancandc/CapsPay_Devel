@@ -118,6 +118,7 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 			paymentType.setIsAutoDeductionDefault(CommonUtil.nullCheck(paymentType.getIsAutoDeductionDefault()));
 			paymentType.setIsApplyAutoDeduction(CommonUtil.nullCheck(paymentType.getIsApplyAutoDeduction()));
 			paymentType.setDeductionTypeId(CommonUtil.nullCheck(paymentType.getDeductionTypeId()));
+			paymentType.setIsVacationAccrualTaken(CommonUtil.nullCheck(paymentType.getIsVacationAccrualTaken()));
 			paymentType = this.paymentTypeDao.saveOrUpdatePaymentType(paymentType);
 			BeanUtils.copyProperties(paymentType, paymentTypeDto);
 			return paymentTypeDto;
