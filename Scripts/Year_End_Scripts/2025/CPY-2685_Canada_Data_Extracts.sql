@@ -2,7 +2,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @P_Year INT = 2025,
-        @P_format VARCHAR(10) = 'RL-1',
+        @P_format VARCHAR(10) = 'T4',
         @P_Eor_Id INT = 3,
         @Us_To_CA_exchange_rate DECIMAL(8,4)=1.3978
 
@@ -128,7 +128,7 @@ SELECT t.Eor_Employee_Id,
                       t.Amount
               END
           ) AS incomeTax,
-          ROW_NUMBER()OVER(PARTITION BY t.Invoice_Num ORDER BY pt.State) AS rownum
+          ROW_NUMBER()OVER(PARTITION BY t.eor_employee_id, t.Invoice_Num ORDER BY pt.State) AS rownum
 INTO #taxes_inv
 FROM #tmp_inv t
     JOIN CapsPay.Pr_Tax_Type pt
@@ -228,9 +228,9 @@ SELECT Eor_Employee_Id,
        SUM(incomeTax) AS incomeTax
 FROM #taxes_inv t
 WHERE (
-          (@P_format = 'RL-1'
+          (@P_format in ('RL-1','T4')
           AND t.State = 'QC')
-          OR (@P_format!='RL-1' AND t.State!='QC')
+          OR (@P_format NOT IN ('RL-1','T4') AND t.State!='QC')
       )
 GROUP BY Eor_Employee_Id,
          pan,
@@ -254,9 +254,9 @@ SUM(grossTaxableForCAFIT) AS grossTaxableForCAFIT,
        SUM(incomeTax) AS incomeTax       
 FROM #taxes t
 WHERE (
-          (@P_format = 'RL-1'
+          (@P_format in ('RL-1','T4')
           AND t.State = 'QC')
-          OR (@P_format!='RL-1' AND t.State!='QC')
+          OR (@P_format NOT IN ('RL-1','T4') AND t.State!='QC')
       )
 GROUP BY t.pan;
 
