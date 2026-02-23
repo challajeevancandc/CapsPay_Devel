@@ -56,74 +56,11 @@
 	</select>
 
 	<select id="getPayPeriodAndPayPeriodDate" resultType="java.util.Map" parameterType = "java.util.Map">
-		--EXEC CapsPay.usp_get_pay_period_and_pay_period_date #{eorEmployeeId}, #{eorEmployeeDeductionId} ;
-        ;WITH employeeDeductionDetail
-                  AS (SELECT emp.Client_Id AS Client_Id
-                      FROM CapsPay.Eo_Eor_Employee_Deduction emp
-                               LEFT JOIN CapsPay.Cl_Client cli
-                                         ON cli.Client_Id = emp.Client_Id
-                                             AND cli.Is_Deleted = 0
-                      WHERE emp.Eor_Employee_Deduction_Id = #{eorEmployeeDeductionId}
-                        AND emp.Eor_Employee_Id = #{eorEmployeeId}
-                        AND emp.Is_Active = 1
-                        AND emp.Is_Deleted = 0
-                        AND ISNULL(emp.Client_Id,0) != 0
-             )
-        SELECT ISNULL(cl.Pay_Period_SOW, '') AS payPeriod,
-               ISNULL(cl.Pay_Period_Start_Date, '') AS payPeriodDate,
-               ISNULL(cl.Client_Id, 0) AS clientId,
-               ISNULL(cl.Has_Pay_Period, 0) AS hasPayPeriod
-        FROM CapsPay.Cl_Client cl
-                 JOIN employeeDeductionDetail emp_ded
-                      ON ISNULL(emp_ded.Client_Id, 0) = cl.Client_Id
-        WHERE cl.Client_Id = emp_ded.Client_Id
-          AND cl.Is_Deleted = 0
+		EXEC CapsPay.usp_get_pay_period_and_pay_period_date #{eorEmployeeId}, #{eorEmployeeDeductionId};
 	</select>
 
 	<select id="getEmployeeFlatDeductedAmount" resultType="java.math.BigDecimal" parameterType = "java.util.Map">
-		--EXEC CapsPay.usp_gtn_get_employee_flat_deducted_amount #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{startPayPeriodDate}, #{endPayPeriodDate}, #{clientId};
-
-        SELECT SUM(tc_ded.Amount) AS deductedAmount
-        FROM CapsPay.Pr_Invoice_Group ig
-                 INNER JOIN CapsPay.Ps_Pay_Sheet ps
-                            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-                                AND ps.Is_Deleted = 0
-                 INNER JOIN CapsPay.Tc_Timecard_Header tch
-                            ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
-                                AND tch.Is_Deleted = 0
-                                AND ps.Eor_Employee_Id = tch.Eor_Employee_Id
-                                AND tch.Eor_Employee_Id = #{eorEmployeeId}
-                 INNER JOIN CapsPay.Pa_Batch pb
-                            ON pb.Batch_Id = tch.Batch_Id
-                                AND pb.Is_Deleted = 0
-                 INNER JOIN CapsPay.Cl_Project proj
-                            ON proj.Project_Id = pb.Project_Id
-                                AND proj.Is_Deleted = 0
-                 INNER JOIN CapsPay.Cl_Client cl
-                            ON cl.Client_Id = proj.Client_Id
-                                AND cl.Is_Deleted = 0
-                 INNER JOIN CapsPay.Tc_Timecard_Deduction tc_ded
-                            ON tc_ded.Timecard_Header_Id = tch.Timecard_Header_Id
-                                AND tc_ded.Eor_Employee_Deduction_Id = #{eorEmployeeDeductionId}
-                                AND tc_ded.Is_Deleted = 0
-                                AND tc_ded.Is_Not_Taken = 0
-                 INNER JOIN CapsPay.Eo_Eor_Employee emp
-                            ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
-                                AND ig.Eor_Id = emp.Eor_Id
-        WHERE ig.Is_Deleted = 0
-          AND
-            (
-                ISNULL(#{clientId}, 0) = 0
-                    OR cl.Client_Id = #{clientId}
-                )
-          AND
-            (
-                ig.Is_Finalized = 1
-                    OR ig.Invoice_Group_Id = #{invoiceGroupId}
-                )
-          AND tch.Start_Of_Week
-            BETWEEN #{startPayPeriodDate} AND #{endPayPeriodDate}
-          AND tc_ded.Is_Not_Taken = 0;
+		EXEC CapsPay.usp_gtn_get_employee_flat_deducted_amount #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{startPayPeriodDate}, #{endPayPeriodDate}, #{clientId};
 	</select>
 
     <select id="getClientPayPeriodDetails" resultType="java.util.Map" parameterType = "java.lang.Integer">
