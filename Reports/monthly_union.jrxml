@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="monthly_union" pageWidth="612" pageHeight="792" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" isSummaryNewPage="true" uuid="bc5f5804-0d7b-4e15-97a5-38b1a8777f66">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="monthly_union" pageWidth="612" pageHeight="792" whenNoDataType="NoDataSection" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" isSummaryNewPage="true" uuid="bc5f5804-0d7b-4e15-97a5-38b1a8777f66">
 	<property name="ireport.zoom" value="1.771561000000002"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="585"/>
+	<property name="ireport.y" value="723"/>
 	<parameter name="pOffice" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -90,7 +90,7 @@
 	<parameter name="pUserId" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pRptFmt" class="java.lang.String"/>
+	<parameter name="pRptFmt" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_union_new
@@ -981,7 +981,7 @@
 				<subreportExpression><![CDATA["MonthlyUnion_summary_subreport.jasper"]]></subreportExpression>
 			</subreport>
 			<line>
-				<reportElement uuid="b25334cd-788a-4965-b62f-7db81bd2c7c9" positionType="Float" x="2" y="235" width="535" height="1"/>
+				<reportElement uuid="b25334cd-788a-4965-b62f-7db81bd2c7c9" positionType="Float" x="1" y="235" width="539" height="1"/>
 			</line>
 			<staticText>
 				<reportElement uuid="cb6bf87d-ece3-447c-b7ea-b24d3e7314da" positionType="Float" x="208" y="338" width="70" height="11"/>
@@ -1013,4 +1013,15 @@
 			</staticText>
 		</band>
 	</summary>
+	<noData>
+		<band height="50">
+			<staticText>
+				<reportElement uuid="4247cad6-a27f-4a31-a303-54fc03450b1b" x="2" y="30" width="538" height="20"/>
+				<textElement textAlignment="Center">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[No Fee Data Available]]></text>
+			</staticText>
+		</band>
+	</noData>
 </jasperReport>
