@@ -557,13 +557,18 @@ HAVING Sum(num_days) + daily_rate
 IF
 @P_Rpt_Fmt = 'CSV'
 BEGIN
-SELECT ROW_NUMBER() OVER (ORDER BY employeeName, timecard_header_id, start_of_week, aicpCode, numDays DESC) AS rn, CONCAT(
-        aicpCode, ',', REPLACE(employeeName, ',', ''), ',',
-        po, ',', pAndW, ',', otBasedOnHrs, ',', numDays, ',',
-        dailyRate, ',', ot150Hrs, ',', ot200Hrs, ',', ot250Hrs, ',',
-        ot300Hrs, ',', miscTax, ',', miscNonTax
-                                                                                                                   ) AS FinalOutput
-FROM #final_result;
+WITH SortedData AS (SELECT *,
+                           ROW_NUMBER() OVER (ORDER BY employeeName, timecard_header_id, start_of_week, aicpCode, numDays DESC) AS rn
+                    FROM #final_result)
+SELECT CONCAT(
+               aicpCode, ',', REPLACE(employeeName, ',', ''), ',',
+               po, ',', pAndW, ',', otBasedOnHrs, ',', numDays, ',',
+               dailyRate, ',', ot150Hrs, ',', ot200Hrs, ',', ot250Hrs, ',',
+               ot300Hrs, ',', miscTax, ',', miscNonTax
+       ) AS FinalOutput,
+       rn
+FROM SortedData
+ORDER BY rn;
 END
 ELSE
 BEGIN
