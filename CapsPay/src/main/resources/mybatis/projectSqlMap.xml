@@ -378,7 +378,8 @@
 			pb.Due_Date AS dueDate,
 			pb.Created_By AS updateUser,
 			ISNULL(cli.Has_Pay_Period,0) AS hasPayPeriod,
-			ISNULL(cli.Pay_Period_SOW,'') AS payPeriodSOW
+			ISNULL(cli.Pay_Period_SOW,'') AS payPeriodSOW,
+			COALESCE(pb.Tax_Frequency, proj.Pay_Frequency) AS taxFrequency
 		FROM CapsPay.Pa_Batch pb WITH (NOLOCK)
 				 JOIN CapsPay.Cl_Project proj WITH (NOLOCK)
 					  ON proj.Project_Id = pb.Project_Id

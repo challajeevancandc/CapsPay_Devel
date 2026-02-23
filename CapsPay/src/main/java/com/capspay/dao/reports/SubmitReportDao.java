@@ -81,4 +81,5 @@ public interface SubmitReportDao {
 
 	List<HotBudgetDto> getHotBudgetData(Long batchId, Long invoiceGroupId);
 
+    String inprogressSubmitReportRequest(Integer securityUserId, Integer reportId, String reportParams);
 }
