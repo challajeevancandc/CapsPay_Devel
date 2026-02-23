@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="monthly_union" pageWidth="612" pageHeight="792" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" uuid="bc5f5804-0d7b-4e15-97a5-38b1a8777f66">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="monthly_union" pageWidth="612" pageHeight="792" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" isSummaryNewPage="true" uuid="bc5f5804-0d7b-4e15-97a5-38b1a8777f66">
 	<property name="ireport.zoom" value="1.771561000000002"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="585"/>
 	<parameter name="pOffice" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -189,8 +189,7 @@
 	<variable name="SumFringes" class="java.math.BigDecimal" resetType="Group" resetGroup="Summary" calculation="Sum">
 		<variableExpression><![CDATA[$F{fringe_amount}]]></variableExpression>
 	</variable>
-	<variable name="HasFringeData" class="java.lang.Integer" resetType="Report" calculation="Sum">
-
+	<variable name="HasFringeData" class="java.lang.Integer" calculation="Sum">
 		<variableExpression><![CDATA[($F{fringe_description} != null && !$F{fringe_description}.trim().isEmpty()) ? 1 : 0]]></variableExpression>
 		<initialValueExpression><![CDATA[new Integer(0)]]></initialValueExpression>
 	</variable>
@@ -198,13 +197,11 @@
 		<groupExpression><![CDATA[$F{aggregate_by}]]></groupExpression>
 	</group>
 	<group name="Union Contract" isStartNewPage="true" isResetPageNumber="true" isReprintHeaderOnEachPage="true" keepTogether="true">
-		<groupExpression>
-			<![CDATA[$F{union_id}
+		<groupExpression><![CDATA[$F{union_id}
 + $F{contract_type}
 + $F{contract_name}
 + $F{is_dga_vacation}
-+ $F{fringe_effective_date}]]>
-		</groupExpression>
++ $F{fringe_effective_date}]]></groupExpression>
 		<groupFooter>
 			<band height="1"/>
 		</groupFooter>
@@ -309,16 +306,6 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$P{pAggregateBy}+": "]]></textFieldExpression>
 			</textField>
-
-
-
-
-
-
-
-
-
-
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="ed3a3bc2-6263-4338-ab08-3f5c9b413792" x="46" y="0" width="134" height="12"/>
 				<textElement markup="none">
@@ -806,8 +793,7 @@
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
-				<textFieldExpression>
-					<![CDATA[$F{display_rate_type}.equals("401k") ?
+				<textFieldExpression><![CDATA[$F{display_rate_type}.equals("401k") ?
     "  "
 :($F{display_rate_type}.equals("Amount") ?
     " = "
@@ -821,8 +807,7 @@
             ($F{display_rate_type}.equals("Per Day") ?
                 $F{display_rate} +" Per Day  = "
             :
-                $F{display_rate} +" Per Check = "))))]]>
-				</textFieldExpression>
+                $F{display_rate} +" Per Check = "))))]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="0c0ab19e-85f3-4c9b-8e93-3757639e33f6" x="323" y="13" width="34" height="12"/>
@@ -836,8 +821,7 @@
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
-				<textFieldExpression>
-					<![CDATA[$F{display_rate_type}.equals("Amount") ?
+				<textFieldExpression><![CDATA[$F{display_rate_type}.equals("Amount") ?
     ""
 :
     ($F{display_rate_type}.equals("Per Day") ?
@@ -849,8 +833,7 @@
             ($F{display_rate_type}.equals("Per Hour") ?
                 "Gross Hours of  " + $F{pension_hours}.setScale(2,RoundingMode.DOWN)
             :
-                    "Gross Amount of  " + NumberFormat.getCurrencyInstance().format($F{pension_gross}).replace("$", "").replace("(","-").replace(")",""))))]]>
-				</textFieldExpression>
+                    "Gross Amount of  " + NumberFormat.getCurrencyInstance().format($F{pension_gross}).replace("$", "").replace("(","-").replace(")",""))))]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="c6d5c81e-69b1-4561-8596-66825d36d1bf" x="113" y="13" width="67" height="12">
@@ -870,13 +853,9 @@
 			</staticText>
 		</band>
 	</detail>
-
-
 	<summary>
 		<band height="420" splitType="Stretch">
-			<printWhenExpression>
-				<![CDATA[
-				($P{pRptFmt} != null && $P{pRptFmt}.equalsIgnoreCase("PDF"))
+			<printWhenExpression><![CDATA[($P{pRptFmt} != null && $P{pRptFmt}.equalsIgnoreCase("PDF"))
 				|| (
 					$P{pRptFmt} != null
 					&& (
@@ -884,28 +863,22 @@
 						|| $P{pRptFmt}.equalsIgnoreCase("XLSX")
 					)
 					&& ($V{HasFringeData} == null || $V{HasFringeData}.intValue() == 0)
-				)
-			]]>
-			</printWhenExpression>
-
+				)]]></printWhenExpression>
 			<staticText>
-				<reportElement uuid="2555eb53-fa53-49f3-b6a0-d5df4c946d98" x="0" y="0" width="540" height="20"/>
+				<reportElement uuid="2555eb53-fa53-49f3-b6a0-d5df4c946d98" x="-4" y="0" width="540" height="20"/>
 				<textElement textAlignment="Center">
 					<font size="12" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Summary]]></text>
 			</staticText>
-
 			<subreport>
-				<reportElement uuid="cd1d40d2-915c-48a1-b104-0314a6cf7369" x="0" y="30" width="426" height="43" isRemoveLineWhenBlank="true">
+				<reportElement uuid="cd1d40d2-915c-48a1-b104-0314a6cf7369" positionType="Float" x="8" y="84" width="426" height="43" isRemoveLineWhenBlank="true">
 					<printWhenExpression><![CDATA[$V{HasFringeData} != null && $V{HasFringeData}.intValue() > 0]]></printWhenExpression>
 				</reportElement>
 				<subreportParameter name="P_Office">
-					<subreportParameterExpression>
-						<![CDATA[$P{pOffice} == null || $P{pOffice}.trim().isEmpty()
+					<subreportParameterExpression><![CDATA[$P{pOffice} == null || $P{pOffice}.trim().isEmpty()
         ? null
-        : Integer.valueOf($P{pOffice})]]>
-					</subreportParameterExpression>
+        : Integer.valueOf($P{pOffice})]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Client_Id">
 					<subreportParameterExpression><![CDATA[$P{pClient_from}]]></subreportParameterExpression>
@@ -914,88 +887,64 @@
 					<subreportParameterExpression><![CDATA[$P{pProject_from}]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Invoice_Group_From">
-					<subreportParameterExpression>
-						<![CDATA[$P{pInvoiceGroup_from} == null || $P{pInvoiceGroup_from}.trim().isEmpty()
+					<subreportParameterExpression><![CDATA[$P{pInvoiceGroup_from} == null || $P{pInvoiceGroup_from}.trim().isEmpty()
             ? null
-            : Long.valueOf($P{pInvoiceGroup_from})]]>
-					</subreportParameterExpression>
+            : Long.valueOf($P{pInvoiceGroup_from})]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Invoice_Group_To">
-					<subreportParameterExpression>
-						<![CDATA[$P{pInvoiceGroup_to} == null || $P{pInvoiceGroup_to}.trim().isEmpty()
+					<subreportParameterExpression><![CDATA[$P{pInvoiceGroup_to} == null || $P{pInvoiceGroup_to}.trim().isEmpty()
             ? null
-            : Long.valueOf($P{pInvoiceGroup_to})]]>
-					</subreportParameterExpression>
+            : Long.valueOf($P{pInvoiceGroup_to})]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Invoice_From">
-					<subreportParameterExpression>
-						<![CDATA[$P{pInvoice_from} == null || $P{pInvoice_from}.trim().isEmpty()
+					<subreportParameterExpression><![CDATA[$P{pInvoice_from} == null || $P{pInvoice_from}.trim().isEmpty()
             ? null
-            : Long.valueOf($P{pInvoice_from})]]>
-					</subreportParameterExpression>
+            : Long.valueOf($P{pInvoice_from})]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Invoice_To">
-					<subreportParameterExpression>
-						<![CDATA[$P{pInvoice_to} == null || $P{pInvoice_to}.trim().isEmpty()
+					<subreportParameterExpression><![CDATA[$P{pInvoice_to} == null || $P{pInvoice_to}.trim().isEmpty()
             ? null
-            : Long.valueOf($P{pInvoice_to})]]>
-					</subreportParameterExpression>
+            : Long.valueOf($P{pInvoice_to})]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Batch_From">
-					<subreportParameterExpression>
-						<![CDATA[$P{pBatch_from} == null || $P{pBatch_from}.trim().isEmpty()
+					<subreportParameterExpression><![CDATA[$P{pBatch_from} == null || $P{pBatch_from}.trim().isEmpty()
             ? null
-            : Long.valueOf($P{pBatch_from})]]>
-					</subreportParameterExpression>
+            : Long.valueOf($P{pBatch_from})]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Batch_To">
-					<subreportParameterExpression>
-						<![CDATA[$P{pBatch_to} == null || $P{pBatch_to}.trim().isEmpty()
+					<subreportParameterExpression><![CDATA[$P{pBatch_to} == null || $P{pBatch_to}.trim().isEmpty()
             ? null
-            : Long.valueOf($P{pBatch_to})]]>
-					</subreportParameterExpression>
+            : Long.valueOf($P{pBatch_to})]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Invoice_Date_From">
-					<subreportParameterExpression>
-						<![CDATA[$P{pInvoiceDate_from} == null || $P{pInvoiceDate_from}.trim().isEmpty()
+					<subreportParameterExpression><![CDATA[$P{pInvoiceDate_from} == null || $P{pInvoiceDate_from}.trim().isEmpty()
             ? null
-            : java.sql.Date.valueOf($P{pInvoiceDate_from})]]>
-					</subreportParameterExpression>
+            : java.sql.Date.valueOf($P{pInvoiceDate_from})]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Invoice_Date_To">
-					<subreportParameterExpression>
-						<![CDATA[$P{pInvoiceDate_to} == null || $P{pInvoiceDate_to}.trim().isEmpty()
+					<subreportParameterExpression><![CDATA[$P{pInvoiceDate_to} == null || $P{pInvoiceDate_to}.trim().isEmpty()
             ? null
-            : java.sql.Date.valueOf($P{pInvoiceDate_to})]]>
-					</subreportParameterExpression>
+            : java.sql.Date.valueOf($P{pInvoiceDate_to})]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Check_Date_From">
-					<subreportParameterExpression>
-						<![CDATA[$P{pCheckDate_from} == null || $P{pCheckDate_from}.trim().isEmpty()
+					<subreportParameterExpression><![CDATA[$P{pCheckDate_from} == null || $P{pCheckDate_from}.trim().isEmpty()
             ? null
-            : java.sql.Date.valueOf($P{pCheckDate_from})]]>
-					</subreportParameterExpression>
+            : java.sql.Date.valueOf($P{pCheckDate_from})]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Check_Date_To">
-					<subreportParameterExpression>
-						<![CDATA[$P{pCheckDate_to} == null || $P{pCheckDate_to}.trim().isEmpty()
+					<subreportParameterExpression><![CDATA[$P{pCheckDate_to} == null || $P{pCheckDate_to}.trim().isEmpty()
             ? null
-            : java.sql.Date.valueOf($P{pCheckDate_to})]]>
-					</subreportParameterExpression>
+            : java.sql.Date.valueOf($P{pCheckDate_to})]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Work_Date_From">
-					<subreportParameterExpression>
-						<![CDATA[$P{pWorkDate_from} == null || $P{pWorkDate_from}.trim().isEmpty()
+					<subreportParameterExpression><![CDATA[$P{pWorkDate_from} == null || $P{pWorkDate_from}.trim().isEmpty()
             ? null
-            : java.sql.Date.valueOf($P{pWorkDate_from})]]>
-					</subreportParameterExpression>
+            : java.sql.Date.valueOf($P{pWorkDate_from})]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Work_Date_To">
-					<subreportParameterExpression>
-						<![CDATA[$P{pWorkDate_to} == null || $P{pWorkDate_to}.trim().isEmpty()
+					<subreportParameterExpression><![CDATA[$P{pWorkDate_to} == null || $P{pWorkDate_to}.trim().isEmpty()
             ? null
-            : java.sql.Date.valueOf($P{pWorkDate_to})]]>
-					</subreportParameterExpression>
+            : java.sql.Date.valueOf($P{pWorkDate_to})]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Sort_By">
 					<subreportParameterExpression><![CDATA[$P{pSortBy}]]></subreportParameterExpression>
@@ -1004,32 +953,26 @@
 					<subreportParameterExpression><![CDATA[$P{pAggregateBy}]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Show_Adjustment">
-					<subreportParameterExpression>
-						<![CDATA[$P{pShowAdjustment} == null
+					<subreportParameterExpression><![CDATA[$P{pShowAdjustment} == null
         ? null
         : (
             $P{pShowAdjustment} instanceof java.lang.Byte
             ? (java.lang.Byte)$P{pShowAdjustment}
             : java.lang.Byte.valueOf($P{pShowAdjustment}.toString())
-        )]]>
-					</subreportParameterExpression>
+        )]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Print_Params">
 					<subreportParameterExpression><![CDATA[$P{pPrintParams}]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Eor_Id">
-					<subreportParameterExpression>
-						<![CDATA[$P{peor} == null || $P{peor}.trim().isEmpty()
+					<subreportParameterExpression><![CDATA[$P{peor} == null || $P{peor}.trim().isEmpty()
         ? null
-        : java.lang.Byte.valueOf($P{peor})]]>
-					</subreportParameterExpression>
+        : java.lang.Byte.valueOf($P{peor})]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_User_Id">
-					<subreportParameterExpression>
-						<![CDATA[$P{pUserId} == null || $P{pUserId}.trim().isEmpty()
+					<subreportParameterExpression><![CDATA[$P{pUserId} == null || $P{pUserId}.trim().isEmpty()
         ? null
-        : Integer.valueOf($P{pUserId})]]>
-					</subreportParameterExpression>
+        : Integer.valueOf($P{pUserId})]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Is_Gtn">
 					<subreportParameterExpression><![CDATA[$P{pIsGTN}]]></subreportParameterExpression>
@@ -1037,43 +980,37 @@
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA["MonthlyUnion_summary_subreport.jasper"]]></subreportExpression>
 			</subreport>
-
-			<staticText>
-				<reportElement uuid="6d174d85-ce89-4838-a36b-a1ae65d35b70" positionType="Float" x="0" y="90" width="540" height="20" isRemoveLineWhenBlank="true">
-					<printWhenExpression>
-						<![CDATA[
-						($V{HasFringeData} == null || $V{HasFringeData}.intValue() == 0)
-						&& (
-							$P{pRptFmt} != null && (
-								$P{pRptFmt}.equalsIgnoreCase("PDF")
-								|| $P{pRptFmt}.equalsIgnoreCase("XLS")
-								|| $P{pRptFmt}.equalsIgnoreCase("XLSX")
-							)
-						)
-					]]>
-					</printWhenExpression>
-				</reportElement>
-				<textElement textAlignment="Center">
-					<font size="10" isBold="true"/>
-				</textElement>
-				<text><![CDATA[No Fee Data Available]]></text>
-			</staticText>
-
 			<line>
-				<reportElement uuid="b25334cd-788a-4965-b62f-7db81bd2c7c9" x="1" y="300" width="535" height="1"/>
+				<reportElement uuid="b25334cd-788a-4965-b62f-7db81bd2c7c9" positionType="Float" x="2" y="235" width="535" height="1"/>
 			</line>
 			<staticText>
-				<reportElement uuid="cb6bf87d-ece3-447c-b7ea-b24d3e7314da" x="235" y="305" width="70" height="11"/>
+				<reportElement uuid="cb6bf87d-ece3-447c-b7ea-b24d3e7314da" positionType="Float" x="208" y="338" width="70" height="11"/>
 				<textElement textAlignment="Center">
 					<font size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[C R I T E R I A]]></text>
 			</staticText>
 			<textField>
-				<reportElement uuid="5eb1505e-741d-4629-a546-37425b7fa82c" x="1" y="320" width="536" height="11"/>
+				<reportElement uuid="5eb1505e-741d-4629-a546-37425b7fa82c" x="4" y="397" width="536" height="11"/>
 				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{parameters}]]></textFieldExpression>
 			</textField>
+			<staticText>
+				<reportElement uuid="6d174d85-ce89-4838-a36b-a1ae65d35b70" positionType="Float" x="0" y="23" width="540" height="20" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[($V{HasFringeData} == null || $V{HasFringeData}.intValue() == 0)
+						&& (
+							$P{pRptFmt} != null && (
+								$P{pRptFmt}.equalsIgnoreCase("PDF")
+								|| $P{pRptFmt}.equalsIgnoreCase("XLS")
+								|| $P{pRptFmt}.equalsIgnoreCase("XLSX")
+							)
+						)]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[No Fee Data Available]]></text>
+			</staticText>
 		</band>
 	</summary>
 </jasperReport>

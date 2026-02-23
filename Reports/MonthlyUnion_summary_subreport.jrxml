@@ -84,14 +84,14 @@
 	<columnHeader>
 		<band height="20">
 			<staticText>
-				<reportElement uuid="13041454-56be-432e-80cd-dafd43f34bf3" x="0" y="0" width="184" height="15"/>
+				<reportElement uuid="13041454-56be-432e-80cd-dafd43f34bf3" positionType="Float" x="0" y="0" width="184" height="15"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Fringe Type]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="e231a5bc-1899-4aa4-a282-dd2c2ddbbf43" x="320" y="0" width="178" height="15"/>
+				<reportElement uuid="e231a5bc-1899-4aa4-a282-dd2c2ddbbf43" positionType="Float" x="320" y="0" width="178" height="15"/>
 				<textElement textAlignment="Right">
 					<font isBold="true"/>
 				</textElement>
@@ -107,7 +107,7 @@
 				<textFieldExpression><![CDATA[$F{FeeType}]]></textFieldExpression>
 			</textField>
 			<textField pattern="$#,##0.00;-$#,##0.00">
-				<reportElement uuid="dea2cb2c-f092-44b8-bd78-8a68afd9b7a1" x="320" y="0" width="178" height="14"/>
+				<reportElement uuid="dea2cb2c-f092-44b8-bd78-8a68afd9b7a1" positionType="Float" x="320" y="0" width="178" height="14"/>
 				<textElement textAlignment="Right"/>
 				<textFieldExpression><![CDATA[$F{TotalAmount}]]></textFieldExpression>
 			</textField>
@@ -116,14 +116,14 @@
 	<summary>
 		<band height="22">
 			<staticText>
-				<reportElement uuid="eb5ff884-be10-42be-9571-ca5d20a15ae6" x="0" y="5" width="184" height="15"/>
+				<reportElement uuid="eb5ff884-be10-42be-9571-ca5d20a15ae6" positionType="Float" x="0" y="5" width="184" height="15"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Total]]></text>
 			</staticText>
 			<textField pattern="$#,##0.00;-$#,##0.00">
-				<reportElement uuid="c216525b-144b-45ec-bed0-8bfd20dbb3aa" x="320" y="5" width="178" height="15"/>
+				<reportElement uuid="c216525b-144b-45ec-bed0-8bfd20dbb3aa" positionType="Float" x="320" y="5" width="178" height="15"/>
 				<textElement textAlignment="Right">
 					<font isBold="true"/>
 				</textElement>
