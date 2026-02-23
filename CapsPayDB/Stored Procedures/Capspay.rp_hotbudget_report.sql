@@ -12,7 +12,7 @@ CREATE PROCEDURE Capspay.rp_hotbudget_report
     ,@P_Rpt_Fmt VARCHAR (20)
     ,@P_User_Id INT
     ,@P_Eor_Id TINYINT
-    )
+)
     AS
 BEGIN
 
@@ -53,20 +53,20 @@ FROM #temp_batches t
 WHERE pb.Is_Deleted = 0;
 END;
 
-    IF
+IF
 NOT EXISTS (SELECT 1 FROM #temp_batches)
-        RETURN;
+    RETURN;
 
-    DECLARE
+DECLARE
 @ot150_lo DECIMAL(10,4) = 150,  @ot150_hi DECIMAL(10,4) = 200;
-    DECLARE
+DECLARE
 @ot200_lo DECIMAL(10,4) = 200,  @ot200_hi DECIMAL(10,4) = 250;
-    DECLARE
+DECLARE
 @ot250_lo DECIMAL(10,4) = 250,  @ot250_hi DECIMAL(10,4) = 300;
-    DECLARE
+DECLARE
 @ot300_lo DECIMAL(10,4) = 300,  @ot300_hi DECIMAL(10,4) = 400;
 
-    DECLARE
+DECLARE
 @mult_tolerance DECIMAL(10,4) = 0.01;
 
 DROP TABLE IF EXISTS #premium_ot_map;
@@ -100,8 +100,8 @@ GROUP BY guarantee_hours;
 CREATE
 UNIQUE
 NONCLUSTERED INDEX ix_prem_pivot
-        ON #premium_ot_pivot (guarantee_hours)
-        INCLUDE (mult_150, mult_200, mult_250, mult_300);
+    ON #premium_ot_pivot (guarantee_hours)
+    INCLUDE (mult_150, mult_200, mult_250, mult_300);
 
 DROP TABLE IF EXISTS #tmp_gross_lines;
 
@@ -188,7 +188,7 @@ FROM (SELECT tch.Timecard_Header_Id,
                               AND exp_def.is_deleted = 0
       WHERE tch.is_deleted = 0
         AND tch.timecard_type_id != 5
-          AND exp_def.expense_code NOT LIKE 'FR%'
+        AND exp_def.expense_code NOT LIKE 'FR%'
 
       UNION ALL
 
@@ -210,8 +210,8 @@ FROM (SELECT tch.Timecard_Header_Id,
 
 CREATE
 NONCLUSTERED INDEX ix_gross_header
-        ON #tmp_gross_lines (Timecard_Header_Id)
-        INCLUDE (work_start_date, is_expense, pay_type_code, multiplier, Timecard_Day_Id);
+    ON #tmp_gross_lines (Timecard_Header_Id)
+    INCLUDE (work_start_date, is_expense, pay_type_code, multiplier, Timecard_Day_Id);
 
 DROP TABLE IF EXISTS #min_mult_day;
 
@@ -236,8 +236,10 @@ GROUP BY tch1.timecard_header_id,
 
 CREATE
 NONCLUSTERED INDEX ix_minmult
-        ON #min_mult_day (timecard_header_id, work_start_date, is_expense)
-        INCLUDE (min_mult_on_day);
+    ON #min_mult_day (timecard_header_id, work_start_date, is_expense)
+    INCLUDE (min_mult_on_day);
+
+DROP TABLE IF EXISTS #final_result;
 
 SELECT aicpCode,
        employeeName,
@@ -262,7 +264,10 @@ SELECT aicpCode,
        CONVERT(DECIMAL (20, 4), Round(Sum(ot250_hrs), 4))    AS ot250Hrs,
        CONVERT(DECIMAL (20, 4), Round(Sum(ot300_hrs), 4))    AS ot300Hrs,
        CONVERT(DECIMAL (20, 2), Round(Sum(misc_tax), 2))     AS miscTax,
-       CONVERT(DECIMAL (20, 2), Round(Sum(misc_non_tax), 2)) AS miscNonTax
+       CONVERT(DECIMAL (20, 2), Round(Sum(misc_non_tax), 2)) AS miscNonTax,
+       timecard_header_id,
+       start_of_week
+INTO #final_result
 FROM (SELECT tch.timecard_header_id,
              tch.start_of_week,
              tcg.tk1_val                                                               AS aicpCode,
@@ -342,18 +347,18 @@ FROM (SELECT tch.timecard_header_id,
                  AND (pm.mult_150 IS NULL OR tch.is_pay_premium_ot != 1)
                  AND tcg.multiplier = @ot150_lo
                  AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
-                        AND (tcg.pay_type_code = 'OREG'
-                             OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
-                        THEN tcg.pay_units
-                   WHEN unionLocal.union_id != 'DGA'
-                        AND pm.mult_150 IS NOT NULL
-                        AND tch.is_pay_premium_ot = 1
-                        AND ABS(tcg.multiplier - pm.mult_150) < @mult_tolerance
-                        AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
-                        AND (tcg.pay_type_code = 'OREG'
-                             OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
-                        THEN tcg.pay_units
-                   ELSE 0.00
+                         AND (tcg.pay_type_code = 'OREG'
+                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
+                         THEN tcg.pay_units
+                     WHEN unionLocal.union_id != 'DGA'
+                         AND pm.mult_150 IS NOT NULL
+                         AND tch.is_pay_premium_ot = 1
+                         AND ABS(tcg.multiplier - pm.mult_150) < @mult_tolerance
+                         AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
+                         AND (tcg.pay_type_code = 'OREG'
+                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
+                         THEN tcg.pay_units
+                     ELSE 0.00
                END)                                AS ot150_hrs,
 
              -- ot200: DGA 233.33 | Non-prem 200 | 10hr 220 | 12hr 233.33
@@ -366,18 +371,18 @@ FROM (SELECT tch.timecard_header_id,
                  AND (pm.mult_200 IS NULL OR tch.is_pay_premium_ot != 1)
                  AND tcg.multiplier = @ot200_lo
                  AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
-                        AND (tcg.pay_type_code = 'OREG'
-                             OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
-                        THEN tcg.pay_units
-                   WHEN unionLocal.union_id != 'DGA'
-                        AND pm.mult_200 IS NOT NULL
-                        AND tch.is_pay_premium_ot = 1
-                        AND ABS(tcg.multiplier - pm.mult_200) < @mult_tolerance
-                        AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
-                        AND (tcg.pay_type_code = 'OREG'
-                             OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
-                        THEN tcg.pay_units
-                   ELSE 0.00
+                         AND (tcg.pay_type_code = 'OREG'
+                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
+                         THEN tcg.pay_units
+                     WHEN unionLocal.union_id != 'DGA'
+                         AND pm.mult_200 IS NOT NULL
+                         AND tch.is_pay_premium_ot = 1
+                         AND ABS(tcg.multiplier - pm.mult_200) < @mult_tolerance
+                         AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
+                         AND (tcg.pay_type_code = 'OREG'
+                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
+                         THEN tcg.pay_units
+                     ELSE 0.00
                END)                                AS ot200_hrs,
 
              -- ot250: DGA=none | Non-prem 250 | 10hr 275 | 12hr 291.667
@@ -389,18 +394,18 @@ FROM (SELECT tch.timecard_header_id,
                  AND (pm.mult_250 IS NULL OR tch.is_pay_premium_ot != 1)
                  AND tcg.multiplier = @ot250_lo
                  AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
-                        AND (tcg.pay_type_code = 'OREG'
-                             OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
-                        THEN tcg.pay_units
-                   WHEN unionLocal.union_id != 'DGA'
-                        AND pm.mult_250 IS NOT NULL
-                        AND tch.is_pay_premium_ot = 1
-                        AND ABS(tcg.multiplier - pm.mult_250) < @mult_tolerance
-                        AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
-                        AND (tcg.pay_type_code = 'OREG'
-                             OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
-                        THEN tcg.pay_units
-                   ELSE 0.00
+                         AND (tcg.pay_type_code = 'OREG'
+                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
+                         THEN tcg.pay_units
+                     WHEN unionLocal.union_id != 'DGA'
+                         AND pm.mult_250 IS NOT NULL
+                         AND tch.is_pay_premium_ot = 1
+                         AND ABS(tcg.multiplier - pm.mult_250) < @mult_tolerance
+                         AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
+                         AND (tcg.pay_type_code = 'OREG'
+                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
+                         THEN tcg.pay_units
+                     ELSE 0.00
                END)                                AS ot250_hrs,
 
              -- ot300: DGA 350 | Non-prem 300 | 10hr 330 | 12hr 350
@@ -413,18 +418,18 @@ FROM (SELECT tch.timecard_header_id,
                  AND (pm.mult_300 IS NULL OR tch.is_pay_premium_ot != 1)
                  AND tcg.multiplier = @ot300_lo
                  AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
-                        AND (tcg.pay_type_code = 'OREG'
-                             OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
-                        THEN tcg.pay_units
-                   WHEN unionLocal.union_id != 'DGA'
-                        AND pm.mult_300 IS NOT NULL
-                        AND tch.is_pay_premium_ot = 1
-                        AND ABS(tcg.multiplier - pm.mult_300) < @mult_tolerance
-                        AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
-                        AND (tcg.pay_type_code = 'OREG'
-                             OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
-                        THEN tcg.pay_units
-                   ELSE 0.00
+                         AND (tcg.pay_type_code = 'OREG'
+                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
+                         THEN tcg.pay_units
+                     WHEN unionLocal.union_id != 'DGA'
+                         AND pm.mult_300 IS NOT NULL
+                         AND tch.is_pay_premium_ot = 1
+                         AND ABS(tcg.multiplier - pm.mult_300) < @mult_tolerance
+                         AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
+                         AND (tcg.pay_type_code = 'OREG'
+                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
+                         THEN tcg.pay_units
+                     ELSE 0.00
                END)                                AS ot300_hrs,
 
           /*
@@ -455,20 +460,20 @@ FROM (SELECT tch.timecard_header_id,
 
                  -- Non-DGA: exact inverse of OT Branches 2+3 per tier
                  WHEN unionLocal.union_id != 'DGA'
-                        AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
-                        AND ((pm.mult_150 IS NOT NULL AND tch.is_pay_premium_ot = 1) OR tcg.multiplier != @ot150_lo)
-                        AND (pm.mult_150 IS NULL OR tch.is_pay_premium_ot != 1 OR ABS(tcg.multiplier - pm.mult_150) >= @mult_tolerance)
-                        AND ((pm.mult_200 IS NOT NULL AND tch.is_pay_premium_ot = 1) OR tcg.multiplier != @ot200_lo)
-                        AND (pm.mult_200 IS NULL OR tch.is_pay_premium_ot != 1 OR ABS(tcg.multiplier - pm.mult_200) >= @mult_tolerance)
-                        AND ((pm.mult_250 IS NOT NULL AND tch.is_pay_premium_ot = 1) OR tcg.multiplier != @ot250_lo)
-                        AND (pm.mult_250 IS NULL OR tch.is_pay_premium_ot != 1 OR ABS(tcg.multiplier - pm.mult_250) >= @mult_tolerance)
-                        AND ((pm.mult_300 IS NOT NULL AND tch.is_pay_premium_ot = 1) OR tcg.multiplier != @ot300_lo)
-                        AND (pm.mult_300 IS NULL OR tch.is_pay_premium_ot != 1 OR ABS(tcg.multiplier - pm.mult_300) >= @mult_tolerance)
-                        AND (tcg.pay_type_code = 'OREG'
-                             OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
-                        THEN tcg.pay_amount
+                         AND tcg.multiplier != ISNULL(md.min_mult_on_day, -1)
+                         AND ((pm.mult_150 IS NOT NULL AND tch.is_pay_premium_ot = 1) OR tcg.multiplier != @ot150_lo)
+                         AND (pm.mult_150 IS NULL OR tch.is_pay_premium_ot != 1 OR ABS(tcg.multiplier - pm.mult_150) >= @mult_tolerance)
+                         AND ((pm.mult_200 IS NOT NULL AND tch.is_pay_premium_ot = 1) OR tcg.multiplier != @ot200_lo)
+                         AND (pm.mult_200 IS NULL OR tch.is_pay_premium_ot != 1 OR ABS(tcg.multiplier - pm.mult_200) >= @mult_tolerance)
+                         AND ((pm.mult_250 IS NOT NULL AND tch.is_pay_premium_ot = 1) OR tcg.multiplier != @ot250_lo)
+                         AND (pm.mult_250 IS NULL OR tch.is_pay_premium_ot != 1 OR ABS(tcg.multiplier - pm.mult_250) >= @mult_tolerance)
+                         AND ((pm.mult_300 IS NOT NULL AND tch.is_pay_premium_ot = 1) OR tcg.multiplier != @ot300_lo)
+                         AND (pm.mult_300 IS NULL OR tch.is_pay_premium_ot != 1 OR ABS(tcg.multiplier - pm.mult_300) >= @mult_tolerance)
+                         AND (tcg.pay_type_code = 'OREG'
+                              OR (ISNULL(tch.guarantee_hours, 0) = 0 AND tcg.pay_type_code = 'REG'))
+                         THEN tcg.pay_amount
 
-                   ELSE 0.00
+                     ELSE 0.00
                END)                          AS misc_tax,
 
              Sum(CASE
@@ -547,12 +552,42 @@ HAVING Sum(num_days) + daily_rate
            + Round(Sum(ot250_hrs), 4)
            + Round(Sum(ot300_hrs), 4)
            + Round(Sum(misc_tax), 2)
-           + Round(Sum(misc_non_tax), 2) > 0
-ORDER BY employeeName,
-         timecard_header_id,
-         start_of_week,
-         aicpCode,
-         Sum(num_days) DESC;
+           + Round(Sum(misc_non_tax), 2) > 0;
+
+IF
+@P_Rpt_Fmt = 'CSV'
+BEGIN
+WITH SortedData AS (SELECT *,
+                           ROW_NUMBER() OVER (ORDER BY employeeName, timecard_header_id, start_of_week, aicpCode, numDays DESC) AS rn
+                    FROM #final_result)
+SELECT CONCAT(
+               aicpCode, ',', REPLACE(employeeName, ',', ''), ',',
+               po, ',', pAndW, ',', otBasedOnHrs, ',', numDays, ',',
+               dailyRate, ',', ot150Hrs, ',', ot200Hrs, ',', ot250Hrs, ',',
+               ot300Hrs, ',', miscTax, ',', miscNonTax
+       ) AS FinalOutput,
+       rn
+FROM SortedData
+ORDER BY rn;
+END
+ELSE
+BEGIN
+SELECT aicpCode,
+       employeeName,
+       po,
+       pAndW,
+       otBasedOnHrs,
+       numDays,
+       dailyRate,
+       ot150Hrs,
+       ot200Hrs,
+       ot250Hrs,
+       ot300Hrs,
+       miscTax,
+       miscNonTax
+FROM #final_result
+ORDER BY employeeName, timecard_header_id, start_of_week, aicpCode, numDays DESC;
+END
 
 END
 GO
