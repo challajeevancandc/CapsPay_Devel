@@ -6,6 +6,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
@@ -14,8 +15,10 @@ import java.util.regex.Pattern;
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 import com.capspay.dao.common.CommonDao;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,11 +47,46 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 	@Autowired
 	CommonDao commonDao;
 
+	@Autowired
+	private RedisTokenService redisTokenService;
+
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 		boolean validRequest = true;
 		boolean isMainServer = "Y".equals(environment.getProperty("MAIN_SERVER"));
 		response.setHeader("Server", "***");
 		response.setHeader("X-Frame-Option", "SAMEORIGIN");
+
+		String requestUrl = request.getRequestURL().toString();
+		String shortURL = request.getRequestURL().toString().split("CapsPay/")[1];
+		if(shortURL.contains("?")) {
+			shortURL = shortURL.split("?")[0];
+		}
+		if (shortURL.contains("submitReportController/submitReport")) {
+			String paramsJson = request.getParameter("params");
+
+			if (paramsJson == null) {
+				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
+				return false;
+			}
+
+			ObjectMapper mapper = new ObjectMapper();
+			Map<String, Object> paramsMap =
+					mapper.readValue(paramsJson, Map.class);
+
+			String token = (String) paramsMap.get("submitReportT");
+
+			if (token == null) {
+				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
+				return false;
+			}
+			UserDto userDto = redisTokenService.validateToken(token);
+			if (userDto == null) {
+				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
+				return false;
+			}
+			return true;
+		}
+
 		// No security for Java scripts and login page.
 		String params = request.getQueryString();
 		if(params!=null) {
@@ -129,10 +167,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				return false;
 			} 
 			/**Authorization changes start here**/
-			String shortURL = request.getRequestURL().toString().split("CapsPay/")[1];
-			if(shortURL.contains("?")) {
-				shortURL = shortURL.split("?")[0];
-			}
 			boolean timecardGetSkip = this.skipGetMethodFromTimecard(shortURL);
 
 			UserDto userDto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO); 
