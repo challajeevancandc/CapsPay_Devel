@@ -196,5 +196,8 @@ Ext.define('CapsPay.model.eor.EorEmployeeDeduction', {
 	},{
 		name: 'isHighlyCompensated',
 		type : 'int'
+	},{
+		name: 'symmetryTaxId',
+		type : 'int'
 	}]
 });

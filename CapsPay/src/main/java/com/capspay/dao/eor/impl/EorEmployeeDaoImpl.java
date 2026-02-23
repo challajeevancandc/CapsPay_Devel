@@ -288,6 +288,16 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 
     @Override
+    public Integer countPretaxDeductions(Integer eorEmployeeId, Integer currentDeductionId) {
+		logger.info("EorEmployeeDaoImpl -> countPretaxDeductions");
+		Map<String, Object> params = new HashMap<>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("currentDeductionId", currentDeductionId);
+		Integer count = sessionTemplate.selectOne("eorEmployeeSqlMap.countPretaxDeductions", params);
+		return count != null ? count : 0;
+    }
+
+    @Override
     public EorEmployeeDeduction saveOrUpdateEorEmployeeDeduction(EorEmployeeDeduction eorEmployeeDeduction) {
 		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeDeduction");
 		eorEmployeeDeduction = entityManager.merge(eorEmployeeDeduction);

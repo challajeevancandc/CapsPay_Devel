@@ -66,6 +66,8 @@ public interface EorEmployeeDao {
 	
 	List<EorEmployeeDeductionDto> getEorEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId);
 	
+	Integer countPretaxDeductions(Integer eorEmployeeId, Integer currentDeductionId);
+
 	EorEmployeeDeduction saveOrUpdateEorEmployeeDeduction(EorEmployeeDeduction eorEmployeeDeduction);
 	
 	List<EorEmployeeDirectDepositDto> getEorEmployeeDirectDepositListByEorEmployeeId(Integer eorEmployeeId);

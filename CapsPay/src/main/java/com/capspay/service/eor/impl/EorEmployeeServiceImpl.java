@@ -17,8 +17,10 @@ import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.common.ExternalRequestDto;
 import com.capspay.dto.eor.*;
 import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.common.DeductionClass;
 import com.capspay.model.eor.*;
 import com.capspay.model.projects.PayrollInput;
+import com.capspay.model.setup.DeductionType;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.common.CommonService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -3052,6 +3054,20 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 					}
 			}
+
+			// Validate Zero Net Check against Pretax deductions
+			if(eorEmployeeDeductionDto.getIsZeroNet() == 1 && isValidNumber(eorEmployeeDeductionDto.getEorEmployeeId(), true)) {
+				boolean hasPretaxDeductions = employeeHasPretaxDeductions(
+					eorEmployeeDeductionDto.getEorEmployeeId(),
+					eorEmployeeDeductionDto.getEorEmployeeDeductionId()
+				);
+				if(hasPretaxDeductions) {
+					errorMessage += errorMessage.length() > 0
+						? " | " + ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR
+						: ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR;
+				}
+			}
+
 			if(eorEmployeeDeductionDto.getUpdateCount() == null) {
 			     eorEmployeeDeductionDto.setUpdateCount(0);
 				
@@ -3063,6 +3079,33 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		return null;
 	}
 	
+
+	private boolean employeeHasPretaxDeductions(Integer eorEmployeeId, Integer currentDeductionId) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> employeeHasPretaxDeductions");
+
+		try {
+			if (eorEmployeeId == null || eorEmployeeId <= 0) {
+				return false;
+			}
+
+			// Use optimized SQL query to count pretax deductions
+			Integer count = eorEmployeeDao.countPretaxDeductions(eorEmployeeId, currentDeductionId);
+			boolean hasPretax = count != null && count > 0;
+
+			if (hasPretax) {
+				logger.info("Employee " + eorEmployeeId + " has " + count + " pretax deduction(s)");
+			}
+
+			return hasPretax;
+
+		} catch (Exception e) {
+			logger.error("Exception in employeeHasPretaxDeductions for eorEmployeeId: " + eorEmployeeId +
+				" - " + e.getMessage());
+			throw e;
+		}
+	}
+
+
 	@Override
 	public String validateEorEmployeeMinorTrustFund(EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto) throws Exception {
 		String errorMsg="";
