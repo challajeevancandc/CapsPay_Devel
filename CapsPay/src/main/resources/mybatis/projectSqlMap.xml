@@ -660,7 +660,7 @@
 		EXEC CapsPay.usp_get_111_project_client_rules #{clientId}, #{projectId};
 	</select>
 
-	<select id="getClientAndProjectFMSOrgDetails" parameterType="java.lang.Integer" resultType="java.util.map">
+	<select id="getClientAndProjectFMSOrgDetails" parameterType="java.lang.Integer" resultType="java.util.Map">
 	 SELECT proj.Project_Id AS projectId,
        proj.Proj_Name AS projectName,
        proj.Project_Org_Id AS projectOrgId,
