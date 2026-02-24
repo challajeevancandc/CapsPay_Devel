@@ -2,10 +2,10 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @P_Year INT = 2025,
-        @P_format VARCHAR(10) = 'T4A',
-        @P_Eor_Id INT = 1,
+        @P_format VARCHAR(10) = 'T4',
+        @P_Eor_Id INT = 3,
         @Us_To_CA_exchange_rate DECIMAL(8, 4) = 1.3978,
-        @P_Raw_Data BIT = 1;
+        @P_Raw_Data BIT = 0;
 
 IF (@P_Year IS NULL OR @P_format IS NULL)
     RETURN;
@@ -20,6 +20,7 @@ IF NOT (
 DROP TABLE IF EXISTS #tmp_details;
 SELECT emp.Eor_Employee_Id,
        emp.Employee_Type_Id,
+       tax.Timecard_Header_Id,
        pt.Tax_Type_Id,
        tax.Amount_Calculated_On * @Us_To_CA_exchange_rate AS Amount_Calculated_On,
        tax.Amount * @Us_To_CA_exchange_rate AS Amount
@@ -54,6 +55,7 @@ FROM CapsPay.Ps_Pay_Sheet ps
            AND inv.Is_Deleted = 0
 WHERE ps.Pay_Year = @P_Year
       AND ig.Eor_Id = @P_Eor_Id
+      AND ps.Eor_Employee_Id = 1164138
       AND
       (
           (
@@ -66,29 +68,267 @@ WHERE ps.Pay_Year = @P_Year
               AND emp.Employee_Type_Id != 2
           )
       )
-      AND ig.Is_Sent_To_Accounting = 1;
+      AND ig.Is_Sent_To_Accounting = 1
+      AND
+      (
+          pt.Country = 'CA'
+          OR pt.Tax_Type_Id = 9074
+      );
+
+
+
+DROP TABLE IF EXISTS #tch;
+SELECT DISTINCT
+       Timecard_Header_Id,
+       Eor_Employee_Id,
+       Employee_Type_Id
+INTO #tch
+FROM #tmp_details;
+
+DROP TABLE IF EXISTS #gross_details;
+CREATE TABLE #gross_details
+(
+    Timecard_Header_Id BIGINT,
+    Eor_Employee_Id INT,
+    Work_State VARCHAR(50),
+    G_Gross DECIMAL(20, 6)
+);
+
+DROP TABLE IF EXISTS #gross_tch;
+CREATE TABLE #gross_tch
+(
+    Timecard_Header_Id BIGINT,
+    Eor_Employee_Id INT,
+    Work_State VARCHAR(50),
+    G_Gross DECIMAL(20, 6),
+    Timecard_Gross DECIMAL(20, 6),
+    proration DECIMAL(20, 6),
+    Timecard_fit DECIMAL(20, 6),
+    prorated_fit DECIMAL(20, 6),
+    rownum INT
+);
+
+INSERT INTO #gross_details
+(
+    Timecard_Header_Id,
+    Eor_Employee_Id,
+    Work_State,
+    G_Gross
+)
+SELECT t.Timecard_Header_Id,
+       t.Eor_Employee_Id,
+       tcg.Work_State,
+       tcg.G_Gross
+FROM #tch t
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Header_Id = t.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project_Location projloc
+        ON projloc.Project_Location_Id = tcg.Project_Location_Id
+           AND projloc.Is_Deleted = 0
+WHERE projloc.Country = 'CA'
+      AND tcg.Is_Taxable = 1
+      AND tcg.Work_State = projloc.State;
+
+INSERT INTO #gross_details
+(
+    Timecard_Header_Id,
+    Eor_Employee_Id,
+    Work_State,
+    G_Gross
+)
+SELECT t.Timecard_Header_Id,
+       t.Eor_Employee_Id,
+       tcg.Work_State,
+       tcg.Expense_Amount
+FROM #tch t
+    JOIN CapsPay.Tc_Expense tcg
+        ON tcg.Timecard_Header_Id = t.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project_Location projloc
+        ON projloc.Project_Location_Id = tcg.Project_Location_Id
+           AND projloc.Is_Deleted = 0
+WHERE projloc.Country = 'CA'
+      AND tcg.Is_Taxable = 1
+      AND tcg.Work_State = projloc.State;
+
+INSERT INTO #gross_details
+(
+    Timecard_Header_Id,
+    Eor_Employee_Id,
+    Work_State,
+    G_Gross
+)
+SELECT t.Timecard_Header_Id,
+       t.Eor_Employee_Id,
+       tcg.Work_State,
+       tcg.Other_Pay_Total_Gross
+FROM #tch t
+    JOIN CapsPay.Tc_Timecard_Header tch
+        ON tch.Timecard_Header_Id = t.Timecard_Header_Id
+           AND tch.Is_Deleted = 0
+    JOIN CapsPay.Tc_Other_Pay tcg
+        ON tcg.Timecard_Header_Id = t.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project_Location projloc
+        ON projloc.Project_Location_Id = tch.Project_Location_Id
+           AND projloc.Is_Deleted = 0
+WHERE projloc.Country = 'CA'
+      AND tcg.Is_Taxable = 1
+      AND tcg.Work_State = projloc.State;
+
+
+INSERT INTO #gross_tch
+(
+    Timecard_Header_Id,
+    Eor_Employee_Id,
+    Work_State,
+    G_Gross
+)
+SELECT Timecard_Header_Id,
+       Eor_Employee_Id,
+       Work_State,
+       SUM(G_Gross) * @Us_To_CA_exchange_rate AS G_Gross
+FROM #gross_details
+GROUP BY Timecard_Header_Id,
+         Eor_Employee_Id,
+         Work_State;
+
+UPDATE g
+SET g.rownum = a.rownum
+FROM #gross_tch g
+    JOIN
+    (
+        SELECT gt.Timecard_Header_Id,
+               gt.Work_State,
+               ROW_NUMBER() OVER (PARTITION BY Timecard_Header_Id ORDER BY Work_State) AS rownum
+        FROM #gross_tch gt
+    ) AS a
+        ON a.Timecard_Header_Id = g.Timecard_Header_Id
+           AND a.Work_State = g.Work_State;
+
+DROP TABLE IF EXISTS #timecard_gross;
+CREATE TABLE #timecard_gross
+(
+    Timecard_Header_Id BIGINT,
+    G_Gross DECIMAL(20, 6)
+);
+
+INSERT INTO #timecard_gross
+(
+    Timecard_Header_Id,
+    G_Gross
+)
+SELECT gt.Timecard_Header_Id,
+       SUM(gt.G_Gross) AS G_Gross
+FROM #gross_tch gt
+GROUP BY gt.Timecard_Header_Id;
+
+UPDATE g
+SET g.Timecard_Gross = tg.G_Gross
+FROM #gross_tch g
+    JOIN #timecard_gross tg
+        ON tg.Timecard_Header_Id = g.Timecard_Header_Id;
+
+UPDATE g
+SET g.proration = CONVERT(DECIMAL(20, 2), g.G_Gross) / CONVERT(DECIMAL(20, 2), Timecard_Gross)
+FROM #gross_tch g;
+
+
+
+DROP TABLE IF EXISTS #fit_tch;
+CREATE TABLE #fit_tch
+(
+    Timecard_Header_Id BIGINT,
+    fit DECIMAL(20, 6)
+);
+
+INSERT INTO #fit_tch
+(
+    Timecard_Header_Id,
+    fit
+)
+SELECT t.Timecard_Header_Id,
+       SUM(t.Amount) AS fit
+FROM #tmp_details t
+WHERE t.Tax_Type_Id = 13319
+GROUP BY t.Timecard_Header_Id;
+
+UPDATE g
+SET g.Timecard_fit = tg.fit
+FROM #gross_tch g
+    JOIN #fit_tch tg
+        ON tg.Timecard_Header_Id = g.Timecard_Header_Id;
+
+UPDATE g
+SET g.prorated_fit = CONVERT(DECIMAL(20, 2), proration * g.Timecard_fit)
+FROM #gross_tch g;
+
+UPDATE g
+SET g.prorated_fit = g.prorated_fit - a.diff
+FROM #gross_tch g
+    JOIN
+    (
+        SELECT n.Timecard_Header_Id,
+               SUM(n.prorated_fit) - n.Timecard_fit AS diff
+        FROM #gross_tch o
+            JOIN #gross_tch n
+                ON n.Timecard_Header_Id = o.Timecard_Header_Id
+                   AND n.Work_State = o.Work_State
+        GROUP BY n.Timecard_Header_Id,
+                 n.Timecard_fit
+    ) AS a
+        ON a.Timecard_Header_Id = g.Timecard_Header_Id
+           AND g.rownum = 1;
 
 DROP TABLE IF EXISTS #taxes_by_type;
-SELECT Eor_Employee_Id,
-       t.Tax_Type_Id,
-       SUM(Amount_Calculated_On) AS Amount_Calculated_On,
-       SUM(Amount) AS Amount
-INTO #taxes_by_type
-FROM #tmp_details t
-WHERE EXISTS
-(
-    SELECT 1
-    FROM CapsPay.Pr_Tax_Type pt
-    WHERE pt.Tax_Type_Id = t.Tax_Type_Id
-          AND
-          (
-              pt.Country = 'CA'
-              OR pt.Tax_Type_Id = 9074
-          )
-)
-GROUP BY Eor_Employee_Id,
-         Tax_Type_Id;
 
+CREATE TABLE #taxes_by_type
+(
+    Eor_Employee_Id INT,
+    Tax_Type_Id INT,
+    Amount_Calculated_On DECIMAL(20, 2),
+    Amount DECIMAL(20, 2)
+);
+
+INSERT INTO #taxes_by_type
+(
+    Eor_Employee_Id,
+    Tax_Type_Id,
+    Amount_Calculated_On,
+    Amount
+)
+SELECT a.Eor_Employee_Id,
+       a.Tax_Type_Id,
+       SUM(a.Amount_Calculated_On) AS Amount_Calculated_On,
+       SUM(a.Amount) AS Amount
+FROM
+(
+    SELECT Eor_Employee_Id,
+           t.Tax_Type_Id,
+           Amount_Calculated_On AS Amount_Calculated_On,
+           CASE
+               WHEN @P_Raw_Data = 0
+                    AND t.Tax_Type_Id = 13330
+                    AND @P_format != 'RL-1' THEN
+                   0.00
+               ELSE
+                   t.Amount
+           END AS Amount
+    FROM #tmp_details t
+    UNION ALL
+    SELECT gt.Eor_Employee_Id,
+           pt.Tax_Type_Id,
+           0,
+           gt.prorated_fit AS prorated_fit
+    FROM #gross_tch gt
+        JOIN CapsPay.Pr_Tax_Type pt
+            ON gt.Work_State = pt.State
+               AND pt.Country = 'CA'
+    WHERE @P_Raw_Data = 0
+) AS a
+GROUP BY a.Eor_Employee_Id,
+         a.Tax_Type_Id;
 
 DROP TABLE IF EXISTS #taxes_province;
 
@@ -111,14 +351,7 @@ SELECT t.Eor_Employee_Id,
        END AS pan,
        pt.State,
        SUM(t.Amount_Calculated_On) AS grossTaxableForCAFIT,
-       SUM(   CASE
-                  WHEN pt.State = 'QC'
-                       AND @P_format != 'RL-1' THEN
-                      0.00
-                  ELSE
-                      t.Amount
-              END
-          ) AS incomeTax,
+       SUM(t.Amount) AS incomeTax,
        ROW_NUMBER() OVER (PARTITION BY t.Eor_Employee_Id ORDER BY pt.State) AS rownum
 INTO #taxes_province
 FROM #taxes_by_type t
@@ -128,6 +361,7 @@ WHERE pt.Tax_Type != '80-000-0000-FIT-000'
 GROUP BY t.Eor_Employee_Id,
          pt.State;
 
+
 DROP TABLE IF EXISTS #CAFIT;
 CREATE TABLE #CAFIT
 (
@@ -135,40 +369,6 @@ CREATE TABLE #CAFIT
     [grossTaxableForCAFIT] DECIMAL(36, 2),
     [incomeTax] DECIMAL(36, 2)
 );
-INSERT INTO #CAFIT
-(
-    Eor_Employee_Id,
-    grossTaxableForCAFIT,
-    incomeTax
-)
-SELECT t.Eor_Employee_Id,
-       SUM(t.Amount_Calculated_On) AS grossTaxableForCAFIT,
-       SUM(t.Amount) AS incomeTax
-FROM #taxes_by_type t
-    JOIN CapsPay.Pr_Tax_Type pt
-        ON pt.Tax_Type_Id = t.Tax_Type_Id
-WHERE pt.Tax_Type = '80-000-0000-FIT-000'
-GROUP BY t.Eor_Employee_Id;
-
-
-UPDATE t
-SET t.incomeTax = t.incomeTax + f.incomeTax
-FROM #taxes_province t
-    JOIN #CAFIT f
-        ON f.Eor_Employee_Id = t.Eor_Employee_Id
-WHERE t.rownum = 1
-      AND @P_format = 'T4'
-      AND @P_Raw_Data = 0;
-
-UPDATE t
-SET --t.grossTaxableForCAFIT = f.grossTaxableForCAFIT,
-    t.incomeTax = f.incomeTax
-FROM #taxes_province t
-    JOIN #CAFIT f
-        ON f.Eor_Employee_Id = t.Eor_Employee_Id
-WHERE t.State = 'QC'
-      AND @P_format = 'T4'
-      AND @P_Raw_Data = 0;
 
 DROP TABLE IF EXISTS #tmp;
 SELECT DISTINCT
@@ -245,11 +445,6 @@ SELECT t.pan,
        SUM(grossTaxableForCAFIT) AS grossTaxableForCAFIT,
        SUM(incomeTax) AS incomeTax
 FROM #taxes t
---WHERE (
---          (@P_format in ('RL-1','T4')
---          AND t.State = 'QC')
---          OR (@P_format NOT IN ('RL-1','T4') AND t.State!='QC')
---      )
 GROUP BY t.pan;
 
 
@@ -379,8 +574,12 @@ BEGIN
            c.contactTelephoneNumber,
            c.Eor_Employee_Id,
            t.State,
-           t.grossTaxableForCAFIT,
-           t.incomeTax
+           t.grossTaxableForCAFIT AS wages,
+           t.incomeTax AS tax_with_held,
+           CONVERT(DECIMAL(20, 2), gt.prorated_fit) AS prorated_fit,
+           CONVERT(DECIMAL(20, 2), t.incomeTax + gt.prorated_fit) AS "pit+fit",
+           fit.Amount_Calculated_On AS fitwages,
+           fit.Amount AS fit_with_held
     FROM #commonfields c
         JOIN
         (
@@ -390,19 +589,24 @@ BEGIN
                    grossTaxableForCAFIT,
                    incomeTax
             FROM #taxes
-            UNION ALL
-            SELECT Eor_Employee_Id,
-                   NULL AS pan,
-                   'FIT' AS State,
-                   grossTaxableForCAFIT,
-                   incomeTax
-            FROM #CAFIT
         ) AS t
             ON t.Eor_Employee_Id = c.Eor_Employee_Id
         LEFT JOIN CapsPay.Sys_Iso_Country iso
             ON c.foreignCountryName = iso.Iso
-        LEFT JOIN #CAFIT p
-            ON p.Eor_Employee_Id = c.Eor_Employee_Id
+        LEFT JOIN #taxes_by_type fit
+            ON fit.Eor_Employee_Id = c.Eor_Employee_Id
+               AND fit.Tax_Type_Id = 13319
+        LEFT JOIN
+        (
+            SELECT Eor_Employee_Id,
+                   Work_State,
+                   SUM(prorated_fit) AS prorated_fit
+            FROM #gross_tch
+            GROUP BY Eor_Employee_Id,
+                     Work_State
+        ) gt
+            ON gt.Eor_Employee_Id = c.Eor_Employee_Id
+               AND t.State = gt.Work_State
     ORDER BY c.Eor_Employee_Id,
              CASE
                  WHEN t.State = 'fit' THEN
@@ -410,7 +614,6 @@ BEGIN
                  ELSE
                      t.State
              END;
-
     RETURN;
 END;
 
@@ -957,3 +1160,8 @@ BEGIN
     FROM #taxes_total t;
 
 END;
+
+--SELECT pt.State,SUM(t.Amount_Calculated_On),SUM(t.Amount)
+--FROM #tmp_details t
+--JOIN CapsPay.Pr_Tax_Type pt ON pt.Tax_Type_Id = t.Tax_Type_Id
+--GROUP BY pt.State
