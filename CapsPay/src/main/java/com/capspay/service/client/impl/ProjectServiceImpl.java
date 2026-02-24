@@ -2092,4 +2092,5 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		fmsPOrgDetails = projectDao.getClientAndProjectFMSOrgDetails(projectId);
 		return fmsPOrgDetails;
 	}
+	
 }
