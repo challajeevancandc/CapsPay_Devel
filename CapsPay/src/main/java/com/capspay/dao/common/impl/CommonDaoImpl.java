@@ -336,11 +336,4 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 	}
-
-	@Override
-	public Map<String, Object> getClientAndProjectFMSOrgDetails(Integer projectId){
-		Map<String, Object> fmsPOrgDetails = null;
-		fmsPOrgDetails =sessionTemplate.selectOne("clientSqlMap.getClientAndProjectFMSOrgDetails", projectId);
-		return fmsPOrgDetails;
-	}
 }
