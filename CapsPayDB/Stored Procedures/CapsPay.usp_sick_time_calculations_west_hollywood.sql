@@ -2184,7 +2184,7 @@ AS
                    all_years_worked_hours,
                    Updated_On,
 		               Updated_By)
-      SELECT sickRule.clientid,
+      SELECT DISTINCT  sickRule.clientid,
              sickRule.eoremployeeid,
              sickRule.workstate,
              sickRule.city,
@@ -2241,7 +2241,7 @@ AS
                    all_years_worked_hours,
                    Updated_On,
 		               Updated_By)
-      SELECT sp.client_id,
+      SELECT DISTINCT sp.client_id,
              sp.eor_employee_id,
              sp.work_state,
              sp.city,
@@ -3082,7 +3082,7 @@ WHERE  iteration = 1
                    all_years_worked_hours,
                    Updated_On,
 		               Updated_By)
-      SELECT sickRule.client_sick_time_pool_id,
+      SELECT DISTINCT sickRule.client_sick_time_pool_id,
              sickRule.eoremployeeid,
              sickRule.workstate,
              sickRule.city,
@@ -3140,7 +3140,7 @@ WHERE  iteration = 1
                    all_years_worked_hours,
                    Updated_On,
 		               Updated_By)
-      SELECT sp.client_sick_time_pool_id,
+      SELECT DISTINCT  sp.client_sick_time_pool_id,
              sp.eor_employee_id,
              sp.work_state,
              sp.city,
