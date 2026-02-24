@@ -677,7 +677,7 @@
     	LEFT JOIN CapsPay.Cl_Client pcl WITH (NOLOCK)
       		 	ON cl.Client_Parent_Id = pcl.Client_Id
           	 		 AND pcl.Is_Deleted = 0
-	WHERE clp.project_id = #{projectId}
+	WHERE proj.project_id = #{projectId}
 			  AND cl.is_deleted = 0
 	</select>
 </mapper>
