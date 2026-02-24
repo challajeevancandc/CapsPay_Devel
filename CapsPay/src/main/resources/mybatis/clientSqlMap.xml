@@ -597,13 +597,16 @@
 			   proj_name AS projectName,
 			   project_org_id AS projectOrgId,
 			   cl.client_id AS clientId,
-			   cl.client_name +' - '+ cl.am_customer_num AS clientName,
+			   CONCAT(cl.client_name, ' - ', cl.Am_Customer_Num) clientName,
 			   cl.client_org_id AS clientOrgId,
 			   cl.client_parent_id AS clientParentId,
+			   IIF(ISNULL(pcl.Client_Name,'')='',NULL,CONCAT(pcl.client_name,  ' - ', pcl.Am_Customer_Num)) clientParentName,
 			   cl.parent_client_org_id AS clientParentOrgId
 		FROM capspay.cl_client cl WITH (NOLOCK)
 			INNER JOIN capspay.cl_project clp WITH (NOLOCK) ON clp.client_id = cl.client_id
 												  AND clp.is_deleted = 0
+			LEFT JOIN capspay.cl_client pcl WITH (NOLOCK) ON cl.Client_Parent_Id = pcl.client_Id
+												  AND pcl.is_deleted = 0
 		WHERE clp.project_id = #{projectId}
 			  AND cl.is_deleted = 0
 	</select>
