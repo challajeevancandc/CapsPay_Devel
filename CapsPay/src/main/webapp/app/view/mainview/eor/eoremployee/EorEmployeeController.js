@@ -1799,14 +1799,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			eorEmployeeDeductionStore.getProxy().setExtraParams({
 				'eorEmployeeId' : eorEmployeeId.getValue()
 			});
-			eorEmployeeDeductionStore.load({
-				callback: function(records, operation, success) {
-					if (success) {
-						// After deductions are loaded, check if Zero Net Check should be disabled
-						me.checkAndDisableZeroNetCheckForPretax();
-					}
-				}
-			});
+			eorEmployeeDeductionStore.load();
 		}
 	},
 
@@ -3953,8 +3946,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var gridStore = me.lookupReference('eorEmployeeDeductionGrid').getStore();
 		var hasPretaxDeduction = false;
 
-		// Pretax symmetryTaxId values: 1=S125, 2=Pretax401K, 3=Pretax403B, 4=Pretax457
-		// Roth 401K (6) and Roth 403B (7) are post-tax and should NOT disable Zero Net Check
+		// Pretax deductions that disable Zero Net Check:
+		// - Symmetry_Tax_Id = 1: S125 Pretax Insurance
+		// - Symmetry_Tax_Id = 2: Pretax 401(k)
+		// - Symmetry_Tax_Id = 3: Pretax 403(b)
+		// - Symmetry_Tax_Id = 4: Pretax 457
+		// NOTE: Roth 401(k) (6) and Roth 403(b) (7) are post-tax and should NOT disable Zero Net Check
 		var pretaxSymmetryTaxIds = [1, 2, 3, 4];
 
 		console.log('ZERO NET CHECK: Grid store count:', gridStore.getCount());
@@ -3974,7 +3971,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				return true; // continue to next record
 			}
 
-			// Check if this is a pretax deduction
+			// Check if this is a pretax deduction (S125, Pretax 401K/403B/457)
 			if (symmetryTaxId && pretaxSymmetryTaxIds.indexOf(symmetryTaxId) !== -1) {
 				hasPretaxDeduction = true;
 				console.log('ZERO NET CHECK: Found PRETAX deduction:', deductionType, 'SymmetryTaxId:', symmetryTaxId);
@@ -4240,8 +4237,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.refreshClientList();
 		me.hideTKFields();
 
-		// Check if employee has pretax deductions and disable Zero Net Check accordingly
-		me.checkAndDisableZeroNetCheckForPretax();
+		// When clearing the form, ENABLE Zero Net Check (user can select it for new deduction)
+		// It will be disabled when they select a deduction type if employee has pretax deductions
+		var rfZeroNetCheck = me.lookupReference('rfZeroNetCheck');
+		if (rfZeroNetCheck) {
+			rfZeroNetCheck.setDisabled(false);
+			rfZeroNetCheck.setFieldLabel('Zero Net Check');
+		}
 	},
 
 	onDeleteEorEmployeeDeductionBtnClick : function(btn) {

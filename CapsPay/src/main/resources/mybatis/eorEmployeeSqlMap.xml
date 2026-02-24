@@ -505,6 +505,12 @@
     </select>
     
     <select id="countPretaxDeductions" resultType="java.lang.Integer">
+		<!-- Count active pretax deductions for an employee that disable Zero Net Check -->
+		<!-- Symmetry_Tax_Id = 1: S125 Pretax Insurance -->
+		<!-- Symmetry_Tax_Id = 2: Pretax 401(k) -->
+		<!-- Symmetry_Tax_Id = 3: Pretax 403(b) -->
+		<!-- Symmetry_Tax_Id = 4: Pretax 457 -->
+		<!-- NOTE: Roth 401(k) (6) and Roth 403(b) (7) are post-tax and NOT included -->
 		SELECT COUNT(*)
 		FROM   Capspay.Eo_Eor_Employee_Deduction ded WITH (NOLOCK)
 		INNER JOIN Capspay.Pr_Deduction_Type dt WITH (NOLOCK)
