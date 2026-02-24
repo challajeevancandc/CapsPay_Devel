@@ -591,4 +591,20 @@
 		WHERE  cl.Is_Deleted = 1
 		  AND cl.updated_on >=  DATEADD(hour, -2, GETDATE())
 	</select>
+
+	<select id="getClientAndProjectFMSOrgDetails" parameterType="java.lang.Integer" resultType="java.util.map">
+		SELECT clp.project_id AS ProjectId,
+			   proj_name AS projectName,
+			   project_org_id AS projectOrgId,
+			   cl.client_id AS clientId,
+			   cl.client_name +' - '+ cl.am_customer_num AS clientName,
+			   cl.client_org_id AS clientOrgId,
+			   cl.client_parent_id AS clientParentId,
+			   cl.parent_client_org_id AS clientParentOrgId
+		FROM capspay.cl_client cl WITH (NOLOCK)
+			INNER JOIN capspay.cl_project clp WITH (NOLOCK) ON clp.client_id = cl.client_id
+												  AND clp.is_deleted = 0
+		WHERE clp.project_id = #{projectId}
+			  AND cl.is_deleted = 0
+	</select>
 </mapper>
