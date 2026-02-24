@@ -3940,7 +3940,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		// Get current deduction being edited
 		var currentDeductionId = me.lookupReference('eorEmployeeDeductionForm').getValues().eorEmployeeDeductionId;
 
-		console.log('ZERO NET CHECK: Starting check. Current deduction ID:', currentDeductionId);
+		console.log('ZERO NET CHECK: ============ STARTING CHECK ============');
+		console.log('ZERO NET CHECK: Current deduction ID:', currentDeductionId);
 
 		// Get all deductions from the grid store (already loaded in memory)
 		var gridStore = me.lookupReference('eorEmployeeDeductionGrid').getStore();
@@ -3956,43 +3957,69 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 		console.log('ZERO NET CHECK: Grid store count:', gridStore.getCount());
 
-		// Check ALL active deductions in the grid (including the current one being edited)
+		if (gridStore.getCount() === 0) {
+			console.log('ZERO NET CHECK: Grid is empty, enabling checkbox');
+			rfZeroNetCheck.setDisabled(false);
+			rfZeroNetCheck.setFieldLabel('Zero Net Check');
+			return;
+		}
+
+		// Check ALL active deductions in the grid
+		var deductionCount = 0;
+		var pretaxCount = 0;
 		gridStore.each(function(record) {
+			deductionCount++;
 			var dedId = record.get('eorEmployeeDeductionId');
 			var isActive = record.get('isActive');
 			var symmetryTaxId = record.get('symmetryTaxId');
 			var deductionType = record.get('deductionType');
 
-			console.log('ZERO NET CHECK: Checking deduction:', deductionType, 'ID:', dedId, 'Active:', isActive, 'SymmetryTaxId:', symmetryTaxId);
+			console.log('ZERO NET CHECK: [' + deductionCount + '] Deduction:', deductionType,
+				'| ID:', dedId,
+				'| Active:', isActive,
+				'| SymmetryTaxId:', symmetryTaxId,
+				'| Type:', typeof symmetryTaxId);
 
 			// Skip inactive deductions
 			if (!isActive || isActive == 0) {
-				console.log('ZERO NET CHECK: Skipping inactive deduction');
+				console.log('ZERO NET CHECK:     -> SKIPPED (inactive)');
 				return true; // continue to next record
 			}
 
 			// Check if this is a pretax deduction (S125, Pretax 401K/403B/457)
-			if (symmetryTaxId && pretaxSymmetryTaxIds.indexOf(symmetryTaxId) !== -1) {
-				hasPretaxDeduction = true;
-				console.log('ZERO NET CHECK: Found PRETAX deduction:', deductionType, 'SymmetryTaxId:', symmetryTaxId);
-				return false; // break the loop
+			if (symmetryTaxId !== null && symmetryTaxId !== undefined) {
+				var isPretax = pretaxSymmetryTaxIds.indexOf(symmetryTaxId) !== -1;
+				console.log('ZERO NET CHECK:     -> isPretax?', isPretax, '(checking if', symmetryTaxId, 'is in', pretaxSymmetryTaxIds, ')');
+
+				if (isPretax) {
+					hasPretaxDeduction = true;
+					pretaxCount++;
+					console.log('ZERO NET CHECK:     -> *** FOUND PRETAX! ***');
+					return false; // break the loop
+				}
+			} else {
+				console.log('ZERO NET CHECK:     -> symmetryTaxId is NULL or UNDEFINED - cannot determine if pretax');
 			}
 		});
 
+		console.log('ZERO NET CHECK: ============ SUMMARY ============');
+		console.log('ZERO NET CHECK: Total deductions checked:', deductionCount);
+		console.log('ZERO NET CHECK: Pretax deductions found:', pretaxCount);
 		console.log('ZERO NET CHECK: Final hasPretaxDeduction:', hasPretaxDeduction);
 
 		if (hasPretaxDeduction) {
 			// Employee has pretax deductions - disable Zero Net Check
-			console.log('ZERO NET CHECK: DISABLING checkbox');
+			console.log('ZERO NET CHECK: RESULT -> DISABLING checkbox');
 			rfZeroNetCheck.setDisabled(true);
 			rfZeroNetCheck.setValue(0);
 			rfZeroNetCheck.setFieldLabel('Zero Net Check (Disabled - Pretax deductions exist)');
 		} else {
 			// Employee does not have pretax deductions - enable Zero Net Check
-			console.log('ZERO NET CHECK: ENABLING checkbox');
+			console.log('ZERO NET CHECK: RESULT -> ENABLING checkbox');
 			rfZeroNetCheck.setDisabled(false);
 			rfZeroNetCheck.setFieldLabel('Zero Net Check');
 		}
+		console.log('ZERO NET CHECK: ============ END ============');
 	},
 
 	displayRestrictToClient : function(disp, isRestrictToClient) {
