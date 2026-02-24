@@ -142,4 +142,5 @@ public interface ProjectDao {
 	MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer clientId, Integer projectId);
 
 	Map<String, Object> getClientAndProjectFMSOrgDetails(Integer projectId);
+	
 }
