@@ -2,7 +2,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @P_Year INT = 2025,
-        @P_format VARCHAR(10) = 'T4',
+        @P_format VARCHAR(10) = 'RL-1',
         @P_Eor_Id INT = 3,
         @Us_To_CA_exchange_rate DECIMAL(8, 4) = 1.3978,
         @P_Raw_Data BIT = 0;
@@ -55,7 +55,6 @@ FROM CapsPay.Ps_Pay_Sheet ps
            AND inv.Is_Deleted = 0
 WHERE ps.Pay_Year = @P_Year
       AND ig.Eor_Id = @P_Eor_Id
-      AND ps.Eor_Employee_Id = 1164138
       AND
       (
           (
@@ -308,10 +307,14 @@ FROM
            t.Tax_Type_Id,
            Amount_Calculated_On AS Amount_Calculated_On,
            CASE
-               WHEN @P_Raw_Data = 0
-                    AND t.Tax_Type_Id = 13330
-                    AND @P_format != 'RL-1' THEN
-                   0.00
+               WHEN @P_Raw_Data = 0 THEN
+                   CASE
+                       WHEN t.Tax_Type_Id = 13330
+                            AND @P_format != 'RL-1' THEN
+                           0.00
+                       ELSE
+                           t.Amount
+                   END
                ELSE
                    t.Amount
            END AS Amount
@@ -326,6 +329,7 @@ FROM
             ON gt.Work_State = pt.State
                AND pt.Country = 'CA'
     WHERE @P_Raw_Data = 0
+          AND @P_format != 'RL-1'
 ) AS a
 GROUP BY a.Eor_Employee_Id,
          a.Tax_Type_Id;
@@ -419,7 +423,7 @@ SELECT Eor_Employee_Id,
 FROM #taxes_province t
 WHERE (
           (
-              @P_format IN ( 'RL-1' )
+              @P_format = 'RL-1'
               AND t.State = 'QC'
           )
           OR (@P_format != 'RL-1')
@@ -1160,8 +1164,3 @@ BEGIN
     FROM #taxes_total t;
 
 END;
-
---SELECT pt.State,SUM(t.Amount_Calculated_On),SUM(t.Amount)
---FROM #tmp_details t
---JOIN CapsPay.Pr_Tax_Type pt ON pt.Tax_Type_Id = t.Tax_Type_Id
---GROUP BY pt.State
