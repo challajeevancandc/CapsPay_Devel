@@ -68,4 +68,6 @@ public interface CommonDao {
 	ImportErrors saveOrUpdateImportErrors(ImportErrors importErrors);
 
 	public void saveTaxLog(String taxDataJson,Integer eorEmployeeId, Long invoiceGroupId,Long timecardHeaderId) ;
+
+	Map<String, Object> getClientAndProjectFMSOrgDetails(Integer projectId);
 }
