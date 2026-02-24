@@ -21,7 +21,6 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import com.capspay.dao.common.CommonDao;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -78,7 +77,6 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
         BenefitType nqdc = new BenefitType("NQDC", 101);
     try {
         // get All deductions for the Invoice
-        ObjectMapper mapper = new ObjectMapper();
         List<HtgDeductionDto> gtnDeductionList = gtnDeductionDao.getGtnDeductionList(invoiceGroupId, payDate);
         HtgDeductionDto gtnDeductionDto = new HtgDeductionDto();
         DeductionDto detailDeduction = new DeductionDto();
@@ -847,10 +845,8 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		return periodDeduction;
 	}
 
-    @Transactional (propagation = Propagation.REQUIRES_NEW)
     public HtgDeductionDto calculateEorPayPeriodDeductions (HtgDeductionDto gtnDeductionDto, Long invoiceGroupId, DeductionDto deductionDto) throws Exception {
         try {
-            ObjectMapper mapper = new ObjectMapper();
             if (CommonUtil.nullCheck(gtnDeductionDto.getIsNotTaken()) == 0
                     && "EOR".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getDeductionType()))
                     && "F".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getCalculateBy()))
@@ -858,8 +854,8 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                 //get pay period and pay period date from the Employess's Deductions client.
                 commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "getPayPeriodAndPayPeriodDate Details Started : " + gtnDeductionDto.getEorEmployeeDeductionId(), null);
                 Map<String, Object> payPeriodMap = gtnDeductionDao.getPayPeriodAndPayPeriodDate(gtnDeductionDto.getEorEmployeeDeductionId(), gtnDeductionDto.getEorEmployeeId(), gtnDeductionDto.getClientId());
-                commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "getPayPeriodAndPayPeriodDate Details Completed | Pay period details : " + mapper.writeValueAsString(payPeriodMap), null);
                 if (!CommonUtil.isNullOrEmpty(payPeriodMap)) {
+                    commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "getPayPeriodAndPayPeriodDate Details Completed | Pay period details : " , null);
                     String payPeriodType;
                     String anchorDate;
                     Integer clientId = "".equals(CommonUtil.nullCheck(payPeriodMap.get("clientId").toString())) ? 0 : Integer.parseInt(payPeriodMap.get("clientId").toString());
@@ -896,9 +892,10 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                     Map<String, String> dates = this.calculateRollingPayPeriod(payPeriodType, anchorDate, gtnDeductionDto.getStartOfWeek(), hasPayPeriod);
                     commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "  Pay Period Completed", null);
                     if (!CommonUtil.isNullOrEmpty(dates)) {
-                      commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "  Pay Period Completed | Dates : " + mapper.writeValueAsString(dates), null);
                       String startPayPeriodDate = dates.get("startPayPeriodDate");
                         String endPayPeriodDate = dates.get("endPayPeriodDate");
+                        commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "  Pay Period Completed | Dates : startPayPeriodDate = " + startPayPeriodDate, null);
+
                         commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "getEmployeeFlatDeductedAmount Details Started : " + gtnDeductionDto.getEorEmployeeDeductionId(), null);
                         BigDecimal deductedAmount = gtnDeductionDao.getEmployeeFlatDeductedAmount(invoiceGroupId, gtnDeductionDto.getEorEmployeeId(), gtnDeductionDto.getEorEmployeeDeductionId(),
                                 startPayPeriodDate, endPayPeriodDate, clientId);
@@ -923,21 +920,21 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
     private Map<String, String> calculateRollingPayPeriod(String payPeriod, String anchorDateStr, String timecardDateStr, Integer hasPayPeriod) throws Exception {
         try {
             commonDao.saveAPILog("calculateRollingPayPeriod", "Check For EOR Deductions", "Calculate Rolling Period Started", null);
-            DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
             Map<String, String> period = new HashMap<>();
 
             if ("".equals(CommonUtil.nullCheck(timecardDateStr)) || "".equals(CommonUtil.nullCheck(payPeriod))) {
                 return null;
             }
 
-            LocalDate timecardDate = LocalDate.parse(timecardDateStr, FORMATTER);
+            LocalDate timecardDate = LocalDate.parse(timecardDateStr, formatter);
             LocalDate startPayPeriodDate;
             LocalDate endPayPeriodDate;
 
             switch (payPeriod.toLowerCase()) {
                 case "weekly":
                     if (hasPayPeriod == 1 && !"".equals(CommonUtil.nullCheck(anchorDateStr))) {
-                        LocalDate anchorDate = LocalDate.parse(anchorDateStr, FORMATTER);
+                        LocalDate anchorDate = LocalDate.parse(anchorDateStr, formatter);
                         long daysBetween = ChronoUnit.DAYS.between(anchorDate, timecardDate);
                         long weeksOffset = Math.floorDiv(daysBetween, 7);
                         startPayPeriodDate = anchorDate.plusWeeks(weeksOffset);
@@ -952,7 +949,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 
                 case "biweekly":
                     if (hasPayPeriod == 1 && !"".equals(CommonUtil.nullCheck(anchorDateStr))) {
-                        LocalDate anchorDate = LocalDate.parse(anchorDateStr, FORMATTER);
+                        LocalDate anchorDate = LocalDate.parse(anchorDateStr, formatter);
                         long daysBetween = ChronoUnit.DAYS.between(anchorDate, timecardDate);
                         long biWeekOffset = Math.floorDiv(daysBetween, 14);
                         startPayPeriodDate = anchorDate.plusWeeks(biWeekOffset * 2);
@@ -996,10 +993,10 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                     return null;
             }
             commonDao.saveAPILog("calculateRollingPayPeriod", "Check For EOR Deductions", "Calculated Switch case end", null);
-            period.put("startPayPeriodDate", startPayPeriodDate.format(FORMATTER));
-            period.put("endPayPeriodDate", endPayPeriodDate.format(FORMATTER));
-            commonDao.saveAPILog("calculateRollingPayPeriod", "Check For EOR Deductions", "Calculate Rolling Period Completed start: " + startPayPeriodDate.format(FORMATTER) + " | end Date :" +endPayPeriodDate.format(FORMATTER), null);
-            return period;
+            commonDao.saveAPILog("calculateRollingPayPeriod", "Check For EOR Deductions", "Calculate Rolling Period Completed start: " + startPayPeriodDate.format(formatter) + " | end Date :" +endPayPeriodDate.format(formatter), null);
+            period.put("startPayPeriodDate", startPayPeriodDate.format(formatter));
+            period.put("endPayPeriodDate", endPayPeriodDate.format(formatter));
+             return period;
         } catch (Exception e) {
             commonDao.saveAPILog("calculateRollingPayPeriod", "Error in calculating rolling pay period", ExceptionUtils.getStackTrace(e), null);
         }
