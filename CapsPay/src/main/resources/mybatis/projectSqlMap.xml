@@ -659,5 +659,26 @@
 	<select id="isLineProducerAndMpApproved" parameterType="java.util.Map"  resultType="com.capspay.dto.projects.MporOtApprovalStatusDto">
 		EXEC CapsPay.usp_get_111_project_client_rules #{clientId}, #{projectId};
 	</select>
+
+	<select id="getClientAndProjectFMSOrgDetails" parameterType="java.lang.Integer" resultType="java.util.map">
+	 SELECT proj.Project_Id AS projectId,
+       proj.Proj_Name AS projectName,
+       proj.Project_Org_Id AS projectOrgId,
+       cl.Client_Id AS clientId,
+       CONCAT(cl.Client_Name, ' - ', cl.Am_Customer_Num) clientName,
+       cl.Client_Org_Id AS clientOrgId,
+       cl.Client_Parent_Id AS clientParentId,
+       IIF(ISNULL(pcl.Client_Name, '') = '', NULL, CONCAT(pcl.Client_Name, ' - ', pcl.Am_Customer_Num)) clientParentName,
+       cl.Parent_Client_Org_Id AS clientParentOrgId
+	FROM CapsPay.Cl_Project proj  WITH (NOLOCK)
+    	INNER JOIN CapsPay.Cl_Client cl  WITH (NOLOCK)
+        		ON proj.Client_Id = cl.Client_Id
+          			 AND proj.Is_Deleted = 0
+    	LEFT JOIN CapsPay.Cl_Client pcl WITH (NOLOCK)
+      		 	ON cl.Client_Parent_Id = pcl.Client_Id
+          	 		 AND pcl.Is_Deleted = 0
+	WHERE clp.project_id = #{projectId}
+			  AND cl.is_deleted = 0
+	</select>
 </mapper>
 
