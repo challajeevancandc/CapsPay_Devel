@@ -71,6 +71,4 @@ public interface ProjectService {
 	public Integer getIsStandardTimeData(Integer clientId);
 
 	MporOtApprovalStatusDto isLineProducerAndMpApproved(Integer clientId, Integer projectId);
-
-	Map<String, Object> getClientAndProjectFMSOrgDetails(Integer projectId);
 }
