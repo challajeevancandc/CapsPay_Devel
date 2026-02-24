@@ -646,4 +646,5 @@ public class ProjectDaoImpl implements ProjectDao {
 		fmsPOrgDetails =sessionTemplate.selectOne("projectSqlMap.getClientAndProjectFMSOrgDetails", projectId);
 		return fmsPOrgDetails;
 	}
+	
 }
