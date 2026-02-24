@@ -243,68 +243,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                         deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
                         deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
                         //deductionDto.setCalculatedDeduction(gtnDeductionDto.getCalculateRate());
-                        if (CommonUtil.nullCheck(gtnDeductionDto.getIsNotTaken()) == 0
-                                && "EOR".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getDeductionType()))
-                                && "F".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getCalculateBy()))
-                                && "AP".equals(gtnDeductionDto.getPayCycle())) {
-                            //get pay period and pay period date from the Employess's Deductions client.
-                            commonDao.saveAPILog("calculateGtnDeductions","Check For EOR Deductions", "getPayPeriodAndPayPeriodDate Details Started : "+ gtnDeductionDto.getEorEmployeeDeductionId(),null);
-                            Map<String, Object> payPeriodMap = gtnDeductionDao.getPayPeriodAndPayPeriodDate(gtnDeductionDto.getEorEmployeeDeductionId(), gtnDeductionDto.getEorEmployeeId(), gtnDeductionDto.getClientId());
-                            commonDao.saveAPILog("calculateGtnDeductions","Check For EOR Deductions", "getPayPeriodAndPayPeriodDate Details Completed | Pay period details : "+ mapper.writeValueAsString(payPeriodMap),null);
-                            if (!CommonUtil.isNullOrEmpty(payPeriodMap)) {
-                                String payPeriodType;
-                                String anchorDate;
-                                Integer clientId = "".equals(CommonUtil.nullCheck(payPeriodMap.get("clientId").toString())) ? 0 : Integer.parseInt(payPeriodMap.get("clientId").toString());
-                                String payPeriod = "".equals(CommonUtil.nullCheck(payPeriodMap.get("payPeriod").toString())) ? ApplicationConstants.EMPTY_STRING : payPeriodMap.get("payPeriod").toString();
-                                Object hasPayPeriodObj = payPeriodMap.get("hasPayPeriod");
-                                Integer hasPayPeriod = 0;
-                                if (hasPayPeriodObj != null) {
-                                    if (hasPayPeriodObj instanceof Boolean) {
-                                        hasPayPeriod = (Boolean) hasPayPeriodObj ? 1 : 0;
-                                    } else {
-                                        String value = hasPayPeriodObj.toString().trim();
-                                        if ("true".equalsIgnoreCase(value)) {
-                                            hasPayPeriod = 1;
-                                        } else if ("false".equalsIgnoreCase(value)) {
-                                            hasPayPeriod = 0;
-                                        } else if (!value.isEmpty()) {
-                                            hasPayPeriod = Integer.parseInt(value);
-                                        }
-                                    }
-                                }
-                                if (hasPayPeriod == 1) {
-                                    // Use client configured pay period
-                                    payPeriodType = payPeriod;
-                                    // Anchor date from client configuration
-                                    anchorDate = "".equals(CommonUtil.nullCheck(payPeriodMap.get("payPeriodDate").toString())) ? ApplicationConstants.EMPTY_STRING : payPeriodMap.get("payPeriodDate").toString();
-                                } else {
-                                    // Default behavior when no pay period configured
-                                    payPeriodType = "Weekly";
-                                    // Force Sun–Sat pattern
-                                    // We will derive Sunday from timecard StartOfWeek
-                                    anchorDate = gtnDeductionDto.getStartOfWeek();
-                                }
-                                commonDao.saveAPILog("calculateGtnDeductions","Check For EOR Deductions", "Calculate Rolling Pay Period Started : "+ payPeriodType + " and "+ anchorDate,null);
-                                Map<String, String> dates = this.calculateRollingPayPeriod(payPeriodType, anchorDate, gtnDeductionDto.getStartOfWeek(), hasPayPeriod);
-                                commonDao.saveAPILog("calculateGtnDeductions","Check For EOR Deductions", "Calculate Rolling Pay Period Completed | Dates : "+mapper.writeValueAsString(dates),null);
-                                if (!CommonUtil.isNullOrEmpty(dates)) {
-                                    String startPayPeriodDate = dates.get("startPayPeriodDate");
-                                    String endPayPeriodDate = dates.get("endPayPeriodDate");
-                                    commonDao.saveAPILog("calculateGtnDeductions","Check For EOR Deductions", "getEmployeeFlatDeductedAmount Details Started : "+ gtnDeductionDto.getEorEmployeeDeductionId(),null);
-                                    BigDecimal deductedAmount = gtnDeductionDao.getEmployeeFlatDeductedAmount(invoiceGroupId, gtnDeductionDto.getEorEmployeeId(), gtnDeductionDto.getEorEmployeeDeductionId(),
-                                            startPayPeriodDate, endPayPeriodDate, clientId);
-                                    commonDao.saveAPILog("calculateGtnDeductions","Check For EOR Deductions", "getEmployeeFlatDeductedAmount Details Completed : "+ gtnDeductionDto.getEorEmployeeDeductionId(),null);
-                                    if (gtnDeductionDto.getCalculateRate().compareTo(CommonUtil.nullCheck(deductedAmount)) <= 0) {
-                                        gtnDeductionDto.setIsNotTaken(1);
-                                        deductionDto.setIsNotTaken(1);
-                                        deductionDto.setIsNotTakenForEorDeduction(1);
-                                        gtnDeductionDto.setIsNotTakenForEorDeduction(1);
-                                    }
-                                }
-                            }
-                            commonDao.saveAPILog("calculateGtnDeductions","Check For EOR Deductions", "getPayPeriodAndPayPeriodDate Details Completed : "+ gtnDeductionDto.getEorEmployeeDeductionId(),null);
-                        }
-
+                        gtnDeductionDto = this.calculateEorPayPeriodDeductions(gtnDeductionDto, invoiceGroupId, deductionDto);
                         if (gtnDeductionDto.getIsNotTaken() == 0) {
 
                             // Calculating Deductions
@@ -908,82 +847,158 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		return periodDeduction;
 	}
 
-    private Map<String, String> calculateRollingPayPeriod(String payPeriod, String anchorDateStr, String timecardDateStr, Integer hasPayPeriod) {
-        DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        Map<String, String> period = new HashMap<>();
-
-        if ("".equals(CommonUtil.nullCheck(timecardDateStr)) || "".equals(CommonUtil.nullCheck(payPeriod))) {
-            return null;
+    @Transactional (propagation = Propagation.REQUIRES_NEW)
+    public HtgDeductionDto calculateEorPayPeriodDeductions (HtgDeductionDto gtnDeductionDto, Long invoiceGroupId, DeductionDto deductionDto) throws Exception {
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            if (CommonUtil.nullCheck(gtnDeductionDto.getIsNotTaken()) == 0
+                    && "EOR".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getDeductionType()))
+                    && "F".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getCalculateBy()))
+                    && "AP".equals(gtnDeductionDto.getPayCycle())) {
+                //get pay period and pay period date from the Employess's Deductions client.
+                commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "getPayPeriodAndPayPeriodDate Details Started : " + gtnDeductionDto.getEorEmployeeDeductionId(), null);
+                Map<String, Object> payPeriodMap = gtnDeductionDao.getPayPeriodAndPayPeriodDate(gtnDeductionDto.getEorEmployeeDeductionId(), gtnDeductionDto.getEorEmployeeId(), gtnDeductionDto.getClientId());
+                commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "getPayPeriodAndPayPeriodDate Details Completed | Pay period details : " + mapper.writeValueAsString(payPeriodMap), null);
+                if (!CommonUtil.isNullOrEmpty(payPeriodMap)) {
+                    String payPeriodType;
+                    String anchorDate;
+                    Integer clientId = "".equals(CommonUtil.nullCheck(payPeriodMap.get("clientId").toString())) ? 0 : Integer.parseInt(payPeriodMap.get("clientId").toString());
+                    String payPeriod = "".equals(CommonUtil.nullCheck(payPeriodMap.get("payPeriod").toString())) ? ApplicationConstants.EMPTY_STRING : payPeriodMap.get("payPeriod").toString();
+                    Object hasPayPeriodObj = payPeriodMap.get("hasPayPeriod");
+                    Integer hasPayPeriod = 0;
+                    if (hasPayPeriodObj != null) {
+                        if (hasPayPeriodObj instanceof Boolean) {
+                            hasPayPeriod = (Boolean) hasPayPeriodObj ? 1 : 0;
+                        } else {
+                            String value = hasPayPeriodObj.toString().trim();
+                            if ("true".equalsIgnoreCase(value)) {
+                                hasPayPeriod = 1;
+                            } else if ("false".equalsIgnoreCase(value)) {
+                                hasPayPeriod = 0;
+                            } else if (!value.isEmpty()) {
+                                hasPayPeriod = Integer.parseInt(value);
+                            }
+                        }
+                    }
+                    if (hasPayPeriod == 1) {
+                        // Use client configured pay period
+                        payPeriodType = payPeriod;
+                        // Anchor date from client configuration
+                        anchorDate = "".equals(CommonUtil.nullCheck(payPeriodMap.get("payPeriodDate").toString())) ? ApplicationConstants.EMPTY_STRING : payPeriodMap.get("payPeriodDate").toString();
+                    } else {
+                        // Default behavior when no pay period configured
+                        payPeriodType = "Weekly";
+                        // Force Sun–Sat pattern
+                        // We will derive Sunday from timecard StartOfWeek
+                        anchorDate = gtnDeductionDto.getStartOfWeek();
+                    }
+                    commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "Calculate Rolling Pay Period Started : " + payPeriodType + " and " + anchorDate, null);
+                    Map<String, String> dates = this.calculateRollingPayPeriod(payPeriodType, anchorDate, gtnDeductionDto.getStartOfWeek(), hasPayPeriod);
+                    commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "Calculate Rolling Pay Period Completed | Dates : " + mapper.writeValueAsString(dates), null);
+                    if (!CommonUtil.isNullOrEmpty(dates)) {
+                        String startPayPeriodDate = dates.get("startPayPeriodDate");
+                        String endPayPeriodDate = dates.get("endPayPeriodDate");
+                        commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "getEmployeeFlatDeductedAmount Details Started : " + gtnDeductionDto.getEorEmployeeDeductionId(), null);
+                        BigDecimal deductedAmount = gtnDeductionDao.getEmployeeFlatDeductedAmount(invoiceGroupId, gtnDeductionDto.getEorEmployeeId(), gtnDeductionDto.getEorEmployeeDeductionId(),
+                                startPayPeriodDate, endPayPeriodDate, clientId);
+                        commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "getEmployeeFlatDeductedAmount Details Completed : " + gtnDeductionDto.getEorEmployeeDeductionId(), null);
+                        if (gtnDeductionDto.getCalculateRate().compareTo(CommonUtil.nullCheck(deductedAmount)) <= 0) {
+                            gtnDeductionDto.setIsNotTaken(1);
+                            deductionDto.setIsNotTaken(1);
+                            deductionDto.setIsNotTakenForEorDeduction(1);
+                            gtnDeductionDto.setIsNotTakenForEorDeduction(1);
+                        }
+                    }
+                }
+                commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "getPayPeriodAndPayPeriodDate Details Completed : " + gtnDeductionDto.getEorEmployeeDeductionId(), null);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "Error in calculateEorPayPeriodDeductions for EOR Employee Deduction Id : " + gtnDeductionDto.getEorEmployeeDeductionId() + " | Error : " + e.getMessage(), null);
         }
+        return gtnDeductionDto;
+    }
 
-        LocalDate timecardDate = LocalDate.parse(timecardDateStr, FORMATTER);
-        LocalDate startPayPeriodDate;
-        LocalDate endPayPeriodDate;
+    private Map<String, String> calculateRollingPayPeriod(String payPeriod, String anchorDateStr, String timecardDateStr, Integer hasPayPeriod) throws Exception {
+        try {
+            DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            Map<String, String> period = new HashMap<>();
 
-        switch (payPeriod.toLowerCase()) {
-            case "weekly":
-                if (hasPayPeriod == 1 && !"".equals(CommonUtil.nullCheck(anchorDateStr))) {
-                    LocalDate anchorDate = LocalDate.parse(anchorDateStr, FORMATTER);
-                    long daysBetween = ChronoUnit.DAYS.between(anchorDate, timecardDate);
-                    long weeksOffset = Math.floorDiv(daysBetween, 7);
-                    startPayPeriodDate = anchorDate.plusWeeks(weeksOffset);
-                    endPayPeriodDate = startPayPeriodDate.plusDays(6);
-
-                } else {
-                    // Default Sun–Sat
-                    startPayPeriodDate = timecardDate.with(DayOfWeek.SUNDAY);
-                    endPayPeriodDate = startPayPeriodDate.plusDays(6);
-                }
-                break;
-
-            case "biweekly":
-                if (hasPayPeriod == 1 && !"".equals(CommonUtil.nullCheck(anchorDateStr))) {
-                    LocalDate anchorDate = LocalDate.parse(anchorDateStr, FORMATTER);
-                    long daysBetween = ChronoUnit.DAYS.between(anchorDate, timecardDate);
-                    long biWeekOffset = Math.floorDiv(daysBetween, 14);
-                    startPayPeriodDate = anchorDate.plusWeeks(biWeekOffset * 2);
-                    endPayPeriodDate = startPayPeriodDate.plusDays(13);
-                } else {
-                    // Default: treat as weekly x2 starting Sunday
-                    startPayPeriodDate = timecardDate.with(DayOfWeek.SUNDAY);
-                    endPayPeriodDate = startPayPeriodDate.plusDays(13);
-                }
-                break;
-
-            case "semi-monthly":
-                if (timecardDate.getDayOfMonth() <= 15) {
-                    startPayPeriodDate = timecardDate.withDayOfMonth(1);
-                    endPayPeriodDate = timecardDate.withDayOfMonth(15);
-                } else {
-                    startPayPeriodDate = timecardDate.withDayOfMonth(16);
-                    endPayPeriodDate = timecardDate.with(TemporalAdjusters.lastDayOfMonth());
-                }
-                break;
-
-            case "monthly":
-                startPayPeriodDate = timecardDate.withDayOfMonth(1);
-                endPayPeriodDate = timecardDate.with(TemporalAdjusters.lastDayOfMonth());
-                break;
-
-            case "quarterly":
-                int currentMonth = timecardDate.getMonthValue();
-                int startMonth = ((currentMonth - 1) / 3) * 3 + 1;
-
-                startPayPeriodDate = LocalDate.of(timecardDate.getYear(), startMonth, 1);
-                endPayPeriodDate = startPayPeriodDate.plusMonths(2)
-                        .with(TemporalAdjusters.lastDayOfMonth());
-                break;
-
-            case "annually":
-                startPayPeriodDate = LocalDate.of(timecardDate.getYear(), 1, 1);
-                endPayPeriodDate = LocalDate.of(timecardDate.getYear(), 12, 31);
-                break;
-            default:
+            if ("".equals(CommonUtil.nullCheck(timecardDateStr)) || "".equals(CommonUtil.nullCheck(payPeriod))) {
                 return null;
+            }
+
+            LocalDate timecardDate = LocalDate.parse(timecardDateStr, FORMATTER);
+            LocalDate startPayPeriodDate;
+            LocalDate endPayPeriodDate;
+
+            switch (payPeriod.toLowerCase()) {
+                case "weekly":
+                    if (hasPayPeriod == 1 && !"".equals(CommonUtil.nullCheck(anchorDateStr))) {
+                        LocalDate anchorDate = LocalDate.parse(anchorDateStr, FORMATTER);
+                        long daysBetween = ChronoUnit.DAYS.between(anchorDate, timecardDate);
+                        long weeksOffset = Math.floorDiv(daysBetween, 7);
+                        startPayPeriodDate = anchorDate.plusWeeks(weeksOffset);
+                        endPayPeriodDate = startPayPeriodDate.plusDays(6);
+
+                    } else {
+                        // Default Sun–Sat
+                        startPayPeriodDate = timecardDate.with(DayOfWeek.SUNDAY);
+                        endPayPeriodDate = startPayPeriodDate.plusDays(6);
+                    }
+                    break;
+
+                case "biweekly":
+                    if (hasPayPeriod == 1 && !"".equals(CommonUtil.nullCheck(anchorDateStr))) {
+                        LocalDate anchorDate = LocalDate.parse(anchorDateStr, FORMATTER);
+                        long daysBetween = ChronoUnit.DAYS.between(anchorDate, timecardDate);
+                        long biWeekOffset = Math.floorDiv(daysBetween, 14);
+                        startPayPeriodDate = anchorDate.plusWeeks(biWeekOffset * 2);
+                        endPayPeriodDate = startPayPeriodDate.plusDays(13);
+                    } else {
+                        // Default: treat as weekly x2 starting Sunday
+                        startPayPeriodDate = timecardDate.with(DayOfWeek.SUNDAY);
+                        endPayPeriodDate = startPayPeriodDate.plusDays(13);
+                    }
+                    break;
+
+                case "semi-monthly":
+                    if (timecardDate.getDayOfMonth() <= 15) {
+                        startPayPeriodDate = timecardDate.withDayOfMonth(1);
+                        endPayPeriodDate = timecardDate.withDayOfMonth(15);
+                    } else {
+                        startPayPeriodDate = timecardDate.withDayOfMonth(16);
+                        endPayPeriodDate = timecardDate.with(TemporalAdjusters.lastDayOfMonth());
+                    }
+                    break;
+
+                case "monthly":
+                    startPayPeriodDate = timecardDate.withDayOfMonth(1);
+                    endPayPeriodDate = timecardDate.with(TemporalAdjusters.lastDayOfMonth());
+                    break;
+
+                case "quarterly":
+                    int currentMonth = timecardDate.getMonthValue();
+                    int startMonth = ((currentMonth - 1) / 3) * 3 + 1;
+
+                    startPayPeriodDate = LocalDate.of(timecardDate.getYear(), startMonth, 1);
+                    endPayPeriodDate = startPayPeriodDate.plusMonths(2)
+                            .with(TemporalAdjusters.lastDayOfMonth());
+                    break;
+
+                case "annually":
+                    startPayPeriodDate = LocalDate.of(timecardDate.getYear(), 1, 1);
+                    endPayPeriodDate = LocalDate.of(timecardDate.getYear(), 12, 31);
+                    break;
+                default:
+                    return null;
+            }
+            period.put("startPayPeriodDate", startPayPeriodDate.format(FORMATTER));
+            period.put("endPayPeriodDate", endPayPeriodDate.format(FORMATTER));
+            return period;
+        } catch (Exception e) {
+            commonDao.saveAPILog("calculateRollingPayPeriod", "Error in calculating rolling pay period", ExceptionUtils.getStackTrace(e), null);
         }
-        period.put("startPayPeriodDate", startPayPeriodDate.format(FORMATTER));
-        period.put("endPayPeriodDate", endPayPeriodDate.format(FORMATTER));
-        return period;
+        return null;
     }
 
 	private Map<String , Object> getWorkPeriodKey(String startOfWeek, String workPeriod) {
