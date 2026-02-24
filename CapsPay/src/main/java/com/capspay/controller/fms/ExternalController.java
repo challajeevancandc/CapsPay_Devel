@@ -7445,12 +7445,5 @@ public class ExternalController extends ErrorHandlingController {
             w9FormData.setLastName(sanitizeName(w9FormData.getLastName()));
         }
     }
-    
-    @PostMapping(value = "/externalController/getClientAndProjectFMSOrgDetails", headers = "Accept=application/json")
-    public Map<String, Object> getClientAndProjectFMSOrgDetails(@RequestBody Integer projectId) {
-        Map<String, Object> fmsOrgDetails = new HashMap<>();
-        fmsOrgDetails = projectService.getClientAndProjectFMSOrgDetails(projectId);
-        return fmsOrgDetails;
-    }
 }
 
