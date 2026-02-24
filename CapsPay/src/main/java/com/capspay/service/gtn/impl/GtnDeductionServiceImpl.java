@@ -21,6 +21,7 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import com.capspay.dao.common.CommonDao;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -77,12 +78,13 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
         BenefitType nqdc = new BenefitType("NQDC", 101);
     try {
         // get All deductions for the Invoice
+        ObjectMapper mapper = new ObjectMapper();
         List<HtgDeductionDto> gtnDeductionList = gtnDeductionDao.getGtnDeductionList(invoiceGroupId, payDate);
         HtgDeductionDto gtnDeductionDto = new HtgDeductionDto();
         DeductionDto detailDeduction = new DeductionDto();
-        commonDao.saveAPILog("calculateGtnDeductions","getGtnDeductionList", "Got Deduction List for : "+ invoiceGroupId,null);
-        if (gtnDeductionList != null && !gtnDeductionList.isEmpty()) {
 
+        if (gtnDeductionList != null && !gtnDeductionList.isEmpty()) {
+            commonDao.saveAPILog("calculateGtnDeductions","getGtnDeductionList", "Got Deduction List for : "+ invoiceGroupId+ " | size of - "+gtnDeductionList.size(),null);
             if (gtnDeductionList.get(0).getErrorMessage() != null) {
                 List<GtnDeductionDto> erroredList = new ArrayList<GtnDeductionDto>();
                 GtnDeductionDto errorDto = new GtnDeductionDto();
@@ -248,6 +250,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                             //get pay period and pay period date from the Employess's Deductions client.
                             commonDao.saveAPILog("calculateGtnDeductions","Check For EOR Deductions", "getPayPeriodAndPayPeriodDate Details Started : "+ gtnDeductionDto.getEorEmployeeDeductionId(),null);
                             Map<String, Object> payPeriodMap = gtnDeductionDao.getPayPeriodAndPayPeriodDate(gtnDeductionDto.getEorEmployeeDeductionId(), gtnDeductionDto.getEorEmployeeId(), gtnDeductionDto.getClientId());
+                            commonDao.saveAPILog("calculateGtnDeductions","Check For EOR Deductions", "getPayPeriodAndPayPeriodDate Details Completed | Pay period details : "+ mapper.writeValueAsString(payPeriodMap),null);
                             if (!CommonUtil.isNullOrEmpty(payPeriodMap)) {
                                 String payPeriodType;
                                 String anchorDate;
@@ -281,7 +284,9 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                                     // We will derive Sunday from timecard StartOfWeek
                                     anchorDate = gtnDeductionDto.getStartOfWeek();
                                 }
+                                commonDao.saveAPILog("calculateGtnDeductions","Check For EOR Deductions", "Calculate Rolling Pay Period Started : "+ payPeriodType + " and "+ anchorDate,null);
                                 Map<String, String> dates = this.calculateRollingPayPeriod(payPeriodType, anchorDate, gtnDeductionDto.getStartOfWeek(), hasPayPeriod);
+                                commonDao.saveAPILog("calculateGtnDeductions","Check For EOR Deductions", "Calculate Rolling Pay Period Completed | Dates : "+mapper.writeValueAsString(dates),null);
                                 if (!CommonUtil.isNullOrEmpty(dates)) {
                                     String startPayPeriodDate = dates.get("startPayPeriodDate");
                                     String endPayPeriodDate = dates.get("endPayPeriodDate");

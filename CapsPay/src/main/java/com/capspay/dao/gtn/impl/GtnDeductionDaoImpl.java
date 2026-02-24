@@ -165,15 +165,20 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	public Map<String, Object> getPayPeriodAndPayPeriodDate(Integer eorEmployeeDeductionId, Integer eorEmployeeId, Integer clientId)
 	{
 		try{
+            ObjectMapper mapper = new ObjectMapper();
 			Map<String, Integer> checkParams = new HashMap<>();
             checkParams.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
             checkParams.put("eorEmployeeId", eorEmployeeId);
             Map<String, Object> getPayPeriodDetails = new HashMap<>();
+            commonDao.saveAPILog("getPayPeriodAndPayPeriodDate","Check For Pay Period Details", "Query 1 Started : getPayPeriodAndPayPeriodDate | Params : "+ mapper.writeValueAsString(checkParams),null);
             getPayPeriodDetails = sessionTemplate.selectOne("gtnDeductionSqlMap.getPayPeriodAndPayPeriodDate", checkParams);
             if (getPayPeriodDetails != null && !getPayPeriodDetails.isEmpty()) {
+                commonDao.saveAPILog("getPayPeriodAndPayPeriodDate","Check For Pay Period Details", "Query 1 Completed | Result : "+ mapper.writeValueAsString(getPayPeriodDetails),null);
                 return getPayPeriodDetails;
             } else {
+                commonDao.saveAPILog("getPayPeriodAndPayPeriodDate","Fallback Query Execution","Query 2 Started : getClientPayPeriodDetails | clientId : "+ clientId,null);
                 getPayPeriodDetails = sessionTemplate.selectOne("gtnDeductionSqlMap.getClientPayPeriodDetails", clientId);
+                commonDao.saveAPILog("getPayPeriodAndPayPeriodDate","Fallback Query Execution","Query 2 Completed | Result : "+ mapper.writeValueAsString(getPayPeriodDetails),null);
             }
             return getPayPeriodDetails;
 		}catch (Exception e) {
