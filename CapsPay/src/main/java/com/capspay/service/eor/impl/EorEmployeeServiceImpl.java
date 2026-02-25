@@ -3078,12 +3078,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 
-	/**
-	 * Check if a deduction type is pretax (401K, 403B, 457, or S125)
-	 * Pretax deductions should NOT allow Zero Net Check
-	 * @param deductionTypeId The deduction type ID to check
-	 * @return true if the deduction is pretax, false otherwise
-	 */
 	private boolean isDeductionTypePretax(Integer deductionTypeId) {
 		logger.info("EorEmployeeServiceImpl -> isDeductionTypePretax for deductionTypeId: " + deductionTypeId);
 
