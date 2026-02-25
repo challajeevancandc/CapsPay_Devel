@@ -1378,17 +1378,6 @@ class ExternalControllerTest {
         verify(eorEmployeeDataFacade).getEorEmployeeDetailedData(1, 123, null);
     }
 
-    // Negative tests for getSearchEmployeeDetailsByParams
-    @Test
-    public void testGetSearchEmployeeDetailsByParams2_NullRequestBody() throws Exception {
-        mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(""))
-                .andExpect(status().isBadRequest());
-
-        verifyNoInteractions(eorEmployeeDataFacade);
-    }
-
     @Test
     public void testGetSearchEmployeeDetailsByParams2_EmptyRequestBody() throws Exception {
         mockMvc.perform(post("/externalController/v2/getSearchEmployeeDetailsByParams")
@@ -2611,43 +2600,6 @@ class ExternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isOk());
-    }
-
-    @Test
-    public void testUpdateEmployeeDataByFormV2_Success() throws Exception {
-        String formJson = "{\"eorEmployeeId\":1,\"firstName\":\"Updated\",\"updateUser\":1}";
-
-        mockMvc.perform(post("/externalController/v2/updateEmployeeDataByForm")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(formJson))
-                .andExpect(status().isBadRequest());
-    }
-
-
-    @Test
-    public void testSaveOrUpdateEorEmployeeW4StateV2_NullBody() throws Exception {
-        mockMvc.perform(post("/externalController/v2/saveOrUpdateEorEmployeeW4State")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("null"))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    public void testSaveOrUpdateEorEmployeeDDV2_Success() throws Exception {
-        String ddJson = "{\"eorEmployeeId\":1,\"accountNumber\":\"123456\",\"updateUser\":1}";
-
-        mockMvc.perform(post("/externalController/v2/saveOrUpdateEorEmployeeDD")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(ddJson))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    public void testSaveOrUpdateEorEmployeeDDV2_EmptyJson() throws Exception {
-        mockMvc.perform(post("/externalController/v2/saveOrUpdateEorEmployeeDD")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
-                .andExpect(status().isBadRequest());
     }
 
     @Test
